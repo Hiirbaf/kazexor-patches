@@ -1,6 +1,6 @@
 # KazeXor Patches
 
-Multi-app community patches for Android apps — featuring **Zalo (`com.zing.zalo` `26.12.01` ARM64 — 54 patches)** and **Locket Widget (`com.locket.Locket` `1.247.3` — 57 patches)** — compatible with Morphe.
+Multi-app community patches for Android apps — featuring **Zalo (`com.zing.zalo` `26.12.01` ARM64 — 57 patches)** and **Locket Widget (`com.locket.Locket` `1.247.3` — 57 patches)** — compatible with Morphe.
 
 Built with an integrated in-app **Zaxor Settings** menu inside Zalo's own Settings screen — most privacy, ad-blocking, media-saving, and quality upgrades work immediately out of the box and can be toggled live without re-patching.
 
@@ -24,7 +24,7 @@ Click the button below or manually add this repository URL in Morphe Manager: `h
 - **Feed, History & Privacy** — **iOS-smooth History & archive boost** (5,000-photo 90-day local archive, 3× larger History V4 pagination, 7-day friend profile cache for 100+ friends, 24× parallel OkHttp CDN downloads, 768 MiB Glide disk cache & silenced App Check refresh stalls), **Anti-unsend** (persistent retracted DM/Group message keeper), Unsend & delete (Group Chat unsend + no 24h limit + History delete), Ghost mode for Lockets & Chat (with manual mark-viewed/read icons), **Show usernames in friend lists**, **Hide History friend suggestions & nagging QR/username tooltips**, **Hide Rollcall banners**, Exact timestamps, Custom quick reactions, Fix reactions in History, Unlock Catch Up deck, Unlock 3D QR profile & scanner, Long-press copy captions, Full-res avatar viewer & save, Screenshot & recording privacy, Account export & copy link, Remove ads, Disable tracking & analytics.
 - **Network, Widgets & Diagnostics** — Self-contained **Spoof Firebase signing certificate** (`X-Android-Cert`), **Keep screen awake** (live `FLAG_KEEP_SCREEN_ON`), Widget refresh control (custom interval & stealth open), Streak & nudge silencer, Bypass forced updates, opt-in **Bypass SSL pinning**, and opt-in **Upload size debug**.
 
-## Highlights — Zalo (54 Patches)
+## Highlights — Zalo (57 Patches)
 
 ### Privacy & Anti-Recall
 - **Keep recalled messages** *(enabled out of the box)* — keeps incoming recalled messages and photos with a **vivid crimson pill badge** (`Đã thu hồi` / `Recalled`) in both chat bubbles and media footers.
