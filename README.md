@@ -2,19 +2,20 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **Zalo (`26.12.01`)** và **Locket Widget (`1.247.3` / `1.247.1`)** với menu cài đặt tích hợp trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **Zalo (`26.12.01`)**, **Locket Widget (`1.247.3` / `1.247.1`)** và **SoundCloud (`2026.12.03-release`)** với menu cài đặt tích hợp trực tiếp trong ứng dụng.
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.0.3](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.0.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**114 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.3](https://github.com/K4Z3X0R/kazexor-patches/releases/tag/v1.0.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**147 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 57 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
-| 2 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 57 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 2 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 33 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
+| 3 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 57 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ---
@@ -23,7 +24,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sử dụng sạch, bảo mật quyền riêng tư và tối ưu hiệu năng cho các ứng dụng Android trên nền tảng **Morphe**. Cả **Zalo** và **Locket Widget** đều đi kèm màn hình cài đặt riêng ngay trong ứng dụng, cho phép bật/tắt phần lớn tính năng trực tiếp mà không cần vá lại tệp cài đặt.
+**KazeXor Patches** tập trung vào trải nghiệm sử dụng sạch, bảo mật quyền riêng tư và tối ưu hiệu năng cho các ứng dụng Android trên nền tảng **Morphe**. Cả **Zalo**, **Locket Widget** và **SoundCloud** đều đi kèm màn hình cài đặt riêng ngay trong ứng dụng, cho phép bật/tắt phần lớn tính năng trực tiếp mà không cần vá lại tệp cài đặt.
 
 ### Cài đặt qua Morphe Manager
 
@@ -37,6 +38,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 | :--- | :--- | :--- | :--- |
 | **Zalo** | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Locket Widget** | `com.locket.Locket` | `1.247.3` (`636`), hỗ trợ thêm `1.247.1` | Universal `.apkm` |
+| **SoundCloud** | `com.soundcloud.android` | `2026.12.03-release`, hỗ trợ thêm `2026.11.20-release`, `2026.11.02-release` | Universal / split `.apkm` (hoạt động không cần Root) |
 
 ### Locket Widget (57 bản vá)
 
@@ -60,6 +62,19 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 - **Chế độ ẩn danh (`Ghost Mode`):** Ẩn trạng thái đã xem Locket và đã đọc Chat kèm nút đánh dấu thủ công.
 - **Khác:** Hiển thị username trong danh sách bạn bè, ẩn gợi ý kết bạn / tooltip QR & username / banner Rollcall, mốc thời gian chính xác, tùy chỉnh emoji cảm xúc nhanh, sửa lỗi cảm xúc trong Lịch sử, mở khóa Catch Up, mở khóa mã QR 3D & trình quét, nhấn giữ sao chép chú thích, xem & lưu avatar độ phân giải gốc, ẩn cảnh báo chụp/quay màn hình, xuất dữ liệu tài khoản & sao chép liên kết, chặn quảng cáo và tắt toàn bộ tracking/analytics.
 
+### SoundCloud (33 bản vá — 100% Tùy biến hợp lệ & Không cần Root)
+
+#### Cài đặt & Phòng thu âm thanh (Audio Studio)
+- **Menu cài đặt Zaxor SoundCloud (`Settings menu`):** Màn hình cài đặt song ngữ Tiếng Việt / English tích hợp ngay trong phần Cài đặt của SoundCloud, hỗ trợ tìm kiếm không dấu, công tắc tạm dừng tổng (`Master Pause`), sao lưu/khôi phục cài đặt JSON, khôi phục mặc định và nhật ký chẩn đoán.
+- **Equalizer phần mềm & Trợ năng (`Software EQ & Audio Studio`):** EQ 10 dải tần (14 preset phòng thu), Preamp (`-18..+18 dB`), Bass Boost, Schroeder Reverb, cân bằng âm lượng ITU-R BS.1770 (`-14 LUFS`), cân bằng trái/phải (`-100..+100%`), trộn Mono trợ năng, độ rộng stereo Mid/Side (`50..150%`) và giới hạn âm lượng bảo vệ thính giác (`-12..0 dB`).
+- **Phát nhạc thông minh:** Tốc độ phát `0.5x–2.0x` kèm khóa cao độ (Slowed/Nightcore hoặc Podcast) & tự bỏ qua bài đã chỉnh sẵn tốc độ, chuyển bài êm ái (`Smooth Crossfade` 2–8s), đồng hồ hẹn giờ tắt nhạc dạng vòng xoay (có mốc yêu thích, chế độ dừng cuối bài hiện tại, `+5p` và giảm dần 30s cuối), phát song song ứng dụng khác (vẫn tự dừng khi có cuộc gọi), tự tạm dừng khi rút tai nghe / ngắt Bluetooth (`ACTION_AUDIO_BECOMING_NOISY`).
+- **Tiện ích nghe nhạc & Độ ổn định:** Android Auto Home (từ SDUI điện thoại) & Hàng đợi phát kế tiếp đầy đủ, quản lý bộ nhớ đệm ExoPlayer tối đa 20 GB (giữ trống tối thiểu 1 GiB, tự dọn cache cũ theo ngày & xóa 1 chạm), sửa thứ tự `Phát kế tiếp` theo chuẩn FIFO, ẩn bình luận nổi che ảnh bìa, sửa mất ảnh bìa thông báo Android 13+ và sửa ngắt nhạc nền `MediaService` trên Android 14–17.
+
+#### Giao diện, Kính lỏng, Chủ đề & Hệ thống
+- **Tiếng Việt & Chủ đề:** Gói Việt hóa đầy đủ kèm dịch động tiêu đề SDUI, thanh điều hướng & mini-player **Kính Lỏng (`Liquid Glass`)** dùng shader AGSL thời gian thực (Android 13+, tùy chọn bật), chủ đề tối **AMOLED đen tuyền (`#000000`)**, **Material You** (Android 12+, tùy chọn bật), đổi màu sóng nhạc theo bảng màu hoặc mã `#RRGGBB`, ảnh bìa vuông trọn vẹn (`Whole cover`).
+- **Dọn gọn & Hiệu năng 120Hz:** Tùy chỉnh thanh điều hướng & tab khởi động mặc định, ẩn Repost trong Bảng tin, tùy chọn ẩn nút Cast / Tin nhắn, ẩn banner chuyển thư viện, sửa giật lag cuộn Bài đã thích / đóng player / vẽ thừa 120fps và khôi phục BXH Top Fans.
+- **Widget, Thống kê & Tiện ích máy:** Nút tim Widget màn hình chính đổi màu theo độ tương phản ảnh bìa, thống kê nghe nhạc riêng tư 100% cục bộ trên máy, tự xóa tham số theo dõi (`si`, `utm_*`, `fbclid`, `ref`) khi sao chép/chia sẻ link, tắt bảng chia sẻ sau khi chụp màn hình, tối ưu pin (giãn chu kỳ hộp thư `60–300s` & nhả khóa Wi-Fi), giữ màn hình sáng + giảm sáng ban đêm cực thấp, đổi tên ứng dụng tùy chọn và hạ `minSdkVersion` tùy chọn.
+
 ### Zalo (57 bản vá)
 
 #### Quyền riêng tư & Chống thu hồi
@@ -82,7 +97,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 ### Tự biên dịch từ mã nguồn
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:soundcloud:test
 ```
 
 Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
@@ -97,7 +112,7 @@ Dự án được phát hành theo giấy phép [GNU General Public License v3.0
 
 ## English
 
-**KazeXor Patches** is an open-source multi-app Android patch suite compatible with **Morphe**, currently covering **Zalo (`26.12.01`)** and **Locket Widget (`1.247.3` / `1.247.1`)**. Both apps include dedicated in-app settings menus so most privacy, ad-blocking, media, and performance features can be toggled live without re-patching.
+**KazeXor Patches** is an open-source multi-app Android patch suite compatible with **Morphe**, currently covering **Zalo (`26.12.01`)**, **Locket Widget (`1.247.3` / `1.247.1`)**, and **SoundCloud (`2026.12.03-release`)**. Every app includes a dedicated in-app settings menu so most features can be toggled live without re-patching.
 
 ### Installation (Morphe Manager)
 
@@ -111,6 +126,7 @@ https://github.com/K4Z3X0R/kazexor-patches
 | :--- | :--- | :--- | :--- |
 | **Zalo** | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Locket Widget** | `com.locket.Locket` | `1.247.3` (`636`); also supports `1.247.1` | Universal `.apkm` |
+| **SoundCloud** | `com.soundcloud.android` | `2026.12.03-release`; also `2026.11.20-release`, `2026.11.02-release` | Universal / split `.apkm` (full non-root support) |
 
 ### Locket Widget (57 Patches)
 
@@ -134,6 +150,18 @@ https://github.com/K4Z3X0R/kazexor-patches
 - **Ghost Mode:** Anonymous Locket views and chat reading with manual mark-viewed/read buttons.
 - **Additional tools:** Show usernames in friend lists, hide friend suggestions / QR & username tooltips / Rollcall banners, exact timestamps, custom quick reactions, fix History reactions, unlock Catch Up, unlock 3D QR profile & scanner, long-press copy captions, full-res avatar viewer & save, screenshot/recording privacy, account export & copy link, ad removal, and full telemetry/analytics disabling.
 
+### SoundCloud (33 Patches — Legitimate Customization & Full Non-Root Support)
+
+#### Settings & Audio Studio
+- **Bilingual Settings Hub (`Settings menu`):** Native in-app Settings entry with live Vietnamese / English switching, diacritic-insensitive search, Master Pause, JSON backup/restore, reset-to-defaults, and diagnostic log export.
+- **Software EQ & Audio Accessibility (`Software EQ & Audio Studio`):** 10-band biquad EQ (14 studio presets), Preamp (`-18..+18 dB`), Bass Boost, Schroeder Reverb, ITU-R BS.1770 Loudness Normalizer (`-14 LUFS`), Stereo L/R Balance (`-100..+100%`), Accessibility Mono Downmix, Mid/Side Stereo Width (`50..150%`), and Safe Ear-Protection Volume Ceiling (`-12..0 dB`).
+- **Playback Ergonomics & Reliability:** Media3 speed (`0.5x–2.0x`) with pitch-link & smart retimed-title skip, smooth cubic crossfade (`2s–8s`), circular Sleep Timer dial (favorites, end-of-current-track mode, `+5m` extend, 30s fade-out), play along with other apps (while still pausing for calls), automatic pause on headset/Bluetooth disconnect (`ACTION_AUDIO_BECOMING_NOISY`), Android Auto SDUI Home + real Up Next queue, ExoPlayer stream cache manager (up to 20 GB with 1 GiB free-space guard & auto-pruning), FIFO `Play next` queue ordering, hide floating player comments, Android 13+ notification artwork fix, and Android 14–17 foreground service guard.
+
+#### Interface, Themes, Privacy & System
+- **Localization & Themes:** Full Vietnamese localization + live SDUI label translation, opt-in AGSL **Liquid Glass** bottom tab bar & mini-player (Android 13+), pure black **AMOLED** dark theme (`#000000`), opt-in **Material You** dynamic theming (Android 12+), custom played waveform accent color (presets + `#RRGGBB` hex), and rounded square Whole Cover player.
+- **Declutter & 120Hz Smooth UI:** Customize bottom navigation tabs & default launch tab, filter Feed reposts, opt-in hide Cast / Message icons, hide library import banner, eliminate Likes scroll jank & idle 120fps redraws, and restore Top Fans.
+- **Widgets, Stats & System:** Dynamic cover-tinted home screen widget heart, 100% private local listening statistics, tracking URL sanitizer (`si`, `utm_*`, `fbclid`, `ref`), disable screenshot share overlay, battery optimization (`60s–300s` inbox polling & Wi-Fi lock release), keep screen awake + ultra-low night dimmer, opt-in custom app name, and opt-in lower `minSdkVersion`.
+
 ### Zalo (57 Patches)
 
 #### Privacy & Anti-Recall
@@ -156,7 +184,7 @@ https://github.com/K4Z3X0R/kazexor-patches
 ### Building Locally
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:soundcloud:test
 ```
 
 The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.

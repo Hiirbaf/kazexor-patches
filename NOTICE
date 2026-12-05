@@ -41,6 +41,17 @@ projects under GPL-3.0:
   microphone toggle & RECORD_AUDIO permission bridge, friend-list username display,
   extra decorative caption presets, SSL pinning bypass, upload size debug, and
   public locket.cam celebrity lookup)
+- Allvoid/arsound (SoundCloud software 10-band biquad EQ / reverb / ITU-R BS.1770
+  loudness normalizer DSP, ExoPlayer stream cache control, Android Auto SDUI Home &
+  Up Next queue export, Play Next FIFO queue ordering, Whole Cover player, 120Hz
+  Smooth UI fixes, and dynamic cover-tinted player widget heart)
+- 2kshoka/morphe-patches (SoundCloud AGSL Liquid Glass tab bar refraction/dispersion
+  shaders, spring sliding lens, and circular Sleep Timer dial & engine)
+- longthree1/morphe-patches, johninnld/nl-morphe-patches, Hoo-dles/morphe-patches,
+  V4n1X/morphe-patches, kondratjev/morphe-patches, and lootdev78/psylos-morphe-patches
+  (SoundCloud playback ergonomics, AMOLED/Material You theming, bottom navigation bar
+  customization, feed repost filtering, Android 13+ notification artwork & Android 14+
+  foreground service reliability research)
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

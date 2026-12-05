@@ -1,0 +1,108 @@
+// patches/src/main/kotlin/app/zaxor/patches/soundcloud/shared/SoundCloudConstants.kt
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / SoundCloud compatibility metadata & feature IDs
+
+package app.zaxor.patches.soundcloud.shared
+
+import app.morphe.patcher.patch.ApkFileType
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.FormFactor
+
+object SoundCloudConstants {
+    const val PACKAGE_NAME = "com.soundcloud.android"
+    const val EXTENSION_FILE = "extensions/soundcloud.mpe"
+
+    const val CATEGORY_SETTINGS = "Settings"
+    const val CATEGORY_PLAYBACK = "Playback & Audio"
+    const val CATEGORY_INTERFACE = "Interface & Themes"
+    const val CATEGORY_SYSTEM = "Widgets, Privacy & System"
+
+    const val SC_ROOT = "Lcom/soundcloud/android/"
+
+    const val EXTENSION_PREFIX = "Lapp/zaxor/extension/soundcloud/"
+    const val SETTINGS_CLASS = "${EXTENSION_PREFIX}SoundCloudSettings;"
+    const val RUNTIME_CLASS = "${EXTENSION_PREFIX}SoundCloudRuntime;"
+    const val AUDIO_STUDIO_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudAudioStudio;"
+    const val PLAYBACK_SPEED_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudPlaybackSpeed;"
+    const val MIX_AUDIO_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudMixAudio;"
+    const val STREAM_CACHE_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudStreamCache;"
+    const val PLAY_NEXT_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudPlayNext;"
+    const val FOREGROUND_GUARD_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudForegroundGuard;"
+    const val LISTENING_STATS_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudListeningStats;"
+    const val SLEEP_MENU_ITEM_CLASS = "${EXTENSION_PREFIX}sleeptimer/SleepTimerMenuItem;"
+    const val HOME_SECTIONS_CLASS = "${EXTENSION_PREFIX}auto/HomeSections;"
+    const val SDUI_MAPPER_CLASS = "${EXTENSION_PREFIX}auto/SduiHomeMapper;"
+    const val QUEUE_EXPORT_CLASS = "${EXTENSION_PREFIX}auto/QueueExport;"
+    const val LIQUID_GLASS_CLASS = "${EXTENSION_PREFIX}glass/LiquidGlassTabBar;"
+    const val VI_LABELS_CLASS = "${EXTENSION_PREFIX}ui/VietnameseLabels;"
+    const val NAV_TABS_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudNavTabs;"
+    const val WHOLE_COVER_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudWholeCover;"
+    const val SMOOTH_UI_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudSmoothUi;"
+    const val REPOSTS_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudStreamReposts;"
+    const val WAVEFORM_COLOR_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudWaveformColor;"
+    const val WIDGET_HEART_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudWidgetHeart;"
+    const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.soundcloud.SoundCloudSettingsActivity"
+
+    /** Verified SoundCloud publisher SHA-256 certificate across 2026.10.28 – 2026.12.03 releases. */
+    const val SOUNDCLOUD_SIGNATURE_SHA256 =
+        "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+
+    val COMPATIBILITY_SOUNDCLOUD = Compatibility(
+        name = "SoundCloud",
+        packageName = PACKAGE_NAME,
+        description = "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+        apkFileType = ApkFileType.APKM,
+        appIconColor = 0xFF5500,
+        formFactor = FormFactor.MOBILE,
+        signatures = setOf(SOUNDCLOUD_SIGNATURE_SHA256),
+        targets = listOf(
+            AppTarget(version = "2026.12.03-release", minSdk = 29),
+            AppTarget(version = "2026.11.20-release", minSdk = 29),
+            AppTarget(version = "2026.11.02-release", minSdk = 29),
+            AppTarget(version = null, isExperimental = true, minSdk = 29),
+        ),
+    )
+}
+
+/**
+ * Feature IDs synced 1:1 with `SoundCloudPatchFeature.java` (enforced by `SoundCloudExtensionSyncTest`).
+ */
+internal object SoundCloudFeatureId {
+    // Playback & Audio Studio (12)
+    const val SOFTWARE_EQUALIZER = "software_equalizer"
+    const val PLAYBACK_SPEED_PITCH = "playback_speed_pitch"
+    const val SLEEP_TIMER = "sleep_timer"
+    const val SMOOTH_CROSSFADE = "smooth_crossfade"
+    const val PLAY_ALONG_WITH_OTHER_APPS = "play_along_with_other_apps"
+    const val AUTO_PAUSE_NOISY = "auto_pause_noisy"
+    const val ANDROID_AUTO_HOME_QUEUE = "android_auto_home_queue"
+    const val STREAM_CACHE_CONTROL = "stream_cache_control"
+    const val FIX_PLAY_NEXT_ORDER = "fix_play_next_order"
+    const val HIDE_POPUP_COMMENTS = "hide_popup_comments"
+    const val FIX_NOTIFICATION_ARTWORK = "fix_notification_artwork"
+    const val FIX_FOREGROUND_SERVICE = "fix_foreground_service"
+
+    // Interface, Localization & Themes (12)
+    const val VIETNAMESE_LANGUAGE = "vietnamese_language"
+    const val LIQUID_GLASS_TAB_BAR = "liquid_glass_tab_bar"
+    const val AMOLED_DARK_THEME = "amoled_dark_theme"
+    const val MATERIAL_YOU_THEME = "material_you_theme"
+    const val CUSTOM_WAVEFORM_COLOR = "custom_waveform_color"
+    const val WHOLE_COVER_PLAYER = "whole_cover_player"
+    const val CUSTOMIZE_BOTTOM_BAR = "customize_bottom_bar"
+    const val HIDE_FEED_REPOSTS = "hide_feed_reposts"
+    const val HIDE_CAST_ICON = "hide_cast_icon"
+    const val HIDE_MESSAGE_ICON = "hide_message_icon"
+    const val PERFORMANCE_SMOOTH_UI = "performance_smooth_ui"
+    const val HIDE_IMPORT_BANNER = "hide_import_banner"
+
+    // Widgets, Stats, Privacy & System (8)
+    const val WIDGET_HEART_TINT = "widget_heart_tint"
+    const val LISTENING_STATS = "listening_stats"
+    const val CLEAN_TRACKING_URLS = "clean_tracking_urls"
+    const val DISABLE_SCREENSHOT_SHARE = "disable_screenshot_share"
+    const val BATTERY_OPTIMIZATION = "battery_optimization"
+    const val SCREEN_COMFORT = "screen_comfort"
+    const val CUSTOM_APP_NAME = "custom_app_name"
+    const val LOWER_MIN_SDK = "lower_min_sdk"
+}

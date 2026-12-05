@@ -1,0 +1,937 @@
+// patches/src/main/kotlin/app/zaxor/patches/soundcloud/shared/SoundCloudHookEngine.kt
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Idempotent SoundCloud bytecode & resource helpers
+// Portions derived from 2kshoka/morphe-patches, longthree1/morphe-patches, and Allvoid/arsound (GPL-3.0).
+
+package app.zaxor.patches.soundcloud.shared
+
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.mutableClassDefByOrNull
+import app.morphe.patcher.patch.packageMetadata
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import app.morphe.patcher.util.smali.ExternalLabel
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.EXTENSION_PREFIX
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.LISTENING_STATS_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.NAV_TABS_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.PLAYBACK_SPEED_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.RUNTIME_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SC_ROOT
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SETTINGS_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SLEEP_MENU_ITEM_CLASS
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction35c
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction3rc
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.TryBlock
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
+import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
+import org.w3c.dom.Document
+import org.w3c.dom.Element
+import org.w3c.dom.NodeList
+import java.util.WeakHashMap
+
+private const val OBJECT = "Ljava/lang/Object;"
+private const val STRING = "Ljava/lang/String;"
+private const val COLLECTION = "Ljava/util/Collection;"
+private const val KOTLIN_COLLECTIONS = "Lkotlin/collections/CollectionsKt;"
+
+private class SoundCloudRunState {
+    var applicationClass: String? = null
+    var launcherActivity: String? = null
+    var lifecycleHooked = false
+    var exoPlayHooked = false
+    var progressHooked = false
+    var exoStateHooked = false
+    var sleepMenuHooked = false
+    var navTabsHooked = false
+    var clipboardShareHooked = false
+}
+
+private val runStates = WeakHashMap<Any, SoundCloudRunState>()
+
+private fun currentState(): SoundCloudRunState = synchronized(runStates) {
+    runStates.getOrPut(packageMetadata) { SoundCloudRunState() }
+}
+
+// ---------------------------------------------------------------- Common Method & Instruction Helpers
+
+internal fun Instruction.methodRefOrNull(): MethodReference? =
+    (this as? ReferenceInstruction)?.reference as? MethodReference
+
+internal fun Instruction.fieldRefOrNull(): FieldReference? =
+    (this as? ReferenceInstruction)?.reference as? FieldReference
+
+internal fun Instruction.typeRefOrNull(): TypeReference? =
+    (this as? ReferenceInstruction)?.reference as? TypeReference
+
+internal fun Method.stringConstants(): Set<String> = implementation?.instructions?.mapNotNull {
+    ((it as? ReferenceInstruction)?.reference as? StringReference)?.string
+}?.toSet().orEmpty()
+
+internal fun MutableMethod.parameterWordCount(): Int {
+    val thisSlot = if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1
+    val paramWords = parameterTypes.sumOf { p ->
+        val s = p.toString()
+        if (s == "J" || s == "D") 2 else 1
+    }
+    return thisSlot + paramWords
+}
+
+internal fun MutableMethod.localRegisterCount(): Int {
+    val impl = implementation ?: return 0
+    return (impl.registerCount - parameterWordCount()).coerceAtLeast(0)
+}
+
+internal fun MutableMethod.indexAfterSuperCall(superName: String): Int {
+    val idx = instructions.indexOfFirst { insn ->
+        insn.opcode == Opcode.INVOKE_SUPER && insn.methodRefOrNull()?.name == superName
+    }
+    return if (idx >= 0) idx + 1 else 0
+}
+
+internal fun exactMethodOrNull(
+    ownerDescriptor: String,
+    name: String? = null,
+    returnType: String? = null,
+    parameters: List<String>? = null,
+): MutableMethod? {
+    val cls = mutableClassDefByOrNull(ownerDescriptor) ?: return null
+    val matches = cls.methods.filter { m ->
+        m.implementation != null &&
+            (name == null || m.name == name) &&
+            (returnType == null || m.returnType == returnType) &&
+            (parameters == null || m.parameterTypes.map(CharSequence::toString) == parameters)
+    }
+    return matches.singleOrNull()
+}
+
+internal fun exactMethod(
+    ownerDescriptor: String,
+    name: String? = null,
+    returnType: String? = null,
+    parameters: List<String>? = null,
+): MutableMethod = exactMethodOrNull(ownerDescriptor, name, returnType, parameters)
+    ?: throw PatchException("SoundCloud method not found or ambiguous: $ownerDescriptor->$name($parameters)$returnType")
+
+internal fun MutableMethod.indexOfFirstOrThrow(
+    startIndex: Int = 0,
+    what: String = "instruction",
+    predicate: (Instruction) -> Boolean,
+): Int {
+    val list = instructions.toList()
+    for (i in startIndex until list.size) {
+        if (predicate(list[i])) return i
+    }
+    throw PatchException("SoundCloud $what not found in ${definingClass}->${name}")
+}
+
+internal fun MutableMethod.indexOfLastOrThrow(
+    startIndex: Int = instructions.count() - 1,
+    what: String = "instruction",
+    predicate: (Instruction) -> Boolean,
+): Int {
+    val list = instructions.toList()
+    for (i in minOf(startIndex, list.lastIndex) downTo 0) {
+        if (predicate(list[i])) return i
+    }
+    throw PatchException("SoundCloud $what not found in ${definingClass}->${name}")
+}
+
+internal fun MutableMethod.insertBeforeLastReturnVoid(smali: String) {
+    val idx = indexOfLastOrThrow(what = "return-void") { it.opcode == Opcode.RETURN_VOID }
+    addInstructions(idx, smali.trimIndent())
+}
+
+internal fun MutableMethod.wrapLastReturnedObject(staticCall: String, castTo: String? = null) {
+    val idx = indexOfLastOrThrow(what = "return-object") { it.opcode == Opcode.RETURN_OBJECT }
+    val reg = (getInstruction(idx) as OneRegisterInstruction).registerA
+    val cast = castTo?.let { "\ncheck-cast v$reg, $it" }.orEmpty()
+    addInstructions(
+        idx,
+        """
+            invoke-static/range { v$reg .. v$reg }, $staticCall
+            move-result-object v$reg$cast
+        """.trimIndent(),
+    )
+}
+
+internal fun MutableMethod.wrapEveryReturn(
+    returnOpcode: Opcode,
+    staticCall: String,
+    castTo: String? = null,
+) {
+    val moveOp = if (returnOpcode == Opcode.RETURN_OBJECT) "move-result-object" else "move-result"
+    val indices = instructions.withIndex()
+        .filter { it.value.opcode == returnOpcode }
+        .map { it.index }
+        .sortedDescending()
+    if (indices.isEmpty()) {
+        throw PatchException("SoundCloud $returnOpcode not found in ${definingClass}->${name}")
+    }
+    for (idx in indices) {
+        val reg = (getInstruction(idx) as OneRegisterInstruction).registerA
+        val cast = castTo?.let { "\ncheck-cast v$reg, $it" }.orEmpty()
+        addInstructions(
+            idx,
+            """
+                invoke-static/range { v$reg .. v$reg }, $staticCall
+                $moveOp v$reg$cast
+            """.trimIndent(),
+        )
+    }
+}
+
+internal sealed interface GuardExit {
+    val readAnswer: String
+    val smali: String
+
+    object ReturnVoid : GuardExit {
+        override val readAnswer = "move-result"
+        override val smali = "return-void"
+    }
+
+    object ReturnTrue : GuardExit {
+        override val readAnswer = "move-result"
+        override val smali = "const/4 v0, 0x1\nreturn v0"
+    }
+
+    object ReturnFalse : GuardExit {
+        override val readAnswer = "move-result"
+        override val smali = "const/4 v0, 0x0\nreturn v0"
+    }
+
+    class Custom(override val readAnswer: String, override val smali: String) : GuardExit
+}
+
+internal enum class FiresOn(private val branch: String) {
+    TRUE("if-eqz"),
+    FALSE("if-nez"),
+    ;
+
+    fun skip(reg: String, label: String) = "$branch $reg, :$label"
+}
+
+internal fun MutableMethod.insertGuard(
+    call: String,
+    exit: GuardExit,
+    fires: FiresOn = FiresOn.TRUE,
+    prelude: String = "",
+    index: Int = 0,
+    labelName: String = "zaxor_original",
+) {
+    addInstructionsWithLabels(
+        index,
+        listOf(prelude, call, "${exit.readAnswer} v0", fires.skip("v0", labelName), exit.smali)
+            .filter { it.isNotEmpty() }
+            .joinToString("\n"),
+        ExternalLabel(labelName, getInstruction(index)),
+    )
+}
+
+internal fun MutableMethod.replaceVirtualWithStatic(
+    index: Int,
+    instruction: Instruction,
+    staticTarget: ImmutableMethodReference,
+): Boolean {
+    val replacement = when (instruction.opcode) {
+        Opcode.INVOKE_VIRTUAL -> {
+            val ins = instruction as FiveRegisterInstruction
+            BuilderInstruction35c(
+                Opcode.INVOKE_STATIC,
+                ins.registerCount,
+                ins.registerC,
+                ins.registerD,
+                ins.registerE,
+                ins.registerF,
+                ins.registerG,
+                staticTarget,
+            )
+        }
+        Opcode.INVOKE_VIRTUAL_RANGE -> {
+            val ins = instruction as RegisterRangeInstruction
+            BuilderInstruction3rc(
+                Opcode.INVOKE_STATIC_RANGE,
+                ins.startRegister,
+                ins.registerCount,
+                staticTarget,
+            )
+        }
+        else -> return false
+    }
+    replaceInstruction(index, replacement)
+    return true
+}
+
+// ---------------------------------------------------------------- XML & Manifest Helpers
+
+internal fun NodeList.findElementByAttr(attribute: String, value: String): Element? {
+    for (i in 0 until length) {
+        val el = item(i) as? Element ?: continue
+        if (el.getAttribute(attribute) == value) return el
+    }
+    return null
+}
+
+internal fun Document.el(
+    tag: String,
+    vararg attrs: Pair<String, String>,
+    children: List<Element> = emptyList(),
+): Element = createElement(tag).apply {
+    for ((k, v) in attrs) setAttribute(k, v)
+    children.forEach(::appendChild)
+}
+
+internal fun addStringResourceIfMissing(name: String, text: String, path: String = "res/values/strings.xml") {
+    document(path).use { doc ->
+        val root = doc.documentElement
+        val existing = doc.getElementsByTagName("string").findElementByAttr("name", name)
+        if (existing == null) {
+            root.appendChild(
+                doc.createElement("string").apply {
+                    setAttribute("name", name)
+                    textContent = text
+                },
+            )
+        }
+    }
+}
+
+private fun resolveManifestEntryPoints(state: SoundCloudRunState) {
+    if (state.applicationClass != null && state.launcherActivity != null) return
+    document("AndroidManifest.xml").use { manifest ->
+        val pkg = manifest.documentElement.getAttribute("package").orEmpty()
+        fun qualify(raw: String): String? = when {
+            raw.isEmpty() -> null
+            raw.startsWith(".") -> pkg + raw
+            '.' !in raw -> "$pkg.$raw"
+            else -> raw
+        }
+
+        if (state.applicationClass == null) {
+            val appEl = manifest.getElementsByTagName("application").item(0) as? Element
+            val rawName = appEl?.getAttribute("android:name").orEmpty()
+            state.applicationClass = qualify(rawName)
+        }
+
+        fun isLauncher(el: Element): Boolean {
+            val filters = el.getElementsByTagName("intent-filter")
+            for (f in 0 until filters.length) {
+                val filter = filters.item(f) as? Element ?: continue
+                fun declares(tag: String, value: String): Boolean {
+                    val nodes = filter.getElementsByTagName(tag)
+                    for (n in 0 until nodes.length) {
+                        val node = nodes.item(n) as? Element ?: continue
+                        if (node.getAttribute("android:name") == value) return true
+                    }
+                    return false
+                }
+                if (declares("action", "android.intent.action.MAIN") &&
+                    declares("category", "android.intent.category.LAUNCHER")
+                ) {
+                    return true
+                }
+            }
+            return false
+        }
+
+        if (state.launcherActivity == null) {
+            val activities = manifest.getElementsByTagName("activity")
+            for (i in 0 until activities.length) {
+                val el = activities.item(i) as? Element ?: continue
+                if (isLauncher(el)) {
+                    qualify(el.getAttribute("android:name").orEmpty())?.let {
+                        state.launcherActivity = it
+                        return@use
+                    }
+                }
+            }
+            val aliases = manifest.getElementsByTagName("activity-alias")
+            for (i in 0 until aliases.length) {
+                val el = aliases.item(i) as? Element ?: continue
+                if (isLauncher(el)) {
+                    qualify(el.getAttribute("android:targetActivity").orEmpty())?.let {
+                        state.launcherActivity = it
+                        return@use
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun resolveApplicationOnCreate(appClassName: String): MutableMethod {
+    var cursor: String? = "L${appClassName.replace('.', '/')};"
+    var hops = 0
+    while (cursor != null && hops++ < 6) {
+        val cls = mutableClassDefByOrNull(cursor) ?: break
+        val onCreate = cls.methods.firstOrNull {
+            it.name == "onCreate" && it.parameterTypes.isEmpty() && it.returnType == "V" && it.implementation != null
+        }
+        if (onCreate != null) return onCreate
+        cursor = cls.superclass
+    }
+    val appDescriptor = "L${appClassName.replace('.', '/')};"
+    val appClass = mutableClassDefBy(appDescriptor)
+    val superType = appClass.superclass ?: "Landroid/app/Application;"
+    val synthesized = ImmutableMethod(
+        appDescriptor,
+        "onCreate",
+        emptyList(),
+        "V",
+        AccessFlags.PUBLIC.value,
+        null,
+        null,
+        MutableMethodImplementation(3),
+    ).toMutable()
+    synthesized.addInstructions(
+        0,
+        """
+            invoke-super {p0}, $superType->onCreate()V
+            return-void
+        """.trimIndent(),
+    )
+    appClass.methods.add(synthesized)
+    return synthesized
+}
+
+internal fun ensureSoundCloudLifecycleHooked() {
+    val state = currentState()
+    if (state.lifecycleHooked) return
+    resolveManifestEntryPoints(state)
+
+    val appName = state.applicationClass
+        ?: throw PatchException("SoundCloud: <application android:name> not found in AndroidManifest.xml")
+    val appOnCreate = resolveApplicationOnCreate(appName)
+    appOnCreate.addInstruction(
+        0,
+        "invoke-static {p0}, $RUNTIME_CLASS->onApplicationCreate(Landroid/app/Application;)V",
+    )
+
+    state.launcherActivity?.let { launcher ->
+        val launcherDesc = "L${launcher.replace('.', '/')};"
+        exactMethodOrNull(launcherDesc, "onCreate", "V", listOf("Landroid/os/Bundle;"))?.addInstruction(
+            0,
+            "invoke-static {p0}, $RUNTIME_CLASS->onActivityCreate(Landroid/app/Activity;)V",
+        )
+    }
+    state.lifecycleHooked = true
+}
+
+internal fun markSoundCloudFeatureApplied(featureId: String) {
+    ensureSoundCloudLifecycleHooked()
+    val state = currentState()
+    val appName = state.applicationClass
+        ?: throw PatchException("SoundCloud: application class not resolved")
+    val appOnCreate = resolveApplicationOnCreate(appName)
+    if (appOnCreate.localRegisterCount() < 1) {
+        throw PatchException("SoundCloud: $appName.onCreate lacks a spare local register.")
+    }
+    appOnCreate.addInstructions(
+        appOnCreate.indexAfterSuperCall("onCreate"),
+        """
+            const-string v0, "$featureId"
+            invoke-static {v0}, $SETTINGS_CLASS->markApplied($STRING)V
+        """.trimIndent(),
+    )
+}
+
+internal fun applySoundCloudDefault(key: String, value: String) {
+    ensureSoundCloudLifecycleHooked()
+    val state = currentState()
+    val appName = state.applicationClass
+        ?: throw PatchException("SoundCloud: application class not resolved")
+    val appOnCreate = resolveApplicationOnCreate(appName)
+    if (appOnCreate.localRegisterCount() < 1) {
+        throw PatchException("SoundCloud: $appName.onCreate lacks a spare local register.")
+    }
+    appOnCreate.addInstructions(
+        appOnCreate.indexAfterSuperCall("onCreate"),
+        """
+            const-string v0, "$key=$value"
+            invoke-static {v0}, $SETTINGS_CLASS->applyPatchDefault($STRING)V
+        """.trimIndent(),
+    )
+}
+
+// ---------------------------------------------------------------- Shared Idempotent Feature Hooks
+
+/** Hooks BaseExoPlayer.<play>(PlaybackItem) once for Audio Studio, Speed/Pitch, Crossfade, SleepTimer & Stats. */
+internal fun ensureExoPlayerPlayHooked() {
+    val state = currentState()
+    if (state.exoPlayHooked) return
+    val method = exactMethod(
+        "${SC_ROOT}exoplayer/BaseExoPlayer;",
+        returnType = "V",
+        parameters = listOf("${SC_ROOT}playback/core/PlaybackItem;"),
+    )
+    method.addInstruction(
+        0,
+        "invoke-static {p0, p1}, $PLAYBACK_SPEED_CLASS->onPlay($OBJECT$OBJECT)V",
+    )
+    state.exoPlayHooked = true
+}
+
+/** Hooks LocalPlayback.<progress>(ProgressChangeEvent) once for Crossfade, ForegroundGuard & Speed reassert. */
+internal fun ensureProgressChangedHooked() {
+    val state = currentState()
+    if (state.progressHooked) return
+    val progressEvent = "${SC_ROOT}playback/core/event/ProgressChangeEvent;"
+    val method = exactMethod(
+        "${SC_ROOT}playback/players/playback/local/LocalPlayback;",
+        returnType = "V",
+        parameters = listOf(progressEvent),
+    )
+    method.addInstructions(
+        0,
+        """
+            move-object/from16 v4, p1
+            iget-wide v0, v4, $progressEvent->b:J
+            iget-wide v2, v4, $progressEvent->c:J
+            invoke-static/range { v0 .. v3 }, $PLAYBACK_SPEED_CLASS->onProgress(JJ)V
+        """.trimIndent(),
+    )
+    state.progressHooked = true
+}
+
+/** Hooks BaseExoPlayer$exoPlayerEventListener$1.onPlayerStateChanged(ZI)V once for local Listening Stats. */
+internal fun ensureExoPlayerStateHooked() {
+    val state = currentState()
+    if (state.exoStateHooked) return
+    val method = exactMethodOrNull(
+        "${SC_ROOT}exoplayer/BaseExoPlayer\$exoPlayerEventListener\$1;",
+        name = "onPlayerStateChanged",
+        returnType = "V",
+        parameters = listOf("Z", "I"),
+    ) ?: return
+    method.addInstruction(
+        0,
+        "invoke-static/range { p1 .. p2 }, $LISTENING_STATS_CLASS->onPlayerState(ZI)V",
+    )
+    state.exoStateHooked = true
+}
+
+/** Hooks Bottom Navigation tabs once (preserving account/system tabs; only hiding optional Home/Feed/Search & applying Start Tab). */
+internal fun ensureNavTabsHooked() {
+    val state = currentState()
+    if (state.navTabsHooked) return
+
+    exactMethod(
+        "${SC_ROOT}listeners/navigation/NavigationTargetsProvider;",
+        name = "a",
+        returnType = "Ljava/util/List;",
+        parameters = emptyList(),
+    ).wrapLastReturnedObject("$NAV_TABS_CLASS->arrangeTabs(Ljava/util/List;)Ljava/util/List;")
+
+    exactMethodOrNull(
+        "${SC_ROOT}ui/main/MainNavigationPresenter;",
+        name = "a",
+        returnType = OBJECT,
+        parameters = listOf(
+            "${SC_ROOT}ui/main/MainActivity;",
+            "Ljava/util/List;",
+            "Lkotlin/coroutines/jvm/internal/ContinuationImpl;",
+        ),
+    )?.apply {
+        val compare = indexOfFirstOrThrow(what = "Intrinsics.areEqual in MainNavigationPresenter") { insn ->
+            insn.opcode == Opcode.INVOKE_STATIC && insn.methodRefOrNull()?.let { ref ->
+                ref.definingClass == "Lkotlin/jvm/internal/Intrinsics;" &&
+                    ref.returnType == "Z" &&
+                    ref.parameterTypes.map(CharSequence::toString) == listOf(OBJECT, OBJECT)
+            } == true
+        }
+        addInstructions(
+            compare,
+            """
+                invoke-static { p3 }, $NAV_TABS_CLASS->arrangeTabs(Ljava/util/List;)Ljava/util/List;
+                move-result-object p3
+            """.trimIndent(),
+        )
+    }
+
+    exactMethod(
+        "${SC_ROOT}ui/main/MainNavigationView;",
+        name = "setupMenuItems",
+        returnType = "V",
+        parameters = listOf("Lcom/google/android/material/navigation/NavigationBarView;"),
+    ).apply {
+        addInstruction(0, "invoke-static { p1 }, $NAV_TABS_CLASS->rememberSelection(Landroid/view/View;)V")
+        insertBeforeLastReturnVoid(
+            """
+                iget-object v0, p0, ${SC_ROOT}ui/main/MainNavigationView;->navigationModel:${SC_ROOT}foundation/navigation/NavigationModel;
+                invoke-static { p1, v0 }, $NAV_TABS_CLASS->hideButtonsAndApplyStartTab(Landroid/view/View;${SC_ROOT}foundation/navigation/NavigationModel;)V
+            """.trimIndent(),
+        )
+    }
+    state.navTabsHooked = true
+}
+
+/** Rewrites ClipboardManager.setPrimaryClip & Intent.createChooser calls across non-extension classes to clean tracking URLs. */
+internal fun ensureClipboardAndShareHooked() {
+    val state = currentState()
+    if (state.clipboardShareHooked) return
+
+    val clipRef = ImmutableMethodReference(
+        RUNTIME_CLASS,
+        "interceptClipboard",
+        listOf("Landroid/content/ClipboardManager;", "Landroid/content/ClipData;"),
+        "V",
+    )
+    var clipCount = 0
+    var shareCount = 0
+
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Landroidx/") || cls.type.startsWith("Landroid/")) {
+            return@classDefForEach
+        }
+        val hasCandidate = cls.methods.any { m ->
+            m.implementation?.instructions?.any { insn ->
+                val ref = insn.methodRefOrNull()
+                (ref?.definingClass == "Landroid/content/ClipboardManager;" && ref.name == "setPrimaryClip") ||
+                    (ref?.definingClass == "Landroid/content/Intent;" && ref.name == "createChooser")
+            } == true
+        }
+        if (!hasCandidate) return@classDefForEach
+
+        val mutableCls = mutableClassDefBy(cls.type)
+        for (method in mutableCls.methods) {
+            val insns = method.implementation?.instructions?.toList() ?: continue
+            for (i in insns.lastIndex downTo 0) {
+                val insn = insns[i]
+                val ref = insn.methodRefOrNull() ?: continue
+                if ((insn.opcode == Opcode.INVOKE_VIRTUAL || insn.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                    ref.definingClass == "Landroid/content/ClipboardManager;" &&
+                    ref.name == "setPrimaryClip" &&
+                    ref.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/ClipData;")
+                ) {
+                    if (method.replaceVirtualWithStatic(i, insn, clipRef)) clipCount++
+                } else if (insn.opcode == Opcode.INVOKE_STATIC &&
+                    ref.definingClass == "Landroid/content/Intent;" &&
+                    ref.name == "createChooser" &&
+                    ref.parameterTypes.firstOrNull()?.toString() == "Landroid/content/Intent;"
+                ) {
+                    val intentReg = (insn as FiveRegisterInstruction).registerC
+                    method.addInstructions(
+                        i,
+                        """
+                            invoke-static/range { v$intentReg .. v$intentReg }, $RUNTIME_CLASS->cleanShareIntent(Landroid/content/Intent;)Landroid/content/Intent;
+                            move-result-object v$intentReg
+                        """.trimIndent(),
+                    )
+                    shareCount++
+                }
+            }
+        }
+    }
+    if (clipCount + shareCount == 0) {
+        throw PatchException("SoundCloud: could not locate clipboard or share chooser call sites for URL cleaning.")
+    }
+    state.clipboardShareHooked = true
+}
+
+/**
+ * Injects the Sleep Timer TrackMenuItem right above AddToPlaylist in TrackBottomSheetDataMapper$from$1$3
+ * and wires click dispatch in TrackBottomSheetFragment's Compose lambda (4-bit register liveness verified).
+ */
+internal fun ensureSleepTimerTrackMenuHooked() {
+    val state = currentState()
+    if (state.sleepMenuHooked) return
+
+    val menuItemType = "${SC_ROOT}features/bottomsheet/track/TrackMenuItem;"
+    val anchorItemType = "${SC_ROOT}features/bottomsheet/track/TrackMenuItem\$AddToPlaylist;"
+
+    val mapper = exactMethod(
+        "${SC_ROOT}features/bottomsheet/track/TrackBottomSheetDataMapper\$from\$1\$3;",
+        name = "a",
+        returnType = OBJECT,
+        parameters = listOf(OBJECT, OBJECT, OBJECT, OBJECT, OBJECT),
+    )
+    val list = mapper.instructions.toList()
+    val anchorIndex = list.withIndex().filter { (_, insn) ->
+        insn.opcode == Opcode.NEW_INSTANCE && insn.typeRefOrNull()?.type == anchorItemType
+    }.map { it.index }.singleOrNull()
+        ?: throw PatchException("SoundCloud track menu anchor item creation changed")
+
+    val freeReg = (list[anchorIndex] as OneRegisterInstruction).registerA
+    var addCallIndex = -1
+    for (i in anchorIndex + 1..minOf(anchorIndex + 12, list.lastIndex)) {
+        val cand = list[i]
+        val ref = cand.methodRefOrNull() ?: continue
+        if (cand.opcode == Opcode.INVOKE_STATIC &&
+            ref.definingClass == KOTLIN_COLLECTIONS &&
+            ref.parameterTypes.map(CharSequence::toString) == listOf(OBJECT, COLLECTION) &&
+            cand is FiveRegisterInstruction &&
+            cand.registerC == freeReg
+        ) {
+            addCallIndex = i
+            break
+        }
+    }
+    if (addCallIndex < 0) throw PatchException("SoundCloud track menu anchor 'add item' call not found")
+    val addCall = list[addCallIndex] as FiveRegisterInstruction
+    val addRef = addCall.methodRefOrNull()!!
+    val listReg = addCall.registerD
+    val moveResult = list.getOrNull(addCallIndex + 1)
+    if (moveResult == null || moveResult.opcode != Opcode.MOVE_RESULT_OBJECT ||
+        (moveResult as OneRegisterInstruction).registerA != listReg
+    ) {
+        throw PatchException("SoundCloud track menu list register changed")
+    }
+    if (listReg > 15 || freeReg > 15) {
+        throw PatchException("SoundCloud track menu registers exceed 4-bit range")
+    }
+
+    val addSmali = "${addRef.definingClass}->${addRef.name}(${addRef.parameterTypes.joinToString("")})${addRef.returnType}"
+    mapper.addInstructionsWithLabels(
+        anchorIndex,
+        """
+            invoke-static {}, $RUNTIME_CLASS->shouldShowSleepTimerItem()Z
+            move-result v$freeReg
+            if-eqz v$freeReg, :zaxor_skip_sleep_item
+            new-instance v$freeReg, $SLEEP_MENU_ITEM_CLASS
+            invoke-direct {v$freeReg}, $SLEEP_MENU_ITEM_CLASS-><init>()V
+            invoke-static {v$freeReg, v$listReg}, $addSmali
+            move-result-object v$listReg
+        """.trimIndent(),
+        ExternalLabel("zaxor_skip_sleep_item", mapper.getInstruction(anchorIndex)),
+    )
+
+    // Wire click handler in TrackBottomSheetFragment menu lambda
+    val hapticType = "Landroidx/compose/ui/hapticfeedback/HapticFeedback;"
+    val fragmentType = "${SC_ROOT}features/bottomsheet/track/TrackBottomSheetFragment;"
+
+    fun castType(insn: Instruction): String? =
+        if (insn.opcode == Opcode.CHECK_CAST) insn.typeRefOrNull()?.type else null
+
+    val matches = mutableListOf<Pair<String, Int>>()
+    classDefForEach { classDef ->
+        for (method in classDef.methods) {
+            if (method.name != "invoke" || method.parameterTypes.isNotEmpty() || method.returnType != OBJECT) continue
+            val insns = method.implementation?.instructions?.toList() ?: continue
+            for (i in 0 until insns.size - 4) {
+                if (castType(insns[i]) == menuItemType &&
+                    insns[i + 1].opcode == Opcode.IGET_OBJECT &&
+                    castType(insns[i + 2]) == hapticType &&
+                    insns[i + 3].opcode == Opcode.IGET_OBJECT &&
+                    castType(insns[i + 4]) == fragmentType
+                ) {
+                    matches.add(classDef.type to i)
+                }
+            }
+        }
+    }
+
+    val (clickClassType, menuCastIndex) = matches.singleOrNull()
+        ?: throw PatchException("SoundCloud track menu click handler not found or ambiguous (${matches.size})")
+
+    val handler = mutableClassDefBy(clickClassType).methods.single {
+        it.name == "invoke" && it.parameterTypes.isEmpty() && it.returnType == OBJECT
+    }
+    val insns = handler.instructions.toList()
+    val fragmentCastIndex = menuCastIndex + 4
+    val itemReg = (insns[menuCastIndex] as OneRegisterInstruction).registerA
+    val hapticReg = (insns[menuCastIndex + 2] as OneRegisterInstruction).registerA
+    val fragmentReg = (insns[fragmentCastIndex] as OneRegisterInstruction).registerA
+    if (itemReg > 15 || fragmentReg > 15) {
+        throw PatchException("SoundCloud menu handler registers exceed 4-bit range")
+    }
+    val impl = handler.implementation ?: throw PatchException("Missing implementation in $clickClassType->invoke()")
+    val scratchReg = findScratchRegister4Bit(
+        instructions = insns,
+        registerCount = impl.registerCount,
+        accessFlags = handler.accessFlags,
+        tryBlocks = impl.tryBlocks,
+        startIndex = fragmentCastIndex + 1,
+        excluded = setOf(itemReg, hapticReg, fragmentReg),
+    ) ?: throw PatchException("No free 4-bit scratch register found in $clickClassType->invoke()")
+
+    val unitField = insns.firstNotNullOfOrNull { insn ->
+        if (insn.opcode == Opcode.SGET_OBJECT) {
+            val ref = insn.fieldRefOrNull()
+            if (ref?.definingClass == "Lkotlin/Unit;" && ref.type == "Lkotlin/Unit;") {
+                "${ref.definingClass}->${ref.name}:${ref.type}"
+            } else null
+        } else null
+    } ?: "Lkotlin/Unit;->a:Lkotlin/Unit;"
+
+    handler.addInstructionsWithLabels(
+        fragmentCastIndex + 1,
+        """
+            instance-of v$scratchReg, v$itemReg, $SLEEP_MENU_ITEM_CLASS
+            if-eqz v$scratchReg, :zaxor_not_sleep_timer
+            invoke-static {}, $RUNTIME_CLASS->openSleepTimer()V
+            invoke-virtual {v$fragmentReg}, Lcom/google/android/material/bottomsheet/BottomSheetDialogFragment;->dismissAllowingStateLoss()V
+            sget-object v$scratchReg, $unitField
+            return-object v$scratchReg
+        """.trimIndent(),
+        ExternalLabel("zaxor_not_sleep_timer", handler.getInstruction(fragmentCastIndex + 1)),
+    )
+    state.sleepMenuHooked = true
+}
+
+internal fun findScratchRegister4Bit(
+    instructions: List<Instruction>,
+    registerCount: Int,
+    accessFlags: Int,
+    tryBlocks: List<TryBlock<*>>,
+    startIndex: Int,
+    excluded: Set<Int>,
+): Int? {
+    val paramRegs = if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1
+    val maxCandidate = minOf(16, registerCount - paramRegs)
+    if (maxCandidate <= 0) return null
+
+    val indexByAddress = HashMap<Int, Int>(instructions.size)
+    val addressByIndex = IntArray(instructions.size)
+    var addr = 0
+    for (i in instructions.indices) {
+        addressByIndex[i] = addr
+        indexByAddress[addr] = i
+        addr += instructions[i].codeUnits
+    }
+
+    val nonFallthrough = setOf(
+        Opcode.RETURN_VOID, Opcode.RETURN, Opcode.RETURN_WIDE, Opcode.RETURN_OBJECT,
+        Opcode.THROW, Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32,
+    )
+    val oneRegWrite = setOf(
+        Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST, Opcode.CONST_HIGH16,
+        Opcode.CONST_WIDE_16, Opcode.CONST_WIDE_32, Opcode.CONST_WIDE, Opcode.CONST_WIDE_HIGH16,
+        Opcode.CONST_STRING, Opcode.CONST_STRING_JUMBO, Opcode.CONST_CLASS, Opcode.NEW_INSTANCE,
+        Opcode.MOVE_RESULT, Opcode.MOVE_RESULT_WIDE, Opcode.MOVE_RESULT_OBJECT, Opcode.MOVE_EXCEPTION,
+        Opcode.SGET, Opcode.SGET_WIDE, Opcode.SGET_OBJECT, Opcode.SGET_BOOLEAN, Opcode.SGET_BYTE,
+        Opcode.SGET_CHAR, Opcode.SGET_SHORT,
+    )
+    val twoRegWrite = setOf(
+        Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16,
+        Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16, Opcode.MOVE_WIDE_16,
+        Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16,
+        Opcode.IGET, Opcode.IGET_WIDE, Opcode.IGET_OBJECT, Opcode.IGET_BOOLEAN, Opcode.IGET_BYTE,
+        Opcode.IGET_CHAR, Opcode.IGET_SHORT, Opcode.INSTANCE_OF, Opcode.ARRAY_LENGTH, Opcode.NEW_ARRAY,
+    )
+
+    fun isWide(op: Opcode) =
+        op.name.contains("_WIDE") || op == Opcode.CMP_LONG || op == Opcode.CMPG_DOUBLE || op == Opcode.CMPL_DOUBLE
+
+    fun addReg(set: MutableSet<Int>, r: Int, wide: Boolean) {
+        set.add(r)
+        if (wide) set.add(r + 1)
+    }
+
+    fun reads(insn: Instruction, target: Int): Boolean {
+        val read = HashSet<Int>()
+        val wide = isWide(insn.opcode)
+        when (insn) {
+            is FiveRegisterInstruction -> {
+                if (insn.registerCount >= 1) read.add(insn.registerC)
+                if (insn.registerCount >= 2) read.add(insn.registerD)
+                if (insn.registerCount >= 3) read.add(insn.registerE)
+                if (insn.registerCount >= 4) read.add(insn.registerF)
+                if (insn.registerCount >= 5) read.add(insn.registerG)
+            }
+            is RegisterRangeInstruction -> {
+                for (r in insn.startRegister until insn.startRegister + insn.registerCount) read.add(r)
+            }
+            is ThreeRegisterInstruction -> {
+                if (insn.opcode.name.startsWith("APUT")) addReg(read, insn.registerA, wide)
+                addReg(read, insn.registerB, wide)
+                addReg(read, insn.registerC, wide)
+            }
+            is TwoRegisterInstruction -> {
+                if (insn.opcode !in twoRegWrite) addReg(read, insn.registerA, wide)
+                addReg(read, insn.registerB, wide)
+            }
+            is OneRegisterInstruction -> {
+                if (insn.opcode !in oneRegWrite) addReg(read, insn.registerA, wide)
+            }
+        }
+        return target in read
+    }
+
+    fun writes(insn: Instruction, target: Int): Boolean {
+        val wide = isWide(insn.opcode)
+        val written = when {
+            insn is OneRegisterInstruction && insn.opcode in oneRegWrite -> insn.registerA
+            insn is TwoRegisterInstruction && insn.opcode in twoRegWrite -> insn.registerA
+            else -> return false
+        }
+        return target == written || (wide && target == written + 1)
+    }
+
+    fun successors(idx: Int): List<Int> {
+        val insn = instructions[idx]
+        val out = ArrayList<Int>(4)
+        if (insn.opcode !in nonFallthrough && idx + 1 < instructions.size) out.add(idx + 1)
+        val curAddr = addressByIndex[idx]
+        if (insn is OffsetInstruction) {
+            val tIdx = indexByAddress[curAddr + insn.codeOffset]
+            if (tIdx != null) {
+                if (insn.opcode == Opcode.PACKED_SWITCH || insn.opcode == Opcode.SPARSE_SWITCH) {
+                    (instructions[tIdx] as? SwitchPayload)?.switchElements?.forEach { elem ->
+                        indexByAddress[curAddr + elem.offset]?.let(out::add)
+                    }
+                } else {
+                    out.add(tIdx)
+                }
+            }
+        }
+        for (tb in tryBlocks) {
+            if (curAddr >= tb.startCodeAddress && curAddr < tb.startCodeAddress + tb.codeUnitCount) {
+                for (eh in tb.exceptionHandlers) indexByAddress[eh.handlerCodeAddress]?.let(out::add)
+            }
+        }
+        return out
+    }
+
+    for (candidate in (maxCandidate - 1) downTo 0) {
+        if (candidate in excluded) continue
+        val visited = BooleanArray(instructions.size)
+        val stack = ArrayDeque<Int>()
+        stack.addLast(startIndex)
+        var safe = true
+        while (stack.isNotEmpty()) {
+            val idx = stack.removeLast()
+            if (visited[idx]) continue
+            visited[idx] = true
+            val insn = instructions[idx]
+            if (reads(insn, candidate)) {
+                safe = false
+                break
+            }
+            if (writes(insn, candidate)) continue
+            for (next in successors(idx)) {
+                if (!visited[next]) stack.addLast(next)
+            }
+        }
+        if (safe) return candidate
+    }
+    return null
+}
+
+internal fun isInterfaceType(descriptor: String): Boolean =
+    classDefByOrNull(descriptor)?.let { AccessFlags.INTERFACE.isSet(it.accessFlags) } == true
