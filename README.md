@@ -1,16 +1,12 @@
 # KazeXor Patches
 
-> **[🇻🇳 Tiếng Việt](#-tiếng-việt)** · **[🇬🇧 English](#-english)** · **[📦 Danh sách đầy đủ 114 bản vá (`PATCHES.md`)](PATCHES.md)**
+[Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá cộng đồng đa ứng dụng dành cho Android tương thích với **Morphe** — nổi bật với **Zalo (`com.zing.zalo` `26.12.01` ARM64 — 57 bản vá)** và **Locket Widget (`com.locket.Locket` `1.247.3` / `1.247.1` — 57 bản vá)**.
+Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **Zalo (`26.12.01`)** và **Locket Widget (`1.247.3` / `1.247.1`)** với menu cài đặt tích hợp trực tiếp trong ứng dụng.
 
-<p>
-  <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
-    <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
-  </a>
-</p>
-
-## Ứng Dụng & Bản Vá Hỗ Trợ / Supported Apps & Patches
+<a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
+  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
+</a>
 
 <!-- PATCHES_START -->
 > **[v1.0.2](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.0.2)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**114 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
@@ -23,142 +19,139 @@ Bộ bản vá cộng đồng đa ứng dụng dành cho Android tương thích 
 
 ---
 
-## 🇻🇳 Tiếng Việt
+<a id="vi"></a>
 
-**KazeXor Patches** là kho bản vá đa ứng dụng (`multi-app`) mã nguồn mở dành cho **Morphe**. Cả **Zalo** và **Locket Widget** đều được tích hợp sẵn **menu Cài đặt trực tiếp bên trong ứng dụng** — hầu hết tính năng bảo mật, chặn quảng cáo, tải media, mở khóa Gold và nâng cấp hiệu năng đều hoạt động ngay sau khi vá và có thể bật/tắt trực tiếp mà không cần vá lại APK.
+## Tiếng Việt
 
-### Cài Đặt Nhanh (Morphe Manager)
+**KazeXor Patches** tập trung vào trải nghiệm sử dụng sạch, bảo mật quyền riêng tư và tối ưu hiệu năng cho các ứng dụng Android trên nền tảng **Morphe**. Cả **Zalo** và **Locket Widget** đều đi kèm màn hình cài đặt riêng ngay trong ứng dụng, cho phép bật/tắt phần lớn tính năng trực tiếp mà không cần vá lại tệp cài đặt.
 
-1. Bấm nút **Add to Morphe** ở đầu trang, **hoặc** mở **Morphe Manager → Sources (Nguồn bản vá) → `+`** và dán đường dẫn repo:
+### Cài đặt qua Morphe Manager
+
+1. Nhấn nút **Add to Morphe** ở đầu trang, hoặc vào **Morphe Manager → Sources → `+`** và thêm thủ công:
    ```text
    https://github.com/K4Z3X0R/kazexor-patches
    ```
-2. Tải đúng file APK/APKM gốc từ Google Play / APKMirror rồi tiến hành vá trong Morphe Manager.
+2. Sử dụng đúng tệp cài đặt gốc (Google Play / APKMirror) theo bảng dưới đây rồi tiến hành vá:
 
-> **Phiên bản APK gốc khuyến nghị:**
-> - **Zalo:** Bản chính thức Google Play / APKMirror `com.zing.zalo` **`26.12.01`** (`261201901`, gói tách `arm64-v8a` `.apks`/`.apkm`).
-> - **Locket Widget:** Bản chính thức Google Play / APKMirror `com.locket.Locket` **`1.247.3`** (`636`, gói phổ quát `.apkm`, hỗ trợ thêm `1.247.1`).
+| Ứng dụng | Package | Phiên bản khuyến nghị | Định dạng gói |
+| :--- | :--- | :--- | :--- |
+| **Zalo** | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
+| **Locket Widget** | `com.locket.Locket` | `1.247.3` (`636`), hỗ trợ thêm `1.247.1` | Universal `.apkm` |
 
-### Tính Năng Nổi Bật — Locket Widget (57 Bản Vá)
+### Locket Widget (57 bản vá)
 
-- **Cài đặt song ngữ trực tiếp (`Cài đặt Zaxor Locket` — Tiếng Việt / English / Tự động):** Giao diện bottom sheet đồng bộ phong cách Locket, chuyển ngôn ngữ tức thì không cần khởi động lại, tìm kiếm song ngữ không dấu, công tắc tạm dừng tổng (`Master Pause`), **Trình khám phá Firebase Remote Config**, **Tra cứu trang cá nhân / người nổi tiếng (`locket.cam`)**, và xuất nhật ký chẩn đoán.
-- **Mở khóa Gold, Giao diện & Hiệu năng:** Mở khóa **Locket Gold**, viền avatar Gold & huy hiệu Gold hiển thị riêng tư, **Thư viện FlashList tốc độ cao** (tái sử dụng lưới Lịch sử 120Hz siêu mượt), làm mờ nền kính (`Frosted blur`), tắt rung phản hồi (`Haptics`), ẩn banner nâng cấp & mời bạn bè, tùy chọn đổi **Tên ứng dụng tùy chỉnh**.
-- **Camera & Media:**
-  - **Sửa lỗi nhãn Thời tiết & Vị trí (`Fix Weather & Location overlays`):** Khôi phục nhãn Thời tiết thời gian thực (tự động chuyển dự phòng MET Norway / wttr.in / Open-Meteo) và tìm kiếm Địa điểm OSM vốn bị Play Integrity / Firebase App Check chặn trên bản APK ký lại.
-  - **Chất lượng ảnh/video cao:** Ảnh 1440px+ chất lượng 92%, video 1080p kéo dài thời lượng, tải video trực tiếp từ thư viện máy, **Xem trước thư viện ảnh ngay trên màn hình camera chính**, **Xoay hướng camera**, **Tăng sáng màn hình chụp đêm** (nút mặt trời 1 chạm trong ngăn kéo camera).
-  - **Nút bật/tắt micro trực tiếp** (trong ngăn kéo camera + tự cấp quyền `RECORD_AUDIO`), **8 mẫu chú thích trang trí có sẵn** + **Mở khóa toàn bộ nhãn chú thích 24/7**, chú thích không giới hạn độ dài.
-  - Lưới bố cục camera, zoom bằng phím âm lượng & hẹn giờ chụp, tùy chỉnh các mốc chạm zoom, tắt tiếng màn trập, mặc định camera sau, chụp nhanh hơn, chống lật gương camera trước, giữ nguyên chất lượng video vuông không nén lại, tối ưu dựng hình camera, chống bấm đúp màn trập, xóa watermark khi chia sẻ, lưu & chia sẻ mọi khoảnh khắc.
-- **Bảng tin, Lịch sử & Quyền riêng tư:**
-  - **Tăng tốc Lịch sử & Kho lưu trữ mượt như iOS (`iOS-smooth History & archive boost`):** Mở rộng kho lưu trữ cục bộ 5.000 ảnh / 90 ngày, tăng gấp 3 lần cỡ trang History V4, cache hồ sơ bạn bè 7 ngày cho danh sách 100+ bạn, tải CDN OkHttp song song 24 luồng, tăng bộ nhớ đệm đĩa Glide lên 768 MiB và ngắt nhanh (`fast-fail <0.1ms`) các vòng lặp Play Integrity / App Check tránh khựng 600–900ms.
-  - **Chống thu hồi tin nhắn (`Anti-unsend`):** Lưu bền vững tin nhắn DM/Nhóm bị đối phương thu hồi.
-  - **Thu hồi & Xóa mở rộng:** Thu hồi tin nhắn trong Nhóm, bỏ giới hạn 24 giờ và cho phép xóa mục trong Lịch sử.
-  - **Chế độ ẩn danh (`Ghost Mode`)** cho Locket & Chat (kèm nút con mắt tự đánh dấu đã xem/đã đọc thủ công), **Hiển thị username trong danh sách bạn bè**, **Ẩn gợi ý kết bạn & tooltip QR/username phiền phức**, **Ẩn banner Rollcall**.
-  - Hiển thị mốc thời gian chính xác, tùy chỉnh emoji cảm xúc nhanh, sửa lỗi thả cảm xúc trong Lịch sử, mở khóa thẻ Catch Up, mở khóa mã QR hồ sơ 3D & trình quét, nhấn giữ sao chép chú thích, xem & lưu avatar độ phân giải gốc, ẩn thông báo chụp/quay màn hình, xuất dữ liệu tài khoản & sao chép liên kết, chặn quảng cáo và tắt toàn bộ tracking/analytics.
-- **Mạng, Widget & Chẩn đoán:** Tự giả mạo chứng chỉ ký Firebase (`X-Android-Cert`), **Giữ màn hình luôn sáng** (`FLAG_KEEP_SCREEN_ON`), tùy chỉnh chu kỳ làm mới Widget & mở ẩn danh, tắt thông báo chuỗi Streak/nhắc nhở, bỏ qua ép cập nhật, tùy chọn **Bỏ qua SSL pinning**, và tùy chọn **Gỡ lỗi dung lượng tải lên**.
+#### Cài đặt & Chẩn đoán
+- **Cài đặt song ngữ (`Cài đặt Zaxor Locket`):** Giao diện bottom sheet theo phong cách Locket, chuyển đổi Tiếng Việt / English / Tự động tức thì, tìm kiếm không dấu, công tắc tạm dừng tổng (`Master Pause`), **Firebase Remote Config Explorer**, tra cứu trang công khai (`locket.cam`) và xuất nhật ký lỗi.
+- **Mạng & Tiện ích:** Tự giả mạo chứng chỉ ký Firebase (`X-Android-Cert`), giữ màn hình sáng (`FLAG_KEEP_SCREEN_ON`), tùy chỉnh chu kỳ làm mới Widget & mở ẩn danh, tắt nhắc nhở chuỗi Streak, bỏ qua yêu cầu cập nhật bắt buộc, tùy chọn bỏ qua SSL pinning và gỡ lỗi dung lượng tải lên.
 
-### Tính Năng Nổi Bật — Zalo (57 Bản Vá)
+#### Gold, Giao diện & Hiệu năng
+- Mở khóa **Locket Gold**, viền avatar Gold và huy hiệu Gold hiển thị cục bộ.
+- **Tăng tốc Lịch sử mượt như iOS (`iOS-smooth History & archive boost`):** Lưu cục bộ 5.000 ảnh / 90 ngày, tăng gấp 3 lần cỡ trang History V4, cache hồ sơ bạn bè 7 ngày (cho danh sách trên 100 bạn), tải CDN OkHttp song song 24 luồng, tăng Glide disk cache lên 768 MiB và ngắt nhanh (`<0.1ms`) token App Check để loại bỏ độ trễ 600–900ms.
+- **Thư viện FlashList 120Hz**, làm mờ nền kính (`Frosted blur`), tắt rung phản hồi, ẩn lời nhắc nâng cấp / mời bạn bè và tùy chọn đổi tên ứng dụng.
+
+#### Camera & Media
+- **Khôi phục nhãn Thời tiết & Vị trí:** Thay thế lời gọi bị Play Integrity / App Check chặn bằng nguồn Thời tiết dự phòng (MET Norway / wttr.in / Open-Meteo) và tìm kiếm địa điểm OpenStreetMap.
+- **Chất lượng & Tác vụ nhanh:** Ảnh 1440px+ (92%), video 1080p kéo dài thời lượng, tải video từ thư viện, xem trước thư viện ảnh trên màn hình camera chính, xoay hướng camera, nút tăng sáng chụp đêm 1 chạm, nút bật/tắt micro trực tiếp (tự cấp quyền `RECORD_AUDIO`), giữ nguyên chất lượng video vuông không nén lại.
+- **Chú thích & Tiện ích chụp:** Thêm 8 mẫu chú thích trang trí, mở khóa toàn bộ nhãn chú thích 24/7, bỏ giới hạn độ dài chú thích, lưới bố cục camera, zoom bằng phím âm lượng & hẹn giờ, tùy chỉnh mốc chạm zoom, tắt tiếng màn trập, mặc định camera sau, chụp nhanh, chống lật gương camera trước, tối ưu dựng hình camera, chống bấm đúp màn trập, xóa watermark khi chia sẻ và lưu mọi khoảnh khắc.
+
+#### Bảng tin, Lịch sử & Quyền riêng tư
+- **Chống thu hồi (`Anti-unsend`):** Lưu giữ bền vững tin nhắn DM và Nhóm khi đối phương thu hồi.
+- **Thu hồi & Xóa mở rộng:** Hỗ trợ thu hồi trong Nhóm, bỏ giới hạn 24 giờ và cho phép xóa mục trong Lịch sử.
+- **Chế độ ẩn danh (`Ghost Mode`):** Ẩn trạng thái đã xem Locket và đã đọc Chat kèm nút đánh dấu thủ công.
+- **Khác:** Hiển thị username trong danh sách bạn bè, ẩn gợi ý kết bạn / tooltip QR & username / banner Rollcall, mốc thời gian chính xác, tùy chỉnh emoji cảm xúc nhanh, sửa lỗi cảm xúc trong Lịch sử, mở khóa Catch Up, mở khóa mã QR 3D & trình quét, nhấn giữ sao chép chú thích, xem & lưu avatar độ phân giải gốc, ẩn cảnh báo chụp/quay màn hình, xuất dữ liệu tài khoản & sao chép liên kết, chặn quảng cáo và tắt toàn bộ tracking/analytics.
+
+### Zalo (57 bản vá)
 
 #### Quyền riêng tư & Chống thu hồi
-- **Giữ tin nhắn đã thu hồi** *(bật sẵn mặc định)* — giữ lại tin nhắn và hình ảnh bị thu hồi kèm **nhãn đỏ nổi bật (`Đã thu hồi` / `Recalled`)** ngay trong bong bóng chat và chân ảnh/video.
-- **Khóa cuộc trò chuyện chỉ đọc (`Read-only chats`)** *(bật/tắt trực tiếp)* — nhấn giữ bất kỳ đoạn chat nào để khóa chỉ đọc, chống lỡ tay gửi tin nhắn, thả cảm xúc, bắn tim nhanh hay bấm gọi nhầm.
-- **Ẩn trạng thái xem Nhật ký / Khoảnh khắc (`Hide story views`)** *(bật sẵn)* — xem Story ẩn danh hoàn toàn, chặn gói socket báo đã xem (`1343`/`1356`).
-- **Ẩn đang soạn tin (`Hide text typing`)** — hook thống nhất `SendTypingUseCase` cho cả chat 1-1 và nhóm trên `26.12.01`.
-- **Ẩn trạng thái Đã xem (`Read receipts`)** kèm nút **Đánh dấu đã đọc** ngay trên thanh công cụ chat và ngay từ thanh thông báo.
-- **Ẩn trạng thái Đã nhận (`Delivery receipts`)** & **Xem trạng thái trực tuyến ẩn danh**.
-- **Vượt bảo vệ cuộc trò chuyện (`Bypass conversation protection`)** — mở khóa chụp màn hình, quay màn hình, sao chép, chuyển tiếp và lưu media trong các đoạn chat bị hạn chế.
-- **Tắt đo đạc từ xa & Ad ID (`Disable telemetry`)** — gỡ quyền `AD_ID`, chặn Crashlytics, bật giới hạn theo dõi Adtima LAT và loại bỏ mạng quảng cáo AdMob/DFP/IMA.
+- **Giữ tin nhắn đã thu hồi** *(bật mặc định):* Giữ lại tin nhắn và hình ảnh bị thu hồi kèm nhãn đỏ (`Đã thu hồi` / `Recalled`) trên bong bóng chat và chân media.
+- **Khóa cuộc trò chuyện chỉ đọc (`Read-only chats`):** Nhấn giữ cuộc trò chuyện để khóa chế độ chỉ đọc, tránh gửi nhầm tin nhắn, cảm xúc hoặc gọi nhầm.
+- **Ẩn trạng thái hoạt động:** Ẩn lượt xem Story (chặn gói socket `1343`/`1356`), ẩn đang soạn tin (`SendTypingUseCase` 1-1 & nhóm), ẩn Đã xem (kèm nút đánh dấu đã đọc trong chat và trên thông báo), ẩn Đã nhận và xem trạng thái trực tuyến ẩn danh.
+- **Vượt bảo vệ & Chặn theo dõi:** Cho phép chụp/quay màn hình, sao chép, chuyển tiếp và lưu media trong đoạn chat được bảo vệ; gỡ quyền `AD_ID`, chặn Crashlytics, bật Adtima LAT và loại bỏ AdMob/DFP/IMA.
 
-#### Chặn quảng cáo & Giao diện tinh gọn
-- **Chặn toàn diện quảng cáo:** Ẩn quảng cáo Nhật ký, quảng cáo trong Tin nhắn, quảng cáo Zalo Video, bài tài trợ & quảng cáo ngoại tuyến *(Stories, Cộng đồng, Adtima offline — bật sẵn mặc định)*.
-- **Ẩn zStyle & zBusiness** *(bật/tắt được)* — ẩn hộp thoại zStyle và dọn banner quảng cáo zBusiness/zStyle trong mục Cá nhân.
-- **Lọc thông báo khuyến mãi** & tùy chọn **Bật thông báo người lạ**.
-- **Ẩn tài khoản OA trong Tin nhắn** (ẩn + tự tắt tiếng Official Accounts), **Ẩn Hộp Media**, **Ẩn Hộp Kinh doanh**, **Tắt tiếng thông báo `@All`**.
-- **Tùy biến thanh điều hướng** (ẩn tab Khám phá / Danh bạ / Nhật ký & sắp xếp lại thứ tự), **Lưới danh bạ gần đây trong Tìm kiếm** *(lưới 5×2 cho 10 liên hệ gần nhất)*, **Thanh điều hướng kính lỏng (`Liquid glass`)** và **Menu cuộc trò chuyện dạng kính**.
-- **Viền sao chổi avatar chat** *(hiệu ứng viền động 5 màu tùy chỉnh)*, **Chủ đề tối AMOLED đen tuyền**, **Đổi màu nhấn (`Accent color`)**, **Đổi biểu tượng ứng dụng**, **Phông chữ tùy chỉnh**, **Âm thanh tùy chỉnh**.
+#### Chặn quảng cáo & Giao diện
+- **Chặn quảng cáo toàn diện** *(bật mặc định):* Ẩn quảng cáo Nhật ký, Tin nhắn, Zalo Video, bài tài trợ và quảng cáo ngoại tuyến (Stories, Cộng đồng, Adtima).
+- **Dọn gọn Tin nhắn & Thông báo:** Ẩn zStyle & zBusiness, ẩn + tự tắt tiếng tài khoản OA, ẩn Hộp Media, ẩn Hộp Kinh doanh, tắt tiếng thông báo `@All`, lọc thông báo khuyến mãi và tùy chọn bật thông báo người lạ.
+- **Tùy biến giao diện:** Ẩn và sắp xếp lại thanh điều hướng, lưới danh bạ gần đây 5×2 trong Tìm kiếm, thanh điều hướng kính lỏng (`Liquid glass`), menu cuộc trò chuyện dạng kính, viền sao chổi avatar động 5 màu, chủ đề tối AMOLED đen tuyền, đổi màu nhấn, biểu tượng, phông chữ và âm thanh.
 
 #### Media, Sao lưu, Nhắn tin & Cuộc gọi
-- **Lưu mọi định dạng Media:** Tải ảnh đại diện/ảnh bìa, Story, Zalo Video (MP4 + ghép luồng HLS), video Nhật ký và ảnh bài viết (tự động chuyển đổi JPEG XL → JPEG tương thích mọi máy).
-- **Ép chất lượng video gửi đi cao nhất** *(bật/tắt được)* — nâng chuẩn nén video gửi đi lên 1080p, 8 Mbps, 60 fps (`high` profile).
-- **Gửi ảnh chất lượng gốc** & **Giữ quyền truy cập media hết hạn**.
-- **Bộ sao lưu Google Drive hoàn chỉnh:** **Sao lưu Drive qua microG** *(mở khóa luôn sao lưu ảnh lên Google Drive)*, **Gỡ giới hạn tuổi sao lưu media**, **Bỏ qua quyền Danh bạ khi dùng Drive**, và **Tùy chỉnh chu kỳ tự động sao lưu** *(1h / 3h / 6h / 12h / 24h)*.
-- **Ghi âm & Ghi hình cuộc gọi:** Hỗ trợ cả cuộc gọi 1-1 (âm thanh + video gốc) và gọi nhóm (Java WebRTC âm thanh + video) kèm tùy chọn tự ghi & tự gửi.
-- **Ẩn thông báo kết thúc cuộc gọi** & tùy chọn **Sửa âm lượng gọi video**.
-- **Định dạng văn bản phong phú** (thanh công cụ `Aa`), **Bộ chọn cảm xúc chat**, **Tin nhắn nhanh không giới hạn** (lưu DB cục bộ), **Tùy chỉnh số dòng khung nhập tin**, **Bong bóng chat (`Chat heads`) thay cho Android Bubbles**, **Mở liên kết bằng trình duyệt ngoài**.
-- **Sao lưu & Khôi phục Cài đặt an toàn (`Settings Backup`):** Xuất/nhập cấu hình JSON tiện lợi qua SAF, tự động lọc bỏ toàn bộ key riêng tư gắn ID tài khoản/đoạn chat và bảo vệ vòng đời Android Fragment.
-- Tùy chọn **Kho lưu tệp chat (`ZVault`)**, **Thời gian ân hạn khóa mật khẩu**, **Nhân bản gói (`Clone package`)**, và **Đổi ứng dụng chọn ảnh (`Photos picker`)**.
-- **Sửa chữ ký thư viện native** (`arm64-v8a` `libnative_utils.so`) & **Nhật ký lỗi (`Bug log`)** *(truy vết patch gây crash, chia sẻ log 1 chạm, và cổng gửi phản hồi 1 chạm tùy chọn qua [`feedback-worker/`](feedback-worker/DEPLOY.md) với 5 lớp chống spam → GitHub Issues + Telegram)*.
+- **Media chất lượng cao:** Tải ảnh đại diện/ảnh bìa, Story, Zalo Video (MP4 + ghép HLS), video Nhật ký và ảnh bài viết (tự chuyển JPEG XL → JPEG); gửi ảnh gốc, ép video gửi đi lên 1080p 8 Mbps 60 fps và giữ quyền truy cập media hết hạn.
+- **Sao lưu Google Drive đầy đủ:** Hỗ trợ sao lưu Drive qua microG (bao gồm sao lưu ảnh), gỡ giới hạn tuổi media, bỏ qua quyền Danh bạ khi dùng Drive và tùy chỉnh chu kỳ tự sao lưu (`1h` / `3h` / `6h` / `12h` / `24h`).
+- **Cuộc gọi & Nhắn tin:** Ghi âm và ghi hình cuộc gọi 1-1 (native) & nhóm (WebRTC) kèm tùy chọn tự ghi/tự gửi, ẩn thông báo kết thúc cuộc gọi, tùy chọn sửa âm lượng gọi video, định dạng văn bản `Aa`, bộ chọn cảm xúc, tin nhắn nhanh không giới hạn, tùy chỉnh số dòng khung nhập tin, bong bóng chat (`Chat heads`) và mở liên kết bằng trình duyệt ngoài.
+- **Tiện ích hệ thống & Gỡ lỗi:** Sao lưu/khôi phục cài đặt JSON qua SAF (lọc bỏ toàn bộ khóa riêng tư theo tài khoản/đoạn chat và bảo vệ vòng đời `Fragment`), kho tệp chat `ZVault`, thời gian ân hạn mật khẩu, nhân bản gói, đổi trình chọn ảnh, sửa chữ ký `libnative_utils.so` (`arm64-v8a`) và nhật ký lỗi kèm cổng phản hồi 1 chạm tùy chọn ([`feedback-worker/`](feedback-worker/DEPLOY.md)).
 
-### Tự Biên Dịch Tại Máy (`Building Locally`)
+### Tự biên dịch từ mã nguồn
 
 ```bash
 ./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test
 ```
 
-Gói `.mpp` sau khi biên dịch nằm tại `patches/build/libs/patches-*.mpp`.
+Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
 
-### Giấy Phép & Ghi Nhận Nguồn Mở
+### Giấy phép & Ghi nhận
 
-**KazeXor Patches** được phát hành theo giấy phép [GNU General Public License v3.0](LICENSE). Xem tệp [NOTICE](NOTICE) để biết đầy đủ thông tin tuân thủ điều khoản 7c của Morphe và danh sách các dự án cộng đồng đóng góp.
+Dự án được phát hành theo giấy phép [GNU General Public License v3.0](LICENSE). Xem tệp [NOTICE](NOTICE) để biết chi tiết điều khoản 7c của Morphe và ghi nhận các dự án nguồn mở đóng góp.
 
 ---
 
-## 🇬🇧 English
+<a id="en"></a>
 
-**KazeXor Patches** is an open-source multi-app patch suite for Android compatible with **Morphe** — featuring **Zalo (`com.zing.zalo` `26.12.01` ARM64 — 57 patches)** and **Locket Widget (`com.locket.Locket` `1.247.3` / `1.247.1` — 57 patches)**.
+## English
 
-Both apps ship with integrated in-app settings menus — most privacy, ad-blocking, media-saving, Gold/feature unlocks, and performance upgrades work immediately out of the box and can be toggled live without re-patching.
+**KazeXor Patches** is an open-source multi-app Android patch suite compatible with **Morphe**, currently covering **Zalo (`26.12.01`)** and **Locket Widget (`1.247.3` / `1.247.1`)**. Both apps include dedicated in-app settings menus so most privacy, ad-blocking, media, and performance features can be toggled live without re-patching.
 
-### Quick Install (Morphe Manager)
+### Installation (Morphe Manager)
 
-Click the **Add to Morphe** button at the top of this page, or manually add this repository URL in **Morphe Manager → Sources → `+`**:
+Click **Add to Morphe** at the top of this page, or add the repository manually in **Morphe Manager → Sources → `+`**:
 
 ```text
 https://github.com/K4Z3X0R/kazexor-patches
 ```
 
-> **Target APKs:**
-> - **Zalo:** Official Google Play / APKMirror `com.zing.zalo` **`26.12.01`** (`261201901`, `arm64-v8a` split `.apks`/`.apkm`).
-> - **Locket Widget:** Official Google Play / APKMirror `com.locket.Locket` **`1.247.3`** (`636`, universal `.apkm`; also supports `1.247.1`).
+| App | Package | Recommended Version | Bundle Format |
+| :--- | :--- | :--- | :--- |
+| **Zalo** | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
+| **Locket Widget** | `com.locket.Locket` | `1.247.3` (`636`); also supports `1.247.1` | Universal `.apkm` |
 
-### Highlights — Locket Widget (57 Patches)
+### Locket Widget (57 Patches)
 
-- **Bilingual Settings (`Cài đặt Zaxor Locket` — Vietnamese / English / Auto)** — Locket-styled bottom sheet with instant live language switching, diacritic-insensitive bilingual search, master Pause switch, **Firebase Remote Config Explorer**, **Public Profile / Celebrity Lookup (`locket.cam`)**, and diagnostic log export.
-- **Gold, UI & Performance** — Unlock Gold, Gold avatar ring & self-only Gold badge, **FlashList fast gallery** (120Hz History grid recycler), Frosted background blur, Disable haptic feedback, Hide upgrade & invite prompts, opt-in **Custom app name**.
-- **Camera & Media** — **Fix Weather & Location overlays** (restores live Weather via MET Norway / wttr.in / Open-Meteo failover & OSM Location search broken by Play Integrity / App Check on re-signed APKs), High-quality media (1440px+ 92% photos, 1080p extended video), Upload videos from camera roll, **Camera roll home preview**, **Camera orientation rotation**, **Camera brightness boost** (1-tap night selfie fill-light sun icon in viewfinder drawer), **Microphone toggle** (live viewfinder drawer button + auto `RECORD_AUDIO` permission), **Extra caption presets** (8 decorative gradient/emoji cards) + **Unlock all caption overlays 24/7**, Unlimited captions, Camera grid overlay, Volume zoom & self-timer, Extended zoom tap stops, Force-silent shutter, Default back camera, Faster camera shutter, Unmirror front camera, Lossless square video passthrough, Smooth camera UI render, Prevent double shutter firing, Remove share watermarks, Save & share any moment.
-- **Feed, History & Privacy** — **iOS-smooth History & archive boost** (5,000-photo 90-day local archive, 3× larger History V4 pagination, 7-day friend profile cache for 100+ friends, 24× parallel OkHttp CDN downloads, 768 MiB Glide disk cache & `<0.1ms` App Check token fast-fail eliminating 600–900ms stalls), **Anti-unsend** (persistent retracted DM/Group message keeper), Unsend & delete (Group Chat unsend + no 24h limit + History delete), Ghost mode for Lockets & Chat (with manual mark-viewed/read icons), **Show usernames in friend lists**, **Hide History friend suggestions & nagging QR/username tooltips**, **Hide Rollcall banners**, Exact timestamps, Custom quick reactions, Fix reactions in History, Unlock Catch Up deck, Unlock 3D QR profile & scanner, Long-press copy captions, Full-res avatar viewer & save, Screenshot & recording privacy, Account export & copy link, Remove ads, Disable tracking & analytics.
-- **Network, Widgets & Diagnostics** — Self-contained **Spoof Firebase signing certificate** (`X-Android-Cert`), **Keep screen awake** (live `FLAG_KEEP_SCREEN_ON`), Widget refresh control (custom interval & stealth open), Streak & nudge silencer, Bypass forced updates, opt-in **Bypass SSL pinning**, and opt-in **Upload size debug**.
+#### Settings & Diagnostics
+- **Bilingual Settings (`Cài đặt Zaxor Locket`):** Locket-styled bottom sheet with live Vietnamese / English / Auto switching, diacritic-insensitive search, master Pause switch, **Firebase Remote Config Explorer**, public profile lookup (`locket.cam`), and diagnostic log export.
+- **Network & Utilities:** Self-contained Firebase signing certificate spoofing (`X-Android-Cert`), keep screen awake (`FLAG_KEEP_SCREEN_ON`), widget refresh interval & stealth open, streak/nudge silencer, bypass forced updates, opt-in SSL pinning bypass, and opt-in upload size debug.
 
-### Highlights — Zalo (57 Patches)
+#### Gold, UI & Performance
+- Unlock **Locket Gold**, Gold avatar ring, and local Gold badge.
+- **iOS-smooth History & archive boost:** 5,000-photo 90-day local archive, 3× larger History V4 pagination, 7-day friend profile cache (100+ friends), 24× parallel OkHttp CDN downloads, 768 MiB Glide disk cache, and `<0.1ms` App Check token fast-fail eliminating 600–900ms stalls.
+- **120Hz FlashList fast gallery**, frosted background blur, disable haptics, hide upgrade & invite prompts, and opt-in custom launcher app name.
+
+#### Camera & Media
+- **Fix Weather & Location overlays:** Restores live Weather (MET Norway / wttr.in / Open-Meteo failover) and OpenStreetMap Location search broken by Play Integrity / App Check on re-signed APKs.
+- **Quality & Capture:** 1440px+ 92% photos, 1080p extended video, upload videos from camera roll, camera roll home preview, camera orientation rotation, 1-tap night brightness boost, live microphone toggle (with auto `RECORD_AUDIO` permission), and lossless square video passthrough.
+- **Captions & Controls:** 8 decorative caption presets, unlock all caption overlays 24/7, unlimited captions, camera grid overlay, volume zoom & self-timer, custom zoom tap stops, silent shutter, default back camera, faster shutter, unmirror front camera, smooth camera render, double-shutter guard, remove share watermarks, and save/share any moment.
+
+#### Feed, History & Privacy
+- **Anti-unsend:** Persistently retains retracted DM and Group Chat messages.
+- **Extended unsend & delete:** Group Chat unsend, no 24-hour limit, and History deletion.
+- **Ghost Mode:** Anonymous Locket views and chat reading with manual mark-viewed/read buttons.
+- **Additional tools:** Show usernames in friend lists, hide friend suggestions / QR & username tooltips / Rollcall banners, exact timestamps, custom quick reactions, fix History reactions, unlock Catch Up, unlock 3D QR profile & scanner, long-press copy captions, full-res avatar viewer & save, screenshot/recording privacy, account export & copy link, ad removal, and full telemetry/analytics disabling.
+
+### Zalo (57 Patches)
 
 #### Privacy & Anti-Recall
-- **Keep recalled messages** *(enabled out of the box)* — keeps incoming recalled messages and photos with a **vivid crimson pill badge** (`Đã thu hồi` / `Recalled`) in both chat bubbles and media footers.
-- **Read-only chats** *(new, toggleable)* — long-press any conversation to lock it read-only, preventing accidental messages, emoji reactions, quick-hearts, or calls.
-- **Hide story views** *(enabled out of the box)* — watch Stories anonymously without sending socket view packets (`1343`/`1356`).
-- **Hide text typing** — unified `26.12.01` `SendTypingUseCase` hook covering both 1-1 and group chats.
-- **Hide read receipts** + in-chat **Mark as read** toolbar button + **Mark as read from notifications**.
-- **Hide delivery receipts** & **View online status privately**.
-- **Bypass conversation protection** — unblocks screenshots, screen recording, copying, forwarding, and media saving in protected chats.
-- **Disable telemetry & Ad ID** — strips `AD_ID` permissions, silences Firebase Crashlytics sinks, forces Adtima LAT, and removes AdMob/DFP/IMA ad networks.
+- **Keep recalled messages** *(enabled by default):* Retains recalled messages and photos with a crimson `Đã thu hồi` / `Recalled` badge in chat bubbles and media footers.
+- **Read-only chats:** Long-press any conversation to lock it read-only and prevent accidental messages, reactions, or calls.
+- **Activity privacy:** Hide Story views (blocks socket packets `1343`/`1356`), hide typing indicators (`SendTypingUseCase` for 1-1 & groups), hide read receipts (with in-chat and notification mark-as-read actions), hide delivery receipts, and view online status privately.
+- **Protection bypass & Telemetry removal:** Unblocks screenshots, recording, copying, forwarding, and saving in protected chats; strips `AD_ID`, silences Crashlytics, enforces Adtima LAT, and removes AdMob/DFP/IMA ad networks.
 
-#### Ad-Free & Clean Interface
-- **Hide feed ads**, **Hide ads in Messages**, **Hide Zalo Video ads**, and **Disable sponsored and offline ads** *(Stories, Community, Adtima offline ads — all enabled out of the box)*.
-- **Hide zStyle and zBusiness** *(toggleable)* — hides the zStyle conversation and removes zBusiness/zStyle promos in the Personal tab.
-- **Filter promo notifications** *(toggleable)* & **Enable stranger notifications** *(opt-in toggle)*.
-- **Hide OA accounts in Messages** (hide + auto-mute Official Accounts), **Hide Media Box**, **Hide Business Box**, **Mute @All notifications**.
-- **Customize navigation tabs** (hide Discovery/Contacts/Timeline & reorder tabs), **Search recent contacts grid** *(5×2 grid for 10 recent contacts)*, **Liquid glass navigation bar**, and **Conversation glass menu**.
-- **Chat avatar comet** *(customizable 5-color animated comet border)*, **AMOLED dark theme**, **Custom accent color**, **Custom app icon**, **Custom font**, **Custom sounds**.
+#### Ad-Free & Interface
+- **Comprehensive ad blocking** *(enabled by default):* Removes Feed ads, Messages ads, Zalo Video ads, sponsored content, and offline ads (Stories, Community, Adtima).
+- **Decluttered inbox & notifications:** Hide zStyle & zBusiness, hide and auto-mute Official Accounts, hide Media Box & Business Box, mute `@All` mentions, filter promo notifications, and opt-in stranger notifications.
+- **Customization:** Hide/reorder navigation tabs, 5×2 recent contacts grid in Search, Liquid glass navigation bar & conversation menu, animated 5-color chat avatar comet border, true-black AMOLED dark theme, custom accent color, custom app icon, custom font, and custom sounds.
 
 #### Media, Backup, Chat & Calls
-- **Save media** — download profile avatars/covers, Stories, Zalo Videos (MP4 + HLS remux), feed videos, and post photos (with automatic JPEG XL → JPEG conversion).
-- **Force highest video quality** *(toggleable)* — upgrades outgoing video compression to 1080p, 8 Mbps, 60 fps (`high` profile).
-- **Send photos in original quality** & **Keep expired media accessible**.
-- **Complete Google Drive Backup Suite**: **Drive backup via microG** *(includes Google Drive photo backup unlock)*, **Remove media backup age limit**, **Bypass Drive Contacts permission**, and **Configurable backup interval** *(1h / 3h / 6h / 12h / 24h)*.
-- **Call recording** — 1-1 (native audio + video) and group calls (Java WebRTC audio + video) with optional auto-record & auto-send.
-- **Hide call ended toast** *(toggleable)* & optional **Fix video call volume**.
-- **Rich text formatting** (`Aa` composer toolbar), **Chat reaction picker**, **Unlimited quick messages** (local DB storage), **Message input lines**, **Chat heads instead of Android bubbles**, **Open links in external browser**.
-- **Hardened Settings Backup** — SAF JSON export/import that strips all colon-scoped per-account/per-chat keys and protects Fragment lifecycle state.
-- Optional **Chat File Keeper (ZVault)**, **Passcode relock grace**, **Clone package**, and **Change Photos picker package**.
-- **Native signature fix** (`arm64-v8a` `libnative_utils.so`) & **Bug log** *(crash attribution, 1-tap share log, and opt-in 1-tap feedback gateway via [`feedback-worker/`](feedback-worker/DEPLOY.md) with 5-layer anti-spam → GitHub Issues + Telegram)*.
+- **Media upgrades:** Download avatars/covers, Stories, Zalo Videos (MP4 + HLS remux), feed videos, and post photos (with automatic JPEG XL → JPEG conversion); send original-quality photos, force outgoing video compression to 1080p 8 Mbps 60 fps, and keep expired media accessible.
+- **Google Drive Backup Suite:** Drive backup via microG (including photo backup unlock), remove media backup age limit, bypass Drive Contacts permission, and configurable backup intervals (`1h` / `3h` / `6h` / `12h` / `24h`).
+- **Calls & Messaging:** 1-1 (native) and group (WebRTC) audio/video call recording with optional auto-record & auto-send, hide call ended toast, optional video call volume fix, `Aa` rich text formatting, chat reaction picker, unlimited local quick messages, custom composer lines, Chat heads, and open links externally.
+- **System & Diagnostics:** Hardened SAF JSON Settings Backup (strips all colon-scoped per-account/per-chat keys and guards `Fragment` lifecycle), optional Chat File Keeper (`ZVault`), passcode relock grace, clone package, Photos picker override, `arm64-v8a` `libnative_utils.so` signature fix, and crash-attributed Bug log with opt-in 1-tap feedback gateway ([`feedback-worker/`](feedback-worker/DEPLOY.md)).
 
 ### Building Locally
 
@@ -170,4 +163,4 @@ The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.
 
 ### License & Attributions
 
-KazeXor Patches is licensed under the [GNU General Public License v3.0](LICENSE). See [NOTICE](NOTICE) for full Morphe 7c compliance and third-party attributions.
+Licensed under the [GNU General Public License v3.0](LICENSE). See [NOTICE](NOTICE) for Morphe section 7c compliance and full third-party attributions.
