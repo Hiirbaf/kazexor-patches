@@ -29,8 +29,10 @@ public class SettingsBackupTest {
 
         // Private / transient / device-local keys MUST be excluded.
         input.put("recalled_ids_abc123", new HashSet<>(Arrays.asList("secret")));
+        input.put("oa_flag_f2_migrated:460900200", Boolean.TRUE);
         input.put(ZaxorPrefs.OA_MUTED_UIDS + "123", new HashSet<>(Arrays.asList("oa1")));
         input.put(ZaxorPrefs.READ_ONLY_CHAT_IDS + "123", new HashSet<>(Arrays.asList("c1")));
+        input.put(ZaxorPrefs.MUTE_ALL_GROUP_OVERRIDE + "123:group_9", "block");
         input.put(ZaxorPrefs.FEEDBACK_ANON_ID, "salt123");
         input.put(ZaxorPrefs.BUG_LOG_EXIT_SEEN, 999L);
         input.put(ZaxorPrefs.UPDATE_LAST_CHECK, 888L);
@@ -40,6 +42,9 @@ public class SettingsBackupTest {
 
         String json = SettingsBackup.exportToJson(input, "2.5.0");
         assertFalse(json.contains("recalled_ids_abc123"));
+        assertFalse(json.contains("oa_flag_f2_migrated"));
+        assertFalse(json.contains("460900200"));
+        assertFalse(json.contains("mute_all_override"));
         assertFalse(json.contains("feedback_anon_id"));
         assertFalse(json.contains("zvault_key"));
         assertFalse(json.contains("custom_font"));
@@ -72,12 +77,13 @@ public class SettingsBackupTest {
             + "  \"call_recording_video_quality\":{\"t\":\"i\",\"v\":9},"
             + "  \"avatar_comet_color\":{\"t\":\"i\",\"v\":50},"
             + "  \"recalled_ids_injected\":{\"t\":\"s\",\"v\":\"nope\"},"
+            + "  \"oa_flag_f2_migrated:999\":{\"t\":\"b\",\"v\":true},"
             + "  \"wrong_type\":{\"t\":\"b\",\"v\":\"not-a-bool\"}"
             + "}"
             + "}";
         SettingsBackup.ParseResult parsed = SettingsBackup.parseBackupJson(crafted);
         assertTrue(parsed.isOk());
-        assertEquals(2, parsed.skippedCount);
+        assertEquals(3, parsed.skippedCount);
         assertEquals(25, parsed.entries.get(ZaxorPrefs.MESSAGE_INPUT_LINES));
         assertEquals(0, parsed.entries.get(ZaxorPrefs.BACKUP_INTERVAL_HOURS));
         assertEquals(0, parsed.entries.get(ZaxorPrefs.LIQUID_GLASS_BLUR_DP));

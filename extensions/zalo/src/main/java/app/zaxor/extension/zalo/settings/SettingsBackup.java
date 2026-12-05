@@ -53,6 +53,9 @@ public final class SettingsBackup extends Fragment {
     public static final int SCHEMA_VERSION = 1;
     public static final int MAX_JSON_BYTES = 256 * 1024;
 
+    private static final String ARG_DARK_MODE = "dark_mode";
+    private static final String ARG_VIETNAMESE = "vietnamese";
+
     private boolean darkMode;
     private boolean vietnamese;
     private Runnable onRestored;
@@ -92,7 +95,11 @@ public final class SettingsBackup extends Fragment {
     /** Returns true when a preference key is safe, portable user configuration. */
     public static boolean isBackupableKey(String key) {
         if (key == null || key.isEmpty() || key.length() > 80) return false;
+        // Every colon-scoped key (oa_flag_f2_migrated:<uid>, oa_muted_uids:<uid>, read_only_chat_ids:<uid>,
+        // mute_all_override:<uid>:<gid>, ...) carries per-account or per-chat IDs and must never be exported.
+        if (key.indexOf(':') >= 0) return false;
         if (key.startsWith("recalled_ids_")) return false;
+        if (key.startsWith("oa_flag_")) return false;
         if (key.startsWith(ZaxorPrefs.OA_MUTED_UIDS)) return false;
         if (key.startsWith(ZaxorPrefs.OA_KNOWN_UIDS)) return false;
         if (key.startsWith(ZaxorPrefs.READ_ONLY_CHAT_IDS)) return false;
@@ -306,8 +313,13 @@ public final class SettingsBackup extends Fragment {
             try {
                 Map<String, ?> all = ZaxorPrefs.of(context).getAll();
                 int count = 0;
-                for (String key : all.keySet()) {
-                    if (isBackupableKey(key)) count++;
+                for (Map.Entry<String, ?> entry : all.entrySet()) {
+                    Object val = entry.getValue();
+                    if (isBackupableKey(entry.getKey()) && (val instanceof Boolean || val instanceof Integer
+                            || val instanceof Long || val instanceof Float || val instanceof String
+                            || val instanceof Set)) {
+                        count++;
+                    }
                 }
                 String json = exportToJson(all, ZaxorBuildInfo.version());
                 String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
@@ -385,17 +397,27 @@ public final class SettingsBackup extends Fragment {
         }
         if (!(base instanceof Activity)) return false;
         Activity activity = (Activity) base;
+        if (activity.isFinishing() || activity.isDestroyed()) return false;
         SettingsBackup fragment = new SettingsBackup();
+        Bundle args = new Bundle();
+        args.putBoolean(ARG_DARK_MODE, darkMode);
+        args.putBoolean(ARG_VIETNAMESE, vietnamese);
+        fragment.setArguments(args);
         fragment.darkMode = darkMode;
         fragment.vietnamese = vietnamese;
         fragment.onRestored = onRestored;
-        activity.getFragmentManager().beginTransaction().add(fragment, TAG).commit();
+        activity.getFragmentManager().beginTransaction().add(fragment, TAG).commitAllowingStateLoss();
         return true;
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Bundle args = getArguments();
+        if (args != null) {
+            darkMode = args.getBoolean(ARG_DARK_MODE, darkMode);
+            vietnamese = args.getBoolean(ARG_VIETNAMESE, vietnamese);
+        }
         if (savedInstanceState != null) return;
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.setType("*/*");
