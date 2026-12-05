@@ -1,3 +1,9 @@
+## [1.0.3](https://github.com/k4z3x0r/kazexor-patches/compare/v1.0.2...v1.0.3) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **zalo:** add Zalo app description metadata to Compatibility ([a108e28](https://github.com/k4z3x0r/kazexor-patches/commit/a108e28a6db9131c87eac81b3b2fe3b9faede085))
+
 ## [1.0.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.0.1...v1.0.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
