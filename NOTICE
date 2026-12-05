@@ -19,3 +19,30 @@ provided that such references:
 - Are accurate, factual, and non-misleading;
 - Do not suggest authorship by the Morphe project; and
 - Appear only in a secondary or descriptive context, not as part of the product or project name.
+
+Third-party code & attributions
+===============================
+
+Portions of KazeXor Patches are derived from or inspired by open-source community
+projects under GPL-3.0:
+- Nezumi-2711/morphe-patches (core Zalo patch suite, Zaxor Settings framework,
+  call recording, rich text formatting, media saving, Chat File Keeper, bug log)
+- zeldrisho/morphe-patches (Google Drive / microG backup, expired media access,
+  backup age limit removal, promo notification filter, telemetry hardening)
+- MrZen287/zensetting-patches (call ended toast suppression)
+- rustybrozen/anhpan-patches (high video quality compression override)
+- mnhqngl/quang-patches (Google Photos picker package redirect)
+- ElectroHeavenVN/morphe-patches & ZaloXposed, amarinne/zalo-patch,
+  longkrichamp-sketch/ZaloX (Zalo internals research & story view research)
+- RyuuseiAkira/locket-patches (Locket Widget HBC v96 single-pass patch engine,
+  in-app Locket Patches settings UI, Gold/camera/privacy/history/widget suite,
+  viewfinder drawer & Remote Config explorer)
+- toidicakhia/morphe-app-patches (Locket Firebase X-Android-Cert spoofing,
+  microphone toggle & RECORD_AUDIO permission bridge, friend-list username display,
+  extra decorative caption presets, SSL pinning bypass, upload size debug, and
+  public locket.cam celebrity lookup)
+
+Portions of the Zalo Liquid glass navigation bar extension
+(extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
+are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,
+licensed under the MIT License. The full license text is kept in each derived file.

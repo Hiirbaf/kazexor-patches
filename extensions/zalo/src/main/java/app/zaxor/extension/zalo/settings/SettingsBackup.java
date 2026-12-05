@@ -1,0 +1,484 @@
+package app.zaxor.extension.zalo.settings;
+
+import android.app.Activity;
+import android.app.Fragment;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.MediaStore;
+import android.widget.Toast;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+import app.zaxor.extension.zalo.buglog.Patch;
+import app.zaxor.extension.zalo.buglog.ZaxorLog;
+import app.zaxor.extension.zalo.shared.SimpleJson;
+import app.zaxor.extension.zalo.ui.ZaloUi;
+
+/**
+ * Exports and restores Zaxor Settings as a validated, versioned JSON file.
+ * Private, per-account, and device-specific keys are strictly excluded from export and import.
+ */
+public final class SettingsBackup extends Fragment {
+    private static final String TAG = "SettingsBackup";
+    private static final String FOLDER = "Zaxor";
+    private static final int PICK_BACKUP = 1088;
+
+    public static final String FORMAT = "zaxor-settings";
+    public static final int SCHEMA_VERSION = 1;
+    public static final int MAX_JSON_BYTES = 256 * 1024;
+
+    private boolean darkMode;
+    private boolean vietnamese;
+    private Runnable onRestored;
+
+    public static final class SavedBackup {
+        public final String displayPath;
+        public final Uri uri;
+        public final int exportedCount;
+
+        public SavedBackup(String displayPath, Uri uri, int exportedCount) {
+            this.displayPath = displayPath;
+            this.uri = uri;
+            this.exportedCount = exportedCount;
+        }
+    }
+
+    public interface ExportCallback {
+        void done(SavedBackup saved);
+    }
+
+    public static final class ParseResult {
+        public final Map<String, Object> entries;
+        public final int skippedCount;
+        public final String error;
+
+        public ParseResult(Map<String, Object> entries, int skippedCount, String error) {
+            this.entries = entries;
+            this.skippedCount = skippedCount;
+            this.error = error;
+        }
+
+        public boolean isOk() {
+            return error == null;
+        }
+    }
+
+    /** Returns true when a preference key is safe, portable user configuration. */
+    public static boolean isBackupableKey(String key) {
+        if (key == null || key.isEmpty() || key.length() > 80) return false;
+        if (key.startsWith("recalled_ids_")) return false;
+        if (key.startsWith(ZaxorPrefs.OA_MUTED_UIDS)) return false;
+        if (key.startsWith(ZaxorPrefs.OA_KNOWN_UIDS)) return false;
+        if (key.startsWith(ZaxorPrefs.READ_ONLY_CHAT_IDS)) return false;
+        if (key.startsWith(ZaxorPrefs.MUTE_ALL_GROUP_OVERRIDE)) return false;
+        if (key.startsWith("feedback_")) return false;
+        if (key.startsWith("zvault_")) return false;
+        if (key.equals(ZaxorPrefs.BUG_LOG_EXIT_SEEN)) return false;
+        if (key.equals(ZaxorPrefs.UPDATE_LAST_CHECK)) return false;
+        if (key.equals(ZaxorPrefs.UPDATE_SKIPPED_VERSION)) return false;
+        if (key.equals(ZaxorPrefs.SAVED_ONLINE_SHARING)) return false;
+        if (key.equals("custom_font")) return false;
+        if (key.equals(ZaxorPrefs.CALL_RECORDING_FOLDER)) return false;
+        if (key.equals(ZaxorPrefs.APP_ICON)) return false;
+        return true;
+    }
+
+    /** Pure JSON serializer for unit tests and on-device export. */
+    public static String exportToJson(Map<String, ?> allPrefs, String appVersion) {
+        Map<String, Object> root = new LinkedHashMap<>();
+        Map<String, Object> prefsObj = new LinkedHashMap<>();
+        root.put("format", FORMAT);
+        root.put("schemaVersion", SCHEMA_VERSION);
+        root.put("exportedAt", System.currentTimeMillis());
+        root.put("appVersion", appVersion == null ? "" : appVersion);
+        if (allPrefs != null) {
+            for (Map.Entry<String, ?> entry : allPrefs.entrySet()) {
+                String key = entry.getKey();
+                Object val = entry.getValue();
+                if (!isBackupableKey(key) || val == null) continue;
+                Map<String, Object> wrapped = new LinkedHashMap<>();
+                if (val instanceof Boolean) {
+                    wrapped.put("t", "b");
+                    wrapped.put("v", val);
+                } else if (val instanceof Integer) {
+                    wrapped.put("t", "i");
+                    wrapped.put("v", val);
+                } else if (val instanceof Long) {
+                    wrapped.put("t", "l");
+                    wrapped.put("v", val);
+                } else if (val instanceof Float) {
+                    wrapped.put("t", "f");
+                    wrapped.put("v", ((Float) val).doubleValue());
+                } else if (val instanceof String) {
+                    wrapped.put("t", "s");
+                    wrapped.put("v", val);
+                } else if (val instanceof Set) {
+                    List<Object> arr = new ArrayList<>();
+                    for (Object elem : (Set<?>) val) {
+                        if (elem instanceof String) arr.add(elem);
+                    }
+                    wrapped.put("t", "ss");
+                    wrapped.put("v", arr);
+                } else {
+                    continue;
+                }
+                prefsObj.put(key, wrapped);
+            }
+        }
+        root.put("prefs", prefsObj);
+        return SimpleJson.stringify(root, true);
+    }
+
+    /** Pure JSON parser & strict validator/clamper for unit tests and on-device import. */
+    @SuppressWarnings("unchecked")
+    public static ParseResult parseBackupJson(String json) {
+        if (json == null || json.trim().isEmpty()) {
+            return new ParseResult(new LinkedHashMap<>(), 0, "empty");
+        }
+        if (json.length() > MAX_JSON_BYTES) {
+            return new ParseResult(new LinkedHashMap<>(), 0, "too_large");
+        }
+        try {
+            Map<String, Object> root = SimpleJson.parseObject(json);
+            if (!FORMAT.equals(root.get("format"))) {
+                return new ParseResult(new LinkedHashMap<>(), 0, "invalid_format");
+            }
+            Object ver = root.get("schemaVersion");
+            if (!(ver instanceof Number) || ((Number) ver).intValue() != SCHEMA_VERSION) {
+                return new ParseResult(new LinkedHashMap<>(), 0, "unsupported_version");
+            }
+            Object rawPrefs = root.get("prefs");
+            if (!(rawPrefs instanceof Map)) {
+                return new ParseResult(new LinkedHashMap<>(), 0, "missing_prefs");
+            }
+            Map<String, Object> prefsObj = (Map<String, Object>) rawPrefs;
+            Map<String, Object> result = new LinkedHashMap<>();
+            int skipped = 0;
+            for (Map.Entry<String, Object> entry : prefsObj.entrySet()) {
+                String key = entry.getKey();
+                if (!isBackupableKey(key) || !(entry.getValue() instanceof Map)) {
+                    skipped++;
+                    continue;
+                }
+                Map<String, Object> wrapped = (Map<String, Object>) entry.getValue();
+                Object typeObj = wrapped.get("t");
+                Object raw = wrapped.get("v");
+                if (!(typeObj instanceof String) || raw == null) {
+                    skipped++;
+                    continue;
+                }
+                Object parsed = validateValue(key, (String) typeObj, raw);
+                if (parsed == null) {
+                    skipped++;
+                } else {
+                    result.put(key, parsed);
+                }
+            }
+            return new ParseResult(result, skipped, null);
+        } catch (SimpleJson.ParseException failure) {
+            return new ParseResult(new LinkedHashMap<>(), 0, "malformed_json");
+        }
+    }
+
+    private static Object validateValue(String key, String type, Object raw) {
+        switch (type) {
+            case "b":
+                return raw instanceof Boolean ? raw : null;
+            case "i":
+                if (!(raw instanceof Number)) return null;
+                return clampIntKey(key, ((Number) raw).intValue());
+            case "l":
+                if (!(raw instanceof Number)) return null;
+                return ((Number) raw).longValue();
+            case "f":
+                if (!(raw instanceof Number)) return null;
+                float f = ((Number) raw).floatValue();
+                return Float.isNaN(f) || Float.isInfinite(f) ? null : f;
+            case "s":
+                if (!(raw instanceof String)) return null;
+                String s = (String) raw;
+                return s.length() <= 512 ? s : s.substring(0, 512);
+            case "ss":
+                if (!(raw instanceof List)) return null;
+                List<?> arr = (List<?>) raw;
+                if (arr.size() > 256) return null;
+                Set<String> set = new HashSet<>();
+                for (Object elem : arr) {
+                    if (elem instanceof String) set.add((String) elem);
+                }
+                return set;
+            default:
+                return null;
+        }
+    }
+
+    private static int clampIntKey(String key, int value) {
+        if (ZaxorPrefs.MESSAGE_INPUT_LINES.equals(key)) {
+            return Math.max(0, Math.min(25, value));
+        }
+        if (ZaxorPrefs.BACKUP_INTERVAL_HOURS.equals(key)) {
+            return (value == 1 || value == 3 || value == 6 || value == 12) ? value : 0;
+        }
+        if (ZaxorPrefs.CALL_RECORDING_VIDEO_QUALITY.equals(key)) {
+            return Math.max(0, Math.min(2, value));
+        }
+        if (ZaxorPrefs.LIQUID_GLASS_BLUR_DP.equals(key)) {
+            return Math.max(0, Math.min(8, value));
+        }
+        if (ZaxorPrefs.LIQUID_GLASS_REFRACT_DP.equals(key)) {
+            return Math.max(0, Math.min(24, value));
+        }
+        if (ZaxorPrefs.LIQUID_GLASS_TINT_LIGHT.equals(key) || ZaxorPrefs.LIQUID_GLASS_TINT_DARK.equals(key)) {
+            return Math.max(0, Math.min(80, value));
+        }
+        if (ZaxorPrefs.LIQUID_GLASS_DISPERSION.equals(key)) {
+            return Math.max(0, Math.min(100, value));
+        }
+        if (ZaxorPrefs.AVATAR_COMET_COLOR.equals(key)) {
+            return Math.max(0, Math.min(6, value));
+        }
+        return value;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static int applyParsed(SharedPreferences prefs, ParseResult result) {
+        if (prefs == null || result == null || !result.isOk() || result.entries.isEmpty()) return 0;
+        SharedPreferences.Editor editor = prefs.edit();
+        int applied = 0;
+        for (Map.Entry<String, Object> entry : result.entries.entrySet()) {
+            String key = entry.getKey();
+            Object val = entry.getValue();
+            if (val instanceof Boolean) {
+                editor.putBoolean(key, (Boolean) val);
+                applied++;
+            } else if (val instanceof Integer) {
+                editor.putInt(key, (Integer) val);
+                applied++;
+            } else if (val instanceof Long) {
+                editor.putLong(key, (Long) val);
+                applied++;
+            } else if (val instanceof Float) {
+                editor.putFloat(key, (Float) val);
+                applied++;
+            } else if (val instanceof String) {
+                editor.putString(key, (String) val);
+                applied++;
+            } else if (val instanceof Set) {
+                editor.putStringSet(key, new HashSet<>((Set<String>) val));
+                applied++;
+            }
+        }
+        editor.apply();
+        return applied;
+    }
+
+    /** Exports Zaxor settings to {@code Download/Zaxor/zaxor-settings-<time>.json}. */
+    public static void exportToDownloads(Context context, ExportCallback callback) {
+        Handler main = new Handler(Looper.getMainLooper());
+        Thread worker = new Thread(() -> {
+            SavedBackup saved = null;
+            try {
+                Map<String, ?> all = ZaxorPrefs.of(context).getAll();
+                int count = 0;
+                for (String key : all.keySet()) {
+                    if (isBackupableKey(key)) count++;
+                }
+                String json = exportToJson(all, ZaxorBuildInfo.version());
+                String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+                String fileName = "zaxor-settings-" + stamp + ".json";
+                saved = writeDownloadFile(context, fileName, json.getBytes(StandardCharsets.UTF_8), count);
+                ZaxorLog.i(Patch.CORE, TAG, "exported " + count + " prefs to " + saved.displayPath);
+            } catch (IOException | RuntimeException failure) {
+                ZaxorLog.e(Patch.CORE, TAG, "settings export failed", failure);
+            }
+            SavedBackup out = saved;
+            main.post(() -> {
+                if (callback != null) callback.done(out);
+            });
+        }, "ZaxorSettingsExport");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    public static void shareBackup(Context context, boolean vietnamese, Uri uri) {
+        if (context == null || uri == null) return;
+        try {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("application/json");
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.putExtra(Intent.EXTRA_SUBJECT,
+                vietnamese ? "Sao lưu cấu hình Zaxor" : "Zaxor settings backup");
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            Intent chooser = Intent.createChooser(send,
+                vietnamese ? "Chia sẻ tệp cấu hình Zaxor" : "Share Zaxor settings backup");
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(chooser);
+        } catch (RuntimeException failure) {
+            ZaxorLog.swallowedOnce(Patch.CORE, TAG, "share backup chooser failed", failure);
+        }
+    }
+
+    private static SavedBackup writeDownloadFile(Context context, String name, byte[] bytes, int count) throws IOException {
+        if (Build.VERSION.SDK_INT >= 29) {
+            ContentResolver resolver = context.getContentResolver();
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Downloads.DISPLAY_NAME, name);
+            values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+            values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
+            values.put(MediaStore.Downloads.IS_PENDING, 1);
+            Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) throw new IOException("MediaStore insert failed");
+            try (OutputStream out = resolver.openOutputStream(uri)) {
+                if (out == null) throw new IOException("no output stream");
+                out.write(bytes);
+                out.flush();
+            } catch (IOException | RuntimeException failure) {
+                resolver.delete(uri, null, null);
+                throw failure;
+            }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Downloads.IS_PENDING, 0);
+            resolver.update(uri, done, null, null);
+            return new SavedBackup("Download/" + FOLDER + "/" + name, uri, count);
+        }
+        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER);
+        if (!dir.exists() && !dir.mkdirs()) throw new IOException("Cannot create Downloads/Zaxor");
+        File file = new File(dir, name);
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(bytes);
+            out.flush();
+        }
+        return new SavedBackup(file.getAbsolutePath(), null, count);
+    }
+
+    /** Launches SAF document picker to import a previously exported Zaxor JSON backup. */
+    public static boolean pickAndRestore(Context context, boolean darkMode, boolean vietnamese, Runnable onRestored) {
+        Context base = context;
+        while (base instanceof ContextWrapper && !(base instanceof Activity)) {
+            base = ((ContextWrapper) base).getBaseContext();
+        }
+        if (!(base instanceof Activity)) return false;
+        Activity activity = (Activity) base;
+        SettingsBackup fragment = new SettingsBackup();
+        fragment.darkMode = darkMode;
+        fragment.vietnamese = vietnamese;
+        fragment.onRestored = onRestored;
+        activity.getFragmentManager().beginTransaction().add(fragment, TAG).commit();
+        return true;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) return;
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "application/json", "text/plain" });
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        try {
+            startActivityForResult(intent, PICK_BACKUP);
+        } catch (ActivityNotFoundException failure) {
+            ZaxorLog.w(Patch.CORE, TAG, "no document picker for backup restore", failure);
+            Toast.makeText(getActivity(),
+                vietnamese ? "Không thể mở trình chọn tệp." : "Cannot open file picker.",
+                Toast.LENGTH_SHORT).show();
+            detachSelf();
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != PICK_BACKUP) return;
+        Activity activity = getActivity();
+        if (activity != null && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+            handleSelectedUri(activity, data.getData());
+        }
+        detachSelf();
+    }
+
+    private void handleSelectedUri(Activity activity, Uri uri) {
+        try (InputStream in = activity.getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("empty stream");
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] chunk = new byte[4096];
+            int total = 0;
+            int n;
+            while ((n = in.read(chunk)) >= 0) {
+                total += n;
+                if (total > MAX_JSON_BYTES) {
+                    Toast.makeText(activity,
+                        vietnamese ? "Tệp quá lớn (tối đa 256 KB)." : "File too large (max 256 KB).",
+                        Toast.LENGTH_LONG).show();
+                    return;
+                }
+                buf.write(chunk, 0, n);
+            }
+            String json = new String(buf.toByteArray(), StandardCharsets.UTF_8);
+            ParseResult parsed = parseBackupJson(json);
+            if (!parsed.isOk() || parsed.entries.isEmpty()) {
+                Toast.makeText(activity,
+                    vietnamese ? "Tệp sao lưu không hợp lệ hoặc trống." : "Invalid or empty Zaxor backup file.",
+                    Toast.LENGTH_LONG).show();
+                return;
+            }
+            int count = parsed.entries.size();
+            ZaloUi.confirm(activity, darkMode,
+                vietnamese ? "Khôi phục cấu hình Zaxor?" : "Restore Zaxor settings?",
+                vietnamese
+                    ? "Tìm thấy " + count + " thiết lập hợp lệ. Khôi phục ngay bây giờ?"
+                    : "Found " + count + " valid settings. Restore them now?",
+                vietnamese ? "Hủy" : "Cancel",
+                vietnamese ? "Khôi phục" : "Restore",
+                null,
+                () -> {
+                    int applied = applyParsed(ZaxorPrefs.of(activity), parsed);
+                    ZaxorLog.i(Patch.CORE, TAG, "restored " + applied + " prefs (skipped=" + parsed.skippedCount + ")");
+                    Toast.makeText(activity,
+                        vietnamese ? "Đã khôi phục " + applied + " thiết lập Zaxor!" : "Restored " + applied + " Zaxor settings!",
+                        Toast.LENGTH_SHORT).show();
+                    if (onRestored != null) onRestored.run();
+                    RestartPrompt.ask(activity, darkMode, null);
+                });
+        } catch (IOException | RuntimeException failure) {
+            ZaxorLog.e(Patch.CORE, TAG, "backup restore failed", failure);
+            Toast.makeText(activity,
+                vietnamese ? "Không thể đọc tệp sao lưu." : "Unable to read backup file.",
+                Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void detachSelf() {
+        try {
+            if (getFragmentManager() != null) {
+                getFragmentManager().beginTransaction().remove(this).commitAllowingStateLoss();
+            }
+        } catch (RuntimeException ignored) { }
+    }
+}

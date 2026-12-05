@@ -10,17 +10,16 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "app.zaxor.patches"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
-        contact = "na"
-        website = "na"
+        name = "KazeXor Patches"
+        description = "Multi-app Android patches compatible with Morphe (Zalo, Locket, and more)"
+        source = "https://github.com/K4Z3X0R/kazexor-patches"
+        author = "K4Z3X0R"
+        contact = "https://github.com/K4Z3X0R/kazexor-patches/issues"
+        website = "https://github.com/K4Z3X0R/kazexor-patches"
         license = "GPLv3"
     }
 }
@@ -32,6 +31,10 @@ val patchListGeneratorClasspath = configurations.create("patchListGeneratorClass
 dependencies {
     compileOnly(libs.gson)
     patchListGeneratorClasspath(libs.gson)
+
+    testImplementation(kotlin("test"))
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
 
     // Android API level 26 is the minimum API the patches are compiled for (see buildAndroid).
     signature(libs.android.api.signature) { artifact { type = "signature" } }
@@ -45,6 +48,10 @@ animalsniffer {
 
 tasks {
     val patchesFile = jar.flatMap { it.archiveFile }
+
+    test {
+        useJUnitPlatform()
+    }
 
     register<JavaExec>("generatePatchesList") {
         description = "Build patch with patch list"

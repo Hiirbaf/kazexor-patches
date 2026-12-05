@@ -1,0 +1,240 @@
+package app.zaxor.extension.zalo.buglog;
+
+/**
+ * Hook breadcrumbs. The Bug log patch inserts {@code invoke-static {}, Hits->camelCaseId()V} at the
+ * start of every Zalo method a patch hooks; a call with no arguments needs no free register, so it
+ * cannot clobber Zalo's. Each logs {@code I/<id>/Hook hook fired} once per process, which tells the
+ * developer whether a patch's hook ran at all. One method per {@link Patch} except {@link Patch#CORE};
+ * the name is the id in camelCase ({@code keep-recalled-messages} is {@code keepRecalledMessages}).
+ */
+public final class Hits {
+    private Hits() { }
+
+    public static void amoledDarkTheme() {
+        ZaxorLog.hit(Patch.AMOLED_DARK_THEME);
+    }
+
+    public static void bugLog() {
+        ZaxorLog.hit(Patch.BUG_LOG);
+    }
+
+    public static void bypassConversationProtection() {
+        ZaxorLog.hit(Patch.BYPASS_CONVERSATION_PROTECTION);
+    }
+
+    public static void callRecording() {
+        ZaxorLog.hit(Patch.CALL_RECORDING);
+    }
+
+    public static void chatHeadsInsteadOfAndroidBubbles() {
+        ZaxorLog.hit(Patch.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES);
+    }
+
+    public static void chatReactionPicker() {
+        ZaxorLog.hit(Patch.CHAT_REACTION_PICKER);
+    }
+
+    public static void clonePackage() {
+        ZaxorLog.hit(Patch.CLONE_PACKAGE);
+    }
+
+    public static void customAccentColor() {
+        ZaxorLog.hit(Patch.CUSTOM_ACCENT_COLOR);
+    }
+
+    public static void customAppIcon() {
+        ZaxorLog.hit(Patch.CUSTOM_APP_ICON);
+    }
+
+    public static void customFont() {
+        ZaxorLog.hit(Patch.CUSTOM_FONT);
+    }
+
+    public static void customSounds() {
+        ZaxorLog.hit(Patch.CUSTOM_SOUNDS);
+    }
+
+    public static void customizeNavigationTabs() {
+        ZaxorLog.hit(Patch.CUSTOMIZE_NAVIGATION_TABS);
+    }
+
+    public static void fixVideoCallVolume() {
+        ZaxorLog.hit(Patch.FIX_VIDEO_CALL_VOLUME);
+    }
+
+    public static void driveBackupViaMicrog() {
+        ZaxorLog.hit(Patch.DRIVE_BACKUP_VIA_MICROG);
+    }
+
+    public static void hideBusinessBoxInMessages() {
+        ZaxorLog.hit(Patch.HIDE_BUSINESS_BOX_IN_MESSAGES);
+    }
+
+    public static void hideMediaBoxInMessages() {
+        ZaxorLog.hit(Patch.HIDE_MEDIA_BOX_IN_MESSAGES);
+    }
+
+    public static void hideOaAccountsInMessages() {
+        ZaxorLog.hit(Patch.HIDE_OA_ACCOUNTS_IN_MESSAGES);
+    }
+
+    public static void hideAdsInMessages() {
+        ZaxorLog.hit(Patch.HIDE_ADS_IN_MESSAGES);
+    }
+
+    public static void hideDeliveryReceipts() {
+        ZaxorLog.hit(Patch.HIDE_DELIVERY_RECEIPTS);
+    }
+
+    public static void hideFeedAds() {
+        ZaxorLog.hit(Patch.HIDE_FEED_ADS);
+    }
+
+    public static void hideReadReceipts() {
+        ZaxorLog.hit(Patch.HIDE_READ_RECEIPTS);
+    }
+
+    public static void hideTextTyping() {
+        ZaxorLog.hit(Patch.HIDE_TEXT_TYPING);
+    }
+
+    public static void hideZaloVideoAds() {
+        ZaxorLog.hit(Patch.HIDE_ZALO_VIDEO_ADS);
+    }
+
+    public static void keepRecalledMessages() {
+        ZaxorLog.hit(Patch.KEEP_RECALLED_MESSAGES);
+    }
+
+    public static void liquidGlassNavigationBar() {
+        ZaxorLog.hit(Patch.LIQUID_GLASS_NAVIGATION_BAR);
+    }
+
+    public static void markAsReadFromNotifications() {
+        ZaxorLog.hit(Patch.MARK_AS_READ_FROM_NOTIFICATIONS);
+    }
+
+    public static void messageInputLines() {
+        ZaxorLog.hit(Patch.MESSAGE_INPUT_LINES);
+    }
+
+    public static void muteAllNotifications() {
+        ZaxorLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
+    }
+
+    public static void nativeSignatureFix() {
+        ZaxorLog.hit(Patch.NATIVE_SIGNATURE_FIX);
+    }
+
+    public static void openLinksInExternalBrowser() {
+        ZaxorLog.hit(Patch.OPEN_LINKS_IN_EXTERNAL_BROWSER);
+    }
+
+    public static void passcodeRelockGrace() {
+        ZaxorLog.hit(Patch.PASSCODE_RELOCK_GRACE);
+    }
+
+    public static void richTextFormatting() {
+        ZaxorLog.hit(Patch.RICH_TEXT_FORMATTING);
+    }
+
+    public static void saveMedia() {
+        ZaxorLog.hit(Patch.SAVE_MEDIA);
+    }
+
+    public static void sendPhotosInOriginalQuality() {
+        ZaxorLog.hit(Patch.SEND_PHOTOS_IN_ORIGINAL_QUALITY);
+    }
+
+    public static void unlimitedQuickMessages() {
+        ZaxorLog.hit(Patch.UNLIMITED_QUICK_MESSAGES);
+    }
+
+    public static void viewOnlineStatusPrivately() {
+        ZaxorLog.hit(Patch.VIEW_ONLINE_STATUS_PRIVATELY);
+    }
+
+    public static void chatFileKeeper() {
+        ZaxorLog.hit(Patch.CHAT_FILE_KEEPER);
+    }
+
+    public static void hideStoryViews() {
+        ZaxorLog.hit(Patch.HIDE_STORY_VIEWS);
+    }
+
+    public static void forceHighestVideoQuality() {
+        ZaxorLog.hit(Patch.FORCE_HIGHEST_VIDEO_QUALITY);
+    }
+
+    public static void hideCallEndedToast() {
+        ZaxorLog.hit(Patch.HIDE_CALL_ENDED_TOAST);
+    }
+
+    public static void keepExpiredMediaAccessible() {
+        ZaxorLog.hit(Patch.KEEP_EXPIRED_MEDIA_ACCESSIBLE);
+    }
+
+    public static void removeMediaBackupAgeLimit() {
+        ZaxorLog.hit(Patch.REMOVE_MEDIA_BACKUP_AGE_LIMIT);
+    }
+
+    public static void filterPromoNotifications() {
+        ZaxorLog.hit(Patch.FILTER_PROMO_NOTIFICATIONS);
+    }
+
+    public static void disableTelemetryAdId() {
+        ZaxorLog.hit(Patch.DISABLE_TELEMETRY_AD_ID);
+    }
+
+    public static void changePhotosPickerPackage() {
+        ZaxorLog.hit(Patch.CHANGE_PHOTOS_PICKER_PACKAGE);
+    }
+
+    public static void enableStrangerNotifications() {
+        ZaxorLog.hit(Patch.ENABLE_STRANGER_NOTIFICATIONS);
+    }
+
+    public static void hideZstyleAndZbusiness() {
+        ZaxorLog.hit(Patch.HIDE_ZSTYLE_AND_ZBUSINESS);
+    }
+
+    public static void disableSponsoredAndOfflineAds() {
+        ZaxorLog.hit(Patch.DISABLE_SPONSORED_AND_OFFLINE_ADS);
+    }
+
+    public static void bypassDriveContactsPermission() {
+        ZaxorLog.hit(Patch.BYPASS_DRIVE_CONTACTS_PERMISSION);
+    }
+
+    public static void configurableBackupInterval() {
+        ZaxorLog.hit(Patch.CONFIGURABLE_BACKUP_INTERVAL);
+    }
+
+    public static void chatAvatarComet() {
+        ZaxorLog.hit(Patch.CHAT_AVATAR_COMET);
+    }
+
+    public static void conversationGlassMenu() {
+        ZaxorLog.hit(Patch.CONVERSATION_GLASS_MENU);
+    }
+
+    public static void searchRecentContactsGrid() {
+        ZaxorLog.hit(Patch.SEARCH_RECENT_CONTACTS_GRID);
+    }
+
+    public static void readOnlyChats() {
+        ZaxorLog.hit(Patch.READ_ONLY_CHATS);
+    }
+
+    public static void inboxFilterChips() {
+        ZaxorLog.hit(Patch.INBOX_FILTER_CHIPS);
+    }
+
+    public static void hideZaloUpdatePrompts() {
+        ZaxorLog.hit(Patch.HIDE_ZALO_UPDATE_PROMPTS);
+    }
+
+    public static void confirmBeforeCall() {
+        ZaxorLog.hit(Patch.CONFIRM_BEFORE_CALL);
+    }
+}

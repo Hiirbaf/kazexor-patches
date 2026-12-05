@@ -1,0 +1,171 @@
+package app.zaxor.extension.zalo.settings;
+
+import android.view.View;
+
+/**
+ * Entry points that add the Zaxor Settings row to Zalo's own settings screens.
+ * Each patch calls the attach method for its feature; the page groups whatever was attached.
+ */
+public final class ZaxorSettings {
+    private ZaxorSettings() { }
+
+    public static void attachReaction(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_REACTION);
+    }
+
+    public static void attachTyping(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_TYPING);
+    }
+
+    public static void attachReadReceipts(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_READ_RECEIPTS);
+    }
+
+    public static void attachDeliveryReceipts(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_DELIVERY_RECEIPTS);
+    }
+
+    public static void attachConversationProtection(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CONVERSATION_PROTECTION);
+    }
+
+    public static void attachRichText(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_RICH_TEXT);
+    }
+
+    public static void attachMessageInputLines(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_MESSAGE_INPUT_LINES);
+    }
+
+    public static void attachMediaBox(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_MEDIA_BOX);
+    }
+
+    public static void attachBusinessBox(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_BUSINESS_BOX);
+    }
+
+    public static void attachOAMessages(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_OA_MESSAGES);
+    }
+
+    public static void attachMuteMentionAll(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_MUTE_MENTION_ALL);
+    }
+
+    public static void attachMessageAds(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_MESSAGE_ADS);
+    }
+
+    public static void attachFeedAds(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_FEED_ADS);
+    }
+
+    public static void attachVideoAds(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_VIDEO_ADS);
+    }
+
+    public static void attachRecalledMessages(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_RECALLED_MESSAGES);
+    }
+
+    public static void attachOnlineStatus(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_ONLINE_STATUS);
+    }
+
+    public static void attachNavigationTabs(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_NAVIGATION_TABS);
+    }
+
+    public static void attachLiquidGlassNav(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_LIQUID_GLASS_NAV);
+    }
+
+    public static void attachCustomFont(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CUSTOM_FONT);
+    }
+
+    public static void attachAppIcon(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_APP_ICON);
+    }
+
+    public static void attachAccentColor(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_ACCENT_COLOR);
+    }
+
+    public static void attachCustomSounds(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CUSTOM_SOUNDS);
+    }
+
+    public static void attachCallRecording(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CALL_RECORDING);
+    }
+
+    public static void attachCallBackground(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CALL_BACKGROUND);
+    }
+
+    public static void attachBugLog(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_BUG_LOG);
+    }
+
+    public static void attachZVault(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_ZVAULT);
+    }
+
+    public static void attachStoryViews(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_STORY_VIEWS);
+    }
+
+    public static void attachHighVideoQuality(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_HIGH_VIDEO_QUALITY);
+    }
+
+    public static void attachHideCallEndedToast(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_HIDE_CALL_ENDED_TOAST);
+    }
+
+    public static void attachFilterPromoNotifications(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_FILTER_PROMO_NOTIFICATIONS);
+    }
+
+    public static void attachStrangerNotifications(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_STRANGER_NOTIFICATIONS);
+    }
+
+    public static void attachZStyleBusiness(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_ZSTYLE_BUSINESS);
+    }
+
+    public static void attachBackupInterval(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_BACKUP_INTERVAL);
+    }
+
+    public static void attachAvatarComet(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_AVATAR_COMET);
+    }
+
+    public static void attachSearchContactsGrid(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_SEARCH_CONTACTS_GRID);
+    }
+
+    public static void attachReadOnlyChats(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_READ_ONLY_CHATS);
+    }
+
+    public static void attachInboxFilterChips(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_INBOX_FILTER_CHIPS);
+    }
+
+    public static void attachHideUpdatePrompts(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_HIDE_UPDATE_PROMPTS);
+    }
+
+    public static void attachConfirmBeforeCall(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CONFIRM_BEFORE_CALL);
+    }
+
+    public static void attachCleanTrackingUrls(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CLEAN_TRACKING_URLS);
+    }
+}

@@ -1,150 +1,71 @@
-# 👋🧩 Morphe Patches template
+# KazeXor Patches
 
-Template repository for Morphe Patches.
+Multi-app community patches for Android apps — featuring **Zalo (`com.zing.zalo` `26.12.01` ARM64 — 54 patches)** and **Locket Widget (`com.locket.Locket` `1.247.3` — 57 patches)** — compatible with Morphe.
 
-## ❓ About
+Built with an integrated in-app **Zaxor Settings** menu inside Zalo's own Settings screen — most privacy, ad-blocking, media-saving, and quality upgrades work immediately out of the box and can be toggled live without re-patching.
 
-Patches for apps I like.
+## Quick Install (Morphe Manager)
 
-<!-- TODO: Update this about section with a brief introduction/summary about this repo and what it offers. -->
+Click the button below or manually add this repository URL in Morphe Manager: `https://github.com/K4Z3X0R/kazexor-patches`
 
-### How to use these patches
-
-Click the button below, or manually add this repo url to Morphe Manager: https://github.com/xyz-user/xyz-patches
-
-<a href="https://morphe.software/add-source?github=xyz-user/xyz-patches">
+<a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
-## 🩹 Patches list
+> **Target APKs:**
+> - **Zalo:** Official Google Play / APKMirror `com.zing.zalo` **`26.12.01`** (`261201901`, `arm64-v8a` split `.apks`/`.apkm`).
+> - **Locket Widget:** Official Google Play / APKMirror `com.locket.Locket` **`1.247.3`** (`636`, universal `.apkm`).
+
+## Highlights — Locket Widget (57 Patches)
+
+- **Bilingual Settings (`Cài đặt Zaxor Locket` — Vietnamese / English / Auto)** — Locket-styled bottom sheet with instant live language switching, diacritic-insensitive bilingual search, master Pause switch, **Firebase Remote Config Explorer**, **Public Profile / Celebrity Lookup (`locket.cam`)**, and diagnostic log export.
+- **Gold, UI & Performance** — Unlock Gold, Gold avatar ring & self-only Gold badge, **FlashList fast gallery** (120Hz History grid recycler), Frosted background blur, Disable haptic feedback, Hide upgrade & invite prompts, opt-in **Custom app name**.
+- **Camera & Media** — **Fix Weather & Location overlays** (restores live Weather via MET Norway / wttr.in / Open-Meteo failover & OSM Location search broken by Play Integrity / App Check on re-signed APKs), High-quality media (1440px+ 92% photos, 1080p extended video), Upload videos from camera roll, **Camera roll home preview**, **Camera orientation rotation**, **Camera brightness boost** (1-tap night selfie fill-light sun icon in viewfinder drawer), **Microphone toggle** (live viewfinder drawer button + auto `RECORD_AUDIO` permission), **Extra caption presets** (8 decorative gradient/emoji cards) + **Unlock all caption overlays 24/7**, Unlimited captions, Camera grid overlay, Volume zoom & self-timer, Extended zoom tap stops, Force-silent shutter, Default back camera, Faster camera shutter, Unmirror front camera, Lossless square video passthrough, Smooth camera UI render, Prevent double shutter firing, Remove share watermarks, Save & share any moment.
+- **Feed, History & Privacy** — **iOS-smooth History & archive boost** (5,000-photo 90-day local archive, 3× larger History V4 pagination, 7-day friend profile cache for 100+ friends, 24× parallel OkHttp CDN downloads, 768 MiB Glide disk cache & silenced App Check refresh stalls), **Anti-unsend** (persistent retracted DM/Group message keeper), Unsend & delete (Group Chat unsend + no 24h limit + History delete), Ghost mode for Lockets & Chat (with manual mark-viewed/read icons), **Show usernames in friend lists**, **Hide History friend suggestions & nagging QR/username tooltips**, **Hide Rollcall banners**, Exact timestamps, Custom quick reactions, Fix reactions in History, Unlock Catch Up deck, Unlock 3D QR profile & scanner, Long-press copy captions, Full-res avatar viewer & save, Screenshot & recording privacy, Account export & copy link, Remove ads, Disable tracking & analytics.
+- **Network, Widgets & Diagnostics** — Self-contained **Spoof Firebase signing certificate** (`X-Android-Cert`), **Keep screen awake** (live `FLAG_KEEP_SCREEN_ON`), Widget refresh control (custom interval & stealth open), Streak & nudge silencer, Bypass forced updates, opt-in **Bypass SSL pinning**, and opt-in **Upload size debug**.
+
+## Highlights — Zalo (54 Patches)
+
+### Privacy & Anti-Recall
+- **Keep recalled messages** *(enabled out of the box)* — keeps incoming recalled messages and photos with a **vivid crimson pill badge** (`Đã thu hồi` / `Recalled`) in both chat bubbles and media footers.
+- **Read-only chats** *(new, toggleable)* — long-press any conversation to lock it read-only, preventing accidental messages, emoji reactions, quick-hearts, or calls.
+- **Hide story views** *(enabled out of the box)* — watch Stories anonymously without sending socket view packets (`1343`/`1356`).
+- **Hide text typing** — unified `26.12.01` `SendTypingUseCase` hook covering both 1-1 and group chats.
+- **Hide read receipts** + in-chat **Mark as read** toolbar button + **Mark as read from notifications**.
+- **Hide delivery receipts** & **View online status privately**.
+- **Bypass conversation protection** — unblocks screenshots, screen recording, copying, forwarding, and media saving in protected chats.
+- **Disable telemetry & Ad ID** — strips `AD_ID` permissions, silences Firebase Crashlytics sinks, forces Adtima LAT, and removes AdMob/DFP/IMA ad networks.
+
+### Ad-Free & Clean Interface
+- **Hide feed ads**, **Hide ads in Messages**, **Hide Zalo Video ads**, and **Disable sponsored and offline ads** *(Stories, Community, Adtima offline ads — all enabled out of the box)*.
+- **Hide zStyle and zBusiness** *(toggleable)* — hides the zStyle conversation and removes zBusiness/zStyle promos in the Personal tab.
+- **Filter promo notifications** *(toggleable)* & **Enable stranger notifications** *(opt-in toggle)*.
+- **Hide OA accounts in Messages** (hide + auto-mute Official Accounts), **Hide Media Box**, **Hide Business Box**, **Mute @All notifications**.
+- **Customize navigation tabs** (hide Discovery/Contacts/Timeline & reorder tabs), **Search recent contacts grid** *(5×2 grid for 10 recent contacts)*, **Liquid glass navigation bar**, and **Conversation glass menu**.
+- **Chat avatar comet** *(customizable 5-color animated comet border)*, **AMOLED dark theme**, **Custom accent color**, **Custom app icon**, **Custom font**, **Custom sounds**.
+
+### Media, Backup, Chat & Calls
+- **Save media** — download profile avatars/covers, Stories, Zalo Videos (MP4 + HLS remux), feed videos, and post photos (with automatic JPEG XL → JPEG conversion).
+- **Force highest video quality** *(toggleable)* — upgrades outgoing video compression to 1080p, 8 Mbps, 60 fps (`high` profile).
+- **Send photos in original quality** & **Keep expired media accessible**.
+- **Complete Google Drive Backup Suite**: **Drive backup via microG** *(includes Google Drive photo backup unlock)*, **Remove media backup age limit**, **Bypass Drive Contacts permission**, and **Configurable backup interval** *(1h / 3h / 6h / 12h / 24h)*.
+- **Call recording** — 1-1 (native audio + video) and group calls (Java WebRTC audio + video) with optional auto-record & auto-send.
+- **Hide call ended toast** *(toggleable)* & optional **Fix video call volume**.
+- **Rich text formatting** (`Aa` composer toolbar), **Chat reaction picker**, **Unlimited quick messages** (local DB storage), **Message input lines**, **Chat heads instead of Android bubbles**, **Open links in external browser**.
+- Optional **Chat File Keeper (ZVault)**, **Passcode relock grace**, **Clone package**, and **Change Photos picker package**.
+- **Native signature fix** (`arm64-v8a` `libnative_utils.so`) & **Bug log** *(crash attribution, 1-tap share log, and opt-in 1-tap feedback gateway via [`feedback-worker/`](feedback-worker/DEPLOY.md) with 5-layer anti-spam → GitHub Issues + Telegram)*.
 
 <!-- PATCHES_START -->
-
-<!-- Do not modify this section by hand. The patch list is generated when release.yml creates a new release.
-     
-     This section shows one row for each app. The details of each patch are in PATCHES.md,
-     which is generated at the same time.
-
-     If you wish to manually keep this list updated then remove the PATCHES_START and PATCHES_END 
-     comment blocks entirely. -->
-
-#### A list of your patches will automatically be shown here after your first patches release is created.
-
-&nbsp;
-
-## 🚀 Getting development started
-
-To start using this template, follow these steps:
-
-1. [Setup](https://github.com/MorpheApp/morphe-documentation/blob/main/docs/morphe-development/README.md) your development environment including adding a GitHub PAT as described [here](https://github.com/MorpheApp/morphe-patcher/blob/main/docs/2_1_setup.md#-prepare-the-environment).
-2. [Create a new repository using this template](https://github.com/new?template_name=morphe-patches-template&template_owner=MorpheApp). Select create a new repository, and **enable 'Include all branches'** 
-3. Enable "Allow GitHub Actions to create and approve pull requests" in your repo Settings > Actions > General > Workflow permissions
-4. Update the [build.gradle.kts](patches/build.gradle.kts) file (Specifically, the 
-   [group of the project](patches/build.gradle.kts#L1), and the [About](patches/build.gradle.kts#L6-L11))
-5. Update the [README.md](README.md) file to be specific of your repo, and update the links in the [issue templates](.github/ISSUE_TEMPLATE).
-6. Choose a name for your patches project. Keep in mind you must use a name that does not 
-   imply authorship by the Morphe open source project. If unsure, then simply name these
-   patches after yourself ("UserXYZ Morphe patches"). See the [NOTICE](NOTICE) for details. 
-7. (Optional): Add `patches-bundle.png` to the project if you want a custom icon to show in
-   Morphe Manager instead of your GitHub profile avatar.
-8. (Optional): Set `INCLUDE_APP_ICONS = True` in [generate_patches_readme.py](.github/scripts/generate_patches_readme.py) to show app icons in the generated patches list.
-9. (Optional): Sign your releases, so Morphe Manager refuses a release that was changed or swapped after you published it:
-   1. Run `./gradlew generateSigningKey`. It creates `morphe-signing.pub` and `morphe-signing.key`.
-   2. Commit `morphe-signing.pub`. Never commit `morphe-signing.key`, it is already ignored by git.
-   3. Add the content of `morphe-signing.key` as the `MORPHE_SIGNING_KEY` secret in your repo
-      Settings > Secrets and variables > Actions, then keep a backup of it somewhere safe and delete the file.
-
-   Every release is signed from then on. If you lose the key or it leaks, create a new one the same way;
-   users then have to confirm the new key in Morphe Manager before they get your next release.
-
-10. Set up [AI issue triage](#-ai-issue-triage), or turn it off.
-
-🎉 You are now ready to start creating patches!
-
-## 🧑‍💻 Dev usage
-
-To develop and release your Patches using this template:
-
-- **Make all changes to the `dev` branch.**
-- For local development work build your patches using the gradle task `./gradlew buildAndroid` to generate the mpp file found in `patches/build/libs/patches-*.mpp`. Apply your patches locally using Morphe Desktop tool like any other patch bundle.
-- Always use [Semantic commit](https://kapeli.com/cheat_sheets/Semantic_Commits.docset/Contents/Resources/Documents/index) messages for commits. To keep it simple use only 3 commit message types: 
-  - `feat: Added a new feature`
-  - `fix: Some problem now fixed`
-  - `chore: Random change you do not want in the user facing changelog`
-- Commits of `fix:` and `feat:` will automatically generate new pre-releases and `chore:` will not create a new release.
-- Users can apply your dev branch releases by enabling `pre-release` in Morphe Manager patch sources.
-- When your dev branch is ready, and you want a stable release, merge dev branch to main (do not squash, and only merge).
-- **Always use semantic release (release.yml)**. Do not manually upload or create releases by hand
-  because many files must be updated and release.yml handles everything.
-
-## 🤓 Tips
-- See the [patcher documentation](https://github.com/MorpheApp/morphe-patcher/blob/main/docs/1_patcher_intro.md) for more examples of creating patches and fingerprints.
-- Do not use AI to create new release scripts. The `release.yml` here already handles everything.
-  If you need something custom with your releases then modify the existing `release.yml`
-  and `.releaserc` instead of writing everything new from scratch.
-- Do not manually edit or manually commit any generated files such as: `patches-list.json`,
-  `patches-bundle.json`, `PATCHES.md`, `CHANGELOG.md`.  These files will be automatically updated by `release.yml`.
-- Do not force push any semantic release commits as that will break all future releases.
-  If you need to fix a broken release, it's always easiest to create a new release instead of 
-  fixing an existing release.
-
-
-## 🤖 AI issue triage
-
-The [Issue triage](.github/workflows/issue_triage.yml) GitHub Action uses a free [OpenRouter](https://openrouter.ai)
-AI model to help with new issues:
-
-- It rewrites titles that do not match the issue text, as `bug:`, `feat:` or `question:`.
-- It closes issues without enough information to act on, and asks the author for the missing details.
-  When the author then edits the issue or replies, it is checked again, and reopened if there is enough
-  information. This happens at most 2 times (`MAX_RECHECKS` in [triage.js](.github/scripts/issue-triage/triage.js)).
-  Issues with logs, screenshots or other attachments are never closed.
-
-### Setup
-
-1. Create an [OpenRouter](https://openrouter.ai) account, then create an [API key](https://openrouter.ai/settings/keys).
-2. In your repo, open Settings > Secrets and variables > Actions, and add the key as a **secret** named `OPENROUTER_API_KEY`.
-3. Check that issues are enabled in Settings > General > Features.
-
-Without the key, no issue is changed and each run only logs a warning. If you do not want AI triage, turn the
-action off in the Actions tab > Issue triage > "..." menu > Disable workflow.
-
-### Options
-
-All are optional repository **variables** (Settings > Secrets and variables > Actions > Variables):
-
-| Variable | Description |
-|---|---|
-| `OPENROUTER_MODEL` | The [model](https://openrouter.ai/models?q=free) to use. To add fallbacks, separate multiple models with commas. The default models are listed in `DEFAULT_MODELS` of [triage.js](.github/scripts/issue-triage/triage.js). |
-| `ISSUE_TRIAGE_MODE` | Set to `dry-run` to only show the planned changes in the summary of each run. The AI is still used. |
-| `ISSUE_TRIAGE_INCLUDE_MAINTAINERS` | Set to `true` to also triage issues of the repo owner, members and collaborators, which are skipped by default. Useful for testing. |
-
-To triage an issue again, such as after a failed run, use Actions > Issue triage > Run workflow.
-
-### Limits and privacy
-
-- OpenRouter [limits free models](https://openrouter.ai/docs/api/reference/limits) to 20 requests per minute and
-  50 per day, or 1000 per day after buying at least $10 of credits. An issue normally uses one request,
-  plus one for each time it is checked again. Failed requests are retried with the fallback models.
-- Free models come and go. If runs start to fail, set `OPENROUTER_MODEL` to another model.
-- The text of issues is sent to OpenRouter and to the provider of the model, which may log it or use it
-  for training. Your OpenRouter [privacy settings](https://openrouter.ai/settings/privacy) must allow the
-  providers of the free models.
-
-
-<!-- The patches end tag is intentionally placed here so the first release will clean up 
-     this readme of all developer instructions above. -->
 <!-- PATCHES_END -->
 
-### 🛠️ Building locally
+## Building Locally
 
-- Run `./gradlew buildAndroid`
-- The built patches .mpp file is found in `patches/build/libs/patches-*.mpp`
-- Patch the mpp file using [Morphe-Desktop](https://github.com/MorpheApp/morphe-desktop)
-  like any other patch bundle.
+```bash
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test
+```
 
-See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation) for more information.
+The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.
 
-## 📜 License
+## License & Attributions
 
-UserXYZ Patches are licensed under the [GNU General Public License v3.0](LICENSE)
+KazeXor Patches is licensed under the [GNU General Public License v3.0](LICENSE). See [NOTICE](NOTICE) for full third-party attributions.

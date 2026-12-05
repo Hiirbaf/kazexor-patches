@@ -1,0 +1,266 @@
+package app.zaxor.extension.zalo.extras;
+
+import android.content.Context;
+
+import org.json.JSONObject;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Locale;
+
+import app.zaxor.extension.zalo.buglog.Patch;
+import app.zaxor.extension.zalo.buglog.ZaxorLog;
+import app.zaxor.extension.zalo.settings.ZaxorPrefs;
+import app.zaxor.extension.zalo.shared.ZaloEnv;
+
+/**
+ * Runtime option readers and helpers for the Zaxor exclusive and upgraded patches.
+ * All toggles default to ON so features work immediately after patching while remaining
+ * individually switchable inside Zaxor Settings.
+ */
+public final class ZaxorExtras {
+    private ZaxorExtras() { }
+
+    private static final String TAG = "ZaxorExtras";
+
+    /** Hide story views (suppresses outgoing story-view socket packets 1343 / 1356). */
+    public static boolean isStoryViewsHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_STORY_VIEWS);
+        return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_STORY_VIEWS, true);
+    }
+
+    /** Force highest video quality (1080p, 8 Mbps, 60 fps) when compressing outgoing videos. */
+    public static boolean isHighVideoQualityForced() {
+        Context context = ZaloEnv.appContext(Patch.FORCE_HIGHEST_VIDEO_QUALITY);
+        return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.FORCE_HIGH_VIDEO_QUALITY, true);
+    }
+
+    /**
+     * Called at the end of {@code VideoNativeCompressConfig.<init>(6x String)} and right after {@code c()} in
+     * {@code g(JSONObject)} so {@code c()}'s 3 Mbps clamp cannot revert our values.
+     * Upgrades resolution, bitrate, blend bitrate, FPS, and H.264 profile to 1080p / 8 Mbps / 60 fps / high.
+     */
+    public static void applyHighVideoQuality(Object config) {
+        if (config == null || !isHighVideoQualityForced()) return;
+        try {
+            Class<?> cls = config.getClass();
+            cls.getField("a").set(config, "1080p");
+            cls.getField("b").set(config, "8000000");
+            cls.getField("c").set(config, "8000000");
+            cls.getField("d").set(config, "60");
+            cls.getField("e").set(config, "high");
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            ZaxorLog.swallowedOnce(Patch.FORCE_HIGHEST_VIDEO_QUALITY, TAG,
+                "VideoNativeCompressConfig fields unavailable", failure);
+        }
+    }
+
+    /** Hide the "other party ended the call" toast popup. */
+    public static boolean isCallEndedToastHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_CALL_ENDED_TOAST);
+        return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_CALL_ENDED_TOAST, true);
+    }
+
+    /** Filter Timeline, Stories, and Zalo Video promo push notifications. */
+    public static boolean isPromoNotificationsFiltered() {
+        Context context = ZaloEnv.appContext(Patch.FILTER_PROMO_NOTIFICATIONS);
+        return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.FILTER_PROMO_NOTIFICATIONS, true);
+    }
+
+    /** Allow out-of-app notifications for Stranger Box messages (opt-in, default off). */
+    public static boolean isStrangerNotificationsEnabled() {
+        Context context = ZaloEnv.appContext(Patch.ENABLE_STRANGER_NOTIFICATIONS);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.STRANGER_NOTIFICATIONS, false);
+    }
+
+    /** Hide zStyle conversation and zBusiness/zStyle promotions in Personal tab; default on. */
+    public static boolean isZStyleBusinessHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_ZSTYLE_AND_ZBUSINESS);
+        return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_ZSTYLE_BUSINESS, true);
+    }
+
+    /** Hide QR Wallet item in Personal tab (TabMeView); default off. */
+    public static boolean isMeQrWalletHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_ZSTYLE_AND_ZBUSINESS);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_ME_QR_WALLET, false);
+    }
+
+    /** Hide zCloud item in Personal tab (TabMeView); default off. */
+    public static boolean isMeZCloudHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_ZSTYLE_AND_ZBUSINESS);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_ME_ZCLOUD, false);
+    }
+
+    /** Hide Business Tools / zBusiness IAP rows in Personal tab (TabMeView); default off. */
+    public static boolean isMeBusinessToolsHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_ZSTYLE_AND_ZBUSINESS);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_ME_BUSINESS_TOOLS, false);
+    }
+
+    /** Suppress Zalo's native in-app update reminders, warning red dots, and Play Core update prompts; default on. */
+    public static boolean isZaloUpdatePromptsHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_ZALO_UPDATE_PROMPTS);
+        return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_ZALO_UPDATE_PROMPTS, true);
+    }
+
+    /** Pure row-tag predicate for TabMeView cleaning (also unit-tested directly). */
+    public static boolean shouldHidePersonalRowTag(String tag, String enumName,
+            boolean hideZStyle, boolean hideQrWallet, boolean hideZCloud, boolean hideBusinessTools) {
+        if (hideZStyle) {
+            if ("tab_me_promote_ba".equals(tag) || "PROMOTE_BA".equals(enumName)) return true;
+        }
+        if (hideQrWallet) {
+            if ("tab_me_qr_wallet".equals(tag) || "QR_WALLET".equals(enumName)) return true;
+        }
+        if (hideZCloud) {
+            if ("tab_me_z_cloud".equals(tag) || "ZALO_CLOUD".equals(enumName)) return true;
+        }
+        if (hideBusinessTools) {
+            if ("tab_me_business_tools".equals(tag) || "tab_me_ba_iap".equals(tag)) return true;
+        }
+        return false;
+    }
+
+    /** Returns true when {@code conversation} is Zalo's promotional zStyle thread and hiding is enabled. */
+    public static boolean shouldHideZStyleConversation(Object conversation) {
+        if (conversation == null || !isZStyleBusinessHidden()) return false;
+        try {
+            Object title = conversation.getClass().getField("c").get(conversation);
+            return "zStyle \u2013 Phong c\u00e1ch Zalo".equals(title) || "zStyle - Phong c\u00e1ch Zalo".equals(title);
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            ZaxorLog.swallowedOnce(Patch.HIDE_ZSTYLE_AND_ZBUSINESS, TAG, "Conversation.c unavailable", failure);
+            return false;
+        }
+    }
+
+    /**
+     * Filters zBusiness ({@code tab_me_promote_ba} / {@code PROMOTE_BA}) and zStyle promotion cards out of
+     * {@code TabMeView}'s item list, collapsing consecutive divider rows cleanly. Never throws.
+     */
+    public static void filterPersonalPromotions(ArrayList<?> rows) {
+        if (rows == null || rows.isEmpty()) return;
+        boolean hideZStyle = isZStyleBusinessHidden();
+        boolean hideQrWallet = isMeQrWalletHidden();
+        boolean hideZCloud = isMeZCloudHidden();
+        boolean hideBusinessTools = isMeBusinessToolsHidden();
+        if (!hideZStyle && !hideQrWallet && !hideZCloud && !hideBusinessTools) return;
+        try {
+            boolean previousWasDivider = false;
+            for (int i = 0; i < rows.size(); ) {
+                Object row = rows.get(i);
+                if (isDividerRow(row)) {
+                    if (previousWasDivider) {
+                        rows.remove(i);
+                        continue;
+                    }
+                    previousWasDivider = true;
+                    i++;
+                    continue;
+                }
+                if (isPersonalHiddenRow(row, hideZStyle, hideQrWallet, hideZCloud, hideBusinessTools)) {
+                    rows.remove(i);
+                    continue;
+                }
+                previousWasDivider = false;
+                i++;
+            }
+            while (!rows.isEmpty() && isDividerRow(rows.get(rows.size() - 1))) {
+                rows.remove(rows.size() - 1);
+            }
+        } catch (Throwable failure) {
+            ZaxorLog.swallowedOnce(Patch.HIDE_ZSTYLE_AND_ZBUSINESS, TAG, "Personal promotions filter failed", failure);
+        }
+    }
+
+    private static boolean isDividerRow(Object row) {
+        if (row == null) return false;
+        Field[] fields = row.getClass().getDeclaredFields();
+        int instanceFields = 0;
+        boolean singleIntField = false;
+        for (Field field : fields) {
+            if (Modifier.isStatic(field.getModifiers()) || field.isSynthetic()) continue;
+            instanceFields++;
+            if (field.getType() == int.class) singleIntField = true;
+        }
+        return instanceFields == 1 && singleIntField;
+    }
+
+    private static boolean isPersonalHiddenRow(Object row, boolean hideZStyle,
+            boolean hideQrWallet, boolean hideZCloud, boolean hideBusinessTools) {
+        if (row == null) return false;
+        Class<?> cls = row.getClass();
+        try {
+            String tagStr = null;
+            Field tagField = findField(cls, "p");
+            if (tagField != null && tagField.getType() == String.class) {
+                Object tag = tagField.get(row);
+                if (tag instanceof String) tagStr = (String) tag;
+            }
+            String enumName = null;
+            Object cValue = null;
+            Field cField = findField(cls, "c");
+            if (cField != null) {
+                cValue = cField.get(row);
+                if (cValue instanceof Enum) {
+                    enumName = ((Enum<?>) cValue).name();
+                }
+            }
+            if (shouldHidePersonalRowTag(tagStr, enumName, hideZStyle, hideQrWallet, hideZCloud, hideBusinessTools)) {
+                return true;
+            }
+            if (hideZStyle && cValue != null && !(cValue instanceof String) && !(cValue instanceof Number)
+                && !(cValue instanceof Boolean) && !(cValue instanceof Enum)) {
+                Field bField = findField(cValue.getClass(), "b");
+                Object inner = bField != null ? bField.get(cValue) : null;
+                if (inner != null) {
+                    for (Method m : inner.getClass().getDeclaredMethods()) {
+                        if (m.getParameterTypes().length == 0 && m.getReturnType() == JSONObject.class) {
+                            m.setAccessible(true);
+                            Object json = m.invoke(inner);
+                            if (json != null) {
+                                String lower = json.toString().toLowerCase(Locale.ROOT);
+                                if (lower.contains("zstyle") && (lower.contains("n\u1ed5i b\u1eadt tr\u00ean zalo")
+                                    || lower.contains("nh\u1ea1c cho cu\u1ed9c g\u1ecdi zalo"))) {
+                                    return true;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // Unrecognized row shape: leave untouched.
+        }
+        return false;
+    }
+
+    private static Field findField(Class<?> cls, String name) {
+        for (Class<?> cur = cls; cur != null && cur != Object.class; cur = cur.getSuperclass()) {
+            try {
+                Field f = cur.getDeclaredField(name);
+                if (!Modifier.isStatic(f.getModifiers())) {
+                    f.setAccessible(true);
+                    return f;
+                }
+            } catch (NoSuchFieldException ignored) {
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Overrides Zalo's automatic Drive backup interval (in ms) when the user picked 1, 3, 6, or 12 hours
+     * in Zaxor Settings; 0 (default) keeps Zalo's original server interval unchanged.
+     */
+    public static long overrideBackupInterval(long originalMillis) {
+        Context context = ZaloEnv.appContext(Patch.CONFIGURABLE_BACKUP_INTERVAL);
+        int hours = context == null ? 0 : ZaxorPrefs.integer(context, ZaxorPrefs.BACKUP_INTERVAL_HOURS, 0);
+        if (hours == 1 || hours == 3 || hours == 6 || hours == 12) {
+            return hours * 3_600_000L;
+        }
+        return originalMillis;
+    }
+}

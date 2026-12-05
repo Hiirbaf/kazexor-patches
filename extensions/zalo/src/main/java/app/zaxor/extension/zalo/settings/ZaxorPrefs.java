@@ -1,0 +1,198 @@
+package app.zaxor.extension.zalo.settings;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** Shared-preference file and keys backing every Zaxor option. */
+public final class ZaxorPrefs {
+    private ZaxorPrefs() { }
+
+    private static final String NAME = "zaxor_settings";
+    public static final String REACTION = "unlock_icon_react";
+    public static final String HIDE_TYPING = "hide_text_typing";
+    public static final String HIDE_READ_RECEIPTS = "hide_read_receipts";
+    /** Child of {@link #HIDE_READ_RECEIPTS}: whether the chat toolbar shows the Mark as read button. */
+    public static final String SHOW_MARK_AS_READ_BUTTON = "show_mark_as_read_button";
+    public static final String HIDE_DELIVERY_RECEIPTS = "hide_delivery_receipts";
+    public static final String BYPASS_CONVERSATION_PROTECTION = "bypass_conversation_protection";
+    public static final String RICH_TEXT = "rich_text_toolbar";
+    /** Whether the formatting toolbar above the composer is open; global, remembered across chats. */
+    public static final String RICH_TEXT_TOOLBAR_OPEN = "rich_text_toolbar_open";
+    /** Message input lines before scrolling: 1-25 (clamped), 0 = up to the header; default 4 (Zalo's own). */
+    public static final String MESSAGE_INPUT_LINES = "message_input_lines";
+    public static final String HIDE_MEDIA_BOX = "hide_media_box";
+    public static final String HIDE_BUSINESS_BOX = "hide_business_box";
+    public static final String HIDE_OA_MESSAGES = "hide_oa_messages";
+    public static final String MUTE_OA_MESSAGES = "mute_oa_messages";
+    public static final String OA_MUTED_UIDS = "oa_muted_uids:";
+    public static final String OA_KNOWN_UIDS = "oa_known_uids:";
+    /** Global "Block @All in muted chats"; per-group overrides under {@link #MUTE_ALL_GROUP_OVERRIDE} win over it. */
+    public static final String MUTE_ALL_IN_MUTED_GROUPS = "mute_mention_all_muted_groups";
+    /** Prefix of a per-group override, followed by "account:group_id"; value "block" or "allow". Local only. */
+    public static final String MUTE_ALL_GROUP_OVERRIDE = "mute_all_override:";
+    public static final String HIDE_MESSAGE_ADS = "hide_message_ads";
+    public static final String HIDE_FEED_ADS = "hide_feed_ads";
+    /** Hide Zalo Video ads; default on. */
+    public static final String HIDE_ZALO_VIDEO_ADS = "hide_zalo_video_ads";
+    public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
+    public static final String HIDE_ONLINE_STATUS = "hide_online_status";
+    /* Customize navigation tabs: which hideable tabs are hidden and the tab order. Applied on Settings dismiss. */
+    /** Hide the Contacts (PHONEBOOK) tab; default off. */
+    public static final String HIDE_CONTACTS = "hide_contacts";
+    /** Hide the Discovery tab; default on (key kept from the former Hide Discovery tab patch). */
+    public static final String HIDE_DISCOVERY = "hide_discovery";
+    /** Hide the Timeline tab; default off. */
+    public static final String HIDE_TIMELINE = "hide_timeline";
+    /** Tab order: comma-separated tab enum names; unknown names are ignored, missing tabs appended. Absent means Zalo's order. */
+    public static final String NAV_TAB_ORDER = "nav_tab_order";
+    /** Liquid glass navigation bar; default on. Read when the main screen is created (the Activity is recreated on change). */
+    public static final String LIQUID_GLASS_NAV = "liquid_glass_nav";
+    /*
+     * Liquid glass look, edited in the "Customize liquid glass" dialog and applied to live bars
+     * without a recreate. Defaults and ranges live in LiquidGlassNav.GlassConfig.
+     */
+    /** Backdrop blur of the pill, dp (0-8). */
+    public static final String LIQUID_GLASS_BLUR_DP = "liquid_glass_blur_dp";
+    /** Rim refraction depth of the pill, dp (0-24). */
+    public static final String LIQUID_GLASS_REFRACT_DP = "liquid_glass_refract_dp";
+    /** Tint coverage in Zalo's light theme, percent (0-80). */
+    public static final String LIQUID_GLASS_TINT_LIGHT = "liquid_glass_tint_light";
+    /** Tint coverage in Zalo's dark theme, percent (0-80). */
+    public static final String LIQUID_GLASS_TINT_DARK = "liquid_glass_tint_dark";
+    /** Rainbow (chromatic) split at the rim, percent (0-100; 100 = shader dispersion 0.5). */
+    public static final String LIQUID_GLASS_DISPERSION = "liquid_glass_dispersion";
+    /** Glass drop under the selected tab. */
+    public static final String LIQUID_GLASS_DROP = "liquid_glass_drop";
+    /** Dragging the drop along the bar switches tabs. */
+    public static final String LIQUID_GLASS_DRAG = "liquid_glass_drag";
+    /** Lens press depth and drop lift on touch. */
+    public static final String LIQUID_GLASS_PRESS = "liquid_glass_press";
+    public static final String CALL_RECORDING = "call_recording_button";
+    /** Start recording calls automatically once they connect (1-1 by voice/video child, group by its own child). Independent of the button toggle. */
+    public static final String CALL_RECORDING_AUTO = "call_recording_auto";
+    /** Auto-record applies to voice calls (child of {@link #CALL_RECORDING_AUTO}); default on. */
+    public static final String CALL_RECORDING_AUTO_VOICE = "call_recording_auto_voice";
+    /** Auto-record applies to video calls (child of {@link #CALL_RECORDING_AUTO}); default on. */
+    public static final String CALL_RECORDING_AUTO_VIDEO = "call_recording_auto_video";
+    /** Auto-record applies to group calls (child of {@link #CALL_RECORDING_AUTO}); default off. */
+    public static final String CALL_RECORDING_AUTO_GROUP = "call_recording_auto_group";
+    /** Record video calls as mp4 (remote video + local picture-in-picture); default on. Off = audio only. */
+    public static final String CALL_RECORDING_VIDEO = "call_recording_video";
+    /** Video quality of {@link #CALL_RECORDING_VIDEO}: 0 low (480p 15 fps), 1 standard (720p 20 fps, default), 2 high (720p 30 fps). */
+    public static final String CALL_RECORDING_VIDEO_QUALITY = "call_recording_video_quality";
+    /** Video codec of {@link #CALL_RECORDING_VIDEO}: "avc" (H.264, default) or "hevc" (H.265); both in mp4. */
+    public static final String CALL_RECORDING_VIDEO_CODEC = "call_recording_video_codec";
+    /** Audio codec of voice-call recordings: "aac" (m4a, default) or "opus" (ogg). Video calls always use AAC. */
+    public static final String CALL_RECORDING_AUDIO_CODEC = "call_recording_audio_codec";
+    /** AAC bitrate in kbps (32/48/64/96/128, default 64); other values snap to the nearest. */
+    public static final String CALL_RECORDING_AAC_KBPS = "call_recording_aac_kbps";
+    /** Opus bitrate in kbps (12/16/24/32/48, default 16); other values snap to the nearest. */
+    public static final String CALL_RECORDING_OPUS_KBPS = "call_recording_opus_kbps";
+    /** Send each saved recording as a file to the 1-1 call peer; default off. */
+    public static final String CALL_RECORDING_AUTO_SEND = "call_recording_auto_send";
+    /** With auto-send: delete the saved recording once Zalo confirms the send; default off. */
+    public static final String CALL_RECORDING_DELETE_AFTER_SEND = "call_recording_delete_after_send";
+    /** Popup with the processing progress of a finished call recording; default on. Off = the old toasts. */
+    public static final String CALL_RECORDING_PROGRESS = "call_recording_progress";
+    /** SAF tree URI of the chosen recordings folder; absent or empty means Music/ZaloRecordings. */
+    public static final String CALL_RECORDING_FOLDER = "call_recording_folder";
+    /** Cache of the selected launcher icon key (original, nature, glitch, pixel, custom); the enabled alias is the source of truth. */
+    public static final String APP_ICON = "app_icon";
+    /** Accent color (opaque ARGB int); absent means Zalo's own blue and no accent resources at all. */
+    public static final String ACCENT_COLOR = "accent_color";
+    /**
+     * "Custom accent color" switch. Off keeps the stored colors but shows Zalo's own. When absent it
+     * defaults to whether {@link #ACCENT_COLOR} is stored, so existing users stay on.
+     */
+    public static final String ACCENT_ENABLED = "accent_enabled";
+    /** Light header gradient end (opaque ARGB int), used while {@link #ACCENT_HEADER_END_CUSTOM} is on. */
+    public static final String ACCENT_HEADER_END = "accent_header_end";
+    /** Header end follows {@link #ACCENT_HEADER_END} instead of being derived from the accent ("Auto"). */
+    public static final String ACCENT_HEADER_END_CUSTOM = "accent_header_end_custom";
+    public static final String TRUE_BLACK_CALL_SCREEN = "true_black_call_screen";
+    /** "Detailed logging": info and warning lines go to the bug-log file too. Keeps the key of the old on/off toggle. */
+    public static final String BUG_LOG_DETAILED = "bug_log_enabled";
+    /** "Turn off bug log completely": not even errors and crashes are recorded. */
+    public static final String BUG_LOG_OFF = "bug_log_off";
+    public static final String BUG_LOG_EXIT_SEEN = "bug_log_exit_seen";
+    /** Anti-spam local cooldown & anonymous device salt for 1-tap feedback reporting. */
+    public static final String FEEDBACK_LAST_SENT = "feedback_last_sent";
+    public static final String FEEDBACK_DAILY_DAY = "feedback_daily_day";
+    public static final String FEEDBACK_DAILY_COUNT = "feedback_daily_count";
+    public static final String FEEDBACK_ANON_ID = "feedback_anon_id";
+    /** "New patch notifications": automatic update check at startup; default on. */
+    public static final String UPDATE_NOTIFY = "update_notify";
+    /** "Receive preview versions"; only read once {@link #UPDATE_PREVIEW_USER_SET} is set. */
+    public static final String UPDATE_PREVIEW = "update_preview";
+    /** Set once the user touched the preview toggle; until then preview follows the installed version. */
+    public static final String UPDATE_PREVIEW_USER_SET = "update_preview_user_set";
+    /** Wall-clock millis of the last successful update check. */
+    public static final String UPDATE_LAST_CHECK = "update_last_check";
+    /** Version the user chose to skip; the automatic check does not offer it again. */
+    public static final String UPDATE_SKIPPED_VERSION = "update_skipped_version";
+    /** Hide outgoing story view reports; default on. */
+    public static final String HIDE_STORY_VIEWS = "hide_story_views";
+    /** Force 1080p / 8 Mbps / 60 fps video compression config; default on. */
+    public static final String FORCE_HIGH_VIDEO_QUALITY = "force_high_video_quality";
+    /** Suppress the "other party ended the call" toast popup; default on. */
+    public static final String HIDE_CALL_ENDED_TOAST = "hide_call_ended_toast";
+    /** Filter Timeline, Stories, and Zalo Video promo notifications; default on. */
+    public static final String FILTER_PROMO_NOTIFICATIONS = "filter_promo_notifications";
+    /** Allow out-of-app notifications for Stranger Box messages; default off (opt-in). */
+    public static final String STRANGER_NOTIFICATIONS = "stranger_notifications";
+    /** Hide zStyle conversation & zBusiness/zStyle promotions in Personal tab; default on. */
+    public static final String HIDE_ZSTYLE_BUSINESS = "hide_zstyle_business";
+    /** Automatic Drive backup interval override in hours: 0 = Zalo default (24h), else 1/3/6/12. */
+    public static final String BACKUP_INTERVAL_HOURS = "backup_interval_hours";
+    /** Animated comet border around chat & message-list avatars; default on. */
+    public static final String AVATAR_COMET_ENABLED = "avatar_comet_enabled";
+    public static final String AVATAR_COMET_CHAT = "avatar_comet_chat";
+    public static final String AVATAR_COMET_LIST = "avatar_comet_list";
+    public static final String AVATAR_COMET_COLOR = "avatar_comet_color";
+    /** Show up to 10 recent searched contacts in a 5x2 grid in Global Search V3; default on. */
+    public static final String SEARCH_RECENT_CONTACTS_GRID = "search_recent_contacts_grid";
+    /** Allow locking individual conversations into read-only mode via long-press; default on. */
+    public static final String READ_ONLY_CHATS = "read_only_chats";
+    /** Per-account prefix storing locked conversation ids for {@link #READ_ONLY_CHATS}. */
+    public static final String READ_ONLY_CHAT_IDS = "read_only_chat_ids:";
+    /** Custom name of the Zaxor Settings entry and page title; absent means the default. See {@link SettingsLabel}. */
+    public static final String SETTINGS_LABEL = "settings_label";
+    /** Show horizontal filter chips bar at top of Messages tab; default on. */
+    public static final String INBOX_FILTER_CHIPS = "inbox_filter_chips";
+    /** Hide QR Wallet row in Personal tab (TabMeView); default off. */
+    public static final String HIDE_ME_QR_WALLET = "hide_me_qr_wallet";
+    /** Hide zCloud row in Personal tab (TabMeView); default off. */
+    public static final String HIDE_ME_ZCLOUD = "hide_me_zcloud";
+    /** Hide Business Tools / zBusiness IAP rows in Personal tab (TabMeView); default off. */
+    public static final String HIDE_ME_BUSINESS_TOOLS = "hide_me_business_tools";
+    /** Suppress Zalo's native in-app update reminders and red warning dots; default on. */
+    public static final String HIDE_ZALO_UPDATE_PROMPTS = "hide_zalo_update_prompts";
+    /** Strip FLAG_SECURE globally across Zalo windows, media viewers, and chat heads; default on. */
+    public static final String BYPASS_GLOBAL_FLAG_SECURE = "bypass_global_flag_secure";
+    /** Show native confirmation dialog before placing outgoing voice/video/group calls; default on. */
+    public static final String CONFIRM_BEFORE_CALL = "confirm_before_call";
+    /** Strip tracking parameters (utm_*, fbclid, gclid, zarsrc...) from opened links; default on. */
+    public static final String CLEAN_TRACKING_URLS = "clean_tracking_urls";
+    /** Preferred start tab enum name on launch; absent/empty follows the first visible tab. */
+    public static final String NAV_START_TAB = "nav_start_tab";
+    static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
+
+    public static SharedPreferences of(Context context) {
+        return context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
+    }
+
+    /** Reads a boolean option; a missing context means the option is treated as off. */
+    public static boolean bool(Context context, String key, boolean fallback) {
+        return context != null && of(context).getBoolean(key, fallback);
+    }
+
+    /** Reads an int option; a missing context or a value stored with another type gives {@code fallback}. */
+    public static int integer(Context context, String key, int fallback) {
+        if (context == null) return fallback;
+        try {
+            return of(context).getInt(key, fallback);
+        } catch (ClassCastException wrongType) {
+            return fallback;
+        }
+    }
+}
