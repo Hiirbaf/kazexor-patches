@@ -41,6 +41,21 @@ projects under GPL-3.0:
   microphone toggle & RECORD_AUDIO permission bridge, friend-list username display,
   extra decorative caption presets, SSL pinning bypass, upload size debug, and
   public locket.cam celebrity lookup)
+- lokesh-sparrow/loki-patches (ChatGPT shape-based Settings injection, Compose &
+  Valdi ad/upgrade/follow-up hiding, chat exporter SQLite schema, temporary chat
+  default, telemetry URL filtering, external browser rewrite, plain-text copy,
+  GmsCore / MicroG-RE routing)
+- ineednotitle/Proteus-Patches (ChatGPT Play Core update/review blocking, Valdi
+  analytics & Bitdrift telemetry neutralization, two-layer install-source spoofing,
+  PackageInfo.CREATOR signature spoofing, starter prompt hiding)
+- ch3thanhs/stylus (ChatGPT Custom UI & Monospace font injection across Jetpack
+  Compose, Valdi, and Spaces WebView CSS with variable-axis & OpenType support)
+- Hashxxl/io.github.hashxxl.chatgptspeaker (ChatGPT Voice Mode AudioManager &
+  AudioAttributes media speaker routing research)
+- Kydaix/Patches (ChatGPT Voice Mode audio routing reference)
+- nguoimegame/ApkPatches (ChatGPT SafeVibrator crash-proof Vibrator wrapper)
+- jkennethcarino/adobo (Android PackageInfo.CREATOR signing-certificate spoofing
+  proxy technique)
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

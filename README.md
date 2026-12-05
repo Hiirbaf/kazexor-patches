@@ -2,19 +2,20 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **Zalo (`26.12.01`)** và **Locket Widget (`1.247.3` / `1.247.1`)** với menu cài đặt tích hợp trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **ChatGPT (`1.2026.335`)**, **Zalo (`26.12.01`)** và **Locket Widget (`1.247.3` / `1.247.1`)** với menu cài đặt tích hợp trực tiếp trong ứng dụng.
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.0.3](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.0.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**114 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.3](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.0.3)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**154 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 57 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
-| 2 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 57 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 1 | <img src="https://publicmetadata.co.uk/com.openai.chatgpt" width="24" height="24" align="absmiddle" alt=""> [**ChatGPT**](PATCHES.md#chatgpt-comopenaichatgpt) | 40 | `1.2026.335`, `1.2026.328` | [`com.openai.chatgpt`](https://play.google.com/store/apps/details?id=com.openai.chatgpt) |
+| 2 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 57 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
+| 3 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 57 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ---
@@ -23,7 +24,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sử dụng sạch, bảo mật quyền riêng tư và tối ưu hiệu năng cho các ứng dụng Android trên nền tảng **Morphe**. Cả **Zalo** và **Locket Widget** đều đi kèm màn hình cài đặt riêng ngay trong ứng dụng, cho phép bật/tắt phần lớn tính năng trực tiếp mà không cần vá lại tệp cài đặt.
+**KazeXor Patches** tập trung vào trải nghiệm sử dụng sạch, bảo mật quyền riêng tư và tối ưu hiệu năng cho các ứng dụng Android trên nền tảng **Morphe**. Cả **ChatGPT**, **Zalo** và **Locket Widget** đều đi kèm màn hình cài đặt riêng ngay trong ứng dụng, cho phép bật/tắt phần lớn tính năng trực tiếp mà không cần vá lại tệp cài đặt.
 
 ### Cài đặt qua Morphe Manager
 
@@ -35,8 +36,22 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 
 | Ứng dụng | Package | Phiên bản khuyến nghị | Định dạng gói |
 | :--- | :--- | :--- | :--- |
+| **ChatGPT** | `com.openai.chatgpt` | `1.2026.335` (`2633508`), hỗ trợ thêm `1.2026.328` | `arm64-v8a` split `.apks` / `.apkm` |
 | **Zalo** | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Locket Widget** | `com.locket.Locket` | `1.247.3` (`636`), hỗ trợ thêm `1.247.1` | Universal `.apkm` |
+
+### ChatGPT (40 bản vá · [Tài liệu kỹ thuật & Kiểm thử](docs/chatgpt/PATCH_CATALOG.md))
+
+#### Cài đặt & Công cụ nhanh (`ChatGPT X0R`)
+- **Trung tâm cài đặt song ngữ (`ChatGPT X0R`):** Nhúng trực tiếp vào Cài đặt gốc của ChatGPT cùng lối tắt launcher (`zaxor-chatgpt://settings`), chuyển đổi Tiếng Việt / English / Tự động tức thì, tìm kiếm không dấu, **Tạm dừng tổng (`Master Pause`)**, sao lưu/khôi phục JSON và nhật ký chẩn đoán nội bộ.
+- **Công cụ năng suất:** **Xuất đoạn chat 4 định dạng** (`.md`, `.html` kèm CSP, `.json`, `.txt`), **Sao lưu hàng loạt**, **Tìm kiếm lịch sử SQLite cục bộ**, **Trích xuất khối mã nguồn**, **Thống kê chat ngoại tuyến**, **Thư viện Prompt** (10 mẫu Việt/Anh + mẫu cá nhân), **Sao chép văn bản thuần**, **Lọc sạch tham số tracking URL** (`utm_source=chatgpt.com`), **Mở link bằng trình duyệt ngoài**, **Đẩy Voice Mode ra loa ngoài Media**, và **Mở khóa Developer Settings + Trình duyệt cờ Statsig thời gian thực**.
+
+#### Dọn gọn, Giao diện AMOLED & Tiện ích
+- **Dọn gọn toàn diện:** Ẩn quảng cáo, ẩn lời mời nâng cấp Plus/Go, ẩn gợi ý câu hỏi tiếp theo, ẩn rác UI/tooltip/khảo sát, ẩn gợi ý mở đầu, ẩn mục phụ thanh bên, ẩn cảnh báo miễn trừ trách nhiệm và chặn nhắc cập nhật/đánh giá Google Play Core.
+- **Hiển thị & Trải nghiệm:** **AMOLED Dark Theme Studio** (Đen tuyền `#000000`, Midnight Navy `#050914`, Obsidian `#0A0A0D` cho Jetpack Compose & Window, giữ nguyên Light Mode), **Ép tần số quét 120Hz+**, **Toàn màn hình Immersive**, **Tỉ lệ cỡ chữ riêng (80–140%)**, **Khóa/Xoay hướng màn hình**, **Giữ màn hình sáng**, **Chạm Back 2 lần để thoát**, **Tắt rung phản hồi + SafeVibrator** (15 API chống văng app), cùng tùy chọn **Phông chữ UI & Monospace tùy chỉnh** và **Đổi tên ứng dụng**.
+
+#### Quyền riêng tư, Bảo mật & Hệ thống (100% Non-Root)
+- **Quyền riêng tư & Bảo vệ:** Chặn telemetry & tracker (Sentry, Datadog, Segment, Bitdrift, OAI Analytics, `AD_ID`), mặc định **Đoạn chat tạm thời**, **Chặn chụp màn hình (`FLAG_SECURE`)** áp dụng đồng bộ lên Activity & hộp thoại, **Khóa ứng dụng Vân tay / PIN** (`KeyguardManager` fail-closed), giả lập vùng/múi giờ, cùng các bản vá tùy chọn: **Bỏ qua SSL Pinning** (User CA + OkHttp `CertificatePinner`, giữ nguyên xác thực hostname TLS), **Gỡ quyền Camera/Mic**, **Gỡ quyền Vị trí/Danh bạ/Điện thoại**, **Hạ `minSdkVersion` (Android 10/11)**, **Nhân bản gói (`Clone package`)**, **Hỗ trợ GmsCore / MicroG-RE**, **Giả mạo chữ ký** và **Giả mạo nguồn cài đặt Play Store**.
 
 ### Locket Widget (57 bản vá)
 
@@ -82,7 +97,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 ### Tự biên dịch từ mã nguồn
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:chatgpt:test :extensions:zalo:test :extensions:locket:test
 ```
 
 Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
@@ -97,7 +112,7 @@ Dự án được phát hành theo giấy phép [GNU General Public License v3.0
 
 ## English
 
-**KazeXor Patches** is an open-source multi-app Android patch suite compatible with **Morphe**, currently covering **Zalo (`26.12.01`)** and **Locket Widget (`1.247.3` / `1.247.1`)**. Both apps include dedicated in-app settings menus so most privacy, ad-blocking, media, and performance features can be toggled live without re-patching.
+**KazeXor Patches** is an open-source multi-app Android patch suite compatible with **Morphe**, currently covering **ChatGPT (`1.2026.335`)**, **Zalo (`26.12.01`)**, and **Locket Widget (`1.247.3` / `1.247.1`)**. All three apps include dedicated in-app settings menus so most privacy, ad-blocking, media, and performance features can be toggled live without re-patching.
 
 ### Installation (Morphe Manager)
 
@@ -109,8 +124,22 @@ https://github.com/K4Z3X0R/kazexor-patches
 
 | App | Package | Recommended Version | Bundle Format |
 | :--- | :--- | :--- | :--- |
+| **ChatGPT** | `com.openai.chatgpt` | `1.2026.335` (`2633508`); also supports `1.2026.328` | `arm64-v8a` split `.apks` / `.apkm` |
 | **Zalo** | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Locket Widget** | `com.locket.Locket` | `1.247.3` (`636`); also supports `1.247.1` | Universal `.apkm` |
+
+### ChatGPT (40 Patches · [Docs & Verification Reports](docs/chatgpt/PATCH_CATALOG.md))
+
+#### Settings Hub & Power Tools (`ChatGPT X0R`)
+- **Bilingual Settings (`ChatGPT X0R`):** Injected directly inside ChatGPT Settings plus a launcher shortcut (`zaxor-chatgpt://settings`), featuring live Vietnamese / English / Auto switching, diacritic-insensitive search, **Master Pause** (preserving saved toggle states), JSON backup/restore, and local diagnostic logs.
+- **Productivity:** **4-Format Chat Export** (`.md`, CSP-hardened `.html`, `.json`, `.txt`), **Bulk Backup**, **Offline Local SQLite Search**, **Fenced Code Block Extractor**, **Local Chat Analytics**, **Prompt Library** (10 built-in VI/EN templates + custom CRUD), **Plain-Text Copy**, **Clean Tracking URLs** (`Clipboard` + `CustomTabsIntent.launchUrl`), **External Browser**, **Voice Media Speaker Routing**, and **Developer Settings + Live Statsig Feature Flag Explorer**.
+
+#### Declutter, AMOLED Studio & Ergonomics
+- **Declutter:** Hide ads, upgrade prompts, follow-up suggestions, UI clutter/tooltips, home starter prompts, sidebar extra sections, chat/legal disclaimers, and R8-resilient Google Play Core update & review prompts.
+- **Display & Comfort:** **AMOLED Dark Theme Studio** (Pure Black `#000000`, Midnight Navy `#050914`, Obsidian `#0A0A0D` for Jetpack Compose & Window while preserving Light mode), **Force 120Hz+ refresh rate**, **Immersive fullscreen mode**, **In-app font scale (80–140%)**, **Screen orientation control**, **Keep screen awake**, **Double-tap Back to exit**, **Disable haptics + 15-API SafeVibrator**, plus opt-in **Custom UI & Monospace fonts** and **Custom app name**.
+
+#### Privacy, Security & System (100% Non-Root)
+- **Privacy & Hardening:** Telemetry & tracker blocking (Sentry, Datadog, Segment, Bitdrift, Valdi Analytics, `AD_ID`), **Temporary chats by default**, **Screen capture protection (`FLAG_SECURE`)** across Activity & dialogs, fail-closed **Biometric / PIN App Lock** (`KeyguardManager`), **Spoof region/locale/timezone**, plus opt-in **Bypass SSL pinning** (User CA + OkHttp `CertificatePinner`, keeping TLS hostname verification intact), **Strip Mic/Camera** & **Location/Contacts/Phone permissions**, **Lower `minSdkVersion` (Android 10/11)**, **Clone package**, **GmsCore / MicroG-RE support**, **Spoof app signature** (`signatures` + Android 9+ `SigningInfo`), and **Spoof install source**.
 
 ### Locket Widget (57 Patches)
 
@@ -156,7 +185,7 @@ https://github.com/K4Z3X0R/kazexor-patches
 ### Building Locally
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:chatgpt:test :extensions:zalo:test :extensions:locket:test
 ```
 
 The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.
