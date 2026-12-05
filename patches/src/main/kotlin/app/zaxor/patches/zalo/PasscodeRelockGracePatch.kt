@@ -43,6 +43,7 @@ private const val LOCK_ON_SCREEN_OFF = Int.MAX_VALUE
 private val passcodeRelockGraceCompatibility = Compatibility(
     name = "Zalo",
     packageName = "com.zing.zalo",
+    description = "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x0068FF,
     targets = listOf(AppTarget(version = "26.12.01", minSdk = 32)),
