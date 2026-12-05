@@ -56,7 +56,7 @@ Click the button below or manually add this repository URL in Morphe Manager: `h
 - **Native signature fix** (`arm64-v8a` `libnative_utils.so`) & **Bug log** *(crash attribution, 1-tap share log, and opt-in 1-tap feedback gateway via [`feedback-worker/`](feedback-worker/DEPLOY.md) with 5-layer anti-spam → GitHub Issues + Telegram)*.
 
 <!-- PATCHES_START -->
-> **[v1.0.1](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.0.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**114 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.2](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.0.2)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**114 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|

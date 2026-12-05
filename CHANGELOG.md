@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.0.1...v1.0.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **zalo:** exclude colon-scoped private keys from backup and guard fragment lifecycle ([ac3f965](https://github.com/k4z3x0r/kazexor-patches/commit/ac3f96536b768c61f4616e4cfc6c1b163db7e7bd))
+
 ## [1.0.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.0.0...v1.0.1) (2026-12-05)
 
 ### 🔧 Improvements
