@@ -51,6 +51,13 @@ private val appCheckSetAutoRefreshFingerprint = Fingerprint(
     returnType = "V",
 )
 
+private val appCheckProviderGetTokenFingerprint = Fingerprint(
+    definingClass = "Lio/invertase/firebase/appcheck/g;",
+    name = "a",
+    parameters = emptyList(),
+    returnType = "Lcom/google/android/gms/tasks/Task;",
+)
+
 /**
  * Eliminates the major Android vs. iOS History/Gallery loading bottlenecks for large friend lists:
  *
@@ -159,6 +166,23 @@ val iosSmoothHistoryBoostPatch = patch(
                 if-eqz v0, :zaxor_stock_ac_set
                 const/4 p2, 0x0
                 :zaxor_stock_ac_set
+            """.trimIndent(),
+        )
+        // Fast-fail Play Integrity provider token fetches in <0.1ms so Firestore/Functions
+        // never stall 600-900ms waiting on doomed Play Services attestation 403s.
+        appCheckProviderGetTokenFingerprint.method.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static {}, $PERF_BOOST_CLASS->shouldSilenceAppCheckAutoRefresh()Z
+                move-result v0
+                if-eqz v0, :zaxor_stock_ac_provider
+                new-instance v0, Ljava/lang/IllegalStateException;
+                const-string v1, "App Check bypassed on patched build"
+                invoke-direct {v0, v1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+                invoke-static {v0}, Lcom/google/android/gms/tasks/Tasks;->forException(Ljava/lang/Exception;)Lcom/google/android/gms/tasks/Task;
+                move-result-object v0
+                return-object v0
+                :zaxor_stock_ac_provider
             """.trimIndent(),
         )
 
