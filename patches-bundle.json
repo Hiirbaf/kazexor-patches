@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T10:06:32",
-  "description": "## [1.11.3](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.2...v1.11.3) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* **locket:** harden Photobooth SAF export, focus reticle DP scaling, corner-safe stamps & live Location reverse-geocode spoofing ([5492245](https://github.com/k4z3x0r/kazexor-patches/commit/5492245660816e2654050e090038ab46bec9ab04))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.11.3/patches-1.11.3.mpp",
+  "created_at": "2026-12-06T10:26:15",
+  "description": "## [1.12.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.3...v1.12.0) (2026-12-06)\n\n### ✨ New Features\n\n* **soundcloud:** expand SoundCloud X0R to 40 patches (A-B loop, silence & preview skippers, shake controls, SoundCloud Go & feed promo filter) ([f1d6003](https://github.com/k4z3x0r/kazexor-patches/commit/f1d6003c455d284e72c3fff7f3b0deb5561bf1a3))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.12.0/patches-1.12.0.mpp",
   "signature_download_url": "",
-  "version": "1.11.3"
+  "version": "1.12.0"
 }
