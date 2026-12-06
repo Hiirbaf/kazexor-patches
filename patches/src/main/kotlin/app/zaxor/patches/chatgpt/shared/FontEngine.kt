@@ -350,10 +350,11 @@ private fun patchValdiTypeface() {
     weightedMethod.returnCustomTypeface(
         requiredLocals = 2,
         loadSmali = """
-            iget-object v0, p0, ${descriptorField.definingClass}->${descriptorField.name}:$descriptorType
-            if-eqz v0, :zaxor_f_vw_skip
-            iget-object v1, v0, $descriptorType->${familyField.name}:$STRING
-            iget-object v0, v0, $descriptorType->${nameField.name}:$STRING
+            const/4 v0, 0x0
+            iget-object v1, p0, ${descriptorField.definingClass}->${descriptorField.name}:$descriptorType
+            if-eqz v1, :zaxor_f_vw_skip
+            iget-object v0, v1, $descriptorType->${nameField.name}:$STRING
+            iget-object v1, v1, $descriptorType->${familyField.name}:$STRING
             invoke-static {v0, v1, p1, p2}, $CUSTOM_FONT_CLASS->valdiTypeface(${STRING}${STRING}FZ)$TYPEFACE
             move-result-object v0
             :zaxor_f_vw_skip

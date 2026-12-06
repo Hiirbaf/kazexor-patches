@@ -26,12 +26,13 @@ The ChatGPT patch suite (`extensions/chatgpt/` and `patches/src/main/kotlin/app/
 
 5. **`Kydaix/Patches`** (GPL-3.0)
    - *URL:* https://github.com/Kydaix/Patches
-   - *Scope:* ChatGPT Voice Mode audio routing reference cross-check.
+   - *Scope:* Region, locale, telephony (`TelephonyManager`), and timezone spoofing techniques.
+   - *Modifications:* Extended by KazeXor (2026-12-06) into live-configurable `SpoofRegionPatch` + `ChatGptRegionSpoof` with ISO country/timezone pickers and optional UI language preservation.
 
 6. **`nguoimegame/ApkPatches`** (GPL-3.0)
    - *URL:* https://github.com/nguoimegame/ApkPatches
-   - *Scope:* `SafeVibrator` crash-proof `android.os.Vibrator` wrapper pattern.
-   - *Modifications:* Extended by KazeXor (2026-12-06) across all 15 `Vibrator` APIs (including Android 13+ `VibrationAttributes`) with live Disable Haptics gating.
+   - *Scope:* `SafeVibrator` crash-proof `android.os.Vibrator` wrapper, `LowerMinSdkVersion` Android 10/11 compatibility lowering, and `MicroG-RE` Play Services availability resolver.
+   - *Modifications:* Extended by KazeXor (2026-12-06) across all 15 `Vibrator` APIs (including Android 13+ `VibrationAttributes`) with live Disable Haptics gating, validated `minSdkVersion` lowering, and MicroG-RE routing.
 
 7. **`jkennethcarino/adobo`** (GPL-3.0)
    - *URL:* https://github.com/jkennethcarino/adobo

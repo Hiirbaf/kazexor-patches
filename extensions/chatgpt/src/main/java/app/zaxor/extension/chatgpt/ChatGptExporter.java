@@ -225,11 +225,16 @@ public final class ChatGptExporter {
                 ChatGptSettings.EXPORT_FORMAT_JSON,
                 ChatGptSettings.EXPORT_FORMAT_TXT
         };
-        new AlertDialog.Builder(activity)
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        AlertDialog dlg = new AlertDialog.Builder(activity)
                 .setTitle(ChatGptI18n.t("Export chat as...", "Xuất đoạn chat dưới dạng..."))
                 .setItems(labels, (d, which) -> exportCurrentChat(activity, formats[which]))
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .create();
+        ChatGptRuntime.applySecureWindowFlag(dlg.getWindow());
+        dlg.show();
     }
 
     public static void exportCurrentChat(Activity activity, String format) {

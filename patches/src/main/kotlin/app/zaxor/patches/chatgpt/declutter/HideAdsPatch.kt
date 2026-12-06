@@ -1,6 +1,6 @@
 // patches/src/main/kotlin/app/zaxor/patches/chatgpt/declutter/HideAdsPatch.kt
 // Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Hide ChatGPT sponsored ad cards & search ads
-// Portions derived from lokesh-sparrow/loki-patches (GPL-3.0).
+// Portions derived from lokesh-sparrow/loki-patches (GPL-3.0). Modified 2026-12-06 by KazeXor.
 
 package app.zaxor.patches.chatgpt.declutter
 

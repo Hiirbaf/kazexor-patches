@@ -1,6 +1,6 @@
 // patches/src/main/kotlin/app/zaxor/patches/chatgpt/chats/VoiceMediaSpeakerPatch.kt
 // Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Rootless DEX port of ChatGPT-Speaker media audio routing
-// Inspired by Hashxxl/io.github.hashxxl.chatgptspeaker (GPL-3.0).
+// Inspired by Hashxxl/io.github.hashxxl.chatgptspeaker (GPL-3.0). Modified 2026-12-06 by KazeXor.
 
 package app.zaxor.patches.chatgpt.chats
 

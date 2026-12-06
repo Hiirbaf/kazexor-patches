@@ -719,7 +719,7 @@ public final class ChatGptSettingsDialog extends Dialog {
             ChatGptPrompts.PromptTemplate p = all.get(i);
             labels[i + 1] = "[" + p.category() + "] " + p.title();
         }
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Prompt Library (tap to copy)", "Thư viện Prompt (chạm để sao chép)"))
                 .setItems(labels, (d, which) -> {
                     if (which == 0) {
@@ -727,7 +727,7 @@ public final class ChatGptSettingsDialog extends Dialog {
                     } else {
                         ChatGptPrompts.PromptTemplate chosen = all.get(which - 1);
                         if (chosen.custom) {
-                            new AlertDialog.Builder(hostActivity)
+                            showAlert(new AlertDialog.Builder(hostActivity)
                                     .setTitle(chosen.title())
                                     .setMessage(chosen.body())
                                     .setPositiveButton(ChatGptI18n.t("Copy", "Sao chép"), (dd, w) -> copyText(chosen.body()))
@@ -735,15 +735,13 @@ public final class ChatGptSettingsDialog extends Dialog {
                                         ChatGptPrompts.removeCustom(chosen.id);
                                         Toast.makeText(hostActivity, ChatGptI18n.t("Prompt deleted", "Đã xóa prompt"), Toast.LENGTH_SHORT).show();
                                     })
-                                    .setNeutralButton(android.R.string.cancel, null)
-                                    .show();
+                                    .setNeutralButton(android.R.string.cancel, null));
                         } else {
                             copyText(chosen.body());
                         }
                     }
                 })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null));
     }
 
     private void showAddPromptDialog() {
@@ -761,7 +759,7 @@ public final class ChatGptSettingsDialog extends Dialog {
         bodyInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         box.addView(bodyInput);
 
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("New Custom Prompt", "Thêm Prompt cá nhân"))
                 .setView(box)
                 .setPositiveButton(ChatGptI18n.t("Save", "Lưu"), (d, w) -> {
@@ -769,8 +767,7 @@ public final class ChatGptSettingsDialog extends Dialog {
                         Toast.makeText(hostActivity, ChatGptI18n.t("Prompt saved", "Đã lưu prompt"), Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null));
     }
 
     private void showLocalChatSearchDialog() {
@@ -902,13 +899,12 @@ public final class ChatGptSettingsDialog extends Dialog {
                 ChatGptSettings.COPY_MODE_PLAIN,
                 ChatGptSettings.COPY_MODE_STRIP_CITATIONS
         };
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Copy Mode", "Chế độ sao chép"))
                 .setItems(labels, (d, which) -> {
                     ChatGptSettings.setCopyMode(values[which]);
                     buildUi();
-                })
-                .show();
+                }));
     }
 
     private void showExportFormatPicker() {
@@ -926,13 +922,12 @@ public final class ChatGptSettingsDialog extends Dialog {
                 ChatGptSettings.EXPORT_FORMAT_JSON,
                 ChatGptSettings.EXPORT_FORMAT_TXT
         };
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Default Export Format", "Định dạng xuất mặc định"))
                 .setItems(labels, (d, which) -> {
                     ChatGptSettings.setExportFormat(values[which]);
                     buildUi();
-                })
-                .show();
+                }));
     }
 
     private void showCaptureModePicker() {
@@ -965,28 +960,26 @@ public final class ChatGptSettingsDialog extends Dialog {
                 ChatGptSettings.AMOLED_PRESET_MIDNIGHT,
                 ChatGptSettings.AMOLED_PRESET_OBSIDIAN
         };
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("AMOLED Dark Preset", "Chọn bảng màu tối AMOLED"))
                 .setItems(labels, (d, which) -> {
                     ChatGptSettings.setAmoledPreset(values[which]);
                     ChatGptRuntime.applyWindowPreferences(hostActivity);
                     showRestartBanner();
                     buildUi();
-                })
-                .show();
+                }));
     }
 
     private void showFontScalePicker() {
         String[] labels = {"80%", "90%", "95%", "100% (Default)", "110%", "120%", "130%", "140%"};
         int[] values = {80, 90, 95, 100, 110, 120, 130, 140};
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("In-App Font Scale", "Chọn tỉ lệ cỡ chữ trong app"))
                 .setItems(labels, (d, which) -> {
                     ChatGptSettings.setFontScalePercent(values[which]);
                     showRestartBanner();
                     buildUi();
-                })
-                .show();
+                }));
     }
 
     private void showOrientationModePicker() {
@@ -1002,14 +995,13 @@ public final class ChatGptSettingsDialog extends Dialog {
                 ChatGptSettings.ORIENTATION_LANDSCAPE,
                 ChatGptSettings.ORIENTATION_SYSTEM
         };
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Screen Orientation Mode", "Chế độ xoay màn hình"))
                 .setItems(labels, (d, which) -> {
                     ChatGptSettings.setOrientationMode(values[which]);
                     ChatGptRuntime.applyOrientationPreference(hostActivity);
                     buildUi();
-                })
-                .show();
+                }));
     }
 
     private void showRegionCountryPicker() {
@@ -1025,14 +1017,14 @@ public final class ChatGptSettingsDialog extends Dialog {
                 ChatGptI18n.t("Custom 2-letter ISO code...", "Nhập mã ISO 2 ký tự tùy chỉnh...")
         };
         String[] codes = {"US", "GB", "CA", "JP", "SG", "DE", "AU", "VN", ""};
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Spoof Region Country", "Chọn quốc gia giả lập"))
                 .setItems(labels, (d, which) -> {
                     if (which == codes.length - 1) {
                         EditText input = new EditText(hostActivity);
                         input.setHint("US");
                         input.setText(ChatGptSettings.getRegionCountry());
-                        new AlertDialog.Builder(hostActivity)
+                        showAlert(new AlertDialog.Builder(hostActivity)
                                 .setTitle(ChatGptI18n.t("2-Letter ISO Country Code", "Mã quốc gia ISO 2 ký tự"))
                                 .setView(input)
                                 .setPositiveButton(ChatGptI18n.t("Save", "Lưu"), (dd, ww) -> {
@@ -1043,15 +1035,13 @@ public final class ChatGptSettingsDialog extends Dialog {
                                         buildUi();
                                     }
                                 })
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .show();
+                                .setNegativeButton(android.R.string.cancel, null));
                     } else {
                         ChatGptSettings.setRegionCountry(codes[which]);
                         showRestartBanner();
                         buildUi();
                     }
-                })
-                .show();
+                }));
     }
 
     private void showRegionTimeZonePicker() {
@@ -1069,14 +1059,13 @@ public final class ChatGptSettingsDialog extends Dialog {
                 "", "America/New_York", "America/Los_Angeles", "Europe/London",
                 "Europe/Berlin", "Asia/Tokyo", "Asia/Singapore", "Asia/Ho_Chi_Minh"
         };
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Spoof TimeZone", "Chọn múi giờ giả lập"))
                 .setItems(labels, (d, which) -> {
                     ChatGptSettings.setRegionTimeZone(values[which]);
                     showRestartBanner();
                     buildUi();
-                })
-                .show();
+                }));
     }
 
     private void showLocalStatsDialog() {
@@ -1189,7 +1178,7 @@ public final class ChatGptSettingsDialog extends Dialog {
                     : (e.serverValue ? "on" : "off");
             labels[i] = "[" + state + "] " + e.name;
         }
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Statsig Gates (" + entries.size() + ")",
                         "Danh sách cờ Statsig (" + entries.size() + ")"))
                 .setItems(labels, (d, which) -> {
@@ -1201,7 +1190,7 @@ public final class ChatGptSettingsDialog extends Dialog {
                                     "Về mặc định máy chủ (" + chosen.serverValue + ")"),
                             ChatGptI18n.t("Copy Gate Name", "Sao chép tên cờ")
                     };
-                    new AlertDialog.Builder(hostActivity)
+                    showAlert(new AlertDialog.Builder(hostActivity)
                             .setTitle(chosen.name)
                             .setItems(actions, (dd, act) -> {
                                 if (act == 0) {
@@ -1219,17 +1208,15 @@ public final class ChatGptSettingsDialog extends Dialog {
                                 } else {
                                     copyText(chosen.name);
                                 }
-                            })
-                            .show();
+                            }));
                 })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null));
     }
 
     private void showAddStatsigOverrideDialog() {
         EditText nameInput = new EditText(hostActivity);
         nameInput.setHint("e.g. android_debug_menu");
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Override Statsig Gate", "Ghi đè cờ Statsig"))
                 .setView(nameInput)
                 .setPositiveButton(ChatGptI18n.t("Force TRUE", "Ép BẬT"), (d, w) -> {
@@ -1248,8 +1235,7 @@ public final class ChatGptSettingsDialog extends Dialog {
                         buildUi();
                     }
                 })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null));
     }
 
     private String amoledPresetLabel() {
@@ -1287,7 +1273,7 @@ public final class ChatGptSettingsDialog extends Dialog {
                 ChatGptI18n.t("Test Lock Screen Now", "Thử màn hình khóa ngay")
         };
         int[] values = {0, 30, 60, 300, 900, -1};
-        new AlertDialog.Builder(hostActivity)
+        showAlert(new AlertDialog.Builder(hostActivity)
                 .setTitle(ChatGptI18n.t("Biometric / PIN App Lock", "Khóa ứng dụng vân tay / PIN"))
                 .setItems(labels, (d, which) -> {
                     if (values[which] < 0) {
@@ -1297,8 +1283,7 @@ public final class ChatGptSettingsDialog extends Dialog {
                         ChatGptSettings.setLockTimeoutSec(values[which]);
                         buildUi();
                     }
-                })
-                .show();
+                }));
     }
 
     private String lockTimeoutLabel() {

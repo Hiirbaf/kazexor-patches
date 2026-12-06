@@ -1,6 +1,6 @@
 // patches/src/main/kotlin/app/zaxor/patches/chatgpt/appearance/CustomFontPatch.kt
 // Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Custom UI font with Variable Font & OpenType feature support
-// Derived from ch3thanhs/stylus (GPL-3.0).
+// Derived from ch3thanhs/stylus (GPL-3.0). Modified 2026-12-06 by KazeXor.
 
 package app.zaxor.patches.chatgpt.appearance
 

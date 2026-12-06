@@ -52,8 +52,9 @@ projects under GPL-3.0:
   Compose, Valdi, and Spaces WebView CSS with variable-axis & OpenType support)
 - Hashxxl/io.github.hashxxl.chatgptspeaker (ChatGPT Voice Mode AudioManager &
   AudioAttributes media speaker routing research)
-- Kydaix/Patches (ChatGPT Voice Mode audio routing reference)
-- nguoimegame/ApkPatches (ChatGPT SafeVibrator crash-proof Vibrator wrapper)
+- Kydaix/Patches (ChatGPT region, locale, telephony & timezone spoofing research)
+- nguoimegame/ApkPatches (ChatGPT SafeVibrator crash-proof Vibrator wrapper,
+  LowerMinSdkVersion compatibility, and MicroG-RE Play Services resolver)
 - jkennethcarino/adobo (Android PackageInfo.CREATOR signing-certificate spoofing
   proxy technique)
 

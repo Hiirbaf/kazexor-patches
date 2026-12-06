@@ -80,8 +80,18 @@ val developerSettingsPatch = patch(
             val code = target.implementation?.instructions?.toList() ?: continue
             val expIdx = code.indexOfFirst { it.stringConstantOrNull() == "experiment_overrides" }
             val debugIdx = code.indexOfFirst { it.stringConstantOrNull() == "debug_section" }
-            val windowStart = if (expIdx >= 0) maxOf(0, expIdx - 12) else 0
-            val windowEnd = if (debugIdx >= 0) debugIdx else code.size
+            val windowStart = when {
+                expIdx >= 0 && debugIdx >= 0 -> maxOf(0, minOf(expIdx, debugIdx) - 12)
+                expIdx >= 0 -> maxOf(0, expIdx - 12)
+                debugIdx >= 0 -> maxOf(0, debugIdx - 12)
+                else -> 0
+            }
+            val windowEnd = when {
+                expIdx >= 0 && debugIdx >= 0 -> maxOf(expIdx, debugIdx)
+                debugIdx >= 0 -> debugIdx
+                expIdx >= 0 -> expIdx
+                else -> code.size
+            }
             val flagReadIndices = code.withIndex().mapNotNull { (idx, ins) ->
                 if (idx !in windowStart until windowEnd) return@mapNotNull null
                 if (ins.opcode != Opcode.IGET_BOOLEAN) return@mapNotNull null

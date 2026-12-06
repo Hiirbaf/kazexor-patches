@@ -1,6 +1,6 @@
 # ChatGPT Patches Changelog
 
-## v1.0.2 / `feat/chatgpt-patches` (2026-12-06)
+## v1.0.3 / `feat/chatgpt-patches` (2026-12-06)
 ### Added
 - **40 Morphe Patches** for `com.openai.chatgpt` (`1.2026.335`, `1.2026.328`) across Declutter, Chats & Productivity, Privacy & Security, Appearance & Display, and System & Distribution.
 - **21 Java Extension Classes** (`extensions/chatgpt/`) delivering a bilingual Vietnamese/English `ChatGPT X0R` Settings Hub, Master Pause, Prompt Library, 4-format Chat Exporter (`.md`, CSP-hardened `.html`, `.json`, `.txt`), Bulk Backup, Offline Diacritic-Insensitive Local Search, Fenced Code Block Extractor, Local SQLite Chat Analytics, Live Statsig Feature Flag Explorer, AMOLED Dark Theme Studio (Pure Black / Midnight / Obsidian), Fail-Closed Biometric/PIN App Lock, 15-API `SafeVibrator`, Region/Locale/TimeZone Spoofing, Custom UI & Monospace Font Engine, Signature + SigningInfo Spoofing, and Install Source Spoofing.

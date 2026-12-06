@@ -4,12 +4,13 @@
   "target_package": "com.openai.chatgpt",
   "target_version": "1.2026.335",
   "target_version_code": 2633508,
-  "updated_at": "2026-12-06T06:56:00+07:00",
+  "updated_at": "2026-12-06T07:17:00+07:00",
   "release_verification_status": "VERIFIED_ON_ROOTED_DEVICE_UNPRIVILEGED_UID_PENDING_GENUINE_NON_ROOT_ENV",
   "artifacts": {
     "stock_base_sha256": "1a5b19678a70142a2a7a4a06f1071e47f7544e569acdb2ca42dcb28046f4447e",
-    "primary_stable_signed_sha256": "e5905e4b39eeb1dab9def8c1d87afc6dac1882830ae555962a2e319f0e5ae443",
-    "optin_suite_signed_sha256": "a6d594e64aed5c748340bfceb3855d31734c0e9763ef8f03f4bd58aeb7a53916",
+    "primary_stable_signed_sha256": "715c5eae000324cbb9e54d4918277a32617f314ccd89ee4094388e39562df612",
+    "optin_suite_signed_sha256": "eae7d8022b60907a3a387f490ddce95e3249467915e9e44e4c99170b1a412b19",
+    "clone_gmscore_signed_sha256": "dd565eaa7f1fb2758ede69171f6465ca37ec1e184fa743fc70fa9ba958039964",
     "splits": {
       "split_config.arm64_v8a.apk": "0e712785c4647ce4c84db3f63eed771e3d0e367035538c6140f9867884557b74",
       "split_config.vi.apk": "6a6843ec3f995d3d9469a87df91a35ae5e09b3ed25f18a2c57ec8076b89b6ba9",
@@ -21,8 +22,8 @@
     "model": "Xiaomi 12T Pro (22081212G)",
     "android_sdk": 35,
     "rooted": true,
-    "app_process_uid": "u0_a308",
-    "coordinator_job_id": "job-1796514783-1519c4d8",
+    "app_process_uid": "u0_a319",
+    "coordinator_job_id": "job-1796515899-d3980cf8",
     "lock_released": true
   },
   "tasks": [
@@ -72,7 +73,7 @@
       "dependencies": ["TASK-PATCHES-40"],
       "status": "VERIFIED",
       "acceptance_criteria": "Zero unresolved CRITICAL, HIGH, or MEDIUM findings; all fixes re-verified by fresh build & real-device test run.",
-      "test_results": "All 16 tracked bugs (BUG-001 through BUG-016) VERIFIED FIXED.",
+      "test_results": "All 18 tracked bugs (BUG-001 through BUG-018, including FontEngine weightedMethod ART verifier fix) VERIFIED FIXED; security-auditor PASS (0 Critical/High/Medium).",
       "evidence": "docs/chatgpt/BUG_TRACKER.md, docs/chatgpt/TEST_RESULTS.md",
       "blockers": [],
       "next_action": "None"
@@ -85,7 +86,7 @@
       "dependencies": ["TASK-COORD-01", "TASK-AUDIT-SEC-REV"],
       "status": "VERIFIED",
       "acceptance_criteria": "Clean install, cold/warm launch, Settings hub, non-exported security guard, KeepAwake, FLAG_SECURE, 120Hz, Immersive, Landscape, AMOLED pixels, Master Pause, All-ON combo, 0 Logcat fatals.",
-      "test_results": "Cold=528ms, Warm=0ms, keepOn=true, secure=true, 120Hz=true, immersive=true, landscape=true, masterPauseRevert=true, pureBlack=88.06%, midnight=0.30%, nonExported=true, statsigSeen=2, fatals=0.",
+      "test_results": "Cold=538ms (restore 442ms), Warm=0ms, v1.0.3 EN+VI bilingual UI & live Prompt Library toggle verified, keepOn=true, secure=true, 120Hz=true, immersive=true, landscape=true, masterPauseRevert=true, pureBlack=88.08%, midnight=0.30%, nonExported=true, statsigSeen=2, fatals=0.",
       "evidence": "docs/chatgpt/TEST_RESULTS.md, docs/chatgpt/TEST_MATRIX.md",
       "blockers": [],
       "next_action": "None"
@@ -98,7 +99,7 @@
       "dependencies": ["TASK-COORD-01", "TASK-AUDIT-SEC-REV"],
       "status": "VERIFIED",
       "acceptance_criteria": "Clean install, minSdk=30, Camera/Mic/Location/Contacts/Phone stripped, Custom UI+Mono fonts rendered without crash, 0 Logcat fatals.",
-      "test_results": "minSdk30=true, camStrip=true, micStrip=true, locStrip=true, contactsStrip=true, phoneStrip=true, Cold=450ms, alive=true, settingsRendered=true, fatals=0.",
+      "test_results": "minSdk30=true, camStrip=true, micStrip=true, locStrip=true, contactsStrip=true, phoneStrip=true, Cold=358ms, alive=true, settingsRendered=true, fatals=0.",
       "evidence": "docs/chatgpt/TEST_RESULTS.md, docs/chatgpt/TEST_MATRIX.md",
       "blockers": [],
       "next_action": "None"
@@ -111,7 +112,7 @@
       "dependencies": ["TASK-DEVICE-PRIMARY", "TASK-DEVICE-OPTIN"],
       "status": "BLOCKED",
       "acceptance_criteria": "Install & smoke-test final signed APK on a genuinely non-rooted physical device or non-root Android AVD.",
-      "test_results": "Static audit PASS (0 root deps); unprivileged app UID u0_a308 verified on 49d8c506; genuinely non-rooted hardware/AVD unavailable on host.",
+      "test_results": "Static audit PASS (0 root deps); unprivileged app UID u0_a319 verified on 49d8c506; genuinely non-rooted hardware/AVD unavailable on host.",
       "evidence": "docs/chatgpt/NON_ROOT_COMPATIBILITY.md",
       "blockers": ["Host has no non-rooted physical Android device attached and no Android Emulator / system-images installed."],
       "next_action": "Run signed Artifact A & B on a non-rooted Android 12-15 device or non-root AVD once provisioned."

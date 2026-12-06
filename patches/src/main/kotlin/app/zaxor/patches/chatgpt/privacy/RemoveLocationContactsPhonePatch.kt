@@ -1,6 +1,6 @@
 // patches/src/main/kotlin/app/zaxor/patches/chatgpt/privacy/RemoveLocationContactsPhonePatch.kt
 // Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Manifest removal of location, contacts, phone & SMS permissions
-// Derived from ineednotitle/Proteus-Patches (GPL-3.0).
+// Derived from ineednotitle/Proteus-Patches (GPL-3.0). Modified 2026-12-06 by KazeXor.
 
 package app.zaxor.patches.chatgpt.privacy
 

@@ -1,6 +1,6 @@
 // patches/src/main/kotlin/app/zaxor/patches/chatgpt/appearance/CustomMonospaceFontPatch.kt
 // Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Custom monospace/code font for ChatGPT
-// Derived from ch3thanhs/stylus (GPL-3.0).
+// Derived from ch3thanhs/stylus (GPL-3.0). Modified 2026-12-06 by KazeXor.
 
 package app.zaxor.patches.chatgpt.appearance
 

@@ -1,6 +1,6 @@
 // extensions/chatgpt/src/main/java/app/zaxor/extension/chatgpt/ChatGptNames.java
 // Java / Android API 26+ / Patch-time shape-resolved ChatGPT R8 symbol table
-// Concept derived from lokesh-sparrow/loki-patches (GPL-3.0).
+// Concept derived from lokesh-sparrow/loki-patches (GPL-3.0). Modified 2026-12-06 by KazeXor.
 
 package app.zaxor.extension.chatgpt;
 

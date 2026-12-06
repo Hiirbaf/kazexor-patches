@@ -1,6 +1,6 @@
 // patches/src/main/kotlin/app/zaxor/patches/chatgpt/system/SpoofRegionPatch.kt
 // Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Live-configurable Locale, Telephony & TimeZone region spoofing
-// Portions derived from Kydaix/Patches (GPL-3.0).
+// Portions derived from Kydaix/Patches (GPL-3.0). Modified 2026-12-06 by KazeXor.
 
 package app.zaxor.patches.chatgpt.system
 

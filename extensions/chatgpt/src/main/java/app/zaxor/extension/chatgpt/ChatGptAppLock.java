@@ -179,10 +179,19 @@ public final class ChatGptAppLock {
         }
     }
 
+    static boolean isLockScreenActive() {
+        ChatGptLockActivity lock = activeLockRef.get();
+        return lock != null && !lock.isFinishing() && !lock.isDestroyed();
+    }
+
     static void markUnlocked() {
         unlocked = true;
+        ChatGptLockActivity lock = activeLockRef.get();
         activeLockRef = new WeakReference<>(null);
         backgroundAtElapsedMs = 0L;
+        if (lock != null && !lock.isFinishing() && !lock.isDestroyed()) {
+            lock.finish();
+        }
     }
 
     static void markDismissedLocked() {

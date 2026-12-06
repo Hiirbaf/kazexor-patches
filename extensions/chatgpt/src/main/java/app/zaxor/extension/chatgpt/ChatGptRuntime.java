@@ -318,6 +318,7 @@ public final class ChatGptRuntime {
             }
             Configuration config = new Configuration(base.getResources().getConfiguration());
             config.fontScale = percent / 100.0f;
+            ChatGptLogger.info("FontScale", "Applied in-app fontScale=" + config.fontScale);
             return base.createConfigurationContext(config);
         } catch (Throwable t) {
             ChatGptLogger.warn("FontScale", "wrapContextWithFontScale failed: " + t.getMessage());

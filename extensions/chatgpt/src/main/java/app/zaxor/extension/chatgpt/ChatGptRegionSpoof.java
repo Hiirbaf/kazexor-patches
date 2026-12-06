@@ -1,6 +1,6 @@
 // extensions/chatgpt/src/main/java/app/zaxor/extension/chatgpt/ChatGptRegionSpoof.java
 // Java / Android API 26+ / Live-configurable Locale, Telephony & TimeZone region spoofing
-// Portions derived from Kydaix/Patches (GPL-3.0).
+// Portions derived from Kydaix/Patches (GPL-3.0). Modified 2026-12-06 by KazeXor.
 
 package app.zaxor.extension.chatgpt;
 
