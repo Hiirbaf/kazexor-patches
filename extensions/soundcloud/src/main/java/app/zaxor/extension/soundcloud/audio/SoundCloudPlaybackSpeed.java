@@ -74,10 +74,12 @@ public final class SoundCloudPlaybackSpeed {
             if (newTrack) {
                 SoundCloudAudioStudio.onNewTrack();
                 SoundCloudAudioStudio.publish();
+                SoundCloudAbLoop.onTrackChanged(urn);
                 SleepTimerEngine.onTrackChanged(SoundCloudSettings.getAppContext(), urn);
             }
             SoundCloudListeningStats.onPlaybackItem(urn, title);
             SoundCloudCrossfade.onNewTrack(newTrack);
+            SoundCloudPreviewSkipper.onPlay(urn, playbackItem);
             restoreVolumeIfFaded();
             if (target != null) {
                 target.post(() -> apply(false));
@@ -89,6 +91,12 @@ public final class SoundCloudPlaybackSpeed {
 
     /** Injection point at LocalPlayback progress callback to drive crossfade, foreground guard & speed pin. */
     public static void onProgress(long positionMs, long durationMs) {
+        String urn;
+        synchronized (LOCK) {
+            urn = currentUrn;
+        }
+        SoundCloudPreviewSkipper.onProgress(urn, positionMs, durationMs);
+        SoundCloudAbLoop.onProgress(positionMs, durationMs);
         SoundCloudCrossfade.onProgress(positionMs, durationMs);
         SoundCloudForegroundGuard.repinIfVisible();
         if (!SoundCloudSettings.isActive("playback_speed_pitch")) return;
@@ -118,6 +126,69 @@ public final class SoundCloudPlaybackSpeed {
         target.post(() -> {
             try {
                 base.getClass().getMethod("setVolume", float.class).invoke(base, clamped);
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    public static void seekTo(long positionMs) {
+        final Object base;
+        final Handler target;
+        synchronized (LOCK) {
+            base = activePlayer.get();
+            target = playerHandler;
+        }
+        if (base == null || target == null) return;
+        target.post(() -> {
+            try {
+                Object exo = unwrapMedia3Player(base);
+                if (exo == null) return;
+                exo.getClass().getMethod("seekTo", long.class).invoke(exo, Math.max(0L, positionMs));
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    public static void skipToNext() {
+        final Object base;
+        final Handler target;
+        synchronized (LOCK) {
+            base = activePlayer.get();
+            target = playerHandler;
+        }
+        if (base == null || target == null) return;
+        target.post(() -> {
+            try {
+                Object exo = unwrapMedia3Player(base);
+                if (exo == null) return;
+                try {
+                    exo.getClass().getMethod("seekToNextMediaItem").invoke(exo);
+                } catch (NoSuchMethodException e) {
+                    exo.getClass().getMethod("seekToNext").invoke(exo);
+                }
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    public static void togglePlayPause() {
+        final Object base;
+        final Handler target;
+        synchronized (LOCK) {
+            base = activePlayer.get();
+            target = playerHandler;
+        }
+        if (base == null || target == null) return;
+        target.post(() -> {
+            try {
+                Object exo = unwrapMedia3Player(base);
+                if (exo == null) return;
+                Object playing = exo.getClass().getMethod("isPlaying").invoke(exo);
+                if (Boolean.TRUE.equals(playing)) {
+                    exo.getClass().getMethod("pause").invoke(exo);
+                } else {
+                    exo.getClass().getMethod("play").invoke(exo);
+                }
             } catch (Throwable ignored) {
             }
         });

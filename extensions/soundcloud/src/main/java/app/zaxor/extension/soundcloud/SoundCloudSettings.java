@@ -75,6 +75,18 @@ public final class SoundCloudSettings {
     public static final String KEY_INBOX_POLL_SEC = "sc_inbox_poll_sec"; // 60..300 (default 180)
     public static final String KEY_NIGHT_DIMMER_PCT = "sc_night_dimmer_pct"; // 0 = off, 1..50
 
+    // SoundCloud Go+ & /configuration local controls
+    public static final String KEY_GO_PLAN_OVERRIDE = "sc_go_plan_override";
+    public static final String KEY_GO_OFFLINE_SYNC = "sc_go_offline_sync";
+    public static final String KEY_GO_NO_AUDIO_ADS = "sc_go_no_audio_ads";
+    public static final String KEY_GO_HQ_AUDIO = "sc_go_hq_audio";
+    public static final String KEY_GO_HIDE_UPSELLS = "sc_go_hide_upsells";
+    public static final String KEY_GO_DISABLE_ADS = "sc_go_disable_ads";
+
+    // Shake Controls
+    public static final String KEY_SHAKE_ACTION = "sc_shake_action"; // "next" | "play_pause"
+    public static final String KEY_SHAKE_SENSITIVITY = "sc_shake_sensitivity"; // 0=Low, 1=Med, 2=High
+
     private static final Set<String> APPLIED_FEATURES = Collections.synchronizedSet(new HashSet<>());
     private static final Map<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
     private static final Map<String, Object> MEMORY_PREFS = new ConcurrentHashMap<>();
@@ -358,6 +370,30 @@ public final class SoundCloudSettings {
 
     public static int getNightDimmerPercent() { return Math.max(0, Math.min(50, getInt(KEY_NIGHT_DIMMER_PCT, 0))); }
     public static void setNightDimmerPercent(int pct) { putInt(KEY_NIGHT_DIMMER_PCT, Math.max(0, Math.min(50, pct))); }
+
+    public static boolean isGoPlanOverrideEnabled() { return getBoolean(KEY_GO_PLAN_OVERRIDE, true); }
+    public static void setGoPlanOverrideEnabled(boolean enabled) { putBoolean(KEY_GO_PLAN_OVERRIDE, enabled); }
+
+    public static boolean isGoOfflineSyncEnabled() { return getBoolean(KEY_GO_OFFLINE_SYNC, true); }
+    public static void setGoOfflineSyncEnabled(boolean enabled) { putBoolean(KEY_GO_OFFLINE_SYNC, enabled); }
+
+    public static boolean isGoNoAudioAdsEnabled() { return getBoolean(KEY_GO_NO_AUDIO_ADS, true); }
+    public static void setGoNoAudioAdsEnabled(boolean enabled) { putBoolean(KEY_GO_NO_AUDIO_ADS, enabled); }
+
+    public static boolean isGoHqAudioEnabled() { return getBoolean(KEY_GO_HQ_AUDIO, true); }
+    public static void setGoHqAudioEnabled(boolean enabled) { putBoolean(KEY_GO_HQ_AUDIO, enabled); }
+
+    public static boolean isGoHideUpsellsEnabled() { return getBoolean(KEY_GO_HIDE_UPSELLS, true); }
+    public static void setGoHideUpsellsEnabled(boolean enabled) { putBoolean(KEY_GO_HIDE_UPSELLS, enabled); }
+
+    public static boolean isGoDisableAdsEnabled() { return getBoolean(KEY_GO_DISABLE_ADS, true); }
+    public static void setGoDisableAdsEnabled(boolean enabled) { putBoolean(KEY_GO_DISABLE_ADS, enabled); }
+
+    public static String getShakeAction() { return getString(KEY_SHAKE_ACTION, "next"); }
+    public static void setShakeAction(String action) { putString(KEY_SHAKE_ACTION, "play_pause".equals(action) ? "play_pause" : "next"); }
+
+    public static int getShakeSensitivity() { return Math.max(0, Math.min(2, getInt(KEY_SHAKE_SENSITIVITY, 1))); }
+    public static void setShakeSensitivity(int level) { putInt(KEY_SHAKE_SENSITIVITY, Math.max(0, Math.min(2, level))); }
 
     // ---- JSON Backup / Restore (non-sensitive sc_* settings only) ----
 

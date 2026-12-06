@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 
 import app.zaxor.extension.soundcloud.audio.SoundCloudAudioStudio;
+import app.zaxor.extension.soundcloud.audio.SoundCloudAbLoop;
 import app.zaxor.extension.soundcloud.audio.SoundCloudListeningStats;
 import app.zaxor.extension.soundcloud.audio.SoundCloudMixAudio;
 import app.zaxor.extension.soundcloud.audio.SoundCloudNoisyGuard;
@@ -301,6 +302,24 @@ public final class SoundCloudSettingsDialog extends Dialog {
                 SoundCloudI18n.t("Battery polling interval", "Chu kỳ kiểm tra nền tiết kiệm pin"),
                 SoundCloudSettings.getInboxPollSeconds() + "s",
                 v -> showBatteryPollingDialog());
+
+        card.addView(divider());
+        addToolRow(card,
+                SoundCloudI18n.t("SoundCloud Go+ & Ad/Upsell Controls", "Điều khiển Go+, Quảng cáo & Chào bán"),
+                goSummary(),
+                v -> showSoundCloudGoDialog());
+
+        card.addView(divider());
+        addToolRow(card,
+                SoundCloudI18n.t("A-B Loop", "Lặp đoạn A-B"),
+                SoundCloudAbLoop.getStatusSummary(),
+                v -> showAbLoopDialog());
+
+        card.addView(divider());
+        addToolRow(card,
+                SoundCloudI18n.t("Shake controls", "Điều khiển lắc máy"),
+                shakeSummary(),
+                v -> showShakeDialog());
 
         listContainer.addView(card, cardLp);
     }
@@ -931,6 +950,110 @@ public final class SoundCloudSettingsDialog extends Dialog {
 
     // ---- UI helpers ----
 
+    private void showAbLoopDialog() {
+        LinearLayout body = new LinearLayout(host);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(18), dp(10), dp(18), dp(6));
+
+        TextView status = label(SoundCloudI18n.t("Current: ", "Hiện tại: ") + SoundCloudAbLoop.getStatusSummary(),
+                13.5f, textColor, true);
+        body.addView(status);
+
+        LinearLayout row = new LinearLayout(host);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(12), 0, dp(4));
+        TextView btnA = pillButton(SoundCloudI18n.t("Set A", "Đặt A"), chipColor, textColor, v -> {
+            SoundCloudAbLoop.setPointA();
+            status.setText(SoundCloudI18n.t("Current: ", "Hiện tại: ") + SoundCloudAbLoop.getStatusSummary());
+        });
+        TextView btnB = pillButton(SoundCloudI18n.t("Set B", "Đặt B"), ACCENT, Color.WHITE, v -> {
+            SoundCloudAbLoop.setPointB();
+            status.setText(SoundCloudI18n.t("Current: ", "Hiện tại: ") + SoundCloudAbLoop.getStatusSummary());
+        });
+        TextView btnClr = pillButton(SoundCloudI18n.t("Clear", "Xóa"), chipColor, textColor, v -> {
+            SoundCloudAbLoop.clear();
+            status.setText(SoundCloudI18n.t("Current: ", "Hiện tại: ") + SoundCloudAbLoop.getStatusSummary());
+        });
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        gap.leftMargin = dp(8);
+        row.addView(btnA);
+        row.addView(btnB, gap);
+        row.addView(btnClr, gap);
+        body.addView(row);
+
+        new AlertDialog.Builder(host)
+                .setTitle(SoundCloudI18n.t("A-B Loop", "Lặp đoạn A-B"))
+                .setView(body)
+                .setPositiveButton(SoundCloudI18n.t("Done", "Xong"), (d, w) -> populateList())
+                .show();
+    }
+
+    private void showShakeDialog() {
+        LinearLayout body = new LinearLayout(host);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(18), dp(10), dp(18), dp(6));
+
+        TextView actionBtn = pillButton(
+                SoundCloudI18n.t("Action: ", "Hành động: ")
+                        + ("play_pause".equals(SoundCloudSettings.getShakeAction())
+                        ? SoundCloudI18n.t("Play / Pause", "Phát / Tạm dừng")
+                        : SoundCloudI18n.t("Next track", "Chuyển bài")),
+                chipColor, textColor, v -> {
+                    String next = "play_pause".equals(SoundCloudSettings.getShakeAction()) ? "next" : "play_pause";
+                    SoundCloudSettings.setShakeAction(next);
+                    ((TextView) v).setText(SoundCloudI18n.t("Action: ", "Hành động: ")
+                            + ("play_pause".equals(next)
+                            ? SoundCloudI18n.t("Play / Pause", "Phát / Tạm dừng")
+                            : SoundCloudI18n.t("Next track", "Chuyển bài")));
+                });
+        body.addView(actionBtn);
+
+        TextView sensLabel = label(SoundCloudI18n.t("Sensitivity: ", "Độ nhạy: ") + strengthLabel(SoundCloudSettings.getShakeSensitivity() + 1),
+                13, textColor, false);
+        body.addView(sensLabel, topMargin(10));
+
+        SeekBar seek = new SeekBar(host);
+        seek.setMax(2);
+        seek.setProgress(SoundCloudSettings.getShakeSensitivity());
+        seek.setOnSeekBarChangeListener(simpleSeek(val -> {
+            SoundCloudSettings.setShakeSensitivity(val);
+            sensLabel.setText(SoundCloudI18n.t("Sensitivity: ", "Độ nhạy: ") + strengthLabel(val + 1));
+        }));
+        body.addView(seek, topMargin(4));
+
+        new AlertDialog.Builder(host)
+                .setTitle(SoundCloudI18n.t("Shake Controls", "Điều khiển lắc máy"))
+                .setView(body)
+                .setPositiveButton(SoundCloudI18n.t("Done", "Xong"), (d, w) -> populateList())
+                .show();
+    }
+
+    private void showSoundCloudGoDialog() {
+        LinearLayout body = new LinearLayout(host);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(18), dp(10), dp(18), dp(6));
+
+        addPrefSwitch(body, SoundCloudSettings.KEY_GO_PLAN_OVERRIDE, true,
+                SoundCloudI18n.t("Local Go+ plan override", "Ghi đè gói Go+ cục bộ"));
+        addPrefSwitch(body, SoundCloudSettings.KEY_GO_OFFLINE_SYNC, true,
+                SoundCloudI18n.t("offline_sync flag (/configuration)", "Công tắc offline_sync (/configuration)"));
+        addPrefSwitch(body, SoundCloudSettings.KEY_GO_NO_AUDIO_ADS, true,
+                SoundCloudI18n.t("no_audio_ads flag (/configuration)", "Công tắc no_audio_ads (/configuration)"));
+        addPrefSwitch(body, SoundCloudSettings.KEY_GO_HQ_AUDIO, true,
+                SoundCloudI18n.t("hq_audio flag (/configuration)", "Công tắc hq_audio (/configuration)"));
+        addPrefSwitch(body, SoundCloudSettings.KEY_GO_HIDE_UPSELLS, true,
+                SoundCloudI18n.t("Hide Go upsell & plan conversion screens", "Ẩn màn hình chào bán Go & chuyển đổi gói"));
+        addPrefSwitch(body, SoundCloudSettings.KEY_GO_DISABLE_ADS, true,
+                SoundCloudI18n.t("Disable client ad requests & placements", "Tắt yêu cầu quảng cáo & vị trí hiển thị"));
+
+        new AlertDialog.Builder(host)
+                .setTitle(SoundCloudI18n.t("SoundCloud Go+ & Ad Controls", "Điều khiển Go+ & Quảng cáo"))
+                .setView(body)
+                .setPositiveButton(SoundCloudI18n.t("Done", "Xong"), (d, w) -> populateList())
+                .show();
+    }
+
     private void addPrefSwitch(LinearLayout parent, String key, boolean def, String title) {
         Switch sw = new Switch(host);
         sw.setText(title);
@@ -998,6 +1121,25 @@ public final class SoundCloudSettingsDialog extends Dialog {
     private String bottomBarSummary() {
         String start = SoundCloudSettings.getStartTab();
         return start.isEmpty() ? SoundCloudI18n.t("Auto", "Tự động") : start.toUpperCase(Locale.ROOT);
+    }
+
+    private String shakeSummary() {
+        if (!SoundCloudSettings.isActive("shake_controls")) return SoundCloudI18n.t("Off", "Tắt");
+        return "play_pause".equals(SoundCloudSettings.getShakeAction())
+                ? SoundCloudI18n.t("Play/Pause", "Phát/Dừng")
+                : SoundCloudI18n.t("Next", "Qua bài");
+    }
+
+    private String goSummary() {
+        if (!SoundCloudGo.isEnabled()) return SoundCloudI18n.t("Off", "Tắt");
+        int count = 0;
+        if (SoundCloudSettings.isGoPlanOverrideEnabled()) count++;
+        if (SoundCloudSettings.isGoOfflineSyncEnabled()) count++;
+        if (SoundCloudSettings.isGoNoAudioAdsEnabled()) count++;
+        if (SoundCloudSettings.isGoHqAudioEnabled()) count++;
+        if (SoundCloudSettings.isGoHideUpsellsEnabled()) count++;
+        if (SoundCloudSettings.isGoDisableAdsEnabled()) count++;
+        return count + "/6";
     }
 
     private String comfortSummary() {

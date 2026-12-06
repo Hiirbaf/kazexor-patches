@@ -16,7 +16,11 @@ public final class ZaxorAudioProcessor implements AudioProcessor {
     private static final ByteBuffer EMPTY = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder());
 
     private final SoftEffects effects = new SoftEffects();
+    private final SoundCloudSilenceSkipper silenceSkipper = new SoundCloudSilenceSkipper();
     private boolean active;
+    private int sampleRate;
+    private int channelCount;
+    private int encoding;
     private boolean inputEnded;
     private ByteBuffer output = EMPTY;
     private ByteBuffer buffer = EMPTY;
@@ -44,7 +48,11 @@ public final class ZaxorAudioProcessor implements AudioProcessor {
         if (!active) {
             return AudioFormat.e;
         }
+        sampleRate = format.a;
+        channelCount = format.b;
+        encoding = format.c;
         effects.configure(format.a, format.b, format.c);
+        silenceSkipper.reset();
         return format;
     }
 
@@ -57,6 +65,10 @@ public final class ZaxorAudioProcessor implements AudioProcessor {
     public void c(ByteBuffer input) {
         int size = input.remaining();
         if (size == 0) return;
+        if (silenceSkipper.shouldSkip(input, sampleRate, channelCount, encoding)) {
+            output = EMPTY;
+            return;
+        }
         if (buffer.capacity() < size) {
             buffer = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
         }
@@ -88,6 +100,7 @@ public final class ZaxorAudioProcessor implements AudioProcessor {
         output = EMPTY;
         inputEnded = false;
         effects.flush();
+        silenceSkipper.reset();
     }
 
     @Override

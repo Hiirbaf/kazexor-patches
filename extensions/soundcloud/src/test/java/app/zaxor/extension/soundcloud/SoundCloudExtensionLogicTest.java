@@ -12,12 +12,16 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import app.zaxor.extension.soundcloud.audio.SoundCloudAbLoop;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAudioStudio;
 import app.zaxor.extension.soundcloud.audio.SoundCloudCrossfade;
 import app.zaxor.extension.soundcloud.audio.SoundCloudForegroundGuard;
 import app.zaxor.extension.soundcloud.audio.SoundCloudListeningStats;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlayNext;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlaybackSpeed;
+import app.zaxor.extension.soundcloud.audio.SoundCloudPreviewSkipper;
+import app.zaxor.extension.soundcloud.audio.SoundCloudShakeDetector;
+import app.zaxor.extension.soundcloud.audio.SoundCloudSilenceSkipper;
 import app.zaxor.extension.soundcloud.audio.SoundCloudStreamCache;
 import app.zaxor.extension.soundcloud.auto.HomeMapper;
 import app.zaxor.extension.soundcloud.dsp.EffectParams;
@@ -265,5 +269,60 @@ public class SoundCloudExtensionLogicTest {
                 s -> s.startsWith("repost")
         );
         assertEquals(Arrays.asList("orig1", "orig2"), filtered);
+    }
+
+    @Test
+    public void soundCloudGoFlagsUpsellsAndAdsRespectTogglesAndMasterPause() {
+        SoundCloudSettings.markApplied("soundcloud_go");
+        assertTrue(SoundCloudGo.isEnabled());
+        assertEquals(1, SoundCloudGo.filterFeatureOverride("offline_sync"));
+        assertEquals(1, SoundCloudGo.filterFeatureOverride("no_audio_ads"));
+        assertEquals(1, SoundCloudGo.filterFeatureOverride("hq_audio"));
+        assertEquals(-1, SoundCloudGo.filterFeatureOverride("other_flag"));
+        assertFalse(SoundCloudGo.shouldShowUpsell(true));
+        assertTrue(SoundCloudGo.shouldHideUpsells());
+        assertFalse(SoundCloudGo.shouldRequestAds(true));
+
+        // Individual toggles can disable specific flags while keeping others active
+        SoundCloudSettings.setGoOfflineSyncEnabled(false);
+        assertEquals(0, SoundCloudGo.filterFeatureOverride("offline_sync"));
+        assertFalse(SoundCloudGo.isOfflineSyncEnabled(true));
+        assertTrue(SoundCloudGo.isHqAudioEnabled(false));
+
+        // Master pause restores stock behaviour across all hooks
+        SoundCloudSettings.setMasterPaused(true);
+        assertFalse(SoundCloudGo.isEnabled());
+        assertEquals(-1, SoundCloudGo.filterFeatureOverride("hq_audio"));
+        assertTrue(SoundCloudGo.shouldShowUpsell(true));
+        assertTrue(SoundCloudGo.shouldRequestAds(true));
+    }
+
+    @Test
+    public void abLoopPreviewSkipperSilenceSkipperShakeAndPromotedFilterWork() {
+        // A-B Loop
+        SoundCloudAbLoop.resetForTesting();
+        SoundCloudSettings.markApplied("ab_loop");
+        SoundCloudAbLoop.setLoopRangeForTesting("track:1", 10_000L, 25_000L);
+        assertFalse(SoundCloudAbLoop.shouldSeekOnProgress(24_000L));
+        assertTrue(SoundCloudAbLoop.shouldSeekOnProgress(25_500L));
+        SoundCloudAbLoop.onTrackChanged("track:2");
+        assertEquals(-1L, SoundCloudAbLoop.getPointAMs());
+
+        // 30s Preview duration detector
+        assertTrue(SoundCloudPreviewSkipper.isPreviewDuration(30_000L));
+        assertFalse(SoundCloudPreviewSkipper.isPreviewDuration(180_000L));
+
+        // Silence Skipper drops extended silent PCM float buffer
+        SoundCloudSettings.markApplied("silence_skipper");
+        SoundCloudSettings.putBoolean("sc_silence_skipper", true);
+        SoundCloudSilenceSkipper skipper = new SoundCloudSilenceSkipper();
+        ByteBuffer silent = ByteBuffer.allocate(4 * 2 * 24_000).order(ByteOrder.nativeOrder());
+        assertTrue(skipper.shouldSkip(silent, 48_000, 2, SoftEffects.ENCODING_PCM_FLOAT));
+        assertEquals(0, silent.remaining());
+
+        // Shake Detector threshold & debounce
+        assertTrue(SoundCloudShakeDetector.shouldTrigger(2.5f, 2.35f, 5_000L, 1_000L));
+        assertFalse(SoundCloudShakeDetector.shouldTrigger(2.5f, 2.35f, 1_500L, 1_000L));
+        assertFalse(SoundCloudShakeDetector.shouldTrigger(1.2f, 2.35f, 5_000L, 1_000L));
     }
 }

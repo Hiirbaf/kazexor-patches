@@ -140,6 +140,17 @@ public final class SoundCloudWholeCover {
         private int generation;
         private boolean predrawing;
         private boolean layoutListening;
+        private boolean placePosted;
+        private final Runnable deferredPlace = new Runnable() {
+            @Override
+            public void run() {
+                placePosted = false;
+                try {
+                    place();
+                } catch (Throwable ignored) {
+                }
+            }
+        };
 
         static Page create(FrameLayout artwork) {
             View holder = artwork.findViewById(holderId);
@@ -181,6 +192,10 @@ public final class SoundCloudWholeCover {
         }
 
         void place() {
+            if (artwork.isInLayout()) {
+                schedulePlace();
+                return;
+            }
             int width = artwork.getWidth();
             if (width == 0 || artwork.getHeight() == 0 || !(artwork.getParent() instanceof ViewGroup)) return;
             ViewGroup page = (ViewGroup) artwork.getParent();
@@ -231,9 +246,15 @@ public final class SoundCloudWholeCover {
             return r.top;
         }
 
+        private void schedulePlace() {
+            if (placePosted) return;
+            placePosted = true;
+            artwork.post(deferredPlace);
+        }
+
         @Override
         public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
-            try { place(); } catch (Throwable ignored) {}
+            schedulePlace();
         }
 
         @Override
@@ -254,6 +275,10 @@ public final class SoundCloudWholeCover {
             if (layoutListening && artwork.getParent() instanceof View) {
                 ((View) artwork.getParent()).removeOnLayoutChangeListener(this);
                 layoutListening = false;
+            }
+            if (placePosted) {
+                artwork.removeCallbacks(deferredPlace);
+                placePosted = false;
             }
             if (predrawing) {
                 ViewTreeObserver vto = artwork.getViewTreeObserver();

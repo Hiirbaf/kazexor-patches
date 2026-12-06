@@ -8,12 +8,25 @@ import android.os.Bundle;
 
 public final class SoundCloudSettingsActivity extends Activity {
 
+    private SoundCloudSettingsDialog dialog;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         SoundCloudSettings.init(this);
-        SoundCloudSettingsDialog dialog = new SoundCloudSettingsDialog(this);
-        dialog.setOnDismissListener(d -> finish());
+        dialog = new SoundCloudSettingsDialog(this);
+        dialog.setOnDismissListener(d -> {
+            if (!isFinishing()) finish();
+        });
         dialog.show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+        }
+        dialog = null;
+        super.onDestroy();
     }
 }

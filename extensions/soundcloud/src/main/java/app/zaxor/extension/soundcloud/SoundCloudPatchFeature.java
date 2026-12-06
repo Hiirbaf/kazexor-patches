@@ -372,6 +372,83 @@ public enum SoundCloudPatchFeature {
             "Hạ phiên bản Android tối thiểu",
             "Lowers minSdkVersion in AndroidManifest.xml so newer SoundCloud builds can install on older Android devices",
             "Hạ minSdkVersion trong Manifest để cài SoundCloud bản mới trên máy Android đời cũ hơn"
+    ),
+    SOUNDCLOUD_GO(
+            "soundcloud_go",
+            "sc_soundcloud_go",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "SoundCloud Go+ & Ad/Upsell Controls",
+            "Điều khiển Go+, Chặn quảng cáo & Ẩn chào bán",
+            "Local Go+ plan and /configuration flags (offline_sync, no_audio_ads, hq_audio), hides Go upsell & plan conversion screens, and disables client ad requests & placements (server still governs streams/downloads)",
+            "Điều khiển gói Go+ cục bộ và công tắc /configuration (offline_sync, no_audio_ads, hq_audio), ẩn màn hình chào bán Go & chuyển đổi gói, tắt yêu cầu & vị trí quảng cáo (máy chủ vẫn quyết định luồng phát/tải)"
+    ),
+    REMOVE_PLAY_SERVICES_DIALOG(
+            "remove_play_services_dialog",
+            "sc_remove_gms_dialog",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Hide Play Services missing dialog",
+            "Ẩn hộp thoại thiếu Google Play Services",
+            "Suppresses Google Play Services availability error dialogs and notifications on Huawei and de-Googled devices",
+            "Ẩn hộp thoại và thông báo lỗi thiếu Google Play Services trên máy Huawei hoặc máy không cài dịch vụ Google"
+    ),
+    AUTO_SKIP_PREVIEWS(
+            "auto_skip_previews",
+            "sc_auto_skip_previews",
+            false,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Auto-skip 30s preview tracks",
+            "Tự nhảy qua bài nghe thử 30 giây",
+            "Automatically skips 30-second snipped Go+ preview tracks in playlists and stations",
+            "Tự động chuyển sang bài kế tiếp khi gặp bài Go+ chỉ cho nghe thử 30 giây"
+    ),
+    AB_LOOP(
+            "ab_loop",
+            "sc_ab_loop",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "A-B Loop",
+            "Lặp đoạn A-B",
+            "Repeats a selected A-to-B segment on the current track from the Zaxor panel",
+            "Lặp lại liên tục đoạn A đến B đã đánh dấu trên bài đang phát"
+    ),
+    SILENCE_SKIPPER(
+            "silence_skipper",
+            "sc_silence_skipper",
+            false,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Skip extended silence",
+            "Bỏ qua khoảng lặng dài",
+            "Trims extended silent intro/outro gaps in Media3 audio output",
+            "Tự bỏ qua các đoạn im lặng kéo dài ở đầu hoặc cuối bài hát/podcast"
+    ),
+    HIDE_FEED_PROMOTED(
+            "hide_feed_promoted",
+            "sc_hide_feed_promoted",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Hide promoted items in Feed",
+            "Ẩn bài & playlist tài trợ trong Feed",
+            "Filters promoted tracks and sponsored playlists out of Feed and Following",
+            "Lọc sạch bài hát và playlist được tài trợ (Promoted) khỏi Bảng tin và Đang theo dõi"
+    ),
+    SHAKE_CONTROLS(
+            "shake_controls",
+            "sc_shake_controls",
+            false,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Shake to skip / play-pause",
+            "Lắc máy để chuyển bài / phát-tạm dừng",
+            "Uses the accelerometer while active to skip tracks or toggle play/pause with configurable sensitivity",
+            "Lắc nhẹ điện thoại để chuyển bài hoặc phát/tạm dừng với độ nhạy tùy chỉnh"
     );
 
     public enum Section {

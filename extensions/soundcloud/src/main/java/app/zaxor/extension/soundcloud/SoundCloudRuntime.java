@@ -24,6 +24,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
 import app.zaxor.extension.soundcloud.audio.SoundCloudNoisyGuard;
+import app.zaxor.extension.soundcloud.audio.SoundCloudShakeDetector;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerDialog;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
@@ -73,8 +74,11 @@ public final class SoundCloudRuntime {
                 @Override public void onActivityResumed(Activity a) {
                     currentActivity = new WeakReference<>(a);
                     applyScreenComfort(a);
+                    SoundCloudShakeDetector.onActivityResumed(a);
                 }
-                @Override public void onActivityPaused(Activity a) {}
+                @Override public void onActivityPaused(Activity a) {
+                    SoundCloudShakeDetector.onActivityPaused();
+                }
                 @Override public void onActivityStopped(Activity a) {}
                 @Override public void onActivitySaveInstanceState(Activity a, Bundle out) {}
                 @Override public void onActivityDestroyed(Activity a) {
@@ -332,5 +336,9 @@ public final class SoundCloudRuntime {
         } catch (Throwable ignored) {
         }
         return intent;
+    }
+
+    public static boolean shouldSuppressPlayServicesDialog() {
+        return SoundCloudSettings.isActive("remove_play_services_dialog");
     }
 }

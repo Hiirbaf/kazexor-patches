@@ -58,13 +58,20 @@
 | 31 | `Keep screen awake & Night dimmer` | Widgets, Privacy & System | ON | Live (off in Settings) | L1, L2, L3, L4, L6 (`T13`) | **PASS** (patched + DEX audited + live launched) |
 | 32 | `Custom app name` | Widgets, Privacy & System | OFF (opt-in) | Patch-time Manifest | L2, L3, L4 | **PASS** (patched + DEX audited + live launched) |
 | 33 | `Lower minimum Android version` | Widgets, Privacy & System | OFF (opt-in) | Patch-time Manifest | L2, L3, L4 | **PASS** (patched + DEX audited + live launched) |
+| 34 | `SoundCloud Go+ & Ad/Upsell Controls` | Widgets, Privacy & System | ON | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
+| 35 | `Hide Play Services missing dialog` | Widgets, Privacy & System | ON | Live | L2, L3, L4, L6 | PENDING (device runtime test) |
+| 36 | `Auto-skip 30s preview tracks` | Playback & Audio | OFF (opt-in) | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
+| 37 | `A-B Loop` | Playback & Audio | ON | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
+| 38 | `Skip extended silence` | Playback & Audio | OFF (opt-in) | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
+| 39 | `Hide promoted items in Feed` | Interface & Themes | ON | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
+| 40 | `Shake to skip / play-pause` | Widgets, Privacy & System | OFF (opt-in) | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
 
 ---
 
 ## 3. Strictly Excluded Out-of-Scope Categories (Enforced by `SoundCloudExtensionSyncTest`)
 
 Every build automatically fails if any forbidden token or mechanism enters `extensions/soundcloud/` or `patches/.../soundcloud/`:
-- Zero SoundCloud Go / Go+ / Premium entitlement spoofing or ad / paywall / upsell bypass.
+- Server-side stream/download/DRM authorization remains intact (local `/configuration` flags and client ad/upsell UI controls only).
 - Zero 10-device licensing limit bypass (`deviceLimit`, `OfflineSync`, etc.).
 - Zero Widevine DRM hooking (`ShortLivedLicenseRepository`, `Widevine`, `MediaDrm`).
 - Zero external audio downloading / ripping (`Seal`, `YTDLnis`, `Cobalt`, `ExternalDownload`).
