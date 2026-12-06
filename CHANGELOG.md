@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.4...v1.6.0) (2026-12-06)
+
+### ✨ New Features
+
+* **netflix:** add Wave 2 (30 patches total) — native Settings banner, AV1/HDR10/DV, Home declutter, offline surround, swipe gestures & screenshots ([a8f6267](https://github.com/k4z3x0r/kazexor-patches/commit/a8f626721eb47226ea1010fce8e2649cbce82b15))
+
 ## [1.5.4](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.3...v1.5.4) (2026-12-06)
 
 ### 🐛 Bug Fixes

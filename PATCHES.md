@@ -1,57 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.5.0** (`main`) · **317 patches** across **6 apps** · back to [README](README.md)
-
----
-
-## ChatGPT (com.openai.chatgpt)
-
-<img src="https://publicmetadata.co.uk/com.openai.chatgpt" width="48" height="48" alt="">
-
-**Supported versions:** `1.2026.335` `1.2026.328`
-
-| Patch | Details |
-|---|---|
-| **AMOLED dark theme** | Remaps ChatGPT's Jetpack Compose dark theme palette, XML night colors, Activity window background, status/navigation bars, and View dark fills to Pure Black (#000000), Midnight Navy, or Obsidian while leaving Light mode untouched. [Toggle in Settings: Restart, opt-in]<br><sub>Options: AMOLED dark theme preset, Keep elevated cards slightly lifted (#0E0E0E)</sub> |
-| **Biometric / PIN app lock** | Locks ChatGPT with Android's standard Fingerprint, Face, PIN, or Pattern screen lock on launch and resume after a configurable timeout. 100% non-root. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default re-lock timeout</sub> |
-| **Block in-app update &amp; review prompts** | Prevents Google Play Core in-app update nags and automatic store review popups (including R8-obfuscated Play Core calls) so your patched ChatGPT version stays undisturbed. [Toggle in Settings: Live] |
-| **Bypass SSL pinning** | Trusts user-installed CA certificates via network_security_config (preserving TLS hostname verification) and neutralizes OkHttp CertificatePinner for HTTPS debugging proxies (mitmproxy, Charles, HTTP Toolkit). [Patch-time opt-in] |
-| **Clean tracking URLs** | Automatically strips utm_source=chatgpt.com, utm_*, fbclid, gclid, and referral tracking parameters from every link opened or copied from ChatGPT. [Toggle in Settings: Live] |
-| **Clone package** | Changes ChatGPT's package ID, provider authorities, custom permissions, and launcher label so you can install patched ChatGPT side-by-side with the stock app. [Patch-time opt-in]<br><sub>Options: Clone package name, Clone launcher app name</sub> |
-| **Copy answers as plain text** | Copies ChatGPT responses as clean plain text (no ** stars, # headings, or private citation tokens) while preserving code blocks, or keeps Markdown with citations stripped. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default copy sanitizer mode</sub> |
-| **Custom app name** | Changes ChatGPT's home-screen launcher name (for example 'ChatGPT X0R') without modifying the package ID. [Patch-time opt-in]<br><sub>Options: Launcher app name</sub> |
-| **Custom font** | Replaces ChatGPT's Compose, Design System, Valdi, and Spaces UI fonts with your own TTF/OTF font (supports variable weights and OpenType features). [Toggle in Settings: Restart, opt-in]<br><sub>Options: Custom UI font (.ttf / .otf), OpenType font feature settings</sub> |
-| **Custom monospace font** | Replaces ChatGPT's code-block and inline monospace fonts across Compose, Valdi, direct Typeface.MONOSPACE spans, and Spaces previews. [Toggle in Settings: Restart, opt-in]<br><sub>Options: Custom monospace font (.ttf / .otf)</sub> |
-| **Developer settings &amp; Feature Flag Explorer** | Unlocks ChatGPT's hidden Debug / Developer Settings &amp; Experiment Overrides menu in Settings and powers the live Statsig Feature Flag Explorer with local client-side boolean overrides. [Toggle in Settings: Live / Restart, default OFF] |
-| **Disable haptic feedback &amp; SafeVibrator** | Silences continuous vibration while ChatGPT streams responses and wraps all 14 android.os.Vibrator calls with crash-proof SafeVibrator guards for tablets and custom ROMs. [Toggle in Settings: Live, default OFF] |
-| **Double-tap Back to exit** | Requires pressing Back twice within 2 seconds on the root screen before closing ChatGPT to prevent accidental exits. [Toggle in Settings: Live, default OFF] |
-| **Export chats (MD / HTML / JSON / TXT &amp; Bulk)** | Adds 'Export chat' to every conversation's ⋮ menu supporting Markdown, print-ready HTML, JSON, and Plain Text, plus offline Local Chat Search and Bulk Backup in Zaxor ChatGPT Settings. [Toggle in Settings: Live]<br><sub>Options: Default export format, Open Share sheet after export</sub> |
-| **Force high refresh rate (120Hz+)** | Requests the display's maximum supported refresh rate mode (90Hz / 120Hz / 144Hz) on ChatGPT's window for silky-smooth scrolling without root. [Toggle in Settings: Live, default OFF] |
-| **GmsCore support** | Routes Google Play services and FCM push notifications through MicroG-RE (app.revanced.android.gms) with automatic X-Android-Cert spoofing and legacy Credential Manager routing. Use email/password login if Play Integrity blocks Google sign-in. [Patch-time opt-in]<br><sub>Options: Original signature SHA-1 (optional)</sub> |
-| **Hide UI clutter &amp; tooltips** | Hides non-essential disclaimer banners, inline ad surveys, beacon/onboarding banners, promo cards, and preview branding using verified Compose SentryTags. [Toggle in Settings: Live, default OFF] |
-| **Hide ads** | Hides sponsored ad cards below answers, horizontal ad carousels, and sponsored search overlays on the Free and Go plans without altering responses. [Toggle in Settings: Live] |
-| **Hide chat &amp; legal disclaimers** | Hides repetitive bottom and inline disclaimer notices (AI mistakes, memory, finance, regulated disclaimers) for a cleaner reading flow. [Toggle in Settings: Live, default OFF] |
-| **Hide follow-up suggestions** | Hides suggested next questions below answers, writing-block follow-ups, and the floating follow-up button. [Toggle in Settings: Live, default OFF] |
-| **Hide sidebar extra sections** | Hides secondary and promotional sidebar items (GPTs, plugins, sites, voice placeholders, rooms) to keep your navigation drawer focused strictly on chats. [Toggle in Settings: Live, default OFF] |
-| **Hide starter prompts** | Hides suggested starter prompt chips and empty-state suggestion cards on the New Chat screen for a clean minimal canvas. [Toggle in Settings: Live, default OFF] |
-| **Hide upgrade prompts** | Hides Try Plus/Go trial sheets, upgrade banners, referral invite sheets, and the Upgrade row in Settings. [Toggle in Settings: Live] |
-| **Immersive fullscreen mode** | Hides status and navigation bars via standard Android WindowInsetsController for maximum reading space; swipe from any edge to temporarily reveal bars. [Toggle in Settings: Live, default OFF] |
-| **In-app font scale** | Scales ChatGPT's text size independently of system settings (80% – 140%) via MainActivity.attachBaseContext. [Toggle in Settings: Restart, default OFF]<br><sub>Options: Default font scale (%)</sub> |
-| **Keep screen awake** | Applies FLAG_KEEP_SCREEN_ON while ChatGPT is open so your display never dims during Deep Research, long code generations, or Voice Mode. [Toggle in Settings: Live, default OFF] |
-| **Lower minSdkVersion (Android 10/11)** | Lowers ChatGPT's AndroidManifest.xml minSdkVersion from API 32 (Android 12L) to API 30 (Android 11) or API 29 (Android 10) for older devices. [Patch-time opt-in]<br><sub>Options: Target minSdkVersion</sub> |
-| **Open links in external browser** | Opens web citations and links directly in your system default browser instead of ChatGPT's in-app Custom Tab. [Toggle in Settings: Live, default OFF] |
-| **Prompt library &amp; quick templates** | Adds a curated bilingual (Vietnamese/English) Pro Prompt Library plus unlimited personal custom prompt templates with 1-tap copy inside Zaxor ChatGPT Settings. [Toggle in Settings: Live] |
-| **Remove location, contacts &amp; phone permissions** | Strips location, contacts, phone-state, and SMS permissions from AndroidManifest.xml while preserving chat, files, voice framework, and push notifications. [Patch-time opt-in] |
-| **Remove microphone &amp; camera permissions** | Removes RECORD_AUDIO, CAMERA, FOREGROUND_SERVICE_MICROPHONE, and camera/mic uses-feature entries from AndroidManifest.xml so OS access cannot be granted. Voice Mode and in-app camera capture will be disabled; file picker &amp; notifications keep working. [Patch-time opt-in] |
-| **Remove telemetry &amp; trackers** | Blocks Sentry crash/replay, Datadog RUM, Segment, Bitdrift session replay, OpenAI CES event endpoints, Valdi analytics, and AD_ID/install-referrer permissions without affecting chats, login, or push notifications. [Toggle in Settings: Live] |
-| **Screen capture protection** | Adds a live FLAG_SECURE privacy shield to hide sensitive ChatGPT conversations from screenshots, screen recording, and the Recent Apps switcher (or explicitly allow capture). [Toggle in Settings: Live, default OFF]<br><sub>Options: Default screen capture mode</sub> |
-| **Screen orientation control** | Allows full auto-rotation, portrait lock, or landscape lock across ChatGPT screens and overrides app-forced orientation locks live. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default orientation mode</sub> |
-| **Settings menu** | Adds a bilingual (Vietnamese/English) 'ChatGPT X0R' settings hub right inside ChatGPT Settings with live toggles, Master Pause, Prompt Library, Local Chat Search, Bulk Export, and JSON Backup.<br><sub>Options: Default settings language</sub> |
-| **Spoof app signature** | Proxies PackageInfo.CREATOR at startup so in-app PackageManager certificate checks see OpenAI's original signing certificate after Morphe re-signs the APK. Does not bypass server-side Play Integrity hardware attestation. [Patch-time opt-in]<br><sub>Options: Certificate Base64 override (optional)</sub> |
-| **Spoof install source** | Reports Google Play Store (com.android.vending) as ChatGPT's install source across PackageManager/InstallSourceInfo DEX call sites and ActivityThread.sPackageManager. [Patch-time opt-in]<br><sub>Options: Store package to impersonate</sub> |
-| **Spoof region &amp; locale** | Overrides Locale, LocaleList, TelephonyManager SIM/network country &amp; carrier, and optional TimeZone reported inside ChatGPT. Change country/timezone anytime in ChatGPT X0R Settings. [Toggle in Settings: Restart, default OFF]<br><sub>Options: Default spoofed country (ISO 2-letter), Keep system UI language, Default spoofed timezone (optional)</sub> |
-| **Temporary chats by default** | Starts every new ChatGPT conversation in Temporary Chat mode so chats are not saved to history or used for model training. [Toggle in Settings: Live, default OFF] |
-| **Voice media speaker routing** | Routes ChatGPT Voice Mode audio to the normal full-volume media speaker instead of the quiet VoIP call stream, with automatic Bluetooth/wired headphone detection. [Toggle in Settings: Live, default OFF]<br><sub>Options: Respect Bluetooth &amp; wired headphones</sub> |
+> Generated from `patches-list.json` — **v1.6.0** (`main`) · **266 patches** across **5 apps** · back to [README](README.md)
 
 ---
 
@@ -279,7 +228,6 @@
 | **Fix notification cover artwork** | Fixes Android 13+ notification and lock-screen artwork placeholders by resolving the installed package's imageProvider authority dynamically. |
 | **Hide Cast button** | Hides SoundCloud's Chromecast button in toolbar menus and standalone media route views (live toggle in Settings). |
 | **Hide Message / Inbox icon** | Hides the top toolbar Inbox icon and direct-message buttons on artist profiles (live toggle in Settings). |
-| **Hide Play Services missing dialog** | Suppresses Google Play Services availability error dialogs and notifications on Huawei and de-Googled devices. |
 | **Hide library import banner** | Hides the recurring third-party 'Transfer your gems' library import prompt banner inside the Library screen. |
 | **Hide pop-up player comments** | Hides timed listener comment pop-ups floating over the full-screen player artwork while keeping the comments sheet intact. |
 | **Hide reposts in Feed** | Optional runtime toggle (off by default) that filters reposted tracks and playlists out of Feed and Following so only original artist uploads appear. |
@@ -295,7 +243,6 @@
 | **Sleep timer in track menu** | Adds a bilingual circular sleep timer to the track menu with saved presets, end-of-current-track mode, +5 min quick extend, and smooth 30-second fade-out. |
 | **Smooth track crossfade** | Gently fades volume down at the end of a track and fades smoothly back in as the next track starts (configurable 2–8s, off by default in Settings). |
 | **Software EQ &amp; Audio Studio** | Injects a zero-clip software Media3 AudioProcessor providing 10-band EQ (14 presets), preamp, bass shelf, Schroeder reverb, -14 LUFS loudness normalizer, stereo balance, mono downmix, stereo width, and safe ear-protection volume ceiling. |
-| **SoundCloud Go+ &amp; Ad/Upsell Controls** | Controls local Go+ plan and /configuration feature flags (offline_sync, no_audio_ads, hq_audio), hides Go upsell and user plan conversion screens, and disables client ad requests and ad display placements. SoundCloud servers still govern stream URLs, downloads, and audio quality. |
 | **Stream cache control** | Configures SoundCloud's ExoPlayer stream cache capacity (250 MB – 20 GB with &gt;= 1 GiB free-space guard), adds unwritable OEM storage fallback, auto-prunes stale chunks, and provides one-tap clear on next launch. |
 | **Vietnamese language &amp; UI labels** | Adds full Vietnamese UI resources (strings, plurals, arrays, locale config) and live translation for server-driven Home/Search section headers and system playlists while preserving track and artist titles. |
 | **Whole square cover in player** | Displays the complete rounded-square album cover centered on a soft blurred backdrop instead of a zoomed, side-cropped strip. |
@@ -311,7 +258,6 @@
 | Patch | Details |
 |---|---|
 | **AMOLED dark theme** | Use true-black backgrounds in Zalo's dark mode, with slightly lifted popups, sheets and chat bubbles, and a dimmed call screen that can be made true black in Zaxor Settings. |
-| **Auto-hide keyboard on scroll** | Opt-in toggle in Zaxor Settings to automatically dismiss the soft keyboard when scrolling through chat messages. |
 | **Bug log** | Adds a Debugging section to Zaxor Settings with a local log, 1-tap feedback/bug reporting, and 1-tap log sharing. Errors, crashes and ANRs are always recorded and named by patch.<br><sub>Options: Feedback gateway URL</sub> |
 | **Bypass Drive Contacts permission** | Allows Google Drive backup and restore account selection without requiring the Contacts permission. |
 | **Bypass conversation protection** | Unblock screenshots, screen recording, forwarding, copying and saving media in protected conversations when enabled in Zaxor Settings. |
@@ -331,8 +277,6 @@
 | **Custom font** | Choose a font in Zaxor Settings for Zalo's text, chat messages, info card, options, and contacts. |
 | **Custom sounds** | Choose custom notification and incoming-call sounds in Zaxor Settings. |
 | **Customize navigation tabs** | Hide and reorder the tabs of Zalo's main navigation bar in Zaxor Settings. The first tab opens when Zalo starts. |
-| **Disable Timeline video autoplay** | Opt-in toggle in Zaxor Settings to force Timeline video autoplay to Never, saving battery, RAM, and mobile data. |
-| **Disable animated sticker autoplay** | Opt-in toggle in Zaxor Settings to stop animated stickers from auto-playing in bubbles, banners, replies, and the sticker panel, and to suppress full-screen sticker popups. |
 | **Disable sponsored and offline ads** | Disables Story sponsored ads, Community ads, and Adtima offline ad gates while keeping messages and calls untouched. |
 | **Disable telemetry &amp; Ad ID** | Strips Google Advertising ID permissions, disables Firebase Crashlytics telemetry uploads, forces Adtima Limit Ad Tracking (LAT), and removes third-party AdMob/DFP/IMA ad networks. |
 | **Drive backup via microG** | Enable Google Drive photo backup and use microG for Drive accounts and authentication. |
@@ -341,20 +285,16 @@
 | **Filter promo notifications** | Filters Timeline, Stories, and Zalo Video push notifications while keeping message, call, friend-request, and birthday notifications intact. Toggleable in Zaxor Settings. |
 | **Fix video call volume** | Fixes very low incoming voice volume on video calls by re-applying the speaker route after the call connects. Only enable this if your video calls are too quiet on speaker. |
 | **Force highest video quality** | Prefer 1080p, 8 Mbps, 60 fps when compressing outgoing videos instead of Zalo's lower defaults, toggleable in Zaxor Settings. |
-| **Hide Birthday hub** | Opt-in toggle in Zaxor Settings to hide the Birthday hub, Contacts birthday red dots, and daily birthday reminder notifications. |
 | **Hide Business Box in Messages** | Hide the Business Box row in Messages when enabled in Zaxor Settings. |
 | **Hide Media Box in Messages** | Hide the Media Box row in Messages when enabled in Zaxor Settings. |
 | **Hide OA accounts in Messages** | Hide OA accounts in Messages and/or mute their notifications. Both options are configurable in Zaxor Settings. |
-| **Hide Stories bar** | Opt-in toggle in Zaxor Settings to hide the Stories bar and story rings across Timeline, Contacts, and Profiles. |
 | **Hide Zalo Video ads** | Stop Zalo Video from loading sponsored videos, overlay, comment and outstream ads when enabled in Zaxor Settings. |
 | **Hide Zalo update prompts** | Suppresses Zalo's native in-app update reminders, red warning badges, and Play Core update prompts, toggleable in Zaxor Settings. |
 | **Hide ads in Messages** | Hide Z Instant Ads rows in Zalo's Messages page when enabled in Zaxor Settings. |
 | **Hide call ended toast** | Suppresses the toast popup when the other party ends a call, toggleable in Zaxor Settings. |
-| **Hide chat tooltips** | Opt-in toggle in Zaxor Settings to suppress promotional tooltips in chat (trending stickers, zCloud/HD photo nags, community upgrades, remove-friend suggestions, and missed-call popups). |
 | **Hide delivery receipts** | Suppress outgoing message delivery ACKs when enabled in Zaxor Settings. |
 | **Hide feed ads** | Remove sponsored and advertising items from Zalo's user feed when enabled in Zaxor Settings. |
 | **Hide friend suggestions in Messages** | Opt-in toggle in Zaxor Settings to hide "People you may know" friend suggestion cards from the Messages tab. |
-| **Hide preview in Recents** | Opt-in toggle in Zaxor Settings to hide Zalo's thumbnail in the Android Recents switcher while keeping in-app screenshots enabled. |
 | **Hide read receipts** | Keep outgoing read receipts private while retaining delivery ACKs when enabled in Zaxor Settings. Adds a Mark as read button to the chat toolbar for sending a read receipt on demand; the button can be hidden in Zaxor Settings. |
 | **Hide sticker suggestions** | Opt-in toggle in Zaxor Settings to disable floating sticker auto-suggestion popups while typing in chats and feed. |
 | **Hide story views** | Watch others' Zalo Stories anonymously without sending seen/view reports, toggleable in Zaxor Settings. |
@@ -371,7 +311,6 @@
 | **Message shield** | Opt-in anti-snooping privacy blur for the Messages list and chat conversations with a 1-tap floating toggle button. |
 | **Mute @All notifications** | Block @All and forced notifications in muted group chats. Configurable in Zaxor Settings and per group in the group options. |
 | **Native signature fix** | Allow Zalo 26.12.01 ARM64 to start after patching and re-signing. ARMv7 is not supported. |
-| **Notification burst cooldown** | Silences repeated sound and vibration bursts (FLAG_ONLY_ALERT_ONCE) when the same conversation sends rapid consecutive messages within a configurable cooldown window. Incoming calls are never muted. |
 | **Notification history** | Opt-in local notification log (up to 500 entries per account) with search, category filters, copy, and JSON export in Zaxor Settings. |
 | **Open links in external browser** | Applies Zalo's "Mở bằng trình duyệt web" choice (Settings &gt; Privacy &gt; Chọn cách mở link) to all links, including link-preview video cards, feed and comment links, group board/My Cloud links and scanned QR links. Zalo's own links (zalo.me) still open in Zalo. You must select "Mở bằng trình duyệt web" in that setting; with the default "Mở bằng Zalo" nothing changes. |
 | **Passcode relock grace** | Adds 5, 10 and 30 minute options to Zalo's passcode lock timeout, plus a "When app closes or screen turns off" option that keeps Zalo unlocked while you switch apps and locks it when the screen turns off or Zalo is closed. |
@@ -380,7 +319,6 @@
 | **Rich text formatting** | Adds a formatting toolbar (Aa) to the message composer and sends bold, italic, underline, strikethrough, size, color, lists and indent as rich text that the Zalo app and Zalo Web display. Copying a formatted message or composer text and pasting it into the composer keeps the formatting. Toggle in Zaxor Settings. |
 | **Save media** | Adds Save to Gallery for profile avatar, profile cover, Story, Zalo Video, feed videos, and post videos and photos. |
 | **Search recent contacts grid** | Shows up to 10 recent searched contacts in a 5x2 grid inside Global Search V3, toggleable in Zaxor Settings. |
-| **Selectable partial text copy** | Opt-in toggle in Zaxor Settings to open a selectable text dialog when tapping Copy on a chat message, letting you highlight and copy any exact substring plus a 1-tap Copy all button. |
 | **Send photos in original quality** | Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker, toggleable in Zaxor Settings. |
 | **Unlimited quick messages** | Remove the client-side limit on the number of quick messages, ignoring the server-provided cap. |
 | **View online status privately** | Hide your activity and show confirmed current-online status in the individual chat header when available. |
