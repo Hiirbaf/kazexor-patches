@@ -1,3 +1,9 @@
+## [1.24.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.23.0...v1.24.0) (2026-12-06)
+
+### ✨ New Features
+
+* **locket:** add Wave 10 VisionCamera 5 Optical Pro, Hidden Native Unlocks & Creative Studios (113 patches) ([7120b9c](https://github.com/k4z3x0r/kazexor-patches/commit/7120b9c03575fa62a8ae2b6017a8af26107a5a10))
+
 ## [1.23.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.22.1...v1.23.0) (2026-12-06)
 
 ### ✨ New Features
