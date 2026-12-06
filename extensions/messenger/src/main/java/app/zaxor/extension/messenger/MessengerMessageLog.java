@@ -241,6 +241,45 @@ public final class MessengerMessageLog {
         return ts + " • " + badge + formatDisplayText(e.text) + "\n" + threadLabel + formatDisplayThread(e.threadKey);
     }
 
+    /** Exports filtered log entries as human-readable plain text (capped at 500 entries, pure-JVM unit-testable). */
+    public static String exportAsText(String query) {
+        List<Entry> entries = snapshotNewestFirst(query);
+        int limit = Math.min(entries.size(), 500);
+        StringBuilder sb = new StringBuilder(limit * 96 + 128);
+        sb.append("# Messenger X0R Message Log (").append(limit).append(" entries)\n");
+        for (int i = 0; i < limit; i++) {
+            sb.append(formatEntry(entries.get(i))).append("\n---\n");
+        }
+        return sb.toString();
+    }
+
+    /** Exports filtered log entries as structured JSON v1 archive (capped at 500 entries, pure-JVM unit-testable). */
+    public static String exportAsJson(String query) {
+        List<Entry> entries = snapshotNewestFirst(query);
+        int limit = Math.min(entries.size(), 500);
+        try {
+            JSONObject root = new JSONObject();
+            root.put("schema", "zaxor-messenger-log-export");
+            root.put("version", 1);
+            root.put("count", limit);
+            JSONArray arr = new JSONArray();
+            for (int i = 0; i < limit; i++) {
+                Entry e = entries.get(i);
+                JSONObject o = new JSONObject();
+                o.put("messageId", e.messageId);
+                o.put("threadKey", e.threadKey);
+                o.put("text", e.text);
+                o.put("timestampMs", e.timestampMs);
+                o.put("unsent", e.unsent);
+                arr.put(o);
+            }
+            root.put("entries", arr);
+            return root.toString(2);
+        } catch (Throwable t) {
+            return "{\"schema\":\"zaxor-messenger-log-export\",\"version\":1,\"count\":0,\"entries\":[]}";
+        }
+    }
+
     private static void schedulePersist() {
         final Context ctx = MessengerSettings.getAppContext();
         if (ctx == null) return;

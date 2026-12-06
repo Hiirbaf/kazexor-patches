@@ -34,6 +34,19 @@ public class MapsWaveCTest {
         assertEquals(21.028511, wps.get(0).lat, 1e-6);
         assertEquals("Ben Thanh", wps.get(1).name);
         assertEquals(106.700806, wps.get(1).lng, 1e-6);
+
+        // lon-before-lat order + self-closing + ReDoS linear-time immunity on malformed 100KB input
+        List<MapsGpxImporter.Waypoint> rev = MapsGpxImporter.parseWaypoints("<wpt lon=\"105.85\" lat=\"21.02\"/>");
+        assertEquals(1, rev.size());
+        assertEquals(21.02, rev.get(0).lat, 1e-6);
+
+        StringBuilder evil = new StringBuilder(420_000);
+        for (int i = 0; i < 80_000; i++) evil.append("<wpt>");
+        long t0 = System.nanoTime();
+        List<MapsGpxImporter.Waypoint> emptyRes = MapsGpxImporter.parseWaypoints(evil.toString());
+        long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
+        assertEquals(0, emptyRes.size());
+        assertTrue("Expected linear-time GPX scan (<200ms), took " + elapsedMs + "ms", elapsedMs < 200L);
     }
 
     @Test

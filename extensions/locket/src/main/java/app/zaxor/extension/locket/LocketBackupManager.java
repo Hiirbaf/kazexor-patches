@@ -46,6 +46,8 @@ public final class LocketBackupManager {
         public final boolean hasRcOverrides;
         public final String unsentVaultJson;
         public final String friendMutesJson;
+        public final String customCaptionTemplatesSpec;
+        public final java.util.List<String> vipUids;
 
         ImportPlan(
                 int schemaVersion,
@@ -124,6 +126,44 @@ public final class LocketBackupManager {
                 String unsentVaultJson,
                 String friendMutesJson
         ) {
+            this(
+                    schemaVersion,
+                    bundleVersion,
+                    paused,
+                    logMode,
+                    language,
+                    customCaptionsSpec,
+                    viewfinderIconsVisible,
+                    lastCustomTimerSec,
+                    features,
+                    options,
+                    rcOverrides,
+                    hasRcOverrides,
+                    unsentVaultJson,
+                    friendMutesJson,
+                    null,
+                    null
+            );
+        }
+
+        ImportPlan(
+                int schemaVersion,
+                String bundleVersion,
+                Boolean paused,
+                String logMode,
+                String language,
+                String customCaptionsSpec,
+                Boolean viewfinderIconsVisible,
+                Integer lastCustomTimerSec,
+                Map<LocketPatchFeature, Boolean> features,
+                Map<LocketPatchOption, Object> options,
+                Map<String, String> rcOverrides,
+                boolean hasRcOverrides,
+                String unsentVaultJson,
+                String friendMutesJson,
+                String customCaptionTemplatesSpec,
+                java.util.List<String> vipUids
+        ) {
             this.schemaVersion = schemaVersion;
             this.bundleVersion = bundleVersion;
             this.paused = paused;
@@ -138,6 +178,8 @@ public final class LocketBackupManager {
             this.hasRcOverrides = hasRcOverrides;
             this.unsentVaultJson = unsentVaultJson;
             this.friendMutesJson = friendMutesJson;
+            this.customCaptionTemplatesSpec = customCaptionTemplatesSpec;
+            this.vipUids = vipUids;
         }
 
         public String summaryLine() {
@@ -152,6 +194,9 @@ public final class LocketBackupManager {
             }
             if (friendMutesJson != null) {
                 sb.append(LocketI18n.tr(", danh sách tắt tiếng", ", friend mutes"));
+            }
+            if (vipUids != null && !vipUids.isEmpty()) {
+                sb.append(", ").append(vipUids.size()).append(" VIP");
             }
             return sb.toString();
         }
@@ -180,6 +225,10 @@ public final class LocketBackupManager {
         String vaultJson = includeUnsentVault ? LocketUnsentStore.exportRawVaultJson() : null;
         LocketFriendMuteStore.init(context);
         String friendMutesJson = LocketFriendMuteStore.exportRawJson();
+        LocketVipStore.init(context);
+        java.util.List<String> vipList = new java.util.ArrayList<>(LocketVipStore.getVipUidsSnapshot());
+        String templatesSpec = LocketCaptionTemplatesStore.serializeCustomTemplates(
+                LocketCaptionTemplatesStore.getCustomTemplates());
         return buildBackupJson(
                 BuildConfig.BUNDLE_VERSION,
                 formatIsoUtc(System.currentTimeMillis()),
@@ -193,7 +242,9 @@ public final class LocketBackupManager {
                 options,
                 rcOverrides,
                 vaultJson,
-                friendMutesJson
+                friendMutesJson,
+                templatesSpec,
+                vipList
         );
     }
 
@@ -272,6 +323,43 @@ public final class LocketBackupManager {
             String unsentVaultJson,
             String friendMutesJson
     ) {
+        return buildBackupJson(
+                bundleVersion,
+                exportedAtIso,
+                paused,
+                logMode,
+                language,
+                customCaptionsSpec,
+                viewfinderIconsVisible,
+                lastCustomTimerSec,
+                features,
+                options,
+                rcOverrides,
+                unsentVaultJson,
+                friendMutesJson,
+                null,
+                null
+        );
+    }
+
+    /** Full deterministic JSON v1 serializer including Wave 10–12 custom caption templates and VIP friend UIDs. */
+    public static String buildBackupJson(
+            String bundleVersion,
+            String exportedAtIso,
+            boolean paused,
+            String logMode,
+            String language,
+            String customCaptionsSpec,
+            boolean viewfinderIconsVisible,
+            int lastCustomTimerSec,
+            Map<LocketPatchFeature, Boolean> features,
+            Map<LocketPatchOption, Object> options,
+            Map<String, String> rcOverrides,
+            String unsentVaultJson,
+            String friendMutesJson,
+            String customCaptionTemplatesSpec,
+            java.util.List<String> vipUids
+    ) {
         try {
             JSONObject root = new JSONObject();
             root.put("schemaVersion", SCHEMA_VERSION);
@@ -341,6 +429,28 @@ public final class LocketBackupManager {
                     }
                 } catch (JSONException ignored) {
                     // Skip malformed friend-mutes snapshot during export.
+                }
+            }
+            if (customCaptionTemplatesSpec != null && !customCaptionTemplatesSpec.trim().isEmpty()) {
+                java.util.List<String> parsedTemplates = LocketCaptionTemplatesStore.parseCustomTemplates(customCaptionTemplatesSpec);
+                if (!parsedTemplates.isEmpty()) {
+                    org.json.JSONArray arr = new org.json.JSONArray();
+                    for (String tpl : parsedTemplates) {
+                        arr.put(tpl);
+                    }
+                    root.put("customCaptionTemplates", arr);
+                }
+            }
+            if (vipUids != null && !vipUids.isEmpty()) {
+                org.json.JSONArray arr = new org.json.JSONArray();
+                for (String uid : vipUids) {
+                    String clean = LocketVipStore.sanitizeVipUid(uid);
+                    if (clean != null && arr.length() < LocketVipStore.MAX_VIP_UIDS) {
+                        arr.put(clean);
+                    }
+                }
+                if (arr.length() > 0) {
+                    root.put("vipFriends", arr);
                 }
             }
             return root.toString(2);
@@ -471,8 +581,38 @@ public final class LocketBackupManager {
             friendMutesJson = friendMutesObj.toString();
         }
 
+        String customCaptionTemplatesSpec = null;
+        org.json.JSONArray tplArr = root.optJSONArray("customCaptionTemplates");
+        if (tplArr != null) {
+            java.util.List<String> parsed = new java.util.ArrayList<>();
+            for (int i = 0; i < tplArr.length() && parsed.size() < LocketCaptionTemplatesStore.MAX_CUSTOM_TEMPLATES; i++) {
+                Object rawItem = tplArr.opt(i);
+                if (!(rawItem instanceof String)) continue;
+                String clean = LocketCaptionTemplatesStore.sanitizeTemplate((String) rawItem);
+                if (!clean.isEmpty() && !parsed.contains(clean)) {
+                    parsed.add(clean);
+                }
+            }
+            customCaptionTemplatesSpec = LocketCaptionTemplatesStore.serializeCustomTemplates(parsed);
+        }
+
+        java.util.List<String> vipUids = null;
+        org.json.JSONArray vipArr = root.optJSONArray("vipFriends");
+        if (vipArr != null) {
+            vipUids = new java.util.ArrayList<>();
+            for (int i = 0; i < vipArr.length() && vipUids.size() < LocketVipStore.MAX_VIP_UIDS; i++) {
+                Object rawUid = vipArr.opt(i);
+                if (!(rawUid instanceof String)) continue;
+                String cleanUid = LocketVipStore.sanitizeVipUid((String) rawUid);
+                if (cleanUid != null && !vipUids.contains(cleanUid)) {
+                    vipUids.add(cleanUid);
+                }
+            }
+        }
+
         if (features.isEmpty() && options.isEmpty() && !hasRcOverrides
-                && prefsObj == null && unsentVaultJson == null && friendMutesJson == null) {
+                && prefsObj == null && unsentVaultJson == null && friendMutesJson == null
+                && customCaptionTemplatesSpec == null && vipUids == null) {
             throw new IllegalArgumentException("Backup contains no recognized Locket Patches settings.");
         }
 
@@ -490,7 +630,9 @@ public final class LocketBackupManager {
                 rcOverrides,
                 hasRcOverrides,
                 unsentVaultJson,
-                friendMutesJson
+                friendMutesJson,
+                customCaptionTemplatesSpec,
+                vipUids
         );
     }
 
@@ -501,11 +643,17 @@ public final class LocketBackupManager {
         }
         LocketPatchesSettings.init(context);
 
-        // 1. Atomic SharedPreferences replace for main settings (preserving UI language & custom captions if omitted).
+        // 1. Atomic SharedPreferences replace for main settings ONLY when core prefs/features/options are present.
+        //    Partial backups containing only vipFriends or customCaptionTemplates update those keys without wiping user settings.
+        boolean hasCoreSettings = !plan.features.isEmpty() || !plan.options.isEmpty()
+                || plan.paused != null || plan.logMode != null || plan.language != null
+                || plan.customCaptionsSpec != null || plan.viewfinderIconsVisible != null
+                || plan.lastCustomTimerSec != null;
         SharedPreferences prefs = LocketPatchesSettings.getSharedPreferencesForBackup();
-        if (prefs != null) {
+        if (prefs != null && hasCoreSettings) {
             String preservedLang = prefs.getString(LocketPatchesSettings.KEY_LANGUAGE, null);
             String preservedCustomCaptions = prefs.getString(LocketPatchesSettings.KEY_CUSTOM_CAPTIONS_SPEC, null);
+            String preservedTemplates = prefs.getString(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES, null);
             SharedPreferences.Editor editor = prefs.edit().clear();
             if (plan.paused != null) {
                 editor.putBoolean(LocketPatchesSettings.KEY_PAUSED, plan.paused.booleanValue());
@@ -524,6 +672,13 @@ public final class LocketBackupManager {
                 }
             } else if (preservedCustomCaptions != null && !preservedCustomCaptions.isEmpty()) {
                 editor.putString(LocketPatchesSettings.KEY_CUSTOM_CAPTIONS_SPEC, preservedCustomCaptions);
+            }
+            if (plan.customCaptionTemplatesSpec != null) {
+                if (!plan.customCaptionTemplatesSpec.isEmpty()) {
+                    editor.putString(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES, plan.customCaptionTemplatesSpec);
+                }
+            } else if (preservedTemplates != null && !preservedTemplates.isEmpty()) {
+                editor.putString(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES, preservedTemplates);
             }
             if (plan.viewfinderIconsVisible != null) {
                 editor.putBoolean(
@@ -554,6 +709,14 @@ public final class LocketBackupManager {
             if (!editor.commit()) {
                 throw new IllegalStateException("Failed committing restored SharedPreferences.");
             }
+        } else if (prefs != null && plan.customCaptionTemplatesSpec != null) {
+            SharedPreferences.Editor editor = prefs.edit();
+            if (plan.customCaptionTemplatesSpec.isEmpty()) {
+                editor.remove(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES);
+            } else {
+                editor.putString(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES, plan.customCaptionTemplatesSpec);
+            }
+            editor.commit();
         }
 
         // 2. Atomic replace for Remote Config overrides (only when present in backup JSON).
@@ -567,9 +730,12 @@ public final class LocketBackupManager {
             LocketUnsentStore.pruneNow();
         }
 
-        // 4. Optional restore for per-friend feed & notification mutes.
+        // 4. Optional restore for per-friend feed & notification mutes and VIP auto-save list.
         if (plan.friendMutesJson != null) {
             LocketFriendMuteStore.importRawJson(context, plan.friendMutesJson);
+        }
+        if (plan.vipUids != null) {
+            LocketVipStore.replaceVipUids(context, plan.vipUids);
         }
 
         // 5. Refresh all live subsystems and mark pending restart for JS-side options.

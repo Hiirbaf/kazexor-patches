@@ -197,4 +197,29 @@ public final class LocketWave12EnginesTest {
         assertEquals("#33DDFF", LocketScreenFlash.resolveToneHex(LocketScreenFlash.TONE_CUSTOM));
         LocketScreenFlash.setCustomHex(null, "#FFD4EC");
     }
+
+    @Test
+    public void backupManagerRoundTripsCustomCaptionTemplatesAndVipFriends() {
+        String tplSpec = LocketCaptionTemplatesStore.serializeCustomTemplates(
+                java.util.Arrays.asList("Cà phê sáng Sài Gòn ☕️", "Late night drive 🌙"));
+        java.util.List<String> vips = java.util.Arrays.asList("uid_crush_01", "uid_bestie_02");
+        String json = LocketBackupManager.buildBackupJson(
+                "1.37.0", "2026-12-07T00:00:00Z", false, "standard", "vi", null,
+                true, 0, java.util.Collections.emptyMap(), java.util.Collections.emptyMap(),
+                java.util.Collections.emptyMap(), null, null, tplSpec, vips);
+        LocketBackupManager.ImportPlan plan = LocketBackupManager.parseBackupJson(json);
+        assertEquals(2, LocketCaptionTemplatesStore.parseCustomTemplates(plan.customCaptionTemplatesSpec).size());
+        assertNotNull(plan.vipUids);
+        assertEquals(2, plan.vipUids.size());
+        assertEquals("uid_crush_01", plan.vipUids.get(0));
+
+        // Security regression: reject newline-injected VIP UIDs & non-string JSON array items
+        String poisoned = "{\"schemaVersion\":1,\"vipFriends\":[\"ok_uid_1\",\"bad\\ninjected\",12345,{\"a\":1}],\"customCaptionTemplates\":[\"hello\\rworld\",999]}";
+        LocketBackupManager.ImportPlan safePlan = LocketBackupManager.parseBackupJson(poisoned);
+        assertNotNull(safePlan.vipUids);
+        assertEquals(1, safePlan.vipUids.size());
+        assertEquals("ok_uid_1", safePlan.vipUids.get(0));
+        assertEquals(1, LocketCaptionTemplatesStore.parseCustomTemplates(safePlan.customCaptionTemplatesSpec).size());
+        assertNull(LocketVipStore.sanitizeVipUid("u1\nu2"));
+    }
 }

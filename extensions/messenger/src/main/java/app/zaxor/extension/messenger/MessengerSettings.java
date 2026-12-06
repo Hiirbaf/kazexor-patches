@@ -67,7 +67,7 @@ public final class MessengerSettings {
     public static final String KEY_SCHEDULED_MSGS_JSON = "msg_scheduled_msgs_json";
     public static final String KEY_UI_LIGHT_THEME = "msg_ui_light_theme";
     public static final String KEY_UI_FOLLOW_PHONE_THEME = "msg_ui_follow_phone_theme";
-    public static final String KEY_UI_LIST_MODE = "msg_ui_list_mode";
+    private static final String KEY_PROFILE_PRE_SNAPSHOT = "msg_profile_pre_snapshot";
 
     private static final Set<String> APPLIED_FEATURES = ConcurrentHashMap.newKeySet();
     private static final ConcurrentHashMap<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
@@ -228,14 +228,6 @@ public final class MessengerSettings {
         } catch (Throwable ignored) {
             return false;
         }
-    }
-
-    public static boolean isUiListMode() {
-        return getBooleanRaw(KEY_UI_LIST_MODE, false);
-    }
-
-    public static void setUiListMode(boolean listMode) {
-        putBoolean(KEY_UI_LIST_MODE, listMode);
     }
 
     public static boolean commitForRestart() {
@@ -433,7 +425,23 @@ public final class MessengerSettings {
         return count;
     }
 
+    public static boolean hasProfileUndoSnapshot() {
+        String snap = getString(KEY_PROFILE_PRE_SNAPSHOT, "");
+        return snap != null && !snap.isEmpty();
+    }
+
+    public static boolean undoQuickPreset() {
+        String snap = getString(KEY_PROFILE_PRE_SNAPSHOT, "");
+        if (snap == null || snap.isEmpty()) return false;
+        int restored = importJson(snap);
+        putString(KEY_PROFILE_PRE_SNAPSHOT, "");
+        return restored >= 0;
+    }
+
     public static void applyQuickPreset(String preset) {
+        if (!hasProfileUndoSnapshot()) {
+            putString(KEY_PROFILE_PRE_SNAPSHOT, exportJson());
+        }
         if ("ghost".equals(preset)) {
             setPaused(false);
             MessengerPatchFeature[] on = {
@@ -732,9 +740,11 @@ public final class MessengerSettings {
                 || KEY_CHAT_MENU_HIDDEN.equals(key) || KEY_PROFILE_MENU_HIDDEN.equals(key)
                 || KEY_MSG_ACTIONS_HIDDEN.equals(key) || KEY_HIDDEN_CHAT_KEYS.equals(key)
                 || KEY_LOCAL_PIN_KEYS.equals(key) || KEY_SPECIAL_CONTACT_IDS.equals(key)
-                || KEY_UI_LIGHT_THEME.equals(key) || KEY_UI_FOLLOW_PHONE_THEME.equals(key)
-                || KEY_UI_LIST_MODE.equals(key)) {
+                || KEY_UI_LIGHT_THEME.equals(key) || KEY_UI_FOLLOW_PHONE_THEME.equals(key)) {
             return true;
+        }
+        if (MessengerPatchFeature.MESSENGER_APP_LOCK.prefKey.equals(key)) {
+            return false;
         }
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
             if (key.equals(f.prefKey)) return true;
@@ -785,9 +795,8 @@ public final class MessengerSettings {
             settings.put(KEY_SPECIAL_CONTACT_IDS, getString(KEY_SPECIAL_CONTACT_IDS, ""));
             settings.put(KEY_UI_LIGHT_THEME, isUiLightTheme());
             settings.put(KEY_UI_FOLLOW_PHONE_THEME, isUiFollowPhoneTheme());
-            settings.put(KEY_UI_LIST_MODE, isUiListMode());
             for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
-                if (f.isToggleable()) {
+                if (f.isToggleable() && f != MessengerPatchFeature.MESSENGER_APP_LOCK) {
                     settings.put(f.prefKey, getFeatureEnabled(f));
                 }
             }

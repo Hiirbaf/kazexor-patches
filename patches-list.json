@@ -804,7 +804,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -1386,7 +1386,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -1507,7 +1507,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -1812,7 +1812,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -2473,7 +2473,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -2625,7 +2625,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -2669,7 +2669,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -2936,7 +2936,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -3998,7 +3998,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -4073,6 +4073,50 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Biometric & PIN app lock",
+      "description": "Adds an opt-in non-root BiometricPrompt & device-PIN lock with a fail-closed FLAG_SECURE shield that automatically re-locks after backgrounding (immune to Master Pause). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -4514,7 +4558,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -5099,7 +5143,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -5507,7 +5551,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -5587,7 +5631,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -6942,7 +6986,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -7528,7 +7572,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -8200,6 +8244,50 @@
       "options": []
     },
     {
+      "name": "Clean tracking URLs",
+      "description": "Unwraps l.facebook.com / l.messenger.com link shims and strips fbclid, utm_*, igsh, si, and referral tracking parameters before opening clicked links. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Clone Chess.com",
       "description": "Renames the app to com.chess.x0r so it installs next to the real Chess.com app instead of over it. Leave it off to keep updating your current install.",
       "default": false,
@@ -8300,7 +8388,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -8849,7 +8937,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -9488,7 +9576,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -10270,7 +10358,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -10314,7 +10402,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -10401,7 +10489,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -11498,7 +11586,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13792,7 +13880,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -15448,7 +15536,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -16054,6 +16142,50 @@
           }
         }
       ]
+    },
+    {
+      "name": "Export message log (TXT & JSON)",
+      "description": "Adds 1-tap TXT and JSON archive export inside the local Message & Unsent Log modal with Android 13+ sensitive clipboard protection. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Extended zoom tap stops",
@@ -16828,7 +16960,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17052,7 +17184,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17096,7 +17228,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17942,7 +18074,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18284,7 +18416,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18328,7 +18460,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18409,7 +18541,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18625,7 +18757,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18669,7 +18801,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18713,7 +18845,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18895,7 +19027,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18976,7 +19108,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19098,7 +19230,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19230,7 +19362,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19439,7 +19571,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19510,7 +19642,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19554,7 +19686,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19861,7 +19993,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19905,7 +20037,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20128,7 +20260,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20209,7 +20341,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20280,7 +20412,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20324,7 +20456,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20459,7 +20591,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20607,7 +20739,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20651,7 +20783,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20695,7 +20827,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20739,7 +20871,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20837,7 +20969,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20881,7 +21013,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20952,7 +21084,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21189,7 +21321,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21551,7 +21683,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21679,7 +21811,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21909,7 +22041,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21953,7 +22085,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21997,7 +22129,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22041,7 +22173,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22115,7 +22247,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22314,7 +22446,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22358,7 +22490,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22595,7 +22727,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22997,7 +23129,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23112,7 +23244,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23183,7 +23315,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23409,7 +23541,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23480,7 +23612,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23665,7 +23797,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23709,7 +23841,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23753,7 +23885,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23988,7 +24120,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -24512,7 +24644,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25086,7 +25218,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25226,7 +25358,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25270,7 +25402,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25314,7 +25446,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25395,7 +25527,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25439,7 +25571,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25551,7 +25683,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25893,7 +26025,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -26450,7 +26582,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -26494,7 +26626,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -26538,7 +26670,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -26939,7 +27071,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -27231,7 +27363,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -28176,7 +28308,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -28247,7 +28379,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -28291,7 +28423,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -28335,7 +28467,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -28743,7 +28875,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -29324,7 +29456,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -30072,7 +30204,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -30201,7 +30333,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -30699,7 +30831,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -30837,7 +30969,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -30881,7 +31013,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -31229,7 +31361,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -31855,7 +31987,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -31970,7 +32102,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -32014,7 +32146,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -32659,7 +32791,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -32988,7 +33120,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -33032,7 +33164,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -33185,7 +33317,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -33229,7 +33361,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -33273,7 +33405,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -33573,7 +33705,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -33742,7 +33874,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -34839,7 +34971,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -34910,7 +35042,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -35635,7 +35767,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -35679,7 +35811,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -35723,7 +35855,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -35851,7 +35983,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -35942,7 +36074,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -35986,7 +36118,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36169,7 +36301,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36213,7 +36345,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36257,7 +36389,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36301,7 +36433,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36345,7 +36477,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36518,7 +36650,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36562,7 +36694,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36633,7 +36765,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -36783,7 +36915,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -37224,7 +37356,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -37268,7 +37400,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -37312,7 +37444,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -37356,7 +37488,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -37400,7 +37532,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -37444,7 +37576,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -37565,7 +37697,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -37914,7 +38046,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -38341,7 +38473,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -38385,7 +38517,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -38817,7 +38949,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39083,7 +39215,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39137,7 +39269,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39191,7 +39323,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39294,7 +39426,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39338,7 +39470,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39382,7 +39514,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39426,7 +39558,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39470,7 +39602,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39514,7 +39646,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -39666,7 +39798,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -40021,7 +40153,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -40382,7 +40514,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -40528,7 +40660,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -40780,7 +40912,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -41943,7 +42075,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -42084,7 +42216,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -42128,7 +42260,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -42172,7 +42304,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -42263,7 +42395,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -43008,7 +43140,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -43513,7 +43645,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [

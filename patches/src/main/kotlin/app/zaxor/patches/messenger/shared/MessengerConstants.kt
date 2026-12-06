@@ -38,6 +38,8 @@ object MessengerConstants {
     const val INBOX_CHAT_CLASS = "${EXTENSION_PREFIX}MessengerInboxAndChatHelpers;"
     const val MEDIA_MENUS_CLASS = "${EXTENSION_PREFIX}MessengerMediaAndMenusHelpers;"
     const val APPEARANCE_W3_CLASS = "${EXTENSION_PREFIX}MessengerAppearanceWave3Helpers;"
+    const val LINK_CLEANER_CLASS = "${EXTENSION_PREFIX}MessengerLinkCleaner;"
+    const val APP_LOCK_CLASS = "${EXTENSION_PREFIX}MessengerAppLock;"
 
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.messenger.MessengerSettingsActivity"
     const val GALLERY_ACTIVITY_NAME = "app.zaxor.extension.messenger.MessengerGalleryActivity"
@@ -72,7 +74,7 @@ object MessengerConstants {
     val COMPATIBILITY_MESSENGER = Compatibility(
         name = "Messenger",
         packageName = PACKAGE_NAME,
-        description = "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+        description = "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x0A66FF,
         formFactor = FormFactor.MOBILE,
@@ -133,6 +135,8 @@ internal object MessengerFeatureId {
     const val SPECIAL_CONTACTS = "special_contacts"
     const val SHOW_REMOVE_CONTACT = "show_remove_contact"
     const val SEEN_MESSAGE_BORDERS = "seen_message_borders"
+    const val CLEAN_TRACKING_URLS = "clean_tracking_urls"
+    const val MESSENGER_APP_LOCK = "messenger_app_lock"
 
     // Ads & Meta AI (11)
     const val HIDE_INBOX_ADS = "hide_inbox_ads"
@@ -223,6 +227,7 @@ internal object MessengerFeatureId {
     const val CUSTOMIZE_MESSAGE_ACTIONS = "customize_message_actions"
     const val HIDE_CHAT_MENU_ITEMS = "hide_chat_menu_items"
     const val HIDE_PROFILE_MENU_ITEMS = "hide_profile_menu_items"
+    const val MESSAGE_LOG_EXPORT = "message_log_export"
 
     // Appearance, Navigation & Themes (31)
     const val AMOLED_DARK_THEME = "amoled_dark_theme"

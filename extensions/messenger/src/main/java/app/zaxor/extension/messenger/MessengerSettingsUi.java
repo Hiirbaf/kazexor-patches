@@ -642,6 +642,10 @@ final class MessengerSettingsUi {
             w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
             w.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            if (MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT)
+                    || MessengerAppLock.isLockEnabled()) {
+                w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
         }
         return dlg;
     }

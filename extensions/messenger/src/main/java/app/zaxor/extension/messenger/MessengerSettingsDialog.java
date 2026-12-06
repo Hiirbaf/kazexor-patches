@@ -962,6 +962,19 @@ public final class MessengerSettingsDialog {
             profileRow.addView(tile, tlp);
         }
         ui.add(heroBento, profileRow, 8);
+        if (MessengerSettings.hasProfileUndoSnapshot()) {
+            Button undoProfile = ui.tonalButton(MessengerI18n.t("Hoàn tác hồ sơ trước đó", "Undo previous profile"));
+            undoProfile.setOnClickListener(v -> {
+                hapticTick(v);
+                if (MessengerSettings.undoQuickPreset()) {
+                    Toast.makeText(activity, MessengerI18n.t(
+                            "Đã khôi phục cấu hình trước khi đổi hồ sơ!",
+                            "Restored configuration prior to quick profile!"), Toast.LENGTH_SHORT).show();
+                    onFullRebuild.run();
+                }
+            });
+            ui.add(heroBento, undoProfile, 8);
+        }
         ui.add(parent, heroBento, 0);
 
         // 3. 2-Column Sculpted Quick-Action Bento Row (Message Log Vault + Restart Messenger)
@@ -1432,6 +1445,22 @@ public final class MessengerSettingsDialog {
                     MessengerI18n.t(f.titleVi, f.titleEn), desc, MessengerSettings.getFeatureEnabled(f));
             sw.setOnCheckedChangeListener((btn, checked) -> {
                 hapticTick(btn);
+                // Require Android 10+ (API 29+) for native BiometricPrompt device-credential App Lock
+                if (f == MessengerPatchFeature.MESSENGER_APP_LOCK && checked && android.os.Build.VERSION.SDK_INT < 29) {
+                    btn.setChecked(false);
+                    Toast.makeText(activity, MessengerI18n.t(
+                            "Khóa ứng dụng yêu cầu Android 10 (API 29) trở lên.",
+                            "Biometric & PIN App Lock requires Android 10 (API 29) or higher."), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // Gate disabling App Lock behind live biometric / PIN verification
+                if (f == MessengerPatchFeature.MESSENGER_APP_LOCK && !checked && MessengerAppLock.isLockEnabled()) {
+                    MessengerAppLock.confirmSensitiveChange(activity, () -> {
+                        MessengerSettings.setFeatureEnabled(f, false);
+                        onCountsUpdated.run();
+                    }, () -> onFullRebuild.run());
+                    return;
+                }
                 boolean conflictDisabledOther =
                         (checked && f == MessengerPatchFeature.SECURE_CHAT
                                 && MessengerSettings.isApplied(MessengerPatchFeature.ALLOW_SCREENSHOTS)
@@ -1802,8 +1831,7 @@ public final class MessengerSettingsDialog {
         ui.add(appearCard, langRow, 0);
         ui.add(parent, appearCard, 0);
 
-        // 2. Vault & Offline Tools Card
-        ui.add(parent, ui.sectionLabel(MessengerI18n.t("Kho quản lý & Tìm kiếm", "Vault & Local Tools")), 0);
+        // 2. Vault & Offline Tools Card (only rendered when at least one vault patch is applied)
         LinearLayout vaultCard = ui.card();
         vaultCard.setPadding(0, ui.dp(6), 0, ui.dp(6));
         boolean firstV = true;
@@ -1830,6 +1858,7 @@ public final class MessengerSettingsDialog {
         }
         if (MessengerSettings.isApplied(MessengerPatchFeature.SEARCH_SAVED_MESSAGES)) {
             if (!firstV) ui.insetRule(vaultCard, 66);
+            firstV = false;
             ui.add(vaultCard, buildSystemActionRow(
                     activity, ui, MessengerVectorIcons.SEARCH, ui.accent,
                     MessengerI18n.t("Tìm kiếm tin nhắn đã lưu cục bộ", "Offline Saved Message Search"),
@@ -1838,7 +1867,10 @@ public final class MessengerSettingsDialog {
                         try { activity.startActivity(new Intent(activity, MessengerLocalSearchActivity.class)); } catch (Throwable ignored) {}
                     }), 0);
         }
-        ui.add(parent, vaultCard, 0);
+        if (!firstV) {
+            ui.add(parent, ui.sectionLabel(MessengerI18n.t("Kho quản lý & Tìm kiếm", "Vault & Local Tools")), 0);
+            ui.add(parent, vaultCard, 0);
+        }
 
         // 3. Backup, Diagnostics & Reset Card
         ui.add(parent, ui.sectionLabel(MessengerI18n.t("Sao lưu & Chẩn đoán", "Backup & Diagnostics")), 0);
@@ -1850,8 +1882,9 @@ public final class MessengerSettingsDialog {
                 MessengerI18n.t("Sao chép bản sao lưu JSON", "Copy settings JSON"),
                 MessengerI18n.t("Lưu toàn bộ công tắc và tùy chỉnh vào khay nhớ tạm.", "Copies all allowlisted settings to clipboard."),
                 false, () -> {
-                    copyText(activity, MessengerI18n.t("Sao lưu Messenger X0R", "Messenger X0R Backup"), MessengerSettings.exportJson());
-                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép bản sao lưu JSON!", "Copied settings JSON!"), Toast.LENGTH_SHORT).show();
+                    if (copyText(activity, MessengerI18n.t("Sao lưu Messenger X0R", "Messenger X0R Backup"), MessengerSettings.exportJson(), true)) {
+                        Toast.makeText(activity, MessengerI18n.t("Đã sao chép bản sao lưu JSON!", "Copied settings JSON!"), Toast.LENGTH_SHORT).show();
+                    }
                 }), 0);
 
         ui.insetRule(backupCard, 66);
@@ -2039,11 +2072,15 @@ public final class MessengerSettingsDialog {
         Button reset = ui.destructiveButton(MessengerI18n.t("Đặt lại", "Reset"));
         reset.setOnClickListener(v -> {
             hapticTick(v);
-            MessengerSettings.resetAllToDefaults();
-            MessengerRuntime.refreshLocalizedUi(activity);
-            Toast.makeText(activity, MessengerI18n.t("Đã đặt lại toàn bộ mặc định!", "Reset to defaults!"), Toast.LENGTH_SHORT).show();
-            if (dlgRef[0] != null) dlgRef[0].dismiss();
-            onReload.run();
+            MessengerAppLock.confirmSensitiveChange(activity, () -> {
+                MessengerSettings.resetAllToDefaults();
+                MessengerRuntime.refreshLocalizedUi(activity);
+                Toast.makeText(activity, MessengerI18n.t("Đã đặt lại toàn bộ mặc định!", "Reset to defaults!"), Toast.LENGTH_SHORT).show();
+                if (dlgRef[0] != null) dlgRef[0].dismiss();
+                onReload.run();
+            }, () -> Toast.makeText(activity, MessengerI18n.t(
+                    "Đã hủy đặt lại — cần xác thực khóa ứng dụng.",
+                    "Reset cancelled — App Lock verification required."), Toast.LENGTH_SHORT).show());
         });
         actions.addView(cancel);
         actions.addView(reset);
@@ -2135,10 +2172,12 @@ public final class MessengerSettingsDialog {
         body.addView(vaultBox);
 
         final Dialog[] dlgRef = new Dialog[1];
-        // Split modal footer: destructive [Clear] isolated on far-left; [Copy] + primary [Close] on far-right
-        LinearLayout actions = ui.row();
+        // Responsive wrapping footer so 4 buttons ([Clear], [JSON], [TXT], [Close]) never clip on compact 320-360dp screens
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6), true);
         final Button clearBtn = ui.destructiveButton(MessengerI18n.t("Xóa sạch", "Clear"));
-        final Button copyBtn = ui.tonalButton(MessengerI18n.t("Sao chép", "Copy"));
+        final boolean canExport = MessengerSettings.isActive(MessengerPatchFeature.MESSAGE_LOG_EXPORT);
+        final Button jsonBtn = canExport ? ui.tonalButton("JSON") : null;
+        final Button copyBtn = ui.tonalButton(canExport ? "TXT" : MessengerI18n.t("Sao chép", "Copy"));
         final Button closeBtn = ui.primaryButton(MessengerI18n.t("Đóng", "Close"));
 
         final Runnable refresh = () -> {
@@ -2150,6 +2189,10 @@ public final class MessengerSettingsDialog {
             clearBtn.setAlpha(empty ? 0.38f : 1f);
             copyBtn.setEnabled(!empty);
             copyBtn.setAlpha(empty ? 0.38f : 1f);
+            if (jsonBtn != null) {
+                jsonBtn.setEnabled(!empty);
+                jsonBtn.setAlpha(empty ? 0.38f : 1f);
+            }
             if (empty) {
                 logTv.setText("");
                 return;
@@ -2174,19 +2217,35 @@ public final class MessengerSettingsDialog {
             refresh.run();
             if (onReload != null) onReload.run();
         });
+        if (jsonBtn != null) {
+            jsonBtn.setOnClickListener(v -> {
+                hapticTick(v);
+                String payload = MessengerMessageLog.exportAsJson(filterEt.getText().toString());
+                if (copyText(activity, MessengerI18n.t("Nhật ký Messenger X0R (JSON)", "Messenger X0R Log (JSON)"), payload, true)) {
+                    Toast.makeText(activity, MessengerI18n.t("Đã xuất nhật ký JSON vào khay nhớ tạm!", "Exported JSON log to clipboard!"), Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(activity, MessengerI18n.t("Không thể sao chép nhật ký!", "Could not copy log!"), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         copyBtn.setOnClickListener(v -> {
             hapticTick(v);
-            copyText(activity, MessengerI18n.t("Nhật ký Messenger X0R", "Messenger X0R Log"), logTv.getText().toString());
-            Toast.makeText(activity, MessengerI18n.t("Đã sao chép nhật ký!", "Copied!"), Toast.LENGTH_SHORT).show();
+            String payload = canExport
+                    ? MessengerMessageLog.exportAsText(filterEt.getText().toString())
+                    : logTv.getText().toString();
+            if (copyText(activity, MessengerI18n.t("Nhật ký Messenger X0R (TXT)", "Messenger X0R Log (TXT)"), payload, true)) {
+                Toast.makeText(activity, MessengerI18n.t("Đã sao chép nhật ký!", "Copied!"), Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(activity, MessengerI18n.t("Không thể sao chép nhật ký!", "Could not copy log!"), Toast.LENGTH_SHORT).show();
+            }
         });
         closeBtn.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
 
         actions.addView(clearBtn);
-        actions.addView(new View(activity), new LinearLayout.LayoutParams(0, 1, 1f));
-        LinearLayout.LayoutParams cpLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cpLp.setMarginEnd(ui.dp(8));
-        actions.addView(copyBtn, cpLp);
+        if (jsonBtn != null) {
+            actions.addView(jsonBtn);
+        }
+        actions.addView(copyBtn);
         actions.addView(closeBtn);
 
         refresh.run();
@@ -2646,13 +2705,28 @@ public final class MessengerSettingsDialog {
         }
     }
 
-    private static void copyText(Context ctx, String label, String text) {
+    private static boolean copyText(Context ctx, String label, String text) {
+        return copyText(ctx, label, text, true);
+    }
+
+    private static boolean copyText(Context ctx, String label, String text, boolean sensitive) {
+        if (ctx == null || text == null) return false;
+        // Cap payload well under Android's 1 MB Binder transaction limit
+        String safe = text.length() > 262_144 ? text.substring(0, 262_144) : text;
         try {
             ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText(label, text));
+            if (cm == null) return false;
+            ClipData clip = ClipData.newPlainText(label, safe);
+            if (sensitive && android.os.Build.VERSION.SDK_INT >= 24) {
+                android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                clip.getDescription().setExtras(extras);
             }
-        } catch (Throwable ignored) {}
+            cm.setPrimaryClip(clip);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private interface OnToggle {

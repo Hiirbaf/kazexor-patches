@@ -126,6 +126,7 @@ public final class MapsCompassRadar {
         final SensorManager sm = (SensorManager) activity.getSystemService(Context.SENSOR_SERVICE);
         final Sensor rot = sm != null ? sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) : null;
         final float[] rotMat = new float[9];
+        final float[] remappedMat = new float[9];
         final float[] orient = new float[3];
         final SensorEventListener listener = new SensorEventListener() {
             @Override
@@ -133,10 +134,29 @@ public final class MapsCompassRadar {
                 if (event == null || event.values == null) return;
                 try {
                     SensorManager.getRotationMatrixFromVector(rotMat, event.values);
-                    SensorManager.getOrientation(rotMat, orient);
+                    int dispRot = android.view.Surface.ROTATION_0;
+                    try {
+                        android.view.WindowManager wm = (android.view.WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
+                        if (wm != null && wm.getDefaultDisplay() != null) {
+                            dispRot = wm.getDefaultDisplay().getRotation();
+                        }
+                    } catch (Throwable ignored) {}
+                    float[] activeMat = rotMat;
+                    if (dispRot == android.view.Surface.ROTATION_90) {
+                        SensorManager.remapCoordinateSystem(rotMat, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, remappedMat);
+                        activeMat = remappedMat;
+                    } else if (dispRot == android.view.Surface.ROTATION_180) {
+                        SensorManager.remapCoordinateSystem(rotMat, SensorManager.AXIS_MINUS_X, SensorManager.AXIS_MINUS_Y, remappedMat);
+                        activeMat = remappedMat;
+                    } else if (dispRot == android.view.Surface.ROTATION_270) {
+                        SensorManager.remapCoordinateSystem(rotMat, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, remappedMat);
+                        activeMat = remappedMat;
+                    }
+                    SensorManager.getOrientation(activeMat, orient);
                     float azimuth = normalizeDegrees((float) Math.toDegrees(orient[0]));
+                    int degDisplay = Math.round(azimuth) % 360;
                     headingTv.setText(String.format(Locale.US, "%03d° %s",
-                            Math.round(azimuth), cardinalLabel(azimuth, vi)));
+                            degDisplay, cardinalLabel(azimuth, vi)));
                     if (hasRadar) {
                         double targetBrg = bearingDegrees(curLat, curLng, parked[0], parked[1]);
                         float rel = normalizeDegrees((float) targetBrg - azimuth);
@@ -150,25 +170,49 @@ public final class MapsCompassRadar {
             }
             @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
         };
-        if (sm != null && rot != null) {
-            sm.registerListener(listener, rot, SensorManager.SENSOR_DELAY_UI);
-        } else {
+        box.addOnAttachStateChangeListener(new android.view.View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(android.view.View v) {}
+            @Override public void onViewDetachedFromWindow(android.view.View v) {
+                if (sm != null) {
+                    try { sm.unregisterListener(listener); } catch (Throwable ignored) {}
+                }
+            }
+        });
+        if (sm == null || rot == null) {
             headingTv.setText(MapsI18n.t(activity, "Không có cảm biến La bàn", "No Compass sensor"));
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(MapsI18n.t(activity, "La bàn số & Radar tìm xe đỗ", "Digital Compass & Parked-Car Radar"))
                 .setView(box)
                 .setPositiveButton(MapsI18n.t(activity, "Đóng", "Close"), null)
                 .create();
+        dialog.setOnShowListener(d1 -> {
+            if (sm != null && rot != null) {
+                try { sm.registerListener(listener, rot, SensorManager.SENSOR_DELAY_UI); } catch (Throwable ignored) {}
+            }
+        });
         dialog.setOnDismissListener(d2 -> {
-            activeDialog = null;
+            java.lang.ref.WeakReference<AlertDialog> cur = activeDialog;
+            if (cur != null && cur.get() == dialog) {
+                activeDialog = null;
+            }
             if (sm != null) {
                 try { sm.unregisterListener(listener); } catch (Throwable ignored) {}
             }
         });
         MapsWindowSecurity.secureDialog(activity, dialog);
         activeDialog = new java.lang.ref.WeakReference<>(dialog);
-        dialog.show();
+        try {
+            dialog.show();
+        } catch (Throwable t) {
+            java.lang.ref.WeakReference<AlertDialog> cur = activeDialog;
+            if (cur != null && cur.get() == dialog) {
+                activeDialog = null;
+            }
+            if (sm != null) {
+                try { sm.unregisterListener(listener); } catch (Throwable ignored) {}
+            }
+        }
     }
 }

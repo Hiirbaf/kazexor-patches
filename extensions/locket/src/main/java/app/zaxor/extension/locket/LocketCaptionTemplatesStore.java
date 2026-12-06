@@ -148,7 +148,23 @@ public final class LocketCaptionTemplatesStore {
         if (raw == null) {
             return "";
         }
-        String clean = raw.replace('\u001E', ' ').replace("\r\n", " ").replace('\n', ' ').trim();
+        StringBuilder sb = new StringBuilder(Math.min(raw.length(), MAX_TEMPLATE_LENGTH));
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c == '\u001E' || c == '\r' || c == '\n' || c == '\t') {
+                sb.append(' ');
+                continue;
+            }
+            if (Character.isISOControl(c)) {
+                continue;
+            }
+            int type = Character.getType(c);
+            if (type == Character.FORMAT && c != '\u200D' && c != '\uFE0F') {
+                continue;
+            }
+            sb.append(c);
+        }
+        String clean = sb.toString().trim();
         if (clean.length() > MAX_TEMPLATE_LENGTH) {
             clean = clean.substring(0, MAX_TEMPLATE_LENGTH).trim();
         }

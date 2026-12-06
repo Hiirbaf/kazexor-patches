@@ -155,12 +155,14 @@ public final class MessengerRuntime {
             @Override
             public void onActivityStarted(Activity activity) {
                 currentActivity = new WeakReference<>(activity);
+                MessengerAppLock.onActivityStarted(activity);
             }
 
             @Override
             public void onActivityResumed(Activity activity) {
                 currentActivity = new WeakReference<>(activity);
                 applyActivityPolicies(activity);
+                MessengerAppLock.onActivityResumed(activity);
                 MessengerSystemAndCallsHelpers.onActivityResumedForCalls(activity);
                 MessengerMediaAndMenusHelpers.attachInstantGalleryPillOnActivity(activity);
                 MessengerAppearanceWave3Helpers.applySmallerStoriesRowOnActivity(activity);
@@ -174,10 +176,20 @@ public final class MessengerRuntime {
                 }
             }
 
-            @Override public void onActivityPaused(Activity activity) {}
-            @Override public void onActivityStopped(Activity activity) {}
+            @Override
+            public void onActivityPaused(Activity activity) {
+                MessengerAppLock.onActivityPaused(activity);
+            }
+
+            @Override
+            public void onActivityStopped(Activity activity) {
+                MessengerAppLock.onActivityStopped(activity);
+            }
+
             @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) {}
-            @Override public void onActivityDestroyed(Activity activity) {
+            @Override
+            public void onActivityDestroyed(Activity activity) {
+                MessengerAppLock.onActivityDestroyed(activity);
                 MessengerMediaAndMenusHelpers.dismissVideoDialogsForActivity(activity);
                 MessengerSettingsDialog.dismissForActivity(activity);
             }
@@ -237,10 +249,13 @@ public final class MessengerRuntime {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             }
 
-            // Secure chat vs Allow screenshots (tracks our own FLAG_SECURE so toggling OFF restores live)
-            if (MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT)) {
+            // Secure chat vs Allow screenshots (never clears FLAG_SECURE while MessengerAppLock holds a lock)
+            if (MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT)
+                    || MessengerAppLock.requiresWindowSecure(window)) {
                 window.addFlags(FLAG_SECURE);
-                APPLIED_SECURE_FLAG.put(activity, Boolean.TRUE);
+                if (MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT)) {
+                    APPLIED_SECURE_FLAG.put(activity, Boolean.TRUE);
+                }
             } else if (MessengerSettings.isActive(MessengerPatchFeature.ALLOW_SCREENSHOTS)
                     || Boolean.TRUE.equals(APPLIED_SECURE_FLAG.remove(activity))) {
                 window.clearFlags(FLAG_SECURE);
@@ -541,6 +556,9 @@ public final class MessengerRuntime {
     }
 
     public static int filterWindowFlags(int flags) {
+        if (MessengerAppLock.isLocked()) {
+            return flags;
+        }
         if (shouldAllowScreenshots()) {
             return flags & ~FLAG_SECURE;
         }

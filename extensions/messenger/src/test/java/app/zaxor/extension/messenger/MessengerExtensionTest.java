@@ -557,7 +557,7 @@ public class MessengerExtensionTest {
 
     @Test
     public void wave3Suite160FeaturesPureViEnAndHelpersWorkCorrectly() {
-        assertEquals(160, MessengerPatchFeature.values().length);
+        assertEquals(163, MessengerPatchFeature.values().length);
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
             assertFalse("Blank titleVi for " + f.id, f.titleVi == null || f.titleVi.trim().isEmpty());
             assertFalse("Blank titleEn for " + f.id, f.titleEn == null || f.titleEn.trim().isEmpty());
@@ -629,32 +629,89 @@ public class MessengerExtensionTest {
     }
 
     @Test
-    public void hushGradeUiThemeAndListModePreferencesRoundTripInBackup() {
+    public void studioV5UiThemePreferencesRoundTripInBackup() {
         assertFalse(MessengerSettings.isUiLightTheme());
         assertFalse(MessengerSettings.isUiFollowPhoneTheme());
-        assertFalse(MessengerSettings.isUiListMode());
 
         MessengerSettings.setUiLightTheme(true);
         MessengerSettings.setUiFollowPhoneTheme(true);
-        MessengerSettings.setUiListMode(true);
         assertTrue(MessengerSettings.isUiLightTheme());
         assertTrue(MessengerSettings.isUiFollowPhoneTheme());
-        assertTrue(MessengerSettings.isUiListMode());
 
         String exported = MessengerSettings.exportJson();
         assertTrue(exported.contains("\"msg_ui_light_theme\": true"));
         assertTrue(exported.contains("\"msg_ui_follow_phone_theme\": true"));
-        assertTrue(exported.contains("\"msg_ui_list_mode\": true"));
+        assertFalse(exported.contains("msg_app_lock"));
 
         MessengerSettings.resetAllToDefaults();
         assertFalse(MessengerSettings.isUiLightTheme());
         assertFalse(MessengerSettings.isUiFollowPhoneTheme());
-        assertFalse(MessengerSettings.isUiListMode());
 
         int count = MessengerSettings.importJson(exported);
         assertTrue(count > 10);
         assertTrue(MessengerSettings.isUiLightTheme());
         assertTrue(MessengerSettings.isUiFollowPhoneTheme());
-        assertTrue(MessengerSettings.isUiListMode());
+    }
+
+    @Test
+    public void wave4LinkCleanerUnwrapsShimsStripsTrackingAndRejectsUnsafeSchemes() {
+        assertEquals(
+                "https://example.com/post?id=42#top",
+                MessengerLinkCleaner.cleanUrlString("https://example.com/post?id=42&fbclid=IwAR123&utm_source=fb&si=abc#top")
+        );
+        assertEquals(
+                "https://news.ycombinator.com/item?id=999",
+                MessengerLinkCleaner.cleanUrlString("https://l.facebook.com/l.php?u=https%3A%2F%2Fnews.ycombinator.com%2Fitem%3Fid%3D999%26fbclid%3Dxyz&h=AT123")
+        );
+        // Unsafe scheme inside l.php must NOT be unwrapped
+        String jsShim = "https://l.facebook.com/l.php?u=javascript%3Aalert(1)";
+        assertEquals(jsShim, MessengerLinkCleaner.cleanUrlString(jsShim));
+        // Literal '+' inside unwrapped URL preserved (not turned into space)
+        assertEquals(
+                "https://example.com/a+b?q=1",
+                MessengerLinkCleaner.cleanUrlString("https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2Fa+b%3Fq%3D1%26fbclid%3D999")
+        );
+        // Functional query params (YouTube ?t=90s, WordPress ?s=query, GitHub ?ref=main) must NOT be stripped
+        assertEquals(
+                "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90s",
+                MessengerLinkCleaner.cleanUrlString("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90s&si=abc123&fbclid=xyz")
+        );
+        assertEquals(
+                "https://github.com/owner/repo/blob/main/file?ref=main",
+                MessengerLinkCleaner.cleanUrlString("https://github.com/owner/repo/blob/main/file?ref=main&utm_medium=social")
+        );
+        // Oversized URL (>4096 chars) short-circuits safely without splitting
+        StringBuilder hugeUrl = new StringBuilder("https://example.com/?a=1");
+        for (int i = 0; i < 4200; i++) hugeUrl.append('x');
+        assertEquals(hugeUrl.toString(), MessengerLinkCleaner.cleanUrlString(hugeUrl.toString()));
+    }
+
+    @Test
+    public void wave4MessageLogExportQuickProfileUndoAndAppLockDecision() {
+        MessengerSettings.markApplied(MessengerPatchFeature.MESSAGE_LOG.id);
+        MessengerMessageLog.recordDirect("m1", "T42", "Chào Đại Ca Tú", 1700000000000L);
+        MessengerMessageLog.recordUnsent("m1");
+        String txt = MessengerMessageLog.exportAsText("");
+        assertTrue(txt.contains("Chào Đại Ca Tú"));
+        String js = MessengerMessageLog.exportAsJson("");
+        assertTrue(js.contains("zaxor-messenger-log-export"));
+        assertTrue(js.contains("\"unsent\": true"));
+
+        // Reversible Quick Profile undo
+        MessengerSettings.markApplied(MessengerPatchFeature.APPEAR_OFFLINE.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.APPEAR_OFFLINE, false);
+        assertFalse(MessengerSettings.hasProfileUndoSnapshot());
+        MessengerSettings.applyQuickPreset("ghost");
+        assertTrue(MessengerSettings.hasProfileUndoSnapshot());
+        assertTrue(MessengerSettings.getFeatureEnabled(MessengerPatchFeature.APPEAR_OFFLINE));
+        assertTrue(MessengerSettings.undoQuickPreset());
+        assertFalse(MessengerSettings.getFeatureEnabled(MessengerPatchFeature.APPEAR_OFFLINE));
+        assertFalse(MessengerSettings.hasProfileUndoSnapshot());
+
+        // App Lock background-timeout pure decision
+        assertFalse(MessengerAppLock.shouldRequireUnlock(false, true, 0L, 1000L, 60_000L));
+        assertTrue(MessengerAppLock.shouldRequireUnlock(true, true, 0L, 1000L, 60_000L));
+        assertFalse(MessengerAppLock.shouldRequireUnlock(true, false, 10_000L, 40_000L, 60_000L));
+        assertTrue(MessengerAppLock.shouldRequireUnlock(true, false, 10_000L, 75_000L, 60_000L));
     }
 }

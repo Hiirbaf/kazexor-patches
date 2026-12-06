@@ -1,12 +1,12 @@
-# Messenger X0R — Complete Patch Catalog (`161` Modular Patches • Wave 3 Ultimate)
+# Messenger X0R — Complete Patch Catalog (`164` Modular Patches • Wave 4 & Studio v5)
 
 > 🇻🇳 Xem bản hướng dẫn 100% Tiếng Việt tại [`HUONG_DAN_VI.md`](HUONG_DAN_VI.md).
 
 Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.118.98` (`versionCode 347826165`, `minSdk 28`, `arm64-v8a`) with forward-compatible structural bytecode matching (`0` hardcoded `LX/*` class names, `0` hardcoded MobileConfig/FRSC IDs, forward-compatible with `588.1.0.66.98` and newer builds).
 
-- **Total Modular Patches**: `161` (`124` Default-ON + `37` Opt-In — surpassing all 145+ patches across HushMessenger, De-Vanced, Prophet1218, rushiforai, quang-patches, and FacebookGoodies combined)
-- **Extension Module**: `extensions/messenger` (`extensions/messenger.mpe`, pure Java, 26 classes, `160` `MessengerPatchFeature` entries synced 1:1 with Kotlin `MessengerFeatureId`, AnimalSniffer API 26 clean, `0` root dependencies)
-- **Ultra-Premium Animated Control Hub v3**: Obsidian Aurora Glass `MessengerSettingsDialog` with spring enter/exit transitions, live active-count pill (`N / 158 active`), horizontal category filter chips, animated collapsible section accordions, 1-tap quick profile presets (`Max Ghost`, `Ultra Smooth 120Hz`, `Ultra Clean`), interactive Wave 3 Vault (Hidden Chats, Special Contacts & Activity Log, Scheduled Messages, Offline Local Search), glowing custom switches with haptics, and 100% pure Vietnamese / English (`-O defaultLanguage=vi`) with `0.0%` idle CPU and `0` `WindowLeaked`.
+- **Total Modular Patches**: `164` (`127` Default-ON + `37` Opt-In — surpassing all 145+ patches across HushMessenger, De-Vanced, Prophet1218, rushiforai, quang-patches, and FacebookGoodies combined)
+- **Extension Module**: `extensions/messenger` (`extensions/messenger.mpe`, pure Java, 30 classes, `163` `MessengerPatchFeature` entries synced 1:1 with Kotlin `MessengerFeatureId`, AnimalSniffer API 26 clean, `0` root dependencies)
+- **Messenger X0R Studio v5 Control Hub**: Bento & Liquid Glass `MessengerSettingsDialog` with reversible 1-tap Quick Profiles (`Ghost / 120Hz / Clean` + 1-tap `Undo` snapshot), live active-count pill, category drill-down & search explorer, TXT/JSON Message Log archive export, Biometric & PIN App Lock, URL Tracking Cleaner, and 100% pure Vietnamese / English (`-OdefaultLanguage=vi`) with `0.0%` idle CPU and `0` `WindowLeaked`.
 
 ---
 
@@ -83,7 +83,7 @@ Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.11
 | 52 | **Use system emoji** | ON | Renders emoji using your phone's native system emoji font instead of Meta's bundled emoji while keeping Messenger's Like thumb intact. [Toggle in Settings: Restart] |
 | 53 | **Use system or custom font** | Opt-In | Replaces Meta's bundled Optimistic and Roboto typefaces across Messenger's layout, repository, Roboto loader, and composer EditText with your system or custom .ttf/.otf font. [Toggle in Settings: Restart] |
 
-## 5. Conversations & UX (`23` patches)
+## 5. Conversations & UX (`24` patches)
 
 | # | Patch Name | Default | Description & Mechanism |
 | :--- | :--- | :---: | :--- |
@@ -110,6 +110,7 @@ Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.11
 | 74 | **Typing indicator in chat list** | ON | Shows 'typing...' directly over a conversation's last message in your inbox list without opening the chat (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart] |
 | 75 | **Unsend several messages** | ON | Populates the neutral 'Pick more' action in Messenger's Unsend dialog so you can select and unsend multiple own messages in one batch. [Toggle in Settings: Live] |
 | 76 | **Write longer notes** | ON | Raises the 60-character limit in Messenger Notes up to 500 characters (configurable live in Messenger X0R: 60 / 120 / 250 / 500). [Toggle in Settings: Live] |
+| 162 | **Export message log (TXT & JSON)** | ON | Adds 1-tap TXT and JSON archive export actions inside the local Message & Unsent Log modal (capped at 500 entries, zero storage permissions). [Toggle in Settings: Live] |
 
 ## 6. Inbox & Tab Declutter (`28` patches)
 
@@ -169,7 +170,7 @@ Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.11
 | 123 | **Use phone camera app** | ON | Routes Messenger's chat camera button to your device's native Camera app via a non-exported capture Activity and ContentProvider for crisp native HDR/night shots. [Toggle in Settings: Live] |
 | 124 | **Use your own chat sounds** | Opt-In | Hooks Messenger's in-app sound player so you can pick your own send, sent, and in-app chat sounds at runtime without repatching. [Toggle in Settings: Live] |
 
-## 8. Privacy & Ghost Mode (`30` patches)
+## 8. Privacy & Ghost Mode (`32` patches)
 
 | # | Patch Name | Default | Description & Mechanism |
 | :--- | :--- | :---: | :--- |
@@ -203,6 +204,8 @@ Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.11
 | 152 | **Special contacts tracker** | ON | Passively tracks online/offline status and typing events for your chosen VIP contacts (0 extra network requests) and lets them break through Quiet Mode. [Toggle in Settings: Live] |
 | 153 | **Stop nearby Wi-Fi & Bluetooth scans** | ON | Stops Messenger's background Wi-Fi, Bluetooth, and location scan timers and masks SSID/BSSID reads outside WebRTC calls. [Toggle in Settings: Live] |
 | 154 | **View stories anonymously** | ON | Prevents Messenger from reporting Story views back to Meta servers. [Toggle in Settings: Live] |
+| 163 | **Clean tracking URLs** | ON | Unwraps `l.facebook.com`/`l.messenger.com` link shims (strictly `http`/`https` only) and strips `fbclid`, `utm_*`, `igsh`, `si`, `mibextid`, and referral parameters directly at `MessengerBrowserLauncher` & `InstagramLinkLauncher` entry (conflict-free with Play Video Links & Open Links Externally). [Toggle in Settings: Live] |
+| 164 | **Biometric & PIN app lock** | ON (runtime opt-in OFF) | Non-root API 29+ `BiometricPrompt` + device-PIN lock behind a fail-closed `FLAG_SECURE` `DecorView` shield on resume after backgrounding (immune to Master Pause, excluded from JSON backup/import). [Toggle in Settings: Live] |
 
 ## 9. Tracking & System (`7` patches)
 
