@@ -19,6 +19,7 @@ import app.zaxor.patches.messenger.conversations.disableDisappearingSwipePatch
 import app.zaxor.patches.messenger.conversations.holdStoryAtEndPatch
 import app.zaxor.patches.messenger.conversations.openLinksExternallyPatch
 import app.zaxor.patches.messenger.conversations.playSoundInOpenChatPatch
+import app.zaxor.patches.messenger.conversations.quicksnapSelectAllPatch
 import app.zaxor.patches.messenger.conversations.writeLongerNotesPatch
 import app.zaxor.patches.messenger.declutter.hideAvatarStickersPatch
 import app.zaxor.patches.messenger.declutter.hideChatMenuClutterPatch
@@ -35,6 +36,7 @@ import app.zaxor.patches.messenger.media.fixPhotosPickerPatch
 import app.zaxor.patches.messenger.media.fixXheAudioVideoPatch
 import app.zaxor.patches.messenger.media.originalPhotoQualityPatch
 import app.zaxor.patches.messenger.media.originalVideoPassthroughPatch
+import app.zaxor.patches.messenger.media.saveQuicksnapViewOncePatch
 import app.zaxor.patches.messenger.privacy.allowScreenshotsPatch
 import app.zaxor.patches.messenger.privacy.anonymousStoriesPatch
 import app.zaxor.patches.messenger.privacy.appearOfflinePatch
@@ -43,6 +45,7 @@ import app.zaxor.patches.messenger.privacy.hideReadReceiptsPatch
 import app.zaxor.patches.messenger.privacy.hideTypingIndicatorPatch
 import app.zaxor.patches.messenger.privacy.keepUnsentMessagesPatch
 import app.zaxor.patches.messenger.privacy.messageLogPatch
+import app.zaxor.patches.messenger.privacy.quicksnapViewOnceReplayPatch
 import app.zaxor.patches.messenger.privacy.secureChatPatch
 import app.zaxor.patches.messenger.settings.messengerSettingsMenuPatch
 import app.zaxor.patches.messenger.setup.installBesideMetaAppsPatch
@@ -70,6 +73,7 @@ class MessengerExtensionSyncTest {
         hideTypingIndicatorPatch,
         appearOfflinePatch,
         anonymousStoriesPatch,
+        quicksnapViewOnceReplayPatch,
         keepUnsentMessagesPatch,
         messageLogPatch,
         allowScreenshotsPatch,
@@ -96,11 +100,13 @@ class MessengerExtensionSyncTest {
         fixChatHeadVideoPatch,
         changePhotosPickerPackagePatch,
         fixPhotosPickerPatch,
+        saveQuicksnapViewOncePatch,
         openLinksExternallyPatch,
         disableDisappearingSwipePatch,
         writeLongerNotesPatch,
         holdStoryAtEndPatch,
         playSoundInOpenChatPatch,
+        quicksnapSelectAllPatch,
         amoledDarkThemePatch,
         liquidGlassTabBarPatch,
         enableChatHeadsAndSplitScreenPatch,
@@ -122,8 +128,8 @@ class MessengerExtensionSyncTest {
     }
 
     @Test
-    fun `all 48 Messenger patches have unique names and target com_facebook_orca`() {
-        assertEquals(48, allPatches.size)
+    fun `all 51 Messenger patches have unique names and target com_facebook_orca`() {
+        assertEquals(51, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -150,6 +156,7 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.HIDE_TYPING_INDICATOR,
             MessengerFeatureId.APPEAR_OFFLINE,
             MessengerFeatureId.ANONYMOUS_STORIES,
+            MessengerFeatureId.QUICKSNAP_VIEWONCE_REPLAY,
             MessengerFeatureId.KEEP_UNSENT_MESSAGES,
             MessengerFeatureId.MESSAGE_LOG,
             MessengerFeatureId.ALLOW_SCREENSHOTS,
@@ -176,11 +183,13 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.FIX_CHAT_HEAD_VIDEO,
             MessengerFeatureId.CHANGE_PHOTOS_PICKER_PACKAGE,
             MessengerFeatureId.FIX_PHOTOS_PICKER,
+            MessengerFeatureId.SAVE_QUICKSNAP_VIEWONCE,
             MessengerFeatureId.OPEN_LINKS_EXTERNALLY,
             MessengerFeatureId.DISABLE_DISAPPEARING_SWIPE,
             MessengerFeatureId.WRITE_LONGER_NOTES,
             MessengerFeatureId.HOLD_STORY_AT_END,
             MessengerFeatureId.OPEN_CHAT_SOUND,
+            MessengerFeatureId.QUICKSNAP_SELECT_ALL,
             MessengerFeatureId.AMOLED_DARK_THEME,
             MessengerFeatureId.LIQUID_GLASS_TAB_BAR,
             MessengerFeatureId.ENABLE_CHAT_HEADS_SPLIT,
@@ -191,7 +200,7 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.BLOCK_MQTT_PHONEID,
             MessengerFeatureId.SPOOF_PACKAGE_VERSION,
         )
-        assertEquals(47, kotlinIds.size)
+        assertEquals(50, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/messenger/src/main/java/app/zaxor/extension/messenger/MessengerPatchFeature.java")
@@ -213,6 +222,7 @@ class MessengerExtensionSyncTest {
             "MessengerSignature.java",
             "MessengerMessageLog.java",
             "MessengerMediaHelpers.java",
+            "MessengerQuicksnapHelpers.java",
             "MessengerGlassTabBar.java",
             "MessengerRuntime.java",
             "MessengerSettingsDialog.java",
@@ -243,6 +253,9 @@ class MessengerExtensionSyncTest {
             "isMessageLogActive",
             "shouldAllowScreenshots",
             "filterWindowFlags",
+            "addWindowFlags",
+            "setWindowFlags",
+            "refreshLocalizedUi",
             "registerScreenCaptureCallback",
             "addScreenRecordingCallback",
             "filterInboxItems",
@@ -265,6 +278,21 @@ class MessengerExtensionSyncTest {
             "shouldBlockPhoneIdSync",
         ).forEach { methodName ->
             assertTrue(runtimeText.contains(methodName), "MessengerRuntime missing $methodName")
+        }
+
+        val quicksnapText = File(javaDir, "MessengerQuicksnapHelpers.java").readText()
+        listOf(
+            "shouldKeepQuicksnapAndViewOnce",
+            "shouldBlockEphemeralAction",
+            "onMediaViewFragmentCreated",
+            "attachQuicksnapSaveOverlay",
+            "attachEphemeralSaveOverlay",
+            "registerAudienceRowMetaPacked",
+            "bindAudiencePicker",
+            "bindAudienceLoadMore",
+            "attachSelectAllOverlay",
+        ).forEach { methodName ->
+            assertTrue(quicksnapText.contains(methodName), "MessengerQuicksnapHelpers missing $methodName")
         }
 
         // Strict static non-root hygiene check across ALL Messenger extension Java + patch Kotlin files

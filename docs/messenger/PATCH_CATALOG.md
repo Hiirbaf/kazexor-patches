@@ -1,10 +1,12 @@
-# Messenger X0R — Complete Patch Catalog (`48` Modular Patches)
+# Messenger X0R — Complete Patch Catalog (`51` Modular Patches)
+
+> 🇻🇳 Xem bản hướng dẫn 100% Tiếng Việt tại [`HUONG_DAN_VI.md`](HUONG_DAN_VI.md).
 
 Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.118.98` (`versionCode 347826165`, `minSdk 28`, `arm64-v8a`) with forward-compatible structural bytecode matching (`588.1.0.66.98` and experimental unpinned target).
 
-- **Total Modular Patches**: `48` (`31` Default-ON + `17` Opt-In)
-- **Extension Module**: `extensions/messenger` (`extensions/messenger.mpe`, pure Java, 11 classes, AnimalSniffer API 26 clean, 0 root dependencies)
-- **Control Hub**: `Messenger X0R` bilingual (`VI` / `EN` / `AUTO`), accessible via Messenger Settings banner, optional `⚙ X0R` quick pill on `MainActivity`, dynamic launcher shortcut (`zaxor_messenger_x0r_settings`), or cold/warm deep link `zaxor-messenger://settings`.
+- **Total Modular Patches**: `51` (`34` Default-ON + `17` Opt-In)
+- **Extension Module**: `extensions/messenger` (`extensions/messenger.mpe`, pure Java, 12 classes, AnimalSniffer API 26 clean, 0 root dependencies)
+- **Control Hub**: `Messenger X0R` 100% pure Vietnamese / English (`Tiếng Việt` / `English` / `Tự động`), configurable at patch time (`Default settings language`), accessible via Messenger Settings banner, optional `⚙ X0R` quick pill on `MainActivity`, localized dynamic launcher shortcut (`zaxor_messenger_x0r_settings`), or cold/warm deep link `zaxor-messenger://settings`.
 
 ---
 
@@ -21,7 +23,7 @@ Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.11
 | :--- | :--- | :---: | :--- | :--- |
 | 3 | **Settings menu** | ON | Core Hub | Hooks `MessengerApplication.onCreate`, intercepts `M4aAppComponentFactory.instantiateActivity` (bypassing cold-start splash redirect for `MessengerSettingsActivity`), registers `zaxor-messenger://settings` deep link & dynamic launcher shortcut, injects banner in `MessengerMePreferenceActivity` and optional `⚙ X0R` quick pill in `MainActivity`. |
 
-## 3. Privacy & Ghost Mode (`9` patches)
+## 3. Privacy & Ghost Mode (`10` patches)
 
 | # | Patch Name | Default | Runtime Control | Technical Mechanism |
 | :--- | :--- | :---: | :--- | :--- |
@@ -30,10 +32,11 @@ Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.11
 | 6 | **Hide typing indicator** | ON | Live Toggle | Guards `ConversationTypingContext$sendActiveStateRunnable$1` and MSYS E2EE typing indicator emitters via `MessengerRuntime.shouldHideTyping()` / `outgoingTyping(boolean)`. |
 | 7 | **Appear offline** | Opt-In | Live Toggle | Suppresses all 4 outbound presence/active-status reporting channels (MQTT presence publish, foreground/background state signals) while preserving inbound green active dots for other contacts. |
 | 8 | **View stories anonymously** | ON | Live Toggle | Blocks outbound story-seen network mutations so viewed stories remain unseen on Meta servers. |
-| 9 | **Keep unsent messages** | ON | Live Toggle | Intercepts message revocation/unsend delta handlers and flags recalled messages in `MessengerMessageLog`. |
-| 10 | **Message log** | ON | Live Toggle | Captures incoming message payloads (including muted conversations) into a bounded, atomic 1,500-entry local JSON store viewable and searchable (diacritic-insensitive) inside `Messenger X0R`. |
-| 11 | **Allow screenshots & screen recording** | ON | Live Toggle (Mutual-Exclusion Guard) | Strips `FLAG_SECURE` window masks and wraps `registerScreenCaptureCallback` / `addScreenRecordingCallback` (Android 14/15) via zero-scratch-register 1-for-1 static wrappers. Automatically yields if `Secure chat` is enabled. |
-| 12 | **Secure chat & hide in Recents** | Opt-In | Live Toggle (Mutual-Exclusion Guard) | Enforces `WindowManager.LayoutParams.FLAG_SECURE` on Messenger activities to hide chat content in Recents. Automatically disables `Allow screenshots` via conflict guard. |
+| 9 | **Keep & replay Quicksnap & View Once** | ON | Live Toggle | Blocks local + WorkManager + GraphQL `FBQuicksnapMarkSeenMutation` mark-seen on Quicksnap (`MsgrQuicksnapConsumptionRepositoryImpl`), AND blocks Classic (`EphemeralMediaOptimisticWriteHelper`), GraphQL (`UpdateEphemeralMediaStateMutation` + `ExecuteEphemeralMediaAction`), and E2EE MSYS (`SdkViewOnceActionSendBinder` + `MailboxFeature`) expiration/seen reports for View Once. |
+| 10 | **Keep unsent messages** | ON | Live Toggle | Intercepts message revocation/unsend delta handlers and flags recalled messages in `MessengerMessageLog`. |
+| 11 | **Message log** | ON | Live Toggle | Captures incoming message payloads (including muted conversations) into a bounded, atomic 1,500-entry local JSON store viewable and searchable (diacritic-insensitive, live VI/EN rendering) inside `Messenger X0R`. |
+| 12 | **Allow screenshots & screen recording** | ON | Live Toggle (Mutual-Exclusion Guard) | Uses 1-for-1 register- and branch-safe `addWindowFlags`/`setWindowFlags` replacements on ephemeral & Quicksnap viewers (including `X.LmC` & `MsgrInstantsFilterDetailsSheet`), clears `should_block_screenshots` in E2EE `MediaViewFragment`, blocks `ExecuteEphemeralMediaAction` `SCREENSHOT` reports, and wraps Android 14/15 capture/recording callbacks. Automatically yields if `Secure chat` is enabled. |
+| 13 | **Secure chat & hide in Recents** | Opt-In | Live Toggle (Mutual-Exclusion Guard) | Enforces `WindowManager.LayoutParams.FLAG_SECURE` on Messenger activities to hide chat content in Recents. Automatically disables `Allow screenshots` via conflict guard with localized notice. |
 
 ## 4. Ads & Meta AI (`7` patches)
 
@@ -61,26 +64,28 @@ Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.11
 | 27 | **Hide avatar stickers tab** | Opt-In | Restart Toggle | Hooks `KeyboardlsAvatartabCoreKillSwitch` composite plugin gate. |
 | 28 | **Hide Customize & Mark-as-read clutter** | Opt-In | Restart Toggle | Hooks `MarkReadMenuItemImplementation` and `ThreadSettingsCustomizeChatActionButton` composite plugin gates. |
 
-## 6. Media & Picker Quality (`6` patches)
+## 6. Media & Picker Quality (`7` patches)
 
 | # | Patch Name | Default | Runtime Control | Technical Mechanism |
 | :--- | :--- | :---: | :--- | :--- |
-| 29 | **Send photos at original quality** | ON | Live Toggle | Hooks `DefaultMediaTranscoder` photo transcode pipeline to pass original JPEG payloads up to 20 MiB without destructive downscaling. |
-| 30 | **Send videos without re-encoding** | ON | Live Toggle | Hooks `DefaultMediaTranscoder` video size/policy gate to enable direct passthrough up to 25 MiB without recompression. |
-| 31 | **Fix videos that won't send (xHE-AAC)** | ON | Live Toggle | Detects xHE-AAC (`audio/mp4a-latm` profile 42) audio tracks before upload and re-encodes only the audio track to AAC-LC using Android's standard `MediaExtractor`/`MediaCodec`/`MediaMuxer`. |
-| 32 | **Fix videos in chat heads** | ON | Live Toggle | Overrides `HeroPlayerSetting` / Groot video surface selection inside chat heads to use `TextureView` instead of broken `SurfaceView` overlays. |
-| 33 | **Change Photos picker package** | Opt-In | Patch-time Option | Redirects Messenger's Google Photos media-tray shortcut to a user-specified package (e.g. patched Photos). |
-| 34 | **Fix Photos picker button not opening** | ON | Patch-time (`ACTIVE`) | Bypasses Meta's fail-closed `SecureContextHelper` `IntentScope` block on `LaunchExternalMediaPickerEvent` and legacy external media pickers. |
+| 30 | **Send photos at original quality** | ON | Live Toggle | Hooks `DefaultMediaTranscoder` photo transcode pipeline to pass original JPEG payloads up to 20 MiB without destructive downscaling. |
+| 31 | **Send videos without re-encoding** | ON | Live Toggle | Hooks `DefaultMediaTranscoder` video size/policy gate to enable direct passthrough up to 25 MiB without recompression. |
+| 32 | **Fix videos that won't send (xHE-AAC)** | ON | Live Toggle | Detects xHE-AAC (`audio/mp4a-latm` profile 42) audio tracks before upload and re-encodes only the audio track to AAC-LC using Android's standard `MediaExtractor`/`MediaCodec`/`MediaMuxer`. |
+| 33 | **Fix videos in chat heads** | ON | Live Toggle | Overrides `HeroPlayerSetting` / Groot video surface selection inside chat heads to use `TextureView` instead of broken `SurfaceView` overlays. |
+| 34 | **Change Photos picker package** | Opt-In | Patch-time Option | Redirects Messenger's Google Photos media-tray shortcut to a user-specified package (e.g. patched Photos). |
+| 35 | **Fix Photos picker button not opening** | ON | Patch-time (`ACTIVE`) | Bypasses Meta's fail-closed `SecureContextHelper` `IntentScope` block on `LaunchExternalMediaPickerEvent` and legacy external media pickers. |
+| 36 | **Save Quicksnap & View Once media** | ON | Live Toggle + Auto-Save | Attaches a lifecycle-managed draggable `💾 Save / Lưu` pill on `MsgrQuicksnapViewerFragment` (with swipe-aware ViewPager2 Auto-Save) and `EphemeralMediaViewerFragment`, unlocks native Save/Forward on E2EE `MediaViewFragment`, and writes JPEG/PNG/WebP/MP4 via 100% non-root Android `MediaStore`. |
 
-## 7. Conversations & UX (`5` patches)
+## 7. Conversations & UX (`6` patches)
 
 | # | Patch Name | Default | Runtime Control | Technical Mechanism |
 | :--- | :--- | :---: | :--- | :--- |
-| 35 | **Open links externally** | ON | Live Toggle | Hooks `GetInAppBrowserSkipReason` (`no_capability` / `user_prefers_external`) so links open in the user's system default browser. |
-| 36 | **Disable disappearing messages swipe-up** | ON | Live Toggle | Guards `OverScrollActionBehavior` upward overscroll trigger to stop accidental disappearing-mode activation. |
-| 37 | **Write longer notes** | ON | Live Chips (60/120/250/500) | Raises `NotesCreationFragment` `InputFilter.LengthFilter.mMax` dynamically to the limit chosen in `Messenger X0R`. |
-| 38 | **Hold stories at the end** | Opt-In | Live Toggle | Guards automatic story advancement when the timer or video finishes so users advance manually. |
-| 39 | **Play sound in open chat** | Opt-In | Live Toggle | Bridges the dropped in-app sound check in Messenger's message sound picker (`notif_processing` / `Play sound`) to trigger the standard in-app sound while respecting ringer & app sound settings. |
+| 37 | **Open links externally** | ON | Live Toggle | Hooks `GetInAppBrowserSkipReason` (`no_capability` / `user_prefers_external`) so links open in the user's system default browser. |
+| 38 | **Disable disappearing messages swipe-up** | ON | Live Toggle | Guards `OverScrollActionBehavior` upward overscroll trigger to stop accidental disappearing-mode activation. |
+| 39 | **Write longer notes** | ON | Live Chips (60/120/250/500) | Raises `NotesCreationFragment` `InputFilter.LengthFilter.mMax` dynamically to the limit chosen in `Messenger X0R`. |
+| 40 | **Hold stories at the end** | Opt-In | Live Toggle | Guards automatic story advancement when the timer or video finishes so users advance manually. |
+| 41 | **Play sound in open chat** | Opt-In | Live Toggle | Bridges the dropped in-app sound check in Messenger's message sound picker (`notif_processing` / `Play sound`) to trigger the standard in-app sound while respecting ringer & app sound settings. |
+| 42 | **Quicksnap Select All recipients** | ON | Live Toggle | Structurally binds the shared audience Litho component (`mainRows`, `searchRows`, `uiState.isSearchMode`, `isLoadingMore`, `onToggleFn3`, `onLoadMoreFn0`) and attaches a lifecycle-managed draggable `✓ Select All / Chọn tất cả` ↔ `✕ Clear / Bỏ chọn` pill with multi-page auto-pagination to both `MsgrQuicksnapAudiencePickerFragment` and `MsgrQuicksnapListEditorFragment`. |
 
 ## 8. Appearance & UX (`5` patches)
 

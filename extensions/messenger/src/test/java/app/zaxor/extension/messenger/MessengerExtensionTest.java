@@ -15,6 +15,7 @@ public class MessengerExtensionTest {
     public void setUp() {
         MessengerSettings.clearTestState();
         MessengerMessageLog.clearTestState();
+        MessengerQuicksnapHelpers.clearTestState();
     }
 
     @Test
@@ -166,5 +167,264 @@ public class MessengerExtensionTest {
         MessengerSettings.setPaused(true);
         assertFalse(MessengerRuntime.shouldHideDeliveryReceipts());
         assertFalse(MessengerRuntime.shouldPlayOpenChatSound(true));
+    }
+
+    // ── Synthetic test fixtures mirroring Meta Quicksnap models ─────────────
+
+    private enum FakeMediaType { IMAGE, VIDEO }
+
+    @SuppressWarnings("unused")
+    private static final class FakeMsgrQuicksnapMedia {
+        FakeMediaType A02;
+        String A06 = "1234567890"; // numeric media ID (must NOT be treated as URL)
+        String A08 = "https://scontent.xx.fbcdn.net/s240x240/preview_small.jpg"; // non-100x100 thumbnail
+        String A0A = "https://scontent.xx.fbcdn.net/full_photo.jpg";
+        String A0B;
+
+        FakeMsgrQuicksnapMedia(FakeMediaType type, String videoUrl) {
+            this.A02 = type;
+            this.A0B = videoUrl;
+        }
+    }
+
+    @SuppressWarnings("unused")
+    private static final class FakeStateFlow {
+        Object value;
+        FakeStateFlow(Object value) { this.value = value; }
+        public Object getValue() { return value; }
+    }
+
+    @SuppressWarnings("unused")
+    private static final class FakeUiState {
+        boolean A0C;
+        FakeUiState(boolean isSearchMode) { this.A0C = isSearchMode; }
+    }
+
+    @SuppressWarnings("unused")
+    private static final class FakeFriendRow {
+        final Integer A00 = 0;
+        final String A01;
+        final String A02;
+        final String A03 = null;
+        final boolean A04 = false;
+        final boolean A05 = false;
+        boolean A06;
+        final boolean A07 = false;
+
+        FakeFriendRow(String id, String name, boolean selected) {
+            this.A01 = id;
+            this.A02 = name;
+            this.A06 = selected;
+        }
+    }
+
+    @SuppressWarnings("unused")
+    private static final class FakeHeaderRow {
+        final String title = "Suggested";
+    }
+
+    @SuppressWarnings("unused")
+    private static final class FakeToggleFn3 {
+        final java.util.List<String> events = new java.util.ArrayList<>();
+
+        public Object invoke(Object row, Object selected, Object fromSearch) {
+            FakeFriendRow r = (FakeFriendRow) row;
+            r.A06 = Boolean.TRUE.equals(selected);
+            events.add(r.A01 + ":" + r.A06 + ":" + fromSearch);
+            return null;
+        }
+    }
+
+    @Test
+    public void quicksnapFeatureGatesAndAutoSaveSettingWorkAndRoundTrip() {
+        MessengerSettings.markApplied(MessengerPatchFeature.QUICKSNAP_VIEWONCE_REPLAY.id);
+        MessengerSettings.markApplied(MessengerPatchFeature.SAVE_QUICKSNAP_VIEWONCE.id);
+        MessengerSettings.markApplied(MessengerPatchFeature.QUICKSNAP_SELECT_ALL.id);
+
+        assertTrue(MessengerQuicksnapHelpers.shouldKeepQuicksnapAndViewOnce());
+        assertTrue(MessengerQuicksnapHelpers.shouldSaveQuicksnapAndViewOnce());
+        assertTrue(MessengerQuicksnapHelpers.shouldShowQuicksnapSelectAll());
+        assertFalse(MessengerSettings.isQuicksnapAutoSaveEnabled());
+
+        MessengerSettings.setQuicksnapAutoSaveEnabled(true);
+        String json = MessengerSettings.exportJson();
+        assertTrue(json.contains("\"msg_quicksnap_autosave\": true"));
+
+        MessengerSettings.resetAllToDefaults();
+        assertFalse(MessengerSettings.isQuicksnapAutoSaveEnabled());
+        assertTrue(MessengerSettings.importJson(json) > 10);
+        assertTrue(MessengerSettings.isQuicksnapAutoSaveEnabled());
+
+        MessengerSettings.setPaused(true);
+        assertFalse(MessengerQuicksnapHelpers.shouldKeepQuicksnapAndViewOnce());
+        assertFalse(MessengerQuicksnapHelpers.shouldSaveQuicksnapAndViewOnce());
+        assertFalse(MessengerQuicksnapHelpers.shouldShowQuicksnapSelectAll());
+    }
+
+    @Test
+    public void quicksnapMediaResolverPrefersFullPhotoAndVideoStream() {
+        FakeMsgrQuicksnapMedia photo = new FakeMsgrQuicksnapMedia(FakeMediaType.IMAGE, null);
+        MessengerQuicksnapHelpers.ResolvedMedia resolvedPhoto =
+                MessengerQuicksnapHelpers.resolveFromQuicksnapMediaObject(photo);
+        assertTrue(resolvedPhoto != null);
+        assertFalse(resolvedPhoto.isVideo);
+        assertEquals("https://scontent.xx.fbcdn.net/full_photo.jpg", resolvedPhoto.uriOrUrl);
+        assertEquals("Quicksnap", resolvedPhoto.subfolder);
+
+        FakeMsgrQuicksnapMedia video = new FakeMsgrQuicksnapMedia(
+                FakeMediaType.VIDEO, "https://video.xx.fbcdn.net/clip.mp4");
+        MessengerQuicksnapHelpers.ResolvedMedia resolvedVideo =
+                MessengerQuicksnapHelpers.resolveFromQuicksnapMediaObject(video);
+        assertTrue(resolvedVideo != null);
+        assertTrue(resolvedVideo.isVideo);
+        assertEquals("https://video.xx.fbcdn.net/clip.mp4", resolvedVideo.uriOrUrl);
+    }
+
+    @Test
+    public void quicksnapSelectAllSkipsHeadersAndIsIdempotent() {
+        MessengerQuicksnapHelpers.registerAudienceRowMeta(FakeFriendRow.class.getName(), "A06");
+
+        FakeFriendRow f1 = new FakeFriendRow("1001", "Alice", true);
+        FakeFriendRow f2 = new FakeFriendRow("1002", "Bob", false);
+        FakeFriendRow f3 = new FakeFriendRow("1003", "Charlie", false);
+        FakeHeaderRow header = new FakeHeaderRow();
+
+        java.util.List<Object> mixed = java.util.Arrays.asList(header, f1, f2, f3);
+        FakeToggleFn3 fn3 = new FakeToggleFn3();
+
+        assertFalse(MessengerQuicksnapHelpers.isFriendRowObject(header));
+        assertTrue(MessengerQuicksnapHelpers.isFriendRowObject(f2));
+
+        // Select all -> only toggles f2 and f3, never touches header or already-selected f1
+        int changed = MessengerQuicksnapHelpers.applyBatchSelection(mixed, fn3, true, false);
+        assertEquals(2, changed);
+        assertTrue(f1.A06 && f2.A06 && f3.A06);
+        assertEquals(2, fn3.events.size());
+        assertEquals("1002:true:false", fn3.events.get(0));
+        assertEquals("1003:true:false", fn3.events.get(1));
+
+        // Clear all -> unselects all 3 friends cleanly
+        int cleared = MessengerQuicksnapHelpers.applyBatchSelection(mixed, fn3, false, false);
+        assertEquals(3, cleared);
+        assertFalse(f1.A06 || f2.A06 || f3.A06);
+
+        // Verify real isSearchMode from fl2 (empty search results must NOT fall back to mainRows!)
+        MessengerQuicksnapHelpers.registerAudienceRowMetaPacked(FakeFriendRow.class.getName() + "|A06|A0C");
+        FakeStateFlow mainFlow = new FakeStateFlow(mixed);
+        FakeStateFlow emptySearchFlow = new FakeStateFlow(java.util.Collections.emptyList());
+        FakeStateFlow uiSearchActive = new FakeStateFlow(new FakeUiState(true));
+        FakeStateFlow loadingFalse = new FakeStateFlow(Boolean.FALSE);
+        MessengerQuicksnapHelpers.PickerBinding binding = new MessengerQuicksnapHelpers.PickerBinding(
+                mainFlow, emptySearchFlow, uiSearchActive, loadingFalse, fn3);
+        assertTrue(MessengerQuicksnapHelpers.isSearchListActive(binding));
+        assertTrue(MessengerQuicksnapHelpers.collectActiveFriendRows(binding, true).isEmpty());
+        assertFalse(MessengerQuicksnapHelpers.readIsLoadingMore(binding));
+
+        // Verify ExecuteEphemeralMediaAction separation of SCREENSHOT vs SEEN/REPLAY
+        MessengerSettings.markApplied(MessengerPatchFeature.ALLOW_SCREENSHOTS.id);
+        MessengerSettings.markApplied(MessengerPatchFeature.QUICKSNAP_VIEWONCE_REPLAY.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.QUICKSNAP_VIEWONCE_REPLAY, false);
+        assertFalse(MessengerQuicksnapHelpers.shouldBlockEphemeralAction("SEEN"));
+        assertTrue(MessengerQuicksnapHelpers.shouldBlockEphemeralAction("SCREENSHOT"));
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.QUICKSNAP_VIEWONCE_REPLAY, true);
+        assertTrue(MessengerQuicksnapHelpers.shouldBlockEphemeralAction("SEEN"));
+        assertTrue(MessengerQuicksnapHelpers.shouldBlockEphemeralAction("REPLAY"));
+    }
+
+    @Test
+    public void pickerStackUpdatesInPlaceAcrossReRendersAndRestoresUnderlyingPickerOnDetach() {
+        FakeStateFlow picker1Main = new FakeStateFlow(java.util.Collections.emptyList());
+        FakeStateFlow picker1Search = new FakeStateFlow(java.util.Collections.emptyList());
+        FakeStateFlow picker1Ui = new FakeStateFlow(new FakeUiState(false));
+        FakeStateFlow picker1Loading = new FakeStateFlow(Boolean.FALSE);
+        FakeToggleFn3 fn1 = new FakeToggleFn3();
+
+        FakeStateFlow picker2Main = new FakeStateFlow(java.util.Collections.emptyList());
+        FakeStateFlow picker2Search = new FakeStateFlow(java.util.Collections.emptyList());
+        FakeStateFlow picker2Ui = new FakeStateFlow(new FakeUiState(false));
+        FakeStateFlow picker2Loading = new FakeStateFlow(Boolean.FALSE);
+        FakeToggleFn3 fn2 = new FakeToggleFn3();
+
+        // 1. Open AudiencePicker (picker1)
+        MessengerQuicksnapHelpers.bindAudiencePicker(picker1Main, picker1Search, picker1Ui, picker1Loading, fn1);
+        MessengerQuicksnapHelpers.PickerBinding b1 = MessengerQuicksnapHelpers.currentPicker();
+        assertTrue(b1 != null && b1.mainRowsFlow.get() == picker1Main);
+
+        // 2. Open nested ListEditor (picker2) on top
+        MessengerQuicksnapHelpers.bindAudiencePicker(picker2Main, picker2Search, picker2Ui, picker2Loading, fn2);
+        MessengerQuicksnapHelpers.PickerBinding b2 = MessengerQuicksnapHelpers.currentPicker();
+        assertTrue(b2 != null && b2.mainRowsFlow.get() == picker2Main);
+
+        // 3. Reactive Litho re-render of picker2 (must update in place, preserving identity!)
+        FakeToggleFn3 fn2Updated = new FakeToggleFn3();
+        MessengerQuicksnapHelpers.bindAudiencePicker(picker2Main, picker2Search, picker2Ui, picker2Loading, fn2Updated);
+        assertTrue(MessengerQuicksnapHelpers.currentPicker() == b2);
+        assertTrue(MessengerQuicksnapHelpers.currentPicker().onToggleFn3.get() == fn2Updated);
+
+        // 4. Background re-render of underlying picker1 must NOT hijack top of stack!
+        MessengerQuicksnapHelpers.bindAudiencePicker(picker1Main, picker1Search, picker1Ui, picker1Loading, fn1);
+        assertTrue(MessengerQuicksnapHelpers.currentPicker() == b2);
+
+        // 5. Detach ListEditor (picker2) -> restores AudiencePicker (picker1) cleanly
+        MessengerQuicksnapHelpers.popPickerIfMatches(b2, picker2Main);
+        assertTrue(MessengerQuicksnapHelpers.currentPicker() == b1);
+        assertTrue(MessengerQuicksnapHelpers.currentPicker().mainRowsFlow.get() == picker1Main);
+
+        // Verify URI scheme priority (file:// > content:// > https:// > http://)
+        assertTrue(MessengerQuicksnapHelpers.uriPriorityScore("file:///cache/a.jpg")
+                > MessengerQuicksnapHelpers.uriPriorityScore("content://media/1"));
+        assertTrue(MessengerQuicksnapHelpers.uriPriorityScore("content://media/1")
+                > MessengerQuicksnapHelpers.uriPriorityScore("https://cdn.fbcdn.net/a.jpg"));
+        assertTrue(MessengerQuicksnapHelpers.uriPriorityScore("https://cdn.fbcdn.net/a.jpg")
+                > MessengerQuicksnapHelpers.uriPriorityScore("http://cdn.fbcdn.net/a.jpg"));
+    }
+
+    @Test
+    public void fullVietnameseAndEnglishLocalizationCatalogIsPureAndComplete() {
+        String[] bannedRawEnglishInVi = new String[]{
+                "Master Pause", "(Delivered)", "(Notes)", "QuickPromotion",
+                "IntentScope", "TextureView", "SurfaceView", "FLAG_SECURE",
+                "Analytics & Attribution", "MQTT telemetry", "Chat Moments",
+                "AdContextData", "Liquid Glass", "People)"
+        };
+        for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
+            assertFalse("Missing Vietnamese title for " + f.id, f.titleVi == null || f.titleVi.trim().isEmpty());
+            assertFalse("Missing English title for " + f.id, f.titleEn == null || f.titleEn.trim().isEmpty());
+            assertFalse("Missing Vietnamese desc for " + f.id, f.descVi == null || f.descVi.trim().isEmpty());
+            assertFalse("Missing English desc for " + f.id, f.descEn == null || f.descEn.trim().isEmpty());
+            assertFalse("VI and EN titles identical for " + f.id, f.titleVi.equals(f.titleEn));
+            for (String bad : bannedRawEnglishInVi) {
+                assertFalse("Banned untranslated English '" + bad + "' in VI for " + f.id,
+                        f.titleVi.contains(bad) || f.descVi.contains(bad));
+            }
+            // Ensure zero Vietnamese accented characters leak into English copy
+            assertEquals("Vietnamese char leaked in EN title for " + f.id,
+                    f.titleEn.toLowerCase(java.util.Locale.US), MessengerI18n.fold(f.titleEn));
+            assertEquals("Vietnamese char leaked in EN desc for " + f.id,
+                    f.descEn.toLowerCase(java.util.Locale.US), MessengerI18n.fold(f.descEn));
+        }
+
+        // Dynamic bilingual MessageLog formatting & localized Quicksnap save errors
+        MessengerMessageLog.Entry mediaEntry = new MessengerMessageLog.Entry("m1", "unknown", "__ZAXOR_MEDIA__", 1700000000000L, false);
+        MessengerMessageLog.Entry unsentEntry = new MessengerMessageLog.Entry("m2", "recalled", "__ZAXOR_UNSENT__:m2", 1700000000000L, true);
+
+        MessengerSettings.setLanguage("vi");
+        assertTrue(MessengerI18n.isVietnamese());
+        String viMedia = MessengerMessageLog.formatEntry(mediaEntry);
+        String viUnsent = MessengerMessageLog.formatEntry(unsentEntry);
+        assertTrue(viMedia.contains("[Ảnh / Video / Tệp đính kèm]"));
+        assertTrue(viMedia.contains("Cuộc trò chuyện: Không rõ"));
+        assertTrue(viUnsent.contains("[ĐÃ THU HỒI]"));
+        assertTrue(viUnsent.contains("Tin nhắn đã bị thu hồi"));
+        assertTrue(MessengerQuicksnapHelpers.localizeSaveError(new java.io.IOException("Empty media payload")).contains("trống"));
+
+        MessengerSettings.setLanguage("en");
+        assertFalse(MessengerI18n.isVietnamese());
+        String enMedia = MessengerMessageLog.formatEntry(mediaEntry);
+        String enUnsent = MessengerMessageLog.formatEntry(unsentEntry);
+        assertTrue(enMedia.contains("[Media / Attachment]"));
+        assertTrue(enMedia.contains("Thread: Unknown"));
+        assertTrue(enUnsent.contains("[UNSENT]"));
+        assertTrue(MessengerQuicksnapHelpers.localizeSaveError(new java.io.IOException("Empty media payload")).contains("Empty media"));
     }
 }

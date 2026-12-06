@@ -30,6 +30,7 @@ public final class MessengerSettings {
     public static final String KEY_LANGUAGE = "msg_language";
     public static final String KEY_QUICK_PILL = "msg_show_quick_pill";
     public static final String KEY_NOTE_LIMIT = "msg_note_char_limit";
+    public static final String KEY_QUICKSNAP_AUTOSAVE = "msg_quicksnap_autosave";
 
     private static final Set<String> APPLIED_FEATURES = ConcurrentHashMap.newKeySet();
     private static final ConcurrentHashMap<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
@@ -170,6 +171,14 @@ public final class MessengerSettings {
     public static void setNoteCharLimit(int limit) {
         int clamped = Math.max(60, Math.min(500, limit));
         putInt(KEY_NOTE_LIMIT, clamped);
+    }
+
+    public static boolean isQuicksnapAutoSaveEnabled() {
+        return getBooleanRaw(KEY_QUICKSNAP_AUTOSAVE, patchDefaultBoolean(KEY_QUICKSNAP_AUTOSAVE, false));
+    }
+
+    public static void setQuicksnapAutoSaveEnabled(boolean enabled) {
+        putBoolean(KEY_QUICKSNAP_AUTOSAVE, enabled);
     }
 
     /**
@@ -349,7 +358,8 @@ public final class MessengerSettings {
     private static boolean isAllowedBackupKey(String key) {
         if (key == null || !key.startsWith("msg_")) return false;
         if (KEY_PAUSED.equals(key) || KEY_LANGUAGE.equals(key)
-                || KEY_QUICK_PILL.equals(key) || KEY_NOTE_LIMIT.equals(key)) {
+                || KEY_QUICK_PILL.equals(key) || KEY_NOTE_LIMIT.equals(key)
+                || KEY_QUICKSNAP_AUTOSAVE.equals(key)) {
             return true;
         }
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
@@ -371,6 +381,7 @@ public final class MessengerSettings {
             settings.put(KEY_LANGUAGE, getLanguage());
             settings.put(KEY_QUICK_PILL, isQuickPillEnabled());
             settings.put(KEY_NOTE_LIMIT, getNoteCharLimit());
+            settings.put(KEY_QUICKSNAP_AUTOSAVE, isQuicksnapAutoSaveEnabled());
             for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
                 if (f.isToggleable()) {
                     settings.put(f.prefKey, getFeatureEnabled(f));

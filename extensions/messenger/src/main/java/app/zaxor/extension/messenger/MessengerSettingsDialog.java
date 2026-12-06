@@ -42,17 +42,35 @@ public final class MessengerSettingsDialog {
     private static final int ACCENT_DANGER = 0xFFD93025;
     private static final int TEXT_PRIMARY = 0xFFFFFFFF;
     private static final int TEXT_SECONDARY = 0xFFAAB4C4;
+    private static volatile java.lang.ref.WeakReference<AlertDialog> activeChildDialog =
+            new java.lang.ref.WeakReference<>(null);
 
     private MessengerSettingsDialog() {}
 
-    public static void show(final Activity activity) {
-        show(activity, null);
+    static void dismissActiveChildDialog() {
+        AlertDialog child = activeChildDialog.get();
+        activeChildDialog = new java.lang.ref.WeakReference<>(null);
+        if (child != null) {
+            try {
+                if (child.isShowing()) child.dismiss();
+            } catch (Throwable ignored) {}
+        }
     }
 
-    public static void show(final Activity activity, final Runnable onDismissCallback) {
+    private static void showTrackedChildDialog(AlertDialog child) {
+        dismissActiveChildDialog();
+        activeChildDialog = new java.lang.ref.WeakReference<>(child);
+        child.show();
+    }
+
+    public static AlertDialog show(final Activity activity) {
+        return show(activity, null);
+    }
+
+    public static AlertDialog show(final Activity activity, final Runnable onDismissCallback) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             if (onDismissCallback != null) onDismissCallback.run();
-            return;
+            return null;
         }
         MessengerSettings.init(activity);
         final Context ctx = activity;
@@ -93,6 +111,7 @@ public final class MessengerSettingsDialog {
         header.addView(langBtn);
 
         final Button closeBtn = makeChipButton(ctx, "✕");
+        closeBtn.setContentDescription(MessengerI18n.t("Đóng", "Close"));
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         closeLp.leftMargin = dp(ctx, 8);
@@ -116,7 +135,9 @@ public final class MessengerSettingsDialog {
         root.addView(searchEt);
 
         // ── Scrollable Body ─────────────────────────────────────────────────
-        ScrollView scroll = new ScrollView(ctx);
+        final ScrollView scroll = new ScrollView(ctx);
+        scroll.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+        scroll.setFocusableInTouchMode(true);
         LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         scrollLp.topMargin = dp(ctx, 10);
@@ -131,7 +152,9 @@ public final class MessengerSettingsDialog {
                 .setView(root)
                 .create();
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCanceledOnTouchOutside(false);
         dialog.setOnDismissListener(d -> {
+            dismissActiveChildDialog();
             Activity cur = MessengerRuntime.getCurrentActivity();
             if (cur != null) {
                 MessengerRuntime.applyActivityPolicies(cur);
@@ -149,6 +172,7 @@ public final class MessengerSettingsDialog {
                     + MessengerSettings.getAppliedCount() + " "
                     + MessengerI18n.t("bản vá đã cài", "patches applied"));
             langBtn.setText(langLabel());
+            closeBtn.setContentDescription(MessengerI18n.t("Đóng", "Close"));
             searchEt.setHint(MessengerI18n.t("Tìm tính năng (không dấu vẫn khớp)...", "Search features..."));
             populateBody(activity, listContainer, searchEt.getText().toString(), rebuildRef[0]);
         };
@@ -157,6 +181,7 @@ public final class MessengerSettingsDialog {
             String cur = MessengerSettings.getLanguage();
             String next = "auto".equals(cur) ? "vi" : "vi".equals(cur) ? "en" : "auto";
             MessengerSettings.setLanguage(next);
+            MessengerRuntime.refreshLocalizedUi(activity);
             rebuildRef[0].run();
         });
         closeBtn.setOnClickListener(v -> dialog.dismiss());
@@ -171,11 +196,13 @@ public final class MessengerSettingsDialog {
 
         rebuildRef[0].run();
         dialog.show();
+        scroll.post(() -> scroll.scrollTo(0, 0));
         Window w = dialog.getWindow();
         if (w != null) {
             w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             w.setBackgroundDrawable(roundedRect(BG_DARK, dp(ctx, 14)));
         }
+        return dialog;
     }
 
     private static void populateBody(
@@ -209,11 +236,11 @@ public final class MessengerSettingsDialog {
         }
 
         if (needle.isEmpty()) {
-            // Top Controls Card (Master Pause + Quick Pill + Message Log Viewer)
+            // Top Controls Card (Master Pause + Quick Pill + Message Log Viewer + Notes + Quicksnap Auto-Save)
             LinearLayout topCard = makeCard(ctx, BG_CARD);
             addSwitchRow(ctx, topCard,
-                    MessengerI18n.t("Tạm dừng toàn bộ bản vá (Master Pause)", "Master Pause (Stock Behavior)"),
-                    MessengerI18n.t("Trả Messenger về mặc định ngay lập tức mà không mất cấu hình.",
+                    MessengerI18n.t("Tạm dừng toàn bộ bản vá", "Master Pause (Stock Behavior)"),
+                    MessengerI18n.t("Trả Messenger về trạng thái gốc ngay lập tức mà không làm mất cấu hình.",
                             "Instantly restores stock behavior without losing your preferences."),
                     MessengerSettings.isMasterPausedFlag(),
                     checked -> {
@@ -225,7 +252,7 @@ public final class MessengerSettingsDialog {
 
             addSwitchRow(ctx, topCard,
                     MessengerI18n.t("Hiện nút nổi ⚙ X0R trên màn hình chính", "Show compact ⚙ X0R quick pill"),
-                    MessengerI18n.t("Nút tắt nhanh góc trên phải màn hình Chats.",
+                    MessengerI18n.t("Nút mở nhanh ở góc trên phải màn hình Đoạn chat.",
                             "Compact 1-tap button on the top-right of the Chats screen."),
                     MessengerSettings.isQuickPillEnabled(),
                     checked -> MessengerSettings.setQuickPillEnabled(checked));
@@ -244,7 +271,7 @@ public final class MessengerSettingsDialog {
             if (MessengerSettings.isApplied(MessengerPatchFeature.WRITE_LONGER_NOTES)) {
                 addDivider(ctx, topCard);
                 TextView noteHdr = makeDesc(ctx, MessengerI18n.t(
-                        "Giới hạn ký tự Ghi chú (Notes):", "Notes character limit:"));
+                        "Giới hạn ký tự Ghi chú:", "Notes character limit:"));
                 topCard.addView(noteHdr);
                 HorizontalScrollView hsv = new HorizontalScrollView(ctx);
                 LinearLayout row = new LinearLayout(ctx);
@@ -268,6 +295,16 @@ public final class MessengerSettingsDialog {
                 }
                 hsv.addView(row);
                 topCard.addView(hsv);
+            }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.SAVE_QUICKSNAP_VIEWONCE)) {
+                addDivider(ctx, topCard);
+                addSwitchRow(ctx, topCard,
+                        MessengerI18n.t("Tự động lưu Quicksnap khi mở xem", "Auto-save Quicksnap on view"),
+                        MessengerI18n.t("Tự động lưu ảnh/video Quicksnap mới mở vào thư viện MessengerX0R/Quicksnap (chống lưu trùng).",
+                                "Automatically saves each newly viewed Quicksnap to MessengerX0R/Quicksnap (deduplicated)."),
+                        MessengerSettings.isQuicksnapAutoSaveEnabled(),
+                        checked -> MessengerSettings.setQuicksnapAutoSaveEnabled(checked));
             }
             container.addView(topCard);
         }
@@ -308,7 +345,24 @@ public final class MessengerSettingsDialog {
                 String desc = MessengerI18n.t(f.descVi, f.descEn);
                 if (f.isToggleable()) {
                     addSwitchRow(ctx, secCard, title, desc, MessengerSettings.getFeatureEnabled(f), checked -> {
+                        boolean conflictDisabledOther =
+                                (checked && f == MessengerPatchFeature.SECURE_CHAT
+                                        && MessengerSettings.isApplied(MessengerPatchFeature.ALLOW_SCREENSHOTS)
+                                        && MessengerSettings.getFeatureEnabled(MessengerPatchFeature.ALLOW_SCREENSHOTS))
+                                || (checked && f == MessengerPatchFeature.ALLOW_SCREENSHOTS
+                                        && MessengerSettings.isApplied(MessengerPatchFeature.SECURE_CHAT)
+                                        && MessengerSettings.getFeatureEnabled(MessengerPatchFeature.SECURE_CHAT));
                         MessengerSettings.setFeatureEnabled(f, checked);
+                        if (conflictDisabledOther) {
+                            String msg = (f == MessengerPatchFeature.SECURE_CHAT)
+                                    ? MessengerI18n.t(
+                                            "Đã tự tắt 'Cho phép chụp màn hình' để tránh xung đột với 'Khóa riêng tư'.",
+                                            "Auto-disabled 'Allow screenshots' because it conflicts with 'Secure chat'.")
+                                    : MessengerI18n.t(
+                                            "Đã tự tắt 'Khóa riêng tư' để tránh xung đột với 'Cho phép chụp màn hình'.",
+                                            "Auto-disabled 'Secure chat' because it conflicts with 'Allow screenshots'.");
+                            Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show();
+                        }
                         if (f == MessengerPatchFeature.ALLOW_SCREENSHOTS || f == MessengerPatchFeature.SECURE_CHAT) {
                             onReload.run();
                         }
@@ -343,14 +397,14 @@ public final class MessengerSettingsDialog {
             container.addView(toolsHdr);
 
             LinearLayout toolsCard = makeCard(ctx, BG_CARD);
-            Button exportBtn = makeAccentButton(ctx, MessengerI18n.t("Sao chép JSON sao lưu", "Copy Settings JSON"), BG_CHIP);
+            Button exportBtn = makeAccentButton(ctx, MessengerI18n.t("Sao chép bản sao lưu JSON", "Copy Settings JSON"), BG_CHIP);
             exportBtn.setOnClickListener(v -> {
-                copyText(ctx, "Messenger X0R Backup", MessengerSettings.exportJson());
-                Toast.makeText(ctx, MessengerI18n.t("Đã sao chép JSON cấu hình!", "Copied settings JSON!"), Toast.LENGTH_SHORT).show();
+                copyText(ctx, MessengerI18n.t("Sao lưu Messenger X0R", "Messenger X0R Backup"), MessengerSettings.exportJson());
+                Toast.makeText(ctx, MessengerI18n.t("Đã sao chép bản sao lưu JSON!", "Copied settings JSON!"), Toast.LENGTH_SHORT).show();
             });
             toolsCard.addView(exportBtn);
 
-            Button importBtn = makeAccentButton(ctx, MessengerI18n.t("Nhập cấu hình từ JSON", "Import Settings JSON"), BG_CHIP);
+            Button importBtn = makeAccentButton(ctx, MessengerI18n.t("Khôi phục cấu hình từ JSON", "Import Settings JSON"), BG_CHIP);
             importBtn.setOnClickListener(v -> showImportDialog(activity, onReload));
             toolsCard.addView(importBtn);
 
@@ -358,18 +412,32 @@ public final class MessengerSettingsDialog {
             diagBtn.setOnClickListener(v -> showDiagnosticLogsDialog(activity));
             toolsCard.addView(diagBtn);
 
-            Button resetBtn = makeAccentButton(ctx, MessengerI18n.t("Đặt lại mặc định", "Reset All to Defaults"), ACCENT_DANGER);
-            resetBtn.setOnClickListener(v -> {
-                MessengerSettings.resetAllToDefaults();
-                Toast.makeText(ctx, MessengerI18n.t("Đã đặt lại toàn bộ mặc định!", "Reset to defaults!"), Toast.LENGTH_SHORT).show();
-                onReload.run();
-            });
+            Button resetBtn = makeAccentButton(ctx, MessengerI18n.t("Đặt lại toàn bộ mặc định", "Reset All to Defaults"), ACCENT_DANGER);
+            resetBtn.setOnClickListener(v -> showResetConfirmDialog(activity, onReload));
             toolsCard.addView(resetBtn);
             container.addView(toolsCard);
         }
     }
 
+    private static void showResetConfirmDialog(final Activity activity, final Runnable onReload) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+                .setTitle(MessengerI18n.t("Xác nhận đặt lại mặc định", "Confirm Reset"))
+                .setMessage(MessengerI18n.t(
+                        "Toàn bộ tùy chỉnh Messenger X0R sẽ trở về mặc định ban đầu. Bạn có chắc muốn tiếp tục?",
+                        "All Messenger X0R preferences will be restored to defaults. Continue?"))
+                .setPositiveButton(MessengerI18n.t("Đặt lại", "Reset"), (d, w) -> {
+                    MessengerSettings.resetAllToDefaults();
+                    MessengerRuntime.refreshLocalizedUi(activity);
+                    Toast.makeText(activity, MessengerI18n.t("Đã đặt lại toàn bộ mặc định!", "Reset to defaults!"), Toast.LENGTH_SHORT).show();
+                    onReload.run();
+                })
+                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
+                .create());
+    }
+
     private static void showMessageLogDialog(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         LinearLayout layout = new LinearLayout(activity);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setBackgroundColor(BG_DARK);
@@ -417,29 +485,39 @@ public final class MessengerSettingsDialog {
         });
         refresh.run();
 
-        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
                 .setTitle(MessengerI18n.t("Nhật ký tin nhắn & Tin thu hồi", "Message & Unsent Log"))
                 .setView(layout)
                 .setPositiveButton(MessengerI18n.t("Sao chép", "Copy"), (d, w) -> {
-                    copyText(activity, "Messenger X0R Log", body.getText().toString());
-                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép!", "Copied!"), Toast.LENGTH_SHORT).show();
+                    copyText(activity, MessengerI18n.t("Nhật ký Messenger X0R", "Messenger X0R Log"), body.getText().toString());
+                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép nhật ký!", "Copied!"), Toast.LENGTH_SHORT).show();
                 })
                 .setNeutralButton(MessengerI18n.t("Xóa sạch", "Clear"), (d, w) -> {
                     MessengerMessageLog.clear();
-                    Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký!", "Cleared!"), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký tin nhắn!", "Cleared!"), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
-                .show();
+                .create());
     }
 
     private static void showImportDialog(final Activity activity, final Runnable onReload) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        LinearLayout wrap = new LinearLayout(activity);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setBackgroundColor(BG_DARK);
+        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
+
         final EditText input = new EditText(activity);
-        input.setHint("{\"schema\":\"zaxor-messenger-settings\",...}");
+        input.setHint(MessengerI18n.t("Dán chuỗi JSON sao lưu vào đây...", "{\"schema\":\"zaxor-messenger-settings\",...}"));
         input.setTextColor(TEXT_PRIMARY);
         input.setHintTextColor(TEXT_SECONDARY);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         input.setMinLines(4);
+        input.setMaxLines(12);
+        input.setVerticalScrollBarEnabled(true);
         input.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
         input.setPadding(dp(activity, 10), dp(activity, 10), dp(activity, 10), dp(activity, 10));
+        wrap.addView(input);
 
         // Pre-fill from clipboard if it looks like our JSON
         try {
@@ -452,36 +530,61 @@ public final class MessengerSettingsDialog {
             }
         } catch (Throwable ignored) {}
 
-        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Nhập cấu hình JSON", "Import Settings JSON"))
-                .setView(input)
+        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+                .setTitle(MessengerI18n.t("Khôi phục cấu hình JSON", "Import Settings JSON"))
+                .setView(wrap)
                 .setPositiveButton(MessengerI18n.t("Áp dụng", "Apply"), (d, w) -> {
                     int n = MessengerSettings.importJson(input.getText().toString());
                     if (n >= 0) {
-                        Toast.makeText(activity, MessengerI18n.t("Đã nhập " + n + " mục!", "Imported " + n + " settings!"), Toast.LENGTH_SHORT).show();
+                        MessengerRuntime.refreshLocalizedUi(activity);
+                        Toast.makeText(activity, MessengerI18n.t("Đã khôi phục " + n + " mục cấu hình!", "Imported " + n + " settings!"), Toast.LENGTH_SHORT).show();
                         onReload.run();
                     } else {
-                        Toast.makeText(activity, MessengerI18n.t("JSON không hợp lệ!", "Invalid JSON schema!"), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MessengerI18n.t("Dữ liệu JSON không hợp lệ hoặc sai định dạng!", "Invalid JSON schema!"), Toast.LENGTH_SHORT).show();
                     }
                 })
                 .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
-                .show();
+                .create());
     }
 
     private static void showDiagnosticLogsDialog(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         String logs = MessengerLogger.dump();
-        if (logs.isEmpty()) logs = "(empty)";
+        if (logs.isEmpty()) {
+            logs = MessengerI18n.t("(Trống — chưa có nhật ký chẩn đoán)", "(Empty — no diagnostic logs yet)");
+        }
         final String finalLogs = logs;
-        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+
+        LinearLayout wrap = new LinearLayout(activity);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setBackgroundColor(BG_DARK);
+        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
+
+        ScrollView sv = new ScrollView(activity);
+        sv.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 340)));
+        TextView body = new TextView(activity);
+        body.setText(finalLogs);
+        body.setTextColor(TEXT_PRIMARY);
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        body.setTypeface(Typeface.MONOSPACE);
+        body.setTextIsSelectable(true);
+        sv.addView(body);
+        wrap.addView(sv);
+
+        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
                 .setTitle(MessengerI18n.t("Nhật ký chẩn đoán Messenger X0R", "Messenger X0R Diagnostics"))
-                .setMessage(finalLogs)
+                .setView(wrap)
                 .setPositiveButton(MessengerI18n.t("Sao chép", "Copy"), (d, w) -> {
-                    copyText(activity, "Messenger X0R Diagnostics", finalLogs);
-                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép log!", "Copied logs!"), Toast.LENGTH_SHORT).show();
+                    copyText(activity, MessengerI18n.t("Nhật ký chẩn đoán Messenger X0R", "Messenger X0R Diagnostics"), finalLogs);
+                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép nhật ký chẩn đoán!", "Copied diagnostic logs!"), Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton(MessengerI18n.t("Xóa", "Clear"), (d, w) -> MessengerLogger.clear())
+                .setNeutralButton(MessengerI18n.t("Xóa sạch", "Clear"), (d, w) -> {
+                    MessengerLogger.clear();
+                    Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký chẩn đoán!", "Diagnostic logs cleared!"), Toast.LENGTH_SHORT).show();
+                })
                 .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
-                .show();
+                .create());
     }
 
     private static void copyText(Context ctx, String label, String text) {
@@ -671,9 +774,9 @@ public final class MessengerSettingsDialog {
 
     private static String langLabel() {
         String l = MessengerSettings.getLanguage();
-        if ("vi".equalsIgnoreCase(l)) return "VI";
-        if ("en".equalsIgnoreCase(l)) return "EN";
-        return "AUTO";
+        if ("vi".equalsIgnoreCase(l)) return "Tiếng Việt";
+        if ("en".equalsIgnoreCase(l)) return "English";
+        return MessengerI18n.t("Tự động", "Auto");
     }
 
     private static int dp(Context ctx, int dp) {

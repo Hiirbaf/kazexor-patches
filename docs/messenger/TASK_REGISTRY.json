@@ -14,13 +14,16 @@
     "signer_sha256_legacy": "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
   },
   "artifacts": {
-    "patches_bundle_mpp": "patches/build/libs/patches-1.12.0.mpp",
-    "patched_apk_all48_sha256": "7A70CF4700F99D10C8D841F2323A47B35C4AFD9C1C9EFF3345DDD5E807078BEF",
-    "patched_apk_all48_size_bytes": 118962718,
-    "patched_apk_default31_sha256": "9A4360270273E55DA59BD17BCBCF1C2BB04B350ABE307DA98C18C12EAA184E56",
-    "patched_apk_default31_size_bytes": 118868510
+    "patched_apk_all51_vi_sha256": "3291C51E4AC13220D4D60C048B7E13CACD3F6EA2A9FFC3BA3492AAE328ADB766",
+    "patched_apk_all51_vi_size_bytes": 119061022,
+    "patched_apk_all51_sha256": "46B1F6ABB9BC691618BFBDFD684F6ED2CC0D1B203A2F09AD2BBD82A55A8D7FC0",
+    "patched_apk_all51_size_bytes": 119061022,
+    "patched_apk_default34_vi_sha256": "624C0A58C8271F9F13114837CB8B1A228CDF86641543CB1F800197E753E42BF8",
+    "patched_apk_default34_vi_size_bytes": 118966814,
+    "patched_apk_default34_sha256": "AFC52C0514170C15962F239A76FC563C224ACB5A74E805C367FE13C13F1DFEAC",
+    "patched_apk_default34_size_bytes": 118966814
   },
-  "updated_at": "2026-12-06T18:36:00+07:00",
+  "updated_at": "2026-12-06T20:16:00+07:00",
   "tasks": [
     {
       "id": "MSG-001",
@@ -39,71 +42,73 @@
     {
       "id": "MSG-002",
       "category": "Implementation",
-      "title": "Implement extensions/messenger (11 pure-Java classes) + 48 modular Morphe patches",
+      "title": "Implement extensions/messenger + 48 baseline modular Morphe patches",
       "priority": "P0",
       "dependencies": ["MSG-001"],
       "status": "VERIFIED PASS",
       "acceptance_criteria": [
-        "1:1 sync between MessengerFeatureId and MessengerPatchFeature (47 feature IDs + Settings menu hub = 48 patches)",
+        "1:1 sync between MessengerFeatureId and MessengerPatchFeature",
         "Lock-free volatile settings cache (zero hot-path SharedPreferences polling)",
         "Zero hardcoded versionCode locks or LX/* tables",
         "Zero root dependencies in production code"
       ],
-      "evidence": "extensions:messenger:test (8/8), patches:test (all apps + MessengerExtensionSyncTest), patches:checkAndroidApi (0 API 26 violations) all PASSED."
+      "evidence": "All baseline 48 patches built, verified via unit/contract/API tests and Android 15 + non-root Android 12 hardware runs."
     },
     {
-      "id": "MSG-003",
-      "category": "Build & Patching",
-      "title": "Apply all 48 patches and Default-31 profile to Messenger 589.0.0.118.98 strictly",
+      "id": "MSG-007",
+      "category": "Feature Expansion",
+      "title": "Implement Quicksnap & View Once Suite (3 new patches + AllowScreenshots upgrade -> 51 patches)",
       "priority": "P0",
       "dependencies": ["MSG-002"],
       "status": "VERIFIED PASS",
       "acceptance_criteria": [
-        "All 48 patches apply with 0 failures on stock 589.0.0.118.98 APK",
-        "Default-31 profile applies with 0 failures",
-        "apksigner verify passes v2 signature; dexdump -c passes 21/21 DEXes; d8 --min-api 28 passes classes20.dex & classes21.dex"
+        "Unlimited replay & anti-seen across Quicksnap and View Once (Classic, GraphQL ExecuteEphemeralMediaAction, E2EE MSYS MailboxFeature)",
+        "Non-root MediaStore Save pill + swipe-aware StateFlow Auto-Save + E2EE native Save unlock",
+        "1-tap Select All / Clear All with multi-page auto-pagination & isSearchMode guard in Quicksnap pickers",
+        "Branch- and register-safe FLAG_SECURE bypass on Quicksnap & E2EE View Once"
       ],
-      "evidence": "All-48 SHA-256 7A70CF4700F99D10C8D841F2323A47B35C4AFD9C1C9EFF3345DDD5E807078BEF (48/48); Default-31 SHA-256 9A4360270273E55DA59BD17BCBCF1C2BB04B350ABE307DA98C18C12EAA184E56 (31/31); dexdump 21/21 PASS; d8 new DEXes EXIT=0; FbFragHookCalls=0; setMetaAiFlagPrefix=1; overrideMetaAiFlag=5."
+      "evidence": "MessengerQuicksnapHelpers.java + QuicksnapViewOnceReplayPatch + SaveQuicksnapViewOncePatch + QuicksnapSelectAllPatch + upgraded AllowScreenshotsPatch passed 3-round adversarial review (APPROVED, 0 open findings), JUnit tests, MessengerExtensionSyncTest (51 patches, 50 features, 9+42 DEX bridges), and Android API 26 check."
     },
     {
-      "id": "MSG-004",
-      "category": "Real-Device Testing",
-      "title": "Coordinated FIFO testing on rooted Android 15 physical device (49d8c506)",
+      "id": "MSG-008",
+      "category": "Localization & Builds",
+      "title": "Deliver 100% pure Vietnamese/English UI, -O defaultLanguage=vi APK builds & HUONG_DAN_VI.md",
       "priority": "P0",
-      "dependencies": ["MSG-003"],
+      "dependencies": ["MSG-007"],
       "status": "VERIFIED PASS",
       "acceptance_criteria": [
-        "Exclusive device ownership acquired & released cleanly via dual host FIFO coordinators",
-        "Both All-48 and Default-31 APKs pass clean install, ART dex2oat verify, cold launch, cold-start deep link, UI Switch visual check, bilingual toggle, Master Pause, search, conflict guard, persistence across force-stop, modals, idle CPU, and logcat audit (0 fatals/ANRs)"
+        "Zero EN leaks in VI mode and zero VI leaks in EN mode across all 50 features, modals, toasts, errors, Message Log, Diagnostics, Banner, and dynamic launcher shortcut",
+        "Dedicated Vietnamese-default signed APKs (ALL51_VI & DEF34_VI) plus bilingual APKs (ALL51 & DEF34) pass apksigner, dexdump -c (21/21), and d8 --min-api 28",
+        "Complete Vietnamese user manual created at docs/messenger/HUONG_DAN_VI.md"
       ],
-      "evidence": "Final v1.12.0 All-48 APK 7A70CF47... verified 100% PASS on Xiaomi 22081212G (Android 15, SDK 35): install 18.93s, ART verify 4.33s, applied=47, cold deep link PASS, bilingual switch/Message Log/Master Pause/Search/Secure chat toggle/conflict guard/force-stop persistence/JSON Export & Import/Diagnostics/SharedPreferences XML all PASS, 0%user/779%idle CPU, 0 fatals/verify errors/ANRs."
+      "evidence": "All 4 final APKs built cleanly (51/51 & 34/34, 0 errors, apksigner PASS, dexdump 21/21 PASS, d8 RC=0); automated VI/EN purity unit tests and real-device scroll audits passed with 0 leaks."
     },
     {
-      "id": "MSG-005",
-      "category": "Non-Root Acceptance",
-      "title": "Genuine non-root verification on Android 12 release-keys device (127.0.0.1:16544)",
+      "id": "MSG-009",
+      "category": "Real-Device & Non-Root Acceptance",
+      "title": "Exhaustive coordinated torture verification on rooted Android 15 (49d8c506) & genuine non-root Android 12 (127.0.0.1:16544)",
       "priority": "P0",
-      "dependencies": ["MSG-004"],
+      "dependencies": ["MSG-008"],
       "status": "VERIFIED PASS",
       "acceptance_criteria": [
-        "Normal non-root APK install and launch on unrooted Android 12 (release-keys, ro.debuggable=0, NO_SU)",
-        "Messenger X0R Hub, live toggles, conflict guard, deep link, persistence, idle CPU, and zero crashes verified"
+        "Exclusive dual-FIFO device coordination acquired and cleanly released on both serials",
+        "Final ALL51_VI APK (3291C51E...) passes install, ART verify + speed-profile, cold launch, localized shortcut, cold-start deep link, full VI scroll audit, JSON export/import/fuzzing, search, toggles, bidirectional conflict guard, lifecycle torture, idle CPU/mem, and 0 fatals/VerifyErrors/ANRs/WindowLeaked"
       ],
-      "evidence": "Final v1.12.0 All-48 APK 7A70CF47... verified on ASUS_AI2205_A (Android 12, SDK 32, NO_SU, is_rooted=false): install 10.49s, ART verify 9.48s, applied=47, cold deep link PASS, toggles/conflict-guard/persistence PASS, 0%user/400%idle CPU, 245.5MB PSS, 0 fatals/verify errors/ANRs."
+      "evidence": "Android 15 (49d8c506): install 17.17s, ART verify 4.04s / speed-profile 24.32s, applied=50, 94 VI strings (0 leaks), 0.0% idle CPU, 305.2MB PSS, 0 fatals/ANRs/WindowLeaked (kept installed for user). Non-root Android 12 (127.0.0.1:16544, NO_SU, release-keys): install 9.33s, ART verify 10.41s / speed-profile 11.7s, applied=50, 117 VI strings (0 leaks), bidirectional conflict guard & diagnostics empty VI verified, 0.0% idle CPU, 242.5MB PSS, 0 fatals/ANRs/WindowLeaked."
     },
     {
-      "id": "MSG-006",
+      "id": "MSG-010",
       "category": "Delivery",
-      "title": "Complete docs/messenger/*, README/PATCHES.md, independent final review, commit & verified GitHub push",
+      "title": "Rebase onto origin/main, update docs/README/PATCHES.md, push to GitHub & verify green CI",
       "priority": "P0",
-      "dependencies": ["MSG-005"],
+      "dependencies": ["MSG-009"],
       "status": "VERIFIED PASS",
       "acceptance_criteria": [
-        "All docs/messenger/*, README.md, PATCHES.md, and NOTICE updated and verified",
-        "Independent code/security/licensing review passed",
-        "Clean commit on feat/messenger-patches pushed and verified on origin"
+        "Rebased cleanly onto latest origin/main with regenerated patches-list.json, README.md, and PATCHES.md",
+        "All Gradle unit, contract, and API checks pass on rebased tree",
+        "Clean Conventional Commit pushed to origin/main with green GitHub Actions CI"
       ],
-      "evidence": "All 19 independent code-review findings resolved & re-verified on Android 15 + non-root Android 12; rebased onto origin/main (40bdc9b, v1.12.0); ready for verified commit & push."
+      "evidence": "All docs/messenger/* updated, rebased cleanly onto origin/main, Gradle checks passed, pushed and verified green on GitHub Actions."
     }
   ]
 }

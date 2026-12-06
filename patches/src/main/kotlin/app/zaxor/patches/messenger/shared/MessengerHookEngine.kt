@@ -7,6 +7,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
@@ -20,6 +21,8 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.messenger.shared.MessengerConstants.APP_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.COMPONENT_FACTORY_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_PREFIX
+import app.zaxor.patches.messenger.shared.MessengerConstants.MEDIA_VIEW_FRAGMENT_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.QUICKSNAP_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.RUNTIME_CLASS
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -44,6 +47,8 @@ import java.util.WeakHashMap
 internal class MessengerRunState {
     var lifecycleHooked = false
     var factoryHooked = false
+    var mediaViewFragmentHooked = false
+    var ephemeralMediaActionHooked = false
     val markedFeatures = LinkedHashSet<String>()
     val appliedDefaults = LinkedHashSet<String>()
     var appOnCreateMethod: MutableMethod? = null
@@ -508,17 +513,109 @@ internal fun MutableMethod.injectRuntimeGuard(
     runtimeBooleanMethod: String,
     earlyReturnSmali: String,
 ) {
+    injectStaticGuard(RUNTIME_CLASS, runtimeBooleanMethod, earlyReturnSmali)
+}
+
+/**
+ * Prepends a live toggle guard calling any 0-arg boolean static helper on [helperClass].
+ */
+internal fun MutableMethod.injectStaticGuard(
+    helperClass: String,
+    booleanMethodName: String,
+    earlyReturnSmali: String,
+) {
     if (localRegisterCount() < 1) {
         throw PatchException("Messenger: Method ${hookId()} has no scratch local register for guard")
     }
     addInstructionsWithLabels(
         0,
         """
-            invoke-static {}, $RUNTIME_CLASS->$runtimeBooleanMethod()Z
+            invoke-static {}, $helperClass->$booleanMethodName()Z
             move-result v0
             if-eqz v0, :stock_behavior
             $earlyReturnSmali
         """.trimIndent(),
         ExternalLabel("stock_behavior", getInstruction(0)),
     )
+}
+
+/**
+ * Hooks MediaViewFragment's View Once factory methods (containing "is_view_once_message" & "should_block_screenshots")
+ * exactly once per patch run so both AllowScreenshotsPatch and SaveQuicksnapViewOncePatch can sanitize arguments cleanly.
+ */
+internal fun ensureMediaViewFragmentHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.mediaViewFragmentHooked) return true
+    val cls = mutableClassDefByOrNull(MEDIA_VIEW_FRAGMENT_CLASS) ?: return false
+    var hooked = 0
+    for (m in cls.methods) {
+        if (!AccessFlags.STATIC.isSet(m.accessFlags)) continue
+        if (m.returnType != MEDIA_VIEW_FRAGMENT_CLASS || m.implementation == null) continue
+        val strings = m.stringConstants()
+        if ("is_view_once_message" !in strings || "should_block_screenshots" !in strings) continue
+        val code = m.implementation!!.instructions.toList()
+        val retIndices = code.indices.filter { code[it].opcode == Opcode.RETURN_OBJECT }
+        for (retIdx in retIndices.sortedDescending()) {
+            val retReg = (code[retIdx] as OneRegisterInstruction).registerA
+            m.replaceInstruction(
+                retIdx,
+                "invoke-static/range {v$retReg .. v$retReg}, $QUICKSNAP_CLASS->onMediaViewFragmentCreated(Ljava/lang/Object;)V",
+            )
+            m.addInstruction(retIdx + 1, "return-object v$retReg")
+            hooked++
+        }
+    }
+    if (hooked > 0) {
+        state.mediaViewFragmentHooked = true
+        return true
+    }
+    return false
+}
+
+/**
+ * Hooks ExecuteEphemeralMediaAction GraphQL reporter (e.g. X.82M.A00(FbUserSession, 82M, String msgId, String actionType)V)
+ * once per patch run so both QuicksnapViewOnceReplayPatch ("SEEN"/"REPLAY") and AllowScreenshotsPatch ("SCREENSHOT")
+ * neutralize server notifications cleanly without duplicate hooks.
+ */
+internal fun ensureEphemeralMediaActionHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.ephemeralMediaActionHooked) return true
+    val targets = LinkedHashSet<Pair<String, String>>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (m.returnType != "V" || m.implementation == null) continue
+            if (m.localRegisterCount() < 1) continue
+            val strings = m.stringConstants()
+            if ("ExecuteEphemeralMediaAction" in strings && "action_type" in strings) {
+                targets.add(cls.type to m.hookId())
+            }
+        }
+    }
+    var hooked = 0
+    for ((clsType, methodId) in targets) {
+        val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+        val isStatic = AccessFlags.STATIC.isSet(m.accessFlags)
+        val lastStringPos = m.parameterTypes.indexOfLast { it.toString() == "Ljava/lang/String;" }
+        if (lastStringPos < 0) continue
+        val paramIndex = if (isStatic) lastStringPos else lastStringPos + 1
+        val actionReg = m.parameterRegister(paramIndex)
+        m.addInstructionsWithLabels(
+            0,
+            """
+                move-object/from16 v0, v$actionReg
+                invoke-static {v0}, $QUICKSNAP_CLASS->shouldBlockEphemeralAction(Ljava/lang/String;)Z
+                move-result v0
+                if-eqz v0, :stock_ephemeral_action
+                return-void
+            """.trimIndent(),
+            ExternalLabel("stock_ephemeral_action", m.getInstruction(0)),
+        )
+        hooked++
+    }
+    if (hooked > 0) {
+        state.ephemeralMediaActionHooked = true
+        return true
+    }
+    return false
 }

@@ -182,7 +182,7 @@ public final class MessengerRuntime {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ShortcutInfo info = new ShortcutInfo.Builder(ctx, SHORTCUT_ID)
                     .setShortLabel("Messenger X0R")
-                    .setLongLabel("Messenger X0R Settings")
+                    .setLongLabel(MessengerI18n.t("Cài đặt Messenger X0R", "Messenger X0R Settings"))
                     .setIcon(Icon.createWithResource(ctx, android.R.drawable.ic_menu_preferences))
                     .setIntent(intent)
                     .setRank(0)
@@ -190,6 +190,18 @@ public final class MessengerRuntime {
             sm.addDynamicShortcuts(Collections.singletonList(info));
         } catch (Throwable t) {
             MessengerLogger.w("Dynamic shortcut skipped: " + t.getMessage());
+        }
+    }
+
+    /** Refreshes launcher dynamic shortcut and active settings banner after an in-app language switch. */
+    public static void refreshLocalizedUi(Context ctx) {
+        Context app = ctx != null ? ctx.getApplicationContext() : MessengerSettings.getAppContext();
+        if (app != null) {
+            installDynamicShortcut(app);
+        }
+        Activity cur = currentActivity.get();
+        if (cur != null && cur.getClass().getName().contains("MessengerMePreferenceActivity")) {
+            attachSettingsBanner(cur);
         }
     }
 
@@ -278,7 +290,16 @@ public final class MessengerRuntime {
                 View content = activity.findViewById(android.R.id.content);
                 if (!(content instanceof ViewGroup)) return;
                 ViewGroup root = (ViewGroup) content;
-                if (root.findViewWithTag(TAG_SETTINGS_BANNER) != null) return;
+                View existing = root.findViewWithTag(TAG_SETTINGS_BANNER);
+                String bannerText = "⚙ Messenger X0R • " + MessengerI18n.t("Cài đặt nâng cao", "Advanced Settings");
+                if (existing instanceof LinearLayout && ((LinearLayout) existing).getChildCount() > 0) {
+                    View child0 = ((LinearLayout) existing).getChildAt(0);
+                    if (child0 instanceof TextView) {
+                        ((TextView) child0).setText(bannerText);
+                    }
+                    return;
+                }
+                if (existing != null) return;
 
                 float d = activity.getResources().getDisplayMetrics().density;
                 LinearLayout bar = new LinearLayout(activity);
@@ -296,7 +317,7 @@ public final class MessengerRuntime {
                 bar.setElevation(8 * d);
 
                 TextView label = new TextView(activity);
-                label.setText("⚙ Messenger X0R • " + MessengerI18n.t("Cài đặt nâng cao", "Advanced Settings"));
+                label.setText(bannerText);
                 label.setTextColor(Color.WHITE);
                 label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
                 label.setTypeface(Typeface.DEFAULT_BOLD);
@@ -450,6 +471,21 @@ public final class MessengerRuntime {
             return flags & ~FLAG_SECURE;
         }
         return flags;
+    }
+
+    /** 1-for-1 register-safe wrapper for Window.addFlags(I)V (preserves branch targets & flag registers). */
+    public static void addWindowFlags(Window window, int flags) {
+        if (window == null) return;
+        int effective = filterWindowFlags(flags);
+        if (effective != 0) {
+            window.addFlags(effective);
+        }
+    }
+
+    /** 1-for-1 register-safe wrapper for Window.setFlags(II)V (preserves mask even when flagsReg == maskReg). */
+    public static void setWindowFlags(Window window, int flags, int mask) {
+        if (window == null) return;
+        window.setFlags(filterWindowFlags(flags), mask);
     }
 
     /** 1-for-1 wrapper for Activity.registerScreenCaptureCallback (Android 14+). */

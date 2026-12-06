@@ -3,10 +3,10 @@
 
 package app.zaxor.patches.messenger.privacy
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.zaxor.patches.messenger.settings.messengerSettingsMenuPatch
@@ -14,8 +14,12 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.CATEGORY_PRIVACY
 import app.zaxor.patches.messenger.shared.MessengerConstants.COMPATIBILITY_MESSENGER
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_FILE
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_PREFIX
+import app.zaxor.patches.messenger.shared.MessengerConstants.FB_USER_SESSION
+import app.zaxor.patches.messenger.shared.MessengerConstants.QUICKSNAP_VIEWER_FRAGMENT_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.RUNTIME_CLASS
 import app.zaxor.patches.messenger.shared.MessengerFeatureId
+import app.zaxor.patches.messenger.shared.ensureEphemeralMediaActionHooked
+import app.zaxor.patches.messenger.shared.ensureMediaViewFragmentHooked
 import app.zaxor.patches.messenger.shared.hookId
 import app.zaxor.patches.messenger.shared.injectRuntimeGuard
 import app.zaxor.patches.messenger.shared.invokeRegisters
@@ -39,9 +43,10 @@ val allowScreenshotsPatch = bytecodePatch(
     execute {
         markMessengerFeatureApplied(MessengerFeatureId.ALLOW_SCREENSHOTS)
 
-        val observerTargets = mutableListOf<Pair<String, String>>()
-        val callbackRegTargets = mutableListOf<Pair<String, String>>()
-        val secureFlagTargets = mutableListOf<Pair<String, String>>()
+        val observerTargets = LinkedHashSet<Pair<String, String>>()
+        val callbackRegTargets = LinkedHashSet<Pair<String, String>>()
+        val secureFlagTargets = LinkedHashSet<Pair<String, String>>()
+        val quicksnapWindowHelperRefs = LinkedHashSet<MethodReference>()
 
         classDefForEach { cls ->
             if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
@@ -50,6 +55,7 @@ val allowScreenshotsPatch = bytecodePatch(
             val isEphemeralOrQuicksnap = cls.type.contains("EphemeralMediaViewer") ||
                 cls.type.contains("quicksnap", ignoreCase = true) ||
                 cls.type.contains("ChatHeadService")
+            val isQuicksnapViewer = cls.type == QUICKSNAP_VIEWER_FRAGMENT_CLASS
 
             for (method in cls.methods) {
                 val impl = method.implementation ?: continue
@@ -71,12 +77,37 @@ val allowScreenshotsPatch = bytecodePatch(
                     ) {
                         hasWindowFlags = true
                     }
+                    // Discover Quicksnap's obfuscated Window FLAG_SECURE helper (e.g. X.LmC.A00(Window, FbUserSession, Z)V)
+                    if (isQuicksnapViewer &&
+                        ref.returnType == "V" &&
+                        ref.parameterTypes.map { it.toString() } == listOf("Landroid/view/Window;", FB_USER_SESSION, "Z")
+                    ) {
+                        quicksnapWindowHelperRefs.add(ref)
+                    }
                 }
                 if (hasCaptureReg) {
                     callbackRegTargets.add(cls.type to method.hookId())
                 }
                 if (hasWindowFlags) {
                     secureFlagTargets.add(cls.type to method.hookId())
+                }
+            }
+        }
+
+        // Resolve discovered Quicksnap Window FLAG_SECURE helper(s)
+        for (ref in quicksnapWindowHelperRefs) {
+            val helperCls = classDefByOrNull(ref.definingClass) ?: continue
+            for (m in helperCls.methods) {
+                val impl = m.implementation ?: continue
+                if (m.name != ref.name || m.returnType != ref.returnType) continue
+                if (m.parameterTypes.map { it.toString() } != ref.parameterTypes.map { it.toString() }) continue
+                val callsWindowFlags = impl.instructions.any { ins ->
+                    val r = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                    r != null && r.definingClass == "Landroid/view/Window;" &&
+                        (r.name == "addFlags" || r.name == "setFlags")
+                }
+                if (callsWindowFlags) {
+                    secureFlagTargets.add(helperCls.type to m.hookId())
                 }
             }
         }
@@ -123,29 +154,50 @@ val allowScreenshotsPatch = bytecodePatch(
             }
         }
 
-        // Filter FLAG_SECURE passed to Window.addFlags / Window.setFlags in ephemeral/quicksnap viewers
+        // 1-for-1 register- & branch-safe replacement of Window.addFlags / Window.setFlags in ephemeral/quicksnap viewers
         for ((clsType, methodId) in secureFlagTargets) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             val code = m.implementation?.instructions?.toList().orEmpty()
-            val sites = code.indices.filter { i ->
-                val ref = (code[i] as? ReferenceInstruction)?.reference as? MethodReference
-                ref != null && ref.definingClass == "Landroid/view/Window;" &&
-                    (ref.name == "addFlags" || ref.name == "setFlags")
-            }
-            for (idx in sites.sortedDescending()) {
-                val regs = code[idx].invokeRegisters()
-                if (regs.size >= 2) {
-                    val flagsReg = regs[1]
-                    m.addInstructions(
+            for (idx in code.indices) {
+                val ins = code[idx]
+                val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                if (ref.definingClass != "Landroid/view/Window;") continue
+                val regs = ins.invokeRegisters()
+                val isRange = ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE
+                if (ref.name == "addFlags" && regs.size == 2) {
+                    val invokeOp = if (isRange) {
+                        "invoke-static/range {v${regs.first()} .. v${regs.last()}}"
+                    } else {
+                        if (regs.any { it > 15 }) continue
+                        "invoke-static {v${regs[0]}, v${regs[1]}}"
+                    }
+                    m.replaceInstruction(
                         idx,
-                        """
-                            invoke-static/range {v$flagsReg .. v$flagsReg}, $RUNTIME_CLASS->filterWindowFlags(I)I
-                            move-result v$flagsReg
-                        """.trimIndent(),
+                        "$invokeOp, $RUNTIME_CLASS->addWindowFlags(Landroid/view/Window;I)V",
+                    )
+                    hooked++
+                } else if (ref.name == "setFlags" && regs.size == 3) {
+                    val invokeOp = if (isRange) {
+                        "invoke-static/range {v${regs.first()} .. v${regs.last()}}"
+                    } else {
+                        if (regs.any { it > 15 }) continue
+                        "invoke-static {v${regs[0]}, v${regs[1]}, v${regs[2]}}"
+                    }
+                    m.replaceInstruction(
+                        idx,
+                        "$invokeOp, $RUNTIME_CLASS->setWindowFlags(Landroid/view/Window;II)V",
                     )
                     hooked++
                 }
             }
+        }
+
+        // Also neutralize E2EE View Once MediaViewFragment's "should_block_screenshots" flag & GraphQL SCREENSHOT reports
+        if (ensureMediaViewFragmentHooked()) {
+            hooked++
+        }
+        if (ensureEphemeralMediaActionHooked()) {
+            hooked++
         }
 
         if (hooked == 0) {

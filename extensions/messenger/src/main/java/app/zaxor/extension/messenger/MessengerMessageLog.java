@@ -84,6 +84,11 @@ public final class MessengerMessageLog {
         }
     }
 
+    private static final String MARKER_MEDIA = "__ZAXOR_MEDIA__";
+    private static final String MARKER_UNSENT_PREFIX = "__ZAXOR_UNSENT__:";
+    private static final String THREAD_UNKNOWN = "unknown";
+    private static final String THREAD_RECALLED = "recalled";
+
     /** Called by NewMessageNotification.<init> hook (part 2: records threadKey + plaintext body). */
     public static void recordIncoming(Object threadKeyObj, String bodyText) {
         String msgId = PENDING_MESSAGE_ID.get();
@@ -94,8 +99,8 @@ public final class MessengerMessageLog {
             if (msgId == null || msgId.isEmpty()) {
                 msgId = "auto_" + System.currentTimeMillis() + "_" + System.nanoTime();
             }
-            String threadKey = threadKeyObj != null ? String.valueOf(threadKeyObj) : "unknown";
-            String cleanText = (bodyText == null || bodyText.isEmpty()) ? "[Media / Attachment]" : bodyText;
+            String threadKey = threadKeyObj != null ? String.valueOf(threadKeyObj) : THREAD_UNKNOWN;
+            String cleanText = (bodyText == null || bodyText.isEmpty()) ? MARKER_MEDIA : bodyText;
             recordDirect(msgId, threadKey, cleanText, System.currentTimeMillis());
         } catch (Throwable t) {
             MessengerLogger.e("recordIncoming failed", t);
@@ -112,8 +117,8 @@ public final class MessengerMessageLog {
             } else {
                 ENTRIES.put(messageId, new Entry(
                         messageId,
-                        threadKey == null ? "unknown" : threadKey,
-                        text == null ? "[Media / Attachment]" : text,
+                        threadKey == null ? THREAD_UNKNOWN : threadKey,
+                        text == null ? MARKER_MEDIA : text,
                         timestampMs > 0 ? timestampMs : System.currentTimeMillis(),
                         wasUnsent
                 ));
@@ -134,8 +139,8 @@ public final class MessengerMessageLog {
             } else {
                 ENTRIES.put(messageId, new Entry(
                         messageId,
-                        "recalled",
-                        "[Unsent message id=" + messageId + "]",
+                        THREAD_RECALLED,
+                        MARKER_UNSENT_PREFIX + messageId,
                         System.currentTimeMillis(),
                         true
                 ));
@@ -160,9 +165,9 @@ public final class MessengerMessageLog {
         for (int i = all.size() - 1; i >= 0; i--) {
             Entry e = all.get(i);
             if (needle.isEmpty()
-                    || MessengerI18n.fold(e.text).contains(needle)
+                    || MessengerI18n.fold(formatDisplayText(e.text)).contains(needle)
                     || MessengerI18n.fold(e.threadKey).contains(needle)
-                    || (e.unsent && ("unsent".contains(needle) || "thu hoi".contains(needle)))) {
+                    || (e.unsent && ("unsent".contains(needle) || "thu hoi".contains(needle) || "da thu hoi".contains(needle)))) {
                 result.add(e);
             }
         }
@@ -184,6 +189,27 @@ public final class MessengerMessageLog {
         schedulePersist();
     }
 
+    private static String formatDisplayText(String raw) {
+        if (raw == null || raw.isEmpty() || MARKER_MEDIA.equals(raw) || "[Media / Attachment]".equals(raw)) {
+            return MessengerI18n.t("[Ảnh / Video / Tệp đính kèm]", "[Media / Attachment]");
+        }
+        if (raw.startsWith(MARKER_UNSENT_PREFIX)) {
+            String id = raw.substring(MARKER_UNSENT_PREFIX.length());
+            return MessengerI18n.t("[Tin nhắn đã bị thu hồi • mã ", "[Unsent message • id=") + id + "]";
+        }
+        return raw;
+    }
+
+    private static String formatDisplayThread(String threadKey) {
+        if (threadKey == null || threadKey.isEmpty() || THREAD_UNKNOWN.equals(threadKey)) {
+            return MessengerI18n.t("Không rõ", "Unknown");
+        }
+        if (THREAD_RECALLED.equals(threadKey)) {
+            return MessengerI18n.t("Tin thu hồi", "Recalled");
+        }
+        return threadKey;
+    }
+
     public static String formatEntry(Entry e) {
         String ts;
         try {
@@ -192,7 +218,8 @@ public final class MessengerMessageLog {
             ts = "";
         }
         String badge = e.unsent ? MessengerI18n.t("[ĐÃ THU HỒI] ", "[UNSENT] ") : "";
-        return ts + " • " + badge + e.text + "\nThread: " + e.threadKey;
+        String threadLabel = MessengerI18n.t("Cuộc trò chuyện: ", "Thread: ");
+        return ts + " • " + badge + formatDisplayText(e.text) + "\n" + threadLabel + formatDisplayThread(e.threadKey);
     }
 
     private static void schedulePersist() {
