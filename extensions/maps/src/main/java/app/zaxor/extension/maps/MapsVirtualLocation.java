@@ -5,8 +5,11 @@ import android.location.LocationManager;
 import android.os.SystemClock;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * In-App Virtual GPS & Location Privacy Mask (100% Non-Root, zero Mock Location dev setting).
@@ -32,6 +35,9 @@ public final class MapsVirtualLocation {
 
     private static final double SESSION_ANGLE_RAD;
     private static final double SESSION_RADIUS_FRAC;
+    /** Tracks already-transformed Location instances so downstream callers (e.g. MapsGpxRecorder) never double-jitter. */
+    private static final Map<Location, Boolean> TRANSFORMED_FIXES =
+            Collections.synchronizedMap(new WeakHashMap<Location, Boolean>());
     static {
         SecureRandom rng = new SecureRandom();
         SESSION_ANGLE_RAD = rng.nextDouble() * Math.PI * 2.0;
@@ -59,6 +65,13 @@ public final class MapsVirtualLocation {
 
     /** Shims LocationManager.getLastKnownLocation(String) and transforms the returned Location when active. */
     public static Location getLastKnownLocation(LocationManager lm, String provider) {
+        if (isActive() && clampMode(ZaxorMapsPrefs.VIRTUAL_LOC_MODE) == MODE_TELEPORT) {
+            Location synth = synthesizeTeleportLocation();
+            if (synth != null) {
+                TRANSFORMED_FIXES.put(synth, Boolean.TRUE);
+                return synth;
+            }
+        }
         Location loc = null;
         if (lm != null && provider != null) {
             try {
@@ -95,9 +108,12 @@ public final class MapsVirtualLocation {
         return out;
     }
 
-    /** Transforms an incoming Location fix when Virtual Location or Privacy Jitter is active. */
+    /** Transforms an incoming Location fix when Virtual Location or Privacy Jitter is active (strictly idempotent). */
     public static Location transform(Location real) {
         if (!isActive()) return real;
+        if (real != null && Boolean.TRUE.equals(TRANSFORMED_FIXES.get(real))) {
+            return real;
+        }
         int mode = clampMode(ZaxorMapsPrefs.VIRTUAL_LOC_MODE);
         if (mode == MODE_TELEPORT) {
             double[] pin = parseCoordinates(ZaxorMapsPrefs.VIRTUAL_LOC_COORDS);
@@ -114,6 +130,7 @@ public final class MapsVirtualLocation {
             out.setSpeed(0f);
             out.setTime(System.currentTimeMillis());
             out.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
+            TRANSFORMED_FIXES.put(out, Boolean.TRUE);
             ZaxorMapsPrefs.recordHit("virtual_loc.teleport");
             return out;
         }
@@ -132,6 +149,7 @@ public final class MapsVirtualLocation {
             out.setExtras(null);
             out.removeAltitude();
             out.removeBearing();
+            TRANSFORMED_FIXES.put(out, Boolean.TRUE);
             ZaxorMapsPrefs.recordHit("virtual_loc.jitter");
             return out;
         }

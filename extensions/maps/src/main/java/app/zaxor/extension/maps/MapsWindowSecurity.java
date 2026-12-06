@@ -99,6 +99,8 @@ public final class MapsWindowSecurity {
         MapsSosCard.dismissDialog();
         MapsQuickNotes.dismissDialogs();
         MapsLiveHud.dismissDialog();
+        MapsCompassRadar.dismissDialog();
+        MapsGpxImporter.dismissDialog();
     }
 
     /** Registers process-wide ActivityLifecycleCallbacks once during Application.attachBaseContext(). */

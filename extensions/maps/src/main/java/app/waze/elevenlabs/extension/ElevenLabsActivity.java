@@ -18,4 +18,10 @@ public final class ElevenLabsActivity extends Activity {
         ElevenLabsSettings.show(this, MAPS_NOTE, () -> MapsBridge.refreshSummary(this))
                 .setOnDismissListener(dialog -> finish());
     }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        app.zaxor.extension.maps.MapsAppLock.onActivityResult(this, requestCode, resultCode);
+    }
 }

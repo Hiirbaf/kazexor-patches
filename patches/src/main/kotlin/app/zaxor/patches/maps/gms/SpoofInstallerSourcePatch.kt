@@ -20,6 +20,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 private const val INSTALLER_SPOOF = "Lapp/zaxor/extension/maps/MapsInstallerSpoof;"
 private const val SHIM_SIG =
     "$INSTALLER_SPOOF->getInstallerPackageName(Landroid/content/pm/PackageManager;Ljava/lang/String;)Ljava/lang/String;"
+private const val SHIM_INFO_SIG =
+    "$INSTALLER_SPOOF->getInstallSourceInfo(Landroid/content/pm/PackageManager;Ljava/lang/String;)Landroid/content/pm/InstallSourceInfo;"
 
 /**
  * Shims PackageManager.getInstallerPackageName(String) across Google Maps so sideloaded
@@ -40,7 +42,7 @@ val spoofInstallerSourcePatch = bytecodePatch(
         classDefForEach { cls ->
             if (ownExtensionClass(cls.type)) return@classDefForEach
             for (m in cls.methods) {
-                if (m.implementation?.instructions?.any { it.isGetInstallerPackageName() } == true) {
+                if (m.implementation?.instructions?.any { it.isGetInstallerPackageName() || it.isGetInstallSourceInfo() } == true) {
                     sites += cls.type to m
                 }
             }
@@ -56,13 +58,14 @@ val spoofInstallerSourcePatch = bytecodePatch(
                     it.parameterTypes.map(CharSequence::toString) == found.parameterTypes.map(CharSequence::toString)
             }
             val code = method.implementation!!.instructions
-            for (idx in code.indices.filter { code[it].isGetInstallerPackageName() }) {
+            for (idx in code.indices.filter { code[it].isGetInstallerPackageName() || code[it].isGetInstallSourceInfo() }) {
                 val ins = code[idx]
+                val targetSig = if (ins.isGetInstallSourceInfo()) SHIM_INFO_SIG else SHIM_SIG
                 val replacement = when (ins) {
                     is RegisterRangeInstruction ->
-                        "invoke-static/range { v${ins.startRegister} .. v${ins.startRegister + 1} }, $SHIM_SIG"
+                        "invoke-static/range { v${ins.startRegister} .. v${ins.startRegister + 1} }, $targetSig"
                     is FiveRegisterInstruction ->
-                        "invoke-static { v${ins.registerC}, v${ins.registerD} }, $SHIM_SIG"
+                        "invoke-static { v${ins.registerC}, v${ins.registerD} }, $targetSig"
                     else -> throw PatchException("Spoof Play Store installer: unexpected call shape in $type->${method.name}")
                 }
                 method.replaceInstruction(idx, replacement)
@@ -82,5 +85,14 @@ private fun Instruction.isGetInstallerPackageName(): Boolean {
     return mr.definingClass == "Landroid/content/pm/PackageManager;" &&
         mr.name == "getInstallerPackageName" &&
         mr.returnType == "Ljava/lang/String;" &&
+        mr.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
+}
+
+private fun Instruction.isGetInstallSourceInfo(): Boolean {
+    if (opcode != Opcode.INVOKE_VIRTUAL && opcode != Opcode.INVOKE_VIRTUAL_RANGE) return false
+    val mr = (this as ReferenceInstruction).reference as? MethodReference ?: return false
+    return mr.definingClass == "Landroid/content/pm/PackageManager;" &&
+        mr.name == "getInstallSourceInfo" &&
+        mr.returnType == "Landroid/content/pm/InstallSourceInfo;" &&
         mr.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
 }

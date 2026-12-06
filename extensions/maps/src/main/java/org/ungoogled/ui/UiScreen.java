@@ -56,6 +56,11 @@ abstract class UiScreen extends Activity {
         super.onCreate(state);
     }
 
+    @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        app.zaxor.extension.maps.MapsAppLock.onActivityResult(this, requestCode, resultCode);
+    }
+
     /** Builds the window: title bar with close, and an empty scrolling [body]. */
     void frame(String titleText) {
         frame(titleText, true);
@@ -68,15 +73,16 @@ abstract class UiScreen extends Activity {
         boolean systemNight = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         dark = black || "ON".equals(darkMode) || (!"OFF".equals(darkMode) && systemNight);
-        sans = font(SANS_REGULAR, Typeface.SANS_SERIF);
-        sansMedium = font(SANS_MEDIUM, Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        text = font(TEXT_REGULAR, Typeface.SANS_SERIF);
-        textMedium = font(TEXT_MEDIUM, Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        sans = font(Res.resolve(this, "GoogleSansRegular", "font", SANS_REGULAR), Typeface.SANS_SERIF);
+        sansMedium = font(Res.resolve(this, "GoogleSansMedium", "font", SANS_MEDIUM), Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        text = font(Res.resolve(this, "GoogleSansTextRegular", "font", TEXT_REGULAR), Typeface.SANS_SERIF);
+        textMedium = font(Res.resolve(this, "GoogleSansTextMedium", "font", TEXT_MEDIUM), Typeface.create("sans-serif-medium", Typeface.NORMAL));
         setTitle(titleText);
         if (getActionBar() != null) getActionBar().hide();
         getWindow().getDecorView().setBackgroundColor(bg());
         getWindow().setStatusBarColor(bg());
         getWindow().setNavigationBarColor(bg());
+        Res.applySystemBarAppearance(this, dark);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -95,7 +101,7 @@ abstract class UiScreen extends Activity {
             bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
             View extra = headerAction();
             if (extra != null) bar.addView(extra, new LinearLayout.LayoutParams(dp(48), dp(48)));
-            ImageView close = iconButton(drawable(CLOSE, text(), null), "Close");
+            ImageView close = iconButton(drawable(Res.resolve(this, "gs_close_vd_theme_24", "drawable", CLOSE), text(), null), "Close");
             close.setOnClickListener(v -> finish());
             bar.addView(close, new LinearLayout.LayoutParams(dp(48), dp(48)));
             root.addView(bar);

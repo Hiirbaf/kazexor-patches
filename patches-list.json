@@ -3,6 +3,53 @@
   "version": "1.37.0",
   "patches": [
     {
+      "name": "1-tap driving profiles",
+      "description": "Adds 1-tap curated driving presets (Daily Commute, Night Driver, Privacy Shield, Pure Stock) directly inside the Zaxor Maps Customization Hub.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "12-Zodiac Star Sign spoofer",
       "description": "Lets you switch Locket's native Star Sign caption card to any of the 12 Zodiac signs all year round (instead of being locked to the current calendar month). [Toggle in Settings: Restart]",
       "default": true,
@@ -8076,6 +8123,53 @@
       ]
     },
     {
+      "name": "Cockpit night-vision & tunnel auto-dimmer",
+      "description": "Extends Screen Comfort with Warm Amber and Cockpit Red night-vision tints plus an ambient light sensor (< 15 lux) Tunnel Auto-Dimmer for glare-free highway and tunnel driving.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Compact 2×2 square player widget",
       "description": "Adds a compact 2×2 dark square home-screen player widget synced live with track artwork, title, artist, and media transport controls.",
       "default": true,
@@ -11745,6 +11839,53 @@
     {
       "name": "Device certification fix",
       "description": "Skips Google's uncertified-device lockout screen (UncertifiedDeviceActivity) so Maps stays usable on custom ROMs, Chinese firmware, and uncertified Android head units.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Digital compass & parked-car radar",
+      "description": "Adds an offline stationary digital compass (Sensor.TYPE_ROTATION_VECTOR) and straight-line Parked-Car Radar pointing directly back to your saved parking spot from Live HUD and Customization.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -28061,6 +28202,53 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Offline GPX waypoint importer",
+      "description": "Parses GPX <wpt> and <trkpt> waypoints from clipboard or pasted text completely offline and launches any waypoint directly in Google Maps.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]

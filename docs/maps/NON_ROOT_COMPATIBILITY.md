@@ -2,7 +2,7 @@
 
 **Verdict:** **100% NON-ROOT PRODUCTION COMPATIBLE**
 
-Every shipped Google Maps patch (**97 / 97**, verified across both **`26.47.00.1022347503`** and **`26.44.06.1006895251`**) and both compiled extension bundles (`maps.mpe`, `maps-car.mpe`) are designed to install and operate on **standard, unrooted, unmodified Android devices** (`minSdk: 29` / Android 10–16).
+Every shipped Google Maps patch (**101 / 101**, verified across **`26.47.00.1022347503`** and **`26.44.06.1006895251`**) and both compiled extension bundles (`maps.mpe`, `maps-car.mpe`) are designed to install and operate on **standard, unrooted, unmodified Android devices** (`minSdk: 29` / Android 10–16).
 
 ---
 
@@ -12,6 +12,7 @@ Static bytecode & manifest scanning (`aapt2 dump permissions` + `dexdump -c` + s
 
 | Audited Artifact | Final SHA-256 | DEX Files (`dexdump -c`) | Permissions / Forbidden | Root / Hook Token Hits |
 |---|---|---|---|---|
+| **Wave 6 `26.47.00` Default 89-Patch APK** (`app.zaxor.android.apps.maps`) | `73011C0C071AEEF7FDD345464B687193ACC1FD929A20A26AA3C825141E104A6A` | `14 / 14` PASS | `43` (`0` forbidden) | **0** |
 | **Wave 5 `26.47.00` Default 85-Patch APK** (`app.zaxor.android.apps.maps`) | `A0332ED422A914AE7FAEE65C7D58FD859644FAB9791CB281ED6D05469DDFB633` | `14 / 14` PASS | `43` (`0` forbidden) | **0** |
 | **Wave 5 `26.44.06` Default 85-Patch APK** (`app.zaxor.android.apps.maps`) | `2A5611397FA7068C83B1EB8ECE68EF83FBE9F262DE384D5938E4196465AF57E7` | `14 / 14` PASS | `43` (`0` forbidden) | **0** |
 

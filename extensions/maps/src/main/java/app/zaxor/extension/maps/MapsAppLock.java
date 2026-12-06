@@ -7,6 +7,10 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.os.Build;
+import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -510,6 +514,52 @@ public final class MapsAppLock {
             String title = MapsI18n.t(activity, "Mở khóa Zaxor Maps", "Unlock Zaxor Maps");
             String subtitle = MapsI18n.t(activity, "Xác thực để truy cập bản đồ & địa điểm đã lưu",
                     "Verify identity to access Maps & saved places");
+
+            // API 29+: Prefer BiometricPrompt with inline callback — eliminates secondary-Activity onActivityResult lockout loops.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try {
+                    BiometricPrompt.Builder pb = new BiometricPrompt.Builder(activity)
+                            .setTitle(title)
+                            .setSubtitle(subtitle);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        pb.setAllowedAuthenticators(
+                                BiometricManager.Authenticators.BIOMETRIC_STRONG
+                                        | BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                        | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                    } else {
+                        pb.setDeviceCredentialAllowed(true);
+                    }
+                    synchronized (LOCK) {
+                        keyguardInFlight = true;
+                        keyguardLaunchedAtMs = SystemClock.elapsedRealtime();
+                        keyguardHost = new WeakReference<>(activity);
+                    }
+                    pb.build().authenticate(new CancellationSignal(), activity.getMainExecutor(),
+                            new BiometricPrompt.AuthenticationCallback() {
+                                @Override
+                                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                                    onActivityResult(activity, requestCode, Activity.RESULT_OK);
+                                }
+
+                                @Override
+                                public void onAuthenticationError(int errorCode, CharSequence errString) {
+                                    onActivityResult(activity, requestCode, Activity.RESULT_CANCELED);
+                                }
+
+                                @Override
+                                public void onAuthenticationFailed() {
+                                    // System prompt lets user retry.
+                                }
+                            });
+                    return true;
+                } catch (Throwable ignored) {
+                    synchronized (LOCK) {
+                        keyguardInFlight = false;
+                        keyguardHost = new WeakReference<>(null);
+                    }
+                }
+            }
+
             Intent intent = km.createConfirmDeviceCredentialIntent(title, subtitle);
             if (intent == null) {
                 // Fail CLOSED when device IS secure but credential intent unavailable.

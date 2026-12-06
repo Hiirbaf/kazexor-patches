@@ -87,6 +87,8 @@ public final class ZaxorMapsPrefs {
     public static final String KEY_THERMAL_SHIELD_ENABLED = "thermal_shield_enabled";
     public static final String KEY_THERMAL_THRESHOLD_C = "thermal_threshold_c";
     public static final String KEY_THERMAL_AUTO_DIM = "thermal_auto_dim";
+    public static final String KEY_NIGHT_TINT_MODE = "night_tint_mode";
+    public static final String KEY_TUNNEL_AUTO_DIM = "tunnel_auto_dim";
 
     // Patch presence markers (rewritten to return true at patch time when the patch is included)
     public static boolean pipPatched() { return false; }
@@ -145,6 +147,10 @@ public final class ZaxorMapsPrefs {
     public static boolean thermalShieldPatched() { return false; }
     public static boolean emergencySosPatched() { return false; }
     public static boolean quickNotesPatched() { return false; }
+    public static boolean compassRadarPatched() { return false; }
+    public static boolean cockpitNightVisionPatched() { return false; }
+    public static boolean gpxWaypointImporterPatched() { return false; }
+    public static boolean drivingProfilesPatched() { return false; }
 
     // Default dp injected by ElevateRightNavButtonsPatch option
     public static int defaultElevateNavDp() { return 165; }
@@ -216,6 +222,8 @@ public final class ZaxorMapsPrefs {
     public static volatile boolean THERMAL_SHIELD_ENABLED = false;
     public static volatile int THERMAL_THRESHOLD_C = MapsThermalShield.DEFAULT_THRESHOLD_C;
     public static volatile boolean THERMAL_AUTO_DIM = true;
+    public static volatile int NIGHT_TINT_MODE = 0;
+    public static volatile boolean TUNNEL_AUTO_DIM = false;
 
     private static final ConcurrentHashMap<String, AtomicInteger> HOOK_HITS = new ConcurrentHashMap<>();
     private static volatile Context appContext;
@@ -316,6 +324,8 @@ public final class ZaxorMapsPrefs {
         m.put(KEY_THERMAL_SHIELD_ENABLED, PrefType.BOOL);
         m.put(KEY_THERMAL_THRESHOLD_C, PrefType.INT);
         m.put(KEY_THERMAL_AUTO_DIM, PrefType.BOOL);
+        m.put(KEY_NIGHT_TINT_MODE, PrefType.INT);
+        m.put(KEY_TUNNEL_AUTO_DIM, PrefType.BOOL);
         // Deliberately exclude security/privacy-boundary keys (KEY_MASTER_PAUSE, KEY_APP_LOCK_ENABLED,
         // KEY_APP_LOCK_TIMEOUT_SEC, KEY_PRIVACY_SHIELD_MODE, KEY_VIRTUAL_LOC_MODE, KEY_VIRTUAL_LOC_COORDS,
         // quick_notes_* private waypoints, and parking_* saved car location PII) from JSON export/import.
@@ -478,6 +488,10 @@ public final class ZaxorMapsPrefs {
             THERMAL_SHIELD_ENABLED = thermalShieldPatched() && safeBool(p, KEY_THERMAL_SHIELD_ENABLED, false);
             THERMAL_THRESHOLD_C = MapsThermalShield.clampThresholdC(safeInt(p, KEY_THERMAL_THRESHOLD_C, MapsThermalShield.DEFAULT_THRESHOLD_C));
             THERMAL_AUTO_DIM = safeBool(p, KEY_THERMAL_AUTO_DIM, true);
+            NIGHT_TINT_MODE = cockpitNightVisionPatched()
+                    ? MapsScreenComfort.clampTintMode(safeInt(p, KEY_NIGHT_TINT_MODE, MapsScreenComfort.TINT_BLACK))
+                    : MapsScreenComfort.TINT_BLACK;
+            TUNNEL_AUTO_DIM = cockpitNightVisionPatched() && safeBool(p, KEY_TUNNEL_AUTO_DIM, false);
         } catch (Throwable ignored) {}
     }
 

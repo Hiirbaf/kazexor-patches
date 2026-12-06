@@ -43,6 +43,11 @@ public final class ProxyActivity extends Activity {
         super.attachBaseContext(Shapes.wrap(base));
     }
 
+    @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        app.zaxor.extension.maps.MapsAppLock.onActivityResult(this, requestCode, resultCode);
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         Screens.prepare(this);
         super.onCreate(savedInstanceState);
@@ -56,6 +61,7 @@ public final class ProxyActivity extends Activity {
         getWindow().getDecorView().setBackgroundColor(bg());
         getWindow().setStatusBarColor(bg());
         getWindow().setNavigationBarColor(bg());
+        Res.applySystemBarAppearance(this, dark);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);

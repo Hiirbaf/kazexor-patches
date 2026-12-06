@@ -59,8 +59,8 @@ Every Wave 4 candidate was screened against existing Wave 1–3 patches to guara
 - **Unlocked & 100% Verified (`COMPATIBILITY_MAPS`):**
   1. **`26.47.00.1022347503`** (`vc=1068892333`) — latest flagship build (80/80 Default + 91/91 Full Opt-In `--validate --verify-with-sdk` + real-device E2E).
   2. **`26.44.06.1006895251`** (`vc=1068856906`) — widest Morphe community baseline used by 8/14 upstream repos (restored dual-version `NativeNavigationPatch` + `NativeContentBindings`, structural `<clinit>` + hoisted-zero `AndroidAutoOptionsPatch`, `()Z`/`()Ljava/lang/Boolean;` `HideLiveViewButtonPatch`, and trimmed 6-method `MapsWarningVoice` contracts to eliminate `DisableHapticsPatch` collision; 80/80 Default + 91/91 Full Opt-In `--validate --verify-with-sdk` + live install & Hub verification on `49d8c506`).
-- **Probed Wave 6 Roadmap (NOT claimed in `COMPATIBILITY_MAPS`):**
-  - **`26.48.01.1027729593`** & **`26.49.00.1032234246`** were probed directly via Morphe CLI: **`52 / 79` patches already match structurally out of the box**, while 7 top-level + 7 dependency-level patches (principally `NativeNavigationPatch` + `maps-car` ~40 obfuscated projection classes and `MapsWarningVoice` + `MapsGuidanceCoordinator` ~30 obfuscated voice classes + 6 SHA-256 contract hashes) require full upstream re-mapping. Following our strict zero-placebo policy, only fully SDK-verified and device-verified versions (`26.47.00` and `26.44.06`) are advertised in `COMPATIBILITY_MAPS`.
+- **Probed Next-Gen Roadmap (NOT claimed in `COMPATIBILITY_MAPS`):**
+  - **`26.48.01.1027729593`** & **`26.49.00.1032234246`** (SHA-256 `E36B7A731FD804A60E282AE5946BAE6517A5C1F468784205A4C9D2F454008133`) were probed directly via Morphe CLI in Wave 6: **`62 / 89` default patches already match structurally out of the box** (`RC=0` with `--continue-on-error`), while 7 top-level + dependency-level patches (principally `NativeNavigationPatch` + `maps-car` ~40 obfuscated projection classes and `MapsWarningVoice` + `MapsGuidanceCoordinator` ~30 obfuscated voice classes + 6 SHA-256 contract hashes) require full upstream re-mapping. Following our strict zero-placebo policy, only fully SDK-verified and device-verified versions (`26.47.00` and `26.44.06`) are advertised in `COMPATIBILITY_MAPS`.
 
 ---
 
@@ -75,6 +75,16 @@ Wave 5 adds **5 original 100% offline, zero-permission non-root patches** engine
 | `ThermalBatteryShieldPatch` (`default = true`) | `MapsThermalShield.java` + `MapsScreenComfort.reconcileBrightness()` — foreground `ApplicationContext` `ACTION_BATTERY_CHANGED` monitor (`RECEIVER_NOT_EXPORTED` on API 33+, `-40..120 °C`), `2.0 °C` cool-down hysteresis, live HUD badge refresh, unified 65% brightness cap reconciler (zero flicker/boost clobber). |
 | `EmergencySosCardPatch` (`default = true`) | `MapsSosCard.java` — offline high-contrast Emergency SOS Card (Lat/Lng, DMS, Google Plus Code, Altitude, Accuracy, live sticky Battery %, explicit Virtual GPS warning, 1-tap `EXTRA_IS_SENSITIVE` Copy & safe SMS Share) with `FLAG_SECURE` dialog hardening & auto-dismiss on lock/background. |
 | `QuickPlaceNotesPatch` (`default = true`) | `MapsQuickNotes.java` — offline 100-entry private waypoint vault in dedicated `MODE_PRIVATE` prefs (`zaxor_maps_quick_notes`, triple-isolated from JSON backups), 5-tag selector, `128 KB` JSON cap, full `isISOControl`/`FORMAT`/Bidi/surrogate sanitizer, monotonic IDs, 1-tap pinned `geo:` navigation, Clear All, and `MapsAppLock` + `FLAG_SECURE` dialog enforcement. |
+
+---
+
+## 3.4 Wave 6 Cockpit Vision, Stationary Radar, GPX Importer & P0 Hardening (`97 → 101` Patches)
+
+Wave 6 eliminates 6 architectural/UX pain points (native API 29+ `BiometricPrompt` in `MapsAppLock` replacing secondary-Activity `onActivityResult` loops; `WeakHashMap` idempotency guard in `MapsVirtualLocation.transform()` preventing double jitter; API 30+ `PackageManager.getInstallSourceInfo()` in `MapsInstallerSpoof`; dynamic cached `Res.resolve()` in `CacheHolder` keeping `Res` `<clinit>`-free + `Res.applySystemBarAppearance()` fixing Light Mode white-on-white status/nav bars; non-destructive deferred `restartBar` + paused `live()` timer + live `mapRegion` picker fix in `CustomizationActivity`) and ships **4 new 100% offline non-root patches**:
+1. **`CompassRadarPatch`** (`MapsCompassRadar.java`) — `Sensor.TYPE_ROTATION_VECTOR` stationary digital compass + straight-line Parked-Car Radar pointing to saved `MapsParkingSpot`, secured via `MapsWindowSecurity.secureDialog()`.
+2. **`CockpitNightVisionPatch`** (`MapsScreenComfort.java`) — Warm Amber (`#3A1D00`) / Cockpit Red (`#3D0402`) night-vision tint modes + `Sensor.TYPE_LIGHT` tunnel auto-dimmer (`< 15 lux` / `>= 45 lux` hysteresis).
+3. **`GpxWaypointImporterPatch`** (`MapsGpxImporter.java`) — XXE-free bounded regex `<wpt>`/`<trkpt>` parser + `geo:` launcher with full name sanitization & `MapsWindowSecurity.secureDialog()`.
+4. **`DrivingProfilesPatch`** (`CustomizationActivity.java`) — 1-tap `Daily Commute / Night Driver / Privacy Shield / Pure Stock` profile selector in the Hub header.
 
 ---
 

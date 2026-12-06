@@ -1,6 +1,11 @@
 package app.zaxor.extension.maps;
 
 import android.app.Activity;
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -22,12 +27,20 @@ import java.util.WeakHashMap;
  */
 public final class MapsScreenComfort {
     private static final String TAG_DIMMER = "zaxor_night_dimmer_overlay";
+    public static final int TINT_BLACK = 0;
+    public static final int TINT_AMBER = 1;
+    public static final int TINT_COCKPIT_RED = 2;
+    private static final float TUNNEL_ENTER_LUX = 15f;
+    private static final float TUNNEL_EXIT_LUX = 45f;
 
     private static final Map<Window, Boolean> BRIGHTNESS_OWNED =
             Collections.synchronizedMap(new WeakHashMap<Window, Boolean>());
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static Runnable pendingScheduleTick;
     private static WeakReference<Activity> scheduleHost = new WeakReference<>(null);
+    private static SensorManager activeLightManager;
+    private static SensorEventListener activeLightListener;
+    private static volatile boolean tunnelDarkActive = false;
 
     private MapsScreenComfort() {}
 
@@ -48,10 +61,31 @@ public final class MapsScreenComfort {
 
     /** Converts dimmer opacity percent (0..75) to ARGB black scrim color. */
     public static int dimmerColorForPct(int pct) {
+        return dimmerColorForMode(pct, TINT_BLACK);
+    }
+
+    /** Converts dimmer opacity percent (0..75) + night-vision tint mode (0=Black, 1=Warm Amber, 2=Cockpit Red) to ARGB. */
+    public static int dimmerColorForMode(int pct, int tintMode) {
         int clamped = clampNightDimmerPct(pct);
         if (clamped <= 0) return 0;
         int alpha = Math.round((clamped / 100f) * 255f);
-        return (alpha & 0xFF) << 24;
+        int rgb;
+        if (tintMode == TINT_AMBER) rgb = 0x3A1D00;
+        else if (tintMode == TINT_COCKPIT_RED) rgb = 0x3D0402;
+        else rgb = 0x000000;
+        return ((alpha & 0xFF) << 24) | rgb;
+    }
+
+    public static int clampTintMode(int mode) {
+        if (mode < TINT_BLACK || mode > TINT_COCKPIT_RED) return TINT_BLACK;
+        return mode;
+    }
+
+    /** Pure-JVM tunnel light-sensor hysteresis evaluator (unit-tested). */
+    public static boolean evaluateTunnelDark(float lux, boolean currentlyDark) {
+        if (!Float.isFinite(lux) || lux < 0f) return currentlyDark;
+        if (!currentlyDark) return lux <= TUNNEL_ENTER_LUX;
+        return lux < TUNNEL_EXIT_LUX;
     }
 
     /** Clamps 24-hour clock hour to 0..23. */
@@ -141,10 +175,21 @@ public final class MapsScreenComfort {
             boolean paused = ZaxorMapsPrefs.isMasterPaused();
 
             boolean autoDim = !paused && ZaxorMapsPrefs.autoNightDimmerPatched() && ZaxorMapsPrefs.AUTO_NIGHT_DIMMER;
+            boolean cockpitActive = !paused && ZaxorMapsPrefs.cockpitNightVisionPatched();
+            boolean tunnelEnabled = cockpitActive && ZaxorMapsPrefs.TUNNEL_AUTO_DIM;
+            int tintMode = cockpitActive ? clampTintMode(ZaxorMapsPrefs.NIGHT_TINT_MODE) : TINT_BLACK;
+            updateTunnelLightSensor(activity, tunnelEnabled);
+
             int nowHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
             int dimPct = paused ? 0 : effectiveNightDimmerPct(
                     ZaxorMapsPrefs.NIGHT_DIMMER_PCT, autoDim, nowHour,
                     ZaxorMapsPrefs.AUTO_NIGHT_START_HR, ZaxorMapsPrefs.AUTO_NIGHT_END_HR);
+            if (tunnelEnabled && tunnelDarkActive && dimPct < 38) {
+                dimPct = 38;
+            }
+            if (cockpitActive && tintMode != TINT_BLACK && dimPct <= 0) {
+                dimPct = 28;
+            }
             if (autoDim && dimPct > 0) {
                 ZaxorMapsPrefs.recordHit("comfort.auto_night_dimmer");
             }
@@ -153,7 +198,7 @@ public final class MapsScreenComfort {
             ViewGroup decor = (ViewGroup) rawDecor;
             View existing = decor.findViewWithTag(TAG_DIMMER);
             if (dimPct > 0) {
-                int color = dimmerColorForPct(dimPct);
+                int color = dimmerColorForMode(dimPct, tintMode);
                 if (existing == null) {
                     View overlay = new View(activity);
                     overlay.setTag(TAG_DIMMER);
@@ -186,10 +231,56 @@ public final class MapsScreenComfort {
 
     public static void onPause(Activity activity) {
         if (!MapsWindowSecurity.isMainMapsActivity(activity)) return;
+        unregisterLightSensor();
         Activity host = scheduleHost.get();
         if (host == null || host == activity) {
             cancelScheduleTick();
         }
+    }
+
+    private static void updateTunnelLightSensor(final Activity activity, boolean enable) {
+        if (!enable) {
+            unregisterLightSensor();
+            tunnelDarkActive = false;
+            return;
+        }
+        if (activeLightListener != null) return;
+        try {
+            SensorManager sm = (SensorManager) activity.getSystemService(Context.SENSOR_SERVICE);
+            if (sm == null) return;
+            Sensor light = sm.getDefaultSensor(Sensor.TYPE_LIGHT);
+            if (light == null) return;
+            final WeakReference<Activity> ref = new WeakReference<>(activity);
+            SensorEventListener listener = new SensorEventListener() {
+                @Override
+                public void onSensorChanged(SensorEvent event) {
+                    if (event == null || event.values == null || event.values.length == 0) return;
+                    boolean next = evaluateTunnelDark(event.values[0], tunnelDarkActive);
+                    if (next != tunnelDarkActive) {
+                        tunnelDarkActive = next;
+                        Activity a = ref.get();
+                        if (a != null && !a.isFinishing() && !a.isDestroyed()) {
+                            MAIN.post(() -> apply(a));
+                        }
+                    }
+                }
+                @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+            };
+            if (sm.registerListener(listener, light, SensorManager.SENSOR_DELAY_NORMAL)) {
+                activeLightManager = sm;
+                activeLightListener = listener;
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void unregisterLightSensor() {
+        try {
+            if (activeLightManager != null && activeLightListener != null) {
+                activeLightManager.unregisterListener(activeLightListener);
+            }
+        } catch (Throwable ignored) {}
+        activeLightManager = null;
+        activeLightListener = null;
     }
 
     private static void cancelScheduleTick() {

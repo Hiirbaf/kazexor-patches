@@ -63,12 +63,19 @@ public final class CustomizationActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        screenVisible = true;
         app.zaxor.extension.maps.MapsPrivacyShield.onResume(this);
         if (proxySub != null) proxySub.setText(proxySummary());
         if (playingMediaSub != null) playingMediaSub.setText(playingMediaSummary(true));
+        if (!liveUpdaters.isEmpty()) {
+            liveHandler.removeCallbacks(liveTick);
+            liveHandler.postDelayed(liveTick, 1000L);
+        }
     }
 
     @Override protected void onPause() {
+        screenVisible = false;
+        liveHandler.removeCallbacks(liveTick);
         super.onPause();
         app.zaxor.extension.maps.MapsPrivacyShield.onPause(this);
     }
@@ -110,6 +117,7 @@ public final class CustomizationActivity extends Activity {
         getWindow().getDecorView().setBackgroundColor(bg());
         getWindow().setStatusBarColor(bg());
         getWindow().setNavigationBarColor(bg());
+        Res.applySystemBarAppearance(this, dark);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -155,8 +163,50 @@ public final class CustomizationActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         sv.addView(body);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        // Deferred non-destructive Restart bar (shown only when a restart-required toggle changes)
+        restartBar = new LinearLayout(this);
+        restartBar.setOrientation(LinearLayout.HORIZONTAL);
+        restartBar.setGravity(Gravity.CENTER_VERTICAL);
+        restartBar.setBackgroundColor(dark ? 0xFF1F2937 : 0xFFE8F0FE);
+        restartBar.setPadding(dp(16), dp(10), dp(16), dp(10));
+        restartBar.setVisibility(View.GONE);
+        TextView rMsg = new TextView(this);
+        rMsg.setText(t("Có thay đổi cần khởi động lại Maps", "Restart Maps to apply changes"));
+        rMsg.setTextColor(text());
+        rMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        restartBar.addView(rMsg, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView rBtn = new TextView(this);
+        rBtn.setText(t("Khởi động lại", "Restart now"));
+        rBtn.setTextColor(0xFFFFFFFF);
+        rBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        rBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        rBtn.setPadding(dp(14), dp(7), dp(14), dp(7));
+        android.graphics.drawable.GradientDrawable rBg = new android.graphics.drawable.GradientDrawable();
+        rBg.setColor(0xFF4285F4);
+        rBg.setCornerRadius(dp(14));
+        rBtn.setBackground(rBg);
+        rBtn.setOnClickListener(v -> Shapes.restart(this));
+        restartBar.addView(rBtn);
+        root.addView(restartBar, new LinearLayout.LayoutParams(-1, -2));
+
         setContentView(root);
     }
+
+    private LinearLayout restartBar;
+    private boolean screenVisible = false;
+    private final java.util.List<Runnable> liveUpdaters = new java.util.ArrayList<>();
+    private final Handler liveHandler = new Handler(Looper.getMainLooper());
+    private final Runnable liveTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!screenVisible || isFinishing() || isDestroyed()) return;
+            for (Runnable r : liveUpdaters) {
+                try { r.run(); } catch (Throwable t) { android.util.Log.w("UA", "customization status", t); }
+            }
+            liveHandler.postDelayed(this, 1000L);
+        }
+    };
 
     /** The main Zaxor Customization Hub: live search, Master Pause, categorized sections, and tools. */
     private void buildMainPage(LinearLayout body) {
@@ -187,6 +237,69 @@ public final class CustomizationActivity extends Activity {
             app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, on);
             restartSoon(b);
         });
+
+        // 1-Tap Curated Driving Profiles
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.drivingProfilesPatched()) {
+            android.widget.HorizontalScrollView hsv = new android.widget.HorizontalScrollView(this);
+            hsv.setHorizontalScrollBarEnabled(false);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(dp(16), dp(4), dp(16), dp(8));
+            String[] pNames = {
+                    t("Đi làm hàng ngày", "Daily Commute"),
+                    t("Lái xe ban đêm", "Night Driver"),
+                    t("Bảo mật tối đa", "Privacy Shield"),
+                    t("Mặc định gốc", "Pure Stock"),
+            };
+            Runnable[] pActions = {
+                    () -> {
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_LIVE_HUD, true);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_KEEP_AWAKE, true);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_CLEAN_SHARE, true);
+                        Toast.makeText(this, t("Đã bật hồ sơ Đi làm hàng ngày", "Applied Daily Commute profile"), Toast.LENGTH_SHORT).show();
+                    },
+                    () -> {
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_AUTO_NIGHT_DIMMER, true);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NIGHT_TINT_MODE, app.zaxor.extension.maps.MapsScreenComfort.TINT_AMBER);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_TUNNEL_AUTO_DIM, true);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_KEEP_AWAKE, true);
+                        Toast.makeText(this, t("Đã bật hồ sơ Lái xe ban đêm (Hổ phách + Hầm)", "Applied Night Driver profile (Amber + Tunnel)"), Toast.LENGTH_SHORT).show();
+                    },
+                    () -> {
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_CLEAN_SHARE, true);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_PRIVACY_SHIELD_MODE, 1);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_DISABLE_SURVEYS, true);
+                        Toast.makeText(this, t("Đã bật hồ sơ Bảo mật tối đa", "Applied Privacy Shield profile"), Toast.LENGTH_SHORT).show();
+                    },
+                    () -> {
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, true);
+                        Toast.makeText(this, t("Đã bật Master Pause (Chế độ gốc)", "Master Pause ON (Pure Stock)"), Toast.LENGTH_SHORT).show();
+                        restartSoon(row);
+                    },
+            };
+            for (int i = 0; i < pNames.length; i++) {
+                final int idx = i;
+                TextView chip = new TextView(this);
+                chip.setText(pNames[i]);
+                chip.setTextColor(text());
+                chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                chip.setTypeface(Typeface.DEFAULT_BOLD);
+                chip.setPadding(dp(12), dp(7), dp(12), dp(7));
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setColor(dark ? 0xFF252830 : 0xFFE8EEF5);
+                bg.setCornerRadius(dp(16));
+                chip.setBackground(bg);
+                chip.setOnClickListener(v -> pActions[idx].run());
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+                if (i > 0) clp.leftMargin = dp(8);
+                row.addView(chip, clp);
+            }
+            hsv.addView(row);
+            body.addView(hsv);
+        }
 
         final LinearLayout sectionsContainer = new LinearLayout(this);
         sectionsContainer.setOrientation(LinearLayout.VERTICAL);
@@ -453,15 +566,19 @@ public final class CustomizationActivity extends Activity {
                     "Singapore (SG)", "Australia (AU)", "Canada (CA)", "Taiwan (TW)", "India (IN)"
             };
             String cur = Shapes.mapRegion(this);
-            int curIdx = 0;
-            for (int i = 0; i < codes.length; i++) if (codes[i].equalsIgnoreCase(cur)) curIdx = i;
-            final int initIdx = curIdx;
             LinearLayout regRow = rowBase(t("Vùng bản đồ & biên giới (Map region)", "Map region (names & borders)"),
                     cur.isEmpty() ? labels[0] : cur.toUpperCase(java.util.Locale.ROOT));
-            regRow.setOnClickListener(v -> choose(t("Chọn vùng bản đồ", "Choose map region"), labels, initIdx, which -> {
-                Shapes.setMapRegion(this, codes[which]);
-                restartSoon(v);
-            }));
+            TextView regSub = (TextView) ((LinearLayout) regRow.getChildAt(0)).getChildAt(1);
+            regRow.setOnClickListener(v -> {
+                String liveCur = Shapes.mapRegion(this);
+                int liveIdx = 0;
+                for (int i = 0; i < codes.length; i++) if (codes[i].equalsIgnoreCase(liveCur)) liveIdx = i;
+                choose(t("Chọn vùng bản đồ", "Choose map region"), labels, liveIdx, which -> {
+                    Shapes.setMapRegion(this, codes[which]);
+                    regSub.setText(codes[which].isEmpty() ? labels[0] : codes[which]);
+                    restartSoon(v);
+                });
+            });
             body.addView(regRow);
         }
 
@@ -1102,6 +1219,59 @@ public final class CustomizationActivity extends Activity {
             });
             body.addView(qnRow);
         }
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.cockpitNightVisionPatched()) {
+            final int[] tintVals = {
+                    app.zaxor.extension.maps.MapsScreenComfort.TINT_BLACK,
+                    app.zaxor.extension.maps.MapsScreenComfort.TINT_AMBER,
+                    app.zaxor.extension.maps.MapsScreenComfort.TINT_COCKPIT_RED
+            };
+            final String[] tintLabels = {
+                    t("Đen AMOLED chuẩn", "Standard AMOLED Black"),
+                    t("Hổ phách ấm ban đêm (Giảm ánh sáng xanh)", "Warm Amber Night-Vision (Zero Blue Glare)"),
+                    t("Đỏ buồng lái (Giữ thích nghi mắt đêm)", "Cockpit Red (Night-Vision Safe)")
+            };
+            int curTint = app.zaxor.extension.maps.MapsScreenComfort.clampTintMode(
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.getInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NIGHT_TINT_MODE, 0));
+            LinearLayout tintRow = rowBase(t("Bộ lọc buồng lái ban đêm (Cockpit Night Vision)", "Cockpit Night Vision Tint"),
+                    tintLabels[curTint]);
+            TextView tintSub = (TextView) ((LinearLayout) tintRow.getChildAt(0)).getChildAt(1);
+            tintRow.setOnClickListener(v -> {
+                int liveTint = app.zaxor.extension.maps.MapsScreenComfort.clampTintMode(
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.getInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NIGHT_TINT_MODE, 0));
+                choose(t("Chọn tông màu lọc đêm", "Select Night-Vision Tint"), tintLabels, liveTint, which -> {
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NIGHT_TINT_MODE, tintVals[which]);
+                    tintSub.setText(tintLabels[which]);
+                });
+            });
+            body.addView(tintRow);
+
+            Switch tunnelSw = new Switch(this);
+            tunnelSw.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.getBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_TUNNEL_AUTO_DIM, false));
+            body.addView(toggleRow(t("Tự giảm sáng khi vào hầm (Cảm biến ánh sáng)", "Tunnel Auto-Dimmer (Ambient Light Sensor)"),
+                    t("Tự động bật lớp lọc tối khi ánh sáng môi trường < 15 lux và tắt khi ra khỏi hầm",
+                            "Automatically activates night scrim below 15 lux in tunnels and clears above 45 lux"), tunnelSw));
+            tunnelSw.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_TUNNEL_AUTO_DIM, on));
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.compassRadarPatched()) {
+            LinearLayout crRow = rowBase(t("La bàn số & Radar tìm xe đỗ (Offline)", "Digital Compass & Parked-Car Radar"),
+                    t("Hiển thị hướng Bắc thực tế và mũi tên chỉ thẳng về xe đang đỗ không cần di chuyển",
+                            "Stationary magnetic heading plus live straight-line arrow to your saved parked car"));
+            crRow.setOnClickListener(v -> {
+                double[] cur = resolveCurrentOrFallbackCoords();
+                app.zaxor.extension.maps.MapsCompassRadar.showDialog(this, cur != null ? cur[0] : 0.0, cur != null ? cur[1] : 0.0, cur != null);
+            });
+            body.addView(crRow);
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.gpxWaypointImporterPatched()) {
+            LinearLayout gpxImpRow = rowBase(t("Nhập điểm tọa độ GPX ngoại tuyến", "Offline GPX Waypoint Importer"),
+                    t("Đọc thẻ <wpt>/<trkpt> từ clipboard hoặc chuỗi GPX và mở thẳng lên bản đồ",
+                            "Parse <wpt>/<trkpt> waypoints from clipboard or pasted GPX and launch on map"));
+            gpxImpRow.setOnClickListener(v -> app.zaxor.extension.maps.MapsGpxImporter.showImportDialog(this));
+            body.addView(gpxImpRow);
+        }
     }
 
     /** Backup, Language, Reset & Live Diagnostics. */
@@ -1696,21 +1866,14 @@ public final class CustomizationActivity extends Activity {
         return out;
     }
 
-    /** Runs [update] every second while this screen is open. */
+    /** Runs [update] every second strictly while this Activity is resumed in foreground. */
     private void live(Runnable update) {
-        Handler h = new Handler(Looper.getMainLooper());
-        h.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (isFinishing() || isDestroyed()) return;
-                try {
-                    update.run();
-                } catch (Throwable t) {
-                    android.util.Log.w("UA", "customization status", t);
-                }
-                h.postDelayed(this, 1000L);
-            }
-        }, 1000L);
+        if (update == null) return;
+        liveUpdaters.add(update);
+        if (screenVisible) {
+            liveHandler.removeCallbacks(liveTick);
+            liveHandler.postDelayed(liveTick, 1000L);
+        }
     }
 
     /** SpeedAlerts' choices, in order. */
@@ -2070,8 +2233,11 @@ public final class CustomizationActivity extends Activity {
     }
 
     private void restartSoon(View v) {
-        Toast.makeText(this, "Restarting Maps to apply", Toast.LENGTH_SHORT).show();
-        v.postDelayed(() -> Shapes.restart(this), 600);
+        if (restartBar != null) {
+            restartBar.setVisibility(View.VISIBLE);
+        } else {
+            Toast.makeText(this, t("Khởi động lại Maps để áp dụng thay đổi", "Restart Maps to apply changes"), Toast.LENGTH_SHORT).show();
+        }
     }
 
     /** [title 16 sp / summary 14 sp] -- the Settings row, text only. */

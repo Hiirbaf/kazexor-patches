@@ -63,7 +63,9 @@ public final class MediaApps {
                 String pkg = r.serviceInfo.packageName;
                 if (PARTNERS.contains(pkg) || pkg.equals(c.getPackageName()) || !seen.add(pkg)) continue;
                 if (!androidAuto(pm, pkg) && !open.contains(pkg)) continue;
-                add.invoke(builder, entry.newInstance(pkg, COLOR, TOUCH_COLOR));
+                int col = Res.resolve(c, "quantum_googblue500", "color", COLOR);
+                int tcol = Res.resolve(c, "google_blue200", "color", TOUCH_COLOR);
+                add.invoke(builder, entry.newInstance(pkg, col, tcol));
             }
         } catch (Throwable t) {
             android.util.Log.w("UA", "media apps", t);
@@ -112,7 +114,9 @@ public final class MediaApps {
             Constructor<?> entry = entryType.getConstructor(String.class, int.class, int.class);
             List<Object> all = new ArrayList<>((List<?>) list);
             for (String pkg : LISTED_PARTNERS) {
-                if (!listed.contains(pkg) && browsers.contains(pkg)) all.add(entry.newInstance(pkg, COLOR, TOUCH_COLOR));
+                int col = Res.resolve(c, "quantum_googblue500", "color", COLOR);
+                int tcol = Res.resolve(c, "google_blue200", "color", TOUCH_COLOR);
+                if (!listed.contains(pkg) && browsers.contains(pkg)) all.add(entry.newInstance(pkg, col, tcol));
             }
             if (all.size() == ((List<?>) list).size()) return list;
             return Class.forName("com.google.common.collect.ImmutableList", false, list.getClass().getClassLoader())

@@ -424,6 +424,14 @@ public final class MapsLiveHud {
                 });
             }
         }
+        if (ZaxorMapsPrefs.compassRadarPatched() && !ZaxorMapsPrefs.isMasterPaused()) {
+            items.add(MapsI18n.t(activity, "La bàn số & Radar tìm xe đỗ", "Digital Compass & Parked-Car Radar"));
+            actions.add(() -> MapsCompassRadar.showDialog(activity, lat, lng, activeLoc != null));
+        }
+        if (ZaxorMapsPrefs.gpxWaypointImporterPatched() && !ZaxorMapsPrefs.isMasterPaused()) {
+            items.add(MapsI18n.t(activity, "Nhập điểm tọa độ GPX ngoại tuyến", "Import GPX Waypoints (Offline)"));
+            actions.add(() -> MapsGpxImporter.showImportDialog(activity));
+        }
         if (tripPatched) {
             items.add(tripRunning
                     ? MapsI18n.t(activity, "Dừng đồng hồ chuyến đi (" + MapsTripComputer.summaryLine(activity, ZaxorMapsPrefs.HUD_IMPERIAL) + ")",
