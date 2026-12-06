@@ -1,3 +1,9 @@
+## [1.22.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.22.0...v1.22.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **messenger:** harden 96-patch Wave 2 suite (39 dual-review fixes) and update docs ([60aa7a9](https://github.com/k4z3x0r/kazexor-patches/commit/60aa7a9da0ba4e5516f7791405e6ae5c48d13072))
+
 ## [1.22.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.21.0...v1.22.0) (2026-12-06)
 
 ### ✨ New Features
