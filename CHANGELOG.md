@@ -1,3 +1,9 @@
+## [1.11.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.10.0...v1.11.0) (2026-12-06)
+
+### ✨ New Features
+
+* **locket:** add Wave 7 Pro Studio, GPU video filters, 35-icon studio, AMOLED theme & Wrapped analytics (88 patches) ([68db07a](https://github.com/k4z3x0r/kazexor-patches/commit/68db07a12cb7a419369cb5a1c1f2f39e91568a0a))
+
 ## [1.10.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.9.0...v1.10.0) (2026-12-06)
 
 ### ✨ New Features
