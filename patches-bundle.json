@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T17:14:28",
-  "description": "## [1.26.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.25.0...v1.26.0) (2026-12-06)\n\n### ✨ New Features\n\n* **maps:** expand to 92 non-root patches, dual 26.47/26.44 support & Wave 4 hardening ([c6daab8](https://github.com/k4z3x0r/kazexor-patches/commit/c6daab87b7d161cb221c0046ac4fe5a2e7129ba5))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.26.0/patches-1.26.0.mpp",
+  "created_at": "2026-12-06T17:36:20",
+  "description": "## [1.27.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.26.0...v1.27.0) (2026-12-06)\n\n### ✨ New Features\n\n* **messenger:** expand Messenger X0R to 161 modular patches (Wave 3 Ultimate) & premium animated Control Hub UI ([31bc2b4](https://github.com/k4z3x0r/kazexor-patches/commit/31bc2b4c460aea8e2302638dfdbc46a42b31ef8e))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.27.0/patches-1.27.0.mpp",
   "signature_download_url": "",
-  "version": "1.26.0"
+  "version": "1.27.0"
 }
