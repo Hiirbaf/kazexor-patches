@@ -1,0 +1,307 @@
+// extensions/spotify/src/test/java/app/zaxor/extension/spotify/SpotifyExtensionLogicTest.java
+// Java / JUnit 4 / Comprehensive JVM unit tests for Spotify X0R extension logic
+
+package app.zaxor.extension.spotify;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+import app.zaxor.extension.spotify.playback.SpotifyAudioStudio;
+import app.zaxor.extension.spotify.playback.SpotifyEsperanto;
+import app.zaxor.extension.spotify.playback.SpotifyPlaybackExtras;
+import app.zaxor.extension.spotify.playback.SpotifyShufflePlus;
+import app.zaxor.extension.spotify.playback.SpotifySleepTimer;
+import app.zaxor.extension.spotify.playback.SpotifyWire;
+import app.zaxor.extension.spotify.ui.SpotifyAppLock;
+import app.zaxor.extension.spotify.ui.SpotifyMediaFilter;
+import app.zaxor.extension.spotify.ui.SpotifyPlayerTheme;
+import app.zaxor.extension.spotify.ui.SpotifyUrlCleaner;
+
+import static org.junit.Assert.*;
+
+public class SpotifyExtensionLogicTest {
+
+    @Before
+    public void reset() {
+        SpotifySettings.clearForTests();
+        SpotifyPlaybackExtras.clearAbLoop();
+        SpotifyLogger.clear();
+    }
+
+    @Test
+    public void featureRegistry_has40UniqueBilingualFeatures() {
+        SpotifyPatchFeature[] all = SpotifyPatchFeature.values();
+        assertEquals(40, all.length);
+        Set<String> ids = new HashSet<>();
+        Set<String> keys = new HashSet<>();
+        for (SpotifyPatchFeature f : all) {
+            assertTrue("Duplicate id: " + f.id, ids.add(f.id));
+            assertTrue("Duplicate prefKey: " + f.prefKey, keys.add(f.prefKey));
+            assertFalse(f.titleEn.trim().isEmpty());
+            assertFalse(f.titleVi.trim().isEmpty());
+            assertFalse(f.descEn.trim().isEmpty());
+            assertFalse(f.descVi.trim().isEmpty());
+            assertSame(f, SpotifyPatchFeature.byId(f.id));
+        }
+    }
+
+    @Test
+    public void settings_masterPause_safeMode_andJsonBackupRoundTrip() {
+        SpotifySettings.markApplied("shuffle_plus");
+        SpotifySettings.markApplied("sanitize_sharing_links");
+        SpotifySettings.setLanguage("vi");
+        SpotifySettings.setEqPreset(3);
+        SpotifySettings.setBassStrength(650);
+        SpotifySettings.setLoudnessMb(800);
+        SpotifySettings.setShuffleCooldownHours(48);
+        SpotifySettings.setPlayerPaletteIndex(4);
+        SpotifyAppLock.setPin("1234");
+
+        assertTrue(SpotifySettings.isActive("shuffle_plus"));
+        SpotifySettings.setMasterPaused(true);
+        assertFalse(SpotifySettings.isActive("shuffle_plus"));
+        SpotifySettings.setMasterPaused(false);
+        SpotifySettings.setSafeModeActive(true);
+        assertFalse(SpotifySettings.isActive("shuffle_plus"));
+        SpotifySettings.setSafeModeActive(false);
+        assertTrue(SpotifySettings.isActive("shuffle_plus"));
+
+        String json = SpotifySettings.exportJson();
+        assertTrue(json.contains("zaxor-spotify-settings-v1"));
+        assertFalse("PIN must never be exported in JSON backup", json.contains("sp_app_lock_pin"));
+        assertFalse("PIN hash must never leak in JSON backup", json.contains(SpotifyAppLock.sha256("1234")));
+
+        SpotifySettings.resetAll();
+        assertEquals("auto", SpotifySettings.getLanguage());
+        assertEquals(0, SpotifySettings.getEqPreset());
+        assertTrue("resetAll must preserve configured App Lock PIN", SpotifyAppLock.hasPinConfigured());
+        assertTrue("resetAll must keep PIN verifiable", SpotifyAppLock.verifyPin("1234"));
+        SpotifyAppLock.setPin("");
+
+        int restored = SpotifySettings.importJson(json);
+        assertTrue("Expected >= 40 restored keys, got " + restored, restored >= 40);
+        assertEquals("vi", SpotifySettings.getLanguage());
+        assertEquals(3, SpotifySettings.getEqPreset());
+        assertEquals(650, SpotifySettings.getBassStrength());
+        assertEquals(800, SpotifySettings.getLoudnessMb());
+        assertEquals(48, SpotifySettings.getShuffleCooldownHours());
+        assertEquals(4, SpotifySettings.getPlayerPaletteIndex());
+
+        // Corrupted / invalid JSON must fail cleanly without throwing
+        assertEquals(-1, SpotifySettings.importJson("{not valid json"));
+        assertEquals(-1, SpotifySettings.importJson("{\"schema\":\"wrong\"}"));
+
+        // Type-confused & out-of-range JSON values must be rejected or clamped safely
+        String hostile = "{\"schema\":\"zaxor-spotify-settings-v1\",\"settings\":{"
+                + "\"sp_eq_preset\":\"bad_string\","
+                + "\"sp_language\":12345,"
+                + "\"sp_shake_action\":\"rm -rf /\","
+                + "\"sp_bass_strength\":99999,"
+                + "\"sp_app_lock_pin\":\"injected\","
+                + "\"sp_shuffle_plus\":\"not_bool\"}}";
+        int appliedHostile = SpotifySettings.importJson(hostile);
+        assertEquals("Only clamped bass_strength should import from hostile payload", 1, appliedHostile);
+        assertEquals(1000, SpotifySettings.getBassStrength());
+        assertEquals("vi", SpotifySettings.getLanguage());
+        assertEquals("next", SpotifySettings.getShakeAction());
+        assertFalse(SpotifyAppLock.hasPinConfigured());
+    }
+
+    @Test
+    public void i18n_diacriticFreeVietnameseSearch() {
+        assertEquals("xao tron ngau nhien", SpotifyI18n.foldForSearch("Xáo trộn ngẫu nhiên"));
+        assertEquals("dong ho hen gio tat nhac", SpotifyI18n.foldForSearch("Đồng hồ hẹn giờ tắt nhạc"));
+        assertEquals("den tuyen amoled", SpotifyI18n.foldForSearch("Đen tuyền AMOLED"));
+    }
+
+    @Test
+    public void urlCleaner_stripsTrackingParamsPreservingTimestampAndFragments() {
+        String dirty = "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=abc123&utm_source=copy-link&t=42#top";
+        assertEquals("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?t=42#top",
+                SpotifyUrlCleaner.sanitizeUrl(dirty));
+
+        String shareMsg = "Check out this song https://open.spotify.com/track/123?si=deadbeef&fbclid=xyz now!";
+        assertEquals("Check out this song https://open.spotify.com/track/123 now!",
+                SpotifyUrlCleaner.sanitizeText(shareMsg));
+
+        // Non-Spotify URLs stay untouched
+        String other = "https://example.com/watch?si=keep&utm_source=keep";
+        assertEquals(other, SpotifyUrlCleaner.sanitizeUrl(other));
+
+        // Live toggle off restores original URL untouched
+        SpotifySettings.markApplied("sanitize_sharing_links");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.SANITIZE_SHARING_LINKS, false);
+        assertEquals(dirty, SpotifyUrlCleaner.onShareUrl(dirty));
+    }
+
+    @Test
+    public void esperanto_wireCodecAndPlayerStateParsing() throws Exception {
+        SpotifyWire.Writer track = new SpotifyWire.Writer();
+        track.string(1, "spotify:track:test123");
+        track.string(2, "uid-99");
+        SpotifyWire.Writer m1 = new SpotifyWire.Writer();
+        m1.string(1, "title"); m1.string(2, "Midnight City");
+        track.message(3, m1);
+        SpotifyWire.Writer m2 = new SpotifyWire.Writer();
+        m2.string(1, "artist_name"); m2.string(2, "M83");
+        track.message(3, m2);
+        SpotifyWire.Writer m3 = new SpotifyWire.Writer();
+        m3.string(1, "artist_uri"); m3.string(2, "spotify:artist:m83");
+        track.message(3, m3);
+        SpotifyWire.Writer m4 = new SpotifyWire.Writer();
+        m4.string(1, "is_explicit"); m4.string(2, "true");
+        track.message(3, m4);
+        SpotifyWire.Writer m5 = new SpotifyWire.Writer();
+        m5.string(1, "media.type"); m5.string(2, "audio");
+        track.message(3, m5);
+
+        SpotifyWire.Writer provided = new SpotifyWire.Writer();
+        provided.message(1, track);
+        SpotifyWire.Writer opts = new SpotifyWire.Writer();
+        opts.bool(3, true);
+        SpotifyWire.Writer root = new SpotifyWire.Writer();
+        root.string(2, "spotify:playlist:abc");
+        root.message(7, provided);
+        root.varint(10, 45_000L);
+        root.varint(11, 240_000L);
+        root.bool(13, false);
+        root.message(18, opts);
+        root.string(25, "rev-7");
+
+        SpotifyEsperanto.PlayerState st = SpotifyEsperanto.parseState(root.toByteArray());
+        assertEquals("spotify:playlist:abc", st.contextUri);
+        assertEquals("spotify:track:test123", st.trackUri);
+        assertEquals("uid-99", st.trackUid);
+        assertEquals("Midnight City", st.trackTitle);
+        assertEquals("M83", st.artistName);
+        assertEquals(1, st.artistUris.size());
+        assertEquals("spotify:artist:m83", st.artistUris.get(0));
+        assertTrue(st.explicit);
+        assertFalse(st.advertisement);
+        assertTrue(st.repeatingTrack);
+        assertEquals(45_000L, st.positionMs);
+        assertEquals(240_000L, st.durationMs);
+        assertEquals("rev-7", st.queueRevision);
+    }
+
+    @Test
+    public void shufflePlus_fisherYatesAndRecentCooldownOrdering() {
+        List<String> uris = new ArrayList<>(Arrays.asList("t1", "t2", "t3", "t4", "t5", "t6"));
+        SpotifyShufflePlus.fisherYates(uris, new Random(42L));
+        assertEquals(6, new HashSet<>(uris).size());
+
+        long now = 10_000_000_000L;
+        Map<String, Long> played = new HashMap<>();
+        played.put("t2", now - 2 * 3_600_000L);   // played 2h ago (recent)
+        played.put("t5", now - 48 * 3_600_000L);  // played 48h ago (stale)
+        List<String> ordered = SpotifyShufflePlus.applyRecentCooldown(
+                Arrays.asList("t1", "t2", "t3", "t4", "t5"), played, now, 24);
+        assertEquals("t2", ordered.get(ordered.size() - 1));
+        assertEquals(Arrays.asList("t1", "t3", "t4", "t5", "t2"), ordered);
+    }
+
+    @Test
+    public void audioStudio_sleepTimer_abLoop_playerTheme_andMediaFilter() {
+        short gain = SpotifyAudioStudio.computeBandGainMb(2, 0, 10, (short) -1200, (short) 1200);
+        assertEquals(550, gain);
+        assertEquals("30 phút", SpotifySleepTimer.formatMinutes(30, true));
+        assertEquals("1h 30m", SpotifySleepTimer.formatMinutes(90, false));
+
+        SpotifySettings.markApplied("ab_loop");
+        SpotifyPlaybackExtras.setLoopPointA(10_000L);
+        assertTrue(SpotifyPlaybackExtras.setLoopPointB(25_000L));
+        assertFalse(SpotifyPlaybackExtras.shouldLoopSeek(20_000L));
+        assertTrue(SpotifyPlaybackExtras.shouldLoopSeek(25_100L));
+        SpotifyPlaybackExtras.clearAbLoop();
+        assertFalse(SpotifyPlaybackExtras.isAbLoopActive());
+
+        SpotifySettings.markApplied("dark_amoled_player");
+        SpotifySettings.setPlayerPaletteIndex(0);
+        assertEquals(0xFF000000, SpotifyPlayerTheme.transformPlayerColor(0xFF445566));
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.DARK_AMOLED_PLAYER, false);
+        assertEquals(0xFF445566, SpotifyPlayerTheme.transformPlayerColor(0xFF445566));
+
+        assertTrue(SpotifyMediaFilter.isVideoMime("video/avc"));
+        assertFalse(SpotifyMediaFilter.isVideoMime("audio/mp4a-latm"));
+    }
+
+    @Test
+    public void appLock_pinHashVerification() {
+        SpotifyAppLock.setPin("2580");
+        assertTrue(SpotifyAppLock.hasPinConfigured());
+        assertTrue(SpotifyAppLock.verifyPin("2580"));
+        assertFalse(SpotifyAppLock.verifyPin("0000"));
+        SpotifyAppLock.setPin("");
+        assertFalse(SpotifyAppLock.hasPinConfigured());
+    }
+
+    /** Strict ProtobufArrayList stub enforcing mutableCopyWithCapacity(cap >= size) invariant. */
+    public static final class StrictProtobufListStub<E> extends ArrayList<E> {
+        public StrictProtobufListStub(List<E> items) {
+            super(items);
+        }
+
+        public StrictProtobufListStub<E> mutableCopyWithCapacity(int capacity) {
+            if (capacity < size()) {
+                throw new IllegalArgumentException("capacity (" + capacity + ") < size (" + size() + ")");
+            }
+            return new StrictProtobufListStub<>(this);
+        }
+    }
+
+    /** Uncopyable custom List subtype verifying fail-open never returns plain ArrayList (no ClassCastException). */
+    public static final class UncopyableListStub<E> extends ArrayList<E> {
+        public UncopyableListStub(List<E> items) {
+            super(items);
+        }
+    }
+
+    @Test
+    public void playerTheme_filterHomeSections_strictProtobufListAndFailOpen() {
+        SpotifySettings.markApplied("hide_podcasts_filter");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_PODCASTS_FILTER, true);
+
+        StrictProtobufListStub<String> proto = new StrictProtobufListStub<>(
+                Arrays.asList("music_shelf_1", "podcast_recommendations", "brand_ad_slot", "music_shelf_2"));
+        List<?> filtered = SpotifyPlayerTheme.filterHomeSections(proto);
+        assertTrue("Must preserve StrictProtobufListStub subtype", filtered instanceof StrictProtobufListStub);
+        assertEquals(Arrays.asList("music_shelf_1", "brand_ad_slot", "music_shelf_2"), filtered);
+
+        UncopyableListStub<String> uncopyable = new UncopyableListStub<>(
+                Arrays.asList("music_shelf_1", "podcast_recommendations"));
+        List<?> failOpen = SpotifyPlayerTheme.filterHomeSections(uncopyable);
+        assertSame("Uncopyable List subinterface must fail open returning original instance", uncopyable, failOpen);
+    }
+
+    @Test
+    public void esperanto_livePositionExtrapolation_and_packageInfoSpoofScoping() {
+        SpotifyEsperanto.PlayerState st = new SpotifyEsperanto.PlayerState();
+        st.positionMs = 10_000L;
+        st.durationMs = 30_000L;
+        st.parsedAtMonoMs = 1_000L;
+        st.paused = false;
+        assertEquals(15_000L, st.currentPositionMs(6_000L));
+        assertEquals(30_000L, st.currentPositionMs(99_000L));
+        st.paused = true;
+        assertEquals(10_000L, st.currentPositionMs(6_000L));
+
+        SpotifySettings.applyPatchDefault("sp_real_version_code=140846995");
+        android.content.pm.PackageInfo own = new android.content.pm.PackageInfo();
+        own.packageName = "com.spotify.music";
+        own.versionCode = Integer.MAX_VALUE;
+        assertEquals(140846995, SpotifyRuntime.getSpoofedVersionCode(own));
+        android.content.pm.PackageInfo normal = new android.content.pm.PackageInfo();
+        normal.packageName = "com.google.android.gms";
+        normal.versionCode = 240012345;
+        assertEquals(240012345, SpotifyRuntime.getSpoofedVersionCode(normal));
+    }
+}
