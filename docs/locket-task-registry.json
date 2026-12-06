@@ -13,9 +13,9 @@
     "nonRootCompatible": true
   },
   "finalArtifactBinding": {
-    "apkName": "locket-1.247.3-wave7-default.apk",
-    "sha256": "b762bc8a82eda22dbf8e86a0770f712a3f57d834573cc1f32d88dc3b8533c1d8",
-    "installedDeviceSha256": "b762bc8a82eda22dbf8e86a0770f712a3f57d834573cc1f32d88dc3b8533c1d8",
+    "apkName": "locket-1.247.3-wave7-polish.apk",
+    "sha256": "0c84bddbd0cf19cca3ba84d22d454b575afd33a361d32d1693075b0d03450ee6",
+    "installedDeviceSha256": "0c84bddbd0cf19cca3ba84d22d454b575afd33a361d32d1693075b0d03450ee6",
     "patchTotals": {
       "patches": 88,
       "defaultEnabledPatches": 85,
@@ -27,7 +27,7 @@
     "device": "Xiaomi 12T Pro (22081212G, Android 15 / API 35, arm64-v8a)",
     "sandboxProof": "uid=u0_a296 (NO_SU)",
     "localEmulatorAvdAvailable": false,
-    "verifiedAt": "2026-12-06T14:10:45+07:00"
+    "verifiedAt": "2026-12-06T17:02:07+07:00"
   },
   "tasks": [
     {
@@ -320,6 +320,38 @@
         "PATCHES.md",
         "patches-list.json",
         "patches-bundle.json",
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-BUG-004",
+      "priority": "P0",
+      "category": "defect-fix",
+      "title": "Deep live verification fixes (v1.11.3): Photobooth SAF staging & clean white frame, Focus Reticle DP scaling, ReverseGeocode Location pill, Weather -5C Snow, corner-safe Date Stamp & 6-hole 35mm frame, crisp Icon Studio toast",
+      "dependencies": [
+        "LCK-DEL-W7"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Stage picked Photobooth SAF URIs into cacheDir/zaxor_photobooth synchronously and apply filters per-photo with allowDateStamp=false",
+        "Multiply VisionCamera DP coordinates by displayMetrics.density for dead-center concentric golden focus reticle",
+        "Hook expo-location ReverseGeocodeResponse.<init>(Address) to spoof live Location pill as 'Đà Lạt, Lâm Đồng' without duplicate province",
+        "Keep Retro Date Stamp (frame=off) and 6-hole Kodak 35mm sprocket holes clear of Locket's rounded corners",
+        "Verify every fix visually PASS on physical Xiaomi 12T Pro with 0 crashes and restored user prefs/icon"
+      ],
+      "testResults": "100% PASS on APK 0c84bddbd0cf19cca3ba84d22d454b575afd33a361d32d1693075b0d03450ee6: VerifyAllDexLinks 6435 broken=0; HBC96 sha1Match=true; apksigner v2 Verifies; visual QA PASS on v4_focus_reticle_dead_center.png, v4_location_dalat_pill.png, v4_weather_spoof_live_snow.png, v4_exported_photobooth_1440.jpg, v2_date_stamp_corner_safe.png, v2_film_35mm_6holes.png, v2_icon_toast_switched.png.",
+      "evidence": [
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketPhotoboothDialog.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketPhotoProcessor.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketCameraProController.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketGridDrawable.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketOverlayFallback.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketAppIconDialog.java",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/camera/WeatherLocationSpooferPatch.kt",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave7FeaturesTest.java",
         "docs/LOCKET_ENGINEERING_REPORT.md"
       ],
       "blockers": [],

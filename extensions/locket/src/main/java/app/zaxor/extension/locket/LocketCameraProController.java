@@ -40,6 +40,8 @@ public final class LocketCameraProController {
     private static volatile Method mGetSupportsEv;
     private static volatile Method mGetMinEv;
     private static volatile Method mGetMaxEv;
+    private static volatile Method mGetRelativeX;
+    private static volatile Method mGetRelativeY;
     private static volatile Method mGetNormalizedX;
     private static volatile Method mGetNormalizedY;
 
@@ -94,10 +96,55 @@ public final class LocketCameraProController {
             return;
         }
         try {
-            Class<?> cls = meteringPoint.getClass();
+            float[] pt = extractFocusCoordinates(meteringPoint);
+            if (pt != null) {
+                LocketGridDrawable.showFocusReticle(pt[0], pt[1], pt[2] > 0.5f);
+            }
+        } catch (Throwable t) {
+            LocketPatchesLogger.debug("CameraPro", "Focus point read skipped: " + t.getMessage());
+        }
+    }
+
+    /**
+     * Reads tap coordinates from VisionCamera Nitro's {@code HybridMeteringPointSpec}:
+     * {@code getRelativeX/Y} holds exact {@code PreviewView}-local pixels (from {@code MotionEvent}
+     * or {@code dp * density} in {@code createMeteringPoint}) or normalized {@code [0..1]} from
+     * {@code createNormalizedMeteringPoint}. Returns {@code [x, y, isPixelsFlag]}.
+     */
+    static float[] extractFocusCoordinates(Object meteringPoint) {
+        if (meteringPoint == null) {
+            return null;
+        }
+        Class<?> cls = meteringPoint.getClass();
+        try {
+            Method rx = mGetRelativeX;
+            Method ry = mGetRelativeY;
+            if (rx == null || ry == null || rx.getDeclaringClass() != cls) {
+                rx = cls.getMethod("getRelativeX");
+                ry = cls.getMethod("getRelativeY");
+                mGetRelativeX = rx;
+                mGetRelativeY = ry;
+            }
+            Object vx = rx.invoke(meteringPoint);
+            Object vy = ry.invoke(meteringPoint);
+            if (vx instanceof Number && vy instanceof Number) {
+                float x = (float) ((Number) vx).doubleValue();
+                float y = (float) ((Number) vy).doubleValue();
+                if (!Float.isNaN(x) && !Float.isNaN(y) && x >= 0f && y >= 0f) {
+                    boolean isPixels = x > 1.0f || y > 1.0f;
+                    return new float[]{
+                            isPixels ? x : clamp01(x),
+                            isPixels ? y : clamp01(y),
+                            isPixels ? 1f : 0f
+                    };
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
             Method gx = mGetNormalizedX;
             Method gy = mGetNormalizedY;
-            if (gx == null || gy == null) {
+            if (gx == null || gy == null || gx.getDeclaringClass() != cls) {
                 gx = cls.getMethod("getNormalizedX");
                 gy = cls.getMethod("getNormalizedY");
                 mGetNormalizedX = gx;
@@ -106,13 +153,15 @@ public final class LocketCameraProController {
             Object rx = gx.invoke(meteringPoint);
             Object ry = gy.invoke(meteringPoint);
             if (rx instanceof Number && ry instanceof Number) {
-                float nx = clamp01((float) ((Number) rx).doubleValue());
-                float ny = clamp01((float) ((Number) ry).doubleValue());
-                LocketGridDrawable.showFocusReticle(nx, ny);
+                return new float[]{
+                        clamp01((float) ((Number) rx).doubleValue()),
+                        clamp01((float) ((Number) ry).doubleValue()),
+                        0f
+                };
             }
-        } catch (Throwable t) {
-            LocketPatchesLogger.debug("CameraPro", "Focus point read skipped: " + t.getMessage());
+        } catch (Throwable ignored) {
         }
+        return null;
     }
 
     /** Applies the current Settings EV option live to the active camera controller. */

@@ -832,12 +832,12 @@ public final class LocketPhotoProcessor {
         return applyActiveEffects(src, sourceTag, true, true);
     }
 
-    /** Public bridge used by {@link LocketPhotoboothDialog} to optionally apply active filters & stamp. */
+    /** Public bridge used by {@link LocketPhotoboothDialog} to grade each collage photo cleanly without a duplicate date stamp. */
     static Bitmap applyExternalEffectsIfEnabled(Bitmap src) {
         if (src == null) {
             return null;
         }
-        return applyActiveEffects(src, "photobooth", true, true);
+        return applyActiveEffects(src, "photobooth", false, true);
     }
 
     private static Bitmap applyActiveEffects(
@@ -1030,12 +1030,16 @@ public final class LocketPhotoProcessor {
             Paint holePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             holePaint.setColor(0xFFEAE6DF);
             float holeW = sideRail * 0.44f;
-            float holeH = size * 0.052f;
+            float holeH = size * 0.054f;
             float holeR = holeW * 0.22f;
-            int holes = 8;
-            float step = size / (float) holes;
+            // Place 6 perforations evenly along the flat vertical side edges [14.5%..85.5%]
+            // so Locket's large rounded card corners never clip the outer sprocket holes.
+            int holes = 6;
+            float topCy = size * 0.145f;
+            float bottomCy = size * 0.855f;
+            float step = (bottomCy - topCy) / (float) (holes - 1);
             for (int i = 0; i < holes; i++) {
-                float cy = step * (i + 0.5f);
+                float cy = topCy + step * i;
                 c.drawRoundRect(new RectF(sideRail * 0.28f, cy - holeH * 0.5f, sideRail * 0.28f + holeW, cy + holeH * 0.5f), holeR, holeR, holePaint);
                 c.drawRoundRect(new RectF(size - sideRail * 0.28f - holeW, cy - holeH * 0.5f, size - sideRail * 0.28f, cy + holeH * 0.5f), holeR, holeR, holePaint);
             }
@@ -1174,22 +1178,23 @@ public final class LocketPhotoProcessor {
         boolean left = POS_BOTTOM_LEFT.equals(position) || POS_TOP_LEFT.equals(position);
         boolean top = POS_TOP_LEFT.equals(position) || POS_TOP_RIGHT.equals(position);
 
-        // Keep bottom corners compact and tucked cleanly into the outer margin so Locket's
-        // centered floating caption pill ("Add a message") never overlaps the date digits.
+        // Keep date digits inside Locket's large squircle rounded-corner safe zone (~6.8% X / 5.6% Y
+        // clears the 16%-radius corner mask by >40px on 1220px cards) while staying compact enough
+        // that the centered floating caption pill ("Add a message") never overlaps bottom corners.
         float textSize = Math.max(
                 15f,
                 minDim * (top
-                        ? (minimalTypography ? 0.036f : 0.043f)
-                        : (minimalTypography ? 0.030f : 0.033f))
+                        ? (minimalTypography ? 0.034f : 0.040f)
+                        : (minimalTypography ? 0.028f : 0.031f))
         );
-        float marginX = minDim * (top ? 0.048f : 0.030f);
-        float marginY = minDim * (top ? 0.046f : 0.030f);
+        float marginX = minDim * 0.068f;
+        float marginY = minDim * 0.056f;
 
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
         paint.setTextSize(textSize);
         paint.setTextAlign(left ? Paint.Align.LEFT : Paint.Align.RIGHT);
-        paint.setLetterSpacing(top ? (minimalTypography ? 0.08f : 0.14f) : (minimalTypography ? 0.04f : 0.07f));
+        paint.setLetterSpacing(top ? (minimalTypography ? 0.07f : 0.12f) : (minimalTypography ? 0.03f : 0.05f));
 
         float x = left ? marginX : (width - marginX);
         float y = top ? (marginY + textSize) : (height - marginY);

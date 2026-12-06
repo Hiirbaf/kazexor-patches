@@ -81,6 +81,7 @@ final class LocketPhotoboothDialog extends Dialog {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private final List<Uri> pickedUris = new ArrayList<>();
+    private final List<File> stagedFiles = new ArrayList<>();
     private final List<TextView> layoutChipViews = new ArrayList<>();
     private final List<String> layoutChipValues = new ArrayList<>();
     private final List<TextView> themeChipViews = new ArrayList<>();
@@ -138,6 +139,17 @@ final class LocketPhotoboothDialog extends Dialog {
             previewBitmap.recycle();
             previewBitmap = null;
         }
+        clearStagedFiles();
+    }
+
+    private void clearStagedFiles() {
+        for (File f : stagedFiles) {
+            if (f != null && f.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }
+        stagedFiles.clear();
     }
 
     private void buildUi() {
@@ -367,11 +379,13 @@ final class LocketPhotoboothDialog extends Dialog {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("image/*");
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         LocketResultActivity.launch(hostActivity, intent, (resultCode, data) -> {
             if (resultCode != Activity.RESULT_OK || data == null) {
                 return;
             }
             pickedUris.clear();
+            clearStagedFiles();
             if (data.getClipData() != null) {
                 int count = Math.min(4, data.getClipData().getItemCount());
                 for (int i = 0; i < count; i++) {
@@ -381,6 +395,9 @@ final class LocketPhotoboothDialog extends Dialog {
             } else if (data.getData() != null) {
                 pickedUris.add(data.getData());
             }
+            // Immediately stage picked SAF URIs into app-private cache while LocketResultActivity's
+            // transient URI read grants are active so subsequent 1440px exports never lose read access.
+            stagePickedUrisSynchronously(pickedUris);
             statusLabel.setText(LocketI18n.tr(
                     "Đã chọn " + pickedUris.size() + " ảnh  •  Bố cục: " + selectedLayout,
                     "Selected " + pickedUris.size() + " photo(s)  •  Layout: " + selectedLayout
@@ -389,12 +406,49 @@ final class LocketPhotoboothDialog extends Dialog {
         });
     }
 
+    private void stagePickedUrisSynchronously(List<Uri> uris) {
+        if (uris.isEmpty()) {
+            return;
+        }
+        ContentResolver cr = hostActivity.getContentResolver();
+        File dir = new File(hostActivity.getCacheDir(), "zaxor_photobooth");
+        if (!dir.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+        }
+        byte[] buf = new byte[16 * 1024];
+        for (int i = 0; i < uris.size(); i++) {
+            Uri uri = uris.get(i);
+            try {
+                cr.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Throwable ignored) {
+            }
+            File dst = new File(dir, "slot_" + i + "_" + System.currentTimeMillis() + ".img");
+            try (InputStream in = cr.openInputStream(uri);
+                 OutputStream out = new FileOutputStream(dst)) {
+                if (in == null) {
+                    continue;
+                }
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                }
+                if (dst.length() > 0L) {
+                    stagedFiles.add(dst);
+                }
+            } catch (Throwable t) {
+                LocketPatchesLogger.warn("Photobooth", "Stage URI failed: " + t.getMessage());
+            }
+        }
+    }
+
     private void renderPreviewAsync() {
+        final List<File> filesCopy = new ArrayList<>(stagedFiles);
         final List<Uri> urisCopy = new ArrayList<>(pickedUris);
         final String layout = selectedLayout;
         final String frameTheme = selectedTheme;
         new Thread(() -> {
-            List<Bitmap> loaded = decodeUris(urisCopy, PREVIEW_SIZE_PX / 2);
+            List<Bitmap> loaded = decodeSources(filesCopy, urisCopy, PREVIEW_SIZE_PX / 2);
             try {
                 Bitmap rendered = renderCollageBitmap(loaded, PREVIEW_SIZE_PX, layout, frameTheme);
                 mainHandler.post(() -> {
@@ -411,7 +465,7 @@ final class LocketPhotoboothDialog extends Dialog {
     }
 
     private void exportCollageAsync() {
-        if (pickedUris.isEmpty()) {
+        if (pickedUris.isEmpty() && stagedFiles.isEmpty()) {
             Toast.makeText(
                     hostActivity,
                     LocketI18n.tr("Hãy chọn ít nhất 1–4 ảnh trước khi lưu!", "Pick 1–4 photos first!"),
@@ -420,34 +474,35 @@ final class LocketPhotoboothDialog extends Dialog {
             return;
         }
         exportButton.setEnabled(false);
+        final List<File> filesCopy = new ArrayList<>(stagedFiles);
         final List<Uri> urisCopy = new ArrayList<>(pickedUris);
         final String layout = selectedLayout;
         final String frameTheme = selectedTheme;
         new Thread(() -> {
-            List<Bitmap> loaded = decodeUris(urisCopy, EXPORT_SIZE_PX / 2);
+            List<Bitmap> loaded = decodeSources(filesCopy, urisCopy, EXPORT_SIZE_PX);
+            List<Bitmap> graded = new ArrayList<>(loaded.size());
             Bitmap rendered = null;
             try {
-                rendered = renderCollageBitmap(loaded, EXPORT_SIZE_PX, layout, frameTheme);
-                Bitmap finalBmp = applyActiveFilter
-                        ? LocketPhotoProcessor.applyExternalEffectsIfEnabled(rendered)
-                        : rendered;
-                try {
-                    boolean ok = saveCollageToGallery(finalBmp);
-                    mainHandler.post(() -> {
-                        exportButton.setEnabled(true);
-                        Toast.makeText(
-                                hostActivity,
-                                ok
-                                        ? LocketI18n.tr("Đã lưu ảnh Photobooth vào DCIM/Locket! Mở Thư viện Locket để đăng ngay.", "Saved Photobooth collage to DCIM/Locket! Ready in Locket Gallery.")
-                                        : LocketI18n.tr("Không thể lưu ảnh ghép.", "Failed to save collage."),
-                                Toast.LENGTH_LONG
-                        ).show();
-                    });
-                } finally {
-                    if (finalBmp != rendered && finalBmp != null && !finalBmp.isRecycled()) {
-                        finalBmp.recycle();
-                    }
+                // Apply optional camera filter/Pro-Mist ONLY to the individual photos inside each
+                // collage slot so the archival Polaroid frame & footer stay crisp and un-tinted.
+                for (Bitmap src : loaded) {
+                    Bitmap proc = applyActiveFilter
+                            ? LocketPhotoProcessor.applyExternalEffectsIfEnabled(src)
+                            : src;
+                    graded.add(proc != null ? proc : src);
                 }
+                rendered = renderCollageBitmap(graded, EXPORT_SIZE_PX, layout, frameTheme);
+                boolean ok = saveCollageToGallery(rendered);
+                mainHandler.post(() -> {
+                    exportButton.setEnabled(true);
+                    Toast.makeText(
+                            hostActivity,
+                            ok
+                                    ? LocketI18n.tr("Đã lưu ảnh Photobooth vào DCIM/Locket! Mở Thư viện Locket để đăng ngay.", "Saved Photobooth collage to DCIM/Locket! Ready in Locket Gallery.")
+                                    : LocketI18n.tr("Không thể lưu ảnh ghép.", "Failed to save collage."),
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
             } catch (Throwable t) {
                 LocketPatchesLogger.warn("Photobooth", "Export failed: " + t.getMessage());
                 mainHandler.post(() -> exportButton.setEnabled(true));
@@ -455,9 +510,49 @@ final class LocketPhotoboothDialog extends Dialog {
                 if (rendered != null && !rendered.isRecycled()) {
                     rendered.recycle();
                 }
+                for (int i = 0; i < graded.size(); i++) {
+                    Bitmap g = graded.get(i);
+                    Bitmap orig = i < loaded.size() ? loaded.get(i) : null;
+                    if (g != null && g != orig && !g.isRecycled()) {
+                        g.recycle();
+                    }
+                }
                 recycleAll(loaded);
             }
         }, "LocketPhotoboothExport").start();
+    }
+
+    private List<Bitmap> decodeSources(List<File> files, List<Uri> fallbackUris, int maxSide) {
+        if (files != null && !files.isEmpty()) {
+            List<Bitmap> list = new ArrayList<>(files.size());
+            for (File f : files) {
+                if (f == null || !f.isFile()) {
+                    continue;
+                }
+                try {
+                    BitmapFactory.Options bounds = new BitmapFactory.Options();
+                    bounds.inJustDecodeBounds = true;
+                    BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
+                    int sample = 1;
+                    int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
+                    while (maxDim / (sample * 2) >= maxSide) {
+                        sample *= 2;
+                    }
+                    BitmapFactory.Options opts = new BitmapFactory.Options();
+                    opts.inSampleSize = sample;
+                    opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                    Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+                    if (b != null) {
+                        list.add(b);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            if (!list.isEmpty()) {
+                return list;
+            }
+        }
+        return decodeUris(fallbackUris, maxSide);
     }
 
     private List<Bitmap> decodeUris(List<Uri> uris, int maxSide) {

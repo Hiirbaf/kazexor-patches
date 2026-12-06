@@ -152,8 +152,8 @@ final class LocketOverlaySpooferDialog extends Dialog {
 
         TextView locHint = new TextView(hostActivity);
         locHint.setText(LocketI18n.tr(
-                "Khi bật giả lập Vị trí, địa điểm tùy chỉnh của bạn sẽ xuất hiện ngay dòng đầu tiên khi tìm vị trí trong Locket.",
-                "When Location Spoof is ON, your custom place appears right at the top of Locket's Location search results."
+                "Khi bật giả lập Vị trí, địa điểm tùy chỉnh sẽ hiện ngay trên thẻ Vị trí và đứng đầu kết quả tìm kiếm.",
+                "When Location Spoof is ON, your custom place appears directly on the Location overlay pill and at the top of Location search."
         ));
         locHint.setTextColor(LocketTheme.COLOR_WHITE_60);
         locHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);

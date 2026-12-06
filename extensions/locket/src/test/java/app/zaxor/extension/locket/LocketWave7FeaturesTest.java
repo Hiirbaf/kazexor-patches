@@ -204,4 +204,81 @@ public class LocketWave7FeaturesTest {
         // Null-safe no-op on setPlayer callback.
         LocketVideoHelper.onPlayerViewSetPlayer(null, null);
     }
+
+    @SuppressWarnings("unused")
+    public static final class FakeMeteringPoint {
+        private final double rx, ry, nx, ny;
+
+        FakeMeteringPoint(double rx, double ry, double nx, double ny) {
+            this.rx = rx;
+            this.ry = ry;
+            this.nx = nx;
+            this.ny = ny;
+        }
+
+        public double getRelativeX() { return rx; }
+        public double getRelativeY() { return ry; }
+        public double getNormalizedX() { return nx; }
+        public double getNormalizedY() { return ny; }
+    }
+
+    @SuppressWarnings("unused")
+    public static final class FakeReverseGeocodeResponse {
+        String name = "Real Street";
+        String city = "Ho Chi Minh";
+        String district = "Thu Duc";
+        String subregion = "HCMC";
+        String region = "HCMC";
+        String country = "Vietnam";
+        String street = "123 Real St";
+        String streetNumber = "123";
+        String postalCode = "700000";
+        String formattedAddress = "123 Real St, HCMC";
+
+        public void setName(String v) { name = v; }
+        public void setCity(String v) { city = v; }
+        public void setDistrict(String v) { district = v; }
+        public void setSubregion(String v) { subregion = v; }
+        public void setRegion(String v) { region = v; }
+        public void setCountry(String v) { country = v; }
+        public void setStreet(String v) { street = v; }
+        public void setStreetNumber(String v) { streetNumber = v; }
+        public void setPostalCode(String v) { postalCode = v; }
+        public void setFormattedAddress(String v) { formattedAddress = v; }
+    }
+
+    @Test
+    public void focusReticlePrefersViewRelativeCoordinatesOverSensorNormalized() {
+        // PreviewView local pixels (> 1.0) are preserved un-clamped with isPixels flag = 1.0
+        FakeMeteringPoint pxPt = new FakeMeteringPoint(420.0d, 469.0d, 0.38d, 0.65d);
+        float[] pxOut = LocketCameraProController.extractFocusCoordinates(pxPt);
+        assertNotNull(pxOut);
+        assertEquals(420.0f, pxOut[0], 1e-4f);
+        assertEquals(469.0f, pxOut[1], 1e-4f);
+        assertEquals(1.0f, pxOut[2], 1e-4f);
+
+        // Normalized [0..1] relative coords keep isPixels flag = 0.0
+        FakeMeteringPoint normPt = new FakeMeteringPoint(0.50d, 0.46d, 0.46d, 0.50d);
+        float[] normOut = LocketCameraProController.extractFocusCoordinates(normPt);
+        assertNotNull(normOut);
+        assertEquals(0.50f, normOut[0], 1e-5f);
+        assertEquals(0.46f, normOut[1], 1e-5f);
+        assertEquals(0.0f, normOut[2], 1e-5f);
+    }
+
+    @Test
+    public void reverseGeocodeSpooferRewritesAllAddressFieldsAndClearsRealStreet() {
+        FakeReverseGeocodeResponse resp = new FakeReverseGeocodeResponse();
+        assertTrue(LocketOverlayFallback.applySpoofedReverseGeocodeFields(resp, "Đà Lạt", "Lâm Đồng, Việt Nam"));
+        assertEquals("Đà Lạt", resp.name);
+        assertEquals("Đà Lạt", resp.city);
+        assertEquals("Đà Lạt", resp.district);
+        assertEquals("Đà Lạt", resp.subregion);
+        assertEquals("Lâm Đồng", resp.region);
+        assertEquals("Việt Nam", resp.country);
+        assertNull(resp.street);
+        assertNull(resp.streetNumber);
+        assertNull(resp.postalCode);
+        assertEquals("Đà Lạt, Lâm Đồng, Việt Nam", resp.formattedAddress);
+    }
 }

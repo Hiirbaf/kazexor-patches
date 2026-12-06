@@ -129,9 +129,10 @@ public final class LocketGridDrawable extends Drawable {
     private static volatile long filterHudUntilMs;
     private static final long FILTER_HUD_DURATION_MS = 1600L;
 
-    // Animated golden Tap-to-Focus reticle state (normalized 0..1 coords + monotonic uptime).
+    // Animated golden Tap-to-Focus reticle state (PreviewView px or normalized 0..1 + monotonic uptime).
     private static volatile float focusNormX = -1f;
     private static volatile float focusNormY = -1f;
+    private static volatile boolean focusIsPixels;
     private static volatile long focusStartMs;
     private static final long FOCUS_RETICLE_DURATION_MS = 1200L;
 
@@ -617,8 +618,14 @@ public final class LocketGridDrawable extends Drawable {
 
     /** Triggers the animated golden Tap-to-Focus reticle across all attached camera viewfinders. */
     public static void showFocusReticle(float normX, float normY) {
-        focusNormX = normX;
-        focusNormY = normY;
+        showFocusReticle(normX, normY, false);
+    }
+
+    /** Triggers the animated golden Tap-to-Focus reticle using either PreviewView pixels or normalized 0..1 coords. */
+    public static void showFocusReticle(float x, float y, boolean isPixels) {
+        focusNormX = x;
+        focusNormY = y;
+        focusIsPixels = isPixels;
         focusStartMs = SystemClock.uptimeMillis();
         refreshAll();
     }
@@ -1751,8 +1758,14 @@ public final class LocketGridDrawable extends Drawable {
         // Snappy iOS spring-in scale (1.28x -> 1.0x in first 160ms) + smooth fade-out after 650ms.
         float scale = elapsedMs < 160L ? (1.28f - 0.28f * (elapsedMs / 160f)) : 1.0f;
         float alpha = elapsedMs < 750L ? 1.0f : Math.max(0f, 1.0f - ((elapsedMs - 750f) / 450f));
-        float cx = focusNormX * width;
-        float cy = focusNormY * height;
+        // VisionCamera's createMeteringPoint stores React Native DP coordinates in getRelativeX/Y;
+        // convert DP -> PreviewView pixels via `density` so the golden reticle aligns dead-center.
+        float cx = focusIsPixels
+                ? Math.max(0f, Math.min(width, focusNormX * density))
+                : (focusNormX * width);
+        float cy = focusIsPixels
+                ? Math.max(0f, Math.min(height, focusNormY * density))
+                : (focusNormY * height);
         float half = 34f * density * scale;
         float tick = 6f * density;
 

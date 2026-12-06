@@ -3,6 +3,9 @@
 
 package app.zaxor.patches.locket.camera
 
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
@@ -15,6 +18,16 @@ import app.zaxor.patches.locket.shared.PatchFeatureId
 import app.zaxor.patches.locket.shared.PatchOptionId
 import app.zaxor.patches.locket.shared.applyPatchDefaultInMainApplication
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
+import com.android.tools.smali.dexlib2.Opcode
+
+private const val OVERLAY_FALLBACK_CLASS = "Lapp/zaxor/extension/locket/LocketOverlayFallback;"
+
+private val reverseGeocodeResponseCtorFingerprint = Fingerprint(
+    definingClass = "Lexpo/modules/location/records/ReverseGeocodeResponse;",
+    name = "<init>",
+    parameters = listOf("Landroid/location/Address;"),
+    returnType = "V",
+)
 
 private val ALLOWED_WEATHER_CONDITIONS = setOf(
     "Clear",
@@ -107,5 +120,21 @@ val weatherLocationSpooferPatch = patch(
         applyPatchDefaultInMainApplication(PatchOptionId.SPOOF_WEATHER_CONDITION, resolvedCond)
         applyPatchDefaultInMainApplication(PatchOptionId.SPOOF_WEATHER_DAYLIGHT, (spoofWeatherDaylight ?: true).toString())
         applyPatchDefaultInMainApplication(PatchOptionId.SPOOF_LOCATION_ENABLED, (spoofLocationEnabled ?: false).toString())
+
+        // Rewrite Expo's ReverseGeocodeResponse right before constructor return so swiping onto
+        // the Location overlay pill displays the spoofed place immediately without manual search.
+        val rgMethod = reverseGeocodeResponseCtorFingerprint.method
+        val retIndices = rgMethod.instructions
+            .withIndex()
+            .filter { it.value.opcode == Opcode.RETURN_VOID }
+            .map { it.index }
+            .reversed()
+        require(retIndices.isNotEmpty()) { "ReverseGeocodeResponse.<init>(Address) missing return-void" }
+        for (retIdx in retIndices) {
+            rgMethod.addInstructions(
+                retIdx,
+                "invoke-static/range {p0 .. p0}, $OVERLAY_FALLBACK_CLASS->onReverseGeocodeResponseCreated(Ljava/lang/Object;)V",
+            )
+        }
     }
 }

@@ -258,8 +258,8 @@ final class LocketAppIconDialog extends Dialog {
                 Toast.makeText(
                         hostActivity,
                         LocketI18n.tr(
-                                "Đã đổi biểu tượng thành " + item.displayLabel + " (launcher sẽ tự cập nhật sau 1–3 giây)",
-                                "Switched icon to " + item.displayLabel + " (launcher refreshes in 1–3s)"
+                                "Đã đổi biểu tượng: " + item.displayLabel + " (chờ 1–3s)",
+                                "Icon set: " + item.displayLabel + " (1–3s)"
                         ),
                         Toast.LENGTH_SHORT
                 ).show();

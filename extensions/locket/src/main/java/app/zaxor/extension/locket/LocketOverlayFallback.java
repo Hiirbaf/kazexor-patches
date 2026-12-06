@@ -75,6 +75,17 @@ public final class LocketOverlayFallback {
     private static Method mPushMap;
     private static Method mResolve;
     private static Method mReject;
+    private static volatile boolean reverseGeocodeReflectionFailed;
+    private static volatile Method mRgSetName;
+    private static volatile Method mRgSetCity;
+    private static volatile Method mRgSetDistrict;
+    private static volatile Method mRgSetSubregion;
+    private static volatile Method mRgSetRegion;
+    private static volatile Method mRgSetCountry;
+    private static volatile Method mRgSetStreet;
+    private static volatile Method mRgSetStreetNumber;
+    private static volatile Method mRgSetPostalCode;
+    private static volatile Method mRgSetFormattedAddress;
 
     private LocketOverlayFallback() {
     }
@@ -157,13 +168,16 @@ public final class LocketOverlayFallback {
         }
 
         final String requestType = asString(payload.get("request_type"));
+        LocketPatchesLogger.debug("OverlayFallback", "Callable intercepted: type=" + requestType);
         if ("weather".equals(requestType)) {
             final Double lat = extractNestedDouble(payload, "user_location", "latitude");
             final Double lon = extractNestedDouble(payload, "user_location", "longitude");
-            if (lat == null || lon == null) {
+            if ((lat == null || lon == null) && !isWeatherSpoofActive()) {
                 return false;
             }
-            EXECUTOR.execute(() -> handleWeatherRequest(lat, lon, promiseObj));
+            final double effLat = lat != null ? lat : 0.0d;
+            final double effLon = lon != null ? lon : 0.0d;
+            EXECUTOR.execute(() -> handleWeatherRequest(effLat, effLon, promiseObj));
             return true;
         }
         if ("search_locations".equals(requestType)) {
@@ -193,6 +207,84 @@ public final class LocketOverlayFallback {
             return false;
         }
         return FUNCTION_NAME.equals(nameOrUrl) || nameOrUrl.endsWith("/" + FUNCTION_NAME);
+    }
+
+    /**
+     * Hooked right before {@code return-void} in {@code expo.modules.location.records.ReverseGeocodeResponse.<init>(Address)}.
+     * When Location Spoofing is enabled, rewrites the geocoded address fields in-place so Locket's
+     * live Location pill displays the custom spoofed place immediately without requiring a manual search.
+     */
+    public static void onReverseGeocodeResponseCreated(Object responseObj) {
+        if (responseObj == null || LocketPatchesSettings.isPaused() || !isLocationSpoofActive()) {
+            return;
+        }
+        String spoofName = LocketPatchesSettings.getExtraString(LocketOverlaySpooferDialog.PREF_SPOOF_LOC_NAME, "").trim();
+        if (spoofName.isEmpty()) {
+            return;
+        }
+        String spoofSub = LocketPatchesSettings.getExtraString(LocketOverlaySpooferDialog.PREF_SPOOF_LOC_SUBTITLE, "").trim();
+        applySpoofedReverseGeocodeFields(responseObj, spoofName, spoofSub);
+    }
+
+    static boolean applySpoofedReverseGeocodeFields(Object responseObj, String spoofName, String spoofSub) {
+        if (responseObj == null || spoofName == null || spoofName.trim().isEmpty()) {
+            return false;
+        }
+        String cleanName = spoofName.trim();
+        String cleanSub = spoofSub == null ? "" : spoofSub.trim();
+        String regionVal = null;
+        String countryVal = null;
+        if (!cleanSub.isEmpty()) {
+            int comma = cleanSub.indexOf(',');
+            if (comma > 0) {
+                regionVal = cleanSub.substring(0, comma).trim();
+                String tail = cleanSub.substring(comma + 1).trim();
+                if (!tail.isEmpty()) {
+                    countryVal = tail;
+                }
+            } else {
+                regionVal = cleanSub;
+            }
+        }
+        String formatted = cleanSub.isEmpty() ? cleanName : (cleanName + ", " + cleanSub);
+        try {
+            Class<?> cls = responseObj.getClass();
+            Method setName = mRgSetName;
+            if (setName == null || setName.getDeclaringClass() != cls) {
+                if (reverseGeocodeReflectionFailed && mRgSetName == null) {
+                    return false;
+                }
+                setName = cls.getMethod("setName", String.class);
+                mRgSetCity = cls.getMethod("setCity", String.class);
+                mRgSetDistrict = cls.getMethod("setDistrict", String.class);
+                mRgSetSubregion = cls.getMethod("setSubregion", String.class);
+                mRgSetRegion = cls.getMethod("setRegion", String.class);
+                mRgSetCountry = cls.getMethod("setCountry", String.class);
+                mRgSetStreet = cls.getMethod("setStreet", String.class);
+                mRgSetStreetNumber = cls.getMethod("setStreetNumber", String.class);
+                mRgSetPostalCode = cls.getMethod("setPostalCode", String.class);
+                mRgSetFormattedAddress = cls.getMethod("setFormattedAddress", String.class);
+                mRgSetName = setName;
+            }
+            setName.invoke(responseObj, cleanName);
+            mRgSetCity.invoke(responseObj, cleanName);
+            mRgSetDistrict.invoke(responseObj, cleanName);
+            // Keep subregion equal to cleanName (e.g. "Đà Lạt") so Locket's primary Location chip
+            // (`subregion, region`) renders "Đà Lạt, Lâm Đồng" instead of duplicating the province.
+            mRgSetSubregion.invoke(responseObj, cleanName);
+            mRgSetRegion.invoke(responseObj, regionVal);
+            mRgSetCountry.invoke(responseObj, countryVal);
+            mRgSetStreet.invoke(responseObj, new Object[]{null});
+            mRgSetStreetNumber.invoke(responseObj, new Object[]{null});
+            mRgSetPostalCode.invoke(responseObj, new Object[]{null});
+            mRgSetFormattedAddress.invoke(responseObj, formatted);
+            LocketPatchesLogger.info("OverlayFallback", "Spoofed reverseGeocode -> " + cleanName);
+            return true;
+        } catch (Throwable t) {
+            reverseGeocodeReflectionFailed = true;
+            LocketPatchesLogger.debug("OverlayFallback", "ReverseGeocode spoof skipped: " + t.getMessage());
+            return false;
+        }
     }
 
     // -------------------------------------------------------------------------
