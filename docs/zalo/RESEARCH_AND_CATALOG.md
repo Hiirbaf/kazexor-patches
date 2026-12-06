@@ -1,6 +1,6 @@
 # Zalo Patch Research & Feature Catalog (`com.zing.zalo` `26.12.01`)
 
-> Total Zalo patches in bundle: **65** (`64` applied in `zalo-261201-zaxor-device-v88.apk`, `1` patch-time opt-in `Change Photos picker package` intentionally disabled by default).
+> Total Zalo patches in bundle: **74** (`73` applied in `zalo-261201-zaxor-device-v90.apk`, `1` patch-time opt-in `Change Photos picker package` intentionally disabled by default).
 > Target APK: `com.zing.zalo` `26.12.01` (`arm64-v8a`), clone package `com.zing.zalo.clone`.
 
 ## 1. Ecosystem Research Inventory
@@ -32,3 +32,17 @@
 | **Hide sticker suggestions** | `hide-sticker-suggestions` | Default patch / OFF | Live (`hide_sticker_suggestions`) | Hooks `enable_suggest_sticker`, `useSuggestStickerV2`, and `useSuggestStickerOnFeed` gates to silence floating sticker suggestion popups while typing. |
 | **Hide video section in Timeline** | `hide-video-section-in-timeline` | Default patch / OFF | Live (`hide_feed_video_section`) | Hooks `feedVideoEnable` to hide injected video / Zalo Video cards in the Timeline feed. |
 | **Send photos in original quality** *(Upgraded)* | `send-photos-in-original-quality` | Default patch / ON | Live (`send_original_photos`) | Upgraded from hardcoded bytecode patch to runtime-toggleable feature (`Gửi ảnh chất lượng gốc`) in Zaxor Settings. |
+
+## 3. Batch 3 — Power-User, Privacy & Declutter Wave (`v90`, 9 New Patches)
+
+| Patch / Feature | Patch ID | Default | Runtime Toggle | Summary |
+|---|---|---|---|---|
+| **Notification burst cooldown** | `notification-burst-cooldown` | Default patch / OFF | Live picker (`notif_cooldown_sec`: `0/5/15/30/60s`) | Hooks `Lpzu;->f(I, Notification, myu)` to set `FLAG_ONLY_ALERT_ONCE` for rapid consecutive alerts from the same conversation inside a bounded synchronized LRU (128). Incoming calls (`CATEGORY_CALL`, `fullScreenIntent`, `CAT_CALL`) are never silenced. |
+| **Auto-hide keyboard on scroll** | `auto-hide-keyboard-on-scroll` | Default patch / OFF | Live (`auto_hide_keyboard`) | Hooks both `SwipeItemListView.onInterceptTouchEvent` and `onTouchEvent` to dismiss the IME smoothly on vertical drags (`|dy| >= max(16, touchSlop)` and `|dy| > |dx| * 1.5f`), preserving horizontal swipe-to-reply. |
+| **Hide preview in Recents** | `hide-preview-in-recents` | Default patch / OFF | Live (`hide_in_recents`) | Uses `Activity.setRecentsScreenshotEnabled(false)` (API 33+ via reflection for API 26 AnimalSniffer) without blocking in-app screenshots and without clobbering Zalo's own passcode/vault flags when OFF; API 26–32 pause veil skips multi-window/PiP and consumes touches. |
+| **Selectable partial text copy** | `selectable-partial-text-copy` | Default patch / OFF | Live (`partial_text_copy`) | Hooks inside `Lzq00;->c`'s single-option copy branch (`size() == 1`) after `RichTextClipboard.onMessageCopy` and `Lnog;->a0`, opening a height-capped selectable `TextView` dialog (with `EXTRA_IS_SENSITIVE` on both substring copy and Copy all, preserving multi-option choosers and skipping raw wire JSON). |
+| **Disable Timeline video autoplay** | `disable-timeline-video-autoplay` | Default patch / OFF | Live (`disable_video_autoplay`) | Hooks `Lrlr;->h0()I` (`SETTING_VIDEO_AUTO_PLAY_`) to return `0` (Never Autoplay) to save battery, RAM, and mobile data. |
+| **Disable animated sticker autoplay** | `disable-animated-sticker-autoplay` | Default patch / OFF | Live (`disable_autoplay_stickers`) | Hooks all 5 `Lu4p;->c/d/e/f/g()Z` gates (`BANNER`, `BUBBLE`, `STICKER_PANEL`, `STICKER_REPLY`, `STICKER_POPUP`) to stop animated stickers and full-screen sticker popups. |
+| **Hide Stories bar** | `hide-stories-bar` | Default patch / OFF | Live (`hide_stories`) | Hooks `Lycp;->d()Z` (`ENABLE_STORY`) to hide the Stories bar and story rings across Timeline, Contacts, and Profiles. |
+| **Hide Birthday hub** | `hide-birthday-hub` | Default patch / OFF | Live (`hide_birthday_hub`) | Hooks `Lx02;->c()Z` (`features@contacttab@enable_birthday_hub`, gating all Contacts birthday red dots) and `Ligl;->h()Z` (`LAST_TIME_SHOW_NOTI_NEW_BIRTHDAY_TODAY_`) to hide Birthday Hub and daily birthday reminders. |
+| **Hide chat tooltips** | `hide-chat-tooltips` | Default patch / OFF | Live (`hide_chat_tooltips`) | Hooks `ChatView;->g8(String, xfk)Z` (`tip.csc.sticker.trending`, `tip.zcloud.file.status`, `tip.community.auto_upgrade`) and `Lx8s;->C2/E2/i2()Z` (HD photo nag, remove-friend suggestion, missed-call popup). |

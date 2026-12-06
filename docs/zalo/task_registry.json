@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06T07:14:00+07:00",
+  "updated_at": "2026-12-06T12:17:00+07:00",
   "application": {
     "name": "Zalo",
     "package_name": "com.zing.zalo",
@@ -8,14 +8,14 @@
     "target_version": "26.12.01",
     "target_abi": "arm64-v8a",
     "input_apks_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
-    "final_apk_version_tag": "v88",
-    "final_apk_sha256": "7F6EB777A4DA8243CE3BA9A291D7B39E37B9F39F209DD3DE9B6CE91E354A358A",
-    "final_apk_size_bytes": 127277529,
+    "final_apk_version_tag": "v90",
+    "final_apk_sha256": "945EB9A306CE512C4756408B7E8669DB706E16B17C08887413BA560CF18E1105",
+    "final_apk_size_bytes": 127310297,
     "signer_cert_sha256": "056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c",
-    "total_patches_in_bundle": 65,
-    "applied_patches_in_final_apk": 64,
-    "junit_suites": 43,
-    "junit_tests_passed": 245,
+    "total_patches_in_bundle": 74,
+    "applied_patches_in_final_apk": 73,
+    "junit_suites": 46,
+    "junit_tests_passed": 253,
     "animalsniffer_api_26": "PASS"
   },
   "shared_device_coordinator": {
@@ -27,8 +27,8 @@
     "lock_released": true
   },
   "independent_reviews": {
-    "code_reviewer": "PASS_AFTER_REMEDIATION (4 HIGH, 4 MEDIUM, 2 LOW all fixed in v88)",
-    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; non-root & no-paywall gates PASS)"
+    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90)",
+    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; Batch 3 security checks verified in v90)"
   },
   "non_root_compatibility": {
     "static_root_api_matches": 0,
@@ -185,6 +185,109 @@
         "scripts/test_device_coordinator.py"
       ],
       "evidence": "8/8 self-tests passed (mutex concurrency, FIFO ordering, duplicate-job dedup + token redaction, re-acquire hijack prevention, stale-token rejection, dead-PID recovery, dead-queued-head eviction, cancel, serial collision isolation). Live-proven coordinating concurrent agents on physical Android 15 device and cleanly released."
+    },
+    {
+      "id": "ZALO-B3-001",
+      "title": "Notification burst cooldown (per-conversation FLAG_ONLY_ALERT_ONCE)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/NotificationCooldownPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/messages/NotificationCooldown.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/messages/NotificationCooldownTest.java"
+      ],
+      "evidence": "Live single-choice picker (0/5/15/30/60s) verified in Cài đặt Zalo X0R (15->0 persisted), call-exclusion defense-in-depth (CATEGORY_CALL + fullScreenIntent + CAT_CALL), JUnit LRU tests pass."
+    },
+    {
+      "id": "ZALO-B3-002",
+      "title": "Auto-hide keyboard on chat scroll",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/AutoHideKeyboardPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatOptions.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/chat/ChatOptionsTest.java"
+      ],
+      "evidence": "Dual hook on SwipeItemListView.onInterceptTouchEvent + onTouchEvent with vertical dominance (|dy| > |dx| * 1.5f). Live verified on v90 with slow 600ms 120px drag: mInputShown True -> False."
+    },
+    {
+      "id": "ZALO-B3-003",
+      "title": "Hide preview in Recents without blocking in-app screenshots",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideInRecentsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/ui/RecentsPrivacy.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/ui/RecentsPrivacyTest.java"
+      ],
+      "evidence": "API 33+ setRecentsScreenshotEnabled via reflection (preserves Zalo's own passcode/vault flag when OFF) + API 26-32 pause veil (skips multi-window/PiP). Live verified on v90: hide-preview-in-recents/Hook + RecentsPrivacy installed nativeApi=true."
+    },
+    {
+      "id": "ZALO-B3-004",
+      "title": "Selectable partial text copy dialog (OTP / account numbers / lines)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/CopyMessagePartPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/PartialTextCopy.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/chat/PartialTextCopyTest.java"
+      ],
+      "evidence": "Hooks inside Lzq00.c single-option branch (size()==1) after RichTextClipboard.onMessageCopy & Lnog.a0 with register-safe move-object/from16 & invoke-virtual/range; EXTRA_IS_SENSITIVE on substring copy + Copy all; wire-JSON filter; ScrollView maxHeight onMeasure. Strict 73/73 patch + ART verify=Success + UI row verified."
+    },
+    {
+      "id": "ZALO-B3-005",
+      "title": "Disable Timeline video autoplay",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/DisableVideoAutoplayPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lrlr.h0()I (SETTING_VIDEO_AUTO_PLAY_) -> 0 (Never). Hook fired live on Timeline visit; UI row verified."
+    },
+    {
+      "id": "ZALO-B3-006",
+      "title": "Disable animated sticker autoplay & full-screen sticker popups",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/DisableAutoPlayStickersPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks all 5 Lu4p.c/d/e/f/g()Z gates. Hook fired live in chat; UI row verified."
+    },
+    {
+      "id": "ZALO-B3-007",
+      "title": "Hide Stories bar & story rings",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideStoriesBarPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lycp.d()Z (ENABLE_STORY). Hook fired live; UI row verified."
+    },
+    {
+      "id": "ZALO-B3-008",
+      "title": "Hide Birthday hub, red dots, and daily birthday reminders",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideBirthdayHubPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lx02.c()Z (features@contacttab@enable_birthday_hub) and Ligl.h()Z (LAST_TIME_SHOW_NOTI_NEW_BIRTHDAY_TODAY_). Hook fired live; UI row verified."
+    },
+    {
+      "id": "ZALO-B3-009",
+      "title": "Hide chat promotional tooltips & suggestion popups",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideChatTooltipsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks ChatView.g8(String, xfk)Z + Lx8s.C2/E2/i2()Z with exact instance+wide paramSlots guard. Hook fired live; UI row verified."
     }
   ]
 }
