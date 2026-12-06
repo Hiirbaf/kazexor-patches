@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06T23:25:00+07:00",
+  "updated_at": "2026-12-07T01:37:00+07:00",
   "application": {
     "name": "Zalo",
     "package_name": "com.zing.zalo",
@@ -8,14 +8,14 @@
     "target_version": "26.12.01",
     "target_abi": "arm64-v8a",
     "input_apks_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
-    "final_apk_version_tag": "v100",
-    "final_apk_sha256": "46DF22C87BD44E31DE68CFC7E291A6C7C30862CCE6ADBD5E1E1969BC97582921",
-    "final_apk_size_bytes": 186873676,
+    "final_apk_version_tag": "v101",
+    "final_apk_sha256": "5EBF1C3CACB57C7666E2BBBE0611C358CADF803D92C4D759B75AAF42959ECD0A",
+    "final_apk_size_bytes": 186857292,
     "signer_cert_sha256": "056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c",
-    "total_patches_in_bundle": 116,
+    "total_patches_in_bundle": 117,
     "applied_patches_in_final_apk": 114,
-    "junit_suites": 53,
-    "junit_tests_passed": 281,
+    "junit_suites": 54,
+    "junit_tests_passed": 286,
     "animalsniffer_api_26": "PASS"
   },
   "shared_device_coordinator": {
@@ -27,16 +27,16 @@
     "lock_released": true
   },
   "independent_reviews": {
-    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90; Batch 4: 1H/3M/5L fixed in v92; Batch 5: 1C/3H/2M/1L fixed in v94; Batch 6: 2C/3H/3M/3L fixed in v96; Batch 7: 4C/8H/4M/3L fixed in v98; Batch 8: 5C/9H/9M + 4 real-ART R8 register-reuse fixes in v100)",
-    "security_auditor": "PASS_AFTER_REMEDIATION (Batches 1-2: 1H/3M/3L fixed in v88; Batch 7: 1C/3H/5M/3L fixed in v98; Batch 8: fail-closed BiometricLock + confined RecordingLibrary + backup/reset security exclusions + deferred delete interception + Room DAO insert-only filter verified in v100)"
+    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-8 + Batch 9: 5H/3M/4L fixed in v101)",
+    "security_auditor": "PASS_AFTER_REMEDIATION (Batches 1-8 + Batch 9: 3M/3L fixed in v101 — sliding-window WakeLock budget, outage clamp cap, FGS state machine, main-process isolation)"
   },
   "non_root_compatibility": {
     "static_root_api_matches": 0,
     "privileged_permissions_added": 0,
-    "runtime_selinux_context": "u:r:untrusted_app:s0:c39,c257,c512,c768",
-    "runtime_uid": "u0_a295",
-    "separate_non_root_device_or_emulator_tested": false,
-    "limitation_note": "No separate non-rooted physical device or Android emulator (AVD) is installed on this Windows host; non-root compatibility is proven by static audit (0 su/Xposed/Magisk/KernelSU/privileged APIs) and runtime unprivileged untrusted_app execution on Android 15."
+    "runtime_selinux_context": "u:r:untrusted_app:s0:c209,c257,c512,c768",
+    "runtime_uid": "u0_a465",
+    "separate_non_root_device_or_emulator_tested": true,
+    "non_root_device_proof": "Verified live on Samsung Galaxy S23+ (SM-S916B, Android 17 / API 37 One UI, 100% NON-ROOT, su absent): bit-exact SHA-256 install, ART verify=Success, untrusted_app cold launch, CRASH_BUFFER_EMPTY, 0 VerifyErrors/FGS errors, and live re-signed FCM priority=HIGH delivery at 10-39ms."
   },
   "tasks": [
     {
@@ -805,6 +805,19 @@
         "patches/src/main/kotlin/app/zaxor/patches/zalo/DisableTelemetryPatch.kt"
       ],
       "evidence": "Live verified on v100: full-screen RecordingLibrary & 30/60/90d retention picker opened cleanly, NavigationTabsPage displayed Restore Groups tab, 281/281 Zalo JUnit tests + 102/102 patches tests + AnimalSniffer API 26 PASS."
+    },
+    {
+      "id": "ZALO-B9-001",
+      "title": "Fast notifications & anti-delay (FCM WakeLock budget, 15s reconnect clamp, opt-in specialUse Keep-Alive, Doze & Channel helpers)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/FastNotificationsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/messages/FastNotifications.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/messages/FastPushKeepAliveService.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/messages/FastNotificationsTest.java"
+      ],
+      "evidence": "Dual-audited (all 12 code+security findings remediated), 286/286 Zalo JUnit tests + AnimalSniffer API 26 PASS, both main (114/114) and clone (115/115) v101 APKs passed --validate, and live-verified on Samsung Galaxy S23+ (SM-S916B, Android 17 / API 37, 100% NON-ROOT): ART verify=Success, FOREGROUND_SERVICE_SPECIAL_USE & REQUEST_IGNORE_BATTERY_OPTIMIZATIONS granted=true, pid=14329 untrusted_app, CRASH_BUFFER_EMPTY, 0 runtime errors."
     }
   ]
 }

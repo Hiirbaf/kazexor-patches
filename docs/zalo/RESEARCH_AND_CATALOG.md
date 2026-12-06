@@ -1,6 +1,6 @@
 # Zalo Patch Research & Feature Catalog (`com.zing.zalo` `26.12.01`)
 
-> Total Zalo patches in bundle: **116** (`114` applied in `zalo-261201-zaxor-device-v100.apk`, `2` patch-time opt-ins `Change Photos picker package` and `Change app name` intentionally disabled by default).
+> Total Zalo patches in bundle: **117** (`114` applied in `zalo-261201-zaxor-main-v101.apk`, `115` applied in `zalo-261201-zaxor-clone-v101.apk`; `2` patch-time opt-ins `Change Photos picker package` and `Change app name` intentionally disabled by default).
 > Target APK: `com.zing.zalo` `26.12.01` (`arm64-v8a`), clone package `com.zing.zalo.clone`.
 
 ## 1. Ecosystem Research Inventory
@@ -131,3 +131,9 @@
 | **In-App Camera & Clipboard Paste Original Photo** *(Upgrade)* | `send-photos-in-original-quality` | Default patch / ON | Live (`send_original_photos`) | Extended `SendPhotoAsFilePatch` to force HD+Original on in-app Camera chat sends (`Lh8o.L`, `source=="chat_send"`) and Clipboard image pastes (`Lnr4.v`, `src==50`). |
 | **Restore Dedicated Groups Tab** *(Upgrade)* | `customize-navigation-tabs` | Default patch / OFF | Live (`restore_group_tab` inside `NavigationTabsPage`) | Replaces `ENABLE_GROUP_TAB` `iput-boolean` in-place (preserving `goto` branch labels) via `NavigationTabs.overrideGroupTab(Z)Z`. |
 | **Zeroed Ad ID & Room Analytics DAO Blocker** *(Upgrade)* | `disable-telemetry-and-ad-id` | Default patch / Always on | Patch-time | Zeroes `AdvertisingIdClient.getAdvertisingIdInfo`/`getInfo` (`00000000-0000-0000-0000-000000000000`, `LAT=true`) + `getIsAdIdFakeForDebugLogging -> true`, and structurally neutralizes `AnalyticsRoomDatabase_Impl` `@Insert` DAO transactions (`(Object)J`, excluding `androidx`, merged switch methods, and `@Delete`/`@Update` cleanup methods). |
+
+## 9. Batch 9 — Fast Notifications & Android 17 Non-Root Push Hardening (`v101`, 1 New Patch = 117 Total)
+
+| Patch / Feature | Patch ID | Default | Runtime Toggle | Summary |
+|---|---|---|---|---|
+| **Fast notifications** | `fast-notifications` | Default patch / OFF | Live master (`fast_notifications_enabled`) + child (`fast_notifications_keep_alive`) + 1-tap Doze & Channel tools | Rate-budgeted 8s non-refcounted `PARTIAL_WAKE_LOCK` (max 6/60s sliding window) at `ZaloFirebaseMessagingService.onMessageReceived`, 15s max online chat-socket reconnect clamp at `Lano.S0(Context, I)` (capped at 5 consecutive clamps before yielding to native backoff during outages), safe already-initialized static `Lano.G` socket reconnect kick (zero premature singleton init), opt-in silent `specialUse` `START_NOT_STICKY` `FastPushKeepAliveService` (atomic state machine, monochrome `ic_stat_notify_zalo` icon, main-process foreground-only start, instant Wi-Fi/4G `NetworkCallback` kick), plus 1-tap Doze exemption (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) and live Messages channel inspector (`OnWindowFocusChangeListener` auto-refresh). |

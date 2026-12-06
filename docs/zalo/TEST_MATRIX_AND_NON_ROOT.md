@@ -1,20 +1,20 @@
-# Zalo v100 Acceptance Test Matrix, Bug Fixes & Non-Root Compatibility Report
+# Zalo v101 Acceptance Test Matrix, Bug Fixes & Non-Root Compatibility Report
 
 ## 1. Exact Final Artifact Integrity
 
 | Field | Verified Value |
 |---|---|
 | Target App | Zalo `com.zing.zalo` v`26.12.01` (`arm64-v8a`) |
-| Installed Clone Package | `com.zing.zalo.clone` (app name: `Zalo X0R`) |
+| Main & Clone Packages | Main `com.zing.zalo` (`114/114` applied) & Clone `com.zing.zalo.clone` (`Zalo X0R`, `115/115` applied) |
 | Input `.apks` SHA-256 | `108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5` |
-| Final Signed APK | `zalo-261201-zaxor-device-v100.apk` (`186,873,676` bytes / `178.22 MB`) |
-| Final APK SHA-256 | `46DF22C87BD44E31DE68CFC7E291A6C7C30862CCE6ADBD5E1E1969BC97582921` |
+| Final Main APK (`v101`) | `zalo-261201-zaxor-main-v101.apk` (`186,857,292` bytes, SHA-256: `5EBF1C3CACB57C7666E2BBBE0611C358CADF803D92C4D759B75AAF42959ECD0A`) |
+| Final Clone APK (`v101`) | `zalo-261201-zaxor-clone-v101.apk` (`186,890,060` bytes, SHA-256: `E1979CEA856017BD1965A0145973F9A2ACB53DECBEFC37384A4CC84E55FFBAF9`) |
 | Signer Certificate (`apksigner verify`) | `CN=Morphe`, SHA-256 `056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c` |
-| Patch Bundle | `patches-1.19.0.mpp` (`v1.22.1` rebased) — **114/114 applied** with `--validate` (`0` errors; of 116 total Zalo patches, `Change Photos picker package` & `Change app name` are patch-time opt-ins; standalone `Custom app icon` + `Change app name` also verified `--validate` PASS in `15.2s`) |
-| Unit Tests | `extensions:zalo`: `53/53` JUnit suites (`281/281` tests); `patches`: `46/46` suites (`102/102` tests) — **PASS** (`0` failures, `0` errors) |
+| Patch Bundle | `patches-1.28.0.mpp` (`v1.28.0` rebased) — **117 total Zalo patches** (`114/114` main & `115/115` clone `--validate` PASS, `0` errors; `Change Photos picker package` & `Change app name` are patch-time opt-ins) |
+| Unit Tests | `extensions:zalo`: `54/54` JUnit suites (`286/286` tests); `patches`: full test suite — **PASS** (`0` failures, `0` errors) |
 | Static API Gate (`:patches:checkAndroidApi`) | **PASS** (AnimalSniffer Android API 26) |
-| Test Device | Xiaomi 12T Pro (`22081212G`, serial `<REDACTED_DEVICE_SERIAL>`, Android 15 / API 35 HyperOS, KernelSU root for dev/test only) |
-| Process Health (`v100`) | Clean in-place install (`Success`, active login preserved, on-device SHA-256 bit-exact match), `ART verify=Success`, `u:r:untrusted_app` (`pid=7858`), `16/16` Batch 8 UI rows + `6/6` interactive live tests + live `PopoverView` (`72x72px` ZDS icons on all 3 items), `logcat_fatals=0`, `zaxor_log_warn_err=0` (`463` fresh lines since install) |
+| Verified Devices | 1) **Samsung Galaxy S23+ (`SM-S916B`, Android 17 / API 37 One UI, 100% NON-ROOT — `su` absent)**; 2) Xiaomi 12T Pro (`22081212G`, Android 15 / API 35 HyperOS) |
+| Process Health (`v101` Non-Root Android 17 S23+) | Bit-exact SHA-256 install (`Success`), `FOREGROUND_SERVICE_SPECIAL_USE: granted=true`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: granted=true`, `ART verify=Success`, live `pid=14329` in `u:r:untrusted_app`, `CRASH_BUFFER_EMPTY`, `0` VerifyErrors/fatals/FGS errors, `0` Zaxor W/E; re-signed `com.zing.zalo` FCM `priority=HIGH` push latency verified live at `10–39ms` |
 | Memory Profile (`dumpsys meminfo`, `v92` baseline) | `TOTAL PSS: 279,219 KB` idle / `408,317 KB` post-multi-tab navigation (`Java Heap: 28,588–41,836 KB`, `Native Heap: 78,236–170,188 KB`) |
 
 ## 2. Feature Acceptance Test Matrix
@@ -87,6 +87,7 @@
 | `ZALO-B8-008` | Custom disappearing message TTL (`10s–7d`) | Live verified on `v100`: tapped picker -> verified `12 giờ` preset -> saved `custom_ttl_seconds=43200`; hooked ONLY non-null `Lbjn` return branch of `Lcjn.e(String)J` so normal chats (`0L`) stay untouched (`ZaxorExtrasTest` verified) | Restored `0` (`Mặc định theo Zalo`) | Verified | **VERIFIED PASS** |
 | `ZALO-B8-009` | Standalone `Change app name` patch (`default=false`) | Verified standalone `--validate --exclusive -e "Custom app icon" -e "Change app name"` PASS in `15.2s`; runs in `finalize` to update `<application>`, LAUNCHER `<activity>`, and all `<activity-alias>` labels | Disabled by default when cloning | N/A | **VERIFIED PASS** |
 | `ZALO-B8-010` | Upgrades: Call Recording Library + Auto-Retention, Deferred Batch Anti-Recall, Camera/Paste HD+, Groups Tab, Ad ID + Room Analytics Blocker | Live verified on `v100`: full-screen `RecordingLibrary` opened cleanly (`library_opened_ok=True`), retention picker showed `30/60/90 ngày` (`retention_picker_ok=True`), `NavigationTabsPage` showed `Khôi phục tab Nhóm` (`has_restore_group_tab=True`), `RecalledMessagesTest` & `Batch8FeaturesTest` pass (`281/281`) | Restored clean (`retention=0`, `restore_group_tab=false`) | Verified | **VERIFIED PASS** |
+| `ZALO-B9-001` | Fast notifications & anti-delay (`Fast notifications`) | Built & validated (`--validate`) on both main (`114/114`) & clone (`115/115`) `v101`; live verified on **Samsung Galaxy S23+ Android 17 (API 37) 100% NON-ROOT**: `ART verify=Success`, `FOREGROUND_SERVICE_SPECIAL_USE: granted=true`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: granted=true`, cold launch `pid=14329` (`u:r:untrusted_app`), `CRASH_BUFFER_EMPTY`, `0` VerifyErrors/FGS errors; `FastNotificationsTest` (`5/5`) + `PatchTest` (`5/5`) PASS | Default OFF; `SettingsReset.onSettingsReset` invalidates cache, releases WakeLock, resets streak, and stops Keep-Alive cleanly | Verified | **VERIFIED PASS** |
 
 ## 3. Defects Diagnosed & Repaired During Testing
 
@@ -155,12 +156,16 @@
    - **Real-ART R8 Register-Reuse Fixes (Caught Live on Xiaomi 12T Pro ARM64 ART):** Static register-reuse audit across all patched methods caught R8 overwriting `p0`/`p1` before `return-void` in `ChatView.I5`, `NormalMsgModuleView.R`, `NormalMsgModuleView.T`, `ReactionPickerView.onLayout`, and `ReactionPickerInContextMenuView.<init>`. Fixed `ChatView.I5` by hooking `super.I5 + 1` with deferred fallback; fixed `NormalMsgModuleView.R`/`T` and `ReactionPickerView.onLayout` with verifier-safe private trampoline wrappers (`$zaxorOrig`); consolidated `ReactionPickerInContextMenuView` into `ReactionPickerView.<init>` runtime class dispatch; fixed `"eye_off"` -> `"hide"` ZDS icon in `CleanChatList` (`72x72px` verified live via `dumpsys`).
    - **Security & Robustness Hardening (`code-reviewer` + `security-auditor`):** Upgraded `BiometricLock` to full-screen `FLAG_SECURE` `Dialog` shield with real `KeyguardFallbackFragment` (zero fail-open), exact VoIP exemptions, `900s` max timeout, and fail-closed `guardSensitiveAction` across sensitive Settings actions; excluded `BIOMETRIC_LOCK_SCOPE`/`TIMEOUT_SEC` and `NOTIFICATION_RULES_ENABLED` from `SettingsBackup`/`SettingsReset`; hardened `RecordingLibrary` (confined delete, async `prepareAsync()`, SAF + API 26–28 `getExternalFilesDir` scan, `owner_package_name` filter) and `RecordingRetention` (`2020-01-01` epoch floor, `AtomicBoolean` single-flight); fixed `CleanChatList` recycled-row visibility restoration & keycap/flag emoji stripping; hardened `EmojiReactionDialog` (JSON recents + strict Unicode emoji validation); moved `NotificationRulesPatch` and `ChangeAppNamePatch` into `finalize`; cached `UnreadGlow` shader at 30fps; reverted `DriveBackupMicroGPatch` `<queries>` strictly to `app.revanced.android.gms` (`281/281` Zalo JUnit tests PASS).
 
+10. **Batch 9 Dual Audit Remediation (`v101`, `code-reviewer` 5H/3M/4L + `security-auditor` 3M/3L — all 12 fixed before release):**
+    - **Android 14–17 FGS Hardening (`FastPushKeepAliveService.java`):** Switched to `START_NOT_STICKY` + null-intent guard, explicit atomic `STATE_STOPPED/STARTING/RUNNING` state machine (prevents `ForegroundServiceDidNotStartInTimeException` on rapid toggles), moved `registerNetworkWatcher()` strictly after `promoteToForeground()` + enabled check, replaced `<adaptive-icon>` mipmap with monochrome `ic_stat_notify_zalo` / `zds_ic_notif_solid_24`, switched to `STOP_FOREGROUND_REMOVE`, used `NOTIFICATION_ID` request code on `FLAG_IMMUTABLE` `PendingIntent`, and used `ZaloEnv.isVietnamese` + dynamic app label.
+    - **Remote DoS / Battery & Cold-Boot Hardening (`FastNotifications.java` & `FastNotificationsPatch.kt`):** Added monotonic sliding-window WakeLock budget (`6` per `60s`) + release on disable; added `hasActiveInternet` check, `5`-clamp outage streak cap, and `RECONNECT_IN_FLIGHT` coalescing; replaced premature `Lano.A0()` construction with read-only static `Lano.G` field (`bakedSocketInstanceField`) + logged-in check; restricted `install()` strictly to main process (`!(:animation|:video_processing)`) and non-finishing activities; removed no-op API 26+ `Notification.priority` hook on `Lpzu.f` and passed `p1` `Context` directly from `Lano.S0` (zero hot-path reflection); idempotently ensured all 5 required manifest permissions + `resolveService` guard.
+    - **Settings UI & Test Coverage (`ZaxorSettingsPage.java` & `FastNotificationsTest.java`):** Added `isKeepAlivePreferenceEnabled` to eliminate Master OFF→ON switch desync; replaced `postDelayed(1200L)` with lifecycle-bound `ViewTreeObserver.OnWindowFocusChangeListener` + detach cleanup; tagged full child keywords on `masterRow` for default-OFF searchability (`286/286` Zalo JUnit tests PASS).
+
 ## 4. Non-Root Compatibility Audit
 
 - **Static Code Audit:** Scanned `extensions/zalo/src/main` and `patches/src/main/kotlin/app/zaxor/patches/zalo` for `su`, `Runtime.getRuntime`, `ProcessBuilder`, `xposed`, `lsposed`, `magisk`, `kernelsu`, `apatch`, `WRITE_SECURE_SETTINGS`, `INJECT_EVENTS`, `MOUNT_UNMOUNT` -> **0 production matches**.
 - **Secrets Audit:** Scanned `extensions/zalo/src/main` for hardcoded credentials/tokens -> **0 leaked secrets**; `SettingsBackup` enforces a strict explicit typed allowlist excluding security/biometric/device-local keys (`BACKUP_LEAKED_KEYS=0`).
-- **Runtime Sandbox Proof (`v100`):** Verified `com.zing.zalo.clone` runs strictly as unprivileged `u0_a295` inside SELinux domain `u:r:untrusted_app` with zero root/su capability.
-- **Honest Verification Limitation:** No separate non-rooted physical Android device or Android AVD emulator (`emulator.exe`) is installed on this Windows host, so end-to-end non-root acceptance on a second non-rooted device remains **NOT TESTED** and is explicitly noted here.
+- **Genuine Non-Root Physical Device Proof (`v100` & `v101`):** Verified live on a **100% NON-ROOT Samsung Galaxy S23+ (`SM-S916B`, Android 17 / API 37 One UI, `which su` absent)** — both main (`com.zing.zalo`) and clone (`com.zing.zalo.clone`) installed cleanly with bit-exact SHA-256, passed Android 17 `ART verify=Success`, launched strictly as unprivileged `u:r:untrusted_app` with `CRASH_BUFFER_EMPTY` and `0` VerifyErrors/fatals, and received live re-signed FCM `priority=HIGH` push broadcasts in `10–39ms`.
 
 ## 5. Shared-Device FIFO Coordinator Evidence
 
