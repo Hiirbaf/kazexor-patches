@@ -1,3 +1,9 @@
+## [1.18.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.17.0...v1.18.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger:** add Quicksnap & View Once suite (51 patches), 100% VI/EN localization & non-root verified builds ([76c6da3](https://github.com/k4z3x0r/kazexor-patches/commit/76c6da3a81b9c56d7f0ed41ccdf3981fa4f08ed8))
+
 ## [1.17.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.16.0...v1.17.0) (2026-12-06)
 
 ### ✨ New Features
