@@ -7,6 +7,7 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.mutableClassDefBy as unifiedMutableClassDefBy
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -70,6 +71,18 @@ internal fun BytecodePatchContext.markZaxorPatched(marker: String) {
     method.replaceInstruction(0, "const/4 v0, 0x1")
 }
 
+/** Unified patch() helper (no receiver) for patches editing both resources and ZaxorMapsPrefs markers. */
+internal fun markZaxorPatchedUnified(marker: String) {
+    val method = unifiedMutableClassDefBy(ZAXOR_PREFS).methods.singleOrNull {
+        it.name == marker && it.parameterTypes.isEmpty() && it.returnType == "Z"
+    } ?: throw PatchException("Zaxor marker $ZAXOR_PREFS->$marker() not found")
+    val first = method.implementation!!.instructions.first()
+    if (first.opcode != Opcode.CONST_4 || (first as NarrowLiteralInstruction).narrowLiteral != 0) {
+        throw PatchException("$ZAXOR_PREFS->$marker() no longer starts with const/4 v0, 0x0")
+    }
+    method.replaceInstruction(0, "const/4 v0, 0x1")
+}
+
 /** Rewrites a zero-arg int getter on ZaxorMapsPrefs (e.g. defaultElevateNavDp) to return [value]. */
 internal fun BytecodePatchContext.setZaxorIntMethod(methodName: String, value: Int) {
     val method = mutableClassDefBy(ZAXOR_PREFS).methods.singleOrNull {
@@ -84,18 +97,31 @@ internal fun BytecodePatchContext.setZaxorIntMethod(methodName: String, value: I
 }
 
 /** Walks MapsActivity's class hierarchy to find its concrete lifecycle method (e.g. onResume, onPause). */
-internal fun BytecodePatchContext.findMapsActivityMethod(name: String): MutableMethod {
+internal fun BytecodePatchContext.findMapsActivityMethod(name: String): MutableMethod =
+    findMapsActivityMethod(name, emptyList())
+
+/** Walks MapsActivity's class hierarchy to find a concrete method matching [name] and [params]. */
+internal fun BytecodePatchContext.findMapsActivityMethod(name: String, params: List<String>): MutableMethod {
     var activity: String? = "Lcom/google/android/maps/MapsActivity;"
     while (activity != null && activity.startsWith("L") && !activity.startsWith("Landroid/")) {
         val c = classDefByOrNull(activity) ?: break
-        if (c.methods.any { it.name == name && it.parameterTypes.isEmpty() && it.implementation != null }) {
+        if (c.methods.any {
+                it.name == name &&
+                    it.returnType == "V" &&
+                    it.parameterTypes.map(CharSequence::toString) == params &&
+                    it.implementation != null
+            }
+        ) {
             return mutableClassDefBy(activity).methods.first {
-                it.name == name && it.parameterTypes.isEmpty()
+                it.name == name &&
+                    it.returnType == "V" &&
+                    it.parameterTypes.map(CharSequence::toString) == params &&
+                    it.implementation != null
             }
         }
         activity = c.superclass
     }
-    throw PatchException("MapsActivity hierarchy has no $name()")
+    throw PatchException("MapsActivity hierarchy has no $name(${params.joinToString("")})V")
 }
 
 /**

@@ -35,6 +35,27 @@ public class ZaxorMapsExtensionTest {
         ZaxorMapsPrefs.TTS_ENHANCEMENT = true;
         ZaxorMapsPrefs.BYD_MOTION_SENSORS = true;
         ZaxorMapsPrefs.EV_BATTERY_ICON = true;
+        ZaxorMapsPrefs.BLOCK_UPDATES = true;
+        ZaxorMapsPrefs.SPOOF_INSTALLER = true;
+        ZaxorMapsPrefs.ALWAYS_SCALEBAR = true;
+        ZaxorMapsPrefs.HIDE_LIVE_VIEW = false;
+        ZaxorMapsPrefs.UNLOCK_SPEED_LIMITS = true;
+        ZaxorMapsPrefs.UNLOCK_3D_NAV = true;
+        ZaxorMapsPrefs.VIRTUAL_LOC_MODE = 0;
+        ZaxorMapsPrefs.VIRTUAL_LOC_JITTER_M = 500;
+        ZaxorMapsPrefs.VIRTUAL_LOC_COORDS = "21.028511, 105.854165";
+        ZaxorMapsPrefs.APP_LOCK_ENABLED = false;
+        ZaxorMapsPrefs.APP_LOCK_TIMEOUT_SEC = 60;
+        ZaxorMapsPrefs.PRIVACY_SHIELD_MODE = 0;
+        ZaxorMapsPrefs.BRIGHTNESS_BOOST_PCT = 0;
+        ZaxorMapsPrefs.NIGHT_DIMMER_PCT = 0;
+        ZaxorMapsPrefs.ORIENTATION_MODE = 0;
+        ZaxorMapsPrefs.IMMERSIVE_MODE = false;
+        ZaxorMapsPrefs.FONT_SCALE_PCT = 0;
+        ZaxorMapsPrefs.DOUBLE_BACK_EXIT = false;
+        MapsDoubleBackExit.resetForTest();
+        MapsAppLock.resetForTest();
+        MapsGpxRecorder.clearTrip();
     }
 
     @After
@@ -293,5 +314,134 @@ public class ZaxorMapsExtensionTest {
         assertEquals(0xFF1E8E3E, MapsEvBatteryIcon.colorForLevel(50));
         assertEquals(0xFFE37400, MapsEvBatteryIcon.colorForLevel(30));
         assertEquals(0xFFD93025, MapsEvBatteryIcon.colorForLevel(10));
+    }
+
+    @Test
+    public void wave3InstallerSpoofScalebarDoubleBackAndAppLockLogic() {
+        // Installer spoof only touches Maps' own package, never arbitrary third-party packages
+        assertTrue(MapsInstallerSpoof.shouldSpoofForPackage("app.zaxor.android.apps.maps", "app.zaxor.android.apps.maps"));
+        assertTrue(MapsInstallerSpoof.shouldSpoofForPackage("com.google.android.apps.maps", "app.zaxor.android.apps.maps"));
+        assertFalse(MapsInstallerSpoof.shouldSpoofForPackage("com.whatsapp", "app.zaxor.android.apps.maps"));
+        assertFalse(MapsInstallerSpoof.shouldSpoofForPackage("", "app.zaxor.android.apps.maps"));
+
+        // Font scale clamping
+        assertEquals(0, MapsMapUiTweaks.clampFontScalePct(0));
+        assertEquals(0, MapsMapUiTweaks.clampFontScalePct(-10));
+        assertEquals(75, MapsMapUiTweaks.clampFontScalePct(40));
+        assertEquals(130, MapsMapUiTweaks.clampFontScalePct(130));
+        assertEquals(160, MapsMapUiTweaks.clampFontScalePct(300));
+
+        // Double-back exit monotonic window & Activity filter
+        assertTrue(MapsDoubleBackExit.isMainMapsActivity("com.google.android.maps.MapsActivity"));
+        assertFalse(MapsDoubleBackExit.isMainMapsActivity("org.ungoogled.ui.CustomizationActivity"));
+        assertTrue(MapsDoubleBackExit.shouldConsumeFirstPress(0L, 10_000L, 2000L));
+        assertFalse(MapsDoubleBackExit.shouldConsumeFirstPress(10_000L, 11_500L, 2000L));
+        assertTrue(MapsDoubleBackExit.shouldConsumeFirstPress(10_000L, 12_500L, 2000L));
+        assertTrue(MapsDoubleBackExit.shouldConsumeFirstPress(10_000L, 9_000L, 2000L)); // clock skew safety
+
+        // Biometric / PIN App Lock timeout math
+        assertTrue(MapsAppLock.shouldRequireUnlock(false, 0L, 1000L, 60));
+        assertFalse(MapsAppLock.shouldRequireUnlock(true, 0L, 1000L, 60));
+        assertTrue(MapsAppLock.shouldRequireUnlock(true, 1000L, 1500L, 0));
+        assertFalse(MapsAppLock.shouldRequireUnlock(true, 1000L, 30_000L, 60));
+        assertTrue(MapsAppLock.shouldRequireUnlock(true, 1000L, 61_000L, 60));
+        assertEquals(0, MapsAppLock.clampTimeoutSec(-5));
+        assertEquals(3600, MapsAppLock.clampTimeoutSec(99999));
+
+        // Privacy shield, orientation & screen comfort clamps
+        assertEquals(MapsPrivacyShield.MODE_OFF, MapsPrivacyShield.clampMode(-1));
+        assertEquals(MapsPrivacyShield.MODE_OFF, MapsPrivacyShield.clampMode(9));
+        assertEquals(MapsPrivacyShield.MODE_RECENTS_ONLY, MapsPrivacyShield.clampMode(1));
+        assertEquals(MapsDisplayControl.ORIENT_AUTO, MapsDisplayControl.clampOrientationMode(99));
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+                MapsDisplayControl.toActivityInfoOrientation(MapsDisplayControl.ORIENT_LANDSCAPE));
+        assertEquals(0, MapsScreenComfort.clampBrightnessPct(0));
+        assertEquals(10, MapsScreenComfort.clampBrightnessPct(3));
+        assertEquals(100, MapsScreenComfort.clampBrightnessPct(150));
+        assertEquals(75, MapsScreenComfort.clampNightDimmerPct(95));
+        assertEquals(0, MapsScreenComfort.dimmerColorForPct(0));
+        assertTrue((MapsScreenComfort.dimmerColorForPct(50) >>> 24) >= 127);
+    }
+
+    @Test
+    public void wave3VirtualLocationCoordToolkitAndGpxRecorder() {
+        // Coordinate parser & privacy jitter offset math
+        double[] hanoi = MapsVirtualLocation.parseCoordinates("21.028511, 105.854165");
+        assertNotNull(hanoi);
+        assertEquals(21.028511, hanoi[0], 1e-6);
+        assertEquals(105.854165, hanoi[1], 1e-6);
+        assertNull(MapsVirtualLocation.parseCoordinates("95.0, 10.0"));
+        assertNull(MapsVirtualLocation.parseCoordinates("NaN, 10.0"));
+        assertNull(MapsVirtualLocation.parseCoordinates("not coords"));
+
+        double[] shifted = MapsVirtualLocation.applyOffset(21.028511, 105.854165, 1000.0, 0.0);
+        double dist = MapsGpxRecorder.haversineMeters(21.028511, 105.854165, shifted[0], shifted[1]);
+        assertTrue("Expected ~1000m shift, got " + dist, dist > 950.0 && dist < 1050.0);
+
+        // Open Location Code (Google Plus Code) & DMS formatting
+        assertEquals("7PH72VH3+CM", MapsCoordToolkit.encodePlusCode(21.028511, 105.854165));
+        assertEquals("849VCWC8+R9", MapsCoordToolkit.encodePlusCode(37.4220656, -122.0840897));
+        String dms = MapsCoordToolkit.formatDms(21.028511, 105.854165);
+        assertTrue(dms.contains("21\u00B001'") && dms.contains("N") && dms.contains("105\u00B051'") && dms.contains("E"));
+        assertTrue(MapsCoordToolkit.buildGeoUri(21.028511, 105.854165).startsWith("geo:21.028511,105.854165"));
+
+        // GPX 1.1 Recorder noise filter, Haversine distance & XML escaping
+        MapsGpxRecorder.startForTest();
+        assertTrue(MapsGpxRecorder.recordPoint(21.028500, 105.854100, 12.0, true, 5.0f, 1700000000000L));
+        // Duplicate point <3m and <5s should be filtered out
+        assertFalse(MapsGpxRecorder.recordPoint(21.028501, 105.854101, 12.0, true, 0.0f, 1700000001000L));
+        // Next point ~111m north should be recorded
+        assertTrue(MapsGpxRecorder.recordPoint(21.029500, 105.854100, 14.5, true, 12.0f, 1700000010000L));
+        assertEquals(2, MapsGpxRecorder.pointCount());
+        assertTrue(MapsGpxRecorder.totalDistanceMeters() > 100.0 && MapsGpxRecorder.totalDistanceMeters() < 120.0);
+        assertEquals(12.0f, MapsGpxRecorder.maxSpeedMs(), 1e-4f);
+
+        String gpx = MapsGpxRecorder.buildGpxXml("Trip <Hanoi> & Friends");
+        assertTrue(gpx.contains("<gpx version=\"1.1\""));
+        assertTrue(gpx.contains("<name>Trip &lt;Hanoi&gt; &amp; Friends</name>"));
+        assertTrue(gpx.contains("lat=\"21.028500\" lon=\"105.854100\""));
+        assertTrue(gpx.contains("<ele>12.0</ele>"));
+
+        // Strict JSON allowlist clamps Wave 3 ints, validates region/source/tiles, and excludes security boundaries
+        String backup = "{\"schema\":\"zaxor-maps-settings-v1\",\"zaxor\":{"
+                + "\"font_scale_pct\":999,\"night_dimmer_pct\":99,\"brightness_boost_pct\":150,"
+                + "\"master_pause\":true,\"app_lock_enabled\":true,\"app_lock_timeout_sec\":3600,"
+                + "\"privacy_shield_mode\":0,\"virtual_loc_coords\":\"0,0\",\"always_scalebar\":true},"
+                + "\"ungoogled\":{\"map_region\":\"INVALID\",\"location_source\":\"evil\","
+                + "\"nav_tile_left\":-999,\"nav_tile_bottom\":999999,\"speeding_chime\":99}}";
+        Map<String, Object> parsed = ZaxorMapsPrefs.validateImportForTest(backup);
+        assertNotNull(parsed);
+        assertEquals(160, parsed.get("zaxor.font_scale_pct"));
+        assertEquals(75, parsed.get("zaxor.night_dimmer_pct"));
+        assertEquals(100, parsed.get("zaxor.brightness_boost_pct"));
+        assertEquals(Boolean.TRUE, parsed.get("zaxor.always_scalebar"));
+        assertFalse(parsed.containsKey("zaxor.master_pause"));
+        assertFalse(parsed.containsKey("zaxor.app_lock_enabled"));
+        assertFalse(parsed.containsKey("zaxor.app_lock_timeout_sec"));
+        assertFalse(parsed.containsKey("zaxor.privacy_shield_mode"));
+        assertFalse(parsed.containsKey("zaxor.virtual_loc_coords"));
+        assertFalse(parsed.containsKey("ungoogled.map_region"));
+        assertFalse(parsed.containsKey("ungoogled.location_source"));
+        assertFalse(parsed.containsKey("ungoogled.speeding_chime"));
+        assertEquals(0, parsed.get("ungoogled.nav_tile_left"));
+        assertEquals(4096, parsed.get("ungoogled.nav_tile_bottom"));
+
+        // O(1) longitude normalization & Plus Code edge cases (no infinite loop on 1e18 / Infinity / nextDown(180))
+        assertEquals(0.0, MapsVirtualLocation.normalizeLng(Double.POSITIVE_INFINITY), 1e-9);
+        assertEquals(0.0, MapsVirtualLocation.normalizeLng(Double.NaN), 1e-9);
+        double hugeNorm = MapsVirtualLocation.normalizeLng(1e18);
+        assertTrue(hugeNorm >= -180.0 && hugeNorm <= 180.0);
+        String edgePlus = MapsCoordToolkit.encodePlusCode(21.0, Math.nextDown(180.0));
+        assertEquals(11, edgePlus.length());
+        assertEquals('+', edgePlus.charAt(8));
+        assertEquals("", MapsCoordToolkit.buildGeoUri(Double.NaN, 105.0));
+        assertEquals("", MapsCoordToolkit.buildGeoUri(95.0, 105.0));
+        assertEquals("", MapsCoordToolkit.formatDms(Double.POSITIVE_INFINITY, 10.0));
+
+        // GPX XML 1.0 control-char stripping & NaN speed safety
+        assertEquals("CleanName", MapsGpxRecorder.escapeXml("Clean\u0000\u0007\u001FName"));
+        MapsGpxRecorder.startForTest();
+        assertTrue(MapsGpxRecorder.recordPoint(21.0285, 105.8541, 10.0, true, Float.NaN, 1700000000000L));
+        assertEquals(0f, MapsGpxRecorder.maxSpeedMs(), 1e-6f);
     }
 }

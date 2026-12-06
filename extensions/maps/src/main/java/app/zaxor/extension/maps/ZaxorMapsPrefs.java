@@ -47,6 +47,24 @@ public final class ZaxorMapsPrefs {
     public static final String KEY_TTS_ENHANCEMENT = "tts_enhancement";
     public static final String KEY_BYD_MOTION_SENSORS = "byd_motion_sensors";
     public static final String KEY_EV_BATTERY_ICON = "ev_battery_icon";
+    public static final String KEY_BLOCK_UPDATES = "block_updates";
+    public static final String KEY_SPOOF_INSTALLER = "spoof_installer";
+    public static final String KEY_ALWAYS_SCALEBAR = "always_scalebar";
+    public static final String KEY_HIDE_LIVE_VIEW = "hide_live_view";
+    public static final String KEY_UNLOCK_SPEED_LIMITS = "unlock_speed_limits";
+    public static final String KEY_UNLOCK_3D_NAV = "unlock_3d_nav";
+    public static final String KEY_VIRTUAL_LOC_MODE = "virtual_loc_mode";
+    public static final String KEY_VIRTUAL_LOC_JITTER_M = "virtual_loc_jitter_m";
+    public static final String KEY_VIRTUAL_LOC_COORDS = "virtual_loc_coords";
+    public static final String KEY_APP_LOCK_ENABLED = "app_lock_enabled";
+    public static final String KEY_APP_LOCK_TIMEOUT_SEC = "app_lock_timeout_sec";
+    public static final String KEY_PRIVACY_SHIELD_MODE = "privacy_shield_mode";
+    public static final String KEY_BRIGHTNESS_BOOST_PCT = "brightness_boost_pct";
+    public static final String KEY_NIGHT_DIMMER_PCT = "night_dimmer_pct";
+    public static final String KEY_ORIENTATION_MODE = "orientation_mode";
+    public static final String KEY_IMMERSIVE_MODE = "immersive_mode";
+    public static final String KEY_FONT_SCALE_PCT = "font_scale_pct";
+    public static final String KEY_DOUBLE_BACK_EXIT = "double_back_exit";
 
     // Patch presence markers (rewritten to return true at patch time when the patch is included)
     public static boolean pipPatched() { return false; }
@@ -72,6 +90,22 @@ public final class ZaxorMapsPrefs {
     public static boolean ttsEnhancePatched() { return false; }
     public static boolean bydMotionSensorsPatched() { return false; }
     public static boolean evBatteryIconPatched() { return false; }
+    public static boolean updateBypassPatched() { return false; }
+    public static boolean installerSpoofPatched() { return false; }
+    public static boolean alwaysScalebarPatched() { return false; }
+    public static boolean hideLiveViewPatched() { return false; }
+    public static boolean unlockSpeedLimitsPatched() { return false; }
+    public static boolean unlock3dNavPatched() { return false; }
+    public static boolean virtualLocationPatched() { return false; }
+    public static boolean gpxRecorderPatched() { return false; }
+    public static boolean appLockPatched() { return false; }
+    public static boolean privacyShieldPatched() { return false; }
+    public static boolean screenComfortPatched() { return false; }
+    public static boolean displayControlPatched() { return false; }
+    public static boolean fontScalePatched() { return false; }
+    public static boolean doubleBackExitPatched() { return false; }
+    public static boolean versionCodePatched() { return false; }
+    public static boolean trustUserCertsPatched() { return false; }
 
     // Default dp injected by ElevateRightNavButtonsPatch option
     public static int defaultElevateNavDp() { return 165; }
@@ -103,6 +137,24 @@ public final class ZaxorMapsPrefs {
     public static volatile boolean TTS_ENHANCEMENT = true;
     public static volatile boolean BYD_MOTION_SENSORS = true;
     public static volatile boolean EV_BATTERY_ICON = true;
+    public static volatile boolean BLOCK_UPDATES = true;
+    public static volatile boolean SPOOF_INSTALLER = true;
+    public static volatile boolean ALWAYS_SCALEBAR = true;
+    public static volatile boolean HIDE_LIVE_VIEW = false;
+    public static volatile boolean UNLOCK_SPEED_LIMITS = true;
+    public static volatile boolean UNLOCK_3D_NAV = true;
+    public static volatile int VIRTUAL_LOC_MODE = 0;
+    public static volatile int VIRTUAL_LOC_JITTER_M = 500;
+    public static volatile String VIRTUAL_LOC_COORDS = "21.028511, 105.854165";
+    public static volatile boolean APP_LOCK_ENABLED = false;
+    public static volatile int APP_LOCK_TIMEOUT_SEC = 60;
+    public static volatile int PRIVACY_SHIELD_MODE = 0;
+    public static volatile int BRIGHTNESS_BOOST_PCT = 0;
+    public static volatile int NIGHT_DIMMER_PCT = 0;
+    public static volatile int ORIENTATION_MODE = 0;
+    public static volatile boolean IMMERSIVE_MODE = false;
+    public static volatile int FONT_SCALE_PCT = 0;
+    public static volatile boolean DOUBLE_BACK_EXIT = false;
 
     private static final ConcurrentHashMap<String, AtomicInteger> HOOK_HITS = new ConcurrentHashMap<>();
     private static volatile Context appContext;
@@ -143,7 +195,6 @@ public final class ZaxorMapsPrefs {
 
     private static Map<String, PrefType> buildZaxorAllowlist() {
         Map<String, PrefType> m = new HashMap<>();
-        m.put(KEY_MASTER_PAUSE, PrefType.BOOL);
         m.put(KEY_PIP_ENABLED, PrefType.BOOL);
         m.put(KEY_NO_LIVE_UPDATE, PrefType.BOOL);
         m.put(KEY_KEEP_AWAKE, PrefType.BOOL);
@@ -169,6 +220,22 @@ public final class ZaxorMapsPrefs {
         m.put(KEY_TTS_ENHANCEMENT, PrefType.BOOL);
         m.put(KEY_BYD_MOTION_SENSORS, PrefType.BOOL);
         m.put(KEY_EV_BATTERY_ICON, PrefType.BOOL);
+        m.put(KEY_BLOCK_UPDATES, PrefType.BOOL);
+        m.put(KEY_SPOOF_INSTALLER, PrefType.BOOL);
+        m.put(KEY_ALWAYS_SCALEBAR, PrefType.BOOL);
+        m.put(KEY_HIDE_LIVE_VIEW, PrefType.BOOL);
+        m.put(KEY_UNLOCK_SPEED_LIMITS, PrefType.BOOL);
+        m.put(KEY_UNLOCK_3D_NAV, PrefType.BOOL);
+        m.put(KEY_VIRTUAL_LOC_JITTER_M, PrefType.INT);
+        m.put(KEY_BRIGHTNESS_BOOST_PCT, PrefType.INT);
+        m.put(KEY_NIGHT_DIMMER_PCT, PrefType.INT);
+        m.put(KEY_ORIENTATION_MODE, PrefType.INT);
+        m.put(KEY_IMMERSIVE_MODE, PrefType.BOOL);
+        m.put(KEY_FONT_SCALE_PCT, PrefType.INT);
+        m.put(KEY_DOUBLE_BACK_EXIT, PrefType.BOOL);
+        // Deliberately exclude security/privacy-boundary keys (KEY_MASTER_PAUSE, KEY_APP_LOCK_ENABLED,
+        // KEY_APP_LOCK_TIMEOUT_SEC, KEY_PRIVACY_SHIELD_MODE, KEY_VIRTUAL_LOC_MODE, KEY_VIRTUAL_LOC_COORDS)
+        // from JSON export/import so untrusted backups cannot weaken locks, shields, or leak saved pins.
         return Collections.unmodifiableMap(m);
     }
 
@@ -225,6 +292,15 @@ public final class ZaxorMapsPrefs {
         try { return p.getInt(key, defVal); } catch (ClassCastException ignored) { return defVal; }
     }
 
+    private static String safeString(SharedPreferences p, String key, String defVal) {
+        try {
+            String v = p.getString(key, defVal);
+            return v != null ? v : defVal;
+        } catch (ClassCastException ignored) {
+            return defVal;
+        }
+    }
+
     public static void refresh(Context ctx) {
         if (ctx == null) return;
         try {
@@ -260,6 +336,36 @@ public final class ZaxorMapsPrefs {
             TTS_ENHANCEMENT = ttsEnhancePatched() && safeBool(p, KEY_TTS_ENHANCEMENT, true);
             BYD_MOTION_SENSORS = bydMotionSensorsPatched() && safeBool(p, KEY_BYD_MOTION_SENSORS, true);
             EV_BATTERY_ICON = evBatteryIconPatched() && safeBool(p, KEY_EV_BATTERY_ICON, true);
+            BLOCK_UPDATES = updateBypassPatched() && safeBool(p, KEY_BLOCK_UPDATES, true);
+            SPOOF_INSTALLER = installerSpoofPatched() && safeBool(p, KEY_SPOOF_INSTALLER, true);
+            ALWAYS_SCALEBAR = alwaysScalebarPatched() && safeBool(p, KEY_ALWAYS_SCALEBAR, true);
+            HIDE_LIVE_VIEW = hideLiveViewPatched() && safeBool(p, KEY_HIDE_LIVE_VIEW, false);
+            UNLOCK_SPEED_LIMITS = unlockSpeedLimitsPatched() && safeBool(p, KEY_UNLOCK_SPEED_LIMITS, true);
+            UNLOCK_3D_NAV = unlock3dNavPatched() && safeBool(p, KEY_UNLOCK_3D_NAV, true);
+            VIRTUAL_LOC_MODE = virtualLocationPatched()
+                    ? MapsVirtualLocation.clampMode(safeInt(p, KEY_VIRTUAL_LOC_MODE, MapsVirtualLocation.MODE_OFF))
+                    : MapsVirtualLocation.MODE_OFF;
+            VIRTUAL_LOC_JITTER_M = MapsVirtualLocation.clampJitterMeters(safeInt(p, KEY_VIRTUAL_LOC_JITTER_M, 500));
+            VIRTUAL_LOC_COORDS = safeString(p, KEY_VIRTUAL_LOC_COORDS, "21.028511, 105.854165");
+            APP_LOCK_ENABLED = appLockPatched() && safeBool(p, KEY_APP_LOCK_ENABLED, false);
+            APP_LOCK_TIMEOUT_SEC = MapsAppLock.clampTimeoutSec(safeInt(p, KEY_APP_LOCK_TIMEOUT_SEC, 60));
+            PRIVACY_SHIELD_MODE = privacyShieldPatched()
+                    ? MapsPrivacyShield.clampMode(safeInt(p, KEY_PRIVACY_SHIELD_MODE, MapsPrivacyShield.MODE_OFF))
+                    : MapsPrivacyShield.MODE_OFF;
+            BRIGHTNESS_BOOST_PCT = screenComfortPatched()
+                    ? MapsScreenComfort.clampBrightnessPct(safeInt(p, KEY_BRIGHTNESS_BOOST_PCT, 0))
+                    : 0;
+            NIGHT_DIMMER_PCT = screenComfortPatched()
+                    ? MapsScreenComfort.clampNightDimmerPct(safeInt(p, KEY_NIGHT_DIMMER_PCT, 0))
+                    : 0;
+            ORIENTATION_MODE = displayControlPatched()
+                    ? MapsDisplayControl.clampOrientationMode(safeInt(p, KEY_ORIENTATION_MODE, MapsDisplayControl.ORIENT_AUTO))
+                    : MapsDisplayControl.ORIENT_AUTO;
+            IMMERSIVE_MODE = displayControlPatched() && safeBool(p, KEY_IMMERSIVE_MODE, false);
+            FONT_SCALE_PCT = fontScalePatched()
+                    ? MapsMapUiTweaks.clampFontScalePct(safeInt(p, KEY_FONT_SCALE_PCT, 0))
+                    : 0;
+            DOUBLE_BACK_EXIT = doubleBackExitPatched() && safeBool(p, KEY_DOUBLE_BACK_EXIT, false);
         } catch (Throwable ignored) {}
     }
 
@@ -277,7 +383,7 @@ public final class ZaxorMapsPrefs {
         if (ctx == null) return;
         prefs(ctx).edit().putBoolean(KEY_MASTER_PAUSE, paused).commit();
         MASTER_PAUSED = paused;
-        Shapes.wrap(ctx);
+        refresh(ctx);
     }
 
     public static boolean getBool(Context ctx, String key, boolean defVal) {
@@ -299,6 +405,17 @@ public final class ZaxorMapsPrefs {
     public static void setInt(Context ctx, String key, int value) {
         if (ctx == null) return;
         prefs(ctx).edit().putInt(key, value).commit();
+        refresh(ctx);
+    }
+
+    public static String getString(Context ctx, String key, String defVal) {
+        if (ctx == null) return defVal;
+        return safeString(prefs(ctx), key, defVal);
+    }
+
+    public static void setString(Context ctx, String key, String value) {
+        if (ctx == null) return;
+        prefs(ctx).edit().putString(key, value != null ? value : "").commit();
         refresh(ctx);
     }
 
@@ -371,11 +488,28 @@ public final class ZaxorMapsPrefs {
                 ed.commit();
             }
             refresh(ctx);
-            Shapes.wrap(ctx);
             return count;
         } catch (Throwable t) {
             return -1;
         }
+    }
+
+    private static int clampTilePos(int v) {
+        if (v < 0) return 0;
+        if (v > 4096) return 4096;
+        return v;
+    }
+
+    private static boolean isValidMapRegion(String s) {
+        if (s == null) return false;
+        if (s.isEmpty()) return true;
+        return s.length() == 2
+                && s.charAt(0) >= 'A' && s.charAt(0) <= 'Z'
+                && s.charAt(1) >= 'A' && s.charAt(1) <= 'Z';
+    }
+
+    private static boolean isValidLocationSource(String s) {
+        return "android".equals(s) || "google".equals(s) || "microg".equals(s);
     }
 
     static int applyAllowlisted(JSONObject obj, Map<String, PrefType> allowlist,
@@ -399,12 +533,20 @@ public final class ZaxorMapsPrefs {
                 int iv = (int) raw;
                 if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
                 else if (KEY_NAV_AUDIO_CHANNEL.equals(k)) iv = MapsAudioRouting.clampChannel(iv);
+                else if (KEY_VIRTUAL_LOC_JITTER_M.equals(k)) iv = MapsVirtualLocation.clampJitterMeters(iv);
+                else if (KEY_BRIGHTNESS_BOOST_PCT.equals(k)) iv = MapsScreenComfort.clampBrightnessPct(iv);
+                else if (KEY_NIGHT_DIMMER_PCT.equals(k)) iv = MapsScreenComfort.clampNightDimmerPct(iv);
+                else if (KEY_ORIENTATION_MODE.equals(k)) iv = MapsDisplayControl.clampOrientationMode(iv);
+                else if (KEY_FONT_SCALE_PCT.equals(k)) iv = MapsMapUiTweaks.clampFontScalePct(iv);
+                else if ("nav_tile_left".equals(k) || "nav_tile_bottom".equals(k)) iv = clampTilePos(iv);
                 else if (Shapes.KEY_SPEEDING_CHIME.equals(k) && (iv < 0 || iv > 3)) continue;
                 ed.putInt(k, iv);
                 count++;
             } else if (expected == PrefType.STRING && v instanceof String) {
                 String sv = (String) v;
                 if (sv.length() > MAX_STRING_VALUE_LEN) continue;
+                if (Shapes.KEY_MAP_REGION.equals(k) && !isValidMapRegion(sv)) continue;
+                if (Shapes.KEY_LOCATION_SOURCE.equals(k) && !isValidLocationSource(sv)) continue;
                 ed.putString(k, sv);
                 count++;
             }
@@ -414,7 +556,15 @@ public final class ZaxorMapsPrefs {
 
     public static void resetAllDefaults(Context ctx) {
         if (ctx == null) return;
-        prefs(ctx).edit().clear().commit();
+        SharedPreferences zp = prefs(ctx);
+        boolean keepLock = safeBool(zp, KEY_APP_LOCK_ENABLED, false);
+        int keepTimeout = safeInt(zp, KEY_APP_LOCK_TIMEOUT_SEC, 60);
+        SharedPreferences.Editor zed = zp.edit().clear();
+        if (keepLock) {
+            zed.putBoolean(KEY_APP_LOCK_ENABLED, true);
+            zed.putInt(KEY_APP_LOCK_TIMEOUT_SEC, MapsAppLock.clampTimeoutSec(keepTimeout));
+        }
+        zed.commit();
         SharedPreferences up = ctx.getSharedPreferences(Shapes.PREFS, Context.MODE_PRIVATE);
         SharedPreferences.Editor ued = up.edit();
         for (String k : up.getAll().keySet()) {
@@ -424,7 +574,6 @@ public final class ZaxorMapsPrefs {
         }
         ued.commit();
         refresh(ctx);
-        Shapes.wrap(ctx);
     }
 
     static boolean isSensitiveKey(String key) {
@@ -471,12 +620,24 @@ public final class ZaxorMapsPrefs {
             Object v = obj.opt(k);
             if (expected == PrefType.BOOL && v instanceof Boolean) out.put(prefix + k, v);
             else if (expected == PrefType.INT && (v instanceof Integer || v instanceof Long)) {
-                int iv = ((Number) v).intValue();
+                long raw = ((Number) v).longValue();
+                if (raw < Integer.MIN_VALUE || raw > Integer.MAX_VALUE) continue;
+                int iv = (int) raw;
                 if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
                 else if (KEY_NAV_AUDIO_CHANNEL.equals(k)) iv = MapsAudioRouting.clampChannel(iv);
+                else if (KEY_VIRTUAL_LOC_JITTER_M.equals(k)) iv = MapsVirtualLocation.clampJitterMeters(iv);
+                else if (KEY_BRIGHTNESS_BOOST_PCT.equals(k)) iv = MapsScreenComfort.clampBrightnessPct(iv);
+                else if (KEY_NIGHT_DIMMER_PCT.equals(k)) iv = MapsScreenComfort.clampNightDimmerPct(iv);
+                else if (KEY_ORIENTATION_MODE.equals(k)) iv = MapsDisplayControl.clampOrientationMode(iv);
+                else if (KEY_FONT_SCALE_PCT.equals(k)) iv = MapsMapUiTweaks.clampFontScalePct(iv);
+                else if ("nav_tile_left".equals(k) || "nav_tile_bottom".equals(k)) iv = clampTilePos(iv);
+                else if (Shapes.KEY_SPEEDING_CHIME.equals(k) && (iv < 0 || iv > 3)) continue;
                 out.put(prefix + k, iv);
             } else if (expected == PrefType.STRING && v instanceof String && ((String) v).length() <= MAX_STRING_VALUE_LEN) {
-                out.put(prefix + k, v);
+                String sv = (String) v;
+                if (Shapes.KEY_MAP_REGION.equals(k) && !isValidMapRegion(sv)) continue;
+                if (Shapes.KEY_LOCATION_SOURCE.equals(k) && !isValidLocationSource(sv)) continue;
+                out.put(prefix + k, sv);
             }
         }
     }
@@ -533,6 +694,22 @@ public final class ZaxorMapsPrefs {
         appendFlag(sb, "Navigation TTS Warmup & Synth", ttsEnhancePatched(), TTS_ENHANCEMENT);
         appendFlag(sb, "BYD Dead-Reckoning IMU", bydMotionSensorsPatched(), BYD_MOTION_SENSORS);
         appendFlag(sb, "EV Arrival Battery Pill", evBatteryIconPatched(), EV_BATTERY_ICON);
+        appendFlag(sb, "Bypass In-App Update Prompts", updateBypassPatched(), BLOCK_UPDATES);
+        appendFlag(sb, "Spoof Play Store Installer", installerSpoofPatched(), SPOOF_INSTALLER);
+        appendFlag(sb, "Always Show Scale Bar", alwaysScalebarPatched(), ALWAYS_SCALEBAR);
+        appendFlag(sb, "Hide Live View AR Button", hideLiveViewPatched(), HIDE_LIVE_VIEW);
+        appendFlag(sb, "Unlock Speed Limits Setting", unlockSpeedLimitsPatched(), UNLOCK_SPEED_LIMITS);
+        appendFlag(sb, "Unlock 3D Buildings in Nav", unlock3dNavPatched(), UNLOCK_3D_NAV);
+        appendFlag(sb, "Virtual GPS & Privacy Mask", virtualLocationPatched(), VIRTUAL_LOC_MODE != 0);
+        appendFlag(sb, "GPX Trip Recorder & Toolkit", gpxRecorderPatched(), MapsGpxRecorder.isRecording());
+        appendFlag(sb, "Biometric / PIN App Lock", appLockPatched(), APP_LOCK_ENABLED);
+        appendFlag(sb, "Recents & Screenshot Shield", privacyShieldPatched(), PRIVACY_SHIELD_MODE != 0);
+        appendFlag(sb, "Brightness Boost & Night Dimmer", screenComfortPatched(), BRIGHTNESS_BOOST_PCT > 0 || NIGHT_DIMMER_PCT > 0);
+        appendFlag(sb, "Orientation & Immersive Mode", displayControlPatched(), ORIENTATION_MODE != 0 || IMMERSIVE_MODE);
+        appendFlag(sb, "Custom UI Font Scale (" + FONT_SCALE_PCT + "%)", fontScalePatched(), FONT_SCALE_PCT > 0);
+        appendFlag(sb, "Double-Back to Exit", doubleBackExitPatched(), DOUBLE_BACK_EXIT);
+        appendFlag(sb, "Change Version Code", versionCodePatched(), true);
+        appendFlag(sb, "Trust User CA Certificates", trustUserCertsPatched(), true);
         appendFlag(sb, "Location Provider Toggle", Shapes.locationSourcePatched(), true);
         appendFlag(sb, "HTTP Proxy", Shapes.proxyPatched(), ctx != null && !Shapes.proxy(ctx).isEmpty());
         appendFlag(sb, "MicroG-RE Mode", Shapes.microgPatched(), Shapes.microgPatched());

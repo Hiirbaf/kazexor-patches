@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
@@ -14,8 +15,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.os.PersistableBundle;
 import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -45,6 +48,7 @@ public final class MapsLiveHud {
     private static LocationManager locationManager;
     private static LocationListener listener;
     private static volatile Location lastLocation;
+    private static volatile boolean lastLocationSynthetic = false;
     private static volatile long lastGpsFixElapsedMs = 0L;
     private static final long GPS_FRESHNESS_MS = 10_000L;
 
@@ -54,7 +58,8 @@ public final class MapsLiveHud {
         if (activity == null) return;
         try {
             ZaxorMapsPrefs.refresh(activity);
-            if (!ZaxorMapsPrefs.liveHudPatched() || ZaxorMapsPrefs.isMasterPaused() || !ZaxorMapsPrefs.LIVE_HUD) {
+            if (!ZaxorMapsPrefs.liveHudPatched() || ZaxorMapsPrefs.isMasterPaused()
+                    || !ZaxorMapsPrefs.LIVE_HUD || MapsAppLock.isLocked()) {
                 detach(activity);
                 return;
             }
@@ -71,6 +76,23 @@ public final class MapsLiveHud {
                 lp.rightMargin = dp(activity, 12);
                 decor.addView(pill, lp);
                 ZaxorMapsPrefs.recordHit("hud.attached");
+                existing = pill;
+            }
+            if (MapsVirtualLocation.isActive()) {
+                Location synth = MapsVirtualLocation.synthesizeTeleportLocation();
+                if (synth != null) {
+                    lastLocation = synth;
+                    lastLocationSynthetic = true;
+                    updatePillViews(existing, synth);
+                } else {
+                    updatePillViews(existing, lastLocation);
+                }
+            } else {
+                if (lastLocationSynthetic) {
+                    lastLocation = null;
+                    lastLocationSynthetic = false;
+                }
+                updatePillViews(existing, lastLocation);
             }
             startLocationUpdates(activity);
         } catch (Throwable ignored) {}
@@ -81,6 +103,11 @@ public final class MapsLiveHud {
         if (active == null || activity == null || active == activity) {
             stopLocationUpdates();
         }
+    }
+
+    public static void hideWhileLocked(Activity activity) {
+        if (activity == null) return;
+        detach(activity);
     }
 
     private static void detach(Activity activity) {
@@ -169,6 +196,9 @@ public final class MapsLiveHud {
         try {
             Location cached = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
             if (cached == null) cached = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+            if (MapsVirtualLocation.isActive()) {
+                cached = cached != null ? MapsVirtualLocation.transform(cached) : MapsVirtualLocation.synthesizeTeleportLocation();
+            }
             if (cached != null) {
                 lastLocation = cached;
                 refreshUi(cached);
@@ -176,10 +206,12 @@ public final class MapsLiveHud {
         } catch (Throwable ignored) {}
 
         listener = new LocationListener() {
-            @Override public void onLocationChanged(Location loc) {
+            @Override public void onLocationChanged(Location rawLoc) {
+                if (rawLoc == null) return;
+                Location loc = MapsVirtualLocation.isActive() ? MapsVirtualLocation.transform(rawLoc) : rawLoc;
                 if (loc == null) return;
                 long now = SystemClock.elapsedRealtime();
-                String prov = loc.getProvider();
+                String prov = rawLoc.getProvider();
                 if (LocationManager.GPS_PROVIDER.equals(prov)) {
                     lastGpsFixElapsedMs = now;
                 } else if (LocationManager.NETWORK_PROVIDER.equals(prov)
@@ -188,6 +220,8 @@ public final class MapsLiveHud {
                     return; // Preserve fresh GPS speed & bearing instead of flickering to 0 km/h
                 }
                 lastLocation = loc;
+                lastLocationSynthetic = false;
+                MapsGpxRecorder.onLocationFix(loc);
                 refreshUi(loc);
             }
             @Override public void onStatusChanged(String p, int s, Bundle e) {}
@@ -231,7 +265,16 @@ public final class MapsLiveHud {
         TextView speedTv = pill.findViewWithTag("speed");
         TextView metaTv = pill.findViewWithTag("meta");
         if (speedTv == null || metaTv == null) return;
-        if (loc == null) return;
+        String vBadge = MapsVirtualLocation.badgeText();
+        if (loc == null) {
+            speedTv.setText(ZaxorMapsPrefs.HUD_IMPERIAL ? "-- mph" : "-- km/h");
+            StringBuilder fallback = new StringBuilder();
+            if (!vBadge.isEmpty()) fallback.append('[').append(vBadge).append("] ");
+            if (MapsGpxRecorder.isRecording()) fallback.append("REC(").append(MapsGpxRecorder.pointCount()).append(") ");
+            fallback.append(MapsI18n.t(pill.getContext(), "Đang dò GPS…", "Acquiring GPS…"));
+            metaTv.setText(fallback.toString());
+            return;
+        }
         float speedMs = loc.hasSpeed() ? Math.max(0f, loc.getSpeed()) : 0f;
         if (ZaxorMapsPrefs.HUD_IMPERIAL) {
             int mph = Math.round(speedMs * 2.2369363f);
@@ -242,8 +285,13 @@ public final class MapsLiveHud {
         }
         String heading = loc.hasBearing() ? formatBearing(loc.getBearing()) : "--";
         String alt = loc.hasAltitude() ? (Math.round(loc.getAltitude()) + "m") : "--";
-        String acc = loc.hasAccuracy() ? ("±" + Math.round(loc.getAccuracy()) + "m") : "";
-        metaTv.setText(heading + " · " + alt + (acc.isEmpty() ? "" : (" · " + acc)));
+        String acc = loc.hasAccuracy() ? ("\u00B1" + Math.round(loc.getAccuracy()) + "m") : "";
+        StringBuilder meta = new StringBuilder();
+        if (!vBadge.isEmpty()) meta.append('[').append(vBadge).append("] ");
+        if (MapsGpxRecorder.isRecording()) meta.append("REC(").append(MapsGpxRecorder.pointCount()).append(") ");
+        meta.append(heading).append(" \u00B7 ").append(alt);
+        if (!acc.isEmpty()) meta.append(" \u00B7 ").append(acc);
+        metaTv.setText(meta.toString());
     }
 
     public static String formatBearing(float degrees) {
@@ -254,39 +302,70 @@ public final class MapsLiveHud {
     }
 
     private static void showCoordinateActions(final Activity activity) {
-        final Location loc = lastLocation;
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || MapsAppLock.isLocked()) return;
+        Location loc = lastLocation;
+        if (MapsVirtualLocation.isActive()) {
+            loc = loc != null ? MapsVirtualLocation.transform(loc) : MapsVirtualLocation.synthesizeTeleportLocation();
+        }
         if (loc == null) {
             Toast.makeText(activity, MapsI18n.t(activity, "Chưa có tín hiệu GPS", "Waiting for GPS fix"), Toast.LENGTH_SHORT).show();
             return;
         }
-        final String coords = String.format(Locale.US, "%.6f, %.6f", loc.getLatitude(), loc.getLongitude());
-        final String gmaps = String.format(Locale.US, "https://maps.google.com/?q=%.6f,%.6f", loc.getLatitude(), loc.getLongitude());
-        final String osm = String.format(Locale.US, "https://www.openstreetmap.org/?mlat=%.6f&mlon=%.6f#map=17/%.6f/%.6f",
-                loc.getLatitude(), loc.getLongitude(), loc.getLatitude(), loc.getLongitude());
-        final String geo = String.format(Locale.US, "geo:%.6f,%.6f?q=%.6f,%.6f",
-                loc.getLatitude(), loc.getLongitude(), loc.getLatitude(), loc.getLongitude());
+        final Location activeLoc = loc;
+        final double lat = activeLoc.getLatitude();
+        final double lng = activeLoc.getLongitude();
+        final String coords = String.format(Locale.US, "%.6f, %.6f", lat, lng);
+        final String dms = MapsCoordToolkit.formatDms(lat, lng);
+        final String plusCode = MapsCoordToolkit.encodePlusCode(lat, lng);
+        final String gmaps = String.format(Locale.US, "https://maps.google.com/?q=%.6f,%.6f", lat, lng);
+        final String osm = MapsCoordToolkit.buildOsmUrl(lat, lng);
+        final String geo = MapsCoordToolkit.buildGeoUri(lat, lng);
+        final boolean gpxPatched = ZaxorMapsPrefs.gpxRecorderPatched();
+        final boolean rec = MapsGpxRecorder.isRecording();
 
-        String[] labels = new String[] {
-                MapsI18n.t(activity, "Sao chép tọa độ (" + coords + ")", "Copy coordinates (" + coords + ")"),
-                MapsI18n.t(activity, "Sao chép link Google Maps sạch", "Copy clean Google Maps link"),
-                MapsI18n.t(activity, "Sao chép link OpenStreetMap", "Copy OpenStreetMap link"),
-                MapsI18n.t(activity, "Chia sẻ tọa độ / geo: URI", "Share coordinates / geo: URI"),
-                MapsI18n.t(activity, "Đổi đơn vị (km/h ↔ mph)", "Switch speed unit (km/h ↔ mph)"),
-        };
+        java.util.List<String> items = new java.util.ArrayList<>();
+        items.add(MapsI18n.t(activity, "Sao chép tọa độ (" + coords + ")", "Copy coordinates (" + coords + ")"));
+        items.add(MapsI18n.t(activity, "Sao chép DMS (" + dms + ")", "Copy DMS (" + dms + ")"));
+        items.add(MapsI18n.t(activity, "Sao chép Plus Code (" + plusCode + ")", "Copy Plus Code (" + plusCode + ")"));
+        items.add(MapsI18n.t(activity, "Sao chép link Google Maps sạch", "Copy clean Google Maps link"));
+        items.add(MapsI18n.t(activity, "Sao chép link OpenStreetMap", "Copy OpenStreetMap link"));
+        items.add(MapsI18n.t(activity, "Mở bằng ứng dụng bản đồ khác (OsmAnd/Organic/Waze)", "Open in external map app (OsmAnd/Organic/Waze)"));
+        items.add(MapsI18n.t(activity, "Chia sẻ tọa độ / geo: URI", "Share coordinates / geo: URI"));
+        items.add(MapsI18n.t(activity, "Đổi đơn vị (km/h ↔ mph)", "Switch speed unit (km/h ↔ mph)"));
+        if (gpxPatched) {
+            items.add(rec
+                    ? MapsI18n.t(activity, "Dừng ghi hành trình GPX (" + MapsGpxRecorder.summaryLine(ZaxorMapsPrefs.HUD_IMPERIAL) + ")",
+                            "Stop GPX recording (" + MapsGpxRecorder.summaryLine(ZaxorMapsPrefs.HUD_IMPERIAL) + ")")
+                    : MapsI18n.t(activity, "Bắt đầu ghi hành trình GPX mới", "Start new GPX trip recording"));
+            if (MapsGpxRecorder.pointCount() > 0) {
+                items.add(MapsI18n.t(activity, "Chia sẻ file GPX (" + MapsGpxRecorder.pointCount() + " điểm)",
+                        "Share GPX track (" + MapsGpxRecorder.pointCount() + " pts)"));
+            }
+        }
+
         new AlertDialog.Builder(activity)
-                .setTitle(MapsI18n.t(activity, "Zaxor GPS HUD", "Zaxor GPS HUD"))
-                .setItems(labels, (d, which) -> {
+                .setTitle(MapsI18n.t(activity, "Zaxor GPS HUD & Tọa độ", "Zaxor GPS HUD & Toolkit"))
+                .setItems(items.toArray(new String[0]), (d, which) -> {
                     if (which == 0) copy(activity, coords);
-                    else if (which == 1) copy(activity, gmaps);
-                    else if (which == 2) copy(activity, osm);
-                    else if (which == 3) {
+                    else if (which == 1) copy(activity, dms);
+                    else if (which == 2) copy(activity, plusCode);
+                    else if (which == 3) copy(activity, gmaps);
+                    else if (which == 4) copy(activity, osm);
+                    else if (which == 5) MapsCoordToolkit.openExternalNavChooser(activity, lat, lng);
+                    else if (which == 6) {
                         Intent send = new Intent(Intent.ACTION_SEND);
                         send.setType("text/plain");
-                        send.putExtra(Intent.EXTRA_TEXT, coords + "\n" + gmaps + "\n" + geo);
+                        send.putExtra(Intent.EXTRA_TEXT, coords + "\n" + plusCode + "\n" + gmaps + "\n" + geo);
                         activity.startActivity(Intent.createChooser(send, "Share location"));
-                    } else if (which == 4) {
+                    } else if (which == 7) {
                         ZaxorMapsPrefs.setBool(activity, ZaxorMapsPrefs.KEY_HUD_IMPERIAL, !ZaxorMapsPrefs.HUD_IMPERIAL);
-                        refreshUi(loc);
+                        refreshUi(activeLoc);
+                    } else if (gpxPatched && which == 8) {
+                        if (rec) MapsGpxRecorder.stopTrip();
+                        else MapsGpxRecorder.startNewTrip();
+                        refreshUi(activeLoc);
+                    } else if (gpxPatched && which == 9) {
+                        MapsGpxRecorder.shareGpxText(activity);
                     }
                 })
                 .setNegativeButton(MapsI18n.t(activity, "Đóng", "Close"), null)
@@ -295,8 +374,25 @@ public final class MapsLiveHud {
 
     private static void copy(Context ctx, String value) {
         ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
-        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Zaxor GPS", value));
-        Toast.makeText(ctx, MapsI18n.t(ctx, "Đã sao chép: ", "Copied: ") + value, Toast.LENGTH_SHORT).show();
+        if (cm != null) {
+            ClipData clip = ClipData.newPlainText("Zaxor GPS", value);
+            if (Build.VERSION.SDK_INT >= 33) {
+                try {
+                    PersistableBundle extras = new PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                } catch (Throwable ignored) {}
+            }
+            cm.setPrimaryClip(clip);
+        }
+        boolean maskToast = ZaxorMapsPrefs.privacyShieldPatched()
+                && !ZaxorMapsPrefs.isMasterPaused()
+                && ZaxorMapsPrefs.PRIVACY_SHIELD_MODE != MapsPrivacyShield.MODE_OFF;
+        Toast.makeText(ctx,
+                maskToast
+                        ? MapsI18n.t(ctx, "Đã sao chép vị trí vào bộ nhớ tạm", "Location copied to clipboard")
+                        : MapsI18n.t(ctx, "Đã sao chép: ", "Copied: ") + value,
+                Toast.LENGTH_SHORT).show();
     }
 
     private static int dp(Context ctx, int v) {

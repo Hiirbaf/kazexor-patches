@@ -2,12 +2,12 @@
 
 > **Target APK:** `com.google.android.apps.maps` `26.47.00.1022347503` (`versionCode: 1068892333`, `minSdk: 29`, `arm64-v8a`)  
 > **Official Input Verification:** Verified Google LLC signature via `apksigner` (`7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053`)  
-> **Final Tested Default APK (54/54 default patches):** `app.zaxor.android.apps.maps`  
-> - **SHA-256:** `007e42fad7686b250c0c6defa4b4d4eba0df472ff5bb7e80f738d6e225e80718`  
-> - **Size:** `105,621,351` bytes  
-> **Final Tested Full Opt-In APK (63/63 compatible patches):** `app.zaxor.android.apps.maps.microg`  
-> - **SHA-256:** `4d9cce7266f249062fa46d67fa9b431c9727acb10b867ddf92d7f87b0be181e7`  
-> - **Size:** `106,003,227` bytes
+> **Final Tested Default APK (68/68 default patches):** `app.zaxor.android.apps.maps`  
+> - **SHA-256:** `1581c00e01af70ca163bbc9988e3ccbd09693304bb2aa384748dc9d253bccef2`  
+> - **Size:** `105,686,887` bytes  
+> **Final Tested Full Opt-In APK (79/79 compatible patches):** `app.zaxor.android.apps.maps.microg`  
+> - **SHA-256:** `6794fb90d6e6383b3bd813fbc6387da582dea8c1964e08ae8b1035da25f5b7a2`  
+> - **Size:** `106,068,763` bytes
 
 ---
 
@@ -15,10 +15,10 @@
 
 | Suite | Command | Result | Highlights |
 |---|---|---|---|
-| **Maps Java Extension JUnit Suite** | `.\gradlew :extensions:maps:test` | **PASS (Exit 0)** | Verifies `SearchAds`, `MapsCleanShare`, `MapsLiveHud`, `ZaxorMapsPrefs` allowlist export/import, `BlitzerMobileCameras`, `MapsBydVehicle`, `VoiceSynthesisRouter`, `MapsPictureInPicture`, `MapsLiveUpdateControl`, `MapsRightNavButtons`, `MapsCarModes`, plus `MapsShortLinkExpander` strict URI/host validation & in-flight dedup, `MapsAudioRouting` stream/BYD selection, `MapsTtsEnhancement` Master Pause gating, `MapsBydMotionSensors` quarter-turn calibration, and `MapsEvBatteryIcon` percentage parser & color thresholds. |
+| **Maps Java Extension JUnit Suite** | `.\gradlew :extensions:maps:test` | **PASS (Exit 0)** | Full Wave 1–3 regression suite covering all Wave 1–2 helpers (`SearchAds`, `MapsCleanShare`, `MapsLiveHud`, `ZaxorMapsPrefs`, `BlitzerMobileCameras`, `MapsBydVehicle`, `VoiceSynthesisRouter`, `MapsShortLinkExpander`, `MapsAudioRouting`, `MapsTtsEnhancement`, `MapsBydMotionSensors`, `MapsEvBatteryIcon`) PLUS all 12 Wave 3 modules (`MapsWindowSecurity` `FLAG_SECURE` bitmask arbitration, `MapsAppLock` fail-closed/timeout/Master-Pause immunity, `MapsPrivacyShield`, `MapsScreenComfort`, `MapsDisplayControl`, `MapsMapUiTweaks`, `MapsDoubleBackExit`, `MapsUpdateGuard`, `MapsInstallerSpoof`, `MapsVirtualLocation` O(1) longitude normalization & metadata stripping, `MapsCoordToolkit` OLC Plus Code `nextDown(180.0)` & DMS, `MapsGpxRecorder` GPX 1.1 XML 1.0 control-char sanitization & NaN-safe speed, and strict security-boundary exclusion on JSON import/export). |
 | **Maps Car Projection JUnit Suite** | `.\gradlew :extensions:maps-car:test` | **PASS (Exit 0)** | Verifies native Android Auto / Gearslip / DriveDeck projection framing, host policy authentication, and session lifecycle. |
-| **AnimalSniffer Android API 26 Check** | `.\gradlew :patches:buildAndroid :patches:checkAndroidApi` | **PASS (Exit 0)** | All 64 Kotlin Google Maps patches pass Android API 26 binary compatibility with zero signature violations. |
-| **Shared-Device FIFO Coordinator Suite** | `python tools/device-coordinator/test_device_coordinator.py` | **PASS (3/3 suites, 3.48s)** | Verifies OS named mutex race serialization (4 concurrent contenders), strict FIFO head promotion, duplicate job prevention, dead-owner & dead-non-head crash recovery, SHA-256 hashed bearer tokens (never stored plaintext on disk), per-job `queue_secret` enforcement, fail-closed corrupt JSON handling, invalid serial rejection, and blocked disruptive ADB subcommands (`kill-server`, `disconnect`, `tcpip`, `root`, `reboot`, `reboot-bootloader`, `sideload`, `remount`, `forward`, `reverse`). |
+| **AnimalSniffer Android API 26 Check** | `.\gradlew :patches:buildAndroid :patches:checkAndroidApi` | **PASS (Exit 0)** | All **80** Kotlin Google Maps patches pass Android API 26 binary compatibility with zero signature violations. |
+| **Shared-Device FIFO Coordinator Suite** | `python tools/device-coordinator/test_device_coordinator.py` | **PASS (3/3 suites, 3.48s)** | Verifies OS named mutex race serialization, strict FIFO head promotion, dead-owner recovery, SHA-256 hashed tokens, `queue_secret`, fail-closed state, and blocked disruptive ADB subcommands. |
 
 ---
 
@@ -26,35 +26,37 @@
 
 | Build Profile | Patches Applied | Morphe CLI Flags | Cross-DEX Hierarchy (`dexdump`/`d8`) | `apksigner v2` | Static Non-Root Audit |
 |---|---|---|---|---|---|
-| **Default Stable (`app.zaxor.android.apps.maps`)** | **54 / 54** (0 failed) | `--validate --verify-with-sdk` | **OK (`73,649` classes across `14` DEX files)** | **Verifies** | `42` perms (`0` forbidden), `0` root tokens across all `14` DEX files |
-| **Full Opt-In (`app.zaxor.android.apps.maps.microg`)** | **63 / 63** (0 failed) | `--validate --verify-with-sdk` | **OK (`73,649` classes across `15` DEX files)** | **Verifies** | `53` perms (`0` forbidden), `0` root tokens across all `15` DEX files |
+| **Default Stable (`app.zaxor.android.apps.maps`)** | **68 / 68** (0 failed) | `--validate --verify-with-sdk` | **OK (`73,710` classes across `14` DEX files)** | **Verifies** | `43` perms (`0` forbidden), `0` root tokens across all `14` DEX files |
+| **Full Opt-In (`app.zaxor.android.apps.maps.microg`)** | **79 / 79** (0 failed) | `--validate --verify-with-sdk` | **OK (`73,710` classes across `15` DEX files)** | **Verifies** | `54` perms (`0` forbidden), `0` root tokens across all `15` DEX files; `versionCode=2147483647`; `res/8GD.xml` (`0x7f170033`) merged cleanly with `cleartextTrafficPermitted="false"` + `system` + `user overridePins="true"` |
 
-*(Only `Add original microG support` is excluded from the 63-patch opt-in combo because it is mutually exclusive with `Add microG-RE support`.)*
+*(Only `Add original microG support` is excluded from the 79-patch opt-in combo because it is mutually exclusive with `Add microG-RE support`.)*
 
 ---
 
 ## 3. Real-Device End-to-End Acceptance Verification (`49d8c506`, Xiaomi 12T Pro, Android 15)
 
-Executed on the **exact final signed APKs above** under exclusive FIFO ownership (`coordinator_job_id: job-435af0c305d1`, cleanly released upon completion). The app ran strictly as an unprivileged Android user app (`app_uid: 10334`, installed via standard non-root `adb install`).
+Executed on the **exact final signed Wave 3 APKs above** under exclusive FIFO ownership (`coordinator_job_id: job-f9694428cab9`, cleanly released `ok=True`). The app ran strictly as an unprivileged Android user app (`app_uid: 10351`, installed via standard non-root `adb install`).
 
 | # | Acceptance Gate | Result | Measured Evidence |
 |---|---|---|---|
-| 1 | **Clean Non-Root Streamed Install** | **PASS** | `adb install zaxor-maps-26.47.00-default.apk` succeeded in **`14.22s`** (`Performing Streamed Install / Success`). |
-| 2 | **Cold Launch & Unprivileged Sandbox** | **PASS** | Cold start **`2,022 ms`**, PID `25144`, unprivileged **`app_uid: 10334`**, `0 FATAL EXCEPTION`, `0` linkage/VerifyError across `5,675` startup Logcat lines. |
-| 3 | **Warm Launch & Memory Footprint** | **PASS** | Warm launch **`233 ms`**, **`291,441 KB` (`284.6 MB`)** Total PSS. |
-| 4 | **Account Sheet → Customization Hub (User Tap)** | **PASS** | Tapped `selected_account_disc` → verified both `Customization` and `Local saved` rows → opened **Zaxor Maps Customization Hub** cleanly via user tap. |
-| 5 | **Hub Live Search (`pip`)** | **PASS** | Typing `pip` in Hub search immediately filtered categories to `Điều hướng, HUD & Giọng nói` (`Hình trong hình (PiP)`). |
-| 6 | **Keep Screen Awake + Live GPS HUD + Cold-Restart Persistence** | **PASS** | Toggled both ON via real UI taps → verified **`fl=KEEP_SCREEN_ON`** in `dumpsys window` AND live **`0 km/h · -- · 0m · ±100m`** HUD pill → survived **`am force-stop`** cold restart (`persists_keep_awake_cold_restart: true`, `persists_live_hud_cold_restart: true`). |
-| 7 | **Master Pause Full Lifecycle (ON → OFF)** | **PASS** | Master Pause ON cleared `FLAG_KEEP_SCREEN_ON` and detached Live GPS HUD; Master Pause OFF restored both cleanly (`keep_awake_restored: true`, `hud_restored: true`). |
-| 8 | **Live Diagnostics, New Modules, Bilingual VI↔EN, JSON Export & Safe Reset** | **PASS** | Live Diagnostics verified all active `[v]` modules (including `[v] Device Certification Fix`, `[v] Short Maps Link Expander`, `[v] Navigation Audio Channel`, `[v] Navigation TTS Warmup & Synth`) and live **`keep_awake.on` + `hud.attached` + `tts.warmed: 1`** hook counters; switched UI live to English; triggered allowlisted JSON export; confirmed Reset to Defaults (`keep_awake_off_after_reset: true`). |
-| 9 | **New Hub Controls Live (`Audio Channel` Picker & `TTS Warmup`)** | **PASS** | Opened `Điều hướng, HUD & Giọng nói` → verified TTS warmup toggle & opened `Chọn kênh âm thanh chỉ đường` dialog with all 5 channels (`Auto BYD 14/Stock`, `Alarm`, `Notification`, `Voice Call`, `Stock`), switched and restored cleanly. |
-| 10 | **Live Maps `geo:` Search & Zero Sponsored Cards** | **PASS** | `geo:0,0?q=Hoan+Kiem+Lake+Hanoi` loaded real results (`Hồ Hoàn Kiếm`, `4,7 sao (13.352)`, `Hoàn Kiếm, Hà Nội`) with **0** sponsored cards. |
-| 11 | **Full-Session Logcat Hygiene** | **PASS** | **`57,766` Logcat lines** scanned across entire test run: **`0` FATAL EXCEPTION**, **`0` VerifyError / NoSuchMethodError / NoSuchFieldError / ClassNotFoundException / Resources$NotFoundException**. |
-| 12 | **63-Patch Full Opt-In Side-by-Side Install & Launch** | **PASS** | `app.zaxor.android.apps.maps.microg` installed side-by-side alongside default build, cold-launched with PID alive and `0` fatals, then cleanly uninstalled. |
+| 1 | **Clean Non-Root Streamed Install (68-Patch Default)** | **PASS** | `adb install zaxor_maps_wave3_default.apk` succeeded in **`10.61s`** (`Performing Streamed Install / Success`). |
+| 2 | **Cold Launch & Unprivileged Sandbox** | **PASS** | Cold start **`1,122 ms`**, PID `20706`, unprivileged **`app_uid: 10351`**, `0 FATAL EXCEPTION`, `0` linkage/VerifyError across `3,487` startup Logcat lines. |
+| 3 | **Warm Launch & Memory Footprint** | **PASS** | Warm launch **`210 ms`**, **`284,282 KB` (`277.6 MB`)** Total PSS. |
+| 4 | **Account Sheet → Customization Hub (User Tap)** | **PASS** | Tapped `selected_account_disc` → verified `Customization` & `Local saved` rows → opened **Zaxor Maps Customization Hub** cleanly. |
+| 5 | **Hub Live Search Wave 3 (`gpx` + `pip`)** | **PASS** | Typing `gpx` matched Wave 3 GPX Trip Recorder; typing `pip` matched Picture-in-Picture (`gpx_matched: true`, `pip_matched: true`). |
+| 6 | **Keep Screen Awake + Live HUD + Brightness Boost 90% + Night Dimmer 35% + Immersive + Cold-Restart Persistence** | **PASS** | Toggled all 5 live → verified **`fl=KEEP_SCREEN_ON`** + **`brt=0.9`** in `dumpsys window` + live HUD pill → survived **`am force-stop`** cold restart (`keep_screen_on: true`, `brightness: 0.9`, `hud_persist: true`). |
+| 7 | **Wave 3 Privacy Shield (`FLAG_SECURE`) & App Lock Row** | **PASS** | Verified Biometric/PIN App Lock row visible; selected Full Shield → verified **`SECURE`** flag live on `MapsActivity` window (`fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN SECURE ...`). |
+| 8 | **Wave 3 Virtual GPS Teleport Pin (Tokyo) Live in HUD** | **PASS** | Selected Teleport Pin → Tokyo (`35.676192, 139.650311`) → verified **`0 km/h` / `[VIRTUAL] -- · -- · ±8m`** displayed live in HUD (`hud_virtual_badge_visible: true`). |
+| 9 | **Wave 3 Master Pause Full Lifecycle (ON → OFF)** | **PASS** | Master Pause ON cleared `FLAG_KEEP_SCREEN_ON`, `FLAG_SECURE`, `screenBrightness`, and detached Live HUD; Master Pause OFF restored all 4 cleanly (`keep_awake_restored: true`, `flag_secure_restored: true`, `brightness_restored: true`, `hud_restored: true`). |
+| 10 | **Wave 3 Navigation Controls Visibility** | **PASS** | Verified Speed Limits unlock, 3D Buildings in Nav unlock, GPX 1.1 Trip Recorder + SAF `.gpx` export, and Navigation Audio Channel visible in `Điều hướng, HUD & Giọng nói`. |
+| 11 | **Wave 3 Live Diagnostics (All 14 Default Modules + 12 Live Hook Hits), SAF `.json`, VI↔EN & Safe Reset** | **PASS** | Verified SAF `.json` backup/restore rows, **0 missing Wave 3 `[v]` modules**, **0 missing expected hook hits** (`installer.spoofed: 3`, `scalebar.always: 3`, `nav_3d_buildings.unlocked: 1`, `virtual_loc.teleport: 2`, `comfort.brightness: 3`, `comfort.dimmer: 3`, `display.immersive: 4`, `privacy.recents_blank: 13`, `privacy.flag_secure: 13`, `keep_awake.on: 3`, `hud.attached: 1`, `tts.warmed: 1`), switched live to English, and confirmed Safe Reset cleared `KEEP_SCREEN_ON`, `SECURE`, and `screenBrightness`. |
+| 12 | **Live Maps `geo:` Search & Zero Sponsored Cards** | **PASS** | `geo:0,0?q=Hoan+Kiem+Lake+Hanoi` loaded real results (`Hồ Hoàn Kiếm`, `4,7 sao (13.355)`, `Hoàn Kiếm, Hà Nội`) with **0** sponsored cards. |
+| 13 | **Full-Session Logcat Hygiene** | **PASS** | **`57,015` Logcat lines** scanned across entire 14-gate run: **`0` FATAL EXCEPTION**, **`0` VerifyError / NoSuchMethodError / NoSuchFieldError / ClassNotFoundException / Resources$NotFoundException / LinkageError**. |
+| 14 | **79-Patch Full Opt-In Side-by-Side Install, `versionCode=2147483647` & Launch** | **PASS** | `app.zaxor.android.apps.maps.microg` installed side-by-side, verified `versionCode=2147483647` on device, cold-launched with PID alive and `0` fatals, then cleanly uninstalled. |
 
 ---
 
-## 4. Independent Specialist Reviews
+## 4. Independent Specialist Reviews (Wave 2 + Wave 3)
 
-- **Independent Senior Code Review (`code-reviewer`):** Reviewed all 14 Zaxor Java classes, upstream extensions, Kotlin patches, and `device_coordinator.py`. Every Critical, High, Medium, and Low finding (including `Ltrw;->h` 2-register guard clobber, 6 parameter-register range checks, `MapsKeepAwake` native-flag preservation, `MapsLiveHud` `Activity` leak & GPS flicker, `ProviderSpeech` lifecycle, `VoiceSynthesisRouter` exact method binding, and `device_coordinator.py` fail-closed state) was fixed and re-verified.
-- **Independent Security & Privacy Audit (`security-auditor`):** Verified zero root code and zero `QUERY_ALL_PACKAGES`; flagged JSON settings export/import hardening, Ditto WebView/redirect/zip/XML hardening, `MapsBydVehicle` authority verification & unstable client, `BlitzerMobileCameras` grid quantization & caps, `MapsCleanShare` strict `URI` host checks, `ElevenLabsClient`/`SavedStore` redirect & size caps, and `device_coordinator.py` hashed tokens & `queue_secret`. Every High, Medium, and Low finding was remediated and covered by automated regression tests.
+- **Wave 2 & Wave 3 Independent Senior Code Reviews (`code-reviewer`):** Reviewed every Zaxor Java class, Kotlin patch, and coordinator script. Remediated 100% of Critical, High, Medium, and Low findings across both waves (Wave 3 highlights: `MapsWindowSecurity` process-wide `ActivityLifecycleCallbacks` + per-`Window` `FLAG_SECURE` bitmask arbitrator, `MapsAppLock` anti-cancel-loop + stale `keyguardInFlight` recovery + secondary Activity coverage, `MapsScreenComfort` z-order below lock shield, `MapsDisplayControl` API 30 + legacy flag cleanup, `MapsVirtualLocation` O(1) modular longitude normalization + `transformList` + `synthesizeTeleportLocation`, `MapsCoordToolkit` `nextDown(180.0)` OLC clamp, `MapsGpxRecorder` synchronized standalone coarse-fallback listener + NaN-safe speed + async SAF `"wt"` export, `MapsLiveHud` Teleport-without-GPS-permission refresh, and `findMapsActivityMethod` `returnType == "V"` validation).
+- **Wave 2 & Wave 3 Independent Security & Privacy Audits (`security-auditor`):** Confirmed **0 root tokens** and **0 forbidden permissions**; remediated 100% of findings across both waves (Wave 3 highlights: App Lock immune to Master Pause & fail-closed on secure devices + accessibility view hiding + auth-gated settings disable/timeout-weaken/reset, exclusion of `MASTER_PAUSE`/`APP_LOCK_*`/`PRIVACY_SHIELD_MODE`/`VIRTUAL_LOC_*` from JSON backup/import + strict `map_region`/`location_source`/`nav_tile_*` validators, API 33+ `IS_SENSITIVE` clipboard flag on coordinates, XML 1.0 control-char stripping & 256 KB share cap in GPX, real extras/altitude/bearing stripping in Virtual GPS, and `cleartextTrafficPermitted="false"` in `TrustUserCertificatesPatch`).

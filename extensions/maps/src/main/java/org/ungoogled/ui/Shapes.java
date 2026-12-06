@@ -218,6 +218,7 @@ public final class Shapes {
     public static void processStart(Context c) {
         try {
             app.zaxor.extension.maps.ZaxorMapsPrefs.refresh(c);
+            app.zaxor.extension.maps.MapsWindowSecurity.installLifecycle(c);
             if (microgPatched()) MicroG.processStart(c);
             AppLanguage.processStart(c);
             refreshLightMap(c);
@@ -931,10 +932,12 @@ public final class Shapes {
             if (lastBottom <= 0) loadPlacement(base);
             startPopupTicker();
             int night = mapsNightMode(base);
-            if (!RECT && !BLACK && (night == 0 || !AppLanguage.patched())) return base;
+            float customFontScale = app.zaxor.extension.maps.MapsMapUiTweaks.effectiveFontScale();
+            if (!RECT && !BLACK && customFontScale <= 0f && (night == 0 || !AppLanguage.patched())) return base;
             Configuration current = base.getResources().getConfiguration();
             Configuration c = new Configuration();   // all undefined: the rest follows the screen
             c.setLocales(current.getLocales());
+            if (customFontScale > 0f) c.fontScale = customFontScale;
             if (RECT) c.mnc = MNC_RECT;
             if (BLACK) {
                 c.mcc = MCC_BLACK;   // night itself comes from Maps' own dark_mode setting, see setBlackEnabled
