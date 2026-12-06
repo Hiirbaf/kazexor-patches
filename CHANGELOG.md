@@ -1,3 +1,9 @@
+## [1.5.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.1...v1.5.2) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **locket:** silence FirebaseContextProvider App Check spam and guard isolated-process storage ([968e049](https://github.com/k4z3x0r/kazexor-patches/commit/968e0496cc1fbaad53251831208aab13e58d843b))
+
 ## [1.5.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.0...v1.5.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
