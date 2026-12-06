@@ -1,3 +1,9 @@
+## [1.33.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.32.0...v1.33.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger:** introduce signature Messenger X0R Studio v5 Bento & Liquid Glass UI ([0c42b55](https://github.com/k4z3x0r/kazexor-patches/commit/0c42b55c651d6d038b166b87a283c350cf31bdc1))
+
 ## [1.32.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.31.0...v1.32.0) (2026-12-06)
 
 ### ✨ New Features
