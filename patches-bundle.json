@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T10:26:15",
-  "description": "## [1.12.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.3...v1.12.0) (2026-12-06)\n\n### ✨ New Features\n\n* **soundcloud:** expand SoundCloud X0R to 40 patches (A-B loop, silence & preview skippers, shake controls, SoundCloud Go & feed promo filter) ([f1d6003](https://github.com/k4z3x0r/kazexor-patches/commit/f1d6003c455d284e72c3fff7f3b0deb5561bf1a3))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.12.0/patches-1.12.0.mpp",
+  "created_at": "2026-12-06T11:19:03",
+  "description": "## [1.13.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.12.0...v1.13.0) (2026-12-06)\n\n### ✨ New Features\n\n* **zalo:** add 7 Batch 5 customization, HD voice, and power-user patches ([11aa4e6](https://github.com/k4z3x0r/kazexor-patches/commit/11aa4e6583898f2b94106c85cf9625b1ee0495d1))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.13.0/patches-1.13.0.mpp",
   "signature_download_url": "",
-  "version": "1.12.0"
+  "version": "1.13.0"
 }
