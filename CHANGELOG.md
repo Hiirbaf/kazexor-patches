@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.7.0...v1.8.0) (2026-12-06)
+
+### ✨ New Features
+
+* **netflix:** add Unlock catalog languages patch & 1-tap Profile Languages shortcut (31 patches) ([cc604f4](https://github.com/k4z3x0r/kazexor-patches/commit/cc604f4e3951845ad07f519ea249c12958b94a44))
+
 ## [1.7.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.6.2...v1.7.0) (2026-12-06)
 
 ### ✨ New Features
