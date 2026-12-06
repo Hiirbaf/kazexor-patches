@@ -1,7 +1,10 @@
 package app.zaxor.extension.zalo.chat;
 
 import android.content.Context;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.inputmethod.InputMethodManager;
 
 import app.zaxor.extension.zalo.buglog.Patch;
 import app.zaxor.extension.zalo.settings.ZaxorPrefs;
@@ -15,6 +18,10 @@ public final class ChatOptions {
     public static final int TYPING_EVENT_TEXT = 0;
     /** Zalo SendTypingUseCase request type for voice recording ("Recording voice..."). */
     public static final int TYPING_EVENT_VOICE = 2;
+
+    private static float lastChatTouchDownX = Float.NaN;
+    private static float lastChatTouchDownY = Float.NaN;
+    private static boolean hidKeyboardThisDrag;
 
     public static boolean isReactionEnabled(Context context) {
         return ZaxorPrefs.bool(context, ZaxorPrefs.REACTION, true);
@@ -81,5 +88,53 @@ public final class ChatOptions {
     public static boolean isOriginalPhotoQualityEnabled() {
         Context context = ZaloEnv.appContext(Patch.SEND_PHOTOS_IN_ORIGINAL_QUALITY);
         return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.SEND_ORIGINAL_PHOTOS, true);
+    }
+
+    /** Auto-hide the soft keyboard when scrolling the chat message list; opt-in default off. */
+    public static boolean isAutoHideKeyboardEnabled(Context context) {
+        return ZaxorPrefs.bool(context, ZaxorPrefs.AUTO_HIDE_KEYBOARD, false);
+    }
+
+    /** Pure vertical-drag threshold decision helper for unit tests (filters horizontal swipe-to-reply). */
+    public static boolean shouldHideKeyboardForDrag(int actionMasked, float downX, float downY,
+            float currentX, float currentY, int touchSlop) {
+        if (actionMasked != MotionEvent.ACTION_MOVE || Float.isNaN(downY)) return false;
+        int threshold = Math.max(16, touchSlop);
+        float dy = Math.abs(currentY - downY);
+        float dx = Float.isNaN(downX) ? 0f : Math.abs(currentX - downX);
+        return dy >= threshold && dy > dx * 1.5f;
+    }
+
+    /** Hooked at entry of {@code SwipeItemListView.onInterceptTouchEvent} and {@code onTouchEvent}. */
+    public static void onChatListTouch(View listView, MotionEvent event) {
+        try {
+            if (listView == null || event == null) return;
+            Context context = listView.getContext();
+            if (!isAutoHideKeyboardEnabled(context)) return;
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                lastChatTouchDownX = event.getX();
+                lastChatTouchDownY = event.getY();
+                hidKeyboardThisDrag = false;
+                return;
+            }
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                lastChatTouchDownX = Float.NaN;
+                lastChatTouchDownY = Float.NaN;
+                hidKeyboardThisDrag = false;
+                return;
+            }
+            if (!hidKeyboardThisDrag && action == MotionEvent.ACTION_MOVE) {
+                int slop = ViewConfiguration.get(context).getScaledTouchSlop();
+                if (shouldHideKeyboardForDrag(action, lastChatTouchDownX, lastChatTouchDownY,
+                        event.getX(), event.getY(), slop)) {
+                    hidKeyboardThisDrag = true;
+                    InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if (imm != null && listView.getWindowToken() != null) {
+                        imm.hideSoftInputFromWindow(listView.getWindowToken(), 0);
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
     }
 }

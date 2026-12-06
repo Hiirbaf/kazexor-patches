@@ -204,4 +204,40 @@ public final class ZaxorSettings {
     public static void attachOriginalPhotos(View root, View anchor) {
         ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_ORIGINAL_PHOTOS);
     }
+
+    public static void attachNotificationCooldown(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_NOTIFICATION_COOLDOWN);
+    }
+
+    public static void attachAutoHideKeyboard(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_AUTO_HIDE_KEYBOARD);
+    }
+
+    public static void attachHideInRecents(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_HIDE_IN_RECENTS);
+    }
+
+    public static void attachPartialTextCopy(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_PARTIAL_TEXT_COPY);
+    }
+
+    public static void attachDisableVideoAutoplay(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_DISABLE_VIDEO_AUTOPLAY);
+    }
+
+    public static void attachDisableAutoPlayStickers(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_DISABLE_AUTOPLAY_STICKERS);
+    }
+
+    public static void attachHideStories(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_HIDE_STORIES);
+    }
+
+    public static void attachHideBirthdayHub(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_HIDE_BIRTHDAY_HUB);
+    }
+
+    public static void attachHideChatTooltips(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_HIDE_CHAT_TOOLTIPS);
+    }
 }

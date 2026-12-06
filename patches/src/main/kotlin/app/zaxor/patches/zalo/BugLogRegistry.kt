@@ -98,6 +98,15 @@ internal object PatchId {
     const val HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES = "hide-friend-suggestions-in-messages"
     const val HIDE_STICKER_SUGGESTIONS = "hide-sticker-suggestions"
     const val HIDE_VIDEO_SECTION_IN_TIMELINE = "hide-video-section-in-timeline"
+    const val NOTIFICATION_BURST_COOLDOWN = "notification-burst-cooldown"
+    const val AUTO_HIDE_KEYBOARD_ON_SCROLL = "auto-hide-keyboard-on-scroll"
+    const val HIDE_PREVIEW_IN_RECENTS = "hide-preview-in-recents"
+    const val SELECTABLE_PARTIAL_TEXT_COPY = "selectable-partial-text-copy"
+    const val DISABLE_TIMELINE_VIDEO_AUTOPLAY = "disable-timeline-video-autoplay"
+    const val DISABLE_ANIMATED_STICKER_AUTOPLAY = "disable-animated-sticker-autoplay"
+    const val HIDE_STORIES_BAR = "hide-stories-bar"
+    const val HIDE_BIRTHDAY_HUB = "hide-birthday-hub"
+    const val HIDE_CHAT_TOOLTIPS = "hide-chat-tooltips"
 }
 
 private class BugLogRegistry {

@@ -20,6 +20,15 @@ public class SettingsBackupTest {
         input.put(ZaxorPrefs.HIDE_VOICE_RECORDING, Boolean.TRUE);
         input.put(ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS, Boolean.TRUE);
         input.put(ZaxorPrefs.SEND_ORIGINAL_PHOTOS, Boolean.FALSE);
+        input.put(ZaxorPrefs.AUTO_HIDE_KEYBOARD, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_IN_RECENTS, Boolean.TRUE);
+        input.put(ZaxorPrefs.PARTIAL_TEXT_COPY, Boolean.TRUE);
+        input.put(ZaxorPrefs.DISABLE_VIDEO_AUTOPLAY, Boolean.TRUE);
+        input.put(ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_STORIES, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_BIRTHDAY_HUB, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_CHAT_TOOLTIPS, Boolean.TRUE);
+        input.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 15);
         input.put(ZaxorPrefs.MESSAGE_INPUT_LINES, 8);
         input.put(ZaxorPrefs.BACKUP_INTERVAL_HOURS, 6);
         input.put(ZaxorPrefs.NAV_TAB_ORDER, "MESSAGE,ME,TIMELINE");
@@ -61,12 +70,21 @@ public class SettingsBackupTest {
         SettingsBackup.ParseResult parsed = SettingsBackup.parseBackupJson(json);
         assertTrue(parsed.isOk());
         assertEquals(0, parsed.skippedCount);
-        assertEquals(10, parsed.entries.size());
+        assertEquals(19, parsed.entries.size());
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.KEEP_RECALLED_MESSAGES));
         assertEquals(Boolean.FALSE, parsed.entries.get(ZaxorPrefs.HIDE_READ_RECEIPTS));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_VOICE_RECORDING));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS));
         assertEquals(Boolean.FALSE, parsed.entries.get(ZaxorPrefs.SEND_ORIGINAL_PHOTOS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.AUTO_HIDE_KEYBOARD));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_IN_RECENTS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.PARTIAL_TEXT_COPY));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.DISABLE_VIDEO_AUTOPLAY));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_STORIES));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_BIRTHDAY_HUB));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_CHAT_TOOLTIPS));
+        assertEquals(15, parsed.entries.get(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertEquals(8, parsed.entries.get(ZaxorPrefs.MESSAGE_INPUT_LINES));
         assertEquals(6, parsed.entries.get(ZaxorPrefs.BACKUP_INTERVAL_HOURS));
         assertEquals("MESSAGE,ME,TIMELINE", parsed.entries.get(ZaxorPrefs.NAV_TAB_ORDER));
@@ -85,6 +103,7 @@ public class SettingsBackupTest {
             + "  \"liquid_glass_blur_dp\":{\"t\":\"i\",\"v\":-5},"
             + "  \"call_recording_video_quality\":{\"t\":\"i\",\"v\":9},"
             + "  \"avatar_comet_color\":{\"t\":\"i\",\"v\":50},"
+            + "  \"notif_cooldown_sec\":{\"t\":\"i\",\"v\":45},"
             + "  \"recalled_ids_injected\":{\"t\":\"s\",\"v\":\"nope\"},"
             + "  \"oa_flag_f2_migrated:999\":{\"t\":\"b\",\"v\":true},"
             + "  \"hide_text_typing\":{\"t\":\"s\",\"v\":\"true\"},"
@@ -100,6 +119,7 @@ public class SettingsBackupTest {
         assertEquals(0, parsed.entries.get(ZaxorPrefs.LIQUID_GLASS_BLUR_DP));
         assertEquals(2, parsed.entries.get(ZaxorPrefs.CALL_RECORDING_VIDEO_QUALITY));
         assertEquals(6, parsed.entries.get(ZaxorPrefs.AVATAR_COMET_COLOR));
+        assertEquals(0, parsed.entries.get(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertFalse(parsed.entries.containsKey("recalled_ids_injected"));
         assertFalse(parsed.entries.containsKey(ZaxorPrefs.HIDE_TYPING));
         assertFalse(parsed.entries.containsKey("custom_notification_sound"));

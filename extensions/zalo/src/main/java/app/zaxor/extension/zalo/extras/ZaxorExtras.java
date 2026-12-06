@@ -263,6 +263,36 @@ public final class ZaxorExtras {
         return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_FEED_VIDEO_SECTION, false);
     }
 
+    /** Disable automatic video playback on Timeline/Feed (forces setting 0 = Never); opt-in default off. */
+    public static boolean isVideoAutoplayDisabled() {
+        Context context = ZaloEnv.appContext(Patch.DISABLE_TIMELINE_VIDEO_AUTOPLAY);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.DISABLE_VIDEO_AUTOPLAY, false);
+    }
+
+    /** Disable animated sticker autoplay and flying sticker popups; opt-in default off. */
+    public static boolean isStickerAutoPlayDisabled() {
+        Context context = ZaloEnv.appContext(Patch.DISABLE_ANIMATED_STICKER_AUTOPLAY);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS, false);
+    }
+
+    /** Hide the Stories bar and Story rings across Zalo; opt-in default off. */
+    public static boolean isStoriesHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_STORIES_BAR);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_STORIES, false);
+    }
+
+    /** Hide the Birthday Hub, birthday red dots, and daily birthday reminder notifications; opt-in default off. */
+    public static boolean isBirthdayHubHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_BIRTHDAY_HUB);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_BIRTHDAY_HUB, false);
+    }
+
+    /** Suppress promo tooltips, HD photo nags, friend-removal suggestions, and missed-call popups; opt-in default off. */
+    public static boolean isChatTooltipsHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_CHAT_TOOLTIPS);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_CHAT_TOOLTIPS, false);
+    }
+
     /**
      * Overrides Zalo's automatic Drive backup interval (in ms) when the user picked 1, 3, 6, or 12 hours
      * in Zaxor Settings; 0 (default) keeps Zalo's original server interval unchanged.

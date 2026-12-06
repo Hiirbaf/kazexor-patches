@@ -67,6 +67,9 @@ internal const val NOTIFICATION_HISTORY = "$EXTENSION/messages/NotificationHisto
 internal const val MESSAGE_SHIELD = "$EXTENSION/ui/MessageShield;"
 internal const val EXACT_TIMESTAMPS = "$EXTENSION/chat/ExactTimestamps;"
 internal const val STICKER_SEND_GUARD = "$EXTENSION/chat/StickerSendGuard;"
+internal const val NOTIFICATION_COOLDOWN = "$EXTENSION/messages/NotificationCooldown;"
+internal const val RECENTS_PRIVACY = "$EXTENSION/ui/RecentsPrivacy;"
+internal const val PARTIAL_TEXT_COPY = "$EXTENSION/chat/PartialTextCopy;"
 
 /** Descriptor prefix of every extension class; methods under it are Zaxor code, not Zalo code. */
 internal const val EXTENSION_DESCRIPTOR_PREFIX = "$EXTENSION/"

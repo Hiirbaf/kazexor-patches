@@ -269,4 +269,40 @@ public final class Hits {
     public static void hideVideoSectionInTimeline() {
         ZaxorLog.hit(Patch.HIDE_VIDEO_SECTION_IN_TIMELINE);
     }
+
+    public static void notificationBurstCooldown() {
+        ZaxorLog.hit(Patch.NOTIFICATION_BURST_COOLDOWN);
+    }
+
+    public static void autoHideKeyboardOnScroll() {
+        ZaxorLog.hit(Patch.AUTO_HIDE_KEYBOARD_ON_SCROLL);
+    }
+
+    public static void hidePreviewInRecents() {
+        ZaxorLog.hit(Patch.HIDE_PREVIEW_IN_RECENTS);
+    }
+
+    public static void selectablePartialTextCopy() {
+        ZaxorLog.hit(Patch.SELECTABLE_PARTIAL_TEXT_COPY);
+    }
+
+    public static void disableTimelineVideoAutoplay() {
+        ZaxorLog.hit(Patch.DISABLE_TIMELINE_VIDEO_AUTOPLAY);
+    }
+
+    public static void disableAnimatedStickerAutoplay() {
+        ZaxorLog.hit(Patch.DISABLE_ANIMATED_STICKER_AUTOPLAY);
+    }
+
+    public static void hideStoriesBar() {
+        ZaxorLog.hit(Patch.HIDE_STORIES_BAR);
+    }
+
+    public static void hideBirthdayHub() {
+        ZaxorLog.hit(Patch.HIDE_BIRTHDAY_HUB);
+    }
+
+    public static void hideChatTooltips() {
+        ZaxorLog.hit(Patch.HIDE_CHAT_TOOLTIPS);
+    }
 }

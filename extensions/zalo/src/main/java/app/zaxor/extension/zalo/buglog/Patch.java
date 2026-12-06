@@ -90,7 +90,17 @@ public enum Patch {
     HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES("hide-friend-suggestions-in-messages",
         "messages.MessagesTab#isFriendSuggestionsHidden"),
     HIDE_STICKER_SUGGESTIONS("hide-sticker-suggestions", "extras.ZaxorExtras#isStickerSuggestionsHidden"),
-    HIDE_VIDEO_SECTION_IN_TIMELINE("hide-video-section-in-timeline", "extras.ZaxorExtras#isFeedVideoSectionHidden");
+    HIDE_VIDEO_SECTION_IN_TIMELINE("hide-video-section-in-timeline", "extras.ZaxorExtras#isFeedVideoSectionHidden"),
+    NOTIFICATION_BURST_COOLDOWN("notification-burst-cooldown", "messages.NotificationCooldown"),
+    AUTO_HIDE_KEYBOARD_ON_SCROLL("auto-hide-keyboard-on-scroll",
+        "chat.ChatOptions#isAutoHideKeyboardEnabled", "chat.ChatOptions#onChatListTouch"),
+    HIDE_PREVIEW_IN_RECENTS("hide-preview-in-recents", "ui.RecentsPrivacy"),
+    SELECTABLE_PARTIAL_TEXT_COPY("selectable-partial-text-copy", "chat.PartialTextCopy"),
+    DISABLE_TIMELINE_VIDEO_AUTOPLAY("disable-timeline-video-autoplay", "extras.ZaxorExtras#isVideoAutoplayDisabled"),
+    DISABLE_ANIMATED_STICKER_AUTOPLAY("disable-animated-sticker-autoplay", "extras.ZaxorExtras#isStickerAutoPlayDisabled"),
+    HIDE_STORIES_BAR("hide-stories-bar", "extras.ZaxorExtras#isStoriesHidden"),
+    HIDE_BIRTHDAY_HUB("hide-birthday-hub", "extras.ZaxorExtras#isBirthdayHubHidden"),
+    HIDE_CHAT_TOOLTIPS("hide-chat-tooltips", "extras.ZaxorExtras#isChatTooltipsHidden");
 
     static final String EXTENSION_PACKAGE = "app.zaxor.extension.zalo.";
 

@@ -177,7 +177,15 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS,
             ZaxorPrefs.HIDE_STICKER_SUGGESTIONS,
             ZaxorPrefs.HIDE_FEED_VIDEO_SECTION,
-            ZaxorPrefs.SEND_ORIGINAL_PHOTOS
+            ZaxorPrefs.SEND_ORIGINAL_PHOTOS,
+            ZaxorPrefs.AUTO_HIDE_KEYBOARD,
+            ZaxorPrefs.HIDE_IN_RECENTS,
+            ZaxorPrefs.PARTIAL_TEXT_COPY,
+            ZaxorPrefs.DISABLE_VIDEO_AUTOPLAY,
+            ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS,
+            ZaxorPrefs.HIDE_STORIES,
+            ZaxorPrefs.HIDE_BIRTHDAY_HUB,
+            ZaxorPrefs.HIDE_CHAT_TOOLTIPS
         };
         for (String key : boolKeys) map.put(key, "b");
 
@@ -194,7 +202,8 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.ACCENT_COLOR,
             ZaxorPrefs.ACCENT_HEADER_END,
             ZaxorPrefs.BACKUP_INTERVAL_HOURS,
-            ZaxorPrefs.AVATAR_COMET_COLOR
+            ZaxorPrefs.AVATAR_COMET_COLOR,
+            ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC
         };
         for (String key : intKeys) map.put(key, "i");
 
@@ -370,6 +379,9 @@ public final class SettingsBackup extends Fragment {
         }
         if (ZaxorPrefs.AVATAR_COMET_COLOR.equals(key)) {
             return Math.max(0, Math.min(6, value));
+        }
+        if (ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC.equals(key)) {
+            return (value == 5 || value == 15 || value == 30 || value == 60) ? value : 0;
         }
         return value;
     }

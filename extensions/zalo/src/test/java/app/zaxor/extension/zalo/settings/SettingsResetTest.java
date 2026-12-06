@@ -26,6 +26,15 @@ public class SettingsResetTest {
         all.put(ZaxorPrefs.NOTIFICATION_HISTORY, Boolean.TRUE);
         all.put(ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS, Boolean.TRUE);
         all.put(ZaxorPrefs.SEND_ORIGINAL_PHOTOS, Boolean.FALSE);
+        all.put(ZaxorPrefs.AUTO_HIDE_KEYBOARD, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_IN_RECENTS, Boolean.TRUE);
+        all.put(ZaxorPrefs.PARTIAL_TEXT_COPY, Boolean.TRUE);
+        all.put(ZaxorPrefs.DISABLE_VIDEO_AUTOPLAY, Boolean.TRUE);
+        all.put(ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_STORIES, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_BIRTHDAY_HUB, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_CHAT_TOOLTIPS, Boolean.TRUE);
+        all.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 30);
         all.put(ZaxorPrefs.SETTINGS_LABEL, "Custom");
 
         // Private / account-scoped / device-local keys MUST be preserved.
@@ -45,7 +54,7 @@ public class SettingsResetTest {
         all.put("zvault_token", "secret");
 
         List<String> toRemove = SettingsReset.keysToReset(all);
-        assertEquals(10, toRemove.size());
+        assertEquals(19, toRemove.size());
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TYPING));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_VOICE_RECORDING));
         assertTrue(toRemove.contains(ZaxorPrefs.MESSAGE_SHIELD));
@@ -55,6 +64,15 @@ public class SettingsResetTest {
         assertTrue(toRemove.contains(ZaxorPrefs.NOTIFICATION_HISTORY));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS));
         assertTrue(toRemove.contains(ZaxorPrefs.SEND_ORIGINAL_PHOTOS));
+        assertTrue(toRemove.contains(ZaxorPrefs.AUTO_HIDE_KEYBOARD));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_IN_RECENTS));
+        assertTrue(toRemove.contains(ZaxorPrefs.PARTIAL_TEXT_COPY));
+        assertTrue(toRemove.contains(ZaxorPrefs.DISABLE_VIDEO_AUTOPLAY));
+        assertTrue(toRemove.contains(ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_STORIES));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_BIRTHDAY_HUB));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_CHAT_TOOLTIPS));
+        assertTrue(toRemove.contains(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertTrue(toRemove.contains(ZaxorPrefs.SETTINGS_LABEL));
 
         assertFalse(toRemove.contains("recalled_ids_acct1"));

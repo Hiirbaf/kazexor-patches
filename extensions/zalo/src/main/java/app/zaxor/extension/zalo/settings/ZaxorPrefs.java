@@ -201,6 +201,24 @@ public final class ZaxorPrefs {
     public static final String HIDE_FEED_VIDEO_SECTION = "hide_feed_video_section";
     /** Unlock and select native original photo quality by default; default on. */
     public static final String SEND_ORIGINAL_PHOTOS = "send_original_photos";
+    /** Silence repeated notification alerts per conversation within N seconds (0=off, 5/15/30/60); default 0. */
+    public static final String NOTIFICATION_COOLDOWN_SEC = "notif_cooldown_sec";
+    /** Auto-hide the soft keyboard when scrolling the chat message list (opt-in); default off. */
+    public static final String AUTO_HIDE_KEYBOARD = "auto_hide_keyboard";
+    /** Hide Zalo preview in Android Recents switcher while keeping in-app screenshots (opt-in); default off. */
+    public static final String HIDE_IN_RECENTS = "hide_in_recents";
+    /** Open a selectable text copy dialog when tapping Copy on a text message (opt-in); default off. */
+    public static final String PARTIAL_TEXT_COPY = "partial_text_copy";
+    /** Force Timeline video autoplay setting to Never (0) (opt-in); default off. */
+    public static final String DISABLE_VIDEO_AUTOPLAY = "disable_video_autoplay";
+    /** Disable animated sticker autoplay & sticker popups (opt-in); default off. */
+    public static final String DISABLE_AUTOPLAY_STICKERS = "disable_autoplay_stickers";
+    /** Hide Stories bar and story rings across Zalo (opt-in); default off. */
+    public static final String HIDE_STORIES = "hide_stories";
+    /** Hide Birthday Hub, red dots, and daily birthday reminder notifications (opt-in); default off. */
+    public static final String HIDE_BIRTHDAY_HUB = "hide_birthday_hub";
+    /** Hide chat promo tooltips, HD photo nags, remove-friend prompts, and missed-call popups (opt-in); default off. */
+    public static final String HIDE_CHAT_TOOLTIPS = "hide_chat_tooltips";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

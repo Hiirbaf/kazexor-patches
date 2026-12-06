@@ -3,6 +3,8 @@ package app.zaxor.extension.zalo.chat;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.view.MotionEvent;
+
 import org.junit.Test;
 
 public class ChatOptionsTest {
@@ -25,5 +27,18 @@ public class ChatOptionsTest {
         assertTrue(ChatOptions.shouldHideTypingEvent(ChatOptions.TYPING_EVENT_VOICE, true, true));
         assertFalse(ChatOptions.shouldHideTypingEvent(1, true, true));
         assertFalse(ChatOptions.shouldHideTypingEvent(99, true, true));
+    }
+
+    @Test
+    public void autoHideKeyboardTriggersOnlyOnMeaningfulVerticalDrag() {
+        assertFalse(ChatOptions.shouldHideKeyboardForDrag(MotionEvent.ACTION_DOWN, 200f, 500f, 200f, 500f, 24));
+        assertFalse(ChatOptions.shouldHideKeyboardForDrag(MotionEvent.ACTION_MOVE, 200f, Float.NaN, 200f, 550f, 24));
+        // Below touchSlop (24px) does not trigger.
+        assertFalse(ChatOptions.shouldHideKeyboardForDrag(MotionEvent.ACTION_MOVE, 200f, 500f, 200f, 520f, 24));
+        // Horizontal swipe-to-reply (|dx| >= |dy| / 1.5) must NOT hide keyboard!
+        assertFalse(ChatOptions.shouldHideKeyboardForDrag(MotionEvent.ACTION_MOVE, 200f, 500f, 260f, 530f, 24));
+        // Vertical scroll >= touchSlop (smooth 60-120Hz scroll) triggers cleanly.
+        assertTrue(ChatOptions.shouldHideKeyboardForDrag(MotionEvent.ACTION_MOVE, 200f, 500f, 205f, 528f, 24));
+        assertTrue(ChatOptions.shouldHideKeyboardForDrag(MotionEvent.ACTION_MOVE, 200f, 500f, 195f, 460f, 24));
     }
 }

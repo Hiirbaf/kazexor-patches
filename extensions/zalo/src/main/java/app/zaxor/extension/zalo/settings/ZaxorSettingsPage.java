@@ -42,6 +42,7 @@ import app.zaxor.extension.zalo.chat.RecallHistoryPage;
 import app.zaxor.extension.zalo.chat.StickerSendGuard;
 import app.zaxor.extension.zalo.messages.InboxFilter;
 import app.zaxor.extension.zalo.messages.MessagesTab;
+import app.zaxor.extension.zalo.messages.NotificationCooldown;
 import app.zaxor.extension.zalo.messages.NotificationHistory;
 import app.zaxor.extension.zalo.messages.NotificationHistoryPage;
 import app.zaxor.extension.zalo.messages.OfficialAccounts;
@@ -54,6 +55,7 @@ import app.zaxor.extension.zalo.shared.ZaloEnv;
 import app.zaxor.extension.zalo.sound.CustomSounds;
 import app.zaxor.extension.zalo.ui.ChatAvatarComet;
 import app.zaxor.extension.zalo.ui.MessageShield;
+import app.zaxor.extension.zalo.ui.RecentsPrivacy;
 import app.zaxor.extension.zalo.ui.ZaloForm;
 import app.zaxor.extension.zalo.ui.ZaloUi;
 import app.zaxor.extension.zalo.update.UpdateChecker;
@@ -161,6 +163,24 @@ public final class ZaxorSettingsPage {
 
     static final long FEATURE_ORIGINAL_PHOTOS = 1L << 48;
 
+    static final long FEATURE_NOTIFICATION_COOLDOWN = 1L << 49;
+
+    static final long FEATURE_AUTO_HIDE_KEYBOARD = 1L << 50;
+
+    static final long FEATURE_HIDE_IN_RECENTS = 1L << 51;
+
+    static final long FEATURE_PARTIAL_TEXT_COPY = 1L << 52;
+
+    static final long FEATURE_DISABLE_VIDEO_AUTOPLAY = 1L << 53;
+
+    static final long FEATURE_DISABLE_AUTOPLAY_STICKERS = 1L << 54;
+
+    static final long FEATURE_HIDE_STORIES = 1L << 55;
+
+    static final long FEATURE_HIDE_BIRTHDAY_HUB = 1L << 56;
+
+    static final long FEATURE_HIDE_CHAT_TOOLTIPS = 1L << 57;
+
     static void attach(View root, View anchor, long feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
         ViewGroup parent = (ViewGroup) anchor.getParent();
@@ -210,7 +230,9 @@ public final class ZaxorSettingsPage {
             FEATURE_MESSAGE_INPUT_LINES | FEATURE_HIGH_VIDEO_QUALITY | FEATURE_READ_ONLY_CHATS |
             FEATURE_CLEAN_TRACKING_URLS | FEATURE_MESSAGE_SHIELD | FEATURE_EXACT_TIMESTAMPS |
             FEATURE_KEEP_SCREEN_ON_IN_CHAT | FEATURE_CONFIRM_STICKER_SEND |
-            FEATURE_STICKER_SUGGESTIONS | FEATURE_ORIGINAL_PHOTOS)) != 0;
+            FEATURE_STICKER_SUGGESTIONS | FEATURE_ORIGINAL_PHOTOS |
+            FEATURE_AUTO_HIDE_KEYBOARD | FEATURE_HIDE_IN_RECENTS | FEATURE_PARTIAL_TEXT_COPY |
+            FEATURE_DISABLE_AUTOPLAY_STICKERS | FEATURE_HIDE_CHAT_TOOLTIPS)) != 0;
         String reactionLabel = vietnamese ? "Mở khóa biểu tượng cảm xúc" : "Unlock reaction icons";
         String typingLabel = vietnamese ? "Ẩn trạng thái đang nhập" : "Hide typing status";
         String readLabel = vietnamese ? "Ẩn trạng thái đã xem" : "Hide read receipts";
@@ -500,6 +522,64 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(sugStickerRow), sugStickerLabel, sugStickerNote, darkMode);
             SettingsSearch.tagKeywords(sugStickerRow, "sticker suggest hint popup goi y nhan dan");
         }
+        if ((features & FEATURE_DISABLE_AUTOPLAY_STICKERS) != 0) {
+            String staticStickerLabel = vietnamese ? "Tắt tự chạy nhãn dán động" : "Disable animated sticker autoplay";
+            String staticStickerNote = vietnamese
+                ? "Ngăn sticker động tự chạy liên tục trong chat, bảng sticker và tắt popup sticker bay toàn màn hình"
+                : "Stops animated stickers from auto-playing in bubbles/panel and disables full-screen sticker popups";
+            View staticStickerRow = ZaloUi.toggleRow(list, context, staticStickerLabel, "face_smile",
+                prefs.getBoolean(ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(staticStickerRow), staticStickerLabel, staticStickerNote, darkMode);
+            SettingsSearch.tagKeywords(staticStickerRow, "sticker animated autoplay battery pin nhan dan dong");
+        }
+        if ((features & FEATURE_AUTO_HIDE_KEYBOARD) != 0) {
+            String kbLabel = vietnamese ? "Tự ẩn bàn phím khi cuộn tin nhắn" : "Auto-hide keyboard on chat scroll";
+            String kbNote = vietnamese
+                ? "Tự động thu gọn bàn phím khi bạn vuốt lên/xuống đọc tin nhắn trong cuộc trò chuyện"
+                : "Automatically dismisses the soft keyboard when scrolling through chat messages";
+            View kbRow = ZaloUi.toggleRow(list, context, kbLabel, "edit_text",
+                prefs.getBoolean(ZaxorPrefs.AUTO_HIDE_KEYBOARD, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.AUTO_HIDE_KEYBOARD, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(kbRow), kbLabel, kbNote, darkMode);
+            SettingsSearch.tagKeywords(kbRow, "keyboard ime scroll hide chat ban phim cuon");
+        }
+        if ((features & FEATURE_PARTIAL_TEXT_COPY) != 0) {
+            String copyPartLabel = vietnamese ? "Chọn từng đoạn chữ khi sao chép" : "Selectable partial text copy";
+            String copyPartNote = vietnamese
+                ? "Khi bấm Sao chép tin nhắn, mở khung chọn văn bản để bôi đen riêng OTP, số tài khoản hoặc từng câu"
+                : "Opens a selectable text dialog on Copy so you can highlight any exact substring (OTP, numbers, lines)";
+            View copyPartRow = ZaloUi.toggleRow(list, context, copyPartLabel, "my_documents",
+                prefs.getBoolean(ZaxorPrefs.PARTIAL_TEXT_COPY, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.PARTIAL_TEXT_COPY, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(copyPartRow), copyPartLabel, copyPartNote, darkMode);
+            SettingsSearch.tagKeywords(copyPartRow, "copy select partial text otp sao chep chon doan chu");
+        }
+        if ((features & FEATURE_HIDE_IN_RECENTS) != 0) {
+            String recentsLabel = vietnamese ? "Che nội dung trong màn hình Đa nhiệm" : "Hide preview in Recents";
+            String recentsNote = vietnamese
+                ? "Che màn hình xem trước của Zalo khi mở trình chuyển ứng dụng mà vẫn chụp ảnh màn hình trong app bình thường"
+                : "Blanks Zalo's thumbnail in Android Recents while still allowing in-app screenshots";
+            View recentsRow = ZaloUi.toggleRow(list, context, recentsLabel, "shield",
+                prefs.getBoolean(ZaxorPrefs.HIDE_IN_RECENTS, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.HIDE_IN_RECENTS, checked).apply();
+                    RecentsPrivacy.refreshAll();
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(recentsRow), recentsLabel, recentsNote, darkMode);
+            SettingsSearch.tagKeywords(recentsRow, "recents overview switcher blur hide privacy da nhiem che");
+        }
+        if ((features & FEATURE_HIDE_CHAT_TOOLTIPS) != 0) {
+            String tipsLabel = vietnamese ? "Ẩn mẹo & popup gợi ý trong chat" : "Hide chat tooltips & promo popups";
+            String tipsNote = vietnamese
+                ? "Tắt bong bóng gợi ý sticker hot, nhắc zCloud, nhắc gửi ảnh HD, gợi ý lọc bạn bè và popup cuộc gọi nhỡ"
+                : "Suppresses trending sticker tips, zCloud/HD nags, remove-friend prompts, and missed-call popups";
+            View tipsRow = ZaloUi.toggleRow(list, context, tipsLabel, "hide",
+                prefs.getBoolean(ZaxorPrefs.HIDE_CHAT_TOOLTIPS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.HIDE_CHAT_TOOLTIPS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(tipsRow), tipsLabel, tipsNote, darkMode);
+            SettingsSearch.tagKeywords(tipsRow, "tooltip tip popup promo nag meo goi y thong bao");
+        }
         if ((features & FEATURE_MESSAGE_INPUT_LINES) != 0) {
             try {
                 addMessageInputLinesRow(list, context, prefs, darkMode, vietnamese);
@@ -542,7 +622,8 @@ public final class ZaxorSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.SEARCH_RECENT_CONTACTS_GRID, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(gridRow), gridLabel, gridNote, darkMode);
         }
-        if ((features & (FEATURE_FEED_ADS | FEATURE_STORY_VIEWS | FEATURE_FEED_VIDEO_SECTION)) != 0) {
+        if ((features & (FEATURE_FEED_ADS | FEATURE_STORY_VIEWS | FEATURE_FEED_VIDEO_SECTION
+                | FEATURE_DISABLE_VIDEO_AUTOPLAY | FEATURE_HIDE_STORIES | FEATURE_HIDE_BIRTHDAY_HUB)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Bảng tin" : "Feed", darkMode);
         }
         if ((features & FEATURE_FEED_ADS) != 0) {
@@ -570,6 +651,39 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(feedVideoRow), feedVideoLabel, feedVideoNote, darkMode);
             SettingsSearch.tagKeywords(feedVideoRow, "feed timeline video shelf zvideo bang tin");
         }
+        if ((features & FEATURE_DISABLE_VIDEO_AUTOPLAY) != 0) {
+            String autoPlayLabel = vietnamese ? "Tắt tự phát video trên Nhật ký" : "Disable Timeline video autoplay";
+            String autoPlayNote = vietnamese
+                ? "Ngăn video tự chạy và tự tải trước khi lướt Nhật ký để tiết kiệm pin và dung lượng mạng"
+                : "Forces Timeline video autoplay to Never to save battery, RAM, and mobile data";
+            View autoPlayRow = ZaloUi.toggleRow(list, context, autoPlayLabel, "video",
+                prefs.getBoolean(ZaxorPrefs.DISABLE_VIDEO_AUTOPLAY, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.DISABLE_VIDEO_AUTOPLAY, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(autoPlayRow), autoPlayLabel, autoPlayNote, darkMode);
+            SettingsSearch.tagKeywords(autoPlayRow, "video autoplay data saver timeline tu phat nhat ky");
+        }
+        if ((features & FEATURE_HIDE_STORIES) != 0) {
+            String storiesLabel = vietnamese ? "Ẩn thanh Khoảnh khắc (Stories)" : "Hide Stories bar";
+            String storiesNote = vietnamese
+                ? "Ẩn thanh Story và vòng tròn Khoảnh khắc trên Nhật ký, Danh bạ và Trang cá nhân"
+                : "Hides the Stories bar and story rings across Timeline, Contacts, and Profiles";
+            View storiesRow = ZaloUi.toggleRow(list, context, storiesLabel, "hide",
+                prefs.getBoolean(ZaxorPrefs.HIDE_STORIES, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.HIDE_STORIES, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(storiesRow), storiesLabel, storiesNote, darkMode);
+            SettingsSearch.tagKeywords(storiesRow, "story stories khoanh khac bar hide an");
+        }
+        if ((features & FEATURE_HIDE_BIRTHDAY_HUB) != 0) {
+            String bdayLabel = vietnamese ? "Ẩn mục Sinh nhật & thông báo sinh nhật" : "Hide Birthday hub & reminders";
+            String bdayNote = vietnamese
+                ? "Ẩn thẻ Sinh nhật, chấm đỏ sinh nhật ở Danh bạ và thông báo nhắc sinh nhật hằng ngày"
+                : "Hides the Birthday Hub, Contacts birthday red dots, and daily birthday reminder notifications";
+            View bdayRow = ZaloUi.toggleRow(list, context, bdayLabel, "notif_off",
+                prefs.getBoolean(ZaxorPrefs.HIDE_BIRTHDAY_HUB, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.HIDE_BIRTHDAY_HUB, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(bdayRow), bdayLabel, bdayNote, darkMode);
+            SettingsSearch.tagKeywords(bdayRow, "birthday reminder red dot sinh nhat thong bao");
+        }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
             ZaloUi.toggleRow(list, context, videoAdsLabel, "video", prefs.getBoolean(ZaxorPrefs.HIDE_ZALO_VIDEO_ADS, true), darkMode,
@@ -578,7 +692,7 @@ public final class ZaxorSettingsPage {
         if ((features & (FEATURE_INBOX_FILTER_CHIPS | FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS
                 | FEATURE_MUTE_MENTION_ALL | FEATURE_FILTER_PROMO_NOTIFICATIONS
                 | FEATURE_STRANGER_NOTIFICATIONS | FEATURE_ZSTYLE_BUSINESS | FEATURE_NOTIFICATION_HISTORY
-                | FEATURE_FRIEND_SUGGESTIONS)) != 0) {
+                | FEATURE_FRIEND_SUGGESTIONS | FEATURE_NOTIFICATION_COOLDOWN)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
         }
         if ((features & FEATURE_INBOX_FILTER_CHIPS) != 0) {
@@ -678,6 +792,9 @@ public final class ZaxorSettingsPage {
             notifViewerRow.setOnClickListener(view -> NotificationHistoryPage.show(context, darkMode, vietnamese, updateNotifNote));
             SettingsSearch.tagKeywords(notifViewerRow, "notification history viewer log thong bao");
             notifGroup.addView(notifViewerRow);
+        }
+        if ((features & FEATURE_NOTIFICATION_COOLDOWN) != 0) {
+            addNotificationCooldownRow(list, context, prefs, darkMode, vietnamese);
         }
         if ((features & FEATURE_STRANGER_NOTIFICATIONS) != 0) {
             String strangerLabel = vietnamese ? "Thông báo tin nhắn người lạ" : "Stranger Box notifications";
@@ -931,7 +1048,14 @@ public final class ZaxorSettingsPage {
             true, darkMode, null);
         ZaloUi.setRowNote(ZaloUi.rowTitle(restoreRow), restoreTitle, restoreNote, darkMode);
         restoreRow.setOnClickListener(view -> {
-            if (!SettingsBackup.pickAndRestore(context, darkMode, vietnamese, update)) {
+            Runnable onRestored = () -> {
+                update.run();
+                MessageShield.refreshAll();
+                RecentsPrivacy.refreshAll();
+                StickerSendGuard.reset();
+                NotificationCooldown.reset();
+            };
+            if (!SettingsBackup.pickAndRestore(context, darkMode, vietnamese, onRestored)) {
                 Toast.makeText(context,
                     vietnamese ? "Không thể mở trình chọn tệp sao lưu" : "Cannot open backup file picker",
                     Toast.LENGTH_SHORT).show();
@@ -959,7 +1083,9 @@ public final class ZaxorSettingsPage {
                 int removed = SettingsReset.resetAll(context);
                 update.run();
                 MessageShield.refreshAll();
+                RecentsPrivacy.refreshAll();
                 StickerSendGuard.reset();
+                NotificationCooldown.reset();
                 Toast.makeText(context,
                     vietnamese
                         ? "Đã đặt lại " + removed + " thiết lập về mặc định!"
@@ -1420,6 +1546,55 @@ public final class ZaxorSettingsPage {
         group.addView(colorRow);
         children[2] = colorRow;
         for (View child : children) child.setVisibility(master ? View.VISIBLE : View.GONE);
+    }
+
+    private static void addNotificationCooldownRow(LinearLayout list, Context context, SharedPreferences prefs,
+            boolean darkMode, boolean vietnamese) {
+        String title = vietnamese ? "Chống rung/chuông thông báo liên thanh" : "Notification burst cooldown";
+        View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "notif_off", darkMode), true, darkMode, null);
+        TextView label = ZaloUi.rowTitle(row);
+        int[] choices = { 0, 5, 15, 30, 60 };
+        String[] labels = vietnamese
+            ? new String[] { "Tắt (mặc định)", "5 giây", "15 giây", "30 giây", "60 giây" }
+            : new String[] { "Off (default)", "5 seconds", "15 seconds", "30 seconds", "60 seconds" };
+        Runnable updateNote = () -> {
+            int cur = NotificationCooldown.cooldownSeconds(context);
+            String note;
+            if (cur <= 0) {
+                note = vietnamese
+                    ? "Tắt · Mọi tin nhắn gửi liên tiếp đều đổ chuông/rung bình thường"
+                    : "Off · Every consecutive message chimes/vibrates normally";
+            } else {
+                note = vietnamese
+                    ? "Im lặng tin nhắn kế tiếp từ cùng hội thoại trong " + cur + " giây (vẫn hiện thông báo, không tắt cuộc gọi)"
+                    : "Silences rapid consecutive messages from the same chat for " + cur + "s (calls unaffected)";
+            }
+            ZaloUi.setRowNote(label, title, note, ZaloUi.secondaryText(darkMode));
+        };
+        updateNote.run();
+        row.setOnClickListener(view -> {
+            int cur = NotificationCooldown.cooldownSeconds(context);
+            int checkedIdx = 0;
+            for (int i = 0; i < choices.length; i++) {
+                if (choices[i] == cur) {
+                    checkedIdx = i;
+                    break;
+                }
+            }
+            new android.app.AlertDialog.Builder(context,
+                    darkMode ? android.R.style.Theme_DeviceDefault_Dialog_Alert : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+                .setTitle(title)
+                .setSingleChoiceItems(labels, checkedIdx, (dialog, which) -> {
+                    prefs.edit().putInt(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, choices[which]).apply();
+                    NotificationCooldown.reset();
+                    updateNote.run();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(vietnamese ? "Đóng" : "Close", null)
+                .show();
+        });
+        SettingsSearch.tagKeywords(row, "notification cooldown burst spam silent vibrate thong bao rung chuong lien tiep");
+        list.addView(row);
     }
 
     private static void addBackupIntervalRow(LinearLayout list, Context context, SharedPreferences prefs,
