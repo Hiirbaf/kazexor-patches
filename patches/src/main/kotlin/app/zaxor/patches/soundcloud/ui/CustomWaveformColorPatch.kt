@@ -18,7 +18,7 @@ import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 @Suppress("unused")
 val customWaveformColorPatch = patch(
     name = "Custom waveform accent color",
-    description = "Recolors SoundCloud's played audio waveform bars with curated accent presets or any custom #RRGGBB hex color chosen live in Zaxor SoundCloud Settings.",
+    description = "Recolors SoundCloud's played audio waveform bars with curated accent presets or any custom #RRGGBB hex color chosen live in SoundCloud X0R Settings.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SOUNDCLOUD)

@@ -16,7 +16,7 @@ import org.w3c.dom.Element
 
 private val customAppNameOption = stringOption(
     key = "appName",
-    default = "SoundCloud Zaxor",
+    default = "SoundCloud X0R",
     title = "Custom app name",
     description = "Launcher display label for SoundCloud.",
     required = true,

@@ -159,7 +159,7 @@ public final class SoundCloudRuntime {
             int chevron = ctx == null ? 0
                     : ctx.getResources().getIdentifier("ic_actions_chevron_right", "drawable", ctx.getPackageName());
             ActionListItemKt.a(
-                    "Zaxor SoundCloud",
+                    "SoundCloud X0R",
                     OPEN_SETTINGS_LAMBDA,
                     null,
                     false,

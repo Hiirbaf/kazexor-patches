@@ -102,7 +102,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
 
         LinearLayout titleCol = new LinearLayout(host);
         titleCol.setOrientation(LinearLayout.VERTICAL);
-        TextView title = label("Zaxor SoundCloud", 19, textColor, true);
+        TextView title = label("SoundCloud X0R", 19, textColor, true);
         TextView subtitle = label(
                 SoundCloudI18n.t("v" + BuildConfig.BUNDLE_VERSION + " · Studio, UI & Accessibility Suite",
                         "v" + BuildConfig.BUNDLE_VERSION + " · Phòng thu, Giao diện & Tiện ích"),
@@ -331,7 +331,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
         TextView exportBtn = pillButton(SoundCloudI18n.t("Copy JSON", "Sao lưu JSON"), chipColor, textColor, v -> {
             String json = SoundCloudSettings.exportBackupJson();
             ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Zaxor SoundCloud Settings", json));
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SoundCloud X0R Settings", json));
             Toast.makeText(host, SoundCloudI18n.t("Settings JSON copied to clipboard", "Đã sao chép JSON cài đặt"), Toast.LENGTH_SHORT).show();
         });
         TextView importBtn = pillButton(SoundCloudI18n.t("Import JSON", "Khôi phục JSON"), chipColor, textColor, v -> showImportJsonDialog());
@@ -894,7 +894,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
 
     private void confirmResetAll() {
         new AlertDialog.Builder(host)
-                .setTitle(SoundCloudI18n.t("Reset all Zaxor SoundCloud settings?", "Đặt lại toàn bộ cài đặt Zaxor?"))
+                .setTitle(SoundCloudI18n.t("Reset all SoundCloud X0R settings?", "Đặt lại toàn bộ cài đặt SoundCloud X0R?"))
                 .setMessage(SoundCloudI18n.t(
                         "Restores every toggle, EQ band, Glass tuner, and preference to its safe default.",
                         "Khôi phục toàn bộ công tắc, EQ, Kính lỏng và tùy chọn về mặc định an toàn."))
@@ -921,7 +921,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
                 .setMessage(dump)
                 .setPositiveButton(SoundCloudI18n.t("Copy", "Sao chép"), (d, w) -> {
                     ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Zaxor SoundCloud Logs", dump));
+                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SoundCloud X0R Logs", dump));
                     Toast.makeText(host, SoundCloudI18n.t("Logs copied", "Đã sao chép nhật ký"), Toast.LENGTH_SHORT).show();
                 })
                 .setNeutralButton(SoundCloudI18n.t("Clear", "Xóa"), (d, w) -> SoundCloudLogger.clear())

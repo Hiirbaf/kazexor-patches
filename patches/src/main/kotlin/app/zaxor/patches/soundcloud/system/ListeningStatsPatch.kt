@@ -16,7 +16,7 @@ import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 @Suppress("unused")
 val listeningStatsPatch = patch(
     name = "Local listening statistics",
-    description = "Counts tracks played, listening duration, and top recent plays 100% locally on your device inside Zaxor SoundCloud Settings with zero external uploads.",
+    description = "Counts tracks played, listening duration, and top recent plays 100% locally on your device inside SoundCloud X0R Settings with zero external uploads.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SOUNDCLOUD)

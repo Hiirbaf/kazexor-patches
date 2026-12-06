@@ -36,7 +36,7 @@ private val settingsLanguageOption = stringOption(
         "English" to "en",
     ),
     title = "Default settings language",
-    description = "Initial language for the Zaxor SoundCloud in-app settings hub (switchable live anytime).",
+    description = "Initial language for the SoundCloud X0R in-app settings hub (switchable live anytime).",
     required = true,
 ) { it in setOf("auto", "vi", "en") }
 
@@ -47,7 +47,7 @@ private val settingsLanguageOption = stringOption(
 @Suppress("unused")
 val soundCloudSettingsMenuPatch = patch(
     name = "Settings menu",
-    description = "Adds a bilingual (Vietnamese/English) 'Zaxor SoundCloud' settings hub inside SoundCloud Settings with live toggles, Master Pause, Audio Studio DSP, Liquid Glass Tuner, Local Stats, Comfort Dimmer, and JSON Backup.",
+    description = "Adds a bilingual (Vietnamese/English) 'SoundCloud X0R' settings hub inside SoundCloud Settings with live toggles, Master Pause, Audio Studio DSP, Liquid Glass Tuner, Local Stats, Comfort Dimmer, and JSON Backup.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SOUNDCLOUD)
@@ -60,7 +60,7 @@ val soundCloudSettingsMenuPatch = patch(
         applySoundCloudDefault("sc_language", settingsLanguageOption.value ?: "auto")
 
         // 1. Add base string label resource.
-        addStringResourceIfMissing("zaxor_soundcloud_settings_row", "Zaxor SoundCloud")
+        addStringResourceIfMissing("zaxor_soundcloud_settings_row", "SoundCloud X0R")
 
         // 2. Register translucent host Activity with zaxor-soundcloud://settings deep-link.
         document("AndroidManifest.xml").use { manifest ->
@@ -76,7 +76,7 @@ val soundCloudSettingsMenuPatch = patch(
                         "activity",
                         "android:name" to SETTINGS_ACTIVITY_NAME,
                         "android:exported" to "true",
-                        "android:label" to "Zaxor SoundCloud",
+                        "android:label" to "SoundCloud X0R",
                         "android:theme" to "@android:style/Theme.Translucent.NoTitleBar",
                         "android:configChanges" to "orientation|screenSize|uiMode",
                         children = listOf(
