@@ -2,23 +2,22 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **6 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **ChatGPT**, **SoundCloud** và **Netflix**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **5 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud** và **Netflix**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.5.2](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.5.2)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**301 patches** across **6 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.5.2](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.5.2)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**261 patches** across **5 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | <img src="https://publicmetadata.co.uk/com.openai.chatgpt" width="24" height="24" align="absmiddle" alt=""> [**ChatGPT**](PATCHES.md#chatgpt-comopenaichatgpt) | 40 | `1.2026.335`, `1.2026.328` | [`com.openai.chatgpt`](https://play.google.com/store/apps/details?id=com.openai.chatgpt) |
-| 2 | <img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="24" height="24" align="absmiddle" alt=""> [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 58 | `26.47.00.1022347503` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
-| 3 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 80 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
-| 4 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 25 | `9.95.0 build 3 74918`, `9.94.0 build 2 74816`, `9.93.0 build 8 74808`, `9.92.0 build 9 74772` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
-| 5 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 33 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
-| 6 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 65 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 1 | <img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="24" height="24" align="absmiddle" alt=""> [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 58 | `26.47.00.1022347503` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
+| 2 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 80 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
+| 3 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 25 | `9.95.0 build 3 74918`, `9.94.0 build 2 74816`, `9.93.0 build 8 74808`, `9.92.0 build 9 74772` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
+| 4 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 33 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
+| 5 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 65 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ---
@@ -27,7 +26,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 6 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
+**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 5 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
 
 ### Cài đặt qua Morphe Manager
 
@@ -42,7 +41,6 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | **Locket Widget** | `Locket X0R` | `com.locket.Locket` | `1.247.3` (`636`), `1.247.1` | Universal `.apkm` |
 | **Zalo** | `Zalo X0R` | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Google Maps** | `Zaxor Maps` | `com.google.android.apps.maps` | `26.47.00.1022347503` (`1068892333`) | `arm64-v8a` split `.xapk` / `.apkm` |
-| **ChatGPT** | `ChatGPT X0R` | `com.openai.chatgpt` | `1.2026.335`, `1.2026.328` | Universal `.apkm` |
 | **SoundCloud** | `SoundCloud X0R` | `com.soundcloud.android` | `2026.12.03-release`, `2026.11.20`, `2026.11.02` | Universal `.apkm` |
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.94.0`, `9.93.0`, `9.92.0` | Universal `.apkm` |
 
@@ -69,13 +67,6 @@ Xem tài liệu kỹ thuật đầy đủ tại [`docs/maps/PATCH_CATALOG.md`](d
 - **Điều hướng, Giọng nói & An toàn giao thông:** Bộ định tuyến giọng nói (**ElevenLabs AI** → **System TTS** → **Gốc**), nút zoom `+/−`, giữ đủ biểu tượng & xe 3D ở mọi phương tiện, bật/tắt PiP & Live Update Android 15/16, nâng cụm nút phải, chế độ tiết kiệm pin Pixel, hỗ trợ YouTube Music mod & mọi app nhạc Android Auto, chuông quá tốc độ, camera **OSM**, bẫy tốc độ **Blitzer.de**, **Flock ALPR** (+ tránh qua BRouter) và cảnh báo Waze/Flitsmeister.
 - **Ngoại tuyến & Android Auto:** Lưu địa điểm & Lịch sử 100% cục bộ (nhập/xuất KML, Google Takeout `.zip`, GPX), tải bản đồ ngoại tuyến gỡ giới hạn kích thước, lối tắt Nhà & Cơ quan, **Android Auto gốc** cho mọi host cộng đồng, mở khóa mọi chế độ di chuyển + xe máy 2 bánh, kèm tùy chọn **microG-RE**, **BYD EV**, **Find Hub**, **Ditto 3D** và **Pokémon GO auto-catcher**.
 
-### ChatGPT (40 bản vá)
-
-Xem tài liệu kỹ thuật tại [`docs/chatgpt/PATCH_CATALOG.md`](docs/chatgpt/PATCH_CATALOG.md):
-- **Cài đặt & Năng suất (`ChatGPT X0R`):** Nhúng ngay trong Cài đặt ChatGPT + lối tắt `zaxor-chatgpt://settings`, xuất cuộc trò chuyện 4 định dạng (`.md`, `.html`, `.json`, `.txt`), sao lưu hàng loạt, tìm kiếm SQLite cục bộ, trích xuất khối mã nguồn, thống kê chat ngoại tuyến, thư viện Prompt Việt/Anh, sao chép văn bản thuần, lọc tracking URL (`utm_source=chatgpt.com`), mở link bằng trình duyệt ngoài, đẩy Voice Mode ra loa ngoài Media, mở khóa Developer Settings và **trình duyệt cờ Statsig thời gian thực**.
-- **Dọn gọn & Giao diện:** Ẩn quảng cáo, popup nâng cấp Plus/Go, gợi ý câu hỏi tiếp theo, gợi ý mở đầu, mục thừa thanh bên, cảnh báo miễn trừ, nhắc cập nhật/đánh giá Play Core; **AMOLED Dark Theme Studio** (`#000000` / Midnight Navy / Obsidian), ép **120Hz+**, toàn màn hình Immersive, tỉ lệ cỡ chữ riêng (80–140%), khóa/xoay hướng, giữ sáng màn hình, nhấn Back 2 lần để thoát, tắt rung + `SafeVibrator`, phông chữ UI & Monospace tùy chỉnh và đổi tên app.
-- **Quyền riêng tư & Hệ thống:** Chặn Sentry/Datadog/Segment/Bitdrift/OAI Analytics/`AD_ID`, mặc định chat tạm thời, bảo vệ chụp màn hình (`FLAG_SECURE` đồng bộ cả Activity & Dialog), **khóa sinh trắc học / PIN**, giả lập vùng/múi giờ, bỏ qua SSL Pinning, gỡ quyền Camera/Mic/Vị trí/Danh bạ, hạ `minSdkVersion`, nhân bản gói (`ChatGPT X0R`), hỗ trợ **GmsCore / MicroG-RE**, giả mạo chữ ký & nguồn cài Play Store.
-
 ### SoundCloud (33 bản vá)
 
 Xem tài liệu kỹ thuật tại [`docs/soundcloud/`](docs/soundcloud/TEST_MATRIX.md):
@@ -92,7 +83,7 @@ Xem tài liệu kỹ thuật tại [`docs/soundcloud/`](docs/soundcloud/TEST_MAT
 ### Tự biên dịch từ mã nguồn
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:chatgpt:test :extensions:soundcloud:test :extensions:netflix:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test
 ```
 
 Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
@@ -107,7 +98,7 @@ Dự án được phát hành theo giấy phép [GNU General Public License v3.0
 
 ## English
 
-**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **6 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **ChatGPT**, **SoundCloud**, and **Netflix**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
+**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **5 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, and **Netflix**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
 
 ### Installation (Morphe Manager)
 
@@ -122,7 +113,6 @@ https://github.com/K4Z3X0R/kazexor-patches
 | **Locket Widget** | `Locket X0R` | `com.locket.Locket` | `1.247.3` (`636`), `1.247.1` | Universal `.apkm` |
 | **Zalo** | `Zalo X0R` | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Google Maps** | `Zaxor Maps` | `com.google.android.apps.maps` | `26.47.00.1022347503` (`1068892333`) | `arm64-v8a` split `.xapk` / `.apkm` |
-| **ChatGPT** | `ChatGPT X0R` | `com.openai.chatgpt` | `1.2026.335`, `1.2026.328` | Universal `.apkm` |
 | **SoundCloud** | `SoundCloud X0R` | `com.soundcloud.android` | `2026.12.03-release`, `2026.11.20`, `2026.11.02` | Universal `.apkm` |
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.94.0`, `9.93.0`, `9.92.0` | Universal `.apkm` |
 
@@ -149,13 +139,6 @@ See [`docs/maps/PATCH_CATALOG.md`](docs/maps/PATCH_CATALOG.md):
 - **Navigation, Voice & Safety:** Conflict-free **VoiceSynthesisRouter** (**ElevenLabs AI** → **System TTS** → **Stock**), zoom buttons, keep all map icons & 3D navatar across all modes, PiP & Android 15/16 Live Update toggles, elevated nav buttons, Pixel Power Saving mode, modded YouTube Music & Android Auto media support, speeding chime, **OSM** cameras, **Blitzer.de** mobile traps, **Flock ALPR** (+ BRouter avoidance), and Waze/Flitsmeister alert feeds.
 - **Offline & Android Auto:** 100% on-device Offline Saved Places & Timeline (KML, Google Takeout `.zip`, GPX), unlimited resizable Offline Maps, Home & Work chips, **Native Android Auto** projection for Google AA & community hosts, unrestricted travel modes + two-wheeler default, plus opt-in **microG-RE**, **BYD EV**, **Find Hub**, **Ditto 3D**, and **Pokémon GO auto-catcher**.
 
-### ChatGPT (40 Patches)
-
-See [`docs/chatgpt/PATCH_CATALOG.md`](docs/chatgpt/PATCH_CATALOG.md):
-- **Settings & Productivity (`ChatGPT X0R`):** Native Settings row + `zaxor-chatgpt://settings` shortcut, 4-format chat export (`.md`, `.html`, `.json`, `.txt`), bulk backup, offline SQLite chat search, code-block extractor, local stats, bilingual Prompt Library, plain-text copy, tracking URL cleaner, external browser routing, Voice Mode media speaker routing, Developer Settings, and **live Statsig feature-flag explorer**.
-- **Declutter & Display:** Hide ads, Plus/Go upsells, follow-up & starter prompts, sidebar clutter, disclaimers, and Play Core update/review nags; **AMOLED Dark Theme Studio** (`#000000` / Midnight Navy / Obsidian), **120Hz+**, Immersive fullscreen, custom font scale (80–140%), orientation control, keep screen awake, double-back to exit, haptic silencer + `SafeVibrator`, custom UI & Monospace fonts, and custom app name.
-- **Privacy & Integrity:** Block Sentry/Datadog/Segment/Bitdrift/OAI Analytics/`AD_ID`, temporary chats by default, full `FLAG_SECURE` screen-capture shield (Activities & Dialogs), **biometric/PIN App Lock**, region/timezone spoofing, SSL Pinning bypass, optional mic/camera/location permission stripping, lower `minSdkVersion`, side-by-side package cloning (`ChatGPT X0R`), **GmsCore / MicroG-RE**, signature & Play Store install-source spoofing.
-
 ### SoundCloud (33 Patches)
 
 See [`docs/soundcloud/TEST_MATRIX.md`](docs/soundcloud/TEST_MATRIX.md):
@@ -172,7 +155,7 @@ See [`docs/soundcloud/TEST_MATRIX.md`](docs/soundcloud/TEST_MATRIX.md):
 ### Building Locally
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:chatgpt:test :extensions:soundcloud:test :extensions:netflix:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test
 ```
 
 The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.

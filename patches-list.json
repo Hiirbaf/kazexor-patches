@@ -89,72 +89,6 @@
     },
     {
       "name": "AMOLED dark theme",
-      "description": "Remaps ChatGPT's Jetpack Compose dark theme palette, XML night colors, Activity window background, status/navigation bars, and View dark fills to Pure Black (#000000), Midnight Navy, or Obsidian while leaving Light mode untouched. [Toggle in Settings: Restart, opt-in]",
-      "default": false,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "amoledPreset",
-          "title": "AMOLED dark theme preset",
-          "description": "Initial dark-mode OLED palette applied to Jetpack Compose surfaces and windows (changeable live in Settings).",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "pure_black",
-          "values": {
-            "Pure Black (#000000)": "pure_black",
-            "Midnight Navy (#050914)": "midnight",
-            "Obsidian Charcoal (#0A0A0D)": "obsidian"
-          }
-        },
-        {
-          "key": "amoledElevated",
-          "title": "Keep elevated cards slightly lifted (#0E0E0E)",
-          "description": "Keeps bottom sheets, cards, and user chat bubbles subtly lifted above pure #000000 black for contrast.",
-          "required": false,
-          "type": "boolean (Kotlin reflection is not available)",
-          "default": true,
-          "values": null
-        }
-      ]
-    },
-    {
-      "name": "AMOLED dark theme",
       "description": "Remaps dark gray backgrounds and Activity windows to pure #000000 AMOLED black dynamically. [Toggle in Settings: Live (recreate screen)]",
       "default": false,
       "category": "Appearance & Categories",
@@ -1182,65 +1116,6 @@
       "options": []
     },
     {
-      "name": "Biometric / PIN app lock",
-      "description": "Locks ChatGPT with Android's standard Fingerprint, Face, PIN, or Pattern screen lock on launch and resume after a configurable timeout. 100% non-root. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Privacy & Security",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "lockTimeoutSec",
-          "title": "Default re-lock timeout",
-          "description": "Grace period after leaving ChatGPT before asking for fingerprint/face/PIN again (changeable live in Settings).",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "60",
-          "values": {
-            "Immediate (0s)": "0",
-            "30 seconds": "30",
-            "1 minute (Recommended)": "60",
-            "5 minutes": "300",
-            "15 minutes": "900"
-          }
-        }
-      ]
-    },
-    {
       "name": "Black theme",
       "description": "AMOLED-black theme. Pins Maps' own dark mode and its separate navigation colour scheme, and remaps colour resources, drawable fills and draw-time paints so no surface is left grey.",
       "default": true,
@@ -1267,49 +1142,6 @@
                 "X86": 1068892333
               },
               "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Block in-app update & review prompts",
-      "description": "Prevents Google Play Core in-app update nags and automatic store review popups (including R8-obfuscated Play Core calls) so your patched ChatGPT version stays undisturbed. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Declutter",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": 29,
               "description": null
             }
@@ -1553,49 +1385,6 @@
                 "X86": 1068892333
               },
               "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Bypass SSL pinning",
-      "description": "Trusts user-installed CA certificates via network_security_config (preserving TLS hostname verification) and neutralizes OkHttp CertificatePinner for HTTPS debugging proxies (mitmproxy, Charles, HTTP Toolkit). [Patch-time opt-in]",
-      "default": false,
-      "category": "Privacy & Security",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": 29,
               "description": null
             }
@@ -2633,111 +2422,6 @@
       "options": []
     },
     {
-      "name": "Clean tracking URLs",
-      "description": "Automatically strips utm_source=chatgpt.com, utm_*, fbclid, gclid, and referral tracking parameters from every link opened or copied from ChatGPT. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Chats & Productivity",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Clone package",
-      "description": "Changes ChatGPT's package ID, provider authorities, custom permissions, and launcher label so you can install patched ChatGPT side-by-side with the stock app. [Patch-time opt-in]",
-      "default": false,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "packageName",
-          "title": "Clone package name",
-          "description": "Unique Android package ID so patched ChatGPT installs alongside the official Play Store app.",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "com.openai.chatgpt.zaxor",
-          "values": null
-        },
-        {
-          "key": "appName",
-          "title": "Clone launcher app name",
-          "description": "Display name shown under the cloned ChatGPT icon on your home screen.",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "ChatGPT X0R",
-          "values": null
-        }
-      ]
-    },
-    {
       "name": "Clone package",
       "description": "Install an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.",
       "default": false,
@@ -2892,63 +2576,6 @@
       "options": []
     },
     {
-      "name": "Copy answers as plain text",
-      "description": "Copies ChatGPT responses as clean plain text (no ** stars, # headings, or private citation tokens) while preserving code blocks, or keeps Markdown with citations stripped. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Chats & Productivity",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "copyMode",
-          "title": "Default copy sanitizer mode",
-          "description": "Controls how copied ChatGPT answers are cleaned (changeable live in Zaxor ChatGPT Settings).",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "plain_clean_links",
-          "values": {
-            "Plain Text + Clean Links (Recommended)": "plain_clean_links",
-            "Plain Text Only": "plain",
-            "Keep Markdown (Strip Citations Only)": "strip_citations"
-          }
-        }
-      ]
-    },
-    {
       "name": "Custom accent color",
       "description": "Choose Zalo's accent color and light header gradient in Zaxor Settings (Android 11+). Buttons, links, tabs, checkmarks and the header follow it, with white or black text picked for contrast. Applied after restarting Zalo.",
       "default": false,
@@ -3044,59 +2671,6 @@
           "required": false,
           "type": "java.lang.String (Kotlin reflection is not available)",
           "default": null,
-          "values": null
-        }
-      ]
-    },
-    {
-      "name": "Custom app name",
-      "description": "Changes ChatGPT's home-screen launcher name (for example 'ChatGPT X0R') without modifying the package ID. [Patch-time opt-in]",
-      "default": false,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "appName",
-          "title": "Launcher app name",
-          "description": "Custom display name shown under the ChatGPT icon on your home screen.",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "ChatGPT X0R",
           "values": null
         }
       ]
@@ -3356,68 +2930,6 @@
     },
     {
       "name": "Custom font",
-      "description": "Replaces ChatGPT's Compose, Design System, Valdi, and Spaces UI fonts with your own TTF/OTF font (supports variable weights and OpenType features). [Toggle in Settings: Restart, opt-in]",
-      "default": false,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "customFontFile",
-          "title": "Custom UI font (.ttf / .otf)",
-          "description": "File path to a TrueType or OpenType font. A variable font (wght/ital axes) is recommended so headings and body text preserve weights.",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": null,
-          "values": null
-        },
-        {
-          "key": "fontFeatureSettings",
-          "title": "OpenType font feature settings",
-          "description": "Optional OpenType features such as 'ss01' 1, 'tnum' 1 or a CSS declaration like font-feature-settings: \"ss01\" 1;.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": null,
-          "values": null
-        }
-      ]
-    },
-    {
-      "name": "Custom font",
       "description": "Choose a font in Zaxor Settings for Zalo's text, chat messages, info card, options, and contacts.",
       "default": true,
       "category": null,
@@ -3513,59 +3025,6 @@
             "2.5x": 25,
             "3.0x": 30
           }
-        }
-      ]
-    },
-    {
-      "name": "Custom monospace font",
-      "description": "Replaces ChatGPT's code-block and inline monospace fonts across Compose, Valdi, direct Typeface.MONOSPACE spans, and Spaces previews. [Toggle in Settings: Restart, opt-in]",
-      "default": false,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "customMonospaceFontFile",
-          "title": "Custom monospace font (.ttf / .otf)",
-          "description": "File path to your preferred code font (e.g. JetBrains Mono, Fira Code, Cascadia Code) in TTF or OTF format.",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": null,
-          "values": null
         }
       ]
     },
@@ -3919,49 +3378,6 @@
       ]
     },
     {
-      "name": "Developer settings & Feature Flag Explorer",
-      "description": "Unlocks ChatGPT's hidden Debug / Developer Settings & Experiment Overrides menu in Settings and powers the live Statsig Feature Flag Explorer with local client-side boolean overrides. [Toggle in Settings: Live / Restart, default OFF]",
-      "default": true,
-      "category": "Chats & Productivity",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Disable Live Update notification",
       "description": "Adds a live Customization toggle to stop Google Maps from requesting Android 15/16 promoted Live Update notifications, keeping a standard ongoing navigation notification (off by default).",
       "default": true,
@@ -4142,49 +3558,6 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Disable haptic feedback & SafeVibrator",
-      "description": "Silences continuous vibration while ChatGPT streams responses and wraps all 14 android.os.Vibrator calls with crash-proof SafeVibrator guards for tablets and custom ROMs. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -4422,49 +3795,6 @@
                 "X86": 1068892333
               },
               "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Double-tap Back to exit",
-      "description": "Requires pressing Back twice within 2 seconds on the root screen before closing ChatGPT to prevent accidental exits. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": 29,
               "description": null
             }
@@ -4798,74 +4128,6 @@
           "required": false,
           "type": "boolean (Kotlin reflection is not available)",
           "default": false,
-          "values": null
-        }
-      ]
-    },
-    {
-      "name": "Export chats (MD / HTML / JSON / TXT & Bulk)",
-      "description": "Adds 'Export chat' to every conversation's ⋮ menu supporting Markdown, print-ready HTML, JSON, and Plain Text, plus offline Local Chat Search and Bulk Backup in Zaxor ChatGPT Settings. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Chats & Productivity",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "defaultExportFormat",
-          "title": "Default export format",
-          "description": "Format used when tapping 'Export chat' in a conversation's ⋮ menu (changeable live in Settings).",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "ask",
-          "values": {
-            "Ask every time": "ask",
-            "Markdown (.md)": "md",
-            "Styled HTML (.html)": "html",
-            "Structured JSON (.json)": "json",
-            "Plain Text (.txt)": "txt"
-          }
-        },
-        {
-          "key": "shareAfterExport",
-          "title": "Open Share sheet after export",
-          "description": "Automatically opens Android's Share sheet after saving the exported chat to Downloads/ChatGPT.",
-          "required": false,
-          "type": "boolean (Kotlin reflection is not available)",
-          "default": true,
           "values": null
         }
       ]
@@ -5554,49 +4816,6 @@
       "options": []
     },
     {
-      "name": "Force high refresh rate (120Hz+)",
-      "description": "Requests the display's maximum supported refresh rate mode (90Hz / 120Hz / 144Hz) on ChatGPT's window for silky-smooth scrolling without root. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Force highest video quality",
       "description": "Prefer 1080p, 8 Mbps, 60 fps when compressing outgoing videos instead of Zalo's lower defaults, toggleable in Zaxor Settings.",
       "default": true,
@@ -5786,59 +5005,6 @@
         }
       ],
       "options": []
-    },
-    {
-      "name": "GmsCore support",
-      "description": "Routes Google Play services and FCM push notifications through MicroG-RE (app.revanced.android.gms) with automatic X-Android-Cert spoofing and legacy Credential Manager routing. Use email/password login if Play Integrity blocks Google sign-in. [Patch-time opt-in]",
-      "default": false,
-      "category": "Settings",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "signatureSha1",
-          "title": "Original signature SHA-1 (optional)",
-          "description": "Leave blank to auto-detect the SHA-1 from the stock APK certificate for MicroG/Firebase push registration.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "",
-          "values": null
-        }
-      ]
     },
     {
       "name": "Hidden categories & Surprise Me",
@@ -6203,49 +5369,6 @@
       "options": []
     },
     {
-      "name": "Hide UI clutter & tooltips",
-      "description": "Hides non-essential disclaimer banners, inline ad surveys, beacon/onboarding banners, promo cards, and preview branding using verified Compose SentryTags. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Declutter",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Hide Zalo Video ads",
       "description": "Stop Zalo Video from loading sponsored videos, overlay, comment and outstream ads when enabled in Zaxor Settings.",
       "default": true,
@@ -6292,49 +5415,6 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Hide ads",
-      "description": "Hides sponsored ad cards below answers, horizontal ad carousels, and sponsored search overlays on the Free and Go plans without altering responses. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Declutter",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -6424,49 +5504,6 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Hide chat & legal disclaimers",
-      "description": "Hides repetitive bottom and inline disclaimer notices (AI mistakes, memory, finance, regulated disclaimers) for a cleaner reading flow. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Declutter",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -6607,49 +5644,6 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Hide follow-up suggestions",
-      "description": "Hides suggested next questions below answers, writing-block follow-ups, and the floating follow-up button. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Declutter",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -7013,92 +6007,6 @@
       "options": []
     },
     {
-      "name": "Hide sidebar extra sections",
-      "description": "Hides secondary and promotional sidebar items (GPTs, plugins, sites, voice placeholders, rooms) to keep your navigation drawer focused strictly on chats. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Declutter",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Hide starter prompts",
-      "description": "Hides suggested starter prompt chips and empty-state suggestion cards on the New Chat screen for a clean minimal canvas. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Declutter",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Hide sticker suggestions",
       "description": "Opt-in toggle in Zaxor Settings to disable floating sticker auto-suggestion popups while typing in chats and feed.",
       "default": true,
@@ -7213,49 +6121,6 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Hide upgrade prompts",
-      "description": "Hides Try Plus/Go trial sheets, upgrade banners, referral invite sheets, and the Upgrade row in Settings. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Declutter",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -7573,111 +6438,6 @@
       "options": []
     },
     {
-      "name": "Immersive fullscreen mode",
-      "description": "Hides status and navigation bars via standard Android WindowInsetsController for maximum reading space; swipe from any edge to temporarily reveal bars. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "In-app font scale",
-      "description": "Scales ChatGPT's text size independently of system settings (80% – 140%) via MainActivity.attachBaseContext. [Toggle in Settings: Restart, default OFF]",
-      "default": true,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "fontScalePercent",
-          "title": "Default font scale (%)",
-          "description": "Initial in-app font scale percentage when the Font Scale toggle is turned ON in ChatGPT X0R Settings.",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "100",
-          "values": {
-            "80% (Compact)": "80",
-            "90% (Small)": "90",
-            "95%": "95",
-            "100% (Default)": "100",
-            "110% (Large)": "110",
-            "120% (Extra Large)": "120",
-            "130%": "130",
-            "140% (Maximum)": "140"
-          }
-        }
-      ]
-    },
-    {
       "name": "Inbox filter chips",
       "description": "Adds a quick horizontal filter bar (All, Unread, Direct, Groups, Strangers, OA) at the top of the Messages tab, toggleable in Zaxor Settings.",
       "default": true,
@@ -7809,49 +6569,6 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Keep screen awake",
-      "description": "Applies FLAG_KEEP_SCREEN_ON while ChatGPT is open so your display never dims during Deep Research, long code generations, or Voice Mode. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -8745,64 +7462,6 @@
       "options": []
     },
     {
-      "name": "Lower minSdkVersion (Android 10/11)",
-      "description": "Lowers ChatGPT's AndroidManifest.xml minSdkVersion from API 32 (Android 12L) to API 30 (Android 11) or API 29 (Android 10) for older devices. [Patch-time opt-in]",
-      "default": false,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "targetMinSdk",
-          "title": "Target minSdkVersion",
-          "description": "Minimum Android API level written into AndroidManifest.xml so newer ChatGPT builds can install on Android 10/11 devices.",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "30",
-          "values": {
-            "Android 11 (API 30 — Recommended)": "30",
-            "Android 10 (API 29)": "29",
-            "Android 12 (API 31)": "31",
-            "Android 9 (API 28 — Experimental)": "28"
-          }
-        }
-      ]
-    },
-    {
       "name": "Lower minimum Android version",
       "description": "Experimental opt-in patch that lowers minSdkVersion in AndroidManifest.xml so newer SoundCloud releases can install on older Android versions.",
       "default": false,
@@ -9541,49 +8200,6 @@
     },
     {
       "name": "Open links in external browser",
-      "description": "Opens web citations and links directly in your system default browser instead of ChatGPT's in-app Custom Tab. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Chats & Productivity",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Open links in external browser",
       "description": "Applies Zalo's \"Mở bằng trình duyệt web\" choice (Settings > Privacy > Chọn cách mở link) to all links, including link-preview video cards, feed and comment links, group board/My Cloud links and scanned QR links. Zalo's own links (zalo.me) still open in Zalo. You must select \"Mở bằng trình duyệt web\" in that setting; with the default \"Mở bằng Zalo\" nothing changes.",
       "default": true,
       "category": null,
@@ -9992,49 +8608,6 @@
       "options": []
     },
     {
-      "name": "Prompt library & quick templates",
-      "description": "Adds a curated bilingual (Vietnamese/English) Pro Prompt Library plus unlimited personal custom prompt templates with 1-tap copy inside Zaxor ChatGPT Settings. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Chats & Productivity",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Proxy",
       "description": "Adds a Proxy screen to Customization that sends Maps' own traffic, map data included, through an HTTP proxy -- for example Orbot's (127.0.0.1:8118) to use Tor. Map data never falls back to a direct connection: if the proxy stops, Maps stops loading. Needs a recent Play services network engine (Cronet); Maps warns when it cannot take the proxy.",
       "default": true,
@@ -10344,49 +8917,6 @@
       ]
     },
     {
-      "name": "Remove location, contacts & phone permissions",
-      "description": "Strips location, contacts, phone-state, and SMS permissions from AndroidManifest.xml while preserving chat, files, voice framework, and push notifications. [Patch-time opt-in]",
-      "default": false,
-      "category": "Privacy & Security",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Remove media backup age limit",
       "description": "Overrides BACKUP_MEDIA_LIMIT_TIME_DAY readers to 0 so Zalo backs up older media without an age cutoff.",
       "default": true,
@@ -10406,49 +8936,6 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Remove microphone & camera permissions",
-      "description": "Removes RECORD_AUDIO, CAMERA, FOREGROUND_SERVICE_MICROPHONE, and camera/mic uses-feature entries from AndroidManifest.xml so OS access cannot be granted. Voice Mode and in-app camera capture will be disabled; file picker & notifications keep working. [Patch-time opt-in]",
-      "default": false,
-      "category": "Privacy & Security",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
               "description": null
             }
           ]
@@ -10594,49 +9081,6 @@
                 "X86": 1068892333
               },
               "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Remove telemetry & trackers",
-      "description": "Blocks Sentry crash/replay, Datadog RUM, Segment, Bitdrift session replay, OpenAI CES event endpoints, Valdi analytics, and AD_ID/install-referrer permissions without affecting chats, login, or push notifications. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Privacy & Security",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": 29,
               "description": null
             }
@@ -10919,120 +9363,6 @@
       "options": []
     },
     {
-      "name": "Screen capture protection",
-      "description": "Adds a live FLAG_SECURE privacy shield to hide sensitive ChatGPT conversations from screenshots, screen recording, and the Recent Apps switcher (or explicitly allow capture). [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Privacy & Security",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "screenCaptureMode",
-          "title": "Default screen capture mode",
-          "description": "Choose whether the toggle hides ChatGPT from screenshots/Recents or clears FLAG_SECURE (changeable live in Settings).",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "block",
-          "values": {
-            "Block screenshots & Recents preview (FLAG_SECURE)": "block",
-            "Explicitly allow screenshots (clear FLAG_SECURE)": "allow"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Screen orientation control",
-      "description": "Allows full auto-rotation, portrait lock, or landscape lock across ChatGPT screens and overrides app-forced orientation locks live. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "defaultOrientationMode",
-          "title": "Default orientation mode",
-          "description": "Orientation applied when Screen Orientation Control is enabled in ChatGPT X0R Settings.",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "auto",
-          "values": {
-            "Auto-Rotate (All Directions)": "auto",
-            "Lock Portrait": "portrait",
-            "Lock Landscape": "landscape",
-            "System Default": "system"
-          }
-        }
-      ]
-    },
-    {
       "name": "Screenshot & recording privacy",
       "description": "Blocks Android 14+ screenshot detection callbacks, strips FLAG_SECURE restrictions, and disables Sentry UI screenshot capture. [Toggle in Settings: Live]",
       "default": true,
@@ -11205,63 +9535,6 @@
         }
       ],
       "options": []
-    },
-    {
-      "name": "Settings menu",
-      "description": "Adds a bilingual (Vietnamese/English) 'ChatGPT X0R' settings hub right inside ChatGPT Settings with live toggles, Master Pause, Prompt Library, Local Chat Search, Bulk Export, and JSON Backup.",
-      "default": true,
-      "category": "Settings",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "defaultLanguage",
-          "title": "Default settings language",
-          "description": "Initial language for the ChatGPT X0R in-app settings menu (switchable live anytime).",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "auto",
-          "values": {
-            "Auto (Follow System)": "auto",
-            "Tiếng Việt": "vi",
-            "English": "en"
-          }
-        }
-      ]
     },
     {
       "name": "Settings menu",
@@ -11959,187 +10232,6 @@
       ]
     },
     {
-      "name": "Spoof app signature",
-      "description": "Proxies PackageInfo.CREATOR at startup so in-app PackageManager certificate checks see OpenAI's original signing certificate after Morphe re-signs the APK. Does not bypass server-side Play Integrity hardware attestation. [Patch-time opt-in]",
-      "default": false,
-      "category": "Settings",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "certificateBase64",
-          "title": "Certificate Base64 override (optional)",
-          "description": "Leave blank to auto-extract OpenAI's original DER certificate from the stock APK.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "",
-          "values": null
-        }
-      ]
-    },
-    {
-      "name": "Spoof install source",
-      "description": "Reports Google Play Store (com.android.vending) as ChatGPT's install source across PackageManager/InstallSourceInfo DEX call sites and ActivityThread.sPackageManager. [Patch-time opt-in]",
-      "default": false,
-      "category": "Settings",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "installerPackageName",
-          "title": "Store package to impersonate",
-          "description": "Installer package name reported to ChatGPT (default: com.android.vending).",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "com.android.vending",
-          "values": {
-            "Google Play Store": "com.android.vending",
-            "Samsung Galaxy Store": "com.sec.android.app.samsungapps",
-            "Aurora / Amazon Store": "com.amazon.venezia"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Spoof region & locale",
-      "description": "Overrides Locale, LocaleList, TelephonyManager SIM/network country & carrier, and optional TimeZone reported inside ChatGPT. Change country/timezone anytime in ChatGPT X0R Settings. [Toggle in Settings: Restart, default OFF]",
-      "default": true,
-      "category": "Appearance & System",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "regionCountry",
-          "title": "Default spoofed country (ISO 2-letter)",
-          "description": "Country code reported when Spoof Region is enabled in ChatGPT X0R Settings (e.g. US, GB, JP, SG).",
-          "required": true,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "US",
-          "values": null
-        },
-        {
-          "key": "keepLanguage",
-          "title": "Keep system UI language",
-          "description": "Preserves your UI language (e.g. Vietnamese) while replacing only the region/country code.",
-          "required": false,
-          "type": "boolean (Kotlin reflection is not available)",
-          "default": true,
-          "values": null
-        },
-        {
-          "key": "regionTimeZone",
-          "title": "Default spoofed timezone (optional)",
-          "description": "Optional IANA timezone ID (e.g. America/New_York). Leave blank to keep your system timezone.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "",
-          "values": null
-        }
-      ]
-    },
-    {
       "name": "Streak & nudge silencer",
       "description": "Unlocks Locket's built-in Notifications settings sheet, silences daily streak reminders and weekly Rollcall prompts live without muting friends' posts, and optionally hides streak UI counters. [Toggle in Settings: Live]",
       "default": true,
@@ -12241,49 +10333,6 @@
             },
             {
               "version": "2026.11.02-release",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Temporary chats by default",
-      "description": "Starts every new ChatGPT conversation in Temporary Chat mode so chats are not saved to history or used for model training. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Privacy & Security",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -13045,59 +11094,6 @@
         }
       ],
       "options": []
-    },
-    {
-      "name": "Voice media speaker routing",
-      "description": "Routes ChatGPT Voice Mode audio to the normal full-volume media speaker instead of the quiet VoIP call stream, with automatic Bluetooth/wired headphone detection. [Toggle in Settings: Live, default OFF]",
-      "default": true,
-      "category": "Chats & Productivity",
-      "compatiblePackages": [
-        {
-          "packageName": "com.openai.chatgpt",
-          "name": "ChatGPT",
-          "description": "Your AI assistant for writing, research, coding, voice conversations, and image generation.",
-          "apkFileType": "APKM",
-          "appIconColor": "#10A37F",
-          "signatures": [
-            "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "1.2026.335",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": "1.2026.328",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 29,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 29,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "respectExternalHeadphones",
-          "title": "Respect Bluetooth & wired headphones",
-          "description": "When headphones or Bluetooth audio are connected, keep voice audio routed to them instead of forcing the phone speaker.",
-          "required": false,
-          "type": "boolean (Kotlin reflection is not available)",
-          "default": true,
-          "values": null
-        }
-      ]
     },
     {
       "name": "Volume zoom & self-timer",

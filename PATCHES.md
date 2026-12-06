@@ -1,57 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.5.2** (`main`) · **301 patches** across **6 apps** · back to [README](README.md)
-
----
-
-## ChatGPT (com.openai.chatgpt)
-
-<img src="https://publicmetadata.co.uk/com.openai.chatgpt" width="48" height="48" alt="">
-
-**Supported versions:** `1.2026.335` `1.2026.328`
-
-| Patch | Details |
-|---|---|
-| **AMOLED dark theme** | Remaps ChatGPT's Jetpack Compose dark theme palette, XML night colors, Activity window background, status/navigation bars, and View dark fills to Pure Black (#000000), Midnight Navy, or Obsidian while leaving Light mode untouched. [Toggle in Settings: Restart, opt-in]<br><sub>Options: AMOLED dark theme preset, Keep elevated cards slightly lifted (#0E0E0E)</sub> |
-| **Biometric / PIN app lock** | Locks ChatGPT with Android's standard Fingerprint, Face, PIN, or Pattern screen lock on launch and resume after a configurable timeout. 100% non-root. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default re-lock timeout</sub> |
-| **Block in-app update &amp; review prompts** | Prevents Google Play Core in-app update nags and automatic store review popups (including R8-obfuscated Play Core calls) so your patched ChatGPT version stays undisturbed. [Toggle in Settings: Live] |
-| **Bypass SSL pinning** | Trusts user-installed CA certificates via network_security_config (preserving TLS hostname verification) and neutralizes OkHttp CertificatePinner for HTTPS debugging proxies (mitmproxy, Charles, HTTP Toolkit). [Patch-time opt-in] |
-| **Clean tracking URLs** | Automatically strips utm_source=chatgpt.com, utm_*, fbclid, gclid, and referral tracking parameters from every link opened or copied from ChatGPT. [Toggle in Settings: Live] |
-| **Clone package** | Changes ChatGPT's package ID, provider authorities, custom permissions, and launcher label so you can install patched ChatGPT side-by-side with the stock app. [Patch-time opt-in]<br><sub>Options: Clone package name, Clone launcher app name</sub> |
-| **Copy answers as plain text** | Copies ChatGPT responses as clean plain text (no ** stars, # headings, or private citation tokens) while preserving code blocks, or keeps Markdown with citations stripped. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default copy sanitizer mode</sub> |
-| **Custom app name** | Changes ChatGPT's home-screen launcher name (for example 'ChatGPT X0R') without modifying the package ID. [Patch-time opt-in]<br><sub>Options: Launcher app name</sub> |
-| **Custom font** | Replaces ChatGPT's Compose, Design System, Valdi, and Spaces UI fonts with your own TTF/OTF font (supports variable weights and OpenType features). [Toggle in Settings: Restart, opt-in]<br><sub>Options: Custom UI font (.ttf / .otf), OpenType font feature settings</sub> |
-| **Custom monospace font** | Replaces ChatGPT's code-block and inline monospace fonts across Compose, Valdi, direct Typeface.MONOSPACE spans, and Spaces previews. [Toggle in Settings: Restart, opt-in]<br><sub>Options: Custom monospace font (.ttf / .otf)</sub> |
-| **Developer settings &amp; Feature Flag Explorer** | Unlocks ChatGPT's hidden Debug / Developer Settings &amp; Experiment Overrides menu in Settings and powers the live Statsig Feature Flag Explorer with local client-side boolean overrides. [Toggle in Settings: Live / Restart, default OFF] |
-| **Disable haptic feedback &amp; SafeVibrator** | Silences continuous vibration while ChatGPT streams responses and wraps all 14 android.os.Vibrator calls with crash-proof SafeVibrator guards for tablets and custom ROMs. [Toggle in Settings: Live, default OFF] |
-| **Double-tap Back to exit** | Requires pressing Back twice within 2 seconds on the root screen before closing ChatGPT to prevent accidental exits. [Toggle in Settings: Live, default OFF] |
-| **Export chats (MD / HTML / JSON / TXT &amp; Bulk)** | Adds 'Export chat' to every conversation's ⋮ menu supporting Markdown, print-ready HTML, JSON, and Plain Text, plus offline Local Chat Search and Bulk Backup in Zaxor ChatGPT Settings. [Toggle in Settings: Live]<br><sub>Options: Default export format, Open Share sheet after export</sub> |
-| **Force high refresh rate (120Hz+)** | Requests the display's maximum supported refresh rate mode (90Hz / 120Hz / 144Hz) on ChatGPT's window for silky-smooth scrolling without root. [Toggle in Settings: Live, default OFF] |
-| **GmsCore support** | Routes Google Play services and FCM push notifications through MicroG-RE (app.revanced.android.gms) with automatic X-Android-Cert spoofing and legacy Credential Manager routing. Use email/password login if Play Integrity blocks Google sign-in. [Patch-time opt-in]<br><sub>Options: Original signature SHA-1 (optional)</sub> |
-| **Hide UI clutter &amp; tooltips** | Hides non-essential disclaimer banners, inline ad surveys, beacon/onboarding banners, promo cards, and preview branding using verified Compose SentryTags. [Toggle in Settings: Live, default OFF] |
-| **Hide ads** | Hides sponsored ad cards below answers, horizontal ad carousels, and sponsored search overlays on the Free and Go plans without altering responses. [Toggle in Settings: Live] |
-| **Hide chat &amp; legal disclaimers** | Hides repetitive bottom and inline disclaimer notices (AI mistakes, memory, finance, regulated disclaimers) for a cleaner reading flow. [Toggle in Settings: Live, default OFF] |
-| **Hide follow-up suggestions** | Hides suggested next questions below answers, writing-block follow-ups, and the floating follow-up button. [Toggle in Settings: Live, default OFF] |
-| **Hide sidebar extra sections** | Hides secondary and promotional sidebar items (GPTs, plugins, sites, voice placeholders, rooms) to keep your navigation drawer focused strictly on chats. [Toggle in Settings: Live, default OFF] |
-| **Hide starter prompts** | Hides suggested starter prompt chips and empty-state suggestion cards on the New Chat screen for a clean minimal canvas. [Toggle in Settings: Live, default OFF] |
-| **Hide upgrade prompts** | Hides Try Plus/Go trial sheets, upgrade banners, referral invite sheets, and the Upgrade row in Settings. [Toggle in Settings: Live] |
-| **Immersive fullscreen mode** | Hides status and navigation bars via standard Android WindowInsetsController for maximum reading space; swipe from any edge to temporarily reveal bars. [Toggle in Settings: Live, default OFF] |
-| **In-app font scale** | Scales ChatGPT's text size independently of system settings (80% – 140%) via MainActivity.attachBaseContext. [Toggle in Settings: Restart, default OFF]<br><sub>Options: Default font scale (%)</sub> |
-| **Keep screen awake** | Applies FLAG_KEEP_SCREEN_ON while ChatGPT is open so your display never dims during Deep Research, long code generations, or Voice Mode. [Toggle in Settings: Live, default OFF] |
-| **Lower minSdkVersion (Android 10/11)** | Lowers ChatGPT's AndroidManifest.xml minSdkVersion from API 32 (Android 12L) to API 30 (Android 11) or API 29 (Android 10) for older devices. [Patch-time opt-in]<br><sub>Options: Target minSdkVersion</sub> |
-| **Open links in external browser** | Opens web citations and links directly in your system default browser instead of ChatGPT's in-app Custom Tab. [Toggle in Settings: Live, default OFF] |
-| **Prompt library &amp; quick templates** | Adds a curated bilingual (Vietnamese/English) Pro Prompt Library plus unlimited personal custom prompt templates with 1-tap copy inside Zaxor ChatGPT Settings. [Toggle in Settings: Live] |
-| **Remove location, contacts &amp; phone permissions** | Strips location, contacts, phone-state, and SMS permissions from AndroidManifest.xml while preserving chat, files, voice framework, and push notifications. [Patch-time opt-in] |
-| **Remove microphone &amp; camera permissions** | Removes RECORD_AUDIO, CAMERA, FOREGROUND_SERVICE_MICROPHONE, and camera/mic uses-feature entries from AndroidManifest.xml so OS access cannot be granted. Voice Mode and in-app camera capture will be disabled; file picker &amp; notifications keep working. [Patch-time opt-in] |
-| **Remove telemetry &amp; trackers** | Blocks Sentry crash/replay, Datadog RUM, Segment, Bitdrift session replay, OpenAI CES event endpoints, Valdi analytics, and AD_ID/install-referrer permissions without affecting chats, login, or push notifications. [Toggle in Settings: Live] |
-| **Screen capture protection** | Adds a live FLAG_SECURE privacy shield to hide sensitive ChatGPT conversations from screenshots, screen recording, and the Recent Apps switcher (or explicitly allow capture). [Toggle in Settings: Live, default OFF]<br><sub>Options: Default screen capture mode</sub> |
-| **Screen orientation control** | Allows full auto-rotation, portrait lock, or landscape lock across ChatGPT screens and overrides app-forced orientation locks live. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default orientation mode</sub> |
-| **Settings menu** | Adds a bilingual (Vietnamese/English) 'ChatGPT X0R' settings hub right inside ChatGPT Settings with live toggles, Master Pause, Prompt Library, Local Chat Search, Bulk Export, and JSON Backup.<br><sub>Options: Default settings language</sub> |
-| **Spoof app signature** | Proxies PackageInfo.CREATOR at startup so in-app PackageManager certificate checks see OpenAI's original signing certificate after Morphe re-signs the APK. Does not bypass server-side Play Integrity hardware attestation. [Patch-time opt-in]<br><sub>Options: Certificate Base64 override (optional)</sub> |
-| **Spoof install source** | Reports Google Play Store (com.android.vending) as ChatGPT's install source across PackageManager/InstallSourceInfo DEX call sites and ActivityThread.sPackageManager. [Patch-time opt-in]<br><sub>Options: Store package to impersonate</sub> |
-| **Spoof region &amp; locale** | Overrides Locale, LocaleList, TelephonyManager SIM/network country &amp; carrier, and optional TimeZone reported inside ChatGPT. Change country/timezone anytime in ChatGPT X0R Settings. [Toggle in Settings: Restart, default OFF]<br><sub>Options: Default spoofed country (ISO 2-letter), Keep system UI language, Default spoofed timezone (optional)</sub> |
-| **Temporary chats by default** | Starts every new ChatGPT conversation in Temporary Chat mode so chats are not saved to history or used for model training. [Toggle in Settings: Live, default OFF] |
-| **Voice media speaker routing** | Routes ChatGPT Voice Mode audio to the normal full-volume media speaker instead of the quiet VoIP call stream, with automatic Bluetooth/wired headphone detection. [Toggle in Settings: Live, default OFF]<br><sub>Options: Respect Bluetooth &amp; wired headphones</sub> |
+> Generated from `patches-list.json` — **v1.5.2** (`main`) · **261 patches** across **5 apps** · back to [README](README.md)
 
 ---
 

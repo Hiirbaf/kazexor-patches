@@ -44,23 +44,6 @@ projects under GPL-3.0:
   extra decorative caption presets, VisionCamera FHD_4_3 photo resolution cap &
   speed-first JPEG fallback, SSL pinning bypass, upload size debug, and public
   locket.cam celebrity lookup)
-- lokesh-sparrow/loki-patches (ChatGPT shape-based Compose/Valdi hooks, Settings card
-  injection, ad/upsell/follow-up hiding, telemetry redirection, plain-text copy,
-  external browser routing, SQLite chat export, temporary chats, and GmsCore support)
-- ineednotitle/Proteus-Patches (ChatGPT tracker/analytics manifest & Valdi/Bitdrift
-  hardening, privacy permission stripping, PackageInfo.CREATOR signature spoofing,
-  two-layer install-source spoofing, starter prompt hiding, and Play Core update/review
-  blocking)
-- ch3thanhs/stylus (ChatGPT Compose/Valdi/Spaces custom UI & monospace font engine,
-  TrueType variable-font axis parsing, and OpenType font-feature-settings support)
-- Hashxxl/io.github.hashxxl.chatgptspeaker (ChatGPT Voice Mode speaker/media audio
-  routing research, ported to rootless bytecode call-site interception)
-- NorthWolf8192/ChatGPT-Flow (ChatGPT Compose architecture & dark surface research)
-- Kydaix/Patches (ChatGPT region, locale, telephony & timezone spoofing research)
-- nguoimegame/ApkPatches (ChatGPT SafeVibrator crash-proof Vibrator wrapper,
-  LowerMinSdkVersion compatibility, and MicroG-RE Play Services resolver)
-- jkennethcarino/adobo (Android PackageInfo.CREATOR signing-certificate spoofing
-  proxy technique)
 - semicoloncolonel/mobile-morphe-patches (Netflix non-root patch research, libnfkill.so
   native tamper bypass, hidden_genres.tsv secret category catalog, player controls,
   rotation lock, still-watching, pause-timeout, and background/PiP hook research)
