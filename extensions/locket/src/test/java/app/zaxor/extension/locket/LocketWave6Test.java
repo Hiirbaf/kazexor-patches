@@ -143,4 +143,9 @@ public class LocketWave6Test {
                     option.subtitle != null && !option.subtitle.trim().isEmpty());
         }
     }
+
+    @Test
+    public void isolatedProcessGuardIsJvmSafe() {
+        assertFalse(LocketPatchesSettings.isIsolatedProcess());
+    }
 }

@@ -135,7 +135,7 @@ public final class LocketPatchesLogger {
     }
 
     public static void init(Context context) {
-        if (context == null) {
+        if (context == null || LocketPatchesSettings.isIsolatedProcess()) {
             return;
         }
         Context app = context.getApplicationContext();

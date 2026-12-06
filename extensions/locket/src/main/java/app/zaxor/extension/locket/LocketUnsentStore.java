@@ -94,12 +94,16 @@ public final class LocketUnsentStore {
     }
 
     public static void init(Context context) {
-        if (context == null) {
+        if (context == null || LocketPatchesSettings.isIsolatedProcess()) {
             return;
         }
-        File dir = context.getFilesDir();
-        if (dir != null) {
-            initDir(dir);
+        try {
+            File dir = context.getFilesDir();
+            if (dir != null) {
+                initDir(dir);
+            }
+        } catch (IllegalStateException | SecurityException ignored) {
+            // Isolated process or locked credential-encrypted storage.
         }
     }
 

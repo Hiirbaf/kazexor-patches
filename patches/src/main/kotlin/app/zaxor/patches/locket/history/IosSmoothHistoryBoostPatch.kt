@@ -7,6 +7,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.zaxor.patches.locket.network.spoofFirebaseCertPatch
 import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
@@ -15,12 +16,15 @@ import app.zaxor.patches.locket.shared.Constants.COMPATIBILITY_LOCKET
 import app.zaxor.patches.locket.shared.PatchFeatureId
 import app.zaxor.patches.locket.shared.hermes.HbcOpcodes
 import app.zaxor.patches.locket.shared.hermes.HermesMutation
+import app.zaxor.patches.locket.shared.localRegisterCount
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import app.zaxor.patches.locket.shared.queueBundleMutations
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val PERF_BOOST_CLASS = "Lapp/zaxor/extension/locket/LocketPerformanceBoost;"
 
@@ -57,6 +61,10 @@ private val appCheckProviderGetTokenFingerprint = Fingerprint(
     name = "a",
     parameters = emptyList(),
     returnType = "Lcom/google/android/gms/tasks/Task;",
+)
+
+private val firebaseContextProviderErrorLogFingerprint = Fingerprint(
+    strings = listOf("Error getting App Check token. Error: "),
 )
 
 /**
@@ -184,6 +192,39 @@ val iosSmoothHistoryBoostPatch = patch(
                 move-result-object v0
                 return-object v0
                 :zaxor_stock_ac_provider
+            """.trimIndent(),
+        )
+
+        // Zero-allocation silent fast-path on Firebase Functions' FirebaseContextProvider.getAppCheckToken(Z):
+        // returns Tasks.forResult(null) directly (matching its exact error fallback) without allocating
+        // exceptions, hopping executors, or spamming Log.w("FirebaseContextProvider") on every RPC.
+        val fcpClass = firebaseContextProviderErrorLogFingerprint.classDefOrNull?.let {
+            mutableClassDefBy(it.type)
+        }
+        val fcpGetAppCheckMethod = fcpClass?.methods?.firstOrNull { method ->
+            method.parameterTypes == listOf("Z") &&
+                method.returnType == "Lcom/google/android/gms/tasks/Task;" &&
+                method.localRegisterCount() >= 1 &&
+                method.implementation?.instructions?.any { ins ->
+                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                    ref?.definingClass == "Ljava/util/concurrent/atomic/AtomicReference;" && ref.name == "get"
+                } == true &&
+                method.implementation?.instructions?.any { ins ->
+                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                    ref?.definingClass == "Lcom/google/android/gms/tasks/Tasks;" && ref.name == "forResult"
+                } == true
+        }
+        fcpGetAppCheckMethod?.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static {}, $PERF_BOOST_CLASS->shouldSilenceAppCheckAutoRefresh()Z
+                move-result v0
+                if-eqz v0, :zaxor_stock_fcp_ac
+                const/4 v0, 0x0
+                invoke-static {v0}, Lcom/google/android/gms/tasks/Tasks;->forResult(Ljava/lang/Object;)Lcom/google/android/gms/tasks/Task;
+                move-result-object v0
+                return-object v0
+                :zaxor_stock_fcp_ac
             """.trimIndent(),
         )
 

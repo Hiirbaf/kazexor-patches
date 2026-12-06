@@ -67,7 +67,7 @@ public final class LocketPatchesSettings {
     }
 
     public static void init(Context context) {
-        if (context == null) {
+        if (context == null || isIsolatedProcess()) {
             return;
         }
         Context application = context.getApplicationContext();
@@ -76,6 +76,19 @@ public final class LocketPatchesSettings {
         LocketPatchesLogger.init(appContext);
         LocketUnsentStore.init(appContext);
         LocketLifecycle.ensureRegistered(appContext);
+    }
+
+    /**
+     * Returns {@code true} when running inside an Android isolated/sandboxed process (such as a
+     * Chromium WebView renderer) where {@code SharedPreferences} and app-private storage access
+     * throw {@link IllegalStateException}. Safe under unmocked JVM unit tests.
+     */
+    static boolean isIsolatedProcess() {
+        try {
+            return android.os.Process.isIsolated();
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /**
@@ -1083,10 +1096,14 @@ public final class LocketPatchesSettings {
             return prefs;
         }
         Context context = appContext;
-        if (context == null) {
+        if (context == null || isIsolatedProcess()) {
             return null;
         }
-        prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        try {
+            prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        } catch (IllegalStateException | SecurityException ignored) {
+            return null;
+        }
         cachedPrefs = prefs;
         return prefs;
     }

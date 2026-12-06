@@ -74,7 +74,7 @@ public final class LocketRemoteConfigStore {
     }
 
     public static void init(Context context) {
-        if (context == null) {
+        if (context == null || LocketPatchesSettings.isIsolatedProcess()) {
             return;
         }
         Context app = context.getApplicationContext();
@@ -476,10 +476,14 @@ public final class LocketRemoteConfigStore {
             return prefs;
         }
         Context ctx = appContext;
-        if (ctx == null) {
+        if (ctx == null || LocketPatchesSettings.isIsolatedProcess()) {
             return null;
         }
-        prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        try {
+            prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        } catch (IllegalStateException | SecurityException ignored) {
+            return null;
+        }
         cachedPrefs = prefs;
         return prefs;
     }

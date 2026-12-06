@@ -161,6 +161,9 @@ public final class LocketFriendMuteStore {
     }
 
     private static void seedFromStockDataPrefs(Context context) {
+        if (context == null || LocketPatchesSettings.isIsolatedProcess()) {
+            return;
+        }
         try {
             SharedPreferences dataPrefs = context.getSharedPreferences("DATA", 0);
             if (dataPrefs == null) {
