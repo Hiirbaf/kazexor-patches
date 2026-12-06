@@ -1,3 +1,9 @@
+## [1.25.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.24.0...v1.25.0) (2026-12-06)
+
+### ✨ New Features
+
+* **netflix:** add Wave 5 Ultimate Edition (56 patches), Cinema DSP, A-B Loop, Night Filter & 9.88-9.96 multi-version support ([c17e678](https://github.com/k4z3x0r/kazexor-patches/commit/c17e678a6872f7bc8285e24b05b7ef139deeb008))
+
 ## [1.24.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.23.0...v1.24.0) (2026-12-06)
 
 ### ✨ New Features
