@@ -1,3 +1,11 @@
+## [1.36.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.35.0...v1.36.0) (2026-12-06)
+
+### ✨ New Features
+
+* **chess:** add Chess X0R 4.10.33-googleplay suite (49 patches, 100% non-root, Fair-Play) ([5bb3d5b](https://github.com/k4z3x0r/kazexor-patches/commit/5bb3d5b05d3c555b7d38575f34bae8ccc96a59ff))
+* **locket:** Wave 12 — Media3 Speed/Mute, Burst Photobooth, RGB Ring Light Studio [#22](https://github.com/k4z3x0r/kazexor-patches/issues/22), Focus Audio Isolation, 100% VI & KazeXor-only GitHub UI (126 patches) ([c2d9927](https://github.com/k4z3x0r/kazexor-patches/commit/c2d992761e2a000e959e8fb6c963f53ef8e9c1ae))
+* **maps:** add Wave 5 Driver Safety, Thermal Shield & Emergency Offline Suite (97 total) + 6-app portfolio registry ([35cc13c](https://github.com/k4z3x0r/kazexor-patches/commit/35cc13c2ed84523011dc57112ca7a6d650fec122))
+
 ## [1.35.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.34.0...v1.35.0) (2026-12-06)
 
 ### ✨ New Features
