@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.3.0...v1.4.0) (2026-12-06)
+
+### ✨ New Features
+
+* **maps:** add 58 non-root Google Maps 26.47.00.1022347503 patches, bilingual Hub, and verification suite ([968d40f](https://github.com/k4z3x0r/kazexor-patches/commit/968d40fb0836ad55eca36e1368824151eedc6bfb))
+
 ## [1.3.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.2.0...v1.3.0) (2026-12-06)
 
 ### ✨ New Features
