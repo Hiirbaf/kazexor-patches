@@ -1006,6 +1006,108 @@ final class LocketPatchesDialog extends Dialog {
                                     && LocketPatchesSettings.isActive(LocketPatchFeature.CUSTOM_GOLD_COLOR)
                     );
                 }
+                if (feature == LocketPatchFeature.NIGHT_BOOST_OPTICAL_PRO) {
+                    TextView hwSub = ui.addActionRow(
+                            card,
+                            "ic_moon_stars",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Phần Cứng Pro & Zoom Nhanh", "Open Hardware Pro & Quick Zoom Studio"),
+                            LocketI18n.tr(
+                                    "Thông số ISO/Shutter trực tiếp, nút Zoom mượt, Night Boost, LED Dimmer 10–100% & Khóa AE/AF",
+                                    "Live ISO/shutter telemetry, Smooth Zoom triggers, Night Boost, LED Torch dimmer & AE/AF Lock"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketCameraHardwareDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.NIGHT_BOOST_OPTICAL_PRO);
+                            }).show()
+                    );
+                    View hwRow = (View) hwSub.getParent().getParent();
+                    registerSearchEntry(
+                            hwRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " hardware pro night low light boost torch dimmer ae af lock zoom studio iso",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.NIGHT_BOOST_OPTICAL_PRO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.NIGHT_BOOST_OPTICAL_PRO)
+                    );
+                }
+                if (feature == LocketPatchFeature.DUAL_CAMERA_PIP) {
+                    TextView dualSub = ui.addActionRow(
+                            card,
+                            "ic_camera_flip",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Camera Kép Dual-Cam PiP", "Open Dual-Camera PiP Studio (BeReal)"),
+                            LocketI18n.tr(
+                                    "Bật chụp Dual-Cam 2 bước, chọn góc/viền Gold Glow hoặc ghép 2 ảnh thư viện 1080×1080",
+                                    "Arm 2-shot BeReal Dual-Cam capture, style PiP border/corner or merge 2 gallery photos"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketDualCamStudioDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.DUAL_CAMERA_PIP);
+                            }).show()
+                    );
+                    View dualRow = (View) dualSub.getParent().getParent();
+                    registerSearchEntry(
+                            dualRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " dual cam pip bereal hai camera ghep anh selfie studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.DUAL_CAMERA_PIP)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.DUAL_CAMERA_PIP)
+                    );
+                }
+                if (feature == LocketPatchFeature.STORY_CARD_STUDIO) {
+                    TextView stSub = ui.addActionRow(
+                            card,
+                            "ic_nav_share",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Thẻ Story IG / TikTok 9:16", "Open 9:16 IG / TikTok Story Card Studio"),
+                            LocketI18n.tr(
+                                    "Biến ảnh Locket thành thẻ Story 1080×1920 cực chất với 5 chủ đề Kính Mờ, AMOLED, Polaroid, Leica, Neon",
+                                    "Turn any Locket photo into a watermark-free 1080×1920 Story card with 5 aesthetic themes"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketStoryCardDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.STORY_CARD_STUDIO);
+                            }).show()
+                    );
+                    View stRow = (View) stSub.getParent().getParent();
+                    registerSearchEntry(
+                            stRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " story card 9:16 instagram tiktok ig share frosted glass polaroid export",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.STORY_CARD_STUDIO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.STORY_CARD_STUDIO)
+                    );
+                }
+                if (feature == LocketPatchFeature.CAPTION_TEMPLATES_STUDIO) {
+                    TextView tplSub = ui.addActionRow(
+                            card,
+                            "ic_text",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Kho Mẫu Chú Thích & Kaomoji", "Open Caption Templates & Snippets Studio"),
+                            LocketI18n.tr(
+                                    "20+ mẫu chú thích trend, kaomoji & mẫu tự tạo — chạm 1 phát sao chép dán ngay",
+                                    "20+ curated caption templates, aesthetic kaomojis & custom snippets with 1-tap copy"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketCaptionTemplatesDialog(hostActivity, theme).show()
+                    );
+                    View tplRow = (View) tplSub.getParent().getParent();
+                    registerSearchEntry(
+                            tplRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " caption template snippet kaomoji mau chu thich sao chep copy",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.CAPTION_TEMPLATES_STUDIO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.CAPTION_TEMPLATES_STUDIO)
+                    );
+                }
             }
             if (card.getChildCount() > 0) {
                 registerSearchSection(ui.addSection(content, LocketI18n.sectionHeader(section), card), card);

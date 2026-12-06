@@ -341,6 +341,18 @@ public final class LocketPatchesSettings {
         }
     }
 
+    private static volatile String oneShotShortcutTab = "";
+
+    public static void setOneShotShortcutTab(String tab) {
+        oneShotShortcutTab = tab == null ? "" : tab.trim();
+    }
+
+    public static String consumeOneShotShortcutTab() {
+        String val = oneShotShortcutTab;
+        oneShotShortcutTab = "";
+        return val;
+    }
+
     /** True when at least one patch that renders a viewfinder overlay button is applied. */
     public static boolean hasAnyViewfinderIconFeatureApplied() {
         return isApplied(LocketPatchFeature.CAMERA_GRID_OVERLAY)
@@ -348,7 +360,9 @@ public final class LocketPatchesSettings {
                 || isApplied(LocketPatchFeature.MICROPHONE_AUDIO)
                 || isApplied(LocketPatchFeature.CAMERA_BRIGHTNESS_BOOST)
                 || isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
-                || isApplied(LocketPatchFeature.CAMERA_EXPOSURE_FOCUS);
+                || isApplied(LocketPatchFeature.CAMERA_EXPOSURE_FOCUS)
+                || isApplied(LocketPatchFeature.INTERACTIVE_ZOOM_PICKER)
+                || isApplied(LocketPatchFeature.DUAL_CAMERA_PIP);
     }
 
     public static boolean isEnabled(LocketPatchFeature feature) {
@@ -399,6 +413,18 @@ public final class LocketPatchesSettings {
         } else if (feature == LocketPatchFeature.CAMERA_EXPOSURE_FOCUS) {
             LocketCameraProController.applyCurrentExposureBiasLive();
             LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.INTERACTIVE_ZOOM_PICKER
+                || feature == LocketPatchFeature.VIRTUAL_HORIZON_HUD) {
+            LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.NIGHT_BOOST_OPTICAL_PRO) {
+            LocketCameraHardwarePro.applyLiveOpticalConfig();
+        } else if (feature == LocketPatchFeature.DUAL_CAMERA_PIP) {
+            if (!enabled) {
+                LocketDualCamEngine.setArmed(false);
+            }
+            LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.QUICK_TILE_SHORTCUTS) {
+            LocketPatchesEntry.refreshLauncherShortcuts(LocketPatchesEntry.getCurrentActivity());
         } else if (feature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER) {
             LocketOverlayFallback.clearWeatherCache();
         } else if (feature == LocketPatchFeature.APP_CHAT_LOCK) {
@@ -719,6 +745,12 @@ public final class LocketPatchesSettings {
         } else if (option == LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS) {
             LocketCameraProController.applyCurrentExposureBiasLive();
             LocketGridDrawable.refreshAll();
+        } else if (option.feature == LocketPatchFeature.INTERACTIVE_ZOOM_PICKER
+                || option.feature == LocketPatchFeature.VIRTUAL_HORIZON_HUD
+                || option.feature == LocketPatchFeature.DUAL_CAMERA_PIP) {
+            LocketGridDrawable.refreshAll();
+        } else if (option.feature == LocketPatchFeature.NIGHT_BOOST_OPTICAL_PRO) {
+            LocketCameraHardwarePro.applyLiveOpticalConfig();
         } else if (option.feature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER) {
             LocketOverlayFallback.clearWeatherCache();
         } else if (option == LocketPatchOption.DISPLAY_REFRESH_MODE) {

@@ -419,6 +419,26 @@ public final class LocketI18n {
                 return "Luôn hiện nút Zoom trên mọi thiết bị";
             case DISABLE_PLAY_STORE_UPDATES:
                 return "Chặn Google Play tự cập nhật đè bản vá";
+            case INTERACTIVE_ZOOM_PICKER:
+                return "Thanh chọn nhanh mức Zoom trên camera";
+            case NIGHT_BOOST_OPTICAL_PRO:
+                return "Tăng sáng đêm (Low-Light) & Phần cứng Pro";
+            case VIRTUAL_HORIZON_HUD:
+                return "Thước cân bằng đường chân trời & Thông số ISO";
+            case POLL_STREAK_ZODIAC_CAPTIONS:
+                return "Mở khóa nhãn Bình chọn (Poll), Chuỗi & Cung Hoàng Đạo";
+            case DUAL_CAMERA_PIP:
+                return "Chế độ Camera kép Dual-Cam PiP (Kiểu BeReal)";
+            case STORY_CARD_STUDIO:
+                return "Studio xuất thẻ Story IG / TikTok 9:16";
+            case QUICK_TILE_SHORTCUTS:
+                return "Ô Cài đặt nhanh & Lối tắt ngoài màn hình chính";
+            case CAPTION_TEMPLATES_STUDIO:
+                return "Kho mẫu chú thích nhanh & Kaomoji";
+            case UNLOCK_GROUPS_ROLLCALL:
+                return "Mở khóa Nhóm chat, Tạo nhóm & Rollcall";
+            case GRANULAR_CAPTION_FILTERS:
+                return "Bộ lọc bật/tắt từng loại nhãn chú thích";
             default:
                 return feature.title;
         }
@@ -636,6 +656,26 @@ public final class LocketI18n {
                 return "Mở khóa nút chuyển mức Zoom trên khung ngắm cho cả máy không có camera góc siêu rộng (minZoom == neutralZoom)";
             case DISABLE_PLAY_STORE_UPDATES:
                 return "Đặt versionCode tối đa trong Manifest để Google Play không tự cập nhật đè bản vá, nhưng vẫn trả về versionCode gốc cho Locket";
+            case INTERACTIVE_ZOOM_PICKER:
+                return "Thanh chọn nhanh tiêu cự nổi (0.5× / 1× / 2× / 3× / 5×) chạm 1 phát nhảy zoom mượt mà qua VisionCamera 5";
+            case NIGHT_BOOST_OPTICAL_PRO:
+                return "Kích hoạt Night Low-Light Boost, lấy nét mượt Smooth AF, khử méo ống kính, chỉnh độ sáng đèn LED 10–100% & khóa AE/AF";
+            case VIRTUAL_HORIZON_HUD:
+                return "Thước cân bằng nghiêng kiểu iOS/Leica không cần quyền (tự khóa màu vàng khi phẳng), dải ISO/Shutter & tùy chọn Debug Overlay";
+            case POLL_STREAK_ZODIAC_CAPTIONS:
+                return "Mở khóa 3 nhãn gốc bị ẩn của Locket: Bình chọn 2 emoji (Poll), huy hiệu Chuỗi lửa trực tiếp & Cung Hoàng Đạo theo mùa";
+            case DUAL_CAMERA_PIP:
+                return "Chụp 2 bước ghép góc Selfie PiP như BeReal trực tiếp trên camera, kèm Studio ghép 2 ảnh thư viện 1080×1080";
+            case STORY_CARD_STUDIO:
+                return "Biến ảnh Locket thành thẻ Story dọc 9:16 (1080×1920) không watermark với 5 chủ đề Kính mờ, AMOLED, Polaroid, Leica, Neon";
+            case QUICK_TILE_SHORTCUTS:
+                return "Thêm ô 'Locket Snap' trên thanh Trạng thái (Quick Settings) và 4 lối tắt khi nhấn giữ icon (Camera, Lịch sử, Chat, Cài đặt)";
+            case CAPTION_TEMPLATES_STUDIO:
+                return "Kho 20+ mẫu chú thích Tiếng Việt/English, biểu tượng Kaomoji & lưu mẫu riêng của bạn để sao chép dán 1 chạm";
+            case UNLOCK_GROUPS_ROLLCALL:
+                return "Bật đầy đủ tính năng Nhóm chat & Tạo nhóm, nâng giới hạn thành viên nhóm, mở Rollcall cuối tuần & cài đặt Quyền riêng tư";
+            case GRANULAR_CAPTION_FILTERS:
+                return "Tự do ẩn/hiện riêng từng thẻ Nhạc (Now Playing), Thời tiết, Vị trí, Đánh giá, Đồng hồ & Thẻ lễ hội cho gọn bảng chọn";
             default:
                 return feature.subtitle;
         }
@@ -839,6 +879,58 @@ public final class LocketI18n {
                 return "Bảng màu Gold & Điểm nhấn";
             case SCRUB_EXIF_CAMERA_MODEL:
                 return "Xóa luôn tên hãng & đời máy trong EXIF";
+            case ZOOM_PICKER_STOPS:
+                return "Các mức tiêu cự trên thanh Zoom nhanh";
+            case ZOOM_PICKER_SMOOTH_ANIM:
+                return "Hiệu ứng chuyển mức Zoom mượt mà";
+            case ZOOM_PICKER_QUICK_TOGGLE:
+                return "Nút mở thanh Zoom nhanh trên khung ngắm";
+            case OPTICAL_LOW_LIGHT_BOOST:
+                return "Tăng sáng ban đêm (Low-Light Boost)";
+            case OPTICAL_SMOOTH_AUTOFOCUS:
+                return "Lấy nét mượt điện ảnh (Smooth AF)";
+            case OPTICAL_DISTORTION_CORRECTION:
+                return "Khử méo ống kính góc rộng";
+            case OPTICAL_TORCH_STRENGTH_PCT:
+                return "Cường độ sáng đèn pin LED";
+            case HORIZON_LEVEL_VISIBLE:
+                return "Hiện thước cân bằng đường chân trời";
+            case HORIZON_LEVEL_HAPTIC:
+                return "Rung nhẹ khi cầm máy cân bằng";
+            case SENSOR_TELEMETRY_HUD:
+                return "Hiện dải thông số ISO / Tốc độ màn trập";
+            case CAMERA_DEBUG_OVERLAY_HUD:
+                return "Bật bảng gỡ lỗi phần cứng VisionCamera 5";
+            case CAPTION_INCLUDE_POLL:
+                return "Mở khóa nhãn Bình chọn (Poll 2 emoji)";
+            case CAPTION_INCLUDE_STREAK:
+                return "Mở khóa nhãn Chuỗi lửa (Streak)";
+            case CAPTION_INCLUDE_STAR_SIGN:
+                return "Mở khóa nhãn Cung Hoàng Đạo (Zodiac)";
+            case DUAL_CAM_CORNER:
+                return "Góc đặt khung ảnh phụ Dual-Cam";
+            case DUAL_CAM_BORDER_STYLE:
+                return "Kiểu viền khung ảnh phụ PiP";
+            case DUAL_CAM_PIP_SCALE_PCT:
+                return "Kích thước khung ảnh phụ PiP";
+            case DUAL_CAM_SWAP_MAIN_PIP:
+                return "Đảo vị trí ảnh chính & ảnh phụ";
+            case STORY_CARD_THEME:
+                return "Chủ đề thẻ Story 9:16 mặc định";
+            case GROUPS_USER_LIMIT_CAP:
+                return "Giới hạn thành viên nhóm (máy khách)";
+            case CAPTION_SHOW_MUSIC:
+                return "Hiện thẻ Nhạc (Now Playing)";
+            case CAPTION_SHOW_WEATHER:
+                return "Hiện thẻ Thời tiết";
+            case CAPTION_SHOW_LOCATION:
+                return "Hiện thẻ Vị trí";
+            case CAPTION_SHOW_REVIEW:
+                return "Hiện thẻ Đánh giá 5 sao";
+            case CAPTION_SHOW_TIME:
+                return "Hiện thẻ Giờ đồng hồ";
+            case CAPTION_SHOW_DECORATIVE:
+                return "Hiện nhóm thẻ Trang trí & Lễ hội";
             default:
                 return option.title;
         }
@@ -1042,6 +1134,58 @@ public final class LocketI18n {
                 return "Chọn tông màu điểm nhấn cho viền VIP Widget Glow & bảng điều khiển Locket X0R (và màu Gold khi vá APK)";
             case SCRUB_EXIF_CAMERA_MODEL:
                 return "Ngoài việc luôn xóa tọa độ GPS, tùy chọn này xóa thêm tên điện thoại, hãng sản xuất & phần mềm chụp trong EXIF";
+            case ZOOM_PICKER_STOPS:
+                return "Danh sách các mức zoom hiển thị trên thanh chọn nhanh nổi (tối đa 6 mức, vd: 0.5, 1, 2, 3, 5)";
+            case ZOOM_PICKER_SMOOTH_ANIM:
+                return "Dùng startZoomAnimation để chuyển ống kính êm ái thay vì giật cục";
+            case ZOOM_PICKER_QUICK_TOGGLE:
+                return "Thêm nút 'Z' trong thanh công cụ camera để bung thanh chọn nhanh 0.5×–5×";
+            case OPTICAL_LOW_LIGHT_BOOST:
+                return "Bật chế độ tăng sáng thiếu sáng phần cứng của cảm biến khi chụp ban đêm";
+            case OPTICAL_SMOOTH_AUTOFOCUS:
+                return "Bật chuyển nét mềm mại giảm giật khung hình khi quay video hoặc lia máy";
+            case OPTICAL_DISTORTION_CORRECTION:
+                return "Tự động khử méo cong rìa ảnh trên camera góc rộng & góc siêu rộng";
+            case OPTICAL_TORCH_STRENGTH_PCT:
+                return "Điều chỉnh độ sáng đèn pin LED từ 10% đến 100% trên máy Android 13+ có hỗ trợ";
+            case HORIZON_LEVEL_VISIBLE:
+                return "Vẽ đường chân trời siêu mảnh ở giữa khung ngắm, chuyển màu vàng Gold khi máy phẳng 0°/90° (không dính lên ảnh chụp)";
+            case HORIZON_LEVEL_HAPTIC:
+                return "Phản hồi rung rất nhẹ khi đường chân trời khớp cân bằng tuyệt đối";
+            case SENSOR_TELEMETRY_HUD:
+                return "Hiển thị thanh thông số ISO, tốc độ màn trập, khẩu độ f/ & tiêu cự thật phía trên khung ngắm";
+            case CAMERA_DEBUG_OVERLAY_HUD:
+                return "Mở lớp phủ chẩn đoán phần cứng gốc của VisionCamera 5 (ống kính, AE, FPS — cần khởi động lại)";
+            case CAPTION_INCLUDE_POLL:
+                return "Thêm công cụ tạo bình chọn 2 nút emoji tương tác gốc của Locket vào bảng nhãn chú thích";
+            case CAPTION_INCLUDE_STREAK:
+                return "Thêm huy hiệu đếm chuỗi lửa trực tiếp vào bảng nhãn chú thích";
+            case CAPTION_INCLUDE_STAR_SIGN:
+                return "Thêm thẻ Cung Hoàng Đạo theo mùa của Locket vào bảng nhãn chú thích";
+            case DUAL_CAM_CORNER:
+                return "Chọn góc đặt ô ảnh selfie nhỏ khi ghép ảnh Dual-Cam kiểu BeReal";
+            case DUAL_CAM_BORDER_STYLE:
+                return "Chọn viền Vàng Gold phát sáng, Trắng BeReal, Polaroid mini hoặc Viền tối cho ảnh phụ";
+            case DUAL_CAM_PIP_SCALE_PCT:
+                return "Tỷ lệ chiều rộng khung ảnh phụ so với ảnh chính (22%–40%)";
+            case DUAL_CAM_SWAP_MAIN_PIP:
+                return "Đưa ảnh chụp thứ 2 ra làm nền lớn và đưa ảnh chụp thứ 1 vào khung nhỏ PiP";
+            case STORY_CARD_THEME:
+                return "Phong cách mặc định khi mở Studio tạo thẻ Story dọc 9:16 cho Instagram / TikTok";
+            case GROUPS_USER_LIMIT_CAP:
+                return "Nâng giới hạn số thành viên tối đa của nhóm chat phía ứng dụng (10–100 người)";
+            case CAPTION_SHOW_MUSIC:
+                return "Hiển thị thẻ bài hát đang phát (Now Playing) trong bảng chọn nhãn";
+            case CAPTION_SHOW_WEATHER:
+                return "Hiển thị thẻ thời tiết & nhiệt độ trực tiếp trong bảng chọn nhãn";
+            case CAPTION_SHOW_LOCATION:
+                return "Hiển thị thẻ gắn địa điểm trong bảng chọn nhãn";
+            case CAPTION_SHOW_REVIEW:
+                return "Hiển thị thẻ chấm điểm 5 sao trong bảng chọn nhãn";
+            case CAPTION_SHOW_TIME:
+                return "Hiển thị thẻ đồng hồ thời gian thực trong bảng chọn nhãn";
+            case CAPTION_SHOW_DECORATIVE:
+                return "Hiển thị các thẻ trang trí & lễ hội (Party Time, Good morning, Goodnight, OOTD, Miss you)";
             default:
                 return option.subtitle;
         }
@@ -1427,6 +1571,25 @@ public final class LocketI18n {
                 if ("#FFB800".equals(v)) return "Vàng Hổ Phách (#FFB800)";
                 if ("#FFFFFF".equals(v)) return "Trắng Ngọc (#FFFFFF)";
                 if ("#000000".equals(v)) return "Đen Obsidian (#000000)";
+                return preset.label;
+            case DUAL_CAM_CORNER:
+                if ("top_left".equals(v)) return "Góc trên bên trái (Mặc định)";
+                if ("top_right".equals(v)) return "Góc trên bên phải";
+                if ("bottom_left".equals(v)) return "Góc dưới bên trái";
+                if ("bottom_right".equals(v)) return "Góc dưới bên phải";
+                return preset.label;
+            case DUAL_CAM_BORDER_STYLE:
+                if ("gold_glow".equals(v)) return "Viền Gold / Điểm nhấn phát sáng";
+                if ("white".equals(v)) return "Viền Trắng BeReal cổ điển";
+                if ("polaroid".equals(v)) return "Khung Polaroid mini";
+                if ("dark".equals(v)) return "Viền đen mờ tối giản";
+                return preset.label;
+            case STORY_CARD_THEME:
+                if ("frosted_glass".equals(v)) return "Kính mờ Frosted Glass (Mặc định)";
+                if ("amoled_midnight".equals(v)) return "AMOLED Đêm sang trọng";
+                if ("polaroid_story".equals(v)) return "Polaroid Story cổ điển";
+                if ("leica_editorial".equals(v)) return "Tạp chí Leica Editorial";
+                if ("neon_accent".equals(v)) return "Neon Điểm nhấn nổi bật";
                 return preset.label;
             default:
                 return preset.label;

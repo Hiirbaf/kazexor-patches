@@ -45,7 +45,8 @@ projects under GPL-3.0:
   speed-first JPEG fallback, SSL pinning bypass, upload size debug, public
   locket.cam celebrity lookup, Play Integrity username search fallback, Keep deleted
   Lockets, Global custom app font, Gold theme accent color palette, Always show email
-  sign-in, and universal camera zoom overlay button visibility)
+  sign-in, universal camera zoom overlay button visibility, interactive quick zoom
+  picker concepts, and granular caption category filtering)
 - MorpheApp/morphe-patches (GPL-3.0: universal Disable Play Store auto-updates
   manifest versionCode + in-app PackageInfo spoofing pattern; share link sanitization,
   LoudnessEnhancer sound boost, player overlay button declutter, fill-screen video zoom,

@@ -67,6 +67,8 @@ public final class LocketGridDrawable extends Drawable {
     public static final int BTN_BRIGHTNESS = 5;
     public static final int BTN_FILTER = 6;
     public static final int BTN_EXPOSURE = 7;
+    public static final int BTN_ZOOM = 8;
+    public static final int BTN_DUAL_CAM = 9;
 
     /** Golden ratio conjugate: 1 / (1 + phi) = (3 - sqrt(5)) / 2 ~= 0.38196601. */
     static final float GOLDEN_LOWER = 0.38196601f;
@@ -128,6 +130,11 @@ public final class LocketGridDrawable extends Drawable {
     private static volatile String filterHudText;
     private static volatile long filterHudUntilMs;
     private static final long FILTER_HUD_DURATION_MS = 1600L;
+
+    // Interactive Quick Zoom Picker Bar open state (horizontal focal-length pill bar above bottom bar).
+    private static volatile boolean zoomPickerBarOpen;
+    private static volatile long lastTelemetryReadMs;
+    private static volatile String cachedTelemetryText = "";
 
     // Animated golden Tap-to-Focus reticle state (PreviewView px or normalized 0..1 + monotonic uptime).
     private static volatile float focusNormX = -1f;
@@ -275,6 +282,7 @@ public final class LocketGridDrawable extends Drawable {
             previewView.getOverlay().add(drawable);
             LocketPhotoProcessor.applyLivePreviewFilter(previewView);
             ATTACHED.put(previewView, new Attachment(drawable, listener));
+            LocketHorizonSensor.syncRegistration(previewView.getContext(), true);
             LocketPatchesLogger.debug("Grid", "Attached LocketGridDrawable to PreviewView");
         }
     }
@@ -300,6 +308,8 @@ public final class LocketGridDrawable extends Drawable {
             }
         }
         if (becameEmpty) {
+            zoomPickerBarOpen = false;
+            LocketHorizonSensor.syncRegistration(null, false);
             LocketBridgeDispatcher.cancelTimerCountdown();
             LocketScreenFlash.restoreImmediate();
         }
@@ -314,10 +324,14 @@ public final class LocketGridDrawable extends Drawable {
     public static void refreshAll() {
         if (LocketPatchesSettings.isPaused() || !LocketPatchesSettings.isViewfinderIconsVisible()) {
             resetDrawerImmediate();
+            zoomPickerBarOpen = false;
         }
         List<View> views;
         List<LocketGridDrawable> drawables;
         synchronized (LOCK) {
+            LocketHorizonSensor.syncRegistration(
+                    LocketPatchesSettings.getAppContext(),
+                    !ATTACHED.isEmpty() && !LocketPatchesSettings.isPaused());
             if (ATTACHED.isEmpty()) {
                 return;
             }
@@ -501,6 +515,68 @@ public final class LocketGridDrawable extends Drawable {
      * Returns the ordered list of custom viewfinder icon IDs enabled right now (Timer, Grid, ...).
      * Empty when master Pause is ON, master Viewfinder icons is OFF, or every icon toggle is OFF.
      */
+    /** Lightweight repaint triggered at ~16 Hz by {@link LocketHorizonSensor} without re-syncing filters. */
+    public static void invalidateHorizonOnly() {
+        List<View> views;
+        List<LocketGridDrawable> drawables;
+        synchronized (LOCK) {
+            if (ATTACHED.isEmpty()) {
+                return;
+            }
+            views = new ArrayList<>(ATTACHED.size());
+            drawables = new ArrayList<>(ATTACHED.size());
+            for (WeakHashMap.Entry<View, Attachment> entry : ATTACHED.entrySet()) {
+                View v = entry.getKey();
+                Attachment att = entry.getValue();
+                if (v != null && att != null) {
+                    views.add(v);
+                    drawables.add(att.drawable);
+                }
+            }
+        }
+        for (int i = 0; i < views.size(); i++) {
+            final View v = views.get(i);
+            final LocketGridDrawable d = drawables.get(i);
+            v.post(() -> {
+                d.invalidateSelf();
+                v.invalidate();
+            });
+        }
+    }
+
+    /** Triggers a gentle haptic tick on the active viewfinder when the horizon snaps perfectly level. */
+    public static void triggerGentleLevelTick() {
+        View target = null;
+        synchronized (LOCK) {
+            for (View v : ATTACHED.keySet()) {
+                if (v != null && v.isAttachedToWindow()) {
+                    target = v;
+                    break;
+                }
+            }
+        }
+        if (target != null) {
+            final View host = target;
+            host.post(() -> performSafeHaptic(host, HapticFeedbackConstants.CLOCK_TICK));
+        }
+    }
+
+    /** Public helper showing a brief floating pill HUD across attached viewfinders. */
+    public static void showTransientHud(String message) {
+        showCustomHud(message);
+    }
+
+    /** Returns {@code true} when the horizontal Quick Zoom Picker bar is open on the viewfinder. */
+    public static boolean isZoomPickerBarOpen() {
+        return zoomPickerBarOpen;
+    }
+
+    /** Opens or closes the floating horizontal Quick Zoom Picker bar on the viewfinder. */
+    public static void setZoomPickerBarOpen(boolean open) {
+        zoomPickerBarOpen = open;
+        refreshAll();
+    }
+
     private static int[] resolveVisibleIcons() {
         if (LocketPatchesSettings.isPaused() || !LocketPatchesSettings.isViewfinderIconsVisible()) {
             return new int[0];
@@ -511,19 +587,28 @@ public final class LocketGridDrawable extends Drawable {
         boolean showBrightness = isBrightnessButtonVisible();
         boolean showFilter = isFilterButtonVisible();
         boolean showExposure = isExposureButtonVisible();
+        boolean showZoom = isZoomPickerButtonVisible();
+        boolean showDual = isDualCamButtonVisible();
         int count = (showTimer ? 1 : 0) + (showGrid ? 1 : 0) + (showMic ? 1 : 0)
-                + (showBrightness ? 1 : 0) + (showFilter ? 1 : 0) + (showExposure ? 1 : 0);
+                + (showBrightness ? 1 : 0) + (showFilter ? 1 : 0) + (showExposure ? 1 : 0)
+                + (showZoom ? 1 : 0) + (showDual ? 1 : 0);
         if (count == 0) {
             return new int[0];
         }
         int[] icons = new int[count];
         int idx = 0;
-        // Ordered bottom-to-top from the thumb handle: Filter, Exposure, Grid, Timer, Mic, Brightness.
+        // Ordered bottom-to-top from the thumb handle: Zoom, Filter, Exposure, Dual-Cam, Grid, Timer, Mic, Brightness.
+        if (showZoom) {
+            icons[idx++] = BTN_ZOOM;
+        }
         if (showFilter) {
             icons[idx++] = BTN_FILTER;
         }
         if (showExposure) {
             icons[idx++] = BTN_EXPOSURE;
+        }
+        if (showDual) {
+            icons[idx++] = BTN_DUAL_CAM;
         }
         if (showGrid) {
             icons[idx++] = BTN_GRID;
@@ -538,6 +623,17 @@ public final class LocketGridDrawable extends Drawable {
             icons[idx] = BTN_BRIGHTNESS;
         }
         return icons;
+    }
+
+    private static boolean isZoomPickerButtonVisible() {
+        return LocketCameraHardwarePro.isZoomPickerActive()
+                && LocketPatchesSettings.isViewfinderIconsVisible()
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.ZOOM_PICKER_QUICK_TOGGLE);
+    }
+
+    private static boolean isDualCamButtonVisible() {
+        return LocketDualCamEngine.isFeatureActive()
+                && LocketPatchesSettings.isViewfinderIconsVisible();
     }
 
     private static boolean isExposureButtonVisible() {
@@ -612,6 +708,12 @@ public final class LocketGridDrawable extends Drawable {
                     && LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS) != 0) {
                 return true;
             }
+            if (icon == BTN_ZOOM && zoomPickerBarOpen) {
+                return true;
+            }
+            if (icon == BTN_DUAL_CAM && LocketDualCamEngine.isArmed()) {
+                return true;
+            }
         }
         return false;
     }
@@ -655,6 +757,10 @@ public final class LocketGridDrawable extends Drawable {
         float rawY = event.getRawY();
 
         if (action == MotionEvent.ACTION_DOWN) {
+            // Check horizontal Quick Zoom Picker Bar pills before drawer hit testing.
+            if (zoomPickerBarOpen && handleZoomBarTapDown(rawX, rawY)) {
+                return true;
+            }
             cancelTracking();
             View hitView = null;
             LocketGridDrawable hitDrawable = null;
@@ -842,6 +948,22 @@ public final class LocketGridDrawable extends Drawable {
                     showCustomHud(v, d, LocketCameraProController.formatEvLabel(nextEv));
                     performSafeHaptic(v, HapticFeedbackConstants.KEYBOARD_TAP);
                     LocketPatchesLogger.debug("CameraPro", "Viewfinder tap cycled EV -> " + nextEv);
+                } else if (btn == BTN_ZOOM) {
+                    zoomPickerBarOpen = !zoomPickerBarOpen;
+                    if (zoomPickerBarOpen) {
+                        setDrawerExpanded(v, d, false);
+                    }
+                    performSafeHaptic(v, HapticFeedbackConstants.KEYBOARD_TAP);
+                    d.invalidateSelf();
+                    v.invalidate();
+                    LocketPatchesLogger.debug("ZoomPicker", "Viewfinder quick zoom bar -> " + zoomPickerBarOpen);
+                } else if (btn == BTN_DUAL_CAM) {
+                    boolean nowArmed = LocketDualCamEngine.toggleArmed();
+                    showCustomHud(v, d, nowArmed
+                            ? LocketI18n.tr("Dual-Cam PiP: BẬT (Chụp 2 góc)", "Dual-Cam PiP: ON (Snap 2 shots)")
+                            : LocketI18n.tr("Dual-Cam PiP: TẮT", "Dual-Cam PiP: OFF"));
+                    performSafeHaptic(v, HapticFeedbackConstants.KEYBOARD_TAP);
+                    LocketPatchesLogger.debug("DualCam", "Viewfinder toggled Dual-Cam -> " + nowArmed);
                 }
             }
             return true;
@@ -1094,6 +1216,14 @@ public final class LocketGridDrawable extends Drawable {
      * Computes the animated vertical drawer capsule bounds {@code [left, top, right, bottom]}
      * expanding upward from the bottom-right {@code ^} anchor as {@code progress} moves {@code 0 -> 1}.
      */
+    private static float effectiveDrawerIconSizeDp(int iconCount) {
+        return iconCount > 6 ? 26f : DRAWER_ICON_SIZE_DP;
+    }
+
+    private static float effectiveDrawerIconGapDp(int iconCount) {
+        return iconCount > 6 ? 4f : DRAWER_ICON_GAP_DP;
+    }
+
     public static float[] computeDrawerCapsuleRect(
             float width,
             float height,
@@ -1112,10 +1242,12 @@ public final class LocketGridDrawable extends Drawable {
         float p = Math.max(0f, Math.min(1f, progress));
         float collapsedW = BTN_SIZE_DP * d;
         float collapsedH = BTN_SIZE_DP * d;
+        float iconSz = effectiveDrawerIconSizeDp(iconCount);
+        float iconGap = effectiveDrawerIconGapDp(iconCount);
         float fullW = DRAWER_CAPSULE_W_DP * d;
         float fullH = (DRAWER_PAD_V_DP * 2f
-                + iconCount * DRAWER_ICON_SIZE_DP
-                + Math.max(0, iconCount - 1) * DRAWER_ICON_GAP_DP
+                + iconCount * iconSz
+                + Math.max(0, iconCount - 1) * iconGap
                 + DRAWER_DIVIDER_H_DP
                 + DRAWER_ICON_SIZE_DP) * d;
         float maxH = height - (DRAWER_BOTTOM_DP + DRAWER_TOP_CLEARANCE_DP) * d;
@@ -1130,11 +1262,6 @@ public final class LocketGridDrawable extends Drawable {
         return new float[]{cx - curW * 0.5f, bottom - curH, cx + curW * 0.5f, bottom};
     }
 
-    /**
-     * Computes the {@code iconIndex}-th custom icon slot rect {@code [left, top, right, bottom]}
-     * inside the expanded vertical drawer capsule ({@code iconIndex = 0} sits directly above the
-     * bottom {@code v} handle; higher indices stack upward toward the top of the capsule).
-     */
     public static float[] computeDrawerIconRect(
             float width,
             float height,
@@ -1151,12 +1278,77 @@ public final class LocketGridDrawable extends Drawable {
             return new float[0];
         }
         float d = density > 0f ? density : 1f;
-        float iconSize = DRAWER_ICON_SIZE_DP * d;
+        float iconSzDp = effectiveDrawerIconSizeDp(iconCount);
+        float iconGapDp = effectiveDrawerIconGapDp(iconCount);
+        float iconSize = iconSzDp * d;
         int distFromTopIdx = (iconCount - 1) - iconIndex;
         float top = capsule[1]
-                + (DRAWER_PAD_V_DP + distFromTopIdx * (DRAWER_ICON_SIZE_DP + DRAWER_ICON_GAP_DP)) * d;
+                + (DRAWER_PAD_V_DP + distFromTopIdx * (iconSzDp + iconGapDp)) * d;
         float cx = (capsule[0] + capsule[2]) * 0.5f;
         return new float[]{cx - iconSize * 0.5f, top, cx + iconSize * 0.5f, top + iconSize};
+    }
+
+    /** Computes the floating horizontal Quick Zoom Picker bar rect {@code [left, top, right, bottom]}. */
+    public static float[] computeZoomBarRect(float width, float height, float density, int stopCount) {
+        if (stopCount <= 0 || width <= 0f || height <= 0f) {
+            return new float[0];
+        }
+        float d = density > 0f ? density : 1f;
+        float pillW = 38f * d;
+        float gap = 4f * d;
+        float padH = 6f * d;
+        float barW = Math.min(width - 28f * d, padH * 2f + stopCount * pillW + Math.max(0, stopCount - 1) * gap);
+        float barH = 34f * d;
+        float left = (width - barW) * 0.5f;
+        float bottom = height - 62f * d;
+        return new float[]{left, bottom - barH, left + barW, bottom};
+    }
+
+    private static boolean handleZoomBarTapDown(float rawX, float rawY) {
+        View hitView = null;
+        LocketGridDrawable hitDrawable = null;
+        double[] stops = LocketCameraHardwarePro.parseQuickZoomStops(
+                LocketPatchesSettings.getOptionString(LocketPatchOption.ZOOM_PICKER_STOPS));
+        if (stops.length == 0) {
+            zoomPickerBarOpen = false;
+            return false;
+        }
+        synchronized (LOCK) {
+            for (WeakHashMap.Entry<View, Attachment> entry : ATTACHED.entrySet()) {
+                View v = entry.getKey();
+                Attachment att = entry.getValue();
+                if (v == null || att == null || !isViewLive(v)) {
+                    continue;
+                }
+                float[] bar = computeZoomBarRect(v.getWidth(), v.getHeight(), att.drawable.density, stops.length);
+                if (bar.length < 4) {
+                    continue;
+                }
+                int[] loc = new int[2];
+                v.getLocationOnScreen(loc);
+                float pad = 8f * att.drawable.density;
+                if (rawX >= loc[0] + bar[0] - pad && rawX <= loc[0] + bar[2] + pad
+                        && rawY >= loc[1] + bar[1] - pad && rawY <= loc[1] + bar[3] + pad) {
+                    float rel = (rawX - (loc[0] + bar[0])) / Math.max(1f, (bar[2] - bar[0]));
+                    int idx = Math.max(0, Math.min(stops.length - 1, (int) (rel * stops.length)));
+                    double target = stops[idx];
+                    boolean smooth = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.ZOOM_PICKER_SMOOTH_ANIM);
+                    LocketCameraHardwarePro.setZoomLive(target, smooth);
+                    performSafeHaptic(v, HapticFeedbackConstants.KEYBOARD_TAP);
+                    showCustomHud(v, att.drawable, "Zoom " + LocketCameraHardwarePro.formatZoomFactor(target));
+                    return true;
+                }
+                hitView = v;
+                hitDrawable = att.drawable;
+            }
+        }
+        // Tapped outside the zoom bar -> dismiss smoothly without consuming the touch.
+        zoomPickerBarOpen = false;
+        if (hitView != null && hitDrawable != null) {
+            hitDrawable.invalidateSelf();
+            hitView.invalidate();
+        }
+        return false;
     }
 
     /** Computes the bottom {@code ^} / {@code v} collapse handle slot inside the vertical capsule. */
@@ -1369,7 +1561,12 @@ public final class LocketGridDrawable extends Drawable {
         boolean showFilterPill = filterHudText != null && nowMs < filterHudUntilMs;
         long focusElapsed = focusStartMs > 0L ? (nowMs - focusStartMs) : Long.MAX_VALUE;
         boolean showFocus = focusNormX >= 0f && focusNormY >= 0f && focusElapsed >= 0L && focusElapsed < FOCUS_RETICLE_DURATION_MS;
-        if (!gridEnabled && !showDrawer && !showCountdown && fallbackTint == 0 && !showFilterPill && !showFocus) {
+        boolean showHorizon = LocketHorizonSensor.isHorizonActive() && LocketHorizonSensor.hasLiveReading();
+        boolean showTelemetry = LocketHorizonSensor.isTelemetryHudActive();
+        boolean showZoomBar = zoomPickerBarOpen && LocketCameraHardwarePro.isZoomPickerActive();
+        boolean showDualBanner = LocketDualCamEngine.hasPendingStageOne();
+        if (!gridEnabled && !showDrawer && !showCountdown && fallbackTint == 0
+                && !showFilterPill && !showFocus && !showHorizon && !showTelemetry && !showZoomBar && !showDualBanner) {
             return;
         }
 
@@ -1400,6 +1597,14 @@ public final class LocketGridDrawable extends Drawable {
             }
         }
 
+        if (showHorizon) {
+            drawVirtualHorizonLevel(canvas, (float) w, (float) h, LocketHorizonSensor.getSmoothedRollDegrees());
+        }
+
+        if (showZoomBar) {
+            drawQuickZoomPickerBar(canvas, (float) w, (float) h);
+        }
+
         if (showDrawer) {
             drawCollapsibleDrawer(canvas, (float) w, (float) h, visibleIcons, gridEnabled, style);
         }
@@ -1414,6 +1619,19 @@ public final class LocketGridDrawable extends Drawable {
 
         if (showFilterPill) {
             drawFilterHudPill(canvas, (float) w, filterHudText, filterHudUntilMs - nowMs);
+        } else if (showDualBanner) {
+            drawFilterHudPill(canvas, (float) w,
+                    LocketI18n.tr("📸 Dual-Cam 1/2 — Chụp góc 2 để ghép PiP!", "📸 Dual-Cam 1/2 — Snap 2nd lens for PiP!"),
+                    FILTER_HUD_DURATION_MS);
+        } else if (showTelemetry) {
+            if (nowMs - lastTelemetryReadMs >= 350L) {
+                lastTelemetryReadMs = nowMs;
+                cachedTelemetryText = LocketCameraHardwarePro.formatTelemetryStrip(
+                        LocketCameraHardwarePro.readLiveSensorTelemetry());
+            }
+            if (cachedTelemetryText != null && !cachedTelemetryText.isEmpty()) {
+                drawTelemetryHudPill(canvas, (float) w, cachedTelemetryText);
+            }
         }
 
         canvas.restore();
@@ -1493,6 +1711,13 @@ public final class LocketGridDrawable extends Drawable {
                     } else if (iconId == BTN_EXPOSURE) {
                         int evTenths = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS);
                         drawDrawerExposureItem(canvas, slot, evTenths, iconAlpha);
+                    } else if (iconId == BTN_ZOOM) {
+                        drawDrawerTextBadgeItem(canvas, slot, BTN_ZOOM,
+                                LocketCameraHardwarePro.formatZoomFactor(LocketCameraHardwarePro.getCachedCurrentZoom()),
+                                zoomPickerBarOpen, iconAlpha);
+                    } else if (iconId == BTN_DUAL_CAM) {
+                        drawDrawerTextBadgeItem(canvas, slot, BTN_DUAL_CAM, "PiP",
+                                LocketDualCamEngine.isArmed(), iconAlpha);
                     }
                 }
             }
@@ -1823,6 +2048,151 @@ public final class LocketGridDrawable extends Drawable {
         canvas.drawText(label, cx, baseline, btnTextPaint);
 
         canvas.restore();
+    }
+
+    private void drawDrawerTextBadgeItem(
+            Canvas canvas,
+            float[] rect,
+            int btnId,
+            String text,
+            boolean active,
+            float alphaFactor
+    ) {
+        float cx = (rect[0] + rect[2]) * 0.5f;
+        float cy = (rect[1] + rect[3]) * 0.5f;
+        float radius = (rect[2] - rect[0]) * 0.5f;
+        canvas.save();
+        float scale = (0.86f + 0.14f * alphaFactor) * (pressedButton == btnId ? 0.90f : 1.0f);
+        canvas.scale(scale, scale, cx, cy);
+        btnFillPaint.setColor(withAlpha(active ? COLOR_BTN_BG_ON : COLOR_BTN_BG_OFF, alphaFactor));
+        canvas.drawCircle(cx, cy, radius, btnFillPaint);
+        btnStrokePaint.setColor(withAlpha(active ? COLOR_BTN_STROKE_ON : COLOR_BTN_STROKE_OFF, alphaFactor));
+        btnStrokePaint.setStrokeWidth((active ? 1.15f : 0.9f) * density);
+        canvas.drawCircle(cx, cy, radius - btnStrokePaint.getStrokeWidth() * 0.5f, btnStrokePaint);
+        btnTextPaint.setColor(withAlpha(active ? COLOR_BTN_ICON_ON : COLOR_BTN_ICON_OFF, alphaFactor));
+        btnTextPaint.setTextSize((text.length() >= 4 ? 8.2f : 9.4f) * density);
+        Paint.FontMetrics fm = btnTextPaint.getFontMetrics();
+        canvas.drawText(text, cx, cy - (fm.ascent + fm.descent) * 0.5f, btnTextPaint);
+        canvas.restore();
+    }
+
+    private void drawVirtualHorizonLevel(Canvas canvas, float width, float height, float rollDeg) {
+        float cx = width * 0.5f;
+        float cy = height * 0.5f;
+        if (LocketHorizonSensor.isFlatLayMode()) {
+            // Overhead / flat-lay bullseye crosshair level (like iPhone & Leica top-down level)
+            float nx = LocketHorizonSensor.getSmoothedFlatX();
+            float ny = LocketHorizonSensor.getSmoothedFlatY();
+            boolean locked = LocketHorizonSensor.isFlatLayLevelLocked(nx, ny);
+            int color = locked ? LocketAccentColorEngine.getActiveAccentArgb() : 0xCCFFFFFF;
+            float arm = 10f * density;
+            float offsetScale = 44f * density;
+            float dx = locked ? 0f : Math.max(-28f * density, Math.min(28f * density, -nx * offsetScale));
+            float dy = locked ? 0f : Math.max(-28f * density, Math.min(28f * density, ny * offsetScale));
+
+            // Fixed center reference reticle
+            shadowPaint.setColor(0x55000000);
+            shadowPaint.setStrokeWidth(2.4f * density);
+            linePaint.setColor(locked ? color : 0x80FFFFFF);
+            linePaint.setStrokeWidth(1.3f * density);
+            canvas.drawLine(cx - arm, cy, cx + arm, cy, shadowPaint);
+            canvas.drawLine(cx, cy - arm, cx, cy + arm, shadowPaint);
+            canvas.drawLine(cx - arm, cy, cx + arm, cy, linePaint);
+            canvas.drawLine(cx, cy - arm, cx, cy + arm, linePaint);
+
+            // Dynamic tilt crosshair + snap ring when flat
+            float tx = cx + dx;
+            float ty = cy + dy;
+            linePaint.setColor(color);
+            linePaint.setStrokeWidth((locked ? 1.8f : 1.5f) * density);
+            canvas.drawLine(tx - arm * 0.85f, ty, tx + arm * 0.85f, ty, shadowPaint);
+            canvas.drawLine(tx, ty - arm * 0.85f, tx, ty + arm * 0.85f, shadowPaint);
+            canvas.drawLine(tx - arm * 0.85f, ty, tx + arm * 0.85f, ty, linePaint);
+            canvas.drawLine(tx, ty - arm * 0.85f, tx, ty + arm * 0.85f, linePaint);
+            if (locked) {
+                btnStrokePaint.setColor(color);
+                btnStrokePaint.setStrokeWidth(1.4f * density);
+                canvas.drawCircle(cx, cy, 15f * density, btnStrokePaint);
+            }
+            return;
+        }
+        if (Float.isNaN(rollDeg)) {
+            return;
+        }
+        boolean locked = LocketHorizonSensor.isLevelLocked(rollDeg);
+        int color = locked ? LocketAccentColorEngine.getActiveAccentArgb() : 0xCCFFFFFF;
+        float outerHalf = 34f * density;
+        float innerGap = 14f * density;
+
+        // Fixed outer reference ticks
+        shadowPaint.setColor(0x55000000);
+        shadowPaint.setStrokeWidth(2.6f * density);
+        linePaint.setColor(locked ? color : 0x80FFFFFF);
+        linePaint.setStrokeWidth(1.3f * density);
+        canvas.drawLine(cx - outerHalf, cy, cx - innerGap - 6f * density, cy, shadowPaint);
+        canvas.drawLine(cx + innerGap + 6f * density, cy, cx + outerHalf, cy, shadowPaint);
+        canvas.drawLine(cx - outerHalf, cy, cx - innerGap - 6f * density, cy, linePaint);
+        canvas.drawLine(cx + innerGap + 6f * density, cy, cx + outerHalf, cy, linePaint);
+
+        // Rotating center tilt bar
+        canvas.save();
+        canvas.rotate(locked ? 0f : -rollDeg, cx, cy);
+        float barHalf = locked ? outerHalf : (innerGap + 5f * density);
+        linePaint.setColor(color);
+        linePaint.setStrokeWidth((locked ? 1.8f : 1.5f) * density);
+        canvas.drawLine(cx - barHalf, cy, cx + barHalf, cy, shadowPaint);
+        canvas.drawLine(cx - barHalf, cy, cx + barHalf, cy, linePaint);
+        canvas.restore();
+    }
+
+    private void drawQuickZoomPickerBar(Canvas canvas, float width, float height) {
+        double[] stops = LocketCameraHardwarePro.parseQuickZoomStops(
+                LocketPatchesSettings.getOptionString(LocketPatchOption.ZOOM_PICKER_STOPS));
+        float[] bar = computeZoomBarRect(width, height, density, stops.length);
+        if (bar.length < 4) {
+            return;
+        }
+        int accent = LocketAccentColorEngine.getActiveAccentArgb();
+        float r = (bar[3] - bar[1]) * 0.5f;
+        scratchRectF.set(bar[0], bar[1], bar[2], bar[3]);
+        capsuleFillPaint.setColor(0xC4000000);
+        canvas.drawRoundRect(scratchRectF, r, r, capsuleFillPaint);
+        capsuleStrokePaint.setStrokeWidth(1.0f * density);
+        capsuleStrokePaint.setColor(0x40FFFFFF);
+        canvas.drawRoundRect(scratchRectF, r, r, capsuleStrokePaint);
+
+        double curZoom = LocketCameraHardwarePro.getCachedCurrentZoom();
+        float segW = (bar[2] - bar[0]) / Math.max(1, stops.length);
+        float cy = (bar[1] + bar[3]) * 0.5f;
+        btnTextPaint.setTextSize(10.8f * density);
+        Paint.FontMetrics fm = btnTextPaint.getFontMetrics();
+        float baseline = cy - (fm.ascent + fm.descent) * 0.5f;
+        for (int i = 0; i < stops.length; i++) {
+            float segCx = bar[0] + segW * (i + 0.5f);
+            boolean active = Math.abs(curZoom - stops[i]) < 0.22d;
+            if (active) {
+                btnFillPaint.setColor((accent & 0x00FFFFFF) | 0x44000000);
+                canvas.drawCircle(segCx, cy, 13.5f * density, btnFillPaint);
+            }
+            btnTextPaint.setColor(active ? accent : 0xEBFFFFFF);
+            canvas.drawText(LocketCameraHardwarePro.formatZoomFactor(stops[i]), segCx, baseline, btnTextPaint);
+        }
+    }
+
+    private void drawTelemetryHudPill(Canvas canvas, float width, String label) {
+        btnTextPaint.setTextSize(10.2f * density);
+        float textW = btnTextPaint.measureText(label);
+        float pillW = textW + 18f * density;
+        float pillH = 21f * density;
+        float cx = width * 0.5f;
+        float top = 12f * density;
+        float left = cx - pillW * 0.5f;
+        scratchRectF.set(left, top, left + pillW, top + pillH);
+        capsuleFillPaint.setColor(0x8A000000);
+        canvas.drawRoundRect(scratchRectF, pillH * 0.5f, pillH * 0.5f, capsuleFillPaint);
+        btnTextPaint.setColor(0xE0FFFFFF);
+        Paint.FontMetrics fm = btnTextPaint.getFontMetrics();
+        canvas.drawText(label, cx, (top + pillH * 0.5f) - (fm.ascent + fm.descent) * 0.5f, btnTextPaint);
     }
 
     private void drawFilterHudPill(Canvas canvas, float width, String label, long remainingMs) {

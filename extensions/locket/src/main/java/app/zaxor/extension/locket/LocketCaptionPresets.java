@@ -203,8 +203,70 @@ public final class LocketCaptionPresets {
             String customSpec,
             boolean vietnamese
     ) {
-        StringBuilder sb = new StringBuilder(4096);
-        sb.append('[').append(STOCK_SECTIONS_PREFIX);
+        return buildOverlayItemsJson(
+                includeExtraIdeas,
+                includeVnPack,
+                customSpec,
+                vietnamese,
+                false, false, false,
+                true, true, true, true, true, true
+        );
+    }
+
+    /**
+     * Full-control {@code overlay_items} JSON builder supporting hidden native local overlays
+     * ({@code poll}, {@code streak}, {@code star_sign}) plus granular per-card visibility filters.
+     */
+    public static String buildOverlayItemsJson(
+            boolean includeExtraIdeas,
+            boolean includeVnPack,
+            String customSpec,
+            boolean vietnamese,
+            boolean includePoll,
+            boolean includeStreak,
+            boolean includeStarSign,
+            boolean showMusic,
+            boolean showWeather,
+            boolean showLocation,
+            boolean showReview,
+            boolean showTime,
+            boolean showDecorative
+    ) {
+        StringBuilder sb = new StringBuilder(4608);
+        sb.append("[{\"section\":\"General\",\"items\":[");
+        sb.append("{\"overlay_id\":\"caption:standard\",\"source\":\"local\",\"caption\":{\"type\":\"standard\"}}");
+        if (includePoll) {
+            sb.append(",{\"overlay_id\":\"caption:poll\",\"source\":\"local\",\"caption\":{\"type\":\"poll\"}}");
+        }
+        if (showMusic) {
+            sb.append(",{\"overlay_id\":\"caption:music\",\"source\":\"local\",\"caption\":{\"type\":\"music\"}}");
+        }
+        if (showLocation) {
+            sb.append(",{\"overlay_id\":\"caption:location\",\"source\":\"local\",\"caption\":{\"type\":\"location\"}}");
+        }
+        if (showWeather) {
+            sb.append(",{\"overlay_id\":\"caption:weather\",\"source\":\"local\",\"caption\":{\"type\":\"weather\"}}");
+        }
+        if (showTime) {
+            sb.append(",{\"overlay_id\":\"caption:time\",\"source\":\"local\",\"caption\":{\"type\":\"time\"}}");
+        }
+        if (showReview) {
+            sb.append(",{\"overlay_id\":\"caption:review\",\"source\":\"local\",\"caption\":{\"type\":\"review\"}}");
+        }
+        if (includeStreak) {
+            sb.append(",{\"overlay_id\":\"caption:streak\",\"source\":\"local\",\"caption\":{\"type\":\"streak\"}}");
+        }
+        if (includeStarSign) {
+            sb.append(",{\"overlay_id\":\"caption:star_sign\",\"source\":\"local\",\"caption\":{\"type\":\"star_sign\"}}");
+        }
+        sb.append("]}");
+
+        if (showDecorative) {
+            int decIdx = STOCK_SECTIONS_PREFIX.indexOf(",{\"section\":\"Decorative\"");
+            if (decIdx >= 0) {
+                sb.append(STOCK_SECTIONS_PREFIX.substring(decIdx));
+            }
+        }
 
         if (includeVnPack) {
             appendSection(sb, "\uD83C\uDDFB\uD83C\uDDF3 Trend VN", VN_TREND_CARDS);

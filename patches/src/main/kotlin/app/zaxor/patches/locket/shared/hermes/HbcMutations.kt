@@ -460,6 +460,22 @@ sealed interface HermesMutation {
             get() = "AlwaysShowZoomButton($configKey)"
     }
 
+    data class UnlockCameraDebugOverlay(
+        val configKey: String = "camera_debug_overlay_enabled",
+    ) : HermesMutation {
+        override val label: String
+            get() = "UnlockCameraDebugOverlay($configKey)"
+    }
+
+    data class UnlockGroupsAndRollcall(
+        val configKey: String = "android_rollcall_enabled",
+        val groupsLimitValueKey: String = "groups_user_limit",
+        val defaultGroupsUserLimit: Int = 30,
+    ) : HermesMutation {
+        override val label: String
+            get() = "UnlockGroupsAndRollcall($configKey,limit=$defaultGroupsUserLimit)"
+    }
+
     companion object {
         const val DEFAULT_VIDEO_PICKER_MAX_FILE_BYTES: Int = 536_870_912 // 512 MiB
     }
@@ -712,6 +728,16 @@ object HermesPatcher {
                     is HermesMutation.ShowEmailLogin -> add(stringIds.getValue("androidAuthConfig"))
                     is HermesMutation.CustomGoldColor -> Unit
                     is HermesMutation.AlwaysShowZoomButton -> add(stringIds.getValue("Home"))
+                    is HermesMutation.UnlockCameraDebugOverlay ->
+                        add(stringIds.getValue("useCameraDebugOverlayEnabled"))
+                    is HermesMutation.UnlockGroupsAndRollcall -> {
+                        add(stringIds.getValue("groupsFeatureMode"))
+                        add(stringIds.getValue("groupsUserLimit"))
+                        add(stringIds.getValue("androidRollcallEnabled"))
+                        add(stringIds.getValue("androidRollcallNotificationsV2Enabled"))
+                        add(stringIds.getValue("androidPrivacyChoicesSettingEnabled"))
+                        add(stringIds.getValue("androidUploadFailureNotificationEnabled"))
+                    }
                 }
             }
         }
@@ -849,6 +875,10 @@ object HermesPatcher {
                         appliedSites.addAll(Wave9HermesRewriter.applyCustomGoldColor(doc, stringIds, m).sites)
                     is HermesMutation.AlwaysShowZoomButton ->
                         appliedSites.addAll(Wave9HermesRewriter.applyAlwaysShowZoomButton(doc, stringIds, m).sites)
+                    is HermesMutation.UnlockCameraDebugOverlay ->
+                        appliedSites.addAll(Wave10HermesRewriter.applyUnlockCameraDebugOverlay(doc, stringIds, m).sites)
+                    is HermesMutation.UnlockGroupsAndRollcall ->
+                        appliedSites.addAll(Wave10HermesRewriter.applyUnlockGroupsAndRollcall(doc, stringIds, m).sites)
                 }
             } catch (ex: RuntimeException) {
                 // Keep going so one patch run reports every incompatible patch at once; the partially
@@ -875,7 +905,8 @@ object HermesPatcher {
                 m is HermesMutation.AppChatLock ||
                 m is HermesMutation.FriendDirectorySync ||
                 m is HermesMutation.BulkSaveMoments ||
-                m is HermesMutation.ChatExport
+                m is HermesMutation.ChatExport ||
+                m is HermesMutation.InjectVietnameseCaptionPresets
             if (isSingleton && !seenSingletons.add(m)) continue
             out.add(entry)
         }
@@ -1366,6 +1397,22 @@ object HermesPatcher {
                 is HermesMutation.AlwaysShowZoomButton -> {
                     add("Home"); add("useCameraDevice"); add("HomeCaptureStage")
                     add("minZoom"); add("neutralZoom")
+                    add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
+                    add("getConstants"); add(m.configKey)
+                }
+                is HermesMutation.UnlockCameraDebugOverlay -> {
+                    add("useCameraDebugOverlayEnabled")
+                    add("CAMERA_DEBUG_OVERLAY_ENABLED_KEY"); add("expoConfig"); add("extra"); add("isBeta")
+                    add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
+                    add("getConstants"); add(m.configKey)
+                }
+                is HermesMutation.UnlockGroupsAndRollcall -> {
+                    add("groupsFeatureMode"); add("groups_feature_mode"); add("enabled")
+                    add("groupsUserLimit"); add("groups_user_limit"); add(m.groupsLimitValueKey)
+                    add("androidRollcallEnabled"); add("android_rollcall_enabled")
+                    add("androidRollcallNotificationsV2Enabled"); add("android_rollcall_notifications_v2_enabled")
+                    add("androidPrivacyChoicesSettingEnabled"); add("android_privacy_choices_setting_enabled")
+                    add("androidUploadFailureNotificationEnabled"); add("android_upload_failure_notification_enabled")
                     add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
                     add("getConstants"); add(m.configKey)
                 }

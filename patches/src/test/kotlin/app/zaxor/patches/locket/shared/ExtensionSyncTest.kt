@@ -93,17 +93,27 @@ import app.zaxor.patches.locket.camera.alwaysShowZoomButtonPatch
 import app.zaxor.patches.locket.camera.cameraGesturesAndRemotePatch
 import app.zaxor.patches.locket.camera.customLut3DStudioPatch
 import app.zaxor.patches.locket.camera.doodleBlurEditorPatch
+import app.zaxor.patches.locket.camera.dualCameraPipPatch
 import app.zaxor.patches.locket.camera.exifWatermarkAndSignaturePatch
+import app.zaxor.patches.locket.camera.granularCaptionFiltersPatch
+import app.zaxor.patches.locket.camera.interactiveZoomPickerPatch
 import app.zaxor.patches.locket.camera.localDraftsVaultPatch
+import app.zaxor.patches.locket.camera.nightBoostAndOpticalProPatch
+import app.zaxor.patches.locket.camera.pollStreakZodiacCaptionsPatch
+import app.zaxor.patches.locket.camera.quickCaptionTemplatesPatch
+import app.zaxor.patches.locket.camera.storyCardStudioPatch
+import app.zaxor.patches.locket.camera.virtualHorizonAndProHudPatch
 import app.zaxor.patches.locket.gold.customGoldColorPatch
 import app.zaxor.patches.locket.misc.memoriesCalendarAndFavoritesPatch
 import app.zaxor.patches.locket.network.showEmailLoginPatch
 import app.zaxor.patches.locket.privacy.keepDeletedMomentsPatch
 import app.zaxor.patches.locket.privacy.privacyExifScrubberPatch
+import app.zaxor.patches.locket.privacy.unlockGroupsAndRollcallPatch
 import app.zaxor.patches.locket.privacy.usernameLookupBypassPatch
 import app.zaxor.patches.locket.ui.customAppFontPatch
 import app.zaxor.patches.locket.updates.disablePlayStoreUpdatesPatch
 import app.zaxor.patches.locket.widget.cleanMinimalWidgetPatch
+import app.zaxor.patches.locket.widget.quickSettingsTileAndShortcutsPatch
 import app.zaxor.patches.locket.widget.vipWidgetStudioPatch
 import app.zaxor.patches.locket.widget.widgetControlPatch
 import java.io.File
@@ -218,6 +228,16 @@ class ExtensionSyncTest {
         privacyExifScrubberPatch,
         alwaysShowZoomButtonPatch,
         disablePlayStoreUpdatesPatch,
+        interactiveZoomPickerPatch,
+        nightBoostAndOpticalProPatch,
+        virtualHorizonAndProHudPatch,
+        pollStreakZodiacCaptionsPatch,
+        dualCameraPipPatch,
+        storyCardStudioPatch,
+        quickSettingsTileAndShortcutsPatch,
+        quickCaptionTemplatesPatch,
+        unlockGroupsAndRollcallPatch,
+        granularCaptionFiltersPatch,
     )
 
     private val optInPatches = setOf(
@@ -236,7 +256,7 @@ class ExtensionSyncTest {
             Constants.CATEGORY_FEED_PRIVACY,
             Constants.CATEGORY_SYSTEM_TOOLS,
         )
-        assertEquals(103, allPatches.size)
+        assertEquals(113, allPatches.size)
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
             assertFalse(patch.description.isNullOrBlank(), "Patch ${patch.name} missing description.")
@@ -278,7 +298,7 @@ class ExtensionSyncTest {
             }
             .map { it.name to it.readText() }
             .toList()
-        assertEquals(103, patchSources.size, "Expected 103 Kotlin Locket patch files.")
+        assertEquals(113, patchSources.size, "Expected 113 Kotlin Locket patch files.")
 
         // 1. Parse all enum feature IDs and runtimeConfigKeys from LocketPatchFeature.java.
         val enumEntryRegex = Regex(
@@ -288,7 +308,7 @@ class ExtensionSyncTest {
         val javaFeatureEntries = enumEntryRegex.findAll(featureJava).toList()
         val javaFeatureIds = javaFeatureEntries.map { it.groupValues[1] }.toSet()
         val javaConfigKeys = javaFeatureEntries.mapNotNull { it.groupValues[4].takeIf(String::isNotEmpty) }.toSet()
-        assertEquals(102, javaFeatureIds.size, "Expected 102 feature entries in LocketPatchFeature.java.")
+        assertEquals(112, javaFeatureIds.size, "Expected 112 feature entries in LocketPatchFeature.java.")
 
         // 2. Every PatchFeatureId.* constant matches a LocketPatchFeature.id 1-to-1.
         val kotlinFeatureIds = setOf(
@@ -394,6 +414,16 @@ class ExtensionSyncTest {
             PatchFeatureId.PRIVACY_EXIF_SCRUBBER,
             PatchFeatureId.ALWAYS_SHOW_ZOOM_BUTTON,
             PatchFeatureId.DISABLE_PLAY_STORE_UPDATES,
+            PatchFeatureId.INTERACTIVE_ZOOM_PICKER,
+            PatchFeatureId.NIGHT_BOOST_OPTICAL_PRO,
+            PatchFeatureId.VIRTUAL_HORIZON_HUD,
+            PatchFeatureId.POLL_STREAK_ZODIAC_CAPTIONS,
+            PatchFeatureId.DUAL_CAMERA_PIP,
+            PatchFeatureId.STORY_CARD_STUDIO,
+            PatchFeatureId.QUICK_TILE_SHORTCUTS,
+            PatchFeatureId.CAPTION_TEMPLATES_STUDIO,
+            PatchFeatureId.UNLOCK_GROUPS_ROLLCALL,
+            PatchFeatureId.GRANULAR_CAPTION_FILTERS,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin PatchFeatureId must match Java LocketPatchFeature 1-to-1.")
 
@@ -402,7 +432,7 @@ class ExtensionSyncTest {
             .findAll(patchSources.joinToString("\n") { it.second })
             .map { it.groupValues[1] }
             .toSet()
-        assertEquals(102, markedConsts.size, "All 102 PatchFeatureId constants must be marked applied by patches.")
+        assertEquals(112, markedConsts.size, "All 112 PatchFeatureId constants must be marked applied by patches.")
 
         // 4. Every configKey used in runtime-guarded Hermes mutations is declared in LocketPatchFeature or LocketPatchOption.
         val optionEntryRegex = Regex(
@@ -414,10 +444,10 @@ class ExtensionSyncTest {
         val javaOptionPrefKeys = javaOptionEntries.map { it.groupValues[2] }.toSet()
         val javaOptionValueKeysList = javaOptionEntries.mapNotNull { it.groupValues[3].takeIf(String::isNotEmpty) }
         val javaOptionValueKeys = javaOptionValueKeysList.toSet()
-        assertEquals(95, javaOptionIds.size, "Expected 95 option entries in LocketPatchOption.java.")
-        assertEquals(95, javaOptionPrefKeys.size, "Option SharedPreferences keys must be unique.")
+        assertEquals(121, javaOptionIds.size, "Expected 121 option entries in LocketPatchOption.java.")
+        assertEquals(121, javaOptionPrefKeys.size, "Option SharedPreferences keys must be unique.")
         assertEquals(javaOptionValueKeysList.size, javaOptionValueKeys.size, "Option RNFBConfigModule valueKeys must be unique.")
-        assertEquals(27, javaOptionValueKeys.size, "Expected 27 Hermes-wired option valueKeys (68 native-only options have null valueKey).")
+        assertEquals(29, javaOptionValueKeys.size, "Expected 29 Hermes-wired option valueKeys (92 native-only options have null valueKey).")
         assertTrue(
             (javaConfigKeys intersect javaOptionValueKeys).isEmpty(),
             "Option valueKeys must not collide with LocketPatchFeature runtimeConfigKeys: ${javaConfigKeys intersect javaOptionValueKeys}",
@@ -519,6 +549,32 @@ class ExtensionSyncTest {
             PatchOptionId.CUSTOM_FONT_WEIGHT_BOLD,
             PatchOptionId.GOLD_ACCENT_COLOR,
             PatchOptionId.SCRUB_EXIF_CAMERA_MODEL,
+            PatchOptionId.ZOOM_PICKER_STOPS,
+            PatchOptionId.ZOOM_PICKER_SMOOTH_ANIM,
+            PatchOptionId.ZOOM_PICKER_QUICK_TOGGLE,
+            PatchOptionId.OPTICAL_LOW_LIGHT_BOOST,
+            PatchOptionId.OPTICAL_SMOOTH_AUTOFOCUS,
+            PatchOptionId.OPTICAL_DISTORTION_CORRECTION,
+            PatchOptionId.OPTICAL_TORCH_STRENGTH_PCT,
+            PatchOptionId.HORIZON_LEVEL_VISIBLE,
+            PatchOptionId.HORIZON_LEVEL_HAPTIC,
+            PatchOptionId.SENSOR_TELEMETRY_HUD,
+            PatchOptionId.CAMERA_DEBUG_OVERLAY_HUD,
+            PatchOptionId.CAPTION_INCLUDE_POLL,
+            PatchOptionId.CAPTION_INCLUDE_STREAK,
+            PatchOptionId.CAPTION_INCLUDE_STAR_SIGN,
+            PatchOptionId.DUAL_CAM_CORNER,
+            PatchOptionId.DUAL_CAM_BORDER_STYLE,
+            PatchOptionId.DUAL_CAM_PIP_SCALE_PCT,
+            PatchOptionId.DUAL_CAM_SWAP_MAIN_PIP,
+            PatchOptionId.STORY_CARD_THEME,
+            PatchOptionId.GROUPS_USER_LIMIT_CAP,
+            PatchOptionId.CAPTION_SHOW_MUSIC,
+            PatchOptionId.CAPTION_SHOW_WEATHER,
+            PatchOptionId.CAPTION_SHOW_LOCATION,
+            PatchOptionId.CAPTION_SHOW_REVIEW,
+            PatchOptionId.CAPTION_SHOW_TIME,
+            PatchOptionId.CAPTION_SHOW_DECORATIVE,
         )
         assertEquals(javaOptionIds, kotlinOptionIds, "Kotlin PatchOptionId must match Java LocketPatchOption 1-to-1.")
 
@@ -526,16 +582,16 @@ class ExtensionSyncTest {
             .findAll(patchSources.joinToString("\n") { it.second })
             .map { it.groupValues[1] }
             .toSet()
-        assertEquals(95, appliedDefaultConsts.size, "All 95 PatchOptionId constants must register defaults in patches.")
+        assertEquals(121, appliedDefaultConsts.size, "All 121 PatchOptionId constants must register defaults in patches.")
 
         val guardKeyRegex = Regex(
-            """(?:GuardWithRNFBConfig|GuardIntWithRNFBConfig|GuardDoubleWithRNFBConfig|UpgradeCameraQualityAndVideoConfig|UnlockAllCaptionOverlays|UnlockQrCode|UnlockMomentSavingAndSharing|CustomQuickReactions|GuardChatReadReceipts|GhostMomentManualView|UnlockUnsendAndDelete|UnlockUnlimitedCaptions|UnmirrorFrontCameraSelfie|ForceGoldAvatarRing|ForceSelfGoldBadge|BypassCaptureMethodTakePhoto|GuardInitialCameraFacing|FilterSnapshotFallbackCatch|UnlockCatchUpPreview|ZoomTapStops|ExactTimestamps|AntiUnsend|CopyText|StreakNudgeSilencer|InjectVietnameseCaptionPresets|UnlockMonthlyRewind247|DefaultStartTab|SelfieScreenFlash|AlwaysOnTorch|LocalFriendMute|VideoPlaybackControl|KeepDeletedMoments|ShowEmailLogin|AlwaysShowZoomButton)\([^)]*configKey\s*=\s*"([^"]+)"""",
+            """(?:GuardWithRNFBConfig|GuardIntWithRNFBConfig|GuardDoubleWithRNFBConfig|UpgradeCameraQualityAndVideoConfig|UnlockAllCaptionOverlays|UnlockQrCode|UnlockMomentSavingAndSharing|CustomQuickReactions|GuardChatReadReceipts|GhostMomentManualView|UnlockUnsendAndDelete|UnlockUnlimitedCaptions|UnmirrorFrontCameraSelfie|ForceGoldAvatarRing|ForceSelfGoldBadge|BypassCaptureMethodTakePhoto|GuardInitialCameraFacing|FilterSnapshotFallbackCatch|UnlockCatchUpPreview|ZoomTapStops|ExactTimestamps|AntiUnsend|CopyText|StreakNudgeSilencer|InjectVietnameseCaptionPresets|UnlockMonthlyRewind247|DefaultStartTab|SelfieScreenFlash|AlwaysOnTorch|LocalFriendMute|VideoPlaybackControl|KeepDeletedMoments|ShowEmailLogin|AlwaysShowZoomButton|UnlockCameraDebugOverlay|UnlockGroupsAndRollcall)\([^)]*configKey\s*=\s*"([^"]+)"""",
             RegexOption.DOT_MATCHES_ALL,
         )
         val usedConfigKeys = patchSources.flatMap { (_, text) ->
             guardKeyRegex.findAll(text).map { it.groupValues[1] }
         }.toSet()
-        val expectedUsedKeys = javaConfigKeys + "android_catch_up_debug_always_open"
+        val expectedUsedKeys = javaConfigKeys + "android_catch_up_debug_always_open" + "camera_debug_overlay_enabled"
         assertEquals(expectedUsedKeys, usedConfigKeys, "Hermes runtime config keys must match LocketPatchFeature + option trigger keys 1-to-1.")
 
         // 5. Verify unified DEX bridge methods exist on LocketPatchesSettings and LocketPatchesRuntime.
@@ -612,6 +668,16 @@ class ExtensionSyncTest {
         assertEquals(true, defaultsById["pro_camera_studio"], "Pro-Mist & Leica studio must default ON in Settings.")
         assertEquals(false, defaultsById["auto_save_vip_moments"], "VIP auto-save must default OFF in Settings.")
         assertEquals(true, defaultsById["locket_wrapped_stats"], "Locket Wrapped analytics must default ON in Settings.")
+        assertEquals(true, defaultsById["interactive_zoom_picker"], "Interactive zoom picker must default ON in Settings.")
+        assertEquals(true, defaultsById["night_boost_optical_pro"], "Night Low-Light Boost must default ON in Settings.")
+        assertEquals(true, defaultsById["virtual_horizon_hud"], "Virtual horizon HUD must default ON in Settings.")
+        assertEquals(true, defaultsById["poll_streak_zodiac_captions"], "Poll/Streak/Zodiac captions must default ON in Settings.")
+        assertEquals(true, defaultsById["dual_camera_pip"], "Dual-Camera PiP must default ON in Settings.")
+        assertEquals(true, defaultsById["story_card_studio"], "Story Card Studio must default ON in Settings.")
+        assertEquals(true, defaultsById["quick_tile_shortcuts"], "Quick Tile & Shortcuts must default ON in Settings.")
+        assertEquals(true, defaultsById["caption_templates_studio"], "Caption Templates Studio must default ON in Settings.")
+        assertEquals(true, defaultsById["unlock_groups_rollcall"], "Unlock Groups & Rollcall must default ON in Settings.")
+        assertEquals(true, defaultsById["granular_caption_filters"], "Granular caption filters must default ON in Settings.")
     }
 
     private fun locateRepoRoot(): File? {

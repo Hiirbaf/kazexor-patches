@@ -95,18 +95,54 @@ public final class LocketPatchesRuntime {
                     detailBuf.append("RewindScheduleJsonCodec=<len=").append(rewindScheduleJson.length()).append('>');
                 }
             }
-            if (feature == LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS) {
-                boolean includeExtra = LocketPatchesSettings.isApplied(LocketPatchFeature.EXTRA_CAPTION_PRESETS);
-                String mergedCustom = LocketCaptionPresets.resolveEffectiveCustomPresets(
-                        LocketPatchesSettings.getCustomCaptionsSpec());
-                String overlayJson = LocketCaptionPresets.buildOverlayItemsJson(
-                        includeExtra, true, mergedCustom, LocketI18n.isVietnamese());
-                values.put("Invalid JSON in overlay_items", overlayJson);
-                if (detailBuf != null) {
-                    if (detailBuf.length() > 0) {
-                        detailBuf.append(", ");
+            if (feature == LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS
+                    || feature == LocketPatchFeature.POLL_STREAK_ZODIAC_CAPTIONS
+                    || feature == LocketPatchFeature.GRANULAR_CAPTION_FILTERS) {
+                if (!values.containsKey("Invalid JSON in overlay_items")) {
+                    boolean vnActive = !paused
+                            && LocketPatchesSettings.isApplied(LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS)
+                            && LocketPatchesSettings.isEnabled(LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS);
+                    boolean pollFeatureActive = !paused
+                            && LocketPatchesSettings.isApplied(LocketPatchFeature.POLL_STREAK_ZODIAC_CAPTIONS)
+                            && LocketPatchesSettings.isEnabled(LocketPatchFeature.POLL_STREAK_ZODIAC_CAPTIONS);
+                    boolean filterFeatureActive = !paused
+                            && LocketPatchesSettings.isApplied(LocketPatchFeature.GRANULAR_CAPTION_FILTERS)
+                            && LocketPatchesSettings.isEnabled(LocketPatchFeature.GRANULAR_CAPTION_FILTERS);
+                    boolean includeExtra = LocketPatchesSettings.isApplied(LocketPatchFeature.EXTRA_CAPTION_PRESETS);
+                    String mergedCustom = vnActive
+                            ? LocketCaptionPresets.resolveEffectiveCustomPresets(
+                                    LocketPatchesSettings.getCustomCaptionsSpec())
+                            : "";
+                    boolean incPoll = pollFeatureActive
+                            && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_INCLUDE_POLL);
+                    boolean incStreak = pollFeatureActive
+                            && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_INCLUDE_STREAK);
+                    boolean incStar = pollFeatureActive
+                            && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_INCLUDE_STAR_SIGN);
+                    boolean showMusic = !filterFeatureActive
+                            || LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_SHOW_MUSIC);
+                    boolean showWeather = !filterFeatureActive
+                            || LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_SHOW_WEATHER);
+                    boolean showLocation = !filterFeatureActive
+                            || LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_SHOW_LOCATION);
+                    boolean showReview = !filterFeatureActive
+                            || LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_SHOW_REVIEW);
+                    boolean showTime = !filterFeatureActive
+                            || LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_SHOW_TIME);
+                    boolean showDeco = !filterFeatureActive
+                            || LocketPatchesSettings.getOptionBoolean(LocketPatchOption.CAPTION_SHOW_DECORATIVE);
+                    String overlayJson = LocketCaptionPresets.buildOverlayItemsJson(
+                            includeExtra, vnActive, mergedCustom, LocketI18n.isVietnamese(),
+                            incPoll, incStreak, incStar,
+                            showMusic, showWeather, showLocation, showReview, showTime, showDeco);
+                    values.put("overlay_items", Boolean.TRUE);
+                    values.put("Invalid JSON in overlay_items", overlayJson);
+                    if (detailBuf != null) {
+                        if (detailBuf.length() > 0) {
+                            detailBuf.append(", ");
+                        }
+                        detailBuf.append("overlay_items_json=<len=").append(overlayJson.length()).append('>');
                     }
-                    detailBuf.append("overlay_items_json=<len=").append(overlayJson.length()).append('>');
                 }
             }
             List<LocketPatchOption> options = LocketPatchOption.forFeature(feature);

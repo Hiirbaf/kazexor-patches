@@ -1,0 +1,536 @@
+// extensions/locket/src/main/java/app/zaxor/extension/locket/LocketCameraHardwarePro.java
+// Java / Android API 26+ / VisionCamera 5 Nitro hardware pro controls (Low-Light Boost, Smooth AF, Torch Dimmer, AE/AF Lock, Smooth Zoom)
+
+package app.zaxor.extension.locket;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Pure non-root VisionCamera 5 Nitro hardware camera controller bridge operating exclusively
+ * through public {@code com.margelo.nitro.camera.HybridCameraControllerSpec} and
+ * {@code HybridCameraDeviceSpec} methods (zero hardcoded R8 names).
+ *
+ * <p>Powers three Wave 10 capabilities:
+ * <ol>
+ *   <li><b>Interactive Smooth Zoom Picker</b>: jumps smoothly to any focal length via
+ *       {@code startZoomAnimation(zoom, rate)} / {@code setZoom(zoom)}, clamped safely to lens bounds.</li>
+ *   <li><b>Night Low-Light Boost, Smooth AF, Lens Distortion Correction &amp; Torch Dimmer</b>:
+ *       applies {@code CameraControllerConfiguration} + {@code enableTorchWithStrength(double)} +
+ *       {@code lockCurrentExposure()} / {@code lockCurrentFocus()} / {@code resetFocus()}.</li>
+ *   <li><b>Live DSLR Sensor Telemetry</b>: reads {@code getIso()}, {@code getExposureDuration()},
+ *       {@code getDevice().getLensAperture()}, {@code getFocalLength()}, and {@code getZoom()}.</li>
+ * </ol>
+ */
+@SuppressWarnings("unused")
+public final class LocketCameraHardwarePro {
+
+    private static final String CONFIG_CLASS = "com.margelo.nitro.camera.CameraControllerConfiguration";
+    private static final String TORCH_MODE_CLASS = "com.margelo.nitro.camera.TorchMode";
+    private static final double DEFAULT_ZOOM_ANIM_RATE = 4.5d;
+    private static final double[] FALLBACK_QUICK_STOPS = {0.5d, 1.0d, 2.0d, 3.0d, 5.0d};
+
+    private static volatile boolean aeAfLocked;
+    private static volatile boolean torchTestActive;
+    private static volatile double cachedMinZoom = 0.5d;
+    private static volatile double cachedMaxZoom = 10.0d;
+    private static volatile double cachedCurrentZoom = 1.0d;
+    private static volatile long lastZoomCommandUptimeMs;
+    private static volatile boolean cachedSupportsLowLight;
+    private static volatile boolean cachedSupportsTorchStrength;
+    private static volatile boolean cachedSupportsPhotoHdr;
+    private static volatile boolean cachedSupportsDistortion;
+    private static volatile boolean cachedSupportsSmoothAf;
+
+    public static final class SensorTelemetry {
+        public final double iso;
+        public final double exposureDurationSec;
+        public final double aperture;
+        public final double focalLengthMm;
+        public final double zoom;
+        public final boolean lowLightEnabled;
+        public final boolean lowLightSupported;
+        public final boolean photoHdrSupported;
+        public final boolean torchStrengthSupported;
+        public final boolean aeAfLocked;
+        public final boolean connected;
+
+        public SensorTelemetry(
+                double iso,
+                double exposureDurationSec,
+                double aperture,
+                double focalLengthMm,
+                double zoom,
+                boolean lowLightEnabled,
+                boolean lowLightSupported,
+                boolean photoHdrSupported,
+                boolean torchStrengthSupported,
+                boolean aeAfLocked,
+                boolean connected
+        ) {
+            this.iso = iso;
+            this.exposureDurationSec = exposureDurationSec;
+            this.aperture = aperture;
+            this.focalLengthMm = focalLengthMm;
+            this.zoom = zoom;
+            this.lowLightEnabled = lowLightEnabled;
+            this.lowLightSupported = lowLightSupported;
+            this.photoHdrSupported = photoHdrSupported;
+            this.torchStrengthSupported = torchStrengthSupported;
+            this.aeAfLocked = aeAfLocked;
+            this.connected = connected;
+        }
+    }
+
+    private LocketCameraHardwarePro() {
+    }
+
+    public static boolean isNightBoostOpticalActive() {
+        return LocketPatchesSettings.isApplied(LocketPatchFeature.NIGHT_BOOST_OPTICAL_PRO)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.NIGHT_BOOST_OPTICAL_PRO);
+    }
+
+    public static boolean isZoomPickerActive() {
+        return LocketPatchesSettings.isApplied(LocketPatchFeature.INTERACTIVE_ZOOM_PICKER)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.INTERACTIVE_ZOOM_PICKER);
+    }
+
+    public static boolean isAeAfLocked() {
+        return aeAfLocked;
+    }
+
+    public static boolean isTorchTestActive() {
+        return torchTestActive;
+    }
+
+    public static double getCachedCurrentZoom() {
+        return cachedCurrentZoom;
+    }
+
+    public static double getCachedMinZoom() {
+        return cachedMinZoom;
+    }
+
+    public static double getCachedMaxZoom() {
+        return cachedMaxZoom;
+    }
+
+    /** Called automatically from {@link LocketCameraProController#onControllerCreated(Object)}. */
+    public static void onControllerReady(Object controller) {
+        if (controller == null) {
+            return;
+        }
+        aeAfLocked = false;
+        torchTestActive = false;
+        probeCapabilities(controller);
+        if (isNightBoostOpticalActive()) {
+            applyOpticalConfigToController(controller);
+        }
+    }
+
+    /** Re-applies Night Low-Light Boost, Smooth AF & Lens Distortion Correction live. */
+    public static boolean applyLiveOpticalConfig() {
+        Object controller = LocketCameraProController.getActiveController();
+        if (controller == null) {
+            return false;
+        }
+        return applyOpticalConfigToController(controller);
+    }
+
+    private static boolean applyOpticalConfigToController(Object controller) {
+        try {
+            boolean active = isNightBoostOpticalActive();
+            boolean lowLight = active
+                    && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.OPTICAL_LOW_LIGHT_BOOST)
+                    && cachedSupportsLowLight;
+            boolean smoothAf = active
+                    && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.OPTICAL_SMOOTH_AUTOFOCUS);
+            boolean distortion = active
+                    && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.OPTICAL_DISTORTION_CORRECTION);
+
+            ClassLoader cl = controller.getClass().getClassLoader();
+            Class<?> cfgClass = Class.forName(CONFIG_CLASS, false, cl);
+            Constructor<?> ctor = cfgClass.getConstructor(Boolean.class, Boolean.class, Boolean.class);
+            // VisionCamera 5 CameraControllerConfiguration constructor order:
+            // (enableLowLightBoost, enableSmoothAutoFocus, enableDistortionCorrection) — verify via getters if needed.
+            Object cfg = buildControllerConfiguration(cfgClass, ctor, lowLight, smoothAf, distortion);
+            Method configure = controller.getClass().getMethod("configure", cfgClass);
+            configure.invoke(controller, cfg);
+            LocketPatchesLogger.info("CameraHardwarePro",
+                    "Applied CameraControllerConfiguration (lowLight=" + lowLight
+                            + ", smoothAF=" + smoothAf + ", distortion=" + distortion + ")");
+            return true;
+        } catch (Throwable t) {
+            LocketPatchesLogger.debug("CameraHardwarePro", "configure() skipped: " + t.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Instantiates {@code CameraControllerConfiguration} and self-verifies field order using its
+     * generated Kotlin getters so it never mismatches across VisionCamera versions.
+     */
+    private static Object buildControllerConfiguration(
+            Class<?> cfgClass,
+            Constructor<?> ctor,
+            boolean lowLight,
+            boolean smoothAf,
+            boolean distortion
+    ) throws Exception {
+        // Test candidate parameter mapping by inspecting getters on a probe instance.
+        Object probe = ctor.newInstance(Boolean.TRUE, Boolean.FALSE, Boolean.FALSE);
+        Method gLow = cfgClass.getMethod("getEnableLowLightBoost");
+        Method gSmooth = cfgClass.getMethod("getEnableSmoothAutoFocus");
+        Method gDist = cfgClass.getMethod("getEnableDistortionCorrection");
+
+        Boolean[] args = new Boolean[3];
+        if (Boolean.TRUE.equals(gLow.invoke(probe))) {
+            args[0] = lowLight;
+            Object probe2 = ctor.newInstance(Boolean.FALSE, Boolean.TRUE, Boolean.FALSE);
+            if (Boolean.TRUE.equals(gSmooth.invoke(probe2))) {
+                args[1] = smoothAf;
+                args[2] = distortion;
+            } else {
+                args[1] = distortion;
+                args[2] = smoothAf;
+            }
+        } else if (Boolean.TRUE.equals(gSmooth.invoke(probe))) {
+            args[0] = smoothAf;
+            Object probe2 = ctor.newInstance(Boolean.FALSE, Boolean.TRUE, Boolean.FALSE);
+            if (Boolean.TRUE.equals(gLow.invoke(probe2))) {
+                args[1] = lowLight;
+                args[2] = distortion;
+            } else {
+                args[1] = distortion;
+                args[2] = lowLight;
+            }
+        } else {
+            args[0] = distortion;
+            Object probe2 = ctor.newInstance(Boolean.FALSE, Boolean.TRUE, Boolean.FALSE);
+            if (Boolean.TRUE.equals(gLow.invoke(probe2))) {
+                args[1] = lowLight;
+                args[2] = smoothAf;
+            } else {
+                args[1] = smoothAf;
+                args[2] = lowLight;
+            }
+        }
+        return ctor.newInstance(args[0], args[1], args[2]);
+    }
+
+    /**
+     * Applies a target display zoom factor directly to the active VisionCamera 5 Nitro controller,
+     * preferring {@code startZoomAnimation(zoom, rate)} when smooth animation is enabled and
+     * falling back seamlessly to {@code setZoom(zoom)}.
+     */
+    public static boolean setZoomLive(double requestedZoom, boolean smoothAnimation) {
+        Object controller = LocketCameraProController.getActiveController();
+        if (controller == null) {
+            cachedCurrentZoom = clampZoom(requestedZoom, cachedMinZoom, cachedMaxZoom);
+            lastZoomCommandUptimeMs = System.currentTimeMillis();
+            return false;
+        }
+        double clamped = clampZoom(requestedZoom, cachedMinZoom, cachedMaxZoom);
+        try {
+            if (smoothAnimation) {
+                try {
+                    Method anim = controller.getClass().getMethod("startZoomAnimation", double.class, double.class);
+                    anim.invoke(controller, clamped, DEFAULT_ZOOM_ANIM_RATE);
+                    cachedCurrentZoom = clamped;
+                    lastZoomCommandUptimeMs = System.currentTimeMillis();
+                    LocketPatchesLogger.info("ZoomPicker", "Animated zoom -> " + formatZoomFactor(clamped));
+                    return true;
+                } catch (Throwable ignored) {
+                    // Fall through to setZoom(double).
+                }
+            }
+            Method setZoom = controller.getClass().getMethod("setZoom", double.class);
+            setZoom.invoke(controller, clamped);
+            cachedCurrentZoom = clamped;
+            lastZoomCommandUptimeMs = System.currentTimeMillis();
+            LocketPatchesLogger.info("ZoomPicker", "Set zoom -> " + formatZoomFactor(clamped));
+            return true;
+        } catch (Throwable t) {
+            LocketPatchesLogger.debug("ZoomPicker", "setZoom failed: " + t.getMessage());
+            return false;
+        }
+    }
+
+    /** Applies LED torch strength (10..100%) on Android 13+ devices supporting adjustable flash output. */
+    public static boolean setTorchStrengthLive(int strengthPct, boolean enable) {
+        Object controller = LocketCameraProController.getActiveController();
+        if (controller == null) {
+            torchTestActive = false;
+            return false;
+        }
+        int clampedPct = Math.max(10, Math.min(100, strengthPct));
+        try {
+            if (!enable) {
+                setTorchEnum(controller, "OFF");
+                torchTestActive = false;
+                return true;
+            }
+            if (cachedSupportsTorchStrength) {
+                try {
+                    Method m = controller.getClass().getMethod("enableTorchWithStrength", double.class);
+                    m.invoke(controller, clampedPct / 100.0d);
+                    torchTestActive = true;
+                    LocketPatchesLogger.info("CameraHardwarePro", "LED torch strength set to " + clampedPct + "%");
+                    return true;
+                } catch (Throwable ignored) {
+                    // Fall back to standard ON enum.
+                }
+            }
+            setTorchEnum(controller, "ON");
+            torchTestActive = true;
+            return true;
+        } catch (Throwable t) {
+            LocketPatchesLogger.debug("CameraHardwarePro", "Torch control failed: " + t.getMessage());
+            torchTestActive = false;
+            return false;
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void setTorchEnum(Object controller, String enumName) throws Exception {
+        ClassLoader cl = controller.getClass().getClassLoader();
+        Class<?> enumCls = Class.forName(TORCH_MODE_CLASS, false, cl);
+        Object val = Enum.valueOf((Class<Enum>) enumCls, enumName);
+        Method m = controller.getClass().getMethod("setTorchMode", enumCls);
+        m.invoke(controller, val);
+    }
+
+    /** Locks or unlocks current sensor Exposure (AE) and Focus (AF) live on the active camera. */
+    public static boolean toggleAeAfLock() {
+        Object controller = LocketCameraProController.getActiveController();
+        if (controller == null) {
+            aeAfLocked = false;
+            return false;
+        }
+        try {
+            if (!aeAfLocked) {
+                invokeZeroArg(controller, "lockCurrentExposure");
+                invokeZeroArg(controller, "lockCurrentFocus");
+                aeAfLocked = true;
+                LocketPatchesLogger.info("CameraHardwarePro", "Locked AE/AF on active lens");
+            } else {
+                invokeZeroArg(controller, "resetFocus");
+                aeAfLocked = false;
+                LocketPatchesLogger.info("CameraHardwarePro", "Unlocked AE/AF (returned to continuous AF)");
+            }
+            return true;
+        } catch (Throwable t) {
+            LocketPatchesLogger.debug("CameraHardwarePro", "AE/AF lock toggle failed: " + t.getMessage());
+            return false;
+        }
+    }
+
+    /** Reads live sensor telemetry from VisionCamera 5 Nitro without throwing if camera is closed. */
+    public static SensorTelemetry readLiveSensorTelemetry() {
+        Object controller = LocketCameraProController.getActiveController();
+        if (controller == null) {
+            return new SensorTelemetry(
+                    0d, 0d, 0d, 0d, cachedCurrentZoom,
+                    false, cachedSupportsLowLight, cachedSupportsPhotoHdr,
+                    cachedSupportsTorchStrength, aeAfLocked, false
+            );
+        }
+        double iso = invokeDouble(controller, "getIso", 0d);
+        double expSec = invokeDouble(controller, "getExposureDuration", 0d);
+        double zoom = invokeDouble(controller, "getDisplayableZoomFactor",
+                invokeDouble(controller, "getZoom", cachedCurrentZoom));
+        boolean recentCmd = (System.currentTimeMillis() - lastZoomCommandUptimeMs) < 2500L;
+        if (!recentCmd && zoom > 0.05d && !Double.isNaN(zoom)) {
+            cachedCurrentZoom = zoom;
+        }
+        boolean lowLightNow = invokeBoolean(controller, "isLowLightBoostEnabled", false);
+        boolean connected = invokeBoolean(controller, "isConnected", true);
+        double aperture = 0d;
+        double focalMm = 0d;
+        try {
+            Object dev = invokeZeroArg(controller, "getDevice");
+            if (dev != null) {
+                aperture = invokeDouble(dev, "getLensAperture", 0d);
+                Object fl = invokeZeroArg(dev, "getFocalLength");
+                if (fl instanceof Number) {
+                    focalMm = ((Number) fl).doubleValue();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return new SensorTelemetry(
+                iso, expSec, aperture, focalMm, cachedCurrentZoom,
+                lowLightNow, cachedSupportsLowLight, cachedSupportsPhotoHdr,
+                cachedSupportsTorchStrength, aeAfLocked, connected
+        );
+    }
+
+    private static void probeCapabilities(Object controller) {
+        double minZ = invokeDouble(controller, "getMinZoom", 0.5d);
+        double maxZ = invokeDouble(controller, "getMaxZoom", 10.0d);
+        if (!Double.isNaN(minZ) && minZ > 0d && !Double.isNaN(maxZ) && maxZ >= minZ) {
+            cachedMinZoom = minZ;
+            cachedMaxZoom = maxZ;
+        }
+        double curZ = invokeDouble(controller, "getDisplayableZoomFactor", 1.0d);
+        if (!Double.isNaN(curZ) && curZ > 0d) {
+            cachedCurrentZoom = curZ;
+        }
+        try {
+            Object dev = invokeZeroArg(controller, "getDevice");
+            if (dev != null) {
+                cachedSupportsLowLight = invokeBoolean(dev, "getSupportsLowLightBoost", false);
+                cachedSupportsTorchStrength = invokeBoolean(dev, "getSupportsTorchStrength", false);
+                cachedSupportsPhotoHdr = invokeBoolean(dev, "getSupportsPhotoHDR", false);
+                cachedSupportsDistortion = invokeBoolean(dev, "getSupportsDistortionCorrection", false);
+                cachedSupportsSmoothAf = invokeBoolean(dev, "getSupportsSmoothAutoFocus", false);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static Object invokeZeroArg(Object target, String name) throws Exception {
+        Method m = target.getClass().getMethod(name);
+        return m.invoke(target);
+    }
+
+    private static double invokeDouble(Object target, String name, double fallback) {
+        try {
+            Object v = target.getClass().getMethod(name).invoke(target);
+            if (v instanceof Number) {
+                double d = ((Number) v).doubleValue();
+                return Double.isNaN(d) || Double.isInfinite(d) ? fallback : d;
+            }
+        } catch (Throwable ignored) {
+        }
+        return fallback;
+    }
+
+    private static boolean invokeBoolean(Object target, String name, boolean fallback) {
+        try {
+            Object v = target.getClass().getMethod(name).invoke(target);
+            if (v instanceof Boolean) {
+                return (Boolean) v;
+            }
+        } catch (Throwable ignored) {
+        }
+        return fallback;
+    }
+
+    // =========================================================================
+    // Pure-JVM helpers (unit-tested without Android runtime)
+    // =========================================================================
+
+    public static double clampZoom(double requested, double minZoom, double maxZoom) {
+        if (Double.isNaN(requested) || Double.isInfinite(requested)) {
+            return 1.0d;
+        }
+        double lo = Math.max(0.25d, Math.min(minZoom, maxZoom));
+        double hi = Math.max(lo, Math.max(minZoom, maxZoom));
+        if (requested < lo) return lo;
+        if (requested > hi) return hi;
+        return requested;
+    }
+
+    /** Parses comma-separated zoom stops into a deduplicated ascending array (capped at 6 stops). */
+    public static double[] parseQuickZoomStops(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return FALLBACK_QUICK_STOPS.clone();
+        }
+        List<Double> out = new ArrayList<>();
+        String[] parts = raw.split("[,;\\s]+");
+        for (String p : parts) {
+            String t = p.trim().toLowerCase(Locale.US).replace("x", "").replace("×", "");
+            if (t.isEmpty()) {
+                continue;
+            }
+            try {
+                double v = Double.parseDouble(t);
+                if (!Double.isNaN(v) && !Double.isInfinite(v) && v >= 0.3d && v <= 20.0d) {
+                    double rounded = Math.round(v * 10.0d) / 10.0d;
+                    if (!out.contains(rounded)) {
+                        out.add(rounded);
+                    }
+                    if (out.size() >= 6) {
+                        break;
+                    }
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        if (out.isEmpty()) {
+            return FALLBACK_QUICK_STOPS.clone();
+        }
+        double[] arr = new double[out.size()];
+        for (int i = 0; i < out.size(); i++) {
+            arr[i] = out.get(i);
+        }
+        return arr;
+    }
+
+    /** Formats a zoom factor cleanly: {@code 0.5 -> "0.5×"}, {@code 1.0 -> "1×"}, {@code 2.5 -> "2.5×"}. */
+    public static String formatZoomFactor(double zoom) {
+        double rounded = Math.round(zoom * 10.0d) / 10.0d;
+        if (Math.abs(rounded - Math.rint(rounded)) < 0.01d) {
+            return ((int) Math.rint(rounded)) + "\u00D7";
+        }
+        return String.format(Locale.US, "%.1f\u00D7", rounded);
+    }
+
+    /** Formats exposure duration in seconds as classic DSLR shutter notation (e.g. {@code 1/125s}). */
+    public static String formatShutterSpeed(double seconds) {
+        if (Double.isNaN(seconds) || seconds <= 0d) {
+            return "--";
+        }
+        if (seconds >= 0.5d) {
+            return String.format(Locale.US, "%.1fs", seconds);
+        }
+        int denom = Math.max(1, (int) Math.round(1.0d / seconds));
+        return "1/" + denom + "s";
+    }
+
+    /** Formats compact single-line telemetry HUD text for the camera viewfinder top strip. */
+    public static String formatTelemetryStrip(SensorTelemetry t) {
+        if (t == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(64);
+        if (t.iso > 0d) {
+            sb.append("ISO ").append(Math.round(t.iso));
+        }
+        if (t.exposureDurationSec > 0d) {
+            if (sb.length() > 0) sb.append(" \u2022 ");
+            sb.append(formatShutterSpeed(t.exposureDurationSec));
+        }
+        if (t.aperture > 0d) {
+            if (sb.length() > 0) sb.append(" \u2022 ");
+            sb.append(String.format(Locale.US, "f/%.1f", t.aperture));
+        }
+        if (t.focalLengthMm > 0d) {
+            if (sb.length() > 0) sb.append(" \u2022 ");
+            sb.append(String.format(Locale.US, "%.0fmm", t.focalLengthMm));
+        }
+        if (t.zoom > 0d) {
+            if (sb.length() > 0) sb.append(" \u2022 ");
+            sb.append(formatZoomFactor(t.zoom));
+        }
+        if (t.iso <= 0d && t.exposureDurationSec <= 0d && sb.length() > 0) {
+            sb.append(" \u2022 AUTO");
+        }
+        if (t.lowLightEnabled) {
+            if (sb.length() > 0) sb.append(" \u2022 ");
+            sb.append("NIGHT");
+        }
+        if (t.aeAfLocked) {
+            if (sb.length() > 0) sb.append(" \u2022 ");
+            sb.append("AE/AF");
+        }
+        if (sb.length() == 0) {
+            return formatZoomFactor(t.zoom) + " \u2022 AUTO";
+        }
+        return sb.toString();
+    }
+}

@@ -13,7 +13,9 @@ import android.view.Window;
 import android.view.WindowManager;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Intercepts {@code com.locket.locket://x/extras} from the inserted "Locket Patches" row in
@@ -24,7 +26,13 @@ import java.util.Collections;
 public final class LocketPatchesEntry {
 
     private static final String SHORTCUT_ID = "locket_patches_settings";
+    private static final String SHORTCUT_CAMERA_ID = "locket_quick_camera";
+    private static final String SHORTCUT_HISTORY_ID = "locket_quick_history";
+    private static final String SHORTCUT_CHAT_ID = "locket_quick_chat";
     private static final String EXTRAS_URI = "com.locket.locket://x/extras";
+    private static final String TAB_CAMERA_URI = "com.locket.locket://x/tab/camera";
+    private static final String TAB_HISTORY_URI = "com.locket.locket://x/tab/history";
+    private static final String TAB_CHAT_URI = "com.locket.locket://x/tab/chat";
 
     private static WeakReference<LocketPatchesDialog> dialogRef = new WeakReference<>(null);
     private static WeakReference<Activity> activityRef = new WeakReference<>(null);
@@ -132,19 +140,36 @@ public final class LocketPatchesEntry {
             LocketPatchesLogger.debug("Entry", "Inspecting intent URI: scheme=" + data.getScheme()
                     + ", host=" + data.getHost() + ", path=" + data.getPath());
         }
-        boolean requested = data != null
+        boolean isExtras = data != null
                 && "com.locket.locket".equals(data.getScheme())
                 && "x".equals(data.getHost())
                 && "/extras".equals(data.getPath());
-        if (!requested) {
+        if (isExtras) {
+            // Clear synthetic URI before super.onNewIntent so React Native Linking ignores it.
+            intent.setData(null);
+            intent.setAction(null);
+            LocketPatchesLogger.info("Entry", "Intercepted " + EXTRAS_URI);
+            show(activity);
             return;
         }
-
-        // Clear synthetic URI before super.onNewIntent so React Native Linking ignores it.
-        intent.setData(null);
-        intent.setAction(null);
-        LocketPatchesLogger.info("Entry", "Intercepted " + EXTRAS_URI);
-        show(activity);
+        boolean isQuickTab = data != null
+                && "com.locket.locket".equals(data.getScheme())
+                && "x".equals(data.getHost())
+                && data.getPath() != null
+                && data.getPath().startsWith("/tab/");
+        if (isQuickTab) {
+            String tab = data.getPath().substring("/tab/".length());
+            intent.setData(null);
+            intent.setAction(null);
+            LocketPatchesLogger.info("Entry", "Intercepted Quick Shortcut tab -> " + tab);
+            if ("camera".equals(tab) || "history".equals(tab) || "chat".equals(tab)) {
+                LocketPatchesSettings.setOneShotShortcutTab(tab);
+                if ("camera".equals(tab)) {
+                    LocketGridDrawable.showTransientHud(
+                            LocketI18n.tr("⚡ Chụp nhanh Locket Snap", "⚡ Locket Quick Camera"));
+                }
+            }
+        }
     }
 
     /** Dismisses any open {@link LocketPatchesDialog} when App Lock engages so settings never float above the shield. */
@@ -194,9 +219,18 @@ public final class LocketPatchesEntry {
         }
     }
 
+    /** Forces dynamic launcher shortcuts to re-sync when Quick Tile & Shortcuts toggles live. */
+    public static void refreshLauncherShortcuts(Activity activity) {
+        shortcutRegistered = false;
+        if (activity != null && !activity.isFinishing()) {
+            registerLauncherShortcut(activity);
+        }
+    }
+
     /**
-     * Publishes a dynamic launcher shortcut (long-press Locket icon -> "Locket Patches") as a
-     * resilient backup entry point if a future Locket update refactors Support settings.
+     * Publishes dynamic launcher shortcuts (long-press Locket icon).
+     * Always provides Locket X0R Settings; when {@link LocketPatchFeature#QUICK_TILE_SHORTCUTS}
+     * is active, expands to 4 shortcuts (Quick Camera, History, Chat, Settings).
      */
     private static void registerLauncherShortcut(Activity activity) {
         if (shortcutRegistered) {
@@ -208,26 +242,57 @@ public final class LocketPatchesEntry {
             if (manager == null) {
                 return;
             }
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(EXTRAS_URI));
-            intent.setPackage(activity.getPackageName());
-
             int iconResId = activity.getResources().getIdentifier(
                     "ic_locket_logomark", "drawable", activity.getPackageName());
             if (iconResId == 0) {
                 iconResId = activity.getApplicationInfo().icon;
             }
 
-            ShortcutInfo.Builder builder = new ShortcutInfo.Builder(activity, SHORTCUT_ID)
-                    .setShortLabel("Locket X0R")
-                    .setLongLabel(LocketI18n.tr("Cài đặt Locket X0R", "Locket X0R Settings"))
-                    .setIntent(intent);
-            if (iconResId != 0) {
-                builder.setIcon(Icon.createWithResource(activity, iconResId));
+            boolean fullShortcuts = LocketPatchesSettings.isApplied(LocketPatchFeature.QUICK_TILE_SHORTCUTS)
+                    && LocketPatchesSettings.isActive(LocketPatchFeature.QUICK_TILE_SHORTCUTS);
+            List<ShortcutInfo> shortcuts = new ArrayList<>(4);
+            if (fullShortcuts) {
+                shortcuts.add(buildShortcut(activity, SHORTCUT_CAMERA_ID,
+                        LocketI18n.tr("Chụp nhanh", "Quick Camera"),
+                        LocketI18n.tr("Mở thẳng Camera Locket", "Open Locket Camera"),
+                        TAB_CAMERA_URI, iconResId));
+                shortcuts.add(buildShortcut(activity, SHORTCUT_HISTORY_ID,
+                        LocketI18n.tr("Lịch sử", "History"),
+                        LocketI18n.tr("Xem bảng tin Lịch sử", "Open History Feed"),
+                        TAB_HISTORY_URI, iconResId));
+                shortcuts.add(buildShortcut(activity, SHORTCUT_CHAT_ID,
+                        LocketI18n.tr("Tin nhắn", "Chat"),
+                        LocketI18n.tr("Mở hộp thư Locket", "Open Locket Chat"),
+                        TAB_CHAT_URI, iconResId));
             }
-            manager.addDynamicShortcuts(Collections.singletonList(builder.build()));
-            LocketPatchesLogger.debug("Entry", "Registered dynamic launcher shortcut: " + SHORTCUT_ID);
+            shortcuts.add(buildShortcut(activity, SHORTCUT_ID,
+                    "Locket X0R",
+                    LocketI18n.tr("Cài đặt Locket X0R", "Locket X0R Settings"),
+                    EXTRAS_URI, iconResId));
+            manager.setDynamicShortcuts(shortcuts);
+            LocketPatchesLogger.debug("Entry", "Registered " + shortcuts.size() + " dynamic launcher shortcuts");
         } catch (RuntimeException ex) {
             LocketPatchesLogger.debug("Entry", "Dynamic launcher shortcut skipped: " + ex.getMessage());
         }
+    }
+
+    private static ShortcutInfo buildShortcut(
+            Activity activity,
+            String id,
+            String shortLabel,
+            String longLabel,
+            String uri,
+            int iconResId
+    ) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+        intent.setPackage(activity.getPackageName());
+        ShortcutInfo.Builder builder = new ShortcutInfo.Builder(activity, id)
+                .setShortLabel(shortLabel)
+                .setLongLabel(longLabel)
+                .setIntent(intent);
+        if (iconResId != 0) {
+            builder.setIcon(Icon.createWithResource(activity, iconResId));
+        }
+        return builder.build();
     }
 }

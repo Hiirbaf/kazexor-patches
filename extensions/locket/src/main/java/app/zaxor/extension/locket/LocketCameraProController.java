@@ -48,6 +48,11 @@ public final class LocketCameraProController {
     private LocketCameraProController() {
     }
 
+    /** Returns the active VisionCamera 5 Nitro controller instance, or {@code null} when closed. */
+    public static Object getActiveController() {
+        return activeControllerRef.get();
+    }
+
     /** Returns {@code true} when the active camera lens is reported as FRONT (selfie). */
     public static boolean isFrontCameraActive() {
         return currentLensIsFront;
@@ -77,6 +82,7 @@ public final class LocketCameraProController {
                 applyExposureBiasToController(controller, evTenths / 10.0d);
             }
         }
+        LocketCameraHardwarePro.onControllerReady(controller);
         // Trigger viewfinder live-filter re-sync immediately in case Front/Back preset differs.
         LocketGridDrawable.refreshAll();
     }

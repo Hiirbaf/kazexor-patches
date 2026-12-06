@@ -47,6 +47,8 @@ internal const val LOCKET_FRIEND_MUTE_STORE_CLASS =
     "Lapp/zaxor/extension/locket/LocketFriendMuteStore;"
 internal const val LOCKET_RESULT_ACTIVITY_NAME =
     "app.zaxor.extension.locket.LocketResultActivity"
+internal const val LOCKET_QUICK_SNAP_TILE_SERVICE_NAME =
+    "app.zaxor.extension.locket.LocketQuickSnapTileService"
 internal const val LOCKET_MICROPHONE_CLASS =
     "Lapp/zaxor/extension/locket/LocketMicrophone;"
 internal const val LOCKET_UPLOAD_DEBUG_CLASS =
@@ -188,6 +190,16 @@ internal object PatchFeatureId {
     const val PRIVACY_EXIF_SCRUBBER = "privacy_exif_scrubber"
     const val ALWAYS_SHOW_ZOOM_BUTTON = "always_show_zoom_button"
     const val DISABLE_PLAY_STORE_UPDATES = "disable_play_store_updates"
+    const val INTERACTIVE_ZOOM_PICKER = "interactive_zoom_picker"
+    const val NIGHT_BOOST_OPTICAL_PRO = "night_boost_optical_pro"
+    const val VIRTUAL_HORIZON_HUD = "virtual_horizon_hud"
+    const val POLL_STREAK_ZODIAC_CAPTIONS = "poll_streak_zodiac_captions"
+    const val DUAL_CAMERA_PIP = "dual_camera_pip"
+    const val STORY_CARD_STUDIO = "story_card_studio"
+    const val QUICK_TILE_SHORTCUTS = "quick_tile_shortcuts"
+    const val CAPTION_TEMPLATES_STUDIO = "caption_templates_studio"
+    const val UNLOCK_GROUPS_ROLLCALL = "unlock_groups_rollcall"
+    const val GRANULAR_CAPTION_FILTERS = "granular_caption_filters"
 }
 
 /** Option IDs matching `LocketPatchOption.id` in the Java extension (verified 1:1 by `ExtensionSyncTest`). */
@@ -287,6 +299,32 @@ internal object PatchOptionId {
     const val CUSTOM_FONT_WEIGHT_BOLD = "custom_font_weight_bold"
     const val GOLD_ACCENT_COLOR = "gold_accent_color"
     const val SCRUB_EXIF_CAMERA_MODEL = "scrub_exif_camera_model"
+    const val ZOOM_PICKER_STOPS = "zoom_picker_stops"
+    const val ZOOM_PICKER_SMOOTH_ANIM = "zoom_picker_smooth_anim"
+    const val ZOOM_PICKER_QUICK_TOGGLE = "zoom_picker_quick_toggle"
+    const val OPTICAL_LOW_LIGHT_BOOST = "optical_low_light_boost"
+    const val OPTICAL_SMOOTH_AUTOFOCUS = "optical_smooth_autofocus"
+    const val OPTICAL_DISTORTION_CORRECTION = "optical_distortion_correction"
+    const val OPTICAL_TORCH_STRENGTH_PCT = "optical_torch_strength_pct"
+    const val HORIZON_LEVEL_VISIBLE = "horizon_level_visible"
+    const val HORIZON_LEVEL_HAPTIC = "horizon_level_haptic"
+    const val SENSOR_TELEMETRY_HUD = "sensor_telemetry_hud"
+    const val CAMERA_DEBUG_OVERLAY_HUD = "camera_debug_overlay_hud"
+    const val CAPTION_INCLUDE_POLL = "caption_include_poll"
+    const val CAPTION_INCLUDE_STREAK = "caption_include_streak"
+    const val CAPTION_INCLUDE_STAR_SIGN = "caption_include_star_sign"
+    const val DUAL_CAM_CORNER = "dual_cam_corner"
+    const val DUAL_CAM_BORDER_STYLE = "dual_cam_border_style"
+    const val DUAL_CAM_PIP_SCALE_PCT = "dual_cam_pip_scale_pct"
+    const val DUAL_CAM_SWAP_MAIN_PIP = "dual_cam_swap_main_pip"
+    const val STORY_CARD_THEME = "story_card_theme"
+    const val GROUPS_USER_LIMIT_CAP = "groups_user_limit_cap"
+    const val CAPTION_SHOW_MUSIC = "caption_show_music"
+    const val CAPTION_SHOW_WEATHER = "caption_show_weather"
+    const val CAPTION_SHOW_LOCATION = "caption_show_location"
+    const val CAPTION_SHOW_REVIEW = "caption_show_review"
+    const val CAPTION_SHOW_TIME = "caption_show_time"
+    const val CAPTION_SHOW_DECORATIVE = "caption_show_decorative"
 }
 
 internal val mainApplicationOnCreateFingerprint = Fingerprint(

@@ -673,6 +673,13 @@ public final class LocketPhotoProcessor {
         LocketExifMetadata.captureFromFile(outputPath);
         Bitmap result = applyActiveEffects(src, "camera", true, !skipColorMatrix);
         if (result != null && !result.isRecycled()) {
+            Bitmap dual = LocketDualCamEngine.interceptCameraSnapshot(result);
+            if (dual != null && dual != result) {
+                if (result != src) {
+                    result.recycle();
+                }
+                result = dual;
+            }
             String tag = buildDraftSummaryTag();
             LocketDraftsManager.archiveCaptureAsync(result, tag);
         }

@@ -1,11 +1,11 @@
 # Locket Widget (`com.locket.Locket`) — Engineering, Research & Verification Report
 
 - **Target Application:** Locket Widget (`com.locket.Locket`)
-- **Supported Versions:** `1.247.3` (`versionCode 636`, primary) and `1.247.1`
+- **Supported Versions:** `1.247.3` (`versionCode 636`, primary), `1.247.1`, and `version = null` (`isExperimental = true`)
 - **Architecture:** Non-root Morphe patch suite (DEX Smali + Hermes Bytecode `HBC v96` single-pass engine + Android Resources/Manifest + bilingual VI/EN Android extension)
-- **Final Scale:** **103 Morphe patches** (`99` enabled by default + `4` opt-in), **102 runtime features**, **95 structured options**, **27 Hermes JS bridge wire keys**, **13 interactive native Studios**
-- **Exact Verified APK Artifact:** `locket-1.247.3-wave9.apk`
-- **Exact Verified APK SHA-256:** `B8D37222530A04F1E6DBDD8F5B4081A90A063B8632E802039A3B8CDA1B695A0C`
+- **Final Scale:** **113 Morphe patches** (`109` enabled by default + `4` opt-in), **112 runtime features**, **121 structured options**, **29 Hermes JS bridge wire keys**, **17 interactive native Studios**
+- **Exact Verified APK Artifact:** `locket-1.247.3-wave10.apk`
+- **Exact Verified APK SHA-256:** `4B954CFDB7BB88B35F1A79186EA00BAB8E21AED35E8F60EEF9799C2CC9760550`
 - **Verification Date:** `2026-12-06`
 - **Test Device:** Xiaomi 12T Pro (`22081212G`, serial `49d8c506`, Android 15 / API 35, `arm64-v8a`)
 
@@ -26,7 +26,7 @@ Public repositories and community issues audited during feature discovery and cl
 
 ---
 
-## 2. Patch Expansion Summary (`57 -> 103` Patches, `+46` New Non-Root Patches)
+## 2. Patch Expansion Summary (`57 -> 113` Patches, `+56` New Non-Root Patches)
 
 ### Wave 5 — Camera Studio, Capture Reliability, Privacy & Utilities (`+19` Patches)
 1. `AlwaysOnTorchPatch` — Continuous viewfinder rear torch (`AlwaysOnTorchRewriter.kt`).
@@ -85,6 +85,18 @@ Public repositories and community issues audited during feature discovery and cl
 45. `AlwaysShowZoomButtonPatch` — Dynamically guards `Home`'s `minZoom < neutralZoom` check so devices without ultra-wide lenses always display the camera zoom pill (`Wave9HermesRewriter.kt`).
 46. `DisablePlayStoreUpdatesPatch` — Opt-in (`default = false`) Play Store overwrite shield setting manifest `android:versionCode="2147483647"` while spoofing in-app `PackageInfo.versionCode` / `getLongVersionCode()` back to stock (`LocketVersionSpoof.java`).
 
+### Wave 10 — Deep VisionCamera 5 Optical Pro, Hidden Native Unlocks & Creative Studios (`+10` Patches + 4 Interactive Studios -> `113` Total)
+47. `InteractiveZoomPickerPatch` — Floating horizontal 1-tap focal-length bar (`0.5× | 1× | 2× | 3× | 5×`) over the camera viewfinder driving VisionCamera 5's native `startZoomAnimation` / `setZoom` hardware controller + compact 8-icon viewfinder drawer scaling (`LocketCameraHardwarePro.java`, `LocketGridDrawable.java`).
+48. `NightBoostAndOpticalProPatch` — VisionCamera 5 Nitro `CameraControllerConfiguration` live optical controls (`enableLowLightBoost`, `enableSmoothAutoFocus`, `enableDistortionCorrection`), Android 13+ dimmable LED Torch (`10–100%`), live AE/AF Exposure+Focus Lock, and interactive **Hardware Pro & Quick Zoom Studio** (`LocketCameraHardwarePro.java`, `LocketCameraHardwareDialog.java`).
+49. `VirtualHorizonAndProHudPatch` — Zero-permission Leica/iOS Virtual Horizon Spirit Level with both upright horizontal tilt bar (`0°/90°` Gold lock) and overhead **Flat-Lay Bullseye Level** + haptic micro-tick, live DSLR sensor telemetry HUD strip (`f/1.6 • 5mm • 1× • AUTO` + ISO/shutter when reported), and optional Hermes trampoline unlocking Locket's hidden native `CameraDeviceDebugOverlay` (`LocketHorizonSensor.java`, `Wave10HermesRewriter.kt`).
+50. `PollStreakZodiacCaptionsPatch` — Unlocks Locket's hidden native `LocalCaptionType` cards (**Interactive 2-emoji Poll creator**, **Live Flame Streak pill**, and **Zodiac Star Sign** seasonal card) inside the camera caption overlay drawer via deduplicated `overlayItems()` dynamic JSON injection (`LocketCaptionPresets.java`, `HbcMutations.kt`).
+51. `DualCameraPipPatch` — Non-root BeReal-style 2-shot Front+Back Dual-Cam PiP camera pipeline (60 s TTL Stage-1 buffer hooked in `LocketPhotoProcessor`) + interactive **Dual-Camera PiP Studio** (4 corners, 4 borders `Gold Glow`/`White`/`Polaroid`/`Dark`, scale `22–40%`, swap Main↔PiP, 2-photo SAF picker, `1080×1080` `DCIM/Locket/` export) (`LocketDualCamEngine.java`, `LocketDualCamStudioDialog.java`).
+52. `StoryCardStudioPatch` — Watermark-free 9:16 (`1080×1920`) **Instagram & TikTok Story Card Studio** across 5 curated themes (`Frosted Glass`, `AMOLED Midnight`, `Polaroid Story`, `Leica Editorial`, `Neon Accent`) with editable caption/handle, SAF photo picker, and direct `DCIM/Locket/` save + Android Share Sheet (`LocketStoryCardRenderer.java`, `LocketStoryCardDialog.java`).
+53. `QuickSettingsTileAndShortcutsPatch` — 100% non-root Android Quick Settings `TileService` (`Locket Snap`, registered in `AndroidManifest.xml` with `BIND_QUICK_SETTINGS_TILE` & `@drawable/ic_locket_logomark`) + 4 dynamic `ShortcutManager` app-icon shortcuts (`Quick Camera`, `History`, `Chat`, `Locket X0R`) (`LocketQuickSnapTileService.java`, `LocketPatchesEntry.java`, `ManifestExtensions.kt`).
+54. `QuickCaptionTemplatesPatch` — Bilingual **Caption Templates & Snippets Studio** with 35 curated Vietnamese/English caption templates, aesthetic kaomojis, and unlimited custom saved snippets with 1-tap clipboard copy (`LocketCaptionTemplatesStore.java`, `LocketCaptionTemplatesDialog.java`).
+55. `UnlockGroupsAndRollcallPatch` — Dynamically guards 6 hidden/region-gated Remote Config getters (`groupsFeatureMode -> "enabled"`, `groupsUserLimit -> 10..100`, `androidRollcallEnabled`, `androidRollcallNotificationsV2Enabled`, `androidPrivacyChoicesSettingEnabled`, `androidUploadFailureNotificationEnabled`) (`Wave10HermesRewriter.kt`).
+56. `GranularCaptionFiltersPatch` — Granular per-category show/hide toggles for Music, Weather, Location, Star Review, Clock Time, and Decorative/Holiday caption cards in Locket's overlay drawer (`LocketCaptionPresets.java`, `LocketPatchesRuntime.java`).
+
 ---
 
 ## 3. Root-Cause Bug Fixes & Hardening
@@ -133,20 +145,22 @@ Public repositories and community issues audited during feature discovery and cl
 
 ## 4. Forensic Build & Static Verification Matrix
 
-All checks below ran directly against the final compiled Wave 9 bundle and final patched APK (`SHA-256: B8D37222530A04F1E6DBDD8F5B4081A90A063B8632E802039A3B8CDA1B695A0C`):
+All checks below ran directly against the final compiled Wave 10 bundle and final patched APK (`SHA-256: 4B954CFDB7BB88B35F1A79186EA00BAB8E21AED35E8F60EEF9799C2CC9760550`):
 
 | Verification Gate | Result | Exact Evidence |
 | :--- | :--- | :--- |
-| Gradle JVM Unit Tests (`:extensions:locket:testDebugUnitTest` & `:patches:test --tests "app.zaxor.patches.locket.*"`) | **VERIFIED PASS** | All tests passed (including `LocketWave9FeaturesTest`, `LocketWave8FeaturesTest`, `LocketWave7FeaturesTest`, `LocketWave6Test`, `LocketPhotoProcessorTest`, `LocketCaptionPresetsTest`, `LocketAutoSaveSentTest`, `ExtensionSyncTest` asserting 103/102/95 parity) |
+| Gradle JVM Unit Tests (`:extensions:locket:testDebugUnitTest` & `:patches:test --tests "app.zaxor.patches.locket.*"`) | **VERIFIED PASS** | All tests passed (including `LocketWave10EnginesTest`, `LocketWave10FeaturesTest`, `LocketWave9FeaturesTest`, `LocketWave8FeaturesTest`, `LocketWave7FeaturesTest`, `ExtensionSyncTest` asserting 113/112/121 parity) |
 | Android API Signature Check (`:patches:checkAndroidApi`) | **VERIFIED PASS** | Zero forbidden JDK APIs above min API 26 |
-| Morphe CLI `--validate` (DEFAULT-99) | **VERIFIED PASS** | Patched cleanly in `6.0s` (`99/103` default patches, `versionCode=636`) |
-| Morphe CLI `--validate` (ALL-103 incl. PlayStoreUpdates + HotPink GoldColor) | **VERIFIED PASS** | Patched cleanly in `6.9s` (`103/103` patches, `versionCode=2147483647`) |
-| `VerifyAllDexLinks` (DEFAULT-99) | **VERIFIED PASS** | `7` DEX files, `45,261` total classes, `701` `app.zaxor.*` Locket classes, `8,220` invokes, **`broken=0`** |
-| `VerifyAllDexLinks` (ALL-103) | **VERIFIED PASS** | `701` `app.zaxor.*` Locket classes, `8,273` invokes, **`broken=0`** |
-| Hermes Bytecode `HBC v96` Integrity (`VerifyHbcSha1`) | **VERIFIED PASS** | `magic=0x1f1903c103bc1fc6`, `version=96`, `fileLength=10753460`, `actualLen=10753460`, **`sha1Match=true`** |
-| APK Signature Verification (`apksigner verify`) | **VERIFIED PASS** | `Verifies`, `APK Signature Scheme v2: true` on both `DEFAULT-99` and `ALL-103` |
-| Bilingual `LocketI18n` Coverage Audit | **VERIFIED PASS** | `102/102` features + `95/95` options (`missingTitle=[]`, `missingSub=[]`) |
-| Static Non-Root Security Audit | **VERIFIED PASS** | `rootHits=0` across `patches/src/main/kotlin/app/zaxor/patches/locket` and `extensions/locket` |
+| Morphe CLI `--validate` (DEFAULT-109) | **VERIFIED PASS** | Patched cleanly in `5.5s` (`109/113` default patches, `versionCode=636`) |
+| Morphe CLI `--validate` (ALL-113) | **VERIFIED PASS** | Patched cleanly in `5.9s` (`113/113` patches, `versionCode=2147483647`) |
+| Morphe CLI `--exclusive --validate` (10/10 Wave 10 isolated patches) | **VERIFIED PASS** | All `10/10` new Wave 10 patches passed isolated validation individually |
+| `VerifyAllDexLinks` (DEFAULT-109) | **VERIFIED PASS** | `7` DEX files, `45,335` total classes, `774` `app.zaxor.*` Locket classes, `9,228` invokes, **`broken=0`** |
+| `VerifyAllDexLinks` (ALL-113) | **VERIFIED PASS** | `774` `app.zaxor.*` Locket classes, `9,281` invokes, **`broken=0`** |
+| Hermes Bytecode `HBC v96` Integrity (`VerifyHbcSha1`) | **VERIFIED PASS** | `magic=0x1f1903c103bc1fc6`, `version=96`, `fileLength=10755192`, `actualLen=10755192`, **`sha1Match=true`** |
+| Manifest QS TileService Check (`aapt2 dump xmltree`) | **VERIFIED PASS** | Confirmed `LocketQuickSnapTileService`, `BIND_QUICK_SETTINGS_TILE`, `QS_TILE`, `@drawable/ic_locket_logomark` |
+| APK Signature Verification (`apksigner verify`) | **VERIFIED PASS** | `Verifies`, `APK Signature Scheme v2: true` on both `DEFAULT-109` and `ALL-113` |
+| Bilingual `LocketI18n` Coverage Audit | **VERIFIED PASS** | `112/112` features + `121/121` options (`missingTitle=[]`, `missingSub=[]`) |
+| Static Non-Root Security Audit | **VERIFIED PASS** | `rootHits=0` across `239` production files (`patches/src/main/kotlin/app/zaxor/patches/locket` and `extensions/locket`) |
 | FIFO Coordinator Unit Tests (`test_locket_device_coordinator.py`) | **VERIFIED PASS** | `4/4` tests OK (`0.111s`) |
 
 ---
@@ -201,9 +215,13 @@ Executed under coordinated exclusive FIFO lock (`job-1632ddfcb462`) synchronized
 | 32 | Wave 8+9 Live E2E: Interactive Doodle & Privacy Mosaic Blur Studio + Real `1080×1080` Export | **VERIFIED PASS** | `[I/PhotoEditor] Exported edited photo -> DCIM/Locket/Locket_Edited_20261206_195630.jpg (1080x1080)` (`52,689 B`), visual QA PASS confirming both golden stroke and pixelated mosaic redaction box (`w9_studio_photo_editor.png`, `w9_exported_doodle_mosaic.jpg`) |
 | 33 | Wave 8+9 Live E2E: Memories Calendar Heatmap (`492 ảnh`), Offline Favorites ★ Pin & Local Streak Guard Notification | **VERIFIED PASS** | `[I/Favorites] Pinned eRzKE6I3qw8li55XhWvX`, `[I/StreakGuard] Posted local streak reminder (test=true, streak=4)`, visual QA PASS (`w9_studio_memories_calendar.png`, `w9_studio_memories_favorites.png`, `w9_studio_memories_streak.png`) |
 | 34 | Wave 9 Live E2E: 8-Color Accent Studio (`#FF2D65`), Live Hot Pink VIP Widget Glow & Global React Native Monospace Font Restart | **VERIFIED PASS** | `[I/AccentColor] Applied live accent color=#FF2D65`, `[I/CustomFont] Saved font preset=monospace`, `RNFBConfigModule` published `keep_deleted_moments=true`, `show_email_login=true`, `always_show_zoom_button=true`; visual QA PASS across `w9_studio_accent_color.png`, `w9_studio_vip_widget.png` (live Hot Pink glow border), `w9_studio_font.png`, and `w9_global_monospace_font_live.png` (live React Native UI rendered in Monospace after cold restart, `0` crashes) |
+| 35 | Wave 10 Live E2E (`4B954CFD...`): Flat-Lay Bullseye Horizon Level, Live Telemetry HUD Strip (`f/1.6 • 5mm • 1× • AUTO`), Compact 8-Icon Drawer & Floating Quick Zoom Picker Bar (`0.5×`–`5×`) | **VERIFIED PASS** | Gold locked Flat-Lay Bullseye crosshair + crisp telemetry strip (`w10_camera_horizon_telemetry_hud.png`), clean 8-icon compact drawer (`w10_camera_drawer_expanded.png`), floating 5-stop Quick Zoom Bar + `Zoom 2×` HUD (`w10_camera_zoom_picker_bar.png`, `w10_camera_zoom_2x_live.png`), `Applied CameraControllerConfiguration (smoothAF=true, distortion=true)` |
+| 36 | Wave 10 Live E2E: Unlocked Native **Poll**, **Live Streak (`485`)**, and **Zodiac (`Sagittarius Season`)** Caption Cards + `RNFBConfigModule` (`80` keys) | **VERIFIED PASS** | Live `"Chú thích"` drawer capture (`w10_caption_drawer_scrolled.png`) confirmed native purple `Poll`, gold flame `485` Streak, magenta starry `Sagittarius Season`, plus Music/Weather/Location/Time/Review/Decorative/12 Trend VN/8 Ideas; runtime log verified `unlock_groups_rollcall=true`, `groups_user_limit_cap=30` |
+| 37 | Wave 10 Live E2E: All 4 New Interactive Studios (`HardwarePro`, `DualCam`, `StoryCard`, `CaptionTemplates`) + Real `1080×1080` & `1080×1920` DCIM Exports + QS Tile & 4 Dynamic Shortcuts | **VERIFIED PASS** | `PackageManager` confirmed `LocketQuickSnapTileService` + `BIND_QUICK_SETTINGS_TILE`; `dumpsys shortcut` confirmed all 4 dynamic shortcuts (`locket_quick_camera`, `locket_quick_history`, `locket_quick_chat`, `locket_patches_settings`); exported real `1080×1080` Dual-Cam JPEG (`59,668 B`, Gold Glow PiP) & `1080×1920` Leica Editorial Story Card (`81,110 B`); saved custom snippet `Wave10KazeXorApex`; `0` crashes, original prefs & icon cleanly restored |
 
 ### Honest Runtime Limitations & External-Trigger Disclosure
 To preserve 100% factual accuracy, the following paths were verified via **unit tests + static DEX/HBC bytecode link validation + RNFBConfig runtime publication**, not via live remote server/hardware injection during automated testing:
+- **Wave 10 hardware & server-side notes:** On Xiaomi 12T Pro under CameraX Auto-AE, VisionCamera 5's `getIso()`/`getExposureDuration()` report `0.0` (so the HUD shows live `f/1.6 • 5mm • 1× • AUTO` unless manual/override ISO & shutter are reported), and tapping the floating Quick Zoom Bar drives Nitro's hardware controller directly while Locket's React Native top-right `1×` text pill remains independent until cycled. `UnlockGroupsAndRollcallPatch` unlocks client-side `groups_feature_mode="enabled"`, `groups_user_limit=30`, and Rollcall/Privacy Choices flags (`RNFBConfigModule` confirmed live), while server-side account limits remain controlled by Locket's backend. Dual-Cam & Story Card automated exports used synthetic studio preview bitmaps rather than live gallery picks; live 2-shot camera interception is hooked in `LocketPhotoProcessor` (`broken=0`, unit-tested).
 - **Live server-triggered delete-moment / login-screen / Play Integrity 401 / JPEG upload paths (`KeepDeletedMomentsPatch`, `ShowEmailLoginPatch`, `UsernameLookupBypassPatch`, `PrivacyExifScrubberPatch`, `DisablePlayStoreUpdatesPatch`):** All DEX/HBC hooks verified with `0` broken DEX links, valid HBC v96 SHA-1, unit tests (`LocketWave9FeaturesTest`), `aapt2` `versionCode=2147483647` on `ALL-103`, and live `RNFBConfigModule` flag publication on Xiaomi 12T Pro without sending test moments to friends or logging out the user's real session.
 - **Live inbound FCM push notification delivery (`NotificationPrivacyShieldPatch` / `FriendNotificationMutePatch`):** All 3 hook sites (`NotificationManager.notify`, `NotificationManagerCompat.notify`, and FCM display helper) verified with `0` broken DEX links and unit-tested (`LocketWave6Test`), but an unsolicited real-time server push from another user account was not triggered during the automated harness.
 - **Physical camera Send/Upload to real friends:** Live front/rear photo capture, Leica TOP frame, Pro-Mist bloom, compact Retro Date Stamp, Media3 GPU video transcoding (`uRgbMatrix` + `OverlayEffect` + No-Crop), and live Video Review `TextureView` playback were all **verified directly on physical Xiaomi 12T Pro hardware** (Rounds 3–6), stopping strictly at the Review screen and tapping Cancel (`X`) so zero test moments were ever transmitted to the user's real friends feed.
