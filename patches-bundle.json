@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T13:04:08",
-  "description": "## [1.17.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.16.0...v1.17.0) (2026-12-06)\n\n### ✨ New Features\n\n* **locket:** add 15 Wave 8+9 patches (103 total) — 3D LUT, EXIF/Signature, Drafts, Doodle/Blur, Calendar/Favorites, VIP Widget, Gestures & Morphe community suite ([4dffbd4](https://github.com/k4z3x0r/kazexor-patches/commit/4dffbd4a3a14d0fa0e8e0791b0f0d1f3a3764e0d))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.17.0/patches-1.17.0.mpp",
+  "created_at": "2026-12-06T13:20:15",
+  "description": "## [1.18.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.17.0...v1.18.0) (2026-12-06)\n\n### ✨ New Features\n\n* **messenger:** add Quicksnap & View Once suite (51 patches), 100% VI/EN localization & non-root verified builds ([76c6da3](https://github.com/k4z3x0r/kazexor-patches/commit/76c6da3a81b9c56d7f0ed41ccdf3981fa4f08ed8))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.18.0/patches-1.18.0.mpp",
   "signature_download_url": "",
-  "version": "1.17.0"
+  "version": "1.18.0"
 }
