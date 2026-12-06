@@ -42,6 +42,16 @@ public class SettingsResetTest {
         all.put(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON, Boolean.TRUE);
         all.put(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, Boolean.TRUE);
         all.put(ZaxorPrefs.BOOST_CALL_VOLUME, Boolean.TRUE);
+        all.put(ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED, Boolean.TRUE);
+        all.put(ZaxorPrefs.CHAT_TEXT_COLOR_OUT, 0xFFE53935);
+        all.put(ZaxorPrefs.CHAT_TEXT_COLOR_IN, 0xFF00C853);
+        all.put(ZaxorPrefs.CHAT_TEXT_COLOR_LINK, 0xFF2962FF);
+        all.put(ZaxorPrefs.HIGH_QUALITY_VOICE, Boolean.TRUE);
+        all.put(ZaxorPrefs.DISABLE_BUILT_IN_DOH, Boolean.TRUE);
+        all.put(ZaxorPrefs.UNLOCK_CHAT_LABELS, Boolean.TRUE);
+        all.put(ZaxorPrefs.ENABLE_GROUP_NICKNAMES, Boolean.TRUE);
+        all.put(ZaxorPrefs.RESTORE_PROFILE_MUSIC, Boolean.TRUE);
+        all.put(ZaxorPrefs.APP_FONT_SCALE_PERCENT, 121);
         all.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 30);
         all.put(ZaxorPrefs.SETTINGS_LABEL, "Custom");
 
@@ -62,7 +72,7 @@ public class SettingsResetTest {
         all.put("zvault_token", "secret");
 
         List<String> toRemove = SettingsReset.keysToReset(all);
-        assertEquals(27, toRemove.size());
+        assertEquals(37, toRemove.size());
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TYPING));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_VOICE_RECORDING));
         assertTrue(toRemove.contains(ZaxorPrefs.MESSAGE_SHIELD));
@@ -88,6 +98,16 @@ public class SettingsResetTest {
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON));
         assertTrue(toRemove.contains(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT));
         assertTrue(toRemove.contains(ZaxorPrefs.BOOST_CALL_VOLUME));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_TEXT_COLOR_OUT));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_TEXT_COLOR_IN));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_TEXT_COLOR_LINK));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIGH_QUALITY_VOICE));
+        assertTrue(toRemove.contains(ZaxorPrefs.DISABLE_BUILT_IN_DOH));
+        assertTrue(toRemove.contains(ZaxorPrefs.UNLOCK_CHAT_LABELS));
+        assertTrue(toRemove.contains(ZaxorPrefs.ENABLE_GROUP_NICKNAMES));
+        assertTrue(toRemove.contains(ZaxorPrefs.RESTORE_PROFILE_MUSIC));
+        assertTrue(toRemove.contains(ZaxorPrefs.APP_FONT_SCALE_PERCENT));
         assertTrue(toRemove.contains(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertTrue(toRemove.contains(ZaxorPrefs.SETTINGS_LABEL));
 

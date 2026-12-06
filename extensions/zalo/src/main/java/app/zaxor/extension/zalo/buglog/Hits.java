@@ -337,4 +337,32 @@ public final class Hits {
     public static void boostCallVolume() {
         ZaxorLog.hit(Patch.BOOST_CALL_VOLUME);
     }
+
+    public static void customChatTextColor() {
+        ZaxorLog.hit(Patch.CUSTOM_CHAT_TEXT_COLOR);
+    }
+
+    public static void highQualityVoiceMessages() {
+        ZaxorLog.hit(Patch.HIGH_QUALITY_VOICE_MESSAGES);
+    }
+
+    public static void disableBuiltInDoh() {
+        ZaxorLog.hit(Patch.DISABLE_BUILT_IN_DOH);
+    }
+
+    public static void unlockChatLabels() {
+        ZaxorLog.hit(Patch.UNLOCK_CHAT_LABELS);
+    }
+
+    public static void enableGroupNicknames() {
+        ZaxorLog.hit(Patch.ENABLE_GROUP_NICKNAMES);
+    }
+
+    public static void restoreProfileMusic() {
+        ZaxorLog.hit(Patch.RESTORE_PROFILE_MUSIC);
+    }
+
+    public static void customAppFontScale() {
+        ZaxorLog.hit(Patch.CUSTOM_APP_FONT_SCALE);
+    }
 }

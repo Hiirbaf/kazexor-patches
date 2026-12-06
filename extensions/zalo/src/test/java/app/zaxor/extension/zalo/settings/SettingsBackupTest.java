@@ -36,6 +36,16 @@ public class SettingsBackupTest {
         input.put(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON, Boolean.TRUE);
         input.put(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, Boolean.TRUE);
         input.put(ZaxorPrefs.BOOST_CALL_VOLUME, Boolean.TRUE);
+        input.put(ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED, Boolean.TRUE);
+        input.put(ZaxorPrefs.CHAT_TEXT_COLOR_OUT, 0xFF00B0FF);
+        input.put(ZaxorPrefs.CHAT_TEXT_COLOR_IN, 0xFFFFD600);
+        input.put(ZaxorPrefs.CHAT_TEXT_COLOR_LINK, 0xFF00C853);
+        input.put(ZaxorPrefs.HIGH_QUALITY_VOICE, Boolean.TRUE);
+        input.put(ZaxorPrefs.DISABLE_BUILT_IN_DOH, Boolean.TRUE);
+        input.put(ZaxorPrefs.UNLOCK_CHAT_LABELS, Boolean.TRUE);
+        input.put(ZaxorPrefs.ENABLE_GROUP_NICKNAMES, Boolean.TRUE);
+        input.put(ZaxorPrefs.RESTORE_PROFILE_MUSIC, Boolean.TRUE);
+        input.put(ZaxorPrefs.APP_FONT_SCALE_PERCENT, 121);
         input.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 15);
         input.put(ZaxorPrefs.MESSAGE_INPUT_LINES, 8);
         input.put(ZaxorPrefs.BACKUP_INTERVAL_HOURS, 6);
@@ -78,7 +88,7 @@ public class SettingsBackupTest {
         SettingsBackup.ParseResult parsed = SettingsBackup.parseBackupJson(json);
         assertTrue(parsed.isOk());
         assertEquals(0, parsed.skippedCount);
-        assertEquals(27, parsed.entries.size());
+        assertEquals(37, parsed.entries.size());
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.KEEP_RECALLED_MESSAGES));
         assertEquals(Boolean.FALSE, parsed.entries.get(ZaxorPrefs.HIDE_READ_RECEIPTS));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_VOICE_RECORDING));
@@ -100,6 +110,16 @@ public class SettingsBackupTest {
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.BOOST_CALL_VOLUME));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED));
+        assertEquals(0xFF00B0FF, parsed.entries.get(ZaxorPrefs.CHAT_TEXT_COLOR_OUT));
+        assertEquals(0xFFFFD600, parsed.entries.get(ZaxorPrefs.CHAT_TEXT_COLOR_IN));
+        assertEquals(0xFF00C853, parsed.entries.get(ZaxorPrefs.CHAT_TEXT_COLOR_LINK));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIGH_QUALITY_VOICE));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.DISABLE_BUILT_IN_DOH));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.UNLOCK_CHAT_LABELS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.ENABLE_GROUP_NICKNAMES));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.RESTORE_PROFILE_MUSIC));
+        assertEquals(121, parsed.entries.get(ZaxorPrefs.APP_FONT_SCALE_PERCENT));
         assertEquals(15, parsed.entries.get(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertEquals(8, parsed.entries.get(ZaxorPrefs.MESSAGE_INPUT_LINES));
         assertEquals(6, parsed.entries.get(ZaxorPrefs.BACKUP_INTERVAL_HOURS));
@@ -120,6 +140,8 @@ public class SettingsBackupTest {
             + "  \"call_recording_video_quality\":{\"t\":\"i\",\"v\":9},"
             + "  \"avatar_comet_color\":{\"t\":\"i\",\"v\":50},"
             + "  \"notif_cooldown_sec\":{\"t\":\"i\",\"v\":45},"
+            + "  \"app_font_scale_percent\":{\"t\":\"i\",\"v\":999},"
+            + "  \"chat_text_color_out\":{\"t\":\"i\",\"v\":16711680},"
             + "  \"recalled_ids_injected\":{\"t\":\"s\",\"v\":\"nope\"},"
             + "  \"oa_flag_f2_migrated:999\":{\"t\":\"b\",\"v\":true},"
             + "  \"hide_text_typing\":{\"t\":\"s\",\"v\":\"true\"},"
@@ -136,6 +158,8 @@ public class SettingsBackupTest {
         assertEquals(2, parsed.entries.get(ZaxorPrefs.CALL_RECORDING_VIDEO_QUALITY));
         assertEquals(6, parsed.entries.get(ZaxorPrefs.AVATAR_COMET_COLOR));
         assertEquals(0, parsed.entries.get(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
+        assertEquals(0, parsed.entries.get(ZaxorPrefs.APP_FONT_SCALE_PERCENT));
+        assertEquals(0xFFFF0000, parsed.entries.get(ZaxorPrefs.CHAT_TEXT_COLOR_OUT));
         assertFalse(parsed.entries.containsKey("recalled_ids_injected"));
         assertFalse(parsed.entries.containsKey(ZaxorPrefs.HIDE_TYPING));
         assertFalse(parsed.entries.containsKey("custom_notification_sound"));

@@ -235,6 +235,26 @@ public final class ZaxorPrefs {
     public static final String EXPAND_MULTI_SELECT_LIMIT = "expand_multi_select_limit";
     /** Unlock Zalo's native in-call volume boost toggle in VoIP calls (opt-in); default off. */
     public static final String BOOST_CALL_VOLUME = "boost_call_volume";
+    /** Enable live custom text colors for chat message bubbles & links (opt-in); default off. */
+    public static final String CHAT_TEXT_COLOR_ENABLED = "chat_text_color_enabled";
+    /** Custom outgoing message bubble text color (opaque ARGB, 0 = Zalo default). */
+    public static final String CHAT_TEXT_COLOR_OUT = "chat_text_color_out";
+    /** Custom incoming message bubble text color (opaque ARGB, 0 = Zalo default). */
+    public static final String CHAT_TEXT_COLOR_IN = "chat_text_color_in";
+    /** Custom link text color inside chat bubbles (opaque ARGB, 0 = Zalo default). */
+    public static final String CHAT_TEXT_COLOR_LINK = "chat_text_color_link";
+    /** Record AAC voice messages at 44.1 kHz / 128 kbps instead of 16 kHz / 64 kbps (opt-in); default off. */
+    public static final String HIGH_QUALITY_VOICE = "high_quality_voice";
+    /** Skip Zalo's built-in DoH URL setup so system/AdGuard/NextDNS DNS applies (opt-in); default off. */
+    public static final String DISABLE_BUILT_IN_DOH = "disable_built_in_doh";
+    /** Unlock Comm4Work conversation labels & tag manager in Messages (opt-in); default off. */
+    public static final String UNLOCK_CHAT_LABELS = "unlock_chat_labels";
+    /** Unlock setting & displaying custom member nicknames inside group chats (opt-in); default off. */
+    public static final String ENABLE_GROUP_NICKNAMES = "enable_group_nicknames";
+    /** Restore MP3 profile background music flags instead of forcing zStyle RBT (opt-in); default off. */
+    public static final String RESTORE_PROFILE_MUSIC = "restore_profile_music";
+    /** Custom app-wide font scale percentage: 0 = Zalo default, or 80/90/100/110/120/130/145. */
+    public static final String APP_FONT_SCALE_PERCENT = "app_font_scale_percent";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

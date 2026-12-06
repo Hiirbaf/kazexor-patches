@@ -193,7 +193,13 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB,
             ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON,
             ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT,
-            ZaxorPrefs.BOOST_CALL_VOLUME
+            ZaxorPrefs.BOOST_CALL_VOLUME,
+            ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED,
+            ZaxorPrefs.HIGH_QUALITY_VOICE,
+            ZaxorPrefs.DISABLE_BUILT_IN_DOH,
+            ZaxorPrefs.UNLOCK_CHAT_LABELS,
+            ZaxorPrefs.ENABLE_GROUP_NICKNAMES,
+            ZaxorPrefs.RESTORE_PROFILE_MUSIC
         };
         for (String key : boolKeys) map.put(key, "b");
 
@@ -211,7 +217,11 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.ACCENT_HEADER_END,
             ZaxorPrefs.BACKUP_INTERVAL_HOURS,
             ZaxorPrefs.AVATAR_COMET_COLOR,
-            ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC
+            ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC,
+            ZaxorPrefs.CHAT_TEXT_COLOR_OUT,
+            ZaxorPrefs.CHAT_TEXT_COLOR_IN,
+            ZaxorPrefs.CHAT_TEXT_COLOR_LINK,
+            ZaxorPrefs.APP_FONT_SCALE_PERCENT
         };
         for (String key : intKeys) map.put(key, "i");
 
@@ -390,6 +400,15 @@ public final class SettingsBackup extends Fragment {
         }
         if (ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC.equals(key)) {
             return (value == 5 || value == 15 || value == 30 || value == 60) ? value : 0;
+        }
+        if (ZaxorPrefs.APP_FONT_SCALE_PERCENT.equals(key)) {
+            return (value == 89 || value == 100 || value == 110 || value == 121
+                || value == 133 || value == 146 || value == 160) ? value : 0;
+        }
+        if (ZaxorPrefs.CHAT_TEXT_COLOR_OUT.equals(key)
+                || ZaxorPrefs.CHAT_TEXT_COLOR_IN.equals(key)
+                || ZaxorPrefs.CHAT_TEXT_COLOR_LINK.equals(key)) {
+            return value == 0 ? 0 : (value | 0xFF000000);
         }
         return value;
     }

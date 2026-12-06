@@ -444,6 +444,123 @@ public final class ZaxorExtras {
         return unlocked ? 1 : original;
     }
 
+    /** Record AAC voice notes at studio 44.1 kHz / 128 kbps; opt-in default off. */
+    public static boolean isHighQualityVoiceEnabled() {
+        Context context = ZaloEnv.appContext(Patch.HIGH_QUALITY_VOICE_MESSAGES);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIGH_QUALITY_VOICE, false);
+    }
+
+    public static int overrideVoiceBitRate(int original) {
+        return overrideVoiceBitRate(original, isHighQualityVoiceEnabled());
+    }
+
+    /** Pure helper for unit tests: raises bitrate to 128 kbps without lowering higher server values. */
+    public static int overrideVoiceBitRate(int original, boolean enabled) {
+        return enabled ? Math.max(original, 128_000) : original;
+    }
+
+    public static int overrideVoiceSampleRate(int original) {
+        return overrideVoiceSampleRate(original, isHighQualityVoiceEnabled());
+    }
+
+    /** Pure helper for unit tests: raises sample rate to 44.1 kHz without lowering higher server values. */
+    public static int overrideVoiceSampleRate(int original, boolean enabled) {
+        return enabled ? Math.max(original, 44_100) : original;
+    }
+
+    /** Skip Zalo's built-in DoH setup so Android Private DNS / AdGuard / NextDNS applies; opt-in default off. */
+    public static boolean isBuiltInDohDisabled() {
+        Context context = ZaloEnv.appContext(Patch.DISABLE_BUILT_IN_DOH);
+        if (context == null) return false;
+        boolean disabled = ZaxorPrefs.bool(context, ZaxorPrefs.DISABLE_BUILT_IN_DOH, false);
+        RestartPrompt.track(ZaxorPrefs.DISABLE_BUILT_IN_DOH, disabled);
+        return disabled;
+    }
+
+    /** Unlock Comm4Work conversation labels and tag manager; opt-in default off. */
+    public static boolean isChatLabelsUnlocked() {
+        Context context = ZaloEnv.appContext(Patch.UNLOCK_CHAT_LABELS);
+        if (context == null) return false;
+        Hits.unlockChatLabels();
+        boolean unlocked = ZaxorPrefs.bool(context, ZaxorPrefs.UNLOCK_CHAT_LABELS, false);
+        RestartPrompt.track(ZaxorPrefs.UNLOCK_CHAT_LABELS, unlocked);
+        return unlocked;
+    }
+
+    public static int unlockChatLabelFilterMode(int original) {
+        return unlockChatLabelFilterMode(original, isChatLabelsUnlocked());
+    }
+
+    /** Pure helper for unit tests: returns full filter mode (2) when unlocked. */
+    public static int unlockChatLabelFilterMode(int original, boolean unlocked) {
+        return unlocked ? 2 : original;
+    }
+
+    public static int unlockChatLabelFlag(int original) {
+        return unlockChatLabelFlag(original, isChatLabelsUnlocked());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int unlockChatLabelFlag(int original, boolean unlocked) {
+        return unlocked ? 1 : original;
+    }
+
+    /** Unlock setting & displaying custom nicknames inside group chats; opt-in default off. */
+    public static boolean isGroupNicknamesEnabled() {
+        Context context = ZaloEnv.appContext(Patch.ENABLE_GROUP_NICKNAMES);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.ENABLE_GROUP_NICKNAMES, false);
+    }
+
+    /** Restore MP3 profile background music flags instead of forcing zStyle RBT; opt-in default off. */
+    public static boolean isProfileMusicRestored() {
+        Context context = ZaloEnv.appContext(Patch.RESTORE_PROFILE_MUSIC);
+        if (context == null) return false;
+        Hits.restoreProfileMusic();
+        return ZaxorPrefs.bool(context, ZaxorPrefs.RESTORE_PROFILE_MUSIC, false);
+    }
+
+    public static boolean restoreProfileMusicEnable(boolean original) {
+        return restoreProfileMusicEnable(original, isProfileMusicRestored());
+    }
+
+    /** Pure helper for unit tests. */
+    public static boolean restoreProfileMusicEnable(boolean original, boolean restored) {
+        return restored || original;
+    }
+
+    public static boolean restoreProfileMusicForceRbt(boolean original) {
+        return restoreProfileMusicForceRbt(original, isProfileMusicRestored());
+    }
+
+    /** Pure helper for unit tests. */
+    public static boolean restoreProfileMusicForceRbt(boolean original, boolean restored) {
+        return !restored && original;
+    }
+
+    /** Normalizes app font scale percent to Zalo's 7 discrete scale stops (0 = default, else 89..160). */
+    public static int normalizeAppFontScalePercent(int percent) {
+        if (percent == 89 || percent == 100 || percent == 110 || percent == 121
+                || percent == 133 || percent == 146 || percent == 160) {
+            return percent;
+        }
+        return 0;
+    }
+
+    /** Pure helper converting a normalized scale preset percent into a float multiplier (or 0f for stock). */
+    public static float customAppFontScaleForPercent(int percent) {
+        int clean = normalizeAppFontScalePercent(percent);
+        return clean == 0 ? 0f : (clean / 100f);
+    }
+
+    /** Returns the custom font scale multiplier (0.89f..1.60f) or 0f to fall through to Zalo's stock ratio. */
+    public static float customAppFontScaleOrZero() {
+        Context context = ZaloEnv.appContext(Patch.CUSTOM_APP_FONT_SCALE);
+        if (context == null) return 0f;
+        int pct = normalizeAppFontScalePercent(ZaxorPrefs.integer(context, ZaxorPrefs.APP_FONT_SCALE_PERCENT, 0));
+        RestartPrompt.track(ZaxorPrefs.APP_FONT_SCALE_PERCENT, pct);
+        return customAppFontScaleForPercent(pct);
+    }
+
     /**
      * Overrides Zalo's automatic Drive backup interval (in ms) when the user picked 1, 3, 6, or 12 hours
      * in Zaxor Settings; 0 (default) keeps Zalo's original server interval unchanged.

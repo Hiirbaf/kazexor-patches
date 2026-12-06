@@ -180,4 +180,57 @@ public class ZaxorExtrasTest {
         assertEquals(9, ZaxorExtras.expandMaxPhotoChatSend(9));
         assertEquals(0, ZaxorExtras.boostCallVolumeFlag(0));
     }
+
+    @Test
+    public void batch5OptInTogglesDefaultToOffAndTransformCleanly() {
+        assertFalse(ZaxorExtras.isHighQualityVoiceEnabled());
+        assertFalse(ZaxorExtras.isBuiltInDohDisabled());
+        assertFalse(ZaxorExtras.isChatLabelsUnlocked());
+        assertFalse(ZaxorExtras.isGroupNicknamesEnabled());
+        assertFalse(ZaxorExtras.isProfileMusicRestored());
+
+        // High-quality voice messages
+        assertEquals(24_000, ZaxorExtras.overrideVoiceBitRate(24_000, false));
+        assertEquals(128_000, ZaxorExtras.overrideVoiceBitRate(24_000, true));
+        assertEquals(192_000, ZaxorExtras.overrideVoiceBitRate(192_000, true));
+        assertEquals(16_000, ZaxorExtras.overrideVoiceSampleRate(16_000, false));
+        assertEquals(44_100, ZaxorExtras.overrideVoiceSampleRate(16_000, true));
+        assertEquals(48_000, ZaxorExtras.overrideVoiceSampleRate(48_000, true));
+
+        // Unlock chat labels
+        assertEquals(0, ZaxorExtras.unlockChatLabelFilterMode(0, false));
+        assertEquals(2, ZaxorExtras.unlockChatLabelFilterMode(0, true));
+        assertEquals(0, ZaxorExtras.unlockChatLabelFlag(0, false));
+        assertEquals(1, ZaxorExtras.unlockChatLabelFlag(0, true));
+
+        // Restore profile music
+        assertFalse(ZaxorExtras.restoreProfileMusicEnable(false, false));
+        assertTrue(ZaxorExtras.restoreProfileMusicEnable(false, true));
+        assertTrue(ZaxorExtras.restoreProfileMusicEnable(true, false));
+        assertTrue(ZaxorExtras.restoreProfileMusicForceRbt(true, false));
+        assertFalse(ZaxorExtras.restoreProfileMusicForceRbt(true, true));
+        assertFalse(ZaxorExtras.restoreProfileMusicForceRbt(false, true));
+
+        // Custom app font scale (Zalo's 7 discrete scale stops: 89..160)
+        assertEquals(0, ZaxorExtras.normalizeAppFontScalePercent(0));
+        assertEquals(0, ZaxorExtras.normalizeAppFontScalePercent(80));
+        assertEquals(0, ZaxorExtras.normalizeAppFontScalePercent(200));
+        assertEquals(89, ZaxorExtras.normalizeAppFontScalePercent(89));
+        assertEquals(121, ZaxorExtras.normalizeAppFontScalePercent(121));
+        assertEquals(160, ZaxorExtras.normalizeAppFontScalePercent(160));
+        assertEquals(0f, ZaxorExtras.customAppFontScaleForPercent(0), 0.0001f);
+        assertEquals(0.89f, ZaxorExtras.customAppFontScaleForPercent(89), 0.0001f);
+        assertEquals(1.21f, ZaxorExtras.customAppFontScaleForPercent(121), 0.0001f);
+        assertEquals(1.60f, ZaxorExtras.customAppFontScaleForPercent(160), 0.0001f);
+        assertEquals(0f, ZaxorExtras.customAppFontScaleForPercent(999), 0.0001f);
+
+        // Pass-through helpers without Android context keep stock defaults
+        assertEquals(64_000, ZaxorExtras.overrideVoiceBitRate(64_000));
+        assertEquals(16_000, ZaxorExtras.overrideVoiceSampleRate(16_000));
+        assertEquals(0, ZaxorExtras.unlockChatLabelFilterMode(0));
+        assertEquals(0, ZaxorExtras.unlockChatLabelFlag(0));
+        assertFalse(ZaxorExtras.restoreProfileMusicEnable(false));
+        assertTrue(ZaxorExtras.restoreProfileMusicForceRbt(true));
+        assertEquals(0f, ZaxorExtras.customAppFontScaleOrZero(), 0.0001f);
+    }
 }

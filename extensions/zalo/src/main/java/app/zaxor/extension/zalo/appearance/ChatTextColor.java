@@ -1,0 +1,346 @@
+package app.zaxor.extension.zalo.appearance;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.text.Layout;
+import android.text.TextPaint;
+import android.view.View;
+
+import java.lang.reflect.Field;
+import java.util.Locale;
+
+import app.zaxor.extension.zalo.buglog.Patch;
+import app.zaxor.extension.zalo.buglog.ZaxorLog;
+import app.zaxor.extension.zalo.settings.ZaxorPrefs;
+
+/**
+ * Live per-side custom text color renderer for Zalo chat message bubbles and media captions.
+ * Replaces {@code Layout.draw(Canvas)} inside {@code ChatRowHasCaption.U(Canvas)} while preserving
+ * recalled/dimmed text styling and explicit Rich Text {@code ForegroundColorSpan} colors.
+ */
+public final class ChatTextColor {
+    private ChatTextColor() { }
+
+    private static final String TAG = "ChatTextColor";
+
+    /** Curated 12-color palette readable across both Light and Dark/AMOLED themes. */
+    public static final int[] PRESET_COLORS = {
+        0xFFE53935, // Ruby Red
+        0xFFFF6D00, // Blaze Orange
+        0xFFFFD600, // Bright Gold
+        0xFF00C853, // Emerald Green
+        0xFF00BFA5, // Mint Teal
+        0xFF00B0FF, // Sky Cyan
+        0xFF2962FF, // Royal Blue
+        0xFF7C4DFF, // Electric Violet
+        0xFFEC407A, // Sakura Pink
+        0xFFFFFFFF, // Pure White
+        0xFFD6E4FF, // Ice White
+        0xFF111827, // Ink Black
+    };
+
+    private static volatile boolean fieldsResolved;
+    private static Field msgField;
+    private static Field senderField;
+    private static Field currentUidField;
+    private static Field dimmedField;
+
+    private static volatile boolean prefsRegistered;
+    private static volatile boolean cachedEnabled;
+    private static volatile int cachedOutColor;
+    private static volatile int cachedInColor;
+    private static volatile int cachedLinkColor;
+
+    /** Strong static reference prevents SharedPreferences weak-map eviction of our live cache listener. */
+    private static final SharedPreferences.OnSharedPreferenceChangeListener PREF_LISTENER =
+        (prefs, key) -> {
+            if (key == null
+                    || ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED.equals(key)
+                    || ZaxorPrefs.CHAT_TEXT_COLOR_OUT.equals(key)
+                    || ZaxorPrefs.CHAT_TEXT_COLOR_IN.equals(key)
+                    || ZaxorPrefs.CHAT_TEXT_COLOR_LINK.equals(key)) {
+                syncCacheFrom(prefs);
+            }
+        };
+
+    /** Baked by CustomChatTextColorPatch: ChatRow field holding Lh04 message model. */
+    private static String bakedMsgField() {
+        return "";
+    }
+
+    /** Baked by CustomChatTextColorPatch: Lh04 field holding sender UID String. */
+    private static String bakedSenderField() {
+        return "";
+    }
+
+    /** Baked by CustomChatTextColorPatch: class holding static current-user UID String. */
+    private static String bakedCurrentUidClass() {
+        return "";
+    }
+
+    /** Baked by CustomChatTextColorPatch: static current-user UID String field name. */
+    private static String bakedCurrentUidField() {
+        return "";
+    }
+
+    /** Baked by CustomChatTextColorPatch: ChatRowHasCaption boolean field for recalled/dimmed text. */
+    private static String bakedDimmedField() {
+        return "";
+    }
+
+    public static boolean isEnabled(Context context) {
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED, false);
+    }
+
+    public static int outgoingColor(Context context) {
+        if (context == null) return 0;
+        return ensureOpaque(ZaxorPrefs.integer(context, ZaxorPrefs.CHAT_TEXT_COLOR_OUT, 0));
+    }
+
+    public static int incomingColor(Context context) {
+        if (context == null) return 0;
+        return ensureOpaque(ZaxorPrefs.integer(context, ZaxorPrefs.CHAT_TEXT_COLOR_IN, 0));
+    }
+
+    public static int linkColor(Context context) {
+        if (context == null) return 0;
+        return ensureOpaque(ZaxorPrefs.integer(context, ZaxorPrefs.CHAT_TEXT_COLOR_LINK, 0));
+    }
+
+    /** Ensures non-zero RGB colors carry full alpha (0xFF000000); 0 means "use Zalo default". */
+    public static int ensureOpaque(int color) {
+        return color == 0 ? 0 : (color | 0xFF000000);
+    }
+
+    /** Parses "#RRGGBB" or "RRGGBB" to opaque ARGB, or 0 when blank/invalid. */
+    public static int parseHexColor(String raw) {
+        if (raw == null) return 0;
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("#")) trimmed = trimmed.substring(1);
+        if (trimmed.length() != 6) return 0;
+        for (int i = 0; i < 6; i++) {
+            char ch = trimmed.charAt(i);
+            boolean hex = (ch >= '0' && ch <= '9')
+                || (ch >= 'a' && ch <= 'f')
+                || (ch >= 'A' && ch <= 'F');
+            if (!hex) return 0;
+        }
+        return 0xFF000000 | Integer.parseInt(trimmed, 16);
+    }
+
+    /** Formats a stored color as "#RRGGBB", or "" when unset (0). */
+    public static String formatHex(int color) {
+        return color == 0 ? "" : String.format(Locale.US, "#%06X", color & 0xFFFFFF);
+    }
+
+    /** Pure resolver for unit tests and runtime draw path. Returns 0 when Zalo default should be kept. */
+    public static int resolveBubbleTextColor(boolean enabled, boolean dimmed, boolean outgoing, int outColor, int inColor) {
+        if (!enabled || dimmed) return 0;
+        return ensureOpaque(outgoing ? outColor : inColor);
+    }
+
+    /** Pure resolver for unit tests and runtime draw path. Returns 0 when Zalo default should be kept. */
+    public static int resolveBubbleLinkColor(boolean enabled, boolean dimmed, int linkColor) {
+        if (!enabled || dimmed) return 0;
+        return ensureOpaque(linkColor);
+    }
+
+    public static String presetName(int index, boolean vietnamese) {
+        switch (index) {
+            case 0: return vietnamese ? "Đỏ Ruby" : "Ruby Red";
+            case 1: return vietnamese ? "Cam Cháy" : "Blaze Orange";
+            case 2: return vietnamese ? "Vàng Gold" : "Bright Gold";
+            case 3: return vietnamese ? "Xanh Lá Ngọc" : "Emerald";
+            case 4: return vietnamese ? "Xanh Bạc Hà" : "Mint Teal";
+            case 5: return vietnamese ? "Xanh Thiên Thanh" : "Sky Cyan";
+            case 6: return vietnamese ? "Xanh Hoàng Gia" : "Royal Blue";
+            case 7: return vietnamese ? "Tím Neon" : "Electric Violet";
+            case 8: return vietnamese ? "Hồng Phấn" : "Sakura Pink";
+            case 9: return vietnamese ? "Trắng Tinh" : "Pure White";
+            case 10: return vietnamese ? "Trắng Xanh Nhẹ" : "Ice White";
+            case 11: return vietnamese ? "Đen Mực" : "Ink Black";
+            default: return "";
+        }
+    }
+
+    /**
+     * Hook replacing {@code Layout.draw(Canvas)} inside {@code ChatRowHasCaption.U(Canvas)}.
+     * Applies user-chosen outgoing/incoming/link text colors live and restores the shared TextPaint
+     * inside {@code finally} so other chat rows and themes are never polluted.
+     */
+    public static void drawLayout(View row, Layout layout, Canvas canvas) {
+        if (layout == null || canvas == null) return;
+        if (row == null) {
+            layout.draw(canvas);
+            return;
+        }
+        Context context = row.getContext();
+        if (context == null) {
+            layout.draw(canvas);
+            return;
+        }
+        ensurePrefsCached(context);
+        if (!cachedEnabled) {
+            layout.draw(canvas);
+            return;
+        }
+
+        int outColor = cachedOutColor;
+        int inColor = cachedInColor;
+        int linkCol = cachedLinkColor;
+        if (outColor == 0 && inColor == 0 && linkCol == 0) {
+            layout.draw(canvas);
+            return;
+        }
+
+        TextPaint paint = layout.getPaint();
+        if (paint == null) {
+            layout.draw(canvas);
+            return;
+        }
+
+        ensureFieldsResolved(row);
+        boolean dimmed = readDimmed(row);
+        boolean outgoing = readOutgoing(row);
+        int customText = resolveBubbleTextColor(true, dimmed, outgoing, outColor, inColor);
+        int customLink = resolveBubbleLinkColor(true, dimmed, linkCol);
+        if (customText == 0 && customLink == 0) {
+            layout.draw(canvas);
+            return;
+        }
+
+        int savedColor = paint.getColor();
+        int savedLink = paint.linkColor;
+        if (customText != 0) paint.setColor(customText);
+        if (customLink != 0) paint.linkColor = customLink;
+        try {
+            layout.draw(canvas);
+        } finally {
+            if (customText != 0) paint.setColor(savedColor);
+            if (customLink != 0) paint.linkColor = savedLink;
+        }
+    }
+
+    private static void ensurePrefsCached(Context context) {
+        if (prefsRegistered) return;
+        synchronized (ChatTextColor.class) {
+            if (prefsRegistered) return;
+            Context appCtx = context.getApplicationContext();
+            SharedPreferences prefs = ZaxorPrefs.of(appCtx != null ? appCtx : context);
+            syncCacheFrom(prefs);
+            prefs.registerOnSharedPreferenceChangeListener(PREF_LISTENER);
+            prefsRegistered = true;
+        }
+    }
+
+    private static void syncCacheFrom(SharedPreferences prefs) {
+        boolean enabled;
+        try {
+            enabled = prefs.getBoolean(ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED, false);
+        } catch (ClassCastException wrongType) {
+            enabled = false;
+        }
+        cachedEnabled = enabled;
+        cachedOutColor = readInt(prefs, ZaxorPrefs.CHAT_TEXT_COLOR_OUT);
+        cachedInColor = readInt(prefs, ZaxorPrefs.CHAT_TEXT_COLOR_IN);
+        cachedLinkColor = readInt(prefs, ZaxorPrefs.CHAT_TEXT_COLOR_LINK);
+    }
+
+    private static int readInt(SharedPreferences prefs, String key) {
+        try {
+            return prefs.getInt(key, 0);
+        } catch (ClassCastException wrongType) {
+            return 0;
+        }
+    }
+
+    private static void ensureFieldsResolved(View row) {
+        if (fieldsResolved) return;
+        synchronized (ChatTextColor.class) {
+            if (fieldsResolved) return;
+            try {
+                ClassLoader loader = row.getClass().getClassLoader();
+                String msgName = bakedMsgField();
+                String senderName = bakedSenderField();
+                String uidClsName = bakedCurrentUidClass();
+                String uidFieldName = bakedCurrentUidField();
+                String dimmedName = bakedDimmedField();
+
+                if (!dimmedName.isEmpty()) {
+                    Field f = findDeclaredField(loader, "com.zing.zalo.ui.chat.chatrow.ChatRowHasCaption", dimmedName);
+                    if (f == null) f = findField(row.getClass(), dimmedName);
+                    if (f != null && f.getType() == boolean.class) dimmedField = f;
+                }
+                if (!msgName.isEmpty() && !senderName.isEmpty() && !uidClsName.isEmpty() && !uidFieldName.isEmpty()) {
+                    Field mf = findDeclaredField(loader, "com.zing.zalo.ui.chat.chatrow.ChatRow", msgName);
+                    if (mf == null) mf = findField(row.getClass(), msgName);
+                    if (mf != null) {
+                        Field sf = findField(mf.getType(), senderName);
+                        Class<?> uidCls = Class.forName(uidClsName, false, loader);
+                        Field uf = uidCls.getDeclaredField(uidFieldName);
+                        uf.setAccessible(true);
+                        if (sf != null) {
+                            msgField = mf;
+                            senderField = sf;
+                            currentUidField = uf;
+                        }
+                    }
+                }
+            } catch (Throwable failure) {
+                ZaxorLog.swallowedOnce(Patch.CUSTOM_CHAT_TEXT_COLOR, TAG, "field resolution failed", failure);
+            } finally {
+                fieldsResolved = true;
+            }
+        }
+    }
+
+    private static Field findDeclaredField(ClassLoader loader, String className, String fieldName) {
+        try {
+            Class<?> cls = Class.forName(className, false, loader);
+            Field f = cls.getDeclaredField(fieldName);
+            f.setAccessible(true);
+            return f;
+        } catch (ClassNotFoundException | NoSuchFieldException ignored) {
+            return null;
+        }
+    }
+
+    private static Field findField(Class<?> cls, String name) {
+        for (Class<?> cur = cls; cur != null && cur != Object.class; cur = cur.getSuperclass()) {
+            try {
+                Field f = cur.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (NoSuchFieldException ignored) {
+            }
+        }
+        return null;
+    }
+
+    private static boolean readDimmed(View row) {
+        Field f = dimmedField;
+        if (f == null) return false;
+        try {
+            return f.getBoolean(row);
+        } catch (IllegalAccessException | RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    private static boolean readOutgoing(View row) {
+        Field mf = msgField;
+        Field sf = senderField;
+        Field uf = currentUidField;
+        if (mf == null || sf == null || uf == null) return false;
+        try {
+            Object msg = mf.get(row);
+            if (msg == null) return false;
+            Object sender = sf.get(msg);
+            Object me = uf.get(null);
+            return me != null && me.equals(sender);
+        } catch (IllegalAccessException | RuntimeException ignored) {
+            return false;
+        }
+    }
+}

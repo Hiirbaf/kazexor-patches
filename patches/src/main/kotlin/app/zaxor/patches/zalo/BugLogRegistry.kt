@@ -115,6 +115,13 @@ internal object PatchId {
     const val HIDE_CHAT_LIST_CALL_BUTTON = "hide-chat-list-call-button"
     const val EXPAND_MULTI_SELECT_LIMIT = "expand-multi-select-limit"
     const val BOOST_CALL_VOLUME = "boost-call-volume"
+    const val CUSTOM_CHAT_TEXT_COLOR = "custom-chat-text-color"
+    const val HIGH_QUALITY_VOICE_MESSAGES = "high-quality-voice-messages"
+    const val DISABLE_BUILT_IN_DOH = "disable-built-in-doh"
+    const val UNLOCK_CHAT_LABELS = "unlock-chat-labels"
+    const val ENABLE_GROUP_NICKNAMES = "enable-group-nicknames"
+    const val RESTORE_PROFILE_MUSIC = "restore-profile-music"
+    const val CUSTOM_APP_FONT_SCALE = "custom-app-font-scale"
 }
 
 private class BugLogRegistry {

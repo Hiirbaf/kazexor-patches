@@ -95,6 +95,13 @@ public class PatchTest {
         assertEquals(Patch.EXPAND_MULTI_SELECT_LIMIT, Patch.ownerOf(extrasClass, "expandLimit"));
         assertEquals(Patch.CLEAN_GLOBAL_SEARCH, Patch.ownerOf(extrasClass, "filterSearchTrendingJson"));
         assertEquals(Patch.BOOST_CALL_VOLUME, Patch.ownerOf(extrasClass, "boostCallVolumeFlag"));
+        assertEquals(Patch.CUSTOM_CHAT_TEXT_COLOR, Patch.ownerOf("app.zaxor.extension.zalo.appearance.ChatTextColor", "drawLayout"));
+        assertEquals(Patch.HIGH_QUALITY_VOICE_MESSAGES, Patch.ownerOf(extrasClass, "overrideVoiceBitRate"));
+        assertEquals(Patch.DISABLE_BUILT_IN_DOH, Patch.ownerOf(extrasClass, "isBuiltInDohDisabled"));
+        assertEquals(Patch.UNLOCK_CHAT_LABELS, Patch.ownerOf(extrasClass, "unlockChatLabelFilterMode"));
+        assertEquals(Patch.ENABLE_GROUP_NICKNAMES, Patch.ownerOf(extrasClass, "isGroupNicknamesEnabled"));
+        assertEquals(Patch.RESTORE_PROFILE_MUSIC, Patch.ownerOf(extrasClass, "restoreProfileMusicEnable"));
+        assertEquals(Patch.CUSTOM_APP_FONT_SCALE, Patch.ownerOf(extrasClass, "customAppFontScaleOrZero"));
     }
 
     @Test
@@ -115,6 +122,6 @@ public class PatchTest {
             }
         }
         assertTrue("expected FEATURE_ bits", bank1.size() >= 50);
-        assertTrue("expected FEATURE2_ bits", bank2.size() >= 8);
+        assertTrue("expected FEATURE2_ bits", bank2.size() >= 15);
     }
 }

@@ -127,7 +127,29 @@ public enum Patch {
         "extras.ZaxorExtras#expandLimit"),
     BOOST_CALL_VOLUME("boost-call-volume",
         "extras.ZaxorExtras#isCallVolumeBoostUnlocked",
-        "extras.ZaxorExtras#boostCallVolumeFlag");
+        "extras.ZaxorExtras#boostCallVolumeFlag"),
+    CUSTOM_CHAT_TEXT_COLOR("custom-chat-text-color",
+        "appearance.ChatTextColor", "appearance.ChatTextColorPage"),
+    HIGH_QUALITY_VOICE_MESSAGES("high-quality-voice-messages",
+        "extras.ZaxorExtras#isHighQualityVoiceEnabled",
+        "extras.ZaxorExtras#overrideVoiceBitRate",
+        "extras.ZaxorExtras#overrideVoiceSampleRate"),
+    DISABLE_BUILT_IN_DOH("disable-built-in-doh",
+        "extras.ZaxorExtras#isBuiltInDohDisabled"),
+    UNLOCK_CHAT_LABELS("unlock-chat-labels",
+        "extras.ZaxorExtras#isChatLabelsUnlocked",
+        "extras.ZaxorExtras#unlockChatLabelFilterMode",
+        "extras.ZaxorExtras#unlockChatLabelFlag"),
+    ENABLE_GROUP_NICKNAMES("enable-group-nicknames",
+        "extras.ZaxorExtras#isGroupNicknamesEnabled"),
+    RESTORE_PROFILE_MUSIC("restore-profile-music",
+        "extras.ZaxorExtras#isProfileMusicRestored",
+        "extras.ZaxorExtras#restoreProfileMusicEnable",
+        "extras.ZaxorExtras#restoreProfileMusicForceRbt"),
+    CUSTOM_APP_FONT_SCALE("custom-app-font-scale",
+        "extras.ZaxorExtras#normalizeAppFontScalePercent",
+        "extras.ZaxorExtras#customAppFontScaleForPercent",
+        "extras.ZaxorExtras#customAppFontScaleOrZero");
 
     static final String EXTENSION_PACKAGE = "app.zaxor.extension.zalo.";
 

@@ -272,4 +272,32 @@ public final class ZaxorSettings {
     public static void attachBoostCallVolume(View root, View anchor) {
         ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_BOOST_CALL_VOLUME);
     }
+
+    public static void attachCustomChatTextColor(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CUSTOM_CHAT_TEXT_COLOR);
+    }
+
+    public static void attachHighQualityVoice(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_HIGH_QUALITY_VOICE);
+    }
+
+    public static void attachDisableBuiltInDoh(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_DISABLE_BUILT_IN_DOH);
+    }
+
+    public static void attachUnlockChatLabels(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_UNLOCK_CHAT_LABELS);
+    }
+
+    public static void attachEnableGroupNicknames(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_ENABLE_GROUP_NICKNAMES);
+    }
+
+    public static void attachRestoreProfileMusic(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_RESTORE_PROFILE_MUSIC);
+    }
+
+    public static void attachCustomAppFontScale(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CUSTOM_APP_FONT_SCALE);
+    }
 }

@@ -27,6 +27,7 @@ import java.util.Map;
 import app.zaxor.extension.zalo.appearance.AccentColor;
 import app.zaxor.extension.zalo.appearance.AccentColorPage;
 import app.zaxor.extension.zalo.appearance.AppIconPage;
+import app.zaxor.extension.zalo.appearance.ChatTextColorPage;
 import app.zaxor.extension.zalo.appearance.CustomFont;
 import app.zaxor.extension.zalo.buglog.BugLogExport;
 import app.zaxor.extension.zalo.buglog.FeedbackDialog;
@@ -40,6 +41,7 @@ import app.zaxor.extension.zalo.chat.OnlineStatus;
 import app.zaxor.extension.zalo.chat.RecallHistory;
 import app.zaxor.extension.zalo.chat.RecallHistoryPage;
 import app.zaxor.extension.zalo.chat.StickerSendGuard;
+import app.zaxor.extension.zalo.extras.ZaxorExtras;
 import app.zaxor.extension.zalo.messages.InboxFilter;
 import app.zaxor.extension.zalo.messages.MessagesTab;
 import app.zaxor.extension.zalo.messages.NotificationCooldown;
@@ -198,6 +200,20 @@ public final class ZaxorSettingsPage {
 
     static final long FEATURE2_BOOST_CALL_VOLUME = 1L << 7;
 
+    static final long FEATURE2_CUSTOM_CHAT_TEXT_COLOR = 1L << 8;
+
+    static final long FEATURE2_HIGH_QUALITY_VOICE = 1L << 9;
+
+    static final long FEATURE2_DISABLE_BUILT_IN_DOH = 1L << 10;
+
+    static final long FEATURE2_UNLOCK_CHAT_LABELS = 1L << 11;
+
+    static final long FEATURE2_ENABLE_GROUP_NICKNAMES = 1L << 12;
+
+    static final long FEATURE2_RESTORE_PROFILE_MUSIC = 1L << 13;
+
+    static final long FEATURE2_CUSTOM_APP_FONT_SCALE = 1L << 14;
+
     static void attach(View root, View anchor, long feature) {
         attach(root, anchor, feature, 0L);
     }
@@ -263,7 +279,8 @@ public final class ZaxorSettingsPage {
             FEATURE_STICKER_SUGGESTIONS | FEATURE_ORIGINAL_PHOTOS |
             FEATURE_AUTO_HIDE_KEYBOARD | FEATURE_HIDE_IN_RECENTS | FEATURE_PARTIAL_TEXT_COPY |
             FEATURE_DISABLE_AUTOPLAY_STICKERS | FEATURE_HIDE_CHAT_TOOLTIPS)) != 0
-            || (features2 & (FEATURE2_DISABLE_CHAT_EFFECTS | FEATURE2_EXPAND_MULTI_SELECT_LIMIT)) != 0;
+            || (features2 & (FEATURE2_DISABLE_CHAT_EFFECTS | FEATURE2_EXPAND_MULTI_SELECT_LIMIT
+                | FEATURE2_HIGH_QUALITY_VOICE | FEATURE2_ENABLE_GROUP_NICKNAMES)) != 0;
         String reactionLabel = vietnamese ? "Mở khóa biểu tượng cảm xúc" : "Unlock reaction icons";
         String typingLabel = vietnamese ? "Ẩn trạng thái đang nhập" : "Hide typing status";
         String readLabel = vietnamese ? "Ẩn trạng thái đã xem" : "Hide read receipts";
@@ -291,6 +308,16 @@ public final class ZaxorSettingsPage {
         }
         if ((features2 & FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB) != 0) {
             RestartPrompt.track(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, prefs.getBoolean(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, false));
+        }
+        if ((features2 & FEATURE2_DISABLE_BUILT_IN_DOH) != 0) {
+            RestartPrompt.track(ZaxorPrefs.DISABLE_BUILT_IN_DOH, prefs.getBoolean(ZaxorPrefs.DISABLE_BUILT_IN_DOH, false));
+        }
+        if ((features2 & FEATURE2_UNLOCK_CHAT_LABELS) != 0) {
+            RestartPrompt.track(ZaxorPrefs.UNLOCK_CHAT_LABELS, prefs.getBoolean(ZaxorPrefs.UNLOCK_CHAT_LABELS, false));
+        }
+        if ((features2 & FEATURE2_CUSTOM_APP_FONT_SCALE) != 0) {
+            int fontScale = ZaxorExtras.normalizeAppFontScalePercent(ZaxorPrefs.integer(context, ZaxorPrefs.APP_FONT_SCALE_PERCENT, 0));
+            RestartPrompt.track(ZaxorPrefs.APP_FONT_SCALE_PERCENT, fontScale);
         }
         Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
         Dialog page = ZaloUi.page(context, SettingsLabel.current(context), darkMode);
@@ -454,6 +481,17 @@ public final class ZaxorSettingsPage {
                 prefs.getBoolean(ZaxorPrefs.FORCE_HIGH_VIDEO_QUALITY, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.FORCE_HIGH_VIDEO_QUALITY, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(highVideo), highVideoLabel, highVideoNote, darkMode);
+        }
+        if ((features2 & FEATURE2_HIGH_QUALITY_VOICE) != 0) {
+            String hdVoiceLabel = vietnamese ? "Gửi tin nhắn thoại chất lượng cao (HD)" : "High-quality voice messages (HD)";
+            String hdVoiceNote = vietnamese
+                ? "Nâng chuẩn thu âm giọng nói AAC từ 16 kHz / 64 kbps lên 44.1 kHz / 128 kbps rõ nét"
+                : "Upgrades AAC voice note recording from 16 kHz / 64 kbps to studio 44.1 kHz / 128 kbps";
+            View hdVoiceRow = ZaloUi.toggleRow(list, context, hdVoiceLabel, "mic",
+                prefs.getBoolean(ZaxorPrefs.HIGH_QUALITY_VOICE, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.HIGH_QUALITY_VOICE, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(hdVoiceRow), hdVoiceLabel, hdVoiceNote, darkMode);
+            SettingsSearch.tagKeywords(hdVoiceRow, "voice audio mic hd bitrate 128kbps 44khz ghi am giong noi");
         }
         if ((features & FEATURE_RICH_TEXT) != 0) {
             String richTextLabel = vietnamese ? "Thanh định dạng văn bản" : "Text formatting toolbar";
@@ -648,6 +686,17 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(multiRow), multiLabel, multiNote, darkMode);
             SettingsSearch.tagKeywords(multiRow, "multi select photo limit max batch chon nhieu tin nhan anh");
         }
+        if ((features2 & FEATURE2_ENABLE_GROUP_NICKNAMES) != 0) {
+            String nickLabel = vietnamese ? "Mở khóa đặt biệt danh trong nhóm" : "Enable nicknames in groups";
+            String nickNote = vietnamese
+                ? "Mở khóa tính năng đặt và hiển thị biệt danh riêng cho từng thành viên trong cuộc trò chuyện nhóm"
+                : "Unlocks Zalo's gated custom member nickname feature inside group chats";
+            View nickRow = ZaloUi.toggleRow(list, context, nickLabel, "contact",
+                prefs.getBoolean(ZaxorPrefs.ENABLE_GROUP_NICKNAMES, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.ENABLE_GROUP_NICKNAMES, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(nickRow), nickLabel, nickNote, darkMode);
+            SettingsSearch.tagKeywords(nickRow, "group nickname alias member biet danh nhom thanh vien");
+        }
         if ((features & FEATURE_MESSAGE_INPUT_LINES) != 0) {
             try {
                 addMessageInputLinesRow(list, context, prefs, darkMode, vietnamese);
@@ -704,7 +753,7 @@ public final class ZaxorSettingsPage {
         }
         if ((features & (FEATURE_FEED_ADS | FEATURE_STORY_VIEWS | FEATURE_FEED_VIDEO_SECTION
                 | FEATURE_DISABLE_VIDEO_AUTOPLAY | FEATURE_HIDE_STORIES | FEATURE_HIDE_BIRTHDAY_HUB)) != 0
-                || (features2 & FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB) != 0) {
+                || (features2 & (FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB | FEATURE2_RESTORE_PROFILE_MUSIC)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Bảng tin" : "Feed", darkMode);
         }
         if ((features & FEATURE_FEED_ADS) != 0) {
@@ -779,6 +828,17 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(zvidTabRow), zvidTabLabel, zvidTabNote, darkMode);
             SettingsSearch.tagKeywords(zvidTabRow, "timeline zvideo tab short video badge nhat ky");
         }
+        if ((features2 & FEATURE2_RESTORE_PROFILE_MUSIC) != 0) {
+            String musicLabel = vietnamese ? "Khôi phục nhạc nền trang cá nhân" : "Restore profile background music";
+            String musicNote = vietnamese
+                ? "Mở lại cờ nhạc nền MP3 trên trang cá nhân và tắt ép chuyển sang nhạc chờ zStyle trả phí"
+                : "Re-enables MP3 profile background music flags and stops forcing zStyle RBT migration";
+            View musicRow = ZaloUi.toggleRow(list, context, musicLabel, "notif",
+                prefs.getBoolean(ZaxorPrefs.RESTORE_PROFILE_MUSIC, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.RESTORE_PROFILE_MUSIC, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(musicRow), musicLabel, musicNote, darkMode);
+            SettingsSearch.tagKeywords(musicRow, "profile music mp3 rbt zstyle nhac nen trang ca nhan");
+        }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
             ZaloUi.toggleRow(list, context, videoAdsLabel, "video", prefs.getBoolean(ZaxorPrefs.HIDE_ZALO_VIDEO_ADS, true), darkMode,
@@ -788,7 +848,8 @@ public final class ZaxorSettingsPage {
                 | FEATURE_MUTE_MENTION_ALL | FEATURE_FILTER_PROMO_NOTIFICATIONS
                 | FEATURE_STRANGER_NOTIFICATIONS | FEATURE_ZSTYLE_BUSINESS | FEATURE_NOTIFICATION_HISTORY
                 | FEATURE_FRIEND_SUGGESTIONS | FEATURE_NOTIFICATION_COOLDOWN)) != 0
-                || (features2 & (FEATURE2_HIDE_CHAT_LIST_CALL_BUTTON | FEATURE2_HIDE_ZCLOUD_PROMPTS | FEATURE2_BLOCK_RATING_PROMPTS)) != 0) {
+                || (features2 & (FEATURE2_HIDE_CHAT_LIST_CALL_BUTTON | FEATURE2_HIDE_ZCLOUD_PROMPTS
+                    | FEATURE2_BLOCK_RATING_PROMPTS | FEATURE2_UNLOCK_CHAT_LABELS | FEATURE2_DISABLE_BUILT_IN_DOH)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
         }
         if ((features & FEATURE_INBOX_FILTER_CHIPS) != 0) {
@@ -800,6 +861,20 @@ public final class ZaxorSettingsPage {
                 prefs.getBoolean(ZaxorPrefs.INBOX_FILTER_CHIPS, true), darkMode,
                 (button, checked) -> InboxFilter.setEnabled(context, checked));
             ZaloUi.setRowNote(ZaloUi.rowTitle(chipRow), chipLabel, chipNote, darkMode);
+        }
+        if ((features2 & FEATURE2_UNLOCK_CHAT_LABELS) != 0) {
+            String labelTitle = vietnamese ? "Mở khóa thẻ phân loại hội thoại (Nhãn chat)" : "Unlock conversation labels & filter";
+            String labelNote = vietnamese
+                ? "Mở khóa bộ lọc & trình quản lý thẻ phân loại (Chat Labels) cho tài khoản thường (cần khởi động lại Zalo)"
+                : "Unlocks Comm4Work conversation tags, label manager, and label filtering (restart required)";
+            View labelRow = ZaloUi.toggleRow(list, context, labelTitle, "grid_view",
+                prefs.getBoolean(ZaxorPrefs.UNLOCK_CHAT_LABELS, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.UNLOCK_CHAT_LABELS, checked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.UNLOCK_CHAT_LABELS, checked);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(labelRow), labelTitle, labelNote, darkMode);
+            SettingsSearch.tagKeywords(labelRow, "chat label tag filter business comm4work phan loai nhan the");
         }
         if ((features & FEATURE_MEDIA_BOX) != 0) {
             ZaloUi.toggleRow(list, context, mediaBoxLabel, "photo", prefs.getBoolean(ZaxorPrefs.HIDE_MEDIA_BOX, false), darkMode,
@@ -938,6 +1013,20 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(rateRow), rateLabel, rateNote, darkMode);
             SettingsSearch.tagKeywords(rateRow, "rating review star call feedback danh gia cuoc goi 5 sao");
         }
+        if ((features2 & FEATURE2_DISABLE_BUILT_IN_DOH) != 0) {
+            String dohLabel = vietnamese ? "Tắt DNS nội bộ của Zalo (dùng DNS máy)" : "Disable Zalo built-in DoH";
+            String dohNote = vietnamese
+                ? "Ngăn Zalo ép dùng DoH riêng để Private DNS / AdGuard / NextDNS trên máy hoạt động bình thường (cần khởi động lại Zalo)"
+                : "Prevents Zalo from forcing its own DoH resolver so Android Private DNS / AdGuard / NextDNS works (restart required)";
+            View dohRow = ZaloUi.toggleRow(list, context, dohLabel, "shield",
+                prefs.getBoolean(ZaxorPrefs.DISABLE_BUILT_IN_DOH, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.DISABLE_BUILT_IN_DOH, checked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.DISABLE_BUILT_IN_DOH, checked);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(dohRow), dohLabel, dohNote, darkMode);
+            SettingsSearch.tagKeywords(dohRow, "dns doh private adguard nextdns vpn network mang");
+        }
         if ((features & FEATURE_ZSTYLE_BUSINESS) != 0) {
             LinearLayout meCleanGroup = ZaloUi.linkedRows(list, context, darkMode);
             String zStyleLabel = vietnamese ? "Ẩn mục zStyle và quảng bá zBusiness" : "Hide zStyle & zBusiness promotions";
@@ -969,8 +1058,16 @@ public final class ZaxorSettingsPage {
                 prefs.getBoolean(ZaxorPrefs.HIDE_ME_BUSINESS_TOOLS, false), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.HIDE_ME_BUSINESS_TOOLS, checked).apply());
         }
-        if ((features & (FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR | FEATURE_AVATAR_COMET)) != 0) {
+        if ((features & (FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR | FEATURE_AVATAR_COMET)) != 0
+                || (features2 & (FEATURE2_CUSTOM_CHAT_TEXT_COLOR | FEATURE2_CUSTOM_APP_FONT_SCALE)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Giao diện" : "Appearance", darkMode);
+        }
+        if ((features2 & FEATURE2_CUSTOM_CHAT_TEXT_COLOR) != 0) {
+            try {
+                ChatTextColorPage.addRows(list, context, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                ZaxorLog.e(Patch.CUSTOM_CHAT_TEXT_COLOR, "ZaxorSettingsPage", "chat text color rows failed", failure);
+            }
         }
         if ((features & FEATURE_AVATAR_COMET) != 0) {
             addAvatarCometRows(list, context, prefs, darkMode, vietnamese);
@@ -1017,6 +1114,13 @@ public final class ZaxorSettingsPage {
             fontGroup.addView(fontItem);
             fontGroup.addView(resetFont);
             updateFontLabel.run();
+        }
+        if ((features2 & FEATURE2_CUSTOM_APP_FONT_SCALE) != 0) {
+            try {
+                addAppFontScaleRow(list, context, prefs, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                ZaxorLog.e(Patch.CUSTOM_APP_FONT_SCALE, "ZaxorSettingsPage", "app font scale row failed", failure);
+            }
         }
         if ((features & FEATURE_CUSTOM_SOUNDS) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Âm thanh" : "Sounds", darkMode);
@@ -1198,6 +1302,8 @@ public final class ZaxorSettingsPage {
                 RecentsPrivacy.refreshAll();
                 StickerSendGuard.reset();
                 NotificationCooldown.reset();
+                restartPrompted[0] = true;
+                page.dismiss();
             };
             if (!SettingsBackup.pickAndRestore(context, darkMode, vietnamese, onRestored)) {
                 Toast.makeText(context,
@@ -1738,6 +1844,52 @@ public final class ZaxorSettingsPage {
                 .show();
         });
         SettingsSearch.tagKeywords(row, "notification cooldown burst spam silent vibrate thong bao rung chuong lien tiep");
+        list.addView(row);
+    }
+
+    private static void addAppFontScaleRow(LinearLayout list, Context context, SharedPreferences prefs,
+            boolean darkMode, boolean vietnamese) {
+        String title = vietnamese ? "Tỷ lệ cỡ chữ riêng cho Zalo" : "Custom Zalo font scale";
+        View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "edit_text", darkMode), true, darkMode, null);
+        TextView label = ZaloUi.rowTitle(row);
+        int[] choices = { 0, 89, 100, 110, 121, 133, 146, 160 };
+        String[] labels = vietnamese
+            ? new String[] { "Mặc định (theo Zalo / hệ thống)", "89% (Nhỏ gọn)", "100% (Chuẩn)", "110% (Vừa lớn)", "121% (Lớn)", "133% (Rất lớn)", "146% (Cực lớn)", "160% (Siêu lớn)" }
+            : new String[] { "Default (Zalo / system)", "89% (Compact)", "100% (Standard)", "110% (Medium-large)", "121% (Large)", "133% (Very large)", "146% (Extra large)", "160% (Maximum)" };
+        Runnable updateNote = () -> {
+            int cur = ZaxorExtras.normalizeAppFontScalePercent(ZaxorPrefs.integer(context, ZaxorPrefs.APP_FONT_SCALE_PERCENT, 0));
+            int idx = 0;
+            for (int i = 0; i < choices.length; i++) {
+                if (choices[i] == cur) { idx = i; break; }
+            }
+            boolean pending = RestartPrompt.isPending(ZaxorPrefs.APP_FONT_SCALE_PERCENT);
+            String suffix = pending
+                ? (vietnamese ? " · Đang chờ khởi động lại" : " · Waiting for restart")
+                : (vietnamese ? " · Cần khởi động lại để áp dụng" : " · Restart required");
+            ZaloUi.setRowNote(label, title, labels[idx] + suffix,
+                pending ? ZaloUi.accentColor(darkMode) : ZaloUi.secondaryText(darkMode));
+        };
+        updateNote.run();
+        row.setOnClickListener(view -> {
+            int cur = ZaxorExtras.normalizeAppFontScalePercent(ZaxorPrefs.integer(context, ZaxorPrefs.APP_FONT_SCALE_PERCENT, 0));
+            int checkedIdx = 0;
+            for (int i = 0; i < choices.length; i++) {
+                if (choices[i] == cur) { checkedIdx = i; break; }
+            }
+            new android.app.AlertDialog.Builder(context,
+                    darkMode ? android.R.style.Theme_DeviceDefault_Dialog_Alert : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+                .setTitle(title)
+                .setSingleChoiceItems(labels, checkedIdx, (dialog, which) -> {
+                    int picked = choices[which];
+                    prefs.edit().putInt(ZaxorPrefs.APP_FONT_SCALE_PERCENT, picked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.APP_FONT_SCALE_PERCENT, picked);
+                    updateNote.run();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(vietnamese ? "Đóng" : "Close", null)
+                .show();
+        });
+        SettingsSearch.tagKeywords(row, "font size scale ratio text zoom co chu ty le phong to thu nho");
         list.addView(row);
     }
 
