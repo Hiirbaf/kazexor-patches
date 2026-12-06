@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T20:49:32",
-  "description": "## [1.34.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.33.0...v1.34.0) (2026-12-06)\n\n### ✨ New Features\n\n* **zalo:** add Wave 10 Mega Suite — 15 features ([#2](https://github.com/k4z3x0r/kazexor-patches/issues/2)-[#16](https://github.com/k4z3x0r/kazexor-patches/issues/16)), 9 App Icons default ON & security hardening (127 total) ([d11c270](https://github.com/k4z3x0r/kazexor-patches/commit/d11c270e10abbb106b007facf418d0cbf69bf6d4))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.34.0/patches-1.34.0.mpp",
+  "created_at": "2026-12-06T20:57:30",
+  "description": "## [1.35.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.34.0...v1.35.0) (2026-12-06)\n\n### ✨ New Features\n\n* **netflix:** fix 10 P0/P1 issues, add 4 non-root patches (60 total) & full docs ([1407b61](https://github.com/k4z3x0r/kazexor-patches/commit/1407b61a5f04316274f8f5945c1419fc13bfcb36))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.35.0/patches-1.35.0.mpp",
   "signature_download_url": "",
-  "version": "1.34.0"
+  "version": "1.35.0"
 }
