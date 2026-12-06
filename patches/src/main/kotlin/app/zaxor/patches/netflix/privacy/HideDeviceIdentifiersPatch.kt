@@ -344,19 +344,23 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
                     val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
 
                     if (hasAndroidIdLiteral &&
-                        ins.opcode == Opcode.INVOKE_STATIC &&
+                        (ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE) &&
                         ref.definingClass == "Landroid/provider/Settings\$Secure;" &&
                         ref.name == "getString" &&
-                        i + 1 < insns.size &&
-                        insns[i + 1].opcode == Opcode.MOVE_RESULT_OBJECT
+                        ref.parameterTypes.size == 2 &&
+                        ref.parameterTypes[0].toString() == "Landroid/content/ContentResolver;" &&
+                        ref.parameterTypes[1].toString() == "Ljava/lang/String;" &&
+                        ref.returnType == "Ljava/lang/String;"
                     ) {
-                        val reg = (insns[i + 1] as OneRegisterInstruction).registerA
-                        method.addInstructions(
-                            i + 2,
-                            """
-                                invoke-static/range {v$reg .. v$reg}, $RUNTIME_CLASS->filterAndroidId(Ljava/lang/String;)Ljava/lang/String;
-                                move-result-object v$reg
-                            """.trimIndent(),
+                        method.replaceStaticWithStatic(
+                            i,
+                            ins,
+                            ImmutableMethodReference(
+                                RUNTIME_CLASS,
+                                "filterSecureSetting",
+                                listOf("Landroid/content/ContentResolver;", "Ljava/lang/String;"),
+                                "Ljava/lang/String;",
+                            ),
                         )
                     } else if (ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE) {
                         staticRewriteTarget(ref)?.let { target ->
@@ -406,6 +410,19 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
                                     if-nez v$resultReg, :$lbl
                                     invoke-static {}, $RUNTIME_CLASS->shouldSpoofWifi()Z
                                     move-result v$resultReg
+                                    :$lbl
+                                    nop
+                                """.trimIndent(),
+                            )
+                        } else if (literal == 0) { // TRANSPORT_CELLULAR -> false when spoofing Wi-Fi
+                            val lbl = "zaxor_cell_keep_${labelCounter++}"
+                            method.addInstructions(
+                                i + 2,
+                                """
+                                    if-eqz v$resultReg, :$lbl
+                                    invoke-static {}, $RUNTIME_CLASS->shouldSpoofWifi()Z
+                                    move-result v$resultReg
+                                    xor-int/lit8 v$resultReg, v$resultReg, 0x1
                                     :$lbl
                                     nop
                                 """.trimIndent(),

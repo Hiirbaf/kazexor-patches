@@ -35,12 +35,15 @@ public final class NetflixPlayerGestures {
     private static final int MODE_NONE = 0;
     private static final int MODE_BRIGHTNESS = 1;
     private static final int MODE_VOLUME = 2;
+    private static final int MODE_SEEK = 3;
 
     private static float downX;
     private static float downY;
     private static float startBrightness;
     private static int startVolume;
     private static int maxVolume;
+    private static long seekStartMs;
+    private static long pendingSeekTargetMs = -1L;
     private static int activeMode = MODE_NONE;
     private static boolean tracking;
     private static final Handler UI_HANDLER = new Handler(Looper.getMainLooper());
@@ -54,7 +57,12 @@ public final class NetflixPlayerGestures {
         if (activity == null || ev == null) {
             return false;
         }
-        if (!NetflixSettings.isActive(NetflixPatchFeature.PLAYER_SWIPE_GESTURES)) {
+        boolean verticalOn = NetflixSettings.isActive(NetflixPatchFeature.PLAYER_SWIPE_GESTURES);
+        boolean horizSeekOn = NetflixSettings.isActive(NetflixPatchFeature.HORIZONTAL_SWIPE_SEEK);
+        if ((!verticalOn && !horizSeekOn)
+                || NetflixPlayerToolbox.isBlackoutActive()
+                || NetflixPlayerToolbox.isTouchLockActive()
+                || NetflixPlayerToolbox.isPillDragging()) {
             reset();
             return false;
         }
@@ -93,11 +101,17 @@ public final class NetflixPlayerGestures {
                     float dx = ev.getRawX() - downX;
                     float dy = downY - ev.getRawY(); // positive = swipe up
                     if (activeMode == MODE_NONE) {
-                        if (Math.abs(dx) > touchSlop * 1.6f && Math.abs(dx) > Math.abs(dy)) {
-                            tracking = false;
-                            return false;
-                        }
-                        if (Math.abs(dy) > touchSlop * 1.8f && Math.abs(dy) > Math.abs(dx) * 1.4f) {
+                        if (Math.abs(dx) > touchSlop * 2.0f && Math.abs(dx) > Math.abs(dy) * 1.5f) {
+                            if (horizSeekOn && NetflixPlayerToolbox.getCurrentPosMs() >= 0L) {
+                                activeMode = MODE_SEEK;
+                                seekStartMs = NetflixPlayerToolbox.getCurrentPosMs();
+                                pendingSeekTargetMs = seekStartMs;
+                                downX = ev.getRawX();
+                            } else {
+                                tracking = false;
+                                return false;
+                            }
+                        } else if (verticalOn && Math.abs(dy) > touchSlop * 1.8f && Math.abs(dy) > Math.abs(dx) * 1.4f) {
                             boolean isLeft = downX < width * 0.48f;
                             boolean isRight = downX > width * 0.52f;
                             if (isLeft && NetflixSettings.isSwipeBrightness()) {
@@ -125,7 +139,16 @@ public final class NetflixPlayerGestures {
 
                     float travel = Math.max(200f, height * 0.55f);
                     float deltaRatio = (downY - ev.getRawY()) / travel;
-                    if (activeMode == MODE_BRIGHTNESS) {
+                    if (activeMode == MODE_SEEK) {
+                        float horizTravel = Math.max(240f, width * 0.65f);
+                        long deltaMs = Math.round(((ev.getRawX() - downX) / horizTravel) * 120_000L);
+                        long targetMs = Math.max(0L, seekStartMs + deltaMs);
+                        pendingSeekTargetMs = targetMs;
+                        long deltaSec = (targetMs - seekStartMs) / 1000L;
+                        String sign = deltaSec >= 0 ? "⏩ +" : "⏪ ";
+                        showHud(activity, sign + deltaSec + "s  [" + NetflixPlayerToolbox.formatMs(targetMs) + "]");
+                        return true;
+                    } else if (activeMode == MODE_BRIGHTNESS) {
                         float next = clamp(startBrightness + deltaRatio, 0.02f, 1.0f);
                         Window w = activity.getWindow();
                         if (w != null) {
@@ -149,6 +172,12 @@ public final class NetflixPlayerGestures {
                     return false;
 
                 case MotionEvent.ACTION_UP:
+                    boolean consumedUp = activeMode != MODE_NONE;
+                    if (activeMode == MODE_SEEK && pendingSeekTargetMs >= 0L) {
+                        NetflixPlayerToolbox.seekActivePlayerTo(pendingSeekTargetMs);
+                    }
+                    reset();
+                    return consumedUp;
                 case MotionEvent.ACTION_CANCEL:
                     boolean consumed = activeMode != MODE_NONE;
                     reset();
@@ -166,6 +195,7 @@ public final class NetflixPlayerGestures {
     private static void reset() {
         tracking = false;
         activeMode = MODE_NONE;
+        pendingSeekTargetMs = -1L;
     }
 
     private static float resolveCurrentBrightness(Activity activity) {

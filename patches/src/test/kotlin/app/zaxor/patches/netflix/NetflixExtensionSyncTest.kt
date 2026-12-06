@@ -22,6 +22,7 @@ import app.zaxor.patches.netflix.appearance.enableSplitScreenPatch
 import app.zaxor.patches.netflix.appearance.hiddenCategoriesPatch
 import app.zaxor.patches.netflix.appearance.skipStartupSplashPatch
 import app.zaxor.patches.netflix.appearance.unlockCatalogLanguagesPatch
+import app.zaxor.patches.netflix.appearance.watchTimeGuardPatch
 import app.zaxor.patches.netflix.playback.audioVolumeBoostPatch
 import app.zaxor.patches.netflix.playback.autoSkipPatch
 import app.zaxor.patches.netflix.playback.backgroundPlaybackPatch
@@ -37,12 +38,14 @@ import app.zaxor.patches.netflix.playback.disablePostPlayShrinkPatch
 import app.zaxor.patches.netflix.playback.enablePictureInPicturePatch
 import app.zaxor.patches.netflix.playback.expandedPlaybackSpeedPatch
 import app.zaxor.patches.netflix.playback.hideContentAdvisoryPatch
+import app.zaxor.patches.netflix.playback.horizontalSwipeSeekPatch
 import app.zaxor.patches.netflix.playback.keepBrightnessPatch
 import app.zaxor.patches.netflix.playback.keepScreenAwakePatch
 import app.zaxor.patches.netflix.playback.offlineDownloadTweaksPatch
 import app.zaxor.patches.netflix.playback.playerABLoopPatch
 import app.zaxor.patches.netflix.playback.playerOrientationPatch
 import app.zaxor.patches.netflix.playback.playerSwipeGesturesPatch
+import app.zaxor.patches.netflix.playback.playerTouchLockPatch
 import app.zaxor.patches.netflix.playback.preferredLanguagePatch
 import app.zaxor.patches.netflix.playback.removeBitrateCapPatch
 import app.zaxor.patches.netflix.playback.respectRotationLockPatch
@@ -54,6 +57,7 @@ import app.zaxor.patches.netflix.privacy.blockTelemetryPatch
 import app.zaxor.patches.netflix.privacy.bypassForcedUpdatePatch
 import app.zaxor.patches.netflix.privacy.bypassSslPinningPatch
 import app.zaxor.patches.netflix.privacy.hideDeviceIdentifiersPatch
+import app.zaxor.patches.netflix.privacy.netflixAppLockPatch
 import app.zaxor.patches.netflix.privacy.networkProxyPatch
 import app.zaxor.patches.netflix.privacy.sanitizeShareLinksPatch
 import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
@@ -125,6 +129,10 @@ class NetflixExtensionSyncTest {
         blockPromoNotificationsPatch,
         hideRatingPromptPatch,
         networkProxyPatch,
+        horizontalSwipeSeekPatch,
+        playerTouchLockPatch,
+        watchTimeGuardPatch,
+        netflixAppLockPatch,
     )
 
     private fun resolveRepoRoot(): File {
@@ -137,8 +145,8 @@ class NetflixExtensionSyncTest {
     }
 
     @Test
-    fun `all 56 Netflix patches have unique names and target com_netflix_mediaclient`() {
-        assertEquals(56, allPatches.size)
+    fun `all 60 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(60, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -207,8 +215,12 @@ class NetflixExtensionSyncTest {
             NetflixFeatureId.BLOCK_PROMO_NOTIFICATIONS,
             NetflixFeatureId.HIDE_RATING_PROMPT,
             NetflixFeatureId.NETWORK_PROXY,
+            NetflixFeatureId.HORIZONTAL_SWIPE_SEEK,
+            NetflixFeatureId.PLAYER_TOUCH_LOCK,
+            NetflixFeatureId.WATCH_TIME_GUARD,
+            NetflixFeatureId.APP_LOCK,
         )
-        assertEquals(55, kotlinIds.size)
+        assertEquals(59, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
@@ -232,6 +244,7 @@ class NetflixExtensionSyncTest {
             "NetflixPlayerGestures.java",
             "NetflixAudioDsp.java",
             "NetflixProxyRouter.java",
+            "NetflixAppLock.java",
             "NetflixPlayerToolbox.java",
             "NetflixLifecycleController.java",
             "NetflixRuntime.java",
@@ -260,8 +273,11 @@ class NetflixExtensionSyncTest {
             "setViewBackgroundColor",
             "applyActivityAmoled",
             "shouldBlockTelemetry",
+            "shouldReportRooted",
+            "filterPipAdSupported",
             "shouldBypassForcedUpdate",
             "filterAndroidId",
+            "filterSecureSetting",
             "shouldSpoofWifi",
             "shouldHideVpn",
             "shouldEnableAv1",

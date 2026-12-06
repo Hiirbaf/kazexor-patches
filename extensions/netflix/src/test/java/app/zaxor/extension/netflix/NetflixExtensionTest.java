@@ -604,5 +604,39 @@ public class NetflixExtensionTest {
         assertEquals(180, NetflixSettings.getWatchSecondsTotal());
         assertEquals(1, NetflixSettings.getAutoSkipsCount());
         assertEquals(1, NetflixSettings.getAdsSkippedCount());
+
+        // 11. Wave 6 Universal Fixes & New Features: Telemetry root shield, PiP ad-tier lift,
+        //     Games tab, Secure Setting selective android_id filter, Favorites, Watch Guard & App Lock
+        NetflixSettings.markApplied(NetflixPatchFeature.BLOCK_TELEMETRY.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.BLOCK_TELEMETRY, true);
+        assertFalse(NetflixRuntime.shouldReportRooted(true));
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.BLOCK_TELEMETRY, false);
+        assertTrue(NetflixRuntime.shouldReportRooted(true));
+
+        NetflixSettings.markApplied(NetflixPatchFeature.ENABLE_PIP.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.ENABLE_PIP, true);
+        assertFalse(NetflixRuntime.filterPipAdSupported(true));
+
+        NetflixSettings.markApplied(NetflixPatchFeature.REMOVE_NAV_TABS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.REMOVE_NAV_TABS, true);
+        NetflixSettings.setHideTabGames(true);
+        assertFalse(NetflixRuntime.isNavTabVisible("games", true));
+        NetflixSettings.setHideTabGames(false);
+        assertTrue(NetflixRuntime.isNavTabVisible("games", true));
+
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.HIDE_DEVICE_IDS, true);
+        NetflixSettings.setSpoofAndroidId(true);
+        assertEquals("0000000000000000", NetflixRuntime.filterSecureSetting(null, "android_id"));
+        assertNull(NetflixRuntime.filterSecureSetting(null, "default_input_method"));
+
+        assertTrue(NetflixSettings.toggleFavoriteGenre("7424"));
+        assertTrue(NetflixSettings.getFavoriteGenres().contains("7424"));
+        assertFalse(NetflixSettings.toggleFavoriteGenre("7424"));
+        assertFalse(NetflixSettings.getFavoriteGenres().contains("7424"));
+
+        NetflixSettings.setWatchGuardMinutes(45);
+        assertEquals(45, NetflixSettings.getWatchGuardMinutes());
+        NetflixSettings.setAppLockTimeoutSec(300);
+        assertEquals(300, NetflixSettings.getAppLockTimeoutSec());
     }
 }

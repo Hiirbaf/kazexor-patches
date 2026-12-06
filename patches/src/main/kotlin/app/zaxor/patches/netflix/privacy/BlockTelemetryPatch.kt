@@ -3,6 +3,7 @@
 
 package app.zaxor.patches.netflix.privacy
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
@@ -20,9 +21,14 @@ import app.zaxor.patches.netflix.shared.NetflixConstants.EXTENSION_FILE
 import app.zaxor.patches.netflix.shared.NetflixConstants.EXTENSION_PREFIX
 import app.zaxor.patches.netflix.shared.NetflixConstants.RUNTIME_CLASS
 import app.zaxor.patches.netflix.shared.NetflixFeatureId
-import app.zaxor.patches.netflix.shared.applyNetflixDefault
 import app.zaxor.patches.netflix.shared.markNetflixFeatureApplied
+import app.zaxor.patches.netflix.shared.paramTypeStrings
+import app.zaxor.patches.netflix.shared.stringConstants
+import app.zaxor.patches.netflix.shared.wrapBooleanReturn
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
 @Suppress("unused")
@@ -46,7 +52,6 @@ val blockTelemetryPatch = patch(
 
     execute {
         markNetflixFeatureApplied(NetflixFeatureId.BLOCK_TELEMETRY)
-        applyNetflixDefault("nf_block_telemetry_strict", (stripAdId == true).toString())
 
         document("AndroidManifest.xml").use { manifest ->
             val root = manifest.documentElement
@@ -89,18 +94,64 @@ val blockTelemetryPatch = patch(
             upsertMetaData("google_analytics_adid_collection_enabled", "false")
         }
 
-        // Guard Netflix CL Logger void methods (logEvent / flush) cleanly when telemetry blocking is enabled.
-        val clLogger = classDefByOrNull("Lcom/netflix/cl/Logger;")
-        if (clLogger != null) {
-            val mutableLogger = mutableClassDefBy(clLogger)
-            for (method in mutableLogger.methods) {
-                if (method.returnType != "V" || method.implementation == null) continue
-                if (method.name != "logEvent" && method.name != "flush") continue
-                val insns = method.implementation!!.instructions.toList()
-                val returnVoidIdx = insns.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-                if (returnVoidIdx <= 0) continue
-                if (method.implementation!!.registerCount <= method.parameterTypes.size + 1) continue
+        var hooked = 0
 
+        // 1. Guard @Keep ErrorLogger$Companion.log(LogBlob) and MonitoringLogger$Companion.log(LogBlob)
+        //    (all public @Keep overloads funnel into this single 1-arg non-String non-Throwable method).
+        for (companionType in listOf(
+            "Lcom/netflix/mediaclient/log/api/ErrorLogger\$Companion;",
+            "Lcom/netflix/mediaclient/log/api/MonitoringLogger\$Companion;",
+        )) {
+            val compDef = classDefByOrNull(companionType) ?: continue
+            val mutComp = mutableClassDefBy(compDef)
+            for (method in mutComp.methods) {
+                if (method.name != "log" || method.returnType != "V" || method.parameterTypes.size != 1) continue
+                val param = method.paramTypeStrings()[0]
+                if (param == "Ljava/lang/String;" || param == "Ljava/lang/Throwable;") continue
+                val impl = method.implementation ?: continue
+                if (impl.registerCount <= 2) continue
+                method.addInstructions(
+                    0,
+                    """
+                        invoke-static {}, $RUNTIME_CLASS->shouldBlockTelemetry()Z
+                        move-result v0
+                        if-eqz v0, :zaxor_allow_log
+                        return-void
+                        :zaxor_allow_log
+                        nop
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+        }
+
+        // 2. Guard Netflix CLv2 Logger (o.EnumC10835ekp on 9.95.0, structurally matched via
+        //    "Event used before: " enum string constant) flush() method (0-arg V calling flush helper).
+        val clv2Owners = mutableListOf<String>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            if (cls.type == "Lcom/netflix/cl/Logger;" ||
+                cls.methods.any { "Event used before: " in it.stringConstants() }
+            ) {
+                clv2Owners += cls.type
+            }
+        }
+        for (owner in clv2Owners) {
+            val mutLogger = mutableClassDefBy(owner)
+            for (method in mutLogger.methods) {
+                if (AccessFlags.STATIC.isSet(method.accessFlags) || method.returnType != "V") continue
+                val impl = method.implementation ?: continue
+                if (impl.registerCount <= method.parameterTypes.size + 1) continue
+                val isFlushOrLog = method.name == "flush" || method.name == "logEvent" ||
+                    (method.parameterTypes.isEmpty() && impl.instructions.any { ins ->
+                        ins.opcode == Opcode.MONITOR_ENTER
+                    } && impl.instructions.any { ins ->
+                        (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                            ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.parameterTypes?.size == 1
+                    })
+                if (!isFlushOrLog) continue
+                val returnVoidIdx = impl.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
+                if (returnVoidIdx <= 0) continue
                 method.addInstructionsWithLabels(
                     0,
                     """
@@ -113,36 +164,23 @@ val blockTelemetryPatch = patch(
                     """.trimIndent(),
                     ExternalLabel("zaxor_skip_cl", method.getInstruction(returnVoidIdx)),
                 )
+                hooked++
             }
         }
 
-        // Also guard MonitoringLogger logException / logError static/instance void helpers if present.
-        classDefForEach { cls ->
-            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
-            if (!cls.type.startsWith("Lcom/netflix/mediaclient/log/")) return@classDefForEach
-            val hasVoidLogger = cls.methods.any {
-                it.returnType == "V" && (it.name == "logException" || it.name == "logError") && it.implementation != null
+        // 3. Silence Bugsnag RootDetector.isRooted() telemetry probe cleanly when blocking telemetry.
+        val bugsnagRoot = classDefByOrNull("Lcom/bugsnag/android/RootDetector;")
+        if (bugsnagRoot != null) {
+            mutableClassDefBy(bugsnagRoot).methods.firstOrNull {
+                it.name == "isRooted" && it.parameterTypes.isEmpty() && it.returnType == "Z" && it.implementation != null
+            }?.let {
+                it.wrapBooleanReturn("shouldReportRooted")
+                hooked++
             }
-            if (!hasVoidLogger) return@classDefForEach
-            val mutableCls = mutableClassDefBy(cls)
-            for (method in mutableCls.methods) {
-                if (method.returnType != "V" || (method.name != "logException" && method.name != "logError")) continue
-                val impl = method.implementation ?: continue
-                val returnVoidIdx = impl.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-                if (returnVoidIdx <= 0 || impl.registerCount <= method.parameterTypes.size + 1) continue
-                method.addInstructionsWithLabels(
-                    0,
-                    """
-                        invoke-static {}, $RUNTIME_CLASS->shouldBlockTelemetry()Z
-                        move-result v0
-                        if-eqz v0, :zaxor_allow_mon
-                        goto :zaxor_skip_mon
-                        :zaxor_allow_mon
-                        nop
-                    """.trimIndent(),
-                    ExternalLabel("zaxor_skip_mon", method.getInstruction(returnVoidIdx)),
-                )
-            }
+        }
+
+        if (hooked == 0) {
+            throw PatchException("Netflix BlockTelemetryPatch found 0 telemetry sinks to hook")
         }
     }
 }

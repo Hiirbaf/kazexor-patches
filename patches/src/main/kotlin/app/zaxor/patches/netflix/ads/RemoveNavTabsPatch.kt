@@ -60,13 +60,21 @@ val removeNavTabsPatch = bytecodePatch(
         description = "Hide the My Netflix profile tab from the bottom navigation bar.",
         required = true,
     )
+    val hideGamesTab by booleanOption(
+        key = "hideGamesTab",
+        default = false,
+        title = "Hide Games tab",
+        description = "Hide the Games tab from the bottom navigation bar when present.",
+        required = true,
+    )
 
     execute {
         markNetflixFeatureApplied(NetflixFeatureId.REMOVE_NAV_TABS)
         applyNetflixDefault("nf_hide_tab_clips", (hideClips == true).toString())
         applyNetflixDefault("nf_hide_tab_upnext", (hideUpNext == true).toString())
         applyNetflixDefault("nf_hide_tab_search", (hideSearch == true).toString())
-        applyNetflixDefault("nf_hide_tab_mynetflix", (hideMyNetflix == true).toString())
+        applyNetflixDefault("nf_hide_tab_my_netflix", (hideMyNetflix == true).toString())
+        applyNetflixDefault("nf_hide_tab_games", (hideGamesTab == true).toString())
 
         val bottomTabIface = classDefByOrNull(BOTTOM_TAB_INTERFACE)
             ?: throw PatchException("BottomTab interface not found")
@@ -106,8 +114,8 @@ val removeNavTabsPatch = bytecodePatch(
                 val reg = (ins as OneRegisterInstruction).registerA
                 val strReg = if (reg == 0) 1 else 0
                 val valReg = if (reg < 16) reg else 1
-                val moveBefore = if (reg < 16) "" else "move v$valReg, v$reg\n"
-                val moveAfter = if (reg < 16) "" else "\nmove v$reg, v$valReg"
+                val moveBefore = if (reg < 16) "" else "move/from16 v$valReg, v$reg\n"
+                val moveAfter = if (reg < 16) "" else "\nmove/16 v$reg, v$valReg"
                 targetMethod.addInstructions(
                     i,
                     """

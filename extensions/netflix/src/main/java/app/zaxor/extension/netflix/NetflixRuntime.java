@@ -5,6 +5,7 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationManager;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
@@ -26,6 +27,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.Settings;
 import android.telephony.CellInfo;
 import android.telephony.SubscriptionInfo;
 import android.telephony.TelephonyManager;
@@ -158,6 +160,13 @@ public final class NetflixRuntime {
             return false;
         }
         return original;
+    }
+
+    public static boolean filterPipAdSupported(boolean isAdSupported) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.ENABLE_PIP)) {
+            return false;
+        }
+        return isAdSupported;
     }
 
     public static boolean shouldDisablePauseTimeout() {
@@ -361,10 +370,22 @@ public final class NetflixRuntime {
         }
         try {
             Window w = activity.getWindow();
-            if (w != null && NetflixSettings.isActive(NetflixPatchFeature.KEEP_SCREEN_AWAKE)) {
-                w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (w != null) {
+                if (NetflixSettings.isActive(NetflixPatchFeature.KEEP_SCREEN_AWAKE)) {
+                    w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    public static void refreshActiveKeepScreenAwake() {
+        WeakReference<Activity> ref = activePlayerRef;
+        Activity act = ref != null ? ref.get() : null;
+        if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+            applyPlayerKeepScreenAwake(act);
         }
     }
 
@@ -492,6 +513,9 @@ public final class NetflixRuntime {
             return false;
         }
         if ("mynetflix".equals(tabKey) && NetflixSettings.isHideTabMyNetflix()) {
+            return false;
+        }
+        if ("games".equals(tabKey) && NetflixSettings.isHideTabGames()) {
             return false;
         }
         return true;
@@ -1357,6 +1381,13 @@ public final class NetflixRuntime {
         return NetflixSettings.isActive(NetflixPatchFeature.BLOCK_TELEMETRY);
     }
 
+    public static boolean shouldReportRooted(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.BLOCK_TELEMETRY)) {
+            return false;
+        }
+        return original;
+    }
+
     public static boolean shouldBypassForcedUpdate() {
         return NetflixSettings.isActive(NetflixPatchFeature.BYPASS_FORCED_UPDATE);
     }
@@ -1366,6 +1397,22 @@ public final class NetflixRuntime {
             return "0000000000000000";
         }
         return original;
+    }
+
+    public static String filterSecureSetting(ContentResolver cr, String name) {
+        if ("android_id".equals(name)
+                && NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS)
+                && NetflixSettings.isSpoofAndroidId()) {
+            return "0000000000000000";
+        }
+        if (cr == null) {
+            return null;
+        }
+        try {
+            return Settings.Secure.getString(cr, name);
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     public static boolean shouldSpoofWifi() {
@@ -2837,25 +2884,26 @@ public final class NetflixRuntime {
 
             Intent settingsIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("zaxor-netflix://settings"), context, NetflixSettingsActivity.class);
             list.add(new ShortcutInfo.Builder(context, "zaxor_netflix_settings")
-                    .setShortLabel("Zaxor Netflix")
-                    .setLongLabel("Zaxor Netflix Settings")
+                    .setShortLabel("Netflix X0R")
+                    .setLongLabel(NetflixI18n.t("Cài đặt Netflix X0R", "Netflix X0R Settings"))
                     .setIcon(Icon.createWithResource(context, android.R.drawable.ic_menu_preferences))
                     .setIntent(settingsIntent)
                     .build());
 
-            if (NetflixSettings.isApplied(NetflixPatchFeature.HIDDEN_CATEGORIES)) {
+            if (NetflixSettings.isApplied(NetflixPatchFeature.HIDDEN_CATEGORIES)
+                    && NetflixSettings.isActive(NetflixPatchFeature.HIDDEN_CATEGORIES)) {
                 Intent catIntent = new Intent(Intent.ACTION_MAIN, null, context, HiddenCategoriesActivity.class);
                 list.add(new ShortcutInfo.Builder(context, "zaxor_netflix_categories")
-                        .setShortLabel("Categories")
-                        .setLongLabel("Browse hidden categories")
+                        .setShortLabel(NetflixI18n.t("Thể loại ẩn", "Categories"))
+                        .setLongLabel(NetflixI18n.t("Duyệt thể loại ẩn Netflix", "Browse hidden categories"))
                         .setIcon(Icon.createWithResource(context, android.R.drawable.ic_menu_search))
                         .setIntent(catIntent)
                         .build());
 
                 Intent surpriseIntent = new Intent(Intent.ACTION_MAIN, null, context, SurpriseMeActivity.class);
                 list.add(new ShortcutInfo.Builder(context, "zaxor_netflix_surprise")
-                        .setShortLabel("Surprise me")
-                        .setLongLabel("Surprise me (random genre)")
+                        .setShortLabel(NetflixI18n.t("Ngẫu nhiên", "Surprise me"))
+                        .setLongLabel(NetflixI18n.t("Mở thể loại ngẫu nhiên", "Surprise me (random genre)"))
                         .setIcon(Icon.createWithResource(context, android.R.drawable.ic_menu_slideshow))
                         .setIntent(surpriseIntent)
                         .build());
