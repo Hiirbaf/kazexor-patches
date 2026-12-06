@@ -45,21 +45,37 @@ public final class MapsLiveHud {
     private static final String[] CARDINALS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
     private static WeakReference<Activity> currentActivity = new WeakReference<>(null);
+    private static WeakReference<AlertDialog> activeDialog = new WeakReference<>(null);
     private static LocationManager locationManager;
     private static LocationListener listener;
     private static volatile Location lastLocation;
     private static volatile boolean lastLocationSynthetic = false;
+    private static volatile boolean lastLocationTransformed = false;
     private static volatile long lastGpsFixElapsedMs = 0L;
     private static final long GPS_FRESHNESS_MS = 10_000L;
 
     private MapsLiveHud() {}
+
+    public static void dismissDialog() {
+        AlertDialog dlg = activeDialog.get();
+        activeDialog = new WeakReference<>(null);
+        if (dlg != null) {
+            try {
+                if (dlg.isShowing()) dlg.dismiss();
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    public static void refreshIfAttached() {
+        refreshUi(lastLocation);
+    }
 
     public static void onResume(Activity activity) {
         if (activity == null) return;
         try {
             ZaxorMapsPrefs.refresh(activity);
             if (!ZaxorMapsPrefs.liveHudPatched() || ZaxorMapsPrefs.isMasterPaused()
-                    || !ZaxorMapsPrefs.LIVE_HUD || MapsAppLock.isLocked()) {
+                    || !ZaxorMapsPrefs.LIVE_HUD || MapsAppLock.isLockedOrUnauthenticated(activity)) {
                 detach(activity);
                 return;
             }
@@ -83,6 +99,7 @@ public final class MapsLiveHud {
                 if (synth != null) {
                     lastLocation = synth;
                     lastLocationSynthetic = true;
+                    lastLocationTransformed = true;
                     updatePillViews(existing, synth);
                 } else {
                     updatePillViews(existing, lastLocation);
@@ -91,6 +108,7 @@ public final class MapsLiveHud {
                 if (lastLocationSynthetic) {
                     lastLocation = null;
                     lastLocationSynthetic = false;
+                    lastLocationTransformed = false;
                 }
                 updatePillViews(existing, lastLocation);
             }
@@ -106,6 +124,7 @@ public final class MapsLiveHud {
     }
 
     public static void hideWhileLocked(Activity activity) {
+        dismissDialog();
         if (activity == null) return;
         detach(activity);
     }
@@ -196,11 +215,14 @@ public final class MapsLiveHud {
         try {
             Location cached = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
             if (cached == null) cached = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+            boolean transformed = false;
             if (MapsVirtualLocation.isActive()) {
                 cached = cached != null ? MapsVirtualLocation.transform(cached) : MapsVirtualLocation.synthesizeTeleportLocation();
+                transformed = true;
             }
             if (cached != null) {
                 lastLocation = cached;
+                lastLocationTransformed = transformed;
                 refreshUi(cached);
             }
         } catch (Throwable ignored) {}
@@ -208,7 +230,8 @@ public final class MapsLiveHud {
         listener = new LocationListener() {
             @Override public void onLocationChanged(Location rawLoc) {
                 if (rawLoc == null) return;
-                Location loc = MapsVirtualLocation.isActive() ? MapsVirtualLocation.transform(rawLoc) : rawLoc;
+                boolean virtualActive = MapsVirtualLocation.isActive();
+                Location loc = virtualActive ? MapsVirtualLocation.transform(rawLoc) : rawLoc;
                 if (loc == null) return;
                 long now = SystemClock.elapsedRealtime();
                 String prov = rawLoc.getProvider();
@@ -221,8 +244,11 @@ public final class MapsLiveHud {
                 }
                 lastLocation = loc;
                 lastLocationSynthetic = false;
+                lastLocationTransformed = virtualActive;
                 MapsGpxRecorder.onLocationFix(loc);
                 MapsTripComputer.onLocationFix(loc);
+                MapsSpeedLimitAlert.onLocationFix(loc);
+                MapsDrivingGuard.onLocationFix(loc);
                 refreshUi(loc);
             }
             @Override public void onStatusChanged(String p, int s, Bundle e) {}
@@ -269,11 +295,22 @@ public final class MapsLiveHud {
         String vBadge = MapsVirtualLocation.badgeText();
         String pBadge = MapsParkingSpot.hudBadge(pill.getContext());
         String tripSeg = MapsTripComputer.hudSegment(ZaxorMapsPrefs.HUD_IMPERIAL);
+        String spdBadge = MapsSpeedLimitAlert.hudBadge();
+        String drvBadge = MapsDrivingGuard.hudBadge();
+        String thermBadge = MapsThermalShield.hudBadge();
+        boolean overspeed = loc != null && MapsSpeedLimitAlert.isOverspeedActive();
+        speedTv.setTextColor(overspeed ? 0xFFFF5252 : Color.WHITE);
+        if (pill.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) pill.getBackground()).setStroke(
+                    dp(pill.getContext(), 1),
+                    overspeed ? 0xCCFF5252 : (MapsThermalShield.isOverheating() ? 0xCCFFB300 : 0x554285F4));
+        }
         if (loc == null) {
             speedTv.setText(ZaxorMapsPrefs.HUD_IMPERIAL ? "-- mph" : "-- km/h");
             StringBuilder fallback = new StringBuilder();
             if (!vBadge.isEmpty()) fallback.append('[').append(vBadge).append("] ");
             if (!pBadge.isEmpty()) fallback.append('[').append(pBadge).append("] ");
+            if (!thermBadge.isEmpty()) fallback.append('[').append(thermBadge).append("] ");
             if (!tripSeg.isEmpty()) fallback.append(tripSeg).append(" \u00B7 ");
             if (MapsGpxRecorder.isRecording()) fallback.append("REC(").append(MapsGpxRecorder.pointCount()).append(") ");
             fallback.append(MapsI18n.t(pill.getContext(), "Đang dò GPS…", "Acquiring GPS…"));
@@ -292,8 +329,11 @@ public final class MapsLiveHud {
         String alt = loc.hasAltitude() ? (Math.round(loc.getAltitude()) + "m") : "--";
         String acc = loc.hasAccuracy() ? ("\u00B1" + Math.round(loc.getAccuracy()) + "m") : "";
         StringBuilder meta = new StringBuilder();
+        if (!spdBadge.isEmpty()) meta.append('[').append(spdBadge).append("] ");
         if (!vBadge.isEmpty()) meta.append('[').append(vBadge).append("] ");
         if (!pBadge.isEmpty()) meta.append('[').append(pBadge).append("] ");
+        if (!drvBadge.isEmpty()) meta.append('[').append(drvBadge).append("] ");
+        if (!thermBadge.isEmpty()) meta.append('[').append(thermBadge).append("] ");
         if (!tripSeg.isEmpty()) meta.append(tripSeg).append(" \u00B7 ");
         if (MapsGpxRecorder.isRecording()) meta.append("REC(").append(MapsGpxRecorder.pointCount()).append(") ");
         meta.append(heading).append(" \u00B7 ").append(alt);
@@ -309,10 +349,15 @@ public final class MapsLiveHud {
     }
 
     private static void showCoordinateActions(final Activity activity) {
-        if (activity == null || activity.isFinishing() || activity.isDestroyed() || MapsAppLock.isLocked()) return;
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || MapsAppLock.isLockedOrUnauthenticated(activity)) return;
         Location loc = lastLocation;
         if (MapsVirtualLocation.isActive()) {
-            loc = loc != null ? MapsVirtualLocation.transform(loc) : MapsVirtualLocation.synthesizeTeleportLocation();
+            if (loc == null) {
+                loc = MapsVirtualLocation.synthesizeTeleportLocation();
+            } else if (!lastLocationTransformed) {
+                loc = MapsVirtualLocation.transform(loc);
+            }
         }
         if (loc == null) {
             Toast.makeText(activity, MapsI18n.t(activity, "Chưa có tín hiệu GPS", "Waiting for GPS fix"), Toast.LENGTH_SHORT).show();
@@ -350,10 +395,12 @@ public final class MapsLiveHud {
         actions.add(() -> MapsCoordToolkit.openExternalNavChooser(activity, lat, lng));
         items.add(MapsI18n.t(activity, "Chia sẻ tọa độ / geo: URI", "Share coordinates / geo: URI"));
         actions.add(() -> {
-            Intent send = new Intent(Intent.ACTION_SEND);
-            send.setType("text/plain");
-            send.putExtra(Intent.EXTRA_TEXT, coords + "\n" + plusCode + "\n" + gmaps + "\n" + geo);
-            activity.startActivity(Intent.createChooser(send, "Share location"));
+            try {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_TEXT, coords + "\n" + plusCode + "\n" + gmaps + "\n" + geo);
+                activity.startActivity(Intent.createChooser(send, "Share location"));
+            } catch (Throwable ignored) {}
         });
         items.add(MapsI18n.t(activity, "Đổi đơn vị (km/h ↔ mph)", "Switch speed unit (km/h ↔ mph)"));
         actions.add(() -> {
@@ -404,14 +451,32 @@ public final class MapsLiveHud {
                 actions.add(() -> MapsGpxRecorder.shareGpxText(activity));
             }
         }
+        if (MapsSosCard.isEnabled()) {
+            items.add(MapsI18n.t(activity, "Thẻ Tọa Độ Khẩn Cấp (SOS)", "Emergency SOS Coordinate Card"));
+            actions.add(() -> MapsSosCard.show(activity, activeLoc));
+        }
+        if (MapsQuickNotes.isEnabled()) {
+            items.add(MapsI18n.t(activity, "Lưu điểm đánh dấu ngoại tuyến tại đây", "Save offline waypoint note here"));
+            actions.add(() -> MapsQuickNotes.showAddDialog(activity, lat, lng, null));
+            int noteCount = MapsQuickNotes.count(activity);
+            if (noteCount > 0) {
+                items.add(MapsI18n.t(activity, "Mở sổ điểm đánh dấu (" + noteCount + ")", "Open offline waypoints (" + noteCount + ")"));
+                actions.add(() -> MapsQuickNotes.showVaultDialog(activity, new double[] {lat, lng}, null));
+            }
+        }
 
-        new AlertDialog.Builder(activity)
+        dismissDialog();
+        AlertDialog dlg = new AlertDialog.Builder(activity)
                 .setTitle(MapsI18n.t(activity, "Zaxor GPS HUD & Tọa độ", "Zaxor GPS HUD & Toolkit"))
                 .setItems(items.toArray(new String[0]), (d, which) -> {
+                    if (MapsAppLock.isLockedOrUnauthenticated(activity)) return;
                     if (which >= 0 && which < actions.size()) actions.get(which).run();
                 })
                 .setNegativeButton(MapsI18n.t(activity, "Đóng", "Close"), null)
-                .show();
+                .create();
+        MapsWindowSecurity.secureDialog(activity, dlg);
+        activeDialog = new WeakReference<>(dlg);
+        dlg.show();
     }
 
     private static void copy(Context ctx, String value) {

@@ -3547,6 +3547,53 @@
       "options": []
     },
     {
+      "name": "Battery thermal & overheat shield",
+      "description": "Displays live battery temperature and % in the HUD while Maps is open and optionally caps window brightness automatically when phone temperature exceeds 40–46 °C on sunny vehicle mounts.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Better offline maps",
       "description": "Reworks the offline area picker: zooming out really selects more instead of being shrunk to Google's size cap, the box can be resized by dragging its edges and corners, a large area is split into several downloads whose true total size is shown, and areas already downloaded are drawn on the map. Can be turned off on the Customization screen.",
       "default": true,
@@ -13099,6 +13146,53 @@
       "options": []
     },
     {
+      "name": "Driving fatigue & break guard",
+      "description": "Tracks continuous moving time offline (45/60/90/120 min presets) and displays an unobtrusive in-window rest-break banner with 1-tap snooze and automatic reset after stopping.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Dual-Camera PiP mode (BeReal style)",
       "description": "Adds a BeReal-style 2-shot Front+Back Dual-Cam PiP capture pipeline (with viewfinder Dual toggle) and an interactive 2-photo Dual-Cam Studio supporting 4 corners, 4 border styles, and 1080×1080 export. [Toggle in Settings: Live]",
       "default": true,
@@ -13364,6 +13458,53 @@
     {
       "name": "ElevenLabs voice for navigation",
       "description": "Speaks navigation instructions with an ElevenLabs AI voice. Adds an \"ElevenLabs voice\" entry in Maps' Navigation Settings (Sound & voice) and Customization Hub for API key, voice, and model. Falls back seamlessly to System TTS or Google's voice when disabled, unconfigured, or offline.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Emergency SOS location card",
+      "description": "Adds a 1-tap offline high-contrast Emergency SOS Coordinate Card (Lat/Lng, DMS, Plus Code, altitude, accuracy, battery %) with instant Copy and SMS/App Share inside the HUD and Hub.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -26398,6 +26539,53 @@
       ]
     },
     {
+      "name": "Offline quick waypoint & place notes",
+      "description": "Save up to 100 private offline GPS waypoints with notes directly from the HUD or Hub with 1-tap navigation and copy, strictly excluded from portable JSON backups.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Offline saved places",
       "description": "Save places without a Google account, kept only on the phone: Save opens Maps' own \"Place saved\" sheet (Want to go, Travel plans, Starred places, Favorites, your own lists, a note), and a \"Local saved\" row on the account sheet rebuilds Maps' You tab -- your recent places, your lists and labels (Home, Work, your own) -- with export and import (backup file, KML, Google Takeout's saved lists and Saved Places.json, several files or the whole Takeout .zip at once). It also has a Timeline: where the phone has been, grouped into days and visits, kept only on the phone, with GPX export. Recording is off until switched on there; it shows a notification while it runs. With Add microG-RE support, Maps' own Save keeps syncing to your account and Local saved instead copies the account's saved lists to the phone (Pull from Google account).",
       "default": true,
@@ -27215,6 +27403,53 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Personal speed limit alert",
+      "description": "Offline configurable personal speed ceiling (40–120 km/h) with Live HUD red flash warning and optional audible chime cooldown for highways and motorbikes without needing online speed-limit data.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "26.44.06.1006895251",
+              "versionCodes": {
+                "ARM64_V8A": 1068856906,
+                "ARMEABI_V7A": 1068856906,
+                "X86_64": 1068856906,
+                "X86": 1068856906
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Picture-in-Picture always on",

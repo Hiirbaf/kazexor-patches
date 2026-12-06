@@ -89,10 +89,28 @@ public final class MapsAppLock {
                 ZaxorMapsPrefs.refresh(ctx);
             } catch (Throwable ignored) {}
         }
+        boolean enabled = ctx != null && isFeatureEnabled(ctx);
+        long now = 0L;
+        if (enabled) {
+            try {
+                now = SystemClock.elapsedRealtime();
+            } catch (Throwable ignored) {}
+        }
+        return isLockedOrUnauthenticatedAt(enabled, now);
+    }
+
+    /** Pure-Java testable lock & background-timeout check (fail-closed before onResume). */
+    static boolean isLockedOrUnauthenticatedAt(boolean featureEnabled, long nowElapsedMs) {
         synchronized (LOCK) {
             if (locked) return true;
-            if (ctx != null && isFeatureEnabled(ctx) && !unlockedThisSession) {
-                return true;
+            if (!featureEnabled) return false;
+            if (!unlockedThisSession) return true;
+            if (backgroundedAtElapsedMs > 0L) {
+                return shouldRequireUnlock(
+                        unlockedThisSession,
+                        backgroundedAtElapsedMs,
+                        nowElapsedMs,
+                        clampTimeoutSec(ZaxorMapsPrefs.APP_LOCK_TIMEOUT_SEC));
             }
             return false;
         }
@@ -167,6 +185,9 @@ public final class MapsAppLock {
             if (shouldShowShield) {
                 showShield(activity);
                 MapsLiveHud.hideWhileLocked(activity);
+                MapsDrivingGuard.hideWhileLocked(activity);
+                MapsSpeedLimitAlert.hideWhileLocked(activity);
+                MapsThermalShield.hideWhileLocked(activity);
                 if (shouldAutoPrompt) {
                     launchKeyguardAuth(activity, REQUEST_CODE_KEYGUARD);
                 }
@@ -341,6 +362,7 @@ public final class MapsAppLock {
 
     private static void showShield(final Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        MapsWindowSecurity.dismissAllSensitiveDialogs();
         trackShielded(activity);
         Window window = activity.getWindow();
         if (window == null) return;
@@ -464,6 +486,10 @@ public final class MapsAppLock {
             MapsPrivacyShield.onResume(activity);
             if (MapsWindowSecurity.isMainMapsActivity(activity)) {
                 MapsLiveHud.onResume(activity);
+                MapsDrivingGuard.onActivityResume(activity);
+                MapsSpeedLimitAlert.onActivityResume(activity);
+                MapsThermalShield.onActivityResume(activity);
+                MapsScreenComfort.apply(activity);
             }
         } catch (Throwable ignored) {}
     }
@@ -507,6 +533,14 @@ public final class MapsAppLock {
 
     private static int dp(Context ctx, int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.getResources().getDisplayMetrics());
+    }
+
+    static void setStateForTest(boolean unlocked, long bgAtMs, boolean isLocked) {
+        synchronized (LOCK) {
+            unlockedThisSession = unlocked;
+            backgroundedAtElapsedMs = bgAtMs;
+            locked = isLocked;
+        }
     }
 
     static void resetForTest() {

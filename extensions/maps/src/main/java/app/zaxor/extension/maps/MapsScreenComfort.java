@@ -79,31 +79,66 @@ public final class MapsScreenComfort {
         return clamped > 0 ? clamped : 35;
     }
 
+    /**
+     * Pure deterministic brightness reconciler combining Outdoor Brightness Boost and
+     * Thermal Overheat Cap (65%). Returns -1f when neither requests a window override.
+     */
+    public static float computeEffectiveBrightness(int boostPct, boolean thermalCapActive) {
+        int clampedBoost = clampBrightnessPct(boostPct);
+        if (clampedBoost > 0 && thermalCapActive) {
+            return Math.min(clampedBoost / 100f, MapsThermalShield.THERMAL_CAP_BRIGHTNESS);
+        }
+        if (thermalCapActive) {
+            return MapsThermalShield.THERMAL_CAP_BRIGHTNESS;
+        }
+        if (clampedBoost > 0) {
+            return clampedBoost / 100f;
+        }
+        return -1f;
+    }
+
+    /**
+     * Single-source-of-truth per-window brightness arbitrator shared by MapsScreenComfort
+     * and MapsThermalShield so neither module can clobber or flicker the other.
+     */
+    public static void reconcileBrightness(Activity activity) {
+        if (!MapsWindowSecurity.isMainMapsActivity(activity)) return;
+        try {
+            Window window = activity.getWindow();
+            if (window == null) return;
+            WindowManager.LayoutParams lp = window.getAttributes();
+            if (lp == null) return;
+            boolean paused = ZaxorMapsPrefs.isMasterPaused();
+            int brightPct = (!paused && ZaxorMapsPrefs.screenComfortPatched())
+                    ? clampBrightnessPct(ZaxorMapsPrefs.BRIGHTNESS_BOOST_PCT)
+                    : 0;
+            boolean thermalCap = MapsThermalShield.isThermalBrightnessCapActive(activity);
+            float target = computeEffectiveBrightness(brightPct, thermalCap);
+            if (target >= 0f) {
+                if (Math.abs(lp.screenBrightness - target) > 0.005f) {
+                    lp.screenBrightness = target;
+                    window.setAttributes(lp);
+                }
+                BRIGHTNESS_OWNED.put(window, Boolean.TRUE);
+                if (brightPct > 0) {
+                    ZaxorMapsPrefs.recordHit("comfort.brightness");
+                }
+            } else if (Boolean.TRUE.equals(BRIGHTNESS_OWNED.remove(window))) {
+                lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                window.setAttributes(lp);
+            }
+        } catch (Throwable ignored) {}
+    }
+
     public static void apply(Activity activity) {
         if (!MapsWindowSecurity.isMainMapsActivity(activity)) return;
         try {
             ZaxorMapsPrefs.refresh(activity);
+            reconcileBrightness(activity);
             if (!ZaxorMapsPrefs.screenComfortPatched()) return;
             Window window = activity.getWindow();
             if (window == null) return;
             boolean paused = ZaxorMapsPrefs.isMasterPaused();
-
-            int brightPct = paused ? 0 : clampBrightnessPct(ZaxorMapsPrefs.BRIGHTNESS_BOOST_PCT);
-            WindowManager.LayoutParams lp = window.getAttributes();
-            if (lp != null) {
-                if (brightPct > 0) {
-                    float target = brightPct / 100f;
-                    if (Math.abs(lp.screenBrightness - target) > 0.005f) {
-                        lp.screenBrightness = target;
-                        window.setAttributes(lp);
-                    }
-                    BRIGHTNESS_OWNED.put(window, Boolean.TRUE);
-                    ZaxorMapsPrefs.recordHit("comfort.brightness");
-                } else if (Boolean.TRUE.equals(BRIGHTNESS_OWNED.remove(window))) {
-                    lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
-                    window.setAttributes(lp);
-                }
-            }
 
             boolean autoDim = !paused && ZaxorMapsPrefs.autoNightDimmerPatched() && ZaxorMapsPrefs.AUTO_NIGHT_DIMMER;
             int nowHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);

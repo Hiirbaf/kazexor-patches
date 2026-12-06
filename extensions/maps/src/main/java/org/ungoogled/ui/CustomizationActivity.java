@@ -232,6 +232,11 @@ public final class CustomizationActivity extends Activity {
                 app.zaxor.extension.maps.ZaxorMapsPrefs.unlock3dNavPatched(), t("Mở khóa tòa nhà 3D dẫn đường", "Unlock 3D nav buildings"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.parkingSpotPatched(), t("Lưu vị trí đỗ xe & hẹn giờ", "Parking spot saver & timer"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.tripComputerPatched(), t("Đồng hồ chuyến đi & tính xăng/điện", "Trip computer & fuel/EV cost"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.speedLimitAlertPatched(), t("Cảnh báo giới hạn tốc độ cá nhân", "Personal speed limit alert"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.drivingGuardPatched(), t("Nhắc nghỉ chống mệt mỏi khi lái xe", "Driving fatigue & break guard"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.thermalShieldPatched(), t("Theo dõi nhiệt độ pin & chống quá nhiệt", "Battery thermal & overheat shield"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.emergencySosPatched(), t("Thẻ tọa độ khẩn cấp SOS ngoại tuyến", "Emergency SOS location card"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.quickNotesPatched(), t("Sổ điểm đánh dấu & ghi chú ngoại tuyến", "Offline quick waypoint notes"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.gpxRecorderPatched(), t("Ghi hành trình GPX & tọa độ", "GPX trip recorder"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.showNavIconsPatched(), t("Hiện đủ biểu tượng khi dẫn đường", "Show all map icons"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.navatarAllModesPatched(), t("Xe 3D mọi chế độ", "3D vehicle all modes"),
@@ -966,6 +971,136 @@ public final class CustomizationActivity extends Activity {
             TextView tcCfgSub = (TextView) ((LinearLayout) tcCfg.getChildAt(0)).getChildAt(1);
             tcCfg.setOnClickListener(v -> showTripComputerConfigDialog(tcSub, tcCfgSub));
             body.addView(tcCfg);
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.speedLimitAlertPatched()) {
+            final int[] limits = {0, 40, 50, 60, 80, 100, 120};
+            final String[] labels = {
+                    t("Tắt", "Off"), "40 km/h", "50 km/h", "60 km/h", "80 km/h", "100 km/h", "120 km/h"
+            };
+            int cur = app.zaxor.extension.maps.MapsSpeedLimitAlert.clampLimitKmh(
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.getInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_SPEED_ALERT_KMH, 0));
+            int curIdx = -1;
+            for (int i = 0; i < limits.length; i++) if (limits[i] == cur) curIdx = i;
+            LinearLayout spdRow = rowBase(
+                    t("Cảnh báo giới hạn tốc độ cá nhân (Offline)", "Personal speed limit alert (Offline)"),
+                    cur > 0 ? (cur + " km/h") : t("Tắt", "Off"));
+            TextView spdSub = (TextView) ((LinearLayout) spdRow.getChildAt(0)).getChildAt(1);
+            final int[] idxRef = {curIdx};
+            spdRow.setOnClickListener(v -> choose(t("Chọn ngưỡng tốc độ tối đa", "Select personal max speed"), labels, idxRef[0], which -> {
+                idxRef[0] = which;
+                int chosen = limits[which];
+                app.zaxor.extension.maps.MapsSpeedLimitAlert.resetState();
+                app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_SPEED_ALERT_KMH, chosen);
+                spdSub.setText(chosen > 0 ? (chosen + " km/h") : t("Tắt", "Off"));
+            }));
+            body.addView(spdRow);
+
+            Switch spdSound = new Switch(this);
+            spdSound.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.getBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_SPEED_ALERT_SOUND, true));
+            body.addView(toggleRow(t("Phát chuông bíp khi vượt ngưỡng tốc độ", "Play beep chime when exceeding speed limit"),
+                    t("Tự giãn cách 15 giây giữa các lần báo để không gây phiền", "15-second cooldown between chimes to avoid alert fatigue"), spdSound));
+            spdSound.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_SPEED_ALERT_SOUND, on));
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.drivingGuardPatched()) {
+            final int[] mins = {0, 45, 60, 90, 120};
+            final String[] labels = {
+                    t("Tắt", "Off"),
+                    t("45 phút lái liên tục", "45 min continuous driving"),
+                    t("60 phút lái liên tục", "60 min continuous driving"),
+                    t("90 phút lái liên tục", "90 min continuous driving"),
+                    t("120 phút lái liên tục", "120 min continuous driving")
+            };
+            int cur = app.zaxor.extension.maps.MapsDrivingGuard.clampBreakMinutes(
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.getInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_DRIVING_BREAK_MIN, 0));
+            int curIdx = -1;
+            for (int i = 0; i < mins.length; i++) if (mins[i] == cur) curIdx = i;
+            String curDrvLabel = curIdx >= 0 ? labels[curIdx]
+                    : (cur > 0 ? t(cur + " phút lái liên tục", cur + " min continuous driving") : t("Tắt", "Off"));
+            LinearLayout drvRow = rowBase(
+                    t("Nhắc nghỉ chống mệt mỏi khi lái đường dài", "Driving fatigue & rest-break guard"),
+                    curDrvLabel);
+            TextView drvSub = (TextView) ((LinearLayout) drvRow.getChildAt(0)).getChildAt(1);
+            final int[] idxRef = {curIdx};
+            drvRow.setOnClickListener(v -> choose(t("Chọn chu kỳ nhắc nghỉ ngơi", "Select rest-break interval"), labels, idxRef[0], which -> {
+                idxRef[0] = which;
+                app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_DRIVING_BREAK_MIN, mins[which]);
+                drvSub.setText(labels[which]);
+            }));
+            body.addView(drvRow);
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.thermalShieldPatched()) {
+            Switch thermSw = new Switch(this);
+            thermSw.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.getBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_THERMAL_SHIELD_ENABLED, false));
+            body.addView(toggleRow(t("Theo dõi nhiệt độ pin & Khiên chống quá nhiệt", "Battery thermal monitor & overheat shield"),
+                    t("Hiện °C / % pin trên HUD và tự giảm nhẹ độ sáng khi gắn kẹp xe trời nắng nóng",
+                            "Shows live battery °C / % in HUD and auto-caps window brightness on hot vehicle mounts"), thermSw));
+            thermSw.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_THERMAL_SHIELD_ENABLED, on));
+
+            final int[] temps = {40, 42, 44, 46};
+            final String[] tLabels = {"40°C", "42°C (Default)", "44°C", "46°C"};
+            int curT = app.zaxor.extension.maps.MapsThermalShield.clampThresholdC(
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.getInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_THERMAL_THRESHOLD_C, 42));
+            int curTIdx = -1;
+            for (int i = 0; i < temps.length; i++) if (temps[i] == curT) curTIdx = i;
+            LinearLayout tRow = rowBase(t("Ngưỡng nhiệt độ cảnh báo quá nhiệt", "Battery overheat threshold"), curT + "°C");
+            TextView tSub = (TextView) ((LinearLayout) tRow.getChildAt(0)).getChildAt(1);
+            final int[] tIdxRef = {curTIdx};
+            tRow.setOnClickListener(v -> choose(t("Chọn ngưỡng nhiệt độ pin", "Select thermal threshold"), tLabels, tIdxRef[0], which -> {
+                tIdxRef[0] = which;
+                app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_THERMAL_THRESHOLD_C, temps[which]);
+                tSub.setText(temps[which] + "°C");
+            }));
+            body.addView(tRow);
+
+            Switch thermDim = new Switch(this);
+            thermDim.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.getBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_THERMAL_AUTO_DIM, true));
+            body.addView(toggleRow(t("Tự hạ trần độ sáng cửa sổ xuống 65% khi quá nhiệt", "Auto-cap window brightness to 65% when hot"),
+                    t("Tự khôi phục độ sáng khi pin nguội giảm 2°C", "Automatically restores brightness once battery cools by 2°C"), thermDim));
+            thermDim.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_THERMAL_AUTO_DIM, on));
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.emergencySosPatched()) {
+            LinearLayout sosRow = rowBase(
+                    t("Mở Thẻ Tọa Độ Khẩn Cấp (SOS Offline)", "Open Emergency SOS Coordinate Card"),
+                    t("Hiển thị cỡ lớn Lat/Lng, DMS, Plus Code, độ cao, % pin & gửi SMS 1 chạm",
+                            "Large-print Lat/Lng, DMS, Plus Code, altitude, battery % & 1-tap SMS share"));
+            sosRow.setOnClickListener(v -> {
+                if (app.zaxor.extension.maps.ZaxorMapsPrefs.isMasterPaused()) {
+                    Toast.makeText(this, t("Đang tạm dừng (Master Pause)", "Paused (Master Pause)"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                app.zaxor.extension.maps.MapsSosCard.show(this, resolveCurrentOrFallbackLocation());
+            });
+            body.addView(sosRow);
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.quickNotesPatched()) {
+            int initNotes = app.zaxor.extension.maps.MapsQuickNotes.count(this);
+            LinearLayout qnRow = rowBase(
+                    t("Sổ điểm đánh dấu & ghi chú ngoại tuyến", "Offline quick waypoint & place notes"),
+                    t("Đang lưu " + initNotes + " điểm (chỉ trên máy, không sao lưu lên mạng)",
+                            initNotes + " saved waypoints (device-only, excluded from cloud/JSON backups)"));
+            TextView qnSub = (TextView) ((LinearLayout) qnRow.getChildAt(0)).getChildAt(1);
+            qnRow.setOnClickListener(v -> {
+                if (app.zaxor.extension.maps.ZaxorMapsPrefs.isMasterPaused()) {
+                    Toast.makeText(this, t("Đang tạm dừng (Master Pause)", "Paused (Master Pause)"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                app.zaxor.extension.maps.MapsQuickNotes.showVaultDialog(
+                        this, resolveCurrentOrFallbackCoords(), () -> {
+                            int nowCount = app.zaxor.extension.maps.MapsQuickNotes.count(this);
+                            qnSub.setText(t(
+                                    "Đang lưu " + nowCount + " điểm (chỉ trên máy, không sao lưu lên mạng)",
+                                    nowCount + " saved waypoints (device-only, excluded from cloud/JSON backups)"));
+                        });
+            });
+            body.addView(qnRow);
         }
     }
 
@@ -1818,12 +1953,18 @@ public final class CustomizationActivity extends Activity {
                 .show();
     }
 
-    private double[] resolveCurrentOrFallbackCoords() {
+    private android.location.Location resolveCurrentOrFallbackLocation() {
         int vMode = app.zaxor.extension.maps.MapsVirtualLocation.clampMode(app.zaxor.extension.maps.ZaxorMapsPrefs.VIRTUAL_LOC_MODE);
         // Fail closed in Teleport mode: NEVER touch LocationManager or real GPS even if prefs are malformed.
         if (app.zaxor.extension.maps.MapsVirtualLocation.isActive() && vMode == app.zaxor.extension.maps.MapsVirtualLocation.MODE_TELEPORT) {
+            android.location.Location synth = app.zaxor.extension.maps.MapsVirtualLocation.synthesizeTeleportLocation();
+            if (synth != null) return synth;
             double[] parsed = app.zaxor.extension.maps.MapsVirtualLocation.parseCoordinates(app.zaxor.extension.maps.ZaxorMapsPrefs.VIRTUAL_LOC_COORDS);
-            return parsed != null ? parsed : new double[] { 21.028511, 105.854165 };
+            double[] fb = parsed != null ? parsed : new double[] { 21.028511, 105.854165 };
+            android.location.Location out = new android.location.Location("zaxor_virtual");
+            out.setLatitude(fb[0]);
+            out.setLongitude(fb[1]);
+            return out;
         }
         try {
             android.location.LocationManager lm = (android.location.LocationManager) getSystemService(android.content.Context.LOCATION_SERVICE);
@@ -1836,15 +1977,22 @@ public final class CustomizationActivity extends Activity {
                 if (best != null) {
                     if (app.zaxor.extension.maps.MapsVirtualLocation.isActive() && vMode == app.zaxor.extension.maps.MapsVirtualLocation.MODE_PRIVACY_JITTER) {
                         android.location.Location jittered = app.zaxor.extension.maps.MapsVirtualLocation.transform(best);
-                        if (jittered != null) best = jittered;
+                        if (jittered == null) return null; // Fail closed: never expose unjittered GPS
+                        best = jittered;
                     }
                     if (app.zaxor.extension.maps.MapsParkingSpot.isValidLatLng(best.getLatitude(), best.getLongitude())) {
-                        return new double[] { best.getLatitude(), best.getLongitude() };
+                        return best;
                     }
                 }
             }
         } catch (Throwable ignored) {}
         return null;
+    }
+
+    private double[] resolveCurrentOrFallbackCoords() {
+        android.location.Location loc = resolveCurrentOrFallbackLocation();
+        if (loc == null) return null;
+        return new double[] { loc.getLatitude(), loc.getLongitude() };
     }
 
     private void showTripComputerConfigDialog(final TextView summaryView, final TextView cfgView) {

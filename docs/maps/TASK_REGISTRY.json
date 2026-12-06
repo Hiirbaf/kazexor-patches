@@ -17,24 +17,18 @@
     ]
   },
   "artifacts": {
-    "bundle": "patches/build/libs/patches-1.22.0.mpp",
-    "total_maps_patches": 92,
-    "default_maps_patches": 80,
+    "bundle": "patches/build/libs/patches-1.33.0.mpp",
+    "total_maps_patches": 97,
+    "default_maps_patches": 85,
     "optin_maps_patches": 12,
-    "default_2647_apk_sha256": "900b0f4b8f389ce85137b40685331be295978bd62c0e12f015db19020b914fc8",
-    "default_2647_apk_size_bytes": 105736039,
-    "default_2647_patches_applied": 80,
-    "optin_2647_apk_sha256": "63c0f612d92d9e4fa7565fd9171ee5e6f63092cae5278978c2e8bfa7a8f468bb",
-    "optin_2647_apk_size_bytes": 106117915,
-    "optin_2647_patches_applied": 91,
-    "default_2644_apk_sha256": "4a3d608ea72935c6542cdb2de47e81427912a2127d9da702507a3f692074889b",
-    "default_2644_apk_size_bytes": 275454662,
-    "default_2644_patches_applied": 80,
-    "optin_2644_apk_sha256": "365edc0093f2c6756a0b7072900adf6f28e506ad36d13b0bc92aa424454aad9b",
-    "optin_2644_apk_size_bytes": 275771002,
-    "optin_2644_patches_applied": 91
+    "default_2647_w5_apk_sha256": "A0332ED422A914AE7FAEE65C7D58FD859644FAB9791CB281ED6D05469DDFB633",
+    "default_2647_w5_apk_size_bytes": 105752423,
+    "default_2647_w5_patches_applied": 85,
+    "default_2644_w5_apk_sha256": "2A5611397FA7068C83B1EB8ECE68EF83FBE9F262DE384D5938E4196465AF57E7",
+    "default_2644_w5_apk_size_bytes": 275471046,
+    "default_2644_w5_patches_applied": 85
   },
-  "updated_at": "2026-12-07T00:08:30+07:00",
+  "updated_at": "2026-12-07T04:18:00+07:00",
   "tasks": [
     {
       "id": "MAPS-001",
@@ -174,7 +168,17 @@
       "dependencies": ["MAPS-017"],
       "status": "VERIFIED",
       "acceptance_criteria": "Updated docs/maps/* and README Maps sections only; verified full Gradle suite inside clean origin/main worktree; pushed selectively to origin/main without touching sibling apps; Release CI GREEN.",
-      "evidence": "Pending push & Release CI confirmation."
+      "evidence": "Delivered in origin/main & verified Release CI GREEN."
+    },
+    {
+      "id": "MAPS-019",
+      "category": "expansion-wave5",
+      "title": "Wave 5 Driver Safety, Thermal Shield & Emergency Offline Suite (92 -> 97 patches + dual independent audits PASS/APPROVE + dual-version 26.47/26.44 validation + real-device verification)",
+      "priority": "P0",
+      "dependencies": ["MAPS-018"],
+      "status": "VERIFIED",
+      "acceptance_criteria": "5 new offline non-root patches (Personal Speed Limit Alert, Driving Fatigue & Break Guard, Battery Thermal & Overheat Shield, Emergency SOS Location Card, Offline Quick Waypoint Notes) pass JUnit, AnimalSniffer API 26, independent Security Auditor (PASS) & Code Reviewer (APPROVE) remediation, strict --validate + dexdump -c (14/14) + apksigner on 26.47.00 & 26.44.06, static zero-root/43-perm audit, genuine Non-Root Android 12 install+ART verify, and physical Android 15 FIFO E2E launch/geo/warm verification.",
+      "evidence": "26.47.00 Default 85/85 SHA-256 A0332ED4...DFB633 (14/14 DEX, 43 perms, 0 forbidden) & 26.44.06 Default 85/85 SHA-256 2A561139...AF57E7 (14/14 DEX, 43 perms, 0 forbidden); Android 12 Non-Root (127.0.0.1:16544, SU=NO_SU): install 8.4s + ART_VERIFY=Success; Android 15 Xiaomi 12T Pro (49d8c506, FIFO maps-wave5-e2e-v3-53e79bede2): install 11.01s, ART_VERIFY=Success, cold 906ms (PID 15828, u:r:untrusted_app u0_a363), geo: 9ms, warm 206ms, 327 PID logcat lines / 0 errors, TOTAL PSS 291,445 KB, FIFO lock released VERIFIED."
     }
   ]
 }

@@ -69,11 +69,20 @@ public class ZaxorMapsExtensionTest {
         ZaxorMapsPrefs.TRIP_UNIT_PRICE = 22000;
         ZaxorMapsPrefs.TRIP_CURRENCY = "VND";
         ZaxorMapsPrefs.VIETMAP_PROVIDER = "";
+        ZaxorMapsPrefs.SPEED_ALERT_KMH = 0;
+        ZaxorMapsPrefs.SPEED_ALERT_SOUND = true;
+        ZaxorMapsPrefs.DRIVING_BREAK_MIN = 0;
+        ZaxorMapsPrefs.THERMAL_SHIELD_ENABLED = false;
+        ZaxorMapsPrefs.THERMAL_THRESHOLD_C = MapsThermalShield.DEFAULT_THRESHOLD_C;
+        ZaxorMapsPrefs.THERMAL_AUTO_DIM = true;
         MapsDoubleBackExit.resetForTest();
         MapsAppLock.resetForTest();
         MapsGpxRecorder.clearTrip();
         MapsTripComputer.stop();
         MapsTripComputer.reset();
+        MapsSpeedLimitAlert.resetState();
+        MapsDrivingGuard.resetSession();
+        MapsThermalShield.resetState();
     }
 
     @After
@@ -615,5 +624,152 @@ public class ZaxorMapsExtensionTest {
         assertFalse(w4.containsKey("zaxor.parking_lat"));
         assertFalse(w4.containsKey("zaxor.parking_note"));
         assertTrue(ZaxorMapsPrefs.isSensitiveKey("parking_lat"));
+    }
+
+    @Test
+    public void wave5SpeedAlertDrivingGuardThermalShieldSosAndQuickNotes() {
+        // 1. Personal speed limit alert clamping, hysteresis & 15s cooldown
+        MapsSpeedLimitAlert.resetState();
+        assertEquals(0, MapsSpeedLimitAlert.clampLimitKmh(-5));
+        assertEquals(30, MapsSpeedLimitAlert.clampLimitKmh(10));
+        assertEquals(160, MapsSpeedLimitAlert.clampLimitKmh(300));
+        assertFalse(MapsSpeedLimitAlert.evaluateSample(20f, 80, 10_000L)); // 72 km/h < 80
+        assertTrue(MapsSpeedLimitAlert.evaluateSample(23f, 80, 20_000L));  // 82.8 km/h -> chime 1
+        assertFalse(MapsSpeedLimitAlert.evaluateSample(23f, 80, 25_000L)); // inside 15s cooldown
+        assertTrue(MapsSpeedLimitAlert.evaluateSample(23f, 80, 36_000L));  // after 15s -> chime 2
+        assertFalse(MapsSpeedLimitAlert.evaluateSample(Float.NaN, 80, 40_000L));
+
+        // 2. Driving fatigue & break guard accumulation, snooze & 10-min stationary auto-reset
+        MapsDrivingGuard.resetSession();
+        assertEquals(0, MapsDrivingGuard.clampBreakMinutes(0));
+        assertEquals(30, MapsDrivingGuard.clampBreakMinutes(10));
+        assertEquals(240, MapsDrivingGuard.clampBreakMinutes(999));
+        long t = 1_000_000L;
+        assertFalse(MapsDrivingGuard.recordMovement(15f, t, 45));
+        for (int i = 1; i <= 44; i++) {
+            t += 60_000L;
+            assertFalse("Should not alert at " + i + "m", MapsDrivingGuard.recordMovement(15f, t, 45));
+        }
+        t += 60_000L;
+        assertTrue("Must alert at 45m continuous driving", MapsDrivingGuard.recordMovement(15f, t, 45));
+        assertEquals(45L, MapsDrivingGuard.continuousDrivingMinutes());
+        MapsDrivingGuard.snooze(t);
+        t += 60_000L;
+        assertFalse("Snoozed for 15m", MapsDrivingGuard.recordMovement(15f, t, 45));
+        // Stationary for 10+ minutes resets continuous driving session
+        t += 60_000L;
+        assertFalse(MapsDrivingGuard.recordMovement(0f, t, 45));
+        t += 11L * 60_000L;
+        assertFalse(MapsDrivingGuard.recordMovement(0f, t, 45));
+        assertEquals(0L, MapsDrivingGuard.continuousDrivingMinutes());
+
+        // 3. Battery thermal shield hysteresis & HUD badge
+        assertEquals(38, MapsThermalShield.clampThresholdC(20));
+        assertEquals(50, MapsThermalShield.clampThresholdC(75));
+        assertFalse(MapsThermalShield.evaluateOverheat(410, 42, false));
+        assertTrue(MapsThermalShield.evaluateOverheat(425, 42, false));
+        assertTrue(MapsThermalShield.evaluateOverheat(410, 42, true));  // hysteresis keeps hot above 40.0C
+        assertFalse(MapsThermalShield.evaluateOverheat(399, 42, true)); // cooled >= 2C below 42C
+        String hotBadge = MapsThermalShield.formatHudBadge(435, 68, 42, true);
+        assertTrue(hotBadge.startsWith("HOT 43.5"));
+        assertTrue(hotBadge.contains("68%"));
+
+        // 4. Emergency SOS Card offline payload & Virtual GPS warning
+        String sosVi = MapsSosCard.formatSosPayload(21.028511, 105.854165, 14.0, 6.0f, 55, true, true);
+        assertTrue(sosVi.contains("21.028511, 105.854165"));
+        assertTrue(sosVi.contains("Plus Code:"));
+        assertTrue(sosVi.contains("GPS Ảo đang bật"));
+        assertTrue(sosVi.contains("55%"));
+        String sosEn = MapsSosCard.formatSosPayload(21.028511, 105.854165, Double.NaN, -1f, -1, false, false);
+        assertTrue(sosEn.contains("[EMERGENCY SOS LOCATION]"));
+        assertFalse(sosEn.contains("Virtual GPS"));
+        assertEquals("", MapsSosCard.formatSosPayload(999.0, 0.0, 0.0, 0f, 50, false, false));
+
+        // 5. Offline Quick Waypoint Notes sanitization, JSON round-trip & PII backup denylist
+        assertEquals("Gas Station A", MapsQuickNotes.sanitize("Gas (Station)\u202E\n A", 64));
+        assertEquals("Fuel", MapsQuickNotes.normalizeTag("fuel"));
+        assertEquals("Pin", MapsQuickNotes.normalizeTag("unknown"));
+        java.util.List<MapsQuickNotes.Note> notes = java.util.Collections.singletonList(
+                new MapsQuickNotes.Note(1L, "Fuel", "Petrolimex 01", "Open 24h", 21.0285, 105.8541));
+        java.util.List<MapsQuickNotes.Note> parsed = MapsQuickNotes.parse(MapsQuickNotes.serialize(notes));
+        assertEquals(1, parsed.size());
+        assertEquals("Fuel", parsed.get(0).tag);
+        assertEquals("Petrolimex 01", parsed.get(0).title);
+        assertEquals(21.0285, parsed.get(0).lat, 1e-6);
+
+        // 6. Wave 5 JSON backup allowlist clamps new settings & strictly excludes quick_notes_* PII
+        assertTrue(ZaxorMapsPrefs.isSensitiveKey(MapsQuickNotes.KEY_QUICK_NOTES_JSON));
+        String w5Json = "{\"schema\":\"zaxor-maps-settings-v1\",\"zaxor\":{"
+                + "\"speed_alert_kmh\":999,\"speed_alert_sound\":false,"
+                + "\"driving_break_min\":999,\"thermal_shield_enabled\":true,"
+                + "\"thermal_threshold_c\":99,\"thermal_auto_dim\":true,"
+                + "\"quick_notes_vault_json\":\"secret_home\"}}";
+        Map<String, Object> w5 = ZaxorMapsPrefs.validateImportForTest(w5Json);
+        assertNotNull(w5);
+        assertEquals(160, w5.get("zaxor.speed_alert_kmh"));
+        assertEquals(Boolean.FALSE, w5.get("zaxor.speed_alert_sound"));
+        assertEquals(240, w5.get("zaxor.driving_break_min"));
+        assertEquals(Boolean.TRUE, w5.get("zaxor.thermal_shield_enabled"));
+        assertEquals(50, w5.get("zaxor.thermal_threshold_c"));
+        assertEquals(Boolean.TRUE, w5.get("zaxor.thermal_auto_dim"));
+        assertFalse(w5.containsKey("zaxor.quick_notes_vault_json"));
+
+        // 7. Wave 5 Audit Regression Hardening
+        // 7a. Unified brightness reconciler (Outdoor Boost + Thermal Shield cap = no clobber/flicker)
+        assertEquals(-1f, MapsScreenComfort.computeEffectiveBrightness(0, false), 1e-4f);
+        assertEquals(0.90f, MapsScreenComfort.computeEffectiveBrightness(90, false), 1e-4f);
+        assertEquals(0.65f, MapsScreenComfort.computeEffectiveBrightness(90, true), 1e-4f);
+        assertEquals(0.65f, MapsScreenComfort.computeEffectiveBrightness(0, true), 1e-4f);
+        assertEquals(0.50f, MapsScreenComfort.computeEffectiveBrightness(50, true), 1e-4f);
+
+        // 7b. MapsDrivingGuard >=10-minute pause/gap resets session even when next sample is moving
+        MapsDrivingGuard.resetSession();
+        long gt = 5_000_000L;
+        MapsDrivingGuard.recordMovement(15f, gt, 45);
+        for (int i = 1; i <= 40; i++) {
+            gt += 60_000L;
+            MapsDrivingGuard.recordMovement(15f, gt, 45);
+        }
+        assertEquals(40L, MapsDrivingGuard.continuousDrivingMinutes());
+        gt += 15L * 60_000L; // 15-minute lunch/background gap before next moving fix
+        assertFalse(MapsDrivingGuard.recordMovement(15f, gt, 45));
+        assertEquals(0L, MapsDrivingGuard.continuousDrivingMinutes());
+
+        // 7c. MapsSpeedLimitAlert glitch rejection (>85 m/s) & clock-skew safety
+        MapsSpeedLimitAlert.resetState();
+        assertFalse(MapsSpeedLimitAlert.evaluateSample(200f, 80, 10_000L)); // GPS glitch ignored
+        assertFalse(MapsSpeedLimitAlert.evaluateSample(Float.MAX_VALUE, 80, 11_000L));
+        assertTrue(MapsSpeedLimitAlert.evaluateSample(25f, 80, 50_000L));
+        assertTrue(MapsSpeedLimitAlert.evaluateSample(25f, 80, 1_000L)); // clock skew resets cooldown
+
+        // 7d. MapsThermalShield sub-zero winter temp, upper bound & hysteresis HOT badge consistency
+        assertTrue(MapsThermalShield.isPlausibleTempTenths(0));
+        assertTrue(MapsThermalShield.isPlausibleTempTenths(-50));
+        assertFalse(MapsThermalShield.isPlausibleTempTenths(1500));
+        assertFalse(MapsThermalShield.isPlausibleTempTenths(MapsThermalShield.TEMP_UNKNOWN));
+        String winterBadge = MapsThermalShield.formatHudBadge(-50, 80, 42, false, false);
+        assertEquals("-5.0\u00B0C 80%", winterBadge);
+        String hystBadge = MapsThermalShield.formatHudBadge(410, 60, 42, false, true);
+        assertTrue("HOT badge must stay during cool-down hysteresis", hystBadge.startsWith("HOT 41.0"));
+
+        // 7e. MapsQuickNotes JSON size cap, FORMAT/Bidi/surrogate sanitization & post-sanitize empty rejection
+        assertEquals("", MapsQuickNotes.sanitize("abc", -5));
+        assertEquals("Clean", MapsQuickNotes.sanitize("  \u200B\uFEFF\u202EClean\u2028()", 64));
+        // Surrogate pair split at maxLen=2 ("A" + high surrogate of U+1F600) must not emit dangling surrogate
+        String emojiStr = "A\uD83D\uDE00B";
+        String trunc = MapsQuickNotes.sanitize(emojiStr, 2);
+        assertEquals("A", trunc);
+        // Post-sanitize empty title rejected in parse()
+        assertTrue(MapsQuickNotes.parse("[{\"id\":1,\"tag\":\"Pin\",\"title\":\"(\u202E)\",\"lat\":21.0,\"lng\":105.8}]").isEmpty());
+        StringBuilder huge = new StringBuilder(MapsQuickNotes.MAX_VAULT_JSON_CHARS + 32);
+        for (int i = 0; i < MapsQuickNotes.MAX_VAULT_JSON_CHARS + 16; i++) huge.append('a');
+        assertTrue(MapsQuickNotes.parse(huge.toString()).isEmpty());
+
+        // 7f. MapsAppLock fail-closed background timeout evaluation before onResume()
+        ZaxorMapsPrefs.APP_LOCK_TIMEOUT_SEC = 60;
+        MapsAppLock.setStateForTest(true, 10_000L, false);
+        assertFalse(MapsAppLock.isLockedOrUnauthenticatedAt(true, 40_000L));  // 30s < 60s
+        assertTrue(MapsAppLock.isLockedOrUnauthenticatedAt(true, 80_000L));   // 70s >= 60s -> fail closed!
+        MapsAppLock.resetForTest();
     }
 }
