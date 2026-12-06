@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.27.0** (`main`) · **588 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.28.0** (`main`) · **595 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -474,7 +474,7 @@
 
 <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="48" height="48" alt="">
 
-**Supported versions:** `2026.12.03-release` `2026.11.20-release` `2026.11.02-release`
+**Supported versions:** `2026.12.03-release` `2026.11.20-release` `2026.11.02-release` `2026.10.28-release` `2026.09.09-release` `2026.08.26-release`
 
 | Patch | Details |
 |---|---|
@@ -485,7 +485,10 @@
 | **Auto-skip 30s preview tracks** | Automatically skips 30-second snipped Go+ preview tracks in playlists and stations. |
 | **Battery optimization (polling &amp; Wi-Fi lock)** | Extends background inbox polling from 30s to configurable 60s–300s (default 180s) and releases idle ExoPlayer Wi-Fi wake locks while preserving all permissions and security protections. |
 | **Block MoEngage promos &amp; upsell banners** | Suppresses startup MoEngage marketing popups and nudges, hides the Library upgrade button, and suppresses SDUI Home upsell/ad banner placeholders. |
+| **Change package name** | Renames the SoundCloud package ID, internal receiver permission, and ContentProvider authorities so modded SoundCloud installs alongside stock SoundCloud.<br><sub>Options: Package name, Update receiver permissions, Update provider authorities</sub> |
 | **Clean shared tracking URLs** | Automatically strips si, utm_*, ref, fbclid, and gclid tracking parameters when copying or sharing SoundCloud links. |
+| **Compact 2×2 square player widget** | Adds a compact 2×2 dark square home-screen player widget synced live with track artwork, title, artist, and media transport controls. |
+| **Curated dark theme palettes** | Applies a curated dark color scheme (Catppuccin Mocha, Nord, Dracula, Tokyo Night, or Midnight Ocean) to SoundCloud surfaces, dialogs, and accents.<br><sub>Options: Dark theme palette</sub> |
 | **Custom app name** | Sets a custom launcher display label for SoundCloud without modifying the package ID.<br><sub>Options: Custom app name</sub> |
 | **Custom waveform accent color** | Recolors SoundCloud's played audio waveform bars with curated accent presets or any custom #RRGGBB hex color chosen live in SoundCloud X0R Settings. |
 | **Customize bottom bar &amp; start tab** | Hide optional bottom navigation tabs (Home, Feed, Search), preserve selected tab across bar rebuilds, and choose your preferred default launch tab. |
@@ -511,10 +514,12 @@
 | **Local listening statistics** | Counts tracks played, listening duration, and top recent plays 100% locally on your device inside SoundCloud X0R Settings with zero external uploads. |
 | **Lower minimum Android version** | Experimental opt-in patch that lowers minSdkVersion in AndroidManifest.xml so newer SoundCloud releases can install on older Android versions.<br><sub>Options: Minimum Android API level</sub> |
 | **Material You dynamic theme** | Applies Android 12+ Material You dynamic wallpaper Monet accent colors to SoundCloud buttons, links, and waveform scrubber. |
-| **Notification pacing &amp; Play Mode control** | Paces media notification updates under Android's 5/sec drop limit when skipping rapidly and adds 5-mode Repeat/Shuffle cycling in SoundCloud X0R. |
+| **Multi-account switcher &amp; sign-in fix** | Fixes Android's hidden-account sign-in refusal and adds a quick multi-account switcher inside SoundCloud X0R that waits cleanly for user data purge before switching. |
+| **Notification pacing &amp; Play Mode control** | Paces media notification updates under Android's 5/sec drop limit when skipping rapidly and adds a live 1-tap 5-mode Repeat/Shuffle button directly on the media notification, lock screen, and SoundCloud X0R. |
 | **Play along with other apps** | Optional runtime toggle (off by default) allowing SoundCloud to keep playing alongside videos, games, or navigation while still pausing automatically for phone/VoIP calls. |
 | **Playback speed &amp; pitch** | Adjusts Media3 playback speed (0.5x–2.0x) with optional pitch-link (Slowed/Nightcore vs Podcast) and automatic skip for already-retimed track titles. |
 | **Remove Phone State permission** | Removes unnecessary android.permission.READ_PHONE_STATE from AndroidManifest.xml (Android audio focus already pauses playback during phone calls). |
+| **Search Liked Tracks by Lyrics** | Extends SoundCloud's 'Your likes' search query to also match songs whose locally cached LRCLIB lyrics contain the searched phrase. |
 | **Settings menu** | Adds a bilingual (Vietnamese/English) 'SoundCloud X0R' settings hub inside SoundCloud Settings with live toggles, Master Pause, Audio Studio DSP, Liquid Glass Tuner, Local Stats, Comfort Dimmer, and JSON Backup.<br><sub>Options: Default settings language</sub> |
 | **Shake to skip / play-pause** | Uses the accelerometer while active to skip tracks or toggle play/pause with configurable sensitivity. |
 | **Skip extended silence** | Trims extended silent intro and outro gaps in Media3 audio output. |
@@ -523,9 +528,11 @@
 | **Smooth track crossfade** | Gently fades volume down at the end of a track and fades smoothly back in as the next track starts (configurable 2–8s, off by default in Settings). |
 | **Software EQ &amp; Audio Studio** | Injects a zero-clip software Media3 AudioProcessor providing 10-band EQ (14 presets), preamp, bass shelf, Schroeder reverb, -14 LUFS loudness normalizer, stereo balance, mono downmix, stereo width, and safe ear-protection volume ceiling. |
 | **SoundCloud Go+ &amp; Ad/Upsell Controls** | Controls local Go+ plan and /configuration feature flags (offline_sync, no_audio_ads, hq_audio), hides Go upsell and user plan conversion screens, and disables client ad requests and ad display placements. SoundCloud servers still govern stream URLs, downloads, and audio quality. |
+| **Stop idle Discover animations** | Eliminates endless 60/120fps Compose redraws in the Discover 'Tap to preview' speaker overlay and hidden card loading spinners to cut idle GPU and battery drain. |
 | **Stream cache control** | Configures SoundCloud's ExoPlayer stream cache capacity (250 MB – 20 GB with &gt;= 1 GiB free-space guard), adds unwritable OEM storage fallback, auto-prunes stale chunks, and provides one-tap clear on next launch. |
+| **Streaming quality &amp; Go+ info badge** | Displays a bilingual status banner on the Streaming Quality settings screen clarifying local Go+ HQ toggle state, server-side bitrate gating, and active Audio Studio DSP. |
 | **Swipe left in Up Next to Play Next** | Adds a left-swipe gesture on Up Next play queue rows to immediately queue that track as Play Next while keeping stock right-swipe remove. |
-| **Synced Lyrics (LRCLIB) &amp; real track metadata** | Fetches synced LRC and plain lyrics from open LRCLIB with live line highlight, tap-to-seek, and real track titles for Listening Stats. |
+| **Synced Lyrics (LRCLIB) &amp; real track metadata** | Adds a 1-tap Lyrics button directly on the full-screen player, fetches synced LRC and plain lyrics from open LRCLIB with live line highlight &amp; tap-to-seek, and feeds real track titles into Listening Stats. |
 | **Vietnamese language &amp; UI labels** | Adds full Vietnamese UI resources (strings, plurals, arrays, locale config) and live translation for server-driven Home/Search section headers and system playlists while preserving track and artist titles. |
 | **Whole square cover in player** | Displays the complete rounded-square album cover centered on a soft blurred backdrop instead of a zoomed, side-cropped strip. |
 

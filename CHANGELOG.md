@@ -1,3 +1,9 @@
+## [1.28.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.27.0...v1.28.0) (2026-12-06)
+
+### ✨ New Features
+
+* **soundcloud:** expand SoundCloud X0R to 57 patches (lyrics search, 2x2 widget, multi-account switcher, 5 dark palettes, package rename, quality badge & idle anim stop) ([32cf667](https://github.com/k4z3x0r/kazexor-patches/commit/32cf6671cd95cd5f2a0ac67d67c4de841911fb50))
+
 ## [1.27.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.26.0...v1.27.0) (2026-12-06)
 
 ### ✨ New Features

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.27.0",
+  "version": "1.28.0",
   "patches": [
     {
       "name": "120 refresh rate",
@@ -58,7 +58,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -82,6 +82,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -175,7 +196,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -199,6 +220,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -521,7 +563,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -545,6 +587,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -2280,7 +2343,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -2304,6 +2367,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -2551,7 +2635,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -2575,6 +2659,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -2926,7 +3031,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -2950,6 +3055,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -3232,7 +3358,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -3256,6 +3382,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -5636,6 +5783,105 @@
       ]
     },
     {
+      "name": "Change package name",
+      "description": "Renames the SoundCloud package ID, internal receiver permission, and ContentProvider authorities so modded SoundCloud installs alongside stock SoundCloud.",
+      "default": false,
+      "category": "Widgets, Privacy & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "packageName",
+          "title": "Package name",
+          "description": "Target Android package ID for side-by-side installation next to stock SoundCloud.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "com.soundcloud.android.zaxor",
+          "values": null
+        },
+        {
+          "key": "updatePermissions",
+          "title": "Update receiver permissions",
+          "description": "Renames DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION to match the new package name so Android allows side-by-side install.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "updateProviders",
+          "title": "Update provider authorities",
+          "description": "Rewrites app ContentProvider authorities to match the new package name (pair with Fix notification cover artwork).",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Change version code",
       "description": "Raises android:versionCode in AndroidManifest.xml (default 2147483647) to prevent Google Play Store or Aurora Store from overwriting your patched Maps build. [Opt-in]",
       "default": false,
@@ -6262,7 +6508,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -6286,6 +6532,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -6413,6 +6680,77 @@
       ]
     },
     {
+      "name": "Compact 2×2 square player widget",
+      "description": "Adds a compact 2×2 dark square home-screen player widget synced live with track artwork, title, artist, and media transport controls.",
+      "default": true,
+      "category": "Widgets, Privacy & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Configurable backup interval",
       "description": "Lets you customize Zalo's automatic Drive backup interval (default 24h, or 1 / 3 / 6 / 12 hours) live in Zaxor Settings.",
       "default": true,
@@ -6519,6 +6857,93 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Curated dark theme palettes",
+      "description": "Applies a curated dark color scheme (Catppuccin Mocha, Nord, Dracula, Tokyo Night, or Midnight Ocean) to SoundCloud surfaces, dialogs, and accents.",
+      "default": false,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "palette",
+          "title": "Dark theme palette",
+          "description": "Curated dark surface and accent palette applied to SoundCloud dark mode.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "catppuccin_mocha",
+          "values": {
+            "Catppuccin Mocha": "catppuccin_mocha",
+            "Nord Polar": "nord",
+            "Dracula": "dracula",
+            "Tokyo Night": "tokyo_night",
+            "Midnight Ocean": "midnight_ocean"
+          }
+        }
+      ]
     },
     {
       "name": "Custom & outlined tab icons",
@@ -7125,7 +7550,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -7149,6 +7574,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -8469,7 +8915,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -8493,6 +8939,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -8566,7 +9033,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -8590,6 +9057,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -9417,7 +9905,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -9441,6 +9929,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -10771,7 +11280,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -10795,6 +11304,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -11270,7 +11800,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -11294,6 +11824,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -12398,7 +12949,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -12422,6 +12973,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -12448,7 +13020,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -12472,6 +13044,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -12498,7 +13091,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -12522,6 +13115,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -12548,7 +13162,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -12572,6 +13186,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -12683,7 +13318,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -12707,6 +13342,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -13936,7 +14592,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -13960,6 +14616,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -14477,7 +15154,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -14501,6 +15178,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -14686,7 +15384,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -14710,6 +15408,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -16259,7 +16978,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -16283,6 +17002,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -16827,7 +17567,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -16851,6 +17591,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -17405,7 +18166,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -17429,6 +18190,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -17526,7 +18308,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -17550,6 +18332,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -17691,7 +18494,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -17715,6 +18518,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -18523,7 +19347,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -18547,6 +19371,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -19518,7 +20363,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -19542,6 +20387,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -20180,7 +21046,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -20204,6 +21070,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -20645,7 +21532,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -20669,6 +21556,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -20916,7 +21824,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -20940,6 +21848,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -21232,7 +22161,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -21256,6 +22185,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -21658,6 +22608,77 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Multi-account switcher & sign-in fix",
+      "description": "Fixes Android's hidden-account sign-in refusal and adds a quick multi-account switcher inside SoundCloud X0R that waits cleanly for user data purge before switching.",
+      "default": true,
+      "category": "Widgets, Privacy & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -22298,14 +23319,14 @@
     },
     {
       "name": "Notification pacing & Play Mode control",
-      "description": "Paces media notification updates under Android's 5/sec drop limit when skipping rapidly and adds 5-mode Repeat/Shuffle cycling in SoundCloud X0R.",
+      "description": "Paces media notification updates under Android's 5/sec drop limit when skipping rapidly and adds a live 1-tap 5-mode Repeat/Shuffle button directly on the media notification, lock screen, and SoundCloud X0R.",
       "default": true,
       "category": "Playback & Audio",
       "compatiblePackages": [
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -22329,6 +23350,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -23669,7 +24711,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -23693,6 +24735,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -23807,7 +24870,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -23831,6 +24894,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -25188,7 +26272,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -25212,6 +26296,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -26899,6 +28004,77 @@
       "options": []
     },
     {
+      "name": "Search Liked Tracks by Lyrics",
+      "description": "Extends SoundCloud's 'Your likes' search query to also match songs whose locally cached LRCLIB lyrics contain the searched phrase.",
+      "default": true,
+      "category": "Playback & Audio",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Search recent contacts grid",
       "description": "Shows up to 10 recent searched contacts in a 5x2 grid inside Global Search V3, toggleable in Zaxor Settings.",
       "default": true,
@@ -27702,7 +28878,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -27726,6 +28902,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -27766,7 +28963,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -27790,6 +28987,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -28395,7 +29613,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -28419,6 +29637,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -28801,7 +30040,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -28825,6 +30064,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -28939,7 +30199,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -28963,6 +30223,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -29030,7 +30311,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -29054,6 +30335,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -29080,7 +30382,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -29104,6 +30406,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -29130,7 +30453,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -29154,6 +30477,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -29824,6 +31168,77 @@
       "options": []
     },
     {
+      "name": "Stop idle Discover animations",
+      "description": "Eliminates endless 60/120fps Compose redraws in the Discover 'Tap to preview' speaker overlay and hidden card loading spinners to cut idle GPU and battery drain.",
+      "default": true,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Stop nearby Wi-Fi & Bluetooth scans",
       "description": "Stops Messenger's background Wi-Fi, Bluetooth, and location scan timers and masks SSID/BSSID reads outside WebRTC calls. [Toggle in Settings: Live]",
       "default": true,
@@ -29945,7 +31360,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -29969,6 +31384,98 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Streaming quality & Go+ info badge",
+      "description": "Displays a bilingual status banner on the Streaming Quality settings screen clarifying local Go+ HQ toggle state, server-side bitrate gating, and active Audio Studio DSP.",
+      "default": true,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -30214,7 +31721,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -30238,6 +31745,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -30257,14 +31785,14 @@
     },
     {
       "name": "Synced Lyrics (LRCLIB) & real track metadata",
-      "description": "Fetches synced LRC and plain lyrics from open LRCLIB with live line highlight, tap-to-seek, and real track titles for Listening Stats.",
+      "description": "Adds a 1-tap Lyrics button directly on the full-screen player, fetches synced LRC and plain lyrics from open LRCLIB with live line highlight & tap-to-seek, and feeds real track titles into Listening Stats.",
       "default": true,
       "category": "Playback & Audio",
       "compatiblePackages": [
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -30288,6 +31816,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -32261,7 +33810,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -32285,6 +33834,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
@@ -32736,7 +34306,7 @@
         {
           "packageName": "com.soundcloud.android",
           "name": "SoundCloud",
-          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
           "apkFileType": "APKM",
           "appIconColor": "#FF5500",
           "signatures": [
@@ -32760,6 +34330,27 @@
             },
             {
               "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.10.28-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.09.09-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.08.26-release",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 29,
