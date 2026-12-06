@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T20:57:30",
-  "description": "## [1.35.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.34.0...v1.35.0) (2026-12-06)\n\n### ✨ New Features\n\n* **netflix:** fix 10 P0/P1 issues, add 4 non-root patches (60 total) & full docs ([1407b61](https://github.com/k4z3x0r/kazexor-patches/commit/1407b61a5f04316274f8f5945c1419fc13bfcb36))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.35.0/patches-1.35.0.mpp",
+  "created_at": "2026-12-06T21:24:44",
+  "description": "## [1.36.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.35.0...v1.36.0) (2026-12-06)\n\n### ✨ New Features\n\n* **chess:** add Chess X0R 4.10.33-googleplay suite (49 patches, 100% non-root, Fair-Play) ([5bb3d5b](https://github.com/k4z3x0r/kazexor-patches/commit/5bb3d5b05d3c555b7d38575f34bae8ccc96a59ff))\n* **locket:** Wave 12 — Media3 Speed/Mute, Burst Photobooth, RGB Ring Light Studio [#22](https://github.com/k4z3x0r/kazexor-patches/issues/22), Focus Audio Isolation, 100% VI & KazeXor-only GitHub UI (126 patches) ([c2d9927](https://github.com/k4z3x0r/kazexor-patches/commit/c2d992761e2a000e959e8fb6c963f53ef8e9c1ae))\n* **maps:** add Wave 5 Driver Safety, Thermal Shield & Emergency Offline Suite (97 total) + 6-app portfolio registry ([35cc13c](https://github.com/k4z3x0r/kazexor-patches/commit/35cc13c2ed84523011dc57112ca7a6d650fec122))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.36.0/patches-1.36.0.mpp",
   "signature_download_url": "",
-  "version": "1.35.0"
+  "version": "1.36.0"
 }
