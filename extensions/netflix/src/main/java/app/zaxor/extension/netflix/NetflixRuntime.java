@@ -8,6 +8,8 @@ import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
@@ -27,12 +29,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -51,6 +55,15 @@ public final class NetflixRuntime {
     private static volatile Runnable sleepRunnable;
     private static volatile String activeProfileGuid;
     private static volatile String lastCatalogLocaleLog;
+    private static volatile String lastHomeFilterLog;
+    private static final ConcurrentHashMap<Class<?>, Field> LOMO_WRAPPER_FIELD_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Method> LOMO_TYPE_METHOD_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Field> ENUM_STRING_FIELD_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Field> PINOT_FRAGMENT_FIELD_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Boolean> PINOT_NO_FRAGMENT_CACHE = new ConcurrentHashMap<>();
+    private static volatile boolean pinotClassifierResolved;
+    private static volatile Method pinotClassifyMethod;
+    private static volatile Class<?> pinotFragmentClass;
 
     private NetflixRuntime() {
     }
@@ -349,7 +362,7 @@ public final class NetflixRuntime {
                 if (item == null) {
                     continue;
                 }
-                String lower = safeLower(item);
+                String lower = extractRowTypeDescriptor(item);
                 if (hideGames && isGamesRowText(lower)) {
                     continue;
                 }
@@ -358,11 +371,343 @@ public final class NetflixRuntime {
                 }
                 filtered.add(item);
             }
+            if (filtered.size() != rows.size()) {
+                String sig = rows.size() + "->" + filtered.size();
+                if (!sig.equals(lastHomeFilterLog)) {
+                    lastHomeFilterLog = sig;
+                    NetflixLogger.info("Filtered Home rows: " + sig);
+                }
+            }
             return filtered;
         } catch (Throwable t) {
             NetflixLogger.error("filterHomeRows failed", t);
             return rows;
         }
+    }
+
+    public static boolean shouldHideHomeRow(Object item) {
+        if (item == null) {
+            return false;
+        }
+        boolean hideGames = NetflixSettings.isActive(NetflixPatchFeature.HIDE_GAMES_ROWS);
+        boolean declutter = NetflixSettings.isActive(NetflixPatchFeature.DECLUTTER_HOME_FEED);
+        if (!hideGames && !declutter) {
+            return false;
+        }
+        try {
+            String lower = extractRowTypeDescriptor(item);
+            boolean hide = (hideGames && isGamesRowText(lower)) || (declutter && isDeclutteredRowText(lower));
+            if (hide) {
+                String sig = "hide:" + lower;
+                if (!sig.equals(lastHomeFilterLog)) {
+                    lastHomeFilterLog = sig;
+                    NetflixLogger.info("Hidden Home row: " + lower);
+                }
+            }
+            return hide;
+        } catch (Throwable t) {
+            NetflixLogger.error("shouldHideHomeRow failed", t);
+            return false;
+        }
+    }
+
+    public static boolean shouldShowBillboard(boolean original) {
+        if (!original) {
+            return false;
+        }
+        return !(NetflixSettings.isActive(NetflixPatchFeature.DECLUTTER_HOME_FEED)
+                && NetflixSettings.isHideBillboard());
+    }
+
+    /**
+     * Filters Netflix 9.95+ Compose Pinot Home sections (PinotSectionServerElement) by classifying
+     * their embedded GraphQL section fragment via GraphQLLomoOnDepp's own static row-type classifier.
+     * Non-section Pinot nodes (PinotPageData, individual movie cards) have no section fragment and
+     * always return {@code false} so pagination and movie cards are never disturbed.
+     */
+    public static boolean shouldHidePinotSection(Object pinotNode) {
+        if (pinotNode == null) {
+            return false;
+        }
+        boolean hideGames = NetflixSettings.isActive(NetflixPatchFeature.HIDE_GAMES_ROWS);
+        boolean declutter = NetflixSettings.isActive(NetflixPatchFeature.DECLUTTER_HOME_FEED);
+        if (!hideGames && !declutter) {
+            return false;
+        }
+        try {
+            Object fragment = extractPinotSectionFragment(pinotNode);
+            if (fragment == null) {
+                return false;
+            }
+            Method classifier = pinotClassifyMethod;
+            if (classifier == null) {
+                return false;
+            }
+            Object rawEnum = classifier.invoke(null, fragment);
+            if (!(rawEnum instanceof Enum<?>)) {
+                return false;
+            }
+            Enum<?> typeEnum = (Enum<?>) rawEnum;
+            String name = typeEnum.name().toLowerCase(Locale.US);
+            String strVal = readEnumStringField(typeEnum);
+            String lower = (strVal != null && !strVal.isEmpty())
+                    ? (name + " " + strVal.toLowerCase(Locale.US))
+                    : name;
+            boolean hide = (hideGames && isGamesRowText(lower)) || (declutter && isDeclutteredRowText(lower));
+            if (hide) {
+                String sig = "pinot:" + lower;
+                if (!sig.equals(lastHomeFilterLog)) {
+                    lastHomeFilterLog = sig;
+                    NetflixLogger.info("Hidden Pinot Home section: " + lower);
+                }
+            }
+            return hide;
+        } catch (Throwable t) {
+            NetflixLogger.error("shouldHidePinotSection failed", t);
+            return false;
+        }
+    }
+
+    private static void ensurePinotClassifier() {
+        if (pinotClassifierResolved) {
+            return;
+        }
+        synchronized (NetflixRuntime.class) {
+            if (pinotClassifierResolved) {
+                return;
+            }
+            try {
+                Class<?> outer = Class.forName(
+                        "com.netflix.mediaclient.ui.home.impl.repository.graphql.transformers.depp.GraphQLLomoOnDepp");
+                for (Class<?> inner : outer.getDeclaredClasses()) {
+                    for (Method m : inner.getDeclaredMethods()) {
+                        if (!java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                            continue;
+                        }
+                        Class<?>[] params = m.getParameterTypes();
+                        if (params.length != 1) {
+                            continue;
+                        }
+                        if (isLoMoTypeEnumClass(m.getReturnType())) {
+                            m.setAccessible(true);
+                            pinotClassifyMethod = m;
+                            pinotFragmentClass = params[0];
+                            break;
+                        }
+                    }
+                    if (pinotClassifyMethod != null) {
+                        break;
+                    }
+                }
+            } catch (Throwable t) {
+                NetflixLogger.warn("ensurePinotClassifier unavailable: " + t.getMessage());
+            } finally {
+                pinotClassifierResolved = true;
+            }
+        }
+    }
+
+    private static Object extractPinotSectionFragment(Object node) {
+        ensurePinotClassifier();
+        Class<?> fragCls = pinotFragmentClass;
+        if (fragCls == null || node == null) {
+            return null;
+        }
+        Class<?> nodeCls = node.getClass();
+        if (Boolean.TRUE.equals(PINOT_NO_FRAGMENT_CACHE.get(nodeCls))) {
+            return null;
+        }
+        Field cached = PINOT_FRAGMENT_FIELD_CACHE.get(nodeCls);
+        if (cached != null) {
+            try {
+                Object val = cached.get(node);
+                return fragCls.isInstance(val) ? val : null;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+        boolean anyAssignable = false;
+        Class<?> cur = nodeCls;
+        while (cur != null && cur != Object.class) {
+            for (Field f : cur.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                    continue;
+                }
+                if (f.getType().isAssignableFrom(fragCls)) {
+                    anyAssignable = true;
+                    try {
+                        f.setAccessible(true);
+                        Object val = f.get(node);
+                        if (fragCls.isInstance(val)) {
+                            PINOT_FRAGMENT_FIELD_CACHE.put(nodeCls, f);
+                            return val;
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            cur = cur.getSuperclass();
+        }
+        if (!anyAssignable) {
+            PINOT_NO_FRAGMENT_CACHE.put(nodeCls, Boolean.TRUE);
+        }
+        return null;
+    }
+
+    private static boolean isLoMoTypeEnumClass(Class<?> rt) {
+        if (rt == null || !rt.isEnum()) {
+            return false;
+        }
+        Object[] constants = rt.getEnumConstants();
+        if (constants == null || constants.length < 5) {
+            return false;
+        }
+        boolean hasBillboard = false;
+        boolean hasStandard = false;
+        for (Object c : constants) {
+            String cn = ((Enum<?>) c).name();
+            if ("BILLBOARD".equals(cn)) {
+                hasBillboard = true;
+            } else if ("STANDARD".equals(cn)) {
+                hasStandard = true;
+            }
+        }
+        return hasBillboard && hasStandard;
+    }
+
+    private static String extractRowTypeDescriptor(Object item) {
+        try {
+            Object lomo = unwrapLoMo(item);
+            if (lomo != null) {
+                Enum<?> typeEnum = resolveLoMoTypeEnum(lomo);
+                if (typeEnum != null) {
+                    String name = typeEnum.name().toLowerCase(Locale.US);
+                    String strVal = readEnumStringField(typeEnum);
+                    if (strVal != null && !strVal.isEmpty()) {
+                        return name + " " + strVal.toLowerCase(Locale.US);
+                    }
+                    return name;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return safeLower(item);
+    }
+
+    private static Object unwrapLoMo(Object item) {
+        if (item == null) {
+            return null;
+        }
+        if (isLoMoType(item.getClass())) {
+            return item;
+        }
+        Class<?> cls = item.getClass();
+        Field cached = LOMO_WRAPPER_FIELD_CACHE.get(cls);
+        if (cached != null) {
+            try {
+                return cached.get(item);
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+        for (Field f : cls.getDeclaredFields()) {
+            if (isLoMoType(f.getType())) {
+                try {
+                    f.setAccessible(true);
+                    LOMO_WRAPPER_FIELD_CACHE.put(cls, f);
+                    return f.get(item);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isLoMoType(Class<?> cls) {
+        if (cls == null) {
+            return false;
+        }
+        String n = cls.getName();
+        if (n.endsWith(".LoMo") || n.contains("GraphQLLomoOnDepp") || n.contains("GraphQLLoMo")) {
+            return true;
+        }
+        for (Class<?> iface : cls.getInterfaces()) {
+            if (iface.getName().endsWith(".LoMo")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Enum<?> resolveLoMoTypeEnum(Object lomo) {
+        Class<?> cls = lomo.getClass();
+        Method cached = LOMO_TYPE_METHOD_CACHE.get(cls);
+        if (cached != null) {
+            try {
+                Object r = cached.invoke(lomo);
+                return r instanceof Enum ? (Enum<?>) r : null;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+        for (Method m : cls.getMethods()) {
+            if (m.getParameterTypes().length != 0) {
+                continue;
+            }
+            Class<?> rt = m.getReturnType();
+            if (!rt.isEnum()) {
+                continue;
+            }
+            Object[] constants = rt.getEnumConstants();
+            if (constants == null || constants.length < 5) {
+                continue;
+            }
+            boolean hasBillboard = false;
+            boolean hasStandard = false;
+            for (Object c : constants) {
+                String cn = ((Enum<?>) c).name();
+                if ("BILLBOARD".equals(cn)) {
+                    hasBillboard = true;
+                } else if ("STANDARD".equals(cn)) {
+                    hasStandard = true;
+                }
+            }
+            if (hasBillboard && hasStandard) {
+                try {
+                    m.setAccessible(true);
+                    LOMO_TYPE_METHOD_CACHE.put(cls, m);
+                    Object r = m.invoke(lomo);
+                    return r instanceof Enum ? (Enum<?>) r : null;
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String readEnumStringField(Enum<?> e) {
+        Class<?> cls = e.getDeclaringClass();
+        Field cached = ENUM_STRING_FIELD_CACHE.get(cls);
+        if (cached != null) {
+            try {
+                Object v = cached.get(e);
+                return v instanceof String ? (String) v : null;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+        for (Field f : cls.getDeclaredFields()) {
+            if (f.getType() == String.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                try {
+                    f.setAccessible(true);
+                    ENUM_STRING_FIELD_CACHE.put(cls, f);
+                    Object v = f.get(e);
+                    return v instanceof String ? (String) v : null;
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        return null;
     }
 
     private static String safeLower(Object item) {
@@ -376,22 +721,36 @@ public final class NetflixRuntime {
 
     private static boolean isGamesRowText(String lower) {
         return lower.contains("gamesbillboard")
+                || lower.contains("game_billboard")
                 || lower.contains("populargames")
+                || lower.contains("popular_games")
                 || lower.contains("toptengames")
+                || lower.contains("top_ten_games")
                 || lower.contains("gamesgenre")
+                || lower.contains("editorial_games")
                 || lower.contains("gamestrailer")
+                || lower.contains("games_trailers")
                 || lower.contains("gameidentity")
+                || lower.contains("game_identity")
                 || lower.contains("configbased_gamesplaylist")
+                || lower.contains("my_games")
                 || lower.contains("configbased_ipbasedgames")
                 || lower.contains("recentlyreleasedgames")
                 || lower.contains("graphqldefaultgamesui")
+                || lower.contains("default_games")
                 || lower.contains("gamecontentupdate")
-                || lower.contains("readytoplay");
+                || lower.contains("game_content_update")
+                || lower.contains("readytoplay")
+                || lower.contains("ready_to_play");
     }
 
     private static boolean isDeclutteredRowText(String lower) {
+        if (isGamesRowText(lower)) {
+            return false;
+        }
         if (NetflixSettings.isHideBillboard()
-                && (lower.contains("=billboard") || lower.contains("type=billboard")
+                && (lower.equals("billboard") || lower.startsWith("billboard ")
+                || lower.contains("=billboard") || lower.contains("type=billboard")
                 || lower.contains("billboard,") || lower.contains("billboard)"))) {
             return true;
         }
@@ -401,13 +760,14 @@ public final class NetflixRuntime {
             return true;
         }
         if (NetflixSettings.isHideTopTen()
-                && (lower.contains("mostwatched") || lower.contains("topten"))) {
+                && (lower.contains("mostwatched") || lower.contains("topten")
+                || lower.equals("top_ten") || lower.startsWith("top_ten "))) {
             return true;
         }
         if (NetflixSettings.isHideTrendingClips()
-                && (lower.contains("verticalclipsinglemodule")
-                || lower.contains("trendingnow")
-                || lower.contains("configbased_gobehindthescenes"))) {
+                && (lower.contains("verticalclipsinglemodule") || lower.contains("vertical_clip_single_module")
+                || lower.contains("trendingnow") || lower.contains("trending_now")
+                || lower.contains("gobehindthescenes") || lower.contains("behind_the_scenes"))) {
             return true;
         }
         return false;
@@ -760,18 +1120,53 @@ public final class NetflixRuntime {
         view.setBackgroundColor(color);
     }
 
-    public static void applyActivityAmoled(Activity activity) {
+    public static void applyActivityAmoled(final Activity activity) {
         if (activity == null || !NetflixSettings.isActive(NetflixPatchFeature.AMOLED_DARK_THEME)) {
             return;
         }
         try {
             Window w = activity.getWindow();
             if (w != null) {
-                w.getDecorView().setBackgroundColor(Color.BLACK);
+                final View decor = w.getDecorView();
+                decor.setBackgroundColor(Color.BLACK);
                 w.setNavigationBarColor(Color.BLACK);
                 w.setStatusBarColor(Color.BLACK);
+                Runnable pass = new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                remapViewTreeAmoled(decor, 0);
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                };
+                decor.post(pass);
+                decor.postDelayed(pass, 350L);
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static void remapViewTreeAmoled(View view, int depth) {
+        if (view == null || depth > 14) {
+            return;
+        }
+        Drawable bg = view.getBackground();
+        if (bg instanceof ColorDrawable) {
+            int orig = ((ColorDrawable) bg).getColor();
+            int mapped = remapAmoledColor(orig);
+            if (mapped != orig) {
+                view.setBackgroundColor(mapped);
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            int n = vg.getChildCount();
+            for (int i = 0; i < n; i++) {
+                remapViewTreeAmoled(vg.getChildAt(i), depth + 1);
+            }
         }
     }
 
@@ -781,10 +1176,13 @@ public final class NetflixRuntime {
         if (alpha == 0) {
             return color;
         }
-        if (rgb == 0x121212 || rgb == 0x141414 || rgb == 0x161616 || rgb == 0x0F0F0F || rgb == 0x181818 || rgb == 0x1A1A1A) {
+        if (rgb == 0x0F0F0F || rgb == 0x101010 || rgb == 0x121212 || rgb == 0x141414
+                || rgb == 0x161616 || rgb == 0x181818 || rgb == 0x191919 || rgb == 0x1A1A1A
+                || rgb == 0x1C1C1C || rgb == 0x1E1E1E || rgb == 0x1F1F1F) {
             return alpha; // #xx000000
         }
-        if (rgb == 0x222222 || rgb == 0x242424 || rgb == 0x262626 || rgb == 0x282828 || rgb == 0x2B2B2B) {
+        if (rgb == 0x202020 || rgb == 0x222222 || rgb == 0x232323 || rgb == 0x242424
+                || rgb == 0x262626 || rgb == 0x282828 || rgb == 0x2B2B2B) {
             return NetflixSettings.isAmoledElevated() ? (alpha | 0x0E0E0E) : alpha;
         }
         return color;

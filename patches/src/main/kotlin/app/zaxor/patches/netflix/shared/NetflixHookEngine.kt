@@ -5,9 +5,11 @@ package app.zaxor.patches.netflix.shared
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -27,6 +29,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 import java.util.WeakHashMap
 
@@ -212,18 +215,151 @@ internal fun MutableMethod.indexAfterSuperCall(superName: String): Int {
 
 private const val GRAPHQL_LOMO_ON_DEPP =
     "Lcom/netflix/mediaclient/ui/home/impl/repository/graphql/transformers/depp/GraphQLLomoOnDepp;"
+private const val HOME_EPOXY_CONTROLLER =
+    "Lcom/netflix/mediaclient/ui/home/impl/HomeEpoxyController;"
+private const val LOMO_INTERFACE =
+    "Lcom/netflix/mediaclient/servicemgr/interface_/LoMo;"
+
+private fun resolveLoMoLengthMethodName(): String? {
+    val controller = mutableClassDefByOrNull(HOME_EPOXY_CONTROLLER) ?: return null
+    for (buildModels in controller.methods) {
+        if (buildModels.name != "buildModels" || buildModels.parameterTypes.size != 1 || buildModels.returnType != "V") {
+            continue
+        }
+        val impl = buildModels.implementation ?: continue
+        val insns = impl.instructions.toList()
+        var lastLoMoCastIdx = -1
+        for (i in insns.indices) {
+            val ins = insns[i]
+            if (ins.opcode == Opcode.CHECK_CAST) {
+                val typeRef = (ins as? ReferenceInstruction)?.reference as? TypeReference
+                if (typeRef?.type == LOMO_INTERFACE) {
+                    lastLoMoCastIdx = i
+                }
+            } else if (lastLoMoCastIdx >= 0 && i - lastLoMoCastIdx <= 16 &&
+                (ins.opcode == Opcode.INVOKE_INTERFACE || ins.opcode == Opcode.INVOKE_INTERFACE_RANGE) &&
+                i + 1 < insns.size && insns[i + 1].opcode == Opcode.MOVE_RESULT
+            ) {
+                val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                if (ref.parameterTypes.isEmpty() && ref.returnType == "I") {
+                    return ref.name
+                }
+            }
+        }
+    }
+    return null
+}
 
 /**
- * Idempotently hooks Netflix's Home LoMo transformer methods (returning {@code List} of rows constructed
- * from {@code GraphQLLomoOnDepp}) through {@code NetflixRuntime.filterHomeRows(List)List}.
+ * Idempotently hooks Netflix's Home row rendering pipeline so Games & decluttered rows
+ * (Billboard, Top 10, Coming Soon, Trending Clips) are cleanly collapsed without empty shimmers:
+ * 1. Resolves the obfuscated LoMo length method (`k()I`) from {@code HomeEpoxyController.buildModels}
+ *    and gates every {@code LoMo} implementation ({@code GraphQLLoMo}, {@code GraphQLLomoOnDepp})
+ *    through {@code NetflixRuntime.shouldHideHomeRow(Object)Z} (returning 0 renders a 0px spacer).
+ * 2. Wraps the Home state's {@code getHasBillboard()Z} through {@code NetflixRuntime.shouldShowBillboard(Z)Z}.
+ * 3. Also filters {@code List} transformer returns creating {@code GraphQLLomoOnDepp} as a secondary layer.
  * Safe to invoke from both HideGamesRowsPatch and DeclutterHomeFeedPatch without double-hooking.
  */
 internal fun ensureHomeRowsFiltered() {
     val state = currentState()
     if (state.homeRowsHooked) return
 
-    var patchedCount = 0
+    val lomoLengthMethod = resolveLoMoLengthMethodName()
+        ?: throw PatchException("Netflix HomeEpoxyController.buildModels LoMo length call not found")
+
+    var lomoLengthHooked = 0
+    var billboardHooked = 0
+    var listTransformerHooked = 0
+    var pinotSectionFilterHooked = 0
+
+    // Resolve Pinot Compose base node class (superclass of PinotPageData)
+    var pinotNodeBaseType: String? = null
     classDefForEach { classDef ->
+        if (pinotNodeBaseType != null) return@classDefForEach
+        val hasPinotPageData = classDef.methods.any { "PinotPageData" in it.stringConstants() }
+        if (hasPinotPageData && !classDef.superclass.isNullOrEmpty() && classDef.superclass != "Ljava/lang/Object;") {
+            pinotNodeBaseType = classDef.superclass
+        }
+    }
+
+    classDefForEach { classDef ->
+        // 0. Hook Netflix 9.95+ Compose Pinot section ignore predicate (Set.contains(node.j()) -> true to skip)
+        if (pinotNodeBaseType != null && classDef.fields.any { it.type == "Ljava/util/Set;" }) {
+            for (method in classDef.methods) {
+                if (AccessFlags.STATIC.isSet(method.accessFlags)) continue
+                if (method.returnType != "Z" || method.paramTypeStrings() != listOf(pinotNodeBaseType)) continue
+                val impl = method.implementation ?: continue
+                if (impl.registerCount <= 2) continue
+                val callsSetContains = impl.instructions.any { ins ->
+                    (ins.opcode == Opcode.INVOKE_INTERFACE || ins.opcode == Opcode.INVOKE_INTERFACE_RANGE) &&
+                        ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                            ref.definingClass == "Ljava/util/Set;" && ref.name == "contains"
+                        } == true
+                }
+                if (!callsSetContains) continue
+                val mutableMethod = mutableClassDefBy(classDef).methods.first {
+                    it.name == method.name && it.parameterTypes == method.parameterTypes && it.returnType == method.returnType
+                }
+                mutableMethod.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static/range {p1 .. p1}, $RUNTIME_CLASS->shouldHidePinotSection(Ljava/lang/Object;)Z
+                        move-result v0
+                        if-eqz v0, :zaxor_pinot_orig
+                        const/4 v0, 0x1
+                        return v0
+                    """.trimIndent(),
+                    ExternalLabel("zaxor_pinot_orig", mutableMethod.getInstruction(0)),
+                )
+                pinotSectionFilterHooked++
+            }
+        }
+
+        if (classDef.interfaces.contains(LOMO_INTERFACE)) {
+            val lenMethod = classDef.methods.firstOrNull {
+                it.name == lomoLengthMethod &&
+                    it.parameterTypes.isEmpty() &&
+                    it.returnType == "I" &&
+                    !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.implementation != null
+            }
+            if (lenMethod != null && lenMethod.implementation!!.registerCount > 1) {
+                val mutableMethod = mutableClassDefBy(classDef).methods.first {
+                    it.name == lenMethod.name && it.parameterTypes == lenMethod.parameterTypes && it.returnType == lenMethod.returnType
+                }
+                mutableMethod.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static/range {p0 .. p0}, $RUNTIME_CLASS->shouldHideHomeRow(Ljava/lang/Object;)Z
+                        move-result v0
+                        if-eqz v0, :zaxor_keep_row
+                        const/4 v0, 0x0
+                        return v0
+                    """.trimIndent(),
+                    ExternalLabel("zaxor_keep_row", mutableMethod.getInstruction(0)),
+                )
+                lomoLengthHooked++
+            }
+        }
+
+        val hasGetRows = classDef.methods.any { it.name == "getRows" && it.parameterTypes.isEmpty() }
+        if (hasGetRows) {
+            val hasBillboard = classDef.methods.firstOrNull {
+                it.name == "getHasBillboard" &&
+                    it.parameterTypes.isEmpty() &&
+                    it.returnType == "Z" &&
+                    !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.implementation != null
+            }
+            if (hasBillboard != null) {
+                val mutableMethod = mutableClassDefBy(classDef).methods.first {
+                    it.name == hasBillboard.name && it.parameterTypes == hasBillboard.parameterTypes && it.returnType == hasBillboard.returnType
+                }
+                mutableMethod.wrapBooleanReturn("shouldShowBillboard")
+                billboardHooked++
+            }
+        }
+
         for (method in classDef.methods) {
             if (method.returnType != "Ljava/util/List;") continue
             val impl = method.implementation ?: continue
@@ -249,12 +385,19 @@ internal fun ensureHomeRowsFiltered() {
                         move-result-object v$reg
                     """.trimIndent(),
                 )
-                patchedCount++
+                listTransformerHooked++
             }
         }
     }
-    if (patchedCount == 0) {
-        throw PatchException("Netflix home LoMo transformer methods not found")
+
+    if (lomoLengthHooked == 0 && pinotSectionFilterHooked == 0) {
+        throw PatchException("Netflix Home row hooks (LoMo/Pinot) not found")
+    }
+    if (pinotNodeBaseType != null && pinotSectionFilterHooked == 0) {
+        throw PatchException("Netflix Compose Pinot section filter method not found for base $pinotNodeBaseType")
+    }
+    if (billboardHooked == 0 && listTransformerHooked == 0 && pinotSectionFilterHooked == 0) {
+        throw PatchException("Netflix Home state getHasBillboard/transformer hooks not found")
     }
     state.homeRowsHooked = true
 }

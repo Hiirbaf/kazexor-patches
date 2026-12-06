@@ -7,6 +7,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
 import app.zaxor.patches.netflix.shared.NetflixConstants.CATEGORY_APPEARANCE
 import app.zaxor.patches.netflix.shared.NetflixConstants.COMPATIBILITY_NETFLIX
@@ -53,20 +56,37 @@ val amoledDarkThemePatch = bytecodePatch(
             "V",
         )
 
+        // 0) Resolve Netflix's base Activity hierarchy from PlayerActivity so ALL R8-relocated Lo/* activities
+        // (HomeActivity o.mMW, MyNetflix o.ocN, AppSettings o.piu, ProfileDetails o.oTT, etc.) get AMOLED black!
+        val baseActivityTypes = mutableSetOf<String>()
+        var cursor: String? = "Lcom/netflix/mediaclient/ui/player/PlayerActivity;"
+        while (cursor != null && !cursor.startsWith("Landroid/") && !cursor.startsWith("Landroidx/") && !cursor.startsWith("Ljava/")) {
+            val def = classDefByOrNull(cursor) ?: break
+            val hasOnCreateOrResume = def.methods.any { m ->
+                (m.name == "onCreate" && m.parameterTypes.size == 1 && m.parameterTypes[0].toString() == "Landroid/os/Bundle;" && m.returnType == "V" && m.implementation != null) ||
+                    (m.name == "onResume" && m.parameterTypes.isEmpty() && m.returnType == "V" && m.implementation != null)
+            }
+            if (hasOnCreateOrResume && !cursor.startsWith("Lcom/netflix/")) {
+                baseActivityTypes += cursor
+            }
+            cursor = def.superclass
+        }
+
         classDefForEach { classDef ->
             if (classDef.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
 
-            val isNetflixActivity = classDef.type.startsWith("Lcom/netflix/") &&
-                classDef.methods.any { m ->
-                    m.name == "onCreate" &&
-                        m.parameterTypes.size == 1 &&
-                        m.parameterTypes[0].toString() == "Landroid/os/Bundle;" &&
-                        m.returnType == "V" &&
-                        m.implementation?.instructions?.any { ins ->
-                            ins.opcode == Opcode.INVOKE_SUPER &&
-                                ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.name == "onCreate"
-                        } == true
-                }
+            val isNetflixActivity = classDef.type in baseActivityTypes ||
+                (classDef.type.startsWith("Lcom/netflix/") &&
+                    classDef.methods.any { m ->
+                        m.name == "onCreate" &&
+                            m.parameterTypes.size == 1 &&
+                            m.parameterTypes[0].toString() == "Landroid/os/Bundle;" &&
+                            m.returnType == "V" &&
+                            m.implementation?.instructions?.any { ins ->
+                                ins.opcode == Opcode.INVOKE_SUPER &&
+                                    ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.name == "onCreate"
+                            } == true
+                    })
 
             var hasSetBg = false
             for (m in classDef.methods) {
@@ -102,6 +122,20 @@ val amoledDarkThemePatch = bytecodePatch(
                         insertAt,
                         "invoke-static/range {p0 .. p0}, $RUNTIME_CLASS->applyActivityAmoled(Landroid/app/Activity;)V",
                     )
+                }
+                if (classDef.type in baseActivityTypes) {
+                    mutableCls.methods.firstOrNull {
+                        it.name == "onResume" &&
+                            it.parameterTypes.isEmpty() &&
+                            it.returnType == "V" &&
+                            it.implementation != null
+                    }?.let { onResume ->
+                        val insertAt = onResume.indexAfterSuperCall("onResume")
+                        onResume.addInstruction(
+                            insertAt,
+                            "invoke-static/range {p0 .. p0}, $RUNTIME_CLASS->applyActivityAmoled(Landroid/app/Activity;)V",
+                        )
+                    }
                 }
             }
 

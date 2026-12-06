@@ -191,4 +191,59 @@ public class NetflixExtensionTest {
         assertEquals(1, langsNoMerge.length());
         assertEquals("ja", langsNoMerge.getString(0));
     }
+
+    private enum FakeLoMoType {
+        BILLBOARD("billboard"),
+        TOP_TEN("mostWatched"),
+        GAME_BILLBOARD("gamesBillboard"),
+        COMING_SOON("comingSoon"),
+        POPULAR_GAMES("popularGames"),
+        STANDARD("");
+
+        final String L;
+        FakeLoMoType(String l) { this.L = l; }
+    }
+
+    private static final class FakeGraphQLLomoOnDepp {
+        private final FakeLoMoType t;
+        FakeGraphQLLomoOnDepp(FakeLoMoType t) { this.t = t; }
+        public FakeLoMoType getType() { return t; }
+        @Override public String toString() { return "GraphQLLomoOnDepp@" + Integer.toHexString(hashCode()); }
+    }
+
+    private static final class FakeRowWrapper {
+        final FakeGraphQLLomoOnDepp d;
+        FakeRowWrapper(FakeLoMoType t) { this.d = new FakeGraphQLLomoOnDepp(t); }
+        @Override public String toString() { return "FetchRowResponse(row=" + d + ")"; }
+    }
+
+    @Test
+    public void testLoMoReflectionUnwrapFiltersRealObfuscatedRows() {
+        List<Object> rows = Arrays.<Object>asList(
+                new FakeRowWrapper(FakeLoMoType.BILLBOARD),
+                new FakeRowWrapper(FakeLoMoType.GAME_BILLBOARD),
+                new FakeRowWrapper(FakeLoMoType.TOP_TEN),
+                new FakeRowWrapper(FakeLoMoType.COMING_SOON),
+                new FakeRowWrapper(FakeLoMoType.STANDARD)
+        );
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.HIDE_GAMES_ROWS, true);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.DECLUTTER_HOME_FEED, true);
+        NetflixSettings.setHideBillboard(true);
+        NetflixSettings.setHideTopTen(true);
+        NetflixSettings.setHideComingSoon(true);
+
+        List filtered = NetflixRuntime.filterHomeRows(rows);
+        assertEquals(1, filtered.size());
+        assertEquals(FakeLoMoType.STANDARD, ((FakeRowWrapper) filtered.get(0)).d.getType());
+        assertTrue(NetflixRuntime.shouldHideHomeRow(new FakeGraphQLLomoOnDepp(FakeLoMoType.BILLBOARD)));
+        assertTrue(NetflixRuntime.shouldHideHomeRow(new FakeGraphQLLomoOnDepp(FakeLoMoType.POPULAR_GAMES)));
+        assertTrue(NetflixRuntime.shouldHideHomeRow(new FakeGraphQLLomoOnDepp(FakeLoMoType.TOP_TEN)));
+        assertFalse(NetflixRuntime.shouldHideHomeRow(new FakeGraphQLLomoOnDepp(FakeLoMoType.STANDARD)));
+        assertFalse(NetflixRuntime.shouldShowBillboard(true));
+        NetflixSettings.setHideBillboard(false);
+        assertTrue(NetflixRuntime.shouldShowBillboard(true));
+        assertFalse(NetflixRuntime.shouldHidePinotSection(null));
+        assertFalse(NetflixRuntime.shouldHidePinotSection("PinotPageData(type=home)"));
+        assertEquals(0xFF000000, NetflixRuntime.remapAmoledColor(0xFF1F1F1F));
+    }
 }
