@@ -42,6 +42,11 @@ public final class ZaxorMapsPrefs {
     public static final String KEY_SYSTEM_VOICE = "system_voice";
     public static final String KEY_BLITZER_MOBILE = "blitzer_mobile";
     public static final String KEY_BYD_BATTERY_CARD = "byd_battery_card";
+    public static final String KEY_SHORT_LINK_EXPAND = "short_link_expand";
+    public static final String KEY_NAV_AUDIO_CHANNEL = "nav_audio_channel";
+    public static final String KEY_TTS_ENHANCEMENT = "tts_enhancement";
+    public static final String KEY_BYD_MOTION_SENSORS = "byd_motion_sensors";
+    public static final String KEY_EV_BATTERY_ICON = "ev_battery_icon";
 
     // Patch presence markers (rewritten to return true at patch time when the patch is included)
     public static boolean pipPatched() { return false; }
@@ -61,6 +66,12 @@ public final class ZaxorMapsPrefs {
     public static boolean elevenLabsPatched() { return false; }
     public static boolean blitzerMobilePatched() { return false; }
     public static boolean bydBatteryPatched() { return false; }
+    public static boolean deviceCertPatched() { return false; }
+    public static boolean shortLinkExpandPatched() { return false; }
+    public static boolean navAudioRoutingPatched() { return false; }
+    public static boolean ttsEnhancePatched() { return false; }
+    public static boolean bydMotionSensorsPatched() { return false; }
+    public static boolean evBatteryIconPatched() { return false; }
 
     // Default dp injected by ElevateRightNavButtonsPatch option
     public static int defaultElevateNavDp() { return 165; }
@@ -87,6 +98,11 @@ public final class ZaxorMapsPrefs {
     public static volatile boolean SYSTEM_VOICE = false;
     public static volatile boolean BLITZER_MOBILE = false;
     public static volatile boolean BYD_BATTERY_CARD = true;
+    public static volatile boolean SHORT_LINK_EXPAND = true;
+    public static volatile int NAV_AUDIO_CHANNEL = 0;
+    public static volatile boolean TTS_ENHANCEMENT = true;
+    public static volatile boolean BYD_MOTION_SENSORS = true;
+    public static volatile boolean EV_BATTERY_ICON = true;
 
     private static final ConcurrentHashMap<String, AtomicInteger> HOOK_HITS = new ConcurrentHashMap<>();
     private static volatile Context appContext;
@@ -148,6 +164,11 @@ public final class ZaxorMapsPrefs {
         m.put(KEY_SYSTEM_VOICE, PrefType.BOOL);
         m.put(KEY_BLITZER_MOBILE, PrefType.BOOL);
         m.put(KEY_BYD_BATTERY_CARD, PrefType.BOOL);
+        m.put(KEY_SHORT_LINK_EXPAND, PrefType.BOOL);
+        m.put(KEY_NAV_AUDIO_CHANNEL, PrefType.INT);
+        m.put(KEY_TTS_ENHANCEMENT, PrefType.BOOL);
+        m.put(KEY_BYD_MOTION_SENSORS, PrefType.BOOL);
+        m.put(KEY_EV_BATTERY_ICON, PrefType.BOOL);
         return Collections.unmodifiableMap(m);
     }
 
@@ -232,6 +253,13 @@ public final class ZaxorMapsPrefs {
             SYSTEM_VOICE = systemVoicePatched() && safeBool(p, KEY_SYSTEM_VOICE, false);
             BLITZER_MOBILE = blitzerMobilePatched() && safeBool(p, KEY_BLITZER_MOBILE, false);
             BYD_BATTERY_CARD = bydBatteryPatched() && safeBool(p, KEY_BYD_BATTERY_CARD, true);
+            SHORT_LINK_EXPAND = shortLinkExpandPatched() && safeBool(p, KEY_SHORT_LINK_EXPAND, true);
+            NAV_AUDIO_CHANNEL = navAudioRoutingPatched()
+                    ? MapsAudioRouting.clampChannel(safeInt(p, KEY_NAV_AUDIO_CHANNEL, MapsAudioRouting.CHANNEL_AUTO_BYD))
+                    : MapsAudioRouting.CHANNEL_STOCK;
+            TTS_ENHANCEMENT = ttsEnhancePatched() && safeBool(p, KEY_TTS_ENHANCEMENT, true);
+            BYD_MOTION_SENSORS = bydMotionSensorsPatched() && safeBool(p, KEY_BYD_MOTION_SENSORS, true);
+            EV_BATTERY_ICON = evBatteryIconPatched() && safeBool(p, KEY_EV_BATTERY_ICON, true);
         } catch (Throwable ignored) {}
     }
 
@@ -370,6 +398,7 @@ public final class ZaxorMapsPrefs {
                 if (raw < Integer.MIN_VALUE || raw > Integer.MAX_VALUE) continue;
                 int iv = (int) raw;
                 if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
+                else if (KEY_NAV_AUDIO_CHANNEL.equals(k)) iv = MapsAudioRouting.clampChannel(iv);
                 else if (Shapes.KEY_SPEEDING_CHIME.equals(k) && (iv < 0 || iv > 3)) continue;
                 ed.putInt(k, iv);
                 count++;
@@ -444,6 +473,7 @@ public final class ZaxorMapsPrefs {
             else if (expected == PrefType.INT && (v instanceof Integer || v instanceof Long)) {
                 int iv = ((Number) v).intValue();
                 if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
+                else if (KEY_NAV_AUDIO_CHANNEL.equals(k)) iv = MapsAudioRouting.clampChannel(iv);
                 out.put(prefix + k, iv);
             } else if (expected == PrefType.STRING && v instanceof String && ((String) v).length() <= MAX_STRING_VALUE_LEN) {
                 out.put(prefix + k, v);
@@ -497,6 +527,12 @@ public final class ZaxorMapsPrefs {
         appendFlag(sb, "Android Auto Options", Shapes.carOptionsPatched(), Shapes.CAR_SATELLITE || Shapes.NAVATAR_KEEP);
         appendFlag(sb, "AA Any Travel Mode / 2-Wheeler", aaAnyModePatched(), AA_ANY_MODE);
         appendFlag(sb, "BYD EV Battery Card", bydBatteryPatched(), BYD_BATTERY_CARD);
+        appendFlag(sb, "Device Certification Fix", deviceCertPatched(), true);
+        appendFlag(sb, "Short Maps Link Expander", shortLinkExpandPatched(), SHORT_LINK_EXPAND);
+        appendFlag(sb, "Navigation Audio Channel (" + NAV_AUDIO_CHANNEL + ")", navAudioRoutingPatched(), NAV_AUDIO_CHANNEL != MapsAudioRouting.CHANNEL_STOCK);
+        appendFlag(sb, "Navigation TTS Warmup & Synth", ttsEnhancePatched(), TTS_ENHANCEMENT);
+        appendFlag(sb, "BYD Dead-Reckoning IMU", bydMotionSensorsPatched(), BYD_MOTION_SENSORS);
+        appendFlag(sb, "EV Arrival Battery Pill", evBatteryIconPatched(), EV_BATTERY_ICON);
         appendFlag(sb, "Location Provider Toggle", Shapes.locationSourcePatched(), true);
         appendFlag(sb, "HTTP Proxy", Shapes.proxyPatched(), ctx != null && !Shapes.proxy(ctx).isEmpty());
         appendFlag(sb, "MicroG-RE Mode", Shapes.microgPatched(), Shapes.microgPatched());

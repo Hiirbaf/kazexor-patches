@@ -1116,6 +1116,41 @@
       "options": []
     },
     {
+      "name": "BYD dead-reckoning motion sensors",
+      "description": "On BYD DiLink 3 head units lacking an uncalibrated gyroscope, bridges the car's fixed smi230 IMU into Google Maps' inertial dead-reckoning stage for smoother tunnel/low-GPS tracking. Automatically inactive on non-BYD devices; toggleable in Customization.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Battery optimization (polling & Wi-Fi lock)",
       "description": "Extends background inbox polling from 30s to configurable 60s–300s (default 180s) and releases idle ExoPlayer Wi-Fi wake locks while preserving all permissions and security protections.",
       "default": true,
@@ -3558,6 +3593,41 @@
       ]
     },
     {
+      "name": "Device certification fix",
+      "description": "Skips Google's uncertified-device lockout screen (UncertifiedDeviceActivity) so Maps stays usable on custom ROMs, Chinese firmware, and uncertified Android head units.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable Live Update notification",
       "description": "Adds a live Customization toggle to stop Google Maps from requesting Android 15/16 promoted Live Update notifications, keeping a standard ongoing navigation notification (off by default).",
       "default": true,
@@ -4115,6 +4185,41 @@
       "options": []
     },
     {
+      "name": "EV arrival battery icon",
+      "description": "Draws EV arrival battery estimates as a color-coded horizontal battery pill with the percentage inside (green, amber, or red by level). Toggleable in Customization.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Elevate right navigation buttons",
       "description": "Elevates the right-side navigation buttons (Search, Sound, Report, Media) above the media player and bottom sheet during portrait turn-by-turn navigation. Toggleable and adjustable (dp) live in Customization.",
       "default": true,
@@ -4365,6 +4470,41 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Expand short Maps links",
+      "description": "Expands https://maps.app.goo.gl/... short links directly over HTTPS so shared Google Maps links open without Google Play Services or Firebase Dynamic Links. Toggleable in Customization and respects Master Pause.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Extended zoom tap stops",
@@ -8312,6 +8452,76 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Navigation TTS warmup & synthesized speech",
+      "description": "Pre-warms the TTS engine on Maps startup so early spoken directions don't drop, and prefers synthesized street-name speech while keeping canned fallback. Toggleable in Customization and respects Master Pause.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Navigation audio channel & BYD routing",
+      "description": "Routes spoken directions to BYD DiLink's dedicated navigation stream (14) automatically on BYD head units, and lets phone users choose a separate audio channel (Alarm / Notification / Voice Call / Stock) in Customization to control navigation volume independently from music.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.maps",
+          "name": "Google Maps",
+          "description": "Real-time GPS navigation, traffic, offline maps, safety cameras, Android Auto, and live in-app customization.",
+          "apkFileType": "APK",
+          "appIconColor": "#4285F4",
+          "signatures": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.47.00.1022347503",
+              "versionCodes": {
+                "ARM64_V8A": 1068892333,
+                "ARMEABI_V7A": 1068892333,
+                "X86_64": 1068892333,
+                "X86": 1068892333
+              },
+              "isExperimental": false,
+              "minSdk": 29,
               "description": null
             }
           ]

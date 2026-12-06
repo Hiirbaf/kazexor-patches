@@ -201,6 +201,9 @@ public final class CustomizationActivity extends Activity {
                 app.zaxor.extension.maps.ZaxorMapsPrefs.elevateNavButtonsPatched(), t("Nâng nút điều hướng phải", "Elevate nav buttons"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.systemVoicePatched(), t("Giọng đọc hệ thống TTS", "System TTS voice"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.elevenLabsPatched(), "ElevenLabs AI",
+                app.zaxor.extension.maps.ZaxorMapsPrefs.ttsEnhancePatched(), t("Khởi động sẵn & ưu tiên TTS", "TTS warmup & synthesized speech"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.navAudioRoutingPatched(), t("Kênh âm thanh điều hướng (BYD/Riêng)", "Nav audio channel (BYD/Custom)"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.evBatteryIconPatched(), t("Biểu tượng pin EV", "EV battery pill"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.bydBatteryPatched(), t("Pin & tầm chạy BYD", "BYD EV card")));
         section(sectionsContainer, PAGE_WAZE, names(
                 Shapes.speedingChimePatched(), t("Chuông quá tốc độ", "Speeding chime"),
@@ -212,11 +215,13 @@ public final class CustomizationActivity extends Activity {
                 Shapes.powerSavingPatched(), t("Chế độ siêu tiết kiệm pin Pixel", "Pixel power saving mode")));
         section(sectionsContainer, PAGE_CAR, names(
                 Shapes.carOptionsPatched(), t("Vệ tinh, xe 3D, khởi động", "Satellite, navatar, startup"),
-                app.zaxor.extension.maps.ZaxorMapsPrefs.aaAnyModePatched(), t("Mọi phương tiện & xe máy 2 bánh", "Any travel mode & two-wheeler")));
+                app.zaxor.extension.maps.ZaxorMapsPrefs.aaAnyModePatched(), t("Mọi phương tiện & xe máy 2 bánh", "Any travel mode & two-wheeler"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.bydMotionSensorsPatched(), t("Cảm biến quán tính BYD IMU", "BYD dead-reckoning IMU")));
         section(sectionsContainer, PAGE_MISC, names(
                 Shapes.betterOfflinePatched(), t("Bản đồ ngoại tuyến mở rộng", "Better offline maps"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.homeWorkChipsPatched(), t("Lối tắt Nhà & Cơ quan", "Home & Work shortcuts"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.labelSuggestionsPatched(), t("Gợi ý nhãn địa điểm cục bộ", "Label search suggestions"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.shortLinkExpandPatched(), t("Mở link rút gọn maps.app.goo.gl", "Expand short Maps links"),
                 Shapes.locationSourcePatched(), t("Nguồn vị trí GPS", "Location source"),
                 Shapes.proxyPatched(), "Proxy",
                 Shapes.playingMediaPatched(), t("Đồng bộ nhạc đang phát", "Follow playing media")));
@@ -328,6 +333,19 @@ public final class CustomizationActivity extends Activity {
                     skipPrivate));
             skipPrivate.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
                     app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_AA_SKIP_PRIVATE_CAR, on));
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.bydMotionSensorsPatched()) {
+            Switch imu = new Switch(this);
+            imu.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.getBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_BYD_MOTION_SENSORS, true));
+            body.addView(toggleRow(t("Cảm biến quán tính BYD (Dead Reckoning)", "BYD dead-reckoning motion sensors"),
+                    t("Dùng con quay hồi chuyển & gia tốc cố định của xe BYD DiLink khi mất GPS/đi hầm (tự bỏ qua trên điện thoại thường)",
+                            "Feeds BYD DiLink's fixed car IMU into Maps dead reckoning between GPS fixes (auto-skipped on phones)"),
+                    imu));
+            imu.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
+                app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_BYD_MOTION_SENSORS, on);
+                restartSoon(b);
+            });
         }
     }
 
@@ -543,6 +561,49 @@ public final class CustomizationActivity extends Activity {
             byd.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
                     app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_BYD_BATTERY_CARD, on));
         }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.ttsEnhancePatched()) {
+            Switch ttsEnh = new Switch(this);
+            ttsEnh.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.getBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_TTS_ENHANCEMENT, true));
+            body.addView(toggleRow(t("Khởi động sẵn & ưu tiên đọc tên đường TTS", "TTS warmup & prefer synthesized speech"),
+                    t("Nạp sẵn bộ đọc giọng nói khi mở Maps và ưu tiên đọc đủ tên đường thay vì âm thanh mẫu",
+                            "Pre-binds TTS on launch to avoid dropped first prompts and prefers full spoken street names"), ttsEnh));
+            ttsEnh.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_TTS_ENHANCEMENT, on));
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.navAudioRoutingPatched()) {
+            final String[] chLabels = {
+                    t("Tự động (Kênh 14 xe BYD / Mặc định)", "Auto (BYD Navi 14 / Stock)"),
+                    t("Kênh Báo thức (tách riêng âm lượng nhạc)", "Alarm channel (separate from music)"),
+                    t("Kênh Thông báo", "Notification channel"),
+                    t("Kênh Cuộc gọi (Bluetooth HFP)", "Voice call channel (Bluetooth HFP)"),
+                    t("Mặc định của Maps (Stock)", "Maps stock stream")
+            };
+            int curCh = app.zaxor.extension.maps.MapsAudioRouting.clampChannel(
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.getInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NAV_AUDIO_CHANNEL, 0));
+            LinearLayout chRow = rowBase(t("Kênh âm thanh giọng nói điều hướng", "Navigation audio channel"), chLabels[curCh]);
+            TextView chSub = (TextView) ((LinearLayout) chRow.getChildAt(0)).getChildAt(1);
+            chRow.setOnClickListener(v -> {
+                int now = app.zaxor.extension.maps.MapsAudioRouting.clampChannel(
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.getInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NAV_AUDIO_CHANNEL, 0));
+                choose(t("Chọn kênh âm thanh chỉ đường", "Choose navigation audio channel"), chLabels, now, which -> {
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NAV_AUDIO_CHANNEL, which);
+                    chSub.setText(chLabels[which]);
+                });
+            });
+            body.addView(chRow);
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.evBatteryIconPatched()) {
+            Switch evPill = new Switch(this);
+            evPill.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.getBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_EV_BATTERY_ICON, true));
+            body.addView(toggleRow(t("Biểu tượng pin EV kèm phần trăm màu", "EV arrival battery percentage pill"),
+                    t("Vẽ viên pin ngang tô màu xanh/vàng/đỏ chứa % pin dự kiến khi đến nơi (xe điện EV)",
+                            "Draws a color-coded horizontal battery pill with arrival percentage inside for EV routes"), evPill));
+            evPill.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_EV_BATTERY_ICON, on));
+        }
     }
 
     /** Backup, Language, Reset & Live Diagnostics. */
@@ -673,6 +734,16 @@ public final class CustomizationActivity extends Activity {
                     t("Hiển thị địa điểm đã lưu cục bộ ở đầu khung gợi ý tìm kiếm (100% offline)", "Shows local saved places and labels above Maps' search suggestions"), ls));
             ls.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
                     app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_LABEL_SUGGESTIONS, on));
+        }
+
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.shortLinkExpandPatched()) {
+            Switch sl = new Switch(this);
+            sl.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.getBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_SHORT_LINK_EXPAND, true));
+            body.addView(toggleRow(t("Mở trực tiếp link rút gọn maps.app.goo.gl", "Expand maps.app.goo.gl short links"),
+                    t("Giải mã trực tiếp qua HTTPS không cần Google Play Services / Firebase Dynamic Links",
+                            "Resolves maps.app.goo.gl redirects over HTTPS directly without Play Services"), sl));
+            sl.setOnCheckedChangeListener((CompoundButton b, boolean on) ->
+                    app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_SHORT_LINK_EXPAND, on));
         }
 
         if (Shapes.locationSourcePatched()) {

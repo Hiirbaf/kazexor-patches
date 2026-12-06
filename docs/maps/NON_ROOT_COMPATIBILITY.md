@@ -2,7 +2,7 @@
 
 **Verdict:** **100% NON-ROOT PRODUCTION COMPATIBLE**
 
-Every shipped Google Maps patch (`58/58`) and both compiled extension bundles (`maps.mpe`, `maps-car.mpe`) are designed to install and operate on **standard, unrooted, unmodified Android devices** (`minSdk: 29` / Android 10–16).
+Every shipped Google Maps patch (`64/64`) and both compiled extension bundles (`maps.mpe`, `maps-car.mpe`) are designed to install and operate on **standard, unrooted, unmodified Android devices** (`minSdk: 29` / Android 10–16).
 
 ---
 
@@ -12,8 +12,8 @@ Static bytecode scanning (`audit_non_root_apk.py`) across **every DEX file** in 
 
 | Audited Artifact | Final SHA-256 | DEX Files Scanned | Forbidden / Privileged Permissions | Root / Hook Token Hits (`su`, `magisk`, `kernelsu`, `xposed`, `lsposed`, `Runtime.exec`, `ProcessBuilder`) |
 |---|---|---|---|---|
-| **Default 50-Patch APK** (`app.zaxor.android.apps.maps`) | `047826eb6dc5df84d11c35904dcb1945cce5d6a9007a7bbcdf8cc2434c559971` | 14 (`classes.dex` – `classes14.dex`) | **0 (`[]`)** | **0 (`{}`)** |
-| **Full Opt-In 57-Patch APK** (`app.zaxor.android.apps.maps.microg`) | `ed8c3ae9e2969c6368f75ea78a4ece5eb0a0699fae8291a4c5eb97c2ed5ca58b` | 15 (`classes.dex` – `classes15.dex`) | **0 (`[]`)** | **0 (`{}`)** |
+| **Default 54-Patch APK** (`app.zaxor.android.apps.maps`) | `007e42fad7686b250c0c6defa4b4d4eba0df472ff5bb7e80f738d6e225e80718` | 14 (`classes.dex` – `classes14.dex`) | **0 (`[]`)** | **0 (`{}`)** |
+| **Full Opt-In 63-Patch APK** (`app.zaxor.android.apps.maps.microg`) | `4d9cce7266f249062fa46d67fa9b431c9727acb10b867ddf92d7f87b0be181e7` | 15 (`classes.dex` – `classes15.dex`) | **0 (`[]`)** | **0 (`{}`)** |
 
 ---
 
@@ -29,6 +29,6 @@ Static bytecode scanning (`audit_non_root_apk.py`) across **every DEX file** in 
 
 ## 3. Runtime Non-Root Verification Transparency
 
-- **Real ARM64 Android 15 Execution (`49d8c506`):** Installed via standard unprivileged `adb install` (zero `su`, zero mount-install, zero system partition modification). Executed inside Android's normal unprivileged app sandbox (`app_uid: 10326`, no Magisk/KernelSU superuser grant for `app.zaxor.android.apps.maps`). Every feature — Customization Hub, Live Search, Keep Screen Awake (`FLAG_KEEP_SCREEN_ON`), Live GPS HUD, cold-restart persistence, Master Pause ON/OFF, Live Diagnostics, Bilingual VI↔EN, allowlisted JSON Export, Safe Reset, and ad-free `geo:` Search — passed **11/11** inside that unprivileged sandbox.
+- **Real ARM64 Android 15 Execution (`49d8c506`):** Installed via standard unprivileged `adb install` (zero `su`, zero mount-install, zero system partition modification). Executed inside Android's normal unprivileged app sandbox (`app_uid: 10334`, no Magisk/KernelSU superuser grant for `app.zaxor.android.apps.maps`). Every feature — Customization Hub, Live Search, Keep Screen Awake (`FLAG_KEEP_SCREEN_ON`), Live GPS HUD, cold-restart persistence, Master Pause ON/OFF, Live Diagnostics (including `tts.warmed: 1` & all 4 new default modules), Navigation Audio Channel picker, Bilingual VI↔EN, allowlisted JSON Export, Safe Reset, and ad-free `geo:` Search — passed **12/12** inside that unprivileged sandbox.
   - *Automation Note:* On Xiaomi HyperOS (`49d8c506`), MIUI's "USB debugging (Security settings)" blocks `adb shell input tap` from `uid=2000`; the E2E test runner therefore used `su -c "input ..."` strictly to simulate human finger taps while never modifying app files, preferences, permissions, or runtime privileges.
 - **Unrooted Emulator Observation (MuMuPlayer VM 5, Android 12, `root_permission=false`):** Standard `adb install -r` of the signed APK succeeded cleanly in `7.57s` with `0` Java crashes (`su` confirmed absent/denied), confirming non-root package installation; however, because `GoogleMaps_26.47.00.1022347503.xapk` ships `arm64-v8a` native libraries only (`lib/arm64-v8a/`) and VM 5 is an `x86_64` guest without native ARM64 Maps graphics execution, full runtime UI verification was completed on the physical `arm64-v8a` device (`49d8c506`).

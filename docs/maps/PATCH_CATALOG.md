@@ -1,13 +1,13 @@
-# Google Maps (`com.google.android.apps.maps`) — Complete 58-Patch Catalog
+# Google Maps (`com.google.android.apps.maps`) — Complete 64-Patch Catalog
 
 > **Target Version:** `26.47.00.1022347503` (`versionCode: 1068892333`, `minSdk: 29`)  
-> **Total Public Patches:** **58** (**50 default-enabled**, **8 opt-in**)  
-> **Non-Root Compatibility:** **58 / 58 (100% Non-Root; zero `su`/Magisk/Xposed/LSPosed required)**  
-> **Strict Bytecode Validation:** Passed `morphe-cli --validate --verify-with-sdk` (73,618 classes across 14–15 DEX files) for both 50-patch default and 57-patch full opt-in builds.
+> **Total Public Patches:** **64** (**54 default-enabled**, **10 opt-in**)  
+> **Non-Root Compatibility:** **64 / 64 (100% Non-Root; zero `su`/Magisk/Xposed/LSPosed required)**  
+> **Strict Bytecode Validation:** Passed `morphe-cli --validate --verify-with-sdk` (73,649 classes across 14–15 DEX files) for both 54-patch default and 63-patch full opt-in builds.
 
 ---
 
-## 1. Core Foundation, Package, Accounts & Privacy (10 Patches)
+## 1. Core Foundation, Package, Accounts & Privacy (11 Patches)
 
 | # | Patch Name | Default | Runtime Toggle | Primary Source / Notes |
 |---|---|---|---|---|
@@ -19,8 +19,9 @@
 | 6 | **Remove permissions** | Yes | Structural | Strips 11 invasive permissions (background location, activity recognition, contacts, mic, camera, `AD_ID`, etc.; auto-adapts with microG-RE). |
 | 7 | **Remove sign-in prompts** | Yes | Structural | Removes first-launch "Make it your map", search "Tired of typing?", and account sheet sign-in clutter. |
 | 8 | **Trim account menu** | Yes | Structural | Removes Timeline, Location sharing, Your data, and Help & feedback rows on ungoogled builds (auto-adapts with microG-RE). |
-| 9 | **Add microG-RE support** | Opt-in | Build-time | Google account sign-in via microG-RE / ReVanced GmsCore (non-root side-by-side). |
+| 9 | **Add microG-RE support** | Opt-in | Build-time | Google account sign-in via microG-RE / ReVanced GmsCore (non-root side-by-side) with both `Status.startResolutionForResult` and AndroidX `ActivityResultRegistry` `IntentSender` crash guards. |
 | 10 | **Add original microG support** | Opt-in | Build-time | Google account sign-in on signature-spoofing ROMs using original microG (mutually exclusive with microG-RE). |
+| 11 | **Device certification fix** | Yes | Structural | Fangkampanat — suppresses `UncertifiedDeviceActivity` Play Protect lockout so Maps runs cleanly on uncertified devices, custom ROMs, Chinese firmware, and Android head units. |
 
 ---
 
@@ -71,6 +72,8 @@
 | 37 | **Media panel can be closed** | Yes | Structural | Bearinmind v2.10.4 — keeps navigation media toggle accessible above controls and makes media app row scrollable. |
 | 38 | **Follow playing media** | Opt-in | Yes (Notification Access) | Shows currently playing media from apps that refuse direct Maps integration (Pocket Casts, TIDAL, etc.). |
 | 39 | **Power saving mode** | Yes | Yes (Pixel Power Saving options) | Ports Pixel's ultra-minimal black navigation power-saving screen to all Android devices with speedometer, idle auto-switch, and low-FPS options. |
+| 40 | **Navigation audio channel & BYD routing** | Yes | Yes (5 channels + Master Pause) | Fangkampanat + Zaxor — automatically routes guidance to BYD DiLink stream `14` on BYD head units, and lets phone users pick Alarm / Notification / Voice Call / Stock channels to separate nav volume from music. |
+| 41 | **Navigation TTS warmup & synthesized speech** | Yes | Yes (+ Master Pause) | Fangkampanat + Zaxor — pre-warms the active TTS engine once on launch so early prompts never drop, and prefers full spoken street names over canned clips while preserving canned fallback. |
 
 ---
 
@@ -96,6 +99,7 @@
 | 48 | **Home and Work shortcuts** | Yes | Yes (+ Master Pause) | Selim Durmus — adds 1-tap Home & Work routing chips beside Maps' category carousel using Offline Saved Places. |
 | 49 | **Label search suggestions** | Yes | Yes (+ Master Pause) | Selim Durmus — 100% on-device diacritic-insensitive matching of local Home, Work, labels, saved places, and recents at top of Maps search suggestions. |
 | 50 | **Location provider toggle** | Yes | Yes (Android / microG-RE / Play Services) | Selects location backend cleanly and keeps Android network provider active indoors when fused providers are absent. |
+| 51 | **Expand short Maps links** | Yes | Yes (+ Master Pause) | Fangkampanat + Zaxor — expands `https://maps.app.goo.gl/...` short links directly via a single validated HTTPS redirect hop without needing Play Services Firebase Dynamic Links. |
 
 ---
 
@@ -111,3 +115,5 @@
 | 56 | **BYD EV battery & range on navigation card** | Opt-in | Yes (+ Master Pause) | Fangkampanat / Kennyric — appends live BYD EV battery % & remaining km from `byd-open-remote` to the navigation card. |
 | 57 | **Ditto 3D navigation vehicle** | Opt-in | In-app 3D vehicle picker | Dan1el — adds animated Ditto to Maps' 3D navigation vehicle selector. |
 | 58 | **Pokémon GO auto-catcher stats** | Opt-in | Yes (Notification Access) | Dan1el — draggable compact card showing catches, spins, and runaways from Pokémon GO auto-catchers. |
+| 59 | **BYD dead-reckoning motion sensors** | Opt-in | Yes (+ Master Pause) | Fangkampanat — bridges BYD DiLink 3's fixed `smi230` car IMU into Maps' inertial dead-reckoning stage with automatic quarter-turn axis calibration (auto-inactive on phones). |
+| 60 | **EV arrival battery icon** | Opt-in | Yes (+ Master Pause) | Fangkampanat — draws EV arrival battery estimates (`BatteryOnArrivalInfo`) as a color-coded horizontal battery pill with the percentage inside (green ≥50%, amber 20–49%, red <20%). |

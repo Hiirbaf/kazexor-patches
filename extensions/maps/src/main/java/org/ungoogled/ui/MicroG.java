@@ -266,6 +266,30 @@ public final class MicroG {
         }
     }
 
+    /**
+     * In place of Activity.startIntentSenderForResult inside AndroidX ActivityResultRegistry.onLaunch:
+     * MicroG-RE 7.2.1-7.3.0 can return a resolution PendingIntent with no matching Activity, throwing
+     * ActivityNotFoundException where ActivityResultRegistry expects IntentSender.SendIntentException.
+     * Converting it cleanly delivers RESULT_CANCELED without crashing Maps.
+     */
+    public static void startIntentSenderForResult(
+            Activity activity,
+            android.content.IntentSender intent,
+            int requestCode,
+            Intent fillInIntent,
+            int flagsMask,
+            int flagsValues,
+            int extraFlags,
+            Bundle options) throws android.content.IntentSender.SendIntentException {
+        try {
+            activity.startIntentSenderForResult(
+                    intent, requestCode, fillInIntent, flagsMask, flagsValues, extraFlags, options);
+        } catch (android.content.ActivityNotFoundException e) {
+            android.util.Log.w("UA", "Play services IntentSender has no activity; request=" + requestCode, e);
+            throw new android.content.IntentSender.SendIntentException(e);
+        }
+    }
+
     /** Status.startResolutionForResult(activity, requestCode); false when its screen does not exist. */
     private static boolean startResolution(Object status, Activity activity, int requestCode) {
         try {

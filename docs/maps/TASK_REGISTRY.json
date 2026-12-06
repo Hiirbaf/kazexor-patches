@@ -13,15 +13,15 @@
     ]
   },
   "artifacts": {
-    "bundle": "patches/build/libs/patches-1.0.3.mpp",
-    "default_apk_sha256": "047826eb6dc5df84d11c35904dcb1945cce5d6a9007a7bbcdf8cc2434c559971",
-    "default_apk_size_bytes": 105604967,
-    "default_patches_applied": 50,
-    "optin_apk_sha256": "ed8c3ae9e2969c6368f75ea78a4ece5eb0a0699fae8291a4c5eb97c2ed5ca58b",
-    "optin_apk_size_bytes": 105970459,
-    "optin_patches_applied": 57
+    "bundle": "patches/build/libs/patches-1.6.1.mpp",
+    "default_apk_sha256": "007e42fad7686b250c0c6defa4b4d4eba0df472ff5bb7e80f738d6e225e80718",
+    "default_apk_size_bytes": 105621351,
+    "default_patches_applied": 54,
+    "optin_apk_sha256": "4d9cce7266f249062fa46d67fa9b431c9727acb10b867ddf92d7f87b0be181e7",
+    "optin_apk_size_bytes": 106003227,
+    "optin_patches_applied": 63
   },
-  "updated_at": "2026-12-06T08:12:00+07:00",
+  "updated_at": "2026-12-06T12:55:00+07:00",
   "tasks": [
     {
       "id": "MAPS-001",
@@ -151,7 +151,17 @@
       "dependencies": ["MAPS-011", "MAPS-012"],
       "status": "DELIVERED",
       "acceptance_criteria": "README, NOTICE, CHANGELOG, docs/maps/* complete; unrelated user WIP untouched; remote push + CI verified.",
-      "evidence": "Independent code-reviewer + security-auditor audits completed and 100% remediated; ready for selective git commit & push."
+      "evidence": "Independent code-reviewer + security-auditor audits completed and 100% remediated; selective git commit & push delivered."
+    },
+    {
+      "id": "MAPS-014",
+      "category": "expansion",
+      "title": "Complete remaining mobile-applicable upstream patches (64 total: Device Cert Fix, Short Link Expander, Nav Audio Channel & BYD Routing, TTS Warmup & Synth, BYD IMU, EV Battery Pill + ActivityResultRegistry guard)",
+      "priority": "P0",
+      "dependencies": ["MAPS-013"],
+      "status": "DELIVERED",
+      "acceptance_criteria": "All 6 new patches + MicroG IntentSender guard pass JUnit, AnimalSniffer API 26, strict --validate --verify-with-sdk (54 default + 63 opt-in), static non-root audit (0 root tokens / 0 forbidden perms), and 12/12 real-device E2E on 49d8c506.",
+      "evidence": "Default SHA-256 007e42fa...e80718 (14 DEX OK) & Opt-In SHA-256 4d9cce72...e181e7 (15 DEX OK); 12/12 E2E PASS (job-435af0c305d1, app_uid=10334, tts.warmed=1, 0 fatals across 57,766 Logcat lines)."
     }
   ]
 }

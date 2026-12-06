@@ -30,6 +30,11 @@ public class ZaxorMapsExtensionTest {
         ZaxorMapsPrefs.AA_ALWAYS_TWO_WHEELER = false;
         ZaxorMapsPrefs.AA_SKIP_PRIVATE_CAR = true;
         ZaxorMapsPrefs.BYD_BATTERY_CARD = true;
+        ZaxorMapsPrefs.SHORT_LINK_EXPAND = true;
+        ZaxorMapsPrefs.NAV_AUDIO_CHANNEL = MapsAudioRouting.CHANNEL_AUTO_BYD;
+        ZaxorMapsPrefs.TTS_ENHANCEMENT = true;
+        ZaxorMapsPrefs.BYD_MOTION_SENSORS = true;
+        ZaxorMapsPrefs.EV_BATTERY_ICON = true;
     }
 
     @After
@@ -220,5 +225,73 @@ public class ZaxorMapsExtensionTest {
         ZaxorMapsPrefs.recordHit("unit.test.counter");
         Map<String, Integer> hits = ZaxorMapsPrefs.snapshotHits();
         assertTrue(hits.get("unit.test.counter") >= 2);
+    }
+
+    @Test
+    public void shortLinkExpanderStrictlyValidatesHostsAndTargets() {
+        assertTrue(MapsShortLinkExpander.isShortLinkUrl("https://maps.app.goo.gl/AbCd12345"));
+        assertFalse(MapsShortLinkExpander.isShortLinkUrl("http://maps.app.goo.gl/AbCd12345"));
+        assertFalse(MapsShortLinkExpander.isShortLinkUrl("https://maps.app.goo.gl/"));
+        assertFalse(MapsShortLinkExpander.isShortLinkUrl("https://evil.example/maps.app.goo.gl/abc"));
+        assertFalse(MapsShortLinkExpander.isShortLinkUrl("https://user@maps.app.goo.gl/abc"));
+        assertFalse(MapsShortLinkExpander.isShortLinkUrl("https://maps.app.goo.gl:8443/abc"));
+
+        assertTrue(MapsShortLinkExpander.isMapsTargetUrl("https://www.google.com/maps/place/Hanoi"));
+        assertTrue(MapsShortLinkExpander.isMapsTargetUrl("https://google.co.jp/maps?q=Tokyo"));
+        assertTrue(MapsShortLinkExpander.isMapsTargetUrl("https://maps.google.com/?q=21.0285,105.8542"));
+        assertFalse(MapsShortLinkExpander.isMapsTargetUrl("http://www.google.com/maps/place/Hanoi"));
+        assertFalse(MapsShortLinkExpander.isMapsTargetUrl("https://www.google.com/search?q=phishing"));
+        assertFalse(MapsShortLinkExpander.isMapsTargetUrl("https://evil.example/maps/place/Hanoi"));
+        assertFalse(MapsShortLinkExpander.isMapsTargetUrl("https://user:pass@www.google.com/maps/place/Hanoi"));
+
+        Map<String, MapsShortLinkExpander.InFlight> inflight = new HashMap<>();
+        MapsShortLinkExpander.InFlight first = MapsShortLinkExpander.startExpanding(inflight, "https://maps.app.goo.gl/x", 1000L);
+        assertNotNull(first);
+        assertNull(MapsShortLinkExpander.startExpanding(inflight, "https://maps.app.goo.gl/x", 2000L));
+        MapsShortLinkExpander.finishExpanding(inflight, "https://maps.app.goo.gl/x", first);
+        assertNotNull(MapsShortLinkExpander.startExpanding(inflight, "https://maps.app.goo.gl/x", 3000L));
+    }
+
+    @Test
+    public void audioRoutingTtsBydImuAndEvBatteryIconBehaveSafely() {
+        // Audio routing
+        assertEquals(MapsAudioRouting.STREAM_BYD_NAVI,
+                MapsAudioRouting.resolveTargetStream(MapsAudioRouting.CHANNEL_AUTO_BYD, true, true));
+        assertEquals(-1, MapsAudioRouting.resolveTargetStream(MapsAudioRouting.CHANNEL_AUTO_BYD, false, true));
+        assertEquals(-1, MapsAudioRouting.resolveTargetStream(MapsAudioRouting.CHANNEL_AUTO_BYD, true, false));
+        assertEquals(android.media.AudioManager.STREAM_ALARM,
+                MapsAudioRouting.resolveTargetStream(MapsAudioRouting.CHANNEL_ALARM, false, false));
+        assertEquals(-1, MapsAudioRouting.resolveTargetStream(MapsAudioRouting.CHANNEL_STOCK, true, true));
+        assertEquals(0, MapsAudioRouting.clampChannel(-5));
+        assertEquals(0, MapsAudioRouting.clampChannel(99));
+        assertTrue(MapsAudioRouting.isBydString("BYD Auto"));
+        assertFalse(MapsAudioRouting.isBydString("Xiaomi"));
+
+        // TTS enhancement respects Master Pause
+        ZaxorMapsPrefs.TTS_ENHANCEMENT = true;
+        ZaxorMapsPrefs.MASTER_PAUSED = false;
+        assertTrue(MapsTtsEnhancement.preferSynthesized());
+        ZaxorMapsPrefs.MASTER_PAUSED = true;
+        assertFalse(MapsTtsEnhancement.preferSynthesized());
+        ZaxorMapsPrefs.MASTER_PAUSED = false;
+
+        // BYD IMU quarter-turn compensation & classification
+        float[] chip = {2.0f, 5.0f};
+        float[] bydApp = {5.0f, -2.0f};
+        assertEquals(MapsBydMotionSensors.TURN_BYD, MapsBydMotionSensors.classifyTurn(bydApp, chip));
+        assertEquals(MapsBydMotionSensors.TURN_NONE, MapsBydMotionSensors.classifyTurn(chip, chip));
+        MapsBydMotionSensors.undoBydQuarterTurn(bydApp);
+        assertEquals(2.0f, bydApp[0], 1e-5f);
+        assertEquals(5.0f, bydApp[1], 1e-5f);
+
+        // EV battery icon parser & color thresholds
+        assertEquals(72, MapsEvBatteryIcon.parsePercentLevel("72%"));
+        assertEquals(-5, MapsEvBatteryIcon.parsePercentLevel("-5%"));
+        assertEquals(Integer.MIN_VALUE, MapsEvBatteryIcon.parsePercentLevel("Arrive with 79%"));
+        assertTrue(MapsEvBatteryIcon.isMapsUnknown("-2,147,483,648%"));
+        assertFalse(MapsEvBatteryIcon.isMapsUnknown("66%"));
+        assertEquals(0xFF1E8E3E, MapsEvBatteryIcon.colorForLevel(50));
+        assertEquals(0xFFE37400, MapsEvBatteryIcon.colorForLevel(30));
+        assertEquals(0xFFD93025, MapsEvBatteryIcon.colorForLevel(10));
     }
 }

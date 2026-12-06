@@ -87,5 +87,77 @@ internal val microgLocationDialogPatch = bytecodePatch(
             if (first.opcode != Opcode.CONST_STRING) throw PatchException("MicroG.resolveMethod() no longer starts with const-string")
             replaceInstruction(0, "const-string v${(first as OneRegisterInstruction).registerA}, \"$resolutionName\"")
         }
+
+        // Also guard AndroidX ActivityResultRegistry.onLaunch (Fragment.startIntentSenderForResult,
+        // e.g. Location Sharing under MicroG-RE 7.2.1-7.3.0) so ActivityNotFoundException converts
+        // cleanly to SendIntentException (caught by the registry -> RESULT_CANCELED) instead of crashing.
+        val intentSenderAction = "androidx.activity.result.contract.action.INTENT_SENDER_REQUEST"
+        val intentSenderExtra = "androidx.activity.result.contract.extra.INTENT_SENDER_REQUEST"
+        val startIntentSenderParams = listOf(
+            "Landroid/content/IntentSender;", "I", "Landroid/content/Intent;", "I", "I", "I", "Landroid/os/Bundle;",
+        )
+        val registryMatches = mutableListOf<Pair<String, Method>>()
+        classDefForEach { c ->
+            if (c.type.startsWith("Lorg/ungoogled/") || c.type.startsWith("Lapp/zaxor/extension/")) return@classDefForEach
+            for (m in c.methods) {
+                if (m.returnType != "V" || m.parameterTypes.size != 3) continue
+                val p = m.parameterTypes.map(CharSequence::toString)
+                if (p[0] != "I" || p[2] != "Ljava/lang/Object;") continue
+                val code = m.implementation?.instructions ?: continue
+                var hasAction = false
+                var hasExtra = false
+                var hasLaunch = false
+                for (insn in code) {
+                    val ref = (insn as? ReferenceInstruction)?.reference
+                    if (ref is com.android.tools.smali.dexlib2.iface.reference.StringReference) {
+                        if (ref.string == intentSenderAction) hasAction = true
+                        if (ref.string == intentSenderExtra) hasExtra = true
+                    } else if (ref is MethodReference &&
+                        ref.definingClass == "Landroid/app/Activity;" &&
+                        ref.name == "startIntentSenderForResult" &&
+                        ref.returnType == "V" &&
+                        ref.parameterTypes.map(CharSequence::toString) == startIntentSenderParams
+                    ) {
+                        hasLaunch = true
+                    }
+                }
+                if (hasAction && hasExtra && hasLaunch) registryMatches += c.type to m
+            }
+        }
+        val (regType, regFound) = registryMatches.singleOrNull()
+            ?: throw PatchException("expected one ActivityResultRegistry IntentSender launcher, found ${registryMatches.size}")
+        val regMethod = mutableClassDefBy(regType).methods.single {
+            it.name == regFound.name && it.parameterTypes == regFound.parameterTypes && it.returnType == "V"
+        }
+        val regCode = regMethod.implementation!!.instructions.toList()
+        val launchIndices = regCode.indices.filter { idx ->
+            val ref = (regCode[idx] as? ReferenceInstruction)?.reference as? MethodReference
+            ref?.name == "startIntentSenderForResult"
+        }
+        val launchIdx = launchIndices.singleOrNull()
+            ?: throw PatchException("expected one startIntentSenderForResult in $regType->${regFound.name}, found ${launchIndices.size}")
+        val launchInsn = regCode[launchIdx] as? Instruction3rc
+            ?: throw PatchException("startIntentSenderForResult in $regType->${regFound.name} is not invoke-virtual/range")
+        if (launchInsn.opcode != Opcode.INVOKE_VIRTUAL_RANGE || launchInsn.registerCount != 8) {
+            throw PatchException("unexpected startIntentSenderForResult register count ${launchInsn.registerCount}")
+        }
+        val launchAddr = regCode.take(launchIdx).sumOf { it.codeUnits }
+        val sendIntentExc = "Landroid/content/IntentSender\$SendIntentException;"
+        val handlers = regMethod.implementation!!.tryBlocks.filter {
+            launchAddr >= it.startCodeAddress && launchAddr < it.startCodeAddress + it.codeUnitCount
+        }.flatMap { tb -> tb.exceptionHandlers.map { it.exceptionType } }
+        val firstCatch = handlers.firstOrNull {
+            it == null || it == sendIntentExc || it == "Landroid/util/AndroidException;" ||
+                it == "Ljava/lang/Exception;" || it == "Ljava/lang/Throwable;"
+        }
+        if (firstCatch != sendIntentExc) {
+            throw PatchException("ActivityResultRegistry startIntentSenderForResult not caught as SendIntentException: $handlers")
+        }
+        regMethod.replaceInstruction(
+            launchIdx,
+            "invoke-static/range { v${launchInsn.startRegister} .. v${launchInsn.startRegister + 7} }, " +
+                "$MICROG->startIntentSenderForResult(Landroid/app/Activity;Landroid/content/IntentSender;" +
+                "ILandroid/content/Intent;IIILandroid/os/Bundle;)V",
+        )
     }
 }
