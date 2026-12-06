@@ -1,0 +1,27 @@
+# ChatGPT Patch Suite — Development Progress Log
+
+This document records the chronological engineering waves, reverse-engineering discoveries, independent review iterations, and real-device verification rounds completed for **KazeXor ChatGPT Patches (`v1.0.3`)** targeting `com.openai.chatgpt` (`1.2026.335` / `1.2026.328`).
+
+## Wave 1 — Ecosystem Survey & Target APK Reverse Engineering
+- Audited the 3 community Morphe patch bundles shown on the target catalog plus 4 additional open-source Android ChatGPT/tooling repositories (`lokesh-sparrow/loki-patches`, `ineednotitle/Proteus-Patches`, `ch3thanhs/stylus`, `Hashxxl/io.github.hashxxl.chatgptspeaker`, `Kydaix/Patches`, `nguoimegame/ApkPatches`, `jkennethcarino/adobo`).
+- Explicitly rejected and excluded `D-moniakPatches` (unauthorized subscription/paywall bypass claims) — zero code or logic included.
+- Pulled live Play Store `com.openai.chatgpt` `1.2026.335` (`versionCode=2633508`, split APK bundle: base + `arm64_v8a` + `vi` + `xxhdpi`) from the connected Xiaomi 12T Pro (`49d8c506`, Android 15 SDK 35) and statically mapped R8-obfuscated Compose, Valdi, KMP, OkHttp/URL, Play Core, Statsig, AudioManager, Vibrator, and SQLite (`conversations.db`) surfaces across 98,280 classes.
+
+## Wave 2 — Architecture & 40-Patch Suite Implementation
+- Designed and implemented **40 Morphe 2.7.0 patches** (`patches/src/main/kotlin/app/zaxor/patches/chatgpt/`) backed by **21 Java 11 Android API 26+ extension classes** (`extensions/chatgpt/src/main/java/app/zaxor/extension/chatgpt/`):
+  - **Settings & Power Tools**: Bilingual VI/EN `ChatGptSettingsDialog`, Master Pause, JSON config backup/restore, Prompt Library & Quick Templates, Local SQLite Search, Code Block Extractor, Local Chat Analytics, Statsig Feature Flag Explorer, and Diagnostic Log Viewer.
+  - **Appearance & Display**: AMOLED Dark Theme Studio (Pure Black `#000000`, Midnight `#050914`, Obsidian `#0A0A0D`), Custom UI & Monospace Variable/OpenType Fonts (Compose + Valdi + WebView CSS), In-App Font Scale (80%–140%), Keep Screen Awake, Force High Refresh Rate (120Hz+), Immersive Fullscreen Mode, Screen Orientation Control, Disable Haptics & `SafeVibrator`.
+  - **Declutter & Privacy**: Hide Ads, Upgrade Prompts, Follow-ups, Starter Prompts, Sidebar Clutter, Disclaimers, UI Clutter; Block In-App Updates & Reviews; Remove Telemetry & Trackers (URL + Valdi + Bitdrift); Clean Tracking URLs; Temporary Chats by Default; Biometric / PIN App Lock (`KeyguardManager`); Screen Capture Control (`FLAG_SECURE` Block/Allow); Opt-in Permission Stripping (Mic/Cam, Location/Contacts/Phone/SMS).
+  - **Chats & System**: 4-Format + Bulk Chat Exporter (MD/HTML/JSON/TXT), Plain-Text Copy (3 modes), External Browser Rewrite, Voice Media Speaker Routing, Double-Tap Back to Exit, Developer Settings & Statsig Overrides, Spoof Region/Locale/TimeZone, Spoof Signature (`PackageInfo.CREATOR` + `SigningInfo`), Spoof Install Source, Opt-In SSL Pinning Bypass (strictly preserving TLS hostname verification), Lower `minSdkVersion`, Custom App Name, Clone Package, GmsCore Support.
+- Built host-wide **Shared-Device FIFO Coordinator & ADB Broker** (`tools/device-coordinator/device_coordinator.py` + `test_device_coordinator.py`) with cross-platform file locks, lease heartbeats, crash recovery, and ADB security allowlist/denylist.
+
+## Wave 3 — Real-Device Verification Rounds 1–3 & Defect Remediation
+- **Round 1**: Caught and fixed `BUG-001` (`AmoledDarkThemePatch` color literal), `BUG-002` (`FontEngine` 0-local trampoline), `BUG-003` (Play Core `adm1.a()` `VerifyError` fixed via zero-temp-register `filterPlayCoreService`), and `BUG-004` (`PatchRunner` comma-delimiter parsing).
+- **Round 2**: Verified 29-patch Artifact A and 11-patch Artifact B live on `49d8c506` with **0 Logcat fatals**; verified pixel-level AMOLED (`#000000 = 88.06%`, `#050914 = 0.30%`), 120Hz, Immersive, Landscape, `FLAG_SECURE`, Keep Awake, `minSdk=30`, and permission stripping.
+- **Wave 4 — Independent Security & Code Review Remediation**:
+  - Engaged independent `security-auditor` and `code-reviewer` subagents; resolved **all 8 security findings** (non-exported `ChatGptSettingsActivity`, non-BROWSABLE deep link, `FLAG_SECURE` across all dialogs, HTML/CSP hardening, ADB coordinator security denylist, GPL-3.0 notices) and **all 24 code-review findings** (including `ClonePackagePatch` / `GmsCoreSupportPatch` `CONST_STRING_JUMBO` fix, `Master Pause` switch state preservation, `Statsig` cache invalidation, `gradle.properties` `v1.0.3` preservation).
+  - Fixed final critical ART DEX verifier regression caught on re-review (`BUG-017`: `FontEngine.kt` `weightedMethod` register merge typing via `const/4 v0, 0x0` + `iget-object v1`) and routed 100% of remaining modal dialogs through `showAlert(...)` with `FLAG_SECURE` + lifecycle guards.
+
+## Wave 5 — Final `v1.0.3` Build, Real-Device Acceptance & GitHub Delivery
+- Rebuilt final `v1.0.3` bundle (`patches-1.0.3.mpp`, 154 patches across 3 apps), signed and verified all three artifacts (Artifact A Primary Stable, Artifact B Opt-In Suite, Artifact C Clone + GmsCore + Spoof Signature).
+- Executed final real-device verification suite on `49d8c506` with exact final `v1.0.3` SHA-256 checksum binding and 0 Logcat fatals, obtained final `PASS` (`security-auditor`) and `APPROVED` (`code-reviewer`) sign-offs, published to PR #2 (`feat/chatgpt-patches`), and verified clean lease release (`active_lease: null, queue: []`).

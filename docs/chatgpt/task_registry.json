@@ -1,0 +1,133 @@
+{
+  "schema": "kazexor-task-registry-v1",
+  "project": "kazexor-patches-chatgpt",
+  "target_package": "com.openai.chatgpt",
+  "target_version": "1.2026.335",
+  "target_version_code": 2633508,
+  "updated_at": "2026-12-06T07:17:00+07:00",
+  "release_verification_status": "VERIFIED_ON_ROOTED_DEVICE_UNPRIVILEGED_UID_PENDING_GENUINE_NON_ROOT_ENV",
+  "artifacts": {
+    "stock_base_sha256": "1a5b19678a70142a2a7a4a06f1071e47f7544e569acdb2ca42dcb28046f4447e",
+    "primary_stable_signed_sha256": "715c5eae000324cbb9e54d4918277a32617f314ccd89ee4094388e39562df612",
+    "optin_suite_signed_sha256": "eae7d8022b60907a3a387f490ddce95e3249467915e9e44e4c99170b1a412b19",
+    "clone_gmscore_signed_sha256": "dd565eaa7f1fb2758ede69171f6465ca37ec1e184fa743fc70fa9ba958039964",
+    "splits": {
+      "split_config.arm64_v8a.apk": "0e712785c4647ce4c84db3f63eed771e3d0e367035538c6140f9867884557b74",
+      "split_config.vi.apk": "6a6843ec3f995d3d9469a87df91a35ae5e09b3ed25f18a2c57ec8076b89b6ba9",
+      "split_config.xxhdpi.apk": "aeb4c965889b11b9f916f48f878cfa68ddf3b711b77b0edc6a8b35184afc5961"
+    }
+  },
+  "device": {
+    "serial": "49d8c506",
+    "model": "Xiaomi 12T Pro (22081212G)",
+    "android_sdk": 35,
+    "rooted": true,
+    "app_process_uid": "u0_a319",
+    "coordinator_job_id": "job-1796515899-d3980cf8",
+    "lock_released": true
+  },
+  "tasks": [
+    {
+      "id": "TASK-RESEARCH-01",
+      "priority": "P0",
+      "category": "research",
+      "title": "Audit upstream ChatGPT patch ecosystem (8 repos) & reverse-engineer base.apk 1.2026.335",
+      "dependencies": [],
+      "status": "VERIFIED",
+      "acceptance_criteria": "All upstream repos cataloged with license & integration decisions; rejected paywall bypass repo excluded.",
+      "evidence": "docs/chatgpt/RESEARCH.md, docs/chatgpt/THIRD_PARTY_NOTICES.md, NOTICE",
+      "blockers": [],
+      "next_action": "None"
+    },
+    {
+      "id": "TASK-COORD-01",
+      "priority": "P0",
+      "category": "infrastructure",
+      "title": "Build & harden Host-Wide Shared-Device FIFO Coordinator & ADB Broker",
+      "dependencies": [],
+      "status": "VERIFIED",
+      "acceptance_criteria": "Windows OS mutex, atomic persistence, FIFO queue, dead-PID active + queued recovery, ADB flag/subcommand denylist, unit tests passing.",
+      "test_results": "3/3 tests PASSED in tools/device-coordinator/test_device_coordinator.py",
+      "evidence": "tools/device-coordinator/device_coordinator.py, tools/device-coordinator/test_device_coordinator.py",
+      "blockers": [],
+      "next_action": "None"
+    },
+    {
+      "id": "TASK-PATCHES-40",
+      "priority": "P0",
+      "category": "implementation",
+      "title": "Implement 40 Morphe ChatGPT patches & 21 Java extension classes with 1:1 contract sync",
+      "dependencies": ["TASK-RESEARCH-01"],
+      "status": "VERIFIED",
+      "acceptance_criteria": "All 40 patches apply cleanly to stock 1.2026.335 APK; 16/16 Java unit tests + Kotlin sync tests + buildAndroid pass.",
+      "test_results": "40/40 real-APK PASS (29 Artifact A + 11 Artifact B + 4 Clone/GmsCore dry-run); 16/16 Java tests PASS; Kotlin sync tests PASS.",
+      "evidence": "extensions/chatgpt/, patches/src/main/kotlin/app/zaxor/patches/chatgpt/, patches/src/test/kotlin/app/zaxor/patches/chatgpt/",
+      "blockers": [],
+      "next_action": "None"
+    },
+    {
+      "id": "TASK-AUDIT-SEC-REV",
+      "priority": "P0",
+      "category": "security_and_review",
+      "title": "Independent security audit (87cb818f) & senior code review (0bf5d330) + full remediation",
+      "dependencies": ["TASK-PATCHES-40"],
+      "status": "VERIFIED",
+      "acceptance_criteria": "Zero unresolved CRITICAL, HIGH, or MEDIUM findings; all fixes re-verified by fresh build & real-device test run.",
+      "test_results": "All 18 tracked bugs (BUG-001 through BUG-018, including FontEngine weightedMethod ART verifier fix) VERIFIED FIXED; security-auditor PASS (0 Critical/High/Medium).",
+      "evidence": "docs/chatgpt/BUG_TRACKER.md, docs/chatgpt/TEST_RESULTS.md",
+      "blockers": [],
+      "next_action": "None"
+    },
+    {
+      "id": "TASK-DEVICE-PRIMARY",
+      "priority": "P0",
+      "category": "device_testing",
+      "title": "Exhaustive real-device verification of Primary Stable Artifact A (29 patches)",
+      "dependencies": ["TASK-COORD-01", "TASK-AUDIT-SEC-REV"],
+      "status": "VERIFIED",
+      "acceptance_criteria": "Clean install, cold/warm launch, Settings hub, non-exported security guard, KeepAwake, FLAG_SECURE, 120Hz, Immersive, Landscape, AMOLED pixels, Master Pause, All-ON combo, 0 Logcat fatals.",
+      "test_results": "Cold=538ms (restore 442ms), Warm=0ms, v1.0.3 EN+VI bilingual UI & live Prompt Library toggle verified, keepOn=true, secure=true, 120Hz=true, immersive=true, landscape=true, masterPauseRevert=true, pureBlack=88.08%, midnight=0.30%, nonExported=true, statsigSeen=2, fatals=0.",
+      "evidence": "docs/chatgpt/TEST_RESULTS.md, docs/chatgpt/TEST_MATRIX.md",
+      "blockers": [],
+      "next_action": "None"
+    },
+    {
+      "id": "TASK-DEVICE-OPTIN",
+      "priority": "P0",
+      "category": "device_testing",
+      "title": "Real-device verification of Opt-In Suite Artifact B (Fonts, Perms, minSdk=30, SSL, Spoof, App Name)",
+      "dependencies": ["TASK-COORD-01", "TASK-AUDIT-SEC-REV"],
+      "status": "VERIFIED",
+      "acceptance_criteria": "Clean install, minSdk=30, Camera/Mic/Location/Contacts/Phone stripped, Custom UI+Mono fonts rendered without crash, 0 Logcat fatals.",
+      "test_results": "minSdk30=true, camStrip=true, micStrip=true, locStrip=true, contactsStrip=true, phoneStrip=true, Cold=358ms, alive=true, settingsRendered=true, fatals=0.",
+      "evidence": "docs/chatgpt/TEST_RESULTS.md, docs/chatgpt/TEST_MATRIX.md",
+      "blockers": [],
+      "next_action": "None"
+    },
+    {
+      "id": "TASK-NONROOT-ENV",
+      "priority": "P0",
+      "category": "non_root_verification",
+      "title": "Verify signed APK on a genuinely non-rooted Android device or non-root Android emulator",
+      "dependencies": ["TASK-DEVICE-PRIMARY", "TASK-DEVICE-OPTIN"],
+      "status": "BLOCKED",
+      "acceptance_criteria": "Install & smoke-test final signed APK on a genuinely non-rooted physical device or non-root Android AVD.",
+      "test_results": "Static audit PASS (0 root deps); unprivileged app UID u0_a319 verified on 49d8c506; genuinely non-rooted hardware/AVD unavailable on host.",
+      "evidence": "docs/chatgpt/NON_ROOT_COMPATIBILITY.md",
+      "blockers": ["Host has no non-rooted physical Android device attached and no Android Emulator / system-images installed."],
+      "next_action": "Run signed Artifact A & B on a non-rooted Android 12-15 device or non-root AVD once provisioned."
+    },
+    {
+      "id": "TASK-GITHUB-DELIVERY",
+      "priority": "P0",
+      "category": "delivery",
+      "title": "Regenerate patches-list.json/PATCHES.md/README.md, commit cleanly, push feat/chatgpt-patches & verify remote",
+      "dependencies": ["TASK-DEVICE-PRIMARY", "TASK-DEVICE-OPTIN"],
+      "status": "DELIVERED",
+      "acceptance_criteria": "Clean diff with zero secrets/APKs/scratch files, pushed to origin/feat/chatgpt-patches, PR opened and remote commit verified.",
+      "evidence": "Branch feat/chatgpt-patches on k4z3x0r/kazexor-patches (zero binaries/secrets; v1.0.3 preserved)",
+      "blockers": [],
+      "next_action": "Merge PR into main after optional genuine non-root device/emulator sign-off."
+    }
+  ]
+}
