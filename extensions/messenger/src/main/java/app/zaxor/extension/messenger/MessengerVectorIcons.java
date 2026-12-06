@@ -58,6 +58,16 @@ final class MessengerVectorIcons {
     static final int STORIES = 32;
     static final int WRENCH = 33;
     static final int DEVICE = 34;
+    static final int HOME_BENTO = 35;
+    static final int BOLT = 36;
+    static final int SUN = 37;
+    static final int VAULT = 38;
+    static final int UPLOAD = 39;
+    static final int PLAY = 40;
+    static final int DOUBLE_CHECK_OFF = 41;
+    static final int TYPING_OFF = 42;
+    static final int PRESENCE_OFF = 43;
+    static final int HEX_COG = 44;
 
     static Drawable icon(Context ctx, int kind, int color) {
         return new VectorGlyphDrawable(ctx, kind, color);
@@ -90,8 +100,11 @@ final class MessengerVectorIcons {
         if (f == null) return SLIDERS;
         String id = f.id.toLowerCase(Locale.ROOT);
         if (id.contains("call") || id.contains("ring") && id.contains("call")) return PHONE;
-        if (id.contains("read_receipt") || id.contains("typing") || id.contains("offline")
-                || id.contains("anonymous") || id.contains("delivery") || id.contains("ghost")) return EYE_OFF;
+        if (id.contains("delivery")) return DOUBLE_CHECK_OFF;
+        if (id.contains("typing")) return TYPING_OFF;
+        if (id.contains("offline")) return PRESENCE_OFF;
+        if (id.contains("anonymous") && id.contains("stor")) return STORIES;
+        if (id.contains("read_receipt") || id.contains("anonymous") || id.contains("ghost")) return EYE_OFF;
         if (id.contains("lock") || id.contains("secure") || id.contains("screenshot") || id.contains("passkey")) return LOCK;
         if (id.contains("log") || id.contains("unsent") || id.contains("deleted")) return HISTORY;
         if (id.contains("popups") || id.contains("quiet") || id.contains("notif") || id.contains("badge") || id.contains("sound")) return BELL;
@@ -315,6 +328,108 @@ final class MessengerVectorIcons {
                     path.moveTo(10.5f * s, 17.5f * s);
                     path.lineTo(13.5f * s, 17.5f * s);
                     canvas.drawPath(path, paint);
+                    break;
+
+                case HOME_BENTO:
+                    oval.set(4f * s, 4f * s, 10.8f * s, 10.8f * s);
+                    canvas.drawRoundRect(oval, 2f * s, 2f * s, paint);
+                    oval.set(13.2f * s, 4f * s, 20f * s, 10.8f * s);
+                    canvas.drawRoundRect(oval, 2f * s, 2f * s, paint);
+                    oval.set(4f * s, 13.2f * s, 10.8f * s, 20f * s);
+                    canvas.drawRoundRect(oval, 2f * s, 2f * s, paint);
+                    oval.set(13.2f * s, 13.2f * s, 20f * s, 20f * s);
+                    canvas.drawRoundRect(oval, 2f * s, 2f * s, paint);
+                    break;
+
+                case BOLT:
+                    path.moveTo(13.2f * s, 3.5f * s);
+                    path.lineTo(5.8f * s, 13.2f * s);
+                    path.lineTo(11.6f * s, 13.2f * s);
+                    path.lineTo(10.8f * s, 20.5f * s);
+                    path.lineTo(18.2f * s, 10.8f * s);
+                    path.lineTo(12.4f * s, 10.8f * s);
+                    path.close();
+                    canvas.drawPath(path, paint);
+                    break;
+
+                case SUN:
+                    canvas.drawCircle(12f * s, 12f * s, 4.2f * s, paint);
+                    for (int a = 0; a < 360; a += 45) {
+                        double rad = Math.toRadians(a);
+                        path.moveTo((12f + (float) (Math.cos(rad) * 6.8)) * s, (12f + (float) (Math.sin(rad) * 6.8)) * s);
+                        path.lineTo((12f + (float) (Math.cos(rad) * 9.0)) * s, (12f + (float) (Math.sin(rad) * 9.0)) * s);
+                    }
+                    canvas.drawPath(path, paint);
+                    break;
+
+                case VAULT:
+                    oval.set(3.5f * s, 5f * s, 20.5f * s, 19.5f * s);
+                    canvas.drawRoundRect(oval, 2.5f * s, 2.5f * s, paint);
+                    path.moveTo(3.5f * s, 9.8f * s);
+                    path.lineTo(20.5f * s, 9.8f * s);
+                    path.moveTo(9.5f * s, 13.8f * s);
+                    path.lineTo(14.5f * s, 13.8f * s);
+                    canvas.drawPath(path, paint);
+                    break;
+
+                case UPLOAD:
+                    path.moveTo(12f * s, 15.2f * s); path.lineTo(12f * s, 4.8f * s);
+                    path.moveTo(8f * s, 8.8f * s); path.lineTo(12f * s, 4.8f * s); path.lineTo(16f * s, 8.8f * s);
+                    path.moveTo(5f * s, 19f * s); path.lineTo(19f * s, 19f * s);
+                    canvas.drawPath(path, paint);
+                    break;
+
+                case PLAY:
+                    path.moveTo(8.5f * s, 5.5f * s);
+                    path.lineTo(18.5f * s, 12f * s);
+                    path.lineTo(8.5f * s, 18.5f * s);
+                    path.close();
+                    canvas.drawPath(path, paint);
+                    break;
+
+                case DOUBLE_CHECK_OFF:
+                    path.moveTo(3.5f * s, 12.8f * s);
+                    path.lineTo(7.2f * s, 16.5f * s);
+                    path.lineTo(14.5f * s, 8.2f * s);
+                    path.moveTo(11.5f * s, 16.5f * s);
+                    path.lineTo(19.8f * s, 7.5f * s);
+                    path.moveTo(4f * s, 4.5f * s);
+                    path.lineTo(20f * s, 19.5f * s);
+                    canvas.drawPath(path, paint);
+                    break;
+
+                case TYPING_OFF:
+                    oval.set(3.8f * s, 5f * s, 20.2f * s, 16.8f * s);
+                    canvas.drawRoundRect(oval, 3f * s, 3f * s, paint);
+                    canvas.drawCircle(9f * s, 11f * s, 1.15f * s, fillPaint);
+                    canvas.drawCircle(12f * s, 11f * s, 1.15f * s, fillPaint);
+                    canvas.drawCircle(15f * s, 11f * s, 1.15f * s, fillPaint);
+                    path.moveTo(4.2f * s, 4.2f * s);
+                    path.lineTo(19.8f * s, 19.8f * s);
+                    canvas.drawPath(path, paint);
+                    break;
+
+                case PRESENCE_OFF:
+                    canvas.drawCircle(12f * s, 12f * s, 4.5f * s, paint);
+                    oval.set(4.5f * s, 4.5f * s, 19.5f * s, 19.5f * s);
+                    canvas.drawArc(oval, -35f, 110f, false, paint);
+                    canvas.drawArc(oval, 145f, 110f, false, paint);
+                    path.moveTo(4.5f * s, 4.5f * s);
+                    path.lineTo(19.5f * s, 19.5f * s);
+                    canvas.drawPath(path, paint);
+                    break;
+
+                case HEX_COG:
+                    // Crisp hexagonal nut + inner ring — unmistakably "System/Settings" (never looks like a Sun)
+                    path.moveTo(12f * s, 3.2f * s);
+                    path.lineTo(19.6f * s, 7.6f * s);
+                    path.lineTo(19.6f * s, 16.4f * s);
+                    path.lineTo(12f * s, 20.8f * s);
+                    path.lineTo(4.4f * s, 16.4f * s);
+                    path.lineTo(4.4f * s, 7.6f * s);
+                    path.close();
+                    canvas.drawPath(path, paint);
+                    canvas.drawCircle(12f * s, 12f * s, 3.3f * s, paint);
                     break;
 
                 case NETWORK:

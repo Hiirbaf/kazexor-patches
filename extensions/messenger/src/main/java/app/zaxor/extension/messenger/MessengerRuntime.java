@@ -418,12 +418,13 @@ public final class MessengerRuntime {
                 pill.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 pill.setPadding((int) (11 * d), (int) (5 * d), (int) (11 * d), (int) (5 * d));
 
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(0xE00866FF);
-                bg.setCornerRadius(12 * d);
-                bg.setStroke(Math.max(1, (int) d), 0x44FFFFFF);
+                GradientDrawable bg = new GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{0xE83B82F6, 0xE84F46E5});
+                bg.setCornerRadius(16 * d);
+                bg.setStroke(Math.max(1, (int) d), 0x38FFFFFF);
                 pill.setBackground(bg);
-                pill.setElevation(6 * d);
+                pill.setElevation(8 * d);
                 pill.setOnClickListener(v -> MessengerSettingsDialog.show(activity));
 
                 final int baseTop = (int) (10 * d);

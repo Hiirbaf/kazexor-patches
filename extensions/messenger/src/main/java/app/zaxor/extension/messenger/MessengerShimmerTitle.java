@@ -27,9 +27,9 @@ final class MessengerShimmerTitle implements Runnable, View.OnAttachStateChangeL
     private static final long FRAME_MS = 16L;
     private static final long HIDDEN_CHECK_MS = 450L;
 
-    // Sky cyan -> Messenger blue -> royal indigo, tuned for >=7:1 contrast on OLED black and light surfaces
-    private static final int[] DARK_STOPS = {0xFF00C6FF, 0xFF4C9DFF, 0xFF7A96FF};
-    private static final int[] LIGHT_STOPS = {0xFF00528A, 0xFF0043B5, 0xFF2F3DC2};
+    // Bright Titanium Platinum -> Electric Cobalt -> Indigo shimmer stops for crisp contrast
+    private static final int[] DARK_STOPS = {0xFFEDF4FF, 0xFF9AC0FF, 0xFF7A8BFF};
+    private static final int[] LIGHT_STOPS = {0xFF1E3A8A, 0xFF2563EB, 0xFF4F46E5};
     private static final int[] SHEEN_STOPS = {0x00FFFFFF, 0xB3FFFFFF, 0x00FFFFFF};
 
     private static final Map<TextView, WeakReference<MessengerShimmerTitle>> ATTACHED = new WeakHashMap<>();
