@@ -80,8 +80,12 @@ public final class MessengerAppearanceNavHelpers {
             boolean hidePeople = MessengerSettings.isActive(MessengerPatchFeature.HIDE_PEOPLE_TAB);
             boolean hideNotif = MessengerSettings.isActive(MessengerPatchFeature.HIDE_NOTIFICATIONS_TAB);
             boolean hideAi = MessengerSettings.isActive(MessengerPatchFeature.REMOVE_META_AI);
-            boolean showHidden = MessengerSettings.isActive(MessengerPatchFeature.SHOW_HIDDEN_TABS);
-            if (!hideStories && !hidePeople && !hideNotif && !hideAi && !showHidden) {
+            boolean showMenu = MessengerSettings.isActive(MessengerPatchFeature.SHOW_MENU_TAB);
+            boolean showPeople = MessengerSettings.isActive(MessengerPatchFeature.SHOW_PEOPLE_TAB);
+            boolean showSettings = MessengerSettings.isActive(MessengerPatchFeature.SHOW_SETTINGS_TAB);
+            boolean showInstants = MessengerSettings.isActive(MessengerPatchFeature.SHOW_INSTANTS_TAB);
+            if (!hideStories && !hidePeople && !hideNotif && !hideAi
+                    && !showMenu && !showPeople && !showSettings && !showInstants) {
                 return list;
             }
 
@@ -99,26 +103,26 @@ public final class MessengerAppearanceNavHelpers {
                 }
             }
 
-            if (showHidden && constants != null) {
-                if (MessengerSettings.isShowTabPeople() && !hidePeople) {
+            if (constants != null) {
+                if (showPeople && !hidePeople) {
                     Object people = findEnumByName(constants, "PEOPLE");
                     if (people != null && !out.contains(people)) {
                         out.add(Math.min(1, out.size()), people);
                     }
                 }
-                if (MessengerSettings.isShowTabInstants()) {
+                if (showInstants) {
                     Object creation = findEnumByName(constants, "CREATION");
                     if (creation != null && !out.contains(creation)) {
                         out.add((out.size() + 1) / 2, creation);
                     }
                 }
-                if (MessengerSettings.isShowTabMenu()) {
+                if (showMenu) {
                     Object more = findEnumByName(constants, "MORE");
                     if (more != null && !out.contains(more)) {
                         out.add(more);
                     }
                 }
-                if (MessengerSettings.isShowTabSettings()) {
+                if (showSettings) {
                     Object meSetting = findEnumByName(constants, "ME_SETTING");
                     if (meSetting != null && !out.contains(meSetting)) {
                         out.add(meSetting);
@@ -140,8 +144,7 @@ public final class MessengerAppearanceNavHelpers {
     }
 
     public static boolean shouldShowMenuTab(boolean stockValue) {
-        if (MessengerSettings.isActive(MessengerPatchFeature.SHOW_HIDDEN_TABS)
-                && MessengerSettings.isShowTabMenu()) {
+        if (MessengerSettings.isActive(MessengerPatchFeature.SHOW_MENU_TAB)) {
             return true;
         }
         return stockValue;
@@ -544,12 +547,23 @@ public final class MessengerAppearanceNavHelpers {
             if (MessengerSettings.isActive(MessengerPatchFeature.HIDE_STORIES_TRAY)) {
                 return;
             }
-            if (MessengerSettings.isActive(MessengerPatchFeature.THIN_STORY_RINGS)) {
+            boolean thin = MessengerSettings.isActive(MessengerPatchFeature.THIN_STORY_RINGS);
+            boolean square = MessengerSettings.isActive(MessengerPatchFeature.SQUARE_PROFILE_PICTURES);
+            if (thin || square) {
                 float origWidth = paint.getStrokeWidth();
-                float scale = MessengerSettings.getStoryRingPct() / 100f;
-                paint.setStrokeWidth(Math.max(1f, origWidth * scale));
+                if (thin) {
+                    float scale = MessengerSettings.getStoryRingPct() / 100f;
+                    paint.setStrokeWidth(Math.max(1f, origWidth * scale));
+                }
                 try {
-                    canvas.drawArc(oval, startAngle, sweepAngle, useCenter, paint);
+                    if (square) {
+                        float r = MessengerSettings.isAvatarRoundedSquare()
+                                ? Math.min(oval.width(), oval.height()) * 0.22f
+                                : 0f;
+                        canvas.drawRoundRect(oval, r, r, paint);
+                    } else {
+                        canvas.drawArc(oval, startAngle, sweepAngle, useCenter, paint);
+                    }
                 } finally {
                     paint.setStrokeWidth(origWidth);
                 }
@@ -639,21 +653,23 @@ public final class MessengerAppearanceNavHelpers {
     }
 
     public static int previewHeight(int stockHeight, int maxAvailable) {
-        if (!MessengerSettings.isActive(MessengerPatchFeature.CHAT_PREVIEW_LONG_PRESS) || maxAvailable <= 0) {
+        if (!MessengerSettings.isActive(MessengerPatchFeature.BIGGER_CHAT_PREVIEW) || maxAvailable <= 0) {
             return stockHeight;
         }
         return Math.max(stockHeight, Math.round(maxAvailable * 0.65f));
     }
 
     public static int previewLeast(int stockLeast, int previewHeight) {
-        if (!MessengerSettings.isActive(MessengerPatchFeature.CHAT_PREVIEW_LONG_PRESS)) {
+        if (!MessengerSettings.isActive(MessengerPatchFeature.BIGGER_CHAT_PREVIEW)) {
             return stockLeast;
         }
         return Math.max(stockLeast, previewHeight);
     }
 
     public static void attachPreviewScrollForwarder(final View tapLayer) {
-        if (tapLayer == null || !MessengerSettings.isActive(MessengerPatchFeature.CHAT_PREVIEW_LONG_PRESS)) {
+        if (tapLayer == null) return;
+        MessengerInboxAndChatHelpers.adoptPreviewTapLayer(tapLayer);
+        if (!MessengerSettings.isActive(MessengerPatchFeature.BIGGER_CHAT_PREVIEW)) {
             return;
         }
         final int slop = ViewConfiguration.get(tapLayer.getContext()).getScaledTouchSlop();
@@ -663,7 +679,7 @@ public final class MessengerAppearanceNavHelpers {
 
             @Override
             public boolean onTouch(View v, MotionEvent ev) {
-                if (!MessengerSettings.isActive(MessengerPatchFeature.CHAT_PREVIEW_LONG_PRESS)) {
+                if (!MessengerSettings.isActive(MessengerPatchFeature.BIGGER_CHAT_PREVIEW)) {
                     return false;
                 }
                 View underlying = findSiblingChatView(v);
@@ -857,7 +873,7 @@ public final class MessengerAppearanceNavHelpers {
 
     public static String filterEmojiSearchMode(String mode) {
         if ("expression_search".equals(mode)
-                && MessengerSettings.isActive(MessengerPatchFeature.RESTORE_OLD_EMOJI_DRAWER)) {
+                && MessengerSettings.isActive(MessengerPatchFeature.KEEP_EMOJI_SEARCH)) {
             return "expression";
         }
         return mode;
@@ -888,18 +904,23 @@ public final class MessengerAppearanceNavHelpers {
 
     public static Object filterSearchSectionItems(Object sectionEnum, Object listObj) {
         if (!(listObj instanceof List<?>)) return listObj;
-        boolean hideClutter = MessengerSettings.isActive(MessengerPatchFeature.HIDE_SEARCH_CLUTTER);
+        boolean hideSuggested = MessengerSettings.isActive(MessengerPatchFeature.HIDE_SEARCH_SUGGESTED);
+        boolean hideReels = MessengerSettings.isActive(MessengerPatchFeature.HIDE_SEARCH_REELS);
+        boolean hideStrangers = MessengerSettings.isActive(MessengerPatchFeature.HIDE_SEARCH_STRANGERS);
         boolean hideAi = MessengerSettings.isActive(MessengerPatchFeature.REMOVE_META_AI);
-        if (!hideClutter && !hideAi) return listObj;
+        if (!hideSuggested && !hideReels && !hideStrangers && !hideAi) return listObj;
         try {
             if (sectionEnum instanceof Enum<?>) {
                 String name = ((Enum<?>) sectionEnum).name();
-                boolean dropAll = (hideClutter && ("NULL_STATE_SUGGESTIONS".equals(name)
-                        || "NULL_STATE_RECENTLY_VIEWED_REELS".equals(name)
-                        || "SERVER_MORE_PEOPLE".equals(name)
+                boolean dropAll = (hideSuggested && "NULL_STATE_SUGGESTIONS".equals(name))
+                        || (hideReels && "NULL_STATE_RECENTLY_VIEWED_REELS".equals(name))
+                        || (hideStrangers && ("SERVER_MORE_PEOPLE".equals(name)
+                        || "LOCAL_NON_CONTACT_USERS".equals(name)
+                        || "QUERY_MORE_PEOPLE".equals(name)
+                        || "QUERY_MORE_PEOPLE_ON_MESSENGER".equals(name)
                         || "NON_CONTACT".equals(name)
                         || "DISCOVER_PEOPLE".equals(name)))
-                        || ((hideClutter || hideAi) && ("NULL_STATE_AI_BOTS".equals(name)
+                        || (hideAi && ("NULL_STATE_AI_BOTS".equals(name)
                         || "AI_BOTS".equals(name) || "META_AI".equals(name)));
                 if (dropAll) {
                     return copyImmutable(listObj, Collections.emptyList());
@@ -910,7 +931,7 @@ public final class MessengerAppearanceNavHelpers {
             List<Object> kept = new ArrayList<>(orig.size());
             boolean removed = false;
             for (Object item : orig) {
-                if (shouldDropSearchRow(item, hideClutter, hideAi)) {
+                if (shouldDropSearchRow(item, hideStrangers, hideAi)) {
                     removed = true;
                     continue;
                 }
@@ -924,8 +945,10 @@ public final class MessengerAppearanceNavHelpers {
     }
 
     public static Object filterPymkSearchList(Object listObj) {
-        if (!(listObj instanceof List<?>)
-                || !MessengerSettings.isActive(MessengerPatchFeature.HIDE_SEARCH_CLUTTER)) {
+        if (!(listObj instanceof List<?>)) return listObj;
+        boolean hidePymk = MessengerSettings.isActive(MessengerPatchFeature.HIDE_PYMK);
+        boolean hideSuggested = MessengerSettings.isActive(MessengerPatchFeature.HIDE_SEARCH_SUGGESTED);
+        if (!hidePymk && !hideSuggested) {
             return listObj;
         }
         try {
@@ -935,7 +958,7 @@ public final class MessengerAppearanceNavHelpers {
         }
     }
 
-    private static boolean shouldDropSearchRow(Object item, boolean hideClutter, boolean hideAi) {
+    private static boolean shouldDropSearchRow(Object item, boolean hideStrangers, boolean hideAi) {
         if (item == null) return false;
         try {
             for (Class<?> c = item.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
@@ -945,10 +968,17 @@ public final class MessengerAppearanceNavHelpers {
                         Object v = f.get(item);
                         if (v instanceof Enum<?>) {
                             String n = ((Enum<?>) v).name();
-                            if ((hideClutter || hideAi) && ("AI_BOT".equals(n) || "META_AI".equals(n) || "AI_AGENT".equals(n))) {
+                            if (hideAi && ("AI_BOT".equals(n) || "META_AI".equals(n) || "AI_AGENT".equals(n))) {
                                 return true;
                             }
-                            if (hideClutter && ("NON_CONTACT".equals(n) || "SERVER_MORE_PEOPLE".equals(n))) {
+                            if (hideStrangers && ("NON_CONTACT".equals(n)
+                                    || "NONCONTACTS".equals(n)
+                                    || "DISCOVER_PEOPLE".equals(n)
+                                    || "SERVER_MORE_PEOPLE".equals(n)
+                                    || "QUERY_MORE_PEOPLE".equals(n)
+                                    || "QUERY_MORE_PEOPLE_ON_MESSENGER".equals(n)
+                                    || "IG_NONCONTACT_FOLLOWINGS".equals(n)
+                                    || "IG_NONCONTACT_NONFOLLOWINGS".equals(n))) {
                                 return true;
                             }
                         }

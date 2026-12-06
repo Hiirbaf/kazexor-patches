@@ -83,16 +83,22 @@ public final class MessengerPrivacySafetyHelpers {
     private static final List<Long> AUTO_REPLY_BURST_STAMPS = new ArrayList<>();
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
-    private static final ExecutorService AUTO_REPLY_EXEC = new ThreadPoolExecutor(
-            0, 2, 15L, TimeUnit.SECONDS,
-            new ArrayBlockingQueue<>(16),
-            r -> {
-                Thread t = new Thread(r, "ZaxorMessenger-AutoReply");
-                t.setDaemon(true);
-                return t;
-            },
-            new ThreadPoolExecutor.DiscardOldestPolicy()
-    );
+    private static final ExecutorService AUTO_REPLY_EXEC = createAutoReplyExecutor();
+
+    private static ExecutorService createAutoReplyExecutor() {
+        ThreadPoolExecutor exec = new ThreadPoolExecutor(
+                1, 2, 15L, TimeUnit.SECONDS,
+                new ArrayBlockingQueue<>(16),
+                r -> {
+                    Thread t = new Thread(r, "ZaxorMessenger-AutoReply");
+                    t.setDaemon(true);
+                    return t;
+                },
+                new ThreadPoolExecutor.AbortPolicy()
+        );
+        exec.allowCoreThreadTimeOut(true);
+        return exec;
+    }
 
     private MessengerPrivacySafetyHelpers() {}
 
@@ -189,7 +195,8 @@ public final class MessengerPrivacySafetyHelpers {
     // ── Quiet Incoming Calls ────────────────────────────────────────────────
 
     public static boolean shouldQuietIncomingCalls() {
-        return MessengerSettings.isActive(MessengerPatchFeature.QUIET_INCOMING_CALLS);
+        return MessengerSettings.isActive(MessengerPatchFeature.QUIET_INCOMING_CALLS)
+                || MessengerSystemAndCallsHelpers.shouldQuietIncomingCallViaQuietMode();
     }
 
     public static boolean filterAllowCallAlert(boolean allowed) {
@@ -197,15 +204,18 @@ public final class MessengerPrivacySafetyHelpers {
     }
 
     public static Notification quietCallNotification(Notification notification, Context context) {
-        if (notification == null || context == null
-                || !MessengerSettings.isActive(MessengerPatchFeature.QUIET_INCOMING_CALLS)) {
+        if (notification == null || context == null) {
             return notification;
         }
         try {
             boolean isIncomingCall = Notification.CATEGORY_CALL.equals(notification.category)
                     && (notification.fullScreenIntent != null
                     || (notification.extras != null && notification.extras.getInt("android.callType", 0) == 1));
-            if (!isIncomingCall) return notification;
+            if (isIncomingCall && notification.extras != null) {
+                CharSequence title = notification.extras.getCharSequence(Notification.EXTRA_TITLE);
+                MessengerPrivacyAndContactsHelpers.recordIncomingCallerName(title != null ? title.toString() : null);
+            }
+            if (!isIncomingCall || !shouldQuietIncomingCalls()) return notification;
             Notification.Builder b = Notification.Builder.recoverBuilder(context, notification);
             b.setFullScreenIntent(null, false);
             b.setGroup(QUIET_CALL_GROUP);
@@ -869,7 +879,8 @@ public final class MessengerPrivacySafetyHelpers {
     // ── Local Read State (Local Unread Clear + Local Mark-as-Read + Badge) ──
 
     public static boolean isLocalReadActive() {
-        return MessengerSettings.isActive(MessengerPatchFeature.LOCAL_READ_STATE);
+        return MessengerSettings.isActive(MessengerPatchFeature.LOCAL_READ_STATE)
+                || MessengerSettings.isActive(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY);
     }
 
     public static void markThreadLocallyRead(Object threadKey, long timestampMs) {
@@ -877,6 +888,7 @@ public final class MessengerPrivacySafetyHelpers {
         String key = String.valueOf(threadKey);
         long now = System.currentTimeMillis();
         long ts = Math.max(timestampMs > 0L ? timestampMs : 0L, now);
+        MessengerPrivacyAndContactsHelpers.markThreadReadLocally(key, ts);
         if (LOCAL_READ_TIMESTAMPS.size() >= 256) {
             pruneOldEntries(LOCAL_READ_TIMESTAMPS, now, 7L * 24L * 3600L * 1000L);
             if (LOCAL_READ_TIMESTAMPS.size() >= 256) {
@@ -897,12 +909,20 @@ public final class MessengerPrivacySafetyHelpers {
     public static void clearThreadLocallyRead(Object threadKey) {
         if (threadKey == null) return;
         String key = String.valueOf(threadKey);
+        MessengerPrivacyAndContactsHelpers.clearLocalReadMark(key);
         LOCAL_READ_TIMESTAMPS.remove(key);
         CURRENTLY_SUPPRESSED_UNREAD.remove(key);
     }
 
+    public static void onReadReceiptSuppressed(Object threadKeyOrId) {
+        if (threadKeyOrId == null) return;
+        if (MessengerSettings.isActive(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY)) {
+            markThreadLocallyRead(threadKeyOrId, System.currentTimeMillis());
+        }
+    }
+
     public static boolean overrideThreadUnread(boolean stockUnread, Object threadSummary) {
-        if (threadSummary == null || !isLocalReadActive() || LOCAL_READ_TIMESTAMPS.isEmpty()) {
+        if (threadSummary == null || !isLocalReadActive()) {
             return stockUnread;
         }
         try {
@@ -911,8 +931,17 @@ public final class MessengerPrivacySafetyHelpers {
             String key = String.valueOf(tk);
             if (!stockUnread) {
                 // Thread is now genuinely read server-side -> prune local state so badge math stays exact
+                MessengerPrivacyAndContactsHelpers.clearLocalReadMark(key);
                 LOCAL_READ_TIMESTAMPS.remove(key);
                 CURRENTLY_SUPPRESSED_UNREAD.remove(key);
+                return false;
+            }
+            long latestTs = extractMaxTimestamp(threadSummary);
+            if (MessengerPrivacyAndContactsHelpers.isMarkedReadLocally(key, latestTs)) {
+                MessengerPrivacyAndContactsHelpers.markSummarySettling(threadSummary);
+                if (CURRENTLY_SUPPRESSED_UNREAD.size() < 256) {
+                    CURRENTLY_SUPPRESSED_UNREAD.add(key);
+                }
                 return false;
             }
             Long readTs = LOCAL_READ_TIMESTAMPS.get(key);
@@ -920,7 +949,6 @@ public final class MessengerPrivacySafetyHelpers {
                 CURRENTLY_SUPPRESSED_UNREAD.remove(key);
                 return true;
             }
-            long latestTs = extractMaxTimestamp(threadSummary);
             if (latestTs > readTs) {
                 LOCAL_READ_TIMESTAMPS.remove(key);
                 CURRENTLY_SUPPRESSED_UNREAD.remove(key);
@@ -936,7 +964,7 @@ public final class MessengerPrivacySafetyHelpers {
     }
 
     public static boolean interceptMarkThreads(Object threadKey, long watermarkTs, boolean markAsRead) {
-        if (!isLocalReadActive()) return false;
+        if (!MessengerSettings.isActive(MessengerPatchFeature.LOCAL_READ_STATE)) return false;
         if (markAsRead) {
             markThreadLocallyRead(threadKey, watermarkTs > 0 ? watermarkTs : System.currentTimeMillis());
             return true; // Skip remote read report
@@ -947,10 +975,12 @@ public final class MessengerPrivacySafetyHelpers {
     }
 
     public static int adjustUnreadBadgeCount(int stockTotal) {
-        if (stockTotal <= 0 || !isLocalReadActive() || CURRENTLY_SUPPRESSED_UNREAD.isEmpty()) {
+        if (stockTotal <= 0 || !isLocalReadActive()) {
             return stockTotal;
         }
-        return Math.max(0, stockTotal - CURRENTLY_SUPPRESSED_UNREAD.size());
+        int held = CURRENTLY_SUPPRESSED_UNREAD.size();
+        if (held <= 0) return stockTotal;
+        return Math.max(0, stockTotal - held);
     }
 
     private static long extractMaxTimestamp(Object summary) {

@@ -32,8 +32,8 @@ private const val MC_UNSAFE = "Lcom/facebook/mobileconfig/factory/MobileConfigUn
 
 @Suppress("unused")
 val restoreOldEmojiDrawerPatch = bytecodePatch(
-    name = "Restore old emoji drawer & keep emoji search",
-    description = "Disables Meta's redesigned emoji drawer (0 hardcoded MobileConfig IDs) and prevents typing in emoji search from jumping to sticker search. [Toggle in Settings: Restart]",
+    name = "Restore old emoji drawer",
+    description = "Disables Meta's redesigned emoji drawer using structural flag discovery (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -43,9 +43,6 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
 
     execute {
         markMessengerFeatureApplied(MessengerFeatureId.RESTORE_OLD_EMOJI_DRAWER)
-        var hooked = 0
-
-        // 1) Restore old emoji drawer: resolve 0-arg ()Z MC gate invoked before "Cannot render redesigned drawer with search icon "
         var drawerFlag: Long? = null
         var drawerGateTarget: Pair<String, String>? = null
         classDefForEach { cls ->
@@ -57,7 +54,6 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
                         "Cannot render redesigned drawer with search icon "
                 }
                 if (strIdx < 0) continue
-                // Walk calls before the error string to find the 0-arg ()Z MC gate (e.g. A06()Z)
                 for (i in 0 until strIdx) {
                     val ref = (code[i] as? ReferenceInstruction)?.reference as? MethodReference ?: continue
                     if (ref.returnType != "Z" || ref.parameterTypes.isNotEmpty()) continue
@@ -102,7 +98,6 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
                     """.trimIndent(),
                 )
                 drawerHooks++
-                hooked++
             }
         }
         val flagId = drawerFlag
@@ -152,15 +147,28 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
                         """.trimIndent(),
                     )
                     drawerHooks++
-                    hooked++
                 }
             }
         }
         if (drawerHooks == 0) {
             throw PatchException("Messenger restoreOldEmojiDrawer: Hooked 0 redesigned emoji drawer gates")
         }
+    }
+}
 
-        // 2) Keep emoji search on emoji: (Editable, Z)V loading "afterTextChanged" & "expression"
+@Suppress("unused")
+val keepEmojiSearchPatch = bytecodePatch(
+    name = "Keep emoji search on emoji",
+    description = "Prevents typing in Messenger's emoji search box from jumping over to sticker search. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_DECLUTTER)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.KEEP_EMOJI_SEARCH)
         var emojiSearchTarget: Pair<String, String>? = null
         classDefForEach { cls ->
             if (emojiSearchTarget != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
@@ -174,6 +182,7 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
                 }
             }
         }
+        var hooked = 0
         emojiSearchTarget?.let { (clsType, methodId) ->
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             val code = m.implementation!!.instructions.toList()
@@ -194,7 +203,6 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
                             ref.parameterTypes.map { it.toString() } == listOf("Ljava/lang/String;") &&
                             modeReg != null
                         ) {
-                            // Insert on the fall-through predecessor right before callIdx so only the non-"expression" path is filtered
                             val prev = code[callIdx - 1]
                             if (prev.opcode == Opcode.MOVE_RESULT_OBJECT &&
                                 (prev as OneRegisterInstruction).registerA == modeReg
@@ -213,9 +221,8 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
                 }
             }
         }
-
         if (hooked == 0) {
-            throw PatchException("Messenger restoreOldEmojiDrawer: Could not match emoji drawer flag or emoji search handler")
+            throw PatchException("Messenger keepEmojiSearch: Could not match emoji search mode handoff")
         }
     }
 }

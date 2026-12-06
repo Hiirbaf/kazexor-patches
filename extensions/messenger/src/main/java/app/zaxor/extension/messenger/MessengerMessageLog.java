@@ -62,6 +62,7 @@ public final class MessengerMessageLog {
     });
 
     private static volatile boolean loaded;
+    private static volatile long lastDiskModTime;
     private static final ThreadLocal<String> PENDING_MESSAGE_ID = new ThreadLocal<>();
 
     private MessengerMessageLog() {}
@@ -72,6 +73,23 @@ public final class MessengerMessageLog {
             if (loaded) return;
             loaded = true;
             loadFromDiskLocked();
+        }
+    }
+
+    public static void reloadIfModified() {
+        Context ctx = MessengerSettings.getAppContext();
+        if (ctx == null) return;
+        File dir = ctx.getFilesDir();
+        if (dir == null) return;
+        File dst = new File(dir, LOG_FILE_NAME);
+        long mod = dst.isFile() ? dst.lastModified() : 0L;
+        if (!loaded || mod != lastDiskModTime) {
+            synchronized (ENTRIES) {
+                ENTRIES.clear();
+                UNSENT_IDS.clear();
+                loaded = true;
+                loadFromDiskLocked();
+            }
         }
     }
 
@@ -270,16 +288,21 @@ public final class MessengerMessageLog {
         File dir = ctx.getFilesDir();
         if (dir == null) return;
         File dst = new File(dir, LOG_FILE_NAME);
-        if (!dst.isFile() || dst.length() <= 0 || dst.length() > 4 * 1024 * 1024) return;
+        if (!dst.isFile()) return;
+        long len = dst.length();
+        if (len <= 0 || len > 4 * 1024 * 1024) return;
         try (FileInputStream fis = new FileInputStream(dst)) {
-            byte[] buf = new byte[(int) dst.length()];
-            int read = 0;
-            while (read < buf.length) {
-                int n = fis.read(buf, read, buf.length - read);
-                if (n < 0) break;
-                read += n;
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream((int) Math.min(len, 65536L));
+            byte[] chunk = new byte[8192];
+            int total = 0;
+            int n;
+            while ((n = fis.read(chunk)) != -1) {
+                total += n;
+                if (total > 4 * 1024 * 1024) return;
+                baos.write(chunk, 0, n);
             }
-            JSONArray arr = new JSONArray(new String(buf, 0, read, StandardCharsets.UTF_8));
+            lastDiskModTime = dst.lastModified();
+            JSONArray arr = new JSONArray(new String(baos.toByteArray(), StandardCharsets.UTF_8));
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
@@ -305,6 +328,7 @@ public final class MessengerMessageLog {
             ENTRIES.clear();
             UNSENT_IDS.clear();
             loaded = false;
+            lastDiskModTime = 0L;
             PENDING_MESSAGE_ID.remove();
         }
     }

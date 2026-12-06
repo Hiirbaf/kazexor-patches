@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/messenger/tracking/BlockAdDwellTrackingPatch.kt
-// Kotlin / Morphe Patcher 2.7 / Stop inbox ad visibility (inbox2_vr), click events & fine-grained dwell logging
+// Kotlin / Morphe Patcher 2.7 / Split Ad Events (inbox2_vr + click entry) & Fine-Grained Dwell Tracking blockers
 
 package app.zaxor.patches.messenger.tracking
 
@@ -41,9 +41,9 @@ private const val DWELL_EVENT = "fb_ads_fine_grained_dwell"
 private const val DWELL_TIMESTAMPS = "fine_grained_dwell_timestamps"
 
 @Suppress("unused")
-val blockAdDwellTrackingPatch = bytecodePatch(
-    name = "Stop ad event & dwell time tracking",
-    description = "Stops inbox visibility impression events (inbox2_vr), click-to-message ad entry events, and fine-grained attention dwell logging. [Toggle in Settings: Live]",
+val stopAdEventsPatch = bytecodePatch(
+    name = "Stop ad impression & click events",
+    description = "Stops inbox visibility impression events (inbox2_vr) and click-to-message ad entry reporting. [Toggle in Settings: Live]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -52,11 +52,9 @@ val blockAdDwellTrackingPatch = bytecodePatch(
     extendWith(EXTENSION_FILE)
 
     execute {
-        markMessengerFeatureApplied(MessengerFeatureId.BLOCK_AD_DWELL_TRACKING)
-
+        markMessengerFeatureApplied(MessengerFeatureId.STOP_AD_EVENTS)
         val adEntryTargets = mutableListOf<Pair<String, String>>()
         val inboxVisTargets = mutableListOf<Pair<String, String>>()
-        val dwellTargets = mutableListOf<Pair<String, String>>()
 
         classDefForEach { cls ->
             if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
@@ -65,7 +63,6 @@ val blockAdDwellTrackingPatch = bytecodePatch(
                 val params = m.parameterTypes.map { it.toString() }
                 val strs = m.stringConstants()
 
-                // 1) Ad entry click event
                 if (AccessFlags.STATIC.isSet(m.accessFlags) && params.size == 6 &&
                     params[1] == FB_USER_SESSION && params.drop(2).all { it == "Ljava/lang/String;" } &&
                     "ad_id" in strs && ("page_id" in strs || "ad_impression_client_token" in strs) &&
@@ -74,25 +71,15 @@ val blockAdDwellTrackingPatch = bytecodePatch(
                     adEntryTargets.add(cls.type to m.hookId())
                 }
 
-                // 2) Inbox visibility impression event ("inbox2_vr")
                 if (!AccessFlags.STATIC.isSet(m.accessFlags) && params.size == 2 && params[1] == "Z" &&
                     INBOX_VISIBILITY_EVENT in strs && INBOX_IMPRESSION_TRACKER in strs
                 ) {
                     inboxVisTargets.add(cls.type to m.hookId())
                 }
-
-                // 3) Fine-grained dwell time tracking
-                if (AccessFlags.STATIC.isSet(m.accessFlags) &&
-                    params == listOf(cls.type, "Ljava/lang/String;", "J") &&
-                    DWELL_EVENT in strs && DWELL_TIMESTAMPS in strs
-                ) {
-                    dwellTargets.add(cls.type to m.hookId())
-                }
             }
         }
 
         var hooked = 0
-
         for ((clsType, methodId) in adEntryTargets) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             m.injectRuntimeGuard("shouldBlockAdEvents", "return-void")
@@ -130,6 +117,43 @@ val blockAdDwellTrackingPatch = bytecodePatch(
             }
         }
 
+        if (hooked == 0) {
+            throw PatchException("Messenger stopAdEvents: Could not match ad impression or click entry hooks")
+        }
+    }
+}
+
+@Suppress("unused")
+val stopDwellTrackingPatch = bytecodePatch(
+    name = "Stop attention dwell tracking",
+    description = "Stops Messenger from logging fine-grained attention dwell timestamps (fb_ads_fine_grained_dwell). [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_TRACKING)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.STOP_DWELL_TRACKING)
+        val dwellTargets = mutableListOf<Pair<String, String>>()
+
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (m.implementation == null || m.returnType != "V") continue
+                val params = m.parameterTypes.map { it.toString() }
+                val strs = m.stringConstants()
+                if (AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    params == listOf(cls.type, "Ljava/lang/String;", "J") &&
+                    DWELL_EVENT in strs && DWELL_TIMESTAMPS in strs
+                ) {
+                    dwellTargets.add(cls.type to m.hookId())
+                }
+            }
+        }
+
+        var hooked = 0
         for ((clsType, methodId) in dwellTargets) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             val code = m.implementation!!.instructions.toList()
@@ -160,7 +184,7 @@ val blockAdDwellTrackingPatch = bytecodePatch(
         }
 
         if (hooked == 0) {
-            throw PatchException("Messenger blockAdDwellTracking: Could not match ad event or dwell tracking hooks")
+            throw PatchException("Messenger stopDwellTracking: Could not match dwell tracking hook")
         }
     }
 }

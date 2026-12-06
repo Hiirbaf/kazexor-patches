@@ -14,16 +14,18 @@
     "signer_sha256_legacy": "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
   },
   "artifacts": {
-    "patched_apk_all96_vi_sha256": "0A0354D85E858AD8180A6936FC59FB62E88EB4E55B78AA916B67E3570501C27B",
-    "patched_apk_all96_vi_size_bytes": 119540254,
-    "patched_apk_all96_sha256": "DA227F40560130C23F7343640B0DDA0DB3E8EAA1624CAC85F4AB2D373DC6B588",
-    "patched_apk_all96_size_bytes": 119540254,
-    "patched_apk_default77_vi_sha256": "F133FF90572D59E44E42CA7BE6484BF87FFF52F03E3B36E76B961FF6399C7E6B",
-    "patched_apk_default77_vi_size_bytes": 119446046,
-    "patched_apk_default77_sha256": "90F9E7B8AEB219E177F2A14F04E3BAADE704DFE37D56105E636DDDCA6304486A",
-    "patched_apk_default77_size_bytes": 119446046
+    "patched_apk_all159_vi_sha256": "9CA53E68C895DBF6811D3B251E2BC59124DE8C196402C329BD2A5CD6F9A188DC",
+    "patched_apk_all159_vi_size_bytes": 120248862,
+    "patched_apk_all159_sha256": "90ABBF1DFE1815D6C893A6B623300DAEB366B246B1A36E3FE04F82DE3F7DD792",
+    "patched_apk_all159_size_bytes": 120248862,
+    "patched_apk_default124_vi_sha256": "7262DF03DC8E4A3D78C4D2E12BB5007E4EBD4C49A12E22BA5BA2323846A81933",
+    "patched_apk_default124_vi_size_bytes": 119777822,
+    "patched_apk_default124_sha256": "37B89EB6DB2165362CDCA2949786CCB4AD76C6996EC64550B84D6F0A54178BC6",
+    "patched_apk_default124_size_bytes": 119777822,
+    "validation_apk_clone_gms_sha256": "EC483FC9E9CBA157DF4AA34CFF5143C2CCCE97C7E2E372F578B53AA167A92703",
+    "validation_apk_clone_gms_size_bytes": 118848030
   },
-  "updated_at": "2026-12-06T22:25:00+07:00",
+  "updated_at": "2026-12-07T00:31:00+07:00",
   "tasks": [
     {
       "id": "MSG-001",
@@ -124,6 +126,48 @@
         "Pushed to origin/main and GitHub Actions Release workflow completes 100% GREEN"
       ],
       "evidence": "Overlaid cleanly onto origin/main (v1.22.0), Gradle (:extensions:messenger:test, :patches:test, :patches:checkAndroidApi, :patches:generatePatchesList) PASSED in 59s, pushed to origin/main for signed release."
+    },
+    {
+      "id": "MSG-015",
+      "category": "Feature Expansion (Wave 3 Ultimate + Premium UI v3)",
+      "title": "Expand Messenger X0R from 96 to 161 modular patches (+45 brand-new features + 20 granular splits) & Obsidian Aurora Glass Control Hub v3",
+      "priority": "P0",
+      "dependencies": ["MSG-014"],
+      "status": "VERIFIED PASS",
+      "acceptance_criteria": [
+        "161 unique modular patches (124 Default-ON + 37 Opt-In) surpassing all 150+ community Morphe Messenger patches with 160/160 1:1 MessengerFeatureId <-> MessengerPatchFeature sync",
+        "Zero hardcoded LX/* class names, zero hardcoded MobileConfig/FRSC IDs, zero root/Xposed dependencies, AnimalSniffer API 26 clean",
+        "Ultra-Premium Animated Control Hub v3 (Obsidian Aurora Glass): spring transitions, live active counter pill, category filter chips, animated collapsible accordions, 1-tap presets, interactive Wave 3 Vault, tactile glowing switches, 0.0% idle CPU",
+        "100% pure Vietnamese & English copy verified with 0 leaks"
+      ],
+      "evidence": "26 pure-Java extension classes + 161 Kotlin patches implemented; MessengerExtensionSyncTest, MessengerExtensionTest, and checkAndroidApi passed 100%; Visual QA (96895329) PASS."
+    },
+    {
+      "id": "MSG-016",
+      "category": "Adversarial Code & Emitted-DEX Hardening (Wave 3)",
+      "title": "Pass dual independent adversarial reviews (Java/UI + Emitted 21-DEX Kotlin) and fix all 44 findings",
+      "priority": "P0",
+      "dependencies": ["MSG-015"],
+      "status": "VERIFIED PASS",
+      "acceptance_criteria": [
+        "All 28 Java & Premium UI findings (661e1f3d: 11 P0, 13 P1, 4 P2) fixed and verified",
+        "All 16 Kotlin & Emitted-DEX findings (45ba3a81: 5 P0, 6 P1, 5 P2) fixed and verified inside emitted classes20.dex & AndroidManifest.xml",
+        "All 5 signed APKs (ALL159_VI, ALL159, DEFAULT124_VI, DEFAULT124, CLONE_GMS) pass morphe-cli, apksigner verify, dexdump -c (21/21), and d8 --min-api 28 (RC=0)"
+      ],
+      "evidence": "ALL_BUILDS_OK=True across all 5 signed APKs (161/161 patches live-verified on 589.0.0.118.98); PutWordsAbovePhoto, GmsCoreSupport, FloatingTabBar, SeenMessageBorders, HideTabBarWhileScrolling (X.27d.GKG:()Z only), UnsendSeveralMessages, HideProfileMenuItems, CustomizeMessageActions, and CloneInstall verified cleanly in emitted DEX."
+    },
+    {
+      "id": "MSG-017",
+      "category": "Real-Device & Non-Root Acceptance (Wave 3)",
+      "title": "Exhaustive 2-device torture E2E of ALL159_VI (9CA53E68...) on Android 15 (49d8c506) & Genuine Non-Root Android 12 (127.0.0.1:16544)",
+      "priority": "P0",
+      "dependencies": ["MSG-016"],
+      "status": "VERIFIED PASS",
+      "acceptance_criteria": [
+        "Exclusive dual-FIFO coordination acquired and released cleanly (active: null, queue_length: 0) on both serials",
+        "OVERALL_TORTURE_E2E_PASS=True on both devices covering all 158 applied switches, Premium Control Hub v3 animations/filters/accordion/presets, 4/4 Wave 2+3 modals, 100% VI/EN leak audits, 0.0% idle CPU, 0 fatals/VerifyErrors/ANRs/WindowLeaked"
+      ],
+      "evidence": "Android 15 (49d8c506): install 17.66s, ART verify 4.25s / speed-profile 24.96s, applied=158, 241 VI strings (0 leaks), 4/4 Wave 2+3 modals PASS, 0.0% CPU, 355.3MB PSS, 0 fatals/ANRs/WindowLeaked (kept installed for user). Non-root Android 12 (127.0.0.1:16544, NO_SU, release-keys): install 7.29s, ART verify 8.55s / speed-profile 9.41s, applied=158, 299 VI strings (0 leaks), 4/4 Wave 2+3 modals PASS, 0.0% CPU, 276.0MB PSS, 0 fatals/ANRs/WindowLeaked (cleanly uninstalled)."
     }
   ]
 }

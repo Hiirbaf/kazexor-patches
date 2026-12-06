@@ -477,7 +477,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -966,7 +966,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -1050,14 +1050,14 @@
     },
     {
       "name": "Allow screenshots & screen recording",
-      "description": "Removes FLAG_SECURE restrictions on ephemeral/disappearing/quicksnap viewers and blocks screenshot & screen-recording detection observers including Android 14 ScreenCaptureCallback and Android 15 ScreenRecordingCallback. [Toggle in Settings: Live]",
+      "description": "Removes FLAG_SECURE restrictions on ephemeral, disappearing, View Once, and Quicksnap viewers so screenshots and screen recordings work freely. [Toggle in Settings: Live]",
       "default": true,
       "category": "Privacy & Ghost Mode",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -1285,6 +1285,50 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Android Auto messages",
+      "description": "Unlocks Android Auto messaging notifications and appends the invisible Mark-as-Read action required for car readout and reply (0 hardcoded MobileConfig IDs). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Android Auto options",
@@ -1846,7 +1890,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -1890,7 +1934,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -1934,7 +1978,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -2165,7 +2209,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -2971,6 +3015,50 @@
       "options": []
     },
     {
+      "name": "Bigger chat preview",
+      "description": "Expands the long-press chat preview sheet to 65% of screen height with drag-to-scroll support. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Biometric & PIN app lock",
       "description": "Adds an optional biometric / device-PIN lock with configurable re-lock timeout to protect saved places, Home/Work addresses, and timeline. Safely bypassed if no device screen lock is set (off by default).",
       "default": true,
@@ -3100,7 +3188,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -3589,6 +3677,50 @@
       "options": []
     },
     {
+      "name": "Block screenshot & recording alerts",
+      "description": "Blocks Messenger's screenshot and screen-recording detection observers, Android 14 ScreenCaptureCallback, Android 15 ScreenRecordingCallback, and ephemeral SCREENSHOT GraphQL alerts. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Block telemetry & analytics",
       "description": "Strips Advertising ID / Install Referrer permissions, disables Firebase Analytics collection, and suppresses non-essential CL/Bugsnag telemetry uploads. [Toggle in Settings: Live]",
       "default": false,
@@ -3888,7 +4020,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -3932,7 +4064,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -5246,7 +5378,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -5607,6 +5739,50 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Chat bar buttons in + menu",
+      "description": "Consolidates extra composer bar buttons (camera, gallery, voice) cleanly into the '+' menu using structural flag discovery (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -6128,15 +6304,15 @@
       "options": []
     },
     {
-      "name": "Clear unread locally without sending Seen",
-      "description": "Clears bold unread indicators and unread badge counts locally on your phone when tapping Mark as read without notifying the sender, and restores unread on Mark as unread or new messages. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Privacy & Ghost Mode",
+      "name": "Clone install",
+      "description": "Renames Messenger's package name, providers, permissions, shortcuts, and self-targeted intents so a second independent Messenger copy installs cleanly beside stock Messenger. [Opt-in]",
+      "default": false,
+      "category": "Setup & Coexistence",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -6169,7 +6345,26 @@
           ]
         }
       ],
-      "options": []
+      "options": [
+        {
+          "key": "packageName",
+          "title": "Cloned package name",
+          "description": "Android applicationId for the cloned Messenger install (must differ from com.facebook.orca).",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "com.facebook.orca.x0r",
+          "values": null
+        },
+        {
+          "key": "cloneAppName",
+          "title": "Cloned app label",
+          "description": "Optional custom launcher label for the cloned install (leave blank to keep default).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Messenger X0R",
+          "values": null
+        }
+      ]
     },
     {
       "name": "Clone package",
@@ -6318,6 +6513,50 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Custom & outlined tab icons",
+      "description": "Hooks TabBarPresenter.createRenderInfo so each bottom navigation tab can display custom PNG or outlined icons without touching any extra local registers. [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -6666,7 +6905,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -6933,87 +7172,6 @@
           "required": true,
           "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "SoundCloud X0R",
-          "values": null
-        }
-      ]
-    },
-    {
-      "name": "Custom chat & notification sounds",
-      "description": "Hooks in-app sound playback and optionally replaces Messenger's new-message, send, sent, and in-app sound resources (.ogg/.m4a/.mp3/.wav <= 1 MB) at patch time. [Toggle in Settings: Live]",
-      "default": false,
-      "category": "Media & Picker",
-      "compatiblePackages": [
-        {
-          "packageName": "com.facebook.orca",
-          "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
-          "apkFileType": "APK",
-          "appIconColor": "#0A66FF",
-          "signatures": [
-            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
-            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "589.0.0.118.98",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 28,
-              "description": null
-            },
-            {
-              "version": "588.1.0.66.98",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 28,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 28,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "newMessageSoundFile",
-          "title": "New message notification sound path",
-          "description": "Optional path to a custom .ogg/.m4a/.mp3/.wav file (<= 1 MB) replacing Messenger's new-message notification sound.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "",
-          "values": null
-        },
-        {
-          "key": "sendSoundFile",
-          "title": "Send sound path",
-          "description": "Optional path to a custom audio file (<= 1 MB) replacing the outgoing message send sound.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "",
-          "values": null
-        },
-        {
-          "key": "sentSoundFile",
-          "title": "Sent sound path",
-          "description": "Optional path to a custom audio file (<= 1 MB) replacing the message sent confirmation sound.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "",
-          "values": null
-        },
-        {
-          "key": "inAppSoundFile",
-          "title": "In-app message sound path",
-          "description": "Optional path to a custom audio file (<= 1 MB) replacing the incoming in-app message sound.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "",
           "values": null
         }
       ]
@@ -7478,7 +7636,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -7522,7 +7680,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -7567,6 +7725,87 @@
             "White on black (Dark)": "white-on-black",
             "Black on white (Light)": "black-on-white"
           }
+        }
+      ]
+    },
+    {
+      "name": "Custom new-message notification sound",
+      "description": "Replaces Messenger's packaged new-message, send, sent, or in-app raw audio resources (.ogg/.m4a/.mp3/.wav <= 1 MB) by SHA-256 hash at patch time.",
+      "default": false,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "newMessageSoundFile",
+          "title": "New message notification sound path",
+          "description": "Optional path to a custom .ogg/.m4a/.mp3/.wav file (<= 1 MB) replacing Messenger's new-message notification sound.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "sendSoundFile",
+          "title": "Send sound path",
+          "description": "Optional path to a custom audio file (<= 1 MB) replacing the outgoing message send sound.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "sentSoundFile",
+          "title": "Sent sound path",
+          "description": "Optional path to a custom audio file (<= 1 MB) replacing the message sent confirmation sound.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "inAppSoundFile",
+          "title": "In-app message sound path",
+          "description": "Optional path to a custom audio file (<= 1 MB) replacing the incoming in-app message sound.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "",
+          "values": null
         }
       ]
     },
@@ -8361,6 +8600,50 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Customize message actions",
+      "description": "Lets you hide unwanted entries from the message long-press action bar (Reply, Forward, Copy, Delete, Bump, Pin) with live filtering. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -10091,7 +10374,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -11215,7 +11498,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -12315,7 +12598,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -12518,7 +12801,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -12562,7 +12845,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13106,6 +13389,60 @@
       ]
     },
     {
+      "name": "GmsCore support",
+      "description": "Redirects Google Play Services, C2DM push, and CredentialManager availability checks to microG / GmsCore so Messenger runs on de-Googled devices without Play Services. [Opt-in]",
+      "default": false,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "gmsCoreVendorGroupId",
+          "title": "GmsCore vendor group ID",
+          "description": "Package prefix of your installed GmsCore / microG provider (default app.revanced).",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "app.revanced",
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Granular caption overlay filters",
       "description": "Individually show or hide Music (Now Playing), Weather, Location, Star Review, Clock Time, and Decorative/Holiday caption cards in Locket's camera overlay drawer. [Toggle in Settings: Restart]",
       "default": true,
@@ -13366,7 +13703,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13410,7 +13747,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Add friend button",
+      "description": "Removes the Add Friend shortcut button from conversation title bars in both legacy and newer bar layouts. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13597,15 +13978,15 @@
       "options": []
     },
     {
-      "name": "Hide Chat Moments & Reels badge",
-      "description": "Hides the Chat Moments navigation folder and distracting Reels badges. [Toggle in Settings: Restart]",
+      "name": "Hide Chat Moments",
+      "description": "Hides the Chat Moments navigation folder from your Messenger sidebar and tabs. [Toggle in Settings: Restart]",
       "default": true,
       "category": "Inbox & Tab Declutter",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13649,7 +14030,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13685,15 +14066,15 @@
       "options": []
     },
     {
-      "name": "Hide Customize & Mark-as-read clutter",
-      "description": "Hides the Customize button on chat details screens and the Mark as read action in thread long-press menus. [Toggle in Settings: Restart]",
+      "name": "Hide Customize button",
+      "description": "Hides the Customize chat action button on conversation details screens. [Toggle in Settings: Restart]",
       "default": false,
       "category": "Inbox & Tab Declutter",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13764,7 +14145,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Friend Requests",
+      "description": "Hides inline Friend Request cards inside the main chat list. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13849,7 +14274,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -13973,6 +14398,50 @@
       "options": []
     },
     {
+      "name": "Hide Mark as read action",
+      "description": "Hides the Mark as read row from chat-list long-press menus. [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Media Box in Messages",
       "description": "Hide the Media Box row in Messages when enabled in Zaxor Settings.",
       "default": true,
@@ -14058,7 +14527,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14121,15 +14590,15 @@
       "options": []
     },
     {
-      "name": "Hide People You May Know & Friend Requests",
-      "description": "Hides People You May Know sections (top and end of inbox) and inline Friend Request cards. [Toggle in Settings: Restart]",
+      "name": "Hide People You May Know",
+      "description": "Hides People You May Know suggestion sections at the top and bottom of your inbox. [Toggle in Settings: Restart]",
       "default": true,
       "category": "Inbox & Tab Declutter",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14173,7 +14642,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14415,6 +14884,94 @@
       "options": []
     },
     {
+      "name": "Hide Recent Reels in Search",
+      "description": "Removes recently viewed Reels rows from Messenger Search null-state results. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Reels badge",
+      "description": "Hides distracting Reels badges on chat rows and previews. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Rollcall banners",
       "description": "Hides intrusive Rollcall promotional banners on the Home camera and Profile screens without breaking friends' Rollcall posts. [Toggle in Settings: Restart]",
       "default": true,
@@ -14491,7 +15048,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14527,15 +15084,15 @@
       "options": []
     },
     {
-      "name": "Hide Suggested, Recent Reels & Strangers in Search",
-      "description": "Removes null-state suggestions, recently viewed Reels, AI bots, and non-friends from Search results (588/589 flexible constructor discovery). [Toggle in Settings: Live]",
+      "name": "Hide Suggested in Search",
+      "description": "Removes null-state Suggested sections and People You May Know rows inside Messenger Search. [Toggle in Settings: Live]",
       "default": true,
       "category": "Inbox & Tab Declutter",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14606,7 +15163,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14650,7 +15207,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14732,6 +15289,50 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide ad context banner",
+      "description": "Hides click-to-message ad context banners inside business conversations. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -14822,7 +15423,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14858,15 +15459,59 @@
       "options": []
     },
     {
-      "name": "Hide business ad banners & prompts",
-      "description": "Hides click-to-message ad context banners, business suggested replies, and business typing suggestions. [Toggle in Settings: Restart]",
+      "name": "Hide business suggested replies",
+      "description": "Hides automatic business suggested reply chips inside chats. [Toggle in Settings: Restart]",
       "default": true,
       "category": "Ads & Meta AI",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide business typing suggestions",
+      "description": "Hides business suggest-as-you-type prompts in message composers. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -14910,7 +15555,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -15000,6 +15645,94 @@
       "options": []
     },
     {
+      "name": "Hide chat menu items",
+      "description": "Lets you hide chosen entries from the chat-list long-press context menu while keeping at least one row visible. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide chat promotions",
+      "description": "Hides QuickPromotion banners inside open conversations. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide chat tooltips",
       "description": "Opt-in toggle in Zaxor Settings to suppress promotional tooltips in chat (trending stickers, zCloud/HD photo nags, community upgrades, remove-friend suggestions, and missed-call popups).",
       "default": true,
@@ -15019,6 +15752,50 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide chosen chats from list",
+      "description": "Lets you hide selected conversations from the main inbox list and unhide them anytime inside the Messenger X0R Vault. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -15191,7 +15968,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -15524,6 +16301,50 @@
       "options": []
     },
     {
+      "name": "Hide event promotions",
+      "description": "Hides Meta event promotion cards and upsell prompts. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide feed ads",
       "description": "Remove sponsored and advertising items from Zalo's user feed when enabled in Zaxor Settings.",
       "default": true,
@@ -15586,7 +16407,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -15786,51 +16607,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
-          "apkFileType": "APK",
-          "appIconColor": "#0A66FF",
-          "signatures": [
-            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
-            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "589.0.0.118.98",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 28,
-              "description": null
-            },
-            {
-              "version": "588.1.0.66.98",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 28,
-              "description": null
-            },
-            {
-              "version": null,
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": 28,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Hide inbox & chat promotions",
-      "description": "Hides QuickPromotion banners in thread lists, inside conversations, and event promotion prompts. [Toggle in Settings: Restart]",
-      "default": true,
-      "category": "Ads & Meta AI",
-      "compatiblePackages": [
-        {
-          "packageName": "com.facebook.orca",
-          "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -15874,7 +16651,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide inbox promotions",
+      "description": "Hides QuickPromotion banners in your Messenger thread list. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -15918,7 +16739,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide joined community chats",
+      "description": "Keeps subscribed Facebook Community channels out of your main Chats inbox while leaving them accessible in Communities. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -16059,7 +16924,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -16103,7 +16968,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -16303,7 +17168,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -16609,6 +17474,50 @@
       "options": []
     },
     {
+      "name": "Hide profile menu items",
+      "description": "Hides chosen entries from the in-chat sender-avatar popup menu using MenuItem.setVisible(false) so click indices stay aligned. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide promoted items in Feed",
       "description": "Filters promoted tracks and sponsored playlists out of Feed and Following.",
       "default": true,
@@ -16660,14 +17569,14 @@
     },
     {
       "name": "Hide read receipts",
-      "description": "Prevents Messenger from sending 'Seen' read receipts in both standard and E2EE MSYS chats while preserving manual Mark as read. [Toggle in Settings: Live]",
+      "description": "Prevents Messenger from sending 'Seen' read receipts in both standard and E2EE MSYS chats while preserving manual Mark as read and local unread clearing. [Toggle in Settings: Live]",
       "default": true,
       "category": "Privacy & Ghost Mode",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -16738,7 +17647,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -16906,7 +17815,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -16969,6 +17878,50 @@
       "options": []
     },
     {
+      "name": "Hide strangers in Search",
+      "description": "Removes non-contact strangers and More People suggestions from Messenger Search results. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide tab badges",
       "description": "Hides red unread dots and badge counters on bottom navigation tabs and the top Facebook button. [Toggle in Settings: Restart]",
       "default": true,
@@ -16977,7 +17930,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide tab bar while scrolling",
+      "description": "Enables Messenger's native scroll-away behavior so the bottom navigation bar smoothly hides as you scroll down your chat list (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17021,7 +18018,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17092,7 +18089,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17482,7 +18479,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17707,7 +18704,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17839,6 +18836,94 @@
       ]
     },
     {
+      "name": "Invisible / dimmed buttons",
+      "description": "Dims or makes chosen toolbar and composer buttons visually transparent (0%-75%) while keeping their full tap areas responsive. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Jump to first message or date",
+      "description": "Adds a floating Jump-to-Top & Date-Picker control inside conversations so you can page back to the very first message or any calendar date automatically. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Keep & replay Quicksnap & View Once",
       "description": "Blocks local and server mark-seen / expiration calls for Quicksnap (consumption repo + GraphQL FBQuicksnapMarkSeenMutation) and View Once media across Classic, GraphQL, and E2EE MSYS chats so snaps can be replayed indefinitely without notifying the sender. [Toggle in Settings: Live]",
       "default": true,
@@ -17847,7 +18932,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17891,7 +18976,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -17935,7 +19020,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18031,6 +19116,50 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Keep emoji search on emoji",
+      "description": "Prevents typing in Messenger's emoji search box from jumping over to sticker search. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Inbox & Tab Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -18345,7 +19474,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18770,6 +19899,50 @@
       "options": []
     },
     {
+      "name": "Keep taps in chat preview",
+      "description": "Prevents accidental taps on the long-press chat preview from opening the chat and sending Seen so you can safely scroll and interact inside the preview. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Keep the search bar",
       "description": "Keeps the full search bar at the top of your chat list instead of collapsing it into a toolbar icon (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
       "default": true,
@@ -18778,7 +19951,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -18822,7 +19995,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19057,7 +20230,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -19270,6 +20443,50 @@
           }
         }
       ]
+    },
+    {
+      "name": "Live captions on calls",
+      "description": "Pipes far-end call audio into Android 13+ on-device SpeechRecognizer to render live real-time captions during voice and video calls without root. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Live mobile speed cameras (Blitzer.de)",
@@ -19804,6 +21021,50 @@
       "options": []
     },
     {
+      "name": "Mark as read button in chat",
+      "description": "Integrates manual Mark-as-Read replay with the chat title bar so you can send Seen for a single conversation on demand while Hide read receipts stays active. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Mark as read from notifications",
       "description": "Adds Mark as read to chat, reaction, message error and missed Zalo call notifications, and Mark all as read when two or more conversations have notifications. Read receipts follow the Hide read receipts setting.",
       "default": true,
@@ -19823,6 +21084,138 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Mark as read stays on this phone",
+      "description": "Clears bold unread indicators and unread badge counts locally on your phone when tapping Mark as read without notifying the sender, persisting across restarts and resetting on new messages or Mark as unread. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Mark chats read locally when opened",
+      "description": "Marks conversations read locally on your phone (clearing bold text and badge counts) whenever Hide read receipts holds back Seen on chat open. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Material You dynamic theme",
+      "description": "Re-tints Messenger's dark surfaces and Mig DarkColorScheme with your Android 12+ Material You Monet wallpaper palette (graceful tinted palette on API 26-30) with zero hot-path overhead. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -20023,7 +21416,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -20438,6 +21831,50 @@
             },
             {
               "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Native floating tab bar",
+      "description": "Enables Messenger's built-in floating pill navigation bar and overlay container using structural M4TabNavigationFragment discovery (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -21039,7 +22476,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21083,7 +22520,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21423,7 +22860,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -21478,6 +22915,94 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Open settings from logo & menu",
+      "description": "Lets you long-press the top Chats wordmark or Menu header title to open the Messenger X0R Control Hub directly. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Open your gallery app",
+      "description": "Redirects Messenger's gallery button to your phone's native gallery app via a translucent helper Activity with full image and video MIME support. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -21615,7 +23140,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22092,6 +23617,50 @@
       "options": []
     },
     {
+      "name": "Pin more chats locally",
+      "description": "Raises Messenger's pinned-conversation cap up to 20 chats locally and keeps overflow pinned chats ordered right below server pins (0 hardcoded MobileConfig IDs). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Play along with other apps",
       "description": "Optional runtime toggle (off by default) allowing SoundCloud to keep playing alongside videos, games, or navigation while still pausing automatically for phone/VoIP calls.",
       "default": true,
@@ -22150,7 +23719,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Play video links in chat",
+      "description": "Plays YouTube, TikTok, Instagram, and Facebook video links inside a clean floating in-chat embed dialog with automatic cookie and storage wipe on close. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22537,15 +24150,15 @@
       "options": []
     },
     {
-      "name": "Preview chats on long press & bigger preview",
-      "description": "Enables Messenger's long-press chat preview (peek without marking read) and expands the preview to 65% height with drag-to-scroll support. [Toggle in Settings: Restart]",
+      "name": "Preview chats on long press",
+      "description": "Enables Messenger's long-press chat preview so you can peek at messages without marking them read (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
       "default": true,
       "category": "Conversations & UX",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22836,6 +24449,94 @@
       "options": []
     },
     {
+      "name": "Put gallery picks in chat",
+      "description": "Forces Messenger's composer attachment preview tray enabled so photos and videos picked from your gallery land cleanly inside the chat input bar. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Put words above photo",
+      "description": "Sends your typed composer caption ahead of attached photos and videos so your text message lands above the media bubble. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Quick Settings tile & launcher shortcuts",
       "description": "Registers a non-root Android Quick Settings 'Locket Snap' tile in the status shade and 4 app-icon long-press shortcuts (Quick Camera, History, Chat, Locket Settings). [Toggle in Settings: Live]",
       "default": true,
@@ -22953,7 +24654,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -22997,7 +24698,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Quiet mode",
+      "description": "Silences incoming message and call notifications during a timed break or nightly schedule while letting Special Contacts break through. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -23259,6 +25004,50 @@
       "options": []
     },
     {
+      "name": "Record calls",
+      "description": "Records both sides of voice and video calls via WebRTC Java audio threads into WAV files saved under Recordings/Messenger Calls with a floating Record/Stop pill. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Rectangle shapes",
       "description": "Squares off rounded corners across the UI, including the two round navigation buttons.",
       "default": true,
@@ -23355,7 +25144,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -24250,15 +26039,15 @@
       "options": []
     },
     {
-      "name": "Restore old emoji drawer & keep emoji search",
-      "description": "Disables Meta's redesigned emoji drawer (0 hardcoded MobileConfig IDs) and prevents typing in emoji search from jumping to sticker search. [Toggle in Settings: Restart]",
+      "name": "Restore old emoji drawer",
+      "description": "Disables Meta's redesigned emoji drawer using structural flag discovery (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
       "default": true,
       "category": "Inbox & Tab Declutter",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -24329,7 +26118,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -24739,7 +26528,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -24783,7 +26572,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Save button for voice messages",
+      "description": "Hooks Messenger's message More/context menu params so voice messages expose a direct non-root Save audio action into Music/Messenger. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -24854,7 +26687,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -24937,6 +26770,50 @@
       "options": []
     },
     {
+      "name": "Scheduled messages",
+      "description": "Lets you queue scheduled messages (with exact or inexact AlarmManager fallback and reboot re-arming) and dispatch them through Messenger's native DirectReply pipeline. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Screen refresh rate",
       "description": "Requests your chosen display refresh rate (60Hz, 90Hz, 120Hz, or Max) for Messenger windows with zero extra DEX hooks. [Toggle in Settings: Live]",
       "default": true,
@@ -24945,7 +26822,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25049,6 +26926,50 @@
       "options": []
     },
     {
+      "name": "Search saved messages offline",
+      "description": "Adds an offline full-text SQLite message search screen running in an isolated ':zaxorsearch' process (zero POSIX lock interference) to search locally cached chat history. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Secure chat & hide in Recents",
       "description": "Applies FLAG_SECURE to Messenger activities to blank chat previews in Android Recents and block unauthorized screen capture. Conflict-aware with Allow screenshots. [Toggle in Settings: Live]",
       "default": false,
@@ -25057,7 +26978,139 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "See-through floating tab bar",
+      "description": "Applies configurable frosted translucency (30%-85%) to Messenger's floating tab bar fill, hairline border, and shadows while keeping active icons crisp. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Seen & deleted message markers",
+      "description": "Draws subtle vector indicators beside incoming message bubbles whose Seen receipt is still held back (blue eye) or messages unsent by the sender (orange bubble) on 589 grouped Litho rows. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Select all chats in multi-select",
+      "description": "Adds Select All / Unselect All support inside Messenger's inbox multi-select bulk actions bar. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25199,6 +27252,50 @@
       ]
     },
     {
+      "name": "Send Instants from gallery",
+      "description": "Hooks Quicksnap / Instants capture frame decoding (588 direct callback & 589 refactored pipeline) so you can pick and center-crop any EXIF-oriented gallery photo as an Instant. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Send photos at original quality",
       "description": "Preserves full-resolution JPEG photo uploads (up to 20 MB) by disabling native UIT downscaling and passing original JPEG bytes through DefaultMediaTranscoder. [Toggle in Settings: Live]",
       "default": true,
@@ -25207,7 +27304,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25278,7 +27375,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25377,7 +27474,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25746,7 +27843,227 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show Instants tab",
+      "description": "Adds the Quicksnap Instants camera tab into Messenger's bottom navigation bar. [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show Menu tab",
+      "description": "Restores the dedicated Menu tab in the bottom navigation bar using zero hardcoded MobileConfig IDs. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show People tab",
+      "description": "Adds the classic People contacts tab back into Messenger's bottom navigation bar. [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show Remove contact",
+      "description": "Restores Messenger's Remove Contact action for non-friend entries in People/Contacts menus using Messenger's intact DeleteContactParams backend. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show Settings tab",
+      "description": "Adds the dedicated Me/Settings tab into Messenger's bottom navigation bar. [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -25829,15 +28146,15 @@
       "options": []
     },
     {
-      "name": "Show hidden bottom tabs (Menu / Settings / Instants)",
-      "description": "Restores hidden Menu, People, Settings, or Instants tabs in the bottom navigation bar (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
+      "name": "Show pinned messages bar",
+      "description": "Shows a clickable pinned-messages banner directly below the top bar inside MSYS and E2EE conversations so you can jump straight to pinned messages. [Toggle in Settings: Live]",
       "default": true,
-      "category": "Appearance & UX",
+      "category": "Conversations & UX",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -26128,7 +28445,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -26534,7 +28851,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Smaller Stories & Notes row",
+      "description": "Scales down Messenger's horizontal Stories and Notes tray at the top of your inbox (75%-95%) with width-compensated padding so more conversations fit on screen. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -26811,6 +29172,50 @@
       "options": []
     },
     {
+      "name": "Special contacts tracker",
+      "description": "Passively tracks online/offline status and typing events for your chosen VIP contacts (0 extra network requests) and lets them break through Quiet Mode. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Speed cameras",
       "description": "Chimes and shows a note when a speed or red light camera is coming up ahead, and puts the cameras on the map, from OpenStreetMap. Off until turned on in Waze & external data source, a row on the account sheet, because it downloads the cameras near you from an OpenStreetMap server -- an area you choose there, about 25 to 175 km across.",
       "default": true,
@@ -27003,15 +29408,69 @@
       "options": []
     },
     {
+      "name": "Spoof install source",
+      "description": "Reports Google Play Store (com.android.vending) as Messenger's installer package across PackageManager, InstallSourceInfo, and PackageInstaller checks. [Opt-in]",
+      "default": false,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "installerPackageName",
+          "title": "Installer package name",
+          "description": "Store package name reported as install source (default com.android.vending).",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "com.android.vending",
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Spoof package version",
-      "description": "Raises android:versionCode in AndroidManifest.xml (default 2147483647) to prevent Google Play from auto-updating over your patched Messenger.",
+      "description": "Raises android:versionCode in AndroidManifest.xml (default 2147483647) to stop Play Store auto-updates while preserving Messenger's real versionCode for its own internal self-reads (AppComponentManager/JobScheduler/ACRA).",
       "default": false,
       "category": "Tracking & System",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -27057,15 +29516,15 @@
       ]
     },
     {
-      "name": "Stop MQTT telemetry & PhoneID sync",
-      "description": "Drops MQTT telemetry topics (switching /mqtt_health_stats keepalives to plain pings) and stops cross-app Meta PhoneID enumeration and broadcasts. [Toggle in Settings: Live]",
-      "default": true,
-      "category": "Tracking & System",
+      "name": "Square profile pictures",
+      "description": "Reshapes Messenger profile pictures and story rings into crisp squares or rounded squares across Vito RoundingOptions, UserTile drawables, and Story rings. [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Appearance & UX",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -27101,15 +29560,15 @@
       "options": []
     },
     {
-      "name": "Stop ad event & dwell time tracking",
-      "description": "Stops inbox visibility impression events (inbox2_vr), click-to-message ad entry events, and fine-grained attention dwell logging. [Toggle in Settings: Live]",
+      "name": "Stop MQTT telemetry",
+      "description": "Drops MQTT telemetry topics (/mqtt_health_stats, /fbns_exp_logging, /t_rtc_log) and switches health keepalives to plain pings. [Toggle in Settings: Live]",
       "default": true,
       "category": "Tracking & System",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -27145,15 +29604,191 @@
       "options": []
     },
     {
-      "name": "Stop analytics & attribution uploads",
-      "description": "Stops Analytics2 upload services/receivers, native XAnalytics flush timers, and LatStatusJob Advertising ID attribution uploads. [Toggle in Settings: Live]",
+      "name": "Stop Meta PhoneID sync",
+      "description": "Stops cross-app Meta PhoneID package enumeration and ordered broadcasts between Meta apps. [Toggle in Settings: Live]",
       "default": true,
       "category": "Tracking & System",
       "compatiblePackages": [
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Stop ad attribution uploads",
+      "description": "Stops LatStatusJob from reading Google Advertising ID and uploading attribution state to Meta. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Tracking & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Stop ad impression & click events",
+      "description": "Stops inbox visibility impression events (inbox2_vr) and click-to-message ad entry reporting. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Tracking & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Stop analytics uploads",
+      "description": "Stops Analytics2 upload services/receivers (releasing starter wakelocks cleanly), in-process upload starters, and native XAnalytics flush timers. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Tracking & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Stop attention dwell tracking",
+      "description": "Stops Messenger from logging fine-grained attention dwell timestamps (fb_ads_fine_grained_dwell). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Tracking & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -27197,7 +29832,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -27344,6 +29979,50 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Swipe between bottom tabs",
+      "description": "Wraps Messenger's main tab host so you can swipe left and right cleanly across bottom navigation tabs while respecting horizontal Stories carousels. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -27635,7 +30314,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Translucent blurred chat bars",
+      "description": "Applies frosted translucent top header and bottom composer backdrops inside conversations with GPU RenderEffect blur on Android 12+ (clean translucent tint on API 26-30). [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -27820,7 +30543,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -28865,6 +31588,50 @@
       ]
     },
     {
+      "name": "Unsend several messages",
+      "description": "Populates the neutral 'Pick more' action in Messenger's Unsend dialog so you can select and unsend multiple own messages in one batch. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Conversations & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Upload size debug",
       "description": "Shows the exact photo/video file size as a toast and log entry right before Firebase Storage upload. [Toggle in Settings: Live, opt-in]",
       "default": false,
@@ -28962,6 +31729,50 @@
       ]
     },
     {
+      "name": "Use phone camera app",
+      "description": "Routes Messenger's chat camera button to your device's native Camera app via a non-exported capture Activity and ContentProvider for crisp native HDR/night shots. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Use system emoji",
       "description": "Renders emoji using your phone's native system emoji font instead of Meta's bundled emoji while keeping Messenger's Like thumb intact. [Toggle in Settings: Restart]",
       "default": true,
@@ -28970,7 +31781,51 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Use system or custom font",
+      "description": "Replaces Meta's bundled Optimistic and Roboto typefaces across Messenger's layout, repository, Roboto loader, and composer EditText with your system or custom .ttf/.otf font. [Toggle in Settings: Restart]",
+      "default": false,
+      "category": "Appearance & UX",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -29045,6 +31900,50 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Use your own chat sounds",
+      "description": "Hooks Messenger's in-app sound player so you can pick your own send, sent, and in-app chat sounds at runtime without repatching. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Media & Picker",
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.orca",
+          "name": "Messenger",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
+          "apkFileType": "APK",
+          "appIconColor": "#0A66FF",
+          "signatures": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.118.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -29490,7 +32389,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [
@@ -29947,7 +32846,7 @@
         {
           "packageName": "com.facebook.orca",
           "name": "Messenger",
-          "description": "Meta Messenger with Zaxor X0R non-root privacy, ad/Meta AI removal, media quality, declutter, tracking blockers, and bilingual control hub.",
+          "description": "Meta Messenger with Zaxor X0R 161-patch non-root privacy, ad/Meta AI removal, media quality, power tools, Material You, and premium animated bilingual control hub.",
           "apkFileType": "APK",
           "appIconColor": "#0A66FF",
           "signatures": [

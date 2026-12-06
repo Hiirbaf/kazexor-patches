@@ -27,9 +27,9 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 @Suppress("unused")
-val showHiddenTabsPatch = bytecodePatch(
-    name = "Show hidden bottom tabs (Menu / Settings / Instants)",
-    description = "Restores hidden Menu, People, Settings, or Instants tabs in the bottom navigation bar (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart]",
+val showMenuTabPatch = bytecodePatch(
+    name = "Show Menu tab",
+    description = "Restores the dedicated Menu tab in the bottom navigation bar using zero hardcoded MobileConfig IDs. [Toggle in Settings: Restart]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -38,12 +38,11 @@ val showHiddenTabsPatch = bytecodePatch(
     extendWith(EXTENSION_FILE)
 
     execute {
-        markMessengerFeatureApplied(MessengerFeatureId.SHOW_HIDDEN_TABS)
+        markMessengerFeatureApplied(MessengerFeatureId.SHOW_MENU_TAB)
         if (!ensureTabConfigHooked()) {
-            throw PatchException("Messenger showHiddenTabs: Could not locate MessengerTabConfigurationCreator")
+            throw PatchException("Messenger showMenuTab: Could not locate MessengerTabConfigurationCreator")
         }
 
-        // Structurally walk from createTabConfiguration -> (FbUserSession)Z -> 2-flag (FbUserSession)Z Menu-tab gate
         var creatorMethod: Pair<String, String>? = null
         classDefForEach { cls ->
             if (creatorMethod != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
@@ -86,8 +85,7 @@ val showHiddenTabsPatch = bytecodePatch(
             val wideCount = code.count { it.opcode == Opcode.CONST_WIDE }
             if (wideCount >= 2 && code.size <= 32) {
                 val mut = mutableClassDefBy(cls).methods.first { it.hookId() == cand.hookId() }
-                val rets = code.indices.filter { code[it].opcode == Opcode.RETURN }
-                for (retIdx in rets.sortedDescending()) {
+                for (retIdx in code.indices.filter { code[it].opcode == Opcode.RETURN }.sortedDescending()) {
                     val reg = (code[retIdx] as OneRegisterInstruction).registerA
                     mut.replaceInstruction(
                         retIdx,
@@ -112,7 +110,64 @@ val showHiddenTabsPatch = bytecodePatch(
             }
         }
         if (!menuGateHooked) {
-            throw PatchException("Messenger showHiddenTabs: Could not locate 2-flag Menu-tab gate via BFS")
+            throw PatchException("Messenger showMenuTab: Could not locate 2-flag Menu-tab gate via BFS")
+        }
+    }
+}
+
+@Suppress("unused")
+val showPeopleTabPatch = bytecodePatch(
+    name = "Show People tab",
+    description = "Adds the classic People contacts tab back into Messenger's bottom navigation bar. [Toggle in Settings: Restart]",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_APPEARANCE)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.SHOW_PEOPLE_TAB)
+        if (!ensureTabConfigHooked()) {
+            throw PatchException("Messenger showPeopleTab: Could not locate MessengerTabConfigurationCreator")
+        }
+    }
+}
+
+@Suppress("unused")
+val showSettingsTabPatch = bytecodePatch(
+    name = "Show Settings tab",
+    description = "Adds the dedicated Me/Settings tab into Messenger's bottom navigation bar. [Toggle in Settings: Restart]",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_APPEARANCE)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.SHOW_SETTINGS_TAB)
+        if (!ensureTabConfigHooked()) {
+            throw PatchException("Messenger showSettingsTab: Could not locate MessengerTabConfigurationCreator")
+        }
+    }
+}
+
+@Suppress("unused")
+val showInstantsTabPatch = bytecodePatch(
+    name = "Show Instants tab",
+    description = "Adds the Quicksnap Instants camera tab into Messenger's bottom navigation bar. [Toggle in Settings: Restart]",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_APPEARANCE)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.SHOW_INSTANTS_TAB)
+        if (!ensureTabConfigHooked()) {
+            throw PatchException("Messenger showInstantsTab: Could not locate MessengerTabConfigurationCreator")
         }
     }
 }

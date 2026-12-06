@@ -1,13 +1,14 @@
 package app.zaxor.extension.messenger;
 
 /**
- * Canonical Messenger X0R feature catalog synced 1:1 with Kotlin {@code MessengerFeatureId}.
+ * Canonical Messenger X0R feature catalog (160 features + Settings menu = 161 modular patches),
+ * synced 1:1 with Kotlin {@code MessengerFeatureId}.
  *
  * <p>Every feature carries polished 100% Vietnamese ({@code titleVi}/{@code descVi}) and
  * 100% English ({@code titleEn}/{@code descEn}) copy.
  */
 public enum MessengerPatchFeature {
-    // ── Setup & Coexistence ─────────────────────────────────────────────────
+    // ── Setup, Coexistence & System (9) ─────────────────────────────────────
     INSTALL_BESIDE_META_APPS(
             "install_beside_meta_apps", null, true, Section.SETUP, true,
             "Cài song song với ứng dụng Meta", "Install beside Meta apps",
@@ -38,8 +39,38 @@ public enum MessengerPatchFeature {
             "Sửa đường dẫn bộ nhớ sao lưu mã hóa, tệp đính kèm TAM và nhà cung cấp đẩy để bản sao đổi gói ứng dụng không bị treo.",
             "Fixes encrypted backup prefs, TAM attachment checks, and push dedup URIs so renamed/cloned Messenger packages run properly."
     ),
+    CLONE_INSTALL(
+            "clone_install", null, false, Section.SETUP, true,
+            "Nhân bản cài dưới tên gói khác", "Clone install under another package name",
+            "Cài bản Messenger thứ hai song song với bản gốc dưới tên gói riêng và tên ứng dụng riêng.",
+            "Installs a second copy of Messenger beside the original under a separate package name and app label."
+    ),
+    GMSCORE_SUPPORT(
+            "gmscore_support", null, false, Section.SETUP, true,
+            "Hỗ trợ thông báo đẩy qua GmsCore (microG)", "GmsCore support (microG)",
+            "Chuyển hướng dịch vụ đẩy và đăng nhập của Messenger qua microG / GmsCore thay cho Google Play Services.",
+            "Routes Messenger push notifications and Play Services checks through microG / GmsCore instead of Google Play Services."
+    ),
+    SPOOF_INSTALL_SOURCE(
+            "spoof_install_source", null, false, Section.SETUP, true,
+            "Giả lập nguồn cài đặt Google Play", "Spoof install source",
+            "Báo nguồn cài đặt là cửa hàng Google Play để tránh cảnh báo hoặc khóa tính năng do cài tệp APK ngoài.",
+            "Reports the installer package as Google Play Store to prevent sideloading restrictions."
+    ),
+    ANDROID_AUTO_MESSAGES(
+            "android_auto_messages", "msg_android_auto_messages", true, Section.SETUP, false,
+            "Đọc & trả lời tin nhắn qua Android Auto", "Android Auto messages",
+            "Bật mở rộng thông báo cho Android Auto để đọc to tin nhắn Messenger và trả lời bằng giọng nói trên xe.",
+            "Enables Android Auto notification extensions with mark-as-read actions so Android Auto reads and replies to Messenger chats."
+    ),
+    OPEN_SETTINGS_FROM_MENU(
+            "open_settings_from_menu", "msg_open_settings_from_menu", true, Section.SETUP, false,
+            "Mở cài đặt từ Menu & nhấn giữ biểu trưng", "Open settings from menu & logo long-press",
+            "Thêm lối vào Messenger X0R vào mục Menu và cho phép nhấn giữ dòng chữ Messenger đầu hộp thư để mở nhanh cài đặt.",
+            "Adds a Messenger X0R entry to the Menu tab and opens settings when long-pressing the Messenger header wordmark."
+    ),
 
-    // ── Privacy & Ghost Mode ────────────────────────────────────────────────
+    // ── Privacy, Ghost Mode & Calls (30) ────────────────────────────────────
     HIDE_READ_RECEIPTS(
             "hide_read_receipts", "msg_hide_read_receipts", true, Section.PRIVACY, false,
             "Ẩn trạng thái đã xem", "Hide read receipts",
@@ -90,9 +121,15 @@ public enum MessengerPatchFeature {
     ),
     ALLOW_SCREENSHOTS(
             "allow_screenshots", "msg_allow_screenshots", true, Section.PRIVACY, false,
-            "Cho phép chụp & quay màn hình không báo", "Allow screenshots & screen recording",
-            "Gỡ chặn chụp/quay màn hình trên cả Quicksnap, Ảnh xem 1 lần E2EE và chặn cảm biến chụp màn hình (Android 14/15).",
-            "Removes screenshot restrictions (including Quicksnap & E2EE View Once) and blocks Android 14/15 capture observers."
+            "Cho phép chụp & quay màn hình", "Allow screenshots & screen recording",
+            "Gỡ khóa cấm chụp và quay màn hình trên Quicksnap, Ảnh/Video xem 1 lần (cả thường lẫn mã hóa E2EE).",
+            "Removes screenshot and screen-recording window locks across Quicksnap and View Once viewers (standard & E2EE)."
+    ),
+    BLOCK_SCREENSHOT_DETECTION(
+            "block_screenshot_detection", "msg_block_screenshot_detection", true, Section.PRIVACY, false,
+            "Chặn thông báo khi chụp màn hình", "Block screenshot detection",
+            "Chặn cảm biến chụp/quay màn hình trên Android 14/15 và chặn gửi báo cáo chụp màn hình lên máy chủ Meta.",
+            "Blocks Android 14/15 capture/recording observers and suppresses outbound screenshot notices to Meta servers."
     ),
     SECURE_CHAT(
             "secure_chat", "msg_secure_chat", false, Section.PRIVACY, false,
@@ -117,6 +154,24 @@ public enum MessengerPatchFeature {
             "Cuộc gọi đến im lặng", "Quiet incoming calls",
             "Tắt đổ chuông, rung và màn hình cuộc gọi bật đè; cuộc gọi đến vẫn chờ gọn trên thanh thông báo.",
             "Silences incoming call ringtone, vibration, and full-screen takeover while keeping Answer/Decline in the shade."
+    ),
+    QUIET_MODE(
+            "quiet_mode", "msg_quiet_mode", false, Section.PRIVACY, false,
+            "Chế độ Yên lặng hẹn giờ", "Quiet mode",
+            "Tạm tắt chuông tin nhắn và cuộc gọi trong 15 phút, 1 giờ, 2 giờ, 8 giờ hoặc theo lịch ban đêm (ngoại trừ Liên hệ đặc biệt).",
+            "Silences Messenger notifications and incoming calls for a timed break or nightly schedule (Special Contacts can bypass)."
+    ),
+    RECORD_CALLS(
+            "record_calls", "msg_record_calls", false, Section.PRIVACY, true,
+            "Ghi âm cuộc gọi thoại & video", "Record calls",
+            "Thêm nút Ghi âm nổi trong cuộc gọi để lưu cả hai chiều vào thư mục Recordings/Messenger Calls (không cần root).",
+            "Adds a floating Record pill during calls saving dual-side audio to Recordings/Messenger Calls via non-root MediaStore."
+    ),
+    LIVE_CAPTIONS_ON_CALLS(
+            "live_captions_on_calls", "msg_live_captions_calls", false, Section.PRIVACY, true,
+            "Phụ đề trực tiếp trong cuộc gọi (Android 13+)", "Live captions on calls (Android 13+)",
+            "Hiển thị phụ đề nhận diện ngay trên máy và hỗ trợ dịch lời đối phương trong cuộc gọi (yêu cầu Android 13 trở lên).",
+            "Displays on-device live call captions and optional translation during calls using Android 13+ speech recognition."
     ),
     NOTIFY_RESTRICTED_CHATS(
             "notify_restricted_chats", "msg_notify_restricted_chats", false, Section.PRIVACY, false,
@@ -162,23 +217,53 @@ public enum MessengerPatchFeature {
     ),
     LOCAL_READ_STATE(
             "local_read_state", "msg_local_read_state", false, Section.PRIVACY, false,
-            "Đánh dấu đã đọc cục bộ (không báo Đã xem)", "Clear unread locally without sending Seen",
-            "Xóa chữ in đậm và số đếm chưa đọc trên máy khi bấm Đánh dấu đã đọc mà không gửi báo Đã xem lên máy chủ (tự hiện lại khi bấm Chưa đọc hoặc có tin mới).",
-            "Clears bold unread indicators and badge counts locally on Mark-as-read without notifying the sender (restores on Mark as unread or new messages)."
+            "Đánh dấu đã đọc chỉ trên máy này", "Mark as read stays on this phone",
+            "Bấm Đánh dấu đã đọc ngoài danh sách chat chỉ xóa in đậm và số chưa đọc trên máy mà không gửi báo Đã xem lên máy chủ.",
+            "Pressing Mark as read in the chat list clears unread styling and badge counts locally without notifying the sender."
+    ),
+    MARK_CHATS_READ_LOCALLY(
+            "mark_chats_read_locally", "msg_mark_chats_read_locally", false, Section.PRIVACY, false,
+            "Tự xóa chữ in đậm khi mở xem (vẫn ẩn Đã xem)", "Mark chats read on this phone",
+            "Khi mở đọc một đoạn chat lúc đang bật Ẩn trạng thái đã xem, tự xóa chữ in đậm và số chưa đọc trên máy mà không gửi báo Đã xem.",
+            "Clears the bold unread appearance locally when you open a chat while Hide read receipts is on, without sending Seen."
+    ),
+    MARK_READ_BUTTON(
+            "mark_read_button", "msg_mark_read_button", true, Section.PRIVACY, false,
+            "Nút gửi Đã xem thủ công trên thanh chat", "Mark as read button",
+            "Thêm biểu tượng phong bì trên thanh đầu khung chat khi đang ẩn Đã xem để bạn tự quyết định lúc nào gửi Đã xem.",
+            "Adds a manual Mark as read envelope button in the chat top bar while Hide read receipts is active."
+    ),
+    SPECIAL_CONTACTS(
+            "special_contacts", "msg_special_contacts", false, Section.PRIVACY, false,
+            "Theo dõi Liên hệ đặc biệt", "Special contacts",
+            "Thêm mục Theo dõi người này khi nhấn giữ đoạn chat 1-1 để ghi lại lịch sử trực tuyến, đang gõ và cho phép xuyên Chế độ Yên lặng.",
+            "Adds Track this person on 1-on-1 chats to log online/typing history locally and allow Quiet Mode bypass."
+    ),
+    SHOW_REMOVE_CONTACT(
+            "show_remove_contact", "msg_show_remove_contact", true, Section.PRIVACY, false,
+            "Khôi phục nút Xóa liên hệ (không cần chặn)", "Show Remove contact",
+            "Hiện lại tùy chọn Xóa liên hệ cho người chưa kết bạn để gỡ khỏi danh bạ Messenger mà không cần chặn.",
+            "Restores Remove contact on long-press menus for non-friends so you can remove them without blocking."
+    ),
+    SEEN_MESSAGE_BORDERS(
+            "seen_message_borders", "msg_seen_message_borders", false, Section.PRIVACY, false,
+            "Huy hiệu tin chưa báo Đã xem & tin đã gỡ", "Unread & deleted message badges",
+            "Hiển thị ký hiệu nhỏ gọn cạnh bong bóng tin nhắn đến khi bạn chưa gửi báo Đã xem lên máy chủ hoặc tin bị thu hồi.",
+            "Draws a subtle status marker beside incoming bubbles whose Seen receipt is still held back or that were deleted."
     ),
 
-    // ── Ads & Meta AI ───────────────────────────────────────────────────────
+    // ── Ads & Meta AI (11) ──────────────────────────────────────────────────
     HIDE_INBOX_ADS(
             "hide_inbox_ads", "msg_hide_inbox_ads", true, Section.ADS_AI, false,
-            "Chặn quảng cáo trong hộp thư", "Hide inbox ads (589+)",
+            "Chặn quảng cáo trong hộp thư", "Hide inbox ads",
             "Lọc sạch các dòng quảng cáo tài trợ hiển thị ngay trong danh sách cuộc trò chuyện.",
             "Filters sponsored ad thread rows (AdContextData) directly from the Messenger inbox."
     ),
     REMOVE_META_AI(
             "remove_meta_ai", "msg_remove_meta_ai", true, Section.ADS_AI, true,
             "Gỡ toàn diện Meta AI", "Remove Meta AI",
-            "Ẩn nút nổi AI, mục AI/MUSE, nút thanh công cụ, mục menu AI và toàn bộ cờ cấu hình Meta AI.",
-            "Removes Meta AI FAB, AI/MUSE tabs, toolbar buttons, drawer entries, and Meta AI MobileConfig flags."
+            "Ẩn nút nổi AI, mục AI/MUSE, nút thanh công cụ, gợi ý @Meta AI và toàn bộ cờ cấu hình Meta AI.",
+            "Removes Meta AI FAB, AI/MUSE tabs, toolbar buttons, @Meta AI suggestions, and Meta AI MobileConfig flags."
     ),
     HIDE_AI_SUMMARIES(
             "hide_ai_summaries", "msg_hide_ai_summaries", true, Section.ADS_AI, false,
@@ -192,17 +277,41 @@ public enum MessengerPatchFeature {
             "Ẩn mục tạo nhãn dán bằng AI và hàng gợi ý AI trong khay nhãn dán.",
             "Hides AI sticker generation tabs and GenAI suggested rows in the sticker tray."
     ),
-    HIDE_PROMOTIONS(
-            "hide_promotions", "msg_hide_promotions", true, Section.ADS_AI, true,
-            "Ẩn khuyến mãi hộp thư & khung chat", "Hide inbox & chat promotions",
-            "Chặn bảng quảng bá nhanh trong danh sách trò chuyện, khung chat và gợi ý sự kiện.",
-            "Blocks QuickPromotion banners in thread lists, chats, and event prompts."
+    HIDE_INBOX_PROMOTIONS(
+            "hide_inbox_promotions", "msg_hide_inbox_promotions", true, Section.ADS_AI, true,
+            "Ẩn bảng khuyến mãi trong hộp thư", "Hide inbox promotions",
+            "Chặn các bảng quảng bá nhanh hiển thị ngay trên danh sách đoạn chat.",
+            "Blocks QuickPromotion banners displayed inside the inbox chat list."
     ),
-    HIDE_BUSINESS_PROMPTS(
-            "hide_business_prompts", "msg_hide_business_prompts", true, Section.ADS_AI, true,
-            "Ẩn quảng cáo & gợi ý doanh nghiệp", "Hide business ad banners & prompts",
-            "Ẩn biểu ngữ nguồn quảng cáo, gợi ý trả lời nhanh và gợi ý gõ trong trò chuyện doanh nghiệp.",
-            "Hides ad context banners, suggested replies, and business suggest-as-you-type prompts."
+    HIDE_CHAT_PROMOTIONS(
+            "hide_chat_promotions", "msg_hide_chat_promotions", true, Section.ADS_AI, true,
+            "Ẩn bảng khuyến mãi trong khung chat", "Hide chat promotions",
+            "Chặn các biểu ngữ quảng bá chen ngang bên trong cuộc trò chuyện.",
+            "Blocks promotion banners displayed inside conversations."
+    ),
+    HIDE_EVENT_PROMOTIONS(
+            "hide_event_promotions", "msg_hide_event_promotions", true, Section.ADS_AI, true,
+            "Ẩn thẻ gợi ý sự kiện trong chat", "Hide event prompts",
+            "Ẩn các thẻ mời tạo hoặc quảng bá sự kiện xuất hiện trong khung trò chuyện.",
+            "Hides event promotion prompts inside chats."
+    ),
+    HIDE_AD_CONTEXT_BANNER(
+            "hide_ad_context_banner", "msg_hide_ad_context_banner", true, Section.ADS_AI, true,
+            "Ẩn biểu ngữ quảng cáo trong chat doanh nghiệp", "Hide ad banners in business chats",
+            "Ẩn biểu ngữ hiển thị bài quảng cáo đầu khung chat khi nhắn tin từ quảng cáo.",
+            "Hides the source ad banner inside conversations started from a business ad."
+    ),
+    HIDE_SUGGESTED_REPLIES(
+            "hide_suggested_replies", "msg_hide_suggested_replies", true, Section.ADS_AI, true,
+            "Ẩn gợi ý trả lời nhanh doanh nghiệp", "Hide business reply suggestions",
+            "Ẩn các nút gợi ý câu trả lời tự động trong cuộc trò chuyện với trang doanh nghiệp.",
+            "Hides suggested quick-reply chips inside conversations with businesses."
+    ),
+    HIDE_BUSINESS_SUGGESTIONS(
+            "hide_business_suggestions", "msg_hide_business_suggestions", true, Section.ADS_AI, true,
+            "Ẩn gợi ý gõ trong chat doanh nghiệp", "Hide business typing suggestions",
+            "Tắt các gợi ý bật lên khi đang gõ tin nhắn trong trò chuyện với doanh nghiệp.",
+            "Hides suggest-as-you-type business prompts while typing."
     ),
     HIDE_GROWTH_PROMPTS(
             "hide_growth_prompts", "msg_hide_growth_prompts", true, Section.ADS_AI, true,
@@ -211,24 +320,30 @@ public enum MessengerPatchFeature {
             "Blocks growth promotion units and repetitive Notes tip sheets."
     ),
 
-    // ── Inbox, Tabs & Declutter ─────────────────────────────────────────────
+    // ── Inbox, Tabs & Declutter (28) ────────────────────────────────────────
     HIDE_STORIES_TRAY(
             "hide_stories_tray", "msg_hide_stories_tray", false, Section.DECLUTTER, true,
             "Ẩn hàng Tin & Ghi chú", "Hide stories and notes tray",
-            "Ẩn hàng bong bóng Tin và Ghi chú phía trên cùng danh sách đoạn chat.",
-            "Hides the horizontal Stories and Notes tray at the top of the Chats tab."
+            "Ẩn hàng bong bóng Tin và Ghi chú phía trên cùng danh sách đoạn chat và thu gọn khoảng trắng thừa.",
+            "Hides the horizontal Stories and Notes tray at the top of the Chats tab and collapses empty spacing."
     ),
     HIDE_INBOX_SUBTABS(
             "hide_inbox_subtabs", "msg_hide_inbox_subtabs", false, Section.DECLUTTER, true,
             "Ẩn thanh lọc phụ hộp thư", "Hide inbox subtabs",
-            "Ẩn các thẻ lọc phụ (Đoạn chat / Kênh / Chưa đọc...) trên đầu hộp thư.",
+            "Ẩn các thẻ lọc phụ (Tất cả / Chưa đọc / Nhóm / Kênh) trên đầu hộp thư.",
             "Hides the secondary inbox subtab filter bar."
     ),
     HIDE_PYMK(
             "hide_pymk", "msg_hide_pymk", true, Section.DECLUTTER, true,
-            "Ẩn gợi ý kết bạn & lời mời", "Hide People You May Know & Friend Requests",
-            "Ẩn mục 'Những người bạn có thể biết' ở đầu/cuối danh sách chat và thẻ lời mời kết bạn.",
-            "Hides PYMK inbox sections, end-of-list suggestions, and friend request cards."
+            "Ẩn gợi ý Những người bạn có thể biết", "Hide People You May Know",
+            "Ẩn mục gợi ý kết bạn ở đầu/cuối danh sách chat và trong kết quả tìm kiếm.",
+            "Hides People You May Know inbox sections, end-of-list cards, and search suggestions."
+    ),
+    HIDE_FRIEND_REQUESTS(
+            "hide_friend_requests", "msg_hide_friend_requests", true, Section.DECLUTTER, true,
+            "Ẩn thẻ lời mời kết bạn trong hộp thư", "Hide friend request cards",
+            "Ẩn các thẻ lời mời kết bạn chiếm chỗ trong danh sách trò chuyện (không tự từ chối ai).",
+            "Hides friend request cards from the inbox chat list without declining anyone."
     ),
     HIDE_FACEBOOK_BUTTONS(
             "hide_facebook_buttons", "msg_hide_facebook_buttons", true, Section.DECLUTTER, true,
@@ -248,11 +363,17 @@ public enum MessengerPatchFeature {
             "Ẩn mục Thông báo khỏi thanh điều hướng dưới cùng.",
             "Hides the Notifications (Jewel) tab from the bottom navigation bar."
     ),
-    HIDE_MOMENTS_REELS(
-            "hide_moments_reels", "msg_hide_moments_reels", true, Section.DECLUTTER, true,
-            "Ẩn Khoảnh khắc & huy hiệu Reels", "Hide Chat Moments & Reels badge",
-            "Ẩn thư mục Khoảnh khắc trong menu và chấm huy hiệu Reels gây phân tâm.",
-            "Hides the Chat Moments folder and distracting Reels badges."
+    HIDE_CHAT_MOMENTS(
+            "hide_chat_moments", "msg_hide_chat_moments", true, Section.DECLUTTER, true,
+            "Ẩn thư mục Khoảnh khắc", "Hide Chat Moments",
+            "Ẩn mục Khoảnh khắc khỏi trình đơn điều hướng.",
+            "Hides the Chat Moments folder from the navigation menu."
+    ),
+    HIDE_REELS_BADGE(
+            "hide_reels_badge", "msg_hide_reels_badge", true, Section.DECLUTTER, true,
+            "Ẩn chấm thông báo Reels", "Hide Reels badge",
+            "Ẩn huy hiệu chấm đỏ thông báo Reels gây phân tâm.",
+            "Hides the distracting Reels notification badge."
     ),
     HIDE_AVATAR_STICKERS(
             "hide_avatar_stickers", "msg_hide_avatar_stickers", false, Section.DECLUTTER, true,
@@ -260,11 +381,17 @@ public enum MessengerPatchFeature {
             "Ẩn mục nhãn dán Avatar 3D khỏi khay nhãn dán.",
             "Hides the Meta Avatar stickers tab from the sticker keyboard."
     ),
-    HIDE_CHAT_MENU_CLUTTER(
-            "hide_chat_menu_clutter", "msg_hide_chat_menu_clutter", false, Section.DECLUTTER, true,
-            "Ẩn nút Tùy chỉnh & Đánh dấu đã đọc", "Hide Customize & Mark-as-read clutter",
-            "Ẩn nút Tùy chỉnh trong chi tiết trò chuyện và mục Đánh dấu đã đọc khi nhấn giữ.",
-            "Hides the Customize action button in chat details and Mark as read in long-press menus."
+    HIDE_CUSTOMIZE_BUTTON(
+            "hide_customize_button", "msg_hide_customize_button", false, Section.DECLUTTER, true,
+            "Ẩn nút Tùy chỉnh trong chi tiết chat", "Hide Customize",
+            "Gỡ nút Tùy chỉnh khỏi trang chi tiết trò chuyện ở cả chat cá nhân và nhóm.",
+            "Hides the Customize action button on chat details pages."
+    ),
+    HIDE_MARK_READ_ACTION(
+            "hide_mark_read_action", "msg_hide_mark_read_action", false, Section.DECLUTTER, true,
+            "Ẩn mục Đánh dấu đã đọc khi nhấn giữ", "Hide Mark as read",
+            "Gỡ mục Đánh dấu đã đọc khỏi menu nhấn giữ đoạn chat để tránh bấm nhầm làm báo Đã xem.",
+            "Hides Mark as read from the chat long-press menu to prevent accidental read receipts."
     ),
     HIDE_RECENT_PHOTO_CARD(
             "hide_recent_photo_card", "msg_hide_recent_photo_card", false, Section.DECLUTTER, false,
@@ -302,11 +429,41 @@ public enum MessengerPatchFeature {
             "Ẩn nút Xem trang cá nhân ở phần mở đầu khi tạo đoạn chat mới.",
             "Hides the View profile action button on the empty conversation header."
     ),
-    HIDE_SEARCH_CLUTTER(
-            "hide_search_clutter", "msg_hide_search_clutter", false, Section.DECLUTTER, false,
-            "Ẩn gợi ý, Reels gần đây & người lạ trong Tìm kiếm", "Hide Suggested, Recent Reels & Strangers in Search",
-            "Dọn sạch mục Gợi ý, Reels đã xem gần đây, bot AI và người chưa kết bạn khỏi kết quả Tìm kiếm.",
-            "Removes null-state suggestions, recently viewed Reels, AI bots, and non-friends from Search results."
+    HIDE_ADD_FRIEND(
+            "hide_add_friend", "msg_hide_add_friend", false, Section.DECLUTTER, false,
+            "Ẩn nút Thêm bạn bè trên đầu khung chat", "Hide Add friend",
+            "Gỡ nút Thêm bạn bè trên thanh tiêu đề của cuộc trò chuyện với người chưa kết bạn.",
+            "Removes the Add friend button from the top bar of conversations with non-friends."
+    ),
+    HIDE_CHOSEN_CHATS(
+            "hide_chosen_chats", "msg_hide_chosen_chats", false, Section.DECLUTTER, false,
+            "Ẩn các đoạn chat đã chọn khỏi hộp thư", "Hide chosen chats",
+            "Thêm mục Ẩn khỏi danh sách chat khi nhấn giữ đoạn chat; đoạn chat ẩn sẽ không tự hiện lại khi có tin mới.",
+            "Adds Hide from chat list to the chat long-press menu; hidden chats stay off your main inbox even on new messages."
+    ),
+    HIDE_JOINED_COMMUNITY_CHATS(
+            "hide_joined_community_chats", "msg_hide_joined_community_chats", false, Section.DECLUTTER, false,
+            "Ẩn các đoạn chat Cộng đồng đã tham gia", "Hide joined community chats",
+            "Ẩn nhóm chat cộng đồng khỏi danh sách chat chính (vẫn mở được trong Tìm kiếm và thư mục Cộng đồng).",
+            "Hides joined community chats from your main inbox list while keeping them accessible in Search and Communities."
+    ),
+    HIDE_SEARCH_SUGGESTED(
+            "hide_search_suggested", "msg_hide_search_suggested", false, Section.DECLUTTER, false,
+            "Ẩn mục Gợi ý trong Tìm kiếm", "Hide Suggested in search",
+            "Ẩn danh sách người được gợi ý trên cùng khi bấm vào ô Tìm kiếm trước lúc gõ.",
+            "Hides suggested people shown at the top of Search before you type."
+    ),
+    HIDE_SEARCH_REELS(
+            "hide_search_reels", "msg_hide_search_reels", false, Section.DECLUTTER, false,
+            "Ẩn Reels xem gần đây trong Tìm kiếm", "Hide recent reels in search",
+            "Ẩn hàng video Reels bạn vừa xem khỏi màn hình Tìm kiếm.",
+            "Hides recently watched Reels from Search before you type."
+    ),
+    HIDE_SEARCH_STRANGERS(
+            "hide_search_strangers", "msg_hide_search_strangers", false, Section.DECLUTTER, false,
+            "Ẩn người lạ chưa kết bạn trong Tìm kiếm", "Hide people you don't know in search",
+            "Chỉ hiện bạn bè và nhóm của bạn khi gõ Tìm kiếm, lọc bỏ tài khoản người lạ để tránh nhắn nhầm.",
+            "Filters non-friends and strangers out of Search results while keeping friends and groups."
     ),
     KEEP_SEARCH_BAR(
             "keep_search_bar", "msg_keep_search_bar", false, Section.DECLUTTER, true,
@@ -316,12 +473,24 @@ public enum MessengerPatchFeature {
     ),
     RESTORE_OLD_EMOJI_DRAWER(
             "restore_old_emoji_drawer", "msg_restore_old_emoji_drawer", false, Section.DECLUTTER, true,
-            "Giữ bảng Emoji cũ & khóa tìm kiếm Emoji", "Restore old emoji drawer & keep emoji search",
-            "Tắt giao diện khay biểu tượng mới của Meta và giữ tìm kiếm luôn ở mục Emoji thay vì tự nhảy sang Sticker.",
-            "Restores the classic emoji picker layout and stops emoji search from jumping into sticker search."
+            "Khôi phục khay Emoji kiểu cũ", "Restore old emoji drawer",
+            "Tắt giao diện khay biểu tượng cảm xúc thiết kế mới của Meta để giữ lại bố cục cổ điển quen thuộc.",
+            "Turns off Meta's redesigned emoji picker layout to keep the classic emoji drawer."
+    ),
+    KEEP_EMOJI_SEARCH(
+            "keep_emoji_search", "msg_keep_emoji_search", false, Section.DECLUTTER, false,
+            "Giữ tìm kiếm trong mục Emoji", "Keep emoji search on emoji",
+            "Khi gõ tìm biểu tượng trong khay Emoji, khóa luôn ở mục Emoji thay vì tự nhảy sang tìm nhãn dán.",
+            "Stops typing in the emoji keyboard from jumping over into sticker search."
+    ),
+    CHAT_BAR_PLUS(
+            "chat_bar_plus", "msg_chat_bar_plus", false, Section.DECLUTTER, false,
+            "Gom nút Máy ảnh, Ảnh & Mic vào dấu +", "Chat bar buttons in the + menu",
+            "Thu gọn các nút Máy ảnh, Thư viện ảnh và Ghi âm vào menu dấu + để khung soạn tin rộng rãi hơn.",
+            "Moves the camera, gallery, and microphone buttons neatly into the + menu for a cleaner composer bar."
     ),
 
-    // ── Media & Quality ─────────────────────────────────────────────────────
+    // ── Media, Picker & Audio (19) ──────────────────────────────────────────
     ORIGINAL_PHOTO_QUALITY(
             "original_photo_quality", "msg_original_photo", true, Section.MEDIA, false,
             "Gửi ảnh chất lượng gốc (Không nén)", "Send photos at original quality",
@@ -344,7 +513,7 @@ public enum MessengerPatchFeature {
             "fix_chat_head_video", "msg_fix_chat_head_video", true, Section.MEDIA, false,
             "Sửa lỗi đen màn hình video bong bóng chat", "Fix videos in chat heads",
             "Khắc phục tình trạng video bị đen hoặc đứng khung hình khi mở trong bong bóng chat.",
-            "Uses TextureView instead of SurfaceView in chat heads to eliminate black video frames."
+            "Draws videos in chat heads on an inline view layer instead of a broken overlay box."
     ),
     CHANGE_PHOTOS_PICKER_PACKAGE(
             "change_photos_picker_package", null, false, Section.MEDIA, true,
@@ -356,7 +525,7 @@ public enum MessengerPatchFeature {
             "fix_photos_picker", null, true, Section.MEDIA, true,
             "Sửa lỗi bấm nút Google Photos không mở", "Fix Photos picker button not opening",
             "Khắc phục lỗi chặn trình chọn ảnh bên ngoài trên cả khung soạn tin mới và cũ.",
-            "Bypasses Meta's fail-closed SecureContextHelper IntentScope filter on external media pickers."
+            "Bypasses Meta's fail-closed external media picker filter on both new and legacy composers."
     ),
     SAVE_QUICKSNAP_VIEWONCE(
             "save_quicksnap_viewonce", "msg_save_quicksnap_viewonce", true, Section.MEDIA, false,
@@ -372,9 +541,15 @@ public enum MessengerPatchFeature {
     ),
     SAVE_VOICE_MESSAGES(
             "save_voice_messages", "msg_save_voice_messages", false, Section.MEDIA, false,
-            "Lưu tin nhắn thoại khi phát", "Save voice messages you play",
+            "Tự động lưu tin nhắn thoại khi phát", "Save voice messages you play",
             "Tự động lưu mỗi tin nhắn thoại bạn bấm nghe vào thư mục Recordings/Messenger (chống lưu trùng).",
             "Automatically saves played voice messages to Recordings/Messenger via non-root MediaStore (SHA-256 deduplicated)."
+    ),
+    SAVE_VOICE_BUTTON(
+            "save_voice_button", "msg_save_voice_button", true, Section.MEDIA, false,
+            "Nút Lưu khi nhấn giữ tin nhắn thoại", "Save button for voice messages",
+            "Thêm tùy chọn Lưu tin nhắn thoại ngay trong menu nhấn giữ tin nhắn thoại để tải riêng từng đoạn.",
+            "Adds a Save voice message action directly to the voice message long-press menu."
     ),
     OFFER_VIEW_ONCE_EVERYWHERE(
             "offer_view_once_everywhere", "msg_offer_view_once_everywhere", true, Section.MEDIA, false,
@@ -388,19 +563,61 @@ public enum MessengerPatchFeature {
             "Khi dán ảnh từ bàn phím hoặc bộ nhớ tạm, mở trình chỉnh sửa để xem trước/viết chú thích thay vì gửi thẳng ngay lập tức.",
             "Routes pasted non-GIF photos into Messenger's editor so you can caption or review before sending."
     ),
+    OPEN_GALLERY_APP(
+            "open_gallery_app", "msg_open_gallery_app", false, Section.MEDIA, false,
+            "Mở ứng dụng Thư viện ảnh gốc của điện thoại", "Open your gallery app",
+            "Bấm nút chọn ảnh trong khung chat sẽ mở ứng dụng Thư viện ảnh của điện thoại thay vì khay ảnh tích hợp.",
+            "Opens your phone's own gallery app when tapping the chat gallery button."
+    ),
+    PUT_GALLERY_PICKS_IN_CHAT(
+            "put_gallery_picks_in_chat", "msg_put_gallery_picks_in_chat", false, Section.MEDIA, false,
+            "Đưa ảnh đã chọn từ Thư viện vào ô soạn tin", "Put gallery picks in the chat",
+            "Khi bật Mở Thư viện ảnh gốc, đưa thẳng ảnh/video vừa chọn vào khung soạn tin thay vì nhảy qua trình sửa toàn màn hình.",
+            "Inserts photos picked from your external gallery straight into the chat composer preview tray."
+    ),
+    USE_PHONE_CAMERA_APP(
+            "use_phone_camera_app", "msg_use_phone_camera_app", false, Section.MEDIA, false,
+            "Dùng ứng dụng Máy ảnh gốc của điện thoại", "Use the phone's camera app",
+            "Bấm nút Máy ảnh trong khung chat sẽ chụp/quay bằng ứng dụng Máy ảnh gốc sắc nét của điện thoại rồi trả về Messenger.",
+            "Launches your phone's native camera app from the chat camera button for sharper photos and videos."
+    ),
+    SEND_INSTANTS_FROM_GALLERY(
+            "send_instants_from_gallery", "msg_send_instants_from_gallery", false, Section.MEDIA, false,
+            "Gửi Instants (Quicksnap) bằng ảnh có sẵn", "Send Instants from your gallery",
+            "Bấm nút chụp trong Instants sẽ mở thư viện ảnh để bạn chọn bất kỳ ảnh nào gửi đi như một Instant mới chụp.",
+            "Tapping the Instants shutter opens your phone's gallery so any existing photo can be sent as an Instant."
+    ),
+    PUT_WORDS_ABOVE_PHOTO(
+            "put_words_above_photo", "msg_put_words_above_photo", false, Section.MEDIA, false,
+            "Gửi dòng chữ lên phía trên ảnh/video", "Put your words above the photo",
+            "Khi vừa gõ chữ vừa đính kèm ảnh/video, tự động gửi dòng chữ đi trước để hiện phía trên ảnh thay vì bên dưới.",
+            "Sends typed caption text as its own message immediately before the attached photo or video."
+    ),
     CUSTOM_CHAT_SOUNDS(
-            "custom_chat_sounds", "msg_custom_chat_sounds", true, Section.MEDIA, false,
-            "Tùy chỉnh âm thanh trò chuyện & thông báo", "Custom chat & notification sounds",
-            "Hỗ trợ thay thế âm thanh gửi tin, đã gửi, thông báo trong ứng dụng và âm báo tin nhắn mới bằng tệp âm thanh riêng.",
-            "Supports replacing send, sent, in-app, and new-message sounds with your own audio files."
+            "custom_chat_sounds", "msg_custom_chat_sounds", false, Section.MEDIA, false,
+            "Tự chọn tệp âm thanh trò chuyện riêng", "Your own chat sounds",
+            "Thay âm thanh gửi tin, đã gửi và thông báo trong ứng dụng bằng tệp âm thanh riêng trên máy bất cứ lúc nào.",
+            "Plays your own chosen audio files for send, sent, and in-app message sounds without re-patching."
+    ),
+    CUSTOM_NEW_MESSAGE_SOUND(
+            "custom_new_message_sound", null, false, Section.MEDIA, true,
+            "Đổi âm báo tin nhắn mới (khi vá)", "Custom new-message sound",
+            "Thay âm báo tin nhắn mới mặc định của Messenger bằng tệp .ogg/.mp3/.m4a/.wav riêng ngay lúc vá.",
+            "Replaces Messenger's bundled new-message notification sound with your chosen audio file at patch time."
     ),
 
-    // ── Conversations & UX ──────────────────────────────────────────────────
+    // ── Conversations, Links & Power Tools (24) ─────────────────────────────
     OPEN_LINKS_EXTERNALLY(
             "open_links_externally", "msg_open_links_externally", true, Section.CONVERSATIONS, false,
             "Mở liên kết bằng trình duyệt ngoài", "Open links externally",
-            "Luôn mở liên kết bằng trình duyệt mặc định của máy thay vì trình duyệt tích hợp trong Messenger.",
-            "Always opens links in your system default browser instead of Messenger's in-app browser."
+            "Luôn mở liên kết web bằng trình duyệt mặc định của máy thay vì trình duyệt tích hợp trong Messenger.",
+            "Always opens web links in your system default browser instead of Messenger's in-app browser."
+    ),
+    PLAY_VIDEO_LINKS_IN_CHAT(
+            "play_video_links_in_chat", "msg_play_video_links_in_chat", false, Section.CONVERSATIONS, false,
+            "Phát video YouTube/TikTok/IG/FB ngay trong chat", "Play video links in the chat",
+            "Mở video liên kết YouTube, TikTok, Instagram hoặc Facebook trong cửa sổ nổi ngay trên khung chat.",
+            "Plays shared YouTube, TikTok, Instagram, and Facebook video links in a floating window right over the chat."
     ),
     DISABLE_DISAPPEARING_SWIPE(
             "disable_disappearing_swipe", "msg_disable_disappearing_swipe", true, Section.CONVERSATIONS, false,
@@ -429,20 +646,32 @@ public enum MessengerPatchFeature {
     QUICKSNAP_SELECT_ALL(
             "quicksnap_select_all", "msg_quicksnap_select_all", true, Section.CONVERSATIONS, false,
             "Chọn tất cả người nhận Quicksnap (1 chạm)", "Quicksnap Select All recipients (1-tap)",
-            "Thêm nút ✓ Chọn tất cả / Bỏ chọn (tự động tải thêm trang) trong màn hình chọn bạn bè & tạo danh sách gửi Quicksnap thay vì tích từng người.",
+            "Thêm nút ✓ Chọn tất cả / Bỏ chọn (tự động tải thêm trang) trong màn hình chọn bạn bè & tạo danh sách gửi Quicksnap.",
             "Adds a 1-tap ✓ Select All / Clear All pill with automatic pagination in Quicksnap audience picker and list editor screens."
     ),
     TYPING_IN_CHAT_LIST(
             "typing_in_chat_list", "msg_typing_in_chat_list", true, Section.CONVERSATIONS, true,
             "Hiện trạng thái đang nhập ngoài danh sách chat", "Typing indicator in chat list",
-            "Bật cờ hiển thị chữ đang nhập ngay trên dòng tin cuối ở danh sách đoạn chat mà không cần bấm mở khung chat.",
+            "Bật hiển thị chữ đang nhập ngay trên dòng tin cuối ở danh sách đoạn chat mà không cần bấm mở khung chat.",
             "Enables Messenger's native typing indicator directly on conversation previews in the inbox list."
     ),
     CHAT_PREVIEW_LONG_PRESS(
             "chat_preview_long_press", "msg_chat_preview_long_press", true, Section.CONVERSATIONS, true,
-            "Xem trước đoạn chat khi nhấn giữ (khung lớn)", "Preview chats on long press & bigger preview",
-            "Bật khung xem trước khi nhấn giữ đoạn chat để đọc trộm không báo Đã xem, mở rộng 65% chiều cao và cho phép vuốt cuộn.",
-            "Enables long-press chat peeking without marking read, expanded to 65% height with drag-to-scroll support."
+            "Xem trước đoạn chat khi nhấn giữ", "Preview chats on long press",
+            "Bật khung xem trước khi nhấn giữ đoạn chat để đọc trộm mà không gửi báo Đã xem.",
+            "Enables long-press chat peeking so you can read conversations without sending Seen."
+    ),
+    BIGGER_CHAT_PREVIEW(
+            "bigger_chat_preview", "msg_bigger_chat_preview", true, Section.CONVERSATIONS, false,
+            "Mở rộng khung xem trước đoạn chat (65% + cuộn)", "Bigger chat preview",
+            "Tăng chiều cao khung xem trước lên 65% màn hình và cho phép vuốt cuộn đọc lại các tin phía trên.",
+            "Expands the long-press chat preview to 65% height and allows dragging to scroll back through messages."
+    ),
+    KEEP_TAPS_IN_CHAT_PREVIEW(
+            "keep_taps_in_chat_preview", "msg_keep_taps_in_chat_preview", false, Section.CONVERSATIONS, false,
+            "Giữ thao tác chạm bên trong khung xem trước", "Keep taps in the chat preview",
+            "Chạm vào khung xem trước sẽ không tự mở đoạn chat mà gửi thao tác trực tiếp vào khung xem trước (thêm mục Mở đoạn chat bên dưới).",
+            "Routes taps inside the long-press preview directly to the previewed chat and adds an Open chat action row."
     ),
     BOLD_ITALIC_TEXT(
             "bold_italic_text", "msg_bold_italic_text", true, Section.CONVERSATIONS, false,
@@ -462,25 +691,127 @@ public enum MessengerPatchFeature {
             "Gỡ mục Tin của bạn khỏi bảng chia sẻ của điện thoại và danh sách Gửi tới để tránh đăng nhầm lên Tin.",
             "Removes Messenger's Your Story target from the system share sheet and Send-to list to avoid accidental posts."
     ),
+    PIN_MORE_CHATS(
+            "pin_more_chats", "msg_pin_more_chats", true, Section.CONVERSATIONS, false,
+            "Ghim không giới hạn đoạn chat lên đầu", "Pin more chats",
+            "Mở rộng giới hạn ghim đoạn chat và lưu thêm các đoạn chat ghim ngay trên máy (tới 20 đoạn chat).",
+            "Raises the pinned chat cap and stores overflow pinned conversations locally (up to 20 pinned chats)."
+    ),
+    SHOW_PINNED_MESSAGES(
+            "show_pinned_messages", "msg_show_pinned_messages", true, Section.CONVERSATIONS, false,
+            "Thanh tin nhắn đã ghim trong chat mã hóa E2EE", "Show pinned messages",
+            "Hiển thị thanh tin nhắn ghim mới nhất ngay dưới tên cuộc trò chuyện E2EE, chạm để nhảy thẳng tới tin đó.",
+            "Displays a tappable banner showing the newest pinned message under the title bar in E2EE chats."
+    ),
+    SELECT_ALL_CHATS(
+            "select_all_chats", "msg_select_all_chats", true, Section.CONVERSATIONS, false,
+            "Chọn tất cả đoạn chat (khi xóa/lưu trữ hàng loạt)", "Select all chats",
+            "Thêm nút Chọn tất cả bên cạnh Xóa và Lưu trữ khi bật chế độ chọn nhiều đoạn chat trong hộp thư.",
+            "Adds a Select all button next to Delete and Archive when multi-selecting chats in the inbox."
+    ),
+    JUMP_TO_FIRST_OR_DATE(
+            "jump_to_first_or_date", "msg_jump_to_first_or_date", true, Section.CONVERSATIONS, false,
+            "Nhảy tới tin nhắn đầu tiên hoặc chọn ngày", "Jump to the first message or a date",
+            "Nhấn giữ tên đoạn chat ở đầu khung trò chuyện để nhảy nhanh tới tin đầu tiên hoặc một ngày bất kỳ.",
+            "Long-press the chat title bar to jump straight to the first message or pick a target calendar date."
+    ),
+    SEARCH_SAVED_MESSAGES(
+            "search_saved_messages", "msg_search_saved_messages", true, Section.CONVERSATIONS, false,
+            "Tìm kiếm trong bộ nhớ tin nhắn lưu cục bộ", "Search saved messages",
+            "Thêm nút tìm trực tiếp trong cơ sở dữ liệu tin nhắn đã lưu trên máy cho các đoạn chat cũ.",
+            "Adds a button in chat search results to search locally stored messages on this phone."
+    ),
+    SCHEDULED_MESSAGES(
+            "scheduled_messages", "msg_scheduled_messages", true, Section.CONVERSATIONS, false,
+            "Hẹn giờ gửi tin nhắn (hỗ trợ cả E2EE)", "Scheduled messages",
+            "Thêm mục Hẹn giờ gửi tin khi nhấn giữ đoạn chat — chọn ngày giờ và tin nhắn sẽ tự động gửi đi đúng hẹn.",
+            "Adds Schedule a message to the chat long-press menu to send messages automatically at a chosen date and time."
+    ),
+    UNSEND_SEVERAL_MESSAGES(
+            "unsend_several_messages", "msg_unsend_several_messages", true, Section.CONVERSATIONS, false,
+            "Thu hồi hàng loạt nhiều tin nhắn cùng lúc", "Unsend several messages",
+            "Thêm nút Chọn thêm vào hộp thoại Thu hồi để tích chọn và gỡ hàng loạt tin nhắn bạn đã gửi.",
+            "Adds a Pick more button to the Unsend dialog for batch-unsending multiple sent messages."
+    ),
+    CUSTOMIZE_MESSAGE_ACTIONS(
+            "customize_message_actions", "msg_customize_message_actions", false, Section.CONVERSATIONS, false,
+            "Tùy chỉnh & sắp xếp menu nhấn giữ tin nhắn", "Customize message actions",
+            "Sắp xếp lại thứ tự và ẩn các hành động không dùng trong menu nhấn giữ tin nhắn (riêng cho tin gửi đi và tin nhận).",
+            "Reorders and hides actions inside the message long-press bar separately for sent and received messages."
+    ),
+    HIDE_CHAT_MENU_ITEMS(
+            "hide_chat_menu_items", "msg_hide_chat_menu_items", false, Section.CONVERSATIONS, false,
+            "Ẩn mục tùy chọn trong menu nhấn giữ đoạn chat", "Hide chat menu items",
+            "Cho phép ẩn các mục thừa trong menu khi nhấn giữ một đoạn chat ngoài hộp thư.",
+            "Lets you hide chosen entries from the chat-list long-press menu."
+    ),
+    HIDE_PROFILE_MENU_ITEMS(
+            "hide_profile_menu_items", "msg_hide_profile_menu_items", false, Section.CONVERSATIONS, false,
+            "Ẩn mục tùy chọn khi chạm ảnh đại diện trong chat", "Hide profile menu items",
+            "Cho phép ẩn các mục thừa trong hộp thoại khi bấm vào ảnh đại diện của ai đó trong khung chat.",
+            "Lets you hide chosen entries from the popup menu shown when tapping someone's avatar in a chat."
+    ),
 
-    // ── Appearance & Performance ────────────────────────────────────────────
+    // ── Appearance, Navigation & Themes (31) ────────────────────────────────
     AMOLED_DARK_THEME(
             "amoled_dark_theme", "msg_amoled_theme", false, Section.APPEARANCE, false,
-            "Giao diện đen tuyền AMOLED (Tiết kiệm pin)", "AMOLED pure black theme (Zero CPU spin)",
+            "Giao diện đen tuyền AMOLED (Tiết kiệm pin)", "AMOLED pure black theme",
             "Phủ nền đen tuyệt đối #000000 ở Chế độ tối ngay tầng cửa sổ, không gây nóng máy hay hao CPU.",
-            "Applies pure #000000 backgrounds in Dark Mode at the Activity window layer without hot-path getColor hooks."
+            "Applies pure #000000 backgrounds in Dark Mode at the Activity window layer with zero CPU spin."
+    ),
+    MATERIAL_YOU_THEME(
+            "material_you_theme", "msg_material_you_theme", false, Section.APPEARANCE, true,
+            "Giao diện động Material You (theo hình nền)", "Material You theme",
+            "Nhuộm Chế độ tối Messenger theo bảng màu hình nền động Android 12+ (hoặc bảng màu chọn sẵn trên Android 11).",
+            "Colors Messenger Dark Mode dynamically using Android 12+ wallpaper Material You palettes."
     ),
     LIQUID_GLASS_TAB_BAR(
             "liquid_glass_tab_bar", "msg_liquid_glass_bar", false, Section.APPEARANCE, false,
-            "Thanh điều hướng kính mờ nổi", "Liquid glass floating tab bar",
+            "Thanh điều hướng kính mờ nổi (X0R)", "Liquid glass floating tab bar",
             "Biến thanh điều hướng đáy thành thanh nổi bo tròn hiệu ứng kính mờ bán trong suốt và tự khôi phục khi tắt.",
             "Styles the bottom navigation bar as a floating translucent rounded glass capsule with automatic stock restore."
+    ),
+    FLOATING_TAB_BAR(
+            "floating_tab_bar", "msg_floating_tab_bar", false, Section.APPEARANCE, true,
+            "Thanh điều hướng nổi gốc của Messenger", "Floating tab bar",
+            "Bật thanh điều hướng dạng viên thuốc nổi phía trên danh sách trò chuyện.",
+            "Switches the bottom bar to Messenger's floating pill layout hovering over your chat list."
+    ),
+    SEE_THROUGH_TAB_BAR(
+            "see_through_tab_bar", "msg_see_through_tab_bar", false, Section.APPEARANCE, false,
+            "Thanh điều hướng nổi trong suốt", "See-through tab bar",
+            "Chỉnh độ trong suốt của thanh điều hướng nổi để thấy đoạn chat cuộn mượt bên dưới.",
+            "Adjusts the opacity of the floating bottom tab bar so chats show smoothly underneath."
+    ),
+    HIDE_TAB_BAR_SCROLLING(
+            "hide_tab_bar_scrolling", "msg_hide_tab_bar_scrolling", false, Section.APPEARANCE, true,
+            "Tự ẩn thanh điều hướng khi cuộn xuống", "Hide the tab bar while scrolling",
+            "Tự động trượt ẩn thanh điều hướng dưới cùng khi cuộn danh sách chat xuống và hiện lại khi cuộn lên.",
+            "Slides the bottom navigation bar away while scrolling down and reveals it on scroll up."
+    ),
+    SWIPE_BETWEEN_TABS(
+            "swipe_between_tabs", "msg_swipe_between_tabs", false, Section.APPEARANCE, true,
+            "Vuốt ngang để chuyển mục thanh điều hướng", "Swipe between tabs",
+            "Vuốt trái/phải ngay trên màn hình hộp thư để chuyển nhanh giữa các mục ở thanh điều hướng dưới.",
+            "Lets you swipe horizontally across the inbox to switch bottom navigation tabs."
+    ),
+    CUSTOM_TAB_ICONS(
+            "custom_tab_icons", "msg_custom_tab_icons", false, Section.APPEARANCE, true,
+            "Biểu tượng thanh điều hướng nét mảnh tùy chỉnh", "Your own tab icons",
+            "Chuyển các biểu tượng thanh điều hướng dưới sang phong cách nét mảnh tối giản hoặc dùng ảnh riêng của bạn.",
+            "Swaps bottom bar icons to clean minimal outlined glyphs or custom user-picked PNG icons."
+    ),
+    TRANSLUCENT_CHAT_BARS(
+            "translucent_chat_bars", "msg_translucent_chat_bars", false, Section.APPEARANCE, false,
+            "Thanh trên & ô soạn tin kính mờ trong suốt", "Translucent chat bars",
+            "Làm thanh tiêu đề và ô soạn tin trong khung chat trở nên trong suốt làm mờ như iOS với tin nhắn cuộn phía sau.",
+            "Makes the chat top bar and composer frosted translucent so messages scroll underneath."
     ),
     ENABLE_CHAT_HEADS_SPLIT(
             "enable_chat_heads_split", "msg_enable_chat_heads", true, Section.APPEARANCE, true,
             "Bật Bong bóng chat & Chia đôi màn hình", "Enable chat heads & split screen",
-            "Gỡ giới hạn RAM thấp chặn Bong bóng chat và bật đầy đủ chế độ chia đôi màn hình.",
-            "Unlocks Chat Heads on low-RAM checks and enables full Android multi-window split screen."
+            "Chọn chế độ Bong bóng chat, Bong bóng Android hoặc Mặc định gốc, đồng thời bật đầy đủ chia đôi màn hình.",
+            "Lets you pick Chat Heads, Android Bubbles, or Stock floating mode and unlocks full split-screen resizing."
     ),
     KEEP_SCREEN_AWAKE(
             "keep_screen_awake", "msg_keep_screen_awake", false, Section.APPEARANCE, false,
@@ -500,11 +831,29 @@ public enum MessengerPatchFeature {
             "Gỡ bỏ mục Tin khỏi thanh điều hướng dưới cùng.",
             "Removes the Stories tab from the bottom navigation bar."
     ),
-    SHOW_HIDDEN_TABS(
-            "show_hidden_tabs", "msg_show_hidden_tabs", false, Section.APPEARANCE, true,
-            "Khôi phục các mục bị ẩn (Menu / Cài đặt / Instants)", "Show hidden bottom tabs (Menu / Settings / Instants)",
-            "Bật lại các mục Menu, Danh bạ, Cài đặt hoặc Instants trên thanh điều hướng dưới nếu bị ẩn trên tài khoản của bạn.",
-            "Restores hidden Menu, People, Settings, or Instants tabs to the bottom navigation bar."
+    SHOW_MENU_TAB(
+            "show_menu_tab", "msg_show_menu_tab", false, Section.APPEARANCE, true,
+            "Hiện mục Menu trên thanh điều hướng dưới", "Show Menu tab",
+            "Khôi phục mục Menu ngay trên thanh điều hướng đáy cho các tài khoản bị đổi sang thanh trượt bên.",
+            "Restores Messenger's own Menu tab onto the bottom navigation bar."
+    ),
+    SHOW_PEOPLE_TAB(
+            "show_people_tab", "msg_show_people_tab", false, Section.APPEARANCE, true,
+            "Hiện mục Danh bạ trên thanh điều hướng dưới", "Show People tab",
+            "Đưa mục Danh bạ trở lại thanh điều hướng đáy ngay sau mục Đoạn chat.",
+            "Restores the People tab to the bottom navigation bar right after Chats."
+    ),
+    SHOW_SETTINGS_TAB(
+            "show_settings_tab", "msg_show_settings_tab", false, Section.APPEARANCE, true,
+            "Hiện mục Cài đặt trên thanh điều hướng dưới", "Show settings tab",
+            "Đặt mục Cài đặt tài khoản ở cuối thanh điều hướng đáy để mở chỉ với 1 chạm.",
+            "Adds Messenger's own Settings tab at the end of the bottom navigation bar."
+    ),
+    SHOW_INSTANTS_TAB(
+            "show_instants_tab", "msg_show_instants_tab", false, Section.APPEARANCE, true,
+            "Hiện mục Instants giữa thanh điều hướng", "Show Instants tab",
+            "Đưa mục Instants vào vị trí chính giữa thanh điều hướng dưới cùng.",
+            "Places the Instants tab in the center of the bottom navigation bar."
     ),
     HIDE_TAB_LABELS(
             "hide_tab_labels", "msg_hide_tab_labels", false, Section.APPEARANCE, true,
@@ -523,6 +872,12 @@ public enum MessengerPatchFeature {
             "Dùng bộ Emoji gốc của điện thoại", "Use system emoji",
             "Hiển thị biểu tượng cảm xúc theo bộ phông Emoji của hệ thống thay vì bộ Emoji của Meta (giữ nguyên biểu tượng Thích).",
             "Renders emoji using your device's native system emoji font instead of Meta's bundled emoji."
+    ),
+    USE_OWN_FONT(
+            "use_own_font", "msg_use_own_font", false, Section.APPEARANCE, true,
+            "Dùng phông chữ hệ thống hoặc tệp .ttf/.otf riêng", "Use your own font",
+            "Hiển thị văn bản Messenger theo phông chữ của điện thoại hoặc tệp phông .ttf/.otf bạn chọn (giữ nguyên Emoji).",
+            "Renders Messenger text in your device's system font or a custom .ttf/.otf file while preserving emoji."
     ),
     ALLOW_LANDSCAPE(
             "allow_landscape", "msg_allow_landscape", false, Section.APPEARANCE, true,
@@ -554,6 +909,24 @@ public enum MessengerPatchFeature {
             "Thu mảnh đường viền màu quanh ảnh đại diện có Tin theo độ dày tùy chọn (tự ẩn luôn khi tắt hàng Tin).",
             "Draws thinner colored story rings around avatars at your chosen thickness (and hides rings when Stories tray is off)."
     ),
+    SQUARE_PROFILE_PICTURES(
+            "square_profile_pictures", "msg_square_profile_pictures", false, Section.APPEARANCE, true,
+            "Ảnh đại diện hình vuông / bo góc", "Square profile pictures",
+            "Đổi ảnh đại diện và viền Tin từ hình tròn sang hình vuông hoặc hình vuông bo góc mềm mại.",
+            "Displays profile pictures and story rings as squares or softly rounded squares instead of circles."
+    ),
+    SMALLER_STORIES_ROW(
+            "smaller_stories_row", "msg_smaller_stories_row", false, Section.APPEARANCE, false,
+            "Thu nhỏ hàng Tin & Ghi chú đầu hộp thư", "Smaller stories row",
+            "Thu gọn tỷ lệ hàng bong bóng Tin và Ghi chú phía trên danh sách chat để hiển thị nhiều người hơn.",
+            "Scales the Stories and Notes tray more compactly so more contacts fit across the screen."
+    ),
+    INVISIBLE_BUTTONS(
+            "invisible_buttons", "msg_invisible_buttons", false, Section.APPEARANCE, false,
+            "Làm mờ / tàng hình các nút tùy chọn", "Invisible buttons",
+            "Làm mờ hoặc ẩn hình ảnh của các nút bạn chọn trong khi vẫn giữ nguyên vùng chạm bình thường.",
+            "Makes chosen toolbar or composer buttons translucent or invisible while preserving their full tap area."
+    ),
     CUSTOM_HOME_HEADER(
             "custom_home_header", "msg_custom_home_header", false, Section.APPEARANCE, false,
             "Tùy chỉnh tiêu đề Trang chủ", "Custom home header",
@@ -567,40 +940,58 @@ public enum MessengerPatchFeature {
             "Restyles the adaptive launcher icon to minimal white-on-black or black-on-white at patch time."
     ),
 
-    // ── Tracking & System ───────────────────────────────────────────────────
+    // ── Tracking & Telemetry (7) ────────────────────────────────────────────
     BLOCK_ANALYTICS(
             "block_analytics", "msg_block_analytics", true, Section.TRACKING, false,
-            "Chặn gửi dữ liệu phân tích & quảng cáo", "Stop analytics & attribution uploads",
-            "Chặn toàn bộ dịch vụ tải lên phân tích hành vi và đồng bộ mã quảng cáo chạy ngầm.",
-            "Blocks Analytics2 upload services, bound tasks, XAnalytics timers, and LatStatusJob ad attribution."
+            "Chặn tải lên dữ liệu phân tích hành vi", "Stop analytics uploads",
+            "Chặn toàn bộ dịch vụ nền tải lên thống kê sử dụng, lịch trình Google Play và bộ xả XAnalytics (giải phóng wakelock an toàn).",
+            "Blocks Analytics2 upload services, bound tasks, in-process upload starters, and XAnalytics flush timers safely."
     ),
-    BLOCK_AD_DWELL_TRACKING(
-            "block_ad_dwell_tracking", "msg_block_ad_dwell", true, Section.TRACKING, false,
-            "Chặn theo dõi quảng cáo & thời gian nhìn", "Stop ad event & dwell time tracking",
-            "Chặn gửi sự kiện đo vùng hiển thị hộp thư, lượt nhấn quảng cáo và nhật ký thời gian dừng mắt.",
-            "Blocks inbox visibility impressions (inbox2_vr), ad click events, and fine-grained dwell logging."
+    STOP_ATTRIBUTION_UPLOADS(
+            "stop_attribution_uploads", "msg_stop_attribution_uploads", true, Section.TRACKING, false,
+            "Chặn gửi mã định danh quảng cáo", "Stop ad attribution uploads",
+            "Ngăn tiến trình đọc mã quảng cáo của điện thoại và đồng bộ trạng thái theo dõi quảng cáo về máy chủ Meta.",
+            "Stops the background job that uploads your device's advertising ID and attribution state to Meta."
     ),
-    BLOCK_MQTT_PHONEID(
-            "block_mqtt_phoneid", "msg_block_mqtt_phoneid", true, Section.TRACKING, false,
-            "Chặn đo đạc MQTT & đồng bộ mã thiết bị", "Stop MQTT telemetry & PhoneID sync",
-            "Thay gói thống kê sức khỏe MQTT bằng ping thuần và chặn quét danh sách ứng dụng Meta đồng bộ PhoneID.",
-            "Replaces /mqtt_health_stats with plain pings and stops cross-app Meta PhoneID enumeration/broadcasts."
+    STOP_AD_EVENTS(
+            "stop_ad_events", "msg_stop_ad_events", true, Section.TRACKING, false,
+            "Chặn ghi nhận hiển thị hộp thư & nhấn quảng cáo", "Stop inbox and ad link logging",
+            "Chặn ghi nhận vùng hộp thư đang xem (inbox2_vr) và chặn gửi sự kiện khi nhấn vào liên kết quảng cáo.",
+            "Blocks inbox visibility impression logging (inbox2_vr) and ad-link click telemetry events."
+    ),
+    STOP_DWELL_TRACKING(
+            "stop_dwell_tracking", "msg_stop_dwell_tracking", true, Section.TRACKING, false,
+            "Chặn đo thời gian dừng mắt trên màn hình", "Stop attention time logging",
+            "Chặn báo cáo đo thời gian bạn nhìn từng mục trên màn hình và thứ tự tương tác gửi về Meta.",
+            "Stops fine-grained dwell time reports measuring how long you looked at each item on screen."
+    ),
+    STOP_MQTT_TELEMETRY(
+            "stop_mqtt_telemetry", "msg_stop_mqtt_telemetry", true, Section.TRACKING, false,
+            "Chặn đo đạc kết nối trực tiếp MQTT", "Stop live connection logging",
+            "Thay các gói báo cáo sức khỏe MQTT và nhật ký đẩy thử nghiệm bằng gói ping thuần siêu nhẹ.",
+            "Drops MQTT health stats, RTC logs, and experimental push telemetry, falling back to plain pings."
+    ),
+    STOP_PHONEID_SYNC(
+            "stop_phoneid_sync", "msg_stop_phoneid_sync", true, Section.TRACKING, false,
+            "Chặn quét danh sách ứng dụng & đồng bộ mã thiết bị", "Stop app list and device ID sharing",
+            "Chặn Messenger quét các ứng dụng Meta khác trên máy và chặn phát sóng chia sẻ mã thiết bị PhoneID.",
+            "Stops Messenger from enumerating installed Meta apps and broadcasting cross-app PhoneID sync requests."
     ),
     SPOOF_PACKAGE_VERSION(
             "spoof_package_version", null, false, Section.TRACKING, true,
             "Chống Google Play tự cập nhật ghi đè", "Spoof package version",
-            "Nâng mã phiên bản lên mức tối đa để ngăn Google Play tự động cập nhật đè mất bản vá.",
-            "Raises android:versionCode to prevent automatic Google Play overwrites."
+            "Nâng mã phiên bản lên mức tối đa để chặn Google Play ghi đè (giữ nguyên mã gốc khi ứng dụng tự đọc để tránh lỗi).",
+            "Raises android:versionCode to block Play Store overwrites while preserving self-reads of the original version code."
     );
 
     public enum Section {
         SETUP("Nền tảng & Tương thích", "Setup & Coexistence"),
-        PRIVACY("Quyền riêng tư & Tàng hình", "Privacy & Ghost Mode"),
+        PRIVACY("Quyền riêng tư, Tàng hình & Cuộc gọi", "Privacy, Ghost Mode & Calls"),
         ADS_AI("Chặn Quảng cáo & Meta AI", "Ads & Meta AI"),
         DECLUTTER("Dọn dẹp Hộp thư & Thanh điều hướng", "Inbox & Tab Declutter"),
-        MEDIA("Ảnh, Video & Trình chọn", "Media & Picker Quality"),
-        CONVERSATIONS("Trò chuyện, Liên kết & Ghi chú", "Conversations, Links & Notes"),
-        APPEARANCE("Giao diện & Trải nghiệm", "Appearance & UX"),
+        MEDIA("Ảnh, Video, Máy ảnh & Âm thanh", "Media, Camera & Audio"),
+        CONVERSATIONS("Trò chuyện, Công cụ & Trình đơn", "Conversations & Power Tools"),
+        APPEARANCE("Giao diện, Chủ đề & Hiệu ứng", "Appearance, Themes & Effects"),
         TRACKING("Chặn Theo dõi & Hệ thống", "Tracking & System");
 
         public final String titleVi;

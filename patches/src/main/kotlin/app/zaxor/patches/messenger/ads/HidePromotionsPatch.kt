@@ -10,18 +10,24 @@ import app.zaxor.patches.messenger.shared.MessengerFeatureId
 import app.zaxor.patches.messenger.shared.hookPluginGates
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 
-private val PROMOTION_GATES = setOf(
+private val INBOX_PROMO_GATES = setOf(
     "com.facebook.messaging.quickpromotion.plugins.threadlist.QuickpromotionThreadlistKillSwitch",
     "com.facebook.messaging.quickpromotion.plugins.threadlistmsys.QuickpromotionThreadlistmsysKillSwitch",
+)
+
+private val CHAT_PROMO_GATES = setOf(
     "com.facebook.messaging.quickpromotion.plugins.threadview.QuickpromotionThreadviewKillSwitch",
     "com.facebook.messaging.quickpromotion.plugins.threadviewmsys.QuickpromotionThreadviewmsysKillSwitch",
+)
+
+private val EVENT_PROMO_GATES = setOf(
     "com.facebook.messaging.events.plugins.qp.EventsQpKillSwitch",
 )
 
 @Suppress("unused")
-val hidePromotionsPatch = bytecodePatch(
-    name = "Hide inbox & chat promotions",
-    description = "Hides QuickPromotion banners in thread lists, inside conversations, and event promotion prompts. [Toggle in Settings: Restart]",
+val hideInboxPromotionsPatch = bytecodePatch(
+    name = "Hide inbox promotions",
+    description = "Hides QuickPromotion banners in your Messenger thread list. [Toggle in Settings: Restart]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -30,7 +36,41 @@ val hidePromotionsPatch = bytecodePatch(
     extendWith(EXTENSION_FILE)
 
     execute {
-        markMessengerFeatureApplied(MessengerFeatureId.HIDE_PROMOTIONS)
-        hookPluginGates(MessengerFeatureId.HIDE_PROMOTIONS, PROMOTION_GATES, required = true)
+        markMessengerFeatureApplied(MessengerFeatureId.HIDE_INBOX_PROMOTIONS)
+        hookPluginGates(MessengerFeatureId.HIDE_INBOX_PROMOTIONS, INBOX_PROMO_GATES, required = true)
+    }
+}
+
+@Suppress("unused")
+val hideChatPromotionsPatch = bytecodePatch(
+    name = "Hide chat promotions",
+    description = "Hides QuickPromotion banners inside open conversations. [Toggle in Settings: Restart]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_ADS_AI)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.HIDE_CHAT_PROMOTIONS)
+        hookPluginGates(MessengerFeatureId.HIDE_CHAT_PROMOTIONS, CHAT_PROMO_GATES, required = true)
+    }
+}
+
+@Suppress("unused")
+val hideEventPromotionsPatch = bytecodePatch(
+    name = "Hide event promotions",
+    description = "Hides Meta event promotion cards and upsell prompts. [Toggle in Settings: Restart]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_ADS_AI)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.HIDE_EVENT_PROMOTIONS)
+        hookPluginGates(MessengerFeatureId.HIDE_EVENT_PROMOTIONS, EVENT_PROMO_GATES, required = true)
     }
 }

@@ -16,12 +16,13 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.COMPATIBILITY_MESSE
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_FILE
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_PREFIX
 import app.zaxor.patches.messenger.shared.MessengerConstants.FB_USER_SESSION
+import app.zaxor.patches.messenger.shared.MessengerConstants.PRIVACY_SAFETY_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.RUNTIME_CLASS
 import app.zaxor.patches.messenger.shared.MessengerFeatureId
 import app.zaxor.patches.messenger.shared.hookId
-import app.zaxor.patches.messenger.shared.injectRuntimeGuard
 import app.zaxor.patches.messenger.shared.localRegisterCount
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
+import app.zaxor.patches.messenger.shared.parameterRegister
 import app.zaxor.patches.messenger.shared.stringConstants
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -35,7 +36,7 @@ private const val NATIVE_MARK_READ = "nativeSHIMTransportHybridThreadMarkThreadR
 @Suppress("unused")
 val hideReadReceiptsPatch = bytecodePatch(
     name = "Hide read receipts",
-    description = "Prevents Messenger from sending 'Seen' read receipts in both standard and E2EE MSYS chats while preserving manual Mark as read. [Toggle in Settings: Live]",
+    description = "Prevents Messenger from sending 'Seen' read receipts in both standard and E2EE MSYS chats while preserving manual Mark as read and local unread clearing. [Toggle in Settings: Live]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -63,7 +64,6 @@ val hideReadReceiptsPatch = bytecodePatch(
                     chatSeenTargets.add(cls.type to method.hookId())
                 }
 
-                // Hook Java wrapper methods invoking SHIMThreadWriterQuery.nativeSHIMTransportHybridThreadMarkThreadRead
                 val callsShimNative = method.implementation!!.instructions.any { ins ->
                     val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
                     ref != null && ref.definingClass == SHIM_THREAD_WRITER && ref.name == NATIVE_MARK_READ
@@ -77,8 +77,21 @@ val hideReadReceiptsPatch = bytecodePatch(
         var hooked = 0
         for ((clsType, methodId) in chatSeenTargets) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
-            m.injectRuntimeGuard("shouldHideReadReceipts", "return-void")
-            hooked++
+            if (m.localRegisterCount() >= 1) {
+                val idReg = m.parameterRegister(2)
+                m.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static {}, $RUNTIME_CLASS->shouldHideReadReceipts()Z
+                        move-result v0
+                        if-eqz v0, :stock_chat_seen
+                        invoke-static/range {v$idReg .. v$idReg}, $PRIVACY_SAFETY_CLASS->onReadReceiptSuppressed(Ljava/lang/Object;)V
+                        return-void
+                    """.trimIndent(),
+                    ExternalLabel("stock_chat_seen", m.getInstruction(0)),
+                )
+                hooked++
+            }
         }
 
         for ((clsType, methodId) in e2eeCallerTargets) {

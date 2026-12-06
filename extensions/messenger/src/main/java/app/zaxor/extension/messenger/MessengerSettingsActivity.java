@@ -25,7 +25,7 @@ public final class MessengerSettingsActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        MessengerSettingsDialog.dismissActiveChildDialog();
+        MessengerSettingsDialog.dismissForActivity(this);
         AlertDialog d = activeDialog;
         activeDialog = null;
         if (d != null) {

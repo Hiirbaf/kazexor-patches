@@ -3,7 +3,9 @@ package app.zaxor.patches.messenger.media
 
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.listApkEntries
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
@@ -13,13 +15,12 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.CATEGORY_MEDIA
 import app.zaxor.patches.messenger.shared.MessengerConstants.COMPATIBILITY_MESSENGER
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_FILE
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_PREFIX
-import app.zaxor.patches.messenger.shared.MessengerConstants.VOICE_STORY_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.MEDIA_MENUS_CLASS
 import app.zaxor.patches.messenger.shared.MessengerFeatureId
 import app.zaxor.patches.messenger.shared.hookId
 import app.zaxor.patches.messenger.shared.invokeRegisters
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 import com.android.tools.smali.dexlib2.AccessFlags
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import java.io.File
@@ -49,9 +50,9 @@ private fun isSupportedAudioBytes(b: ByteArray): Boolean {
 }
 
 @Suppress("unused")
-val customChatSoundsPatch = patch(
-    name = "Custom chat & notification sounds",
-    description = "Hooks in-app sound playback and optionally replaces Messenger's new-message, send, sent, and in-app sound resources (.ogg/.m4a/.mp3/.wav <= 1 MB) at patch time. [Toggle in Settings: Live]",
+val customChatSoundsPatch = bytecodePatch(
+    name = "Use your own chat sounds",
+    description = "Hooks Messenger's in-app sound player so you can pick your own send, sent, and in-app chat sounds at runtime without repatching. [Toggle in Settings: Live]",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -59,35 +60,8 @@ val customChatSoundsPatch = patch(
     dependsOn(messengerSettingsMenuPatch)
     extendWith(EXTENSION_FILE)
 
-    val newMessageSoundOpt = stringOption(
-        key = "newMessageSoundFile",
-        default = "",
-        title = "New message notification sound path",
-        description = "Optional path to a custom .ogg/.m4a/.mp3/.wav file (<= 1 MB) replacing Messenger's new-message notification sound.",
-    )
-    val sendSoundOpt = stringOption(
-        key = "sendSoundFile",
-        default = "",
-        title = "Send sound path",
-        description = "Optional path to a custom audio file (<= 1 MB) replacing the outgoing message send sound.",
-    )
-    val sentSoundOpt = stringOption(
-        key = "sentSoundFile",
-        default = "",
-        title = "Sent sound path",
-        description = "Optional path to a custom audio file (<= 1 MB) replacing the message sent confirmation sound.",
-    )
-    val inAppSoundOpt = stringOption(
-        key = "inAppSoundFile",
-        default = "",
-        title = "In-app message sound path",
-        description = "Optional path to a custom audio file (<= 1 MB) replacing the incoming in-app message sound.",
-    )
-
     execute {
         markMessengerFeatureApplied(MessengerFeatureId.CUSTOM_CHAT_SOUNDS)
-
-        // 1) Bytecode hook: replace Resources.openRawResourceFd(I)AssetFileDescriptor in audio player
         var playerTarget: Pair<String, String>? = null
         classDefForEach { cls ->
             if (playerTarget != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
@@ -124,10 +98,49 @@ val customChatSoundsPatch = patch(
         }
         m.replaceInstruction(
             openIdx,
-            "invoke-static {v${regs[0]}, v${regs[1]}}, $VOICE_STORY_CLASS->openRawSound(Landroid/content/res/Resources;I)Landroid/content/res/AssetFileDescriptor;",
+            "invoke-static {v${regs[0]}, v${regs[1]}}, $MEDIA_MENUS_CLASS->openCustomChatSoundFd(Landroid/content/res/Resources;I)Landroid/content/res/AssetFileDescriptor;",
         )
+    }
+}
 
-        // 2) Optional patch-time SHA-256 resource byte swaps for custom audio files
+@Suppress("unused")
+val customNewMessageSoundPatch = patch(
+    name = "Custom new-message notification sound",
+    description = "Replaces Messenger's packaged new-message, send, sent, or in-app raw audio resources (.ogg/.m4a/.mp3/.wav <= 1 MB) by SHA-256 hash at patch time.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_MEDIA)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    val newMessageSoundOpt = stringOption(
+        key = "newMessageSoundFile",
+        default = "",
+        title = "New message notification sound path",
+        description = "Optional path to a custom .ogg/.m4a/.mp3/.wav file (<= 1 MB) replacing Messenger's new-message notification sound.",
+    )
+    val sendSoundOpt = stringOption(
+        key = "sendSoundFile",
+        default = "",
+        title = "Send sound path",
+        description = "Optional path to a custom audio file (<= 1 MB) replacing the outgoing message send sound.",
+    )
+    val sentSoundOpt = stringOption(
+        key = "sentSoundFile",
+        default = "",
+        title = "Sent sound path",
+        description = "Optional path to a custom audio file (<= 1 MB) replacing the message sent confirmation sound.",
+    )
+    val inAppSoundOpt = stringOption(
+        key = "inAppSoundFile",
+        default = "",
+        title = "In-app message sound path",
+        description = "Optional path to a custom audio file (<= 1 MB) replacing the incoming in-app message sound.",
+    )
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.CUSTOM_NEW_MESSAGE_SOUND)
         val wantedBySha = LinkedHashMap<String, File>()
         listOf(
             SHA_NEW_MSG to newMessageSoundOpt.value,
@@ -139,19 +152,23 @@ val customChatSoundsPatch = patch(
             if (p.isNotEmpty()) {
                 val f = File(p)
                 if (!f.isFile || f.length() == 0L || f.length() > MAX_SOUND_BYTES) {
-                    throw PatchException("Messenger customChatSounds: Invalid audio file '$p' (must exist and be <= 1 MB)")
+                    throw PatchException("Messenger customNewMessageSound: Invalid audio file '$p' (must exist and be <= 1 MB)")
                 }
                 val bytes = f.readBytes()
                 if (!isSupportedAudioBytes(bytes)) {
-                    throw PatchException("Messenger customChatSounds: Unsupported audio format in '$p'")
+                    throw PatchException("Messenger customNewMessageSound: Unsupported audio format in '$p'")
                 }
                 wantedBySha[sha] = f
             }
         }
+        val audioEntries = listApkEntries("res/").filter { it.endsWith(".ogg") || it.endsWith(".m4a") }
+        if (audioEntries.isEmpty()) {
+            throw PatchException("Messenger customNewMessageSound: No stock raw audio resources found in APK")
+        }
         if (wantedBySha.isNotEmpty()) {
-            val resDir = resourceFile("res")
-            if (resDir.isDirectory) {
-                resDir.walkTopDown().filter { it.isFile && (it.extension == "ogg" || it.extension == "m4a") }.forEach { resFile ->
+            audioEntries.forEach { entry ->
+                val resFile = resourceFile(entry)
+                if (resFile.isFile) {
                     val sha = fileSha256(resFile)
                     val replacement = wantedBySha[sha]
                     if (replacement != null) {

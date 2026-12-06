@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/messenger/tracking/BlockMqttPhoneIdPatch.kt
-// Kotlin / Morphe Patcher 2.7 / Block MQTT telemetry topics + cross-app Meta PhoneID sync
+// Kotlin / Morphe Patcher 2.7 / Split MQTT telemetry topic blocker & Meta PhoneID cross-app sync blocker
 
 package app.zaxor.patches.messenger.tracking
 
@@ -43,9 +43,9 @@ private const val GET_PHONE_ID = "com.facebook.GET_PHONE_ID"
 private val PUBLISH_TAIL = listOf("Ljava/lang/Integer;", "Ljava/lang/String;", "Ljava/lang/String;", "[B", "I", "J")
 
 @Suppress("unused")
-val blockMqttPhoneIdPatch = bytecodePatch(
-    name = "Stop MQTT telemetry & PhoneID sync",
-    description = "Drops MQTT telemetry topics (switching /mqtt_health_stats keepalives to plain pings) and stops cross-app Meta PhoneID enumeration and broadcasts. [Toggle in Settings: Live]",
+val stopMqttTelemetryPatch = bytecodePatch(
+    name = "Stop MQTT telemetry",
+    description = "Drops MQTT telemetry topics (/mqtt_health_stats, /fbns_exp_logging, /t_rtc_log) and switches health keepalives to plain pings. [Toggle in Settings: Live]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -54,39 +54,124 @@ val blockMqttPhoneIdPatch = bytecodePatch(
     extendWith(EXTENSION_FILE)
 
     execute {
-        markMessengerFeatureApplied(MessengerFeatureId.BLOCK_MQTT_PHONEID)
-
+        markMessengerFeatureApplied(MessengerFeatureId.STOP_MQTT_TELEMETRY)
         var mqttPublish: Pair<String, String>? = null
         var mqttKeepalive: Pair<String, String>? = null
-        val phoneIdAppLists = mutableListOf<Pair<String, String>>()
-        val phoneIdBroadcasts = mutableListOf<Pair<String, String>>()
 
         classDefForEach { cls ->
             if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
-            val isPhoneIdRequester = cls.methods.any { PHONE_ID_PROVIDER in it.stringConstants() }
-
             for (m in cls.methods) {
-                val impl = m.implementation ?: continue
+                if (m.implementation == null) continue
                 val params = m.parameterTypes.map { it.toString() }
                 val strs = m.stringConstants()
 
-                // 1) MQTT publish
                 if (!AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType.startsWith("L") &&
                     params.size == 8 && params.take(2).all { it.startsWith("L") } && params.drop(2) == PUBLISH_TAIL &&
                     PUBLISH_FAILED in strs && NOT_CONNECTED in strs && HEALTH_STATS_TOPIC in strs
                 ) {
                     mqttPublish = cls.type to m.hookId()
                 }
-
-                // 2) MQTT keepalive
                 if (!AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" &&
                     params == listOf("Ljava/lang/String;") &&
                     KEEPALIVE_FAILED in strs && HEALTH_STATS_TOPIC in strs
                 ) {
                     mqttKeepalive = cls.type to m.hookId()
                 }
+            }
+        }
 
-                // 3) PhoneID installed-packages list builder
+        val pub = mqttPublish
+        val ka = mqttKeepalive
+        if (pub == null || ka == null || pub.first != ka.first) {
+            throw PatchException("Messenger stopMqttTelemetry: Could not match MQTT publish/keepalive pair")
+        }
+
+        val pubMethod = mutableClassDefBy(pub.first).methods.first { it.hookId() == pub.second }
+        val kaMethod = mutableClassDefBy(ka.first).methods.first { it.hookId() == ka.second }
+
+        val pubCode = pubMethod.implementation!!.instructions.toList()
+        val notConnIdx = pubCode.indices.singleOrNull {
+            ((pubCode[it] as? ReferenceInstruction)?.reference as? StringReference)?.string == NOT_CONNECTED
+        }
+        val notSentField = if (notConnIdx != null) {
+            (notConnIdx + 1 until pubCode.size - 1).firstOrNull { pubCode[it].opcode == Opcode.SGET_OBJECT }?.let { idx ->
+                val f = (pubCode[idx] as ReferenceInstruction).reference as? FieldReference
+                val back = pubCode[idx + 1]
+                if (f != null && f.type == f.definingClass && back.opcode == Opcode.RETURN_OBJECT &&
+                    (back as OneRegisterInstruction).registerA == (pubCode[idx] as OneRegisterInstruction).registerA
+                ) f else null
+            }
+        } else null
+
+        val kaCode = kaMethod.implementation!!.instructions.toList()
+        val topicIdx = kaCode.indexOfFirst {
+            ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == HEALTH_STATS_TOPIC
+        }
+        val flagIdx = if (topicIdx > 0) {
+            (0 until topicIdx).singleOrNull { at ->
+                val read = kaCode[at] as? TwoRegisterInstruction
+                val test = kaCode.getOrNull(at + 1) as? OneRegisterInstruction
+                val ping = kaCode.getOrNull(kaCode.branchTarget(at + 1))
+                val call = (ping as? ReferenceInstruction)?.reference as? MethodReference
+                read?.opcode == Opcode.IGET_BOOLEAN && test?.opcode == Opcode.IF_EQZ &&
+                    test.registerA == read.registerA && ping?.opcode == Opcode.INVOKE_STATIC &&
+                    call != null && call.definingClass == ka.first && call.returnType == "V" &&
+                    call.parameterTypes.size == 2 && call.parameterTypes[0].toString() == ka.first &&
+                    (at + 1) !in kaMethod.jumpTargets()
+            }
+        } else null
+
+        if (notSentField == null || flagIdx == null || pubMethod.localRegisterCount() < 1) {
+            throw PatchException("Messenger stopMqttTelemetry: MQTT client layout did not match expected shape")
+        }
+
+        val topicReg = pubMethod.parameterRegister(4)
+        pubMethod.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static/range {v$topicReg .. v$topicReg}, $RUNTIME_CLASS->shouldDropMqttTopic(Ljava/lang/String;)Z
+                move-result v0
+                if-eqz v0, :stock_mqtt_publish
+                sget-object v0, $notSentField
+                return-object v0
+            """.trimIndent(),
+            ExternalLabel("stock_mqtt_publish", pubMethod.getInstruction(0)),
+        )
+        val flagReg = (kaCode[flagIdx] as TwoRegisterInstruction).registerA
+        kaMethod.addInstructions(
+            flagIdx + 1,
+            """
+                invoke-static/range {v$flagReg .. v$flagReg}, $RUNTIME_CLASS->mqttHealthKeepalive(Z)Z
+                move-result v$flagReg
+            """.trimIndent(),
+        )
+    }
+}
+
+@Suppress("unused")
+val stopPhoneIdSyncPatch = bytecodePatch(
+    name = "Stop Meta PhoneID sync",
+    description = "Stops cross-app Meta PhoneID package enumeration and ordered broadcasts between Meta apps. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_TRACKING)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.STOP_PHONEID_SYNC)
+        val phoneIdAppLists = mutableListOf<Pair<String, String>>()
+        val phoneIdBroadcasts = mutableListOf<Pair<String, String>>()
+
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            val isPhoneIdRequester = cls.methods.any { PHONE_ID_PROVIDER in it.stringConstants() }
+            for (m in cls.methods) {
+                val impl = m.implementation ?: continue
+                val params = m.parameterTypes.map { it.toString() }
+                val strs = m.stringConstants()
+
                 if (isPhoneIdRequester && AccessFlags.STATIC.isSet(m.accessFlags) &&
                     m.returnType == "Ljava/util/ArrayList;" && params == listOf(cls.type) &&
                     impl.instructions.any {
@@ -96,8 +181,6 @@ val blockMqttPhoneIdPatch = bytecodePatch(
                 ) {
                     phoneIdAppLists.add(cls.type to m.hookId())
                 }
-
-                // 4) PhoneID ordered broadcast sender
                 if (!AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" &&
                     params == listOf("Ljava/lang/String;") && GET_PHONE_ID in strs &&
                     impl.instructions.any {
@@ -110,71 +193,6 @@ val blockMqttPhoneIdPatch = bytecodePatch(
         }
 
         var hooked = 0
-
-        // Hook MQTT publish + keepalive together only when both match cleanly on the same client class
-        val pub = mqttPublish
-        val ka = mqttKeepalive
-        if (pub != null && ka != null && pub.first == ka.first) {
-            val pubMethod = mutableClassDefBy(pub.first).methods.first { it.hookId() == pub.second }
-            val kaMethod = mutableClassDefBy(ka.first).methods.first { it.hookId() == ka.second }
-
-            val pubCode = pubMethod.implementation!!.instructions.toList()
-            val notConnIdx = pubCode.indices.singleOrNull {
-                ((pubCode[it] as? ReferenceInstruction)?.reference as? StringReference)?.string == NOT_CONNECTED
-            }
-            val notSentField = if (notConnIdx != null) {
-                (notConnIdx + 1 until pubCode.size - 1).firstOrNull { pubCode[it].opcode == Opcode.SGET_OBJECT }?.let { idx ->
-                    val f = (pubCode[idx] as ReferenceInstruction).reference as? FieldReference
-                    val back = pubCode[idx + 1]
-                    if (f != null && f.type == f.definingClass && back.opcode == Opcode.RETURN_OBJECT &&
-                        (back as OneRegisterInstruction).registerA == (pubCode[idx] as OneRegisterInstruction).registerA
-                    ) f else null
-                }
-            } else null
-
-            val kaCode = kaMethod.implementation!!.instructions.toList()
-            val topicIdx = kaCode.indexOfFirst {
-                ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == HEALTH_STATS_TOPIC
-            }
-            val flagIdx = if (topicIdx > 0) {
-                (0 until topicIdx).singleOrNull { at ->
-                    val read = kaCode[at] as? TwoRegisterInstruction
-                    val test = kaCode.getOrNull(at + 1) as? OneRegisterInstruction
-                    val ping = kaCode.getOrNull(kaCode.branchTarget(at + 1))
-                    val call = (ping as? ReferenceInstruction)?.reference as? MethodReference
-                    read?.opcode == Opcode.IGET_BOOLEAN && test?.opcode == Opcode.IF_EQZ &&
-                        test.registerA == read.registerA && ping?.opcode == Opcode.INVOKE_STATIC &&
-                        call != null && call.definingClass == ka.first && call.returnType == "V" &&
-                        call.parameterTypes.size == 2 && call.parameterTypes[0].toString() == ka.first &&
-                        (at + 1) !in kaMethod.jumpTargets()
-                }
-            } else null
-
-            if (notSentField != null && flagIdx != null && pubMethod.localRegisterCount() >= 1) {
-                val topicReg = pubMethod.parameterRegister(4)
-                pubMethod.addInstructionsWithLabels(
-                    0,
-                    """
-                        invoke-static/range {v$topicReg .. v$topicReg}, $RUNTIME_CLASS->shouldDropMqttTopic(Ljava/lang/String;)Z
-                        move-result v0
-                        if-eqz v0, :stock_mqtt_publish
-                        sget-object v0, $notSentField
-                        return-object v0
-                    """.trimIndent(),
-                    ExternalLabel("stock_mqtt_publish", pubMethod.getInstruction(0)),
-                )
-                val flagReg = (kaCode[flagIdx] as TwoRegisterInstruction).registerA
-                kaMethod.addInstructions(
-                    flagIdx + 1,
-                    """
-                        invoke-static/range {v$flagReg .. v$flagReg}, $RUNTIME_CLASS->mqttHealthKeepalive(Z)Z
-                        move-result v$flagReg
-                    """.trimIndent(),
-                )
-                hooked += 2
-            }
-        }
-
         for ((clsType, methodId) in phoneIdAppLists) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             m.addInstructionsWithLabels(
@@ -191,7 +209,6 @@ val blockMqttPhoneIdPatch = bytecodePatch(
             )
             hooked++
         }
-
         for ((clsType, methodId) in phoneIdBroadcasts) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             m.addInstructionsWithLabels(
@@ -206,9 +223,8 @@ val blockMqttPhoneIdPatch = bytecodePatch(
             )
             hooked++
         }
-
         if (hooked == 0) {
-            throw PatchException("Messenger blockMqttPhoneId: Could not match MQTT telemetry or PhoneID sync sites")
+            throw PatchException("Messenger stopPhoneIdSync: Could not match PhoneID sync sites")
         }
     }
 }

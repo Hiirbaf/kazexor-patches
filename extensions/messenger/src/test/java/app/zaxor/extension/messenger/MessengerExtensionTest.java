@@ -16,6 +16,10 @@ public class MessengerExtensionTest {
         MessengerSettings.clearTestState();
         MessengerMessageLog.clearTestState();
         MessengerQuicksnapHelpers.clearTestState();
+        MessengerPrivacyAndContactsHelpers.clearTestState();
+        MessengerInboxAndChatHelpers.clearTestState();
+        MessengerMediaAndMenusHelpers.clearTestState();
+        MessengerAppearanceWave3Helpers.clearTestState();
     }
 
     @Test
@@ -135,9 +139,10 @@ public class MessengerExtensionTest {
 
     @Test
     public void mqttTopicFilterAndMetaAiPrefixOverrideWorkCorrectly() {
-        MessengerSettings.markApplied(MessengerPatchFeature.BLOCK_MQTT_PHONEID.id);
+        MessengerSettings.markApplied(MessengerPatchFeature.STOP_MQTT_TELEMETRY.id);
         assertTrue(MessengerRuntime.shouldDropMqttTopic("/mqtt_health_stats"));
         assertTrue(MessengerRuntime.shouldDropMqttTopic("/t_rtc_log"));
+        assertTrue(MessengerRuntime.shouldDropMqttTopic("/fbns_exp_logging"));
         assertFalse(MessengerRuntime.shouldDropMqttTopic("/t_ms"));
         assertFalse(MessengerRuntime.mqttHealthKeepalive(true));
 
@@ -514,8 +519,8 @@ public class MessengerExtensionTest {
         MessengerSettings.setFeatureEnabled(MessengerPatchFeature.USE_SYSTEM_EMOJI, true);
         assertEquals("\uD83D\uDC4D", MessengerAppearanceNavHelpers.filterEmojiSnippet("\uDB80\uDC00").toString());
 
-        MessengerSettings.markApplied(MessengerPatchFeature.RESTORE_OLD_EMOJI_DRAWER.id);
-        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.RESTORE_OLD_EMOJI_DRAWER, true);
+        MessengerSettings.markApplied(MessengerPatchFeature.KEEP_EMOJI_SEARCH.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.KEEP_EMOJI_SEARCH, true);
         assertEquals("expression", MessengerAppearanceNavHelpers.filterEmojiSearchMode("expression_search"));
 
         // C1 regression: isMessageLogActive stays true when MESSAGE_LOG is OFF but AUTO_REPLY or HIDE_KEYWORD_MESSAGES is ON
@@ -548,5 +553,78 @@ public class MessengerExtensionTest {
         assertEquals("alo", MessengerSettings.getAutoReplyKeywordsCsv());
         assertEquals("Busy", MessengerSettings.getAutoReplyText());
         assertEquals(60, MessengerSettings.getAutoReplyCooldownSec());
+    }
+
+    @Test
+    public void wave3Suite160FeaturesPureViEnAndHelpersWorkCorrectly() {
+        assertEquals(160, MessengerPatchFeature.values().length);
+        for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
+            assertFalse("Blank titleVi for " + f.id, f.titleVi == null || f.titleVi.trim().isEmpty());
+            assertFalse("Blank titleEn for " + f.id, f.titleEn == null || f.titleEn.trim().isEmpty());
+            assertFalse("Blank descVi for " + f.id, f.descVi == null || f.descVi.trim().isEmpty());
+            assertFalse("Blank descEn for " + f.id, f.descEn == null || f.descEn.trim().isEmpty());
+        }
+
+        // Quiet Mode timed break
+        MessengerSettings.markApplied(MessengerPatchFeature.QUIET_MODE.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.QUIET_MODE, true);
+        MessengerSettings.setQuietModeUntilMs(System.currentTimeMillis() + 60_000L);
+        assertTrue(MessengerSystemAndCallsHelpers.isQuietModeSilencingNow());
+        MessengerSettings.setQuietModeUntilMs(0L);
+        assertFalse(MessengerSystemAndCallsHelpers.isQuietModeSilencingNow());
+
+        // Call recording WAV builder (stereo & mono)
+        byte[] wavStereo = MessengerSystemAndCallsHelpers.buildWav(new byte[]{1, 0, 2, 0}, new byte[]{3, 0, 4, 0}, 16000, true);
+        assertEquals(44 + 8, wavStereo.length);
+        assertEquals('R', wavStereo[0]);
+        assertEquals('W', wavStereo[8]);
+
+        // Video link embed URL resolver (YouTube, TikTok, Instagram, Facebook)
+        assertTrue(MessengerMediaAndMenusHelpers.resolveVideoEmbedUrl("https://youtu.be/dQw4w9WgXcQ").contains("youtube-nocookie.com/embed/dQw4w9WgXcQ"));
+        assertTrue(MessengerMediaAndMenusHelpers.resolveVideoEmbedUrl("https://www.tiktok.com/@u/video/71234567890").contains("tiktok.com/embed/v2/71234567890"));
+        assertTrue(MessengerMediaAndMenusHelpers.resolveVideoEmbedUrl("https://www.instagram.com/reel/AbCdEf123/").contains("instagram.com/p/AbCdEf123/embed/"));
+        assertTrue(MessengerMediaAndMenusHelpers.resolveVideoEmbedUrl("https://www.facebook.com/user/videos/987654").contains("plugins/video.php"));
+
+        // Material You color remap + See-through tab bar alpha scaling
+        MessengerSettings.markApplied(MessengerPatchFeature.MATERIAL_YOU_THEME.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.MATERIAL_YOU_THEME, true);
+        MessengerSettings.setMaterialYouStyle("vibrant");
+        MessengerAppearanceWave3Helpers.refreshMonetPalette(null);
+        int remappedBlue = MessengerAppearanceWave3Helpers.remapMaterialYouDarkColor(0xFF0084FF);
+        assertEquals(0xFF8B5CF6, remappedBlue);
+
+        MessengerSettings.markApplied(MessengerPatchFeature.SEE_THROUGH_TAB_BAR.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.SEE_THROUGH_TAB_BAR, true);
+        MessengerSettings.setTabBarOpacityPct(50);
+        int translucent = MessengerAppearanceWave3Helpers.seeThroughTabBarColor(0xFF112233);
+        int alpha = (translucent >>> 24) & 0xFF;
+        assertTrue("Expected ~50% alpha, got " + alpha, alpha >= 126 && alpha <= 130);
+
+        // Hidden chats, local pins, special contacts, seen borders, and quick presets
+        MessengerSettings.markApplied(MessengerPatchFeature.HIDE_CHOSEN_CHATS.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.HIDE_CHOSEN_CHATS, true);
+        assertTrue(MessengerInboxAndChatHelpers.hideChat("ONE_TO_ONE:123:456", "Alice"));
+        assertTrue(MessengerInboxAndChatHelpers.isChatHidden("ONE_TO_ONE:123:456"));
+        assertTrue(MessengerInboxAndChatHelpers.unhideChat("ONE_TO_ONE:123:456"));
+        assertFalse(MessengerInboxAndChatHelpers.isChatHidden("ONE_TO_ONE:123:456"));
+
+        MessengerSettings.markApplied(MessengerPatchFeature.PIN_MORE_CHATS.id);
+        assertEquals(20, MessengerInboxAndChatHelpers.pinnedChatLimit(3));
+        assertTrue(MessengerInboxAndChatHelpers.toggleLocalPin("ONE_TO_ONE:1:2"));
+        assertTrue(MessengerInboxAndChatHelpers.isLocallyPinned("ONE_TO_ONE:1:2"));
+
+        MessengerSettings.markApplied(MessengerPatchFeature.SEEN_MESSAGE_BORDERS.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.SEEN_MESSAGE_BORDERS, true);
+        MessengerSettings.markApplied(MessengerPatchFeature.HIDE_READ_RECEIPTS.id);
+        MessengerPrivacyAndContactsHelpers.onConfirmedReadWatermark("T1", 1000L);
+        assertEquals(1, MessengerPrivacyAndContactsHelpers.computeMessageMarkerStyle("T1", true, 2000L, false));
+        assertEquals(3, MessengerPrivacyAndContactsHelpers.computeMessageMarkerStyle("T1", true, 2000L, true));
+        assertEquals(0, MessengerPrivacyAndContactsHelpers.computeMessageMarkerStyle("T1", true, 500L, false));
+
+        // 1-tap quick preset
+        MessengerSettings.markApplied(MessengerPatchFeature.SCREEN_REFRESH_RATE.id);
+        MessengerSettings.applyQuickPreset("smooth");
+        assertTrue(MessengerSettings.isActive(MessengerPatchFeature.SCREEN_REFRESH_RATE));
+        assertEquals(120, MessengerSettings.getRefreshRateHz());
     }
 }

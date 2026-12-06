@@ -10,15 +10,10 @@ import app.zaxor.patches.messenger.shared.MessengerFeatureId
 import app.zaxor.patches.messenger.shared.hookPluginGates
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 
-private val MOMENTS_REELS_GATES = setOf(
-    "com.facebook.messaging.navigation.plugins.momentsfolder.NavigationMomentsfolderKillSwitch",
-    "com.facebook.messaging.reels.plugins.badge.ReelsBadgeKillSwitch",
-)
-
 @Suppress("unused")
-val hideMomentsReelsPatch = bytecodePatch(
-    name = "Hide Chat Moments & Reels badge",
-    description = "Hides the Chat Moments navigation folder and distracting Reels badges. [Toggle in Settings: Restart]",
+val hideChatMomentsPatch = bytecodePatch(
+    name = "Hide Chat Moments",
+    description = "Hides the Chat Moments navigation folder from your Messenger sidebar and tabs. [Toggle in Settings: Restart]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -27,7 +22,32 @@ val hideMomentsReelsPatch = bytecodePatch(
     extendWith(EXTENSION_FILE)
 
     execute {
-        markMessengerFeatureApplied(MessengerFeatureId.HIDE_MOMENTS_REELS)
-        hookPluginGates(MessengerFeatureId.HIDE_MOMENTS_REELS, MOMENTS_REELS_GATES, required = true)
+        markMessengerFeatureApplied(MessengerFeatureId.HIDE_CHAT_MOMENTS)
+        hookPluginGates(
+            MessengerFeatureId.HIDE_CHAT_MOMENTS,
+            setOf("com.facebook.messaging.navigation.plugins.momentsfolder.NavigationMomentsfolderKillSwitch"),
+            required = true,
+        )
+    }
+}
+
+@Suppress("unused")
+val hideReelsBadgePatch = bytecodePatch(
+    name = "Hide Reels badge",
+    description = "Hides distracting Reels badges on chat rows and previews. [Toggle in Settings: Restart]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_MESSENGER)
+    category(CATEGORY_DECLUTTER)
+    dependsOn(messengerSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markMessengerFeatureApplied(MessengerFeatureId.HIDE_REELS_BADGE)
+        hookPluginGates(
+            MessengerFeatureId.HIDE_REELS_BADGE,
+            setOf("com.facebook.messaging.reels.plugins.badge.ReelsBadgeKillSwitch"),
+            required = true,
+        )
     }
 }

@@ -24,11 +24,16 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.COMPONENT_FACTORY_C
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_PREFIX
 import app.zaxor.patches.messenger.shared.MessengerConstants.FB_USER_SESSION
 import app.zaxor.patches.messenger.shared.MessengerConstants.IMMUTABLE_LIST
+import app.zaxor.patches.messenger.shared.MessengerConstants.INBOX_CHAT_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.MEDIA_MENUS_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.MEDIA_VIEW_FRAGMENT_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.PRIVACY_CONTACTS_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.PRIVACY_SAFETY_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.QUICKSNAP_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.RUNTIME_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.SYSTEM_CALLS_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.THREAD_KEY_TYPE
+import app.zaxor.patches.messenger.shared.MessengerConstants.THREAD_SUMMARY_TYPE
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
@@ -48,6 +53,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import java.util.WeakHashMap
 
 internal class MessengerRunState {
@@ -59,6 +65,15 @@ internal class MessengerRunState {
     var callButtonsHooked = false
     var storyRingHooked = false
     var searchSectionsHooked = false
+    var msysChatViewCreatedHooked = false
+    var inboxThreadListFilterHooked = false
+    var chatLongPressMenuHooked = false
+    var callAudioPipelineHooked = false
+    var quietCallHooksInstalled = false
+    var titleBarButtonsHooked = false
+    var externalMediaLauncherHooked = false
+    var localReadAndBadgeHooked = false
+    var previewDialogHooked = false
     val markedFeatures = LinkedHashSet<String>()
     val appliedDefaults = LinkedHashSet<String>()
     var appOnCreateMethod: MutableMethod? = null
@@ -962,4 +977,874 @@ internal fun ensureSearchSectionsHooked(): Boolean {
         return true
     }
     return false
+}
+
+/**
+ * Shared Wave 3 seam: hooks MsysThreadViewFragment.onViewCreated(View, Bundle)V once per patch run
+ * to notify MessengerInboxAndChatHelpers.onMsysChatViewCreated(Object, View)V.
+ */
+internal fun ensureMsysChatViewCreatedHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.msysChatViewCreatedHooked) return true
+    var target: Pair<String, String>? = null
+    classDefForEach { cls ->
+        if (target != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        if (cls.redexOriginalName() != "MsysThreadViewFragment") return@classDefForEach
+        val m = cls.methods.firstOrNull {
+            !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                it.name == "onViewCreated" &&
+                it.returnType == "V" &&
+                it.parameterTypes.map { p -> p.toString() } == listOf("Landroid/view/View;", "Landroid/os/Bundle;") &&
+                it.implementation != null
+        }
+        if (m != null) target = cls.type to m.hookId()
+    }
+    val (clsType, methodId) = target ?: return false
+    val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+    m.addInstruction(
+        0,
+        "invoke-static/range {p0 .. p1}, $INBOX_CHAT_CLASS->onMsysChatViewCreated(Ljava/lang/Object;Landroid/view/View;)V",
+    )
+    state.msysChatViewCreatedHooked = true
+    return true
+}
+
+/**
+ * Shared Wave 3 seam: hooks ThreadListItemSupplierImplementation's inbox item list once per run
+ * for HideChosenChats, HideJoinedCommunityChats, and PinMoreChats.
+ */
+internal fun ensureInboxThreadListFilterHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.inboxThreadListFilterHooked) return true
+    val supplierType = "Lcom/facebook/messaging/msys/threadlist/plugins/core/itemsupplier/ThreadListItemSupplierImplementation;"
+    val cls = classDefByOrNull(supplierType) ?: return false
+    val getItems = cls.methods.firstOrNull {
+        !AccessFlags.STATIC.isSet(it.accessFlags) &&
+            it.parameterTypes.isEmpty() &&
+            it.returnType == IMMUTABLE_LIST &&
+            it.implementation != null &&
+            "ThreadListItemSupplierImplementation.getInboxItems" in it.stringConstants()
+    } ?: return false
+
+    val m = mutableClassDefBy(cls).methods.first { it.hookId() == getItems.hookId() }
+    val code = m.implementation!!.instructions.toList()
+    // Prefer hooking immediately after ThreadListClientFilter returns the ImmutableList of ThreadSummary
+    val filterIdx = code.indexOfFirst { ins ->
+        ins.opcode == Opcode.INVOKE_INTERFACE &&
+            ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                ref.definingClass.endsWith("ThreadListClientFilter;") && ref.returnType == IMMUTABLE_LIST
+            } == true
+    }
+    if (filterIdx >= 0 && code.getOrNull(filterIdx + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT) {
+        val listReg = (code[filterIdx + 1] as OneRegisterInstruction).registerA
+        m.addInstructions(
+            filterIdx + 2,
+            """
+                invoke-static/range {v$listReg .. v$listReg}, $INBOX_CHAT_CLASS->filterInboxThreadSummaries(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object v$listReg
+                check-cast v$listReg, $IMMUTABLE_LIST
+            """.trimIndent(),
+        )
+        state.inboxThreadListFilterHooked = true
+        return true
+    }
+    // Fallback: wrap return-object of getInboxItems
+    val rets = code.indices.filter { code[it].opcode == Opcode.RETURN_OBJECT }
+    if (rets.isEmpty()) return false
+    for (retIdx in rets.sortedDescending()) {
+        val listReg = (code[retIdx] as OneRegisterInstruction).registerA
+        m.replaceInstruction(
+            retIdx,
+            "invoke-static/range {v$listReg .. v$listReg}, $INBOX_CHAT_CLASS->filterInboxThreadSummaries(Ljava/lang/Object;)Ljava/lang/Object;",
+        )
+        m.addInstructions(
+            retIdx + 1,
+            """
+                move-result-object v$listReg
+                check-cast v$listReg, $IMMUTABLE_LIST
+                return-object v$listReg
+            """.trimIndent(),
+        )
+    }
+    state.inboxThreadListFilterHooked = true
+    return true
+}
+
+/**
+ * Shared Wave 3 seam: hooks the chat-list long-press menu's ()ArrayList builder once per run.
+ */
+internal fun ensureChatLongPressMenuHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.chatLongPressMenuHooked) return true
+    var menuClassType: String? = null
+    classDefForEach { cls ->
+        if (menuClassType != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            val code = m.implementation?.instructions?.toList() ?: continue
+            for (i in code.indices) {
+                val str = ((code[i] as? ReferenceInstruction)?.reference as? StringReference)?.string
+                if (str != "MenuItems") continue
+                for (j in i + 1 until minOf(code.size, i + 10)) {
+                    if (code[j].opcode != Opcode.NEW_INSTANCE) continue
+                    val candType = ((code[j] as ReferenceInstruction).reference as? TypeReference)?.type ?: continue
+                    val candCls = classDefByOrNull(candType) ?: continue
+                    val listBuilders = candCls.methods.filter {
+                        !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                            it.parameterTypes.isEmpty() &&
+                            it.returnType == "Ljava/util/ArrayList;" &&
+                            it.implementation != null
+                    }
+                    val tapHandlers = candCls.methods.filter {
+                        !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                            it.parameterTypes.map { p -> p.toString() } == listOf("I") &&
+                            it.returnType == "V" &&
+                            it.implementation != null
+                    }
+                    if (listBuilders.size == 1 && tapHandlers.size == 1) {
+                        menuClassType = candType
+                        break
+                    }
+                }
+                if (menuClassType != null) break
+            }
+            if (menuClassType != null) break
+        }
+    }
+    val type = menuClassType ?: return false
+    val mutCls = mutableClassDefBy(type)
+    val builder = mutCls.methods.firstOrNull {
+        !AccessFlags.STATIC.isSet(it.accessFlags) &&
+            it.parameterTypes.isEmpty() &&
+            it.returnType == "Ljava/util/ArrayList;" &&
+            it.implementation != null
+    } ?: return false
+    val code = builder.implementation!!.instructions.toList()
+    val rets = code.indices.filter { code[it].opcode == Opcode.RETURN_OBJECT }
+    if (rets.isEmpty()) return false
+    for (retIdx in rets.sortedDescending()) {
+        val retReg = (code[retIdx] as OneRegisterInstruction).registerA
+        builder.replaceInstruction(
+            retIdx,
+            "invoke-static/range {v$retReg .. v$retReg}, $MEDIA_MENUS_CLASS->filterChatLongPressRows(Ljava/util/ArrayList;)V",
+        )
+        builder.addInstruction(retIdx + 1, "return-object v$retReg")
+    }
+    state.chatLongPressMenuHooked = true
+    return true
+}
+
+/**
+ * Shared Wave 3 seam: installs all 5 non-obfuscated WebRTC/OverlayConfig Java audio hooks once per run
+ * for RecordCallsPatch and LiveCaptionsOnCallsPatch.
+ */
+internal fun ensureCallAudioPipelineHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.callAudioPipelineHooked) return true
+    var hooked = 0
+
+    // 1) OverlayConfigManagerHolder.<init>(ArrayList)V -> appendJavaAudioOverlayLayer(ArrayList)V
+    val holderCls = mutableClassDefByOrNull("Lcom/facebook/rsys/overlayconfigmanager/OverlayConfigManagerHolder;")
+    val holderCtor = holderCls?.methods?.firstOrNull {
+        it.name == "<init>" &&
+            it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/util/ArrayList;") &&
+            it.implementation != null
+    }
+    if (holderCtor != null) {
+        val afterSuper = holderCtor.indexAfterSuperCall("<init>")
+        holderCtor.addInstruction(
+            afterSuper,
+            "invoke-static/range {p1 .. p1}, $SYSTEM_CALLS_CLASS->appendJavaAudioOverlayLayer(Ljava/util/ArrayList;)V",
+        )
+        hooked++
+    }
+
+    // 2) WebRtcAudioTrack.startPlayout()Z & stopPlayout()Z
+    val trackCls = mutableClassDefByOrNull("Lorg/webrtc/voiceengine/WebRtcAudioTrack;")
+    val startPlayout = trackCls?.methods?.firstOrNull {
+        it.name == "startPlayout" && it.parameterTypes.isEmpty() && it.returnType == "Z" && it.implementation != null
+    }
+    if (startPlayout != null) {
+        val code = startPlayout.implementation!!.instructions.toList()
+        val rets = code.indices.filter { code[it].opcode == Opcode.RETURN }
+        for (retIdx in rets.sortedDescending()) {
+            val retReg = (code[retIdx] as OneRegisterInstruction).registerA
+            startPlayout.addInstructionsWithLabels(
+                retIdx,
+                """
+                    if-eqz v$retReg, :zaxor_skip_playout_start
+                    invoke-static {}, $SYSTEM_CALLS_CLASS->onCallPlayoutStarted()V
+                """.trimIndent(),
+                ExternalLabel("zaxor_skip_playout_start", startPlayout.getInstruction(retIdx)),
+            )
+            hooked++
+        }
+    }
+    val stopPlayout = trackCls?.methods?.firstOrNull {
+        it.name == "stopPlayout" && it.parameterTypes.isEmpty() && it.returnType == "Z" && it.implementation != null
+    }
+    if (stopPlayout != null) {
+        stopPlayout.addInstruction(0, "invoke-static {}, $SYSTEM_CALLS_CLASS->onCallPlayoutStopped()V")
+        hooked++
+    }
+
+    // 3) Far-end PCM (WebRtcAudioTrack thread calling nativeGetPlayoutData + AudioTrack.write(ByteBuffer, I, I)I)
+    // 4) Near-end PCM (WebRtcAudioRecord thread calling AudioRecord.read(ByteBuffer, I)I + nativeDataIsRecorded)
+    var farTarget: Pair<String, String>? = null
+    var nearTarget: Pair<String, String>? = null
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        if (!cls.type.startsWith("Lorg/webrtc/voiceengine/")) return@classDefForEach
+        for (m in cls.methods) {
+            if (m.name != "run" || m.parameterTypes.isNotEmpty() || m.implementation == null) continue
+            val refs = m.implementation!!.instructions.mapNotNull {
+                ((it as? ReferenceInstruction)?.reference as? MethodReference)
+            }
+            if (farTarget == null &&
+                refs.any { it.name.contains("nativeGetPlayoutData") } &&
+                refs.any {
+                    it.definingClass == "Landroid/media/AudioTrack;" &&
+                        it.name == "write" &&
+                        it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/nio/ByteBuffer;", "I", "I")
+                }
+            ) {
+                farTarget = cls.type to m.hookId()
+            }
+            if (nearTarget == null &&
+                refs.any { it.name.contains("nativeDataIsRecorded") } &&
+                refs.any {
+                    it.definingClass == "Landroid/media/AudioRecord;" &&
+                        it.name == "read" &&
+                        it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/nio/ByteBuffer;", "I")
+                }
+            ) {
+                nearTarget = cls.type to m.hookId()
+            }
+        }
+    }
+
+    farTarget?.let { (clsType, methodId) ->
+        val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+        val code = m.implementation!!.instructions.toList()
+        val writeSites = code.indices.filter { idx ->
+            val ref = (code[idx] as? ReferenceInstruction)?.reference as? MethodReference
+            ref != null && ref.definingClass == "Landroid/media/AudioTrack;" &&
+                ref.name == "write" &&
+                ref.parameterTypes.map { p -> p.toString() } == listOf("Ljava/nio/ByteBuffer;", "I", "I")
+        }
+        for (idx in writeSites.sortedDescending()) {
+            val regs = code[idx].invokeRegisters()
+            if (regs.size >= 3) {
+                val bufReg = regs[1]
+                val sizeReg = regs[2]
+                if (bufReg < 16 && sizeReg < 16) {
+                    m.addInstruction(
+                        idx,
+                        "invoke-static {v$bufReg, v$sizeReg}, $SYSTEM_CALLS_CLASS->onFarEndPcm(Ljava/nio/ByteBuffer;I)V",
+                    )
+                    hooked++
+                } else if (sizeReg == bufReg + 1) {
+                    m.addInstruction(
+                        idx,
+                        "invoke-static/range {v$bufReg .. v$sizeReg}, $SYSTEM_CALLS_CLASS->onFarEndPcm(Ljava/nio/ByteBuffer;I)V",
+                    )
+                    hooked++
+                }
+            }
+        }
+    }
+
+    nearTarget?.let { (clsType, methodId) ->
+        val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+        val code = m.implementation!!.instructions.toList()
+        val readSites = code.indices.filter { idx ->
+            val ref = (code[idx] as? ReferenceInstruction)?.reference as? MethodReference
+            ref != null && ref.definingClass == "Landroid/media/AudioRecord;" &&
+                ref.name == "read" &&
+                ref.parameterTypes.map { p -> p.toString() } == listOf("Ljava/nio/ByteBuffer;", "I") &&
+                code.getOrNull(idx + 1)?.opcode == Opcode.MOVE_RESULT
+        }
+        for (idx in readSites.sortedDescending()) {
+            val regs = code[idx].invokeRegisters()
+            val bytesReg = (code[idx + 1] as OneRegisterInstruction).registerA
+            val bufReg = regs.getOrNull(1) ?: continue
+            if (bufReg < 16 && bytesReg < 16) {
+                m.addInstruction(
+                    idx + 2,
+                    "invoke-static {v$bufReg, v$bytesReg}, $SYSTEM_CALLS_CLASS->onNearEndPcm(Ljava/nio/ByteBuffer;I)V",
+                )
+                hooked++
+            } else if (bytesReg == bufReg + 1) {
+                m.addInstruction(
+                    idx + 2,
+                    "invoke-static/range {v$bufReg .. v$bytesReg}, $SYSTEM_CALLS_CLASS->onNearEndPcm(Ljava/nio/ByteBuffer;I)V",
+                )
+                hooked++
+            }
+        }
+    }
+
+    if (hooked >= 4) {
+        state.callAudioPipelineHooked = true
+        return true
+    }
+    return false
+}
+
+/**
+ * Shared Wave 3 seam: installs incoming-call ring/vibrate/foreground silencing hooks once per run
+ * for both QuietIncomingCallsPatch and QuietModePatch.
+ */
+internal fun ensureQuietCallHooksInstalled(): Boolean {
+    val state = messengerRunState()
+    if (state.quietCallHooksInstalled) return true
+    var hooked = 0
+
+    var ringTarget: Pair<String, String>? = null
+    classDefForEach { cls ->
+        if (ringTarget != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (m.name != "run" || m.parameterTypes.isNotEmpty() || m.implementation == null) continue
+            val strs = m.stringConstants()
+            if ("Maybe start ringing" in strs && "ringtone_disabled" in strs && "notifications_blocked" in strs) {
+                ringTarget = cls.type to m.hookId()
+                break
+            }
+        }
+    }
+    ringTarget?.let { (clsType, methodId) ->
+        val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+        val code = m.implementation!!.instructions.toList()
+        val alertSites = mutableListOf<Pair<Int, Int>>()
+        for (marker in listOf("Maybe start ringing", "Maybe start vibrate")) {
+            val logIdx = code.indexOfFirst { ins ->
+                ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string == marker
+            }
+            if (logIdx <= 0) continue
+            val branchIdx = (logIdx - 1 downTo maxOf(0, logIdx - 8)).firstOrNull { idx ->
+                code[idx].opcode == Opcode.IF_EQZ && code.branchTarget(idx) > logIdx
+            }
+            if (branchIdx != null) {
+                val flagReg = (code[branchIdx] as OneRegisterInstruction).registerA
+                alertSites.add(branchIdx to flagReg)
+            }
+        }
+        for ((branchIdx, flagReg) in alertSites.sortedByDescending { it.first }) {
+            m.addInstructions(
+                branchIdx,
+                """
+                    invoke-static/range {v$flagReg .. v$flagReg}, $PRIVACY_SAFETY_CLASS->filterAllowCallAlert(Z)Z
+                    move-result v$flagReg
+                """.trimIndent(),
+            )
+            hooked++
+        }
+    }
+
+    val rtcCls = classDefByOrNull("Lcom/facebook/rtc/notification/RtcNotificationForegroundService;")
+    val fgPoster = rtcCls?.methods?.firstOrNull { m ->
+        AccessFlags.STATIC.isSet(m.accessFlags) &&
+            m.returnType == "V" &&
+            m.parameterTypes.size >= 2 &&
+            m.parameterTypes[0].toString() == "Landroid/app/Notification;" &&
+            m.parameterTypes[1].toString() == "Landroid/content/Context;" &&
+            m.implementation?.instructions?.any { ins ->
+                ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.name == "startForeground"
+            } == true
+    }
+    if (fgPoster != null && fgPoster.localRegisterCount() >= 2) {
+        val m = mutableClassDefBy(rtcCls).methods.first { it.hookId() == fgPoster.hookId() }
+        val notifReg = m.parameterRegister(0)
+        val ctxReg = m.parameterRegister(1)
+        m.addInstructions(
+            0,
+            """
+                move-object/from16 v0, v$notifReg
+                move-object/from16 v1, v$ctxReg
+                invoke-static {v0, v1}, $PRIVACY_SAFETY_CLASS->quietCallNotification(Landroid/app/Notification;Landroid/content/Context;)Landroid/app/Notification;
+                move-result-object v0
+                move-object/from16 v$notifReg, v0
+            """.trimIndent(),
+        )
+        hooked++
+    }
+
+    if (hooked > 0) {
+        state.quietCallHooksInstalled = true
+        return true
+    }
+    return false
+}
+
+/**
+ * Shared Wave 3 seam: hooks both chat title-bar button builders (legacy plugin bar + newer factory)
+ * once per run for HideAddFriendPatch and MarkReadButtonPatch.
+ */
+internal fun ensureTitleBarButtonsHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.titleBarButtonsHooked) return true
+    var hooked = 0
+
+    // 1) Older bar: method loading QR scanner plugin key calling AbstractCollection.iterator()
+    var olderBar: Pair<String, String>? = null
+    val detailsBuilders = LinkedHashSet<String>()
+    val migScheme = "Lcom/facebook/mig/scheme/interfaces/MigColorScheme;"
+
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (m.implementation == null) continue
+            val strs = m.stringConstants()
+            if (olderBar == null &&
+                "messaging.payments.core.qrscannerbutton.ThreadViewTitleBarQRScannerButtonImplementation" in strs
+            ) {
+                olderBar = cls.type to m.hookId()
+            }
+            if ("settings_button" in strs &&
+                m.returnType.startsWith("L") &&
+                m.parameterTypes.lastOrNull()?.toString() == migScheme
+            ) {
+                detailsBuilders.add("${cls.type}->${m.hookId()}")
+            }
+        }
+    }
+
+    olderBar?.let { (clsType, methodId) ->
+        val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+        val code = m.implementation!!.instructions.toList()
+        val iterIdx = code.indexOfLast { ins ->
+            ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                ref.definingClass == "Ljava/util/AbstractCollection;" && ref.name == "iterator"
+            } == true
+        }
+        if (iterIdx >= 0) {
+            val listReg = code[iterIdx].invokeRegisters().firstOrNull()
+            if (listReg != null) {
+                m.addInstruction(
+                    iterIdx,
+                    "invoke-static/range {v$listReg .. v$listReg}, $PRIVACY_CONTACTS_CLASS->blankAddFriendSlots(Ljava/util/List;)V",
+                )
+                hooked++
+            }
+        }
+    }
+
+    // 2) Newer factory: caller of details builder returning List / ImmutableList / Collection / Iterable
+    if (detailsBuilders.isNotEmpty()) {
+        val factoryCallers = LinkedHashSet<Pair<String, String>>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                val impl = m.implementation ?: continue
+                if (cls.type to m.hookId() == olderBar) continue
+                if (m.returnType !in setOf(IMMUTABLE_LIST, "Ljava/util/List;", "Ljava/util/Collection;", "Ljava/lang/Iterable;")) continue
+                val callsDetails = impl.instructions.any { ins ->
+                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: return@any false
+                    "${ref.definingClass}->${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}" in detailsBuilders
+                }
+                if (callsDetails) factoryCallers.add(cls.type to m.hookId())
+            }
+        }
+        for ((clsType, methodId) in factoryCallers) {
+            val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+            val retType = m.returnType
+            val code = m.implementation!!.instructions.toList()
+            for (retIdx in code.indices.filter { code[it].opcode == Opcode.RETURN_OBJECT }.sortedDescending()) {
+                val reg = (code[retIdx] as OneRegisterInstruction).registerA
+                m.replaceInstruction(
+                    retIdx,
+                    "invoke-static/range {v$reg .. v$reg}, $PRIVACY_CONTACTS_CLASS->filterTitleBarButtons(Ljava/lang/Object;)Ljava/lang/Object;",
+                )
+                m.addInstructions(
+                    retIdx + 1,
+                    """
+                        move-result-object v$reg
+                        check-cast v$reg, $retType
+                        return-object v$reg
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+        }
+    }
+
+    if (hooked > 0) {
+        state.titleBarButtonsHooked = true
+        return true
+    }
+    return false
+}
+
+/**
+ * Shared Wave 3 seam: hooks Messenger's "ActivityLauncher" fragment starter once per run
+ * for OpenGalleryAppPatch and UsePhoneCameraAppPatch.
+ */
+internal fun ensureExternalMediaLauncherHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.externalMediaLauncherHooked) return true
+    val targets = LinkedHashSet<Pair<String, String>>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (AccessFlags.STATIC.isSet(m.accessFlags) || m.implementation == null) continue
+            val pts = m.parameterTypes.map { it.toString() }
+            if (pts.size == 2 && pts[0] == "Landroid/os/Bundle;" && m.returnType == "Z" &&
+                "ActivityLauncher" in m.stringConstants()
+            ) {
+                targets.add(cls.type to m.hookId())
+            }
+        }
+    }
+    var hooked = 0
+    for ((clsType, methodId) in targets) {
+        val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+        val bundleReg = m.parameterRegister(1)
+        val code = m.implementation!!.instructions.toList()
+        val launchSites = code.indices.filter { idx ->
+            val ref = (code[idx] as? ReferenceInstruction)?.reference as? MethodReference ?: return@filter false
+            val pts = ref.parameterTypes.map { it.toString() }
+            pts.size == 3 && pts[2] == "I" && (
+                (pts[0] == "Landroid/content/Intent;" && pts[1].endsWith("Fragment;")) ||
+                    (pts[0] == "Landroid/app/Activity;" && pts[1] == "Landroid/content/Intent;")
+                )
+        }
+        for (idx in launchSites.sortedDescending()) {
+            val ins = code[idx]
+            val ref = (ins as ReferenceInstruction).reference as MethodReference
+            val pts = ref.parameterTypes.map { it.toString() }
+            val regs = ins.invokeRegisters()
+            val isStatic = ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE
+            val offset = if (isStatic) 0 else 1
+            if (regs.size < offset + 3) continue
+            val intentIdx = if (pts[0] == "Landroid/content/Intent;") offset else offset + 1
+            val intentReg = regs[intentIdx]
+            val codeReg = regs[offset + 2]
+            if (intentReg < 16 && bundleReg < 16 && codeReg < 16) {
+                m.addInstructions(
+                    idx,
+                    """
+                        invoke-static {v$intentReg, v$bundleReg}, $MEDIA_MENUS_CLASS->maybeSwapExternalMediaIntent(Landroid/content/Intent;Landroid/os/Bundle;)Landroid/content/Intent;
+                        move-result-object v$intentReg
+                        invoke-static {v$intentReg, v$codeReg}, $MEDIA_MENUS_CLASS->maybeSwapMediaRequestCode(Landroid/content/Intent;I)I
+                        move-result v$codeReg
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+        }
+    }
+    if (hooked > 0) {
+        state.externalMediaLauncherHooked = true
+        return true
+    }
+    return false
+}
+
+/**
+ * Shared Wave 3 seam: installs unread-predicate, MarkThreadsParams interception, and unread-badge
+ * subtraction once per run for LocalReadStatePatch and MarkChatsReadLocallyPatch.
+ */
+internal fun ensureLocalReadAndBadgeHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.localReadAndBadgeHooked) return true
+    var hooked = 0
+
+    // 1) Unread predicate: static (ThreadSummary)Z called by UnreadCountSnippetImpl
+    var unreadPredRef: MethodReference? = null
+    classDefForEach { cls ->
+        if (unreadPredRef != null || !cls.type.endsWith("UnreadCountSnippetImpl;")) return@classDefForEach
+        for (m in cls.methods) {
+            if (THREAD_SUMMARY_TYPE !in m.parameterTypes.map { it.toString() } || m.implementation == null) continue
+            for (ins in m.implementation!!.instructions) {
+                if (ins.opcode != Opcode.INVOKE_STATIC) continue
+                val ref = (ins as ReferenceInstruction).reference as? MethodReference ?: continue
+                if (ref.returnType == "Z" && ref.parameterTypes.map { it.toString() } == listOf(THREAD_SUMMARY_TYPE)) {
+                    val defCls = classDefByOrNull(ref.definingClass)
+                    val targetM = defCls?.methods?.firstOrNull {
+                        it.name == ref.name && it.returnType == "Z" &&
+                            it.parameterTypes.map { p -> p.toString() } == listOf(THREAD_SUMMARY_TYPE)
+                    }
+                    val cmps = targetM?.implementation?.instructions?.count { it.opcode == Opcode.CMP_LONG } ?: 0
+                    if (cmps >= 2) {
+                        unreadPredRef = ref
+                        break
+                    }
+                }
+            }
+        }
+    }
+    unreadPredRef?.let { ref ->
+        val cls = classDefByOrNull(ref.definingClass)
+        val m = cls?.let { mutableClassDefBy(it) }?.methods?.firstOrNull {
+            it.name == ref.name && it.returnType == "Z" &&
+                it.parameterTypes.map { p -> p.toString() } == listOf(THREAD_SUMMARY_TYPE)
+        }
+        if (m != null) {
+            val sumReg = m.parameterRegister(0)
+            val code = m.implementation!!.instructions.toList()
+            for (retIdx in code.indices.filter { code[it].opcode == Opcode.RETURN }.sortedDescending()) {
+                val retReg = (code[retIdx] as OneRegisterInstruction).registerA
+                if (retReg < 16 && sumReg < 16 && retReg != sumReg) {
+                    m.replaceInstruction(
+                        retIdx,
+                        "invoke-static {v$retReg, v$sumReg}, $PRIVACY_SAFETY_CLASS->overrideThreadUnread(ZLjava/lang/Object;)Z",
+                    )
+                    m.addInstructions(
+                        retIdx + 1,
+                        """
+                            move-result v$retReg
+                            return v$retReg
+                        """.trimIndent(),
+                    )
+                    hooked++
+                }
+            }
+        }
+    }
+
+    // 2) MarkThreadsParams handler
+    var markHandler: Pair<String, String>? = null
+    classDefForEach { cls ->
+        if (markHandler != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (!AccessFlags.STATIC.isSet(m.accessFlags) || m.implementation == null) continue
+            if (!m.returnType.endsWith("OperationResult;")) continue
+            val code = m.implementation!!.instructions.toList()
+            val checksMarkParams = code.any { ins ->
+                ins.opcode == Opcode.CHECK_CAST &&
+                    ((ins as ReferenceInstruction).reference as? TypeReference)?.type
+                        ?.endsWith("MarkThreadsParams;") == true
+            }
+            if (!checksMarkParams) continue
+            val hasReadCall = code.any { ins ->
+                ins.opcode == Opcode.INVOKE_INTERFACE &&
+                    ((ins as ReferenceInstruction).reference as? MethodReference)?.let { ref ->
+                        ref.returnType == "V" && ref.parameterTypes.size == 3 &&
+                            ref.parameterTypes[0].toString() == THREAD_KEY_TYPE &&
+                            ref.parameterTypes[1].toString() == "Ljava/lang/Long;"
+                    } == true
+            }
+            if (hasReadCall) {
+                markHandler = cls.type to m.hookId()
+                break
+            }
+        }
+    }
+    markHandler?.let { (clsType, methodId) ->
+        val mutCls = mutableClassDefBy(clsType)
+        val m = mutCls.methods.first { it.hookId() == methodId }
+        val code = m.implementation!!.instructions.toList()
+        val readCallIdx = code.indexOfFirst { ins ->
+            ins.opcode == Opcode.INVOKE_INTERFACE &&
+                ((ins as ReferenceInstruction).reference as? MethodReference)?.let { ref ->
+                    ref.returnType == "V" && ref.parameterTypes.size == 3 &&
+                        ref.parameterTypes[0].toString() == THREAD_KEY_TYPE &&
+                        ref.parameterTypes[1].toString() == "Ljava/lang/Long;"
+                } == true
+        }
+        if (readCallIdx >= 0) {
+            val origRef = (code[readCallIdx] as ReferenceInstruction).reference as MethodReference
+            val unreadCallIdx = code.indexOfFirst { ins ->
+                ins.opcode == Opcode.INVOKE_INTERFACE &&
+                    ((ins as ReferenceInstruction).reference as? MethodReference)?.let { ref ->
+                        ref.definingClass == origRef.definingClass &&
+                            ref.returnType == "V" && ref.parameterTypes.size == 2 &&
+                            ref.parameterTypes[0].toString() == THREAD_KEY_TYPE
+                    } == true
+            }
+            val replacements = mutableListOf<Pair<Int, String>>()
+
+            val regs = code[readCallIdx].invokeRegisters()
+            if (regs.size == 4 && regs.all { it < 16 }) {
+                val helperName = "zaxorInterceptMarkRead"
+                val paramTypes = listOf(
+                    origRef.definingClass,
+                    origRef.parameterTypes[0].toString(),
+                    origRef.parameterTypes[1].toString(),
+                    origRef.parameterTypes[2].toString(),
+                )
+                if (mutCls.methods.none { it.name == helperName }) {
+                    val impl = MutableMethodImplementation(8)
+                    val helper = ImmutableMethod(
+                        clsType,
+                        helperName,
+                        paramTypes.map { ImmutableMethodParameter(it, null, null) },
+                        "V",
+                        AccessFlags.PRIVATE.value or AccessFlags.STATIC.value,
+                        null,
+                        null,
+                        impl,
+                    ).toMutable()
+                    helper.addInstructions(
+                        0,
+                        """
+                            const-wide/16 v0, 0x0
+                            if-eqz p2, :no_ts
+                            invoke-virtual {p2}, Ljava/lang/Long;->longValue()J
+                            move-result-wide v0
+                            :no_ts
+                            const/4 v2, 0x1
+                            invoke-static {p1, v0, v1, v2}, $PRIVACY_SAFETY_CLASS->interceptMarkThreads(Ljava/lang/Object;JZ)Z
+                            move-result v3
+                            if-eqz v3, :forward_mark
+                            return-void
+                            :forward_mark
+                            invoke-interface {p0, p1, p2, p3}, $origRef
+                            return-void
+                        """.trimIndent(),
+                    )
+                    mutCls.methods.add(helper)
+                }
+                replacements.add(
+                    readCallIdx to
+                        "invoke-static {v${regs[0]}, v${regs[1]}, v${regs[2]}, v${regs[3]}}, $clsType->$helperName(${paramTypes.joinToString("")})V",
+                )
+            }
+
+            if (unreadCallIdx >= 0) {
+                val unreadRef = (code[unreadCallIdx] as ReferenceInstruction).reference as MethodReference
+                val uRegs = code[unreadCallIdx].invokeRegisters()
+                if (uRegs.size == 3 && uRegs.all { it < 16 }) {
+                    val unreadHelper = "zaxorInterceptMarkUnread"
+                    val uParams = listOf(
+                        unreadRef.definingClass,
+                        unreadRef.parameterTypes[0].toString(),
+                        unreadRef.parameterTypes[1].toString(),
+                    )
+                    if (mutCls.methods.none { it.name == unreadHelper }) {
+                        val uImpl = MutableMethodImplementation(4)
+                        val helper = ImmutableMethod(
+                            clsType,
+                            unreadHelper,
+                            uParams.map { ImmutableMethodParameter(it, null, null) },
+                            "V",
+                            AccessFlags.PRIVATE.value or AccessFlags.STATIC.value,
+                            null,
+                            null,
+                            uImpl,
+                        ).toMutable()
+                        helper.addInstructions(
+                            0,
+                            """
+                                invoke-static/range {p1 .. p1}, $PRIVACY_SAFETY_CLASS->clearThreadLocallyRead(Ljava/lang/Object;)V
+                                invoke-interface {p0, p1, p2}, $unreadRef
+                                return-void
+                            """.trimIndent(),
+                        )
+                        mutCls.methods.add(helper)
+                    }
+                    replacements.add(
+                        unreadCallIdx to
+                            "invoke-static {v${uRegs[0]}, v${uRegs[1]}, v${uRegs[2]}}, $clsType->$unreadHelper(${uParams.joinToString("")})V",
+                    )
+                }
+            }
+
+            for ((idx, smali) in replacements.sortedByDescending { it.first }) {
+                m.replaceInstruction(idx, smali)
+                hooked++
+            }
+        }
+    }
+
+    // 3) UnreadInboxItemsCalculator.updateBadgeUnreadCount
+    var badgeTarget: Pair<String, String>? = null
+    classDefForEach { cls ->
+        if (badgeTarget != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (AccessFlags.STATIC.isSet(m.accessFlags) || m.implementation == null) continue
+            if (m.parameterTypes.map { it.toString() } ==
+                listOf("Ljava/lang/String;", "Ljava/lang/String;", "I", "I", "I", "I", "I") &&
+                "UnreadInboxItemsCalculator.updateBadgeUnreadCount" in m.stringConstants()
+            ) {
+                badgeTarget = cls.type to m.hookId()
+                break
+            }
+        }
+    }
+    var badgeHooked = false
+    badgeTarget?.let { (clsType, methodId) ->
+        val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+        val totalReg = m.parameterRegister(4)
+        m.addInstructions(
+            0,
+            """
+                invoke-static/range {v$totalReg .. v$totalReg}, $PRIVACY_SAFETY_CLASS->adjustUnreadBadgeCount(I)I
+                move-result v$totalReg
+            """.trimIndent(),
+        )
+        badgeHooked = true
+        hooked++
+    }
+
+    if (hooked > 0 && badgeHooked) {
+        state.localReadAndBadgeHooked = true
+        return true
+    }
+    return false
+}
+
+/**
+ * Shared Wave 3 seam: hooks InboxThreadPreviewDialogFragment.onCreateView once per run
+ * for BiggerChatPreviewPatch and KeepTapsInChatPreviewPatch.
+ */
+internal fun ensurePreviewDialogHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.previewDialogHooked) return true
+    val previewDialog = "Lcom/facebook/messaging/threadlist/threaditemmenu/preview/InboxThreadPreviewDialogFragment;"
+    val dlgCls = classDefByOrNull(previewDialog) ?: return false
+    val onCreateView = dlgCls.methods.firstOrNull {
+        it.name == "onCreateView" && it.implementation != null
+    } ?: return false
+    val m = mutableClassDefBy(dlgCls).methods.first { it.hookId() == onCreateView.hookId() }
+    val code = m.implementation!!.instructions.toList()
+    val edits = mutableListOf<Pair<Int, String>>()
+
+    val tagIdx = code.indexOfFirst { ins ->
+        ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string ==
+            "InboxThreadPreviewDialogFragment.preview_tap"
+    }
+    if (tagIdx >= 0) {
+        val setTagIdx = (tagIdx + 1 until minOf(code.size, tagIdx + 6)).firstOrNull { j ->
+            ((code[j] as? ReferenceInstruction)?.reference as? MethodReference)?.name == "setTag"
+        }
+        if (setTagIdx != null) {
+            val viewReg = code[setTagIdx].invokeRegisters().firstOrNull()
+            if (viewReg != null) {
+                edits.add(
+                    (setTagIdx + 1) to
+                        "invoke-static/range {v$viewReg .. v$viewReg}, $APPEARANCE_NAV_CLASS->attachPreviewScrollForwarder(Landroid/view/View;)V",
+                )
+            }
+        }
+    }
+
+    val minIdx = code.indexOfFirst { ins ->
+        ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.toString() ==
+            "Ljava/lang/Math;->min(II)I"
+    }
+    if (minIdx >= 3) {
+        val minRegs = code[minIdx].invokeRegisters()
+        val hReg = minRegs.getOrNull(0)
+        val leastReg = minRegs.getOrNull(1)
+        val iputs = (maxOf(0, minIdx - 6) until minIdx).filter { code[it].opcode == Opcode.IPUT }
+        val mostReg = iputs.firstOrNull()?.let { (code[it] as TwoRegisterInstruction).registerA }
+        val insertBefore = iputs.firstOrNull() ?: minIdx
+        if (hReg != null && leastReg != null && mostReg != null && hReg < 16 && leastReg < 16 && mostReg < 16) {
+            edits.add(
+                insertBefore to """
+                    invoke-static {v$hReg, v$mostReg}, $APPEARANCE_NAV_CLASS->previewHeight(II)I
+                    move-result v$hReg
+                    invoke-static {v$leastReg, v$hReg}, $APPEARANCE_NAV_CLASS->previewLeast(II)I
+                    move-result v$leastReg
+                """.trimIndent(),
+            )
+        }
+    }
+
+    if (edits.isEmpty()) return false
+    for ((at, smali) in edits.sortedByDescending { it.first }) {
+        if ('\n' in smali) m.addInstructions(at, smali) else m.addInstruction(at, smali)
+    }
+    state.previewDialogHooked = true
+    return true
 }

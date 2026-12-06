@@ -1,5 +1,6 @@
 package app.zaxor.extension.messenger;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
@@ -7,6 +8,7 @@ import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.content.res.Configuration;
+import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -21,6 +23,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -51,6 +54,8 @@ public final class MessengerRuntime {
 
     /** Populated at patch time by RemoveMetaAiPatch with the APK's dynamically extracted 7-digit Meta AI config prefix. */
     private static volatile String metaAiFlagPrefix = "REPLACED_BY_PATCH";
+    /** Precomputed numeric [min, max] bounds for zero-allocation hot-path prefix matching. */
+    private static volatile long[] metaAiPrefixBounds;
 
     private static volatile boolean lifecycleRegistered;
     private static volatile WeakReference<Activity> currentActivity = new WeakReference<>(null);
@@ -156,6 +161,10 @@ public final class MessengerRuntime {
             public void onActivityResumed(Activity activity) {
                 currentActivity = new WeakReference<>(activity);
                 applyActivityPolicies(activity);
+                MessengerSystemAndCallsHelpers.onActivityResumedForCalls(activity);
+                MessengerMediaAndMenusHelpers.attachInstantGalleryPillOnActivity(activity);
+                MessengerAppearanceWave3Helpers.applySmallerStoriesRowOnActivity(activity);
+                MessengerAppearanceWave3Helpers.applyInvisibleButtonsOnActivity(activity);
                 String name = activity.getClass().getName();
                 if (name.contains("MessengerMePreferenceActivity")) {
                     attachSettingsBanner(activity);
@@ -169,6 +178,7 @@ public final class MessengerRuntime {
             @Override public void onActivityStopped(Activity activity) {}
             @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) {}
             @Override public void onActivityDestroyed(Activity activity) {
+                MessengerMediaAndMenusHelpers.dismissVideoDialogsForActivity(activity);
                 MessengerSettingsDialog.dismissForActivity(activity);
             }
         });
@@ -211,7 +221,12 @@ public final class MessengerRuntime {
 
     public static void applyActivityPolicies(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        if (activity instanceof MessengerSettingsActivity) return;
+        if (activity instanceof MessengerSettingsActivity
+                || activity instanceof MessengerCameraActivity
+                || activity instanceof MessengerGalleryActivity
+                || activity instanceof MessengerLocalSearchActivity) {
+            return;
+        }
         Window window = activity.getWindow();
         if (window == null) return;
         try {
@@ -231,11 +246,13 @@ public final class MessengerRuntime {
                 window.clearFlags(FLAG_SECURE);
             }
 
-            // AMOLED pure black dark theme (zero hot-path getColor hooks, live restore when toggled OFF)
+            // AMOLED pure black dark theme (skip translucent/floating windows so sheets/dialogs stay intact)
             View decor = window.getDecorView();
             boolean isDark = (activity.getResources().getConfiguration().uiMode
                     & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-            if (MessengerSettings.isActive(MessengerPatchFeature.AMOLED_DARK_THEME) && isDark) {
+            if (MessengerSettings.isActive(MessengerPatchFeature.AMOLED_DARK_THEME)
+                    && isDark
+                    && !isTranslucentOrFloating(activity)) {
                 if (!SAVED_AMOLED_STATE.containsKey(activity)) {
                     SAVED_AMOLED_STATE.put(activity, new SavedAmoledState(
                             decor != null ? decor.getBackground() : null,
@@ -265,6 +282,23 @@ public final class MessengerRuntime {
             MessengerAppearanceNavHelpers.applyRefreshRate(activity);
         } catch (Throwable t) {
             MessengerLogger.w("applyActivityPolicies error: " + t.getMessage());
+        }
+    }
+
+    private static boolean isTranslucentOrFloating(Activity activity) {
+        TypedArray ta = null;
+        try {
+            ta = activity.obtainStyledAttributes(new int[]{
+                    android.R.attr.windowIsTranslucent,
+                    android.R.attr.windowIsFloating
+            });
+            return ta.getBoolean(0, false) || ta.getBoolean(1, false);
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            if (ta != null) {
+                try { ta.recycle(); } catch (Throwable ignored) {}
+            }
         }
     }
 
@@ -330,13 +364,25 @@ public final class MessengerRuntime {
 
                 bar.setOnClickListener(v -> MessengerSettingsDialog.show(activity));
 
+                final int baseEnd = (int) (16 * d);
+                final int baseBot = (int) (24 * d);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         Gravity.BOTTOM | Gravity.END
                 );
-                lp.setMargins((int) (16 * d), (int) (16 * d), (int) (16 * d), (int) (24 * d));
+                lp.setMargins(baseEnd, baseEnd, baseEnd, baseBot);
+                bar.setOnApplyWindowInsetsListener((v, insets) -> {
+                    int botInset = getSystemBarBottomInset(insets);
+                    ViewGroup.LayoutParams curLp = v.getLayoutParams();
+                    if (curLp instanceof FrameLayout.LayoutParams) {
+                        ((FrameLayout.LayoutParams) curLp).bottomMargin = baseBot + botInset;
+                        v.setLayoutParams(curLp);
+                    }
+                    return insets;
+                });
                 root.addView(bar, lp);
+                bar.requestApplyInsets();
             } catch (Throwable t) {
                 MessengerLogger.w("attachSettingsBanner error: " + t.getMessage());
             }
@@ -379,13 +425,26 @@ public final class MessengerRuntime {
                 pill.setElevation(8 * d);
                 pill.setOnClickListener(v -> MessengerSettingsDialog.show(activity));
 
+                final int baseTop = (int) (10 * d);
+                final int fallbackTop = (int) (46 * d);
+                final int baseEnd = (int) (12 * d);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         Gravity.TOP | Gravity.END
                 );
-                lp.setMargins(0, (int) (46 * d), (int) (12 * d), 0);
+                lp.setMargins(0, fallbackTop, baseEnd, 0);
+                pill.setOnApplyWindowInsetsListener((v, insets) -> {
+                    int topInset = getSystemBarTopInset(insets);
+                    ViewGroup.LayoutParams curLp = v.getLayoutParams();
+                    if (curLp instanceof FrameLayout.LayoutParams) {
+                        ((FrameLayout.LayoutParams) curLp).topMargin = Math.max(fallbackTop, baseTop + topInset);
+                        v.setLayoutParams(curLp);
+                    }
+                    return insets;
+                });
                 root.addView(pill, lp);
+                pill.requestApplyInsets();
             } catch (Throwable t) {
                 MessengerLogger.w("attachQuickPill error: " + t.getMessage());
             }
@@ -407,6 +466,7 @@ public final class MessengerRuntime {
     // ── Privacy & Ghost Bridges ─────────────────────────────────────────────
 
     public static boolean shouldHideReadReceipts() {
+        if (MessengerPrivacyAndContactsHelpers.isReplayingManualSeen()) return false;
         return MessengerSettings.isActive(MessengerPatchFeature.HIDE_READ_RECEIPTS);
     }
 
@@ -473,6 +533,11 @@ public final class MessengerRuntime {
                 && !MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT);
     }
 
+    public static boolean shouldBlockScreenshotDetection() {
+        return MessengerSettings.isActive(MessengerPatchFeature.BLOCK_SCREENSHOT_DETECTION)
+                || shouldAllowScreenshots();
+    }
+
     public static int filterWindowFlags(int flags) {
         if (shouldAllowScreenshots()) {
             return flags & ~FLAG_SECURE;
@@ -502,7 +567,7 @@ public final class MessengerRuntime {
             Object callback
     ) {
         if (activity == null || executor == null || callback == null) return;
-        if (shouldAllowScreenshots()) return;
+        if (shouldBlockScreenshotDetection()) return;
         if (Build.VERSION.SDK_INT >= 34) {
             try {
                 Method m = Activity.class.getMethod(
@@ -524,7 +589,7 @@ public final class MessengerRuntime {
             Object listener
     ) {
         if (wm == null || executor == null || listener == null) return 0;
-        if (shouldAllowScreenshots()) return 0;
+        if (shouldBlockScreenshotDetection()) return 0;
         if (Build.VERSION.SDK_INT >= 35) {
             try {
                 Method m = WindowManager.class.getMethod(
@@ -657,11 +722,54 @@ public final class MessengerRuntime {
     public static void setMetaAiFlagPrefix(String prefix) {
         if (prefix != null && !prefix.isEmpty() && !"REPLACED_BY_PATCH".equals(prefix)) {
             metaAiFlagPrefix = prefix;
+            metaAiPrefixBounds = buildNumericPrefixBounds(prefix);
+        }
+    }
+
+    private static long[] buildNumericPrefixBounds(String prefix) {
+        if (prefix == null || prefix.isEmpty() || prefix.length() > 18) return null;
+        for (int i = 0; i < prefix.length(); i++) {
+            char c = prefix.charAt(i);
+            if (c < '0' || c > '9') return null;
+        }
+        try {
+            long base = Long.parseLong(prefix);
+            if (base <= 0L) return null;
+            List<Long> pairs = new ArrayList<>();
+            long mul = 1L;
+            for (int extra = 0; prefix.length() + extra <= 19; extra++) {
+                if (extra > 0) {
+                    if (mul > Long.MAX_VALUE / 10L) break;
+                    mul *= 10L;
+                }
+                if (base > Long.MAX_VALUE / mul) break;
+                long lo = base * mul;
+                long hi = (base + 1L) > Long.MAX_VALUE / mul
+                        ? Long.MAX_VALUE
+                        : (base + 1L) * mul - 1L;
+                pairs.add(lo);
+                pairs.add(hi);
+            }
+            long[] out = new long[pairs.size()];
+            for (int i = 0; i < pairs.size(); i++) out[i] = pairs.get(i);
+            return out;
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
     public static boolean overrideMetaAiFlag(long id, boolean stockValue) {
         if (!MessengerSettings.isActive(MessengerPatchFeature.REMOVE_META_AI)) {
+            return stockValue;
+        }
+        long[] bounds = metaAiPrefixBounds;
+        if (bounds != null) {
+            if (id <= 0L) return stockValue;
+            for (int i = 0; i < bounds.length; i += 2) {
+                if (id >= bounds[i] && id <= bounds[i + 1]) {
+                    return false;
+                }
+            }
             return stockValue;
         }
         String prefix = metaAiFlagPrefix;
@@ -729,37 +837,79 @@ public final class MessengerRuntime {
         return MessengerSettings.isActive(MessengerPatchFeature.BLOCK_ANALYTICS);
     }
 
+    public static void releaseUploadStarter(Intent intent) {
+        if (intent == null) return;
+        try {
+            android.os.Parcelable p = intent.getParcelableExtra("_messenger");
+            if (p instanceof android.os.Messenger) {
+                ((android.os.Messenger) p).send(android.os.Message.obtain());
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public static boolean shouldBlockAttributionUploads() {
+        return MessengerSettings.isActive(MessengerPatchFeature.STOP_ATTRIBUTION_UPLOADS);
+    }
+
     public static boolean shouldBlockAdEvents() {
-        return MessengerSettings.isActive(MessengerPatchFeature.BLOCK_AD_DWELL_TRACKING);
+        return MessengerSettings.isActive(MessengerPatchFeature.STOP_AD_EVENTS);
     }
 
     public static boolean dwellLogged(boolean stockEnabled) {
-        if (MessengerSettings.isActive(MessengerPatchFeature.BLOCK_AD_DWELL_TRACKING)) {
+        if (MessengerSettings.isActive(MessengerPatchFeature.STOP_DWELL_TRACKING)) {
             return false;
         }
         return stockEnabled;
     }
 
     public static boolean shouldDropMqttTopic(String topic) {
-        if (topic == null || !MessengerSettings.isActive(MessengerPatchFeature.BLOCK_MQTT_PHONEID)) {
+        if (topic == null || !MessengerSettings.isActive(MessengerPatchFeature.STOP_MQTT_TELEMETRY)) {
             return false;
         }
         String lower = topic.toLowerCase(Locale.US);
         return "/mqtt_health_stats".equals(lower)
                 || "/t_rtc_log".equals(lower)
                 || "/t_rtc_multi_log".equals(lower)
+                || "/fbns_exp_logging".equals(lower)
                 || lower.startsWith("/analytics")
                 || lower.contains("telemetry");
     }
 
     public static boolean mqttHealthKeepalive(boolean stockUseHealth) {
-        if (MessengerSettings.isActive(MessengerPatchFeature.BLOCK_MQTT_PHONEID)) {
+        if (MessengerSettings.isActive(MessengerPatchFeature.STOP_MQTT_TELEMETRY)) {
             return false;
         }
         return stockUseHealth;
     }
 
     public static boolean shouldBlockPhoneIdSync() {
-        return MessengerSettings.isActive(MessengerPatchFeature.BLOCK_MQTT_PHONEID);
+        return MessengerSettings.isActive(MessengerPatchFeature.STOP_PHONEID_SYNC);
+    }
+
+    private static int getSystemBarTopInset(WindowInsets insets) {
+        if (insets == null) return 0;
+        if (Build.VERSION.SDK_INT >= 30) {
+            return Api30InsetsHelper.getTop(insets);
+        }
+        return insets.getSystemWindowInsetTop();
+    }
+
+    private static int getSystemBarBottomInset(WindowInsets insets) {
+        if (insets == null) return 0;
+        if (Build.VERSION.SDK_INT >= 30) {
+            return Api30InsetsHelper.getBottom(insets);
+        }
+        return insets.getSystemWindowInsetBottom();
+    }
+
+    @TargetApi(30)
+    private static final class Api30InsetsHelper {
+        static int getTop(WindowInsets insets) {
+            return insets.getInsets(WindowInsets.Type.systemBars()).top;
+        }
+
+        static int getBottom(WindowInsets insets) {
+            return insets.getInsets(WindowInsets.Type.systemBars()).bottom;
+        }
     }
 }

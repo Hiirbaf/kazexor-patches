@@ -194,7 +194,7 @@ public final class MessengerQuicksnapHelpers {
      */
     public static boolean shouldBlockEphemeralAction(String actionType) {
         if ("SCREENSHOT".equalsIgnoreCase(actionType)) {
-            return MessengerRuntime.shouldAllowScreenshots() || shouldKeepQuicksnapAndViewOnce();
+            return MessengerRuntime.shouldBlockScreenshotDetection() || shouldKeepQuicksnapAndViewOnce();
         }
         return shouldKeepQuicksnapAndViewOnce();
     }
