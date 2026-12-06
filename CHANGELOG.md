@@ -1,3 +1,9 @@
+## [1.10.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.9.0...v1.10.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add 8 Batch 4 anti-annoyance, search, and power-user patches ([7f74648](https://github.com/k4z3x0r/kazexor-patches/commit/7f74648a9141d5c36a2d3576b5c3ace2d0e425ac))
+
 ## [1.9.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.8.0...v1.9.0) (2026-12-06)
 
 ### ✨ New Features
