@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T11:19:03",
-  "description": "## [1.13.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.12.0...v1.13.0) (2026-12-06)\n\n### ✨ New Features\n\n* **zalo:** add 7 Batch 5 customization, HD voice, and power-user patches ([11aa4e6](https://github.com/k4z3x0r/kazexor-patches/commit/11aa4e6583898f2b94106c85cf9625b1ee0495d1))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.13.0/patches-1.13.0.mpp",
+  "created_at": "2026-12-06T11:45:03",
+  "description": "## [1.14.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.13.0...v1.14.0) (2026-12-06)\n\n### ✨ New Features\n\n* **messenger:** add 48 non-root Messenger X0R patches, bilingual control hub, AMOLED & Liquid Glass UI, privacy & telemetry hardening ([b201b54](https://github.com/k4z3x0r/kazexor-patches/commit/b201b54a44f01f29b6f8a7ca88e0ff08a37dee64))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.14.0/patches-1.14.0.mpp",
   "signature_download_url": "",
-  "version": "1.13.0"
+  "version": "1.14.0"
 }
