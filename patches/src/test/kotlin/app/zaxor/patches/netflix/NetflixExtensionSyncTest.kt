@@ -1,0 +1,179 @@
+// patches/src/test/kotlin/app/zaxor/patches/netflix/NetflixExtensionSyncTest.kt
+// Kotlin / kotlin.test + JUnit 5 (JVM 11) / Contract sync tests for Netflix patch suite
+
+package app.zaxor.patches.netflix
+
+import app.zaxor.patches.netflix.ads.hideGamesRowsPatch
+import app.zaxor.patches.netflix.ads.hidePauseAdsPatch
+import app.zaxor.patches.netflix.ads.removeNavTabsPatch
+import app.zaxor.patches.netflix.ads.skipAdsPatch
+import app.zaxor.patches.netflix.appearance.amoledDarkThemePatch
+import app.zaxor.patches.netflix.appearance.customAppNamePatch
+import app.zaxor.patches.netflix.appearance.enableSplitScreenPatch
+import app.zaxor.patches.netflix.appearance.hiddenCategoriesPatch
+import app.zaxor.patches.netflix.playback.autoSkipPatch
+import app.zaxor.patches.netflix.playback.backgroundPlaybackPatch
+import app.zaxor.patches.netflix.playback.customHoldSpeedPatch
+import app.zaxor.patches.netflix.playback.customSeekStepPatch
+import app.zaxor.patches.netflix.playback.disableAutoplayPatch
+import app.zaxor.patches.netflix.playback.disablePauseTimeoutPatch
+import app.zaxor.patches.netflix.playback.enablePictureInPicturePatch
+import app.zaxor.patches.netflix.playback.keepBrightnessPatch
+import app.zaxor.patches.netflix.playback.keepScreenAwakePatch
+import app.zaxor.patches.netflix.playback.respectRotationLockPatch
+import app.zaxor.patches.netflix.playback.skipStillWatchingPatch
+import app.zaxor.patches.netflix.privacy.blockTelemetryPatch
+import app.zaxor.patches.netflix.privacy.bypassForcedUpdatePatch
+import app.zaxor.patches.netflix.privacy.bypassSslPinningPatch
+import app.zaxor.patches.netflix.privacy.hideDeviceIdentifiersPatch
+import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
+import app.zaxor.patches.netflix.setup.bypassTamperProtectionPatch
+import app.zaxor.patches.netflix.shared.NetflixConstants
+import app.zaxor.patches.netflix.shared.NetflixFeatureId
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class NetflixExtensionSyncTest {
+
+    private val allPatches = listOf(
+        bypassTamperProtectionPatch,
+        netflixSettingsMenuPatch,
+        autoSkipPatch,
+        skipStillWatchingPatch,
+        disablePauseTimeoutPatch,
+        backgroundPlaybackPatch,
+        enablePictureInPicturePatch,
+        disableAutoplayPatch,
+        respectRotationLockPatch,
+        keepBrightnessPatch,
+        customHoldSpeedPatch,
+        customSeekStepPatch,
+        keepScreenAwakePatch,
+        skipAdsPatch,
+        hidePauseAdsPatch,
+        removeNavTabsPatch,
+        hideGamesRowsPatch,
+        hiddenCategoriesPatch,
+        amoledDarkThemePatch,
+        enableSplitScreenPatch,
+        customAppNamePatch,
+        blockTelemetryPatch,
+        hideDeviceIdentifiersPatch,
+        bypassForcedUpdatePatch,
+        bypassSslPinningPatch,
+    )
+
+    private fun resolveRepoRoot(): File {
+        var dir = File(System.getProperty("user.dir")).canonicalFile
+        repeat(5) {
+            if (File(dir, "extensions/netflix").exists()) return dir
+            dir = dir.parentFile ?: return dir
+        }
+        return File(System.getProperty("user.dir")).canonicalFile
+    }
+
+    @Test
+    fun `all 25 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(25, allPatches.size)
+        val names = allPatches.mapNotNull { it.name }
+        assertEquals(allPatches.size, names.size)
+        assertEquals(allPatches.size, names.toSet().size)
+        allPatches.forEach { p ->
+            assertTrue(!p.description.isNullOrBlank(), "Missing description for ${p.name}")
+            val compat = p.compatibility?.singleOrNull()
+            assertEquals(NetflixConstants.PACKAGE_NAME, compat?.packageName, "${p.name} missing compatibility for Netflix")
+        }
+    }
+
+    @Test
+    fun `NetflixFeatureId constants match Java NetflixPatchFeature enum 1-to-1`() {
+        val kotlinIds = setOf(
+            NetflixFeatureId.BYPASS_TAMPER,
+            NetflixFeatureId.AUTO_SKIP,
+            NetflixFeatureId.SKIP_STILL_WATCHING,
+            NetflixFeatureId.DISABLE_PAUSE_TIMEOUT,
+            NetflixFeatureId.BACKGROUND_PLAYBACK,
+            NetflixFeatureId.ENABLE_PIP,
+            NetflixFeatureId.DISABLE_AUTOPLAY,
+            NetflixFeatureId.RESPECT_ROTATION_LOCK,
+            NetflixFeatureId.KEEP_BRIGHTNESS,
+            NetflixFeatureId.CUSTOM_HOLD_SPEED,
+            NetflixFeatureId.CUSTOM_SEEK_STEP,
+            NetflixFeatureId.KEEP_SCREEN_AWAKE,
+            NetflixFeatureId.SKIP_ADS,
+            NetflixFeatureId.HIDE_PAUSE_ADS,
+            NetflixFeatureId.REMOVE_NAV_TABS,
+            NetflixFeatureId.HIDE_GAMES_ROWS,
+            NetflixFeatureId.HIDDEN_CATEGORIES,
+            NetflixFeatureId.AMOLED_DARK_THEME,
+            NetflixFeatureId.ENABLE_SPLIT_SCREEN,
+            NetflixFeatureId.CUSTOM_APP_NAME,
+            NetflixFeatureId.BLOCK_TELEMETRY,
+            NetflixFeatureId.HIDE_DEVICE_IDS,
+            NetflixFeatureId.BYPASS_FORCED_UPDATE,
+            NetflixFeatureId.BYPASS_SSL_PINNING,
+        )
+        assertEquals(24, kotlinIds.size)
+
+        val root = resolveRepoRoot()
+        val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
+        assertTrue(featureFile.isFile, "Missing ${featureFile.absolutePath}")
+        val src = featureFile.readText()
+        val javaIds = Regex("""\b[A-Z0-9_]+\(\s*"([a-z0-9_]+)",""").findAll(src).map { it.groupValues[1] }.toSet()
+        assertEquals(kotlinIds, javaIds, "Mismatch between NetflixFeatureId and NetflixPatchFeature.java")
+    }
+
+    @Test
+    fun `required Netflix extension classes and bundled resources exist`() {
+        val root = resolveRepoRoot()
+        val javaDir = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix")
+        val requiredJava = listOf(
+            "NetflixI18n.java",
+            "NetflixLogger.java",
+            "NetflixPatchFeature.java",
+            "NetflixSettings.java",
+            "NetflixAutoSkipper.java",
+            "NetflixRotationLock.java",
+            "NetflixRuntime.java",
+            "NetflixSettingsDialog.java",
+            "NetflixSettingsActivity.java",
+            "HiddenCategoriesActivity.java",
+            "SurpriseMeActivity.java",
+        )
+        requiredJava.forEach { file ->
+            assertTrue(File(javaDir, file).isFile, "Missing $file")
+        }
+
+        val runtimeText = File(javaDir, "NetflixRuntime.java").readText()
+        listOf(
+            "onAttachBaseContext",
+            "onApplicationCreate",
+            "markApplied",
+            "applyPatchDefault",
+            "filterAdBreaks",
+            "shouldHidePauseAds",
+            "isNavTabVisible",
+            "filterHomeRows",
+            "setViewBackgroundColor",
+            "applyActivityAmoled",
+            "shouldBlockTelemetry",
+            "shouldBypassForcedUpdate",
+            "filterAndroidId",
+            "shouldSpoofWifi",
+            "shouldHideVpn",
+        ).forEach { methodName ->
+            assertTrue(runtimeText.contains(methodName), "NetflixRuntime missing $methodName")
+        }
+
+        assertNotNullResource("/netflix/hidden_genres.tsv")
+        assertNotNullResource("/netflix/native/arm64-v8a/libnfkill.so")
+    }
+
+    private fun assertNotNullResource(path: String) {
+        val stream = NetflixExtensionSyncTest::class.java.getResourceAsStream(path)
+        assertTrue(stream != null, "Missing classpath resource $path")
+        stream.close()
+    }
+}

@@ -1,0 +1,83 @@
+// patches/src/main/kotlin/app/zaxor/patches/netflix/shared/NetflixConstants.kt
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Netflix compatibility metadata & feature IDs
+
+package app.zaxor.patches.netflix.shared
+
+import app.morphe.patcher.patch.ApkFileType
+import app.morphe.patcher.patch.AppTarget
+import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.FormFactor
+
+object NetflixConstants {
+    const val PACKAGE_NAME = "com.netflix.mediaclient"
+    const val EXTENSION_FILE = "extensions/netflix.mpe"
+
+    const val CATEGORY_SETUP = "Setup"
+    const val CATEGORY_SETTINGS = "Settings"
+    const val CATEGORY_PLAYBACK = "Playback & Controls"
+    const val CATEGORY_ADS = "Ads & Declutter"
+    const val CATEGORY_APPEARANCE = "Appearance & Categories"
+    const val CATEGORY_PRIVACY = "Privacy & Network"
+
+    const val EXTENSION_PREFIX = "Lapp/zaxor/extension/netflix/"
+    const val RUNTIME_CLASS = "${EXTENSION_PREFIX}NetflixRuntime;"
+    const val SETTINGS_CLASS = "${EXTENSION_PREFIX}NetflixSettings;"
+    const val AUTO_SKIPPER_CLASS = "${EXTENSION_PREFIX}NetflixAutoSkipper;"
+    const val ROTATION_LOCK_CLASS = "${EXTENSION_PREFIX}NetflixRotationLock;"
+
+    const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.netflix.NetflixSettingsActivity"
+    const val HIDDEN_CATEGORIES_ACTIVITY = "app.zaxor.extension.netflix.HiddenCategoriesActivity"
+    const val SURPRISE_ME_ACTIVITY = "app.zaxor.extension.netflix.SurpriseMeActivity"
+
+    const val NETFLIX_CERT_SHA256_API33 =
+        "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91"
+    const val NETFLIX_CERT_SHA256_LEGACY =
+        "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+
+    val COMPATIBILITY_NETFLIX = Compatibility(
+        name = "Netflix",
+        packageName = PACKAGE_NAME,
+        description = "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+        apkFileType = ApkFileType.APKM,
+        appIconColor = 0xE50914,
+        formFactor = FormFactor.MOBILE,
+        signatures = setOf(NETFLIX_CERT_SHA256_API33, NETFLIX_CERT_SHA256_LEGACY),
+        targets = listOf(
+            AppTarget(version = "9.95.0 build 3 74918", minSdk = 28),
+            AppTarget(version = "9.94.0 build 2 74816", minSdk = 28),
+            AppTarget(version = "9.93.0 build 8 74808", minSdk = 28),
+            AppTarget(version = "9.92.0 build 9 74772", minSdk = 28),
+            AppTarget(version = null, isExperimental = true, minSdk = 28),
+        ),
+    )
+}
+
+/**
+ * Feature IDs synced 1:1 with Java {@code NetflixPatchFeature} (enforced by {@code NetflixExtensionSyncTest}).
+ */
+internal object NetflixFeatureId {
+    const val BYPASS_TAMPER = "bypass_tamper"
+    const val AUTO_SKIP = "auto_skip"
+    const val SKIP_STILL_WATCHING = "skip_still_watching"
+    const val DISABLE_PAUSE_TIMEOUT = "disable_pause_timeout"
+    const val BACKGROUND_PLAYBACK = "background_playback"
+    const val ENABLE_PIP = "enable_pip"
+    const val DISABLE_AUTOPLAY = "disable_autoplay"
+    const val RESPECT_ROTATION_LOCK = "respect_rotation_lock"
+    const val KEEP_BRIGHTNESS = "keep_brightness"
+    const val CUSTOM_HOLD_SPEED = "custom_hold_speed"
+    const val CUSTOM_SEEK_STEP = "custom_seek_step"
+    const val KEEP_SCREEN_AWAKE = "keep_screen_awake"
+    const val SKIP_ADS = "skip_ads"
+    const val HIDE_PAUSE_ADS = "hide_pause_ads"
+    const val REMOVE_NAV_TABS = "remove_nav_tabs"
+    const val HIDE_GAMES_ROWS = "hide_games_rows"
+    const val HIDDEN_CATEGORIES = "hidden_categories"
+    const val AMOLED_DARK_THEME = "amoled_dark_theme"
+    const val ENABLE_SPLIT_SCREEN = "enable_split_screen"
+    const val CUSTOM_APP_NAME = "custom_app_name"
+    const val BLOCK_TELEMETRY = "block_telemetry"
+    const val HIDE_DEVICE_IDS = "hide_device_ids"
+    const val BYPASS_FORCED_UPDATE = "bypass_forced_update"
+    const val BYPASS_SSL_PINNING = "bypass_ssl_pinning"
+}

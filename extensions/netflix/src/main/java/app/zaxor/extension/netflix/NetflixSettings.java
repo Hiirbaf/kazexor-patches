@@ -1,0 +1,530 @@
+// extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixSettings.java
+package app.zaxor.extension.netflix;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONObject;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Central state manager for Zaxor Netflix patches. Safe before {@link #init(Context)} completes
+ * and supports pure-JVM unit tests via in-memory fallback.
+ */
+public final class NetflixSettings {
+
+    public static final String PREFS_NAME = "zaxor_netflix_patches";
+
+    public static final String KEY_PAUSED = "nf_master_paused";
+    public static final String KEY_LANGUAGE = "nf_language";
+
+    // Auto-skip sub-options
+    public static final String KEY_SKIP_INTROS = "nf_skip_intros";
+    public static final String KEY_SKIP_RECAPS = "nf_skip_recaps";
+    public static final String KEY_SKIP_CUSTOM = "nf_skip_custom";
+
+    // Autoplay sub-options
+    public static final String KEY_DISABLE_PREVIEWS = "nf_disable_previews";
+    public static final String KEY_DISABLE_NEXT_EPISODE = "nf_disable_next_episode";
+
+    // Hold speed & double-tap seek sub-options
+    public static final String KEY_HOLD_SPEED_X10 = "nf_hold_speed_x10"; // 15=1.5x, 20=2.0x, 25=2.5x, 30=3.0x
+    public static final String KEY_SEEK_STEP_SECONDS = "nf_seek_step_seconds"; // 5, 10, 15, 20, 30
+
+    // Nav tabs visibility sub-options (true = hide tab)
+    public static final String KEY_HIDE_TAB_CLIPS = "nf_hide_tab_clips";
+    public static final String KEY_HIDE_TAB_UPNEXT = "nf_hide_tab_upnext";
+    public static final String KEY_HIDE_TAB_SEARCH = "nf_hide_tab_search";
+    public static final String KEY_HIDE_TAB_MY_NETFLIX = "nf_hide_tab_my_netflix";
+
+    // Appearance sub-options
+    public static final String KEY_AMOLED_ELEVATED = "nf_amoled_elevated";
+
+    // Privacy sub-options
+    public static final String KEY_SPOOF_ANDROID_ID = "nf_spoof_android_id";
+    public static final String KEY_SPOOF_WIFI = "nf_spoof_wifi";
+    public static final String KEY_HIDE_VPN = "nf_hide_vpn";
+
+    // Sleep timer (runtime ephemeral, 0 = off)
+    public static final String KEY_SLEEP_TIMER_END_MS = "nf_sleep_timer_end_ms";
+    public static final String KEY_SLEEP_TIMER_MINUTES = "nf_sleep_timer_minutes";
+
+    private static final Set<String> APPLIED_FEATURES = Collections.synchronizedSet(new HashSet<String>());
+    private static final Map<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
+    private static final Map<String, Object> MEMORY_PREFS = new ConcurrentHashMap<>();
+
+    private static volatile Context appContext;
+    private static volatile SharedPreferences prefs;
+
+    private NetflixSettings() {
+    }
+
+    public static void init(Context context) {
+        if (context == null) {
+            return;
+        }
+        Context app = context.getApplicationContext();
+        if (app == null) {
+            app = context;
+        }
+        appContext = app;
+        if (prefs == null) {
+            prefs = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        }
+    }
+
+    public static Context getAppContext() {
+        Context ctx = appContext;
+        if (ctx != null) {
+            return ctx;
+        }
+        try {
+            ctx = (Context) Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication").invoke(null);
+            if (ctx != null) {
+                init(ctx);
+            }
+        } catch (Throwable ignored) {
+        }
+        return appContext;
+    }
+
+    private static SharedPreferences ensurePrefs() {
+        SharedPreferences p = prefs;
+        if (p != null) {
+            return p;
+        }
+        getAppContext();
+        return prefs;
+    }
+
+    public static void markApplied(String featureId) {
+        if (featureId != null && !featureId.isEmpty()) {
+            APPLIED_FEATURES.add(featureId);
+        }
+    }
+
+    public static void applyPatchDefault(String keyEqValue) {
+        if (keyEqValue == null) {
+            return;
+        }
+        int eq = keyEqValue.indexOf('=');
+        if (eq > 0) {
+            PATCH_DEFAULTS.put(keyEqValue.substring(0, eq), keyEqValue.substring(eq + 1));
+        }
+    }
+
+    public static boolean isApplied(NetflixPatchFeature feature) {
+        return feature != null && APPLIED_FEATURES.contains(feature.id);
+    }
+
+    public static boolean isApplied(String featureId) {
+        return featureId != null && APPLIED_FEATURES.contains(featureId);
+    }
+
+    public static int getAppliedCount() {
+        return APPLIED_FEATURES.size();
+    }
+
+    public static boolean isPaused() {
+        return getBoolean(KEY_PAUSED, false);
+    }
+
+    public static void setPaused(boolean paused) {
+        putBoolean(KEY_PAUSED, paused);
+    }
+
+    public static boolean isActive(String featureId) {
+        if (featureId == null || isPaused()) {
+            return false;
+        }
+        NetflixPatchFeature feature = NetflixPatchFeature.byId(featureId);
+        if (feature == null) {
+            return false;
+        }
+        if (!feature.isToggleable()) {
+            return true;
+        }
+        boolean def = feature.defaultEnabled;
+        String override = PATCH_DEFAULTS.get(feature.id);
+        if ("true".equalsIgnoreCase(override)) {
+            def = true;
+        } else if ("false".equalsIgnoreCase(override)) {
+            def = false;
+        }
+        return getBoolean(feature.prefKey, def);
+    }
+
+    public static boolean isActive(NetflixPatchFeature feature) {
+        return feature != null && isActive(feature.id);
+    }
+
+    public static void setFeatureEnabled(NetflixPatchFeature feature, boolean enabled) {
+        if (feature != null && feature.prefKey != null) {
+            putBoolean(feature.prefKey, enabled);
+        }
+    }
+
+    public static String getLanguage() {
+        return getString(KEY_LANGUAGE, defaultString(KEY_LANGUAGE, NetflixI18n.LANG_AUTO));
+    }
+
+    public static void setLanguage(String lang) {
+        putString(KEY_LANGUAGE, lang == null ? NetflixI18n.LANG_AUTO : lang);
+    }
+
+    public static boolean isSkipIntros() {
+        return getBoolean(KEY_SKIP_INTROS, defaultBoolean(KEY_SKIP_INTROS, true));
+    }
+
+    public static void setSkipIntros(boolean v) {
+        putBoolean(KEY_SKIP_INTROS, v);
+    }
+
+    public static boolean isSkipRecaps() {
+        return getBoolean(KEY_SKIP_RECAPS, defaultBoolean(KEY_SKIP_RECAPS, true));
+    }
+
+    public static void setSkipRecaps(boolean v) {
+        putBoolean(KEY_SKIP_RECAPS, v);
+    }
+
+    public static boolean isSkipCustom() {
+        return getBoolean(KEY_SKIP_CUSTOM, defaultBoolean(KEY_SKIP_CUSTOM, false));
+    }
+
+    public static void setSkipCustom(boolean v) {
+        putBoolean(KEY_SKIP_CUSTOM, v);
+    }
+
+    public static boolean isDisablePreviews() {
+        return getBoolean(KEY_DISABLE_PREVIEWS, defaultBoolean(KEY_DISABLE_PREVIEWS, true));
+    }
+
+    public static void setDisablePreviews(boolean v) {
+        putBoolean(KEY_DISABLE_PREVIEWS, v);
+    }
+
+    public static boolean isDisableNextEpisode() {
+        return getBoolean(KEY_DISABLE_NEXT_EPISODE, defaultBoolean(KEY_DISABLE_NEXT_EPISODE, true));
+    }
+
+    public static void setDisableNextEpisode(boolean v) {
+        putBoolean(KEY_DISABLE_NEXT_EPISODE, v);
+    }
+
+    public static int getHoldSpeedX10() {
+        int val = getInt(KEY_HOLD_SPEED_X10, defaultInt(KEY_HOLD_SPEED_X10, 20));
+        if (val < 10) {
+            return 10;
+        }
+        return Math.min(val, 30);
+    }
+
+    public static void setHoldSpeedX10(int x10) {
+        putInt(KEY_HOLD_SPEED_X10, Math.max(10, Math.min(30, x10)));
+    }
+
+    public static float getHoldSpeedFloat() {
+        return getHoldSpeedX10() / 10.0f;
+    }
+
+    public static int getSeekStepSeconds() {
+        int val = getInt(KEY_SEEK_STEP_SECONDS, defaultInt(KEY_SEEK_STEP_SECONDS, 15));
+        if (val < 3) {
+            return 3;
+        }
+        return Math.min(val, 60);
+    }
+
+    public static void setSeekStepSeconds(int sec) {
+        putInt(KEY_SEEK_STEP_SECONDS, Math.max(3, Math.min(60, sec)));
+    }
+
+    public static boolean isHideTabClips() {
+        return getBoolean(KEY_HIDE_TAB_CLIPS, defaultBoolean(KEY_HIDE_TAB_CLIPS, true));
+    }
+
+    public static void setHideTabClips(boolean v) {
+        putBoolean(KEY_HIDE_TAB_CLIPS, v);
+    }
+
+    public static boolean isHideTabUpNext() {
+        return getBoolean(KEY_HIDE_TAB_UPNEXT, defaultBoolean(KEY_HIDE_TAB_UPNEXT, false));
+    }
+
+    public static void setHideTabUpNext(boolean v) {
+        putBoolean(KEY_HIDE_TAB_UPNEXT, v);
+    }
+
+    public static boolean isHideTabSearch() {
+        return getBoolean(KEY_HIDE_TAB_SEARCH, defaultBoolean(KEY_HIDE_TAB_SEARCH, false));
+    }
+
+    public static void setHideTabSearch(boolean v) {
+        putBoolean(KEY_HIDE_TAB_SEARCH, v);
+    }
+
+    public static boolean isHideTabMyNetflix() {
+        return getBoolean(KEY_HIDE_TAB_MY_NETFLIX, defaultBoolean(KEY_HIDE_TAB_MY_NETFLIX, false));
+    }
+
+    public static void setHideTabMyNetflix(boolean v) {
+        putBoolean(KEY_HIDE_TAB_MY_NETFLIX, v);
+    }
+
+    public static boolean isAmoledElevated() {
+        return getBoolean(KEY_AMOLED_ELEVATED, defaultBoolean(KEY_AMOLED_ELEVATED, true));
+    }
+
+    public static void setAmoledElevated(boolean v) {
+        putBoolean(KEY_AMOLED_ELEVATED, v);
+    }
+
+    public static boolean isSpoofAndroidId() {
+        return getBoolean(KEY_SPOOF_ANDROID_ID, defaultBoolean(KEY_SPOOF_ANDROID_ID, true));
+    }
+
+    public static void setSpoofAndroidId(boolean v) {
+        putBoolean(KEY_SPOOF_ANDROID_ID, v);
+    }
+
+    public static boolean isSpoofWifi() {
+        return getBoolean(KEY_SPOOF_WIFI, defaultBoolean(KEY_SPOOF_WIFI, false));
+    }
+
+    public static void setSpoofWifi(boolean v) {
+        putBoolean(KEY_SPOOF_WIFI, v);
+    }
+
+    public static boolean isHideVpn() {
+        return getBoolean(KEY_HIDE_VPN, defaultBoolean(KEY_HIDE_VPN, true));
+    }
+
+    public static void setHideVpn(boolean v) {
+        putBoolean(KEY_HIDE_VPN, v);
+    }
+
+    public static int getSleepTimerMinutes() {
+        return getInt(KEY_SLEEP_TIMER_MINUTES, 0);
+    }
+
+    public static void setSleepTimerMinutes(int minutes) {
+        putInt(KEY_SLEEP_TIMER_MINUTES, Math.max(0, minutes));
+    }
+
+    public static long getSleepTimerEndMs() {
+        return getLong(KEY_SLEEP_TIMER_END_MS, 0L);
+    }
+
+    public static void setSleepTimerEndMs(long endMs) {
+        putLong(KEY_SLEEP_TIMER_END_MS, Math.max(0L, endMs));
+    }
+
+    public static boolean getBoolean(String key, boolean fallback) {
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            try {
+                return p.getBoolean(key, fallback);
+            } catch (ClassCastException ignored) {
+                return fallback;
+            }
+        }
+        Object v = MEMORY_PREFS.get(key);
+        return v instanceof Boolean ? (Boolean) v : fallback;
+    }
+
+    public static void putBoolean(String key, boolean value) {
+        MEMORY_PREFS.put(key, value);
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            p.edit().putBoolean(key, value).apply();
+        }
+    }
+
+    public static int getInt(String key, int fallback) {
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            try {
+                return p.getInt(key, fallback);
+            } catch (ClassCastException ignored) {
+                return fallback;
+            }
+        }
+        Object v = MEMORY_PREFS.get(key);
+        return v instanceof Number ? ((Number) v).intValue() : fallback;
+    }
+
+    public static void putInt(String key, int value) {
+        MEMORY_PREFS.put(key, value);
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            p.edit().putInt(key, value).apply();
+        }
+    }
+
+    public static long getLong(String key, long fallback) {
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            try {
+                return p.getLong(key, fallback);
+            } catch (ClassCastException ignored) {
+                return fallback;
+            }
+        }
+        Object v = MEMORY_PREFS.get(key);
+        return v instanceof Number ? ((Number) v).longValue() : fallback;
+    }
+
+    public static void putLong(String key, long value) {
+        MEMORY_PREFS.put(key, value);
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            p.edit().putLong(key, value).apply();
+        }
+    }
+
+    public static String getString(String key, String fallback) {
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            try {
+                return p.getString(key, fallback);
+            } catch (ClassCastException ignored) {
+                return fallback;
+            }
+        }
+        Object v = MEMORY_PREFS.get(key);
+        return v instanceof String ? (String) v : fallback;
+    }
+
+    public static void putString(String key, String value) {
+        if (value == null) {
+            MEMORY_PREFS.remove(key);
+        } else {
+            MEMORY_PREFS.put(key, value);
+        }
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            SharedPreferences.Editor ed = p.edit();
+            if (value == null) {
+                ed.remove(key);
+            } else {
+                ed.putString(key, value);
+            }
+            ed.apply();
+        }
+    }
+
+    private static boolean defaultBoolean(String key, boolean fallback) {
+        String s = PATCH_DEFAULTS.get(key);
+        if ("true".equalsIgnoreCase(s)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(s)) {
+            return false;
+        }
+        return fallback;
+    }
+
+    private static int defaultInt(String key, int fallback) {
+        String s = PATCH_DEFAULTS.get(key);
+        if (s != null) {
+            try {
+                return Integer.parseInt(s.trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return fallback;
+    }
+
+    private static String defaultString(String key, String fallback) {
+        String s = PATCH_DEFAULTS.get(key);
+        return s != null && !s.isEmpty() ? s : fallback;
+    }
+
+    public static void resetAllToDefaults() {
+        MEMORY_PREFS.clear();
+        SharedPreferences p = ensurePrefs();
+        if (p != null) {
+            p.edit().clear().apply();
+        }
+    }
+
+    public static String exportJson() {
+        JSONObject root = new JSONObject();
+        try {
+            root.put("schema", 1);
+            root.put("app", "netflix");
+            JSONObject settings = new JSONObject();
+            SharedPreferences p = ensurePrefs();
+            if (p != null) {
+                for (Map.Entry<String, ?> entry : p.getAll().entrySet()) {
+                    String k = entry.getKey();
+                    if (k != null && k.startsWith("nf_") && !KEY_SLEEP_TIMER_END_MS.equals(k)) {
+                        settings.put(k, entry.getValue());
+                    }
+                }
+            } else {
+                for (Map.Entry<String, Object> entry : MEMORY_PREFS.entrySet()) {
+                    String k = entry.getKey();
+                    if (k != null && k.startsWith("nf_") && !KEY_SLEEP_TIMER_END_MS.equals(k)) {
+                        settings.put(k, entry.getValue());
+                    }
+                }
+            }
+            root.put("settings", settings);
+        } catch (Throwable ignored) {
+        }
+        return root.toString();
+    }
+
+    public static int importJson(String json) {
+        if (json == null || json.trim().isEmpty()) {
+            return -1;
+        }
+        try {
+            JSONObject root = new JSONObject(json);
+            JSONObject settings = root.optJSONObject("settings");
+            if (settings == null) {
+                settings = root;
+            }
+            int count = 0;
+            Iterator<String> keys = settings.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                if (!k.startsWith("nf_") || KEY_SLEEP_TIMER_END_MS.equals(k)) {
+                    continue;
+                }
+                Object val = settings.get(k);
+                if (val instanceof Boolean) {
+                    putBoolean(k, (Boolean) val);
+                    count++;
+                } else if (val instanceof Number) {
+                    putInt(k, ((Number) val).intValue());
+                    count++;
+                } else if (val instanceof String) {
+                    putString(k, (String) val);
+                    count++;
+                }
+            }
+            return count;
+        } catch (Throwable t) {
+            NetflixLogger.error("Settings import failed", t);
+            return -1;
+        }
+    }
+
+    static void clearTestState() {
+        APPLIED_FEATURES.clear();
+        PATCH_DEFAULTS.clear();
+        MEMORY_PREFS.clear();
+        appContext = null;
+        prefs = null;
+    }
+}

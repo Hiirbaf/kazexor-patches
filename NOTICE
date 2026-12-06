@@ -35,12 +35,29 @@ projects under GPL-3.0:
 - ElectroHeavenVN/morphe-patches & ZaloXposed, amarinne/zalo-patch,
   longkrichamp-sketch/ZaloX (Zalo internals research & story view research)
 - RyuuseiAkira/locket-patches (Locket Widget HBC v96 single-pass patch engine,
-  in-app Locket Patches settings UI, Gold/camera/privacy/history/widget suite,
-  viewfinder drawer & Remote Config explorer)
+  in-app Locket Patches settings UI, JSON settings backup/restore, Gold/camera/privacy/
+  history/widget suite, Always-on flash, Selfie screen-flash boost, Video autoplay & data
+  saver, App & chat biometric lock, Local friend feed & notification mute, Bulk save
+  moments, Chat conversation export, Default start tab, viewfinder drawer & RC explorer)
 - toidicakhia/morphe-app-patches (Locket Firebase X-Android-Cert spoofing,
   microphone toggle & RECORD_AUDIO permission bridge, friend-list username display,
-  extra decorative caption presets, SSL pinning bypass, upload size debug, and
-  public locket.cam celebrity lookup)
+  extra decorative caption presets, VisionCamera FHD_4_3 photo resolution cap &
+  speed-first JPEG fallback, SSL pinning bypass, upload size debug, and public
+  locket.cam celebrity lookup)
+- lokesh-sparrow/loki-patches (ChatGPT shape-based Compose/Valdi hooks, Settings card
+  injection, ad/upsell/follow-up hiding, telemetry redirection, plain-text copy,
+  external browser routing, SQLite chat export, temporary chats, and GmsCore support)
+- ineednotitle/Proteus-Patches (ChatGPT tracker/analytics manifest & Valdi/Bitdrift
+  hardening, privacy permission stripping, PackageInfo.CREATOR signature spoofing,
+  two-layer install-source spoofing, and Play Core update/review blocking)
+- ch3thanhs/stylus (ChatGPT Compose/Valdi/Spaces custom UI & monospace font engine,
+  TrueType variable-font axis parsing, and OpenType font-feature-settings support)
+- Hashxxl/io.github.hashxxl.chatgptspeaker (ChatGPT Voice Mode speaker/media audio
+  routing research, ported to rootless bytecode call-site interception)
+- NorthWolf8192/ChatGPT-Flow (ChatGPT Compose architecture & dark surface research)
+- semicoloncolonel/mobile-morphe-patches (Netflix non-root patch research, libnfkill.so
+  native tamper bypass, hidden_genres.tsv secret category catalog, player controls,
+  rotation lock, still-watching, pause-timeout, and background/PiP hook research)
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

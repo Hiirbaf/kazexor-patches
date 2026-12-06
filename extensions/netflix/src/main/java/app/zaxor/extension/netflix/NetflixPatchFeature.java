@@ -1,0 +1,350 @@
+// extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java
+package app.zaxor.extension.netflix;
+
+/**
+ * Master catalog of Zaxor Netflix features. Synced 1:1 with Kotlin {@code NetflixFeatureId}
+ * (verified by {@code NetflixExtensionSyncTest}).
+ */
+public enum NetflixPatchFeature {
+
+    BYPASS_TAMPER(
+            "bypass_tamper",
+            null,
+            true,
+            Section.SETUP,
+            false,
+            "Vượt bảo vệ chống sửa đổi (Tamper)",
+            "Bypass tamper protection",
+            "Nạp libnfkill.so lúc khởi động để bản vá chạy ổn định không cần root (giữ nguyên Widevine L1).",
+            "Loads libnfkill.so at startup so re-signed builds run without root (Widevine L1 preserved)."
+    ),
+    AUTO_SKIP(
+            "auto_skip",
+            "nf_auto_skip",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Tự động bỏ qua Intro & Tóm tắt",
+            "Auto-skip intros & recaps",
+            "Tự nhấn nút Bỏ qua Intro / Tóm tắt ngay khi xuất hiện trên trình phát.",
+            "Automatically taps Skip Intro / Skip Recap as soon as the button appears."
+    ),
+    SKIP_STILL_WATCHING(
+            "skip_still_watching",
+            "nf_skip_still_watching",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Bỏ qua hỏi \"Bạn vẫn đang xem?\"",
+            "Skip \"Are you still watching?\"",
+            "Tự động nhấn Tiếp tục xem khi hộp thoại ngắt quãng xuất hiện.",
+            "Automatically taps Continue Watching when the interrupter prompt appears."
+    ),
+    DISABLE_PAUSE_TIMEOUT(
+            "disable_pause_timeout",
+            "nf_disable_pause_timeout",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Không tự đóng trình phát khi tạm dừng",
+            "Disable pause timeout",
+            "Giữ trình phát mở vô thời hạn khi bạn tạm dừng phim (bảo toàn vị trí xem).",
+            "Prevents Netflix from closing the player after several minutes paused."
+    ),
+    BACKGROUND_PLAYBACK(
+            "background_playback",
+            "nf_background_playback",
+            false,
+            Section.PLAYBACK,
+            true,
+            "Phát tiếp ở chế độ nền",
+            "Keep playing in background",
+            "Cho phép phim/âm thanh tiếp tục phát khi rời ứng dụng hoặc tắt màn hình.",
+            "Keeps playback running when you leave Netflix or turn off the screen."
+    ),
+    ENABLE_PIP(
+            "enable_pip",
+            "nf_enable_pip",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Luôn bật Hình trong Hình (PiP)",
+            "Picture-in-Picture always on",
+            "Bật PiP ngay cả khi Netflix tắt cờ thiết bị cho máy của bạn.",
+            "Keeps Picture-in-Picture enabled even when disabled by device config."
+    ),
+    DISABLE_AUTOPLAY(
+            "disable_autoplay",
+            "nf_disable_autoplay",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Tắt tự động phát (Trailer & Tập tiếp)",
+            "Disable autoplay (previews & next)",
+            "Chặn tự phát trailer khi lướt và tự chuyển sang tập tiếp theo.",
+            "Stops preview trailers on browse and/or next-episode auto-advance."
+    ),
+    RESPECT_ROTATION_LOCK(
+            "respect_rotation_lock",
+            "nf_respect_rotation_lock",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Tôn trọng khóa xoay màn hình",
+            "Respect rotation lock",
+            "Giữ trình phát ở một chiều ngang cố định khi tắt tự động xoay.",
+            "Uses USER_LANDSCAPE instead of SENSOR_LANDSCAPE when auto-rotate is off."
+    ),
+    KEEP_BRIGHTNESS(
+            "keep_brightness",
+            "nf_keep_brightness",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Giữ nguyên độ sáng hệ thống",
+            "Keep screen brightness",
+            "Ngăn trình phát Netflix tự ghi đè độ sáng màn hình của điện thoại.",
+            "Prevents Netflix's player from overriding your system screen brightness."
+    ),
+    CUSTOM_HOLD_SPEED(
+            "custom_hold_speed",
+            "nf_custom_hold_speed",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Tùy chỉnh tốc độ nhấn giữ tua nhanh",
+            "Custom hold-to-speedup rate",
+            "Đổi tốc độ khi nhấn giữ màn hình xem (1.5x, 2.0x, 2.5x, 3.0x).",
+            "Customize press-and-hold playback speedup (1.5x, 2.0x, 2.5x, or 3.0x)."
+    ),
+    CUSTOM_SEEK_STEP(
+            "custom_seek_step",
+            "nf_custom_seek_step",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Tùy chỉnh số giây chạm đúp tua",
+            "Custom double-tap seek step",
+            "Tùy chọn bước tua khi chạm đúp trái/phải (5s, 10s, 15s, 20s, 30s).",
+            "Customize double-tap seek jump duration (5s, 10s, 15s, 20s, or 30s)."
+    ),
+    KEEP_SCREEN_AWAKE(
+            "keep_screen_awake",
+            "nf_keep_screen_awake",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Giữ màn hình luôn sáng & Hẹn giờ ngủ",
+            "Keep screen awake & Sleep timer",
+            "Giữ màn hình sáng khi mở trình phát và hỗ trợ hẹn giờ tự dừng phát.",
+            "Keeps display awake during playback and integrates the in-app Sleep Timer."
+    ),
+    SKIP_ADS(
+            "skip_ads",
+            "nf_skip_ads",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Bỏ qua quảng cáo trong video",
+            "Skip video ad breaks",
+            "Xóa lịch quảng cáo giữa phim trên gói có quảng cáo.",
+            "Clears scheduled ad breaks in on-demand playback on ad-supported plans."
+    ),
+    HIDE_PAUSE_ADS(
+            "hide_pause_ads",
+            "nf_hide_pause_ads",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Ẩn quảng cáo khi tạm dừng",
+            "Hide pause ads",
+            "Chặn hiển thị màn hình quảng cáo toàn cảnh khi bạn bấm tạm dừng phim.",
+            "Suppresses PauseAdsScreen / ModularPauseAdsScreen overlays when paused."
+    ),
+    REMOVE_NAV_TABS(
+            "remove_nav_tabs",
+            "nf_remove_nav_tabs",
+            false,
+            Section.ADS_DECLUTTER,
+            true,
+            "Ẩn tab thanh điều hướng dưới",
+            "Remove bottom navigation tabs",
+            "Ẩn từng tab không dùng (Clips, New & Hot, Tìm kiếm, Netflix của tôi).",
+            "Selectively hide bottom navigation tabs (Clips, New & Hot, Search, My Netflix)."
+    ),
+    HIDE_GAMES_ROWS(
+            "hide_games_rows",
+            "nf_hide_games_rows",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Ẩn hàng Netflix Games ở Trang chủ",
+            "Hide Games rows from Home feed",
+            "Lọc bỏ các hàng trò chơi di động khỏi giao diện duyệt Trang chủ.",
+            "Filters mobile Games rows out of the Home browse feed."
+    ),
+    HIDDEN_CATEGORIES(
+            "hidden_categories",
+            "nf_hidden_categories",
+            true,
+            Section.APPEARANCE,
+            false,
+            "Trình duyệt thể loại ẩn & Ngẫu nhiên",
+            "Hidden categories & Surprise me",
+            "Tra cứu hơn 4.700 mã thể loại ẩn của Netflix và mở trực tiếp trong app.",
+            "Search 4,700+ hidden Netflix genre codes and launch them inside the app."
+    ),
+    AMOLED_DARK_THEME(
+            "amoled_dark_theme",
+            "nf_amoled_dark_theme",
+            false,
+            Section.APPEARANCE,
+            true,
+            "Giao diện tối AMOLED đen tuyền",
+            "AMOLED true-black theme",
+            "Thay nền xám tối bằng đen tuyền #000000 tiết kiệm pin cho màn OLED.",
+            "Replaces dark gray surfaces with true #000000 OLED black."
+    ),
+    ENABLE_SPLIT_SCREEN(
+            "enable_split_screen",
+            null,
+            false,
+            Section.APPEARANCE,
+            false,
+            "Bật chia đôi màn hình & Cửa sổ tự do",
+            "Allow split-screen & multi-window",
+            "Cho phép thu phóng cửa sổ trình phát trên Android chia đôi màn hình / máy gập.",
+            "Sets resizeableActivity=true so Netflix works in Android split-screen."
+    ),
+    CUSTOM_APP_NAME(
+            "custom_app_name",
+            null,
+            false,
+            Section.APPEARANCE,
+            false,
+            "Đổi tên ứng dụng trên màn hình chính",
+            "Custom launcher app name",
+            "Đổi tên hiển thị dưới biểu tượng Netflix ở launcher.",
+            "Changes Netflix's home-screen launcher display name."
+    ),
+    BLOCK_TELEMETRY(
+            "block_telemetry",
+            "nf_block_telemetry",
+            true,
+            Section.PRIVACY,
+            false,
+            "Chặn theo dõi, Bugsnag & AD_ID",
+            "Block telemetry, Bugsnag & AD_ID",
+            "Chặn Bugsnag crash telemetry, gỡ quyền AD_ID/Install Referrer và giảm log gửi về server.",
+            "Silences Bugsnag/telemetry dispatchers and strips AD_ID/Install Referrer permissions."
+    ),
+    HIDE_DEVICE_IDS(
+            "hide_device_ids",
+            "nf_hide_device_ids",
+            false,
+            Section.PRIVACY,
+            false,
+            "Ẩn định danh thiết bị & Mạng",
+            "Hide device & network identifiers",
+            "Che giấu ANDROID_ID, giả lập Wi-Fi hoặc ẩn trạng thái VPN ở tầng ứng dụng.",
+            "Spoofs ANDROID_ID, reports Wi-Fi, or hides active VPN from client checks."
+    ),
+    BYPASS_FORCED_UPDATE(
+            "bypass_forced_update",
+            "nf_bypass_forced_update",
+            false,
+            Section.PRIVACY,
+            false,
+            "Bỏ qua khóa phiên bản & Bắt cập nhật",
+            "Bypass forced update gates",
+            "Vô hiệu hóa kiểm tra appMinVersion / maxAppLifeDays trên bản vá.",
+            "Bypasses client-side appMinVersion and maxAppLifeDays expiry checks."
+    ),
+    BYPASS_SSL_PINNING(
+            "bypass_ssl_pinning",
+            null,
+            false,
+            Section.PRIVACY,
+            false,
+            "Bỏ qua SSL Pinning (Proxy Debug)",
+            "Bypass SSL pinning (Proxy debug)",
+            "Tin cậy chứng chỉ CA người dùng và bỏ qua OkHttp CertificatePinner.",
+            "Trusts user CA certs and disables OkHttp pinning for HTTPS proxy debugging."
+    );
+
+    public enum Section {
+        SETUP("Cài đặt hệ thống", "System Setup"),
+        PLAYBACK("Phát video & Điều khiển", "Playback & Controls"),
+        ADS_DECLUTTER("Quảng cáo & Dọn giao diện", "Ads & Declutter"),
+        APPEARANCE("Giao diện & Thể loại ẩn", "Appearance & Categories"),
+        PRIVACY("Quyền riêng tư & Mạng", "Privacy & Network");
+
+        public final String titleVi;
+        public final String titleEn;
+
+        Section(String titleVi, String titleEn) {
+            this.titleVi = titleVi;
+            this.titleEn = titleEn;
+        }
+
+        public String title() {
+            return NetflixI18n.isVietnamese() ? titleVi : titleEn;
+        }
+    }
+
+    public final String id;
+    public final String prefKey;
+    public final boolean defaultEnabled;
+    public final Section section;
+    public final boolean restartRequired;
+    public final String titleVi;
+    public final String titleEn;
+    public final String descVi;
+    public final String descEn;
+
+    NetflixPatchFeature(
+            String id,
+            String prefKey,
+            boolean defaultEnabled,
+            Section section,
+            boolean restartRequired,
+            String titleVi,
+            String titleEn,
+            String descVi,
+            String descEn
+    ) {
+        this.id = id;
+        this.prefKey = prefKey;
+        this.defaultEnabled = defaultEnabled;
+        this.section = section;
+        this.restartRequired = restartRequired;
+        this.titleVi = titleVi;
+        this.titleEn = titleEn;
+        this.descVi = descVi;
+        this.descEn = descEn;
+    }
+
+    public boolean isToggleable() {
+        return prefKey != null;
+    }
+
+    public String title() {
+        return NetflixI18n.isVietnamese() ? titleVi : titleEn;
+    }
+
+    public String desc() {
+        return NetflixI18n.isVietnamese() ? descVi : descEn;
+    }
+
+    public static NetflixPatchFeature byId(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (NetflixPatchFeature f : values()) {
+            if (f.id.equals(id)) {
+                return f;
+            }
+        }
+        return null;
+    }
+}
