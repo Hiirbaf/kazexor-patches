@@ -77,12 +77,14 @@ public final class SoundCloudPlaybackSpeed {
                 SoundCloudAudioStudio.publish();
                 SoundCloudAbLoop.onTrackChanged(urn);
                 SleepTimerEngine.onTrackChanged(SoundCloudSettings.getAppContext(), urn);
+                SoundCloudMixResume.onNewTrack(urn);
             }
             SoundCloudListeningStats.onPlaybackItem(urn, title);
             SoundCloudLyrics.setCurrentTrackUrn(urn);
+            // Restore any previous sleep-timer fade BEFORE Crossfade starts a new fade-in.
+            restoreVolumeIfFaded();
             SoundCloudCrossfade.onNewTrack(newTrack);
             SoundCloudPreviewSkipper.onPlay(urn, playbackItem);
-            restoreVolumeIfFaded();
             if (target != null) {
                 target.post(() -> apply(false));
             }
@@ -98,6 +100,7 @@ public final class SoundCloudPlaybackSpeed {
             urn = currentUrn;
         }
         SoundCloudPreviewSkipper.onProgress(urn, positionMs, durationMs);
+        SoundCloudMixResume.onProgress(urn, positionMs, durationMs);
         SoundCloudAbLoop.onProgress(positionMs, durationMs);
         SoundCloudLyrics.onProgress(positionMs, durationMs);
         SoundCloudCrossfade.onProgress(positionMs, durationMs);
@@ -147,6 +150,36 @@ public final class SoundCloudPlaybackSpeed {
                 Object exo = unwrapMedia3Player(base);
                 if (exo == null) return;
                 exo.getClass().getMethod("seekTo", long.class).invoke(exo, Math.max(0L, positionMs));
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    public static void seekRelative(long deltaMs) {
+        final Object base;
+        final Handler target;
+        synchronized (LOCK) {
+            base = activePlayer.get();
+            target = playerHandler;
+        }
+        if (base == null || target == null) return;
+        target.post(() -> {
+            try {
+                Object exo = unwrapMedia3Player(base);
+                if (exo == null) return;
+                Object curObj = exo.getClass().getMethod("getCurrentPosition").invoke(exo);
+                long cur = curObj instanceof Number ? ((Number) curObj).longValue() : 0L;
+                long dur = -1L;
+                try {
+                    Object durObj = exo.getClass().getMethod("getDuration").invoke(exo);
+                    if (durObj instanceof Number) dur = ((Number) durObj).longValue();
+                } catch (Throwable ignored) {
+                }
+                long next = Math.max(0L, cur + deltaMs);
+                if (dur > 0L && next > dur - 500L) {
+                    next = Math.max(0L, dur - 500L);
+                }
+                exo.getClass().getMethod("seekTo", long.class).invoke(exo, next);
             } catch (Throwable ignored) {
             }
         });

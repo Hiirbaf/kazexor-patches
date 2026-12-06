@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.widget.RemoteViews;
 
+import app.zaxor.extension.soundcloud.SoundCloudI18n;
 import app.zaxor.extension.soundcloud.SoundCloudSettings;
 
 @SuppressWarnings("unused")
@@ -115,7 +116,7 @@ public final class SoundCloudSquareWidget extends AppWidgetProvider {
         int nextId = resId(context, "zaxor_sw_next", "id");
 
         String title = (lastTitle != null && !lastTitle.isEmpty()) ? lastTitle : "SoundCloud X0R";
-        String artist = (lastArtist != null && !lastArtist.isEmpty()) ? lastArtist : "Tap to open";
+        String artist = (lastArtist != null && !lastArtist.isEmpty()) ? lastArtist : SoundCloudI18n.t("Tap to open", "Chạm để mở");
         if (titleId != 0) rv.setTextViewText(titleId, title);
         if (artistId != 0) rv.setTextViewText(artistId, artist);
 

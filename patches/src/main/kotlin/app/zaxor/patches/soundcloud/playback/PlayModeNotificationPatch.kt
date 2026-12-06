@@ -6,8 +6,6 @@ package app.zaxor.patches.soundcloud.playback
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
-import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
@@ -19,14 +17,12 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.EXTENSION_PREFIX
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.PLAY_MODE_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SC_ROOT
 import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
+import app.zaxor.patches.soundcloud.shared.ensureMediaSessionPlaybackStateHooked
 import app.zaxor.patches.soundcloud.shared.ensurePlayQueueManagerCaptured
 import app.zaxor.patches.soundcloud.shared.exactMethodOrNull
 import app.zaxor.patches.soundcloud.shared.localRegisterCount
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
-import app.zaxor.patches.soundcloud.shared.methodRefOrNull
 import app.zaxor.patches.soundcloud.shared.stringConstants
-import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 
 private val MODE_ICONS = mapOf(
     "zaxor_sc_mode_order" to "M3,7h13l-2.5,-2.5L15,3l5,5 -5,5 -1.5,-1.5L16,9H3V7zM3,15h13l-2.5,-2.5L15,11l5,5 -5,5 -1.5,-1.5L16,17H3v-2z",
@@ -109,36 +105,8 @@ val playModeNotificationPatch = patch(
             parameters = emptyList(),
         )?.addInstruction(0, "invoke-static {}, $PLAY_MODE_CLASS->onNotificationStop()V")
 
-        // 4. MediaService.p(PlaybackStateCompat): append 1-tap Play Mode CustomAction after Like on Android 13+.
-        val playbackStateType = "Landroid/support/v4/media/session/PlaybackStateCompat;"
-        exactMethodOrNull(
-            "${SC_ROOT}playback/players/MediaService;",
-            name = "p",
-            returnType = "V",
-            parameters = listOf(playbackStateType),
-        )?.let { method ->
-            val insns = method.implementation?.instructions?.toList() ?: emptyList()
-            val setIdx = insns.indexOfFirst { ins ->
-                ins.opcode == Opcode.INVOKE_VIRTUAL && ins.methodRefOrNull()?.let { mr ->
-                    mr.definingClass == "Landroid/support/v4/media/session/MediaSessionCompat;" &&
-                        mr.returnType == "V" &&
-                        mr.parameterTypes.map { it.toString() } == listOf(playbackStateType)
-                } == true
-            }
-            if (setIdx >= 0) {
-                val call = method.getInstruction<FiveRegisterInstruction>(setIdx)
-                if (call.registerC <= 15 && call.registerD <= 15) {
-                    method.replaceInstruction(
-                        setIdx,
-                        "invoke-static { v${call.registerC}, v${call.registerD} }, $PLAY_MODE_CLASS->setPlaybackState(Ljava/lang/Object;Ljava/lang/Object;)V",
-                    )
-                }
-            }
-            method.addInstruction(
-                0,
-                "invoke-static/range { p0 .. p1 }, $PLAY_MODE_CLASS->rememberMediaService(Ljava/lang/Object;Ljava/lang/Object;)V",
-            )
-        }
+        // 4. MediaService.p(PlaybackStateCompat): idempotent shared hook (coexists safely with Android Auto).
+        ensureMediaSessionPlaybackStateHooked()
 
         // 5. Intercept ACTION_CYCLE_PLAY_MODE in SoundCloud's MediaSession custom-action handler.
         var customActionTarget: Pair<String, String>? = null

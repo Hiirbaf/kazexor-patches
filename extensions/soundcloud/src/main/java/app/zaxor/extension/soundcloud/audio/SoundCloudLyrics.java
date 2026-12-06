@@ -9,6 +9,7 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -52,6 +53,7 @@ import java.util.regex.Pattern;
 
 import android.graphics.Bitmap;
 
+import app.zaxor.extension.soundcloud.BuildConfig;
 import app.zaxor.extension.soundcloud.SoundCloudI18n;
 import app.zaxor.extension.soundcloud.SoundCloudRuntime;
 import app.zaxor.extension.soundcloud.SoundCloudSettings;
@@ -380,12 +382,48 @@ public final class SoundCloudLyrics {
         statusView.setPadding(0, Math.round(4 * d), 0, Math.round(8 * d));
         root.addView(statusView);
 
+        final boolean dark = (host.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        final int linePrimaryColor = dark ? 0xFFEAEAEA : 0xFF18181B;
+        final int linePastColor = dark ? 0xFF888888 : 0xFF71717A;
+
+        // Live +/-250ms lyrics timing offset calibration strip
+        LinearLayout offsetRow = new LinearLayout(host);
+        offsetRow.setOrientation(LinearLayout.HORIZONTAL);
+        offsetRow.setGravity(Gravity.CENTER_VERTICAL);
+        offsetRow.setPadding(0, Math.round(2 * d), 0, Math.round(6 * d));
+        TextView offsetLbl = new TextView(host);
+        offsetLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        offsetLbl.setTextColor(linePastColor);
+        Runnable refreshOffset = () -> {
+            int off = SoundCloudSettings.getLyricsOffsetMs();
+            offsetLbl.setText(SoundCloudI18n.t("Sync offset: ", "Độ lệch nhịp: ")
+                    + (off >= 0 ? ("+" + off) : String.valueOf(off)) + " ms");
+        };
+        refreshOffset.run();
+        offsetRow.addView(offsetLbl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        for (int delta : new int[]{-250, 0, 250}) {
+            TextView b = new TextView(host);
+            b.setText(delta == 0 ? "0" : (delta > 0 ? "+250ms" : "-250ms"));
+            b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            b.setTextColor(0xFFFF5500);
+            b.setTypeface(Typeface.DEFAULT_BOLD);
+            b.setPadding(Math.round(8 * d), Math.round(4 * d), Math.round(8 * d), Math.round(4 * d));
+            b.setClickable(true);
+            b.setOnClickListener(v -> {
+                SoundCloudSettings.setLyricsOffsetMs(delta == 0 ? 0 : SoundCloudSettings.getLyricsOffsetMs() + delta);
+                refreshOffset.run();
+            });
+            offsetRow.addView(b);
+        }
+        root.addView(offsetRow);
+
         ScrollView scroll = new ScrollView(host);
         LinearLayout linesBox = new LinearLayout(host);
         linesBox.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(linesBox);
         root.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(340 * d)));
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(320 * d)));
 
         final List<Line>[] syncedHolder = new List[1];
         final List<TextView> lineViews = new ArrayList<>();
@@ -400,7 +438,8 @@ public final class SoundCloudLyrics {
                 if (!alive[0]) return;
                 List<Line> lines = syncedHolder[0];
                 if (lines != null && !lines.isEmpty() && lineViews.size() == lines.size()) {
-                    int idx = findActiveLineIndex(lines, currentPositionMs);
+                    long effectivePos = Math.max(0L, currentPositionMs + SoundCloudSettings.getLyricsOffsetMs());
+                    int idx = findActiveLineIndex(lines, effectivePos);
                     if (idx != lastHighlight) {
                         lastHighlight = idx;
                         for (int i = 0; i < lineViews.size(); i++) {
@@ -411,7 +450,7 @@ public final class SoundCloudLyrics {
                                 int y = Math.max(0, tv.getTop() - Math.round(110 * d));
                                 scroll.smoothScrollTo(0, y);
                             } else {
-                                tv.setTextColor(i < idx ? 0xFF888888 : 0xFFEAEAEA);
+                                tv.setTextColor(i < idx ? linePastColor : linePrimaryColor);
                                 tv.setTypeface(Typeface.DEFAULT);
                             }
                         }
@@ -454,7 +493,7 @@ public final class SoundCloudLyrics {
                             TextView tv = new TextView(host);
                             tv.setText(ln.text);
                             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-                            tv.setTextColor(0xFFEAEAEA);
+                            tv.setTextColor(linePrimaryColor);
                             tv.setPadding(0, Math.round(6 * d), 0, Math.round(6 * d));
                             tv.setClickable(true);
                             tv.setOnClickListener(v -> SoundCloudPlaybackSpeed.seekTo(ln.timeMs));
@@ -467,7 +506,7 @@ public final class SoundCloudLyrics {
                         TextView tv = new TextView(host);
                         tv.setText(res.plainLyrics);
                         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
-                        tv.setTextColor(0xFFEAEAEA);
+                        tv.setTextColor(linePrimaryColor);
                         tv.setTextIsSelectable(true);
                         linesBox.addView(tv);
                         rawCopyHolder[0] = res.plainLyrics;
@@ -527,7 +566,7 @@ public final class SoundCloudLyrics {
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(7000);
             conn.setReadTimeout(7000);
-            conn.setRequestProperty("User-Agent", "ZaxorSoundCloud/1.6.1 (https://github.com/k4z3x0r/zaxor-patches)");
+            conn.setRequestProperty("User-Agent", "ZaxorSoundCloud/" + BuildConfig.BUNDLE_VERSION + " (https://github.com/k4z3x0r/kazexor-patches)");
             if (conn.getResponseCode() != 200) return null;
             StringBuilder body = new StringBuilder();
             try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {

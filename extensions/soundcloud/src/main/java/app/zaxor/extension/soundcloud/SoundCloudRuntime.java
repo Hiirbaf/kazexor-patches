@@ -23,6 +23,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
+import app.zaxor.extension.soundcloud.audio.SoundCloudDeviceAudioProfile;
 import app.zaxor.extension.soundcloud.audio.SoundCloudNoisyGuard;
 import app.zaxor.extension.soundcloud.audio.SoundCloudShakeDetector;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerDialog;
@@ -36,6 +37,7 @@ public final class SoundCloudRuntime {
     private static volatile WeakReference<Activity> currentActivity = new WeakReference<>(null);
     private static volatile boolean lifecycleRegistered;
     private static volatile Unit cachedKotlinUnit;
+    private static int startedActivities;
 
     private SoundCloudRuntime() {
     }
@@ -47,6 +49,7 @@ public final class SoundCloudRuntime {
         SoundCloudSettings.init(app);
         registerLifecycle(app);
         SoundCloudNoisyGuard.register(app);
+        SoundCloudDeviceAudioProfile.register(app);
         SoundCloudLogger.info("Zaxor SoundCloud runtime attached to " + app.getPackageName());
     }
 
@@ -70,16 +73,23 @@ public final class SoundCloudRuntime {
                 }
                 @Override public void onActivityStarted(Activity a) {
                     currentActivity = new WeakReference<>(a);
+                    startedActivities++;
                 }
                 @Override public void onActivityResumed(Activity a) {
                     currentActivity = new WeakReference<>(a);
                     applyScreenComfort(a);
                     SoundCloudShakeDetector.onActivityResumed(a);
+                    SoundCloudAppLock.onActivityResumed(a);
                 }
                 @Override public void onActivityPaused(Activity a) {
                     SoundCloudShakeDetector.onActivityPaused();
                 }
-                @Override public void onActivityStopped(Activity a) {}
+                @Override public void onActivityStopped(Activity a) {
+                    startedActivities = Math.max(0, startedActivities - 1);
+                    if (startedActivities == 0 && !a.isChangingConfigurations()) {
+                        SoundCloudAppLock.onAppBackgrounded();
+                    }
+                }
                 @Override public void onActivitySaveInstanceState(Activity a, Bundle out) {}
                 @Override public void onActivityDestroyed(Activity a) {
                     if (currentActivity.get() == a) {

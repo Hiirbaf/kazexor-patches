@@ -10,6 +10,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
@@ -28,6 +29,8 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.LYRICS_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.NAV_TABS_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.PLAYBACK_SPEED_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.PLAY_MODE_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.PLAYER_EXTRAS_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.QUEUE_EXPORT_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.REPOSTS_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.RUNTIME_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SC_ROOT
@@ -79,6 +82,9 @@ private class SoundCloudRunState {
     var queueManagerCaptured = false
     var mediaMetadataHooked = false
     var sectionsFilterHooked = false
+    var idleDiscoverStopped = false
+    var mediaPlaybackStateHooked = false
+    var playerPageBindHooked = false
 }
 
 private val runStates = WeakHashMap<Any, SoundCloudRunState>()
@@ -468,8 +474,9 @@ internal fun markSoundCloudFeatureApplied(featureId: String) {
     if (appOnCreate.localRegisterCount() < 1) {
         throw PatchException("SoundCloud: $appName.onCreate lacks a spare local register.")
     }
+    // Insert BEFORE onApplicationCreate(p0) so APPLIED_FEATURES is populated before runtime init runs.
     appOnCreate.addInstructions(
-        appOnCreate.indexAfterSuperCall("onCreate"),
+        0,
         """
             const-string v0, "$featureId"
             invoke-static {v0}, $SETTINGS_CLASS->markApplied($STRING)V
@@ -486,8 +493,9 @@ internal fun applySoundCloudDefault(key: String, value: String) {
     if (appOnCreate.localRegisterCount() < 1) {
         throw PatchException("SoundCloud: $appName.onCreate lacks a spare local register.")
     }
+    // Insert BEFORE onApplicationCreate(p0) so PATCH_DEFAULTS is ready before runtime init runs.
     appOnCreate.addInstructions(
-        appOnCreate.indexAfterSuperCall("onCreate"),
+        0,
         """
             const-string v0, "$key=$value"
             invoke-static {v0}, $SETTINGS_CLASS->applyPatchDefault($STRING)V
@@ -1046,3 +1054,180 @@ internal fun findScratchRegister4Bit(
 
 internal fun isInterfaceType(descriptor: String): Boolean =
     classDefByOrNull(descriptor)?.let { AccessFlags.INTERFACE.isSet(it.accessFlags) } == true
+
+/**
+ * Idempotently freezes Discover's idle pulsing speaker fill & hidden loading spinners.
+ * Shared by both PerformanceSmoothUiPatch and StopIdleDiscoverAnimationsPatch to prevent double-mutation.
+ */
+internal fun ensureIdleDiscoverAnimationsStopped() {
+    val state = currentState()
+    if (state.idleDiscoverStopped) return
+
+    val radialSpinner = "${SC_ROOT}ui/components/compose/progress/RadialSpinner;"
+    val feedState = "${SC_ROOT}features/feed/ui/models/FeedContentState;"
+    val spacerKt = "Landroidx/compose/foundation/layout/SpacerKt;"
+    exactMethodOrNull(
+        "${SC_ROOT}features/feed/ui/components/FeedDiscoverKt\$FeedDiscover\$lambda\$2\$\$inlined\$ConstraintLayout\$5;",
+        name = "invoke",
+    )?.let { method ->
+        runCatching {
+            val insns = method.implementation?.instructions?.toList() ?: emptyList()
+            val spinner = insns.indexOfFirst {
+                val mr = it.methodRefOrNull()
+                mr?.definingClass == radialSpinner && mr.name == "b"
+            }
+            if (spinner >= 2 && spinner + 1 < insns.size) {
+                val stateInit = (spinner - 1 downTo 0).firstOrNull { idx ->
+                    val mr = insns[idx].methodRefOrNull()
+                    mr?.name == "<init>" && mr.parameterTypes.map { it.toString() } == listOf(feedState)
+                }
+                if (stateInit != null) {
+                    val stateReg = (insns[stateInit] as? FiveRegisterInstruction)?.registerD
+                    val freeReg = (insns[spinner - 2] as? OneRegisterInstruction)?.registerA
+                    val spinCall = insns[spinner] as? FiveRegisterInstruction
+                    if (stateReg != null && freeReg != null && spinCall != null &&
+                        stateReg <= 15 && freeReg <= 15 && spinCall.registerD <= 15 && spinCall.registerF <= 15
+                    ) {
+                        val modifierReg = spinCall.registerD
+                        val composerReg = spinCall.registerF
+                        val doneInsn = method.getInstruction(spinner + 1)
+                        method.addInstructionsWithLabels(
+                            spinner + 1,
+                            """
+                                goto :zaxor_spin_done
+                                :zaxor_spin_hidden
+                                const/4 v$freeReg, 0x0
+                                invoke-static { v$modifierReg, v$composerReg, v$freeReg }, $spacerKt->Spacer(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+                            """.trimIndent(),
+                            ExternalLabel("zaxor_spin_done", doneInsn),
+                        )
+                        method.addInstructionsWithLabels(
+                            spinner - 2,
+                            """
+                                invoke-virtual { v$stateReg }, $feedState->d()Z
+                                move-result v$freeReg
+                                if-eqz v$freeReg, :zaxor_spin_hidden
+                            """.trimIndent(),
+                            ExternalLabel("zaxor_spin_hidden", method.getInstruction(spinner + 2)),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    val transVal = "Landroidx/compose/animation/core/InfiniteTransition\$TransitionAnimationState;"
+    val infTrans = "Landroidx/compose/animation/core/InfiniteTransitionKt;"
+    exactMethodOrNull("${SC_ROOT}features/feed/ui/components/FeedOverlayKt;", "a", "V")?.let { method ->
+        runCatching {
+            val insns = method.implementation?.instructions?.toList() ?: emptyList()
+            val valueRead = insns.indexOfFirst {
+                val mr = it.methodRefOrNull()
+                mr?.definingClass == transVal && mr.name == "getValue"
+            }
+            val floatCall = if (valueRead >= 0) {
+                (valueRead until insns.size).firstOrNull { insns[it].methodRefOrNull()?.name == "floatValue" }
+            } else null
+            val transition = insns.indexOfFirst {
+                val mr = it.methodRefOrNull()
+                mr?.definingClass == infTrans && mr.name == "c"
+            }
+            val animCall = if (transition > 0) {
+                (transition until insns.size).firstOrNull {
+                    val mr = insns[it].methodRefOrNull()
+                    mr?.definingClass == infTrans && mr.name == "a"
+                }
+            } else null
+
+            if (valueRead >= 0 && floatCall != null && floatCall + 1 < insns.size &&
+                transition > 0 && animCall != null && animCall + 1 < insns.size &&
+                animCall + 1 < valueRead
+            ) {
+                val fillReg = (insns[floatCall + 1] as? OneRegisterInstruction)?.registerA
+                val animReg = (insns[animCall + 1] as? OneRegisterInstruction)?.registerA
+                if (fillReg != null && animReg != null && animReg <= 15) {
+                    val fillRead = floatCall + 1
+                    method.removeInstructions(valueRead, fillRead - valueRead)
+                    method.replaceInstruction(valueRead, "const v$fillReg, 0x3f2147ae")
+
+                    val labelIdx = transition - 1
+                    val animSet = animCall + 1
+                    method.removeInstructions(labelIdx, animSet - labelIdx)
+                    method.replaceInstruction(labelIdx, "const/4 v$animReg, 0x0")
+                }
+            }
+        }
+    }
+
+    state.idleDiscoverStopped = true
+}
+
+/**
+ * Idempotently hooks MediaService.p(PlaybackStateCompat) once so PlayModeNotificationPatch and
+ * AndroidAutoHomeQueuePatch never conflict regardless of execution order.
+ */
+internal fun ensureMediaSessionPlaybackStateHooked() {
+    val state = currentState()
+    if (state.mediaPlaybackStateHooked) return
+
+    val playbackStateType = "Landroid/support/v4/media/session/PlaybackStateCompat;"
+    val compatType = "Landroid/support/v4/media/session/MediaSessionCompat;"
+    val service = mutableClassDefByOrNull("${SC_ROOT}playback/players/MediaService;") ?: return
+    val method = service.methods.firstOrNull {
+        it.implementation != null && it.returnType == "V" &&
+            it.parameterTypes.map(CharSequence::toString) == listOf(playbackStateType)
+    } ?: return
+
+    val insns = method.implementation?.instructions?.toList() ?: emptyList()
+    val setIdx = insns.indexOfFirst { ins ->
+        (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+            ins.methodRefOrNull()?.let { mr ->
+                mr.definingClass == compatType && mr.returnType == "V" &&
+                    mr.parameterTypes.map(CharSequence::toString) == listOf(playbackStateType)
+            } == true
+    }
+    if (setIdx >= 0) {
+        val raw = method.getInstruction(setIdx)
+        val (sessionReg, stateReg) = when (raw) {
+            is FiveRegisterInstruction -> raw.registerC to raw.registerD
+            is RegisterRangeInstruction -> raw.startRegister to (raw.startRegister + 1)
+            else -> -1 to -1
+        }
+        if (sessionReg >= 0 && stateReg >= 0) {
+            if (sessionReg <= 15 && stateReg <= 15) {
+                method.replaceInstruction(
+                    setIdx,
+                    "invoke-static { v$sessionReg, v$stateReg }, $PLAY_MODE_CLASS->setPlaybackState(Ljava/lang/Object;Ljava/lang/Object;)V",
+                )
+            }
+            method.addInstruction(
+                setIdx + 1,
+                "invoke-static/range { v$sessionReg .. v$sessionReg }, $QUEUE_EXPORT_CLASS->stateChanged($OBJECT)V",
+            )
+        }
+    }
+    method.addInstruction(
+        0,
+        "invoke-static/range { p0 .. p1 }, $PLAY_MODE_CLASS->rememberMediaService(Ljava/lang/Object;Ljava/lang/Object;)V",
+    )
+    state.mediaPlaybackStateHooked = true
+}
+
+/**
+ * Idempotently hooks TrackPagePresenter.i(View, PlayerItem) once for Synced Lyrics button,
+ * In-Player Quick Dock pill, and Artwork Double-Tap Seek gestures.
+ */
+internal fun ensurePlayerPageBindHooked() {
+    val state = currentState()
+    if (state.playerPageBindHooked) return
+    exactMethodOrNull(
+        "${SC_ROOT}playback/ui/TrackPagePresenter;",
+        name = "i",
+        returnType = "V",
+        parameters = listOf("Landroid/view/View;", "${SC_ROOT}playback/ui/PlayerItem;"),
+    )?.addInstruction(
+        0,
+        "invoke-static/range { p1 .. p2 }, $PLAYER_EXTRAS_CLASS->onBindPlayerPage(Ljava/lang/Object;Ljava/lang/Object;)V",
+    )
+    state.playerPageBindHooked = true
+}

@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.os.Build;
 import android.widget.RemoteViews;
 
 import java.lang.reflect.Field;
@@ -109,34 +110,47 @@ public final class SoundCloudWidgetHeart {
 
     private static int extractContrastFittedAccent(Bitmap bitmap, boolean night) {
         if (bitmap == null || bitmap.isRecycled()) return 0;
-        int w = bitmap.getWidth();
-        int h = bitmap.getHeight();
-        if (w <= 0 || h <= 0) return 0;
-        int stepX = Math.max(1, w / 16);
-        int stepY = Math.max(1, h / 16);
-        double bestScore = -1.0;
-        int bestR = 0, bestG = 0, bestB = 0;
-        for (int y = stepY / 2; y < h; y += stepY) {
-            for (int x = stepX / 2; x < w; x += stepX) {
-                int px = bitmap.getPixel(x, y);
-                int r = (px >> 16) & 0xFF;
-                int g = (px >> 8) & 0xFF;
-                int b = px & 0xFF;
-                int max = Math.max(r, Math.max(g, b));
-                int min = Math.min(r, Math.min(g, b));
-                if (max < 30) continue;
-                double sat = (max - min) / (double) max;
-                double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
-                double score = sat * sat * (1.0 - Math.abs(lum - 0.55));
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestR = r;
-                    bestG = g;
-                    bestB = b;
+        Bitmap readable = bitmap;
+        boolean copied = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && bitmap.getConfig() == Bitmap.Config.HARDWARE) {
+            readable = bitmap.copy(Bitmap.Config.ARGB_8888, false);
+            if (readable == null) return 0;
+            copied = true;
+        }
+        try {
+            int w = readable.getWidth();
+            int h = readable.getHeight();
+            if (w <= 0 || h <= 0) return 0;
+            int stepX = Math.max(1, w / 16);
+            int stepY = Math.max(1, h / 16);
+            double bestScore = -1.0;
+            int bestR = 0, bestG = 0, bestB = 0;
+            for (int y = stepY / 2; y < h; y += stepY) {
+                for (int x = stepX / 2; x < w; x += stepX) {
+                    int px = readable.getPixel(x, y);
+                    int r = (px >> 16) & 0xFF;
+                    int g = (px >> 8) & 0xFF;
+                    int b = px & 0xFF;
+                    int max = Math.max(r, Math.max(g, b));
+                    int min = Math.min(r, Math.min(g, b));
+                    if (max < 30) continue;
+                    double sat = (max - min) / (double) max;
+                    double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+                    double score = sat * sat * (1.0 - Math.abs(lum - 0.55));
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestR = r;
+                        bestG = g;
+                        bestB = b;
+                    }
                 }
             }
+            return bestScore > 0.04 ? fitAccentRgb(bestR, bestG, bestB, night) : 0;
+        } finally {
+            if (copied && !readable.isRecycled()) {
+                readable.recycle();
+            }
         }
-        return bestScore > 0.04 ? fitAccentRgb(bestR, bestG, bestB, night) : 0;
     }
 
     private static Bitmap coverOf(Object builder) throws Exception {

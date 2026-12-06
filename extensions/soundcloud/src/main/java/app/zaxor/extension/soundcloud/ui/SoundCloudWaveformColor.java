@@ -43,8 +43,7 @@ public final class SoundCloudWaveformColor {
     public static void recolour(View waveform) {
         if (waveform == null || !SoundCloudSettings.isActive("custom_waveform_color")) return;
         int accent = SoundCloudSettings.getWaveformAccentColor();
-        if (accent == 0xFFFF5500) return;
-        int reflection = blend(accent, 0xFFFFFFFF, 0.55f);
+        int reflection = (accent == 0xFFFF5500) ? 0xFFFFBF99 : blend(accent, 0xFFFFFFFF, 0.55f);
         try {
             // SoundCloud 2026.12 shrunk field names x/y for played above/below waveform paints,
             // with fallback scan by Paint color #FF5500 / #FFBF99 across releases.

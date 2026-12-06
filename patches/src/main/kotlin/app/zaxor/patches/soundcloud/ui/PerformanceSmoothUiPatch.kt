@@ -6,14 +6,11 @@ package app.zaxor.patches.soundcloud.ui
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.soundcloud.settings.soundCloudSettingsMenuPatch
 import app.zaxor.patches.soundcloud.shared.FiresOn
 import app.zaxor.patches.soundcloud.shared.GuardExit
@@ -22,9 +19,9 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.COMPATIBILITY_SOU
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SC_ROOT
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SMOOTH_UI_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
+import app.zaxor.patches.soundcloud.shared.ensureIdleDiscoverAnimationsStopped
 import app.zaxor.patches.soundcloud.shared.exactMethodOrNull
 import app.zaxor.patches.soundcloud.shared.indexOfFirstOrThrow
-import app.zaxor.patches.soundcloud.shared.indexOfLastOrThrow
 import app.zaxor.patches.soundcloud.shared.insertGuard
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 import app.zaxor.patches.soundcloud.shared.methodRefOrNull
@@ -158,75 +155,8 @@ val performanceSmoothUiPatch = patch(
         exactMethodOrNull("Landroidx/compose/foundation/BasicMarqueeKt;", name = "basicMarquee-1Mj1MLw")
             ?.addInstruction(0, "const/4 p1, 0x0")
 
-        // 5. Stop idle Feed Discover mute fill animation & hidden spinner
-        exactMethodOrNull(
-            "${SC_ROOT}features/feed/ui/components/FeedDiscoverKt\$FeedDiscover\$lambda\$2\$\$inlined\$ConstraintLayout\$5;",
-            name = "invoke",
-        )?.let { method ->
-            runCatching {
-                val radialSpinner = "${SC_ROOT}ui/components/compose/progress/RadialSpinner;"
-                val feedState = "${SC_ROOT}features/feed/ui/models/FeedContentState;"
-                val spinnerIdx = method.indexOfFirstOrThrow(what = "RadialSpinner.b") {
-                    it.methodRefOrNull()?.let { r -> r.definingClass == radialSpinner && r.name == "b" } == true
-                }
-                val stateInitIdx = method.indexOfLastOrThrow(spinnerIdx, "FeedContentState.<init>") {
-                    it.methodRefOrNull()?.let { r -> r.name == "<init>" && r.parameterTypes.map(CharSequence::toString) == listOf(feedState) } == true
-                }
-                val stateReg = (method.getInstruction(stateInitIdx) as FiveRegisterInstruction).registerD
-                val beforeIdx = spinnerIdx - 2
-                val freeReg = (method.getInstruction(beforeIdx) as OneRegisterInstruction).registerA
-                val spinnerCall = method.getInstruction(spinnerIdx) as FiveRegisterInstruction
-                val modReg = spinnerCall.registerD
-                val compReg = spinnerCall.registerF
-                val doneInsn = method.getInstruction(spinnerIdx + 1)
-                method.addInstructionsWithLabels(
-                    spinnerIdx + 1,
-                    """
-                        goto :zaxor_spinner_done
-                        :zaxor_spinner_hidden
-                        const/4 v$freeReg, 0x0
-                        invoke-static { v$modReg, v$compReg, v$freeReg }, Landroidx/compose/foundation/layout/SpacerKt;->Spacer(Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
-                    """.trimIndent(),
-                    ExternalLabel("zaxor_spinner_done", doneInsn),
-                )
-                method.addInstructionsWithLabels(
-                    beforeIdx,
-                    """
-                        invoke-virtual { v$stateReg }, $feedState->d()Z
-                        move-result v$freeReg
-                        if-eqz v$freeReg, :zaxor_spinner_hidden
-                    """.trimIndent(),
-                    ExternalLabel("zaxor_spinner_hidden", method.getInstruction(spinnerIdx + 2)),
-                )
-            }
-        }
-
-        exactMethodOrNull("${SC_ROOT}features/feed/ui/components/FeedOverlayKt;", "a", "V")?.let { method ->
-            runCatching {
-                val transVal = "Landroidx/compose/animation/core/InfiniteTransition\$TransitionAnimationState;"
-                val infTrans = "Landroidx/compose/animation/core/InfiniteTransitionKt;"
-                val valRead = method.indexOfFirstOrThrow(what = "TransitionAnimationState.getValue") {
-                    it.methodRefOrNull()?.let { r -> r.definingClass == transVal && r.name == "getValue" } == true
-                }
-                val fillRead = method.indexOfFirstOrThrow(valRead, "floatValue") {
-                    it.methodRefOrNull()?.name == "floatValue"
-                } + 1
-                val fillReg = (method.getInstruction(fillRead) as OneRegisterInstruction).registerA
-                method.removeInstructions(valRead, fillRead - valRead)
-                method.replaceInstruction(valRead, "const v$fillReg, 0x3f2147ae")
-
-                val transIdx = method.indexOfFirstOrThrow(what = "InfiniteTransitionKt.c") {
-                    it.methodRefOrNull()?.let { r -> r.definingClass == infTrans && r.name == "c" } == true
-                }
-                val animSet = method.indexOfFirstOrThrow(transIdx, "InfiniteTransitionKt.a") {
-                    it.methodRefOrNull()?.let { r -> r.definingClass == infTrans && r.name == "a" } == true
-                } + 1
-                val animReg = (method.getInstruction(animSet) as OneRegisterInstruction).registerA
-                val lblIdx = transIdx - 1
-                method.removeInstructions(lblIdx, animSet - lblIdx)
-                method.replaceInstruction(lblIdx, "const/4 v$animReg, 0x0")
-            }
-        }
+        // 5. Stop idle Feed Discover mute fill animation & hidden spinner (idempotent shared helper)
+        ensureIdleDiscoverAnimationsStopped()
 
         // 6. Polish Read More link pill (transparent container instead of grey ghost pill)
         exactMethodOrNull("${SC_ROOT}ui/components/compose/text/DescriptionWithLinkKt;", "a", "V")?.let { method ->

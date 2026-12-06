@@ -441,21 +441,7 @@ private fun bindQueueExport() {
         0,
         "invoke-static/range { p0 .. p0 }, $QUEUE_EXPORT_CLASS->detach($OBJECT)V",
     )
-    service.methods.single {
-        it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/support/v4/media/session/PlaybackStateCompat;")
-    }.apply {
-        val setter = instructions.withIndex().single { (_, insn) ->
-            val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-            ref?.definingClass == compatType && ref.returnType == "V" &&
-                ref.parameterTypes.map(CharSequence::toString) == listOf("Landroid/support/v4/media/session/PlaybackStateCompat;")
-        }
-        val receiver = when (val insn = setter.value) {
-            is FiveRegisterInstruction -> insn.registerC
-            is RegisterRangeInstruction -> insn.startRegister
-            else -> throw PatchException("SoundCloud MediaSessionCompat setter changed")
-        }
-        addInstruction(setter.index + 1, "invoke-static/range { v$receiver .. v$receiver }, $QUEUE_EXPORT_CLASS->stateChanged($OBJECT)V")
-    }
+    app.zaxor.patches.soundcloud.shared.ensureMediaSessionPlaybackStateHooked()
     mutableClassDefBy(callbackType).methods.single { it.name == "onSkipToQueueItem" }.addInstruction(
         0,
         "invoke-static/range { p0 .. p2 }, $QUEUE_EXPORT_CLASS->select(${OBJECT}J)V",

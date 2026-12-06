@@ -324,6 +324,7 @@ public class SoundCloudExtensionLogicTest {
 
         // 30s Preview duration detector
         assertTrue(SoundCloudPreviewSkipper.isPreviewDuration(30_000L));
+        assertFalse(SoundCloudPreviewSkipper.isPreviewDuration(20_000L)); // 20s skit must NOT be falsely skipped
         assertFalse(SoundCloudPreviewSkipper.isPreviewDuration(180_000L));
 
         // Silence Skipper drops extended silent PCM float buffer
@@ -508,6 +509,38 @@ public class SoundCloudExtensionLogicTest {
         public String getContent() {
             return "soundcloud:tracks:987654";
         }
+    }
+
+    @Test
+    public void waveB_mixResume_deviceAudioProfile_appLock_and_lyricsOffset() {
+        SoundCloudSettings.resetForTesting();
+        // 1. MixResume eligibility: >= 15 min & 10s..96%
+        assertFalse(app.zaxor.extension.soundcloud.audio.SoundCloudMixResume.shouldSavePosition(30_000L, 180_000L, 15));
+        assertFalse(app.zaxor.extension.soundcloud.audio.SoundCloudMixResume.shouldSavePosition(5_000L, 1_800_000L, 15));
+        assertTrue(app.zaxor.extension.soundcloud.audio.SoundCloudMixResume.shouldSavePosition(120_000L, 1_800_000L, 15));
+        assertFalse(app.zaxor.extension.soundcloud.audio.SoundCloudMixResume.shouldSavePosition(1_760_000L, 1_800_000L, 15));
+        assertTrue(app.zaxor.extension.soundcloud.audio.SoundCloudMixResume.isCompleted(1_760_000L, 1_800_000L));
+
+        // 2. Output device audio route priority (Bluetooth > Wired > Speaker)
+        assertEquals("bluetooth", app.zaxor.extension.soundcloud.audio.SoundCloudDeviceAudioProfile.classifyRoute(true, true));
+        assertEquals("wired", app.zaxor.extension.soundcloud.audio.SoundCloudDeviceAudioProfile.classifyRoute(false, true));
+        assertEquals("speaker", app.zaxor.extension.soundcloud.audio.SoundCloudDeviceAudioProfile.classifyRoute(false, false));
+
+        // 3. App Lock timeout logic
+        assertTrue(SoundCloudAppLock.shouldRequireUnlock(false, 0L, 1000L, 30));
+        assertFalse(SoundCloudAppLock.shouldRequireUnlock(true, 1000L, 15_000L, 30));
+        assertTrue(SoundCloudAppLock.shouldRequireUnlock(true, 1000L, 32_000L, 30));
+        assertTrue(SoundCloudAppLock.shouldRequireUnlock(true, 1000L, 1100L, 0));
+
+        // 4. Settings clamping (Lyrics offset, Double-tap seek, Mix Resume threshold, Output EQ presets)
+        SoundCloudSettings.setLyricsOffsetMs(99_999);
+        assertEquals(5000, SoundCloudSettings.getLyricsOffsetMs());
+        SoundCloudSettings.setLyricsOffsetMs(-99_999);
+        assertEquals(-5000, SoundCloudSettings.getLyricsOffsetMs());
+        SoundCloudSettings.setDoubleTapSeekSeconds(15);
+        assertEquals(15, SoundCloudSettings.getDoubleTapSeekSeconds());
+        SoundCloudSettings.setOutputRoutePreset("bluetooth", "headphone_ref");
+        assertEquals("headphone_ref", SoundCloudSettings.getOutputRoutePreset("bluetooth"));
     }
 
     private static final class ObfuscatedPlaybackItem {
