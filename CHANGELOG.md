@@ -1,3 +1,10 @@
+## [1.37.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.36.0...v1.37.0) (2026-12-06)
+
+### ✨ New Features
+
+* **soundcloud:** fix 2 critical conflicts & 10 bugs, add 5 non-root patches (62 total) & Studio Hub ([e4afc54](https://github.com/k4z3x0r/kazexor-patches/commit/e4afc540286fa9954b9e24a07c720a3a8c55d6fa))
+* **threads:** add Threads X0R 457.0.0.57.74 suite (58 patches, 100% non-root & 100% VI) ([5879b0b](https://github.com/k4z3x0r/kazexor-patches/commit/5879b0bcf6070722c1c38de41b2fdd9af79c0b9b))
+
 ## [1.36.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.35.0...v1.36.0) (2026-12-06)
 
 ### ✨ New Features
