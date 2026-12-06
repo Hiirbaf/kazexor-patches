@@ -1,0 +1,283 @@
+package app.zaxor.extension.messenger;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Local private Message Log & Unsent Message tracker.
+ *
+ * <p>Captures incoming messages (including muted chats) and flags messages whose revocation intent
+ * was intercepted by Keep Unsent Messages. Persists atomically inside app-private filesDir
+ * (MODE_PRIVATE sandbox, zero root required, zero external permissions).
+ */
+public final class MessengerMessageLog {
+    private static final int MAX_ENTRIES = 1500;
+    private static final String LOG_FILE_NAME = "zaxor_messenger_log_v1.json";
+
+    public static final class Entry {
+        public final String messageId;
+        public final String threadKey;
+        public final String text;
+        public final long timestampMs;
+        public volatile boolean unsent;
+
+        public Entry(String messageId, String threadKey, String text, long timestampMs, boolean unsent) {
+            this.messageId = messageId;
+            this.threadKey = threadKey;
+            this.text = text;
+            this.timestampMs = timestampMs;
+            this.unsent = unsent;
+        }
+    }
+
+    private static final LinkedHashMap<String, Entry> ENTRIES = new LinkedHashMap<String, Entry>(256, 0.75f, false) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, MessengerMessageLog.Entry> eldest) {
+            return size() > MAX_ENTRIES;
+        }
+    };
+    private static final Set<String> UNSENT_IDS = ConcurrentHashMap.newKeySet();
+    private static final ExecutorService IO_EXEC = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ZaxorMessenger-LogIO");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private static volatile boolean loaded;
+    private static final ThreadLocal<String> PENDING_MESSAGE_ID = new ThreadLocal<>();
+
+    private MessengerMessageLog() {}
+
+    public static void ensureLoaded() {
+        if (loaded) return;
+        synchronized (ENTRIES) {
+            if (loaded) return;
+            loaded = true;
+            loadFromDiskLocked();
+        }
+    }
+
+    /** Called by NewMessageNotification.<init> hook (part 1: captures message_id before body). */
+    public static void stageMessageId(String messageId) {
+        if (messageId == null || messageId.isEmpty()) {
+            PENDING_MESSAGE_ID.remove();
+        } else {
+            PENDING_MESSAGE_ID.set(messageId);
+        }
+    }
+
+    /** Called by NewMessageNotification.<init> hook (part 2: records threadKey + plaintext body). */
+    public static void recordIncoming(Object threadKeyObj, String bodyText) {
+        String msgId = PENDING_MESSAGE_ID.get();
+        PENDING_MESSAGE_ID.remove();
+        try {
+            if (!MessengerSettings.isActive(MessengerPatchFeature.MESSAGE_LOG)) return;
+            ensureLoaded();
+            if (msgId == null || msgId.isEmpty()) {
+                msgId = "auto_" + System.currentTimeMillis() + "_" + System.nanoTime();
+            }
+            String threadKey = threadKeyObj != null ? String.valueOf(threadKeyObj) : "unknown";
+            String cleanText = (bodyText == null || bodyText.isEmpty()) ? "[Media / Attachment]" : bodyText;
+            recordDirect(msgId, threadKey, cleanText, System.currentTimeMillis());
+        } catch (Throwable t) {
+            MessengerLogger.e("recordIncoming failed", t);
+        }
+    }
+
+    public static void recordDirect(String messageId, String threadKey, String text, long timestampMs) {
+        if (messageId == null || messageId.isEmpty()) return;
+        boolean wasUnsent = UNSENT_IDS.contains(messageId);
+        synchronized (ENTRIES) {
+            Entry existing = ENTRIES.get(messageId);
+            if (existing != null) {
+                existing.unsent = existing.unsent || wasUnsent;
+            } else {
+                ENTRIES.put(messageId, new Entry(
+                        messageId,
+                        threadKey == null ? "unknown" : threadKey,
+                        text == null ? "[Media / Attachment]" : text,
+                        timestampMs > 0 ? timestampMs : System.currentTimeMillis(),
+                        wasUnsent
+                ));
+            }
+        }
+        schedulePersist();
+    }
+
+    /** Called by ACTION_REVOKE_MESSAGE hook when a sender unsends a message. */
+    public static void recordUnsent(String messageId) {
+        if (messageId == null || messageId.isEmpty()) return;
+        ensureLoaded();
+        UNSENT_IDS.add(messageId);
+        synchronized (ENTRIES) {
+            Entry existing = ENTRIES.get(messageId);
+            if (existing != null) {
+                existing.unsent = true;
+            } else {
+                ENTRIES.put(messageId, new Entry(
+                        messageId,
+                        "recalled",
+                        "[Unsent message id=" + messageId + "]",
+                        System.currentTimeMillis(),
+                        true
+                ));
+            }
+        }
+        MessengerLogger.i("Intercepted unsend for message_id=" + messageId);
+        schedulePersist();
+    }
+
+    public static boolean isUnsent(String messageId) {
+        return messageId != null && UNSENT_IDS.contains(messageId);
+    }
+
+    public static List<Entry> snapshotNewestFirst(String query) {
+        ensureLoaded();
+        String needle = MessengerI18n.fold(query);
+        List<Entry> all;
+        synchronized (ENTRIES) {
+            all = new ArrayList<>(ENTRIES.values());
+        }
+        List<Entry> result = new ArrayList<>(all.size());
+        for (int i = all.size() - 1; i >= 0; i--) {
+            Entry e = all.get(i);
+            if (needle.isEmpty()
+                    || MessengerI18n.fold(e.text).contains(needle)
+                    || MessengerI18n.fold(e.threadKey).contains(needle)
+                    || (e.unsent && ("unsent".contains(needle) || "thu hoi".contains(needle)))) {
+                result.add(e);
+            }
+        }
+        return result;
+    }
+
+    public static int size() {
+        ensureLoaded();
+        synchronized (ENTRIES) {
+            return ENTRIES.size();
+        }
+    }
+
+    public static void clear() {
+        synchronized (ENTRIES) {
+            ENTRIES.clear();
+            UNSENT_IDS.clear();
+        }
+        schedulePersist();
+    }
+
+    public static String formatEntry(Entry e) {
+        String ts;
+        try {
+            ts = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date(e.timestampMs));
+        } catch (Throwable ignored) {
+            ts = "";
+        }
+        String badge = e.unsent ? MessengerI18n.t("[ĐÃ THU HỒI] ", "[UNSENT] ") : "";
+        return ts + " • " + badge + e.text + "\nThread: " + e.threadKey;
+    }
+
+    private static void schedulePersist() {
+        final Context ctx = MessengerSettings.getAppContext();
+        if (ctx == null) return;
+        IO_EXEC.execute(() -> persistToDisk(ctx));
+    }
+
+    private static void persistToDisk(Context ctx) {
+        try {
+            JSONArray arr = new JSONArray();
+            synchronized (ENTRIES) {
+                for (Entry e : ENTRIES.values()) {
+                    JSONObject o = new JSONObject();
+                    o.put("id", e.messageId);
+                    o.put("t", e.threadKey);
+                    o.put("b", e.text);
+                    o.put("ts", e.timestampMs);
+                    o.put("u", e.unsent);
+                    arr.put(o);
+                }
+            }
+            File dir = ctx.getFilesDir();
+            if (dir == null) return;
+            File tmp = new File(dir, LOG_FILE_NAME + ".tmp");
+            File dst = new File(dir, LOG_FILE_NAME);
+            byte[] bytes = arr.toString().getBytes(StandardCharsets.UTF_8);
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                fos.write(bytes);
+                fos.flush();
+            }
+            if (!tmp.renameTo(dst)) {
+                try (FileOutputStream fos = new FileOutputStream(dst)) {
+                    fos.write(bytes);
+                }
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            }
+        } catch (Throwable t) {
+            MessengerLogger.w("MessageLog persist failed: " + t.getMessage());
+        }
+    }
+
+    private static void loadFromDiskLocked() {
+        Context ctx = MessengerSettings.getAppContext();
+        if (ctx == null) return;
+        File dir = ctx.getFilesDir();
+        if (dir == null) return;
+        File dst = new File(dir, LOG_FILE_NAME);
+        if (!dst.isFile() || dst.length() <= 0 || dst.length() > 4 * 1024 * 1024) return;
+        try (FileInputStream fis = new FileInputStream(dst)) {
+            byte[] buf = new byte[(int) dst.length()];
+            int read = 0;
+            while (read < buf.length) {
+                int n = fis.read(buf, read, buf.length - read);
+                if (n < 0) break;
+                read += n;
+            }
+            JSONArray arr = new JSONArray(new String(buf, 0, read, StandardCharsets.UTF_8));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o == null) continue;
+                String id = o.optString("id", "");
+                if (id.isEmpty()) continue;
+                boolean u = o.optBoolean("u", false);
+                if (u) UNSENT_IDS.add(id);
+                ENTRIES.put(id, new Entry(
+                        id,
+                        o.optString("t", "unknown"),
+                        o.optString("b", ""),
+                        o.optLong("ts", 0L),
+                        u
+                ));
+            }
+        } catch (Throwable t) {
+            MessengerLogger.w("MessageLog load failed: " + t.getMessage());
+        }
+    }
+
+    static void clearTestState() {
+        synchronized (ENTRIES) {
+            ENTRIES.clear();
+            UNSENT_IDS.clear();
+            loaded = false;
+            PENDING_MESSAGE_ID.remove();
+        }
+    }
+}

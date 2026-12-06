@@ -80,6 +80,16 @@ projects under GPL-3.0:
   (SoundCloud playback ergonomics, AMOLED/Material You theming, bottom navigation bar
   customization, feed repost filtering, Android 13+ notification artwork & Android 14+
   foreground service reliability research)
+- SysAdminDoc/HushMessenger and Andrew Liang morphe-patches (GPL-3.0: Messenger non-root
+  signature trust recovery, coexistence permission namespacing, Redex string-table plugin
+  kill-switch research, delivery/read receipt seams, xHE-AAC transcoding, chat-head
+  TextureView fix, open-chat sound, and telemetry hardening research)
+- RookieEnough/De-Vanced, Prophet1218/Facebook-patches, rushiforai/morphe-patches,
+  and mnhqngl/quang-patches (GPL-3.0: Messenger ad/declutter research, typing & story
+  privacy concepts, and Google Photos picker package redirection)
+- C10udburst/MessengerEx (MIT: Analytics2 upload service entrypoint research)
+- YMGPwcca/FacebookGoodies (Apache-2.0: independent public reference for Messenger 589
+  inbox ad filtering concepts; no source code copied)
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

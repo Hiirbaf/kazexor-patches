@@ -15,7 +15,7 @@ group = "app.zaxor.patches"
 patches {
     about {
         name = "KazeXor Patches"
-        description = "Multi-app Android patches compatible with Morphe (Zalo, Locket, Netflix, Google Maps, SoundCloud, and more)"
+        description = "Multi-app Android patches compatible with Morphe (Zalo, Locket, Netflix, Google Maps, SoundCloud, Messenger, and more)"
         source = "https://github.com/K4Z3X0R/kazexor-patches"
         author = "K4Z3X0R"
         contact = "https://github.com/K4Z3X0R/kazexor-patches/issues"

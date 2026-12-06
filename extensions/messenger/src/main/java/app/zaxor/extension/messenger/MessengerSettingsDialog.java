@@ -1,0 +1,682 @@
+package app.zaxor.extension.messenger;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Programmatic bilingual (Vietnamese / English) Control Hub for Zaxor Messenger X0R patches.
+ * Zero XML resources -> zero Resources$NotFoundException risk on any Messenger version.
+ */
+@SuppressWarnings("unused")
+public final class MessengerSettingsDialog {
+    private static final int BG_DARK = 0xFF0E1117;
+    private static final int BG_CARD = 0xFF171C26;
+    private static final int BG_CHIP = 0xFF232B3A;
+    private static final int ACCENT_BLUE = 0xFF0A66FF;
+    private static final int ACCENT_WARN = 0xFFE67E22;
+    private static final int ACCENT_DANGER = 0xFFD93025;
+    private static final int TEXT_PRIMARY = 0xFFFFFFFF;
+    private static final int TEXT_SECONDARY = 0xFFAAB4C4;
+
+    private MessengerSettingsDialog() {}
+
+    public static void show(final Activity activity) {
+        show(activity, null);
+    }
+
+    public static void show(final Activity activity, final Runnable onDismissCallback) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            if (onDismissCallback != null) onDismissCallback.run();
+            return;
+        }
+        MessengerSettings.init(activity);
+        final Context ctx = activity;
+
+        LinearLayout root = new LinearLayout(ctx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(BG_DARK);
+        int pad = dp(ctx, 16);
+        root.setPadding(pad, dp(ctx, 14), pad, pad);
+
+        // ── Header ──────────────────────────────────────────────────────────
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout titleCol = new LinearLayout(ctx);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        titleCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView titleTv = new TextView(ctx);
+        titleTv.setText("Messenger X0R");
+        titleTv.setTextColor(TEXT_PRIMARY);
+        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        titleTv.setTypeface(Typeface.DEFAULT_BOLD);
+        titleCol.addView(titleTv);
+
+        final TextView subTv = new TextView(ctx);
+        subTv.setText("v" + BuildConfig.BUNDLE_VERSION + " • "
+                + MessengerSettings.getAppliedCount() + " "
+                + MessengerI18n.t("bản vá đã cài", "patches applied"));
+        subTv.setTextColor(TEXT_SECONDARY);
+        subTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        titleCol.addView(subTv);
+
+        header.addView(titleCol);
+
+        final Button langBtn = makeChipButton(ctx, langLabel());
+        header.addView(langBtn);
+
+        final Button closeBtn = makeChipButton(ctx, "✕");
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        closeLp.leftMargin = dp(ctx, 8);
+        closeBtn.setLayoutParams(closeLp);
+        header.addView(closeBtn);
+        root.addView(header);
+
+        // ── Live Search Box ─────────────────────────────────────────────────
+        final EditText searchEt = new EditText(ctx);
+        searchEt.setHint(MessengerI18n.t("Tìm tính năng (không dấu vẫn khớp)...", "Search features..."));
+        searchEt.setHintTextColor(TEXT_SECONDARY);
+        searchEt.setTextColor(TEXT_PRIMARY);
+        searchEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        searchEt.setSingleLine(true);
+        searchEt.setBackground(roundedRect(BG_CARD, dp(ctx, 10)));
+        searchEt.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+        LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        searchLp.topMargin = dp(ctx, 10);
+        searchEt.setLayoutParams(searchLp);
+        root.addView(searchEt);
+
+        // ── Scrollable Body ─────────────────────────────────────────────────
+        ScrollView scroll = new ScrollView(ctx);
+        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        scrollLp.topMargin = dp(ctx, 10);
+        scroll.setLayoutParams(scrollLp);
+
+        final LinearLayout listContainer = new LinearLayout(ctx);
+        listContainer.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(listContainer);
+        root.addView(scroll);
+
+        final AlertDialog dialog = new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog)
+                .setView(root)
+                .create();
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setOnDismissListener(d -> {
+            Activity cur = MessengerRuntime.getCurrentActivity();
+            if (cur != null) {
+                MessengerRuntime.applyActivityPolicies(cur);
+                if (cur.getClass().getName().endsWith(".MainActivity")) {
+                    MessengerRuntime.attachQuickPill(cur);
+                    MessengerGlassTabBar.applyOrRestore(cur);
+                }
+            }
+            if (onDismissCallback != null) onDismissCallback.run();
+        });
+
+        final Runnable[] rebuildRef = new Runnable[1];
+        rebuildRef[0] = () -> {
+            subTv.setText("v" + BuildConfig.BUNDLE_VERSION + " • "
+                    + MessengerSettings.getAppliedCount() + " "
+                    + MessengerI18n.t("bản vá đã cài", "patches applied"));
+            langBtn.setText(langLabel());
+            searchEt.setHint(MessengerI18n.t("Tìm tính năng (không dấu vẫn khớp)...", "Search features..."));
+            populateBody(activity, listContainer, searchEt.getText().toString(), rebuildRef[0]);
+        };
+
+        langBtn.setOnClickListener(v -> {
+            String cur = MessengerSettings.getLanguage();
+            String next = "auto".equals(cur) ? "vi" : "vi".equals(cur) ? "en" : "auto";
+            MessengerSettings.setLanguage(next);
+            rebuildRef[0].run();
+        });
+        closeBtn.setOnClickListener(v -> dialog.dismiss());
+
+        searchEt.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                populateBody(activity, listContainer, s == null ? "" : s.toString(), rebuildRef[0]);
+            }
+        });
+
+        rebuildRef[0].run();
+        dialog.show();
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            w.setBackgroundDrawable(roundedRect(BG_DARK, dp(ctx, 14)));
+        }
+    }
+
+    private static void populateBody(
+            final Activity activity,
+            final LinearLayout container,
+            final String query,
+            final Runnable onReload
+    ) {
+        container.removeAllViews();
+        final Context ctx = activity;
+        final String needle = MessengerI18n.fold(query);
+
+        // CrashGuard Safe Mode Banner (if triggered)
+        if (MessengerLogger.isSafeMode()) {
+            LinearLayout card = makeCard(ctx, 0xFF3B1A1A);
+            TextView tv = makeTitle(ctx, MessengerI18n.t(
+                    "⚠ Chế độ An toàn CrashGuard đang bật",
+                    "⚠ CrashGuard Safe Mode Active"));
+            TextView desc = makeDesc(ctx, MessengerI18n.t(
+                    "Phát hiện lỗi khởi động liên tiếp. Mọi bản vá tùy chọn đang tạm ngưng để giữ app chạy ổn định.",
+                    "Repeated startup crashes detected. Optional patches are paused to keep Messenger stable."));
+            card.addView(tv);
+            card.addView(desc);
+            Button clearBtn = makeAccentButton(ctx, MessengerI18n.t("Tắt Chế độ An toàn", "Exit Safe Mode"), ACCENT_WARN);
+            clearBtn.setOnClickListener(v -> {
+                MessengerLogger.clearSafeMode(ctx);
+                onReload.run();
+            });
+            card.addView(clearBtn);
+            container.addView(card);
+        }
+
+        if (needle.isEmpty()) {
+            // Top Controls Card (Master Pause + Quick Pill + Message Log Viewer)
+            LinearLayout topCard = makeCard(ctx, BG_CARD);
+            addSwitchRow(ctx, topCard,
+                    MessengerI18n.t("Tạm dừng toàn bộ bản vá (Master Pause)", "Master Pause (Stock Behavior)"),
+                    MessengerI18n.t("Trả Messenger về mặc định ngay lập tức mà không mất cấu hình.",
+                            "Instantly restores stock behavior without losing your preferences."),
+                    MessengerSettings.isMasterPausedFlag(),
+                    checked -> {
+                        MessengerSettings.setPaused(checked);
+                        onReload.run();
+                    });
+
+            addDivider(ctx, topCard);
+
+            addSwitchRow(ctx, topCard,
+                    MessengerI18n.t("Hiện nút nổi ⚙ X0R trên màn hình chính", "Show compact ⚙ X0R quick pill"),
+                    MessengerI18n.t("Nút tắt nhanh góc trên phải màn hình Chats.",
+                            "Compact 1-tap button on the top-right of the Chats screen."),
+                    MessengerSettings.isQuickPillEnabled(),
+                    checked -> MessengerSettings.setQuickPillEnabled(checked));
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.MESSAGE_LOG)
+                    || MessengerSettings.isApplied(MessengerPatchFeature.KEEP_UNSENT_MESSAGES)) {
+                addDivider(ctx, topCard);
+                Button logBtn = makeAccentButton(ctx,
+                        MessengerI18n.t("📜 Mở Nhật ký tin nhắn & Tin thu hồi (", "📜 Open Message & Unsent Log (")
+                                + MessengerMessageLog.size() + ")",
+                        ACCENT_BLUE);
+                logBtn.setOnClickListener(v -> showMessageLogDialog(activity));
+                topCard.addView(logBtn);
+            }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.WRITE_LONGER_NOTES)) {
+                addDivider(ctx, topCard);
+                TextView noteHdr = makeDesc(ctx, MessengerI18n.t(
+                        "Giới hạn ký tự Ghi chú (Notes):", "Notes character limit:"));
+                topCard.addView(noteHdr);
+                HorizontalScrollView hsv = new HorizontalScrollView(ctx);
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                int curLimit = MessengerSettings.getNoteCharLimit();
+                for (final int opt : new int[]{60, 120, 250, 500}) {
+                    Button chip = makeChipButton(ctx, opt + " " + MessengerI18n.t("ký tự", "chars"));
+                    if (opt == curLimit) {
+                        chip.setBackground(roundedRect(ACCENT_BLUE, dp(ctx, 8)));
+                    }
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.rightMargin = dp(ctx, 8);
+                    lp.topMargin = dp(ctx, 6);
+                    chip.setLayoutParams(lp);
+                    chip.setOnClickListener(v -> {
+                        MessengerSettings.setNoteCharLimit(opt);
+                        onReload.run();
+                    });
+                    row.addView(chip);
+                }
+                hsv.addView(row);
+                topCard.addView(hsv);
+            }
+            container.addView(topCard);
+        }
+
+        // Categorized Applied Features
+        int rendered = 0;
+        for (MessengerPatchFeature.Section section : MessengerPatchFeature.Section.values()) {
+            List<MessengerPatchFeature> items = new ArrayList<>();
+            for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
+                if (f.section != section) continue;
+                if (!MessengerSettings.isApplied(f)) continue;
+                if (!needle.isEmpty()) {
+                    String hay = MessengerI18n.fold(f.titleVi + " " + f.titleEn + " " + f.descVi + " " + f.descEn + " " + f.id);
+                    if (!hay.contains(needle)) continue;
+                }
+                items.add(f);
+            }
+            if (items.isEmpty()) continue;
+
+            TextView secTv = new TextView(ctx);
+            secTv.setText(MessengerI18n.t(section.titleVi, section.titleEn).toUpperCase());
+            secTv.setTextColor(ACCENT_BLUE);
+            secTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            secTv.setTypeface(Typeface.DEFAULT_BOLD);
+            LinearLayout.LayoutParams secLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            secLp.topMargin = dp(ctx, 14);
+            secLp.bottomMargin = dp(ctx, 6);
+            secTv.setLayoutParams(secLp);
+            container.addView(secTv);
+
+            LinearLayout secCard = makeCard(ctx, BG_CARD);
+            for (int i = 0; i < items.size(); i++) {
+                final MessengerPatchFeature f = items.get(i);
+                if (i > 0) addDivider(ctx, secCard);
+                String title = MessengerI18n.t(f.titleVi, f.titleEn)
+                        + (f.restartRequired ? "  [" + MessengerI18n.t("Khởi động lại", "Restart") + "]" : "");
+                String desc = MessengerI18n.t(f.descVi, f.descEn);
+                if (f.isToggleable()) {
+                    addSwitchRow(ctx, secCard, title, desc, MessengerSettings.getFeatureEnabled(f), checked -> {
+                        MessengerSettings.setFeatureEnabled(f, checked);
+                        if (f == MessengerPatchFeature.ALLOW_SCREENSHOTS || f == MessengerPatchFeature.SECURE_CHAT) {
+                            onReload.run();
+                        }
+                    });
+                } else {
+                    addBadgeRow(ctx, secCard, title, desc, MessengerI18n.t("ĐÃ BẬT", "ACTIVE"));
+                }
+                rendered++;
+            }
+            container.addView(secCard);
+        }
+
+        if (rendered == 0 && !needle.isEmpty()) {
+            TextView empty = makeDesc(ctx, MessengerI18n.t(
+                    "Không tìm thấy tính năng phù hợp.", "No matching features found."));
+            empty.setPadding(dp(ctx, 8), dp(ctx, 16), dp(ctx, 8), dp(ctx, 16));
+            container.addView(empty);
+        }
+
+        // Bottom Backup, Diagnostic Logs & Reset Card
+        if (needle.isEmpty()) {
+            TextView toolsHdr = new TextView(ctx);
+            toolsHdr.setText(MessengerI18n.t("SAO LƯU, NHẬT KÝ & ĐẶT LẠI", "BACKUP, DIAGNOSTICS & RESET"));
+            toolsHdr.setTextColor(ACCENT_BLUE);
+            toolsHdr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            toolsHdr.setTypeface(Typeface.DEFAULT_BOLD);
+            LinearLayout.LayoutParams hdrLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            hdrLp.topMargin = dp(ctx, 14);
+            hdrLp.bottomMargin = dp(ctx, 6);
+            toolsHdr.setLayoutParams(hdrLp);
+            container.addView(toolsHdr);
+
+            LinearLayout toolsCard = makeCard(ctx, BG_CARD);
+            Button exportBtn = makeAccentButton(ctx, MessengerI18n.t("Sao chép JSON sao lưu", "Copy Settings JSON"), BG_CHIP);
+            exportBtn.setOnClickListener(v -> {
+                copyText(ctx, "Messenger X0R Backup", MessengerSettings.exportJson());
+                Toast.makeText(ctx, MessengerI18n.t("Đã sao chép JSON cấu hình!", "Copied settings JSON!"), Toast.LENGTH_SHORT).show();
+            });
+            toolsCard.addView(exportBtn);
+
+            Button importBtn = makeAccentButton(ctx, MessengerI18n.t("Nhập cấu hình từ JSON", "Import Settings JSON"), BG_CHIP);
+            importBtn.setOnClickListener(v -> showImportDialog(activity, onReload));
+            toolsCard.addView(importBtn);
+
+            Button diagBtn = makeAccentButton(ctx, MessengerI18n.t("Xem nhật ký chẩn đoán", "View Diagnostic Logs"), BG_CHIP);
+            diagBtn.setOnClickListener(v -> showDiagnosticLogsDialog(activity));
+            toolsCard.addView(diagBtn);
+
+            Button resetBtn = makeAccentButton(ctx, MessengerI18n.t("Đặt lại mặc định", "Reset All to Defaults"), ACCENT_DANGER);
+            resetBtn.setOnClickListener(v -> {
+                MessengerSettings.resetAllToDefaults();
+                Toast.makeText(ctx, MessengerI18n.t("Đã đặt lại toàn bộ mặc định!", "Reset to defaults!"), Toast.LENGTH_SHORT).show();
+                onReload.run();
+            });
+            toolsCard.addView(resetBtn);
+            container.addView(toolsCard);
+        }
+    }
+
+    private static void showMessageLogDialog(final Activity activity) {
+        LinearLayout layout = new LinearLayout(activity);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setBackgroundColor(BG_DARK);
+        layout.setPadding(dp(activity, 14), dp(activity, 14), dp(activity, 14), dp(activity, 14));
+
+        final EditText filterEt = new EditText(activity);
+        filterEt.setHint(MessengerI18n.t("Lọc tin nhắn hoặc gõ 'thu hoi'...", "Filter messages or 'unsent'..."));
+        filterEt.setHintTextColor(TEXT_SECONDARY);
+        filterEt.setTextColor(TEXT_PRIMARY);
+        filterEt.setSingleLine(true);
+        filterEt.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
+        filterEt.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
+        layout.addView(filterEt);
+
+        ScrollView sv = new ScrollView(activity);
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 360));
+        svLp.topMargin = dp(activity, 10);
+        sv.setLayoutParams(svLp);
+
+        final TextView body = new TextView(activity);
+        body.setTextColor(TEXT_PRIMARY);
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        body.setTextIsSelectable(true);
+        sv.addView(body);
+        layout.addView(sv);
+
+        final Runnable refresh = () -> {
+            List<MessengerMessageLog.Entry> entries = MessengerMessageLog.snapshotNewestFirst(filterEt.getText().toString());
+            if (entries.isEmpty()) {
+                body.setText(MessengerI18n.t("Chưa có tin nhắn nào được ghi nhận.", "No logged messages yet."));
+                return;
+            }
+            StringBuilder sb = new StringBuilder();
+            int limit = Math.min(entries.size(), 150);
+            for (int i = 0; i < limit; i++) {
+                sb.append(MessengerMessageLog.formatEntry(entries.get(i))).append("\n──────────────\n");
+            }
+            body.setText(sb.toString());
+        };
+        filterEt.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) { refresh.run(); }
+        });
+        refresh.run();
+
+        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+                .setTitle(MessengerI18n.t("Nhật ký tin nhắn & Tin thu hồi", "Message & Unsent Log"))
+                .setView(layout)
+                .setPositiveButton(MessengerI18n.t("Sao chép", "Copy"), (d, w) -> {
+                    copyText(activity, "Messenger X0R Log", body.getText().toString());
+                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép!", "Copied!"), Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton(MessengerI18n.t("Xóa sạch", "Clear"), (d, w) -> {
+                    MessengerMessageLog.clear();
+                    Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký!", "Cleared!"), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
+                .show();
+    }
+
+    private static void showImportDialog(final Activity activity, final Runnable onReload) {
+        final EditText input = new EditText(activity);
+        input.setHint("{\"schema\":\"zaxor-messenger-settings\",...}");
+        input.setTextColor(TEXT_PRIMARY);
+        input.setHintTextColor(TEXT_SECONDARY);
+        input.setMinLines(4);
+        input.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
+        input.setPadding(dp(activity, 10), dp(activity, 10), dp(activity, 10), dp(activity, 10));
+
+        // Pre-fill from clipboard if it looks like our JSON
+        try {
+            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null && cm.getPrimaryClip().getItemCount() > 0) {
+                CharSequence clip = cm.getPrimaryClip().getItemAt(0).coerceToText(activity);
+                if (clip != null && clip.toString().contains("zaxor-messenger-settings")) {
+                    input.setText(clip.toString());
+                }
+            }
+        } catch (Throwable ignored) {}
+
+        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+                .setTitle(MessengerI18n.t("Nhập cấu hình JSON", "Import Settings JSON"))
+                .setView(input)
+                .setPositiveButton(MessengerI18n.t("Áp dụng", "Apply"), (d, w) -> {
+                    int n = MessengerSettings.importJson(input.getText().toString());
+                    if (n >= 0) {
+                        Toast.makeText(activity, MessengerI18n.t("Đã nhập " + n + " mục!", "Imported " + n + " settings!"), Toast.LENGTH_SHORT).show();
+                        onReload.run();
+                    } else {
+                        Toast.makeText(activity, MessengerI18n.t("JSON không hợp lệ!", "Invalid JSON schema!"), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
+                .show();
+    }
+
+    private static void showDiagnosticLogsDialog(final Activity activity) {
+        String logs = MessengerLogger.dump();
+        if (logs.isEmpty()) logs = "(empty)";
+        final String finalLogs = logs;
+        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+                .setTitle(MessengerI18n.t("Nhật ký chẩn đoán Messenger X0R", "Messenger X0R Diagnostics"))
+                .setMessage(finalLogs)
+                .setPositiveButton(MessengerI18n.t("Sao chép", "Copy"), (d, w) -> {
+                    copyText(activity, "Messenger X0R Diagnostics", finalLogs);
+                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép log!", "Copied logs!"), Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton(MessengerI18n.t("Xóa", "Clear"), (d, w) -> MessengerLogger.clear())
+                .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
+                .show();
+    }
+
+    private static void copyText(Context ctx, String label, String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText(label, text));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void addSwitchRow(
+            Context ctx,
+            LinearLayout parent,
+            String title,
+            String desc,
+            boolean checked,
+            final OnToggle onToggle
+    ) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(ctx, 6), 0, dp(ctx, 6));
+
+        LinearLayout textCol = new LinearLayout(ctx);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        textCol.addView(makeTitle(ctx, title));
+        textCol.addView(makeDesc(ctx, desc));
+        row.addView(textCol);
+
+        Switch sw = new Switch(ctx);
+        sw.setShowText(false);
+        sw.setTextOn("");
+        sw.setTextOff("");
+        sw.setContentDescription(title);
+        sw.setThumbDrawable(makeSwitchThumb(ctx));
+        sw.setTrackDrawable(makeSwitchTrack(ctx));
+        sw.setSwitchMinWidth(dp(ctx, 48));
+        sw.setMinWidth(dp(ctx, 48));
+        sw.setMinHeight(dp(ctx, 28));
+        sw.setChecked(checked);
+        sw.setOnCheckedChangeListener((buttonView, isChecked) -> onToggle.onChanged(isChecked));
+        LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        swLp.leftMargin = dp(ctx, 12);
+        sw.setLayoutParams(swLp);
+        row.addView(sw);
+        row.setClickable(true);
+        row.setOnClickListener(v -> sw.toggle());
+        parent.addView(row);
+    }
+
+    private static GradientDrawable makeSwitchThumb(Context ctx) {
+        GradientDrawable thumb = new GradientDrawable();
+        thumb.setShape(GradientDrawable.OVAL);
+        thumb.setColor(0xFFFFFFFF);
+        int size = dp(ctx, 22);
+        thumb.setSize(size, size);
+        thumb.setStroke(dp(ctx, 2), Color.TRANSPARENT);
+        return thumb;
+    }
+
+    private static StateListDrawable makeSwitchTrack(Context ctx) {
+        int w = dp(ctx, 48);
+        int h = dp(ctx, 28);
+        int r = dp(ctx, 14);
+
+        GradientDrawable on = new GradientDrawable();
+        on.setShape(GradientDrawable.RECTANGLE);
+        on.setCornerRadius(r);
+        on.setColor(ACCENT_BLUE);
+        on.setSize(w, h);
+
+        GradientDrawable off = new GradientDrawable();
+        off.setShape(GradientDrawable.RECTANGLE);
+        off.setCornerRadius(r);
+        off.setColor(0xFF394254);
+        off.setSize(w, h);
+
+        StateListDrawable track = new StateListDrawable();
+        track.addState(new int[]{android.R.attr.state_checked}, on);
+        track.addState(new int[]{}, off);
+        return track;
+    }
+
+    private static void addBadgeRow(Context ctx, LinearLayout parent, String title, String desc, String badgeText) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(ctx, 6), 0, dp(ctx, 6));
+
+        LinearLayout textCol = new LinearLayout(ctx);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        textCol.addView(makeTitle(ctx, title));
+        textCol.addView(makeDesc(ctx, desc));
+        row.addView(textCol);
+
+        TextView badge = new TextView(ctx);
+        badge.setText(badgeText);
+        badge.setTextColor(Color.WHITE);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setBackground(roundedRect(ACCENT_BLUE, dp(ctx, 6)));
+        badge.setPadding(dp(ctx, 8), dp(ctx, 4), dp(ctx, 8), dp(ctx, 4));
+        row.addView(badge);
+        parent.addView(row);
+    }
+
+    private interface OnToggle {
+        void onChanged(boolean checked);
+    }
+
+    private static LinearLayout makeCard(Context ctx, int color) {
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(roundedRect(color, dp(ctx, 12)));
+        int p = dp(ctx, 12);
+        card.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(ctx, 8);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    private static void addDivider(Context ctx, LinearLayout parent) {
+        View v = new View(ctx);
+        v.setBackgroundColor(0x22FFFFFF);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
+        lp.topMargin = dp(ctx, 6);
+        lp.bottomMargin = dp(ctx, 6);
+        v.setLayoutParams(lp);
+        parent.addView(v);
+    }
+
+    private static TextView makeTitle(Context ctx, String text) {
+        TextView tv = new TextView(ctx);
+        tv.setText(text);
+        tv.setTextColor(TEXT_PRIMARY);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        return tv;
+    }
+
+    private static TextView makeDesc(Context ctx, String text) {
+        TextView tv = new TextView(ctx);
+        tv.setText(text);
+        tv.setTextColor(TEXT_SECONDARY);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        return tv;
+    }
+
+    private static Button makeChipButton(Context ctx, String text) {
+        Button b = new Button(ctx);
+        b.setText(text);
+        b.setTextColor(TEXT_PRIMARY);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        b.setAllCaps(false);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setPadding(dp(ctx, 10), dp(ctx, 6), dp(ctx, 10), dp(ctx, 6));
+        b.setBackground(roundedRect(BG_CHIP, dp(ctx, 8)));
+        return b;
+    }
+
+    private static Button makeAccentButton(Context ctx, String text, int color) {
+        Button b = makeChipButton(ctx, text);
+        b.setBackground(roundedRect(color, dp(ctx, 10)));
+        b.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(ctx, 6);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private static GradientDrawable roundedRect(int color, int radiusPx) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(radiusPx);
+        return d;
+    }
+
+    private static String langLabel() {
+        String l = MessengerSettings.getLanguage();
+        if ("vi".equalsIgnoreCase(l)) return "VI";
+        if ("en".equalsIgnoreCase(l)) return "EN";
+        return "AUTO";
+    }
+
+    private static int dp(Context ctx, int dp) {
+        return Math.round(dp * ctx.getResources().getDisplayMetrics().density);
+    }
+}
