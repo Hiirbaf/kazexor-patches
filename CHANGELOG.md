@@ -1,3 +1,9 @@
+## [1.5.4](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.3...v1.5.4) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **soundcloud:** hook Media3 WifiLockManager.setStayAwake directly & record live 2026.12.03 E2E verification ([45eafb9](https://github.com/k4z3x0r/kazexor-patches/commit/45eafb905062c4459f2677b4916f34ba6775242a))
+
 ## [1.5.3](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.2...v1.5.3) (2026-12-06)
 
 ### 🐛 Bug Fixes
