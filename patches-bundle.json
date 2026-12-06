@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T21:31:17",
-  "description": "## [1.37.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.36.0...v1.37.0) (2026-12-06)\n\n### ✨ New Features\n\n* **soundcloud:** fix 2 critical conflicts & 10 bugs, add 5 non-root patches (62 total) & Studio Hub ([e4afc54](https://github.com/k4z3x0r/kazexor-patches/commit/e4afc540286fa9954b9e24a07c720a3a8c55d6fa))\n* **threads:** add Threads X0R 457.0.0.57.74 suite (58 patches, 100% non-root & 100% VI) ([5879b0b](https://github.com/k4z3x0r/kazexor-patches/commit/5879b0bcf6070722c1c38de41b2fdd9af79c0b9b))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.37.0/patches-1.37.0.mpp",
+  "created_at": "2026-12-06T21:49:03",
+  "description": "## [1.38.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.37.0...v1.38.0) (2026-12-06)\n\n### ✨ New Features\n\n* **maps:** Wave 6 — Cockpit Night Vision, Stationary Compass Radar, GPX Importer, Driving Profiles & P0 hardening (101 total) ([0cf693d](https://github.com/k4z3x0r/kazexor-patches/commit/0cf693d95f22daf3cab3bed993253eb80426e288))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.38.0/patches-1.38.0.mpp",
   "signature_download_url": "",
-  "version": "1.37.0"
+  "version": "1.38.0"
 }
