@@ -759,6 +759,43 @@
       "options": []
     },
     {
+      "name": "AMOLED night dimmer and blue filter",
+      "description": "Adds a touch-transparent sub-1% night dimming overlay and optional warm amber filter for dark rooms. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "AMOLED pure black theme",
       "description": "Applies pure #000000 AMOLED backgrounds, status bar, and navigation bar in Dark Mode at the Activity window layer with zero hot-path Context.getColor CPU overhead. [Toggle in Settings: Live]",
       "default": false,
@@ -1488,6 +1525,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Allow screenshots everywhere",
+      "description": "Routes Window.setFlags/addFlags and Instagram's secure-window helper to strip FLAG_SECURE on disappearing media (auto-yields to App Lock Recents shield). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -2917,6 +2991,43 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Auto-mark DM read after reply",
+      "description": "Automatically flushes the held read state once you send a reply inside a thread while Ghost DM Seen is enabled. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -4358,6 +4469,43 @@
       "options": []
     },
     {
+      "name": "Block Analytics2 and AD_ID trackers",
+      "description": "Strips 6 AD_ID/AdServices permissions, disables 22 analytics/FDID/PhoneId manifest components, blocks telemetry Tigon endpoints, and structurally hooks Analytics2 uploaders (zero hardcoded obfuscated method names). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Telemetry & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Block Meta AI chats",
       "description": "Stops direct conversations with Meta AI and AI bots from opening via search, links, or the chat list. [Toggle in Settings: Live]",
       "default": true,
@@ -4723,6 +4871,43 @@
       "options": []
     },
     {
+      "name": "Block feed and Reels watch history",
+      "description": "Drops feed and Reels watch-duration impression beacons at the Tigon layer. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Block promo notifications & permission nags",
       "description": "Suppresses marketing/recommendation push notifications (messages & NGC channels) and \"Turn on Notifications\" nag dialogs while preserving playback and download notifications. [Toggle in Settings: Live]",
       "default": false,
@@ -4932,6 +5117,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Block screenshot and recording detection",
+      "description": "Disables both content-observer and folder-observer screenshot detectors so senders are never notified. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -8014,6 +8236,62 @@
       "options": []
     },
     {
+      "name": "Clone Instagram side-by-side",
+      "description": "Renames package, all provider authorities, permissions, and safe package literals so Instagram X0R installs independently alongside stock Instagram. [Opt-in]",
+      "default": false,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "clonePackageName",
+          "title": "Clone package name",
+          "description": "Package name for side-by-side Instagram installation.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "com.instagram.x0r",
+          "values": null
+        },
+        {
+          "key": "cloneAppName",
+          "title": "Clone app label",
+          "description": "Launcher display name for the cloned Instagram app.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Instagram X0R",
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Clone install",
       "description": "Renames Messenger's package name, providers, permissions, shortcuts, and self-targeted intents so a second independent Messenger copy installs cleanly beside stock Messenger. [Opt-in]",
       "default": false,
@@ -8349,6 +8627,43 @@
       "options": []
     },
     {
+      "name": "Conscious Gate and Focus Lock",
+      "description": "Enforces a configurable daily scroll-time budget with a crisp gate overlay, 15-minute snooze, and optional 24-hour cooling-off Focus Lock. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Reels Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Contact notes",
       "description": "Attach private offline notes (bank numbers, VIP details, reminders) to any contact or group via Chat Info and Conversation long-press menu, with a searchable Notes Vault in Zaxor Settings.",
       "default": true,
@@ -8570,6 +8885,43 @@
       "options": []
     },
     {
+      "name": "Custom Accent Color Studio",
+      "description": "Customizes accent highlight colors across Instagram X0R controls with custom hex presets. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Custom Gold theme & accent color",
       "description": "Replaces Locket's Gold theme accent color (patch-time) and unlocks a live 8-color Accent Palette Studio for VIP Widget Glow & native studios. [Toggle in Settings: Live]",
       "default": true,
@@ -8628,6 +8980,43 @@
           }
         }
       ]
+    },
+    {
+      "name": "Custom Home header text",
+      "description": "Lets you personalize the Home feed header wordmark text inside Instagram X0R. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Custom UI display density (DPI)",
@@ -8988,6 +9377,53 @@
           "required": true,
           "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "Chess X0R",
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Custom app name",
+      "description": "Sets a custom launcher display label for Instagram during patching. [Opt-in]",
+      "default": false,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "appName",
+          "title": "Custom app name",
+          "description": "Launcher display name for Instagram.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Instagram X0R",
           "values": null
         }
       ]
@@ -10477,6 +10913,43 @@
       "options": []
     },
     {
+      "name": "Custom sharing domain",
+      "description": "Rewrites copied and shared instagram.com URLs to a validated custom embed domain such as kkinstagram.com or ddinstagram.com. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Custom sounds",
       "description": "Choose custom notification and incoming-call sounds in Zaxor Settings.",
       "default": true,
@@ -10972,6 +11445,43 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Customize bottom navigation tabs",
+      "description": "Hide or customize bottom navigation tabs (Reels, Create, Search) and choose your start tab structurally. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -11931,6 +12441,43 @@
       "options": []
     },
     {
+      "name": "Direct-only focus mode",
+      "description": "Turns Instagram into a clean messaging-only client by suppressing Feed, Reels, and Explore when enabled. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Direct Messages",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable HDR brightness boost",
       "description": "Forces Threads windows to SDR color mode and clamps Android 14+ HDR headroom to 1.0x so bright HDR photos and videos stop blinding your eyes. Starts off in Threads X0R settings > Display.",
       "default": true,
@@ -12097,6 +12644,43 @@
           "targets": [
             {
               "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Play Store auto-updates",
+      "description": "Raises manifest versionCode to Int.MAX_VALUE while spoofing internal PackageInfo version reads back to the original code so Play Store never overwrites your patched build. [Opt-in]",
+      "default": false,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -12482,6 +13066,43 @@
       "options": []
     },
     {
+      "name": "Disable Reels completely",
+      "description": "Blocks Reels discovery streams, removes Reels from the tab bar and Home feed, and locks Reels swiping. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Reels Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable Smart Downloads & Downloads For You",
       "description": "Prevents Netflix Smart Downloads and Downloads For You from automatically downloading unsolicited titles while keeping manual downloads fully functional. [Toggle in Settings: Live]",
       "default": false,
@@ -12638,6 +13259,43 @@
       "options": []
     },
     {
+      "name": "Disable Story swipe-up reply",
+      "description": "Blocks the accidental swipe-up reply gesture on Stories while keeping the reply composer clickable. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Stories Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable Timeline precache and reload",
       "description": "Opt-in toggle in Zaxor Settings to disable Timeline background video precaching and stop Timeline from auto-reloading to the top.",
       "default": true,
@@ -12731,6 +13389,43 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Vanish Mode swipe-up",
+      "description": "Prevents accidental upward drag gestures in Direct threads from activating disappearing messages / Vanish Mode. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Direct Messages",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -12996,6 +13691,43 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Disable background diagnostics bloat",
+      "description": "Disables Lacrima boot/lockscreen receivers, DumperUploadService, Flipper diagnostics, and Facebook Oxygen carrier preload components to save battery and RAM. [Build-time]",
+      "default": true,
+      "category": "Telemetry & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Disable built-in DoH",
@@ -14213,6 +14945,43 @@
       "options": []
     },
     {
+      "name": "Download Posts, Reels, and Stories HD",
+      "description": "Adds native watermark-free Download actions across posts, carousels, Reels, and Stories backed by non-root MediaStore saving to Pictures/Instagram X0R & Movies/Instagram X0R. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Drive backup via microG",
       "description": "Enable Google Drive photo backup and use microG for Drive accounts and authentication.",
       "default": true,
@@ -15342,6 +16111,43 @@
           }
         }
       ]
+    },
+    {
+      "name": "External downloader handoff",
+      "description": "Routes Download actions across Posts, Reels, and Stories directly to installed external downloaders like Seal or yt-dlp. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Extra caption presets",
@@ -16491,6 +17297,117 @@
       "options": []
     },
     {
+      "name": "Following-only Home feed",
+      "description": "Rewrites Home timeline pagination headers dynamically so your feed displays only followed accounts. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Force SDR display mode",
+      "description": "Reroutes every Window.setColorMode(int) call across the DEX to pin windows to SDR so OLED dark blacks stay deep instead of washing out under HDR. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Force clean notification grouping",
+      "description": "Intercepts Notification.Builder, NotificationCompat.Builder, and NotificationManager.notify to group Instagram notifications cleanly into one stack or by category, fixing Android and One UI splitting. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Telemetry & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Force crisp JPEG uploads",
       "description": "Disables Android's WebP thumbnail down-conversion so Locket uploads crisp universal JPEG images matching iOS quality. [Toggle in Settings: Restart]",
       "default": true,
@@ -17447,6 +18364,43 @@
       "options": []
     },
     {
+      "name": "Hide AI-labeled content",
+      "description": "Filters posts and Reels carrying AI-generated provenance labels at parse time. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Add friend button",
       "description": "Removes the Add Friend shortcut button from conversation title bars in both legacy and newer bar layouts. [Toggle in Settings: Live]",
       "default": true,
@@ -17795,6 +18749,43 @@
       "options": []
     },
     {
+      "name": "Hide DM read receipts",
+      "description": "Blocks outbound IGDirectItemSeenMutation receipts while locally reconciling unread state so chats still look read on your screen. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Discovery red dots",
       "description": "Opt-in toggle in Zaxor Settings to hide Discovery red notification dots and 'N' badges on bottom navigation tabs while keeping numeric unread message counts untouched.",
       "default": true,
@@ -17814,6 +18805,80 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Edits badges and Plus promos",
+      "description": "Suppresses Made with Edits attribution promotions and Instagram Plus / Meta Verified upsells. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Explore recommendation grid",
+      "description": "Blocks the algorithmic Explore grid while keeping Search fully functional. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -17848,6 +18913,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Feed and inline sponsored ads",
+      "description": "Drops sponsored Feed posts and ad pivots cleanly at the JSON-parse, Media codec, and Tigon network layers without blank gaps. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -17943,6 +19045,43 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Home feed completely",
+      "description": "Blocks Home timeline loading at the network layer for distraction-free use. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -18246,6 +19385,43 @@
               "version": "457.0.0.57.74",
               "versionCodes": null,
               "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Notes tray in Direct inbox",
+      "description": "Removes the Notes bubble tray from the Direct inbox across both View and Compose inbox layouts. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Direct Messages",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
               "minSdk": 28,
               "description": null
             }
@@ -18765,6 +19941,117 @@
       "options": []
     },
     {
+      "name": "Hide Reels cards inside Home feed",
+      "description": "Filters inline Reels suggestion shelves out of Home while leaving the Reels tab intact. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Reels, Stories, and Explore ads",
+      "description": "Stops Instagram's ad-pod injection engine across Reels, Stories, Explore, and contextual feeds. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Repost and clutter action buttons",
+      "description": "Hides Repost/Reshare and clutter action bar icons cleanly at the Pando LiveTreeJNI model layer without leaving empty gaps. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Telemetry & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Rollcall banners",
       "description": "Hides intrusive Rollcall promotional banners on the Home camera and Profile screens without breaking friends' Rollcall posts. [Toggle in Settings: Restart]",
       "default": true,
@@ -18859,6 +20146,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Stories tray on Home",
+      "description": "Suppresses the top Stories row on Home for minimalist browsing. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -19082,6 +20406,43 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide active online status",
+      "description": "Suppresses presence heartbeat endpoints so your active green dot stays hidden. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -19609,6 +20970,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide comments everywhere",
+      "description": "Hides comment buttons on Feed and Reels and blocks opening the comment bottom sheet. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -20824,6 +22222,43 @@
       "options": []
     },
     {
+      "name": "Hide like counts",
+      "description": "Hides public like counters across posts using Pando LiveTreeJNI model interception. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide map watermark",
       "description": "Adds a Customization toggle to hide the floating Google watermark logo on the map canvas (off by default; live-toggleable and respects Master Pause).",
       "default": true,
@@ -20941,6 +22376,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide paid partnership posts",
+      "description": "Filters branded content and paid-partnership sponsored units from feeds at media parse time. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -21480,6 +22952,43 @@
       "options": []
     },
     {
+      "name": "Hide profile Story Highlights",
+      "description": "Suppresses Story Highlights trays on user profiles at the network layer. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Stories Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide profile menu items",
       "description": "Hides chosen entries from the in-chat sender-avatar popup menu using MenuItem.setVisible(false) so click indices stay aligned. [Toggle in Settings: Live]",
       "default": true,
@@ -21828,6 +23337,43 @@
       "options": []
     },
     {
+      "name": "Hide shopping tags and promos",
+      "description": "Hides shopping recommendation units, product overlays, and promotional megaphones. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide sticker suggestions",
       "description": "Opt-in toggle in Zaxor Settings to disable floating sticker auto-suggestion popups while typing in chats and feed.",
       "default": true,
@@ -21952,6 +23498,117 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide suggested accounts in DMs",
+      "description": "Filters suggested contacts and non-follower recommendations inside the Direct inbox via network gating. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Direct Messages",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide suggested posts and netego units",
+      "description": "Filters suggested accounts, recommended posts, netego shelves, and inline Threads cards out of Home. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide suggested stories in tray",
+      "description": "Filters recommended non-followed story tiles out of the Stories tray. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -22249,6 +23906,80 @@
       "options": []
     },
     {
+      "name": "Hide turn-on-notifications prompts",
+      "description": "Suppresses notification opt-in nag promotions structurally across locales without affecting real notifications. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide typing indicator",
+      "description": "Blocks outbound MQTT indicate_activity packets so typing status is never shown to recipients. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide typing indicator",
       "description": "Prevents others from seeing 'Typing...' in both regular and E2EE MSYS conversations. [Toggle in Settings: Live]",
       "default": true,
@@ -22530,6 +24261,43 @@
       ]
     },
     {
+      "name": "High refresh rate display lock",
+      "description": "Locks Instagram windows to the highest supported refresh rate (120Hz/90Hz/60Hz) for ultra-smooth scrolling. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "High-quality media",
       "description": "Uploads high-quality photos (92% WebP/JPEG, 1440px+), unlocks 1080p extended camera video recording, and loads full-res photos in History. [Toggle in Settings: Restart]",
       "default": true,
@@ -22643,6 +24411,43 @@
           }
         }
       ]
+    },
+    {
+      "name": "High-quality photo and Story uploads",
+      "description": "Routes Bitmap.compress calls across Instagram through a register-safe bridge boosting JPEG quality to 100% when enabled. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "High-quality voice messages",
@@ -23142,6 +24947,43 @@
       "options": []
     },
     {
+      "name": "Inspect hidden Story mentions",
+      "description": "Inspects active Story bound items at ReelViewerFragment.onCurrentActiveItemBound to log hidden @mentions locally. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Stories Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Instagram & TikTok Story Card Studio",
       "description": "Adds an interactive 9:16 (1080×1920) Story Card Studio to export or share watermark-free Locket moments across 5 themes (Frosted Glass, AMOLED Midnight, Polaroid Story, Leica Editorial, Neon Accent). [Toggle in Settings: Live]",
       "default": true,
@@ -23197,6 +25039,43 @@
           }
         }
       ]
+    },
+    {
+      "name": "Install beside Meta apps",
+      "description": "Namespaces shared Meta signature permissions so patched Instagram installs cleanly alongside Messenger, Facebook, and Threads. [Build-time]",
+      "default": true,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Install beside Meta apps",
@@ -23453,6 +25332,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Keep DM scroll position on reply",
+      "description": "Prevents Instagram Direct from jumping to the bottom when replying to older messages. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Direct Messages",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -24489,6 +26405,43 @@
       "options": []
     },
     {
+      "name": "Keep screen on while playing video",
+      "description": "Routes View.setKeepScreenOn(boolean) through a register-safe static bridge to keep displays awake during active video playback. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Reels Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Keep taps in chat preview",
       "description": "Prevents accidental taps on the long-press chat preview from opening the chat and sending Seen so you can safely scroll and interact inside the preview. [Toggle in Settings: Live]",
       "default": true,
@@ -24852,6 +26805,43 @@
           "targets": [
             {
               "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Liquid Glass navigation bar",
+      "description": "Applies a floating Liquid Glass pill over the bottom tab bar and optionally switches videos to TextureView (via getEnforceTextureView) for smooth translucency. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -26545,6 +28535,43 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Media and ExoPlayer cache cleaner",
+      "description": "Measures and clears Instagram's temporary image and video caches right from Instagram X0R without touching login sessions. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Settings & Power Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Media panel can be closed",
@@ -28553,6 +30580,43 @@
       "options": []
     },
     {
+      "name": "Offline usage insights",
+      "description": "Tracks local session time and launch metrics completely on-device inside Instagram X0R with zero external telemetry. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Settings & Power Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "One-tap Ghost Mode",
       "description": "Master 1-tap stealth toggle in Zaxor Settings that enables all 6 privacy shields (read receipts, delivery receipts, typing, voice recording, story views, and online status) and restores your prior settings cleanly when turned off.",
       "default": true,
@@ -28692,6 +30756,43 @@
               "version": "457.0.0.57.74",
               "versionCodes": null,
               "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Open links in external browser",
+      "description": "Bypasses Instagram's in-app browser, unwraps l.instagram.com redirectors with strict URI host parsing, and enforces http/https + CATEGORY_BROWSABLE. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
               "minSdk": 28,
               "description": null
             }
@@ -28899,6 +31000,43 @@
       "options": []
     },
     {
+      "name": "PIN app lock and recents shield",
+      "description": "Adds non-root PBKDF2-HMAC-SHA256 PIN app lock across Instagram and the X0R Hub, brute-force lockout, and Recents FLAG_SECURE privacy shielding. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Panic privacy blur & shake-to-lock shield",
       "description": "Double-shake while Locket is open (0% background drain) to throw an instant FLAG_SECURE Obsidian Lock or interactive Decoy Calculator curtain over photos & chats; defaults OFF. [Toggle in Settings: Live]",
       "default": true,
@@ -29046,6 +31184,43 @@
       "options": []
     },
     {
+      "name": "Passive follower snapshot tracker",
+      "description": "Passively records scrolled Followers rows after FollowRowState check-cast to compute unfollowers locally with zero extra API requests. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Paste photo into composer",
       "description": "Routes photos pasted from your keyboard or clipboard into Messenger's editor instead of sending immediately so you can review or caption them. [Toggle in Settings: Live]",
       "default": true,
@@ -29072,6 +31247,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Per-app HTTP and SOCKS5 proxy",
+      "description": "Installs a non-root per-app HTTP/SOCKS5 JVM ProxySelector configurable inside Instagram X0R with automatic secret redaction in JSON backups. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -30361,6 +32573,43 @@
       "options": []
     },
     {
+      "name": "Preserve post caption draft fix",
+      "description": "Syncs Compose post caption edits directly to the draft model before music or story navigation can discard them. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Prevent double shutter firing",
       "description": "Prevents duplicate full-photo shutter fallback on snapshot errors unless the camera preview truly had no frame ready. [Toggle in Settings: Restart]",
       "default": true,
@@ -31407,6 +33656,43 @@
       "options": []
     },
     {
+      "name": "Reduce background wake-ups",
+      "description": "Throttles non-essential background analytics/prefetch wake-ups while keeping Direct push notifications intact. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Telemetry & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Remote Config explorer",
       "description": "Adds an in-app Firebase Remote Config browser & typed override editor inside Locket Patches Settings (live for native getters, restart for JS). [Toggle in Settings: Live]",
       "default": true,
@@ -31474,6 +33760,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove Meta AI and Muse everywhere",
+      "description": "Removes Meta AI and Muse feed units (Vibes/Hatch/MeMu), share-sheet targets, QuickPromotion cards, and 'About this reel' AI summaries. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -31804,6 +34127,43 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Remove build expired popup",
+      "description": "Suppresses build-age lockout dialogs and expiration warnings. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Remove cellular bitrate cap",
@@ -32616,6 +34976,43 @@
       "options": []
     },
     {
+      "name": "Restore trust on re-signed builds",
+      "description": "Lets Instagram's internal signing checks and deep links pass strictly for this APK's own signing certificate without trusting third-party apps. [Build-time]",
+      "default": true,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Resume long mixes & podcasts",
       "description": "Automatically saves your playback position on long DJ sets, live recordings, and podcasts (>= 15 min) locally on-device and resumes right where you left off.",
       "default": true,
@@ -32846,6 +35243,43 @@
       "options": []
     },
     {
+      "name": "Runtime MobileConfig override engine",
+      "description": "Intercepts Instagram MobileConfig boolean, long, double, and string flag lookups using portable in-app JSON overrides (zero hardcoded 64-bit IDs). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Settings & Power Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Sanitize shared links",
       "description": "Automatically strips utm_*, ref, fbclid, and marketing tracking query parameters from shared Chess.com links.",
       "default": true,
@@ -32864,6 +35298,43 @@
           "targets": [
             {
               "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Sanitize sharing links",
+      "description": "Strips tracking parameters (igsh, igshid, utm_*, fbclid, si) from copied and shared Instagram links while preserving img_index and comment_id. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -33111,6 +35582,43 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Save Instants to gallery and vault",
+      "description": "Captures viewed QuickSnaps structurally and saves them to local storage inside Instagram X0R. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -34159,6 +36667,57 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Settings menu",
+      "description": "Adds the bilingual (Vietnamese/English) 'Instagram X0R' Obsidian Aurora Glass control hub with floating ⚙ X0R pill, in-app Settings banner, launcher shortcut, zaxor-instagram://settings deep link, diacritic-free search, 1-tap presets, Master Pause, CrashGuard safe mode, JSON backup/restore, and Licenses viewer.",
+      "default": true,
+      "category": "Settings & Power Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultLanguage",
+          "title": "Default settings language",
+          "description": "Initial language for the Instagram X0R in-app control hub (switchable live anytime).",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "auto",
+          "values": {
+            "Auto (Follow System)": "auto",
+            "Tiếng Việt": "vi",
+            "English": "en"
+          }
+        }
+      ]
     },
     {
       "name": "Settings menu",
@@ -35221,6 +37780,43 @@
             },
             {
               "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Skip ad-data consent reminders",
+      "description": "Suppresses recurring ad-preferences and tracking personalization nag prompts. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Ads & Meta AI",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -36954,6 +39550,43 @@
       "options": []
     },
     {
+      "name": "Stop endless Reels scrolling",
+      "description": "Disables vertical swiping to the next Reel so you can watch linked Reels without doomscrolling. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Reels Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Stop idle Discover animations",
       "description": "Eliminates endless 60/120fps Compose redraws in the Discover 'Tap to preview' speaker overlay and hidden card loading spinners to cut idle GPU and battery drain.",
       "default": true,
@@ -37335,6 +39968,43 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Suppress noisy refresh error toasts",
+      "description": "Intercepts Instagram's Toast subclass show() to silence repeated network-block error pills cleanly (toggleable live; disabled by default inside X0R). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -37988,6 +40658,43 @@
       "options": []
     },
     {
+      "name": "True AMOLED pure-black theme",
+      "description": "Applies a reversible #000000 pure-black overlay across both View styles (X0rAmoledOverlay) and Compose BasePrismColors/BasePrismColorsV2 without mutating stock colors. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Trust user certificates",
       "description": "Updates network_security_config to trust user-installed CA certificates (with overridePins) for HTTPS debugging proxies, AdGuard HTTPS filtering, or enterprise CAs without root. [Opt-in]",
       "default": false,
@@ -38257,6 +40964,43 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlimited replay for View Once media",
+      "description": "Allows replaying View Once / disappearing DM photos and videos locally. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Direct Messages",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -38960,6 +41704,43 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock internal Developer Options",
+      "description": "Unlocks Instagram's hidden internal Developer Options and QuickExperiment flag inspector. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Settings & Power Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -40007,6 +42788,154 @@
       ]
     },
     {
+      "name": "View Instants anonymously",
+      "description": "Blocks IGQuickSnapUpdateSeenStateMutation so watching a friend's Instant never marks it as seen. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "View and save HD profile pictures",
+      "description": "Long-press any profile avatar to download the full-resolution HD profile picture directly to gallery (zero MobileConfig IDs). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "View disappearing DM media anonymously",
+      "description": "Blocks visual-item seen and replay beacons for View Once / disappearing chat photos and videos. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "View live streams anonymously",
+      "description": "Blocks live viewer heartbeat and join beacons at the Tigon layer when watching broadcasts. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "View online status privately",
       "description": "Hide your activity and show confirmed current-online status in the individual chat header when available.",
       "default": true,
@@ -40026,6 +42955,43 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "View stories anonymously",
+      "description": "Blocks story seen-state requests and reels_tray view telemetry so you never appear in viewer lists. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -40709,6 +43675,43 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "microG and GmsCore support",
+      "description": "Rewrites Google Play Services and cloud messaging namespaces to microG/GmsCore for de-Googled Android devices. [Opt-in]",
+      "default": false,
+      "category": "Setup & Coexistence",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]

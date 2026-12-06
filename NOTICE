@@ -120,6 +120,12 @@ projects under GPL-3.0:
 - durgesh0505/chiggi_morphe_patches, MrxSiN/ThreadsHideAds, and kareemlukitomo/morphe-patches
   (GPL-3.0: Threads ad removal, AD_ID stripping, and packaging parity cross-verification)
 - Material Design Icons / Pictogrammers (Apache-2.0: vector icon paths in Threads X0R UI)
+- Instagram X0R upstream open-source research attributions (GPL-3.0 / MIT; clean-room
+  structural re-implementation for Instagram 457.0.0.55.73, zero tainted/unlicensed code):
+  SysAdminDoc/HushGram, MorpheApp/morphe-patches, ReVanced/revanced-patches,
+  anddea/revanced-patches, inotia00/revanced-patches, crimera/piko,
+  ReSo7200/Instafel, AAK1767/SaveInstants, and the open-source Morphe Instagram ecosystem
+  (see docs/instagram/THIRD_PARTY_NOTICES.md for the complete audited repository list).
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
