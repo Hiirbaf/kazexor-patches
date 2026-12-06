@@ -1,3 +1,9 @@
+## [1.6.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.6.1...v1.6.2) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **netflix:** attach Netflix X0R entry bar to Compose App Settings & quick pill to My Netflix ([f4fc228](https://github.com/k4z3x0r/kazexor-patches/commit/f4fc22881cc4d1cb5241d77a2d32577aee26593a))
+
 ## [1.6.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.6.0...v1.6.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
