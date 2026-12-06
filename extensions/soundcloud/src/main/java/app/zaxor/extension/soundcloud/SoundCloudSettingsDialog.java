@@ -38,8 +38,10 @@ import java.util.Locale;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAudioStudio;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAbLoop;
 import app.zaxor.extension.soundcloud.audio.SoundCloudListeningStats;
+import app.zaxor.extension.soundcloud.audio.SoundCloudLyrics;
 import app.zaxor.extension.soundcloud.audio.SoundCloudMixAudio;
 import app.zaxor.extension.soundcloud.audio.SoundCloudNoisyGuard;
+import app.zaxor.extension.soundcloud.audio.SoundCloudPlayMode;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlaybackSpeed;
 import app.zaxor.extension.soundcloud.audio.SoundCloudStreamCache;
 import app.zaxor.extension.soundcloud.dsp.EffectParams;
@@ -320,6 +322,26 @@ public final class SoundCloudSettingsDialog extends Dialog {
                 SoundCloudI18n.t("Shake controls", "Điều khiển lắc máy"),
                 shakeSummary(),
                 v -> showShakeDialog());
+
+        card.addView(divider());
+        addToolRow(card,
+                SoundCloudI18n.t("Synced Lyrics (LRCLIB)", "Lời bài hát đồng bộ (LRCLIB)"),
+                SoundCloudLyrics.getCurrentTrackSummary(),
+                v -> SoundCloudLyrics.showLyricsDialog(host));
+
+        card.addView(divider());
+        addToolRow(card,
+                SoundCloudI18n.t("Play Mode (Order · Repeat · Shuffle)", "Chế độ phát (Thứ tự · Lặp · Trộn)"),
+                SoundCloudPlayMode.getCurrentModeSummary(),
+                v -> {
+                    String next = SoundCloudPlayMode.cyclePlayMode();
+                    if (next != null) {
+                        Toast.makeText(host, SoundCloudI18n.t("Play mode: ", "Chế độ phát: ") + next, Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(host, SoundCloudI18n.t("Start a track first to switch play mode", "Hãy phát 1 bài trước để đổi chế độ phát"), Toast.LENGTH_SHORT).show();
+                    }
+                    populateList();
+                });
 
         listContainer.addView(card, cardLp);
     }

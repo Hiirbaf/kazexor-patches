@@ -14,6 +14,7 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.COMPATIBILITY_SOU
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.GO_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SC_ROOT
 import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
+import app.zaxor.patches.soundcloud.shared.ensureSectionsFilterHooked
 import app.zaxor.patches.soundcloud.shared.exactMethod
 import app.zaxor.patches.soundcloud.shared.exactMethodOrNull
 import app.zaxor.patches.soundcloud.shared.indexAfterSuperCall
@@ -435,6 +436,140 @@ val soundCloudGoPatch = patch(
                     """.trimIndent(),
                 )
             }
+        }
+
+        // 4. Deep queue-start, mid-queue, interstitial, banner, serialization-ctor & section ad suppression
+        ensureSectionsFilterHooked()
+
+        val gamCfg = "${SC_ROOT}ads/display/data/config/GamConfiguration;"
+        val aditudeCfg = "${SC_ROOT}ads/display/data/config/AditudeConfiguration;"
+        exactMethodOrNull(
+            adPlacementConfig,
+            name = "<init>",
+            returnType = "V",
+            parameters = listOf("Z", gamCfg, aditudeCfg),
+        )?.addInstructions(
+            0,
+            """
+                invoke-static/range { p1 .. p1 }, $GO_CLASS->filterDisplayPlacementEnabled(Z)Z
+                move-result p1
+            """.trimIndent(),
+        )
+        exactMethodOrNull(
+            adPlacementConfig,
+            name = "<init>",
+            returnType = "V",
+            parameters = listOf("I", "Z", gamCfg, aditudeCfg),
+        )?.addInstructions(
+            0,
+            """
+                invoke-static/range { p2 .. p2 }, $GO_CLASS->filterDisplayPlacementEnabled(Z)Z
+                move-result p2
+            """.trimIndent(),
+        )
+
+        exactMethodOrNull(
+            "${SC_ROOT}ads/promoted/queuestart/ShouldInsertQueueStartAd;",
+            name = "a",
+            returnType = "Ljava/lang/Object;",
+        )?.let { method ->
+            if (method.localRegisterCount() >= 1) {
+                method.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static {}, $GO_CLASS->isAdsBlocked()Z
+                        move-result v0
+                        if-eqz v0, :zaxor_sc_go_keep_qstart
+                        sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+                        return-object v0
+                        :zaxor_sc_go_keep_qstart
+                        nop
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        exactMethodOrNull(
+            "${SC_ROOT}ads/promoted/PromotedPlayerAdsController;",
+            returnType = "V",
+            parameters = listOf("${SC_ROOT}ads/player/PlayerAdsController\$AdFetchReason;"),
+        )?.let { method ->
+            if (method.localRegisterCount() >= 1) {
+                method.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static {}, $GO_CLASS->isAdsBlocked()Z
+                        move-result v0
+                        if-eqz v0, :zaxor_sc_go_keep_ad_req
+                        return-void
+                        :zaxor_sc_go_keep_ad_req
+                        nop
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        exactMethodOrNull(
+            "${SC_ROOT}ads/promoted/PromotedAdsOperations;",
+            name = "e",
+            returnType = "Ljava/util/List;",
+            parameters = listOf(
+                "${SC_ROOT}foundation/playqueue/PlayQueueItem\$Playable\$Track;",
+                "${SC_ROOT}foundation/ads/AdWithPriority;",
+                "${SC_ROOT}foundation/ads/AdPlacement;",
+                "${SC_ROOT}foundation/ads/ApiAdsForTrack;",
+                "${SC_ROOT}foundation/ads/ProgrammaticTrackers;",
+                "Ljava/lang/String;",
+                "${SC_ROOT}foundation/ads/TrackType;",
+            ),
+        )?.let { method ->
+            if (method.localRegisterCount() >= 1) {
+                method.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static/range { p1 .. p1 }, $GO_CLASS->trackWithoutAds(Ljava/lang/Object;)Ljava/util/List;
+                        move-result-object v0
+                        if-eqz v0, :zaxor_sc_go_keep_ad_queue
+                        return-object v0
+                        :zaxor_sc_go_keep_ad_queue
+                        nop
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        exactMethodOrNull(
+            "${SC_ROOT}ads/display/ui/interstitial/DefaultInterstitialAdController;",
+            name = "a",
+            returnType = "Ljava/lang/Object;",
+        )?.let { method ->
+            if (method.localRegisterCount() >= 1) {
+                method.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static {}, $GO_CLASS->isAdsBlocked()Z
+                        move-result v0
+                        if-eqz v0, :zaxor_sc_go_keep_interstitial
+                        sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
+                        return-object v0
+                        :zaxor_sc_go_keep_interstitial
+                        nop
+                    """.trimIndent(),
+                )
+            }
+        }
+
+        val bannerConditions = "${SC_ROOT}ads/display/ui/banner/main/BannerAdFetchConditionsImpl;"
+        listOf("a", "b", "c", "d", "e").forEach { methodName ->
+            exactMethodOrNull(
+                bannerConditions,
+                name = methodName,
+                returnType = "Z",
+                parameters = emptyList(),
+            )?.wrapEveryReturn(
+                Opcode.RETURN,
+                "$GO_CLASS->shouldRequestAds(Z)Z",
+            )
         }
     }
 }

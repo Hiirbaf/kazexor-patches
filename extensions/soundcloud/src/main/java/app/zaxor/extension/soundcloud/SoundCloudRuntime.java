@@ -341,4 +341,12 @@ public final class SoundCloudRuntime {
     public static boolean shouldSuppressPlayServicesDialog() {
         return SoundCloudSettings.isActive("remove_play_services_dialog");
     }
+
+    /** Hook for {@code PrivacyConsentControllerModule$Companion.a}: skips OneTrust initialization when enabled. */
+    public static boolean shouldUseRealConsent(boolean stockNeedsConsent) {
+        if (SoundCloudSettings.isActive("disable_consent_popup")) {
+            return false;
+        }
+        return stockNeedsConsent;
+    }
 }

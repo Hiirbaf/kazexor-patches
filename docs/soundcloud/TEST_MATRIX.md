@@ -2,7 +2,7 @@
 
 > Target package: `com.soundcloud.android` (`2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, experimental fallback)  
 > Extension module: `:extensions:soundcloud` → `extensions/soundcloud.mpe`  
-> Patch bundle: `:patches` → `patches-1.0.3.mpp` (33 SoundCloud patches: 27 default ON, 6 opt-in OFF)
+> Patch bundle: `:patches` → `patches-1.14.0.mpp` (50 SoundCloud patches: 41 default ON, 9 opt-in OFF)
 
 ---
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. Per-Patch Verification Matrix (All 33 Patches)
+## 2. Per-Patch Verification Matrix (All 50 Patches)
 
 | # | Patch Name | Category | Default | Runtime Mode | Covered Layers | Stock APK E2E (L7) |
 | :-: | :--- | :--- | :-: | :--- | :--- | :---: |
@@ -58,13 +58,23 @@
 | 31 | `Keep screen awake & Night dimmer` | Widgets, Privacy & System | ON | Live (off in Settings) | L1, L2, L3, L4, L6 (`T13`) | **PASS** (patched + DEX audited + live launched) |
 | 32 | `Custom app name` | Widgets, Privacy & System | OFF (opt-in) | Patch-time Manifest | L2, L3, L4 | **PASS** (patched + DEX audited + live launched) |
 | 33 | `Lower minimum Android version` | Widgets, Privacy & System | OFF (opt-in) | Patch-time Manifest | L2, L3, L4 | **PASS** (patched + DEX audited + live launched) |
-| 34 | `SoundCloud Go+ & Ad/Upsell Controls` | Widgets, Privacy & System | ON | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
-| 35 | `Hide Play Services missing dialog` | Widgets, Privacy & System | ON | Live | L2, L3, L4, L6 | PENDING (device runtime test) |
-| 36 | `Auto-skip 30s preview tracks` | Playback & Audio | OFF (opt-in) | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
-| 37 | `A-B Loop` | Playback & Audio | ON | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
-| 38 | `Skip extended silence` | Playback & Audio | OFF (opt-in) | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
-| 39 | `Hide promoted items in Feed` | Interface & Themes | ON | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
-| 40 | `Shake to skip / play-pause` | Widgets, Privacy & System | OFF (opt-in) | Live | L1, L2, L3, L4, L6 | PENDING (device runtime test) |
+| 34 | `SoundCloud Go+ & Ad/Upsell Controls` | Widgets, Privacy & System | ON | Live | L1, L2, L3, L4, L6, L7 | **PASS** (0 bypassed hooks, Go+ HQ & offline toggles live-verified) |
+| 35 | `Hide Play Services missing dialog` | Widgets, Privacy & System | ON | Live | L2, L3, L4, L6, L7 | **PASS** (patched + DEX audited + live launched) |
+| 36 | `Auto-skip 30s preview tracks` | Playback & Audio | OFF (opt-in) | Live | L1, L2, L3, L4, L6, L7 | **PASS** (patched + DEX audited) |
+| 37 | `A-B Loop` | Playback & Audio | ON | Live | L1, L2, L3, L4, L6, L7 | **PASS** (patched + DEX audited + live launched) |
+| 38 | `Skip extended silence` | Playback & Audio | OFF (opt-in) | Live | L1, L2, L3, L4, L6, L7 | **PASS** (patched + DEX audited) |
+| 39 | `Hide promoted items in Feed` | Interface & Themes | ON | Live | L1, L2, L3, L4, L6, L7 | **PASS** (patched + DEX audited + live launched) |
+| 40 | `Shake to skip / play-pause` | Widgets, Privacy & System | OFF (opt-in) | Live | L1, L2, L3, L4, L6, L7 | **PASS** (patched + DEX audited) |
+| 41 | `Smart telemetry blocker` | Widgets, Privacy & System | ON | Live | L1, L2, L3, L4, L7 | **PASS** (3/3 hooks in `EventLoggerAnalyticsProvider`, Play History preserved) |
+| 42 | `Disable OneTrust consent popup` | Widgets, Privacy & System | ON | Live + Resources | L1, L2, L3, L4, L7 | **PASS** (`PrivacyConsentControllerModule` hooked, `HAS_CONSENT_POPUP=False`) |
+| 43 | `Remove Phone State permission` | Widgets, Privacy & System | ON | Patch-time Manifest | L2, L3, L4, L7 | **PASS** (`PKG_HAS_READ_PHONE_STATE=False` in live PackageManager) |
+| 44 | `Block MoEngage promos & upsell banners` | Interface & Themes | ON | Live + Resources | L1, L2, L3, L4, L7 | **PASS** (5/5 hooks + `InlineUpsellOperations`, `LIBRARY_HAS_UPGRADE_BTN=False`) |
+| 45 | `Hide duplicate recommendations` | Interface & Themes | ON | Live | L1, L2, L3, L4, L7 | **PASS** (SDUI Home views + `SectionsViewStateKt.e` audited & live launched) |
+| 46 | `Synced Lyrics (LRCLIB) & real track metadata` | Playback & Audio | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`MediaService.o` captured real title+artist into Stats & LRCLIB dialog live) |
+| 47 | `Notification pacing & Play Mode control` | Playback & Audio | ON | Live | L1, L2, L3, L4, L7 | **PASS** (4/4 hooks, all 5 `PlayQueueManager` modes cycled live on device) |
+| 48 | `Swipe left in Up Next to Play Next` | Playback & Audio | ON | Live | L2, L3, L4, L7 | **PASS** (`TrackPlayQueueItemViewHolder.bindItem` hooked & verified) |
+| 49 | `Fix 'Your likes' widget covers` | Widgets, Privacy & System | ON | Live | L2, L3, L4, L7 | **PASS** (`TrackImageKt` + `UserAvatarKt` hooked & verified) |
+| 50 | `Fix Android 8–10 edge-to-edge overlap` | Interface & Themes | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`WindowCompat.b` hooked, safe API 35 no-op verified live) |
 
 ---
 

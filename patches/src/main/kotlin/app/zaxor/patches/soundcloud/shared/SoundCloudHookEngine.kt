@@ -21,10 +21,13 @@ import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.DUPLICATE_FILTER_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.EXTENSION_PREFIX
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.LISTENING_STATS_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.LYRICS_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.NAV_TABS_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.PLAYBACK_SPEED_CLASS
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.PLAY_MODE_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.REPOSTS_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.RUNTIME_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SC_ROOT
@@ -73,6 +76,9 @@ private class SoundCloudRunState {
     var navTabsHooked = false
     var clipboardShareHooked = false
     var streamFilterHooked = false
+    var queueManagerCaptured = false
+    var mediaMetadataHooked = false
+    var sectionsFilterHooked = false
 }
 
 private val runStates = WeakHashMap<Any, SoundCloudRunState>()
@@ -174,11 +180,13 @@ internal fun MutableMethod.wrapLastReturnedObject(staticCall: String, castTo: St
     val idx = indexOfLastOrThrow(what = "return-object") { it.opcode == Opcode.RETURN_OBJECT }
     val reg = (getInstruction(idx) as OneRegisterInstruction).registerA
     val cast = castTo?.let { "\ncheck-cast v$reg, $it" }.orEmpty()
+    // Replace the return instruction in place so any branch targeting it executes the wrapper first.
+    replaceInstruction(idx, "invoke-static/range { v$reg .. v$reg }, $staticCall")
     addInstructions(
-        idx,
+        idx + 1,
         """
-            invoke-static/range { v$reg .. v$reg }, $staticCall
             move-result-object v$reg$cast
+            return-object v$reg
         """.trimIndent(),
     )
 }
@@ -188,7 +196,11 @@ internal fun MutableMethod.wrapEveryReturn(
     staticCall: String,
     castTo: String? = null,
 ) {
-    val moveOp = if (returnOpcode == Opcode.RETURN_OBJECT) "move-result-object" else "move-result"
+    val (moveOp, returnOp) = when (returnOpcode) {
+        Opcode.RETURN_OBJECT -> "move-result-object" to "return-object"
+        Opcode.RETURN_WIDE -> "move-result-wide" to "return-wide"
+        else -> "move-result" to "return"
+    }
     val indices = instructions.withIndex()
         .filter { it.value.opcode == returnOpcode }
         .map { it.index }
@@ -199,11 +211,13 @@ internal fun MutableMethod.wrapEveryReturn(
     for (idx in indices) {
         val reg = (getInstruction(idx) as OneRegisterInstruction).registerA
         val cast = castTo?.let { "\ncheck-cast v$reg, $it" }.orEmpty()
+        // Replace the return instruction in place so branches jumping directly to it cannot bypass the wrapper.
+        replaceInstruction(idx, "invoke-static/range { v$reg .. v$reg }, $staticCall")
         addInstructions(
-            idx,
+            idx + 1,
             """
-                invoke-static/range { v$reg .. v$reg }, $staticCall
                 $moveOp v$reg$cast
+                $returnOp v$reg
             """.trimIndent(),
         )
     }
@@ -698,6 +712,57 @@ internal fun ensureStreamFilterHooked() {
     )
 
     state.streamFilterHooked = true
+}
+
+/** Captures SoundCloud's singleton PlayQueueManager once for Play Mode and Queue Swipe actions. */
+internal fun ensurePlayQueueManagerCaptured() {
+    val state = currentState()
+    if (state.queueManagerCaptured) return
+    val cls = mutableClassDefByOrNull("${SC_ROOT}features/playqueue/PlayQueueManager;") ?: return
+    val ctor = cls.methods.firstOrNull { it.name == "<init>" && it.implementation != null } ?: return
+    ctor.insertBeforeLastReturnVoid(
+        "invoke-static/range { p0 .. p0 }, $PLAY_MODE_CLASS->setQueueManager(Ljava/lang/Object;)V",
+    )
+    state.queueManagerCaptured = true
+}
+
+/** Hooks MediaService.o(MediaMetadataCompat) once to supply real track titles & artists to Lyrics and Listening Stats. */
+internal fun ensureMediaMetadataHooked() {
+    val state = currentState()
+    if (state.mediaMetadataHooked) return
+    exactMethodOrNull(
+        "${SC_ROOT}playback/players/MediaService;",
+        name = "o",
+        returnType = "V",
+        parameters = listOf("Landroid/support/v4/media/MediaMetadataCompat;"),
+    )?.addInstruction(
+        0,
+        "invoke-static/range { p1 .. p1 }, $LYRICS_CLASS->onMediaMetadata(Ljava/lang/Object;)V",
+    )
+    state.mediaMetadataHooked = true
+}
+
+/** Filters PromotedTrack / BannerAdPlaceholder / UpsellPlaceholder sections in SectionsViewStateKt.e(...) once. */
+internal fun ensureSectionsFilterHooked() {
+    val state = currentState()
+    if (state.sectionsFilterHooked) return
+    exactMethodOrNull(
+        "${SC_ROOT}sections/ui/models/SectionsViewStateKt;",
+        name = "e",
+        returnType = "Ljava/util/ArrayList;",
+        parameters = listOf(
+            "Ljava/util/List;",
+            "${SC_ROOT}sections/ui/models/SearchQueryViewState;",
+            "${SC_ROOT}sections/domain/TrackingLevel;",
+        ),
+    )?.addInstructions(
+        0,
+        """
+            invoke-static/range { p0 .. p0 }, $DUPLICATE_FILTER_CLASS->filterSections(Ljava/util/List;)Ljava/util/List;
+            move-result-object p0
+        """.trimIndent(),
+    )
+    state.sectionsFilterHooked = true
 }
 
 /**

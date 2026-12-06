@@ -50,6 +50,35 @@ public final class SoundCloudGo {
         return isEnabled() && SoundCloudSettings.isGoDisableAdsEnabled();
     }
 
+    public static boolean shouldBlockInAppPromos() {
+        return SoundCloudSettings.isActive("block_in_app_promos");
+    }
+
+    public static boolean filterInlineUpsellBanner(boolean stockValue) {
+        return (shouldBlockInAppPromos() || shouldHideUpsells()) ? false : stockValue;
+    }
+
+    /** Zeroes the display placement enabled flag inside kotlinx.serialization constructors when ads are disabled. */
+    public static boolean filterDisplayPlacementEnabled(boolean stockEnabled) {
+        return shouldDisableAds() ? false : stockEnabled;
+    }
+
+    /** Returns true when client audio/queue-start/interstitial/banner ad pipelines should be bypassed. */
+    public static boolean isAdsBlocked() {
+        return shouldDisableAds() || (isEnabled() && SoundCloudSettings.isGoNoAudioAdsEnabled());
+    }
+
+    /**
+     * Hook for {@code PromotedAdsOperations.e(...)}: when ads are blocked, returns a single-element list
+     * containing only the track itself so no ad item is ever inserted into the play queue.
+     */
+    public static List<Object> trackWithoutAds(Object track) {
+        if (!isAdsBlocked() || track == null) {
+            return null;
+        }
+        return Collections.singletonList(track);
+    }
+
     /** Suppresses plan-transition forced app restarts while local Go+ override is active. */
     public static boolean shouldBlockAppRestart() {
         if (!isEnabled()) {

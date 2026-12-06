@@ -39,6 +39,7 @@ public final class SoundCloudPlaybackSpeed {
     private static String currentTitle;
     private static final Set<Object> MODIFIED_PLAYERS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<Class<?>, Method> MEDIA3_PLAYER_GETTER = new HashMap<>();
+    private static final Map<Class<?>, Method> URN_GETTER = new HashMap<>();
     private static Method setParametersMethod;
     private static Method getParametersMethod;
     private static Constructor<?> parametersCtor;
@@ -97,6 +98,7 @@ public final class SoundCloudPlaybackSpeed {
         }
         SoundCloudPreviewSkipper.onProgress(urn, positionMs, durationMs);
         SoundCloudAbLoop.onProgress(positionMs, durationMs);
+        SoundCloudLyrics.onProgress(positionMs, durationMs);
         SoundCloudCrossfade.onProgress(positionMs, durationMs);
         SoundCloudForegroundGuard.repinIfVisible();
         if (!SoundCloudSettings.isActive("playback_speed_pitch")) return;
@@ -356,19 +358,61 @@ public final class SoundCloudPlaybackSpeed {
         setParametersMethod = setter;
     }
 
-    private static String extractUrn(Object playbackItem) {
+    public static String extractUrn(Object playbackItem) {
         if (playbackItem == null) return null;
         try {
-            Object urn = playbackItem.getClass().getMethod("getUrn").invoke(playbackItem);
+            Object urn = resolveUrnObject(playbackItem);
             if (urn != null) {
                 try {
-                    Object content = urn.getClass().getMethod("getContent").invoke(urn);
+                    Method getContent = urn.getClass().getMethod("getContent");
+                    getContent.setAccessible(true);
+                    Object content = getContent.invoke(urn);
                     if (content instanceof String) return (String) content;
                 } catch (Throwable ignored) {
                 }
                 return urn.toString();
             }
         } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static Object resolveUrnObject(Object playbackItem) throws Exception {
+        Class<?> cls = playbackItem.getClass();
+        Method getter;
+        boolean known;
+        synchronized (URN_GETTER) {
+            known = URN_GETTER.containsKey(cls);
+            getter = URN_GETTER.get(cls);
+        }
+        if (!known) {
+            getter = findUrnGetter(cls);
+            if (getter != null) {
+                try {
+                    getter.setAccessible(true);
+                } catch (Throwable ignored) {
+                }
+            }
+            synchronized (URN_GETTER) {
+                URN_GETTER.put(cls, getter);
+            }
+        }
+        return getter != null ? getter.invoke(playbackItem) : null;
+    }
+
+    private static Method findUrnGetter(Class<?> cls) {
+        try {
+            return cls.getMethod("getUrn");
+        } catch (Throwable ignored) {
+        }
+        for (Method m : cls.getMethods()) {
+            if (m.getParameterTypes().length != 0 || Modifier.isStatic(m.getModifiers())) continue;
+            Class<?> rt = m.getReturnType();
+            if (rt == null || rt.isPrimitive() || rt == Object.class) continue;
+            String name = rt.getName();
+            if (name.endsWith(".Urn") || name.endsWith("$Urn") || name.endsWith("TrackUrn")) {
+                return m;
+            }
         }
         return null;
     }

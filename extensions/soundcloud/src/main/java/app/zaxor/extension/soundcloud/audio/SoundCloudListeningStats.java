@@ -44,6 +44,8 @@ public final class SoundCloudListeningStats {
     private static final Object LOCK = new Object();
     private static String activeUrn;
     private static String activeTitle;
+    private static String pendingMetadataLabel;
+    private static long pendingMetadataAtMs;
     private static boolean playing;
     private static long segmentStartMs;
     private static long activeAccumulatedMs;
@@ -68,12 +70,36 @@ public final class SoundCloudListeningStats {
             }
             flushActiveLocked(nowMs);
             activeUrn = urn;
-            activeTitle = (title != null && !title.isEmpty()) ? title : shortUrnLabel(urn);
+            if (title != null && !title.isEmpty()) {
+                activeTitle = title;
+            } else if (pendingMetadataLabel != null && Math.abs(nowMs - pendingMetadataAtMs) <= 2_500L) {
+                activeTitle = pendingMetadataLabel;
+                pendingMetadataLabel = null;
+            } else {
+                activeTitle = shortUrnLabel(urn);
+            }
             activeAccumulatedMs = 0L;
             activeCountedPlay = false;
             playing = true;
             segmentStartMs = nowMs;
             sessionTracks++;
+        }
+    }
+
+    /** Updates the active track label when {@code MediaService} publishes real {@code MediaMetadataCompat}. */
+    public static void updateActiveTrackMetadata(String title, String artist) {
+        if (title == null || title.trim().isEmpty()) return;
+        String cleanTitle = title.trim();
+        String label = (artist != null && !artist.trim().isEmpty())
+                ? (cleanTitle + " — " + artist.trim())
+                : cleanTitle;
+        synchronized (LOCK) {
+            if (activeUrn != null) {
+                activeTitle = label;
+            } else {
+                pendingMetadataLabel = label;
+                pendingMetadataAtMs = System.currentTimeMillis();
+            }
         }
     }
 

@@ -17,6 +17,8 @@ import app.zaxor.extension.soundcloud.audio.SoundCloudAudioStudio;
 import app.zaxor.extension.soundcloud.audio.SoundCloudCrossfade;
 import app.zaxor.extension.soundcloud.audio.SoundCloudForegroundGuard;
 import app.zaxor.extension.soundcloud.audio.SoundCloudListeningStats;
+import app.zaxor.extension.soundcloud.audio.SoundCloudLyrics;
+import app.zaxor.extension.soundcloud.audio.SoundCloudPlayMode;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlayNext;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlaybackSpeed;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPreviewSkipper;
@@ -28,6 +30,8 @@ import app.zaxor.extension.soundcloud.dsp.EffectParams;
 import app.zaxor.extension.soundcloud.dsp.SoftEffects;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerController;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerMath;
+import app.zaxor.extension.soundcloud.ui.SoundCloudDuplicateFilter;
+import app.zaxor.extension.soundcloud.ui.SoundCloudLikesWidgetFix;
 import app.zaxor.extension.soundcloud.ui.SoundCloudStreamReposts;
 import app.zaxor.extension.soundcloud.ui.SoundCloudWidgetHeart;
 import app.zaxor.extension.soundcloud.ui.VietnameseLabels;
@@ -324,5 +328,138 @@ public class SoundCloudExtensionLogicTest {
         assertTrue(SoundCloudShakeDetector.shouldTrigger(2.5f, 2.35f, 5_000L, 1_000L));
         assertFalse(SoundCloudShakeDetector.shouldTrigger(2.5f, 2.35f, 1_500L, 1_000L));
         assertFalse(SoundCloudShakeDetector.shouldTrigger(1.2f, 2.35f, 5_000L, 1_000L));
+
+        // Obfuscated PlaybackItem URN extraction (e.g. AudioPlaybackItem.h() -> TrackUrn)
+        assertEquals("soundcloud:tracks:987654", SoundCloudPlaybackSpeed.extractUrn(new ObfuscatedPlaybackItem()));
+    }
+
+    @Test
+    public void telemetryDedupLyricsPlayModeWidgetAndExpandedGoAdsWork() {
+        // 1. Smart telemetry preserves PlaybackSessionEvent, blocks AdPlaybackSessionEvent & generic UI events
+        SoundCloudTelemetry.resetForTesting();
+        SoundCloudSettings.markApplied("disable_telemetry");
+        assertTrue(SoundCloudTelemetry.shouldTrackEvent(new FakePlaybackSessionEvent()));
+        assertFalse(SoundCloudTelemetry.shouldTrackEvent(new FakeAdPlaybackSessionEvent()));
+        assertFalse(SoundCloudTelemetry.shouldTrackEvent(new Object()));
+        assertFalse(SoundCloudTelemetry.shouldTrackTelemetry());
+        assertEquals(3, SoundCloudTelemetry.getBlockedCount());
+        SoundCloudSettings.setMasterPaused(true);
+        assertTrue(SoundCloudTelemetry.shouldTrackEvent(new Object()));
+        SoundCloudSettings.setMasterPaused(false);
+
+        // 2. Consent popup bypass respects setting & master pause
+        SoundCloudSettings.markApplied("disable_consent_popup");
+        assertFalse(SoundCloudRuntime.shouldUseRealConsent(true));
+        SoundCloudSettings.setMasterPaused(true);
+        assertTrue(SoundCloudRuntime.shouldUseRealConsent(true));
+        SoundCloudSettings.setMasterPaused(false);
+
+        // 3. Duplicate recommendation filter & promoted/ad/upsell section filtering
+        SoundCloudSettings.markApplied("hide_duplicate_recommendations");
+        assertEquals("midnight city|m83", SoundCloudDuplicateFilter.normalizeTrackKey("Midnight City!!", "M83"));
+        assertTrue(SoundCloudDuplicateFilter.shouldDropSectionClass("com.sc.Section$PromotedTrack", true, false, false));
+        assertTrue(SoundCloudDuplicateFilter.shouldDropSectionClass("com.sc.Section$BannerAdPlaceholder", false, true, false));
+        assertTrue(SoundCloudDuplicateFilter.shouldDropSectionClass("com.sc.Section$UpsellPlaceholder", false, false, true));
+        assertTrue(SoundCloudDuplicateFilter.shouldDropSectionClass("com.sc.Section$PromoCampaign", false, false, true));
+        assertFalse(SoundCloudDuplicateFilter.shouldDropSectionClass("com.sc.Section$TrackSection", true, true, true));
+
+        List<?> deduped = SoundCloudDuplicateFilter.filterSectionEntities(Arrays.asList(
+                new FakeTrackItem("Midnight City", "M83"),
+                new FakeTrackItem("midnight city!", "m83"),
+                new FakeTrackItem("Outro", "M83")
+        ));
+        assertEquals(2, deduped.size());
+
+        // 4. Synced lyrics LRC parser, timeline active index & title cleanup
+        assertEquals("Midnight City", SoundCloudLyrics.cleanQueryTitle("Midnight City [Official Audio] (Slowed + Reverb)"));
+        List<SoundCloudLyrics.Line> lrc = SoundCloudLyrics.parseLrc(
+                "[00:05.5]First line\n[00:12.34]Second line\n[01:02.500]Third line\n[invalid]skip\n");
+        assertEquals(3, lrc.size());
+        assertEquals(5_500L, lrc.get(0).timeMs);
+        assertEquals(12_340L, lrc.get(1).timeMs);
+        assertEquals(62_500L, lrc.get(2).timeMs);
+        assertEquals(-1, SoundCloudLyrics.findActiveLineIndex(lrc, 1_000L));
+        assertEquals(0, SoundCloudLyrics.findActiveLineIndex(lrc, 5_600L));
+        assertEquals(1, SoundCloudLyrics.findActiveLineIndex(lrc, 20_000L));
+        assertEquals(2, SoundCloudLyrics.findActiveLineIndex(lrc, 90_000L));
+
+        // 5. Play Mode 5-state machine: Order(0) -> RepeatAll(1) -> RepeatOne(2) -> Shuffle(3) -> Shuffle+Repeat(4) -> 0
+        assertEquals(1, SoundCloudPlayMode.nextPlayModeIndex(false, "REPEAT_NONE"));
+        assertEquals(2, SoundCloudPlayMode.nextPlayModeIndex(false, "REPEAT_ALL"));
+        assertEquals(3, SoundCloudPlayMode.nextPlayModeIndex(false, "REPEAT_ONE"));
+        assertEquals(4, SoundCloudPlayMode.nextPlayModeIndex(true, "REPEAT_NONE"));
+        assertEquals(0, SoundCloudPlayMode.nextPlayModeIndex(true, "REPEAT_ALL"));
+        SoundCloudSettings.setLanguage("en");
+        assertEquals("Shuffle + Repeat", SoundCloudPlayMode.modeLabel(4));
+        SoundCloudSettings.setLanguage("vi");
+        assertEquals("Trộn + Lặp", SoundCloudPlayMode.modeLabel(4));
+
+        // 6. Legacy edge-to-edge guard applies only to API < 30 & decorFitsSystemWindows=false
+        assertTrue(SoundCloudLikesWidgetFix.shouldSkipEdgeToEdgeForSdk(29, false));
+        assertFalse(SoundCloudLikesWidgetFix.shouldSkipEdgeToEdgeForSdk(29, true));
+        assertFalse(SoundCloudLikesWidgetFix.shouldSkipEdgeToEdgeForSdk(30, false));
+        assertFalse(SoundCloudLikesWidgetFix.shouldSkipEdgeToEdgeForSdk(35, false));
+
+        // 7. Expanded Go+ & In-App Promo ad guards
+        SoundCloudSettings.markApplied("soundcloud_go");
+        SoundCloudSettings.markApplied("block_in_app_promos");
+        assertTrue(SoundCloudGo.isAdsBlocked());
+        assertFalse(SoundCloudGo.filterDisplayPlacementEnabled(true));
+        assertFalse(SoundCloudGo.filterInlineUpsellBanner(true));
+        Object dummyTrack = new Object();
+        List<Object> cleanQueue = SoundCloudGo.trackWithoutAds(dummyTrack);
+        assertNotNull(cleanQueue);
+        assertEquals(1, cleanQueue.size());
+        assertSame(dummyTrack, cleanQueue.get(0));
+
+        // 8. Real track metadata capture updates ListeningStats title instead of Track #<id>
+        SoundCloudListeningStats.clearAll();
+        SoundCloudSettings.markApplied("listening_stats");
+        SoundCloudListeningStats.onPlaybackItemAt("soundcloud:tracks:555", null, 1_000L);
+        SoundCloudListeningStats.updateActiveTrackMetadata("Neon Lights", "Kaze");
+        SoundCloudListeningStats.onPlayerStateAt(false, 4, 26_000L);
+        List<SoundCloudListeningStats.TrackStat> stats = SoundCloudListeningStats.getTopTracks(5);
+        assertEquals(1, stats.size());
+        assertEquals("Neon Lights — Kaze", stats.get(0).title);
+    }
+
+    private static final class FakePlaybackSessionEvent {
+    }
+
+    private static final class FakeAdPlaybackSessionEvent {
+    }
+
+    private static final class FakeTrackItem {
+        private final String title;
+        private final String creator;
+
+        FakeTrackItem(String title, String creator) {
+            this.title = title;
+            this.creator = creator;
+        }
+
+        @SuppressWarnings("unused")
+        public String getTitle() {
+            return title;
+        }
+
+        @SuppressWarnings("unused")
+        public String getCreatorName() {
+            return creator;
+        }
+    }
+
+    private static final class FakeTrackUrn {
+        @SuppressWarnings("unused")
+        public String getContent() {
+            return "soundcloud:tracks:987654";
+        }
+    }
+
+    private static final class ObfuscatedPlaybackItem {
+        @SuppressWarnings("unused")
+        public FakeTrackUrn h() {
+            return new FakeTrackUrn();
+        }
     }
 }

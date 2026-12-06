@@ -11,6 +11,7 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.COMPATIBILITY_SOU
 import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
 import app.zaxor.patches.soundcloud.shared.ensureExoPlayerPlayHooked
 import app.zaxor.patches.soundcloud.shared.ensureExoPlayerStateHooked
+import app.zaxor.patches.soundcloud.shared.ensureMediaMetadataHooked
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 
 @Suppress("unused")
@@ -27,5 +28,6 @@ val listeningStatsPatch = patch(
         markSoundCloudFeatureApplied(SoundCloudFeatureId.LISTENING_STATS)
         ensureExoPlayerPlayHooked()
         ensureExoPlayerStateHooked()
+        ensureMediaMetadataHooked()
     }
 }

@@ -449,6 +449,116 @@ public enum SoundCloudPatchFeature {
             "Lắc máy để chuyển bài / phát-tạm dừng",
             "Uses the accelerometer while active to skip tracks or toggle play/pause with configurable sensitivity",
             "Lắc nhẹ điện thoại để chuyển bài hoặc phát/tạm dừng với độ nhạy tùy chỉnh"
+    ),
+    DISABLE_TELEMETRY(
+            "disable_telemetry",
+            "sc_disable_telemetry",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Smart telemetry blocker",
+            "Chặn Telemetry thông minh (giữ Lịch sử nghe)",
+            "Drops UI, screen, ad, error & performance analytics while keeping PlaybackSessionEvent intact so Play History and Top Fans still work",
+            "Chặn thu thập dữ liệu UI, quảng cáo, lỗi & hiệu năng nhưng vẫn giữ PlaybackSessionEvent để không mất Lịch sử nghe và BXH Top Fans"
+    ),
+    DISABLE_CONSENT_POPUP(
+            "disable_consent_popup",
+            "sc_disable_consent",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.RESTART,
+            "Disable OneTrust consent popup",
+            "Tắt popup đồng ý cookie OneTrust",
+            "Routes SoundCloud to its built-in NoopPrivacyConsentController and collapses the OneTrust consent banner layout",
+            "Dùng bộ điều khiển đồng ý rỗng có sẵn của SoundCloud và ẩn hoàn toàn banner cookie OneTrust"
+    ),
+    REMOVE_PHONE_PERMISSION(
+            "remove_phone_permission",
+            null,
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.PATCH_ONLY,
+            "Remove Phone State permission",
+            "Gỡ quyền đọc trạng thái điện thoại",
+            "Strips unnecessary READ_PHONE_STATE permission from AndroidManifest.xml (Android audio focus already pauses playback during calls)",
+            "Gỡ quyền READ_PHONE_STATE dư thừa khỏi Manifest vì Android AudioFocus đã tự tạm dừng nhạc khi có cuộc gọi"
+    ),
+    BLOCK_IN_APP_PROMOS(
+            "block_in_app_promos",
+            "sc_block_in_app_promos",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Block MoEngage promos & upsell banners",
+            "Chặn popup khuyến mãi MoEngage & banner chào bán",
+            "Blocks startup MoEngage marketing popups/nudges, Library upgrade buttons, and Home SDUI upsell/ad banner placeholders",
+            "Chặn popup tiếp thị MoEngage lúc mở app, nút Nâng cấp trong Thư viện và các khung banner quảng cáo/chào bán trên Home"
+    ),
+    HIDE_DUPLICATE_RECOMMENDATIONS(
+            "hide_duplicate_recommendations",
+            "sc_hide_duplicate_recs",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Hide duplicate recommendations",
+            "Lọc bài hát trùng trong gợi ý Home",
+            "Deduplicates repeated or re-uploaded tracks across Home SDUI carousels, galleries, and Search/Home sections",
+            "Tự động lọc bỏ các bài hát trùng lặp hoặc đăng lại nhiều lần trong các mục gợi ý Home và Tìm kiếm"
+    ),
+    SYNCED_LYRICS(
+            "synced_lyrics",
+            "sc_synced_lyrics",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Synced Lyrics (LRCLIB) & real track metadata",
+            "Lời bài hát đồng bộ (LRCLIB) & tên bài thật",
+            "Fetches synced LRC and plain lyrics from open LRCLIB with live line highlight, tap-to-seek, and real track titles for Listening Stats",
+            "Tìm và hiển thị lời bài hát đồng bộ từ LRCLIB, tô sáng theo nhịp, chạm dòng để tua và cập nhật tên bài thật cho Thống kê nghe"
+    ),
+    PLAY_MODE_NOTIFICATION(
+            "play_mode_notification",
+            "sc_play_mode_notif",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Notification pacing & Play Mode control",
+            "Ổn định thông báo & Chế độ phát (Lặp/Trộn)",
+            "Paces media notification updates under Android's 5/sec drop cap when skipping fast and adds 5-mode Repeat/Shuffle cycling",
+            "Điều tiết tốc độ cập nhật thông báo dưới ngưỡng 5 lần/giây của Android để không đơ tên bài khi bấm qua bài nhanh, kèm chuyển 5 chế độ Lặp/Trộn"
+    ),
+    QUEUE_SWIPE_ACTIONS(
+            "queue_swipe_actions",
+            "sc_queue_swipe",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Swipe left in Up Next to Play Next",
+            "Vuốt trái trong Hàng đợi để Phát kế tiếp",
+            "Adds a left-swipe gesture on Up Next queue rows to queue that track next while preserving stock right-swipe remove",
+            "Vuốt sang trái trên bất kỳ bài nào trong danh sách Hàng đợi để đưa lên Phát kế tiếp (vẫn giữ vuốt phải xóa gốc)"
+    ),
+    FIX_LIKES_WIDGET(
+            "fix_likes_widget",
+            "sc_fix_likes_widget",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Fix 'Your likes' widget covers",
+            "Sửa lỗi ảnh bìa Widget Bài đã thích",
+            "Guards BitmapFactory decoding in the 'Your likes' home widget against corrupt/null cached files so the widget never renders an error",
+            "Chống lỗi ảnh null/hỏng trong Widget 'Bài đã thích' để không bị hiện ô lỗi hoặc trắng ảnh bìa ngoài màn hình chính"
+    ),
+    LEGACY_EDGE_TO_EDGE_FIX(
+            "legacy_edge_to_edge_fix",
+            "sc_legacy_edge_to_edge",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Fix Android 8–10 edge-to-edge overlap",
+            "Sửa lỗi tràn thanh điều hướng Android 8–10",
+            "Prevents SoundCloud from forcing broken legacy edge-to-edge flags on API < 30 devices (automatic no-op on Android 11+)",
+            "Ngăn SoundCloud ép tràn viền gây đè thanh trạng thái/điều hướng trên Android 8–10 (tự bỏ qua trên Android 11+)"
     );
 
     public enum Section {
