@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T06:51:37",
-  "description": "## [1.10.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.9.0...v1.10.0) (2026-12-06)\n\n### ✨ New Features\n\n* **zalo:** add 8 Batch 4 anti-annoyance, search, and power-user patches ([7f74648](https://github.com/k4z3x0r/kazexor-patches/commit/7f74648a9141d5c36a2d3576b5c3ace2d0e425ac))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.10.0/patches-1.10.0.mpp",
+  "created_at": "2026-12-06T07:19:37",
+  "description": "## [1.11.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.0...v1.11.1) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* **locket:** publish Wave 7 Morphe release bundle (88 patches) ([c1a8b43](https://github.com/k4z3x0r/kazexor-patches/commit/c1a8b4350e4cf466ef5958e910b5a7de9d8c1018))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.11.1/patches-1.11.1.mpp",
   "signature_download_url": "",
-  "version": "1.10.0"
+  "version": "1.11.1"
 }
