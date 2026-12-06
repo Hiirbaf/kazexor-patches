@@ -54,6 +54,61 @@ public final class LocketPatchesRuntime {
                     detailBuf.append("deletedMoment=<len=").append(vaultJson.length()).append('>');
                 }
             }
+            if (feature == LocketPatchFeature.DEFAULT_START_TAB) {
+                boolean coldLauncher = LocketPatchesSettings.isPlainColdLauncherStart();
+                values.put("coldStart", Boolean.valueOf(coldLauncher));
+                if (detailBuf != null) {
+                    if (detailBuf.length() > 0) {
+                        detailBuf.append(", ");
+                    }
+                    detailBuf.append("coldStart=").append(coldLauncher);
+                }
+            }
+            if (feature == LocketPatchFeature.LOCAL_FRIEND_MUTE) {
+                String rawMutedJson = LocketFriendMuteStore.buildFeedMutedUidsStartupJson();
+                String mutedJson = rawMutedJson != null ? rawMutedJson : "[]";
+                values.put("friendsMinusHidden", mutedJson);
+                if (detailBuf != null) {
+                    if (detailBuf.length() > 0) {
+                        detailBuf.append(", ");
+                    }
+                    detailBuf.append("friendsMinusHidden=<len=").append(mutedJson.length()).append('>');
+                }
+            }
+            if (feature == LocketPatchFeature.VIDEO_PLAYBACK_CONTROL) {
+                boolean metered = LocketNetworkMonitor.isActiveNetworkMetered();
+                values.put("cellular", Boolean.valueOf(metered));
+                if (detailBuf != null) {
+                    if (detailBuf.length() > 0) {
+                        detailBuf.append(", ");
+                    }
+                    detailBuf.append("cellular=").append(metered);
+                }
+            }
+            if (feature == LocketPatchFeature.MONTHLY_REWIND_247) {
+                String rewindScheduleJson = LocketCaptionPresets.buildMonthlyRewindScheduleJsonNow();
+                values.put("RewindScheduleJsonCodec", rewindScheduleJson);
+                if (detailBuf != null) {
+                    if (detailBuf.length() > 0) {
+                        detailBuf.append(", ");
+                    }
+                    detailBuf.append("RewindScheduleJsonCodec=<len=").append(rewindScheduleJson.length()).append('>');
+                }
+            }
+            if (feature == LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS) {
+                boolean includeExtra = LocketPatchesSettings.isApplied(LocketPatchFeature.EXTRA_CAPTION_PRESETS);
+                String mergedCustom = LocketCaptionPresets.resolveEffectiveCustomPresets(
+                        LocketPatchesSettings.getCustomCaptionsSpec());
+                String overlayJson = LocketCaptionPresets.buildOverlayItemsJson(
+                        includeExtra, true, mergedCustom, LocketI18n.isVietnamese());
+                values.put("Invalid JSON in overlay_items", overlayJson);
+                if (detailBuf != null) {
+                    if (detailBuf.length() > 0) {
+                        detailBuf.append(", ");
+                    }
+                    detailBuf.append("overlay_items_json=<len=").append(overlayJson.length()).append('>');
+                }
+            }
             List<LocketPatchOption> options = LocketPatchOption.forFeature(feature);
             for (LocketPatchOption option : options) {
                 if (option.valueKey == null) {
@@ -107,6 +162,11 @@ public final class LocketPatchesRuntime {
                             LocketUnsentStore.parseModeCode(LocketPatchesSettings.getOptionString(option))
                     );
                 }
+                if (option == LocketPatchOption.SELFIE_FLASH_TONE) {
+                    return LocketScreenFlash.resolveToneHex(LocketPatchesSettings.getOptionString(option));
+                }
+                // DEFAULT_START_TAB_TARGET and VIDEO_AUTOPLAY_MODE publish raw preset strings
+                // ("camera"/"history"/"chat", "always"/"wifi_only"/"off") directly.
                 return LocketPatchesSettings.getOptionString(option);
             }
             case INT_PERCENT_TO_DOUBLE:

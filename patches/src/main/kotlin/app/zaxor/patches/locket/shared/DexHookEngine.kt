@@ -5,8 +5,11 @@ package app.zaxor.patches.locket.shared
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
@@ -16,7 +19,9 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
@@ -38,10 +43,24 @@ internal const val LOCKET_BRIDGE_DISPATCHER_CLASS =
     "Lapp/zaxor/extension/locket/LocketBridgeDispatcher;"
 internal const val LOCKET_NUDGE_SILENCER_CLASS =
     "Lapp/zaxor/extension/locket/LocketNudgeSilencer;"
+internal const val LOCKET_FRIEND_MUTE_STORE_CLASS =
+    "Lapp/zaxor/extension/locket/LocketFriendMuteStore;"
+internal const val LOCKET_RESULT_ACTIVITY_NAME =
+    "app.zaxor.extension.locket.LocketResultActivity"
 internal const val LOCKET_MICROPHONE_CLASS =
     "Lapp/zaxor/extension/locket/LocketMicrophone;"
 internal const val LOCKET_UPLOAD_DEBUG_CLASS =
     "Lapp/zaxor/extension/locket/LocketUploadDebug;"
+internal const val LOCKET_AUTO_SAVE_SENT_CLASS =
+    "Lapp/zaxor/extension/locket/LocketAutoSaveSent;"
+internal const val LOCKET_PHOTO_PROCESSOR_CLASS =
+    "Lapp/zaxor/extension/locket/LocketPhotoProcessor;"
+internal const val LOCKET_CAPTION_PRESETS_CLASS =
+    "Lapp/zaxor/extension/locket/LocketCaptionPresets;"
+internal const val LOCKET_NOTIFICATION_PRIVACY_CLASS =
+    "Lapp/zaxor/extension/locket/LocketNotificationPrivacy;"
+internal const val LOCKET_CLEAN_WIDGET_CLASS =
+    "Lapp/zaxor/extension/locket/LocketCleanWidget;"
 internal const val VOLUME_BUTTON_MODULE_CLASS =
     "Lcom/locket/Locket/Volume/VolumeButtonModule;"
 internal const val PREVIEW_VIEW_MANAGER_CLASS =
@@ -109,6 +128,29 @@ internal object PatchFeatureId {
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val FIX_WEATHER_LOCATION_OVERLAYS = "fix_weather_location_overlays"
     const val IOS_SMOOTH_HISTORY_BOOST = "ios_smooth_history_boost"
+    const val LIVE_CAMERA_FILTERS = "live_camera_filters"
+    const val RETRO_DATE_STAMP = "retro_date_stamp"
+    const val NO_CROP_GALLERY_FIT = "no_crop_gallery_fit"
+    const val MONTHLY_REWIND_247 = "monthly_rewind_247"
+    const val VIETNAMESE_CAPTION_PRESETS = "vietnamese_caption_presets"
+    const val BYPASS_RECAPTCHA_GATES = "bypass_recaptcha_gates"
+    const val DEFAULT_START_TAB = "default_start_tab"
+    const val SELFIE_SCREEN_FLASH = "selfie_screen_flash"
+    const val ALWAYS_ON_TORCH = "always_on_torch"
+    const val BULK_SAVE_MOMENTS = "bulk_save_moments"
+    const val VIDEO_PLAYBACK_CONTROL = "video_playback_control"
+    const val APP_CHAT_LOCK = "app_chat_lock"
+    const val LOCAL_FRIEND_MUTE = "local_friend_mute"
+    const val FRIEND_NOTIF_MUTE = "friend_notif_mute"
+    const val CHAT_EXPORT = "chat_export"
+    const val CAP_CAMERA_PHOTO_RESOLUTION = "cap_camera_photo_resolution"
+    const val FASTER_PHOTO_FALLBACK = "faster_photo_fallback"
+    const val AUTO_SAVE_SENT_MOMENTS = "auto_save_sent_moments"
+    const val FORCE_JPEG_UPLOADS = "force_jpeg_uploads"
+    const val NOTIFICATION_PRIVACY_SHIELD = "notification_privacy_shield"
+    const val HIGH_REFRESH_RATE = "high_refresh_rate"
+    const val RECENTS_PRIVACY_SHIELD = "recents_privacy_shield"
+    const val CLEAN_MINIMAL_WIDGET = "clean_minimal_widget"
 }
 
 /** Option IDs matching `LocketPatchOption.id` in the Java extension (verified 1:1 by `ExtensionSyncTest`). */
@@ -143,12 +185,49 @@ internal object PatchOptionId {
     const val SILENCE_ROLLCALL_PROMPTS = "silence_rollcall_prompts"
     const val HIDE_STREAK_COUNTERS_UI = "hide_streak_counters_ui"
     const val WIDGET_STEALTH_OPEN = "widget_stealth_open"
+    const val CAMERA_FILTER_PRESET = "camera_filter_preset"
+    const val FILTER_QUICK_TOGGLE = "filter_quick_toggle"
+    const val DATE_STAMP_STYLE = "date_stamp_style"
+    const val NO_CROP_FIT_STYLE = "no_crop_fit_style"
+    const val APP_LOCK_SCOPE = "app_lock_scope"
+    const val APP_LOCK_TIMEOUT_SEC = "app_lock_timeout_sec"
+    const val DEFAULT_START_TAB_TARGET = "default_start_tab_target"
+    const val SELFIE_FLASH_TONE = "selfie_flash_tone"
+    const val SELFIE_FLASH_PEAK_BRIGHTNESS = "selfie_flash_peak_brightness"
+    const val SELFIE_FLASH_SETTLE_MS = "selfie_flash_settle_ms"
+    const val TORCH_HOLD_DELAY_MS = "torch_hold_delay_ms"
+    const val TORCH_AUTO_OFF_AFTER_CAPTURE = "torch_auto_off_after_capture"
+    const val FRIEND_MUTE_ALLOW_DMS = "friend_mute_allow_dms"
+    const val CHAT_EXPORT_FORMAT = "chat_export_format"
+    const val VIDEO_AUTOPLAY_MODE = "video_autoplay_mode"
+    const val VIDEO_START_MUTED = "video_start_muted"
+    const val CAMERA_JPEG_QUALITY_PCT = "camera_jpeg_quality_pct"
+    const val AUTO_SAVE_SENT_SCOPE = "auto_save_sent_scope"
+    const val HQ_VIDEO_BITRATE_KBPS = "hq_video_bitrate_kbps"
+    const val CAMERA_FILTER_INTENSITY_PCT = "camera_filter_intensity_pct"
+    const val CAMERA_FILM_EFFECT = "camera_film_effect"
+    const val DATE_STAMP_POSITION = "date_stamp_position"
+    const val DATE_STAMP_COLOR = "date_stamp_color"
+    const val NOTIF_PRIVACY_MODE = "notif_privacy_mode"
+    const val NOTIF_PRIVACY_TEXT = "notif_privacy_text"
+    const val DISPLAY_REFRESH_MODE = "display_refresh_mode"
+    const val WIDGET_HIDE_CAPTIONS = "widget_hide_captions"
+    const val WIDGET_HIDE_SENDER_AVATAR = "widget_hide_sender_avatar"
+    const val WIDGET_HIDE_BADGES = "widget_hide_badges"
+    const val WIDGET_HIDE_FRAME = "widget_hide_frame"
 }
 
 internal val mainApplicationOnCreateFingerprint = Fingerprint(
     definingClass = "Lcom/locket/Locket/MainApplication;",
     name = "onCreate",
     parameters = emptyList(),
+    returnType = "V",
+)
+
+internal val mainActivityOnCreateFingerprint = Fingerprint(
+    definingClass = "Lcom/locket/Locket/MainActivity;",
+    name = "onCreate",
+    parameters = listOf("Landroid/os/Bundle;"),
     returnType = "V",
 )
 
@@ -239,15 +318,38 @@ internal fun applyPatchDefaultInMainApplication(optionId: String, value: String)
     )
 }
 
+/** Records user-configured Morphe custom Vietnamese caption cards into `LocketCaptionPresets`. */
+internal fun setPatchCustomPresetsInMainApplication(spec: String) {
+    if (spec.isBlank()) return
+    val method = mainApplicationOnCreateFingerprint.method
+    if (method.localRegisterCount() < 1) {
+        throw PatchException("MainApplication.onCreate has no spare local register for setPatchCustomPresets.")
+    }
+    val escaped = escapeSmaliString(spec.trim())
+    method.addInstructions(
+        method.indexAfterSuperCall("onCreate"),
+        """
+            const-string v0, "$escaped"
+            invoke-static {v0}, $LOCKET_CAPTION_PRESETS_CLASS->setPatchCustomPresets(Ljava/lang/String;)V
+        """.trimIndent(),
+    )
+}
+
 private fun escapeSmaliString(raw: String): String = buildString(raw.length + 8) {
     for (ch in raw) {
         when (ch) {
             '\\' -> append("\\\\")
             '"' -> append("\\\"")
+            '\b' -> append("\\b")
+            '\u000C' -> append("\\f")
             '\n' -> append("\\n")
             '\r' -> append("\\r")
             '\t' -> append("\\t")
-            else -> append(ch)
+            else -> if (ch.code < 0x20) {
+                append("\\u%04x".format(ch.code))
+            } else {
+                append(ch)
+            }
         }
     }
 }
@@ -298,15 +400,9 @@ internal fun MutableMethod.guardBooleanReturnEarly(featureId: String, returnValu
 /** Guards an array-returning Dalvik method to return a zero-length [arrayType] when [featureId] is active. */
 internal fun MutableMethod.guardEmptyArrayReturnEarly(featureId: String, arrayType: String) {
     if (localRegisterCount() < 1) {
-        addInstructions(
-            0,
-            """
-                const/4 v0, 0x0
-                new-array v0, v0, $arrayType
-                return-object v0
-            """.trimIndent(),
+        throw PatchException(
+            "Method $definingClass->$name needs >= 1 local register for guardEmptyArrayReturnEarly.",
         )
-        return
     }
     addInstructions(
         0,
@@ -364,7 +460,7 @@ internal fun MutableMethod.guardPromiseBooleanEarly(
             return-void
             :cond_stock
         """.trimIndent()
-        promiseRawReg <= 15 -> """
+        promiseParamIdx > 0 && promiseRawReg <= 15 -> """
             sget-object p0, Ljava/lang/Boolean;->$booleanField:Ljava/lang/Boolean;
             invoke-interface {p$promiseParamIdx, p0}, $REACT_PROMISE_TYPE->resolve(Ljava/lang/Object;)V
             return-void
@@ -548,4 +644,219 @@ internal fun ensureMainActivityTouchHooked(mainActivity: MutableClass) {
         """.trimIndent(),
     )
     mainActivity.methods.add(overrideDispatch)
+}
+
+private val nitroImageSaveToFileFingerprint = Fingerprint(
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/graphics/Bitmap;",
+        "Ljava/lang/String;",
+        "Lcom/margelo/nitro/image/ImageFormat;",
+        "I",
+    ),
+    strings = listOf("Failed to compress "),
+)
+
+private val imageManipulatorLoadUriFingerprint = Fingerprint(
+    returnType = "Lexpo/modules/imagemanipulator/ImageManipulatorContext;",
+    parameters = listOf("Landroid/net/Uri;"),
+)
+
+private val imageManipulatorCropTransformFingerprint = Fingerprint(
+    returnType = "Landroid/graphics/Bitmap;",
+    parameters = listOf("Landroid/graphics/Bitmap;"),
+    filters = listOf(
+        methodCall(
+            definingClass = "Lexpo/modules/imagemanipulator/CropRect;",
+            name = "getOriginX",
+        ),
+    ),
+)
+
+private val hybridPreviewViewInitFingerprint = Fingerprint(
+    name = "<init>",
+    returnType = "V",
+    strings = listOf("context", "getMeteringPointFactory(...)"),
+)
+
+/**
+ * Idempotently hooks Locket's native photo save & gallery crop pipeline:
+ * 1. Nitro Image `saveToFile(Bitmap, String, ImageFormat, int)` -> bakes Live Camera Filter & Retro
+ *    Date Stamp on camera snapshots and records the temp filename so downstream `ImageManipulator`
+ *    never double-applies them.
+ * 2. `ImageManipulatorModule` `(Uri) -> ImageManipulatorContext` -> tracks whether the incoming URI
+ *    is an already-processed camera snapshot or a fresh Gallery import.
+ * 3. `ImageManipulator` `CropTransformer.transform(Bitmap)` -> intercepts non-square gallery square-
+ *    crops for No-Crop Blur Fit / Polaroid, and applies Live Camera Filter & Retro Date Stamp once
+ *    to cropped gallery Moments (never touching Profile Pics, Group Photos, or Rollcall).
+ */
+internal fun ensurePhotoPipelineHooked() {
+    // 1. Nitro Image saveToFile
+    val saveMethod = nitroImageSaveToFileFingerprint.method
+    val saveHooked = saveMethod.instructions.any { insn ->
+        val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+        ref != null && ref.definingClass == LOCKET_PHOTO_PROCESSOR_CLASS && ref.name == "processCameraSnapshot"
+    }
+    if (!saveHooked) {
+        saveMethod.addInstructions(
+            0,
+            """
+                invoke-static {p0, p1}, $LOCKET_PHOTO_PROCESSOR_CLASS->processCameraSnapshot(Landroid/graphics/Bitmap;Ljava/lang/String;)Landroid/graphics/Bitmap;
+                move-result-object p0
+            """.trimIndent(),
+        )
+    }
+
+    // 2. ImageManipulator URI loader
+    val loadUriMethod = imageManipulatorLoadUriFingerprint.method
+    val uriHooked = loadUriMethod.instructions.any { insn ->
+        val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+        ref != null && ref.definingClass == LOCKET_PHOTO_PROCESSOR_CLASS && ref.name == "recordManipulatorSourceUri"
+    }
+    if (!uriHooked) {
+        loadUriMethod.addInstructions(
+            0,
+            "invoke-static {p1}, $LOCKET_PHOTO_PROCESSOR_CLASS->recordManipulatorSourceUri(Landroid/net/Uri;)V",
+        )
+    }
+
+    // 3. ImageManipulator CropTransformer.transform(Bitmap)
+    val cropMethod = imageManipulatorCropTransformFingerprint.method
+    val cropHooked = cropMethod.instructions.any { insn ->
+        val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+        ref != null && ref.definingClass == LOCKET_PHOTO_PROCESSOR_CLASS && ref.name == "interceptCropAndProcess"
+    }
+    if (!cropHooked) {
+        val cropClass = mutableClassDefBy(imageManipulatorCropTransformFingerprint.classDef.type)
+        val cropRectField = cropClass.fields.firstOrNull {
+            it.type == "Lexpo/modules/imagemanipulator/CropRect;"
+        } ?: throw PatchException(
+            "Could not locate CropRect field on ${cropClass.type}.",
+        )
+
+        // Tail hook first (before return-object) so instruction indices stay aligned.
+        val returnIndices = cropMethod.instructions.withIndex()
+            .filter { it.value.opcode == Opcode.RETURN_OBJECT }
+            .map { it.index }
+            .reversed()
+        if (returnIndices.isEmpty()) {
+            throw PatchException("Expected return-object in ${cropClass.type}->${cropMethod.name}.")
+        }
+        for (retIdx in returnIndices) {
+            val retReg = (cropMethod.instructions[retIdx] as? OneRegisterInstruction)?.registerA
+                ?: throw PatchException("Unable to inspect return register in CropTransformer.")
+            val regName = cropMethod.smaliRegisterName(retReg)
+            cropMethod.addInstructions(
+                retIdx,
+                """
+                    invoke-static {$regName}, $LOCKET_PHOTO_PROCESSOR_CLASS->postProcessCroppedMoment(Landroid/graphics/Bitmap;)Landroid/graphics/Bitmap;
+                    move-result-object $regName
+                """.trimIndent(),
+            )
+        }
+
+        // Entry hook: read CropRect width/height and allow No-Crop Blur Fit / Polaroid to short-circuit.
+        if (cropMethod.localRegisterCount() < 5) {
+            throw PatchException("${cropClass.type}->${cropMethod.name} requires >= 5 local registers.")
+        }
+        cropMethod.addInstructionsWithLabels(
+            0,
+            """
+                iget-object v0, p0, ${cropClass.type}->${cropRectField.name}:Lexpo/modules/imagemanipulator/CropRect;
+                invoke-virtual {v0}, Lexpo/modules/imagemanipulator/CropRect;->getWidth()D
+                move-result-wide v1
+                invoke-virtual {v0}, Lexpo/modules/imagemanipulator/CropRect;->getHeight()D
+                move-result-wide v3
+                invoke-static {p1, v1, v2, v3, v4}, $LOCKET_PHOTO_PROCESSOR_CLASS->interceptCropAndProcess(Landroid/graphics/Bitmap;DD)Landroid/graphics/Bitmap;
+                move-result-object v0
+                if-eqz v0, :zaxor_stock_crop
+                return-object v0
+                :zaxor_stock_crop
+            """.trimIndent(),
+        )
+    }
+}
+
+/**
+ * Idempotently configures CameraX `PreviewView` to use `COMPATIBLE` (`TextureView`) mode on Android
+ * 12+ when Live Camera Filters is active, enabling zero-flicker 120 fps GPU `RenderEffect` filters
+ * while resolving R8-shrunk `PreviewView$ImplementationMode` dynamically.
+ */
+internal fun ensureCompatiblePreviewModeHooked() {
+    val initMethod = hybridPreviewViewInitFingerprint.method
+    val alreadyHooked = initMethod.instructions.any { insn ->
+        val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+        ref != null && ref.definingClass == LOCKET_PHOTO_PROCESSOR_CLASS && ref.name == "shouldUseCompatiblePreviewMode"
+    }
+    if (alreadyHooked) return
+
+    val hybridPreviewClass = mutableClassDefBy(hybridPreviewViewInitFingerprint.classDef.type)
+    val previewField = hybridPreviewClass.fields.firstOrNull {
+        it.type == "Landroidx/camera/view/PreviewView;"
+    } ?: throw PatchException("Could not locate PreviewView field on ${hybridPreviewClass.type}.")
+    val modeField = hybridPreviewClass.fields.firstOrNull {
+        it.type == "Lcom/margelo/nitro/camera/PreviewImplementationMode;"
+    } ?: throw PatchException("Could not locate PreviewImplementationMode field on ${hybridPreviewClass.type}.")
+
+    // Dynamically resolve R8-shrunk PreviewView$ImplementationMode enum type & its COMPATIBLE field.
+    val previewViewClass = mutableClassDefBy("Landroidx/camera/view/PreviewView;")
+    val setImplMethod = previewViewClass.methods.firstOrNull {
+        it.name == "setImplementationMode" && it.parameterTypes.size == 1 && it.returnType == "V"
+    } ?: throw PatchException("Could not locate PreviewView.setImplementationMode.")
+    val previewModeEnumType = setImplMethod.parameterTypes[0].toString()
+
+    val enumClass = mutableClassDefBy(previewModeEnumType)
+    val clinit = enumClass.methods.firstOrNull { it.name == "<clinit>" }
+        ?: throw PatchException("Missing <clinit> on $previewModeEnumType.")
+    val clinitInsns = clinit.instructions.toList()
+    val compatStrIdx = clinitInsns.indexOfFirst { insn ->
+        ((insn as? ReferenceInstruction)?.reference as? StringReference)?.string == "COMPATIBLE"
+    }
+    if (compatStrIdx < 0) {
+        throw PatchException("Could not locate COMPATIBLE enum constant in $previewModeEnumType.")
+    }
+    val compatFieldRef = clinitInsns.drop(compatStrIdx + 1)
+        .firstOrNull { it.opcode == Opcode.SPUT_OBJECT }
+        ?.let { (it as? ReferenceInstruction)?.reference as? FieldReference }
+        ?: throw PatchException("Could not locate SPUT_OBJECT for COMPATIBLE in $previewModeEnumType.")
+
+    // 1. Switch PreviewView to COMPATIBLE right before HybridPreviewView.<init> returns.
+    val retIdx = initMethod.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
+    if (retIdx < 0) {
+        throw PatchException("Expected return-void in ${hybridPreviewClass.type}-><init>.")
+    }
+    initMethod.addInstructionsWithLabels(
+        retIdx,
+        """
+            invoke-static {}, $LOCKET_PHOTO_PROCESSOR_CLASS->shouldUseCompatiblePreviewMode()Z
+            move-result v0
+            if-eqz v0, :zaxor_stock_preview_mode
+            iget-object v0, p0, ${hybridPreviewClass.type}->${previewField.name}:Landroidx/camera/view/PreviewView;
+            sget-object v1, $previewModeEnumType->${compatFieldRef.name}:$previewModeEnumType
+            invoke-virtual {v0, v1}, Landroidx/camera/view/PreviewView;->setImplementationMode($previewModeEnumType)V
+            sget-object v1, Lcom/margelo/nitro/camera/PreviewImplementationMode;->COMPATIBLE:Lcom/margelo/nitro/camera/PreviewImplementationMode;
+            iput-object v1, p0, ${hybridPreviewClass.type}->${modeField.name}:Lcom/margelo/nitro/camera/PreviewImplementationMode;
+            :zaxor_stock_preview_mode
+        """.trimIndent(),
+    )
+
+    // 2. Prevent JS prop updates from reverting PreviewView back to PERFORMANCE while filters are active.
+    val setModeMethod = hybridPreviewClass.methods.firstOrNull {
+        it.name == "setImplementationMode" &&
+            it.parameterTypes.size == 1 &&
+            it.parameterTypes[0].toString() == "Lcom/margelo/nitro/camera/PreviewImplementationMode;" &&
+            it.returnType == "V"
+    }
+    if (setModeMethod != null && setModeMethod.localRegisterCount() >= 1) {
+        setModeMethod.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static {}, $LOCKET_PHOTO_PROCESSOR_CLASS->shouldUseCompatiblePreviewMode()Z
+                move-result v0
+                if-eqz v0, :zaxor_allow_impl_mode
+                sget-object p1, Lcom/margelo/nitro/camera/PreviewImplementationMode;->COMPATIBLE:Lcom/margelo/nitro/camera/PreviewImplementationMode;
+                :zaxor_allow_impl_mode
+            """.trimIndent(),
+        )
+    }
 }

@@ -3,7 +3,16 @@
 
 package app.zaxor.patches.locket.shared.hermes
 
-import java.nio.charset.StandardCharsets
+import app.zaxor.patches.locket.shared.hermes.HbcDocument.Companion.FLAG_HAS_DEBUG_INFO
+import app.zaxor.patches.locket.shared.hermes.HbcDocument.Companion.MAX_SMALL_FRAME_SIZE
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes.CALL2_OUTGOING_SLOTS
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes.OP_GET_BY_ID
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes.OP_GET_BY_ID_LONG
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes.OP_GET_ENVIRONMENT
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes.OP_LOAD_CONST_STRING
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes.OP_LOAD_CONST_STRING_LONG_INDEX
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes.OP_LOAD_FROM_ENVIRONMENT
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes.OP_LOAD_FROM_ENVIRONMENT_L
 
 /**
  * Structured HBC v96 rewriters for community enhancements integrated into the single-pass
@@ -108,6 +117,309 @@ internal object CommunityEnhancementsRewriter {
             byteCount = replacement.size,
             register = 0,
         )
+    }
+
+    /**
+     * Guards `overlayItems()` behind `RNFBConfigModule[configKey]`: when active, returns the full
+     * dynamic JSON string published by `LocketPatchesRuntime` (combining Stock + Trend VN + Extra
+     * Ideas + custom captions with no 4026-char UTF-16LE cap); when OFF, falls back to the original
+     * or `ExtraCaptionPresets` body.
+     */
+    fun applyInjectVietnameseCaptionPresets(
+        doc: HbcDocument,
+        stringIds: Map<String, Int>,
+        mutation: HermesMutation.InjectVietnameseCaptionPresets,
+    ): RelocationResult {
+        val orig = RNFBConfigGuardRewriter.findUniqueTarget(
+            doc = doc,
+            stringIds = stringIds,
+            functionName = "overlayItems",
+            requiredStrings = emptyList(),
+        )
+        require(!orig.overflowed) { "fn#${orig.index} (overlayItems) unexpectedly uses overflowed header." }
+        require((orig.flags and FLAG_HAS_DEBUG_INFO) == 0) {
+            "fn#${orig.index} (overlayItems) unexpectedly carries debug info."
+        }
+
+        val origCode = doc.copySlice(orig.codeOffset, orig.codeSize)
+        val configKeyId = stringIds.getValue(mutation.configKey)
+        val payloadKeyId = stringIds.getValue(mutation.payloadValueKey)
+        val newFrameSize = maxOf(orig.frameSize, 3 + CALL2_OUTGOING_SLOTS)
+        require(newFrameSize <= MAX_SMALL_FRAME_SIZE) {
+            "Guarded overlayItems frameSize ($newFrameSize) exceeds SmallFuncHeader max."
+        }
+
+        val baseCache = maxOf(orig.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(origCode)) + 1
+        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = origCode.size + 180)
+        val lblStub = asm.createLabel("vnStub")
+        val lblOrig = asm.createLabel("vnOrig")
+
+        RNFBConfigGuardRewriter.emitCachedConfigCheck(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            r0 = 0,
+            r1 = 1,
+            r2 = 2,
+            configKeyId = configKeyId,
+            onTrue = lblStub,
+            onFalse = lblOrig,
+        )
+
+        asm.bind(lblOrig)
+        val prefixLen = asm.pc
+        asm.emitRaw(origCode)
+
+        asm.bind(lblStub)
+        // r1 holds the cached RNFBConfigModule constants snapshot.
+        asm.loadConstString(2, payloadKeyId)
+        asm.getByVal(0, 1, 2)
+        asm.jmpFalse(0, lblOrig)
+        asm.ret(0)
+
+        return HbcRelocator.relocateSmallFunction(
+            doc = doc,
+            orig = orig,
+            newCode = asm.finish(),
+            newFrameSize = newFrameSize,
+            newHighestReadCacheIndex = maxOf(orig.highestReadCacheIndex, asm.highestReadCacheIndex),
+            siteLabel = mutation.label,
+            exceptionHandlerDelta = prefixLen,
+        )
+    }
+
+    /**
+     * Guards `androidWidgetRewindMonthlySchedule()` (`func#17007`) behind `RNFBConfigModule[configKey]`:
+     * when active, reads the dynamic 24/7 schedule JSON string from `RNFBConfigModule[scheduleValueKey]`
+     * into `r3`, initializes `r2 = GetEnv(0)`, and jumps straight into Locket's own
+     * `RewindScheduleJsonCodec.safeParse(r3)` path so Monthly Rewind stays active 24/7/365.
+     */
+    fun applyUnlockMonthlyRewind247(
+        doc: HbcDocument,
+        stringIds: Map<String, Int>,
+        mutation: HermesMutation.UnlockMonthlyRewind247,
+    ): RelocationResult {
+        val orig = RNFBConfigGuardRewriter.findUniqueTarget(
+            doc = doc,
+            stringIds = stringIds,
+            functionName = "androidWidgetRewindMonthlySchedule",
+            requiredStrings = listOf("widget_rewind_monthly_schedule", "RewindScheduleJsonCodec"),
+        )
+        require(!orig.overflowed) {
+            "fn#${orig.index} (androidWidgetRewindMonthlySchedule) unexpectedly uses overflowed header."
+        }
+        require((orig.flags and FLAG_HAS_DEBUG_INFO) == 0) {
+            "fn#${orig.index} (androidWidgetRewindMonthlySchedule) unexpectedly carries debug info."
+        }
+
+        val origCode = doc.copySlice(orig.codeOffset, orig.codeSize)
+        val codecStrId = stringIds.getValue("RewindScheduleJsonCodec")
+
+        // Dynamically locate the LoadFromEnvironment immediately preceding GetById(..., RewindScheduleJsonCodec).
+        var parseStartOffset = -1
+        var prevOffset = -1
+        var prevOpcode: Byte = 0
+        var pos = 0
+        while (pos < origCode.size) {
+            val op = origCode[pos]
+            val len = HbcOpcodes.stepInstruction(origCode, pos, origCode.size)
+            val isCodecGet = (op == OP_GET_BY_ID && pos + 6 <= origCode.size &&
+                HbcOpcodes.readU16Le(origCode, pos + 4) == codecStrId) ||
+                (op == OP_GET_BY_ID_LONG && pos + 8 <= origCode.size &&
+                    HbcOpcodes.readU32Le(origCode, pos + 4).toInt() == codecStrId)
+            if (isCodecGet) {
+                require(
+                    prevOffset >= 0 &&
+                        (prevOpcode == OP_LOAD_FROM_ENVIRONMENT || prevOpcode == OP_LOAD_FROM_ENVIRONMENT_L),
+                ) {
+                    "Expected LoadFromEnvironment before RewindScheduleJsonCodec in androidWidgetRewindMonthlySchedule."
+                }
+                parseStartOffset = prevOffset
+                break
+            }
+            prevOffset = pos
+            prevOpcode = op
+            pos += len
+        }
+        require(parseStartOffset > 0) {
+            "Could not locate RewindScheduleJsonCodec.safeParse entry in androidWidgetRewindMonthlySchedule."
+        }
+
+        val envReg = origCode[parseStartOffset + 2].toInt() and 0xff
+        val configKeyId = stringIds.getValue(mutation.configKey)
+        val scheduleKeyId = stringIds.getValue(mutation.scheduleValueKey)
+        val newFrameSize = maxOf(orig.frameSize, 4 + CALL2_OUTGOING_SLOTS)
+        require(newFrameSize <= MAX_SMALL_FRAME_SIZE) {
+            "Guarded androidWidgetRewindMonthlySchedule frameSize ($newFrameSize) exceeds SmallFuncHeader max."
+        }
+
+        val baseCache = maxOf(orig.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(origCode)) + 1
+        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = origCode.size + 180)
+        val lblStub = asm.createLabel("rewindStub")
+        val lblOrig = asm.createLabel("rewindOrig")
+        val lblParse = asm.createLabel("rewindParse")
+
+        RNFBConfigGuardRewriter.emitCachedConfigCheck(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            r0 = 0,
+            r1 = 1,
+            r2 = 2,
+            configKeyId = configKeyId,
+            onTrue = lblStub,
+            onFalse = lblOrig,
+        )
+
+        // Emit stock origCode contiguously so all internal short jumps inside origCode remain exact.
+        asm.bind(lblOrig)
+        val prefixLen = asm.pc
+        asm.emitRaw(origCode, 0, parseStartOffset)
+        asm.bind(lblParse)
+        asm.emitRaw(origCode, parseStartOffset, origCode.size - parseStartOffset)
+
+        asm.bind(lblStub)
+        // r1 holds cached RNFBConfigModule constants; load dynamic 24/7 JSON string into r3.
+        asm.loadConstString(2, scheduleKeyId)
+        asm.getByVal(3, 1, 2)
+        asm.jmpFalse(3, lblOrig)
+        // Initialize environment register expected by LoadFromEnvironment at lblParse.
+        asm.emitRaw(byteArrayOf(OP_GET_ENVIRONMENT, envReg.toByte(), 0x00))
+        asm.jmp(lblParse)
+
+        return HbcRelocator.relocateSmallFunction(
+            doc = doc,
+            orig = orig,
+            newCode = asm.finish(),
+            newFrameSize = newFrameSize,
+            newHighestReadCacheIndex = maxOf(orig.highestReadCacheIndex, asm.highestReadCacheIndex),
+            siteLabel = mutation.label,
+            exceptionHandlerDelta = prefixLen,
+        )
+    }
+
+    /**
+     * Replaces VisionCamera's `CommonResolutions.UHD_4_3` (12MP+) fallback inside `usePhotoOutput()`
+     * with `CommonResolutions.FHD_4_3` (1440x1920) in-place, cutting intermediate bitmap allocation
+     * and capture latency ~4x while allowing explicit camera-config `photo.resolution` overrides.
+     */
+    fun applyCapCameraPhotoResolution(
+        doc: HbcDocument,
+        stringIds: Map<String, Int>,
+        mutation: HermesMutation.CapCameraPhotoResolution,
+    ): AppliedSite {
+        val fn = RNFBConfigGuardRewriter.findUniqueTarget(
+            doc = doc,
+            stringIds = stringIds,
+            functionName = "usePhotoOutput",
+            requiredStrings = listOf("CommonResolutions", "UHD_4_3"),
+        )
+        val uhdId = stringIds.getValue("UHD_4_3")
+        val fhdId = stringIds.getValue("FHD_4_3")
+        val code = doc.copySlice(fn.codeOffset, fn.codeSize)
+
+        var matchOff = -1
+        var isLong = false
+        var pos = 0
+        while (pos < code.size) {
+            val op = code[pos]
+            val len = HbcOpcodes.stepInstruction(code, pos, code.size)
+            if (op == OP_GET_BY_ID && pos + 6 <= code.size && HbcOpcodes.readU16Le(code, pos + 4) == uhdId) {
+                require(matchOff < 0) { "Ambiguous UHD_4_3 GetById site in usePhotoOutput fn#${fn.index}." }
+                matchOff = pos
+                isLong = false
+            } else if (op == OP_GET_BY_ID_LONG && pos + 8 <= code.size &&
+                HbcOpcodes.readU32Le(code, pos + 4).toInt() == uhdId
+            ) {
+                require(matchOff < 0) { "Ambiguous UHD_4_3 GetByIdLong site in usePhotoOutput fn#${fn.index}." }
+                matchOff = pos
+                isLong = true
+            }
+            pos += len
+        }
+        require(matchOff >= 0) { "Could not locate CommonResolutions.UHD_4_3 fallback inside usePhotoOutput fn#${fn.index}." }
+
+        val patchOffset = fn.codeOffset + matchOff + 4
+        if (isLong) {
+            doc.writeBytes(
+                patchOffset,
+                byteArrayOf(
+                    (fhdId and 0xff).toByte(),
+                    ((fhdId ushr 8) and 0xff).toByte(),
+                    ((fhdId ushr 16) and 0xff).toByte(),
+                    ((fhdId ushr 24) and 0xff).toByte(),
+                ),
+            )
+            return AppliedSite(mutation.label, fn.index, patchOffset, 4, code[matchOff + 1].toInt() and 0xff)
+        }
+        require(fhdId <= 0xffff) { "FHD_4_3 string ID ($fhdId) does not fit in GetById u16." }
+        doc.setByte(patchOffset, (fhdId and 0xff).toByte())
+        doc.setByte(patchOffset + 1, ((fhdId ushr 8) and 0xff).toByte())
+        return AppliedSite(mutation.label, fn.index, patchOffset, 2, code[matchOff + 1].toInt() and 0xff)
+    }
+
+    /**
+     * Rewrites VisionCamera's `qualityPrioritization` fallback inside `usePhotoOutput()` from
+     * `"balanced"` to `"speed"` in-place so CameraX uses its fastest ZSL capture path whenever
+     * Remote Config leaves `photo.qualityPrioritization` unset.
+     */
+    fun applyFasterPhotoFallback(
+        doc: HbcDocument,
+        stringIds: Map<String, Int>,
+        mutation: HermesMutation.FasterPhotoFallback,
+    ): AppliedSite {
+        val fn = RNFBConfigGuardRewriter.findUniqueTarget(
+            doc = doc,
+            stringIds = stringIds,
+            functionName = "usePhotoOutput",
+            requiredStrings = listOf("qualityPrioritization", "balanced"),
+        )
+        val balancedId = stringIds.getValue("balanced")
+        val speedId = stringIds.getValue("speed")
+        val code = doc.copySlice(fn.codeOffset, fn.codeSize)
+
+        var matchOff = -1
+        var isLong = false
+        var pos = 0
+        while (pos < code.size) {
+            val op = code[pos]
+            val len = HbcOpcodes.stepInstruction(code, pos, code.size)
+            if (op == OP_LOAD_CONST_STRING && pos + 4 <= code.size &&
+                HbcOpcodes.readU16Le(code, pos + 2) == balancedId
+            ) {
+                require(matchOff < 0) { "Ambiguous 'balanced' LoadConstString site in usePhotoOutput fn#${fn.index}." }
+                matchOff = pos
+                isLong = false
+            } else if (op == OP_LOAD_CONST_STRING_LONG_INDEX && pos + 6 <= code.size &&
+                HbcOpcodes.readU32Le(code, pos + 2).toInt() == balancedId
+            ) {
+                require(matchOff < 0) { "Ambiguous 'balanced' LoadConstStringLongIndex site in usePhotoOutput fn#${fn.index}." }
+                matchOff = pos
+                isLong = true
+            }
+            pos += len
+        }
+        require(matchOff >= 0) {
+            "Could not locate qualityPrioritization 'balanced' fallback inside usePhotoOutput fn#${fn.index}."
+        }
+
+        val patchOffset = fn.codeOffset + matchOff + 2
+        if (isLong) {
+            doc.writeBytes(
+                patchOffset,
+                byteArrayOf(
+                    (speedId and 0xff).toByte(),
+                    ((speedId ushr 8) and 0xff).toByte(),
+                    ((speedId ushr 16) and 0xff).toByte(),
+                    ((speedId ushr 24) and 0xff).toByte(),
+                ),
+            )
+            return AppliedSite(mutation.label, fn.index, patchOffset, 4, code[matchOff + 1].toInt() and 0xff)
+        }
+        require(speedId <= 0xffff) { "speed string ID ($speedId) does not fit in LoadConstString u16." }
+        doc.setByte(patchOffset, (speedId and 0xff).toByte())
+        doc.setByte(patchOffset + 1, ((speedId ushr 8) and 0xff).toByte())
+        return AppliedSite(mutation.label, fn.index, patchOffset, 2, code[matchOff + 1].toInt() and 0xff)
     }
 
     private fun findUniqueBytePattern(doc: HbcDocument, pattern: ByteArray, label: String): Int {

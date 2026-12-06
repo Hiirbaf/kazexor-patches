@@ -401,12 +401,42 @@ val disableTrackingPatch = patch(
                         ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.name == "<init>"
                 }
                 if (superInitIndex >= 0) {
-                    helperInitMethod.addInstructions(superInitIndex + 1, "return-void")
+                    if (helperInitMethod.localRegisterCount() >= 1) {
+                        helperInitMethod.addInstructions(
+                            superInitIndex + 1,
+                            """
+                                const-string v0, "${PatchFeatureId.DISABLE_TRACKING}"
+                                invoke-static {v0}, $LOCKET_PATCHES_SETTINGS_CLASS->isActive(Ljava/lang/String;)Z
+                                move-result v0
+                                if-eqz v0, :cond_allow_tracking_init
+                                return-void
+                                :cond_allow_tracking_init
+                            """.trimIndent(),
+                        )
+                    } else {
+                        helperInitMethod.addInstructions(superInitIndex + 1, "return-void")
+                    }
                 }
             }
 
+            // Guard every void virtual method on the helper both on `isActive(DISABLE_TRACKING)`
+            // AND against uninitialized SDK fields if tracking was toggled OFF live mid-session.
+            val sdkFields = helperClassDef.instanceFields.filter { field ->
+                field.type.startsWith("L") && field.type != CONTEXT_TYPE
+            }
             for (virtualMethod in helperClassDef.virtualMethods) {
                 if (virtualMethod.returnType == "V" && virtualMethod.implementation != null) {
+                    if (virtualMethod.localRegisterCount() in 1..15 && sdkFields.isNotEmpty()) {
+                        val nullChecks = buildString {
+                            sdkFields.forEachIndexed { idx, field ->
+                                appendLine("iget-object v0, p0, $helperClassType->${field.name}:${field.type}")
+                                appendLine("if-nez v0, :cond_sdk_ready_$idx")
+                                appendLine("return-void")
+                                appendLine(":cond_sdk_ready_$idx")
+                            }
+                        }.trimEnd()
+                        virtualMethod.addInstructions(0, nullChecks)
+                    }
                     virtualMethod.guardVoidEarly(PatchFeatureId.DISABLE_TRACKING)
                 }
             }

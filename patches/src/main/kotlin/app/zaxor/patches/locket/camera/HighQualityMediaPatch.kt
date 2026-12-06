@@ -95,6 +95,22 @@ val highQualityMediaPatch = patch(
         required = true,
     ) { value -> value != null && value in 3..60 }
 
+    val videoBitrateKbps by intOption(
+        key = "videoBitrateKbps",
+        default = 0,
+        values = mapOf(
+            "Auto (Adaptive)" to 0,
+            "600 kbps (Tiny / 60s)" to 600,
+            "1000 kbps (Balanced)" to 1000,
+            "1500 kbps (Crisp)" to 1500,
+            "2500 kbps (High)" to 2500,
+            "4000 kbps (Ultra)" to 4000,
+        ),
+        title = "Video upload bitrate (kbps)",
+        description = "0 = Smart adaptive upload budget (default), or 600–6000 kbps custom Media3 encoder target (live customizable in Settings).",
+        required = false,
+    ) { value -> value == null || value == 0 || value in 600..6000 }
+
     execute {
         markFeatureAppliedInMainApplication(PatchFeatureId.HIGH_QUALITY_MEDIA)
         installVideoTransformerAndEncoderHooks()
@@ -103,6 +119,7 @@ val highQualityMediaPatch = patch(
         val qualityPct = imageUploadQualityPercent ?: 92
         val vidPx = videoResolutionPx ?: 1080
         val durSec = maxRecordingSeconds ?: 15
+        val bitrateKbps = (videoBitrateKbps ?: 0).let { if (it == 0) 0 else it.coerceIn(600, 6000) }
         if (imgPx !in 1020..2160) {
             throw PatchException("imageUploadSizePx must be in 1020..2160 (got $imgPx).")
         }
@@ -120,6 +137,7 @@ val highQualityMediaPatch = patch(
         applyPatchDefaultInMainApplication(PatchOptionId.HQ_IMAGE_QUALITY_PCT, qualityPct.toString())
         applyPatchDefaultInMainApplication(PatchOptionId.HQ_VIDEO_RESOLUTION_PX, vidPx.toString())
         applyPatchDefaultInMainApplication(PatchOptionId.HQ_MAX_RECORDING_SEC, durSec.toString())
+        applyPatchDefaultInMainApplication(PatchOptionId.HQ_VIDEO_BITRATE_KBPS, bitrateKbps.toString())
 
         queueBundleMutations(
             "High-quality media",

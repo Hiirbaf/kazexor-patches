@@ -447,7 +447,8 @@ public final class LocketOverlayFallback {
             }
             Object rnResponse = buildLocationsSearchResponse(places);
             mResolve.invoke(promiseObj, rnResponse);
-            LocketPatchesLogger.info("OverlayFallback", "Location search OK for \"" + query + "\": " + places.size() + " hits");
+            LocketPatchesLogger.info("OverlayFallback",
+                    "Location search OK (len=" + (query == null ? 0 : query.length()) + "): " + places.size() + " hits");
         } catch (Throwable t) {
             LocketPatchesLogger.warn("OverlayFallback", "Location search error: " + t.getMessage());
             rejectPromise(promiseObj, "INTERNAL", "Location search fallback error: " + t.getMessage());

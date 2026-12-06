@@ -64,6 +64,7 @@ public final class LocketGridDrawable extends Drawable {
     public static final int BTN_DRAWER = 3;
     public static final int BTN_MIC = 4;
     public static final int BTN_BRIGHTNESS = 5;
+    public static final int BTN_FILTER = 6;
 
     /** Golden ratio conjugate: 1 / (1 + phi) = (3 - sqrt(5)) / 2 ~= 0.38196601. */
     static final float GOLDEN_LOWER = 0.38196601f;
@@ -121,6 +122,11 @@ public final class LocketGridDrawable extends Drawable {
     private static volatile long timerStartMs;
     private static volatile long timerDurationMs;
 
+    // Brief floating filter-name pill HUD state shown when cycling camera filters.
+    private static volatile String filterHudText;
+    private static volatile long filterHudUntilMs;
+    private static final long FILTER_HUD_DURATION_MS = 1600L;
+
     private final Paint linePaint;
     private final Paint shadowPaint;
     private final Paint capsuleFillPaint;
@@ -145,10 +151,16 @@ public final class LocketGridDrawable extends Drawable {
     private static final class Attachment {
         final LocketGridDrawable drawable;
         final View.OnLayoutChangeListener layoutListener;
+        final ViewGroup.OnHierarchyChangeListener hierarchyListener;
 
-        Attachment(LocketGridDrawable drawable, View.OnLayoutChangeListener layoutListener) {
+        Attachment(
+                LocketGridDrawable drawable,
+                View.OnLayoutChangeListener layoutListener,
+                ViewGroup.OnHierarchyChangeListener hierarchyListener
+        ) {
             this.drawable = drawable;
             this.layoutListener = layoutListener;
+            this.hierarchyListener = hierarchyListener;
         }
     }
 
@@ -239,11 +251,29 @@ public final class LocketGridDrawable extends Drawable {
             drawable.setBounds(0, 0, previewView.getWidth(), previewView.getHeight());
             View.OnLayoutChangeListener listener = (v, l, t, r, b, ol, ot, or_, ob) -> {
                 drawable.setBounds(0, 0, Math.max(0, r - l), Math.max(0, b - t));
+                LocketPhotoProcessor.applyLivePreviewFilter(v);
                 drawable.invalidateSelf();
             };
             previewView.addOnLayoutChangeListener(listener);
+            ViewGroup.OnHierarchyChangeListener hierarchyListener = null;
+            if (previewView instanceof ViewGroup) {
+                final ViewGroup vg = (ViewGroup) previewView;
+                hierarchyListener = new ViewGroup.OnHierarchyChangeListener() {
+                    @Override
+                    public void onChildViewAdded(View parent, View child) {
+                        LocketPhotoProcessor.applyLivePreviewFilter(vg);
+                    }
+
+                    @Override
+                    public void onChildViewRemoved(View parent, View child) {
+                        // No-op.
+                    }
+                };
+                vg.setOnHierarchyChangeListener(hierarchyListener);
+            }
             previewView.getOverlay().add(drawable);
-            ATTACHED.put(previewView, new Attachment(drawable, listener));
+            LocketPhotoProcessor.applyLivePreviewFilter(previewView);
+            ATTACHED.put(previewView, new Attachment(drawable, listener, hierarchyListener));
             LocketPatchesLogger.debug("Grid", "Attached LocketGridDrawable to PreviewView");
         }
     }
@@ -270,9 +300,13 @@ public final class LocketGridDrawable extends Drawable {
         }
         if (becameEmpty) {
             LocketBridgeDispatcher.cancelTimerCountdown();
+            LocketScreenFlash.restoreImmediate();
         }
         if (removed != null) {
             previewView.removeOnLayoutChangeListener(removed.layoutListener);
+            if (previewView instanceof ViewGroup && removed.hierarchyListener != null) {
+                ((ViewGroup) previewView).setOnHierarchyChangeListener(null);
+            }
             previewView.getOverlay().remove(removed.drawable);
             LocketPatchesLogger.debug("Grid", "Detached LocketGridDrawable from PreviewView");
         }
@@ -305,6 +339,7 @@ public final class LocketGridDrawable extends Drawable {
             final LocketGridDrawable d = drawables.get(i);
             v.post(() -> {
                 d.setBounds(0, 0, v.getWidth(), v.getHeight());
+                LocketPhotoProcessor.applyLivePreviewFilter(v);
                 d.invalidateSelf();
                 v.invalidate();
             });
@@ -476,13 +511,18 @@ public final class LocketGridDrawable extends Drawable {
         boolean showGrid = isGridButtonVisible();
         boolean showMic = isMicButtonVisible();
         boolean showBrightness = isBrightnessButtonVisible();
-        int count = (showTimer ? 1 : 0) + (showGrid ? 1 : 0) + (showMic ? 1 : 0) + (showBrightness ? 1 : 0);
+        boolean showFilter = isFilterButtonVisible();
+        int count = (showTimer ? 1 : 0) + (showGrid ? 1 : 0) + (showMic ? 1 : 0)
+                + (showBrightness ? 1 : 0) + (showFilter ? 1 : 0);
         if (count == 0) {
             return new int[0];
         }
         int[] icons = new int[count];
         int idx = 0;
-        // Ordered bottom-to-top from the thumb handle: Grid, Timer, Mic, Brightness.
+        // Ordered bottom-to-top from the thumb handle: Filter, Grid, Timer, Mic, Brightness.
+        if (showFilter) {
+            icons[idx++] = BTN_FILTER;
+        }
         if (showGrid) {
             icons[idx++] = BTN_GRID;
         }
@@ -496,6 +536,13 @@ public final class LocketGridDrawable extends Drawable {
             icons[idx] = BTN_BRIGHTNESS;
         }
         return icons;
+    }
+
+    private static boolean isFilterButtonVisible() {
+        return LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_CAMERA_FILTERS)
+                && LocketPatchesSettings.isViewfinderIconsVisible()
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.FILTER_QUICK_TOGGLE);
     }
 
     private static boolean isBrightnessButtonVisible() {
@@ -546,6 +593,10 @@ public final class LocketGridDrawable extends Drawable {
             if (icon == BTN_BRIGHTNESS
                     && LocketPatchesSettings.isApplied(LocketPatchFeature.CAMERA_BRIGHTNESS_BOOST)
                     && LocketPatchesSettings.isEnabled(LocketPatchFeature.CAMERA_BRIGHTNESS_BOOST)) {
+                return true;
+            }
+            if (icon == BTN_FILTER
+                    && !LocketPhotoProcessor.FILTER_NONE.equals(LocketPhotoProcessor.getActiveFilterPreset())) {
                 return true;
             }
         }
@@ -636,7 +687,7 @@ public final class LocketGridDrawable extends Drawable {
             targetDrawable.invalidateSelf();
             targetView.invalidate();
 
-            if (targetButton == BTN_GRID || targetButton == BTN_TIMER) {
+            if (targetButton == BTN_GRID || targetButton == BTN_TIMER || targetButton == BTN_FILTER) {
                 Runnable lp = () -> {
                     if (trackingView != targetView || targetDrawable.pressedButton != targetButton) {
                         return;
@@ -658,6 +709,13 @@ public final class LocketGridDrawable extends Drawable {
                         LocketPatchesSettings.setOptionInt(
                                 targetView.getContext(), LocketPatchOption.CAMERA_SELF_TIMER_SEC, next);
                         LocketPatchesLogger.debug("Timer", "Viewfinder hold set self-timer -> " + next + "s");
+                    } else if (targetButton == BTN_FILTER) {
+                        LocketPatchesSettings.setOptionString(
+                                targetView.getContext(),
+                                LocketPatchOption.CAMERA_FILTER_PRESET,
+                                LocketPhotoProcessor.FILTER_NONE);
+                        showFilterHud(targetView, targetDrawable, LocketPhotoProcessor.FILTER_NONE);
+                        LocketPatchesLogger.debug("PhotoFilter", "Viewfinder hold reset filter -> none");
                     }
                     performSafeHaptic(targetView, HapticFeedbackConstants.LONG_PRESS);
                     targetDrawable.pressedButton = BTN_NONE;
@@ -736,6 +794,13 @@ public final class LocketGridDrawable extends Drawable {
                     LocketPatchesSettings.setEnabled(v.getContext(), LocketPatchFeature.CAMERA_BRIGHTNESS_BOOST, nextBright);
                     performSafeHaptic(v, HapticFeedbackConstants.KEYBOARD_TAP);
                     LocketPatchesLogger.debug("Brightness", "Viewfinder tap toggled brightness boost -> " + nextBright);
+                } else if (btn == BTN_FILTER) {
+                    String current = LocketPatchesSettings.getOptionString(LocketPatchOption.CAMERA_FILTER_PRESET);
+                    String next = LocketPhotoProcessor.cycleNextFilterPreset(current);
+                    LocketPatchesSettings.setOptionString(v.getContext(), LocketPatchOption.CAMERA_FILTER_PRESET, next);
+                    showFilterHud(v, d, next);
+                    performSafeHaptic(v, HapticFeedbackConstants.KEYBOARD_TAP);
+                    LocketPatchesLogger.debug("PhotoFilter", "Viewfinder tap cycled filter -> " + next);
                 }
             }
             return true;
@@ -1253,7 +1318,13 @@ public final class LocketGridDrawable extends Drawable {
         boolean showDrawer = visibleIcons.length > 0;
         float[] timerState = computeCountdownState(timerStartMs, timerDurationMs, SystemClock.uptimeMillis());
         boolean showCountdown = timerState.length == 2;
-        if (!gridEnabled && !showDrawer && !showCountdown) {
+        String activeFilter = LocketPhotoProcessor.getActiveFilterPreset();
+        int fallbackTint = android.os.Build.VERSION.SDK_INT < 31
+                ? LocketPhotoProcessor.getPreviewFallbackTintColor(activeFilter)
+                : 0;
+        long nowMs = SystemClock.uptimeMillis();
+        boolean showFilterPill = filterHudText != null && nowMs < filterHudUntilMs;
+        if (!gridEnabled && !showDrawer && !showCountdown && fallbackTint == 0 && !showFilterPill) {
             return;
         }
 
@@ -1263,6 +1334,10 @@ public final class LocketGridDrawable extends Drawable {
 
         canvas.save();
         canvas.translate(bounds.left, bounds.top);
+
+        if (fallbackTint != 0) {
+            canvas.drawColor(fallbackTint);
+        }
 
         if (gridEnabled) {
             int opacityPct = LocketPatchesSettings.getOptionInt(LocketPatchOption.GRID_OPACITY_PCT);
@@ -1286,6 +1361,10 @@ public final class LocketGridDrawable extends Drawable {
 
         if (showCountdown) {
             drawTimerCountdown(canvas, (float) w, (float) h, Math.round(timerState[0]), timerState[1]);
+        }
+
+        if (showFilterPill) {
+            drawFilterHudPill(canvas, (float) w, filterHudText, filterHudUntilMs - nowMs);
         }
 
         canvas.restore();
@@ -1358,6 +1437,10 @@ public final class LocketGridDrawable extends Drawable {
                     } else if (iconId == BTN_BRIGHTNESS) {
                         boolean brightOn = LocketPatchesSettings.isEnabled(LocketPatchFeature.CAMERA_BRIGHTNESS_BOOST);
                         drawDrawerBrightnessItem(canvas, slot, brightOn, iconAlpha);
+                    } else if (iconId == BTN_FILTER) {
+                        boolean filterOn = !LocketPhotoProcessor.FILTER_NONE.equals(
+                                LocketPhotoProcessor.getActiveFilterPreset());
+                        drawDrawerFilterItem(canvas, slot, filterOn, iconAlpha);
                     }
                 }
             }
@@ -1597,6 +1680,81 @@ public final class LocketGridDrawable extends Drawable {
             float sin = (float) Math.sin(rad);
             canvas.drawLine(cx + cos * innerR, cy + sin * innerR, cx + cos * outerR, cy + sin * outerR, btnIconPaint);
         }
+
+        canvas.restore();
+    }
+
+    private static void showFilterHud(final View view, final LocketGridDrawable drawable, String presetId) {
+        filterHudText = LocketPhotoProcessor.filterDisplayName(presetId, LocketI18n.isVietnamese());
+        filterHudUntilMs = SystemClock.uptimeMillis() + FILTER_HUD_DURATION_MS;
+        if (view != null && drawable != null) {
+            drawable.invalidateSelf();
+            view.invalidate();
+            view.postDelayed(() -> {
+                drawable.invalidateSelf();
+                view.invalidate();
+            }, FILTER_HUD_DURATION_MS + 40L);
+        }
+    }
+
+    private void drawFilterHudPill(Canvas canvas, float width, String label, long remainingMs) {
+        if (label == null || label.isEmpty()) {
+            return;
+        }
+        float alpha = remainingMs < 280L ? Math.max(0f, remainingMs / 280f) : 1f;
+        btnTextPaint.setTextSize(12.5f * density);
+        float textW = btnTextPaint.measureText(label);
+        float padH = 14f * density;
+        float pillW = textW + padH * 2f;
+        float pillH = 28f * density;
+        float cx = width * 0.5f;
+        float top = 16f * density;
+        float left = cx - pillW * 0.5f;
+        float r = pillH * 0.5f;
+
+        scratchRectF.set(left, top, left + pillW, top + pillH);
+        capsuleFillPaint.setColor(withAlpha(0xB8000000, alpha));
+        canvas.drawRoundRect(scratchRectF, r, r, capsuleFillPaint);
+
+        capsuleStrokePaint.setStrokeWidth(1.0f * density);
+        capsuleStrokePaint.setColor(withAlpha(COLOR_BTN_STROKE_ON, alpha * 0.85f));
+        canvas.drawRoundRect(scratchRectF, r, r, capsuleStrokePaint);
+
+        btnTextPaint.setColor(withAlpha(0xFFFFFFFF, alpha));
+        Paint.FontMetrics fm = btnTextPaint.getFontMetrics();
+        float baseline = (top + pillH * 0.5f) - (fm.ascent + fm.descent) * 0.5f;
+        canvas.drawText(label, cx, baseline, btnTextPaint);
+    }
+
+    private void drawDrawerFilterItem(
+            Canvas canvas,
+            float[] rect,
+            boolean filterActive,
+            float alphaFactor
+    ) {
+        float cx = (rect[0] + rect[2]) * 0.5f;
+        float cy = (rect[1] + rect[3]) * 0.5f;
+        float radius = (rect[2] - rect[0]) * 0.5f;
+
+        canvas.save();
+        float scale = (0.86f + 0.14f * alphaFactor) * (pressedButton == BTN_FILTER ? 0.90f : 1.0f);
+        canvas.scale(scale, scale, cx, cy);
+
+        btnFillPaint.setColor(withAlpha(filterActive ? COLOR_BTN_BG_ON : COLOR_BTN_BG_OFF, alphaFactor));
+        canvas.drawCircle(cx, cy, radius, btnFillPaint);
+
+        btnStrokePaint.setColor(withAlpha(filterActive ? COLOR_BTN_STROKE_ON : COLOR_BTN_STROKE_OFF, alphaFactor));
+        btnStrokePaint.setStrokeWidth((filterActive ? 1.15f : 0.9f) * density);
+        canvas.drawCircle(cx, cy, radius - btnStrokePaint.getStrokeWidth() * 0.5f, btnStrokePaint);
+
+        // Iconic iOS Camera 3-overlapping-circle color filter glyph
+        btnIconPaint.setColor(withAlpha(filterActive ? COLOR_BTN_ICON_ON : COLOR_BTN_ICON_OFF, alphaFactor));
+        btnIconPaint.setStrokeWidth(1.35f * density);
+        float r = 3.8f * density;
+        float offset = 2.6f * density;
+        canvas.drawCircle(cx, cy - offset * 0.85f, r, btnIconPaint);
+        canvas.drawCircle(cx - offset, cy + offset * 0.72f, r, btnIconPaint);
+        canvas.drawCircle(cx + offset, cy + offset * 0.72f, r, btnIconPaint);
 
         canvas.restore();
     }

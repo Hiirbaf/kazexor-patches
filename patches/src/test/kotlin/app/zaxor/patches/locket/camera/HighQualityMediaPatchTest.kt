@@ -18,12 +18,13 @@ class HighQualityMediaPatchTest {
         assertTrue(spoofFirebaseCertPatch in highQualityMediaPatch.dependencies)
         assertTrue(locketSettingsMenuPatch in highQualityMediaPatch.dependencies)
         assertEquals(
-            setOf("imageUploadSizePx", "imageUploadQualityPercent", "videoResolutionPx", "maxRecordingSeconds"),
+            setOf("imageUploadSizePx", "imageUploadQualityPercent", "videoResolutionPx", "maxRecordingSeconds", "videoBitrateKbps"),
             highQualityMediaPatch.options.keys,
         )
         assertEquals(1440, highQualityMediaPatch.options["imageUploadSizePx"]?.default)
         assertEquals(92, highQualityMediaPatch.options["imageUploadQualityPercent"]?.default)
         assertEquals(1080, highQualityMediaPatch.options["videoResolutionPx"]?.default)
         assertEquals(15, highQualityMediaPatch.options["maxRecordingSeconds"]?.default)
+        assertEquals(0, highQualityMediaPatch.options["videoBitrateKbps"]?.default)
     }
 }

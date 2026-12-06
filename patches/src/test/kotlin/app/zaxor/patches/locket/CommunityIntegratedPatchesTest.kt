@@ -3,15 +3,38 @@
 
 package app.zaxor.patches.locket
 
+import app.zaxor.patches.locket.camera.alwaysOnTorchPatch
+import app.zaxor.patches.locket.camera.autoSaveSentMomentsPatch
+import app.zaxor.patches.locket.camera.capCameraPhotoResolutionPatch
 import app.zaxor.patches.locket.camera.extraCaptionPresetsPatch
+import app.zaxor.patches.locket.camera.fasterPhotoFallbackPatch
 import app.zaxor.patches.locket.camera.fixWeatherLocationOverlaysPatch
+import app.zaxor.patches.locket.camera.forceJpegUploadsPatch
+import app.zaxor.patches.locket.camera.liveCameraFiltersPatch
 import app.zaxor.patches.locket.camera.microphoneTogglePatch
+import app.zaxor.patches.locket.camera.noCropGalleryFitPatch
+import app.zaxor.patches.locket.camera.retroDateStampPatch
+import app.zaxor.patches.locket.camera.selfieScreenFlashPatch
+import app.zaxor.patches.locket.camera.videoPlaybackControlPatch
+import app.zaxor.patches.locket.camera.vietnameseCaptionPresetsPatch
 import app.zaxor.patches.locket.history.iosSmoothHistoryBoostPatch
+import app.zaxor.patches.locket.history.monthlyRewind247Patch
 import app.zaxor.patches.locket.misc.uploadSizeDebugPatch
 import app.zaxor.patches.locket.network.bypassSslPinningPatch
 import app.zaxor.patches.locket.network.spoofFirebaseCertPatch
+import app.zaxor.patches.locket.privacy.appChatLockPatch
+import app.zaxor.patches.locket.privacy.bypassRecaptchaGatesPatch
+import app.zaxor.patches.locket.privacy.chatExportPatch
+import app.zaxor.patches.locket.privacy.friendNotificationMutePatch
+import app.zaxor.patches.locket.privacy.localFriendMutePatch
+import app.zaxor.patches.locket.privacy.notificationPrivacyShieldPatch
+import app.zaxor.patches.locket.privacy.recentsPrivacyShieldPatch
 import app.zaxor.patches.locket.privacy.usernameInFriendListsPatch
 import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
+import app.zaxor.patches.locket.share.bulkSaveMomentsPatch
+import app.zaxor.patches.locket.ui.defaultStartTabPatch
+import app.zaxor.patches.locket.ui.highRefreshRatePatch
+import app.zaxor.patches.locket.widget.cleanMinimalWidgetPatch
 import app.zaxor.patches.locket.shared.hermes.CommunityEnhancementsRewriter
 import app.zaxor.patches.locket.shared.hermes.HbcDocument
 import app.zaxor.patches.locket.shared.hermes.HbcOpcodes
@@ -47,6 +70,29 @@ class CommunityIntegratedPatchesTest {
         assertTrue(usernameInFriendListsPatch.default)
         assertTrue(fixWeatherLocationOverlaysPatch.default)
         assertTrue(iosSmoothHistoryBoostPatch.default)
+        assertTrue(liveCameraFiltersPatch.default)
+        assertTrue(retroDateStampPatch.default)
+        assertTrue(noCropGalleryFitPatch.default)
+        assertTrue(monthlyRewind247Patch.default)
+        assertTrue(vietnameseCaptionPresetsPatch.default)
+        assertTrue(bypassRecaptchaGatesPatch.default)
+        assertTrue(alwaysOnTorchPatch.default)
+        assertTrue(selfieScreenFlashPatch.default)
+        assertTrue(videoPlaybackControlPatch.default)
+        assertTrue(appChatLockPatch.default)
+        assertTrue(chatExportPatch.default)
+        assertTrue(friendNotificationMutePatch.default)
+        assertTrue(localFriendMutePatch.default)
+        assertTrue(bulkSaveMomentsPatch.default)
+        assertTrue(defaultStartTabPatch.default)
+        assertTrue(capCameraPhotoResolutionPatch.default)
+        assertTrue(fasterPhotoFallbackPatch.default)
+        assertTrue(autoSaveSentMomentsPatch.default)
+        assertTrue(forceJpegUploadsPatch.default)
+        assertTrue(notificationPrivacyShieldPatch.default)
+        assertTrue(highRefreshRatePatch.default)
+        assertTrue(recentsPrivacyShieldPatch.default)
+        assertTrue(cleanMinimalWidgetPatch.default)
         assertFalse(bypassSslPinningPatch.default)
         assertFalse(uploadSizeDebugPatch.default)
 
@@ -56,6 +102,29 @@ class CommunityIntegratedPatchesTest {
             usernameInFriendListsPatch,
             fixWeatherLocationOverlaysPatch,
             iosSmoothHistoryBoostPatch,
+            liveCameraFiltersPatch,
+            retroDateStampPatch,
+            noCropGalleryFitPatch,
+            monthlyRewind247Patch,
+            vietnameseCaptionPresetsPatch,
+            bypassRecaptchaGatesPatch,
+            alwaysOnTorchPatch,
+            selfieScreenFlashPatch,
+            videoPlaybackControlPatch,
+            appChatLockPatch,
+            chatExportPatch,
+            friendNotificationMutePatch,
+            localFriendMutePatch,
+            bulkSaveMomentsPatch,
+            defaultStartTabPatch,
+            capCameraPhotoResolutionPatch,
+            fasterPhotoFallbackPatch,
+            autoSaveSentMomentsPatch,
+            forceJpegUploadsPatch,
+            notificationPrivacyShieldPatch,
+            highRefreshRatePatch,
+            recentsPrivacyShieldPatch,
+            cleanMinimalWidgetPatch,
             bypassSslPinningPatch,
             uploadSizeDebugPatch,
         )) {
@@ -95,6 +164,7 @@ class CommunityIntegratedPatchesTest {
                 ),
             ),
             TaggedMutation("Settings menu", HermesMutation.InjectSettingsRowInAccountManagementSheet()),
+            TaggedMutation("Settings menu", HermesMutation.CommandChannel),
             TaggedMutation("Unlock Gold", HermesMutation.GuardWithRNFBConfig("androidGoldSubscriptionOverride", "android_gold_subscription_override", HbcOpcodes.OP_LOAD_CONST_TRUE)),
             TaggedMutation("Gold ring", HermesMutation.ForceGoldAvatarRing()),
             TaggedMutation("Gold badge", HermesMutation.ForceSelfGoldBadge()),
@@ -143,6 +213,27 @@ class CommunityIntegratedPatchesTest {
             TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardIntWithRNFBConfig("androidGalleryWindowSize", "android_history_manager_max_window_size", 15)),
             TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardDoubleWithRNFBConfig("androidFriendsCacheThresholdMs", "android_history_manager_max_window_size", 604_800_000.0)),
             TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardIntWithRNFBConfig("androidJournalingCachedMonths", "android_history_manager_max_window_size", 12)),
+            TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardWithRNFBConfig("androidHistoryCacheIgnoreReachedEnd", "android_history_manager_max_window_size", HbcOpcodes.OP_LOAD_CONST_TRUE)),
+            TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardIntWithRNFBConfig("androidFetchUsersBatchSize", "android_history_manager_max_window_size", 100)),
+            TaggedMutation("Monthly Rewind 24/7", HermesMutation.UnlockMonthlyRewind247()),
+            TaggedMutation("Vietnamese viral caption pack", HermesMutation.InjectVietnameseCaptionPresets()),
+            TaggedMutation("Bypass remaining reCAPTCHA gates", HermesMutation.GuardWithRNFBConfig("androidFriendingRecaptchaEnabled", "android_friending_recaptcha_enabled", HbcOpcodes.OP_LOAD_CONST_FALSE)),
+            TaggedMutation("Bypass remaining reCAPTCHA gates", HermesMutation.GuardWithRNFBConfig("androidGroupMembershipRecaptchaEnabled", "android_friending_recaptcha_enabled", HbcOpcodes.OP_LOAD_CONST_FALSE)),
+            TaggedMutation("Bypass remaining reCAPTCHA gates", HermesMutation.GuardWithRNFBConfig("androidUsernamesRecaptchaEnabled", "android_friending_recaptcha_enabled", HbcOpcodes.OP_LOAD_CONST_FALSE)),
+            TaggedMutation("Bypass remaining reCAPTCHA gates", HermesMutation.GuardWithRNFBConfig("androidDataExportRecaptchaEnabled", "android_friending_recaptcha_enabled", HbcOpcodes.OP_LOAD_CONST_FALSE)),
+            TaggedMutation("Bypass remaining reCAPTCHA gates", HermesMutation.GuardWithRNFBConfig("androidSignupRecaptchaEnabled", "android_friending_recaptcha_enabled", HbcOpcodes.OP_LOAD_CONST_FALSE)),
+            TaggedMutation("Default start tab", HermesMutation.DefaultStartTab()),
+            TaggedMutation("Selfie screen-flash boost", HermesMutation.SelfieScreenFlash()),
+            TaggedMutation("Always-on flash (hold icon)", HermesMutation.AlwaysOnTorch()),
+            TaggedMutation("App & chat biometric lock", HermesMutation.AppChatLock),
+            TaggedMutation("Local friend feed mute", HermesMutation.FriendDirectorySync),
+            TaggedMutation("Local friend feed mute", HermesMutation.LocalFriendMute()),
+            TaggedMutation("Bulk save moments", HermesMutation.BulkSaveMoments),
+            TaggedMutation("Chat conversation export", HermesMutation.ChatExport),
+            TaggedMutation("Video autoplay & data saver", HermesMutation.VideoPlaybackControl()),
+            TaggedMutation("Cap camera photo resolution", HermesMutation.CapCameraPhotoResolution),
+            TaggedMutation("Faster photo fallback", HermesMutation.FasterPhotoFallback),
+            TaggedMutation("Force crisp JPEG uploads", HermesMutation.GuardWithRNFBConfig("androidUploadUseWebpThumbnail", "android_upload_use_webp_thumbnail", HbcOpcodes.OP_LOAD_CONST_FALSE)),
         )
 
         val result = HermesPatcher.patchTagged(bundleBytes, allMutations)
@@ -154,7 +245,18 @@ class CommunityIntegratedPatchesTest {
             label = "injected Fit check preset",
         )
         assertTrue(updatedOverlays.contains("caption:late_night"))
-        assertTrue(result.appliedSites.size >= 30, "Expected >=30 applied HBC sites, got ${result.appliedSites.size}")
+        assertTrue(result.appliedSites.size >= 55, "Expected >=55 applied HBC sites, got ${result.appliedSites.size}")
+
+        // Also verify reverse ordering (Vietnamese pack queued before Extra presets) succeeds identically!
+        val reversedOrder = HermesPatcher.patchTagged(
+            bundleBytes,
+            listOf(
+                TaggedMutation("Vietnamese viral caption pack", HermesMutation.InjectVietnameseCaptionPresets()),
+                TaggedMutation("Extra caption presets", HermesMutation.InjectExtraCaptionPresets),
+            ),
+        )
+        HbcDocument.parse(reversedOrder.bytes)
+        assertTrue(reversedOrder.appliedSites.size >= 2)
     }
 
     private fun locateLocalLocketApkm(): File? {

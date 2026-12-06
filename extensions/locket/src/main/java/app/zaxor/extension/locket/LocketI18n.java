@@ -327,6 +327,52 @@ public final class LocketI18n {
                 return "Sửa lỗi Thời tiết & Vị trí";
             case IOS_SMOOTH_HISTORY_BOOST:
                 return "Tối ưu Lịch sử mượt & xem hết ảnh như iOS";
+            case LIVE_CAMERA_FILTERS:
+                return "Bộ lọc màu Camera trực tiếp (iOS & Phim)";
+            case RETRO_DATE_STAMP:
+                return "Đóng dấu ngày máy phim Retro";
+            case NO_CROP_GALLERY_FIT:
+                return "Chống cắt vuông ảnh thư viện (Nền mờ / Polaroid)";
+            case MONTHLY_REWIND_247:
+                return "Mở khóa Video Recap Tháng 24/7";
+            case VIETNAMESE_CAPTION_PRESETS:
+                return "Kho Caption Tiếng Việt Gen Z (Trend VN)";
+            case BYPASS_RECAPTCHA_GATES:
+                return "Gỡ sạch chốt reCAPTCHA lỗi trên bản vá";
+            case DEFAULT_START_TAB:
+                return "Tab mở mặc định khi vào ứng dụng";
+            case SELFIE_SCREEN_FLASH:
+                return "Tăng sáng đèn Flash màn hình Selfie";
+            case ALWAYS_ON_TORCH:
+                return "Đèn Flash chiếu sáng liên tục (Nhấn giữ)";
+            case BULK_SAVE_MOMENTS:
+                return "Tải hàng loạt khoảnh khắc";
+            case VIDEO_PLAYBACK_CONTROL:
+                return "Kiểm soát tự phát video & tiết kiệm 4G";
+            case APP_CHAT_LOCK:
+                return "Khóa ứng dụng & Chat bằng sinh trắc học";
+            case LOCAL_FRIEND_MUTE:
+                return "Ẩn bài bạn bè khỏi Lịch sử (cục bộ)";
+            case FRIEND_NOTIF_MUTE:
+                return "Tắt thông báo theo từng bạn bè";
+            case CHAT_EXPORT:
+                return "Xuất lịch sử cuộc trò chuyện";
+            case CAP_CAMERA_PHOTO_RESOLUTION:
+                return "Giới hạn độ phân giải camera (1440×1920)";
+            case FASTER_PHOTO_FALLBACK:
+                return "Chụp ảnh siêu tốc ZSL & chỉnh nén JPEG";
+            case AUTO_SAVE_SENT_MOMENTS:
+                return "Tự động lưu ảnh/video bạn vừa gửi";
+            case FORCE_JPEG_UPLOADS:
+                return "Ép tải ảnh chuẩn JPEG sắc nét (Tắt WebP)";
+            case NOTIFICATION_PRIVACY_SHIELD:
+                return "Khiên ẩn nội dung thông báo đẩy";
+            case HIGH_REFRESH_RATE:
+                return "Ép tần số quét cao (120Hz / Tối đa)";
+            case RECENTS_PRIVACY_SHIELD:
+                return "Ẩn màn hình Locket trong Đa nhiệm (Recents)";
+            case CLEAN_MINIMAL_WIDGET:
+                return "Widget màn hình chính tối giản (Clean Widget)";
             default:
                 return feature.title;
         }
@@ -451,7 +497,53 @@ public final class LocketI18n {
             case FIX_WEATHER_LOCATION_OVERLAYS:
                 return "Khôi phục nhãn Thời tiết (MET Norway / wttr.in / Open-Meteo) & tìm Vị trí (OSM) bị chặn do App Check trên bản vá";
             case IOS_SMOOTH_HISTORY_BOOST:
-                return "Mở bộ nhớ đệm 5.000 ảnh (90 ngày), tải trang nhanh gấp 3 lần, cache hồ sơ bạn bè 7 ngày, 24 luồng tải ảnh song song (OkHttp), đệm Glide 768 MB & tắt vòng lặp App Check gây khựng";
+                return "Mở bộ nhớ đệm 5.000 ảnh (90 ngày), tải trang nhanh gấp 3 lần, đồng bộ lô 100 bạn bè, bỏ giới hạn cuối cache, 24 luồng CDN (OkHttp), đệm Glide 768 MB & tắt App Check gây khựng";
+            case LIVE_CAMERA_FILTERS:
+                return "15 bộ lọc màu GPU trực tiếp trên khung ngắm & ảnh chụp (iOS Sống động, CPM35, D Classic, GRD R, Fuji, Kodak 90s, Noir...) — đổi ngay trong khay camera";
+            case RETRO_DATE_STAMP:
+                return "In dấu ngày giờ kiểu máy phim thập niên 90 phát sáng ('26 12 06) ở góc ảnh bạn chọn trên ảnh chụp & ảnh đăng lên";
+            case NO_CROP_GALLERY_FIT:
+                return "Giữ trọn ảnh dọc/ngang từ thư viện không bị cắt mất đầu/chân bằng nền mờ Gaussian hoặc khung Polaroid cổ điển";
+            case MONTHLY_REWIND_247:
+                return "Mở khóa tạo & xem video tổng kết Monthly Rewind bất kỳ ngày nào trong tháng thay vì chỉ cuối tháng";
+            case VIETNAMESE_CAPTION_PRESETS:
+                return "Thêm 12 thẻ chú thích tiếng Việt chuyển sắc siêu trend (🇻🇳 Trend VN: Slay, Cà phê chill, Leo rank...) & hỗ trợ mẫu tự nhập";
+            case BYPASS_RECAPTCHA_GATES:
+                return "Tắt 5 chốt reCAPTCHA Android bị lỗi chữ ký trên bản vá (kết bạn, vào nhóm, đổi username, xuất dữ liệu & đăng ký)";
+            case DEFAULT_START_TAB:
+                return "Chọn tab mở sẵn khi mở Locket từ màn hình chính (Camera, Lịch sử hoặc Chat) mà không ảnh hưởng Widget/thông báo";
+            case SELFIE_SCREEN_FLASH:
+                return "Đẩy độ sáng màn hình lên 100% trước khi chụp đèn selfie và tùy chỉnh tông màu đèn (Trắng, Ấm, Hồng, Vàng)";
+            case ALWAYS_ON_TORCH:
+                return "Nhấn giữ biểu tượng đèn Flash để bật đèn pin LED chiếu sáng liên tục khi xem trước, chụp ảnh và quay video";
+            case BULK_SAVE_MOMENTS:
+                return "Tải hàng loạt toàn bộ ảnh & video đã tải trong Lịch sử về DCIM/Locket nguyên chất lượng, giữ nguyên ngày chụp & chống trùng";
+            case VIDEO_PLAYBACK_CONTROL:
+                return "Chỉnh chế độ tự phát video (Luôn phát, Chỉ Wi-Fi, Chạm mới phát), chặn tải trước trên 4G và mặc định tắt tiếng";
+            case APP_CHAT_LOCK:
+                return "Khóa Locket và/hoặc mục Chat bằng vân tay, khuôn mặt hoặc mã PIN kèm màn chắn che ảnh xem trước đa nhiệm";
+            case LOCAL_FRIEND_MUTE:
+                return "Ẩn khoảnh khắc của bạn bè đã chọn khỏi Lịch sử & Catch Up cục bộ mà không hủy kết bạn hay báo họ biết";
+            case FRIEND_NOTIF_MUTE:
+                return "Tắt thông báo đẩy (ảnh, nhóm, cảm xúc, Rollcall) từ bạn bè đã chọn tức thì, tùy chọn vẫn nhận tin nhắn 1-1";
+            case CHAT_EXPORT:
+                return "Xuất toàn bộ cuộc trò chuyện 1-1 (gộp cả tin nhắn thu hồi đã giữ) và Nhóm chat ra tệp .txt hoặc .json";
+            case CAP_CAMERA_PHOTO_RESOLUTION:
+                return "Hạ mức mặc định của VisionCamera từ 12MP UHD_4_3 xuống 1440×1920 FHD_4_3 giúp chụp nhanh gấp ~4 lần & nhẹ RAM";
+            case FASTER_PHOTO_FALLBACK:
+                return "Chuyển ống kính dự phòng sang ưu tiên tốc độ ZSL và cho phép chỉnh trực tiếp chất lượng JPEG camera (60–100%)";
+            case AUTO_SAVE_SENT_MOMENTS:
+                return "Tự động lưu một bản sạch sắc nét vào DCIM/Locket cho mỗi khoảnh khắc ảnh/video bạn bấm gửi (không lưu ảnh chụp hỏng)";
+            case FORCE_JPEG_UPLOADS:
+                return "Tắt ép nén WebP thumbnail của Android để tải ảnh chuẩn JPEG sắc nét đồng bộ chất lượng với Locket iOS";
+            case NOTIFICATION_PRIVACY_SHIELD:
+                return "Ẩn tên người gửi, nội dung tin nhắn và ảnh xem trước trên màn hình khóa hoặc mọi thông báo đẩy tức thì";
+            case HIGH_REFRESH_RATE:
+                return "Khóa cửa sổ Locket ở tần số quét màn hình tối đa (120Hz/90Hz/60Hz), chặn máy tự hạ xuống 60Hz khi lướt";
+            case RECENTS_PRIVACY_SHIELD:
+                return "Che trắng thẻ xem trước Locket trong trình chuyển đổi ứng dụng mà không cần bật khóa vân tay hay chặn chụp màn hình";
+            case CLEAN_MINIMAL_WIDGET:
+                return "Tùy chọn ẩn chữ chú thích, ảnh đại diện người gửi, số chưa đọc/chuỗi hoặc khung viền trên Widget màn hình chính tức thì";
             default:
                 return feature.subtitle;
         }
@@ -525,6 +617,66 @@ public final class LocketI18n {
                 return "Ẩn số đếm chuỗi trên giao diện";
             case WIDGET_STEALTH_OPEN:
                 return "Mở ẩn từ Widget thẳng vào camera";
+            case CAMERA_FILTER_PRESET:
+                return "Bộ lọc màu camera đang dùng";
+            case FILTER_QUICK_TOGGLE:
+                return "Nút đổi bộ lọc trên khung ngắm";
+            case DATE_STAMP_STYLE:
+                return "Kiểu dấu ngày máy phim";
+            case NO_CROP_FIT_STYLE:
+                return "Kiểu khung chống cắt ảnh";
+            case APP_LOCK_SCOPE:
+                return "Phạm vi khóa bảo mật";
+            case APP_LOCK_TIMEOUT_SEC:
+                return "Thời gian tự khóa lại";
+            case DEFAULT_START_TAB_TARGET:
+                return "Tab mở đầu khi vào app";
+            case SELFIE_FLASH_TONE:
+                return "Tông màu đèn Flash màn hình";
+            case SELFIE_FLASH_PEAK_BRIGHTNESS:
+                return "Đẩy độ sáng màn hình lên 100%";
+            case SELFIE_FLASH_SETTLE_MS:
+                return "Độ trễ ổn định ánh sáng đèn";
+            case TORCH_HOLD_DELAY_MS:
+                return "Thời gian nhấn giữ nút Flash";
+            case TORCH_AUTO_OFF_AFTER_CAPTURE:
+                return "Tự tắt đèn pin sau khi chụp";
+            case FRIEND_MUTE_ALLOW_DMS:
+                return "Vẫn nhận thông báo tin nhắn 1-1";
+            case CHAT_EXPORT_FORMAT:
+                return "Định dạng tệp xuất mặc định";
+            case VIDEO_AUTOPLAY_MODE:
+                return "Chế độ tự động phát video";
+            case VIDEO_START_MUTED:
+                return "Mặc định tắt tiếng khi phát video";
+            case CAMERA_JPEG_QUALITY_PCT:
+                return "Chất lượng JPEG đầu ra camera";
+            case AUTO_SAVE_SENT_SCOPE:
+                return "Loại nội dung tự động lưu";
+            case HQ_VIDEO_BITRATE_KBPS:
+                return "Bitrate mã hóa video tải lên";
+            case CAMERA_FILTER_INTENSITY_PCT:
+                return "Cường độ bộ lọc màu";
+            case CAMERA_FILM_EFFECT:
+                return "Hiệu ứng hạt phim 35mm & viền tối";
+            case DATE_STAMP_POSITION:
+                return "Vị trí góc in dấu ngày";
+            case DATE_STAMP_COLOR:
+                return "Màu đèn LED dấu ngày";
+            case NOTIF_PRIVACY_MODE:
+                return "Chế độ ẩn thông báo";
+            case NOTIF_PRIVACY_TEXT:
+                return "Nội dung chữ thay thế";
+            case DISPLAY_REFRESH_MODE:
+                return "Mức tần số quét mục tiêu";
+            case WIDGET_HIDE_CAPTIONS:
+                return "Ẩn chú thích & nhãn trên Widget";
+            case WIDGET_HIDE_SENDER_AVATAR:
+                return "Ẩn ảnh đại diện người gửi";
+            case WIDGET_HIDE_BADGES:
+                return "Ẩn huy hiệu chưa đọc & chuỗi lửa";
+            case WIDGET_HIDE_FRAME:
+                return "Ẩn khung viền trang trí Widget";
             default:
                 return option.title;
         }
@@ -598,6 +750,66 @@ public final class LocketI18n {
                 return "Ẩn biểu tượng đếm chuỗi lửa trên lịch và phần thống kê (khởi động lại để áp dụng)";
             case WIDGET_STEALTH_OPEN:
                 return "Mở thẳng vào camera mà không bật Catch Up hay gửi thống kê mở từ Widget";
+            case CAMERA_FILTER_PRESET:
+                return "Áp dụng bộ lọc màu GPU theo thời gian thực lên khung ngắm, ảnh chụp & ảnh tải từ thư viện";
+            case FILTER_QUICK_TOGGLE:
+                return "Hiện nút 3 vòng tròn lọc màu trong khay công cụ camera (chạm để đổi màu, nhấn giữ để về Gốc)";
+            case DATE_STAMP_STYLE:
+                return "Chọn định dạng & phong cách chữ ngày tháng in ở góc ảnh bạn chọn";
+            case NO_CROP_FIT_STYLE:
+                return "Chọn kiểu nền hoặc khung bao để giữ trọn ảnh dọc/ngang trong khung vuông 1:1";
+            case APP_LOCK_SCOPE:
+                return "Chọn khóa khi mở ứng dụng, khóa riêng tab/hội thoại Chat, hoặc khóa cả hai";
+            case APP_LOCK_TIMEOUT_SEC:
+                return "Khoảng chờ trước khi yêu cầu xác thực lại (0 = khóa ngay lập tức, tối đa 3600 giây)";
+            case DEFAULT_START_TAB_TARGET:
+                return "Tab mở sẵn khi mở Locket bình thường từ biểu tượng (Widget & thông báo giữ nguyên)";
+            case SELFIE_FLASH_TONE:
+                return "Màu ánh sáng softbox cho đèn flash camera trước (khởi động lại để đổi màu)";
+            case SELFIE_FLASH_PEAK_BRIGHTNESS:
+                return "Tạm đẩy độ sáng màn hình lên tối đa khi bật flash selfie rồi tự trả lại (tức thì)";
+            case SELFIE_FLASH_SETTLE_MS:
+                return "Thời gian chờ màn hình sáng ổn định và cân bằng sáng trước khi chụp (200–1000 ms)";
+            case TORCH_HOLD_DELAY_MS:
+                return "Thời gian giữ biểu tượng Flash để bật/tắt đèn pin LED liên tục (200–1000 ms)";
+            case TORCH_AUTO_OFF_AFTER_CAPTURE:
+                return "Tự tắt đèn pin liên tục sau mỗi lần chụp ảnh hoặc quay video thay vì bật lại";
+            case FRIEND_MUTE_ALLOW_DMS:
+                return "Vẫn hiện thông báo tin nhắn riêng 1-1 từ bạn đã tắt tiếng (vẫn chặn ảnh, nhóm & Rollcall)";
+            case CHAT_EXPORT_FORMAT:
+                return "Định dạng tệp xuất ra khi sao lưu hội thoại 1-1 và Nhóm chat";
+            case VIDEO_AUTOPLAY_MODE:
+                return "Quy định khi nào video khoảnh khắc tự tải trước và tự phát";
+            case VIDEO_START_MUTED:
+                return "Tắt tiếng video ban đầu cho tới khi bạn chạm vào video để bật âm thanh";
+            case CAMERA_JPEG_QUALITY_PCT:
+                return "Chất lượng nén JPEG trực tiếp truyền cho VisionCamera PhotoOutputOptions (60–100%)";
+            case AUTO_SAVE_SENT_SCOPE:
+                return "Chọn tự động lưu cả ảnh & video đã gửi, chỉ lưu ảnh hoặc chỉ lưu video";
+            case HQ_VIDEO_BITRATE_KBPS:
+                return "0 = Tự động thích ứng dung lượng (mặc định); hoặc ép bitrate Media3 cố định (600–6000 kbps) tức thì";
+            case CAMERA_FILTER_INTENSITY_PCT:
+                return "Điều chỉnh độ đậm nhạt của bộ lọc GPU trên khung ngắm trực tiếp & ảnh chụp (20–100%)";
+            case CAMERA_FILM_EFFECT:
+                return "Thêm viền tối phòng phim (Vignette) và/hoặc nhiễu hạt phim 35mm cổ điển vào ảnh chụp & ảnh thư viện";
+            case DATE_STAMP_POSITION:
+                return "Chọn 1 trong 4 góc ảnh để in dấu ngày giờ máy phim";
+            case DATE_STAMP_COLOR:
+                return "Chọn tông màu phát sáng đèn LED quartz cho dấu ngày máy phim";
+            case NOTIF_PRIVACY_MODE:
+                return "Chỉ ẩn xem trước ngoài màn hình khóa hoặc luôn ẩn tên/nội dung cả khi đã mở khóa máy";
+            case NOTIF_PRIVACY_TEXT:
+                return "Dòng chữ trung tính hiển thị thay cho tên người gửi và nội dung thật";
+            case DISPLAY_REFRESH_MODE:
+                return "Chế độ tần số quét ưu tiên áp cho cửa sổ ứng dụng Locket";
+            case WIDGET_HIDE_CAPTIONS:
+                return "Ẩn toàn bộ chữ chú thích, nhạc, thời tiết, vị trí và đánh giá trên Widget ngoài màn hình chính";
+            case WIDGET_HIDE_SENDER_AVATAR:
+                return "Ẩn vòng tròn ảnh đại diện của bạn bè ở góc dưới bên trái Widget";
+            case WIDGET_HIDE_BADGES:
+                return "Ẩn số bài chưa xem góc trên phải và huy hiệu chuỗi lửa góc trên trái Widget";
+            case WIDGET_HIDE_FRAME:
+                return "Gỡ lớp khung viền trang trí mùa lễ / Gold bao quanh ảnh trên Widget";
             default:
                 return option.subtitle;
         }
@@ -711,6 +923,139 @@ public final class LocketI18n {
             case CAMERA_SELF_TIMER_SEC:
                 if ("0".equals(v)) return "Tắt (0 giây)";
                 return v + " giây";
+            case CAMERA_FILTER_PRESET:
+                if ("none".equals(v)) return "Gốc (Tắt bộ lọc)";
+                if ("ios_vivid".equals(v)) return "iOS Sống động (Vivid)";
+                if ("fuji_classic".equals(v)) return "Fuji Classic (Màu phim Nhật)";
+                if ("golden_hour".equals(v)) return "Hoàng hôn ấm (Golden Hour)";
+                if ("cool_tokyo".equals(v)) return "Cool Tokyo (Xanh điện ảnh)";
+                if ("bw_noir".equals(v)) return "Đen trắng Noir (Tương phản cao)";
+                if ("pastel_dream".equals(v)) return "Pastel Dream (Mộng mơ)";
+                if ("kodak_90s".equals(v)) return "Kodak 90s (Dazz Cam)";
+                if ("moody_night".equals(v)) return "Moody Night (Trầm lạnh)";
+                if ("peach_glow".equals(v)) return "Peach Glow (Hồng đào tôn da)";
+                if ("cpm35".equals(v)) return "CPM35 Film (Dazz Cam vàng ấm)";
+                if ("d_classic".equals(v)) return "D Classic (Tương phản hoài cổ)";
+                if ("grd_r".equals(v)) return "GRD R (Ricoh GR sắc nét)";
+                if ("soft_pink".equals(v)) return "Hồng Pastel (Ngọt kiểu Hàn/iOS)";
+                if ("cine_teal".equals(v)) return "CineTeal (Điện ảnh xanh cam)";
+                if ("disposable".equals(v)) return "Disposable 98 (Máy phim dùng 1 lần)";
+                return preset.label;
+            case DATE_STAMP_STYLE:
+                if ("film_yy_mm_dd".equals(v)) return "Máy phim '26 12 06 (Mặc định)";
+                if ("film_dd_mm_yy".equals(v)) return "Máy phim 06.12.26";
+                if ("film_datetime".equals(v)) return "Đầy đủ '26 12 06  20:30";
+                if ("minimal_white".equals(v)) return "Trắng tối giản 2026.12.06";
+                return preset.label;
+            case NO_CROP_FIT_STYLE:
+                if ("blur_fit".equals(v)) return "Nền mờ Gaussian (Mặc định)";
+                if ("polaroid_white".equals(v)) return "Khung Polaroid trắng cổ điển";
+                if ("polaroid_black".equals(v)) return "Khung tối phòng phim (Đen)";
+                if ("polaroid_date".equals(v)) return "Khung Polaroid trắng + Ngày tự động";
+                if ("cinema_matte".equals(v)) return "Khung điện ảnh Cinema Matte";
+                return preset.label;
+            case APP_LOCK_SCOPE:
+                if ("both".equals(v)) return "Ứng dụng & Chat (Mặc định)";
+                if ("app".equals(v)) return "Chỉ khóa ứng dụng";
+                if ("chat".equals(v)) return "Chỉ khóa Chat";
+                return preset.label;
+            case APP_LOCK_TIMEOUT_SEC:
+                if ("0".equals(v)) return "Ngay lập tức (0 giây)";
+                if ("30".equals(v)) return "30 giây";
+                if ("60".equals(v)) return "1 phút (Mặc định)";
+                if ("300".equals(v)) return "5 phút";
+                if ("900".equals(v)) return "15 phút";
+                return preset.label;
+            case DEFAULT_START_TAB_TARGET:
+                if ("camera".equals(v)) return "Camera (Gốc)";
+                if ("history".equals(v)) return "Bảng tin Lịch sử";
+                if ("chat".equals(v)) return "Tin nhắn (Chat)";
+                return preset.label;
+            case SELFIE_FLASH_TONE:
+                if ("white".equals(v)) return "Trắng tinh khiết (#FFFFFF)";
+                if ("warm".equals(v)) return "Softbox ấm (#FFF3DC)";
+                if ("rose".equals(v)) return "Ánh hồng nhẹ (#FFE6EE)";
+                if ("gold".equals(v)) return "Hoàng hôn vàng (#FFE0B2)";
+                return preset.label;
+            case SELFIE_FLASH_SETTLE_MS:
+                if ("200".equals(v)) return "200 ms (Gốc — nhanh nhất)";
+                if ("350".equals(v)) return "350 ms (Nhanh)";
+                if ("500".equals(v)) return "500 ms (Mặc định — cân bằng)";
+                if ("700".equals(v)) return "700 ms (OLED chậm / thiếu sáng)";
+                return preset.label;
+            case TORCH_HOLD_DELAY_MS:
+                if ("250".equals(v)) return "250 ms (Nhanh)";
+                if ("350".equals(v)) return "350 ms (Mặc định)";
+                if ("500".equals(v)) return "500 ms (Tiêu chuẩn)";
+                if ("750".equals(v)) return "750 ms (Giữ lâu)";
+                return preset.label;
+            case CHAT_EXPORT_FORMAT:
+                if ("txt".equals(v)) return "Văn bản dễ đọc (.txt)";
+                if ("json".equals(v)) return "Dữ liệu JSON (.json)";
+                return preset.label;
+            case VIDEO_AUTOPLAY_MODE:
+                if ("always".equals(v)) return "Luôn tự phát (Gốc)";
+                if ("wifi_only".equals(v)) return "Chỉ tự phát qua Wi-Fi";
+                if ("off".equals(v)) return "Chạm để phát (Tiết kiệm tối đa)";
+                return preset.label;
+            case CAMERA_JPEG_QUALITY_PCT:
+                if ("75".equals(v)) return "75% (Nhanh nhất / nhẹ nhất)";
+                if ("85".equals(v)) return "85% (Mặc định — cân bằng)";
+                if ("92".equals(v)) return "92% (Chất lượng cao)";
+                if ("100".equals(v)) return "100% (Tối đa)";
+                return preset.label;
+            case AUTO_SAVE_SENT_SCOPE:
+                if ("all".equals(v)) return "Ảnh & Video (Mặc định)";
+                if ("photos".equals(v)) return "Chỉ lưu ảnh";
+                if ("videos".equals(v)) return "Chỉ lưu video";
+                return preset.label;
+            case HQ_VIDEO_BITRATE_KBPS:
+                if ("0".equals(v)) return "Tự động (Thích ứng dung lượng)";
+                if ("600".equals(v)) return "600 kbps (Siêu nhẹ / clip 60s)";
+                if ("1000".equals(v)) return "1000 kbps (Cân bằng)";
+                if ("1500".equals(v)) return "1500 kbps (Sắc nét)";
+                if ("2500".equals(v)) return "2500 kbps (Chất lượng cao)";
+                if ("4000".equals(v)) return "4000 kbps (Siêu nét Ultra)";
+                return preset.label;
+            case CAMERA_FILTER_INTENSITY_PCT:
+                if ("25".equals(v)) return "25% (Nhẹ nhàng)";
+                if ("50".equals(v)) return "50% (Cân bằng)";
+                if ("75".equals(v)) return "75% (Rõ nét)";
+                if ("100".equals(v)) return "100% (Toàn phần — Mặc định)";
+                return preset.label;
+            case CAMERA_FILM_EFFECT:
+                if ("off".equals(v)) return "Tắt (Mặc định)";
+                if ("vignette".equals(v)) return "Viền tối phòng phim (Vignette)";
+                if ("grain".equals(v)) return "Nhiễu hạt phim 35mm";
+                if ("analog".equals(v)) return "Analog đầy đủ (Hạt phim + Viền tối)";
+                return preset.label;
+            case DATE_STAMP_POSITION:
+                if ("bottom_right".equals(v)) return "Góc dưới bên phải (Mặc định)";
+                if ("bottom_left".equals(v)) return "Góc dưới bên trái";
+                if ("top_right".equals(v)) return "Góc trên bên phải";
+                if ("top_left".equals(v)) return "Góc trên bên trái";
+                return preset.label;
+            case DATE_STAMP_COLOR:
+                if ("amber".equals(v)) return "Cam hổ phách cổ điển (Mặc định)";
+                if ("gold".equals(v)) return "Vàng ánh kim (Gold)";
+                if ("white".equals(v)) return "Trắng tối giản sắc nét";
+                if ("red".equals(v)) return "Đỏ máy phim cổ điển";
+                if ("cyan".equals(v)) return "Xanh Neon Cyan";
+                return preset.label;
+            case NOTIF_PRIVACY_MODE:
+                if ("lockscreen".equals(v)) return "Chỉ ẩn ngoài màn hình khóa (Mặc định)";
+                if ("always".equals(v)) return "Luôn ẩn nội dung cả khi mở máy (Stealth)";
+                return preset.label;
+            case NOTIF_PRIVACY_TEXT:
+                if ("generic".equals(v)) return "Bạn có hoạt động mới (Mặc định)";
+                if ("minimal".equals(v)) return "Thông báo mới";
+                if ("dots".equals(v)) return "• • •";
+                return preset.label;
+            case DISPLAY_REFRESH_MODE:
+                if ("max".equals(v)) return "Tối đa phần cứng (120Hz / 144Hz)";
+                if ("hz90".equals(v)) return "Cân bằng (Giới hạn 90Hz)";
+                if ("hz60".equals(v)) return "Tiết kiệm pin (Giới hạn 60Hz)";
+                return preset.label;
             default:
                 return preset.label;
         }

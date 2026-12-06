@@ -40,7 +40,6 @@ public final class LocketUploadDebug {
                 ? LocketI18n.tr("Đang tải lên ", "Uploading ") + formatSize(size)
                 : LocketI18n.tr("Đang tải tệp lên (không rõ dung lượng)", "Uploading file (size unavailable)");
         lastUpload = message;
-        Log.i(TAG, message + " -> " + storageUrl);
         LocketPatchesLogger.info("Upload", message);
 
         Context context = LocketPatchesSettings.getAppContext();

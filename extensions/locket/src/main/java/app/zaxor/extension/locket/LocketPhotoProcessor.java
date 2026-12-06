@@ -1,0 +1,1055 @@
+// extensions/locket/src/main/java/app/zaxor/extension/locket/LocketPhotoProcessor.java
+// Java / Android API 26+ / Live GPU Camera Filters, Retro Film Date Stamp & No-Crop Blur Fit / Polaroid processor
+
+package app.zaxor.extension.locket;
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.RenderEffect;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Build;
+import android.os.SystemClock;
+import android.view.TextureView;
+import android.view.View;
+import android.view.ViewGroup;
+
+import java.util.Calendar;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.TimeZone;
+
+/**
+ * Native photo & live viewfinder processing engine powering three flagship Locket features:
+ *
+ * <ol>
+ *   <li><b>Live Camera Filters</b>: 10 curated iOS / Dazz Cam color grades applied at 120 fps on
+ *       the GPU via Android 12+ {@link RenderEffect} on {@code PreviewView}'s child
+ *       {@link TextureView} (leaving {@code ViewOverlay} HUD icons crisp and untinted) and baked
+ *       identically into captured snapshots &amp; gallery Moment bitmaps.</li>
+ *   <li><b>Retro Film Date Stamp</b>: glowing amber-orange film-camera date imprint
+ *       ({@code '26 12 06}) painted onto the bottom-right corner of Moment photos.</li>
+ *   <li><b>No-Crop Blur Fit / Polaroid Frame</b>: replaces Locket's destructive 1:1 center-crop on
+ *       non-square gallery imports with a full uncropped photo over a fast Gaussian-blurred
+ *       background or archival Polaroid frame.</li>
+ * </ol>
+ */
+@SuppressWarnings("unused")
+public final class LocketPhotoProcessor {
+
+    public static final String FILTER_NONE = "none";
+    public static final String FILTER_IOS_VIVID = "ios_vivid";
+    public static final String FILTER_FUJI_CLASSIC = "fuji_classic";
+    public static final String FILTER_GOLDEN_HOUR = "golden_hour";
+    public static final String FILTER_COOL_TOKYO = "cool_tokyo";
+    public static final String FILTER_BW_NOIR = "bw_noir";
+    public static final String FILTER_PASTEL_DREAM = "pastel_dream";
+    public static final String FILTER_KODAK_90S = "kodak_90s";
+    public static final String FILTER_MOODY_NIGHT = "moody_night";
+    public static final String FILTER_PEACH_GLOW = "peach_glow";
+    public static final String FILTER_CPM35 = "cpm35";
+    public static final String FILTER_D_CLASSIC = "d_classic";
+    public static final String FILTER_GRD_R = "grd_r";
+    public static final String FILTER_SOFT_PINK = "soft_pink";
+    public static final String FILTER_CINE_TEAL = "cine_teal";
+    public static final String FILTER_DISPOSABLE = "disposable";
+
+    public static final String[] FILTER_ORDER = {
+            FILTER_NONE,
+            FILTER_IOS_VIVID,
+            FILTER_FUJI_CLASSIC,
+            FILTER_GOLDEN_HOUR,
+            FILTER_COOL_TOKYO,
+            FILTER_BW_NOIR,
+            FILTER_PASTEL_DREAM,
+            FILTER_KODAK_90S,
+            FILTER_MOODY_NIGHT,
+            FILTER_PEACH_GLOW,
+            FILTER_CPM35,
+            FILTER_D_CLASSIC,
+            FILTER_GRD_R,
+            FILTER_SOFT_PINK,
+            FILTER_CINE_TEAL,
+            FILTER_DISPOSABLE,
+    };
+
+    public static final String STAMP_YY_MM_DD = "film_yy_mm_dd";
+    public static final String STAMP_DD_MM_YY = "film_dd_mm_yy";
+    public static final String STAMP_DATETIME = "film_datetime";
+    public static final String STAMP_MINIMAL_WHITE = "minimal_white";
+
+    public static final String FIT_BLUR = "blur_fit";
+    public static final String FIT_POLAROID_WHITE = "polaroid_white";
+    public static final String FIT_POLAROID_BLACK = "polaroid_black";
+    public static final String FIT_POLAROID_DATE = "polaroid_date";
+    public static final String FIT_CINEMA_MATTE = "cinema_matte";
+
+    public static final String FILM_EFFECT_OFF = "off";
+    public static final String FILM_EFFECT_VIGNETTE = "vignette";
+    public static final String FILM_EFFECT_GRAIN = "grain";
+    public static final String FILM_EFFECT_ANALOG = "analog";
+
+    public static final String POS_BOTTOM_RIGHT = "bottom_right";
+    public static final String POS_BOTTOM_LEFT = "bottom_left";
+    public static final String POS_TOP_RIGHT = "top_right";
+    public static final String POS_TOP_LEFT = "top_left";
+
+    public static final String COLOR_AMBER = "amber";
+    public static final String COLOR_GOLD = "gold";
+    public static final String COLOR_WHITE = "white";
+    public static final String COLOR_RED = "red";
+    public static final String COLOR_CYAN = "cyan";
+
+    private static final float[] IDENTITY_MATRIX = {
+            1f, 0f, 0f, 0f, 0f,
+            0f, 1f, 0f, 0f, 0f,
+            0f, 0f, 1f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f,
+    };
+
+    private static final int MAX_PROCESSED_PATHS = 32;
+    private static final int MAX_NO_CROP_CANVAS_PX = 2048;
+    private static final long CAMERA_SOURCE_TTL_MS = 15_000L;
+
+    private static final Object PATH_LOCK = new Object();
+    private static final LinkedHashSet<String> PROCESSED_CAMERA_NAMES = new LinkedHashSet<>();
+
+    private static volatile boolean lastManipulatorIsProcessedCamera;
+    private static volatile long lastManipulatorRecordedMs;
+
+    private LocketPhotoProcessor() {
+    }
+
+    // =========================================================================
+    // Pure-JVM helpers (unit-tested without Android runtime)
+    // =========================================================================
+
+    public static String normalizeFilterId(String raw) {
+        if (raw == null) {
+            return FILTER_NONE;
+        }
+        String trimmed = raw.trim().toLowerCase(Locale.US);
+        for (String id : FILTER_ORDER) {
+            if (id.equals(trimmed)) {
+                return id;
+            }
+        }
+        return FILTER_NONE;
+    }
+
+    public static String cycleNextFilterPreset(String current) {
+        String norm = normalizeFilterId(current);
+        for (int i = 0; i < FILTER_ORDER.length; i++) {
+            if (FILTER_ORDER[i].equals(norm)) {
+                return FILTER_ORDER[(i + 1) % FILTER_ORDER.length];
+            }
+        }
+        return FILTER_IOS_VIVID;
+    }
+
+    public static String filterDisplayName(String presetId, boolean vietnamese) {
+        String id = normalizeFilterId(presetId);
+        if (FILTER_IOS_VIVID.equals(id)) return vietnamese ? "iOS Sống động" : "iOS Vivid";
+        if (FILTER_FUJI_CLASSIC.equals(id)) return "Fuji Classic";
+        if (FILTER_GOLDEN_HOUR.equals(id)) return vietnamese ? "Hoàng hôn ấm" : "Golden Hour";
+        if (FILTER_COOL_TOKYO.equals(id)) return "Cool Tokyo";
+        if (FILTER_BW_NOIR.equals(id)) return vietnamese ? "Đen trắng Noir" : "B&W Noir";
+        if (FILTER_PASTEL_DREAM.equals(id)) return "Pastel Dream";
+        if (FILTER_KODAK_90S.equals(id)) return "Kodak 90s";
+        if (FILTER_MOODY_NIGHT.equals(id)) return "Moody Night";
+        if (FILTER_PEACH_GLOW.equals(id)) return "Peach Glow";
+        if (FILTER_CPM35.equals(id)) return "CPM35 Film";
+        if (FILTER_D_CLASSIC.equals(id)) return "D Classic";
+        if (FILTER_GRD_R.equals(id)) return "GRD R";
+        if (FILTER_SOFT_PINK.equals(id)) return vietnamese ? "Hồng Pastel" : "Soft Pink";
+        if (FILTER_CINE_TEAL.equals(id)) return "CineTeal";
+        if (FILTER_DISPOSABLE.equals(id)) return "Disposable 98";
+        return vietnamese ? "Gốc (Tắt bộ lọc)" : "Original";
+    }
+
+    /**
+     * Returns a 20-element 5x4 RGBA {@link ColorMatrix} array for [presetId], or {@code null} for
+     * {@link #FILTER_NONE}. Matrices are calibrated to avoid clipped highlights and harsh banding.
+     */
+    public static float[] getFilterColorMatrix(String presetId) {
+        String id = normalizeFilterId(presetId);
+        if (FILTER_IOS_VIVID.equals(id)) {
+            // Punchy iPhone Vivid photographic style: +22% vibrance, crisp contrast, subtle warmth.
+            return new float[]{
+                    1.18f, -0.07f, -0.04f, 0f, 4f,
+                    -0.05f, 1.16f, -0.04f, 0f, 3f,
+                    -0.04f, -0.06f, 1.17f, 0f, 1f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_FUJI_CLASSIC.equals(id)) {
+            // Classic Chrome / Fuji C200: subtle teal shadows, soft lifted blacks, gentle organic greens.
+            return new float[]{
+                    0.98f, 0.05f, -0.02f, 0f, 6f,
+                    0.01f, 1.04f, 0.03f, 0f, 8f,
+                    -0.02f, 0.05f, 0.96f, 0f, 10f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_GOLDEN_HOUR.equals(id)) {
+            // Warm sunset golden glow: boosted red/amber highlights, gentle shadow warmth.
+            return new float[]{
+                    1.14f, 0.06f, -0.02f, 0f, 10f,
+                    0.02f, 1.03f, -0.01f, 0f, 4f,
+                    -0.03f, -0.02f, 0.86f, 0f, -4f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_COOL_TOKYO.equals(id)) {
+            // Cool cyan-blue cinematic Tokyo street tone: clean highlights, crisp contrast.
+            return new float[]{
+                    0.92f, 0.00f, 0.04f, 0f, -4f,
+                    0.00f, 1.02f, 0.05f, 0f, 2f,
+                    0.02f, 0.06f, 1.15f, 0f, 10f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_BW_NOIR.equals(id)) {
+            // High-contrast Leica monochrome with deep blacks and luminous skin midtones.
+            return new float[]{
+                    0.36f, 0.68f, 0.14f, 0f, -18f,
+                    0.36f, 0.68f, 0.14f, 0f, -18f,
+                    0.36f, 0.68f, 0.14f, 0f, -18f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_PASTEL_DREAM.equals(id)) {
+            // Airy Japanese pastel film: lifted shadows, creamy highlights, soft saturation.
+            return new float[]{
+                    0.96f, 0.08f, 0.04f, 0f, 18f,
+                    0.04f, 0.96f, 0.06f, 0f, 16f,
+                    0.06f, 0.06f, 0.98f, 0f, 22f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_KODAK_90S.equals(id)) {
+            // Dazz Cam / Kodak Gold 200 90s disposable vibe: nostalgic amber-green fade + matte lift.
+            return new float[]{
+                    1.08f, 0.10f, -0.05f, 0f, 12f,
+                    0.02f, 1.02f, 0.02f, 0f, 10f,
+                    -0.04f, 0.04f, 0.84f, 0f, 14f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_MOODY_NIGHT.equals(id)) {
+            // Deep moody contrast with cool slate shadows & muted highlights.
+            return new float[]{
+                    1.02f, -0.04f, -0.02f, 0f, -14f,
+                    -0.02f, 1.00f, 0.02f, 0f, -12f,
+                    0.00f, 0.04f, 1.08f, 0f, -4f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_PEACH_GLOW.equals(id)) {
+            // Flattering Korean selfie peach/pink skin glow.
+            return new float[]{
+                    1.09f, 0.05f, 0.02f, 0f, 10f,
+                    0.02f, 1.01f, 0.02f, 0f, 5f,
+                    0.03f, 0.02f, 0.96f, 0f, 8f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_CPM35.equals(id)) {
+            // Dazz Cam CPM35 signature: warm nostalgic golden highlights + muted teal shadows + gentle fade.
+            return new float[]{
+                    1.11f, 0.07f, -0.04f, 0f, 9f,
+                    0.02f, 1.03f, 0.01f, 0f, 7f,
+                    -0.03f, 0.05f, 0.90f, 0f, 11f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_D_CLASSIC.equals(id)) {
+            // D Classic digital retro: rich contrast, punchy warm reds & crisp skin tones.
+            return new float[]{
+                    1.15f, 0.04f, -0.05f, 0f, -4f,
+                    0.00f, 1.09f, -0.02f, 0f, -3f,
+                    -0.04f, 0.01f, 0.97f, 0f, -2f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_GRD_R.equals(id)) {
+            // Ricoh GR Positive Film: deep contrasty blacks, crisp micro-contrast & neutral-cool highlights.
+            return new float[]{
+                    1.16f, -0.06f, -0.04f, 0f, -15f,
+                    -0.05f, 1.15f, -0.03f, 0f, -14f,
+                    -0.04f, -0.04f, 1.18f, 0f, -11f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_SOFT_PINK.equals(id)) {
+            // Soft rosy Korean/iOS filter: creamy bright whites, delicate sakura pink tint.
+            return new float[]{
+                    1.07f, 0.06f, 0.04f, 0f, 14f,
+                    0.02f, 0.96f, 0.04f, 0f, 9f,
+                    0.05f, 0.03f, 1.02f, 0f, 15f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_CINE_TEAL.equals(id)) {
+            // Cinema Teal & Orange: warm skin midtones contrasting deep cyan-teal shadows.
+            return new float[]{
+                    1.12f, 0.06f, -0.10f, 0f, -2f,
+                    -0.02f, 1.04f, 0.04f, 0f, 0f,
+                    -0.06f, 0.08f, 1.14f, 0f, 6f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        if (FILTER_DISPOSABLE.equals(id)) {
+            // 1998 disposable flash film: characteristic green-cyan shadow cast + warm faded whites.
+            return new float[]{
+                    0.96f, 0.07f, -0.02f, 0f, 10f,
+                    0.03f, 1.09f, 0.03f, 0f, 14f,
+                    -0.02f, 0.06f, 0.92f, 0f, 12f,
+                    0f, 0f, 0f, 1f, 0f,
+            };
+        }
+        return null;
+    }
+
+    /**
+     * Linearly interpolates a 20-element 5x4 ColorMatrix from Identity ({@code 0%}) to full
+     * {@code fullMatrix} ({@code 100%}) so users can dial live filter intensity cleanly.
+     */
+    public static float[] blendColorMatrix(float[] fullMatrix, int intensityPct) {
+        if (fullMatrix == null || fullMatrix.length != 20) {
+            return fullMatrix;
+        }
+        int clamped = clamp(intensityPct, 0, 100);
+        if (clamped <= 0) {
+            return null;
+        }
+        if (clamped >= 100) {
+            return fullMatrix;
+        }
+        float alpha = clamped / 100.0f;
+        float[] out = new float[20];
+        for (int i = 0; i < 20; i++) {
+            out[i] = IDENTITY_MATRIX[i] + alpha * (fullMatrix[i] - IDENTITY_MATRIX[i]);
+        }
+        return out;
+    }
+
+    /** Subtle translucent tint overlay used only on API 26-30 where GPU RenderEffect is unavailable. */
+    public static int getPreviewFallbackTintColor(String presetId) {
+        String id = normalizeFilterId(presetId);
+        if (FILTER_IOS_VIVID.equals(id)) return 0x14FFAA44;
+        if (FILTER_FUJI_CLASSIC.equals(id)) return 0x1826A69A;
+        if (FILTER_GOLDEN_HOUR.equals(id)) return 0x24FF9800;
+        if (FILTER_COOL_TOKYO.equals(id)) return 0x2229B6F6;
+        if (FILTER_BW_NOIR.equals(id)) return 0x2E1A1A1A;
+        if (FILTER_PASTEL_DREAM.equals(id)) return 0x1FF8BBD0;
+        if (FILTER_KODAK_90S.equals(id)) return 0x22D4A017;
+        if (FILTER_MOODY_NIGHT.equals(id)) return 0x26102030;
+        if (FILTER_PEACH_GLOW.equals(id)) return 0x1EFFAB91;
+        if (FILTER_CPM35.equals(id)) return 0x20E6A84C;
+        if (FILTER_D_CLASSIC.equals(id)) return 0x18D87A4A;
+        if (FILTER_GRD_R.equals(id)) return 0x221E242B;
+        if (FILTER_SOFT_PINK.equals(id)) return 0x20F48FB1;
+        if (FILTER_CINE_TEAL.equals(id)) return 0x2200838F;
+        if (FILTER_DISPOSABLE.equals(id)) return 0x2066BB6A;
+        return 0;
+    }
+
+    /** Formats the retro film camera date string deterministically for unit tests and drawing. */
+    public static String formatRetroDate(long epochMillis, String style, TimeZone tz) {
+        Calendar cal = Calendar.getInstance(tz != null ? tz : TimeZone.getDefault(), Locale.US);
+        cal.setTimeInMillis(epochMillis);
+        int yearFull = cal.get(Calendar.YEAR);
+        int year2 = yearFull % 100;
+        int month = cal.get(Calendar.MONTH) + 1;
+        int day = cal.get(Calendar.DAY_OF_MONTH);
+        int hour = cal.get(Calendar.HOUR_OF_DAY);
+        int minute = cal.get(Calendar.MINUTE);
+
+        if (STAMP_DD_MM_YY.equals(style)) {
+            return String.format(Locale.US, "%02d.%02d.%02d", day, month, year2);
+        }
+        if (STAMP_DATETIME.equals(style)) {
+            return String.format(Locale.US, "'%02d %02d %02d  %02d:%02d", year2, month, day, hour, minute);
+        }
+        if (STAMP_MINIMAL_WHITE.equals(style)) {
+            return String.format(Locale.US, "%04d.%02d.%02d", yearFull, month, day);
+        }
+        // Default classic 90s quartz date-back format: '26 12 06
+        return String.format(Locale.US, "'%02d %02d %02d", year2, month, day);
+    }
+
+    /**
+     * Returns {@code true} when a non-square image is about to be center-cropped into a 1:1 square
+     * (Locket's gallery Moment import path). Already-square images and non-square crops pass
+     * through untouched.
+     */
+    public static boolean shouldApplyNoCropSquareFit(int srcW, int srcH, double cropW, double cropH) {
+        if (srcW <= 0 || srcH <= 0 || cropW <= 0.0 || cropH <= 0.0) {
+            return false;
+        }
+        int minDim = Math.min(srcW, srcH);
+        int aspectDiff = Math.abs(srcW - srcH);
+        if (aspectDiff <= Math.max(4, Math.round(minDim * 0.04f))) {
+            return false;
+        }
+        double cropMin = Math.min(cropW, cropH);
+        boolean isSquareCrop = Math.abs(cropW - cropH) <= Math.max(4.0, cropMin * 0.03);
+        if (!isSquareCrop) {
+            return false;
+        }
+        return cropW < (srcW - 4.0) || cropH < (srcH - 4.0);
+    }
+
+    /**
+     * Computes foreground destination rect {@code [left, top, right, bottom]} for placing a
+     * {@code srcW x srcH} image uncropped inside a {@code canvasSize x canvasSize} square.
+     */
+    public static float[] computeNoCropForegroundRect(int srcW, int srcH, int canvasSize, String style) {
+        if (srcW <= 0 || srcH <= 0 || canvasSize <= 0) {
+            return new float[]{0f, 0f, 0f, 0f};
+        }
+        boolean polaroid = FIT_POLAROID_WHITE.equals(style)
+                || FIT_POLAROID_BLACK.equals(style)
+                || FIT_POLAROID_DATE.equals(style);
+        boolean cinema = FIT_CINEMA_MATTE.equals(style);
+        float padSide = polaroid ? canvasSize * 0.055f : (cinema ? canvasSize * 0.032f : 0f);
+        float padTop = polaroid ? canvasSize * 0.055f : (cinema ? canvasSize * 0.032f : 0f);
+        float padBottom = polaroid ? canvasSize * 0.135f : (cinema ? canvasSize * 0.032f : 0f);
+
+        float availW = Math.max(1f, canvasSize - padSide * 2f);
+        float availH = Math.max(1f, canvasSize - padTop - padBottom);
+        float scale = Math.min(availW / (float) srcW, availH / (float) srcH);
+        float drawW = srcW * scale;
+        float drawH = srcH * scale;
+        float left = padSide + (availW - drawW) * 0.5f;
+        float top = padTop + (availH - drawH) * 0.5f;
+        return new float[]{left, top, left + drawW, top + drawH};
+    }
+
+    static String extractFileNameKey(String pathOrUri) {
+        if (pathOrUri == null || pathOrUri.isEmpty()) {
+            return "";
+        }
+        String s = pathOrUri;
+        int q = s.indexOf('?');
+        if (q >= 0) {
+            s = s.substring(0, q);
+        }
+        int slash = s.lastIndexOf('/');
+        return slash >= 0 && slash + 1 < s.length() ? s.substring(slash + 1) : s;
+    }
+
+    // =========================================================================
+    // Live Viewfinder GPU Preview Integration
+    // =========================================================================
+
+    /**
+     * Called by {@code LiveCameraFiltersPatch} DEX hook on Nitro Camera {@code HybridPreviewView}
+     * to prefer {@code COMPATIBLE} ({@link TextureView}) mode on Android 12+ so live 120 fps GPU
+     * {@link RenderEffect} filters work instantaneously without camera rebind flicker.
+     */
+    public static boolean shouldUseCompatiblePreviewMode() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_CAMERA_FILTERS);
+    }
+
+    /** Returns the currently active filter preset ID, or {@link #FILTER_NONE} when disabled/paused. */
+    public static String getActiveFilterPreset() {
+        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
+                || !LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_CAMERA_FILTERS)) {
+            return FILTER_NONE;
+        }
+        return normalizeFilterId(LocketPatchesSettings.getOptionString(LocketPatchOption.CAMERA_FILTER_PRESET));
+    }
+
+    /**
+     * Applies (or clears) the live GPU {@link RenderEffect} filter onto {@code previewView}'s child
+     * {@link TextureView} on Android 12+ (API 31+). Never sets a RenderEffect on {@code previewView}
+     * itself so {@link LocketGridDrawable} HUD overlays stay sharp and untinted.
+     */
+    public static void applyLivePreviewFilter(View previewView) {
+        if (previewView == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return;
+        }
+        String preset = getActiveFilterPreset();
+        float[] rawMatrix = getFilterColorMatrix(preset);
+        int intensity = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_FILTER_INTENSITY_PCT);
+        float[] matrix = rawMatrix != null ? blendColorMatrix(rawMatrix, intensity) : null;
+        RenderEffect effect = matrix != null
+                ? RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(new ColorMatrix(matrix)))
+                : null;
+        applyRenderEffectToTextureViews(previewView, effect);
+    }
+
+    private static void applyRenderEffectToTextureViews(View view, RenderEffect effect) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || view == null) {
+            return;
+        }
+        if (view instanceof TextureView) {
+            try {
+                view.setRenderEffect(effect);
+            } catch (RuntimeException ex) {
+                LocketPatchesLogger.warn("PhotoFilter", "setRenderEffect failed: " + ex.getMessage());
+            }
+            return;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                applyRenderEffectToTextureViews(vg.getChildAt(i), effect);
+            }
+        }
+    }
+
+    // =========================================================================
+    // Native Photo Capture & Gallery Processing Hooks
+    // =========================================================================
+
+    /**
+     * Hooked from Nitro Image's {@code saveToFile} ({@code LUf/g.a(Bitmap, String, ImageFormat, int)}).
+     * Bakes the active Live Camera Filter and Retro Film Date Stamp into camera snapshots once and
+     * records the temp filename so downstream {@code expo-image-manipulator} never double-applies.
+     */
+    public static Bitmap processCameraSnapshot(Bitmap src, String outputPath) {
+        if (src == null || src.isRecycled()) {
+            return src;
+        }
+        String key = extractFileNameKey(outputPath);
+        if (!key.isEmpty()) {
+            synchronized (PATH_LOCK) {
+                if (PROCESSED_CAMERA_NAMES.size() >= MAX_PROCESSED_PATHS) {
+                    String oldest = PROCESSED_CAMERA_NAMES.iterator().next();
+                    PROCESSED_CAMERA_NAMES.remove(oldest);
+                }
+                PROCESSED_CAMERA_NAMES.add(key);
+            }
+        }
+        return applyActiveFilterAndDateStamp(src, "camera");
+    }
+
+    /**
+     * Hooked from {@code expo-image-manipulator}'s URI context loader ({@code LLh/b.w(Uri)}).
+     * Flags whether the incoming image is a Nitro Camera temp file already processed at capture time.
+     */
+    public static void recordManipulatorSourceUri(Uri uri) {
+        String key = uri != null ? extractFileNameKey(uri.toString()) : "";
+        boolean matched = false;
+        if (!key.isEmpty()) {
+            synchronized (PATH_LOCK) {
+                matched = PROCESSED_CAMERA_NAMES.contains(key);
+            }
+        }
+        lastManipulatorIsProcessedCamera = matched;
+        lastManipulatorRecordedMs = SystemClock.uptimeMillis();
+    }
+
+    private static boolean isRecentProcessedCameraSource() {
+        if (!lastManipulatorIsProcessedCamera) {
+            return false;
+        }
+        return (SystemClock.uptimeMillis() - lastManipulatorRecordedMs) <= CAMERA_SOURCE_TTL_MS;
+    }
+
+    /**
+     * Hooked at the entry of {@code expo-image-manipulator}'s {@code CropTransformer.transform(Bitmap)}.
+     * When No-Crop Blur Fit / Polaroid is active on a non-square gallery photo, returns the full
+     * uncropped 1:1 framed image (with active Filter &amp; Date Stamp already baked) so the caller
+     * bypasses the destructive square crop. Returns {@code null} to let stock cropping proceed.
+     */
+    public static Bitmap interceptCropAndProcess(Bitmap src, double cropW, double cropH) {
+        if (src == null || src.isRecycled()) {
+            return null;
+        }
+        if (isRecentProcessedCameraSource()) {
+            return null;
+        }
+        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.NO_CROP_GALLERY_FIT)
+                || !LocketPatchesSettings.isActive(LocketPatchFeature.NO_CROP_GALLERY_FIT)) {
+            return null;
+        }
+        if (!shouldApplyNoCropSquareFit(src.getWidth(), src.getHeight(), cropW, cropH)) {
+            return null;
+        }
+        try {
+            String style = LocketPatchesSettings.getOptionString(LocketPatchOption.NO_CROP_FIT_STYLE);
+            boolean framedStyle = FIT_POLAROID_WHITE.equals(style)
+                    || FIT_POLAROID_BLACK.equals(style)
+                    || FIT_POLAROID_DATE.equals(style)
+                    || FIT_CINEMA_MATTE.equals(style);
+            Bitmap result;
+            if (framedStyle) {
+                // Apply color filter & analog film texture ONLY to the foreground photo so
+                // archival Polaroid / Cinema Matte borders stay crisp and untinted.
+                Bitmap gradedSrc = applyFilterAndFilmOnly(src, "gallery_nocrop_fg");
+                try {
+                    result = buildNoCropSquareBitmap(gradedSrc, style);
+                } finally {
+                    if (gradedSrc != src && gradedSrc != null && !gradedSrc.isRecycled()) {
+                        gradedSrc.recycle();
+                    }
+                }
+                if (result == null) {
+                    return null;
+                }
+                // FIT_POLAROID_DATE already prints the date on the Polaroid chin; skip duplicate corner stamp.
+                boolean stampActive = LocketPatchesSettings.isApplied(LocketPatchFeature.RETRO_DATE_STAMP)
+                        && LocketPatchesSettings.isActive(LocketPatchFeature.RETRO_DATE_STAMP);
+                if (stampActive && !FIT_POLAROID_DATE.equals(style)) {
+                    float[] fg = computeNoCropForegroundRect(src.getWidth(), src.getHeight(), result.getWidth(), style);
+                    Canvas c = new Canvas(result);
+                    c.save();
+                    c.translate(fg[0], fg[1]);
+                    String stampStyle = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_STYLE);
+                    String stampPos = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_POSITION);
+                    String stampColor = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_COLOR);
+                    drawRetroDateStamp(
+                            c,
+                            Math.max(1, Math.round(fg[2] - fg[0])),
+                            Math.max(1, Math.round(fg[3] - fg[1])),
+                            stampStyle,
+                            stampPos,
+                            stampColor,
+                            System.currentTimeMillis()
+                    );
+                    c.restore();
+                }
+            } else {
+                Bitmap fitted = buildNoCropSquareBitmap(src, style);
+                if (fitted == null) {
+                    return null;
+                }
+                result = applyActiveFilterAndDateStamp(fitted, "gallery_nocrop");
+                if (result != fitted && !fitted.isRecycled()) {
+                    fitted.recycle();
+                }
+            }
+            LocketPatchesLogger.info("PhotoProcessor",
+                    "Applied No-Crop (" + style + ") to " + src.getWidth() + "x" + src.getHeight()
+                            + " -> " + result.getWidth() + "x" + result.getHeight());
+            return result;
+        } catch (Throwable t) {
+            LocketPatchesLogger.warn("PhotoProcessor", "No-Crop fit fallback to stock crop: " + t.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Hooked right before {@code CropTransformer.transform(Bitmap)} returns on normal square crops.
+     * Applies active Live Camera Filter and Retro Date Stamp to gallery imports (skipping already-
+     * processed camera snapshots so effects are never double-applied).
+     */
+    public static Bitmap postProcessCroppedMoment(Bitmap cropped) {
+        if (cropped == null || cropped.isRecycled()) {
+            return cropped;
+        }
+        if (isRecentProcessedCameraSource()) {
+            return cropped;
+        }
+        return applyActiveFilterAndDateStamp(cropped, "gallery_crop");
+    }
+
+    private static Bitmap ensureSoftwareReadable(Bitmap src) {
+        if (src == null || src.isRecycled()) {
+            return src;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && src.getConfig() == Bitmap.Config.HARDWARE) {
+            Bitmap copy = src.copy(Bitmap.Config.ARGB_8888, false);
+            return copy != null ? copy : src;
+        }
+        return src;
+    }
+
+    private static Bitmap applyFilterAndFilmOnly(Bitmap src, String sourceTag) {
+        return applyActiveEffects(src, sourceTag, false);
+    }
+
+    private static Bitmap applyActiveFilterAndDateStamp(Bitmap src, String sourceTag) {
+        return applyActiveEffects(src, sourceTag, true);
+    }
+
+    private static Bitmap applyActiveEffects(Bitmap src, String sourceTag, boolean allowDateStamp) {
+        String filterId = getActiveFilterPreset();
+        float[] rawMatrix = getFilterColorMatrix(filterId);
+        int intensity = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_FILTER_INTENSITY_PCT);
+        float[] filterMatrix = rawMatrix != null ? blendColorMatrix(rawMatrix, intensity) : null;
+        boolean filtersFeatureActive = LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_CAMERA_FILTERS);
+        String filmEffect = filtersFeatureActive
+                ? LocketPatchesSettings.getOptionString(LocketPatchOption.CAMERA_FILM_EFFECT)
+                : FILM_EFFECT_OFF;
+        boolean hasFilmEffect = FILM_EFFECT_VIGNETTE.equals(filmEffect)
+                || FILM_EFFECT_GRAIN.equals(filmEffect)
+                || FILM_EFFECT_ANALOG.equals(filmEffect);
+        boolean stampActive = allowDateStamp
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.RETRO_DATE_STAMP)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.RETRO_DATE_STAMP);
+
+        if (filterMatrix == null && !hasFilmEffect && !stampActive) {
+            return src;
+        }
+        Bitmap readable = ensureSoftwareReadable(src);
+        Bitmap out = null;
+        try {
+            int w = readable.getWidth();
+            int h = readable.getHeight();
+            if (w <= 0 || h <= 0) {
+                return src;
+            }
+            out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(out);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            if (filterMatrix != null) {
+                paint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(filterMatrix)));
+            }
+            canvas.drawBitmap(readable, 0f, 0f, paint);
+
+            if (hasFilmEffect) {
+                applyAnalogFilmEffects(out, canvas, filmEffect);
+            }
+
+            if (stampActive) {
+                String stampStyle = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_STYLE);
+                String stampPos = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_POSITION);
+                String stampColor = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_COLOR);
+                drawRetroDateStamp(canvas, w, h, stampStyle, stampPos, stampColor, System.currentTimeMillis());
+            }
+            LocketPatchesLogger.debug("PhotoProcessor",
+                    "Processed " + sourceTag + " " + w + "x" + h
+                            + " (filter=" + filterId + "@" + intensity + "%, film=" + filmEffect
+                            + ", stamp=" + stampActive + ")");
+            return out;
+        } catch (Throwable t) {
+            if (out != null && !out.isRecycled()) {
+                out.recycle();
+            }
+            LocketPatchesLogger.warn("PhotoProcessor", "Effect render failed, keeping original: " + t.getMessage());
+            return src;
+        } finally {
+            if (readable != src && readable != null && !readable.isRecycled()) {
+                readable.recycle();
+            }
+        }
+    }
+
+    /** Renders optional 35mm luminance grain and/or optical darkroom vignette onto {@code out}. */
+    private static void applyAnalogFilmEffects(Bitmap out, Canvas canvas, String effectMode) {
+        int w = out.getWidth();
+        int h = out.getHeight();
+        boolean doGrain = FILM_EFFECT_GRAIN.equals(effectMode) || FILM_EFFECT_ANALOG.equals(effectMode);
+        boolean doVignette = FILM_EFFECT_VIGNETTE.equals(effectMode) || FILM_EFFECT_ANALOG.equals(effectMode);
+
+        if (doGrain && w > 0 && h > 0) {
+            // Crisp 128x128 1:1 tiled luminance grain via BitmapShader (no blurry upscaling, dynamic seed).
+            int tileSize = 128;
+            int[] grainPixels = new int[tileSize * tileSize];
+            long now = System.nanoTime();
+            int seed = (int) (0x517CC1B7L ^ (w * 31L + h) ^ now ^ (now >>> 32));
+            if (seed == 0) {
+                seed = 0x517CC1B7;
+            }
+            for (int i = 0; i < grainPixels.length; i++) {
+                seed ^= (seed << 13);
+                seed ^= (seed >>> 17);
+                seed ^= (seed << 5);
+                int n = (seed & 0xFF);
+                if (n > 152) {
+                    int alpha = ((n - 152) * 28) / 103;
+                    grainPixels[i] = (alpha << 24) | 0x00FFFFFF;
+                } else if (n < 104) {
+                    int alpha = ((104 - n) * 28) / 104;
+                    grainPixels[i] = (alpha << 24);
+                } else {
+                    grainPixels[i] = 0;
+                }
+            }
+            Bitmap grainBmp = Bitmap.createBitmap(grainPixels, tileSize, tileSize, Bitmap.Config.ARGB_8888);
+            try {
+                Paint gp = new Paint();
+                gp.setShader(new BitmapShader(grainBmp, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+                canvas.drawRect(0f, 0f, w, h, gp);
+            } finally {
+                if (!grainBmp.isRecycled()) {
+                    grainBmp.recycle();
+                }
+            }
+        }
+
+        if (doVignette && w > 0 && h > 0) {
+            float cx = w * 0.5f;
+            float cy = h * 0.5f;
+            float radius = (float) Math.hypot(cx, cy);
+            RadialGradient grad = new RadialGradient(
+                    cx, cy, Math.max(1f, radius),
+                    new int[]{0x00000000, 0x00000000, 0x42000000, 0x8A000000},
+                    new float[]{0f, 0.54f, 0.84f, 1.0f},
+                    Shader.TileMode.CLAMP
+            );
+            Paint vp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            vp.setShader(grad);
+            canvas.drawRect(0f, 0f, w, h, vp);
+        }
+    }
+
+    // =========================================================================
+    // Retro Film Date Stamp Renderer
+    // =========================================================================
+
+    static void drawRetroDateStamp(Canvas canvas, int width, int height, String style, long epochMillis) {
+        drawRetroDateStamp(canvas, width, height, style, POS_BOTTOM_RIGHT, COLOR_AMBER, epochMillis);
+    }
+
+    static void drawRetroDateStamp(
+            Canvas canvas,
+            int width,
+            int height,
+            String style,
+            String position,
+            String colorPreset,
+            long epochMillis
+    ) {
+        String text = formatRetroDate(epochMillis, style, TimeZone.getDefault());
+        float minDim = Math.min(width, height);
+        boolean minimalTypography = STAMP_MINIMAL_WHITE.equals(style);
+        boolean crispWhiteColor = COLOR_WHITE.equals(colorPreset)
+                || (minimalTypography && (colorPreset == null || colorPreset.isEmpty()));
+
+        float textSize = Math.max(16f, minDim * (minimalTypography ? 0.036f : 0.043f));
+        float marginX = minDim * 0.048f;
+        float marginY = minDim * 0.046f;
+
+        boolean left = POS_BOTTOM_LEFT.equals(position) || POS_TOP_LEFT.equals(position);
+        boolean top = POS_TOP_LEFT.equals(position) || POS_TOP_RIGHT.equals(position);
+
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        paint.setTextSize(textSize);
+        paint.setTextAlign(left ? Paint.Align.LEFT : Paint.Align.RIGHT);
+        paint.setLetterSpacing(minimalTypography ? 0.08f : 0.14f);
+
+        float x = left ? marginX : (width - marginX);
+        float y = top ? (marginY + textSize) : (height - marginY);
+
+        if (crispWhiteColor) {
+            paint.setShadowLayer(Math.min(25f, textSize * 0.18f), 0f, textSize * 0.05f, 0xCC000000);
+            paint.setColor(0xF0FFFFFF);
+            canvas.drawText(text, x, y, paint);
+            return;
+        }
+
+        int haloColor;
+        int midColor;
+        int coreColor;
+        if (COLOR_GOLD.equals(colorPreset)) {
+            haloColor = 0x66D48800;
+            midColor = 0xD9FFB800;
+            coreColor = 0xFFFFF1B8;
+        } else if (COLOR_RED.equals(colorPreset)) {
+            haloColor = 0x66C8001E;
+            midColor = 0xD9FF2B45;
+            coreColor = 0xFFFFC1C8;
+        } else if (COLOR_CYAN.equals(colorPreset)) {
+            haloColor = 0x660097A7;
+            midColor = 0xD900E5FF;
+            coreColor = 0xFFD6FBFF;
+        } else {
+            // Authentic classic quartz-date LED glow (deep red-orange halo -> warm amber -> glowing core)
+            haloColor = 0x66FF2A00;
+            midColor = 0xD9FF7A1A;
+            coreColor = 0xFFFFD88A;
+        }
+
+        paint.setColor(haloColor);
+        paint.setShadowLayer(Math.min(25f, textSize * 0.34f), 0f, 0f, midColor);
+        canvas.drawText(text, x, y, paint);
+
+        paint.setColor(midColor);
+        paint.setShadowLayer(Math.min(25f, textSize * 0.16f), 0f, 0f, midColor);
+        canvas.drawText(text, x, y, paint);
+
+        paint.clearShadowLayer();
+        paint.setColor(coreColor);
+        canvas.drawText(text, x, y, paint);
+    }
+
+    // =========================================================================
+    // No-Crop Blur Fit & Polaroid Frame Compositor
+    // =========================================================================
+
+    private static Bitmap buildNoCropSquareBitmap(Bitmap src, String style) {
+        Bitmap readable = ensureSoftwareReadable(src);
+        Bitmap out = null;
+        try {
+            int srcW = readable.getWidth();
+            int srcH = readable.getHeight();
+            int canvasSize = Math.min(MAX_NO_CROP_CANVAS_PX, Math.max(srcW, srcH));
+            if (canvasSize <= 0) {
+                return null;
+            }
+
+            out = Bitmap.createBitmap(canvasSize, canvasSize, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(out);
+
+            boolean polaroidWhite = FIT_POLAROID_WHITE.equals(style) || FIT_POLAROID_DATE.equals(style);
+            boolean polaroidBlack = FIT_POLAROID_BLACK.equals(style);
+            boolean cinemaMatte = FIT_CINEMA_MATTE.equals(style);
+
+            if (polaroidWhite) {
+                canvas.drawColor(0xFFF7F5F0);
+            } else if (polaroidBlack || cinemaMatte) {
+                canvas.drawColor(cinemaMatte ? 0xFF0A0A0C : 0xFF111114);
+            } else {
+                // Fast, OOM-safe Gaussian-like blurred background using a tiny 96x96 working buffer.
+                Bitmap blurBg = createBlurredBackground(readable, 96, 6);
+                if (blurBg != null) {
+                    try {
+                        Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                        canvas.drawBitmap(blurBg, null, new Rect(0, 0, canvasSize, canvasSize), bgPaint);
+                    } finally {
+                        if (!blurBg.isRecycled()) {
+                            blurBg.recycle();
+                        }
+                    }
+                } else {
+                    canvas.drawColor(0xFF141416);
+                }
+                // Subtle dark scrim so the sharp foreground photo pops cleanly.
+                canvas.drawColor(0x36000000);
+            }
+
+            float[] fg = computeNoCropForegroundRect(srcW, srcH, canvasSize, style);
+            RectF dstRect = new RectF(fg[0], fg[1], fg[2], fg[3]);
+
+            // Subtle elevation border / shadow behind the sharp foreground image.
+            if (polaroidWhite || polaroidBlack || cinemaMatte) {
+                Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                borderPaint.setStyle(Paint.Style.STROKE);
+                borderPaint.setStrokeWidth(Math.max(1.5f, canvasSize * (cinemaMatte ? 0.0025f : 0.002f)));
+                borderPaint.setColor(polaroidWhite ? 0x22000000 : (cinemaMatte ? 0x44FFFFFF : 0x2AFFFFFF));
+                canvas.drawRect(dstRect, borderPaint);
+            } else {
+                Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                shadowPaint.setColor(0x40000000);
+                float pad = Math.max(2f, canvasSize * 0.004f);
+                canvas.drawRect(dstRect.left - pad, dstRect.top - pad, dstRect.right + pad, dstRect.bottom + pad, shadowPaint);
+            }
+
+            Paint fgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            canvas.drawBitmap(readable, null, dstRect, fgPaint);
+
+            if (FIT_POLAROID_DATE.equals(style)) {
+                Paint chinPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                chinPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+                chinPaint.setColor(0xB8332E2A);
+                chinPaint.setTextAlign(Paint.Align.CENTER);
+                float chinSize = Math.max(14f, canvasSize * 0.030f);
+                chinPaint.setTextSize(chinSize);
+                chinPaint.setLetterSpacing(0.14f);
+                String dateLabel = formatRetroDate(System.currentTimeMillis(), STAMP_MINIMAL_WHITE, TimeZone.getDefault());
+                canvas.drawText(dateLabel, canvasSize * 0.5f, canvasSize * 0.945f, chinPaint);
+            }
+            return out;
+        } catch (Throwable t) {
+            if (out != null && !out.isRecycled()) {
+                out.recycle();
+            }
+            throw t;
+        } finally {
+            if (readable != src && readable != null && !readable.isRecycled()) {
+                readable.recycle();
+            }
+        }
+    }
+
+    /**
+     * Generates a smooth center-cropped blurred square bitmap using a 2-pass separable box blur
+     * (pure Java, API 26-35 compatible, zero RenderScript deprecation, runs in ~2 ms).
+     */
+    private static Bitmap createBlurredBackground(Bitmap src, int size, int radius) {
+        int sw = src.getWidth();
+        int sh = src.getHeight();
+        int crop = Math.min(sw, sh);
+        int ox = (sw - crop) / 2;
+        int oy = (sh - crop) / 2;
+
+        Bitmap small = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c = new Canvas(small);
+            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+            c.drawBitmap(src, new Rect(ox, oy, ox + crop, oy + crop), new Rect(0, 0, size, size), p);
+
+            int[] pixels = new int[size * size];
+            int[] temp = new int[size * size];
+            small.getPixels(pixels, 0, size, 0, 0, size, size);
+
+            // Two separable box-blur passes closely approximate a true Gaussian blur kernel.
+            for (int pass = 0; pass < 2; pass++) {
+                boxBlurHorizontal(pixels, temp, size, size, radius);
+                boxBlurVertical(temp, pixels, size, size, radius);
+            }
+            small.setPixels(pixels, 0, size, 0, 0, size, size);
+            return small;
+        } catch (Throwable t) {
+            if (!small.isRecycled()) {
+                small.recycle();
+            }
+            throw t;
+        }
+    }
+
+    private static void boxBlurHorizontal(int[] src, int[] dst, int w, int h, int r) {
+        int div = r * 2 + 1;
+        for (int y = 0; y < h; y++) {
+            int row = y * w;
+            int sr = 0, sg = 0, sb = 0;
+            for (int i = -r; i <= r; i++) {
+                int px = src[row + clamp(i, 0, w - 1)];
+                sr += (px >> 16) & 0xff;
+                sg += (px >> 8) & 0xff;
+                sb += px & 0xff;
+            }
+            for (int x = 0; x < w; x++) {
+                dst[row + x] = 0xFF000000 | ((sr / div) << 16) | ((sg / div) << 8) | (sb / div);
+                int removePx = src[row + clamp(x - r, 0, w - 1)];
+                int addPx = src[row + clamp(x + r + 1, 0, w - 1)];
+                sr += ((addPx >> 16) & 0xff) - ((removePx >> 16) & 0xff);
+                sg += ((addPx >> 8) & 0xff) - ((removePx >> 8) & 0xff);
+                sb += (addPx & 0xff) - (removePx & 0xff);
+            }
+        }
+    }
+
+    private static void boxBlurVertical(int[] src, int[] dst, int w, int h, int r) {
+        int div = r * 2 + 1;
+        for (int x = 0; x < w; x++) {
+            int sr = 0, sg = 0, sb = 0;
+            for (int i = -r; i <= r; i++) {
+                int px = src[clamp(i, 0, h - 1) * w + x];
+                sr += (px >> 16) & 0xff;
+                sg += (px >> 8) & 0xff;
+                sb += px & 0xff;
+            }
+            for (int y = 0; y < h; y++) {
+                dst[y * w + x] = 0xFF000000 | ((sr / div) << 16) | ((sg / div) << 8) | (sb / div);
+                int removePx = src[clamp(y - r, 0, h - 1) * w + x];
+                int addPx = src[clamp(y + r + 1, 0, h - 1) * w + x];
+                sr += ((addPx >> 16) & 0xff) - ((removePx >> 16) & 0xff);
+                sg += ((addPx >> 8) & 0xff) - ((removePx >> 8) & 0xff);
+                sb += (addPx & 0xff) - (removePx & 0xff);
+            }
+        }
+    }
+
+    private static int clamp(int val, int min, int max) {
+        return val < min ? min : Math.min(val, max);
+    }
+}

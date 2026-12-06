@@ -13,6 +13,7 @@ import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
 import app.zaxor.patches.locket.shared.Constants.CATEGORY_FEED_PRIVACY
 import app.zaxor.patches.locket.shared.Constants.COMPATIBILITY_LOCKET
 import app.zaxor.patches.locket.shared.PatchFeatureId
+import app.zaxor.patches.locket.shared.hermes.HbcOpcodes
 import app.zaxor.patches.locket.shared.hermes.HermesMutation
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import app.zaxor.patches.locket.shared.queueBundleMutations
@@ -233,6 +234,16 @@ val iosSmoothHistoryBoostPatch = patch(
                 functionName = "androidJournalingCachedMonths",
                 configKey = "android_history_manager_max_window_size",
                 intValue = 12,
+            ),
+            HermesMutation.GuardWithRNFBConfig(
+                functionName = "androidHistoryCacheIgnoreReachedEnd",
+                configKey = "android_history_manager_max_window_size",
+                stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_TRUE,
+            ),
+            HermesMutation.GuardIntWithRNFBConfig(
+                functionName = "androidFetchUsersBatchSize",
+                configKey = "android_history_manager_max_window_size",
+                intValue = 100,
             ),
         )
     }

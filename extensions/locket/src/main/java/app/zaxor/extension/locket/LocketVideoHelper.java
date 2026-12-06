@@ -147,7 +147,15 @@ public final class LocketVideoHelper {
             LocketPatchesLogger.debug("Video", "Skipped lossless passthrough (" + reason + "); using Media3");
         }
 
-        if (adaptiveActive && (durationMs > SHORT_CLIP_MAX_MS || sourceBytes > PASSTHROUGH_MAX_BYTES)) {
+        int customKbps = adaptiveActive
+                ? LocketPatchesSettings.getOptionInt(LocketPatchOption.HQ_VIDEO_BITRATE_KBPS)
+                : 0;
+        int customBps = resolveCustomBitrateBps(customKbps);
+        if (customBps > 0) {
+            PENDING_BITRATE_BPS.set(customBps);
+            LocketPatchesLogger.info("Video", "Staged user custom bitrate " + (customBps / 1000) + " kbps for "
+                    + durationMs + " ms clip (" + (sourceBytes / 1024L) + " KB source)");
+        } else if (adaptiveActive && (durationMs > SHORT_CLIP_MAX_MS || sourceBytes > PASSTHROUGH_MAX_BYTES)) {
             long effectiveDurationMs = durationMs > 0L ? durationMs : 30_000L;
             int targetBps = computeAdaptiveBitrateBps(effectiveDurationMs);
             PENDING_BITRATE_BPS.set(targetBps);
@@ -157,6 +165,21 @@ public final class LocketVideoHelper {
             PENDING_BITRATE_BPS.remove();
         }
         return false;
+    }
+
+    /** Converts a live user kbps preset (`0` = Auto adaptive, `> 0` = clamped bps) into encoder bps. */
+    static int resolveCustomBitrateBps(int kbps) {
+        if (kbps <= 0) {
+            return 0;
+        }
+        long rawBps = (long) kbps * 1000L;
+        if (rawBps < MIN_BITRATE_BPS) {
+            return (int) MIN_BITRATE_BPS;
+        }
+        if (rawBps > MAX_BITRATE_BPS) {
+            return (int) MAX_BITRATE_BPS;
+        }
+        return (int) rawBps;
     }
 
     /** Computes target video bitrate clamped to 500 kbps..8 Mbps for a 5.5 MB upload budget. */
