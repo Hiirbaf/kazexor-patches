@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.13.0** (`main`) · **312 patches** across **5 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.14.0** (`main`) · **360 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -175,6 +175,65 @@
 | **Weather &amp; location overlay spoofer** | Spoof custom temperature, weather condition icons, day/night state, and custom city names inside Locket's live Weather &amp; Location overlays. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default spoof Weather enabled, Default spoofed temperature (°C), Default spoofed weather condition, +2 more</sub> |
 | **Widget refresh control** | Customize the home-screen widget background refresh interval (0 = Manual only, 1-14 min AlarmManager, 15-720 min WorkManager) with live rescheduling. [Toggle in Settings: Live]<br><sub>Options: Widget refresh interval (minutes), Stealth widget open</sub> |
 | **iOS-smooth History &amp; archive boost** | Unlocks 5,000-moment local archive (90d cache), 3x faster History pagination, 7-day friend profile cache, 24x parallel CDN downloads (OkHttp), 768 MiB Glide disk cache, and silences App Check stalls for buttery iOS-like scrolling with 100+ friends. [Toggle in Settings: Restart] |
+
+---
+
+## Messenger (com.facebook.orca)
+
+<img src="https://publicmetadata.co.uk/com.facebook.orca" width="48" height="48" alt="">
+
+**Supported versions:** `589.0.0.118.98` `588.1.0.66.98`
+
+| Patch | Details |
+|---|---|
+| **AMOLED pure black theme** | Applies pure #000000 AMOLED backgrounds, status bar, and navigation bar in Dark Mode at the Activity window layer with zero hot-path Context.getColor CPU overhead. [Toggle in Settings: Live] |
+| **Allow screenshots &amp; screen recording** | Removes FLAG_SECURE restrictions on ephemeral/disappearing/quicksnap viewers and blocks screenshot &amp; screen-recording detection observers including Android 14 ScreenCaptureCallback and Android 15 ScreenRecordingCallback. [Toggle in Settings: Live] |
+| **Appear offline** | Hides your online presence across MSYS, DGW PresenceWriteRequest, and MQTT /set_client_settings while keeping other people's green active dots visible. [Toggle in Settings: Live] |
+| **Change Photos picker package** | Redirects Messenger's media-tray Google Photos shortcut to a custom patched Photos package name (e.g., app.morphe.android.apps.photos).<br><sub>Options: Custom Photos package</sub> |
+| **Custom app name** | Changes Messenger's launcher display label in AndroidManifest.xml.<br><sub>Options: Custom app name</sub> |
+| **Disable disappearing messages swipe-up** | Prevents accidental upward overscroll gestures inside a chat from toggling disappearing messages mode. [Toggle in Settings: Live] |
+| **Enable chat heads &amp; split screen** | Unlocks Chat Heads by bypassing low-RAM device checks and enables full Android multi-window split-screen support in AndroidManifest. [Toggle in Settings: Restart] |
+| **Fix Photos picker button not opening** | Bypasses Meta's SecureContextHelper IntentScope filter on both xapp and legacy media pickers so tapping Photos/Gallery always launches cleanly. |
+| **Fix videos in chat heads** | Uses TextureView over SurfaceView for videos in chat heads and Groot players to prevent black or stuck video frames (null-safe). [Toggle in Settings: Live] |
+| **Fix videos that won't send (xHE-AAC)** | Transparently re-encodes xHE-AAC audio tracks to AAC-LC using Android MediaCodec so shared and picked videos always send cleanly. [Toggle in Settings: Live] |
+| **Hide AI sticker tools** | Hides AI-generated sticker tabs and GenAI sticker suggestion rows in the sticker tray. [Toggle in Settings: Restart] |
+| **Hide AI unread summaries** | Hides Meta AI 'Summarize N unread messages' floating pills, unread divider summary links, and inbox summary pills. [Toggle in Settings: Live] |
+| **Hide Chat Moments &amp; Reels badge** | Hides the Chat Moments navigation folder and distracting Reels badges. [Toggle in Settings: Restart] |
+| **Hide Customize &amp; Mark-as-read clutter** | Hides the Customize button on chat details screens and the Mark as read action in thread long-press menus. [Toggle in Settings: Restart] |
+| **Hide Facebook buttons &amp; shortcuts** | Hides cross-app Facebook toolbar buttons, Marketplace/FB drawer shortcuts, profile links, and share-to-Facebook buttons. [Toggle in Settings: Restart] |
+| **Hide Notifications tab** | Hides the Notifications (Jewel) tab from the bottom navigation bar. [Toggle in Settings: Restart] |
+| **Hide People You May Know &amp; Friend Requests** | Hides People You May Know sections (top and end of inbox) and inline Friend Request cards. [Toggle in Settings: Restart] |
+| **Hide People tab** | Hides the People tab from the bottom navigation bar. [Toggle in Settings: Restart] |
+| **Hide avatar stickers tab** | Hides the 3D Meta Avatar tab from the sticker keyboard. [Toggle in Settings: Restart] |
+| **Hide business ad banners &amp; prompts** | Hides click-to-message ad context banners, business suggested replies, and business typing suggestions. [Toggle in Settings: Restart] |
+| **Hide delivery receipts** | Prevents Messenger from publishing /t_dr_batch delivery receipts after draining the batch safely (no queue pile-up). [Toggle in Settings: Live] |
+| **Hide growth &amp; notes upsell prompts** | Hides growth promotion cards and repetitive Notes NUX upsell bottom sheets. [Toggle in Settings: Restart] |
+| **Hide inbox &amp; chat promotions** | Hides QuickPromotion banners in thread lists, inside conversations, and event promotion prompts. [Toggle in Settings: Restart] |
+| **Hide inbox ads** | Filters sponsored ad threads (AdContextData) directly out of the Messenger inbox list on Messenger 588/589+. [Toggle in Settings: Live] |
+| **Hide inbox subtabs** | Hides the secondary inbox filter subtab bar (Chats / Channels / Unread). [Toggle in Settings: Restart] |
+| **Hide read receipts** | Prevents Messenger from sending 'Seen' read receipts in both standard and E2EE MSYS chats while preserving manual Mark as read. [Toggle in Settings: Live] |
+| **Hide stories and notes tray** | Hides the horizontal Stories and Notes tray at the top of the Chats inbox. [Toggle in Settings: Restart] |
+| **Hide typing indicator** | Prevents others from seeing 'Typing...' in both regular and E2EE MSYS conversations. [Toggle in Settings: Live] |
+| **Hold stories at the end** | Prevents stories from automatically advancing after the timer or video finishes so you can read at your own pace. [Toggle in Settings: Live] |
+| **Install beside Meta apps** | Namespaces shared Meta signature permissions in AndroidManifest and DEX so patched Messenger installs cleanly beside Facebook and other Meta apps without breaking component security. |
+| **Keep screen awake** | Keeps the display awake (FLAG_KEEP_SCREEN_ON) while Messenger is active in the foreground. [Toggle in Settings: Live] |
+| **Keep unsent messages** | Intercepts ACTION_REVOKE_MESSAGE intents to prevent message removal and flags recalled message IDs in the Messenger X0R Message Log. [Toggle in Settings: Live] |
+| **Liquid glass floating tab bar** | Styles Messenger's bottom navigation bar as a floating translucent rounded capsule with adaptive dark/light contrast and automatic clean stock restoration. [Toggle in Settings: Live] |
+| **Message log** | Captures incoming messages (including muted chats) locally inside app-private storage with searchable viewer &amp; unsent badges inside Messenger X0R. [Toggle in Settings: Live] |
+| **Open links externally** | Opens clicked web links in your default external browser instead of Messenger's built-in in-app browser. [Toggle in Settings: Live] |
+| **Play sound in open chat** | Plays Messenger's in-app incoming message sound even when the conversation is already open on screen (respects ringer &amp; app sound settings). [Toggle in Settings: Live] |
+| **Remove Meta AI** | Removes Meta AI surfaces (floating AI FAB, AI/MUSE bottom tabs, toolbar button, Create/Chat with AIs drawer items, and dynamic Meta AI MobileConfig flags). [Toggle in Settings: Live / Restart for tabs] |
+| **Restore screens on re-signed builds** | Restores Meta self-signature trust and FBNS push checks on re-signed Messenger builds, and enables fallback launching for Threads and Instagram links. |
+| **Secure chat &amp; hide in Recents** | Applies FLAG_SECURE to Messenger activities to blank chat previews in Android Recents and block unauthorized screen capture. Conflict-aware with Allow screenshots. [Toggle in Settings: Live] |
+| **Send photos at original quality** | Preserves full-resolution JPEG photo uploads (up to 20 MB) by disabling native UIT downscaling and passing original JPEG bytes through DefaultMediaTranscoder. [Toggle in Settings: Live] |
+| **Send videos without re-encoding** | Keeps original video quality by bypassing bitrate-triggered re-encoding on uploads up to 25 MB in DefaultMediaTranscoder. [Toggle in Settings: Live] |
+| **Settings menu** | Adds the bilingual (Vietnamese/English) 'Messenger X0R' control hub inside Messenger Settings, optional ⚙ X0R quick pill on Chats, launcher dynamic shortcut, and zaxor-messenger://settings deep link with live search, Master Pause, CrashGuard safe mode, Message Log viewer, and JSON backup/restore.<br><sub>Options: Default settings language</sub> |
+| **Spoof package version** | Raises android:versionCode in AndroidManifest.xml (default 2147483647) to prevent Google Play from auto-updating over your patched Messenger.<br><sub>Options: Spoofed versionCode</sub> |
+| **Stop MQTT telemetry &amp; PhoneID sync** | Drops MQTT telemetry topics (switching /mqtt_health_stats keepalives to plain pings) and stops cross-app Meta PhoneID enumeration and broadcasts. [Toggle in Settings: Live] |
+| **Stop ad event &amp; dwell time tracking** | Stops inbox visibility impression events (inbox2_vr), click-to-message ad entry events, and fine-grained attention dwell logging. [Toggle in Settings: Live] |
+| **Stop analytics &amp; attribution uploads** | Stops Analytics2 upload services/receivers, native XAnalytics flush timers, and LatStatusJob Advertising ID attribution uploads. [Toggle in Settings: Live] |
+| **View stories anonymously** | Prevents Messenger from reporting Story views back to Meta servers. [Toggle in Settings: Live] |
+| **Write longer notes** | Raises the 60-character limit in Messenger Notes up to 500 characters (configurable live in Messenger X0R: 60 / 120 / 250 / 500). [Toggle in Settings: Live]<br><sub>Options: Default Note character limit</sub> |
 
 ---
 
