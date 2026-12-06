@@ -1,3 +1,9 @@
+## [1.11.3](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.2...v1.11.3) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **locket:** harden Photobooth SAF export, focus reticle DP scaling, corner-safe stamps & live Location reverse-geocode spoofing ([5492245](https://github.com/k4z3x0r/kazexor-patches/commit/5492245660816e2654050e090038ab46bec9ab04))
+
 ## [1.11.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.1...v1.11.2) (2026-12-06)
 
 ### 🐛 Bug Fixes
