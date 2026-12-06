@@ -2,22 +2,23 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **5 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud** và **Netflix**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **6 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix** và **Messenger**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.13.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.13.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**312 patches** across **5 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.12.0](https://github.com/K4Z3X0R/kazexor-patches/releases/tag/v1.12.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**360 patches** across **6 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | <img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="24" height="24" align="absmiddle" alt=""> [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 64 | `26.47.00.1022347503` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
 | 2 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 88 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
-| 3 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 31 | `9.95.0 build 3 74918`, `9.94.0 build 2 74816`, `9.93.0 build 8 74808`, `9.92.0 build 9 74772` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
-| 4 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 40 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
-| 5 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 89 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 3 | <img src="https://publicmetadata.co.uk/com.facebook.orca" width="24" height="24" align="absmiddle" alt=""> [**Messenger**](PATCHES.md#messenger-comfacebookorca) | 48 | `589.0.0.118.98`, `588.1.0.66.98` | [`com.facebook.orca`](https://play.google.com/store/apps/details?id=com.facebook.orca) |
+| 4 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 31 | `9.95.0 build 3 74918`, `9.94.0 build 2 74816`, `9.93.0 build 8 74808`, `9.92.0 build 9 74772` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
+| 5 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 40 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
+| 6 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 89 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ---
@@ -26,7 +27,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 5 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
+**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 6 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
 
 ### Cài đặt qua Morphe Manager
 
@@ -43,6 +44,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | **Google Maps** | `Zaxor Maps` | `com.google.android.apps.maps` | `26.47.00.1022347503` (`1068892333`) | `arm64-v8a` split `.xapk` / `.apkm` |
 | **SoundCloud** | `SoundCloud X0R` | `com.soundcloud.android` | `2026.12.03-release`, `2026.11.20`, `2026.11.02` | Universal `.apkm` |
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.94.0`, `9.93.0`, `9.92.0` | Universal `.apkm` |
+| **Messenger** | `Messenger X0R` | `com.facebook.orca` | `589.0.0.118.98` (`347826165`), `588.1.0.66.98` | `arm64-v8a` `.apk` (`nodpi`) |
 
 ### Locket Widget (88 bản vá)
 
@@ -52,12 +54,12 @@ Xem báo cáo kỹ thuật tại [`docs/LOCKET_ENGINEERING_REPORT.md`](docs/LOCK
 - **Camera Studio Pro, GPU Video & Media:** 15 bộ lọc màu GPU trực tiếp trên khung ngắm & ảnh chụp + **đồng bộ bộ lọc màu GPU (`uRgbMatrix`), dấu ngày phim Retro (`OverlayEffect`) & No-Crop lên Video Media3** (kèm trình phát `TextureView` mượt góc bo tròn), **phơi sáng cảm biến EV (`-2.0..+2.0`), vòng lấy nét vàng & bộ lọc riêng cho camera trước/sau**, **quầng Pro-Mist 1/8–1/2, khung Leica chấm đỏ / phim 35mm Kodak & Studio Ghép Ảnh Photobooth (`2×2 / 1×2 / 4-Strip / Polaroid Đôi` 1440px)**, khôi phục & **giả lập nhãn Thời tiết / Địa điểm tùy chỉnh (8 thành phố mẫu)**, ảnh 1440px+ 92%, giới hạn `FHD_4_3` chụp nhanh, tự lưu ảnh đã gửi, **tự động lưu khoảnh khắc từ bạn bè VIP (`DCIM/Locket/VIP`)**, đèn pin liên tục, đèn màn hình selfie, nút micro trực tiếp, bộ chú thích tiếng Việt + tự tạo chú thích riêng và **tải hàng loạt khoảnh khắc**.
 - **Bảo mật & Quyền riêng tư:** Chống thu hồi tin nhắn (`Anti-unsend`), **khóa sinh trắc học / PIN cho App & Chat**, khiên ẩn nội dung thông báo đẩy, ẩn màn hình trong Đa nhiệm, tắt tiếng từng bạn bè cục bộ, xuất toàn bộ cuộc trò chuyện, chế độ ẩn danh (`Ghost Mode`), vượt reCAPTCHA, tự giả mạo chứng chỉ Firebase (`X-Android-Cert`), chặn quảng cáo và tắt telemetry.
 
-### Zalo (82 bản vá)
+### Zalo (89 bản vá)
 
 Xem tài liệu nghiên cứu tại [`docs/zalo/`](docs/zalo/):
-- **Quyền riêng tư & Chống thu hồi:** Giữ tin nhắn & ảnh đã thu hồi (nhãn đỏ `Đã thu hồi`), khóa cuộc trò chuyện chỉ đọc (`Read-only chats`), ẩn lượt xem Story (`1343`/`1356`), ẩn đang soạn tin, ẩn Đã xem (kèm nút đánh dấu đã đọc trong chat & trên thông báo), ẩn Đã nhận, xem trực tuyến ẩn danh, vượt bảo vệ chụp/quay màn hình, **Khiên tin nhắn (`Message Shield`)**, **Lịch sử thông báo cục bộ**, xác nhận trước khi gửi sticker và chặn telemetry/`AD_ID`.
-- **Chặn quảng cáo & Giao diện:** Chặn toàn bộ quảng cáo (Nhật ký, Tin nhắn, Zalo Video, tài trợ, ngoại tuyến), ẩn zStyle/zBusiness, ẩn & tắt tiếng OA, ẩn Hộp Media/Kinh doanh, ẩn mục Video Nhật ký, ẩn gợi ý kết bạn & gợi ý sticker, tắt `@All`, lọc thông báo khuyến mãi, tùy biến thanh điều hướng, thanh điều hướng kính lỏng (`Liquid glass`), menu kính, viền sao chổi avatar 5 màu, chủ đề AMOLED đen tuyền, đổi màu nhấn / biểu tượng / phông chữ / âm thanh.
-- **Media, Sao lưu, Nhắn tin & Cuộc gọi:** Tải mọi media (tự chuyển JPEG XL → JPEG), gửi ảnh gốc, ép video gửi đi 1080p 8 Mbps 60 fps, giữ media hết hạn, **sao lưu Google Drive đầy đủ qua microG** (mở khóa sao lưu ảnh, gỡ giới hạn tuổi, tùy chỉnh chu kỳ 1h–24h), ghi âm/ghi hình cuộc gọi 1-1 & nhóm, định dạng văn bản `Aa`, mốc thời gian chính xác, giữ sáng màn hình khi chat, bong bóng chat (`Chat heads` đã sửa camera Mini Chat), **sao lưu cài đặt JSON an toàn**, kho tệp `ZVault`, nhân bản gói (`Zalo X0R`), sửa chữ ký `libnative_utils.so` và nhật ký lỗi kèm [`feedback-worker/`](feedback-worker/DEPLOY.md).
+- **Quyền riêng tư & Chống thu hồi:** Giữ tin nhắn & ảnh đã thu hồi (nhãn đỏ `Đã thu hồi`), khóa cuộc trò chuyện chỉ đọc (`Read-only chats`), ẩn lượt xem Story (`1343`/`1356`), ẩn đang soạn tin, ẩn Đã xem (kèm nút đánh dấu đã đọc trong chat & trên thông báo), ẩn Đã nhận, xem trực tuyến ẩn danh, vượt bảo vệ chụp/quay màn hình, **Khiên tin nhắn (`Message Shield`)**, **Lịch sử thông báo cục bộ**, xác nhận trước khi gửi sticker, tắt DoH nội bộ và chặn telemetry/`AD_ID`.
+- **Chặn quảng cáo & Giao diện:** Chặn toàn bộ quảng cáo (Nhật ký, Tin nhắn, Zalo Video, tài trợ, ngoại tuyến), ẩn zStyle/zBusiness, ẩn & tắt tiếng OA, ẩn Hộp Media/Kinh doanh, ẩn mục Video Nhật ký, ẩn gợi ý kết bạn & gợi ý sticker, tắt `@All`, lọc thông báo khuyến mãi, tùy biến thanh điều hướng, thanh điều hướng kính lỏng (`Liquid glass`), menu kính, viền sao chổi avatar 5 màu, chủ đề AMOLED đen tuyền, **tùy biến màu chữ khung chat & tỉ lệ cỡ chữ toàn app**, khôi phục nhạc trang cá nhân, mở khóa thẻ phân loại & biệt danh nhóm, đổi màu nhấn / biểu tượng / phông chữ / âm thanh.
+- **Media, Sao lưu, Nhắn tin & Cuộc gọi:** Tải mọi media (tự chuyển JPEG XL → JPEG), gửi ảnh gốc, ép video gửi đi 1080p 8 Mbps 60 fps, **tin nhắn thoại chất lượng cao (HD Voice)**, giữ media hết hạn, **sao lưu Google Drive đầy đủ qua microG** (mở khóa sao lưu ảnh, gỡ giới hạn tuổi, tùy chỉnh chu kỳ 1h–24h), ghi âm/ghi hình cuộc gọi 1-1 & nhóm, định dạng văn bản `Aa`, mốc thời gian chính xác, giữ sáng màn hình khi chat, bong bóng chat (`Chat heads` đã sửa camera Mini Chat), **sao lưu cài đặt JSON an toàn**, kho tệp `ZVault`, nhân bản gói (`Zalo X0R`), sửa chữ ký `libnative_utils.so` và nhật ký lỗi kèm [`feedback-worker/`](feedback-worker/DEPLOY.md).
 
 ### Google Maps (64 bản vá)
 
@@ -80,10 +82,18 @@ Xem tài liệu kỹ thuật tại [`docs/soundcloud/`](docs/soundcloud/TEST_MAT
 - **Chặn quảng cáo & Giao diện:** Bỏ qua quảng cáo video, ẩn quảng cáo khi tạm dừng (`Pause ads`), ẩn hàng Games, **dọn sạch rác Trang chủ (Billboard / Sắp ra mắt / Top 10 / Clips)**, **Mở khóa toàn bộ ngôn ngữ danh mục (`Unlock catalog languages`) + lối tắt 1 chạm**, tùy biến/gỡ tab điều hướng dưới, chủ đề tối AMOLED, mở khóa **Danh mục thể loại ẩn (`Hidden categories`) & Surprise Me**, bật chia đôi màn hình đa cửa sổ và đổi tên app.
 - **Trình phát nâng cao:** Tự động bỏ qua Intro & Recap, bỏ qua hộp thoại *"Bạn vẫn đang xem chứ?"*, tắt tự động phát, tắt giới hạn thời gian tạm dừng, giữ phát nền (`Background playback`), bật **Picture-in-Picture** mọi lúc, giữ độ sáng màn hình, tôn trọng khóa xoay màn hình, tùy chỉnh bước tua đúp (`Double-tap seek`), tùy chỉnh tốc độ nhấn giữ (`Hold-to-speedup`), **vuốt dọc chỉnh Độ sáng / Âm lượng (kiểu MX Player)**, **ép mở Codec AV1 / HDR10 / Dolby Vision / AV1 HDR10+**, **tối ưu tải phim Offline & âm thanh đa kênh** và giữ sáng màn hình kèm hẹn giờ tắt.
 
+### Messenger (48 bản vá)
+
+Xem báo cáo kỹ thuật & kết quả kiểm thử máy thật (Android 15 + Non-Root Android 12) tại [`docs/messenger/PATCH_CATALOG.md`](docs/messenger/PATCH_CATALOG.md):
+- **Trung tâm điều khiển song ngữ (`Messenger X0R`) & Coexistence:** Nhúng trực tiếp trong Cài đặt Messenger + nút nổi `X0R` + lối tắt màn hình chính + deep link `zaxor-messenger://settings` (vượt hoàn toàn cơ chế chuyển hướng splash khi khởi động lạnh của `M4aAppComponentFactory`), bộ nhớ đệm cài đặt lock-free **0% CPU spin**, **Master Pause**, **CrashGuard Safe Mode**, sao lưu/khôi phục JSON theo allowlist, **cài song song cùng Facebook/Instagram** và khôi phục tin cậy bản ký lại (FBNS / Threads / Instagram).
+- **Quyền riêng tư & Tàng hình (9 bản vá):** Ẩn đã xem (cả chat thường lẫn E2EE MSYS), **ẩn đã nhận `/t_dr_batch` an toàn sau `monitor-exit`**, ẩn đang gõ (thường + E2EE), **ẩn trạng thái online 4 kênh nhưng vẫn thấy chấm xanh người khác**, xem Story ẩn danh, chống thu hồi tin nhắn + **Nhật ký tin nhắn cục bộ (gồm cả chat tắt thông báo)**, cho phép chụp/quay màn hình Android 14/15 kèm khiên chống xung đột tự động với **Khóa riêng tư `FLAG_SECURE`**.
+- **Chặn Quảng cáo, Meta AI & Dọn dẹp (16 bản vá):** Lọc quảng cáo hộp thư `589+` (`AdContextData`), gỡ toàn diện Meta AI (tự tách tiền tố MobileConfig + chặn `MobileConfigUnsafeContext.(J)Z` + FAB/tab AI & MUSE/toolbar/menu), ẩn tóm tắt tin chưa đọc AI, ẩn sticker AI, ẩn QuickPromotion / banner doanh nghiệp / mẹo Ghi chú, ẩn Stories/Subtabs/PYMK/nút Facebook/tab People/tab Notifications/Moments & Reels/Avatar stickers/nút thừa menu chat.
+- **Media, Trò chuyện, Giao diện & Chống theo dõi (20 bản vá):** Gửi ảnh gốc tới 20 MB, video passthrough tới 25 MB, **tự chuyển âm thanh xHE-AAC → AAC-LC sửa video không gửi được**, sửa video trong bong bóng chat (`TextureView`), sửa lỗi nút chọn Google Photos (`SecureContextHelper IntentScope`) + đổi gói Photos, mở link trình duyệt ngoài, chặn vuốt bật tin tự hủy, viết Ghi chú 60–500 ký tự, giữ Story khi hết giờ, **phát âm báo tin nhắn trong khung chat đang mở**, chủ đề **AMOLED đen tuyền 0% CPU spin**, **Liquid Glass** thanh tab dưới bo tròn bán trong suốt, mở khóa Chat Heads + chia đôi màn hình, giữ sáng màn hình, đổi tên app, giả mạo `versionCode` và chặn toàn diện Analytics2/XAnalytics/Ad Dwell/MQTT telemetry/PhoneID sync.
+
 ### Tự biên dịch từ mã nguồn
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test
 ```
 
 Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
@@ -98,7 +108,7 @@ Dự án được phát hành theo giấy phép [GNU General Public License v3.0
 
 ## English
 
-**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **5 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, and **Netflix**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
+**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **6 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, and **Messenger**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
 
 ### Installation (Morphe Manager)
 
@@ -115,6 +125,7 @@ https://github.com/K4Z3X0R/kazexor-patches
 | **Google Maps** | `Zaxor Maps` | `com.google.android.apps.maps` | `26.47.00.1022347503` (`1068892333`) | `arm64-v8a` split `.xapk` / `.apkm` |
 | **SoundCloud** | `SoundCloud X0R` | `com.soundcloud.android` | `2026.12.03-release`, `2026.11.20`, `2026.11.02` | Universal `.apkm` |
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.94.0`, `9.93.0`, `9.92.0` | Universal `.apkm` |
+| **Messenger** | `Messenger X0R` | `com.facebook.orca` | `589.0.0.118.98` (`347826165`), `588.1.0.66.98` | `arm64-v8a` `.apk` (`nodpi`) |
 
 ### Locket Widget (88 Patches)
 
@@ -124,12 +135,12 @@ See [`docs/LOCKET_ENGINEERING_REPORT.md`](docs/LOCKET_ENGINEERING_REPORT.md) for
 - **Camera Studio Pro, GPU Video & Media:** 15 live GPU camera filters + **Media3 GPU video color grading (`uRgbMatrix`), Retro Date Stamp (`OverlayEffect`) & No-Crop video fit** (with `TextureView` in-window playback), **hardware EV (`-2.0..+2.0`), animated golden Tap-to-Focus reticle & Dual-Lens front/back filter presets**, **Black Pro-Mist 1/8–1/2 bloom, Leica red-dot / 35mm Kodak film frames & Photobooth Collage Studio (`2×2 / 1×2 / 4-Strip / Polaroid Duo` 1440px)**, restored live & **custom Weather / Location overlay spoofer (8 world presets)**, 1440px+ 92% photos, `FHD_4_3` fast capture, auto-save sent moments, **deduplicated VIP Friends incoming auto-archiver (`DCIM/Locket/VIP`)**, always-on torch, selfie screen flash, live mic toggle, Vietnamese & custom caption presets, and **bulk save moments**.
 - **Privacy & Security:** Persistent **Anti-unsend**, **biometric/PIN App & Chat lock**, notification & recents privacy shields, per-friend feed & notification mute, full chat exporter, Ghost Mode, reCAPTCHA bypass, Firebase `X-Android-Cert` spoofing, ad removal, and telemetry disabling.
 
-### Zalo (82 Patches)
+### Zalo (89 Patches)
 
 See [`docs/zalo/`](docs/zalo/) for full research and test matrices:
-- **Privacy & Anti-Recall:** Keep recalled messages & photos (`Đã thu hồi` / `Recalled`), Read-only chats, hide Story views (`1343`/`1356`), hide typing, hide read & delivery receipts (with in-chat and notification mark-as-read actions), private online status, conversation protection bypass, **Message Shield**, **local Notification History**, confirm before sticker send, and full telemetry/`AD_ID` removal.
-- **Ad-Free & Customization:** Remove Feed, Messages, Zalo Video, sponsored, and offline ads; hide zStyle/zBusiness, OA accounts, Media/Business boxes, Feed Video section, friend & sticker suggestions; mute `@All`; filter promo notifications; customize navigation tabs, Liquid glass nav bar & menus, 5-color animated avatar comet border, true-black AMOLED theme, custom accent, icon, font, and sounds.
-- **Media, Backup, Messaging & Calls:** Download all media (with JPEG XL → JPEG conversion), send original-quality photos, 1080p 8 Mbps 60 fps outgoing video, keep expired media, **complete Google Drive backup via microG** (photo backup unlock, no age limit, 1h–24h interval), 1-1 & group audio/video call recording, `Aa` rich text formatting, exact timestamps, keep screen awake in chat, Chat heads (with Mini Chat camera fix), hardened **JSON Settings Backup**, `ZVault`, clone package (`Zalo X0R`), `libnative_utils.so` fix, and Bug log ([`feedback-worker/`](feedback-worker/DEPLOY.md)).
+- **Privacy & Anti-Recall:** Keep recalled messages & photos (`Đã thu hồi` / `Recalled`), Read-only chats, hide Story views (`1343`/`1356`), hide typing, hide read & delivery receipts (with in-chat and notification mark-as-read actions), private online status, conversation protection bypass, **Message Shield**, **local Notification History**, confirm before sticker send, disable built-in DoH, and full telemetry/`AD_ID` removal.
+- **Ad-Free & Customization:** Remove Feed, Messages, Zalo Video, sponsored, and offline ads; hide zStyle/zBusiness, OA accounts, Media/Business boxes, Feed Video section, friend & sticker suggestions; mute `@All`; filter promo notifications; customize navigation tabs, Liquid glass nav bar & menus, 5-color animated avatar comet border, true-black AMOLED theme, **custom chat text colors & app font scale**, profile music restore, unlock chat labels & group nicknames, custom accent, icon, font, and sounds.
+- **Media, Backup, Messaging & Calls:** Download all media (with JPEG XL → JPEG conversion), send original-quality photos, 1080p 8 Mbps 60 fps outgoing video, **HD voice messages**, keep expired media, **complete Google Drive backup via microG** (photo backup unlock, no age limit, 1h–24h interval), 1-1 & group audio/video call recording, `Aa` rich text formatting, exact timestamps, keep screen awake in chat, Chat heads (with Mini Chat camera fix), hardened **JSON Settings Backup**, `ZVault`, clone package (`Zalo X0R`), `libnative_utils.so` fix, and Bug log ([`feedback-worker/`](feedback-worker/DEPLOY.md)).
 
 ### Google Maps (64 Patches)
 
@@ -152,10 +163,18 @@ See [`docs/soundcloud/TEST_MATRIX.md`](docs/soundcloud/TEST_MATRIX.md):
 - **Ad-Free & Interface:** Skip video ads, hide pause ads, hide Games rows, **declutter Home feed rows (Billboard / Coming Soon / Top 10 / Clips)**, **Unlock catalog languages & 1-tap Profile Languages shortcut**, remove/customize bottom nav tabs, AMOLED dark theme, unlock **Hidden categories & Surprise Me**, split-screen multi-window support, and custom app name.
 - **Enhanced Playback:** Auto-skip intros & recaps, skip *"Are you still watching?"*, disable autoplay, disable pause timeout, **background playback**, **Picture-in-Picture** always on, keep screen brightness, respect rotation lock, custom double-tap seek step, custom hold-to-speedup rate, **MX-Player-style vertical brightness & volume swipe gestures**, **unlock AV1 / HDR10 / Dolby Vision / AV1 HDR10+**, **multi-channel offline surround & download tweaks**, and keep screen awake with Sleep Timer.
 
+### Messenger (48 Patches)
+
+See [`docs/messenger/PATCH_CATALOG.md`](docs/messenger/PATCH_CATALOG.md) and [`docs/messenger/TEST_RESULTS.md`](docs/messenger/TEST_RESULTS.md) for verified Android 15 & genuine non-root Android 12 test evidence:
+- **Bilingual Control Hub (`Messenger X0R`) & Coexistence:** Embedded Messenger Settings banner, compact `X0R` quick pill, dynamic launcher shortcut, cold/warm `zaxor-messenger://settings` deep link (with `M4aAppComponentFactory` cold-start splash bypass), lock-free settings cache (**zero CPU spin**), **Master Pause**, **CrashGuard Safe Mode**, allowlisted JSON v1 backup/restore, **side-by-side install alongside Facebook/Instagram**, and re-signed trust recovery (FBNS & Threads/Instagram hand-offs).
+- **Privacy & Ghost Mode (9 Patches):** Hide read receipts (standard + E2EE MSYS), **monitor-safe hide delivery receipts (`/t_dr_batch`)**, hide typing indicator (standard + E2EE), **4-channel Appear Offline while keeping others' active dots**, anonymous story viewing, keep unsent messages + **local Message Log (including muted chats)**, allow screenshots & screen recording (Android 14/15) with automatic mutual-exclusion conflict guard against **Secure chat (`FLAG_SECURE`)**.
+- **Ads, Meta AI & Declutter (16 Patches):** `589+` inbox ad filtering (`AdContextData`), comprehensive Meta AI removal (dynamic MobileConfig prefix + `MobileConfigUnsafeContext.(J)Z` override + FAB/AI & MUSE tabs/toolbar/menu), hide AI unread summaries & AI stickers, block QuickPromotions/business ad banners/growth prompts, and modular decluttering of Stories tray, inbox subtabs, PYMK, Facebook buttons, People tab, Notifications tab, Moments/Reels badge, avatar stickers, and chat menu clutter.
+- **Media, Conversations, Appearance & Tracking (20 Patches):** Original photo quality (20 MB), video passthrough (25 MB), **xHE-AAC → AAC-LC audio transcoding fix**, chat-head `TextureView` video fix, `SecureContextHelper IntentScope` external Photos picker fix & custom package redirect, external link routing, disable disappearing-messages swipe-up, longer Notes (60–500 chars), hold stories at end, **play sound in open chat**, **zero-CPU-spin AMOLED dark theme**, **Liquid Glass** translucent floating tab bar, Chat Heads + split-screen unlock, keep screen awake, custom app name, version code spoofing, and Analytics2/XAnalytics/Ad Dwell/MQTT telemetry/PhoneID sync blockers.
+
 ### Building Locally
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test
 ```
 
 The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.
