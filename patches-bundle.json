@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T11:45:03",
-  "description": "## [1.14.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.13.0...v1.14.0) (2026-12-06)\n\n### ✨ New Features\n\n* **messenger:** add 48 non-root Messenger X0R patches, bilingual control hub, AMOLED & Liquid Glass UI, privacy & telemetry hardening ([b201b54](https://github.com/k4z3x0r/kazexor-patches/commit/b201b54a44f01f29b6f8a7ca88e0ff08a37dee64))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.14.0/patches-1.14.0.mpp",
+  "created_at": "2026-12-06T12:14:16",
+  "description": "## [1.15.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.14.0...v1.15.0) (2026-12-06)\n\n### ✨ New Features\n\n* **netflix:** add 6 Wave 3 patches (37 total) — Auto-select profile, Custom subtitles, 3.0x persistent speed, Hide advisory, Post-Play & UMA blocker ([a94ea33](https://github.com/k4z3x0r/kazexor-patches/commit/a94ea33b495e071cb882424df22d67f8dc549f59))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.15.0/patches-1.15.0.mpp",
   "signature_download_url": "",
-  "version": "1.14.0"
+  "version": "1.15.0"
 }
