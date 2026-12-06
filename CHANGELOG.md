@@ -1,3 +1,9 @@
+## [1.17.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.16.0...v1.17.0) (2026-12-06)
+
+### ✨ New Features
+
+* **locket:** add 15 Wave 8+9 patches (103 total) — 3D LUT, EXIF/Signature, Drafts, Doodle/Blur, Calendar/Favorites, VIP Widget, Gestures & Morphe community suite ([4dffbd4](https://github.com/k4z3x0r/kazexor-patches/commit/4dffbd4a3a14d0fa0e8e0791b0f0d1f3a3764e0d))
+
 ## [1.16.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.15.0...v1.16.0) (2026-12-06)
 
 ### ✨ New Features
