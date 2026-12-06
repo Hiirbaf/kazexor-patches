@@ -6,12 +6,17 @@ package app.zaxor.patches.locket.shared
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -39,6 +44,24 @@ private val defaultEncoderFactoryAnchorFingerprint = Fingerprint(
     strings = listOf("No MIME type is supported by both encoder and muxer."),
 )
 
+private val defaultShaderProgramDrawFingerprint = Fingerprint(
+    parameters = listOf("I", "J"),
+    returnType = "V",
+    strings = listOf("uRgbMatrix", "aFramePosition"),
+)
+
+private val overlayShaderProgramFingerprint = Fingerprint(
+    strings = listOf("uOverlayTexSampler%d", "uOverlayAlphaScale%d"),
+)
+
+private val bitmapOverlayTexFingerprint = Fingerprint(
+    parameters = listOf("J"),
+    returnType = "I",
+    filters = listOf(
+        methodCall(definingClass = "Landroid/graphics/Bitmap;", name = "getGenerationId"),
+    ),
+)
+
 /**
  * Idempotent DEX hook installer shared by `HighQualityMediaPatch` and `VideoPassthroughPatch`:
  *
@@ -59,6 +82,268 @@ internal fun installVideoTransformerAndEncoderHooks() {
     hookVideoTransformerCropVideo(cropMethod)
     hookMedia3DefaultEncoderFactory()
 }
+
+/**
+ * Idempotent Wave 7 Media3 GPU video-effects hook installer:
+ * 1. Ensures `VideoTransformer.cropVideo` has passthrough/staging hooks installed.
+ * 2. Wraps `Presentation.createForWidthAndHeight(w, h, layout)` layout arg via
+ *    `LocketVideoHelper.resolveVideoLayout(I)I` (enabling No-Crop Video Fit).
+ * 3. Wraps `Effects.<init>(List audio, List video)` videoEffects list via
+ *    `LocketVideoHelper.enhanceVideoEffects(List)List` (attaching GPU Retro Date Stamp OverlayEffect).
+ * 4. Hooks Media3 `DefaultShaderProgram.drawFrame` right before `GlProgram.setFloatsUniform("uRgbMatrix", [F)`
+ *    to apply our 15 film GPU color filters via `LocketVideoHelper.resolveVideoRgbMatrix([F)[F`.
+ * 5. Dynamically resolves Media3's obfuscated `OverlayEffect` & `BitmapOverlay` classes (zero
+ *    hardcoded R8 names) and registers them in `MainApplication.onCreate`.
+ */
+internal fun installVideoEffectsAndOverlayHooks() {
+    installVideoTransformerAndEncoderHooks()
+
+    val cropMethod = cropVideoFingerprint.method
+    if (!cropMethod.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolveVideoLayout")) {
+        hookCropVideoLayoutAndOverlayEffects(cropMethod)
+    }
+    hookMedia3DefaultShaderProgramRgbMatrix()
+    registerDynamicMedia3OverlayClasses()
+    ensurePlayerViewTextureModeHooked()
+}
+
+/**
+ * Idempotently hooks Media3 `PlayerView.<init>(Context, AttributeSet, int)` right before its
+ * `surface_type == SURFACE_TYPE_TEXTURE_VIEW (2)` branch so recorded video review and feed playback
+ * render via in-window `TextureView` (`z=0`) whenever live camera or video GPU filters are active,
+ * preventing `SurfaceView` (`z=-2`) occlusion behind CameraX `TextureView` or AMOLED backdrops.
+ */
+internal fun ensurePlayerViewTextureModeHooked() {
+    val playerViewClass = mutableClassDefBy("Landroidx/media3/ui/PlayerView;")
+    val ctor = playerViewClass.methods.firstOrNull { m ->
+        m.name == "<init>" && m.parameterTypes.size == 3 && m.returnType == "V"
+    } ?: throw PatchException("Could not locate PlayerView.<init>(Context, AttributeSet, int).")
+
+    if (ctor.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolvePlayerSurfaceType")) {
+        return
+    }
+
+    val insns = ctor.instructions
+    val surfaceNewIdx = insns.indexOfFirst { insn ->
+        insn.opcode == Opcode.NEW_INSTANCE &&
+            ((insn as? ReferenceInstruction)?.reference as? TypeReference)?.type == "Landroid/view/SurfaceView;"
+    }
+    if (surfaceNewIdx < 2) {
+        throw PatchException("Could not locate SurfaceView creation in PlayerView.<init>.")
+    }
+
+    var insertIdx = -1
+    var surfaceTypeRawReg = -1
+    val lower = (surfaceNewIdx - 14).coerceAtLeast(1)
+    for (i in (surfaceNewIdx - 1) downTo lower) {
+        val prev = insns[i - 1]
+        val curr = insns[i]
+        if (prev.opcode == Opcode.CONST_4 &&
+            prev is NarrowLiteralInstruction &&
+            prev is OneRegisterInstruction &&
+            prev.narrowLiteral == 2 &&
+            curr.opcode == Opcode.IF_EQ &&
+            curr is TwoRegisterInstruction
+        ) {
+            val constReg = prev.registerA
+            val candidate = if (curr.registerA == constReg) {
+                curr.registerB
+            } else if (curr.registerB == constReg) {
+                curr.registerA
+            } else {
+                -1
+            }
+            if (candidate in 0..15) {
+                insertIdx = i - 1
+                surfaceTypeRawReg = candidate
+                break
+            }
+        }
+    }
+    if (insertIdx < 0 || surfaceTypeRawReg < 0) {
+        throw PatchException("Could not locate surface_type == 2 branch in PlayerView.<init>.")
+    }
+
+    val surfRegName = ctor.smaliRegisterName(surfaceTypeRawReg)
+    ctor.addInstructions(
+        insertIdx,
+        """
+            invoke-static {$surfRegName}, $LOCKET_VIDEO_HELPER_CLASS->resolvePlayerSurfaceType(I)I
+            move-result $surfRegName
+        """.trimIndent(),
+    )
+
+    val setPlayerMethod = playerViewClass.methods.firstOrNull { m ->
+        m.name == "setPlayer" && m.parameterTypes.size == 1 && m.returnType == "V"
+    }
+    if (setPlayerMethod != null && !setPlayerMethod.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "onPlayerViewSetPlayer")) {
+        val spInsns = setPlayerMethod.instructions
+        for (i in spInsns.indices.reversed()) {
+            if (spInsns[i].opcode == Opcode.RETURN_VOID) {
+                setPlayerMethod.addInstructions(
+                    i,
+                    "invoke-static {p0, p1}, $LOCKET_VIDEO_HELPER_CLASS->onPlayerViewSetPlayer(Landroid/view/View;Ljava/lang/Object;)V",
+                )
+            }
+        }
+    }
+}
+
+private fun hookCropVideoLayoutAndOverlayEffects(cropMethod: MutableMethod) {
+    val insns = cropMethod.instructions
+    // Find Presentation.createForWidthAndHeight(int, int, int) -> Presentation static call.
+    var presIdx = -1
+    var layoutRawReg = -1
+    for (i in insns.indices) {
+        val insn = insns[i]
+        if (insn.opcode == Opcode.INVOKE_STATIC && insn is FiveRegisterInstruction && insn is ReferenceInstruction) {
+            val ref = insn.reference as? MethodReference ?: continue
+            if (ref.parameterTypes.size == 3 &&
+                ref.parameterTypes.all { it.toString() == "I" } &&
+                ref.returnType.startsWith("L")
+            ) {
+                presIdx = i
+                layoutRawReg = insn.registerE
+                break
+            }
+        }
+    }
+    if (presIdx < 0 || layoutRawReg < 0 || layoutRawReg > 15) {
+        throw PatchException(
+            "Could not locate Media3 Presentation(III) call in VideoTransformer.cropVideo (idx=$presIdx, reg=$layoutRawReg).",
+        )
+    }
+
+    // Find Effects.<init>(List audioProcessors, List videoEffects)V call.
+    var effectsCtorIdx = -1
+    var videoEffectsRawReg = -1
+    for (i in (presIdx + 1) until insns.size) {
+        val insn = insns[i]
+        if (insn.opcode == Opcode.INVOKE_DIRECT && insn is FiveRegisterInstruction && insn is ReferenceInstruction) {
+            val ref = insn.reference as? MethodReference ?: continue
+            if (ref.name == "<init>" &&
+                ref.returnType == "V" &&
+                ref.parameterTypes.size == 2 &&
+                ref.parameterTypes[0].toString() == "Ljava/util/List;" &&
+                ref.parameterTypes[1].toString() == "Ljava/util/List;"
+            ) {
+                effectsCtorIdx = i
+                videoEffectsRawReg = insn.registerE
+                break
+            }
+        }
+    }
+    if (effectsCtorIdx < 0 || videoEffectsRawReg < 0 || videoEffectsRawReg > 15) {
+        throw PatchException(
+            "Could not locate Media3 Effects.<init>(List, List) in VideoTransformer.cropVideo (idx=$effectsCtorIdx, reg=$videoEffectsRawReg).",
+        )
+    }
+
+    val layoutName = cropMethod.smaliRegisterName(layoutRawReg)
+    val videoListName = cropMethod.smaliRegisterName(videoEffectsRawReg)
+
+    // Insert in descending index order so presIdx stays exact!
+    cropMethod.addInstructions(
+        effectsCtorIdx,
+        """
+            invoke-static {$videoListName}, $LOCKET_VIDEO_HELPER_CLASS->enhanceVideoEffects(Ljava/util/List;)Ljava/util/List;
+            move-result-object $videoListName
+        """.trimIndent(),
+    )
+    cropMethod.addInstructions(
+        presIdx,
+        """
+            invoke-static {$layoutName}, $LOCKET_VIDEO_HELPER_CLASS->resolveVideoLayout(I)I
+            move-result $layoutName
+        """.trimIndent(),
+    )
+}
+
+private fun hookMedia3DefaultShaderProgramRgbMatrix() {
+    val drawMethod = defaultShaderProgramDrawFingerprint.method
+    if (drawMethod.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolveVideoRgbMatrix")) {
+        return
+    }
+    val insns = drawMethod.instructions
+    val rgbStrIdx = insns.indexOfFirst { insn ->
+        insn.opcode == Opcode.CONST_STRING &&
+            ((insn as? ReferenceInstruction)?.reference as? StringReference)?.string == "uRgbMatrix"
+    }
+    if (rgbStrIdx < 0) {
+        throw PatchException("Could not locate 'uRgbMatrix' const-string in ${drawMethod.definingClass}->${drawMethod.name}.")
+    }
+    var uniformCallIdx = -1
+    var matrixRawReg = -1
+    val upper = (rgbStrIdx + 6).coerceAtMost(insns.lastIndex)
+    for (i in (rgbStrIdx + 1)..upper) {
+        val insn = insns[i]
+        if (insn.opcode == Opcode.INVOKE_VIRTUAL && insn is FiveRegisterInstruction && insn is ReferenceInstruction) {
+            val ref = insn.reference as? MethodReference ?: continue
+            if (ref.parameterTypes.size == 2 &&
+                ref.parameterTypes[0].toString() == STRING_TYPE &&
+                ref.parameterTypes[1].toString() == "[F"
+            ) {
+                uniformCallIdx = i
+                matrixRawReg = insn.registerE
+                break
+            }
+        }
+    }
+    if (uniformCallIdx < 0 || matrixRawReg < 0 || matrixRawReg > 15) {
+        throw PatchException(
+            "Could not locate GlProgram.setFloatsUniform(\"uRgbMatrix\", [F) in ${drawMethod.definingClass}->${drawMethod.name}.",
+        )
+    }
+    val matRegName = drawMethod.smaliRegisterName(matrixRawReg)
+    drawMethod.addInstructions(
+        uniformCallIdx,
+        """
+            invoke-static {$matRegName}, $LOCKET_VIDEO_HELPER_CLASS->resolveVideoRgbMatrix([F)[F
+            move-result-object $matRegName
+        """.trimIndent(),
+    )
+}
+
+private fun registerDynamicMedia3OverlayClasses() {
+    val appOnCreate = mainApplicationOnCreateFingerprint.method
+    if (appOnCreate.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "registerMedia3OverlaySpec")) {
+        return
+    }
+    val overlayShaderProgramType = overlayShaderProgramFingerprint.classDef.type
+    val overlayEffectFingerprint = Fingerprint(
+        parameters = listOf("Landroid/content/Context;", "Z"),
+        filters = listOf(
+            methodCall(definingClass = overlayShaderProgramType, name = "<init>"),
+        ),
+    )
+    val overlayEffectType = overlayEffectFingerprint.classDef.type
+
+    val bitmapOverlayClass = bitmapOverlayTexFingerprint.classDef
+    val bitmapOverlayType = bitmapOverlayClass.type
+    val factoryMethod = bitmapOverlayClass.methods.singleOrNull { m ->
+        AccessFlags.STATIC.isSet(m.accessFlags) &&
+            m.parameterTypes.size == 1 &&
+            m.parameterTypes[0].toString() == "Landroid/graphics/Bitmap;" &&
+            m.returnType == bitmapOverlayType
+    } ?: throw PatchException(
+        "Could not resolve BitmapOverlay static factory(Bitmap) on $bitmapOverlayType.",
+    )
+
+    val overlayJavaName = descriptorToJavaName(overlayEffectType)
+    val bitmapOverlayJavaName = descriptorToJavaName(bitmapOverlayType)
+    val packedSpec = "$overlayJavaName|$bitmapOverlayJavaName|${factoryMethod.name}"
+
+    appOnCreate.addInstructions(
+        appOnCreate.indexAfterSuperCall("onCreate"),
+        """
+            const-string v0, "$packedSpec"
+            invoke-static {v0}, $LOCKET_VIDEO_HELPER_CLASS->registerMedia3OverlaySpec(Ljava/lang/String;)V
+        """.trimIndent(),
+    )
+}
+
+private fun descriptorToJavaName(descriptor: String): String =
+    descriptor.removePrefix("L").removeSuffix(";").replace('/', '.')
 
 private fun hookVideoTransformerCropVideo(cropMethod: MutableMethod) {
     val insns = cropMethod.instructions
@@ -309,4 +594,10 @@ private fun MutableMethod.writesInstanceField(ownerType: String, fieldName: Stri
 private fun MutableMethod.containsCallTo(targetClass: String): Boolean =
     instructions.any { insn ->
         ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.definingClass == targetClass
+    }
+
+private fun MutableMethod.containsCallToMethod(targetClass: String, methodName: String): Boolean =
+    instructions.any { insn ->
+        val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+        ref != null && ref.definingClass == targetClass && ref.name == methodName
     }

@@ -61,6 +61,12 @@ internal const val LOCKET_NOTIFICATION_PRIVACY_CLASS =
     "Lapp/zaxor/extension/locket/LocketNotificationPrivacy;"
 internal const val LOCKET_CLEAN_WIDGET_CLASS =
     "Lapp/zaxor/extension/locket/LocketCleanWidget;"
+internal const val LOCKET_BACKDROP_THEME_CLASS =
+    "Lapp/zaxor/extension/locket/LocketBackdropTheme;"
+internal const val LOCKET_APP_ICON_MANAGER_CLASS =
+    "Lapp/zaxor/extension/locket/LocketAppIconManager;"
+internal const val LOCKET_CAMERA_PRO_CONTROLLER_CLASS =
+    "Lapp/zaxor/extension/locket/LocketCameraProController;"
 internal const val VOLUME_BUTTON_MODULE_CLASS =
     "Lcom/locket/Locket/Volume/VolumeButtonModule;"
 internal const val PREVIEW_VIEW_MANAGER_CLASS =
@@ -151,6 +157,14 @@ internal object PatchFeatureId {
     const val HIGH_REFRESH_RATE = "high_refresh_rate"
     const val RECENTS_PRIVACY_SHIELD = "recents_privacy_shield"
     const val CLEAN_MINIMAL_WIDGET = "clean_minimal_widget"
+    const val VIDEO_FILTERS_AND_STAMP = "video_filters_and_stamp"
+    const val APP_ICON_STUDIO = "app_icon_studio"
+    const val AMOLED_BACKDROP_THEME = "amoled_backdrop_theme"
+    const val WEATHER_LOCATION_SPOOFER = "weather_location_spoofer"
+    const val CAMERA_EXPOSURE_FOCUS = "camera_exposure_focus"
+    const val PRO_CAMERA_STUDIO = "pro_camera_studio"
+    const val AUTO_SAVE_VIP_MOMENTS = "auto_save_vip_moments"
+    const val LOCKET_WRAPPED_STATS = "locket_wrapped_stats"
 }
 
 /** Option IDs matching `LocketPatchOption.id` in the Java extension (verified 1:1 by `ExtensionSyncTest`). */
@@ -215,6 +229,22 @@ internal object PatchOptionId {
     const val WIDGET_HIDE_SENDER_AVATAR = "widget_hide_sender_avatar"
     const val WIDGET_HIDE_BADGES = "widget_hide_badges"
     const val WIDGET_HIDE_FRAME = "widget_hide_frame"
+    const val VIDEO_FILTER_SYNC = "video_filter_sync"
+    const val VIDEO_DATE_STAMP_SYNC = "video_date_stamp_sync"
+    const val VIDEO_NO_CROP_FIT = "video_no_crop_fit"
+    const val BACKDROP_THEME_PRESET = "backdrop_theme_preset"
+    const val SPOOF_WEATHER_ENABLED = "spoof_weather_enabled"
+    const val SPOOF_WEATHER_TEMP_C = "spoof_weather_temp_c"
+    const val SPOOF_WEATHER_CONDITION = "spoof_weather_condition"
+    const val SPOOF_WEATHER_DAYLIGHT = "spoof_weather_daylight"
+    const val SPOOF_LOCATION_ENABLED = "spoof_location_enabled"
+    const val CAMERA_EXPOSURE_EV_TENTHS = "camera_exposure_ev_tenths"
+    const val EXPOSURE_QUICK_TOGGLE = "exposure_quick_toggle"
+    const val FOCUS_RING_HUD = "focus_ring_hud"
+    const val FRONT_CAMERA_FILTER_PRESET = "front_camera_filter_preset"
+    const val PRO_MIST_BLOOM = "pro_mist_bloom"
+    const val ARCHIVAL_CAMERA_FRAME = "archival_camera_frame"
+    const val VIP_AUTO_SAVE_SUBFOLDER = "vip_auto_save_subfolder"
 }
 
 internal val mainApplicationOnCreateFingerprint = Fingerprint(

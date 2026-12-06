@@ -493,7 +493,9 @@ final class LocketOptionPickerDialog extends Dialog {
         EditText input = buildStyledInput(
                 Integer.toString(LocketPatchesSettings.getOptionInt(option)),
                 option.minValue + "–" + option.maxValue,
-                InputType.TYPE_CLASS_NUMBER
+                option.minValue < 0
+                        ? (InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED)
+                        : InputType.TYPE_CLASS_NUMBER
         );
         LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);

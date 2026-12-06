@@ -79,6 +79,48 @@ public final class LocketOverlayFallback {
     private LocketOverlayFallback() {
     }
 
+    public static void clearWeatherCache() {
+        WEATHER_CACHE.clear();
+    }
+
+    private static boolean isWeatherSpoofActive() {
+        return LocketPatchesSettings.isApplied(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.SPOOF_WEATHER_ENABLED);
+    }
+
+    private static boolean isLocationSpoofActive() {
+        return LocketPatchesSettings.isApplied(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.SPOOF_LOCATION_ENABLED);
+    }
+
+    static WeatherSnapshot buildSpoofedWeatherSnapshot(int tempC, String conditionCode, boolean daylight) {
+        String safeCode = (conditionCode == null || conditionCode.trim().isEmpty()) ? "Clear" : conditionCode.trim();
+        double clampedTemp = Math.max(-30, Math.min(50, tempC));
+        double cloud = "Clear".equals(safeCode) ? 0.05d : ("PartlyCloudy".equals(safeCode) ? 0.40d : 0.88d);
+        double precip = safeCode.contains("Rain") || safeCode.contains("Storm") || safeCode.contains("Snow") ? 2.5d : 0.0d;
+        return new WeatherSnapshot(
+                "ZaxorSpoof",
+                formatIsoUtcNow(),
+                safeCode,
+                daylight,
+                clampedTemp,
+                clampedTemp,
+                computeDewPointC(clampedTemp, 55.0d),
+                cloud,
+                0.55d,
+                precip,
+                1013.25d,
+                "steady",
+                daylight ? 4.0d : 0.0d,
+                10000.0d,
+                180.0d,
+                12.0d,
+                8.0d
+        );
+    }
+
     /**
      * Hooked at instruction 0 of {@code ReactNativeFirebaseFunctionsModule.httpsCallable} and
      * {@code httpsCallableFromUrl}. Returns {@code true} when this fallback handles and resolves
@@ -88,9 +130,11 @@ public final class LocketOverlayFallback {
         if (!isTargetCallable(nameOrUrl) || wrapperObj == null || promiseObj == null) {
             return false;
         }
-        if (LocketPatchesSettings.isPaused()
-                || !LocketPatchesSettings.isApplied(LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS)
-                || !LocketPatchesSettings.isEnabled(LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS)) {
+        boolean fallbackOn = LocketPatchesSettings.isApplied(LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS);
+        boolean spooferOn = LocketPatchesSettings.isApplied(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.WEATHER_LOCATION_SPOOFER);
+        if (LocketPatchesSettings.isPaused() || (!fallbackOn && !spooferOn)) {
             return false;
         }
         if (!ensureReflection()) {
@@ -157,19 +201,26 @@ public final class LocketOverlayFallback {
 
     private static void handleWeatherRequest(double lat, double lon, Object promiseObj) {
         try {
-            String cacheKey = Math.round(lat * 100.0d) + "," + Math.round(lon * 100.0d);
-            long now = System.currentTimeMillis();
-            CachedWeather cached = WEATHER_CACHE.get(cacheKey);
             WeatherSnapshot snapshot;
-            if (cached != null && (now - cached.fetchedAtMs) < WEATHER_CACHE_TTL_MS) {
-                snapshot = cached.snapshot;
+            if (isWeatherSpoofActive()) {
+                int spoofTemp = LocketPatchesSettings.getOptionInt(LocketPatchOption.SPOOF_WEATHER_TEMP_C);
+                String spoofCond = LocketPatchesSettings.getOptionString(LocketPatchOption.SPOOF_WEATHER_CONDITION);
+                boolean spoofDay = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.SPOOF_WEATHER_DAYLIGHT);
+                snapshot = buildSpoofedWeatherSnapshot(spoofTemp, spoofCond, spoofDay);
             } else {
-                snapshot = fetchWeatherWithFailover(lat, lon);
-                if (snapshot == null) {
-                    rejectPromise(promiseObj, "UNAVAILABLE", "All weather fallback providers failed");
-                    return;
+                String cacheKey = Math.round(lat * 100.0d) + "," + Math.round(lon * 100.0d);
+                long now = System.currentTimeMillis();
+                CachedWeather cached = WEATHER_CACHE.get(cacheKey);
+                if (cached != null && (now - cached.fetchedAtMs) < WEATHER_CACHE_TTL_MS) {
+                    snapshot = cached.snapshot;
+                } else {
+                    snapshot = fetchWeatherWithFailover(lat, lon);
+                    if (snapshot == null) {
+                        rejectPromise(promiseObj, "UNAVAILABLE", "All weather fallback providers failed");
+                        return;
+                    }
+                    WEATHER_CACHE.put(cacheKey, new CachedWeather(snapshot, now));
                 }
-                WEATHER_CACHE.put(cacheKey, new CachedWeather(snapshot, now));
             }
             Object rnResponse = buildWeatherResponse(snapshot);
             mResolve.invoke(promiseObj, rnResponse);
@@ -432,12 +483,29 @@ public final class LocketOverlayFallback {
             Object promiseObj
     ) {
         try {
-            List<PlaceRecord> places = trySearchPhoton(query, lat, lon);
-            if (places == null || places.isEmpty()) {
-                places = trySearchNominatim(query, language);
+            List<PlaceRecord> places = new ArrayList<>();
+            if (isLocationSpoofActive()) {
+                String spoofName = LocketPatchesSettings.getExtraString(LocketOverlaySpooferDialog.PREF_SPOOF_LOC_NAME, "").trim();
+                String spoofSub = LocketPatchesSettings.getExtraString(LocketOverlaySpooferDialog.PREF_SPOOF_LOC_SUBTITLE, "").trim();
+                if (!spoofName.isEmpty()) {
+                    double sLat = lat != null ? lat : 35.6762d;
+                    double sLon = lon != null ? lon : 139.6503d;
+                    PlaceRecord custom = new PlaceRecord(
+                            buildPlaceId(sLat, sLon, spoofName),
+                            sLat,
+                            sLon,
+                            spoofName,
+                            spoofSub.isEmpty() ? null : spoofSub
+                    );
+                    places.add(custom);
+                }
             }
-            if (places == null) {
-                places = new ArrayList<>();
+            List<PlaceRecord> realPlaces = trySearchPhoton(query, lat, lon);
+            if (realPlaces == null || realPlaces.isEmpty()) {
+                realPlaces = trySearchNominatim(query, language);
+            }
+            if (realPlaces != null) {
+                places.addAll(realPlaces);
             }
             if (PLACE_CACHE.size() > MAX_LOCATION_CACHE) {
                 PLACE_CACHE.clear();

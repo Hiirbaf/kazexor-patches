@@ -9,6 +9,8 @@ import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -346,6 +348,32 @@ public final class LocketPhotoProcessor {
         return out;
     }
 
+    /**
+     * Converts a 20-element row-major Android {@link ColorMatrix} (with [0..255] offsets) into a
+     * 16-element OpenGL column-major 4x4 {@code uRgbMatrix} (with [0..1] offsets) matching
+     * Media3's {@code gl_FragColor = uRgbMatrix * vec4(inputColor.rgb, 1.0)} shader contract.
+     */
+    public static float[] toOpenGlRgbMatrix4x4(float[] m) {
+        if (m == null || m.length != 20) {
+            return new float[]{
+                    1f, 0f, 0f, 0f,
+                    0f, 1f, 0f, 0f,
+                    0f, 0f, 1f, 0f,
+                    0f, 0f, 0f, 1f,
+            };
+        }
+        return new float[]{
+                // Col 0 (R input -> R, G, B, 0)
+                m[0], m[5], m[10], 0f,
+                // Col 1 (G input -> R, G, B, 0)
+                m[1], m[6], m[11], 0f,
+                // Col 2 (B input -> R, G, B, 0)
+                m[2], m[7], m[12], 0f,
+                // Col 3 (Constant translation normalized to [0..1], 1)
+                m[4] / 255f, m[9] / 255f, m[14] / 255f, 1f,
+        };
+    }
+
     /** Subtle translucent tint overlay used only on API 26-30 where GPU RenderEffect is unavailable. */
     public static int getPreviewFallbackTintColor(String presetId) {
         String id = normalizeFilterId(presetId);
@@ -467,11 +495,21 @@ public final class LocketPhotoProcessor {
                 && LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_CAMERA_FILTERS);
     }
 
-    /** Returns the currently active filter preset ID, or {@link #FILTER_NONE} when disabled/paused. */
+    /**
+     * Returns the currently active filter preset ID, honoring separate Front-Camera override when
+     * {@link LocketPatchFeature#CAMERA_EXPOSURE_FOCUS} is active and the selfie lens is open.
+     */
     public static String getActiveFilterPreset() {
         if (!LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
                 || !LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_CAMERA_FILTERS)) {
             return FILTER_NONE;
+        }
+        if (LocketCameraProController.isProCameraActive()
+                && LocketCameraProController.isFrontCameraActive()) {
+            String frontOverride = LocketPatchesSettings.getOptionString(LocketPatchOption.FRONT_CAMERA_FILTER_PRESET);
+            if (frontOverride != null && !"same".equalsIgnoreCase(frontOverride.trim())) {
+                return normalizeFilterId(frontOverride);
+            }
         }
         return normalizeFilterId(LocketPatchesSettings.getOptionString(LocketPatchOption.CAMERA_FILTER_PRESET));
     }
@@ -794,6 +832,14 @@ public final class LocketPhotoProcessor {
         return applyActiveEffects(src, sourceTag, true, true);
     }
 
+    /** Public bridge used by {@link LocketPhotoboothDialog} to optionally apply active filters & stamp. */
+    static Bitmap applyExternalEffectsIfEnabled(Bitmap src) {
+        if (src == null) {
+            return null;
+        }
+        return applyActiveEffects(src, "photobooth", true, true);
+    }
+
     private static Bitmap applyActiveEffects(
             Bitmap src,
             String sourceTag,
@@ -812,11 +858,25 @@ public final class LocketPhotoProcessor {
         boolean hasFilmEffect = FILM_EFFECT_VIGNETTE.equals(filmEffect)
                 || FILM_EFFECT_GRAIN.equals(filmEffect)
                 || FILM_EFFECT_ANALOG.equals(filmEffect);
+        boolean proStudioActive = LocketPatchesSettings.isApplied(LocketPatchFeature.PRO_CAMERA_STUDIO)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.PRO_CAMERA_STUDIO);
+        String proMistMode = proStudioActive
+                ? LocketPatchesSettings.getOptionString(LocketPatchOption.PRO_MIST_BLOOM)
+                : "off";
+        boolean hasProMist = "mist_1_8".equals(proMistMode)
+                || "mist_1_4".equals(proMistMode)
+                || "mist_1_2".equals(proMistMode);
+        String archivalFrame = proStudioActive && allowDateStamp && !"photobooth".equals(sourceTag)
+                ? LocketPatchesSettings.getOptionString(LocketPatchOption.ARCHIVAL_CAMERA_FRAME)
+                : "off";
+        boolean hasArchivalFrame = "leica_white".equals(archivalFrame)
+                || "leica_black".equals(archivalFrame)
+                || "film_35mm".equals(archivalFrame);
         boolean stampActive = allowDateStamp
                 && LocketPatchesSettings.isApplied(LocketPatchFeature.RETRO_DATE_STAMP)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.RETRO_DATE_STAMP);
 
-        if (filterMatrix == null && !hasFilmEffect && !stampActive) {
+        if (filterMatrix == null && !hasFilmEffect && !hasProMist && !hasArchivalFrame && !stampActive) {
             return src;
         }
         Bitmap readable = ensureSoftwareReadable(src);
@@ -835,6 +895,10 @@ public final class LocketPhotoProcessor {
             }
             canvas.drawBitmap(readable, 0f, 0f, paint);
 
+            if (hasProMist) {
+                applyProMistBloom(out, canvas, proMistMode);
+            }
+
             if (hasFilmEffect) {
                 applyAnalogFilmEffects(out, canvas, filmEffect);
             }
@@ -845,10 +909,19 @@ public final class LocketPhotoProcessor {
                 String stampColor = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_COLOR);
                 drawRetroDateStamp(canvas, w, h, stampStyle, stampPos, stampColor, System.currentTimeMillis());
             }
+
+            if (hasArchivalFrame) {
+                Bitmap framed = applyArchivalCameraFrame(out, archivalFrame);
+                if (framed != null && framed != out) {
+                    out.recycle();
+                    out = framed;
+                }
+            }
+
             LocketPatchesLogger.debug("PhotoProcessor",
                     "Processed " + sourceTag + " " + w + "x" + h
                             + " (filter=" + filterId + "@" + intensity + "%, film=" + filmEffect
-                            + ", stamp=" + stampActive + ")");
+                            + ", mist=" + proMistMode + ", frame=" + archivalFrame + ", stamp=" + stampActive + ")");
             return out;
         } catch (Throwable t) {
             if (out != null && !out.isRecycled()) {
@@ -861,6 +934,159 @@ public final class LocketPhotoProcessor {
                 readable.recycle();
             }
         }
+    }
+
+    /**
+     * Optical Tiffen Pro-Mist highlight halation / dreamy soft-glow bloom: extracts bright highlights
+     * on a fast 128px working buffer, blurs smoothly, and blends via {@link PorterDuff.Mode#SCREEN}.
+     */
+    private static void applyProMistBloom(Bitmap out, Canvas canvas, String mode) {
+        int w = out.getWidth();
+        int h = out.getHeight();
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        int alpha;
+        int threshold;
+        int blurRadius;
+        if ("mist_1_2".equals(mode)) {
+            alpha = 148;
+            threshold = 145;
+            blurRadius = 7;
+        } else if ("mist_1_4".equals(mode)) {
+            alpha = 104;
+            threshold = 162;
+            blurRadius = 6;
+        } else {
+            alpha = 68;
+            threshold = 178;
+            blurRadius = 5;
+        }
+        int tiny = 128;
+        Bitmap small = Bitmap.createScaledBitmap(out, tiny, tiny, true);
+        try {
+            int[] px = new int[tiny * tiny];
+            small.getPixels(px, 0, tiny, 0, 0, tiny, tiny);
+            for (int i = 0; i < px.length; i++) {
+                int c = px[i];
+                int r = (c >>> 16) & 0xFF;
+                int g = (c >>> 8) & 0xFF;
+                int b = c & 0xFF;
+                int luma = (r * 77 + g * 150 + b * 29) >>> 8;
+                if (luma <= threshold) {
+                    px[i] = 0xFF000000;
+                } else {
+                    float boost = (luma - threshold) / (float) Math.max(1, 255 - threshold);
+                    int nr = Math.min(255, Math.round(r * boost * 1.15f));
+                    int ng = Math.min(255, Math.round(g * boost * 1.10f));
+                    int nb = Math.min(255, Math.round(b * boost * 1.05f));
+                    px[i] = 0xFF000000 | (nr << 16) | (ng << 8) | nb;
+                }
+            }
+            int[] tmp = new int[px.length];
+            for (int pass = 0; pass < 2; pass++) {
+                boxBlurHorizontal(px, tmp, tiny, tiny, blurRadius);
+                boxBlurVertical(tmp, px, tiny, tiny, blurRadius);
+            }
+            Bitmap bloom = Bitmap.createBitmap(px, tiny, tiny, Bitmap.Config.ARGB_8888);
+            try {
+                Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                bp.setAlpha(alpha);
+                bp.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
+                canvas.drawBitmap(bloom, null, new Rect(0, 0, w, h), bp);
+            } finally {
+                if (!bloom.isRecycled()) bloom.recycle();
+            }
+        } finally {
+            if (!small.isRecycled()) small.recycle();
+        }
+    }
+
+    /**
+     * Wraps a square Moment bitmap inside an authentic Leica archival border (with red dot & focal
+     * metadata) or a 35mm Kodak Portra film strip with sprocket perforations.
+     */
+    private static Bitmap applyArchivalCameraFrame(Bitmap src, String frameMode) {
+        int w = src.getWidth();
+        int h = src.getHeight();
+        int size = Math.max(w, h);
+        if (size <= 0) {
+            return src;
+        }
+        Bitmap framed = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(framed);
+        Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+
+        if ("film_35mm".equals(frameMode)) {
+            c.drawColor(0xFF0C0C0E);
+            float sideRail = size * 0.105f;
+            float imgLeft = sideRail;
+            float imgRight = size - sideRail;
+            float imgTop = size * 0.058f;
+            float imgBottom = size - size * 0.032f;
+            RectF dst = new RectF(imgLeft, imgTop, imgRight, imgBottom);
+            c.drawBitmap(src, null, dst, imgPaint);
+
+            Paint holePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            holePaint.setColor(0xFFEAE6DF);
+            float holeW = sideRail * 0.44f;
+            float holeH = size * 0.052f;
+            float holeR = holeW * 0.22f;
+            int holes = 8;
+            float step = size / (float) holes;
+            for (int i = 0; i < holes; i++) {
+                float cy = step * (i + 0.5f);
+                c.drawRoundRect(new RectF(sideRail * 0.28f, cy - holeH * 0.5f, sideRail * 0.28f + holeW, cy + holeH * 0.5f), holeR, holeR, holePaint);
+                c.drawRoundRect(new RectF(size - sideRail * 0.28f - holeW, cy - holeH * 0.5f, size - sideRail * 0.28f, cy + holeH * 0.5f), holeR, holeR, holePaint);
+            }
+            // Top film edge marking stays clear of Locket's bottom caption pill.
+            Paint markPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            markPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+            markPaint.setColor(0xD9FFA62B);
+            markPaint.setTextSize(Math.max(11f, size * 0.017f));
+            markPaint.setTextAlign(Paint.Align.CENTER);
+            c.drawText("KODAK PORTRA 400   •   36A   •   " + formatRetroDate(System.currentTimeMillis(), STAMP_MINIMAL_WHITE, TimeZone.getDefault()),
+                    size * 0.5f, imgTop * 0.68f, markPaint);
+            return framed;
+        }
+
+        boolean dark = "leica_black".equals(frameMode);
+        c.drawColor(dark ? 0xFF0E0E11 : 0xFFFAF9F6);
+        float padSide = size * 0.052f;
+        float headerH = size * 0.125f;
+        float padBottom = size * 0.052f;
+        RectF dst = new RectF(padSide, headerH, size - padSide, size - padBottom);
+        c.drawBitmap(src, null, dst, imgPaint);
+
+        Paint hairline = new Paint(Paint.ANTI_ALIAS_FLAG);
+        hairline.setStyle(Paint.Style.STROKE);
+        hairline.setStrokeWidth(Math.max(1f, size * 0.0018f));
+        hairline.setColor(dark ? 0x26FFFFFF : 0x1E000000);
+        c.drawRect(dst, hairline);
+
+        // Top archival Leica gallery header bar — never overlaps Locket's bottom caption pill!
+        float headerCy = headerH * 0.54f;
+        Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dotPaint.setColor(0xFFE31D2B);
+        float dotR = size * 0.016f;
+        float dotCx = padSide + dotR * 1.4f;
+        c.drawCircle(dotCx, headerCy, dotR, dotPaint);
+
+        Paint brandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        brandPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        brandPaint.setColor(dark ? 0xF2FFFFFF : 0xF2141416);
+        brandPaint.setTextSize(Math.max(14f, size * 0.024f));
+        brandPaint.setLetterSpacing(0.08f);
+        c.drawText("LEICA  •  LOCKET", dotCx + dotR * 2.0f, headerCy + size * 0.008f, brandPaint);
+
+        Paint metaPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        metaPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL));
+        metaPaint.setColor(dark ? 0x99FFFFFF : 0x99333338);
+        metaPaint.setTextSize(Math.max(11f, size * 0.017f));
+        metaPaint.setTextAlign(Paint.Align.RIGHT);
+        String dateStr = formatRetroDate(System.currentTimeMillis(), STAMP_MINIMAL_WHITE, TimeZone.getDefault());
+        c.drawText("24mm  f/1.8  •  " + dateStr, size - padSide, headerCy + size * 0.006f, metaPaint);
+        return framed;
     }
 
     /** Renders optional 35mm luminance grain and/or optical darkroom vignette onto {@code out}. */
@@ -945,18 +1171,25 @@ public final class LocketPhotoProcessor {
         boolean crispWhiteColor = COLOR_WHITE.equals(colorPreset)
                 || (minimalTypography && (colorPreset == null || colorPreset.isEmpty()));
 
-        float textSize = Math.max(16f, minDim * (minimalTypography ? 0.036f : 0.043f));
-        float marginX = minDim * 0.048f;
-        float marginY = minDim * 0.046f;
-
         boolean left = POS_BOTTOM_LEFT.equals(position) || POS_TOP_LEFT.equals(position);
         boolean top = POS_TOP_LEFT.equals(position) || POS_TOP_RIGHT.equals(position);
+
+        // Keep bottom corners compact and tucked cleanly into the outer margin so Locket's
+        // centered floating caption pill ("Add a message") never overlaps the date digits.
+        float textSize = Math.max(
+                15f,
+                minDim * (top
+                        ? (minimalTypography ? 0.036f : 0.043f)
+                        : (minimalTypography ? 0.030f : 0.033f))
+        );
+        float marginX = minDim * (top ? 0.048f : 0.030f);
+        float marginY = minDim * (top ? 0.046f : 0.030f);
 
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
         paint.setTextSize(textSize);
         paint.setTextAlign(left ? Paint.Align.LEFT : Paint.Align.RIGHT);
-        paint.setLetterSpacing(minimalTypography ? 0.08f : 0.14f);
+        paint.setLetterSpacing(top ? (minimalTypography ? 0.08f : 0.14f) : (minimalTypography ? 0.04f : 0.07f));
 
         float x = left ? marginX : (width - marginX);
         float y = top ? (marginY + textSize) : (height - marginY);

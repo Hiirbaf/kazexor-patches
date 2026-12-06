@@ -3,14 +3,21 @@
 
 package app.zaxor.extension.locket;
 
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
+import android.os.SystemClock;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Runtime helper invoked by DEX hooks in {@code VideoTransformer.cropVideo} and Media3's
@@ -38,8 +45,20 @@ public final class LocketVideoHelper {
     private static final long MIN_BITRATE_BPS = 500_000L;
     private static final long MAX_BITRATE_BPS = 8_000_000L;
     private static final int COPY_BUFFER_BYTES = 64 * 1024;
+    private static final long VIDEO_EFFECT_SESSION_TTL_MS = 45_000L;
 
     private static final ThreadLocal<Integer> PENDING_BITRATE_BPS = new ThreadLocal<>();
+    private static final ThreadLocal<int[]> PENDING_TARGET_DIMS = new ThreadLocal<>();
+
+    // Shared across JS thread -> Media3 Effect:GlThread during active VideoTransformer.cropVideo transcodes.
+    private static volatile float[] activeVideoRgbMatrix;
+    private static volatile long activeVideoRgbMatrixUntilMs;
+    private static volatile boolean loggedActiveVideoRgbApply;
+
+    // Dynamically discovered Media3 OverlayEffect & BitmapOverlay class names (zero hardcoded R8 names).
+    private static volatile String media3OverlayEffectClassName;
+    private static volatile String media3BitmapOverlayClassName;
+    private static volatile String media3BitmapOverlayFactoryName;
 
     private static volatile Method createMapMethod;
     private static volatile Method putStringMethod;
@@ -47,6 +66,276 @@ public final class LocketVideoHelper {
     private static volatile Method resolveMethod;
 
     private LocketVideoHelper() {
+    }
+
+    /** Registers dynamically resolved Media3 OverlayEffect & BitmapOverlay symbols from MainApplication.onCreate. */
+    public static void registerMedia3OverlayClasses(
+            String overlayEffectJavaName,
+            String bitmapOverlayJavaName,
+            String bitmapOverlayFactoryMethod
+    ) {
+        media3OverlayEffectClassName = overlayEffectJavaName;
+        media3BitmapOverlayClassName = bitmapOverlayJavaName;
+        media3BitmapOverlayFactoryName = bitmapOverlayFactoryMethod;
+    }
+
+    /** Single-register bridge taking {@code "overlayJavaName|bitmapOverlayJavaName|factoryMethod"}. */
+    public static void registerMedia3OverlaySpec(String spec) {
+        if (spec == null || spec.isEmpty()) {
+            return;
+        }
+        String[] parts = spec.split("\\|");
+        if (parts.length == 3 && !parts[0].isEmpty() && !parts[1].isEmpty() && !parts[2].isEmpty()) {
+            registerMedia3OverlayClasses(parts[0], parts[1], parts[2]);
+            LocketPatchesLogger.debug("Video", "Registered Media3 overlay classes: " + parts[0] + " / " + parts[1] + "." + parts[2]);
+        }
+    }
+
+    /** Returns {@code true} when any Wave 7 Media3 GPU video effect requires transcoding rather than raw passthrough. */
+    static boolean hasActiveVideoEffects() {
+        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                || !LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)) {
+            return false;
+        }
+        if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_NO_CROP_FIT)) {
+            return true;
+        }
+        if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_FILTER_SYNC)
+                && !LocketPhotoProcessor.FILTER_NONE.equals(LocketPhotoProcessor.getActiveFilterPreset())) {
+            return true;
+        }
+        return LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_DATE_STAMP_SYNC)
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.RETRO_DATE_STAMP)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.RETRO_DATE_STAMP);
+    }
+
+    /**
+     * Hooked inside Media3 {@code PlayerView.<init>} right before its {@code surface_type} branch.
+     * Switches {@code SURFACE_TYPE_SURFACE_VIEW (1)} to {@code SURFACE_TYPE_TEXTURE_VIEW (2)}
+     * when live camera or video GPU filters are active so video previews composite cleanly in-window
+     * at {@code z=0} above CameraX {@code TextureView} and AMOLED backdrops with crisp rounded corners.
+     */
+    public static int resolvePlayerSurfaceType(int stockSurfaceType) {
+        if (stockSurfaceType == 1
+                && (LocketPhotoProcessor.shouldUseCompatiblePreviewMode()
+                || (LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)))) {
+            return 2;
+        }
+        return stockSurfaceType;
+    }
+
+    /**
+     * Hooked at {@code PlayerView.setPlayer(Player)} return.
+     *
+     * <p>Locket's React Native video review wrapper mounts with {@code alpha = 0f} — which stock
+     * {@code SurfaceView} ignores because its hardware layer composites outside the window tree,
+     * whereas an in-window {@code TextureView} obeys parent alpha and becomes completely invisible
+     * (leaving the frozen camera {@code PreviewView} visible underneath). When {@code TextureView}
+     * mode is active and a non-null {@code ExoPlayer} is attached, this ensures the sole-child
+     * React Native wrapper around {@code ReactExoplayerView} is promoted to {@code alpha = 1f}
+     * once the video surface is live, without touching {@code PreviewView} visibility.
+     */
+    public static void onPlayerViewSetPlayer(android.view.View playerView, Object player) {
+        if (playerView == null || player == null) {
+            return;
+        }
+        if (resolvePlayerSurfaceType(1) != 2) {
+            return;
+        }
+        final android.view.TextureView tv = findFirstTextureView(playerView);
+        if (tv == null) {
+            return;
+        }
+        final Runnable reveal = () -> revealTextureVideoWrapperIfHidden(playerView, tv);
+        playerView.post(reveal);
+        playerView.postDelayed(reveal, 180L);
+        playerView.postDelayed(reveal, 500L);
+        playerView.postDelayed(reveal, 1100L);
+    }
+
+    private static void revealTextureVideoWrapperIfHidden(
+            android.view.View playerView,
+            android.view.TextureView tv
+    ) {
+        try {
+            if (!playerView.isAttachedToWindow()
+                    || playerView.getVisibility() != android.view.View.VISIBLE
+                    || !tv.isAvailable()) {
+                return;
+            }
+            // Hierarchy: PlayerView (d0) -> ExoPlayerView k (d1) -> ReactExoplayerView O (d2) -> RN wrapper (d3).
+            android.view.ViewParent p1 = playerView.getParent();
+            android.view.ViewParent p2 = (p1 != null) ? p1.getParent() : null;
+            android.view.ViewParent p3 = (p2 != null) ? p2.getParent() : null;
+            if (!(p2 instanceof android.view.View) || !(p3 instanceof android.view.ViewGroup)) {
+                return;
+            }
+            android.view.View reactVideo = (android.view.View) p2;
+            android.view.ViewGroup wrapper = (android.view.ViewGroup) p3;
+            if (wrapper.getVisibility() == android.view.View.VISIBLE
+                    && wrapper.getChildCount() == 1
+                    && wrapper.getChildAt(0) == reactVideo
+                    && wrapper.getAlpha() < 0.05f) {
+                wrapper.setAlpha(1.0f);
+                wrapper.invalidate();
+                if (LocketPatchesLogger.isDetailed()) {
+                    LocketPatchesLogger.debug("Video", "Promoted hidden TextureView video wrapper alpha 0.0 -> 1.0");
+                }
+            }
+        } catch (Throwable ignored) {
+            // Never disrupt video playback on unexpected OEM ViewGroup layouts.
+        }
+    }
+
+    private static android.view.TextureView findFirstTextureView(android.view.View v) {
+        if (v instanceof android.view.TextureView) {
+            return (android.view.TextureView) v;
+        }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup vg = (android.view.ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                android.view.TextureView found = findFirstTextureView(vg.getChildAt(i));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Hooked right before Media3 {@code Presentation.createForWidthAndHeight(w, h, layout)} in
+     * {@code VideoTransformer.cropVideo}. Switches layout from {@code 1}
+     * ({@code LAYOUT_SCALE_TO_FIT_WITH_CROP}) to {@code 0} ({@code LAYOUT_SCALE_TO_FIT}) when
+     * No-Crop Video Fit is enabled.
+     */
+    public static int resolveVideoLayout(int stockLayout) {
+        if (LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_NO_CROP_FIT)) {
+            LocketPatchesLogger.info("Video", "Applied No-Crop video layout (LAYOUT_SCALE_TO_FIT)");
+            return 0;
+        }
+        return stockLayout;
+    }
+
+    /**
+     * Hooked right before {@code GlProgram.setFloatsUniform("uRgbMatrix", float[16])} inside Media3's
+     * {@code DefaultShaderProgram}. Applies the active GPU film filter 4x4 RGBA color matrix at native
+     * OpenGL ES speed with zero extra render pass.
+     */
+    public static float[] resolveVideoRgbMatrix(float[] stockMatrix) {
+        float[] override = activeVideoRgbMatrix;
+        if (override == null || override.length != 16) {
+            return stockMatrix;
+        }
+        long now = safeUptimeMillis();
+        if (now > activeVideoRgbMatrixUntilMs) {
+            activeVideoRgbMatrix = null;
+            return stockMatrix;
+        }
+        if (!loggedActiveVideoRgbApply) {
+            loggedActiveVideoRgbApply = true;
+            if (LocketPatchesLogger.isDetailed()) {
+                LocketPatchesLogger.debug("Video", "Applied GPU uRgbMatrix on GlThread: diag=("
+                        + override[0] + "," + override[5] + "," + override[10]
+                        + ") off=(" + override[12] + "," + override[13] + "," + override[14] + ")");
+            }
+        }
+        return override;
+    }
+
+    /**
+     * Hooked right before {@code new Effects(audioProcessors, videoEffects)} inside
+     * {@code VideoTransformer.cropVideo}. Appends a GPU {@code OverlayEffect(BitmapOverlay)}
+     * rendering the user's Retro Film Date Stamp onto video frames when active.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static List enhanceVideoEffects(List stockVideoEffects) {
+        if (stockVideoEffects == null) {
+            return null;
+        }
+        boolean featureOn = LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP);
+        if (!featureOn) {
+            return stockVideoEffects;
+        }
+        boolean wantStamp = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_DATE_STAMP_SYNC)
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.RETRO_DATE_STAMP)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.RETRO_DATE_STAMP);
+        if (!wantStamp) {
+            return stockVideoEffects;
+        }
+        String overlayClsName = media3OverlayEffectClassName;
+        String bmpOverlayClsName = media3BitmapOverlayClassName;
+        String factoryMethod = media3BitmapOverlayFactoryName;
+        if (overlayClsName == null || bmpOverlayClsName == null || factoryMethod == null) {
+            return stockVideoEffects;
+        }
+        int[] dims = PENDING_TARGET_DIMS.get();
+        int targetW = (dims != null && dims.length >= 2 && dims[0] > 0) ? dims[0] : 1080;
+        int targetH = (dims != null && dims.length >= 2 && dims[1] > 0) ? dims[1] : 1080;
+        try {
+            Bitmap stampBmp = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(stampBmp);
+            String stampStyle = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_STYLE);
+            String stampPos = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_POSITION);
+            String stampColor = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_COLOR);
+            LocketPhotoProcessor.drawRetroDateStamp(
+                    canvas, targetW, targetH, stampStyle, stampPos, stampColor, System.currentTimeMillis()
+            );
+
+            ClassLoader cl = stockVideoEffects.isEmpty()
+                    ? LocketVideoHelper.class.getClassLoader()
+                    : stockVideoEffects.get(0).getClass().getClassLoader();
+            Class<?> bmpOverlayCls = Class.forName(bmpOverlayClsName, false, cl);
+            Method createStatic = bmpOverlayCls.getMethod(factoryMethod, Bitmap.class);
+            Object bitmapOverlay = createStatic.invoke(null, stampBmp);
+
+            Class<?> overlayEffectCls = Class.forName(overlayClsName, false, cl);
+            Constructor<?> ctor = overlayEffectCls.getConstructor(List.class);
+            Object overlayEffect = ctor.newInstance(Collections.singletonList(bitmapOverlay));
+
+            List enhanced = new ArrayList(stockVideoEffects);
+            enhanced.add(overlayEffect);
+            LocketPatchesLogger.info("Video", "Attached GPU Retro Date Stamp OverlayEffect (" + targetW + "x" + targetH + ")");
+            return enhanced;
+        } catch (Throwable t) {
+            LocketPatchesLogger.warn("Video", "Video date-stamp overlay skipped: " + t.getMessage());
+            return stockVideoEffects;
+        }
+    }
+
+    private static void stageActiveVideoRgbMatrixIfEnabled() {
+        boolean featureOn = LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP);
+        if (!featureOn || !LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_FILTER_SYNC)) {
+            activeVideoRgbMatrix = null;
+            activeVideoRgbMatrixUntilMs = 0L;
+            return;
+        }
+        String preset = LocketPhotoProcessor.getActiveFilterPreset();
+        float[] cm = LocketPhotoProcessor.getFilterColorMatrix(preset);
+        if (cm == null) {
+            activeVideoRgbMatrix = null;
+            activeVideoRgbMatrixUntilMs = 0L;
+            return;
+        }
+        int intensity = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_FILTER_INTENSITY_PCT);
+        float[] blended = LocketPhotoProcessor.blendColorMatrix(cm, intensity);
+        activeVideoRgbMatrix = LocketPhotoProcessor.toOpenGlRgbMatrix4x4(blended);
+        activeVideoRgbMatrixUntilMs = safeUptimeMillis() + VIDEO_EFFECT_SESSION_TTL_MS;
+        loggedActiveVideoRgbApply = false;
+        LocketPatchesLogger.info("Video", "Staged GPU uRgbMatrix video filter: " + preset + "@" + intensity + "%");
+    }
+
+    private static long safeUptimeMillis() {
+        try {
+            return SystemClock.uptimeMillis();
+        } catch (Throwable ignored) {
+            return System.currentTimeMillis();
+        }
     }
 
     /**
@@ -65,8 +354,12 @@ public final class LocketVideoHelper {
             Object promise
     ) {
         clearTargetVideoBitrate();
+        PENDING_TARGET_DIMS.set(new int[]{targetW, targetH});
+        stageActiveVideoRgbMatrixIfEnabled();
 
-        boolean passthroughActive = LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_PASSTHROUGH)
+        boolean videoEffectsActive = hasActiveVideoEffects();
+        boolean passthroughActive = !videoEffectsActive
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_PASSTHROUGH)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_PASSTHROUGH);
         boolean adaptiveActive = LocketPatchesSettings.isApplied(LocketPatchFeature.HIGH_QUALITY_MEDIA)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.HIGH_QUALITY_MEDIA);
@@ -209,6 +502,7 @@ public final class LocketVideoHelper {
     /** Clears any staged adaptive bitrate on exit from {@code VideoTransformer.cropVideo}. */
     public static void clearTargetVideoBitrate() {
         PENDING_BITRATE_BPS.remove();
+        PENDING_TARGET_DIMS.remove();
     }
 
     private static File resolveReadableLocalFile(String uriString) {

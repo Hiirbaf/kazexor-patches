@@ -312,13 +312,42 @@ public final class LocketPatchesSettings {
         return appContext;
     }
 
+    /** Reads an auxiliary string preference stored alongside Locket Patches settings. */
+    public static String getExtraString(String key, String defaultValue) {
+        if (key == null || key.isEmpty()) {
+            return defaultValue == null ? "" : defaultValue;
+        }
+        SharedPreferences prefs = preferences();
+        if (prefs == null) {
+            return defaultValue == null ? "" : defaultValue;
+        }
+        String val = prefs.getString(key, defaultValue);
+        return val == null ? (defaultValue == null ? "" : defaultValue) : val;
+    }
+
+    /** Persists an auxiliary string preference safely into {@code locket_patches_prefs}. */
+    public static void setExtraString(Context context, String key, String value) {
+        if (key == null || key.isEmpty()) {
+            return;
+        }
+        init(context);
+        SharedPreferences prefs = preferences();
+        if (prefs != null) {
+            String clean = value == null ? "" : value;
+            if (!prefs.edit().putString(key, clean).commit()) {
+                LocketPatchesLogger.warn("Settings", "Failed to persist extra pref " + key);
+            }
+        }
+    }
+
     /** True when at least one patch that renders a viewfinder overlay button is applied. */
     public static boolean hasAnyViewfinderIconFeatureApplied() {
         return isApplied(LocketPatchFeature.CAMERA_GRID_OVERLAY)
                 || isApplied(LocketPatchFeature.VOLUME_ZOOM_AND_TIMER)
                 || isApplied(LocketPatchFeature.MICROPHONE_AUDIO)
                 || isApplied(LocketPatchFeature.CAMERA_BRIGHTNESS_BOOST)
-                || isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS);
+                || isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
+                || isApplied(LocketPatchFeature.CAMERA_EXPOSURE_FOCUS);
     }
 
     public static boolean isEnabled(LocketPatchFeature feature) {
@@ -363,6 +392,11 @@ public final class LocketPatchesSettings {
             LocketGridDrawable.refreshAll();
         } else if (feature == LocketPatchFeature.LIVE_CAMERA_FILTERS) {
             LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.CAMERA_EXPOSURE_FOCUS) {
+            LocketCameraProController.applyCurrentExposureBiasLive();
+            LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER) {
+            LocketOverlayFallback.clearWeatherCache();
         } else if (feature == LocketPatchFeature.APP_CHAT_LOCK) {
             LocketAppLock.onSettingsChanged();
         } else if (feature == LocketPatchFeature.SELFIE_SCREEN_FLASH) {
@@ -514,6 +548,12 @@ public final class LocketPatchesSettings {
             }
             if (option == LocketPatchOption.CAMERA_SELF_TIMER_SEC) {
                 return val <= 0 ? LocketI18n.tr("Tắt", "Off") : (val + " " + LocketI18n.tr("giây", "s"));
+            }
+            if (option == LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS) {
+                return LocketCameraProController.formatEvLabel(val);
+            }
+            if (option == LocketPatchOption.SPOOF_WEATHER_TEMP_C) {
+                return val + " °C";
             }
             if (option == LocketPatchOption.APP_LOCK_TIMEOUT_SEC) {
                 if (val <= 0) {
@@ -668,8 +708,15 @@ public final class LocketPatchesSettings {
         } else if (option == LocketPatchOption.TIMER_QUICK_TOGGLE
                 || option == LocketPatchOption.CAMERA_FILTER_PRESET
                 || option == LocketPatchOption.CAMERA_FILTER_INTENSITY_PCT
-                || option == LocketPatchOption.FILTER_QUICK_TOGGLE) {
+                || option == LocketPatchOption.FILTER_QUICK_TOGGLE
+                || option == LocketPatchOption.EXPOSURE_QUICK_TOGGLE
+                || option == LocketPatchOption.FRONT_CAMERA_FILTER_PRESET) {
             LocketGridDrawable.refreshAll();
+        } else if (option == LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS) {
+            LocketCameraProController.applyCurrentExposureBiasLive();
+            LocketGridDrawable.refreshAll();
+        } else if (option.feature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER) {
+            LocketOverlayFallback.clearWeatherCache();
         } else if (option == LocketPatchOption.DISPLAY_REFRESH_MODE) {
             LocketPatchesEntry.applyWindowPreferences(LocketPatchesEntry.getCurrentActivity());
         } else if (option.feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET) {

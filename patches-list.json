@@ -88,6 +88,65 @@
       "options": []
     },
     {
+      "name": "AMOLED black & custom backdrop theme",
+      "description": "Overrides Locket's dynamic feed & history backdrop colors live to Pure AMOLED Black (#000000) or 6 curated dark palettes with zero restart. [Toggle in Settings: Live, default OFF]",
+      "default": true,
+      "category": "Gold & Appearance",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "backdropThemePreset",
+          "title": "Default backdrop theme",
+          "description": "Fixed dark color surface used when AMOLED backdrop theme is turned ON (live switchable).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "amoled_black",
+          "values": {
+            "AMOLED Pure Black (#000000)": "amoled_black",
+            "Midnight Navy (#070D19)": "midnight_navy",
+            "Obsidian Dark (#111216)": "obsidian_gray",
+            "Rose Noir (#170910)": "rose_noir",
+            "Emerald Night (#07140E)": "emerald_night",
+            "Warm Espresso (#160F0A)": "warm_espresso",
+            "Royal Indigo (#0E0A1D)": "royal_indigo"
+          }
+        }
+      ]
+    },
+    {
       "name": "AMOLED dark theme",
       "description": "Remaps dark gray backgrounds and Activity windows to pure #000000 AMOLED black dynamically. [Toggle in Settings: Live (recreate screen)]",
       "default": false,
@@ -835,6 +894,47 @@
           }
         }
       ]
+    },
+    {
+      "name": "App icon studio (35 icons)",
+      "description": "Adds a visual 35-icon launcher picker (Gold, 3D Pastel, Neon, Waves, Flowers, Gems & Year of the Horse) inside Settings and prevents automatic icon resets. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Gold & Appearance",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Auto-hide keyboard on scroll",
@@ -8078,6 +8178,47 @@
       "options": []
     },
     {
+      "name": "Locket Wrapped & activity analytics",
+      "description": "Adds an offline Locket Wrapped dashboard inside Settings (Top 10 Friends leaderboard, longest streak, photo/video ratio, peak hour) with 1-tap 1080x1080 Wrapped card export. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Long-press copy captions",
       "description": "Long-press any moment caption to copy it to your clipboard, and enables copying captions on Group Chat moments from the chat menu. [Toggle in Settings: Live]",
       "default": true,
@@ -9478,6 +9619,163 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Pro exposure (EV), focus ring & dual-lens filters",
+      "description": "Adds live hardware EV exposure compensation (-2.0..+2.0 EV), a viewfinder EV button, an animated golden Tap-to-Focus reticle, and separate Front vs Back camera filter presets. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultExposureEvTenths",
+          "title": "Default exposure bias (0.1 EV steps)",
+          "description": "Hardware EV exposure compensation in tenths (-20 = -2.0 EV .. 0 = Auto .. +20 = +2.0 EV).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 0,
+          "values": null
+        },
+        {
+          "key": "showExposureButton",
+          "title": "Show viewfinder EV exposure button",
+          "description": "Displays an EV exposure cycle button inside the camera viewfinder drawer.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "showFocusRingHud",
+          "title": "Show golden Tap-to-Focus reticle",
+          "description": "Draws an animated iOS-style golden focus square when tapping the viewfinder.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "frontCameraFilterPreset",
+          "title": "Front (selfie) camera filter preset",
+          "description": "Optional dedicated filter applied automatically when switching to the front camera.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "same",
+          "values": {
+            "Same as active filter (Default)": "same",
+            "Original (Off on selfie)": "none",
+            "Peach Glow": "peach_glow",
+            "Soft Pink": "soft_pink",
+            "iOS Vivid": "ios_vivid",
+            "Pastel Dream": "pastel_dream",
+            "CPM35 Film": "cpm35",
+            "D Classic": "d_classic"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pro-Mist glow, Leica frames & Photobooth studio",
+      "description": "Adds optical Pro-Mist highlight bloom (1/8, 1/4, 1/2), Leica archival & 35mm Kodak film frames, and an interactive 2x2 / 4-Strip Photobooth collage studio. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "proMistBloom",
+          "title": "Default Pro-Mist bloom",
+          "description": "Initial highlight halation bloom strength (live configurable in Settings).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Default)": "off",
+            "Pro-Mist 1/8 (Subtle Glow)": "mist_1_8",
+            "Pro-Mist 1/4 (Dreamy)": "mist_1_4",
+            "Pro-Mist 1/2 (Cinema Halation)": "mist_1_2"
+          }
+        },
+        {
+          "key": "archivalCameraFrame",
+          "title": "Default archival camera frame",
+          "description": "Initial Leica or 35mm film border applied to captured/uploaded photos (live configurable).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Default)": "off",
+            "Leica White Archival": "leica_white",
+            "Leica Darkroom Black": "leica_black",
+            "35mm Kodak Film Strip": "film_35mm"
+          }
+        }
+      ]
     },
     {
       "name": "Proxy",
@@ -12052,6 +12350,126 @@
       "options": []
     },
     {
+      "name": "VIP friends incoming auto-save",
+      "description": "Star chosen VIP friends in Settings to automatically archive their incoming photos & videos in full resolution to DCIM/Locket/VIP with deduplication. [Toggle in Settings: Live, default OFF]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "vipSubfolder",
+          "title": "Save into DCIM/Locket/VIP subfolder",
+          "description": "Keeps VIP friends' auto-saved moments in a dedicated VIP album folder.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Video GPU filters, date stamp & no-crop",
+      "description": "Applies your active GPU film color filters, Retro Date Stamp, or No-Crop letterbox fit directly onto recorded and uploaded videos inside Media3 OpenGL. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "syncVideoFilter",
+          "title": "Sync active camera filter to videos",
+          "description": "Applies your active GPU film filter to recorded and uploaded videos (live toggleable in Settings).",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "syncVideoDateStamp",
+          "title": "Imprint Retro Date Stamp on videos",
+          "description": "Overlays your Retro Film Date Stamp onto video frames when Retro Date Stamp is ON (live toggleable).",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "videoNoCropFit",
+          "title": "Default No-Crop video fit",
+          "description": "Fits portrait/landscape uploaded videos uncropped inside 1:1 square instead of center-cropping.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Video autoplay & data saver",
       "description": "Controls video moment autoplay (Always, Wi-Fi / unmetered only, or Tap to play), gates cellular video prefetching until tapped, and optionally starts videos muted with tap-to-unmute. [Toggle in Settings: Restart]",
       "default": true,
@@ -12320,6 +12738,103 @@
           "required": false,
           "type": "boolean (Kotlin reflection is not available)",
           "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Weather & location overlay spoofer",
+      "description": "Spoof custom temperature, weather condition icons, day/night state, and custom city names inside Locket's live Weather & Location overlays. [Toggle in Settings: Live, default OFF]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "spoofWeatherEnabled",
+          "title": "Default spoof Weather enabled",
+          "description": "Initial state of Weather overlay spoofing when feature is toggled ON.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "spoofWeatherTempC",
+          "title": "Default spoofed temperature (°C)",
+          "description": "Initial Celsius temperature (-30..50) shown on spoofed Weather stickers.",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 22,
+          "values": null
+        },
+        {
+          "key": "spoofWeatherCondition",
+          "title": "Default spoofed weather condition",
+          "description": "Initial WeatherKit icon code shown on spoofed Weather stickers.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Clear",
+          "values": {
+            "Clear Sky": "Clear",
+            "Partly Cloudy": "PartlyCloudy",
+            "Cloudy": "Cloudy",
+            "Rain": "Rain",
+            "Heavy Rain": "HeavyRain",
+            "Thunderstorms": "Thunderstorms",
+            "Snow": "Snow",
+            "Heavy Snow": "HeavySnow",
+            "Foggy": "Foggy"
+          }
+        },
+        {
+          "key": "spoofWeatherDaylight",
+          "title": "Default daytime weather icon",
+          "description": "ON shows daytime sun icons; OFF shows nighttime moon icons.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "spoofLocationEnabled",
+          "title": "Default spoof Location enabled",
+          "description": "Initial state of custom Location search spoofing when feature is toggled ON.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
           "values": null
         }
       ]

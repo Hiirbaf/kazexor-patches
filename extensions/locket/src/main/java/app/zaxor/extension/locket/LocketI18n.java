@@ -373,6 +373,22 @@ public final class LocketI18n {
                 return "Ẩn màn hình Locket trong Đa nhiệm (Recents)";
             case CLEAN_MINIMAL_WIDGET:
                 return "Widget màn hình chính tối giản (Clean Widget)";
+            case VIDEO_FILTERS_AND_STAMP:
+                return "Bộ lọc GPU, đóng dấu ngày & không cắt cho Video";
+            case APP_ICON_STUDIO:
+                return "Kho 35 biểu tượng ứng dụng (App Icon Studio)";
+            case AMOLED_BACKDROP_THEME:
+                return "Giao diện nền đen AMOLED & bảng màu tối";
+            case WEATHER_LOCATION_SPOOFER:
+                return "Giả lập nhãn Thời tiết & Vị trí trực tiếp";
+            case CAMERA_EXPOSURE_FOCUS:
+                return "Chỉnh sáng phần cứng (EV), vòng lấy nét & lọc 2 ống kính";
+            case PRO_CAMERA_STUDIO:
+                return "Hiệu ứng Pro-Mist, khung Leica 35mm & ghép ảnh Photobooth";
+            case AUTO_SAVE_VIP_MOMENTS:
+                return "Tự động lưu ảnh/video đến từ bạn bè VIP";
+            case LOCKET_WRAPPED_STATS:
+                return "Locket Wrapped & bảng thống kê tương tác";
             default:
                 return feature.title;
         }
@@ -544,6 +560,22 @@ public final class LocketI18n {
                 return "Che trắng thẻ xem trước Locket trong trình chuyển đổi ứng dụng mà không cần bật khóa vân tay hay chặn chụp màn hình";
             case CLEAN_MINIMAL_WIDGET:
                 return "Tùy chọn ẩn chữ chú thích, ảnh đại diện người gửi, số chưa đọc/chuỗi hoặc khung viền trên Widget màn hình chính tức thì";
+            case VIDEO_FILTERS_AND_STAMP:
+                return "Áp trực tiếp bộ lọc màu phim GPU, đóng dấu ngày Retro hoặc giữ nguyên khung hình không cắt cho video qua Media3";
+            case APP_ICON_STUDIO:
+                return "Đổi tức thì giữa toàn bộ 35 biểu tượng Gold, Pastel 3D, Neon, Waves, Hoa & Năm Ngọ tích hợp sẵn (tự chống reset)";
+            case AMOLED_BACKDROP_THEME:
+                return "Thay màu nền động ở Lịch sử thành đen tuyền AMOLED (#000000) hoặc 6 bảng màu tối sang trọng không cần khởi động lại";
+            case WEATHER_LOCATION_SPOOFER:
+                return "Tùy chỉnh nhiệt độ, biểu tượng thời tiết, ngày/đêm và tên thành phố bất kỳ cho nhãn Thời tiết & Vị trí của Locket";
+            case CAMERA_EXPOSURE_FOCUS:
+                return "Chỉnh bù sáng phần cứng EV (-2.0..+2.0), hiện vòng lấy nét vàng kiểu iOS khi chạm và đặt bộ lọc riêng cho camera trước";
+            case PRO_CAMERA_STUDIO:
+                return "Thêm quầng sáng mờ ảo Pro-Mist, khung Leica/cuộn phim 35mm Kodak và studio ghép ảnh Photobooth 2×2 / 4 ảnh tích hợp sẵn";
+            case AUTO_SAVE_VIP_MOMENTS:
+                return "Tự động tải ngầm toàn bộ ảnh & video mới từ các bạn bè được gắn sao VIP vào thư mục DCIM/Locket/VIP không trùng lặp";
+            case LOCKET_WRAPPED_STATS:
+                return "Bảng thống kê ngoại tuyến 100% (Top bạn thân, chuỗi ngày, khung giờ đỉnh) kèm nút xuất thẻ Wrapped 1080×1080 để đăng Locket";
             default:
                 return feature.subtitle;
         }
@@ -677,6 +709,38 @@ public final class LocketI18n {
                 return "Ẩn huy hiệu chưa đọc & chuỗi lửa";
             case WIDGET_HIDE_FRAME:
                 return "Ẩn khung viền trang trí Widget";
+            case VIDEO_FILTER_SYNC:
+                return "Đồng bộ bộ lọc màu GPU cho Video";
+            case VIDEO_DATE_STAMP_SYNC:
+                return "Đóng dấu ngày Retro lên Video";
+            case VIDEO_NO_CROP_FIT:
+                return "Không cắt khung hình Video (Letterbox)";
+            case BACKDROP_THEME_PRESET:
+                return "Bảng màu nền giao diện";
+            case SPOOF_WEATHER_ENABLED:
+                return "Bật giả lập nhãn Thời tiết";
+            case SPOOF_WEATHER_TEMP_C:
+                return "Nhiệt độ giả lập (°C)";
+            case SPOOF_WEATHER_CONDITION:
+                return "Trạng thái thời tiết giả lập";
+            case SPOOF_WEATHER_DAYLIGHT:
+                return "Biểu tượng ban ngày (Mặt trời)";
+            case SPOOF_LOCATION_ENABLED:
+                return "Bật giả lập tìm kiếm Vị trí";
+            case CAMERA_EXPOSURE_EV_TENTHS:
+                return "Bù sáng phần cứng (EV)";
+            case EXPOSURE_QUICK_TOGGLE:
+                return "Nút chỉnh EV nhanh trên khung ngắm";
+            case FOCUS_RING_HUD:
+                return "Vòng lấy nét vàng kiểu iOS";
+            case FRONT_CAMERA_FILTER_PRESET:
+                return "Bộ lọc riêng cho Camera trước (Selfie)";
+            case PRO_MIST_BLOOM:
+                return "Hiệu ứng tán sáng Pro-Mist";
+            case ARCHIVAL_CAMERA_FRAME:
+                return "Khung viền Leica / Phim 35mm";
+            case VIP_AUTO_SAVE_SUBFOLDER:
+                return "Lưu riêng vào thư mục DCIM/Locket/VIP";
             default:
                 return option.title;
         }
@@ -810,6 +874,38 @@ public final class LocketI18n {
                 return "Ẩn số bài chưa xem góc trên phải và huy hiệu chuỗi lửa góc trên trái Widget";
             case WIDGET_HIDE_FRAME:
                 return "Gỡ lớp khung viền trang trí mùa lễ / Gold bao quanh ảnh trên Widget";
+            case VIDEO_FILTER_SYNC:
+                return "Áp nguyên ma trận màu phim đang chọn vào video quay/tải lên bằng shader OpenGL của Media3";
+            case VIDEO_DATE_STAMP_SYNC:
+                return "Phủ lớp dấu ngày phim Retro lên video qua GPU OverlayEffect khi tính năng Đóng dấu ngày đang bật";
+            case VIDEO_NO_CROP_FIT:
+                return "Giữ trọn toàn bộ khung hình dọc/ngang của video tải lên trong khung vuông 1:1 thay vì tự cắt giữa";
+            case BACKDROP_THEME_PRESET:
+                return "Màu nền tối cố định áp tức thì cho Lịch sử, dải chuyển màu ChromeRamp và mảng màu phụ";
+            case SPOOF_WEATHER_ENABLED:
+                return "Trả về nhiệt độ, biểu tượng thời tiết và trạng thái ngày/đêm do bạn đặt cho nhãn Thời tiết";
+            case SPOOF_WEATHER_TEMP_C:
+                return "Nhiệt độ theo độ C hiển thị trên nhãn Thời tiết (-30°C đến +50°C)";
+            case SPOOF_WEATHER_CONDITION:
+                return "Biểu tượng thời tiết chuẩn WeatherKit hiển thị kèm nhiệt độ";
+            case SPOOF_WEATHER_DAYLIGHT:
+                return "BẬT hiển thị biểu tượng nắng/ban ngày; TẮT hiển thị mặt trăng/ban đêm";
+            case SPOOF_LOCATION_ENABLED:
+                return "Đưa địa điểm tùy chỉnh của bạn lên vị trí đầu tiên khi gõ tìm vị trí trong Locket";
+            case CAMERA_EXPOSURE_EV_TENTHS:
+                return "Điều chỉnh mức phơi sáng trực tiếp trên cảm biến camera (-2.0 EV tối hơn đến +2.0 EV sáng hơn)";
+            case EXPOSURE_QUICK_TOGGLE:
+                return "Hiển thị nút chỉnh nhanh mức EV trong thanh công cụ khung ngắm (chạm để đổi mức, giữ để về 0.0 EV)";
+            case FOCUS_RING_HUD:
+                return "Vẽ ô vuông lấy nét màu vàng có hiệu ứng thu phóng mượt kiểu iOS khi bạn chạm lấy nét trên khung ngắm";
+            case FRONT_CAMERA_FILTER_PRESET:
+                return "Tự động chuyển sang bộ lọc riêng (vd: Peach Glow / Hồng Pastel) khi bật camera trước để chụp selfie";
+            case PRO_MIST_BLOOM:
+                return "Tạo quầng tán sáng mềm mại ở vùng sáng & làm mịn ánh da kiểu kính lọc Tiffen Black Pro-Mist";
+            case ARCHIVAL_CAMERA_FRAME:
+                return "Đóng khung ảnh kèm dải thông số Leica chấm đỏ hoặc viền đục lỗ cuộn phim 35mm Kodak Portra 400";
+            case VIP_AUTO_SAVE_SUBFOLDER:
+                return "Tách riêng ảnh/video tự động lưu của bạn bè VIP vào album VIP riêng trong Thư viện";
             default:
                 return option.subtitle;
         }
@@ -1055,6 +1151,64 @@ public final class LocketI18n {
                 if ("max".equals(v)) return "Tối đa phần cứng (120Hz / 144Hz)";
                 if ("hz90".equals(v)) return "Cân bằng (Giới hạn 90Hz)";
                 if ("hz60".equals(v)) return "Tiết kiệm pin (Giới hạn 60Hz)";
+                return preset.label;
+            case BACKDROP_THEME_PRESET:
+                if ("amoled_black".equals(v)) return "Đen tuyền AMOLED (#000000)";
+                if ("midnight_navy".equals(v)) return "Xanh đêm Midnight (#070D19)";
+                if ("obsidian_gray".equals(v)) return "Xám Obsidian (#111216)";
+                if ("rose_noir".equals(v)) return "Hồng tối Rose Noir (#170910)";
+                if ("emerald_night".equals(v)) return "Ngọc lục bảo tối (#07140E)";
+                if ("warm_espresso".equals(v)) return "Nâu Espresso ấm (#160F0A)";
+                if ("royal_indigo".equals(v)) return "Tím chàm Royal Indigo (#0E0A1D)";
+                return preset.label;
+            case SPOOF_WEATHER_TEMP_C:
+                if ("-5".equals(v)) return "-5 °C (Tuyết rơi đóng băng)";
+                if ("0".equals(v)) return "0 °C (Mùa đông)";
+                if ("16".equals(v)) return "16 °C (Se lạnh Đà Lạt)";
+                if ("22".equals(v)) return "22 °C (Mát mẻ — Mặc định)";
+                if ("28".equals(v)) return "28 °C (Ấm áp)";
+                if ("36".equals(v)) return "36 °C (Nắng hè rực rỡ)";
+                return preset.label;
+            case SPOOF_WEATHER_CONDITION:
+                if ("Clear".equals(v)) return "Trời quang (Mặc định)";
+                if ("PartlyCloudy".equals(v)) return "Ít mây";
+                if ("Cloudy".equals(v)) return "Nhiều mây";
+                if ("Rain".equals(v)) return "Mưa";
+                if ("HeavyRain".equals(v)) return "Mưa lớn";
+                if ("Thunderstorms".equals(v)) return "Mưa giông sấm sét";
+                if ("Snow".equals(v)) return "Tuyết rơi";
+                if ("HeavySnow".equals(v)) return "Bão tuyết lớn";
+                if ("Foggy".equals(v)) return "Sương mù";
+                return preset.label;
+            case CAMERA_EXPOSURE_EV_TENTHS:
+                if ("-20".equals(v)) return "-2.0 EV (Tối điện ảnh)";
+                if ("-10".equals(v)) return "-1.0 EV (Giảm sáng)";
+                if ("-5".equals(v)) return "-0.5 EV (Hơi tối)";
+                if ("0".equals(v)) return "0.0 EV (Tự động — Mặc định)";
+                if ("5".equals(v)) return "+0.5 EV (Sáng nhẹ)";
+                if ("10".equals(v)) return "+1.0 EV (Sáng rõ)";
+                if ("15".equals(v)) return "+1.5 EV (Rất sáng)";
+                if ("20".equals(v)) return "+2.0 EV (Sáng tối đa)";
+                return preset.label;
+            case FRONT_CAMERA_FILTER_PRESET:
+                if ("same".equals(v)) return "Giống bộ lọc chính (Mặc định)";
+                if ("none".equals(v)) return "Ảnh gốc (Tắt lọc trên Selfie)";
+                if ("ios_vivid".equals(v)) return "iOS Sống động";
+                if ("golden_hour".equals(v)) return "Hoàng hôn ấm";
+                if ("bw_noir".equals(v)) return "Đen trắng Noir";
+                if ("soft_pink".equals(v)) return "Hồng Pastel";
+                return preset.label;
+            case PRO_MIST_BLOOM:
+                if ("off".equals(v)) return "Tắt (Mặc định)";
+                if ("mist_1_8".equals(v)) return "Pro-Mist 1/8 (Ánh mờ nhẹ)";
+                if ("mist_1_4".equals(v)) return "Pro-Mist 1/4 (Mơ màng)";
+                if ("mist_1_2".equals(v)) return "Pro-Mist 1/2 (Quầng sáng điện ảnh)";
+                return preset.label;
+            case ARCHIVAL_CAMERA_FRAME:
+                if ("off".equals(v)) return "Tắt (Mặc định)";
+                if ("leica_white".equals(v)) return "Khung Leica Trắng cổ điển";
+                if ("leica_black".equals(v)) return "Khung Leica Đen phòng tối";
+                if ("film_35mm".equals(v)) return "Cuộn phim 35mm Kodak Portra";
                 return preset.label;
             default:
                 return preset.label;

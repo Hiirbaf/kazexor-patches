@@ -7,6 +7,7 @@ import app.zaxor.patches.locket.ads.removeAdsPatch
 import app.zaxor.patches.locket.camera.alwaysOnTorchPatch
 import app.zaxor.patches.locket.camera.autoSaveSentMomentsPatch
 import app.zaxor.patches.locket.camera.cameraBrightnessBoostPatch
+import app.zaxor.patches.locket.camera.cameraExposureAndFocusPatch
 import app.zaxor.patches.locket.camera.cameraGridOverlayPatch
 import app.zaxor.patches.locket.camera.cameraOrientationRotationPatch
 import app.zaxor.patches.locket.camera.cameraRollHomePreviewPatch
@@ -23,6 +24,7 @@ import app.zaxor.patches.locket.camera.liveCameraFiltersPatch
 import app.zaxor.patches.locket.camera.microphoneTogglePatch
 import app.zaxor.patches.locket.camera.noCropGalleryFitPatch
 import app.zaxor.patches.locket.camera.preventDoubleShutterPatch
+import app.zaxor.patches.locket.camera.proCameraStudioPatch
 import app.zaxor.patches.locket.camera.retroDateStampPatch
 import app.zaxor.patches.locket.camera.selfieScreenFlashPatch
 import app.zaxor.patches.locket.camera.smoothCameraRenderPatch
@@ -30,11 +32,13 @@ import app.zaxor.patches.locket.camera.unlimitedCaptionsPatch
 import app.zaxor.patches.locket.camera.unlockOverlaysPatch
 import app.zaxor.patches.locket.camera.unlockQrCodePatch
 import app.zaxor.patches.locket.camera.unmirrorSelfiePatch
+import app.zaxor.patches.locket.camera.videoFiltersAndStampPatch
 import app.zaxor.patches.locket.camera.videoPassthroughPatch
 import app.zaxor.patches.locket.camera.videoPlaybackControlPatch
 import app.zaxor.patches.locket.camera.videoUploadPatch
 import app.zaxor.patches.locket.camera.vietnameseCaptionPresetsPatch
 import app.zaxor.patches.locket.camera.volumeZoomAndTimerPatch
+import app.zaxor.patches.locket.camera.weatherLocationSpooferPatch
 import app.zaxor.patches.locket.camera.zoomTapStopsPatch
 import app.zaxor.patches.locket.gold.locketGoldRingPatch
 import app.zaxor.patches.locket.gold.unlockGoldPatch
@@ -46,6 +50,7 @@ import app.zaxor.patches.locket.history.iosSmoothHistoryBoostPatch
 import app.zaxor.patches.locket.history.monthlyRewind247Patch
 import app.zaxor.patches.locket.history.unlockCatchUpPatch
 import app.zaxor.patches.locket.misc.keepScreenAwakePatch
+import app.zaxor.patches.locket.misc.locketWrappedStatsPatch
 import app.zaxor.patches.locket.misc.remoteConfigExplorerPatch
 import app.zaxor.patches.locket.misc.streakNudgeSilencerPatch
 import app.zaxor.patches.locket.misc.uploadSizeDebugPatch
@@ -67,9 +72,12 @@ import app.zaxor.patches.locket.privacy.screenshotPrivacyPatch
 import app.zaxor.patches.locket.privacy.unsendDeletePatch
 import app.zaxor.patches.locket.privacy.usernameInFriendListsPatch
 import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
+import app.zaxor.patches.locket.share.autoSaveVipMomentsPatch
 import app.zaxor.patches.locket.share.bulkSaveMomentsPatch
 import app.zaxor.patches.locket.share.removeShareWatermarksPatch
 import app.zaxor.patches.locket.share.saveMomentsPatch
+import app.zaxor.patches.locket.ui.amoledBackdropThemePatch
+import app.zaxor.patches.locket.ui.appIconStudioPatch
 import app.zaxor.patches.locket.ui.backgroundBlurPatch
 import app.zaxor.patches.locket.ui.copyTextPatch
 import app.zaxor.patches.locket.ui.customAppNamePatch
@@ -172,6 +180,14 @@ class ExtensionSyncTest {
         highRefreshRatePatch,
         recentsPrivacyShieldPatch,
         cleanMinimalWidgetPatch,
+        videoFiltersAndStampPatch,
+        appIconStudioPatch,
+        amoledBackdropThemePatch,
+        weatherLocationSpooferPatch,
+        cameraExposureAndFocusPatch,
+        proCameraStudioPatch,
+        autoSaveVipMomentsPatch,
+        locketWrappedStatsPatch,
     )
 
     private val optInPatches = setOf(
@@ -189,7 +205,7 @@ class ExtensionSyncTest {
             Constants.CATEGORY_FEED_PRIVACY,
             Constants.CATEGORY_SYSTEM_TOOLS,
         )
-        assertEquals(80, allPatches.size)
+        assertEquals(88, allPatches.size)
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
             assertFalse(patch.description.isNullOrBlank(), "Patch ${patch.name} missing description.")
@@ -231,7 +247,7 @@ class ExtensionSyncTest {
             }
             .map { it.name to it.readText() }
             .toList()
-        assertEquals(80, patchSources.size, "Expected 80 Kotlin Locket patch files.")
+        assertEquals(88, patchSources.size, "Expected 88 Kotlin Locket patch files.")
 
         // 1. Parse all enum feature IDs and runtimeConfigKeys from LocketPatchFeature.java.
         val enumEntryRegex = Regex(
@@ -241,7 +257,7 @@ class ExtensionSyncTest {
         val javaFeatureEntries = enumEntryRegex.findAll(featureJava).toList()
         val javaFeatureIds = javaFeatureEntries.map { it.groupValues[1] }.toSet()
         val javaConfigKeys = javaFeatureEntries.mapNotNull { it.groupValues[4].takeIf(String::isNotEmpty) }.toSet()
-        assertEquals(79, javaFeatureIds.size, "Expected 79 feature entries in LocketPatchFeature.java.")
+        assertEquals(87, javaFeatureIds.size, "Expected 87 feature entries in LocketPatchFeature.java.")
 
         // 2. Every PatchFeatureId.* constant matches a LocketPatchFeature.id 1-to-1.
         val kotlinFeatureIds = setOf(
@@ -324,6 +340,14 @@ class ExtensionSyncTest {
             PatchFeatureId.HIGH_REFRESH_RATE,
             PatchFeatureId.RECENTS_PRIVACY_SHIELD,
             PatchFeatureId.CLEAN_MINIMAL_WIDGET,
+            PatchFeatureId.VIDEO_FILTERS_AND_STAMP,
+            PatchFeatureId.APP_ICON_STUDIO,
+            PatchFeatureId.AMOLED_BACKDROP_THEME,
+            PatchFeatureId.WEATHER_LOCATION_SPOOFER,
+            PatchFeatureId.CAMERA_EXPOSURE_FOCUS,
+            PatchFeatureId.PRO_CAMERA_STUDIO,
+            PatchFeatureId.AUTO_SAVE_VIP_MOMENTS,
+            PatchFeatureId.LOCKET_WRAPPED_STATS,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin PatchFeatureId must match Java LocketPatchFeature 1-to-1.")
 
@@ -332,7 +356,7 @@ class ExtensionSyncTest {
             .findAll(patchSources.joinToString("\n") { it.second })
             .map { it.groupValues[1] }
             .toSet()
-        assertEquals(79, markedConsts.size, "All 79 PatchFeatureId constants must be marked applied by patches.")
+        assertEquals(87, markedConsts.size, "All 87 PatchFeatureId constants must be marked applied by patches.")
 
         // 4. Every configKey used in runtime-guarded Hermes mutations is declared in LocketPatchFeature or LocketPatchOption.
         val optionEntryRegex = Regex(
@@ -344,10 +368,10 @@ class ExtensionSyncTest {
         val javaOptionPrefKeys = javaOptionEntries.map { it.groupValues[2] }.toSet()
         val javaOptionValueKeysList = javaOptionEntries.mapNotNull { it.groupValues[3].takeIf(String::isNotEmpty) }
         val javaOptionValueKeys = javaOptionValueKeysList.toSet()
-        assertEquals(60, javaOptionIds.size, "Expected 60 option entries in LocketPatchOption.java.")
-        assertEquals(60, javaOptionPrefKeys.size, "Option SharedPreferences keys must be unique.")
+        assertEquals(76, javaOptionIds.size, "Expected 76 option entries in LocketPatchOption.java.")
+        assertEquals(76, javaOptionPrefKeys.size, "Option SharedPreferences keys must be unique.")
         assertEquals(javaOptionValueKeysList.size, javaOptionValueKeys.size, "Option RNFBConfigModule valueKeys must be unique.")
-        assertEquals(27, javaOptionValueKeys.size, "Expected 27 Hermes-wired option valueKeys (33 native-only options have null valueKey).")
+        assertEquals(27, javaOptionValueKeys.size, "Expected 27 Hermes-wired option valueKeys (49 native-only options have null valueKey).")
         assertTrue(
             (javaConfigKeys intersect javaOptionValueKeys).isEmpty(),
             "Option valueKeys must not collide with LocketPatchFeature runtimeConfigKeys: ${javaConfigKeys intersect javaOptionValueKeys}",
@@ -414,6 +438,22 @@ class ExtensionSyncTest {
             PatchOptionId.WIDGET_HIDE_SENDER_AVATAR,
             PatchOptionId.WIDGET_HIDE_BADGES,
             PatchOptionId.WIDGET_HIDE_FRAME,
+            PatchOptionId.VIDEO_FILTER_SYNC,
+            PatchOptionId.VIDEO_DATE_STAMP_SYNC,
+            PatchOptionId.VIDEO_NO_CROP_FIT,
+            PatchOptionId.BACKDROP_THEME_PRESET,
+            PatchOptionId.SPOOF_WEATHER_ENABLED,
+            PatchOptionId.SPOOF_WEATHER_TEMP_C,
+            PatchOptionId.SPOOF_WEATHER_CONDITION,
+            PatchOptionId.SPOOF_WEATHER_DAYLIGHT,
+            PatchOptionId.SPOOF_LOCATION_ENABLED,
+            PatchOptionId.CAMERA_EXPOSURE_EV_TENTHS,
+            PatchOptionId.EXPOSURE_QUICK_TOGGLE,
+            PatchOptionId.FOCUS_RING_HUD,
+            PatchOptionId.FRONT_CAMERA_FILTER_PRESET,
+            PatchOptionId.PRO_MIST_BLOOM,
+            PatchOptionId.ARCHIVAL_CAMERA_FRAME,
+            PatchOptionId.VIP_AUTO_SAVE_SUBFOLDER,
         )
         assertEquals(javaOptionIds, kotlinOptionIds, "Kotlin PatchOptionId must match Java LocketPatchOption 1-to-1.")
 
@@ -421,7 +461,7 @@ class ExtensionSyncTest {
             .findAll(patchSources.joinToString("\n") { it.second })
             .map { it.groupValues[1] }
             .toSet()
-        assertEquals(60, appliedDefaultConsts.size, "All 60 PatchOptionId constants must register defaults in patches.")
+        assertEquals(76, appliedDefaultConsts.size, "All 76 PatchOptionId constants must register defaults in patches.")
 
         val guardKeyRegex = Regex(
             """(?:GuardWithRNFBConfig|GuardIntWithRNFBConfig|GuardDoubleWithRNFBConfig|UpgradeCameraQualityAndVideoConfig|UnlockAllCaptionOverlays|UnlockQrCode|UnlockMomentSavingAndSharing|CustomQuickReactions|GuardChatReadReceipts|GhostMomentManualView|UnlockUnsendAndDelete|UnlockUnlimitedCaptions|UnmirrorFrontCameraSelfie|ForceGoldAvatarRing|ForceSelfGoldBadge|BypassCaptureMethodTakePhoto|GuardInitialCameraFacing|FilterSnapshotFallbackCatch|UnlockCatchUpPreview|ZoomTapStops|ExactTimestamps|AntiUnsend|CopyText|StreakNudgeSilencer|InjectVietnameseCaptionPresets|UnlockMonthlyRewind247|DefaultStartTab|SelfieScreenFlash|AlwaysOnTorch|LocalFriendMute|VideoPlaybackControl)\([^)]*configKey\s*=\s*"([^"]+)"""",
@@ -499,6 +539,14 @@ class ExtensionSyncTest {
         assertEquals(true, defaultsById["high_refresh_rate"], "High refresh rate must default ON in Settings.")
         assertEquals(false, defaultsById["recents_privacy_shield"], "Hide Locket in Recents must default OFF in Settings.")
         assertEquals(false, defaultsById["clean_minimal_widget"], "Minimalist home-screen widget must default OFF in Settings.")
+        assertEquals(true, defaultsById["video_filters_and_stamp"], "Video GPU filters & date stamp must default ON in Settings.")
+        assertEquals(true, defaultsById["app_icon_studio"], "App icon studio must default ON in Settings.")
+        assertEquals(false, defaultsById["amoled_backdrop_theme"], "AMOLED backdrop theme must default OFF in Settings.")
+        assertEquals(false, defaultsById["weather_location_spoofer"], "Weather & location spoofer must default OFF in Settings.")
+        assertEquals(true, defaultsById["camera_exposure_focus"], "Pro exposure & focus ring must default ON in Settings.")
+        assertEquals(true, defaultsById["pro_camera_studio"], "Pro-Mist & Leica studio must default ON in Settings.")
+        assertEquals(false, defaultsById["auto_save_vip_moments"], "VIP auto-save must default OFF in Settings.")
+        assertEquals(true, defaultsById["locket_wrapped_stats"], "Locket Wrapped analytics must default ON in Settings.")
     }
 
     private fun locateRepoRoot(): File? {

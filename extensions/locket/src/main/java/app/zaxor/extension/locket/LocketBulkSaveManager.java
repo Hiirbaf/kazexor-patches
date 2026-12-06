@@ -287,6 +287,10 @@ public final class LocketBulkSaveManager {
             }
         }
 
+        if (!parsedBatch.isEmpty()) {
+            LocketVipStore.onMomentsIndexed(parsedBatch);
+        }
+
         if (toDeliver != null && summary != null) {
             final IndexListener cb = toDeliver;
             final IndexSummary snap = summary;
@@ -662,6 +666,20 @@ public final class LocketBulkSaveManager {
                     LocketPatchesLogger.warn("BulkSave", "Failed deleting saved moments ledger");
                 }
             }
+        }
+    }
+
+    /** Public snapshot of all indexed moments for offline analytics (Locket Wrapped). */
+    public static List<MomentItem> getIndexedMomentsSnapshot() {
+        synchronized (INDEX_LOCK) {
+            return new ArrayList<>(SNAPSHOT_MOMENTS.values());
+        }
+    }
+
+    /** Public accessor for the authenticated user's UID from the moment index stream. */
+    public static String getCurrentAuthUid() {
+        synchronized (INDEX_LOCK) {
+            return currentAuthUid;
         }
     }
 

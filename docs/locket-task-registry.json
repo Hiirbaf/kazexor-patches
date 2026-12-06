@@ -13,21 +13,21 @@
     "nonRootCompatible": true
   },
   "finalArtifactBinding": {
-    "apkName": "locket-1.247.3-zaxor-wave6.apk",
-    "sha256": "24fb4a5a6927d53a48499d08d0b6730f4b92d9a9ea69d23208ec9bb84d6f72f5",
-    "installedDeviceSha256": "24fb4a5a6927d53a48499d08d0b6730f4b92d9a9ea69d23208ec9bb84d6f72f5",
+    "apkName": "locket-1.247.3-wave7-default.apk",
+    "sha256": "b762bc8a82eda22dbf8e86a0770f712a3f57d834573cc1f32d88dc3b8533c1d8",
+    "installedDeviceSha256": "b762bc8a82eda22dbf8e86a0770f712a3f57d834573cc1f32d88dc3b8533c1d8",
     "patchTotals": {
-      "patches": 80,
-      "defaultEnabledPatches": 77,
+      "patches": 88,
+      "defaultEnabledPatches": 85,
       "optInPatches": 3,
-      "features": 79,
-      "options": 60,
+      "features": 87,
+      "options": 76,
       "wireKeys": 27
     },
     "device": "Xiaomi 12T Pro (22081212G, Android 15 / API 35, arm64-v8a)",
     "sandboxProof": "uid=u0_a296 (NO_SU)",
     "localEmulatorAvdAvailable": false,
-    "verifiedAt": "2026-12-06T07:45:00+07:00"
+    "verifiedAt": "2026-12-06T14:10:45+07:00"
   },
   "tasks": [
     {
@@ -239,6 +239,63 @@
         "patches-list.json",
         "docs/LOCKET_ENGINEERING_REPORT.md",
         "tools/locket-device-coordinator/locket_device_coordinator.py"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-FEAT-W7",
+      "priority": "P0",
+      "category": "feature-expansion",
+      "title": "Wave 7 maximum non-root expansion (+8 patches & 5 interactive Studios: GPU Video Effects, 35-Icon Studio, AMOLED Theme, Overlay Spoofer, Hardware EV/Focus/Dual-Lens, Pro-Mist/Leica/Photobooth, VIP Auto-Save, Locket Wrapped)",
+      "dependencies": [
+        "LCK-DEL-001"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "All 8 Wave 7 patches (80 -> 88) compile cleanly, pass :patches:checkAndroidApi, and maintain 100% VI/EN coverage (87/87 features, 76/76 options)",
+        "Zero root APIs (rootHits=0) and zero broken DEX links (broken=0) across DEFAULT-85 and ALL-88 APKs",
+        "All 5 interactive Studio dialogs pass live real-device visual QA on Xiaomi 12T Pro (Android 15)"
+      ],
+      "testResults": "100% PASS: 88 patches, 87 features, 76 options; VerifyAllDexLinks 6416/6420 broken=0; VerifyHbcSha1 sha1Match=true; apksigner v2 Verifies; all 5/5 Studios and live Photo/Video/AMOLED visually verified PASS on Xiaomi 12T Pro.",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/camera/VideoFiltersAndStampPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/ui/AppIconStudioPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/ui/AmoledBackdropThemePatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/camera/WeatherLocationSpooferPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/camera/CameraExposureAndFocusPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/camera/ProCameraStudioPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/share/AutoSaveVipMomentsPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/misc/LocketWrappedStatsPatch.kt",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave7FeaturesTest.java"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-BUG-003",
+      "priority": "P0",
+      "category": "defect-fix",
+      "title": "Fix Media3 PlayerView Video Review SurfaceView occlusion & hidden RN wrapper alpha=0.0 + Studio UI polish",
+      "dependencies": [
+        "LCK-FEAT-W7"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Upgrade Media3 PlayerView surface_type 1 -> 2 (TextureView) when live/video filters are active",
+        "Promote sole-child hidden ReactExoplayerView wrapper alpha 0.0 -> 1.0 in onPlayerViewSetPlayer without altering PreviewView visibility",
+        "Verify live Video Review displays glowing amber Retro Date Stamp and restores live camera viewfinder after Cancel X",
+        "Eliminate literal @null handles and bottom gesture-bar slicing in LocketVipDialog, add active gold borders in LocketPhotoboothDialog"
+      ],
+      "testResults": "100% PASS on Xiaomi 12T Pro: 0 SurfaceView layers, 3,853 glowing amber pixels live in Video Review (r5_video_review_live.png), live viewfinder restored on Cancel (r5_vf_restored_after_cancel.png), all 3 polished Studio dialogs PASS independent visual QA (r6_studio_*.png).",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/Media3HookHelper.kt",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketVideoHelper.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketVipDialog.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketPhotoboothDialog.java",
+        "docs/LOCKET_ENGINEERING_REPORT.md"
       ],
       "blockers": [],
       "nextAction": "None"

@@ -20,6 +20,7 @@ import app.zaxor.patches.locket.shared.applyPatchDefaultInMainApplication
 import app.zaxor.patches.locket.shared.ensureCompatiblePreviewModeHooked
 import app.zaxor.patches.locket.shared.ensureMainActivityTouchHooked
 import app.zaxor.patches.locket.shared.ensurePhotoPipelineHooked
+import app.zaxor.patches.locket.shared.ensurePlayerViewTextureModeHooked
 import app.zaxor.patches.locket.shared.ensurePreviewGridDrawableHooked
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 
@@ -135,8 +136,10 @@ val liveCameraFiltersPatch = patch(
         applyPatchDefaultInMainApplication(PatchOptionId.CAMERA_FILTER_INTENSITY_PCT, resolvedIntensity.toString())
         applyPatchDefaultInMainApplication(PatchOptionId.CAMERA_FILM_EFFECT, resolvedFilmEffect)
 
-        // 1. Switch PreviewView to TextureView (COMPATIBLE) mode on API 31+ for instant GPU RenderEffect.
+        // 1. Switch PreviewView to TextureView (COMPATIBLE) mode on API 31+ for instant GPU RenderEffect,
+        //    and route Media3 PlayerView to in-window TextureView so video review is never occluded.
         ensureCompatiblePreviewModeHooked()
+        ensurePlayerViewTextureModeHooked()
 
         // 2. Attach viewfinder overlay drawer & touch interceptor (idempotent).
         ensurePreviewGridDrawableHooked(mutableClassDefBy(PREVIEW_VIEW_MANAGER_CLASS))

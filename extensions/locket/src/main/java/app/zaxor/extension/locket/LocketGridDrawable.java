@@ -66,6 +66,7 @@ public final class LocketGridDrawable extends Drawable {
     public static final int BTN_MIC = 4;
     public static final int BTN_BRIGHTNESS = 5;
     public static final int BTN_FILTER = 6;
+    public static final int BTN_EXPOSURE = 7;
 
     /** Golden ratio conjugate: 1 / (1 + phi) = (3 - sqrt(5)) / 2 ~= 0.38196601. */
     static final float GOLDEN_LOWER = 0.38196601f;
@@ -123,10 +124,16 @@ public final class LocketGridDrawable extends Drawable {
     private static volatile long timerStartMs;
     private static volatile long timerDurationMs;
 
-    // Brief floating filter-name pill HUD state shown when cycling camera filters.
+    // Brief floating filter-name pill HUD state shown when cycling camera filters or EV bias.
     private static volatile String filterHudText;
     private static volatile long filterHudUntilMs;
     private static final long FILTER_HUD_DURATION_MS = 1600L;
+
+    // Animated golden Tap-to-Focus reticle state (normalized 0..1 coords + monotonic uptime).
+    private static volatile float focusNormX = -1f;
+    private static volatile float focusNormY = -1f;
+    private static volatile long focusStartMs;
+    private static final long FOCUS_RETICLE_DURATION_MS = 1200L;
 
     private final Paint linePaint;
     private final Paint shadowPaint;
@@ -502,16 +509,20 @@ public final class LocketGridDrawable extends Drawable {
         boolean showMic = isMicButtonVisible();
         boolean showBrightness = isBrightnessButtonVisible();
         boolean showFilter = isFilterButtonVisible();
+        boolean showExposure = isExposureButtonVisible();
         int count = (showTimer ? 1 : 0) + (showGrid ? 1 : 0) + (showMic ? 1 : 0)
-                + (showBrightness ? 1 : 0) + (showFilter ? 1 : 0);
+                + (showBrightness ? 1 : 0) + (showFilter ? 1 : 0) + (showExposure ? 1 : 0);
         if (count == 0) {
             return new int[0];
         }
         int[] icons = new int[count];
         int idx = 0;
-        // Ordered bottom-to-top from the thumb handle: Filter, Grid, Timer, Mic, Brightness.
+        // Ordered bottom-to-top from the thumb handle: Filter, Exposure, Grid, Timer, Mic, Brightness.
         if (showFilter) {
             icons[idx++] = BTN_FILTER;
+        }
+        if (showExposure) {
+            icons[idx++] = BTN_EXPOSURE;
         }
         if (showGrid) {
             icons[idx++] = BTN_GRID;
@@ -526,6 +537,13 @@ public final class LocketGridDrawable extends Drawable {
             icons[idx] = BTN_BRIGHTNESS;
         }
         return icons;
+    }
+
+    private static boolean isExposureButtonVisible() {
+        return LocketPatchesSettings.isApplied(LocketPatchFeature.CAMERA_EXPOSURE_FOCUS)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.CAMERA_EXPOSURE_FOCUS)
+                && LocketPatchesSettings.isViewfinderIconsVisible()
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.EXPOSURE_QUICK_TOGGLE);
     }
 
     private static boolean isFilterButtonVisible() {
@@ -589,8 +607,20 @@ public final class LocketGridDrawable extends Drawable {
                     && !LocketPhotoProcessor.FILTER_NONE.equals(LocketPhotoProcessor.getActiveFilterPreset())) {
                 return true;
             }
+            if (icon == BTN_EXPOSURE
+                    && LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS) != 0) {
+                return true;
+            }
         }
         return false;
+    }
+
+    /** Triggers the animated golden Tap-to-Focus reticle across all attached camera viewfinders. */
+    public static void showFocusReticle(float normX, float normY) {
+        focusNormX = normX;
+        focusNormY = normY;
+        focusStartMs = SystemClock.uptimeMillis();
+        refreshAll();
     }
 
     /**
@@ -677,7 +707,7 @@ public final class LocketGridDrawable extends Drawable {
             targetDrawable.invalidateSelf();
             targetView.invalidate();
 
-            if (targetButton == BTN_GRID || targetButton == BTN_TIMER || targetButton == BTN_FILTER) {
+            if (targetButton == BTN_GRID || targetButton == BTN_TIMER || targetButton == BTN_FILTER || targetButton == BTN_EXPOSURE) {
                 Runnable lp = () -> {
                     if (trackingView != targetView || targetDrawable.pressedButton != targetButton) {
                         return;
@@ -706,6 +736,13 @@ public final class LocketGridDrawable extends Drawable {
                                 LocketPhotoProcessor.FILTER_NONE);
                         showFilterHud(targetView, targetDrawable, LocketPhotoProcessor.FILTER_NONE);
                         LocketPatchesLogger.debug("PhotoFilter", "Viewfinder hold reset filter -> none");
+                    } else if (targetButton == BTN_EXPOSURE) {
+                        LocketPatchesSettings.setOptionInt(
+                                targetView.getContext(),
+                                LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS,
+                                0);
+                        showCustomHud(targetView, targetDrawable, LocketCameraProController.formatEvLabel(0));
+                        LocketPatchesLogger.debug("CameraPro", "Viewfinder hold reset EV -> 0.0");
                     }
                     performSafeHaptic(targetView, HapticFeedbackConstants.LONG_PRESS);
                     targetDrawable.pressedButton = BTN_NONE;
@@ -791,6 +828,13 @@ public final class LocketGridDrawable extends Drawable {
                     showFilterHud(v, d, next);
                     performSafeHaptic(v, HapticFeedbackConstants.KEYBOARD_TAP);
                     LocketPatchesLogger.debug("PhotoFilter", "Viewfinder tap cycled filter -> " + next);
+                } else if (btn == BTN_EXPOSURE) {
+                    int currentEv = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS);
+                    int nextEv = LocketCameraProController.cycleNextExposureTenths(currentEv);
+                    LocketPatchesSettings.setOptionInt(v.getContext(), LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS, nextEv);
+                    showCustomHud(v, d, LocketCameraProController.formatEvLabel(nextEv));
+                    performSafeHaptic(v, HapticFeedbackConstants.KEYBOARD_TAP);
+                    LocketPatchesLogger.debug("CameraPro", "Viewfinder tap cycled EV -> " + nextEv);
                 }
             }
             return true;
@@ -1316,7 +1360,9 @@ public final class LocketGridDrawable extends Drawable {
         int fallbackTint = 0;
         long nowMs = SystemClock.uptimeMillis();
         boolean showFilterPill = filterHudText != null && nowMs < filterHudUntilMs;
-        if (!gridEnabled && !showDrawer && !showCountdown && fallbackTint == 0 && !showFilterPill) {
+        long focusElapsed = focusStartMs > 0L ? (nowMs - focusStartMs) : Long.MAX_VALUE;
+        boolean showFocus = focusNormX >= 0f && focusNormY >= 0f && focusElapsed >= 0L && focusElapsed < FOCUS_RETICLE_DURATION_MS;
+        if (!gridEnabled && !showDrawer && !showCountdown && fallbackTint == 0 && !showFilterPill && !showFocus) {
             return;
         }
 
@@ -1353,6 +1399,10 @@ public final class LocketGridDrawable extends Drawable {
 
         if (showCountdown) {
             drawTimerCountdown(canvas, (float) w, (float) h, Math.round(timerState[0]), timerState[1]);
+        }
+
+        if (showFocus) {
+            drawFocusReticle(canvas, (float) w, (float) h, focusElapsed, host);
         }
 
         if (showFilterPill) {
@@ -1433,6 +1483,9 @@ public final class LocketGridDrawable extends Drawable {
                         boolean filterOn = !LocketPhotoProcessor.FILTER_NONE.equals(
                                 LocketPhotoProcessor.getActiveFilterPreset());
                         drawDrawerFilterItem(canvas, slot, filterOn, iconAlpha);
+                    } else if (iconId == BTN_EXPOSURE) {
+                        int evTenths = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_EXPOSURE_EV_TENTHS);
+                        drawDrawerExposureItem(canvas, slot, evTenths, iconAlpha);
                     }
                 }
             }
@@ -1677,7 +1730,11 @@ public final class LocketGridDrawable extends Drawable {
     }
 
     private static void showFilterHud(final View view, final LocketGridDrawable drawable, String presetId) {
-        filterHudText = LocketPhotoProcessor.filterDisplayName(presetId, LocketI18n.isVietnamese());
+        showCustomHud(view, drawable, LocketPhotoProcessor.filterDisplayName(presetId, LocketI18n.isVietnamese()));
+    }
+
+    private static void showCustomHud(final View view, final LocketGridDrawable drawable, String label) {
+        filterHudText = label;
         filterHudUntilMs = SystemClock.uptimeMillis() + FILTER_HUD_DURATION_MS;
         if (view != null && drawable != null) {
             drawable.invalidateSelf();
@@ -1687,6 +1744,66 @@ public final class LocketGridDrawable extends Drawable {
                 view.invalidate();
             }, FILTER_HUD_DURATION_MS + 40L);
         }
+    }
+
+    private void drawFocusReticle(Canvas canvas, float width, float height, long elapsedMs, final View host) {
+        float t = Math.max(0f, Math.min(1f, elapsedMs / (float) FOCUS_RETICLE_DURATION_MS));
+        // Snappy iOS spring-in scale (1.28x -> 1.0x in first 160ms) + smooth fade-out after 650ms.
+        float scale = elapsedMs < 160L ? (1.28f - 0.28f * (elapsedMs / 160f)) : 1.0f;
+        float alpha = elapsedMs < 750L ? 1.0f : Math.max(0f, 1.0f - ((elapsedMs - 750f) / 450f));
+        float cx = focusNormX * width;
+        float cy = focusNormY * height;
+        float half = 34f * density * scale;
+        float tick = 6f * density;
+
+        btnIconPaint.setColor(withAlpha(0xFFFFC933, alpha));
+        btnIconPaint.setStrokeWidth(1.8f * density);
+        scratchRectF.set(cx - half, cy - half, cx + half, cy + half);
+        canvas.drawRoundRect(scratchRectF, 4f * density, 4f * density, btnIconPaint);
+        // 4 inward calibration ticks
+        canvas.drawLine(cx, cy - half, cx, cy - half + tick, btnIconPaint);
+        canvas.drawLine(cx, cy + half, cx, cy + half - tick, btnIconPaint);
+        canvas.drawLine(cx - half, cy, cx - half + tick, cy, btnIconPaint);
+        canvas.drawLine(cx + half, cy, cx + half - tick, cy, btnIconPaint);
+
+        if (host != null && elapsedMs < FOCUS_RETICLE_DURATION_MS) {
+            host.postOnAnimation(() -> {
+                invalidateSelf();
+                host.invalidate();
+            });
+        }
+    }
+
+    private void drawDrawerExposureItem(
+            Canvas canvas,
+            float[] rect,
+            int evTenths,
+            float alphaFactor
+    ) {
+        float cx = (rect[0] + rect[2]) * 0.5f;
+        float cy = (rect[1] + rect[3]) * 0.5f;
+        float radius = (rect[2] - rect[0]) * 0.5f;
+        boolean active = evTenths != 0;
+
+        canvas.save();
+        float scale = (0.86f + 0.14f * alphaFactor) * (pressedButton == BTN_EXPOSURE ? 0.90f : 1.0f);
+        canvas.scale(scale, scale, cx, cy);
+
+        btnFillPaint.setColor(withAlpha(active ? COLOR_BTN_BG_ON : COLOR_BTN_BG_OFF, alphaFactor));
+        canvas.drawCircle(cx, cy, radius, btnFillPaint);
+
+        btnStrokePaint.setColor(withAlpha(active ? COLOR_BTN_STROKE_ON : COLOR_BTN_STROKE_OFF, alphaFactor));
+        btnStrokePaint.setStrokeWidth((active ? 1.15f : 0.9f) * density);
+        canvas.drawCircle(cx, cy, radius - btnStrokePaint.getStrokeWidth() * 0.5f, btnStrokePaint);
+
+        String label = LocketCameraProController.formatEvCompact(evTenths);
+        btnTextPaint.setColor(withAlpha(active ? COLOR_BTN_ICON_ON : COLOR_BTN_ICON_OFF, alphaFactor));
+        btnTextPaint.setTextSize((label.length() >= 4 ? 9.2f : 10.5f) * density);
+        Paint.FontMetrics fm = btnTextPaint.getFontMetrics();
+        float baseline = cy - (fm.ascent + fm.descent) * 0.5f;
+        canvas.drawText(label, cx, baseline, btnTextPaint);
+
+        canvas.restore();
     }
 
     private void drawFilterHudPill(Canvas canvas, float width, String label, long remainingMs) {

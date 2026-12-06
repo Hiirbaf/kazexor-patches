@@ -120,6 +120,9 @@ final class LocketPatchesDialog extends Dialog {
     private TextView bulkSaveSubtitle;
     private TextView chatExportSubtitle;
     private TextView customCaptionsSubtitle;
+    private TextView appIconStudioSubtitle;
+    private TextView spooferStudioSubtitle;
+    private TextView vipAutoSaveSubtitle;
     private TextView cacheManagerSubtitle;
     private TextView exportLogSubtitle;
     private View exportLogRow;
@@ -406,7 +409,12 @@ final class LocketPatchesDialog extends Dialog {
                                     || currentFeature == LocketPatchFeature.FRIEND_NOTIF_MUTE
                                     || currentFeature == LocketPatchFeature.BULK_SAVE_MOMENTS
                                     || currentFeature == LocketPatchFeature.CHAT_EXPORT
-                                    || currentFeature == LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS) {
+                                    || currentFeature == LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS
+                                    || currentFeature == LocketPatchFeature.APP_ICON_STUDIO
+                                    || currentFeature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER
+                                    || currentFeature == LocketPatchFeature.PRO_CAMERA_STUDIO
+                                    || currentFeature == LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS
+                                    || currentFeature == LocketPatchFeature.LOCKET_WRAPPED_STATS) {
                                 refreshConditionalActionRows();
                             }
                             if (currentFeature == LocketPatchFeature.APP_CHAT_LOCK
@@ -661,6 +669,131 @@ final class LocketPatchesDialog extends Dialog {
                             null,
                             LocketI18n.sectionHeader(section) + " " + featTitle + " mo trinh duyet open remote config explorer firebase override keys",
                             ""
+                    );
+                }
+                if (feature == LocketPatchFeature.APP_ICON_STUDIO) {
+                    appIconStudioSubtitle = ui.addActionRow(
+                            card,
+                            "ic_gold_heart",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở kho chọn 35 biểu tượng", "Open 35-icon launcher picker"),
+                            buildAppIconStudioSubtitle(),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketAppIconDialog(hostActivity, theme, () -> {
+                                if (appIconStudioSubtitle != null) {
+                                    appIconStudioSubtitle.setText(buildAppIconStudioSubtitle());
+                                }
+                            }).show()
+                    );
+                    View iconRow = (View) appIconStudioSubtitle.getParent().getParent();
+                    registerSearchEntry(
+                            iconRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " doi bieu tuong app icon studio gold pastel neon waves flowers year of the horse",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.APP_ICON_STUDIO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.APP_ICON_STUDIO)
+                    );
+                }
+                if (feature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER) {
+                    spooferStudioSubtitle = ui.addActionRow(
+                            card,
+                            "ic_search",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Cài đặt địa điểm giả lập tùy chỉnh", "Configure custom spoofed location"),
+                            buildSpooferStudioSubtitle(),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketOverlaySpooferDialog(hostActivity, theme, () -> {
+                                if (spooferStudioSubtitle != null) {
+                                    spooferStudioSubtitle.setText(buildSpooferStudioSubtitle());
+                                }
+                                updateFeatureOptionRowStates(LocketPatchFeature.WEATHER_LOCATION_SPOOFER);
+                            }).show()
+                    );
+                    View spoofRow = (View) spooferStudioSubtitle.getParent().getParent();
+                    registerSearchEntry(
+                            spoofRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " gia lap dia diem thoi tiet weather location spoofer tokyo paris da lat",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                    );
+                }
+                if (feature == LocketPatchFeature.PRO_CAMERA_STUDIO) {
+                    TextView photoSub = ui.addActionRow(
+                            card,
+                            "ic_photo_library",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Ghép ảnh Photobooth (2×2 / 4-Strip)", "Open Photobooth & Collage Studio (2×2 / 4-Strip)"),
+                            LocketI18n.tr(
+                                    "Ghép 2–4 ảnh vuông 1440×1440px lưu thẳng vào DCIM/Locket để đăng ngay",
+                                    "Craft 2–4 photo 1440×1440px collages saved straight to DCIM/Locket"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketPhotoboothDialog(hostActivity, theme).show()
+                    );
+                    View photoRow = (View) photoSub.getParent().getParent();
+                    registerSearchEntry(
+                            photoRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " photobooth collage ghep anh 2x2 4 strip polaroid leica studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.PRO_CAMERA_STUDIO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.PRO_CAMERA_STUDIO)
+                    );
+                }
+                if (feature == LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS) {
+                    LocketVipStore.init(hostActivity);
+                    vipAutoSaveSubtitle = ui.addActionRow(
+                            card,
+                            "ic_sparkle",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Chọn danh sách bạn bè VIP tự lưu", "Manage VIP friends auto-save list"),
+                            buildVipAutoSaveSubtitle(),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketVipDialog(hostActivity, theme, () -> {
+                                if (vipAutoSaveSubtitle != null) {
+                                    vipAutoSaveSubtitle.setText(buildVipAutoSaveSubtitle());
+                                }
+                            }).show()
+                    );
+                    View vipRow = (View) vipAutoSaveSubtitle.getParent().getParent();
+                    registerSearchEntry(
+                            vipRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " vip friends crush auto save tu dong luu anh ban than",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS)
+                    );
+                }
+                if (feature == LocketPatchFeature.LOCKET_WRAPPED_STATS) {
+                    TextView statsSub = ui.addActionRow(
+                            card,
+                            "ic_sparkle",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở bảng thống kê Locket Wrapped", "Open Locket Wrapped Analytics"),
+                            LocketI18n.tr(
+                                    "Xem BXH Top 10 bạn thân, chuỗi ngày, khung giờ đỉnh & xuất thẻ 1080×1080",
+                                    "View Top 10 Friends leaderboard, streak, peak hour & export 1080×1080 card"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketStatsDialog(hostActivity, theme).show()
+                    );
+                    View statsRow = (View) statsSub.getParent().getParent();
+                    registerSearchEntry(
+                            statsRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " locket wrapped stats analytics thong ke bxh ban than streak export card",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.LOCKET_WRAPPED_STATS)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.LOCKET_WRAPPED_STATS)
                     );
                 }
             }
@@ -1368,6 +1501,31 @@ final class LocketPatchesDialog extends Dialog {
     private boolean isCustomCaptionsLauncherActive() {
         return LocketPatchesSettings.isApplied(LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS);
+    }
+
+    private String buildAppIconStudioSubtitle() {
+        String active = LocketAppIconManager.formatDisplayLabel(LocketAppIconManager.getActiveIconName(hostActivity));
+        return LocketI18n.tr(
+                "Biểu tượng hiện tại: " + active + " — chạm để đổi ngay trong 35 mẫu",
+                "Current icon: " + active + " — tap to pick from 35 built-in icons"
+        );
+    }
+
+    private String buildSpooferStudioSubtitle() {
+        String loc = LocketPatchesSettings.getExtraString(LocketOverlaySpooferDialog.PREF_SPOOF_LOC_NAME, "Tokyo");
+        return LocketI18n.tr(
+                "Địa điểm tùy chỉnh: " + loc + " — chạm để sửa hoặc chọn nhanh thành phố",
+                "Custom place: " + loc + " — tap to edit or pick a world city preset"
+        );
+    }
+
+    private String buildVipAutoSaveSubtitle() {
+        int vips = LocketVipStore.getVipCount();
+        int saved = LocketVipStore.getSavedVipCount();
+        return LocketI18n.tr(
+                vips + " bạn VIP  •  Đã tự lưu " + saved + " khoảnh khắc",
+                vips + " VIP friend(s)  •  " + saved + " moments archived"
+        );
     }
 
     private static void revertRowToggle(View row, boolean checked) {
