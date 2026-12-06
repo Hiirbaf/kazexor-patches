@@ -1,6 +1,7 @@
 package app.zaxor.extension.zalo.extras;
 
 import android.content.Context;
+import android.view.View;
 
 import org.json.JSONObject;
 
@@ -713,6 +714,297 @@ public final class ZaxorExtras {
     /** Pure helper for unit tests. */
     public static int filterHiddenStickerPackFlag(int original, boolean enabled) {
         return enabled ? 0 : original;
+    }
+
+    /** Block Zalo QoS, ad-platform, tracking log upload, and CCT telemetry endpoints; opt-in default off. */
+    public static boolean isZaloTrackingEndpointsBlocked() {
+        Context context = ZaloEnv.appContext(Patch.BLOCK_ZALO_TRACKING_ENDPOINTS);
+        if (context == null) return false;
+        Hits.blockZaloTrackingEndpoints();
+        boolean blocked = ZaxorPrefs.bool(context, ZaxorPrefs.BLOCK_ZALO_TRACKING_ENDPOINTS, false);
+        RestartPrompt.track(ZaxorPrefs.BLOCK_ZALO_TRACKING_ENDPOINTS, blocked);
+        return blocked;
+    }
+
+    /** Pure helper identifying Zalo's pure tracking, QoS, and ad-platform ServiceMap enum names. */
+    public static boolean isBlockedServiceName(String enumName) {
+        if (enumName == null || enumName.isEmpty()) return false;
+        return "ADS_PLATFORM".equals(enumName)
+            || "CALL_HISTOGRAM".equals(enumName)
+            || "QOS_TALK_S".equals(enumName)
+            || "QOS_TALK_ZING_S".equals(enumName)
+            || "QOS_TRK_INSTALL_ZALO_APP_S".equals(enumName)
+            || "SHORT_VIDEO_LOG".equals(enumName)
+            || "ZALO_LOG".equals(enumName);
+    }
+
+    /** Hooked at Zalo's ServiceMap URL lookup to return empty URL for pure telemetry/ad services. */
+    public static boolean shouldBlockZaloService(Object serviceEnum) {
+        if (!(serviceEnum instanceof Enum)) return false;
+        if (!isBlockedServiceName(((Enum<?>) serviceEnum).name())) return false;
+        return isZaloTrackingEndpointsBlocked();
+    }
+
+    /** Pure helper matching Zalo's tracking, QoS, and ad API endpoint paths. */
+    public static boolean isBlockedApiUrl(String url) {
+        if (url == null || url.isEmpty()) return false;
+        String lower = url.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("/api/qos/")
+            || lower.contains("/zpads/")
+            || lower.contains("/group/ads")
+            || lower.contains("/zalocloudqos")
+            || lower.endsWith("/tracking")
+            || lower.contains("/tracking?")
+            || lower.contains("/tracking/");
+    }
+
+    public static String filterZaloApiUrl(String original) {
+        return filterZaloApiUrl(original, isZaloTrackingEndpointsBlocked());
+    }
+
+    /** Pure helper for unit tests. */
+    public static String filterZaloApiUrl(String original, boolean blocked) {
+        if (blocked && isBlockedApiUrl(original)) return "";
+        return original;
+    }
+
+    /** Stop Stories from auto-advancing to the next item when the timer ends; opt-in default off. */
+    public static boolean isHoldStoriesAtEndEnabled() {
+        Context context = ZaloEnv.appContext(Patch.HOLD_STORIES_AT_END);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HOLD_STORIES_AT_END, false);
+    }
+
+    /** Reveal Zalo's hidden Dev Tools section inside Settings > About Zalo; opt-in default off. */
+    public static boolean isDevToolsMenuRestored() {
+        Context context = ZaloEnv.appContext(Patch.RESTORE_DEV_TOOLS_MENU);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.RESTORE_DEV_TOOLS_MENU, false);
+    }
+
+    private static final String[] DEV_TOOLS_LIVE_IDS = {
+        "sv_all_dev_tools",
+        "rl_dev_tools_switch",
+        "tv_dev_tools",
+        "dev_tools_separator_item",
+        "btn_disable_dev_tools",
+        "ll_zalo_video_tools"
+    };
+
+    private static final String[] DEV_TOOLS_STRIPPED_IDS = {
+        "ll_autodownload_tools",
+        "ll_backuprestore_tools",
+        "ll_call_tools",
+        "ll_chat_tools",
+        "ll_core_tools",
+        "ll_platform_tools",
+        "ll_social_tools",
+        "ll_storage_tools",
+        "ll_zalo_cloud_tools",
+        "ll_zpf_tools"
+    };
+
+    /**
+     * Hooked on the inflated-view return of {@code AboutView.W6(...)}: reveals Zalo's working
+     * internal Dev Tools controls, wires {@code AboutView} as their click listener, and keeps
+     * release-stripped no-op rows hidden so users never tap dead controls.
+     */
+    public static void applyDevToolsMenu(Object aboutView, View root) {
+        try {
+            if (root == null || !isDevToolsMenuRestored()) return;
+            Context context = root.getContext();
+            if (context == null) return;
+            String pkg = context.getPackageName();
+            View.OnClickListener listener = aboutView instanceof View.OnClickListener
+                ? (View.OnClickListener) aboutView : null;
+            for (String idName : DEV_TOOLS_LIVE_IDS) {
+                int id = context.getResources().getIdentifier(idName, "id", pkg);
+                if (id == 0) continue;
+                View v = root.findViewById(id);
+                if (v != null) {
+                    v.setVisibility(View.VISIBLE);
+                    v.setEnabled(true);
+                    if (listener != null && ("btn_disable_dev_tools".equals(idName) || "ll_zalo_video_tools".equals(idName))) {
+                        v.setOnClickListener(listener);
+                    }
+                }
+            }
+            for (String idName : DEV_TOOLS_STRIPPED_IDS) {
+                int id = context.getResources().getIdentifier(idName, "id", pkg);
+                if (id == 0) continue;
+                View v = root.findViewById(id);
+                if (v != null) {
+                    v.setVisibility(View.GONE);
+                }
+            }
+        } catch (Throwable failure) {
+            ZaxorLog.swallowedOnce(Patch.RESTORE_DEV_TOOLS_MENU, "ZaxorExtras", "applyDevToolsMenu failed", failure);
+        }
+    }
+
+    /** Hide red notification dots and "N" badges on Discovery / bottom navigation tabs; opt-in default off. */
+    public static boolean isDiscoveryRedDotsHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_DISCOVERY_RED_DOTS);
+        if (context == null) return false;
+        boolean hidden = ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_DISCOVERY_RED_DOTS, false);
+        RestartPrompt.track(ZaxorPrefs.HIDE_DISCOVERY_RED_DOTS, hidden);
+        return hidden;
+    }
+
+    /** Hooked on CustomMainTab's {@code discovery_reddot_tabbar} Badge view. */
+    public static void hideDiscoveryBadgeDot(View badge) {
+        try {
+            if (badge == null) return;
+            if (isDiscoveryRedDotsHidden()) {
+                badge.setVisibility(View.GONE);
+                badge.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                    if (v.getVisibility() != View.GONE && isDiscoveryRedDotsHidden()) {
+                        v.post(() -> {
+                            if (v.getVisibility() != View.GONE && isDiscoveryRedDotsHidden()) {
+                                v.setVisibility(View.GONE);
+                            }
+                        });
+                    }
+                });
+            }
+        } catch (Throwable failure) {
+            ZaxorLog.swallowedOnce(Patch.HIDE_DISCOVERY_RED_DOTS, "ZaxorExtras", "hideDiscoveryBadgeDot failed", failure);
+        }
+    }
+
+    /**
+     * Hooked at {@code CustomMainTab.b(View)} before returning a tab's {@code badge_dot} view:
+     * hides the dot and returns {@code null} when enabled so callers (e.g. {@code h5.run()}) do
+     * not immediately flip it back to {@code View.VISIBLE}.
+     */
+    public static View hideTabBadgeDotIfEnabled(View badge) {
+        try {
+            if (badge != null && isDiscoveryRedDotsHidden()) {
+                badge.setVisibility(View.GONE);
+                return null;
+            }
+        } catch (Throwable failure) {
+            ZaxorLog.swallowedOnce(Patch.HIDE_DISCOVERY_RED_DOTS, "ZaxorExtras", "hideTabBadgeDotIfEnabled failed", failure);
+        }
+        return badge;
+    }
+
+    /** Long-press a 1:1 chat header title to open Zalo's native alias sheet; opt-in default off. */
+    public static boolean isQuickRenameInChatHeaderEnabled() {
+        Context context = ZaloEnv.appContext(Patch.QUICK_RENAME_IN_CHAT_HEADER);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.QUICK_RENAME_IN_CHAT_HEADER, false);
+    }
+
+    /** Hide the QR scanner button on the main top bar; opt-in default off. */
+    public static boolean isTopBarQrHidden() {
+        Context context = ZaloEnv.appContext(Patch.MINIMAL_TOP_BAR);
+        if (context == null) return false;
+        boolean hidden = ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_TOP_BAR_QR, false);
+        RestartPrompt.track(ZaxorPrefs.HIDE_TOP_BAR_QR, hidden);
+        return hidden;
+    }
+
+    /** Hide the "+" (add friend / new chat / new post) button on the main top bar; opt-in default off. */
+    public static boolean isTopBarPlusHidden() {
+        Context context = ZaloEnv.appContext(Patch.MINIMAL_TOP_BAR);
+        if (context == null) return false;
+        boolean hidden = ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_TOP_BAR_PLUS, false);
+        RestartPrompt.track(ZaxorPrefs.HIDE_TOP_BAR_PLUS, hidden);
+        return hidden;
+    }
+
+    // Baked at patch time by MinimalTopBarPatch with MainTabView's obfuscated ActionBarMenuItem fields.
+    public static String bakedTopBarQrFields() { return ""; }
+    public static String bakedTopBarPlusFields() { return ""; }
+
+    private static final String[] TOP_BAR_PLUS_IDS = {
+        "action_bar_plus_btn",
+        "action_bar_add_friend_btn",
+        "action_bar_new_chat_btn",
+        "action_bar_group_call_btn",
+        "action_bar_new_post_btn"
+    };
+
+    /**
+     * Hooked at the end of both {@code MainTabView.n5(ActionBarMenu)} and tab-switch handler
+     * {@code MainTabView.K6()} with {@code p0} ({@code MainTabView}) so hidden top-bar items stay
+     * hidden across all tab transitions.
+     */
+    public static void applyMinimalTopBar(Object mainTabView) {
+        try {
+            if (mainTabView == null) return;
+            boolean hideQr = isTopBarQrHidden();
+            boolean hidePlus = isTopBarPlusHidden();
+            if (!hideQr && !hidePlus) return;
+
+            if (hideQr) {
+                hideMenuItemFields(mainTabView, bakedTopBarQrFields());
+            }
+            if (hidePlus) {
+                hideMenuItemFields(mainTabView, bakedTopBarPlusFields());
+            }
+
+            View actionBar = resolveActionBarView(mainTabView);
+            if (actionBar == null) return;
+            Context context = actionBar.getContext();
+            if (context == null) return;
+            String pkg = context.getPackageName();
+            if (hideQr) {
+                int qrId = context.getResources().getIdentifier("action_bar_qrcode", "id", pkg);
+                if (qrId != 0) {
+                    View qr = actionBar.findViewById(qrId);
+                    if (qr != null) qr.setVisibility(View.GONE);
+                }
+            }
+            if (hidePlus) {
+                for (String name : TOP_BAR_PLUS_IDS) {
+                    int id = context.getResources().getIdentifier(name, "id", pkg);
+                    if (id == 0) continue;
+                    View btn = actionBar.findViewById(id);
+                    if (btn != null) btn.setVisibility(View.GONE);
+                }
+            }
+        } catch (Throwable failure) {
+            ZaxorLog.swallowedOnce(Patch.MINIMAL_TOP_BAR, "ZaxorExtras", "applyMinimalTopBar failed", failure);
+        }
+    }
+
+    private static void hideMenuItemFields(Object target, String csvFields) {
+        if (csvFields == null || csvFields.isEmpty()) return;
+        for (String rawName : csvFields.split(",")) {
+            String fieldName = rawName.trim();
+            if (fieldName.isEmpty()) continue;
+            try {
+                java.lang.reflect.Field f = null;
+                for (Class<?> c = target.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                    try {
+                        f = c.getDeclaredField(fieldName);
+                        break;
+                    } catch (NoSuchFieldException ignored) { }
+                }
+                if (f != null) {
+                    f.setAccessible(true);
+                    Object val = f.get(target);
+                    if (val instanceof View) {
+                        ((View) val).setVisibility(View.GONE);
+                    }
+                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) { }
+        }
+    }
+
+    private static View resolveActionBarView(Object zview) {
+        try {
+            for (Class<?> c = zview.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                    if (m.getParameterTypes().length == 0
+                            && "com.zing.zalo.zview.actionbar.ActionBar".equals(m.getReturnType().getName())) {
+                        m.setAccessible(true);
+                        Object bar = m.invoke(zview);
+                        if (bar instanceof View) return (View) bar;
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) { }
+        return null;
     }
 
     /**

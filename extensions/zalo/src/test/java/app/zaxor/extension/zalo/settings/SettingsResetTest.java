@@ -62,6 +62,19 @@ public class SettingsResetTest {
         all.put(ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES, Boolean.TRUE);
         all.put(ZaxorPrefs.ENABLE_E2EE_EVERYWHERE, Boolean.TRUE);
         all.put(ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIGH_REFRESH_RATE_MODE, 1);
+        all.put(ZaxorPrefs.NOTIFICATION_PRIVACY_MODE, 2);
+        all.put(ZaxorPrefs.CHAT_WALLPAPER_MODE, 1);
+        all.put(ZaxorPrefs.CHAT_WALLPAPER_COLOR, 0xFF0E1621);
+        all.put(ZaxorPrefs.CHAT_WALLPAPER_DIM, 25);
+        all.put(ZaxorPrefs.BLOCK_ZALO_TRACKING_ENDPOINTS, Boolean.TRUE);
+        all.put(ZaxorPrefs.HOLD_STORIES_AT_END, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_DISCOVERY_RED_DOTS, Boolean.TRUE);
+        all.put(ZaxorPrefs.QUICK_RENAME_IN_CHAT_HEADER, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_TOP_BAR_QR, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_TOP_BAR_PLUS, Boolean.TRUE);
+        all.put(ZaxorPrefs.ASK_LINK_HANDLER, Boolean.TRUE);
+        all.put(ZaxorPrefs.DEFAULT_INBOX_FILTER, "GROUPS");
         all.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 30);
         all.put(ZaxorPrefs.SETTINGS_LABEL, "Custom");
 
@@ -77,12 +90,15 @@ public class SettingsResetTest {
         all.put(ZaxorPrefs.BUG_LOG_EXIT_SEEN, 123L);
         all.put(ZaxorPrefs.UPDATE_LAST_CHECK, 456L);
         all.put(ZaxorPrefs.SAVED_ONLINE_SHARING, Boolean.TRUE);
+        all.put(ZaxorPrefs.GHOST_MODE_ACTIVE, Boolean.TRUE);
+        all.put(ZaxorPrefs.GHOST_MODE_SNAPSHOT, "0,0,0,0,1,0");
+        all.put(ZaxorPrefs.RESTORE_DEV_TOOLS_MENU, Boolean.TRUE);
         all.put(ZaxorPrefs.CALL_RECORDING_FOLDER, "content://uri");
         all.put(ZaxorPrefs.APP_ICON, "glitch");
         all.put("zvault_token", "secret");
 
         List<String> toRemove = SettingsReset.keysToReset(all);
-        assertEquals(47, toRemove.size());
+        assertEquals(60, toRemove.size());
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TYPING));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_VOICE_RECORDING));
         assertTrue(toRemove.contains(ZaxorPrefs.MESSAGE_SHIELD));
@@ -128,6 +144,19 @@ public class SettingsResetTest {
         assertTrue(toRemove.contains(ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES));
         assertTrue(toRemove.contains(ZaxorPrefs.ENABLE_E2EE_EVERYWHERE));
         assertTrue(toRemove.contains(ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIGH_REFRESH_RATE_MODE));
+        assertTrue(toRemove.contains(ZaxorPrefs.NOTIFICATION_PRIVACY_MODE));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_WALLPAPER_MODE));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_WALLPAPER_COLOR));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_WALLPAPER_DIM));
+        assertTrue(toRemove.contains(ZaxorPrefs.BLOCK_ZALO_TRACKING_ENDPOINTS));
+        assertTrue(toRemove.contains(ZaxorPrefs.HOLD_STORIES_AT_END));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_DISCOVERY_RED_DOTS));
+        assertTrue(toRemove.contains(ZaxorPrefs.QUICK_RENAME_IN_CHAT_HEADER));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TOP_BAR_QR));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TOP_BAR_PLUS));
+        assertTrue(toRemove.contains(ZaxorPrefs.ASK_LINK_HANDLER));
+        assertTrue(toRemove.contains(ZaxorPrefs.DEFAULT_INBOX_FILTER));
         assertTrue(toRemove.contains(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertTrue(toRemove.contains(ZaxorPrefs.SETTINGS_LABEL));
 
@@ -140,6 +169,7 @@ public class SettingsResetTest {
         assertFalse(toRemove.contains(ZaxorPrefs.OA_MUTED_UIDS + "12345"));
         assertFalse(toRemove.contains(ZaxorPrefs.FEEDBACK_ANON_ID));
         assertFalse(toRemove.contains(ZaxorPrefs.APP_ICON));
+        assertFalse(toRemove.contains(ZaxorPrefs.GHOST_MODE_SNAPSHOT));
         assertFalse(toRemove.contains("zvault_token"));
     }
 

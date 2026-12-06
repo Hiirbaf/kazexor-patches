@@ -44,4 +44,14 @@ public class InboxFilterTest {
         assertEquals("Ng\u01b0\u1eddi l\u1ea1", InboxFilter.Mode.STRANGERS.label(true));
         assertEquals("OA", InboxFilter.Mode.OA.label(true));
     }
+
+    @Test
+    public void parsesDefaultFilterModeSafely() {
+        assertEquals(InboxFilter.Mode.ALL, InboxFilter.parseMode(null));
+        assertEquals(InboxFilter.Mode.ALL, InboxFilter.parseMode(""));
+        assertEquals(InboxFilter.Mode.ALL, InboxFilter.parseMode("UNKNOWN"));
+        assertEquals(InboxFilter.Mode.UNREAD, InboxFilter.parseMode("unread"));
+        assertEquals(InboxFilter.Mode.GROUPS, InboxFilter.parseMode(" GROUPS "));
+        assertEquals(InboxFilter.Mode.OA, InboxFilter.parseMode("oa"));
+    }
 }

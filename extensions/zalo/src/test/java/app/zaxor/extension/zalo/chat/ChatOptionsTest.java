@@ -41,4 +41,12 @@ public class ChatOptionsTest {
         assertTrue(ChatOptions.shouldHideKeyboardForDrag(MotionEvent.ACTION_MOVE, 200f, 500f, 205f, 528f, 24));
         assertTrue(ChatOptions.shouldHideKeyboardForDrag(MotionEvent.ACTION_MOVE, 200f, 500f, 195f, 460f, 24));
     }
+
+    @Test
+    public void prefersOriginalPhotoFlagWhenEnabled() {
+        assertFalse(ChatOptions.preferOriginalPhotoFlag(false, false));
+        assertTrue(ChatOptions.preferOriginalPhotoFlag(true, false));
+        assertTrue(ChatOptions.preferOriginalPhotoFlag(false, true));
+        assertTrue(ChatOptions.preferOriginalPhotoFlag(true, true));
+    }
 }

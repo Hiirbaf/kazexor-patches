@@ -207,7 +207,14 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.UNLOCK_MY_CLOUD_PINNING,
             ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES,
             ZaxorPrefs.ENABLE_E2EE_EVERYWHERE,
-            ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS
+            ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS,
+            ZaxorPrefs.BLOCK_ZALO_TRACKING_ENDPOINTS,
+            ZaxorPrefs.HOLD_STORIES_AT_END,
+            ZaxorPrefs.HIDE_DISCOVERY_RED_DOTS,
+            ZaxorPrefs.QUICK_RENAME_IN_CHAT_HEADER,
+            ZaxorPrefs.HIDE_TOP_BAR_QR,
+            ZaxorPrefs.HIDE_TOP_BAR_PLUS,
+            ZaxorPrefs.ASK_LINK_HANDLER
         };
         for (String key : boolKeys) map.put(key, "b");
 
@@ -231,7 +238,12 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.CHAT_TEXT_COLOR_LINK,
             ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT,
             ZaxorPrefs.CHAT_BUBBLE_COLOR_IN,
-            ZaxorPrefs.APP_FONT_SCALE_PERCENT
+            ZaxorPrefs.APP_FONT_SCALE_PERCENT,
+            ZaxorPrefs.HIGH_REFRESH_RATE_MODE,
+            ZaxorPrefs.NOTIFICATION_PRIVACY_MODE,
+            ZaxorPrefs.CHAT_WALLPAPER_MODE,
+            ZaxorPrefs.CHAT_WALLPAPER_COLOR,
+            ZaxorPrefs.CHAT_WALLPAPER_DIM
         };
         for (String key : intKeys) map.put(key, "i");
 
@@ -240,7 +252,8 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.NAV_START_TAB,
             ZaxorPrefs.CALL_RECORDING_VIDEO_CODEC,
             ZaxorPrefs.CALL_RECORDING_AUDIO_CODEC,
-            ZaxorPrefs.SETTINGS_LABEL
+            ZaxorPrefs.SETTINGS_LABEL,
+            ZaxorPrefs.DEFAULT_INBOX_FILTER
         };
         for (String key : stringKeys) map.put(key, "s");
 
@@ -368,6 +381,14 @@ public final class SettingsBackup extends Fragment {
             case "s":
                 if (!(raw instanceof String)) return null;
                 String s = (String) raw;
+                if (ZaxorPrefs.DEFAULT_INBOX_FILTER.equals(key)) {
+                    String upper = s.trim().toUpperCase(Locale.ROOT);
+                    if ("UNREAD".equals(upper) || "DIRECT".equals(upper) || "GROUPS".equals(upper)
+                            || "STRANGERS".equals(upper) || "OA".equals(upper)) {
+                        return upper;
+                    }
+                    return "ALL";
+                }
                 return s.length() <= 512 ? s : s.substring(0, 512);
             case "ss":
                 if (!(raw instanceof List)) return null;
@@ -419,8 +440,22 @@ public final class SettingsBackup extends Fragment {
                 || ZaxorPrefs.CHAT_TEXT_COLOR_IN.equals(key)
                 || ZaxorPrefs.CHAT_TEXT_COLOR_LINK.equals(key)
                 || ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT.equals(key)
-                || ZaxorPrefs.CHAT_BUBBLE_COLOR_IN.equals(key)) {
+                || ZaxorPrefs.CHAT_BUBBLE_COLOR_IN.equals(key)
+                || ZaxorPrefs.CHAT_WALLPAPER_COLOR.equals(key)) {
             return value == 0 ? 0 : (value | 0xFF000000);
+        }
+        if (ZaxorPrefs.HIGH_REFRESH_RATE_MODE.equals(key)) {
+            return (value == 1 || value == 60 || value == 90) ? value : 0;
+        }
+        if (ZaxorPrefs.NOTIFICATION_PRIVACY_MODE.equals(key)) {
+            return (value == 1 || value == 2) ? value : 0;
+        }
+        if (ZaxorPrefs.CHAT_WALLPAPER_MODE.equals(key)) {
+            // Mode 3 (gallery photo) depends on a device-local file and is not portable across backups.
+            return (value == 1 || value == 2) ? value : 0;
+        }
+        if (ZaxorPrefs.CHAT_WALLPAPER_DIM.equals(key)) {
+            return (value == 25 || value == 45 || value == 65) ? value : 0;
         }
         return value;
     }

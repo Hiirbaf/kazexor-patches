@@ -130,6 +130,16 @@ internal object PatchId {
     const val KEEP_DISAPPEARING_MESSAGES = "keep-disappearing-messages"
     const val ENABLE_E2EE_EVERYWHERE = "enable-e2ee-everywhere"
     const val SHARE_HIDDEN_STICKER_PACKS = "share-hidden-sticker-packs"
+    const val ONE_TAP_GHOST_MODE = "one-tap-ghost-mode"
+    const val FORCE_HIGH_REFRESH_RATE = "force-high-refresh-rate"
+    const val NOTIFICATION_PRIVACY_SHIELD = "notification-privacy-shield"
+    const val CUSTOM_CHAT_WALLPAPER = "custom-chat-wallpaper"
+    const val BLOCK_ZALO_TRACKING_ENDPOINTS = "block-zalo-tracking-endpoints"
+    const val HOLD_STORIES_AT_END = "hold-stories-at-end"
+    const val RESTORE_DEV_TOOLS_MENU = "restore-dev-tools-menu"
+    const val HIDE_DISCOVERY_RED_DOTS = "hide-discovery-red-dots"
+    const val QUICK_RENAME_IN_CHAT_HEADER = "quick-rename-in-chat-header"
+    const val MINIMAL_TOP_BAR = "minimal-top-bar"
 }
 
 private class BugLogRegistry {

@@ -3,6 +3,7 @@ package app.zaxor.extension.zalo.shared;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -11,12 +12,14 @@ import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.widget.Toast;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
 import app.zaxor.extension.zalo.buglog.Patch;
 import app.zaxor.extension.zalo.chat.UrlCleaner;
+import app.zaxor.extension.zalo.settings.ZaxorPrefs;
 
 /**
  * Opens a web page outside Zalo, with fallbacks for link handlers that a plain ACTION_VIEW
@@ -36,12 +39,26 @@ public final class Browser {
     public static boolean open(Context context, String url, Patch caller) {
         if (context == null || url == null) return false;
         url = UrlCleaner.cleanIfEnabled(context, url);
-        String host = "?";
         try {
             Uri uri = Uri.parse(url);
-            if (uri.getHost() != null) host = uri.getHost();
+            String scheme = uri.getScheme();
+            if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
+                return false;
+            }
             Intent view = new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE);
             if (!(context instanceof Activity)) view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+            if (ZaxorPrefs.bool(context, ZaxorPrefs.ASK_LINK_HANDLER, false)
+                    && explicitHandler(context, view, caller) != null) {
+                try {
+                    Intent chooser = createFilteredChooser(context, view, caller);
+                    context.startActivity(chooser);
+                    return true;
+                } catch (RuntimeException error) {
+                    ZaxorLog.w(caller, TAG, "ask-chooser failed (" + error.getClass().getSimpleName()
+                        + "), falling back to default handler");
+                }
+            }
 
             RuntimeException failure;
             try {
@@ -52,34 +69,56 @@ public final class Browser {
             }
 
             ActivityInfo handler = explicitHandler(context, view, caller);
-            ZaxorLog.w(caller, TAG, "default handler failed for " + host + " (" + failure.getClass().getSimpleName()
+            ZaxorLog.w(caller, TAG, "default handler failed (" + failure.getClass().getSimpleName()
                 + "), trying " + (handler == null ? "the chooser" : "explicit " + handler.packageName));
             if (handler != null) {
                 try {
                     context.startActivity(new Intent(view).setClassName(handler.packageName, handler.name));
                     return true;
                 } catch (RuntimeException error) {
-                    ZaxorLog.w(caller, TAG, "explicit " + handler.packageName + " failed for " + host + " ("
+                    ZaxorLog.w(caller, TAG, "explicit " + handler.packageName + " failed ("
                         + error.getClass().getSimpleName() + "), trying the chooser");
                 }
             }
 
             try {
-                Intent chooser = Intent.createChooser(view,
-                    ZaloEnv.isVietnamese(caller, context) ? "Mở liên kết bằng" : "Open link with");
-                if (!(context instanceof Activity)) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                Intent chooser = createFilteredChooser(context, view, caller);
                 context.startActivity(chooser);
                 return true;
             } catch (RuntimeException error) {
-                ZaxorLog.w(caller, TAG, "chooser failed for " + host + " (" + error.getClass().getSimpleName()
+                ZaxorLog.w(caller, TAG, "chooser failed (" + error.getClass().getSimpleName()
                     + "), copying the link");
             }
         } catch (RuntimeException error) {
-            ZaxorLog.w(caller, TAG, "opening " + host + " failed (" + error.getClass().getSimpleName()
+            ZaxorLog.w(caller, TAG, "opening link failed (" + error.getClass().getSimpleName()
                 + "), copying the link");
         }
         copyAndToast(context, url, caller);
         return false;
+    }
+
+    private static Intent createFilteredChooser(Context context, Intent view, Patch caller) {
+        Intent chooser = Intent.createChooser(view,
+            ZaloEnv.isVietnamese(caller, context) ? "Mở liên kết bằng" : "Open link with");
+        chooser.putExtra("android.intent.extra.AUTO_LAUNCH_SINGLE_CHOICE", false);
+        if (!(context instanceof Activity)) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            PackageManager packages = context.getPackageManager();
+            String self = context.getPackageName();
+            List<ResolveInfo> handlers = query(packages, view, PackageManager.MATCH_ALL);
+            List<ComponentName> excluded = new ArrayList<>();
+            for (ResolveInfo info : handlers) {
+                if (info.activityInfo != null && self.equals(info.activityInfo.packageName)
+                        && info.activityInfo.name != null) {
+                    excluded.add(new ComponentName(info.activityInfo.packageName, info.activityInfo.name));
+                }
+            }
+            if (!excluded.isEmpty()) {
+                chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS,
+                    excluded.toArray(new ComponentName[0]));
+            }
+        } catch (RuntimeException ignored) { }
+        return chooser;
     }
 
     /**

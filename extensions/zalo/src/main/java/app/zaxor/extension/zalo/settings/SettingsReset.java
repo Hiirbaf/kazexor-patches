@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import app.zaxor.extension.zalo.appearance.ChatWallpaper;
 import app.zaxor.extension.zalo.buglog.Patch;
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
 import app.zaxor.extension.zalo.chat.OnlineStatus;
@@ -41,7 +42,13 @@ public final class SettingsReset {
         boolean savedSharing = hasSavedSharing ? ZaxorPrefs.bool(context, ZaxorPrefs.SAVED_ONLINE_SHARING, true) : true;
 
         List<String> keys = keysToReset(prefs.getAll());
-        if (keys.isEmpty() && !hasSavedSharing) return 0;
+        boolean hasGhostSnapshot = prefs.contains(ZaxorPrefs.GHOST_MODE_SNAPSHOT);
+        boolean hasGhostActive = prefs.contains(ZaxorPrefs.GHOST_MODE_ACTIVE);
+        boolean hasDevTools = prefs.contains(ZaxorPrefs.RESTORE_DEV_TOOLS_MENU);
+        boolean hasWallpaperPhoto = ChatWallpaper.hasSavedPhoto(context);
+        if (keys.isEmpty() && !hasSavedSharing && !hasGhostSnapshot && !hasGhostActive && !hasDevTools && !hasWallpaperPhoto) {
+            return 0;
+        }
         SharedPreferences.Editor editor = prefs.edit();
         for (String key : keys) {
             editor.remove(key);
@@ -49,7 +56,13 @@ public final class SettingsReset {
         if (wasHidingOnline || hasSavedSharing) {
             editor.remove(ZaxorPrefs.SAVED_ONLINE_SHARING);
         }
+        if (hasGhostSnapshot) editor.remove(ZaxorPrefs.GHOST_MODE_SNAPSHOT);
+        if (hasGhostActive) editor.remove(ZaxorPrefs.GHOST_MODE_ACTIVE);
+        if (hasDevTools) editor.remove(ZaxorPrefs.RESTORE_DEV_TOOLS_MENU);
         editor.apply();
+        if (hasWallpaperPhoto) {
+            ChatWallpaper.clearPhoto(context);
+        }
 
         // Restore Zalo's native online-status sharing flag if Zaxor had forced it OFF.
         if (wasHidingOnline && OnlineStatus.isOnlinePatchAvailable()) {

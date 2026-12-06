@@ -71,6 +71,11 @@ internal const val STICKER_SEND_GUARD = "$EXTENSION/chat/StickerSendGuard;"
 internal const val NOTIFICATION_COOLDOWN = "$EXTENSION/messages/NotificationCooldown;"
 internal const val RECENTS_PRIVACY = "$EXTENSION/ui/RecentsPrivacy;"
 internal const val PARTIAL_TEXT_COPY = "$EXTENSION/chat/PartialTextCopy;"
+internal const val GHOST_MODE = "$EXTENSION/chat/GhostMode;"
+internal const val HIGH_REFRESH_RATE = "$EXTENSION/ui/HighRefreshRate;"
+internal const val NOTIFICATION_PRIVACY = "$EXTENSION/messages/NotificationPrivacyShield;"
+internal const val CHAT_WALLPAPER = "$EXTENSION/appearance/ChatWallpaper;"
+internal const val CHAT_QUICK_RENAME = "$EXTENSION/chat/ChatQuickRename;"
 
 /** Descriptor prefix of every extension class; methods under it are Zaxor code, not Zalo code. */
 internal const val EXTENSION_DESCRIPTOR_PREFIX = "$EXTENSION/"

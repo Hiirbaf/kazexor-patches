@@ -56,6 +56,19 @@ public class SettingsBackupTest {
         input.put(ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES, Boolean.TRUE);
         input.put(ZaxorPrefs.ENABLE_E2EE_EVERYWHERE, Boolean.TRUE);
         input.put(ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIGH_REFRESH_RATE_MODE, 1);
+        input.put(ZaxorPrefs.NOTIFICATION_PRIVACY_MODE, 2);
+        input.put(ZaxorPrefs.CHAT_WALLPAPER_MODE, 2);
+        input.put(ZaxorPrefs.CHAT_WALLPAPER_COLOR, 0xFF0E1621);
+        input.put(ZaxorPrefs.CHAT_WALLPAPER_DIM, 25);
+        input.put(ZaxorPrefs.BLOCK_ZALO_TRACKING_ENDPOINTS, Boolean.TRUE);
+        input.put(ZaxorPrefs.HOLD_STORIES_AT_END, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_DISCOVERY_RED_DOTS, Boolean.TRUE);
+        input.put(ZaxorPrefs.QUICK_RENAME_IN_CHAT_HEADER, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_TOP_BAR_QR, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_TOP_BAR_PLUS, Boolean.TRUE);
+        input.put(ZaxorPrefs.ASK_LINK_HANDLER, Boolean.TRUE);
+        input.put(ZaxorPrefs.DEFAULT_INBOX_FILTER, "UNREAD");
         input.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 15);
         input.put(ZaxorPrefs.MESSAGE_INPUT_LINES, 8);
         input.put(ZaxorPrefs.BACKUP_INTERVAL_HOURS, 6);
@@ -78,6 +91,9 @@ public class SettingsBackupTest {
         input.put("custom_ringtone", "zaxor-sound-2.audio");
         input.put(ZaxorPrefs.CALL_RECORDING_FOLDER, "content://tree/1");
         input.put(ZaxorPrefs.APP_ICON, "glitch");
+        input.put(ZaxorPrefs.GHOST_MODE_ACTIVE, Boolean.TRUE);
+        input.put(ZaxorPrefs.GHOST_MODE_SNAPSHOT, "0,0,0,0,1,0");
+        input.put(ZaxorPrefs.RESTORE_DEV_TOOLS_MENU, Boolean.TRUE);
         input.put("zvault_key", "sensitive");
         input.put("unknown_arbitrary_key", "injected");
 
@@ -93,12 +109,15 @@ public class SettingsBackupTest {
         assertFalse(json.contains("custom_notification_sound"));
         assertFalse(json.contains("custom_ringtone"));
         assertFalse(json.contains("app_icon"));
+        assertFalse(json.contains("ghost_mode_active"));
+        assertFalse(json.contains("ghost_mode_prev_snapshot"));
+        assertFalse(json.contains("restore_dev_tools_menu"));
         assertFalse(json.contains("unknown_arbitrary_key"));
 
         SettingsBackup.ParseResult parsed = SettingsBackup.parseBackupJson(json);
         assertTrue(parsed.isOk());
         assertEquals(0, parsed.skippedCount);
-        assertEquals(47, parsed.entries.size());
+        assertEquals(60, parsed.entries.size());
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.KEEP_RECALLED_MESSAGES));
         assertEquals(Boolean.FALSE, parsed.entries.get(ZaxorPrefs.HIDE_READ_RECEIPTS));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_VOICE_RECORDING));
@@ -140,6 +159,19 @@ public class SettingsBackupTest {
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.ENABLE_E2EE_EVERYWHERE));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS));
+        assertEquals(1, parsed.entries.get(ZaxorPrefs.HIGH_REFRESH_RATE_MODE));
+        assertEquals(2, parsed.entries.get(ZaxorPrefs.NOTIFICATION_PRIVACY_MODE));
+        assertEquals(2, parsed.entries.get(ZaxorPrefs.CHAT_WALLPAPER_MODE));
+        assertEquals(0xFF0E1621, parsed.entries.get(ZaxorPrefs.CHAT_WALLPAPER_COLOR));
+        assertEquals(25, parsed.entries.get(ZaxorPrefs.CHAT_WALLPAPER_DIM));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.BLOCK_ZALO_TRACKING_ENDPOINTS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HOLD_STORIES_AT_END));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_DISCOVERY_RED_DOTS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.QUICK_RENAME_IN_CHAT_HEADER));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_TOP_BAR_QR));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_TOP_BAR_PLUS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.ASK_LINK_HANDLER));
+        assertEquals("UNREAD", parsed.entries.get(ZaxorPrefs.DEFAULT_INBOX_FILTER));
         assertEquals(15, parsed.entries.get(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertEquals(8, parsed.entries.get(ZaxorPrefs.MESSAGE_INPUT_LINES));
         assertEquals(6, parsed.entries.get(ZaxorPrefs.BACKUP_INTERVAL_HOURS));
@@ -164,6 +196,12 @@ public class SettingsBackupTest {
             + "  \"chat_text_color_out\":{\"t\":\"i\",\"v\":16711680},"
             + "  \"chat_bubble_color_out\":{\"t\":\"i\",\"v\":16711680},"
             + "  \"chat_bubble_color_in\":{\"t\":\"i\",\"v\":65280},"
+            + "  \"high_refresh_rate_mode\":{\"t\":\"i\",\"v\":144},"
+            + "  \"notification_privacy_mode\":{\"t\":\"i\",\"v\":9},"
+            + "  \"chat_wallpaper_mode\":{\"t\":\"i\",\"v\":99},"
+            + "  \"chat_wallpaper_color\":{\"t\":\"i\",\"v\":923169},"
+            + "  \"chat_wallpaper_dim\":{\"t\":\"i\",\"v\":33},"
+            + "  \"default_inbox_filter\":{\"t\":\"s\",\"v\":\"invalid_tab\"},"
             + "  \"recalled_ids_injected\":{\"t\":\"s\",\"v\":\"nope\"},"
             + "  \"oa_flag_f2_migrated:999\":{\"t\":\"b\",\"v\":true},"
             + "  \"hide_text_typing\":{\"t\":\"s\",\"v\":\"true\"},"
@@ -184,6 +222,12 @@ public class SettingsBackupTest {
         assertEquals(0xFFFF0000, parsed.entries.get(ZaxorPrefs.CHAT_TEXT_COLOR_OUT));
         assertEquals(0xFFFF0000, parsed.entries.get(ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT));
         assertEquals(0xFF00FF00, parsed.entries.get(ZaxorPrefs.CHAT_BUBBLE_COLOR_IN));
+        assertEquals(0, parsed.entries.get(ZaxorPrefs.HIGH_REFRESH_RATE_MODE));
+        assertEquals(0, parsed.entries.get(ZaxorPrefs.NOTIFICATION_PRIVACY_MODE));
+        assertEquals(0, parsed.entries.get(ZaxorPrefs.CHAT_WALLPAPER_MODE));
+        assertEquals(0xFF0E1621, parsed.entries.get(ZaxorPrefs.CHAT_WALLPAPER_COLOR));
+        assertEquals(0, parsed.entries.get(ZaxorPrefs.CHAT_WALLPAPER_DIM));
+        assertEquals("ALL", parsed.entries.get(ZaxorPrefs.DEFAULT_INBOX_FILTER));
         assertFalse(parsed.entries.containsKey("recalled_ids_injected"));
         assertFalse(parsed.entries.containsKey(ZaxorPrefs.HIDE_TYPING));
         assertFalse(parsed.entries.containsKey("custom_notification_sound"));

@@ -332,4 +332,44 @@ public final class ZaxorSettings {
     public static void attachShareHiddenStickerPacks(View root, View anchor) {
         ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_SHARE_HIDDEN_STICKER_PACKS);
     }
+
+    public static void attachOneTapGhostMode(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_ONE_TAP_GHOST_MODE);
+    }
+
+    public static void attachForceHighRefreshRate(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_FORCE_HIGH_REFRESH_RATE);
+    }
+
+    public static void attachNotificationPrivacyShield(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_NOTIFICATION_PRIVACY_SHIELD);
+    }
+
+    public static void attachCustomChatWallpaper(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CUSTOM_CHAT_WALLPAPER);
+    }
+
+    public static void attachBlockZaloTrackingEndpoints(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_BLOCK_ZALO_TRACKING_ENDPOINTS);
+    }
+
+    public static void attachHoldStoriesAtEnd(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_HOLD_STORIES_AT_END);
+    }
+
+    public static void attachRestoreDevToolsMenu(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_RESTORE_DEV_TOOLS_MENU);
+    }
+
+    public static void attachHideDiscoveryRedDots(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_HIDE_DISCOVERY_RED_DOTS);
+    }
+
+    public static void attachQuickRenameInChatHeader(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_QUICK_RENAME_IN_CHAT_HEADER);
+    }
+
+    public static void attachMinimalTopBar(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_MINIMAL_TOP_BAR);
+    }
 }

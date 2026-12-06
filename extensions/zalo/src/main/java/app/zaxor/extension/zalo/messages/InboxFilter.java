@@ -63,6 +63,7 @@ public final class InboxFilter {
     private static final Object LOCK = new Object();
     private static final WeakHashMap<View, BarHandle> BARS = new WeakHashMap<>();
     private static volatile Mode activeMode = Mode.ALL;
+    private static volatile boolean defaultApplied;
 
     private static volatile Class<?> g74Class;
     private static volatile Field g74ConvField;
@@ -79,8 +80,42 @@ public final class InboxFilter {
         return activeMode;
     }
 
+    /** Parses a persisted mode name into a valid {@link Mode}, defaulting to {@link Mode#ALL}. */
+    public static Mode parseMode(String name) {
+        if (name == null || name.trim().isEmpty()) return Mode.ALL;
+        String clean = name.trim().toUpperCase(java.util.Locale.ROOT);
+        for (Mode m : Mode.values()) {
+            if (m.name().equals(clean)) return m;
+        }
+        return Mode.ALL;
+    }
+
+    public static Mode defaultMode(Context context) {
+        if (context == null) return Mode.ALL;
+        return parseMode(ZaxorPrefs.of(context).getString(ZaxorPrefs.DEFAULT_INBOX_FILTER, "ALL"));
+    }
+
+    public static void setDefaultMode(Context context, Mode mode) {
+        if (context == null) return;
+        Mode next = mode == null ? Mode.ALL : mode;
+        ZaxorPrefs.of(context).edit().putString(ZaxorPrefs.DEFAULT_INBOX_FILTER, next.name()).apply();
+        defaultApplied = true;
+        setActiveMode(next);
+    }
+
+    public static void resetSessionDefault() {
+        boolean changed = activeMode != Mode.ALL;
+        activeMode = Mode.ALL;
+        defaultApplied = false;
+        if (changed) {
+            updateAllBars(true);
+            MessagesTab.refreshList(Patch.INBOX_FILTER_CHIPS);
+        }
+    }
+
     public static void setActiveMode(Mode mode) {
         Mode next = mode == null ? Mode.ALL : mode;
+        defaultApplied = true;
         if (activeMode == next) return;
         activeMode = next;
         updateAllBars(true);
@@ -93,6 +128,13 @@ public final class InboxFilter {
         if (!enabled && activeMode != Mode.ALL) {
             activeMode = Mode.ALL;
             MessagesTab.refreshList(Patch.INBOX_FILTER_CHIPS);
+        } else if (enabled && !defaultApplied) {
+            defaultApplied = true;
+            Mode def = defaultMode(context);
+            if (def != Mode.ALL && activeMode != def) {
+                activeMode = def;
+                MessagesTab.refreshList(Patch.INBOX_FILTER_CHIPS);
+            }
         }
         updateAllBars(false);
     }
@@ -113,10 +155,19 @@ public final class InboxFilter {
     /** Hooked at MessagesListFingerprint (gng.u) to filter conversations by the selected chip. */
     @SuppressWarnings({ "rawtypes", "unchecked" })
     public static List filterList(List items) {
-        Mode mode = activeMode;
-        if (items == null || items.isEmpty() || mode == Mode.ALL) return items;
+        if (items == null || items.isEmpty()) return items;
         Context context = ZaloEnv.appContext(Patch.INBOX_FILTER_CHIPS);
         if (context == null || !isEnabled(context)) return items;
+        if (!defaultApplied) {
+            defaultApplied = true;
+            Mode def = defaultMode(context);
+            if (def != Mode.ALL && activeMode == Mode.ALL) {
+                activeMode = def;
+                updateAllBars(false);
+            }
+        }
+        Mode mode = activeMode;
+        if (mode == Mode.ALL) return items;
         ArrayList filtered = new ArrayList(items.size());
         for (Object item : items) {
             try {
@@ -192,7 +243,16 @@ public final class InboxFilter {
             synchronized (LOCK) {
                 BARS.put(handle.container, handle);
             }
-            applyBarState(handle, isEnabled(context));
+            boolean enabled = isEnabled(context);
+            if (enabled && !defaultApplied) {
+                defaultApplied = true;
+                Mode def = defaultMode(context);
+                if (def != Mode.ALL && activeMode == Mode.ALL) {
+                    activeMode = def;
+                    MessagesTab.refreshList(Patch.INBOX_FILTER_CHIPS);
+                }
+            }
+            applyBarState(handle, enabled);
             ZaxorLog.i(Patch.INBOX_FILTER_CHIPS, TAG, "filter bar attached overlay=" + handle.overlayMode);
         } catch (Throwable failure) {
             ZaxorLog.swallowedOnce(Patch.INBOX_FILTER_CHIPS, TAG, "attachFilterBar failed", failure);

@@ -397,4 +397,44 @@ public final class Hits {
     public static void shareHiddenStickerPacks() {
         ZaxorLog.hit(Patch.SHARE_HIDDEN_STICKER_PACKS);
     }
+
+    public static void oneTapGhostMode() {
+        ZaxorLog.hit(Patch.ONE_TAP_GHOST_MODE);
+    }
+
+    public static void forceHighRefreshRate() {
+        ZaxorLog.hit(Patch.FORCE_HIGH_REFRESH_RATE);
+    }
+
+    public static void notificationPrivacyShield() {
+        ZaxorLog.hit(Patch.NOTIFICATION_PRIVACY_SHIELD);
+    }
+
+    public static void customChatWallpaper() {
+        ZaxorLog.hit(Patch.CUSTOM_CHAT_WALLPAPER);
+    }
+
+    public static void blockZaloTrackingEndpoints() {
+        ZaxorLog.hit(Patch.BLOCK_ZALO_TRACKING_ENDPOINTS);
+    }
+
+    public static void holdStoriesAtEnd() {
+        ZaxorLog.hit(Patch.HOLD_STORIES_AT_END);
+    }
+
+    public static void restoreDevToolsMenu() {
+        ZaxorLog.hit(Patch.RESTORE_DEV_TOOLS_MENU);
+    }
+
+    public static void hideDiscoveryRedDots() {
+        ZaxorLog.hit(Patch.HIDE_DISCOVERY_RED_DOTS);
+    }
+
+    public static void quickRenameInChatHeader() {
+        ZaxorLog.hit(Patch.QUICK_RENAME_IN_CHAT_HEADER);
+    }
+
+    public static void minimalTopBar() {
+        ZaxorLog.hit(Patch.MINIMAL_TOP_BAR);
+    }
 }

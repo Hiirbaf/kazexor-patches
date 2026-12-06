@@ -90,6 +90,16 @@ public final class ChatOptions {
         return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.SEND_ORIGINAL_PHOTOS, true);
     }
 
+    /** Upgrades ShareView's incoming HD / original photo flags when Send Original Photos is enabled. */
+    public static boolean preferOriginalPhotoFlag(boolean original) {
+        return preferOriginalPhotoFlag(original, isOriginalPhotoQualityEnabled());
+    }
+
+    /** Pure helper for unit tests. */
+    public static boolean preferOriginalPhotoFlag(boolean original, boolean enabled) {
+        return enabled || original;
+    }
+
     /** Auto-hide the soft keyboard when scrolling the chat message list; opt-in default off. */
     public static boolean isAutoHideKeyboardEnabled(Context context) {
         return ZaxorPrefs.bool(context, ZaxorPrefs.AUTO_HIDE_KEYBOARD, false);

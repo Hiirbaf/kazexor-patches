@@ -1,6 +1,7 @@
 package app.zaxor.patches.zalo
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.fieldAccess
@@ -10,13 +11,17 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.string
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val PHOTO_ORIGINAL_NAME = "CHAT_PHOTO_ORIGINAL"
 private const val PHOTO_HD_NAME = "CHAT_PHOTO_HD"
@@ -40,6 +45,17 @@ private object NativePhotoQualityFingerprint : Fingerprint(
         methodCall(opcode = Opcode.INVOKE_VIRTUAL, returnType = "Ljava/lang/Object;"),
         methodCall(opcode = Opcode.INVOKE_STATIC, returnType = "Z", parameters = emptyList()),
         fieldAccess(opcode = Opcode.SGET_OBJECT, name = PHOTO_HD_NAME),
+    ),
+)
+
+private object ShareViewOriginalPhotoFingerprint : Fingerprint(
+    definingClass = "Lcom/zing/zalo/ui/zviews/share/ShareView;",
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;"),
+    filters = listOf(
+        string("bol_extra_photo_hd"),
+        string("bol_extra_photo_original"),
+        string("EXTRA_FROM_ACTION_LIST_MEDIA_PICKER"),
     ),
 )
 
@@ -164,7 +180,57 @@ val sendPhotoAsFilePatch = patch(
             """.trimIndent(),
             ExternalLabel("zaxor_photo_after_hd", afterHd),
         )
-        registerHooks(PatchId.SEND_PHOTOS_IN_ORIGINAL_QUALITY, *gateMethods.toTypedArray(), defaultQuality, method)
+        // Also upgrade ShareView's real incoming share parser (w7) so photos shared from
+        // Android Gallery or external apps default to original quality when enabled.
+        check(ShareViewOriginalPhotoFingerprint.matchAll(1..1).size == 1)
+        val shareView = ShareViewOriginalPhotoFingerprint.method
+        val shareInsns = shareView.implementation!!.instructions.toList()
+        val liveKeyRegs = HashMap<Int, String>()
+        val shareSites = mutableListOf<Pair<Int, Int>>()
+        for (i in 0 until shareInsns.size - 1) {
+            val insn = shareInsns[i]
+            if (insn.opcode == Opcode.CONST_STRING || insn.opcode == Opcode.CONST_STRING_JUMBO) {
+                val reg = (insn as OneRegisterInstruction).registerA
+                val s = ((insn as ReferenceInstruction).reference as? StringReference)?.string
+                if (s == "bol_extra_photo_hd" || s == "bol_extra_photo_original") {
+                    liveKeyRegs[reg] = s
+                } else {
+                    liveKeyRegs.remove(reg)
+                }
+                continue
+            }
+            if (insn.opcode == Opcode.INVOKE_VIRTUAL || insn.opcode == Opcode.INVOKE_VIRTUAL_RANGE) {
+                val ref = (insn as ReferenceInstruction).reference as? MethodReference
+                if (ref != null && ref.definingClass == "Landroid/os/BaseBundle;" && ref.name == "getBoolean"
+                        && ref.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", "Z")) {
+                    val keyReg = when (insn) {
+                        is FiveRegisterInstruction -> insn.registerD
+                        is RegisterRangeInstruction -> insn.startRegister + 1
+                        else -> -1
+                    }
+                    val moveInsn = shareInsns[i + 1]
+                    if (keyReg in liveKeyRegs && moveInsn.opcode == Opcode.MOVE_RESULT) {
+                        shareSites += (i + 1) to (moveInsn as OneRegisterInstruction).registerA
+                    }
+                }
+                continue
+            }
+            if (insn.opcode.setsRegister() && insn is OneRegisterInstruction) {
+                liveKeyRegs.remove(insn.registerA)
+            }
+        }
+        check(shareSites.size in 2..4) { "Expected 2..4 ShareView incoming photo quality flags, found ${shareSites.size}" }
+        for ((moveIdx, reg) in shareSites.sortedByDescending { it.first }) {
+            shareView.addInstructions(
+                moveIdx + 1,
+                """
+                    invoke-static/range {v$reg .. v$reg}, $CHAT_OPTIONS->preferOriginalPhotoFlag(Z)Z
+                    move-result v$reg
+                """.trimIndent(),
+            )
+        }
+
+        registerHooks(PatchId.SEND_PHOTOS_IN_ORIGINAL_QUALITY, *gateMethods.toTypedArray(), defaultQuality, method, shareView)
         attachZaxorSettings("attachOriginalPhotos")
     }
 }

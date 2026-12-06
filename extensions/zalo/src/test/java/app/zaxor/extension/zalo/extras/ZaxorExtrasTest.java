@@ -282,4 +282,43 @@ public class ZaxorExtrasTest {
         assertFalse(ZaxorExtras.overrideE2eeGate(false));
         assertEquals(1, ZaxorExtras.filterHiddenStickerPackFlag(1));
     }
+
+    @Test
+    public void batch7OptInTogglesDefaultToOffAndFilterCleanly() {
+        assertFalse(ZaxorExtras.isZaloTrackingEndpointsBlocked());
+        assertFalse(ZaxorExtras.isHoldStoriesAtEndEnabled());
+        assertFalse(ZaxorExtras.isDevToolsMenuRestored());
+        assertFalse(ZaxorExtras.isDiscoveryRedDotsHidden());
+        assertFalse(ZaxorExtras.isQuickRenameInChatHeaderEnabled());
+        assertFalse(ZaxorExtras.isTopBarQrHidden());
+        assertFalse(ZaxorExtras.isTopBarPlusHidden());
+
+        // Pure tracking/QoS/ad ServiceMap enum matching
+        assertTrue(ZaxorExtras.isBlockedServiceName("ADS_PLATFORM"));
+        assertTrue(ZaxorExtras.isBlockedServiceName("CALL_HISTOGRAM"));
+        assertTrue(ZaxorExtras.isBlockedServiceName("QOS_TALK_S"));
+        assertTrue(ZaxorExtras.isBlockedServiceName("QOS_TALK_ZING_S"));
+        assertTrue(ZaxorExtras.isBlockedServiceName("QOS_TRK_INSTALL_ZALO_APP_S"));
+        assertTrue(ZaxorExtras.isBlockedServiceName("SHORT_VIDEO_LOG"));
+        assertTrue(ZaxorExtras.isBlockedServiceName("ZALO_LOG"));
+        assertFalse(ZaxorExtras.isBlockedServiceName("CHAT_API"));
+        assertFalse(ZaxorExtras.isBlockedServiceName("GROUP_API"));
+        assertFalse(ZaxorExtras.isBlockedServiceName(""));
+        assertFalse(ZaxorExtras.isBlockedServiceName(null));
+
+        // Pure API endpoint URL matcher & filter
+        assertTrue(ZaxorExtras.isBlockedApiUrl("https://qos.zaloapp.com/api/qos/uploadv3"));
+        assertTrue(ZaxorExtras.isBlockedApiUrl("https://ads.zaloapp.com/zpads/inboxnative/getads"));
+        assertTrue(ZaxorExtras.isBlockedApiUrl("https://group.zaloapp.com/group/ads"));
+        assertTrue(ZaxorExtras.isBlockedApiUrl("https://cloud.zaloapp.com/zalocloudqos"));
+        assertTrue(ZaxorExtras.isBlockedApiUrl("https://trk.zaloapp.com/tracking"));
+        assertFalse(ZaxorExtras.isBlockedApiUrl("https://chat.zaloapp.com/api/message/send"));
+        assertEquals("", ZaxorExtras.filterZaloApiUrl("https://qos.zaloapp.com/api/qos/uploadv3", true));
+        assertEquals("https://qos.zaloapp.com/api/qos/uploadv3",
+            ZaxorExtras.filterZaloApiUrl("https://qos.zaloapp.com/api/qos/uploadv3", false));
+        assertEquals("https://chat.zaloapp.com/api/message/send",
+            ZaxorExtras.filterZaloApiUrl("https://chat.zaloapp.com/api/message/send", true));
+        assertEquals("https://qos.zaloapp.com/api/qos/uploadv3",
+            ZaxorExtras.filterZaloApiUrl("https://qos.zaloapp.com/api/qos/uploadv3"));
+    }
 }

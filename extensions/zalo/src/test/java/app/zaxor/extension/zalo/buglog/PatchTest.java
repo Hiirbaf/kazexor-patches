@@ -111,6 +111,16 @@ public class PatchTest {
         assertEquals(Patch.KEEP_DISAPPEARING_MESSAGES, Patch.ownerOf(extrasClass, "isDisappearingMessagesKept"));
         assertEquals(Patch.ENABLE_E2EE_EVERYWHERE, Patch.ownerOf(extrasClass, "overrideE2eeGate"));
         assertEquals(Patch.SHARE_HIDDEN_STICKER_PACKS, Patch.ownerOf(extrasClass, "filterHiddenStickerPackFlag"));
+        assertEquals(Patch.ONE_TAP_GHOST_MODE, Patch.ownerOf("app.zaxor.extension.zalo.chat.GhostMode", "setEnabled"));
+        assertEquals(Patch.FORCE_HIGH_REFRESH_RATE, Patch.ownerOf("app.zaxor.extension.zalo.ui.HighRefreshRate", "install"));
+        assertEquals(Patch.NOTIFICATION_PRIVACY_SHIELD, Patch.ownerOf("app.zaxor.extension.zalo.messages.NotificationPrivacyShield", "apply"));
+        assertEquals(Patch.CUSTOM_CHAT_WALLPAPER, Patch.ownerOf("app.zaxor.extension.zalo.appearance.ChatWallpaper", "apply"));
+        assertEquals(Patch.BLOCK_ZALO_TRACKING_ENDPOINTS, Patch.ownerOf(extrasClass, "filterZaloApiUrl"));
+        assertEquals(Patch.HOLD_STORIES_AT_END, Patch.ownerOf(extrasClass, "isHoldStoriesAtEndEnabled"));
+        assertEquals(Patch.RESTORE_DEV_TOOLS_MENU, Patch.ownerOf(extrasClass, "applyDevToolsMenu"));
+        assertEquals(Patch.HIDE_DISCOVERY_RED_DOTS, Patch.ownerOf(extrasClass, "hideDiscoveryBadgeDot"));
+        assertEquals(Patch.QUICK_RENAME_IN_CHAT_HEADER, Patch.ownerOf("app.zaxor.extension.zalo.chat.ChatQuickRename", "attach"));
+        assertEquals(Patch.MINIMAL_TOP_BAR, Patch.ownerOf(extrasClass, "applyMinimalTopBar"));
     }
 
     @Test
@@ -131,6 +141,6 @@ public class PatchTest {
             }
         }
         assertTrue("expected FEATURE_ bits", bank1.size() >= 50);
-        assertTrue("expected FEATURE2_ bits", bank2.size() >= 23);
+        assertTrue("expected FEATURE2_ bits", bank2.size() >= 33);
     }
 }

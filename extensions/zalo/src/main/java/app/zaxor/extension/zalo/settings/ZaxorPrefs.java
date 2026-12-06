@@ -275,7 +275,39 @@ public final class ZaxorPrefs {
     public static final String ENABLE_E2EE_EVERYWHERE = "enable_e2ee_everywhere";
     /** Allow sharing hidden/event sticker packs by bypassing the is_hidden share gate (opt-in); default off. */
     public static final String SHARE_HIDDEN_STICKER_PACKS = "share_hidden_sticker_packs";
-    static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
+    /** Master 1-tap stealth toggle bundling all 6 privacy flags (opt-in); default off. */
+    public static final String GHOST_MODE_ACTIVE = "ghost_mode_active";
+    /** Device-local snapshot of prior stealth flags saved when Ghost Mode turns on (excluded from backup). */
+    public static final String GHOST_MODE_SNAPSHOT = "ghost_mode_prev_snapshot";
+    /** Preferred display refresh rate mode: 0 = system default, 1 = max (120-144Hz), 90 = 90Hz, 60 = 60Hz. */
+    public static final String HIGH_REFRESH_RATE_MODE = "high_refresh_rate_mode";
+    /** Notification privacy shield: 0 = off, 1 = hide on lock screen, 2 = stealth everywhere. */
+    public static final String NOTIFICATION_PRIVACY_MODE = "notification_privacy_mode";
+    /** Custom chat background mode: 0 = default, 1 = solid color, 2 = doodle pattern, 3 = custom gallery photo. */
+    public static final String CHAT_WALLPAPER_MODE = "chat_wallpaper_mode";
+    /** Custom chat background solid/doodle base color (opaque ARGB int, 0 = theme default). */
+    public static final String CHAT_WALLPAPER_COLOR = "chat_wallpaper_color";
+    /** Custom chat background dim scrim percentage: 0, 25, 45, or 65. */
+    public static final String CHAT_WALLPAPER_DIM = "chat_wallpaper_dim";
+    /** Block Zalo QoS, ad-platform, tracking log upload, and CCT transport telemetry endpoints (opt-in); default off. */
+    public static final String BLOCK_ZALO_TRACKING_ENDPOINTS = "block_zalo_tracking_endpoints";
+    /** Stop Stories from auto-advancing to the next item when the timer completes (opt-in); default off. */
+    public static final String HOLD_STORIES_AT_END = "hold_stories_at_end";
+    /** Reveal Zalo's hidden Dev Tools menu section inside Settings > About Zalo (opt-in); default off. */
+    public static final String RESTORE_DEV_TOOLS_MENU = "restore_dev_tools_menu";
+    /** Hide red notification dots and "N" badges on Discovery / bottom navigation tabs (opt-in); default off. */
+    public static final String HIDE_DISCOVERY_RED_DOTS = "hide_discovery_red_dots";
+    /** Long-press a 1:1 chat header title to rename a contact locally via Zalo's native nickname callback (opt-in); default off. */
+    public static final String QUICK_RENAME_IN_CHAT_HEADER = "quick_rename_in_chat_header";
+    /** Hide the QR scanner button on the main top bar (opt-in); default off. */
+    public static final String HIDE_TOP_BAR_QR = "hide_top_bar_qr";
+    /** Hide the "+" (add friend / new chat / new post) button on the main top bar (opt-in); default off. */
+    public static final String HIDE_TOP_BAR_PLUS = "hide_top_bar_plus";
+    /** Always show Android's "Open with" app chooser when opening external links (opt-in); default off. */
+    public static final String ASK_LINK_HANDLER = "ask_link_handler";
+    /** Default inbox filter chip applied on cold start (ALL/UNREAD/DIRECT/GROUPS/STRANGERS/OA); default ALL. */
+    public static final String DEFAULT_INBOX_FILTER = "default_inbox_filter";
+    public static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {
         return context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
