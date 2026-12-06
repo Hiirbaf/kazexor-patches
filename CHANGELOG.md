@@ -1,3 +1,9 @@
+## [1.39.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.38.0...v1.39.0) (2026-12-06)
+
+### ✨ New Features
+
+* **instagram:** add Instagram X0R 80-patch non-root suite for v457.0.0.55.73 ([a2cef5e](https://github.com/k4z3x0r/kazexor-patches/commit/a2cef5e0978f4055081db870a4d3f80b4459789d))
+
 ## [1.38.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.37.0...v1.38.0) (2026-12-06)
 
 ### ✨ New Features
