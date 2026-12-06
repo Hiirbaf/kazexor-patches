@@ -1,3 +1,9 @@
+## [1.21.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.20.0...v1.21.0) (2026-12-06)
+
+### ✨ New Features
+
+* **maps:** expand Google Maps to 80 non-root Morphe patches with Wave 3 ecosystem features ([646d285](https://github.com/k4z3x0r/kazexor-patches/commit/646d285b6ad69f51eb964ecee6a5804b5d31e0af))
+
 ## [1.20.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.19.0...v1.20.0) (2026-12-06)
 
 ### ✨ New Features
