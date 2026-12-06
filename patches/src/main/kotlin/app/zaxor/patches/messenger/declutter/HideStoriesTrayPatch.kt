@@ -9,6 +9,7 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.CATEGORY_DECLUTTER
 import app.zaxor.patches.messenger.shared.MessengerConstants.COMPATIBILITY_MESSENGER
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_FILE
 import app.zaxor.patches.messenger.shared.MessengerFeatureId
+import app.zaxor.patches.messenger.shared.ensureStoryRingHooked
 import app.zaxor.patches.messenger.shared.hookPluginGates
 import app.zaxor.patches.messenger.shared.injectRuntimeGuard
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
@@ -40,5 +41,6 @@ val hideStoriesTrayPatch = bytecodePatch(
                 ?: throw PatchException("Messenger hideStoriesTray: Could not find FriendsInboxUnitKillSwitch gate")
             m.injectRuntimeGuard("shouldHideStoriesTray", "const/4 v0, 0x0\nreturn v0")
         }
+        ensureStoryRingHooked()
     }
 }

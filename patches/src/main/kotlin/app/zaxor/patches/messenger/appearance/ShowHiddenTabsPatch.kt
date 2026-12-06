@@ -69,11 +69,13 @@ val showHiddenTabsPatch = bytecodePatch(
             }
         }
 
-        var depth = 0
-        while (queue.isNotEmpty() && depth++ < 12) {
+        var visitedCount = 0
+        var menuGateHooked = false
+        while (queue.isNotEmpty() && visitedCount < 64) {
             val ref = queue.removeFirst()
             val key = "${ref.definingClass}->${ref.name}"
             if (!visited.add(key)) continue
+            visitedCount++
             val cls = classDefByOrNull(ref.definingClass) ?: continue
             val cand = cls.methods.firstOrNull {
                 it.name == ref.name && it.returnType == "Z" &&
@@ -87,20 +89,19 @@ val showHiddenTabsPatch = bytecodePatch(
                 val rets = code.indices.filter { code[it].opcode == Opcode.RETURN }
                 for (retIdx in rets.sortedDescending()) {
                     val reg = (code[retIdx] as OneRegisterInstruction).registerA
-                    if (reg < 16) {
-                        mut.replaceInstruction(
-                            retIdx,
-                            "invoke-static {v$reg}, $APPEARANCE_NAV_CLASS->shouldShowMenuTab(Z)Z",
-                        )
-                        mut.addInstructions(
-                            retIdx + 1,
-                            """
-                                move-result v$reg
-                                return v$reg
-                            """.trimIndent(),
-                        )
-                    }
+                    mut.replaceInstruction(
+                        retIdx,
+                        "invoke-static/range {v$reg .. v$reg}, $APPEARANCE_NAV_CLASS->shouldShowMenuTab(Z)Z",
+                    )
+                    mut.addInstructions(
+                        retIdx + 1,
+                        """
+                            move-result v$reg
+                            return v$reg
+                        """.trimIndent(),
+                    )
                 }
+                menuGateHooked = true
                 break
             }
             for (ins in code) {
@@ -109,6 +110,9 @@ val showHiddenTabsPatch = bytecodePatch(
                     queue.add(nextRef)
                 }
             }
+        }
+        if (!menuGateHooked) {
+            throw PatchException("Messenger showHiddenTabs: Could not locate 2-flag Menu-tab gate via BFS")
         }
     }
 }

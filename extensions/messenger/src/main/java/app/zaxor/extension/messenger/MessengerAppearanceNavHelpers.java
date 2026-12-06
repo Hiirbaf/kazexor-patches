@@ -14,8 +14,11 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.fonts.Font;
 import android.graphics.fonts.FontFamily;
+import android.graphics.fonts.SystemFonts;
 import android.os.Build;
 import android.text.Editable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.view.ActionMode;
 import android.view.Display;
 import android.view.Menu;
@@ -58,19 +61,18 @@ public final class MessengerAppearanceNavHelpers {
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final Map<Window, Integer> SAVED_DISPLAY_MODES =
             Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Set<EditText> BOUND_TEXT_STYLE_FIELDS =
-            Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+    private static final Map<View, Integer> ACTIVE_BLUR_COUNTS = new WeakHashMap<>();
 
     private MessengerAppearanceNavHelpers() {}
 
     // ── Bottom Tab Configuration, Labels, Badges & Show Menu Tab ────────────
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void filterAndInjectTabs(List list) {
-        if (list == null || list.isEmpty()) return;
+    public static List filterAndInjectTabs(List list) {
+        if (list == null || list.isEmpty()) return list;
         try {
             Object sample = list.get(0);
-            if (!(sample instanceof Enum<?>)) return;
+            if (!(sample instanceof Enum<?>)) return list;
             Class<?> enumCls = ((Enum<?>) sample).getDeclaringClass();
             Object[] constants = enumCls.getEnumConstants();
 
@@ -78,8 +80,13 @@ public final class MessengerAppearanceNavHelpers {
             boolean hidePeople = MessengerSettings.isActive(MessengerPatchFeature.HIDE_PEOPLE_TAB);
             boolean hideNotif = MessengerSettings.isActive(MessengerPatchFeature.HIDE_NOTIFICATIONS_TAB);
             boolean hideAi = MessengerSettings.isActive(MessengerPatchFeature.REMOVE_META_AI);
+            boolean showHidden = MessengerSettings.isActive(MessengerPatchFeature.SHOW_HIDDEN_TABS);
+            if (!hideStories && !hidePeople && !hideNotif && !hideAi && !showHidden) {
+                return list;
+            }
 
-            Iterator it = list.iterator();
+            List out = new ArrayList(list);
+            Iterator it = out.iterator();
             while (it.hasNext()) {
                 Object item = it.next();
                 if (!(item instanceof Enum<?>)) continue;
@@ -92,34 +99,36 @@ public final class MessengerAppearanceNavHelpers {
                 }
             }
 
-            if (MessengerSettings.isActive(MessengerPatchFeature.SHOW_HIDDEN_TABS) && constants != null) {
+            if (showHidden && constants != null) {
                 if (MessengerSettings.isShowTabPeople() && !hidePeople) {
                     Object people = findEnumByName(constants, "PEOPLE");
-                    if (people != null && !list.contains(people)) {
-                        list.add(Math.min(1, list.size()), people);
+                    if (people != null && !out.contains(people)) {
+                        out.add(Math.min(1, out.size()), people);
                     }
                 }
                 if (MessengerSettings.isShowTabInstants()) {
                     Object creation = findEnumByName(constants, "CREATION");
-                    if (creation != null && !list.contains(creation)) {
-                        list.add((list.size() + 1) / 2, creation);
+                    if (creation != null && !out.contains(creation)) {
+                        out.add((out.size() + 1) / 2, creation);
                     }
                 }
                 if (MessengerSettings.isShowTabMenu()) {
                     Object more = findEnumByName(constants, "MORE");
-                    if (more != null && !list.contains(more)) {
-                        list.add(more);
+                    if (more != null && !out.contains(more)) {
+                        out.add(more);
                     }
                 }
                 if (MessengerSettings.isShowTabSettings()) {
                     Object meSetting = findEnumByName(constants, "ME_SETTING");
-                    if (meSetting != null && !list.contains(meSetting)) {
-                        list.add(meSetting);
+                    if (meSetting != null && !out.contains(meSetting)) {
+                        out.add(meSetting);
                     }
                 }
             }
+            return out;
         } catch (Throwable t) {
             MessengerLogger.w("filterAndInjectTabs skipped: " + t.getMessage());
+            return list;
         }
     }
 
@@ -160,6 +169,11 @@ public final class MessengerAppearanceNavHelpers {
 
     public static void recordMetaEmojiFontFile(File fontFile) {
         if (fontFile != null && fontFile.isFile()) {
+            String path = fontFile.getPath();
+            if (path != null && (path.startsWith("/system/fonts/") || path.startsWith("/product/fonts/"))) {
+                return;
+            }
+            if (fontFile.equals(cachedMetaEmojiFontFile)) return;
             cachedMetaEmojiFontFile = fontFile;
             cachedSystemEmojiTypeface = null;
         }
@@ -175,17 +189,7 @@ public final class MessengerAppearanceNavHelpers {
             if (Build.VERSION.SDK_INT >= 29) {
                 File sysEmoji = findSystemEmojiFont();
                 if (sysEmoji != null) {
-                    Typeface.CustomFallbackBuilder builder =
-                            new Typeface.CustomFallbackBuilder(
-                                    new FontFamily.Builder(new Font.Builder(sysEmoji).build()).build());
-                    File meta = cachedMetaEmojiFontFile;
-                    if (meta != null && meta.isFile()) {
-                        try {
-                            builder.addCustomFallback(
-                                    new FontFamily.Builder(new Font.Builder(meta).build()).build());
-                        } catch (Throwable ignored) {}
-                    }
-                    Typeface built = builder.build();
+                    Typeface built = Api29EmojiFontHelper.buildFallback(sysEmoji, cachedMetaEmojiFontFile);
                     cachedSystemEmojiTypeface = built;
                     return built;
                 }
@@ -197,10 +201,47 @@ public final class MessengerAppearanceNavHelpers {
         }
     }
 
+    private static final class Api29EmojiFontHelper {
+        static Typeface buildFallback(File sysEmoji, File metaFallback) throws Exception {
+            Typeface.CustomFallbackBuilder builder =
+                    new Typeface.CustomFallbackBuilder(
+                            new FontFamily.Builder(new Font.Builder(sysEmoji).build()).build());
+            if (metaFallback != null && metaFallback.isFile()) {
+                try {
+                    builder.addCustomFallback(
+                            new FontFamily.Builder(new Font.Builder(metaFallback).build()).build());
+                } catch (Throwable ignored) {}
+            }
+            return builder.build();
+        }
+
+        static File findFromSystemFonts() {
+            try {
+                File notoFallback = null;
+                for (Font f : SystemFonts.getAvailableFonts()) {
+                    File file = f.getFile();
+                    if (file == null || !file.isFile() || !file.canRead()) continue;
+                    String n = file.getName();
+                    if ("SamsungColorEmoji.ttf".equals(n)) return file;
+                    if (n.contains("ColorEmoji") && notoFallback == null) {
+                        notoFallback = file;
+                    }
+                }
+                return notoFallback;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+    }
+
     private static File findSystemEmojiFont() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            File fromApi = Api29EmojiFontHelper.findFromSystemFonts();
+            if (fromApi != null) return fromApi;
+        }
         String[] candidates = {
-                "/system/fonts/NotoColorEmoji.ttf",
                 "/system/fonts/SamsungColorEmoji.ttf",
+                "/system/fonts/NotoColorEmoji.ttf",
                 "/system/fonts/AndroidEmoji.ttf"
         };
         for (String p : candidates) {
@@ -216,6 +257,14 @@ public final class MessengerAppearanceNavHelpers {
         }
         String s = stock.toString();
         if (s.indexOf('\uDB80') >= 0 && s.contains("\uDB80\uDC00")) {
+            if (stock instanceof Spanned) {
+                SpannableStringBuilder ssb = new SpannableStringBuilder(stock);
+                int idx;
+                while ((idx = ssb.toString().indexOf("\uDB80\uDC00")) >= 0) {
+                    ssb.replace(idx, idx + 2, "\uD83D\uDC4D");
+                }
+                return ssb;
+            }
             return s.replace("\uDB80\uDC00", "\uD83D\uDC4D");
         }
         return stock;
@@ -253,7 +302,8 @@ public final class MessengerAppearanceNavHelpers {
         Window window = activity.getWindow();
         if (window == null) return;
         try {
-            if (!MessengerSettings.isActive(MessengerPatchFeature.SCREEN_REFRESH_RATE)) {
+            int targetHz = MessengerSettings.getRefreshRateHz();
+            if (!MessengerSettings.isActive(MessengerPatchFeature.SCREEN_REFRESH_RATE) || targetHz == 0) {
                 Integer saved = SAVED_DISPLAY_MODES.remove(window);
                 if (saved != null) {
                     WindowManager.LayoutParams lp = window.getAttributes();
@@ -264,8 +314,6 @@ public final class MessengerAppearanceNavHelpers {
                 }
                 return;
             }
-            int targetHz = MessengerSettings.getRefreshRateHz();
-            if (targetHz == 0) return;
 
             Display display = (Build.VERSION.SDK_INT >= 30)
                     ? activity.getDisplay()
@@ -330,7 +378,7 @@ public final class MessengerAppearanceNavHelpers {
             boolean appliedCrossWindow = tryApplyWindowBlur(dialog.getContext(), w, lp, radiusPx);
             if (!appliedCrossWindow) {
                 Activity host = MessengerRuntime.getCurrentActivity();
-                if (host != null && host.getWindow() != null) {
+                if (host != null && !host.isFinishing() && !host.isDestroyed() && host.getWindow() != null) {
                     applyRenderEffectBlur(host.getWindow().getDecorView(), w.getDecorView(), radiusPx);
                 }
             }
@@ -339,23 +387,30 @@ public final class MessengerAppearanceNavHelpers {
         }
     }
 
-    public static void onReactionsBarCreated(View menuView) {
+    public static void onReactionsBarCreated(final View menuView) {
         if (menuView == null || Build.VERSION.SDK_INT < 31
                 || !MessengerSettings.isActive(MessengerPatchFeature.BLUR_BEHIND_MENUS)) {
             return;
         }
         try {
-            int radiusPx = Math.max(16, (int) (22f * menuView.getResources().getDisplayMetrics().density));
+            final int radiusPx = Math.max(16, (int) (22f * menuView.getResources().getDisplayMetrics().density));
             if (menuView.getParent() instanceof ViewGroup) {
-                ViewGroup parent = (ViewGroup) menuView.getParent();
-                for (int i = 0; i < parent.getChildCount(); i++) {
-                    View child = parent.getChildAt(i);
-                    if (child != null && child != menuView) {
-                        applyRenderEffectBlur(child, menuView, radiusPx);
-                    }
-                }
+                applyBlurToSiblings(menuView, radiusPx);
+            } else {
+                menuView.post(() -> applyBlurToSiblings(menuView, radiusPx));
             }
         } catch (Throwable ignored) {}
+    }
+
+    private static void applyBlurToSiblings(View menuView, int radiusPx) {
+        if (!(menuView.getParent() instanceof ViewGroup)) return;
+        ViewGroup parent = (ViewGroup) menuView.getParent();
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            if (child != null && child != menuView) {
+                applyRenderEffectBlur(child, menuView, radiusPx);
+            }
+        }
     }
 
     private static boolean tryApplyWindowBlur(Context ctx, Window w, WindowManager.LayoutParams lp, int radiusPx) {
@@ -383,18 +438,48 @@ public final class MessengerAppearanceNavHelpers {
             Class<?> tileModeCls = Class.forName("android.graphics.Shader$TileMode");
             Object clamp = tileModeCls.getField("CLAMP").get(null);
             Method createBlur = renderEffectCls.getMethod("createBlurEffect", float.class, float.class, tileModeCls);
-            Object effect = createBlur.invoke(null, (float) radiusPx, (float) radiusPx, clamp);
+            final Object effect = createBlur.invoke(null, (float) radiusPx, (float) radiusPx, clamp);
             final Method setRenderEffect = View.class.getMethod("setRenderEffect", renderEffectCls);
-            setRenderEffect.invoke(targetToBlur, effect);
+            final boolean[] engaged = new boolean[]{false};
+
+            final Runnable engage = () -> {
+                if (engaged[0]) return;
+                engaged[0] = true;
+                try {
+                    Integer c = ACTIVE_BLUR_COUNTS.get(targetToBlur);
+                    int next = (c == null ? 0 : c) + 1;
+                    ACTIVE_BLUR_COUNTS.put(targetToBlur, next);
+                    if (next == 1) {
+                        setRenderEffect.invoke(targetToBlur, effect);
+                    }
+                } catch (Throwable ignored) {}
+            };
+
             lifecycleOwner.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-                @Override public void onViewAttachedToWindow(View v) {}
+                @Override public void onViewAttachedToWindow(View v) {
+                    engage.run();
+                }
+
                 @Override public void onViewDetachedFromWindow(View v) {
-                    try {
-                        setRenderEffect.invoke(targetToBlur, new Object[]{null});
-                    } catch (Throwable ignored) {}
+                    if (engaged[0]) {
+                        engaged[0] = false;
+                        try {
+                            Integer c = ACTIVE_BLUR_COUNTS.get(targetToBlur);
+                            int next = (c == null ? 0 : c) - 1;
+                            if (next <= 0) {
+                                ACTIVE_BLUR_COUNTS.remove(targetToBlur);
+                                setRenderEffect.invoke(targetToBlur, new Object[]{null});
+                            } else {
+                                ACTIVE_BLUR_COUNTS.put(targetToBlur, next);
+                            }
+                        } catch (Throwable ignored) {}
+                    }
                     v.removeOnAttachStateChangeListener(this);
                 }
             });
+            if (lifecycleOwner.isAttachedToWindow()) {
+                engage.run();
+            }
         } catch (Throwable ignored) {}
     }
 
@@ -505,6 +590,10 @@ public final class MessengerAppearanceNavHelpers {
             if (b.isEmpty()) return;
             float textSize = Math.max(36f, Math.min(b.height() * 0.72f, 72f));
             paint.setTextSize(textSize);
+            float tw = paint.measureText(label);
+            if (b.width() > 0 && tw > b.width()) {
+                paint.setTextSize(Math.max(20f, textSize * (b.width() / tw)));
+            }
             Paint.FontMetrics fm = paint.getFontMetrics();
             float baseline = b.exactCenterY() - (fm.ascent + fm.descent) / 2f;
             float x;
@@ -583,28 +672,44 @@ public final class MessengerAppearanceNavHelpers {
                 if (act == MotionEvent.ACTION_DOWN) {
                     downY = ev.getY();
                     dragging = false;
-                    underlying.dispatchTouchEvent(ev);
+                    forwardOffsetMotion(v, underlying, ev, -1);
                     return false;
                 }
                 if (act == MotionEvent.ACTION_MOVE) {
                     if (!dragging && Math.abs(ev.getY() - downY) > slop) {
                         dragging = true;
+                        v.setPressed(false);
                     }
                     if (dragging) {
-                        underlying.dispatchTouchEvent(ev);
+                        forwardOffsetMotion(v, underlying, ev, -1);
                         return true;
                     }
                 }
                 if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
                     if (dragging) {
-                        underlying.dispatchTouchEvent(ev);
+                        forwardOffsetMotion(v, underlying, ev, -1);
                         dragging = false;
                         return true;
+                    } else {
+                        forwardOffsetMotion(v, underlying, ev, MotionEvent.ACTION_CANCEL);
                     }
                 }
                 return false;
             }
         });
+    }
+
+    private static void forwardOffsetMotion(View from, View to, MotionEvent ev, int overrideAction) {
+        MotionEvent copy = MotionEvent.obtain(ev);
+        try {
+            if (overrideAction >= 0) {
+                copy.setAction(overrideAction);
+            }
+            copy.offsetLocation(from.getLeft() - to.getLeft(), from.getTop() - to.getTop());
+            to.dispatchTouchEvent(copy);
+        } finally {
+            copy.recycle();
+        }
     }
 
     private static View findSiblingChatView(View tapLayer) {
@@ -625,50 +730,71 @@ public final class MessengerAppearanceNavHelpers {
             return;
         }
         final EditText et = (EditText) view;
-        if (!BOUND_TEXT_STYLE_FIELDS.add(et)) return;
         final ActionMode.Callback prev = et.getCustomSelectionActionModeCallback();
-        et.setCustomSelectionActionModeCallback(new ActionMode.Callback() {
-            @Override
-            public boolean onCreateActionMode(ActionMode mode, Menu menu) {
-                boolean ok = prev == null || prev.onCreateActionMode(mode, menu);
-                if (MessengerSettings.isActive(MessengerPatchFeature.BOLD_ITALIC_TEXT)) {
-                    if (menu.findItem(MENU_ID_BOLD) == null) {
-                        menu.add(Menu.NONE, MENU_ID_BOLD, 10, MessengerI18n.t("Đậm", "Bold"));
-                    }
-                    if (menu.findItem(MENU_ID_ITALIC) == null) {
-                        menu.add(Menu.NONE, MENU_ID_ITALIC, 11, MessengerI18n.t("Nghiêng", "Italic"));
-                    }
+        if (prev instanceof ZaxorTextStyleCallback) return;
+        et.setCustomSelectionActionModeCallback(new ZaxorTextStyleCallback(et, prev));
+    }
+
+    private static final class ZaxorTextStyleCallback extends ActionMode.Callback2 {
+        private final EditText et;
+        private final ActionMode.Callback prev;
+
+        ZaxorTextStyleCallback(EditText et, ActionMode.Callback prev) {
+            this.et = et;
+            this.prev = prev;
+        }
+
+        @Override
+        public boolean onCreateActionMode(ActionMode mode, Menu menu) {
+            boolean ok = prev == null || prev.onCreateActionMode(mode, menu);
+            if (MessengerSettings.isActive(MessengerPatchFeature.BOLD_ITALIC_TEXT)) {
+                if (menu.findItem(MENU_ID_BOLD) == null) {
+                    menu.add(Menu.NONE, MENU_ID_BOLD, 10, MessengerI18n.t("Đậm", "Bold"));
                 }
-                return ok;
-            }
-
-            @Override
-            public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
-                return prev != null && prev.onPrepareActionMode(mode, menu);
-            }
-
-            @Override
-            public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
-                int id = item.getItemId();
-                if (id == MENU_ID_BOLD || id == MENU_ID_ITALIC) {
-                    applyUnicodeStyle(et, id == MENU_ID_BOLD);
-                    mode.finish();
-                    return true;
+                if (menu.findItem(MENU_ID_ITALIC) == null) {
+                    menu.add(Menu.NONE, MENU_ID_ITALIC, 11, MessengerI18n.t("Nghiêng", "Italic"));
                 }
-                return prev != null && prev.onActionItemClicked(mode, item);
             }
+            return ok;
+        }
 
-            @Override
-            public void onDestroyActionMode(ActionMode mode) {
-                if (prev != null) prev.onDestroyActionMode(mode);
+        @Override
+        public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
+            return prev != null && prev.onPrepareActionMode(mode, menu);
+        }
+
+        @Override
+        public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
+            int id = item.getItemId();
+            if (id == MENU_ID_BOLD || id == MENU_ID_ITALIC) {
+                applyUnicodeStyle(et, id == MENU_ID_BOLD);
+                mode.finish();
+                return true;
             }
-        });
+            return prev != null && prev.onActionItemClicked(mode, item);
+        }
+
+        @Override
+        public void onDestroyActionMode(ActionMode mode) {
+            if (prev != null) prev.onDestroyActionMode(mode);
+        }
+
+        @Override
+        public void onGetContentRect(ActionMode mode, View view, Rect outRect) {
+            if (prev instanceof ActionMode.Callback2) {
+                ((ActionMode.Callback2) prev).onGetContentRect(mode, view, outRect);
+            } else {
+                super.onGetContentRect(mode, view, outRect);
+            }
+        }
     }
 
     private static void applyUnicodeStyle(EditText et, boolean bold) {
-        int start = et.getSelectionStart();
-        int end = et.getSelectionEnd();
-        if (start < 0 || end <= start) return;
+        int rawStart = et.getSelectionStart();
+        int rawEnd = et.getSelectionEnd();
+        if (rawStart < 0 || rawEnd < 0 || rawStart == rawEnd) return;
+        int start = Math.min(rawStart, rawEnd);
+        int end = Math.max(rawStart, rawEnd);
         Editable ed = et.getText();
         if (ed == null) return;
         String src = ed.subSequence(start, end).toString();
@@ -751,7 +877,13 @@ public final class MessengerAppearanceNavHelpers {
             }
             kept.add(item);
         }
-        return removed ? kept : actions;
+        if (!removed) return actions;
+        try {
+            Object res = copyImmutable(actions, kept);
+            return res instanceof List<?> ? (List<?>) res : kept;
+        } catch (Throwable ignored) {
+            return kept;
+        }
     }
 
     public static Object filterSearchSectionItems(Object sectionEnum, Object listObj) {
@@ -828,11 +960,6 @@ public final class MessengerAppearanceNavHelpers {
     }
 
     private static Object copyImmutable(Object origList, List<?> items) throws Exception {
-        if (origList.getClass().getName().contains("ImmutableList")) {
-            Class<?> imm = Class.forName("com.google.common.collect.ImmutableList",
-                    false, origList.getClass().getClassLoader());
-            return imm.getMethod("copyOf", Iterable.class).invoke(null, items);
-        }
-        return items;
+        return MessengerPrivacySafetyHelpers.copyPreservingImmutableList(origList, items);
     }
 }

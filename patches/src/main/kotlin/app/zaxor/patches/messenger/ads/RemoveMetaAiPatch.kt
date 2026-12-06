@@ -25,6 +25,7 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.RUNTIME_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.THREAD_KEY_TYPE
 import app.zaxor.patches.messenger.shared.MessengerFeatureId
 import app.zaxor.patches.messenger.shared.ensureMessengerLifecycleHooked
+import app.zaxor.patches.messenger.shared.ensureSearchSectionsHooked
 import app.zaxor.patches.messenger.shared.ensureTabConfigHooked
 import app.zaxor.patches.messenger.shared.hookId
 import app.zaxor.patches.messenger.shared.hookPluginGates
@@ -43,6 +44,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val MOBILE_CONFIG_UNSAFE_CONTEXT = "Lcom/facebook/mobileconfig/factory/MobileConfigUnsafeContext;"
@@ -349,32 +351,40 @@ val removeMetaAiPatch = bytecodePatch(
                 }
             }
         }
+        // Also wire unified search-section filter so standalone RemoveMetaAi strips AI bots in Search
+        if (ensureSearchSectionsHooked()) hooked++
+
         for ((clsType, methodId) in mentionMethods) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             val code = m.implementation!!.instructions.toList()
             val eqIndices = code.indices.filter { idx ->
-                code[idx].opcode == Opcode.IF_EQ &&
-                    (idx + 1 until minOf(code.size, idx + 8)).any { j ->
-                        ((code[j] as? ReferenceInstruction)?.reference as? MethodReference)?.let {
-                            it.definingClass == "Ljava/util/concurrent/atomic/AtomicInteger;" && it.name == "getAndIncrement"
-                        } == true
-                    }
+                if (code[idx].opcode != Opcode.IF_EQ) return@filter false
+                val eq = code[idx] as TwoRegisterInstruction
+                val stateReg = eq.registerA
+                // Must be followed within 8 insns by one of the 3 Meta AI mention plugin class names
+                val hitsAiTarget = (idx + 1 until minOf(code.size, idx + 8)).any { j ->
+                    val op = code[j].opcode
+                    (op == Opcode.CONST_STRING || op == Opcode.CONST_STRING_JUMBO) &&
+                        ((code[j] as ReferenceInstruction).reference as? StringReference)?.string in aiMentionTargets
+                }
+                if (!hitsAiTarget) return@filter false
+                // Confirm stateReg was loaded as an Object field (IGET_OBJECT), never a primitive int SGET
+                val defIdx = (idx - 1 downTo maxOf(0, idx - 6)).firstOrNull { j ->
+                    (code[j] as? OneRegisterInstruction)?.registerA == stateReg
+                }
+                defIdx != null && code[defIdx].opcode == Opcode.IGET_OBJECT
             }
             for (idx in eqIndices.sortedDescending()) {
                 val eq = code[idx] as TwoRegisterInstruction
                 val stateReg = eq.registerA
                 val sentinelReg = eq.registerB
-                if (stateReg < 16 && sentinelReg < 16 && m.localRegisterCount() >= 1) {
-                    val afterIf = m.getInstruction(idx)
-                    m.addInstructionsWithLabels(
+                if (stateReg < 16 && sentinelReg < 16) {
+                    m.addInstructions(
                         idx,
                         """
-                            invoke-static {}, $PRIVACY_SAFETY_CLASS->shouldHideAiMentionsOrCommands()Z
-                            move-result v0
-                            if-eqz v0, :stock_ai_mention_$idx
-                            move-object v$stateReg, v$sentinelReg
+                            invoke-static {v$stateReg, v$sentinelReg}, $PRIVACY_SAFETY_CLASS->filterAiMentionState(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                            move-result-object v$stateReg
                         """.trimIndent(),
-                        app.morphe.patcher.util.smali.ExternalLabel("stock_ai_mention_$idx", afterIf),
                     )
                     hooked++
                 }

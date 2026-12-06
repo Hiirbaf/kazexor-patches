@@ -57,6 +57,25 @@ public final class MessengerSettingsDialog {
         }
     }
 
+    private static java.lang.ref.WeakReference<AlertDialog> activeMainDialog;
+    private static java.lang.ref.WeakReference<Activity> activeMainOwner;
+
+    public static void dismissForActivity(Activity activity) {
+        if (activity == null) return;
+        Activity owner = activeMainOwner != null ? activeMainOwner.get() : null;
+        if (owner == activity) {
+            dismissActiveChildDialog();
+            AlertDialog main = activeMainDialog != null ? activeMainDialog.get() : null;
+            if (main != null && main.isShowing()) {
+                try {
+                    main.dismiss();
+                } catch (Throwable ignored) {}
+            }
+            activeMainDialog = null;
+            activeMainOwner = null;
+        }
+    }
+
     private static void showTrackedChildDialog(AlertDialog child) {
         dismissActiveChildDialog();
         activeChildDialog = new java.lang.ref.WeakReference<>(child);
@@ -71,6 +90,13 @@ public final class MessengerSettingsDialog {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             if (onDismissCallback != null) onDismissCallback.run();
             return null;
+        }
+        // Prevent stacked duplicate Settings dialogs on rapid taps
+        AlertDialog prior = activeMainDialog != null ? activeMainDialog.get() : null;
+        if (prior != null && prior.isShowing()) {
+            try {
+                prior.dismiss();
+            } catch (Throwable ignored) {}
         }
         MessengerSettings.init(activity);
         final Context ctx = activity;
@@ -155,6 +181,11 @@ public final class MessengerSettingsDialog {
         dialog.setCanceledOnTouchOutside(false);
         dialog.setOnDismissListener(d -> {
             dismissActiveChildDialog();
+            AlertDialog curMain = activeMainDialog != null ? activeMainDialog.get() : null;
+            if (curMain == dialog) {
+                activeMainDialog = null;
+                activeMainOwner = null;
+            }
             Activity cur = MessengerRuntime.getCurrentActivity();
             if (cur != null) {
                 MessengerRuntime.applyActivityPolicies(cur);
@@ -195,6 +226,8 @@ public final class MessengerSettingsDialog {
         });
 
         rebuildRef[0].run();
+        activeMainDialog = new java.lang.ref.WeakReference<>(dialog);
+        activeMainOwner = new java.lang.ref.WeakReference<>(activity);
         dialog.show();
         scroll.post(() -> scroll.scrollTo(0, 0));
         Window w = dialog.getWindow();
@@ -222,7 +255,7 @@ public final class MessengerSettingsDialog {
                     "⚠ Chế độ An toàn CrashGuard đang bật",
                     "⚠ CrashGuard Safe Mode Active"));
             TextView desc = makeDesc(ctx, MessengerI18n.t(
-                    "Phát hiện lỗi khởi động liên tiếp. Mọi bản vá tùy chọn đang tạm ngưng để giữ app chạy ổn định.",
+                    "Phát hiện lỗi khởi động liên tiếp. Mọi bản vá tùy chọn đang tạm ngưng để giữ ứng dụng chạy ổn định.",
                     "Repeated startup crashes detected. Optional patches are paused to keep Messenger stable."));
             card.addView(tv);
             card.addView(desc);
@@ -264,7 +297,7 @@ public final class MessengerSettingsDialog {
                         MessengerI18n.t("📜 Mở Nhật ký tin nhắn & Tin thu hồi (", "📜 Open Message & Unsent Log (")
                                 + MessengerMessageLog.size() + ")",
                         ACCENT_BLUE);
-                logBtn.setOnClickListener(v -> showMessageLogDialog(activity));
+                logBtn.setOnClickListener(v -> showMessageLogDialog(activity, onReload));
                 topCard.addView(logBtn);
             }
 
@@ -317,7 +350,7 @@ public final class MessengerSettingsDialog {
                 bubRow.setOrientation(LinearLayout.HORIZONTAL);
                 String curMode = MessengerSettings.getBubblesMode();
                 String[][] modes = {
-                        {"chat_heads", MessengerI18n.t("Bong bóng Chat Heads", "Chat Heads")},
+                        {"chat_heads", MessengerI18n.t("Bong bóng chat", "Chat Heads")},
                         {"bubbles", MessengerI18n.t("Bong bóng Android", "Android Bubbles")},
                         {"stock", MessengerI18n.t("Mặc định gốc", "Stock")}
                 };
@@ -377,7 +410,7 @@ public final class MessengerSettingsDialog {
             if (MessengerSettings.isApplied(MessengerPatchFeature.THIN_STORY_RINGS)) {
                 addDivider(ctx, topCard);
                 TextView ringHdr = makeDesc(ctx, MessengerI18n.t(
-                        "Độ mảnh vòng viền Story:", "Story ring thickness:"));
+                        "Độ mảnh vòng viền Tin:", "Story ring thickness:"));
                 topCard.addView(ringHdr);
                 HorizontalScrollView hsvRing = new HorizontalScrollView(ctx);
                 LinearLayout ringRow = new LinearLayout(ctx);
@@ -406,7 +439,7 @@ public final class MessengerSettingsDialog {
             if (MessengerSettings.isApplied(MessengerPatchFeature.SHOW_HIDDEN_TABS)) {
                 addDivider(ctx, topCard);
                 TextView tabHdr = makeDesc(ctx, MessengerI18n.t(
-                        "Chọn tab cần khôi phục (khi bật Khôi phục tab ẩn):",
+                        "Chọn mục cần khôi phục (khi bật Khôi phục mục ẩn):",
                         "Tabs to restore (when Show hidden tabs is ON):"));
                 topCard.addView(tabHdr);
                 HorizontalScrollView hsvTab = new HorizontalScrollView(ctx);
@@ -592,7 +625,7 @@ public final class MessengerSettingsDialog {
                 .create());
     }
 
-    private static void showMessageLogDialog(final Activity activity) {
+    private static void showMessageLogDialog(final Activity activity, final Runnable onReload) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         LinearLayout layout = new LinearLayout(activity);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -651,6 +684,7 @@ public final class MessengerSettingsDialog {
                 .setNeutralButton(MessengerI18n.t("Xóa sạch", "Clear"), (d, w) -> {
                     MessengerMessageLog.clear();
                     Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký tin nhắn!", "Cleared!"), Toast.LENGTH_SHORT).show();
+                    if (onReload != null) onReload.run();
                 })
                 .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
                 .create());
@@ -678,8 +712,9 @@ public final class MessengerSettingsDialog {
         // Pre-fill from clipboard if it looks like our JSON
         try {
             ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null && cm.getPrimaryClip().getItemCount() > 0) {
-                CharSequence clip = cm.getPrimaryClip().getItemAt(0).coerceToText(activity);
+            ClipData primary = (cm != null && cm.hasPrimaryClip()) ? cm.getPrimaryClip() : null;
+            if (primary != null && primary.getItemCount() > 0) {
+                CharSequence clip = primary.getItemAt(0).coerceToText(activity);
                 if (clip != null && clip.toString().contains("zaxor-messenger-settings")) {
                     input.setText(clip.toString());
                 }
@@ -790,9 +825,11 @@ public final class MessengerSettingsDialog {
         input.setLayoutParams(lp);
         wrap.addView(input);
 
+        ScrollView sv = new ScrollView(activity);
+        sv.addView(wrap);
         showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
                 .setTitle(MessengerI18n.t("Từ khóa ẩn tin nhắn", "Hidden Message Keywords"))
-                .setView(wrap)
+                .setView(sv)
                 .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
                     MessengerSettings.setHiddenWordsCsv(input.getText().toString());
                     Toast.makeText(activity, MessengerI18n.t("Đã lưu danh sách từ khóa ẩn!", "Saved hidden keywords!"), Toast.LENGTH_SHORT).show();
@@ -842,15 +879,18 @@ public final class MessengerSettingsDialog {
         wrap.addView(cdLbl);
         final EditText cdInput = new EditText(activity);
         cdInput.setText(String.valueOf(MessengerSettings.getAutoReplyCooldownSec()));
+        cdInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         cdInput.setTextColor(TEXT_PRIMARY);
         cdInput.setSingleLine(true);
         cdInput.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
         cdInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
         wrap.addView(cdInput);
 
+        ScrollView sv = new ScrollView(activity);
+        sv.addView(wrap);
         showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
                 .setTitle(MessengerI18n.t("Cài đặt Tự động trả lời", "Auto Reply Rules"))
-                .setView(wrap)
+                .setView(sv)
                 .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
                     MessengerSettings.setAutoReplyKeywordsCsv(kwInput.getText().toString());
                     MessengerSettings.setAutoReplyText(msgInput.getText().toString());
@@ -890,9 +930,11 @@ public final class MessengerSettingsDialog {
                 centered[0],
                 v -> centered[0] = v);
 
+        ScrollView sv = new ScrollView(activity);
+        sv.addView(wrap);
         showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
                 .setTitle(MessengerI18n.t("Tiêu đề Trang chủ tùy chỉnh", "Custom Home Header"))
-                .setView(wrap)
+                .setView(sv)
                 .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
                     MessengerSettings.setHomeHeaderText(txtInput.getText().toString());
                     MessengerSettings.setHomeHeaderCentered(centered[0]);

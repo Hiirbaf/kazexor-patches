@@ -36,7 +36,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 @Suppress("unused")
 val localReadStatePatch = bytecodePatch(
     name = "Clear unread locally without sending Seen",
-    description = "Clears bold unread indicators and unread badge counts locally on your phone when opening chats or tapping Mark as read without notifying the sender. [Toggle in Settings: Live]",
+    description = "Clears bold unread indicators and unread badge counts locally on your phone when tapping Mark as read without notifying the sender, and restores unread on Mark as unread or new messages. [Toggle in Settings: Live]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)
@@ -84,7 +84,7 @@ val localReadStatePatch = bytecodePatch(
                 val rets = code.indices.filter { code[it].opcode == Opcode.RETURN }
                 for (retIdx in rets.sortedDescending()) {
                     val retReg = (code[retIdx] as OneRegisterInstruction).registerA
-                    if (retReg < 16 && sumReg < 16) {
+                    if (retReg < 16 && sumReg < 16 && retReg != sumReg) {
                         m.replaceInstruction(
                             retIdx,
                             "invoke-static {v$retReg, v$sumReg}, $PRIVACY_SAFETY_CLASS->overrideThreadUnread(ZLjava/lang/Object;)Z",
@@ -144,6 +144,16 @@ val localReadStatePatch = bytecodePatch(
             }
             if (readCallIdx >= 0) {
                 val origRef = (code[readCallIdx] as ReferenceInstruction).reference as MethodReference
+                val unreadCallIdx = code.indexOfFirst { ins ->
+                    ins.opcode == Opcode.INVOKE_INTERFACE &&
+                        ((ins as ReferenceInstruction).reference as? MethodReference)?.let { ref ->
+                            ref.definingClass == origRef.definingClass &&
+                                ref.returnType == "V" && ref.parameterTypes.size == 2 &&
+                                ref.parameterTypes[0].toString() == THREAD_KEY_TYPE
+                        } == true
+                }
+                val replacements = mutableListOf<Pair<Int, String>>()
+
                 val regs = code[readCallIdx].invokeRegisters()
                 if (regs.size == 4 && regs.all { it < 16 }) {
                     val helperName = "zaxorInterceptMarkRead"
@@ -185,10 +195,53 @@ val localReadStatePatch = bytecodePatch(
                         )
                         mutCls.methods.add(helper)
                     }
-                    m.replaceInstruction(
-                        readCallIdx,
-                        "invoke-static {v${regs[0]}, v${regs[1]}, v${regs[2]}, v${regs[3]}}, $clsType->$helperName(${paramTypes.joinToString("")})V",
+                    replacements.add(
+                        readCallIdx to
+                            "invoke-static {v${regs[0]}, v${regs[1]}, v${regs[2]}, v${regs[3]}}, $clsType->$helperName(${paramTypes.joinToString("")})V",
                     )
+                }
+
+                if (unreadCallIdx >= 0) {
+                    val unreadRef = (code[unreadCallIdx] as ReferenceInstruction).reference as MethodReference
+                    val uRegs = code[unreadCallIdx].invokeRegisters()
+                    if (uRegs.size == 3 && uRegs.all { it < 16 }) {
+                        val unreadHelper = "zaxorInterceptMarkUnread"
+                        val uParams = listOf(
+                            unreadRef.definingClass,
+                            unreadRef.parameterTypes[0].toString(),
+                            unreadRef.parameterTypes[1].toString(),
+                        )
+                        if (mutCls.methods.none { it.name == unreadHelper }) {
+                            val uImpl = MutableMethodImplementation(4)
+                            val helper = ImmutableMethod(
+                                clsType,
+                                unreadHelper,
+                                uParams.map { ImmutableMethodParameter(it, null, null) },
+                                "V",
+                                AccessFlags.PRIVATE.value or AccessFlags.STATIC.value,
+                                null,
+                                null,
+                                uImpl,
+                            ).toMutable()
+                            helper.addInstructions(
+                                0,
+                                """
+                                    invoke-static/range {p1 .. p1}, $PRIVACY_SAFETY_CLASS->clearThreadLocallyRead(Ljava/lang/Object;)V
+                                    invoke-interface {p0, p1, p2}, $unreadRef
+                                    return-void
+                                """.trimIndent(),
+                            )
+                            mutCls.methods.add(helper)
+                        }
+                        replacements.add(
+                            unreadCallIdx to
+                                "invoke-static {v${uRegs[0]}, v${uRegs[1]}, v${uRegs[2]}}, $clsType->$unreadHelper(${uParams.joinToString("")})V",
+                        )
+                    }
+                }
+
+                for ((idx, smali) in replacements.sortedByDescending { it.first }) {
+                    m.replaceInstruction(idx, smali)
                     hooked++
                 }
             }
@@ -209,19 +262,22 @@ val localReadStatePatch = bytecodePatch(
                 }
             }
         }
+        var badgeHooked = false
         badgeTarget?.let { (clsType, methodId) ->
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             val totalReg = m.parameterRegister(4)
-            if (totalReg < 16) {
-                m.addInstructions(
-                    0,
-                    """
-                        invoke-static {v$totalReg}, $PRIVACY_SAFETY_CLASS->adjustUnreadBadgeCount(I)I
-                        move-result v$totalReg
-                    """.trimIndent(),
-                )
-                hooked++
-            }
+            m.addInstructions(
+                0,
+                """
+                    invoke-static/range {v$totalReg .. v$totalReg}, $PRIVACY_SAFETY_CLASS->adjustUnreadBadgeCount(I)I
+                    move-result v$totalReg
+                """.trimIndent(),
+            )
+            badgeHooked = true
+            hooked++
+        }
+        if (!badgeHooked) {
+            throw PatchException("Messenger localReadState: Failed to hook UnreadInboxItemsCalculator.updateBadgeUnreadCount")
         }
 
         if (hooked == 0) {

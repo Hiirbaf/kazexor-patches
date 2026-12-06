@@ -228,7 +228,7 @@
 | **Blur behind menus (Android 12+)** | Adds native GPU backdrop blur behind long-press message/chat menus, popup sheets, and dialogs on Android 12+. [Toggle in Settings: Live] |
 | **Bold and italic text** | Adds Bold and Italic Unicode formatting actions to the text selection menu inside Messenger's composer. [Toggle in Settings: Live] |
 | **Change Photos picker package** | Redirects Messenger's media-tray Google Photos shortcut to a custom patched Photos package name (e.g., app.morphe.android.apps.photos).<br><sub>Options: Custom Photos package</sub> |
-| **Clear unread locally without sending Seen** | Clears bold unread indicators and unread badge counts locally on your phone when opening chats or tapping Mark as read without notifying the sender. [Toggle in Settings: Live] |
+| **Clear unread locally without sending Seen** | Clears bold unread indicators and unread badge counts locally on your phone when tapping Mark as read without notifying the sender, and restores unread on Mark as unread or new messages. [Toggle in Settings: Live] |
 | **Custom app name** | Changes Messenger's launcher display label in AndroidManifest.xml.<br><sub>Options: Custom app name</sub> |
 | **Custom chat &amp; notification sounds** | Hooks in-app sound playback and optionally replaces Messenger's new-message, send, sent, and in-app sound resources (.ogg/.m4a/.mp3/.wav &lt;= 1 MB) at patch time. [Toggle in Settings: Live]<br><sub>Options: New message notification sound path, Send sound path, Sent sound path, +1 more</sub> |
 | **Custom home header** | Replaces the Messenger wordmark at the top of the chat list with your own custom title and optional centering. [Toggle in Settings: Live] |
@@ -273,7 +273,7 @@
 | **Hold stories at the end** | Prevents stories from automatically advancing after the timer or video finishes so you can read at your own pace. [Toggle in Settings: Live] |
 | **Install beside Meta apps** | Namespaces shared Meta signature permissions in AndroidManifest and DEX so patched Messenger installs cleanly beside Facebook and other Meta apps without breaking component security. |
 | **Keep &amp; replay Quicksnap &amp; View Once** | Blocks local and server mark-seen / expiration calls for Quicksnap (consumption repo + GraphQL FBQuicksnapMarkSeenMutation) and View Once media across Classic, GraphQL, and E2EE MSYS chats so snaps can be replayed indefinitely without notifying the sender. [Toggle in Settings: Live] |
-| **Keep a renamed copy working** | Fixes encrypted backup prefs, TAM attachment authority checks, and push dedup provider URIs so renamed/cloned Messenger copies run cleanly. [Toggle in Settings: Restart] |
+| **Keep a renamed copy working** | Fixes encrypted backup prefs, TAM attachment authority checks, and push dedup provider URIs so renamed/cloned Messenger copies run cleanly. [Always active when applied] |
 | **Keep chat pop-ups** | Prevents Messenger from demoting the chat notification channel importance to silent and automatically restores pop-ups unless lowered manually. [Toggle in Settings: Live] |
 | **Keep screen awake** | Keeps the display awake (FLAG_KEEP_SCREEN_ON) while Messenger is active in the foreground. [Toggle in Settings: Live] |
 | **Keep the search bar** | Keeps the full search bar at the top of your chat list instead of collapsing it into a toolbar icon (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart] |

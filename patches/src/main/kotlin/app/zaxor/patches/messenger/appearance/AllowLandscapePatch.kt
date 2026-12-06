@@ -82,7 +82,7 @@ val allowLandscapePatch = bytecodePatch(
                 for (retIdx in rets.sortedDescending()) {
                     val retReg = (code[retIdx] as OneRegisterInstruction).registerA
                     val spare = if (retReg != 0) 0 else 1
-                    if (retReg < 16 && selfReg < 16) {
+                    if (retReg < 16 && selfReg < 16 && retReg != selfReg) {
                         m.replaceInstruction(retIdx, "iget-object v$spare, v$selfReg, $actField")
                         m.addInstructions(
                             retIdx + 1,
@@ -117,16 +117,14 @@ val allowLandscapePatch = bytecodePatch(
         mediaOriTarget?.let { (clsType, methodId) ->
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             val oriReg = m.parameterRegister(1)
-            if (oriReg < 16) {
-                m.addInstructions(
-                    0,
-                    """
-                        invoke-static {v$oriReg}, $APPEARANCE_NAV_CLASS->filterMediaOrientation(I)I
-                        move-result v$oriReg
-                    """.trimIndent(),
-                )
-                hooked++
-            }
+            m.addInstructions(
+                0,
+                """
+                    invoke-static/range {v$oriReg .. v$oriReg}, $APPEARANCE_NAV_CLASS->filterMediaOrientation(I)I
+                    move-result v$oriReg
+                """.trimIndent(),
+            )
+            hooked++
         }
 
         if (hooked == 0) {

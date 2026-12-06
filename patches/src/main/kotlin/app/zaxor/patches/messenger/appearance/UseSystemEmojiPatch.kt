@@ -65,17 +65,17 @@ val useSystemEmojiPatch = bytecodePatch(
         val getter = mutableClassDefBy(getterCls).methods.first { it.hookId() == getterId }
         val getterCode = getter.implementation!!.instructions.toList()
 
-        // 2) Locate holder class owning the Typeface field read before return-object: (Typeface, File)
-        val holderType = getterCode.mapNotNull { ins ->
+        // 2) Locate ALL holder classes owning {Typeface, File} read in the provider (production Meta font + fallback)
+        val holderTypes = getterCode.mapNotNull { ins ->
             if (ins.opcode != Opcode.IGET_OBJECT) return@mapNotNull null
             val ref = (ins as ReferenceInstruction).reference as? FieldReference ?: return@mapNotNull null
             if (ref.type == "Landroid/graphics/Typeface;") ref.definingClass else null
-        }.firstOrNull { candType ->
-            val candCls = classDefByOrNull(candType) ?: return@firstOrNull false
+        }.distinct().filter { candType ->
+            val candCls = classDefByOrNull(candType) ?: return@filter false
             val fTypes = candCls.instanceFields.map { it.type }.toSet()
             fTypes == setOf("Landroid/graphics/Typeface;", "Ljava/io/File;")
         }
-        if (holderType != null) {
+        for (holderType in holderTypes) {
             val holderCls = mutableClassDefBy(holderType)
             val holderCtor = holderCls.methods.firstOrNull {
                 it.name == "<init>" &&

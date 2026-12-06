@@ -4094,7 +4094,7 @@
     },
     {
       "name": "Clear unread locally without sending Seen",
-      "description": "Clears bold unread indicators and unread badge counts locally on your phone when opening chats or tapping Mark as read without notifying the sender. [Toggle in Settings: Live]",
+      "description": "Clears bold unread indicators and unread badge counts locally on your phone when tapping Mark as read without notifying the sender, and restores unread on Mark as unread or new messages. [Toggle in Settings: Live]",
       "default": true,
       "category": "Privacy & Ghost Mode",
       "compatiblePackages": [
@@ -12367,7 +12367,7 @@
     },
     {
       "name": "Keep a renamed copy working",
-      "description": "Fixes encrypted backup prefs, TAM attachment authority checks, and push dedup provider URIs so renamed/cloned Messenger copies run cleanly. [Toggle in Settings: Restart]",
+      "description": "Fixes encrypted backup prefs, TAM attachment authority checks, and push dedup provider URIs so renamed/cloned Messenger copies run cleanly. [Always active when applied]",
       "default": true,
       "category": "Setup & Coexistence",
       "compatiblePackages": [

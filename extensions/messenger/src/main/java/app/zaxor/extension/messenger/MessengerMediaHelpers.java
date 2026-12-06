@@ -306,8 +306,8 @@ public final class MessengerMediaHelpers {
                         fixed.delete();
                     }
                     MessengerLogger.i("Fixed xHE-AAC audio in shared video: " + file.getName());
+                    return;
                 }
-                return;
             }
             if (patchSamsungSefdInPlace(file)) {
                 MessengerLogger.i("Neutralized Samsung sefd MP4 tag in shared video: " + file.getName());
@@ -320,9 +320,11 @@ public final class MessengerMediaHelpers {
     public static String fixTranscodeSource(String sourcePath) {
         if (sourcePath == null || sourcePath.isEmpty()) return sourcePath;
         if (!MessengerSettings.isActive(MessengerPatchFeature.FIX_XHE_AUDIO_VIDEO)) return sourcePath;
+        File src = null;
+        boolean tempCopiedFromContent = false;
+        boolean keepTemp = false;
         try {
-            File src = resolveLocalFile(sourcePath);
-            boolean tempCopiedFromContent = false;
+            src = resolveLocalFile(sourcePath);
             if (src == null && sourcePath.startsWith("content://")) {
                 src = copyContentUriToTemp(sourcePath);
                 tempCopiedFromContent = (src != null);
@@ -331,20 +333,16 @@ public final class MessengerMediaHelpers {
 
             if (hasXheAacAudio(src.getAbsolutePath())) {
                 File fixed = remuxAudioToAacLc(src);
-                if (tempCopiedFromContent) {
-                    //noinspection ResultOfMethodCallIgnored
-                    src.delete();
-                }
                 if (fixed != null && fixed.isFile() && fixed.length() > 0) {
                     MessengerLogger.i("Transcoded xHE-AAC audio to AAC-LC for video send: " + fixed.getName());
                     return sourcePath.startsWith("file://") ? Uri.fromFile(fixed).toString() : fixed.getAbsolutePath();
                 }
-                return sourcePath;
             }
 
             if (hasSamsungSefdBox(src)) {
                 File copy = tempCopiedFromContent ? src : copyFileToCache(src);
                 if (copy != null && patchSamsungSefdInPlace(copy)) {
+                    if (copy == src) keepTemp = true;
                     MessengerLogger.i("Neutralized Samsung sefd MP4 tag for video send: " + copy.getName());
                     return sourcePath.startsWith("file://") ? Uri.fromFile(copy).toString() : copy.getAbsolutePath();
                 }
@@ -353,12 +351,13 @@ public final class MessengerMediaHelpers {
                     copy.delete();
                 }
             }
-            if (tempCopiedFromContent) {
+        } catch (Throwable t) {
+            MessengerLogger.w("fixTranscodeSource fallback: " + t.getMessage());
+        } finally {
+            if (tempCopiedFromContent && !keepTemp && src != null) {
                 //noinspection ResultOfMethodCallIgnored
                 src.delete();
             }
-        } catch (Throwable t) {
-            MessengerLogger.w("fixTranscodeSource fallback: " + t.getMessage());
         }
         return sourcePath;
     }
@@ -389,20 +388,20 @@ public final class MessengerMediaHelpers {
         long fileLen = raf.length();
         long pos = 0L;
         boolean found = false;
-        for (int count = 0; count < 4096 && pos + 8L <= fileLen; count++) {
+        for (int count = 0; count < 4096 && pos >= 0L && fileLen >= 8L && pos <= fileLen - 8L; count++) {
             raf.seek(pos);
             long size = raf.readInt() & 0xFFFFFFFFL;
             int type = raf.readInt();
             if (count == 0 && type != MP4_FTYP) return false;
             long headerLen = 8L;
             if (size == 1L) {
-                if (pos + 16L > fileLen) break;
+                if (fileLen - pos < 16L) break;
                 size = raf.readLong();
                 headerLen = 16L;
             } else if (size == 0L) {
                 size = fileLen - pos;
             }
-            if (size < headerLen || pos + size > fileLen) break;
+            if (size < headerLen || size > fileLen - pos) break;
             if (type == MP4_SEFD) {
                 found = true;
                 if (patch) {

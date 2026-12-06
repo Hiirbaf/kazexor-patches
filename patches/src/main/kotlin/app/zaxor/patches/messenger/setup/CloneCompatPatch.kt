@@ -27,7 +27,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 @Suppress("unused")
 val cloneCompatPatch = bytecodePatch(
     name = "Keep a renamed copy working",
-    description = "Fixes encrypted backup prefs, TAM attachment authority checks, and push dedup provider URIs so renamed/cloned Messenger copies run cleanly. [Toggle in Settings: Restart]",
+    description = "Fixes encrypted backup prefs, TAM attachment authority checks, and push dedup provider URIs so renamed/cloned Messenger copies run cleanly. [Always active when applied]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MESSENGER)

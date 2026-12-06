@@ -136,7 +136,10 @@ public final class MessengerVoiceAndStoryHelpers {
         if (uri == null || !MessengerSettings.isActive(MessengerPatchFeature.SAVE_VOICE_MESSAGES)) {
             return;
         }
-        if (Build.VERSION.SDK_INT < 29) return;
+        if (Build.VERSION.SDK_INT < 29) {
+            MessengerLogger.w("Voice auto-save requires Android 10+ (MediaStore RELATIVE_PATH)");
+            return;
+        }
         final String scheme = uri.getScheme();
         if (!"file".equalsIgnoreCase(scheme) && !"content".equalsIgnoreCase(scheme)) return;
         final Context ctx = MessengerSettings.getAppContext();
@@ -154,14 +157,7 @@ public final class MessengerVoiceAndStoryHelpers {
             byte[] data = readVoiceBytes(ctx, uri);
             if (data == null || data.length < 32) return;
             String hash = sha256Hex(data);
-            if (hash == null || !SAVED_VOICE_HASHES.add(hash)) return;
-            if (SAVED_VOICE_HASHES.size() > 256) {
-                Iterator<String> it = SAVED_VOICE_HASHES.iterator();
-                if (it.hasNext()) {
-                    it.next();
-                    it.remove();
-                }
-            }
+            if (hash == null || SAVED_VOICE_HASHES.contains(hash)) return;
 
             String[] fmt = sniffAudioFormat(data);
             String ext = fmt[0];
@@ -172,6 +168,19 @@ public final class MessengerVoiceAndStoryHelpers {
                     : Environment.DIRECTORY_MUSIC) + "/Messenger";
 
             ContentResolver cr = ctx.getContentResolver();
+            // Avoid duplicates across app restarts by checking MediaStore first
+            try (android.database.Cursor c = cr.query(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    new String[]{MediaStore.MediaColumns._ID},
+                    MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                    new String[]{fileName},
+                    null)) {
+                if (c != null && c.moveToFirst()) {
+                    recordSavedVoiceHash(hash);
+                    return;
+                }
+            } catch (Throwable ignored) {}
+
             ContentValues cv = new ContentValues();
             cv.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
             cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
@@ -194,26 +203,43 @@ public final class MessengerVoiceAndStoryHelpers {
             ContentValues done = new ContentValues();
             done.put(MediaStore.MediaColumns.IS_PENDING, 0);
             cr.update(out, done, null, null);
+            recordSavedVoiceHash(hash);
             MessengerLogger.i("Saved voice message to " + relPath + "/" + fileName);
         } catch (Throwable t) {
             MessengerLogger.w("saveVoiceSync skipped: " + t.getMessage());
         }
     }
 
+    private static void recordSavedVoiceHash(String hash) {
+        synchronized (SAVED_VOICE_HASHES) {
+            SAVED_VOICE_HASHES.add(hash);
+            if (SAVED_VOICE_HASHES.size() > 256) {
+                Iterator<String> it = SAVED_VOICE_HASHES.iterator();
+                if (it.hasNext()) {
+                    it.next();
+                    it.remove();
+                }
+            }
+        }
+    }
+
     private static byte[] readVoiceBytes(Context ctx, Uri uri) throws IOException {
         InputStream in = null;
         try {
+            int initialCap = 8192;
             if ("file".equalsIgnoreCase(uri.getScheme())) {
                 String p = uri.getPath();
                 if (p == null) return null;
                 File f = new File(p);
-                if (!f.isFile() || f.length() <= 0 || f.length() > VOICE_MAX_BYTES) return null;
+                long len = f.length();
+                if (!f.isFile() || len <= 0 || len > VOICE_MAX_BYTES) return null;
+                initialCap = (int) len;
                 in = new FileInputStream(f);
             } else {
                 in = ctx.getContentResolver().openInputStream(uri);
             }
             if (in == null) return null;
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            ByteArrayOutputStream baos = new ByteArrayOutputStream(initialCap);
             byte[] buf = new byte[8192];
             int total = 0;
             int n;
@@ -409,15 +435,28 @@ public final class MessengerVoiceAndStoryHelpers {
         } catch (Throwable ignored) {}
         if (slot.isEmpty()) {
             try (InputStream is = res.openRawResource(resId)) {
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
                 byte[] buf = new byte[4096];
                 int n;
                 int total = 0;
-                while ((n = is.read(buf)) != -1 && total < 65536) {
-                    baos.write(buf, 0, n);
+                while ((n = is.read(buf)) != -1) {
                     total += n;
+                    if (total > 512 * 1024) {
+                        md = null;
+                        break;
+                    }
+                    md.update(buf, 0, n);
                 }
-                String h = sha256Hex(baos.toByteArray());
+                String h = null;
+                if (md != null) {
+                    byte[] dig = md.digest();
+                    StringBuilder sb = new StringBuilder(dig.length * 2);
+                    for (byte b : dig) {
+                        sb.append(Character.forDigit((b >>> 4) & 0xF, 16));
+                        sb.append(Character.forDigit(b & 0xF, 16));
+                    }
+                    h = sb.toString();
+                }
                 if (SHA_SOUND_SEND.equals(h)) slot = "send";
                 else if (SHA_SOUND_SENT.equals(h)) slot = "sent";
                 else if (SHA_SOUND_IN_APP.equals(h)) slot = "in_app";
@@ -460,12 +499,17 @@ public final class MessengerVoiceAndStoryHelpers {
             if (!inBubble) return stockHeight;
             WindowInsets insets = view.getRootWindowInsets();
             if (insets == null) return stockHeight;
-            Insets ime = insets.getInsets(WindowInsets.Type.ime());
-            Insets nav = insets.getInsets(WindowInsets.Type.navigationBars());
-            int imeAboveNav = Math.max(0, ime.bottom - nav.bottom);
-            return visibleRect.height() + imeAboveNav;
+            return visibleRect.height() + Api30InsetsHelper.imeAboveNav(insets);
         } catch (Throwable ignored) {
             return stockHeight;
+        }
+    }
+
+    private static final class Api30InsetsHelper {
+        static int imeAboveNav(WindowInsets insets) {
+            Insets ime = insets.getInsets(WindowInsets.Type.ime());
+            Insets nav = insets.getInsets(WindowInsets.Type.navigationBars());
+            return Math.max(0, ime.bottom - nav.bottom);
         }
     }
 
@@ -487,6 +531,6 @@ public final class MessengerVoiceAndStoryHelpers {
                 if (res instanceof Boolean) return (Boolean) res;
             } catch (Throwable ignored) {}
         }
-        return act.isInMultiWindowMode();
+        return act.getClass().getName().contains("BubblesActivity");
     }
 }

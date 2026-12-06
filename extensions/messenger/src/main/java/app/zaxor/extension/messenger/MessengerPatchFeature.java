@@ -163,8 +163,8 @@ public enum MessengerPatchFeature {
     LOCAL_READ_STATE(
             "local_read_state", "msg_local_read_state", false, Section.PRIVACY, false,
             "Đánh dấu đã đọc cục bộ (không báo Đã xem)", "Clear unread locally without sending Seen",
-            "Xóa chữ in đậm và số đếm chưa đọc trên máy khi mở chat hoặc bấm Đánh dấu đã đọc mà không gửi báo Đã xem lên máy chủ.",
-            "Clears bold unread indicators and badge counts locally on open or Mark-as-read without notifying the sender."
+            "Xóa chữ in đậm và số đếm chưa đọc trên máy khi bấm Đánh dấu đã đọc mà không gửi báo Đã xem lên máy chủ (tự hiện lại khi bấm Chưa đọc hoặc có tin mới).",
+            "Clears bold unread indicators and badge counts locally on Mark-as-read without notifying the sender (restores on Mark as unread or new messages)."
     ),
 
     // ── Ads & Meta AI ───────────────────────────────────────────────────────
@@ -280,8 +280,8 @@ public enum MessengerPatchFeature {
     ),
     HIDE_CREATE_STORY_TILE(
             "hide_create_story_tile", "msg_hide_create_story_tile", false, Section.DECLUTTER, false,
-            "Ẩn ô Tạo tin đầu hàng Story", "Hide Create story tile",
-            "Gỡ bỏ ô Tạo tin ở đầu thanh Story & Ghi chú phía trên danh sách đoạn chat.",
+            "Ẩn ô Tạo tin ở đầu hàng Tin", "Hide Create story tile",
+            "Gỡ bỏ ô Tạo tin ở đầu hàng Tin & Ghi chú phía trên danh sách đoạn chat.",
             "Removes the Create story tile at the start of the stories and notes row."
     ),
     HIDE_CALL_GAMES(
@@ -373,7 +373,7 @@ public enum MessengerPatchFeature {
     SAVE_VOICE_MESSAGES(
             "save_voice_messages", "msg_save_voice_messages", false, Section.MEDIA, false,
             "Lưu tin nhắn thoại khi phát", "Save voice messages you play",
-            "Tự động lưu mỗi tin nhắn thoại bạn bấm nghe vào thư mục Recordings/Messenger qua MediaStore (chống lưu trùng).",
+            "Tự động lưu mỗi tin nhắn thoại bạn bấm nghe vào thư mục Recordings/Messenger (chống lưu trùng).",
             "Automatically saves played voice messages to Recordings/Messenger via non-root MediaStore (SHA-256 deduplicated)."
     ),
     OFFER_VIEW_ONCE_EVERYWHERE(
@@ -459,7 +459,7 @@ public enum MessengerPatchFeature {
     HIDE_YOUR_STORY_ON_SHARE(
             "hide_your_story_on_share", "msg_hide_your_story_on_share", false, Section.CONVERSATIONS, false,
             "Ẩn mục Tin của bạn khi chia sẻ từ ứng dụng khác", "Hide Your story when sharing",
-            "Gỡ mục Tin của bạn khỏi bảng chia sẻ của điện thoại và danh sách Gửi tới để tránh đăng nhầm lên Story.",
+            "Gỡ mục Tin của bạn khỏi bảng chia sẻ của điện thoại và danh sách Gửi tới để tránh đăng nhầm lên Tin.",
             "Removes Messenger's Your Story target from the system share sheet and Send-to list to avoid accidental posts."
     ),
 
@@ -496,25 +496,25 @@ public enum MessengerPatchFeature {
     ),
     HIDE_STORIES_TAB(
             "hide_stories_tab", "msg_hide_stories_tab", false, Section.APPEARANCE, true,
-            "Ẩn tab Tin (Stories) ở thanh dưới", "Hide Stories tab",
-            "Gỡ bỏ tab Tin (Stories) khỏi thanh điều hướng dưới cùng.",
+            "Ẩn mục Tin ở thanh điều hướng dưới", "Hide Stories tab",
+            "Gỡ bỏ mục Tin khỏi thanh điều hướng dưới cùng.",
             "Removes the Stories tab from the bottom navigation bar."
     ),
     SHOW_HIDDEN_TABS(
             "show_hidden_tabs", "msg_show_hidden_tabs", false, Section.APPEARANCE, true,
-            "Khôi phục các tab bị ẩn (Menu / Cài đặt / Instants)", "Show hidden bottom tabs (Menu / Settings / Instants)",
-            "Bật lại các tab Menu, Danh bạ, Cài đặt hoặc Instants trên thanh điều hướng dưới nếu tài khoản bị ẩn.",
+            "Khôi phục các mục bị ẩn (Menu / Cài đặt / Instants)", "Show hidden bottom tabs (Menu / Settings / Instants)",
+            "Bật lại các mục Menu, Danh bạ, Cài đặt hoặc Instants trên thanh điều hướng dưới nếu bị ẩn trên tài khoản của bạn.",
             "Restores hidden Menu, People, Settings, or Instants tabs to the bottom navigation bar."
     ),
     HIDE_TAB_LABELS(
             "hide_tab_labels", "msg_hide_tab_labels", false, Section.APPEARANCE, true,
-            "Ẩn chữ dưới biểu tượng thanh tab", "Hide tab labels",
+            "Ẩn chữ dưới biểu tượng thanh điều hướng", "Hide tab labels",
             "Gỡ dòng chữ mô tả dưới thanh điều hướng dưới, chỉ giữ biểu tượng gọn gàng (vẫn giữ trợ năng đọc màn hình).",
             "Removes text labels under bottom bar icons for a cleaner minimal look while keeping accessibility descriptions."
     ),
     HIDE_TAB_BADGES(
             "hide_tab_badges", "msg_hide_tab_badges", false, Section.APPEARANCE, true,
-            "Ẩn chấm đỏ & số đếm trên thanh tab", "Hide tab badges",
+            "Ẩn chấm đỏ & số đếm trên thanh điều hướng", "Hide tab badges",
             "Ẩn các chấm thông báo đỏ và số đếm trên thanh điều hướng dưới cùng và nút Facebook ở góc trên.",
             "Hides red unread dots and badge counters on bottom navigation tabs and the top Facebook button."
     ),
@@ -550,8 +550,8 @@ public enum MessengerPatchFeature {
     ),
     THIN_STORY_RINGS(
             "thin_story_rings", "msg_thin_story_rings", false, Section.APPEARANCE, false,
-            "Viền vòng Story mảnh gọn", "Thin story rings",
-            "Thu mảnh đường viền màu quanh ảnh đại diện có Story theo độ dày tùy chọn (tự ẩn luôn khi tắt hàng Story).",
+            "Viền vòng Tin mảnh gọn", "Thin story rings",
+            "Thu mảnh đường viền màu quanh ảnh đại diện có Tin theo độ dày tùy chọn (tự ẩn luôn khi tắt hàng Tin).",
             "Draws thinner colored story rings around avatars at your chosen thickness (and hides rings when Stories tray is off)."
     ),
     CUSTOM_HOME_HEADER(

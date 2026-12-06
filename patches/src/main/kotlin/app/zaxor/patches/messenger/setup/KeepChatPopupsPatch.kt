@@ -17,6 +17,7 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.FB_USER_SESSION
 import app.zaxor.patches.messenger.shared.MessengerConstants.PRIVACY_SAFETY_CLASS
 import app.zaxor.patches.messenger.shared.MessengerFeatureId
 import app.zaxor.patches.messenger.shared.hookId
+import app.zaxor.patches.messenger.shared.invokeRegisters
 import app.zaxor.patches.messenger.shared.localRegisterCount
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 import app.zaxor.patches.messenger.shared.parameterRegister
@@ -105,33 +106,48 @@ val keepChatPopupsPatch = bytecodePatch(
                 }
             }
         }
+        var raiseHooked = false
         raiseTarget?.let { (raiseCls, raiseId) ->
             val m = mutableClassDefBy(raiseCls).methods.first { it.hookId() == raiseId }
             val code = m.implementation!!.instructions.toList()
-            val getImpIdx = code.indexOfFirst { ins ->
-                ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.toString() ==
-                    "$NOTIF_CHANNEL_TYPE->getImportance()I"
+            val keepCallIdx = code.indexOfFirst { ins ->
+                val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: return@indexOfFirst false
+                "${ref.definingClass}->${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}" == keepId
             }
+            val getImpIdx = if (keepCallIdx > 0) {
+                (keepCallIdx - 1 downTo 0).firstOrNull { idx ->
+                    ((code[idx] as? ReferenceInstruction)?.reference as? MethodReference)?.toString() ==
+                        "$NOTIF_CHANNEL_TYPE->getImportance()I"
+                } ?: -1
+            } else -1
             if (getImpIdx > 2) {
-                val ifLtIdx = (getImpIdx - 1 downTo 1).firstOrNull { idx ->
+                val ifLtIdx = (getImpIdx - 1 downTo maxOf(1, getImpIdx - 120)).firstOrNull { idx ->
                     code[idx].opcode == Opcode.IF_LT &&
                         code[idx - 1].opcode == Opcode.CONST_4 &&
                         (code[idx - 1] as NarrowLiteralInstruction).narrowLiteral == 3 &&
                         (code[idx] as TwoRegisterInstruction).registerB == (code[idx - 1] as OneRegisterInstruction).registerA
                 }
-                val chanRegRaise = (code[getImpIdx] as? com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction)?.registerC
-                if (ifLtIdx != null && chanRegRaise != null && chanRegRaise < 16 && m.localRegisterCount() >= 1) {
-                    m.addInstructionsWithLabels(
-                        ifLtIdx + 1,
-                        """
-                            invoke-static {v$chanRegRaise}, $PRIVACY_SAFETY_CLASS->shouldRaiseChatsChannel(Landroid/app/NotificationChannel;)Z
-                            move-result v0
-                            if-nez v0, :raise_chat_channel
-                        """.trimIndent(),
-                        ExternalLabel("raise_chat_channel", m.getInstruction(getImpIdx)),
-                    )
+                val chanRegRaise = code[getImpIdx].invokeRegisters().firstOrNull()
+                if (ifLtIdx != null && chanRegRaise != null) {
+                    // The register loaded with const/4 3 immediately before if-lt is dead right after if-lt
+                    val deadScratch = (code[ifLtIdx - 1] as OneRegisterInstruction).registerA
+                    if (deadScratch != chanRegRaise && deadScratch < 16) {
+                        m.addInstructionsWithLabels(
+                            ifLtIdx + 1,
+                            """
+                                invoke-static/range {v$chanRegRaise .. v$chanRegRaise}, $PRIVACY_SAFETY_CLASS->shouldRaiseChatsChannel(Landroid/app/NotificationChannel;)Z
+                                move-result v$deadScratch
+                                if-nez v$deadScratch, :raise_chat_channel
+                            """.trimIndent(),
+                            ExternalLabel("raise_chat_channel", m.getInstruction(getImpIdx)),
+                        )
+                        raiseHooked = true
+                    }
                 }
             }
+        }
+        if (!raiseHooked) {
+            throw PatchException("Messenger keepChatPopups: Could not hook channel importance raiser block")
         }
     }
 }

@@ -118,7 +118,14 @@ val hideYourStoryOnSharePatch = bytecodePatch(
                     it.opcode == Opcode.NEW_INSTANCE &&
                         ((it as ReferenceInstruction).reference as? TypeReference)?.type == rowType
                 }
-                val eqIdx = (newIdx - 1 downTo maxOf(0, newIdx - 12)).firstOrNull { code[it].opcode == Opcode.IF_EQ }
+                val eqIdx = (newIdx - 1 downTo maxOf(0, newIdx - 40)).firstOrNull { idx ->
+                    if (code[idx].opcode != Opcode.IF_EQ) return@firstOrNull false
+                    val sReg = (code[idx] as TwoRegisterInstruction).registerA
+                    val defIdx = (idx - 1 downTo maxOf(0, idx - 6)).firstOrNull { j ->
+                        (code[j] as? OneRegisterInstruction)?.registerA == sReg
+                    }
+                    defIdx != null && code[defIdx].opcode == Opcode.IGET_OBJECT
+                }
                 if (eqIdx != null) {
                     val eq = code[eqIdx] as TwoRegisterInstruction
                     val stateReg = eq.registerA
@@ -133,6 +140,8 @@ val hideYourStoryOnSharePatch = bytecodePatch(
                         )
                         hooked++
                     }
+                } else {
+                    throw PatchException("Messenger hideYourStoryOnShare: Could not match unhoisted IF_EQ guard")
                 }
             }
         }
@@ -163,12 +172,12 @@ val hideYourStoryOnSharePatch = bytecodePatch(
                         listOf("Landroid/content/Context;", "Ljava/lang/String;", "Z")
                 }
                 if (callIdx != null) {
-                    val enReg = code[callIdx].invokeRegisters().getOrNull(2)
-                    if (enReg != null && enReg < 16) {
+                    val enReg = code[callIdx].invokeRegisters().lastOrNull()
+                    if (enReg != null) {
                         m.addInstructions(
                             callIdx,
                             """
-                                invoke-static {v$enReg}, $VOICE_STORY_CLASS->shouldEnableStoryShareTarget(Z)Z
+                                invoke-static/range {v$enReg .. v$enReg}, $VOICE_STORY_CLASS->shouldEnableStoryShareTarget(Z)Z
                                 move-result v$enReg
                             """.trimIndent(),
                         )

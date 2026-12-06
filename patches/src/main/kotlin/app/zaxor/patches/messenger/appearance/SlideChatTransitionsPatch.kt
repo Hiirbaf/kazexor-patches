@@ -71,6 +71,9 @@ val slideChatTransitionsPatch = bytecodePatch(
         val selfReg = mutBase.parameterRegister(0)
         val transitReg = mutBase.parameterRegister(1)
         val enterReg = mutBase.parameterRegister(2)
+        if (selfReg >= 16 || transitReg >= 16 || enterReg >= 16) {
+            throw PatchException("Messenger slideChatTransitions: Unexpected high parameter registers on Fragment.onCreateAnimation")
+        }
         mutBase.addInstructionsWithLabels(
             0,
             """

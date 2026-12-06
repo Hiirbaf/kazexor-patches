@@ -137,7 +137,7 @@ val enableChatHeadsAndSplitScreenPatch = patch(
                     mutableGate.addInstructions(
                         mcIdx + 2,
                         """
-                            invoke-static {v$resReg}, $VOICE_STORY_CLASS->overrideNativeBubbleRollout(Z)Z
+                            invoke-static/range {v$resReg .. v$resReg}, $VOICE_STORY_CLASS->overrideNativeBubbleRollout(Z)Z
                             move-result v$resReg
                         """.trimIndent(),
                     )
@@ -190,8 +190,9 @@ val enableChatHeadsAndSplitScreenPatch = patch(
                         code.getOrNull(i + 1)?.opcode == Opcode.ADD_INT_2ADDR
                 }
                 if (viewReg != null && rectReg != null && rectTopIdx != null && viewReg < 16 && rectReg < 16) {
+                    val topReg = (code[rectTopIdx] as TwoRegisterInstruction).registerA
                     val addIns = code[rectTopIdx + 1] as TwoRegisterInstruction
-                    val hReg = addIns.registerB
+                    val hReg = if (addIns.registerA == topReg) addIns.registerB else addIns.registerA
                     if (hReg < 16) {
                         m.addInstructions(
                             rectTopIdx,

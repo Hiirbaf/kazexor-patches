@@ -29,10 +29,18 @@ public final class MessengerCloneCompat {
                 if (pkg != null && !pkg.isEmpty()) return pkg;
             }
         } catch (Throwable ignored) {}
+        try {
+            Class<?> at = Class.forName("android.app.ActivityThread");
+            Object pkgObj = at.getMethod("currentPackageName").invoke(null);
+            if (pkgObj instanceof String) {
+                String pkg = (String) pkgObj;
+                if (!pkg.isEmpty()) return pkg;
+            }
+        } catch (Throwable ignored) {}
         if (Build.VERSION.SDK_INT >= 28) {
             try {
                 String proc = Application.getProcessName();
-                if (proc != null && !proc.isEmpty()) {
+                if (proc != null && !proc.isEmpty() && !proc.startsWith(":")) {
                     int colon = proc.indexOf(':');
                     return colon > 0 ? proc.substring(0, colon) : proc;
                 }

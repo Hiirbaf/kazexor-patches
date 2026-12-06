@@ -129,7 +129,10 @@ val saveAnyStoryPatch = bytecodePatch(
                     val pts = ref.parameterTypes.map { it.toString() }
                     if (getCtrlRef == null && pts == listOf(fragType) && ref.returnType.startsWith("L")) {
                         getCtrlRef = ref
-                    } else if (labelOfRef == null && pts.size == 2 && pts[1] == "I" && ref.returnType == "Ljava/lang/String;") {
+                    } else if (labelOfRef == null && pts.size == 2 &&
+                        (pts[0] == fragType || pts[0] == "Landroidx/fragment/app/Fragment;") &&
+                        pts[1] == "I" && ref.returnType == "Ljava/lang/String;"
+                    ) {
                         labelOfRef = ref
                         // Look back for const loading saveLabelId
                         val lblArgReg = ins.invokeRegisters().getOrNull(1)

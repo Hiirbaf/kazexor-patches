@@ -168,7 +168,9 @@ public final class MessengerRuntime {
             @Override public void onActivityPaused(Activity activity) {}
             @Override public void onActivityStopped(Activity activity) {}
             @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) {}
-            @Override public void onActivityDestroyed(Activity activity) {}
+            @Override public void onActivityDestroyed(Activity activity) {
+                MessengerSettingsDialog.dismissForActivity(activity);
+            }
         });
     }
 
@@ -461,7 +463,9 @@ public final class MessengerRuntime {
     }
 
     public static boolean isMessageLogActive() {
-        return MessengerSettings.isActive(MessengerPatchFeature.MESSAGE_LOG);
+        return MessengerSettings.isActive(MessengerPatchFeature.MESSAGE_LOG)
+                || MessengerSettings.isActive(MessengerPatchFeature.HIDE_KEYWORD_MESSAGES)
+                || MessengerSettings.isActive(MessengerPatchFeature.AUTO_REPLY);
     }
 
     public static boolean shouldAllowScreenshots() {

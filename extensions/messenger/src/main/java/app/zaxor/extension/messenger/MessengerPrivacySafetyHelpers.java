@@ -19,17 +19,23 @@ import android.widget.Toast;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Runtime helpers for Passkey Login Bypass, Nearby Scans Blocker, Keep Chat Pop-Ups,
@@ -44,9 +50,21 @@ public final class MessengerPrivacySafetyHelpers {
     private static final int MAX_HIDDEN_IDS = 128;
     private static final long STRANGER_CONFIRM_WINDOW_MS = 5_000L;
 
+    private static final class HiddenTermsCache {
+        final String csv;
+        final List<String> terms;
+
+        HiddenTermsCache(String csv, List<String> terms) {
+            this.csv = csv;
+            this.terms = terms;
+        }
+    }
+
     private static volatile Object cachedInboxFolderEnum;
-    private static volatile String cachedHiddenCsv = "";
-    private static volatile List<String> cachedHiddenTerms = Collections.emptyList();
+    private static volatile HiddenTermsCache cachedHidden = new HiddenTermsCache("", Collections.emptyList());
+    private static volatile Class<?> cachedImmutableListClass;
+    private static volatile Method cachedImmutableListCopyOf;
+    private static volatile Object cachedKotlinUnit;
 
     private static final Map<String, Boolean> HIDDEN_MESSAGE_IDS = Collections.synchronizedMap(
             new LinkedHashMap<String, Boolean>(64, 0.75f, true) {
@@ -59,15 +77,22 @@ public final class MessengerPrivacySafetyHelpers {
 
     private static final ConcurrentHashMap<String, Long> STRANGER_HOLD_MAP = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, Long> LOCAL_READ_TIMESTAMPS = new ConcurrentHashMap<>();
+    private static final Set<String> CURRENTLY_SUPPRESSED_UNREAD = ConcurrentHashMap.newKeySet();
     private static final ConcurrentHashMap<String, Long> AUTO_REPLY_COOLDOWNS = new ConcurrentHashMap<>();
+    private static final Set<String> AUTO_REPLY_IN_FLIGHT = ConcurrentHashMap.newKeySet();
     private static final List<Long> AUTO_REPLY_BURST_STAMPS = new ArrayList<>();
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
-    private static final ExecutorService AUTO_REPLY_EXEC = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "ZaxorMessenger-AutoReply");
-        t.setDaemon(true);
-        return t;
-    });
+    private static final ExecutorService AUTO_REPLY_EXEC = new ThreadPoolExecutor(
+            0, 2, 15L, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(16),
+            r -> {
+                Thread t = new Thread(r, "ZaxorMessenger-AutoReply");
+                t.setDaemon(true);
+                return t;
+            },
+            new ThreadPoolExecutor.DiscardOldestPolicy()
+    );
 
     private MessengerPrivacySafetyHelpers() {}
 
@@ -167,6 +192,10 @@ public final class MessengerPrivacySafetyHelpers {
         return MessengerSettings.isActive(MessengerPatchFeature.QUIET_INCOMING_CALLS);
     }
 
+    public static boolean filterAllowCallAlert(boolean allowed) {
+        return allowed && !shouldQuietIncomingCalls();
+    }
+
     public static Notification quietCallNotification(Notification notification, Context context) {
         if (notification == null || context == null
                 || !MessengerSettings.isActive(MessengerPatchFeature.QUIET_INCOMING_CALLS)) {
@@ -208,6 +237,10 @@ public final class MessengerPrivacySafetyHelpers {
 
     public static boolean shouldHideAiMentionsOrCommands() {
         return MessengerSettings.isActive(MessengerPatchFeature.REMOVE_META_AI);
+    }
+
+    public static Object filterAiMentionState(Object state, Object sentinel) {
+        return shouldHideAiMentionsOrCommands() ? sentinel : state;
     }
 
     public static boolean shouldBlockAiChat(Object threadViewParams) {
@@ -274,11 +307,12 @@ public final class MessengerPrivacySafetyHelpers {
 
     private static List<String> parseHiddenTerms() {
         String csv = MessengerSettings.getHiddenWordsCsv();
-        if (csv.equals(cachedHiddenCsv)) return cachedHiddenTerms;
+        HiddenTermsCache snap = cachedHidden;
+        if (csv.equals(snap.csv)) return snap.terms;
         if (csv.isEmpty()) {
-            cachedHiddenCsv = "";
-            cachedHiddenTerms = Collections.emptyList();
-            return cachedHiddenTerms;
+            HiddenTermsCache empty = new HiddenTermsCache("", Collections.emptyList());
+            cachedHidden = empty;
+            return empty.terms;
         }
         String[] parts = csv.split("[,;\\n]");
         List<String> out = new ArrayList<>();
@@ -286,9 +320,9 @@ public final class MessengerPrivacySafetyHelpers {
             String folded = MessengerI18n.fold(p).trim();
             if (!folded.isEmpty()) out.add(folded);
         }
-        cachedHiddenCsv = csv;
-        cachedHiddenTerms = Collections.unmodifiableList(out);
-        return cachedHiddenTerms;
+        HiddenTermsCache next = new HiddenTermsCache(csv, Collections.unmodifiableList(out));
+        cachedHidden = next;
+        return next.terms;
     }
 
     /**
@@ -358,36 +392,54 @@ public final class MessengerPrivacySafetyHelpers {
 
         long now = System.currentTimeMillis();
         long cooldownMs = MessengerSettings.getAutoReplyCooldownSec() * 1000L;
+        if (AUTO_REPLY_COOLDOWNS.size() > 64) {
+            pruneOldEntries(AUTO_REPLY_COOLDOWNS, now, Math.max(cooldownMs, 300_000L));
+        }
         Long last = AUTO_REPLY_COOLDOWNS.get(threadKey);
         if (last != null && (now - last) < cooldownMs) return;
 
-        // Global anti-loop burst cap: max 5 replies per 60 seconds, min 2 seconds apart
+        // Pre-check global burst cap without consuming quota until RemoteInput actually sends
+        if (!canSendAutoReplyNow(now, false)) return;
+        if (!AUTO_REPLY_IN_FLIGHT.add(threadKey)) return;
+
+        final Context ctx = MessengerSettings.getAppContext();
+        if (ctx == null) {
+            AUTO_REPLY_IN_FLIGHT.remove(threadKey);
+            return;
+        }
+        final String finalPayload = replyText + AUTO_REPLY_MARKER;
+        try {
+            AUTO_REPLY_EXEC.execute(() -> dispatchRemoteInputReply(ctx, threadKey, finalPayload, cooldownMs));
+        } catch (Throwable t) {
+            AUTO_REPLY_IN_FLIGHT.remove(threadKey);
+        }
+    }
+
+    private static boolean canSendAutoReplyNow(long now, boolean commit) {
         synchronized (AUTO_REPLY_BURST_STAMPS) {
             while (!AUTO_REPLY_BURST_STAMPS.isEmpty() && (now - AUTO_REPLY_BURST_STAMPS.get(0)) > 60_000L) {
                 AUTO_REPLY_BURST_STAMPS.remove(0);
             }
-            if (AUTO_REPLY_BURST_STAMPS.size() >= 5) return;
+            if (AUTO_REPLY_BURST_STAMPS.size() >= 5) return false;
             if (!AUTO_REPLY_BURST_STAMPS.isEmpty()
                     && (now - AUTO_REPLY_BURST_STAMPS.get(AUTO_REPLY_BURST_STAMPS.size() - 1)) < 2_000L) {
-                return;
+                return false;
             }
-            AUTO_REPLY_BURST_STAMPS.add(now);
+            if (commit) {
+                AUTO_REPLY_BURST_STAMPS.add(now);
+            }
+            return true;
         }
-        AUTO_REPLY_COOLDOWNS.put(threadKey, now);
-
-        final Context ctx = MessengerSettings.getAppContext();
-        if (ctx == null) return;
-        final String finalPayload = replyText + AUTO_REPLY_MARKER;
-        AUTO_REPLY_EXEC.execute(() -> dispatchRemoteInputReply(ctx, threadKey, finalPayload));
     }
 
-    private static void dispatchRemoteInputReply(Context ctx, String threadKey, String replyPayload) {
+    private static void dispatchRemoteInputReply(Context ctx, String threadKey, String replyPayload, long cooldownMs) {
         try {
             NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
-            // Poll active notifications briefly (150ms + up to 16 retries * 250ms = ~4.2s)
+            // Poll active notifications briefly (150ms + up to 10 retries * 200ms = ~2.15s)
             Thread.sleep(150L);
-            for (int attempt = 0; attempt < 16; attempt++) {
+            for (int attempt = 0; attempt < 10; attempt++) {
+                if (!MessengerSettings.isActive(MessengerPatchFeature.AUTO_REPLY)) return;
                 StatusBarNotification[] active = nm.getActiveNotifications();
                 if (active != null) {
                     for (StatusBarNotification sbn : active) {
@@ -402,20 +454,37 @@ public final class MessengerPrivacySafetyHelpers {
                                     && act.getSemanticAction() == Notification.Action.SEMANTIC_ACTION_REPLY)
                                     || inputs.length == 1;
                             if (!isReply) continue;
+                            long sendNow = System.currentTimeMillis();
+                            Long prev = AUTO_REPLY_COOLDOWNS.get(threadKey);
+                            if (prev != null && (sendNow - prev) < cooldownMs) return;
+                            if (!canSendAutoReplyNow(sendNow, true)) return;
                             Intent fill = new Intent();
                             Bundle bundle = new Bundle();
                             bundle.putCharSequence(inputs[0].getResultKey(), replyPayload);
                             RemoteInput.addResultsToIntent(inputs, fill, bundle);
                             act.actionIntent.send(ctx, 0, fill);
+                            AUTO_REPLY_COOLDOWNS.put(threadKey, sendNow);
                             MessengerLogger.i("Auto-replied via notification RemoteInput to " + threadKey);
                             return;
                         }
                     }
                 }
-                Thread.sleep(250L);
+                Thread.sleep(200L);
             }
         } catch (Throwable t) {
             MessengerLogger.w("dispatchRemoteInputReply skipped: " + t.getMessage());
+        } finally {
+            AUTO_REPLY_IN_FLIGHT.remove(threadKey);
+        }
+    }
+
+    private static void pruneOldEntries(ConcurrentHashMap<String, Long> map, long now, long maxAgeMs) {
+        Iterator<Map.Entry<String, Long>> it = map.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Long> e = it.next();
+            if (e.getValue() == null || (now - e.getValue()) > maxAgeMs) {
+                it.remove();
+            }
         }
     }
 
@@ -444,6 +513,9 @@ public final class MessengerPrivacySafetyHelpers {
                 STRANGER_HOLD_MAP.remove(key);
                 return false; // Second tap confirmed -> allow send
             }
+            if (STRANGER_HOLD_MAP.size() > 64) {
+                pruneOldEntries(STRANGER_HOLD_MAP, now, STRANGER_CONFIRM_WINDOW_MS * 2L);
+            }
             STRANGER_HOLD_MAP.put(key, now);
             showToast(MessengerI18n.t(
                     "Người lạ chưa kết bạn — bấm Gửi lần nữa trong 5 giây để xác nhận",
@@ -458,12 +530,14 @@ public final class MessengerPrivacySafetyHelpers {
     private static boolean isOneToOneThread(Object threadKey) {
         try {
             for (Field f : threadKey.getClass().getDeclaredFields()) {
-                if (f.getType().isEnum()) {
+                if (!Modifier.isStatic(f.getModifiers()) && f.getType().isEnum()) {
                     f.setAccessible(true);
                     Object v = f.get(threadKey);
                     if (v instanceof Enum<?>) {
                         String n = ((Enum<?>) v).name();
-                        return "ONE_TO_ONE".equals(n) || n.endsWith("_ONE_TO_ONE");
+                        if ("ONE_TO_ONE".equals(n) || n.endsWith("_ONE_TO_ONE")) {
+                            return true;
+                        }
                     }
                 }
             }
@@ -476,12 +550,18 @@ public final class MessengerPrivacySafetyHelpers {
         try {
             for (Class<?> c = user.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
                 for (Field f : c.getDeclaredFields()) {
+                    if (Modifier.isStatic(f.getModifiers())) continue;
+                    Class<?> ft = f.getType();
+                    if (!ft.isEnum() && ft != String.class) continue;
                     f.setAccessible(true);
                     Object v = f.get(user);
                     if (v instanceof Enum<?>) {
                         String n = ((Enum<?>) v).name();
                         if ("ARE_FRIENDS".equals(n)) return false;
-                        if ("NOT_FRIENDS".equals(n) || "CANNOT_REQUEST".equals(n)) sawNotFriends = true;
+                        if ("NOT_FRIENDS".equals(n) || "CANNOT_REQUEST".equals(n)
+                                || "CAN_REQUEST".equals(n) || "OUTGOING_REQUEST".equals(n)) {
+                            sawNotFriends = true;
+                        }
                     } else if (v instanceof String && "page".equalsIgnoreCase((String) v)) {
                         return false;
                     }
@@ -494,19 +574,73 @@ public final class MessengerPrivacySafetyHelpers {
     private static boolean hasInboundMessageFromOther(Object collection, Object otherUser) {
         if (collection == null) return false;
         try {
-            String otherStr = String.valueOf(otherUser);
+            String otherId = extractNumericUserId(otherUser);
             for (Field f : collection.getClass().getDeclaredFields()) {
-                if (List.class.isAssignableFrom(f.getType())) {
+                if (Modifier.isStatic(f.getModifiers()) || !List.class.isAssignableFrom(f.getType())) continue;
+                f.setAccessible(true);
+                Object val = f.get(collection);
+                if (!(val instanceof List<?>)) continue;
+                List<?> msgs = (List<?>) val;
+                if (msgs.isEmpty()) continue;
+                if (otherId != null) {
+                    int cap = Math.min(msgs.size(), 20);
+                    for (int i = 0; i < cap; i++) {
+                        if (messageSenderMatches(msgs.get(i), otherId)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static String extractNumericUserId(Object user) {
+        if (user == null) return null;
+        try {
+            for (Class<?> c = user.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field f : c.getDeclaredFields()) {
+                    if (Modifier.isStatic(f.getModifiers()) || f.getType() != String.class) continue;
                     f.setAccessible(true);
-                    Object val = f.get(collection);
-                    if (val instanceof List<?> && !((List<?>) val).isEmpty()) {
-                        // Conservative: if thread already has >= 2 messages, assume active conversation
-                        if (((List<?>) val).size() >= 2) return true;
+                    Object v = f.get(user);
+                    if (v instanceof String) {
+                        String s = (String) v;
+                        if (isNumericId(s)) return s;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static boolean messageSenderMatches(Object msg, String otherId) {
+        if (msg == null || otherId == null) return false;
+        try {
+            for (Class<?> c = msg.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field f : c.getDeclaredFields()) {
+                    if (Modifier.isStatic(f.getModifiers())) continue;
+                    String tn = f.getType().getName();
+                    if (tn.endsWith(".ParticipantInfo") || tn.endsWith(".UserKey")) {
+                        f.setAccessible(true);
+                        Object sender = f.get(msg);
+                        if (sender != null && String.valueOf(sender).contains(otherId)) {
+                            return true;
+                        }
                     }
                 }
             }
         } catch (Throwable ignored) {}
         return false;
+    }
+
+    private static boolean isNumericId(String s) {
+        if (s == null || s.length() < 5 || s.length() > 22) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch < '0' || ch > '9') return false;
+        }
+        return true;
     }
 
     // ── Hide Call Buttons & Confirm Before Call ─────────────────────────────
@@ -534,27 +668,59 @@ public final class MessengerPrivacySafetyHelpers {
                 kept.add(item);
             }
             if (!removed) return listObj;
-            if (listObj.getClass().getName().contains("ImmutableList")) {
-                Class<?> imm = Class.forName("com.google.common.collect.ImmutableList",
-                        false, listObj.getClass().getClassLoader());
-                return imm.getMethod("copyOf", Iterable.class).invoke(null, kept);
-            }
-            return kept;
+            return copyPreservingImmutableList(listObj, kept);
         } catch (Throwable t) {
             MessengerLogger.w("filterCallButtonsFromList skipped: " + t.getMessage());
             return listObj;
         }
     }
 
+    static Object copyPreservingImmutableList(Object origList, List<?> items) throws Exception {
+        Class<?> imm = cachedImmutableListClass;
+        Method copyOf = cachedImmutableListCopyOf;
+        if (imm == null || copyOf == null) {
+            try {
+                ClassLoader cl = origList.getClass().getClassLoader();
+                if (cl == null) cl = MessengerPrivacySafetyHelpers.class.getClassLoader();
+                imm = Class.forName("com.google.common.collect.ImmutableList", false, cl);
+                copyOf = imm.getMethod("copyOf", Iterable.class);
+                cachedImmutableListClass = imm;
+                cachedImmutableListCopyOf = copyOf;
+            } catch (Throwable ignored) {
+                return items;
+            }
+        }
+        if (imm.isInstance(origList)) {
+            return copyOf.invoke(null, items);
+        }
+        return items;
+    }
+
     static boolean isCallButtonObject(Object item) {
-        if (item == null) return false;
+        return isCallButtonObjectDepth(item, 0);
+    }
+
+    private static boolean isCallButtonObjectDepth(Object item, int depth) {
+        if (item == null || depth > 2) return false;
         try {
             for (Class<?> c = item.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
                 for (Field f : c.getDeclaredFields()) {
-                    if (f.getType() == String.class) {
+                    if (Modifier.isStatic(f.getModifiers())) continue;
+                    Class<?> ft = f.getType();
+                    if (ft == String.class) {
                         f.setAccessible(true);
                         Object v = f.get(item);
-                        if ("audio_call_button".equals(v) || "video_call_button".equals(v)) {
+                        if (v instanceof String) {
+                            String s = (String) v;
+                            if (s.startsWith("audio_call_button") || s.startsWith("video_call_button")) {
+                                return true;
+                            }
+                        }
+                    } else if (depth < 2 && !ft.isPrimitive() && !ft.isArray() && !ft.isEnum()
+                            && !ft.getName().startsWith("java.") && !ft.getName().startsWith("android.")) {
+                        f.setAccessible(true);
+                        Object child = f.get(item);
+                        if (child != null && isCallButtonObjectDepth(child, depth + 1)) {
                             return true;
                         }
                     }
@@ -566,31 +732,47 @@ public final class MessengerPrivacySafetyHelpers {
 
     /**
      * Wraps single-method click-listener interface fields on a built audio/video call button object
-     * with a dynamic Proxy that asks user confirmation before forwarding the tap.
+     * (and nested wrapper fields up to depth 2, e.g. LX/63z -> LX/4qx) with a dynamic Proxy.
      */
     public static Object wrapCallButtonConfirm(Object buttonObj, final boolean isVideo) {
         if (buttonObj == null || !shouldConfirmBeforeCall()) return buttonObj;
         try {
-            for (Class<?> c = buttonObj.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
-                for (Field f : c.getDeclaredFields()) {
-                    Class<?> ft = f.getType();
-                    if (!ft.isInterface()) continue;
-                    f.setAccessible(true);
-                    final Object orig = f.get(buttonObj);
-                    if (orig == null || Proxy.isProxyClass(orig.getClass())) continue;
-                    if (!hasViewClickMethod(ft)) continue;
-                    Object proxy = Proxy.newProxyInstance(
-                            ft.getClassLoader(),
-                            new Class<?>[]{ft},
-                            new CallConfirmHandler(orig, isVideo)
-                    );
-                    f.set(buttonObj, proxy);
-                }
-            }
+            wrapCallButtonConfirmDepth(buttonObj, isVideo, 0);
         } catch (Throwable t) {
             MessengerLogger.w("wrapCallButtonConfirm skipped: " + t.getMessage());
         }
         return buttonObj;
+    }
+
+    private static void wrapCallButtonConfirmDepth(Object targetObj, final boolean isVideo, int depth) throws Exception {
+        if (targetObj == null || depth > 2) return;
+        for (Class<?> c = targetObj.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers())) continue;
+                Class<?> ft = f.getType();
+                if (ft.isInterface()) {
+                    f.setAccessible(true);
+                    final Object orig = f.get(targetObj);
+                    if (orig == null || Proxy.isProxyClass(orig.getClass())) continue;
+                    if (!hasViewClickMethod(ft)) continue;
+                    ClassLoader cl = ft.getClassLoader();
+                    if (cl == null) cl = targetObj.getClass().getClassLoader();
+                    Object proxy = Proxy.newProxyInstance(
+                            cl,
+                            new Class<?>[]{ft},
+                            new CallConfirmHandler(orig, isVideo)
+                    );
+                    f.set(targetObj, proxy);
+                } else if (depth < 2 && !ft.isPrimitive() && !ft.isArray() && !ft.isEnum()
+                        && !ft.getName().startsWith("java.") && !ft.getName().startsWith("android.")) {
+                    f.setAccessible(true);
+                    Object child = f.get(targetObj);
+                    if (child != null && !Proxy.isProxyClass(child.getClass())) {
+                        wrapCallButtonConfirmDepth(child, isVideo, depth + 1);
+                    }
+                }
+            }
+        }
     }
 
     private static boolean hasViewClickMethod(Class<?> iface) {
@@ -621,12 +803,15 @@ public final class MessengerPrivacySafetyHelpers {
             if ("equals".equals(name)) return proxy == args[0];
             if ("hashCode".equals(name)) return System.identityHashCode(proxy);
             if ("toString".equals(name)) return "ZaxorCallConfirm(" + target + ")";
-            if (!shouldConfirmBeforeCall() || method.getReturnType() != Void.TYPE) {
-                return method.invoke(target, args);
+            boolean isUnitInvoke = "invoke".equals(name)
+                    && method.getReturnType() == Object.class
+                    && (args == null || args.length == 0);
+            if (!shouldConfirmBeforeCall() || (method.getReturnType() != Void.TYPE && !isUnitInvoke)) {
+                return invokeUnwrapped(method, target, args);
             }
             Activity act = MessengerRuntime.getCurrentActivity();
             if (act == null || act.isFinishing() || act.isDestroyed()) {
-                return method.invoke(target, args);
+                return invokeUnwrapped(method, target, args);
             }
             MAIN_HANDLER.post(() -> {
                 try {
@@ -644,7 +829,7 @@ public final class MessengerPrivacySafetyHelpers {
                             .setMessage(msg)
                             .setPositiveButton(MessengerI18n.t("Gọi ngay", "Call"), (d, w) -> {
                                 try {
-                                    method.invoke(target, args);
+                                    invokeUnwrapped(method, target, args);
                                 } catch (Throwable err) {
                                     MessengerLogger.e("Call confirm invoke error", err);
                                 }
@@ -655,6 +840,28 @@ public final class MessengerPrivacySafetyHelpers {
                     MessengerLogger.w("Call confirm dialog error: " + err.getMessage());
                 }
             });
+            return isUnitInvoke ? resolveKotlinUnit(target.getClass().getClassLoader()) : null;
+        }
+    }
+
+    private static Object invokeUnwrapped(Method method, Object target, Object[] args) throws Throwable {
+        try {
+            return method.invoke(target, args);
+        } catch (InvocationTargetException e) {
+            throw e.getTargetException();
+        }
+    }
+
+    private static Object resolveKotlinUnit(ClassLoader cl) {
+        Object cached = cachedKotlinUnit;
+        if (cached != null) return cached;
+        try {
+            Class<?> unitCls = Class.forName("kotlin.Unit", false,
+                    cl != null ? cl : MessengerPrivacySafetyHelpers.class.getClassLoader());
+            Object inst = unitCls.getField("INSTANCE").get(null);
+            cachedKotlinUnit = inst;
+            return inst;
+        } catch (Throwable ignored) {
             return null;
         }
     }
@@ -667,28 +874,60 @@ public final class MessengerPrivacySafetyHelpers {
 
     public static void markThreadLocallyRead(Object threadKey, long timestampMs) {
         if (threadKey == null) return;
-        long ts = timestampMs > 0L ? timestampMs : System.currentTimeMillis();
-        LOCAL_READ_TIMESTAMPS.put(String.valueOf(threadKey), ts);
+        String key = String.valueOf(threadKey);
+        long now = System.currentTimeMillis();
+        long ts = Math.max(timestampMs > 0L ? timestampMs : 0L, now);
+        if (LOCAL_READ_TIMESTAMPS.size() >= 256) {
+            pruneOldEntries(LOCAL_READ_TIMESTAMPS, now, 7L * 24L * 3600L * 1000L);
+            if (LOCAL_READ_TIMESTAMPS.size() >= 256) {
+                Iterator<String> it = LOCAL_READ_TIMESTAMPS.keySet().iterator();
+                if (it.hasNext()) {
+                    String victim = it.next();
+                    it.remove();
+                    CURRENTLY_SUPPRESSED_UNREAD.remove(victim);
+                }
+            }
+        }
+        LOCAL_READ_TIMESTAMPS.put(key, ts);
+        if (CURRENTLY_SUPPRESSED_UNREAD.size() < 256) {
+            CURRENTLY_SUPPRESSED_UNREAD.add(key);
+        }
     }
 
     public static void clearThreadLocallyRead(Object threadKey) {
         if (threadKey == null) return;
-        LOCAL_READ_TIMESTAMPS.remove(String.valueOf(threadKey));
+        String key = String.valueOf(threadKey);
+        LOCAL_READ_TIMESTAMPS.remove(key);
+        CURRENTLY_SUPPRESSED_UNREAD.remove(key);
     }
 
     public static boolean overrideThreadUnread(boolean stockUnread, Object threadSummary) {
-        if (!stockUnread || threadSummary == null || !isLocalReadActive() || LOCAL_READ_TIMESTAMPS.isEmpty()) {
+        if (threadSummary == null || !isLocalReadActive() || LOCAL_READ_TIMESTAMPS.isEmpty()) {
             return stockUnread;
         }
         try {
             Object tk = findFieldByTypeSuffix(threadSummary, ".ThreadKey");
             if (tk == null) return stockUnread;
-            Long readTs = LOCAL_READ_TIMESTAMPS.get(String.valueOf(tk));
-            if (readTs == null) return stockUnread;
+            String key = String.valueOf(tk);
+            if (!stockUnread) {
+                // Thread is now genuinely read server-side -> prune local state so badge math stays exact
+                LOCAL_READ_TIMESTAMPS.remove(key);
+                CURRENTLY_SUPPRESSED_UNREAD.remove(key);
+                return false;
+            }
+            Long readTs = LOCAL_READ_TIMESTAMPS.get(key);
+            if (readTs == null) {
+                CURRENTLY_SUPPRESSED_UNREAD.remove(key);
+                return true;
+            }
             long latestTs = extractMaxTimestamp(threadSummary);
             if (latestTs > readTs) {
-                LOCAL_READ_TIMESTAMPS.remove(String.valueOf(tk));
+                LOCAL_READ_TIMESTAMPS.remove(key);
+                CURRENTLY_SUPPRESSED_UNREAD.remove(key);
                 return true; // New message arrived after local read -> show unread again
+            }
+            if (CURRENTLY_SUPPRESSED_UNREAD.size() < 256) {
+                CURRENTLY_SUPPRESSED_UNREAD.add(key);
             }
             return false;
         } catch (Throwable ignored) {
@@ -708,20 +947,21 @@ public final class MessengerPrivacySafetyHelpers {
     }
 
     public static int adjustUnreadBadgeCount(int stockTotal) {
-        if (stockTotal <= 0 || !isLocalReadActive() || LOCAL_READ_TIMESTAMPS.isEmpty()) {
+        if (stockTotal <= 0 || !isLocalReadActive() || CURRENTLY_SUPPRESSED_UNREAD.isEmpty()) {
             return stockTotal;
         }
-        return Math.max(0, stockTotal - LOCAL_READ_TIMESTAMPS.size());
+        return Math.max(0, stockTotal - CURRENTLY_SUPPRESSED_UNREAD.size());
     }
 
     private static long extractMaxTimestamp(Object summary) {
         long best = 0L;
+        long upperBound = System.currentTimeMillis() + 60_000L; // Reject future muteUntil timestamps
         try {
             for (Field f : summary.getClass().getDeclaredFields()) {
-                if (f.getType() == long.class) {
+                if (!Modifier.isStatic(f.getModifiers()) && f.getType() == long.class) {
                     f.setAccessible(true);
                     long v = f.getLong(summary);
-                    if (v > 1_500_000_000_000L && v < 4_000_000_000_000L && v > best) {
+                    if (v > 1_500_000_000_000L && v <= upperBound && v > best) {
                         best = v;
                     }
                 }
@@ -762,11 +1002,12 @@ public final class MessengerPrivacySafetyHelpers {
         HIDDEN_MESSAGE_IDS.clear();
         STRANGER_HOLD_MAP.clear();
         LOCAL_READ_TIMESTAMPS.clear();
+        CURRENTLY_SUPPRESSED_UNREAD.clear();
         AUTO_REPLY_COOLDOWNS.clear();
+        AUTO_REPLY_IN_FLIGHT.clear();
         synchronized (AUTO_REPLY_BURST_STAMPS) {
             AUTO_REPLY_BURST_STAMPS.clear();
         }
-        cachedHiddenCsv = "";
-        cachedHiddenTerms = Collections.emptyList();
+        cachedHidden = new HiddenTermsCache("", Collections.emptyList());
     }
 }

@@ -166,6 +166,19 @@ internal fun Instruction.invokeRegisters(): List<Int> = when (this) {
 
 internal fun MutableMethod.indexAfterSuperCall(methodName: String): Int {
     val insns = implementation?.instructions?.toList().orEmpty()
+    if (methodName == "<init>") {
+        val selfReg = parameterRegister(0)
+        for (i in insns.indices) {
+            val ins = insns[i]
+            if (ins.opcode == Opcode.INVOKE_DIRECT || ins.opcode == Opcode.INVOKE_DIRECT_RANGE) {
+                val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                if (ref?.name == "<init>" && ins.invokeRegisters().firstOrNull() == selfReg) {
+                    return i + 1
+                }
+            }
+        }
+        return 0
+    }
     for (i in insns.indices) {
         val ins = insns[i]
         if (ins.opcode == Opcode.INVOKE_SUPER || ins.opcode == Opcode.INVOKE_SUPER_RANGE) {
@@ -674,9 +687,12 @@ internal fun ensureTabConfigHooked(): Boolean {
             break
         }
     }
-    m.addInstruction(
+    m.addInstructions(
         insertAt,
-        "invoke-static/range {v$listReg .. v$listReg}, $APPEARANCE_NAV_CLASS->filterAndInjectTabs(Ljava/util/List;)V",
+        """
+            invoke-static/range {v$listReg .. v$listReg}, $APPEARANCE_NAV_CLASS->filterAndInjectTabs(Ljava/util/List;)Ljava/util/List;
+            move-result-object v$listReg
+        """.trimIndent(),
     )
     state.tabConfigHooked = true
     return true
@@ -721,19 +737,33 @@ internal fun ensureCallButtonsHooked(): Boolean {
         val retType = m.returnType
         for (retIdx in rets.sortedDescending()) {
             val retReg = (code[retIdx] as OneRegisterInstruction).registerA
-            // Use free v0 only if retReg != 0, else choose safe register if localRegisterCount >= 2
-            val scratch = if (retReg != 0) 0 else if (m.localRegisterCount() >= 2) 1 else continue
-            m.replaceInstruction(retIdx, "const/4 v$scratch, $vidFlag")
-            m.addInstructions(
-                retIdx + 1,
-                """
-                    invoke-static {v$retReg, v$scratch}, $PRIVACY_SAFETY_CLASS->wrapCallButtonConfirm(Ljava/lang/Object;Z)Ljava/lang/Object;
-                    move-result-object v$retReg
-                    check-cast v$retReg, $retType
-                    return-object v$retReg
-                """.trimIndent(),
-            )
-            hooked++
+            if (retReg < 16) {
+                val scratch = if (retReg != 0) 0 else if (m.localRegisterCount() >= 2) 1 else continue
+                m.replaceInstruction(retIdx, "const/4 v$scratch, $vidFlag")
+                m.addInstructions(
+                    retIdx + 1,
+                    """
+                        invoke-static {v$retReg, v$scratch}, $PRIVACY_SAFETY_CLASS->wrapCallButtonConfirm(Ljava/lang/Object;Z)Ljava/lang/Object;
+                        move-result-object v$retReg
+                        check-cast v$retReg, $retType
+                        return-object v$retReg
+                    """.trimIndent(),
+                )
+                hooked++
+            } else if (m.localRegisterCount() >= 2) {
+                m.replaceInstruction(retIdx, "move-object/from16 v0, v$retReg")
+                m.addInstructions(
+                    retIdx + 1,
+                    """
+                        const/4 v1, $vidFlag
+                        invoke-static {v0, v1}, $PRIVACY_SAFETY_CLASS->wrapCallButtonConfirm(Ljava/lang/Object;Z)Ljava/lang/Object;
+                        move-result-object v0
+                        check-cast v0, $retType
+                        return-object v0
+                    """.trimIndent(),
+                )
+                hooked++
+            }
         }
     }
 

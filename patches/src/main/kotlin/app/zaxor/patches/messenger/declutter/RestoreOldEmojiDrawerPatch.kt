@@ -2,8 +2,10 @@
 package app.zaxor.patches.messenger.declutter
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.zaxor.patches.messenger.settings.messengerSettingsMenuPatch
@@ -43,21 +45,64 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
         markMessengerFeatureApplied(MessengerFeatureId.RESTORE_OLD_EMOJI_DRAWER)
         var hooked = 0
 
-        // 1) Restore old emoji drawer: extract MC flag dynamically from "Cannot render redesigned drawer with search icon "
+        // 1) Restore old emoji drawer: resolve 0-arg ()Z MC gate invoked before "Cannot render redesigned drawer with search icon "
         var drawerFlag: Long? = null
+        var drawerGateTarget: Pair<String, String>? = null
         classDefForEach { cls ->
             if (drawerFlag != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
             for (m in cls.methods) {
                 val code = m.implementation?.instructions?.toList() ?: continue
-                if ("Cannot render redesigned drawer with search icon " !in m.stringConstants()) continue
-                val firstFlag = code.firstOrNull { ins ->
-                    ins.opcode == Opcode.CONST_WIDE &&
-                        ((ins as WideLiteralInstruction).wideLiteral ushr 48) in setOf(0x0081L, 0x0101L)
-                } as? WideLiteralInstruction
-                if (firstFlag != null) {
-                    drawerFlag = firstFlag.wideLiteral
-                    break
+                val strIdx = code.indexOfFirst { ins ->
+                    ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string ==
+                        "Cannot render redesigned drawer with search icon "
                 }
+                if (strIdx < 0) continue
+                // Walk calls before the error string to find the 0-arg ()Z MC gate (e.g. A06()Z)
+                for (i in 0 until strIdx) {
+                    val ref = (code[i] as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                    if (ref.returnType != "Z" || ref.parameterTypes.isNotEmpty()) continue
+                    val defCls = classDefByOrNull(ref.definingClass) ?: continue
+                    val gateM = defCls.methods.firstOrNull {
+                        it.name == ref.name && it.returnType == "Z" && it.parameterTypes.isEmpty() && it.implementation != null
+                    } ?: continue
+                    val wides = gateM.implementation!!.instructions.filter { it.opcode == Opcode.CONST_WIDE }
+                        .map { (it as WideLiteralInstruction).wideLiteral }
+                        .filter { (it ushr 48) in setOf(0x0081L, 0x0101L) }
+                    if (wides.isNotEmpty()) {
+                        drawerFlag = wides.first()
+                        drawerGateTarget = defCls.type to gateM.hookId()
+                        break
+                    }
+                }
+                if (drawerFlag == null) {
+                    val firstFlag = code.take(strIdx).firstOrNull { ins ->
+                        ins.opcode == Opcode.CONST_WIDE &&
+                            ((ins as WideLiteralInstruction).wideLiteral ushr 48) in setOf(0x0081L, 0x0101L)
+                    } as? WideLiteralInstruction
+                    if (firstFlag != null) drawerFlag = firstFlag.wideLiteral
+                }
+                if (drawerFlag != null) break
+            }
+        }
+        var drawerHooks = 0
+        drawerGateTarget?.let { (clsType, methodId) ->
+            val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+            val code = m.implementation!!.instructions.toList()
+            for (retIdx in code.indices.filter { code[it].opcode == Opcode.RETURN }.sortedDescending()) {
+                val r = (code[retIdx] as OneRegisterInstruction).registerA
+                m.replaceInstruction(
+                    retIdx,
+                    "invoke-static/range {v$r .. v$r}, $APPEARANCE_NAV_CLASS->filterRedesignedEmojiDrawer(Z)Z",
+                )
+                m.addInstructions(
+                    retIdx + 1,
+                    """
+                        move-result v$r
+                        return v$r
+                    """.trimIndent(),
+                )
+                drawerHooks++
+                hooked++
             }
         }
         val flagId = drawerFlag
@@ -66,6 +111,7 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
             classDefForEach { cls ->
                 if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
                 for (m in cls.methods) {
+                    if (cls.type to m.hookId() == drawerGateTarget) continue
                     val code = m.implementation?.instructions?.toList() ?: continue
                     if (code.any { it.opcode == Opcode.CONST_WIDE && (it as WideLiteralInstruction).wideLiteral == flagId }) {
                         readers.add(cls.type to m.hookId())
@@ -80,11 +126,19 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
                     if (code[i].opcode != Opcode.CONST_WIDE || (code[i] as WideLiteralInstruction).wideLiteral != flagId) continue
                     for (j in i + 1 until minOf(code.size - 1, i + 6)) {
                         val ref = (code[j] as? ReferenceInstruction)?.reference as? MethodReference ?: continue
-                        if (ref.definingClass == MC_UNSAFE && ref.returnType == "Z" &&
-                            code[j + 1].opcode == Opcode.MOVE_RESULT
-                        ) {
+                        val isDirectMc = ref.definingClass == MC_UNSAFE && ref.returnType == "Z"
+                        val isStaticMcWrapper = code[j].opcode == Opcode.INVOKE_STATIC &&
+                            ref.returnType == "Z" &&
+                            ref.parameterTypes.lastOrNull()?.toString() == "J" &&
+                            classDefByOrNull(ref.definingClass)?.methods?.firstOrNull { wm ->
+                                wm.name == ref.name &&
+                                    wm.parameterTypes.map { it.toString() } == ref.parameterTypes.map { it.toString() }
+                            }?.implementation?.instructions?.any { wi ->
+                                ((wi as? ReferenceInstruction)?.reference as? MethodReference)?.definingClass == MC_UNSAFE
+                            } == true
+                        if ((isDirectMc || isStaticMcWrapper) && code[j + 1].opcode == Opcode.MOVE_RESULT) {
                             val r = (code[j + 1] as OneRegisterInstruction).registerA
-                            if (r < 16) sites.add((j + 2) to r)
+                            sites.add((j + 2) to r)
                             break
                         }
                     }
@@ -93,13 +147,17 @@ val restoreOldEmojiDrawerPatch = bytecodePatch(
                     m.addInstructions(
                         insertAt,
                         """
-                            invoke-static {v$r}, $APPEARANCE_NAV_CLASS->filterRedesignedEmojiDrawer(Z)Z
+                            invoke-static/range {v$r .. v$r}, $APPEARANCE_NAV_CLASS->filterRedesignedEmojiDrawer(Z)Z
                             move-result v$r
                         """.trimIndent(),
                     )
+                    drawerHooks++
                     hooked++
                 }
             }
+        }
+        if (drawerHooks == 0) {
+            throw PatchException("Messenger restoreOldEmojiDrawer: Hooked 0 redesigned emoji drawer gates")
         }
 
         // 2) Keep emoji search on emoji: (Editable, Z)V loading "afterTextChanged" & "expression"

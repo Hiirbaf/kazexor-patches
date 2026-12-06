@@ -47,8 +47,9 @@ val hideKeywordMessagesPatch = bytecodePatch(
         markMessengerFeatureApplied(MessengerFeatureId.HIDE_KEYWORD_MESSAGES)
         var hooked = 0
 
-        // 1) Discover row text getter interface via method loading "text=", "message_id=", "is_unsent="
+        // 1) Discover BOTH row text interface (0-arg getter before "text=") and list wrapper interface
         var rowIfaceType: String? = null
+        var listIfaceType: String? = null
         var textGetterName: String? = null
         classDefForEach { cls ->
             if (rowIfaceType != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
@@ -60,36 +61,42 @@ val hideKeywordMessagesPatch = bytecodePatch(
                     ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string == "text="
                 }
                 if (textStrIdx <= 0) continue
-                val rowParam = m.parameterTypes.firstOrNull()?.toString() ?: continue
-                // Search nearby invoke-interface returning String
-                val getterRef = (maxOf(0, textStrIdx - 8) until minOf(code.size, textStrIdx + 8)).mapNotNull { j ->
+                // Find the 0-arg INVOKE_INTERFACE returning String right before "text="
+                val getterRef = (textStrIdx - 1 downTo maxOf(0, textStrIdx - 8)).mapNotNull { j ->
+                    if (code[j].opcode != Opcode.INVOKE_INTERFACE) return@mapNotNull null
                     val ref = (code[j] as? ReferenceInstruction)?.reference as? MethodReference ?: return@mapNotNull null
-                    if (ref.returnType == "Ljava/lang/String;" && ref.parameterTypes.size <= 1) ref else null
+                    if (ref.returnType == "Ljava/lang/String;" && ref.parameterTypes.isEmpty()) ref else null
                 }.firstOrNull()
                 if (getterRef != null) {
-                    rowIfaceType = rowParam
+                    rowIfaceType = getterRef.definingClass
+                    listIfaceType = m.parameterTypes.firstOrNull()?.toString()
                     textGetterName = getterRef.name
                     break
                 }
             }
         }
 
-        // Hook all concrete implementors of rowIfaceType whose (I)String delegates or returns message text
-        val iface = rowIfaceType
+        // Hook all concrete implementors of rowIfaceType (0-arg text getter) AND listIfaceType ((I)String delegators)
+        val rIface = rowIfaceType
+        val lIface = listIfaceType
         val gName = textGetterName
-        if (iface != null) {
-            val rowImpls = mutableListOf<Pair<String, String>>()
+        var textHooks = 0
+        if (rIface != null && gName != null) {
+            val rowImpls = LinkedHashSet<Pair<String, String>>()
             classDefForEach { cls ->
                 if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
-                if (iface !in cls.interfaces) return@classDefForEach
+                val implsRow = rIface in cls.interfaces
+                val implsList = lIface != null && lIface in cls.interfaces
+                if (!implsRow && !implsList) return@classDefForEach
                 for (m in cls.methods) {
                     if (AccessFlags.STATIC.isSet(m.accessFlags) || m.implementation == null) continue
                     if (m.returnType != "Ljava/lang/String;") continue
-                    val isDirectMatch = (gName != null && m.name == gName && m.parameterTypes.isEmpty())
-                    val delegatesToGetter = m.parameterTypes.map { it.toString() } == listOf("I") &&
-                        gName != null &&
+                    val isDirectMatch = implsRow && m.name == gName && m.parameterTypes.isEmpty()
+                    val delegatesToGetter = implsList &&
+                        m.parameterTypes.map { it.toString() } == listOf("I") &&
                         m.implementation!!.instructions.any { ins ->
-                            ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.name == gName
+                            val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                            ref != null && ref.name == gName && ref.definingClass == rIface
                         }
                     if (isDirectMatch || delegatesToGetter) {
                         rowImpls.add(cls.type to m.hookId())
@@ -114,8 +121,12 @@ val hideKeywordMessagesPatch = bytecodePatch(
                         """.trimIndent(),
                     )
                 }
+                textHooks++
                 hooked++
             }
+        }
+        if (textHooks == 0) {
+            throw PatchException("Messenger hideKeywordMessages: Hooked 0 message row text getters")
         }
 
         // 2) Notification drop hook on (Notification, FbUserSession, MessagingNotification, String, I)Z

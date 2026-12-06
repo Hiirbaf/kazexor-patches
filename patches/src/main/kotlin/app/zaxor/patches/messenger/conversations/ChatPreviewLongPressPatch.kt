@@ -109,6 +109,7 @@ val chatPreviewLongPressPatch = bytecodePatch(
                     counts.filter { it.value >= 2 && it.key !in disableColdFlags }.keys.forEach(enableFlags::add)
                 }
 
+                var flagHooks = 0
                 for ((clsType, methodId, _) in callers) {
                     val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
                     val code = m.implementation!!.instructions.toList()
@@ -123,11 +124,19 @@ val chatPreviewLongPressPatch = bytecodePatch(
                         }
                         for (j in i + 1 until minOf(code.size - 1, i + 6)) {
                             val ref = (code[j] as? ReferenceInstruction)?.reference as? MethodReference ?: continue
-                            if (ref.definingClass == MC_UNSAFE && ref.returnType == "Z" &&
-                                code[j + 1].opcode == Opcode.MOVE_RESULT
-                            ) {
+                            val isDirectMc = ref.definingClass == MC_UNSAFE && ref.returnType == "Z"
+                            val isStaticMcWrapper = code[j].opcode == Opcode.INVOKE_STATIC &&
+                                ref.returnType == "Z" &&
+                                ref.parameterTypes.lastOrNull()?.toString() == "J" &&
+                                classDefByOrNull(ref.definingClass)?.methods?.firstOrNull { wm ->
+                                    wm.name == ref.name &&
+                                        wm.parameterTypes.map { it.toString() } == ref.parameterTypes.map { it.toString() }
+                                }?.implementation?.instructions?.any { wi ->
+                                    ((wi as? ReferenceInstruction)?.reference as? MethodReference)?.definingClass == MC_UNSAFE
+                                } == true
+                            if ((isDirectMc || isStaticMcWrapper) && code[j + 1].opcode == Opcode.MOVE_RESULT) {
                                 val r = (code[j + 1] as OneRegisterInstruction).registerA
-                                if (r < 16) sites.add(Triple(j + 2, r, helper))
+                                sites.add(Triple(j + 2, r, helper))
                                 break
                             }
                         }
@@ -136,12 +145,16 @@ val chatPreviewLongPressPatch = bytecodePatch(
                         m.addInstructions(
                             insertAt,
                             """
-                                invoke-static {v$reg}, $APPEARANCE_NAV_CLASS->$helper(Z)Z
+                                invoke-static/range {v$reg .. v$reg}, $APPEARANCE_NAV_CLASS->$helper(Z)Z
                                 move-result v$reg
                             """.trimIndent(),
                         )
+                        flagHooks++
                         hooked++
                     }
+                }
+                if (flagHooks == 0) {
+                    throw PatchException("Messenger chatPreviewLongPress: Matched callers but hooked 0 MobileConfig preview flags")
                 }
             }
         }

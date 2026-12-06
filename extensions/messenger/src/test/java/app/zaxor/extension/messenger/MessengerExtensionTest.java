@@ -453,6 +453,19 @@ public class MessengerExtensionTest {
             assertEquals('r', (char) after[21]);
             assertEquals('e', (char) after[22]);
             assertEquals('e', (char) after[23]);
+
+            // Adversarial 64-bit largesize = Long.MAX_VALUE must NOT overflow signed long
+            byte[] overflowPayload = new byte[]{
+                    0, 0, 0, 16, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 0, 0,
+                    0, 0, 0, 12, 's', 'e', 'f', 'd', 1, 2, 3, 4,
+                    0, 0, 0, 1, 'f', 'r', 'e', 'e',
+                    0x7F, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF
+            };
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tmp)) {
+                fos.write(overflowPayload);
+            }
+            assertTrue(MessengerMediaHelpers.patchSamsungSefdInPlace(tmp));
+            assertFalse(MessengerMediaHelpers.hasSamsungSefdBox(tmp));
         } finally {
             //noinspection ResultOfMethodCallIgnored
             tmp.delete();
@@ -504,6 +517,16 @@ public class MessengerExtensionTest {
         MessengerSettings.markApplied(MessengerPatchFeature.RESTORE_OLD_EMOJI_DRAWER.id);
         MessengerSettings.setFeatureEnabled(MessengerPatchFeature.RESTORE_OLD_EMOJI_DRAWER, true);
         assertEquals("expression", MessengerAppearanceNavHelpers.filterEmojiSearchMode("expression_search"));
+
+        // C1 regression: isMessageLogActive stays true when MESSAGE_LOG is OFF but AUTO_REPLY or HIDE_KEYWORD_MESSAGES is ON
+        MessengerSettings.markApplied(MessengerPatchFeature.MESSAGE_LOG.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.MESSAGE_LOG, false);
+        MessengerSettings.markApplied(MessengerPatchFeature.AUTO_REPLY.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.AUTO_REPLY, true);
+        assertTrue(MessengerRuntime.isMessageLogActive());
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.AUTO_REPLY, false);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.HIDE_KEYWORD_MESSAGES, false);
+        assertFalse(MessengerRuntime.isMessageLogActive());
 
         // Typed settings JSON backup/restore round-trip
         MessengerSettings.setBubblesMode("bubbles");

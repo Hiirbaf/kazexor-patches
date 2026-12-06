@@ -60,40 +60,39 @@ val quietIncomingCallsPatch = bytecodePatch(
                 }
             }
         }
+        var ringHooks = 0
         ringTarget?.let { (clsType, methodId) ->
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
             val code = m.implementation!!.instructions.toList()
-            val ringIdx = code.indexOfFirst { ins ->
-                ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string == "Maybe start ringing"
-            }
-            val disIdx = code.indexOfFirst { ins ->
-                ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string == "ringtone_disabled"
-            }
-            if (ringIdx > 0 && disIdx > ringIdx && m.localRegisterCount() >= 1) {
-                // Find the branch before "Maybe start ringing" that skips over ringing into (ringIdx..disIdx)
-                val skipBranch = (ringIdx - 1 downTo 0).firstOrNull { idx ->
-                    val op = code[idx].opcode
-                    if (op != Opcode.IF_NEZ && op != Opcode.IF_EQZ) return@firstOrNull false
-                    val tgt = code.branchTarget(idx)
-                    tgt in (ringIdx + 1)..disIdx
+            val alertSites = mutableListOf<Pair<Int, Int>>()
+            for (marker in listOf("Maybe start ringing", "Maybe start vibrate")) {
+                val logIdx = code.indexOfFirst { ins ->
+                    ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string == marker
                 }
-                if (skipBranch != null) {
-                    val targetIdx = code.branchTarget(skipBranch)
-                    val flagReg = (code[skipBranch] as OneRegisterInstruction).registerA
-                    if (flagReg < 16) {
-                        m.addInstructionsWithLabels(
-                            skipBranch + 1,
-                            """
-                                invoke-static {}, $PRIVACY_SAFETY_CLASS->shouldQuietIncomingCalls()Z
-                                move-result v$flagReg
-                                if-nez v$flagReg, :quiet_skip_ring
-                            """.trimIndent(),
-                            ExternalLabel("quiet_skip_ring", m.getInstruction(targetIdx)),
-                        )
-                        hooked++
-                    }
+                if (logIdx <= 0) continue
+                // Find the IF_EQZ immediately preceding the log marker that skips past the alert start
+                val branchIdx = (logIdx - 1 downTo maxOf(0, logIdx - 8)).firstOrNull { idx ->
+                    code[idx].opcode == Opcode.IF_EQZ && code.branchTarget(idx) > logIdx
+                }
+                if (branchIdx != null) {
+                    val flagReg = (code[branchIdx] as OneRegisterInstruction).registerA
+                    alertSites.add(branchIdx to flagReg)
                 }
             }
+            for ((branchIdx, flagReg) in alertSites.sortedByDescending { it.first }) {
+                m.addInstructions(
+                    branchIdx,
+                    """
+                        invoke-static/range {v$flagReg .. v$flagReg}, $PRIVACY_SAFETY_CLASS->filterAllowCallAlert(Z)Z
+                        move-result v$flagReg
+                    """.trimIndent(),
+                )
+                ringHooks++
+                hooked++
+            }
+        }
+        if (ringHooks == 0) {
+            throw PatchException("Messenger quietIncomingCalls: Hooked 0 ring/vibrate branches in call alert decider")
         }
 
         // 2) Call foreground service notification poster: silence fullScreenIntent via GROUP_ALERT_SUMMARY
