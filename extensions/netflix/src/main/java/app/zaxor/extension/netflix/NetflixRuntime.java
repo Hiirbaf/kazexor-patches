@@ -32,6 +32,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Unified DEX runtime bridge for Zaxor Netflix patches.
@@ -45,6 +49,8 @@ public final class NetflixRuntime {
     private static volatile WeakReference<Activity> activePlayerRef;
     private static volatile Handler sleepHandler;
     private static volatile Runnable sleepRunnable;
+    private static volatile String activeProfileGuid;
+    private static volatile String lastCatalogLocaleLog;
 
     private NetflixRuntime() {
     }
@@ -807,6 +813,150 @@ public final class NetflixRuntime {
 
     public static boolean shouldHideVpn() {
         return NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideVpn();
+    }
+
+    // ---------------------------------------------------------------- Catalog Language Unlock Hooks
+
+    public static String getActiveProfileGuid() {
+        return activeProfileGuid;
+    }
+
+    public static void captureActiveProfileFromHeaders(Map<?, ?> headers) {
+        if (headers == null) {
+            return;
+        }
+        try {
+            Object v = headers.get("x-netflix.client.current-profile-guid");
+            if (v instanceof String) {
+                String guid = ((String) v).trim();
+                if (!guid.isEmpty() && !"TEMP_PROFILE_ID".equals(guid)) {
+                    activeProfileGuid = guid;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static void overrideCatalogLocaleMap(Map map) {
+        if (map == null) {
+            return;
+        }
+        captureActiveProfileFromHeaders(map);
+        if (!NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES)) {
+            return;
+        }
+        try {
+            String target = NetflixSettings.getCatalogLocale();
+            if (target == null || target.isEmpty()) {
+                return;
+            }
+            String[] keys = new String[]{
+                    "x-netflix.context.locales",
+                    "x-netflix.request.client.languages",
+                    "languages"
+            };
+            for (String key : keys) {
+                if (!map.containsKey(key)) {
+                    continue;
+                }
+                Object cur = map.get(key);
+                if (cur instanceof String && !((String) cur).trim().isEmpty()) {
+                    String orig = (String) cur;
+                    if (!target.equals(orig)) {
+                        // remove() before put() handles Netflix's MultiMap (o.pFz) cleanly without duplicating values.
+                        map.remove(key);
+                        map.put(key, target);
+                        String sig = key + ":" + orig + "->" + target;
+                        if (!sig.equals(lastCatalogLocaleLog)) {
+                            lastCatalogLocaleLog = sig;
+                            NetflixLogger.info("Catalog locale override: " + sig);
+                        }
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            NetflixLogger.error("overrideCatalogLocaleMap failed", t);
+        }
+    }
+
+    public static void overrideManifestLanguages(JSONObject json) {
+        if (json == null || !NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES)) {
+            return;
+        }
+        try {
+            if (!json.has("languages")) {
+                return;
+            }
+            String target = NetflixSettings.getCatalogLocale();
+            if (target == null || target.isEmpty()) {
+                return;
+            }
+            JSONArray existing = json.optJSONArray("languages");
+            JSONArray updated = new JSONArray();
+            updated.put(target);
+            if (NetflixSettings.isCatalogMergeTracks() && existing != null) {
+                for (int i = 0; i < existing.length(); i++) {
+                    String entry = existing.optString(i, "");
+                    if (entry != null && !entry.trim().isEmpty() && !target.equalsIgnoreCase(entry.trim())) {
+                        updated.put(entry.trim());
+                    }
+                }
+            }
+            json.put("languages", updated);
+        } catch (Throwable t) {
+            NetflixLogger.error("overrideManifestLanguages failed", t);
+        }
+    }
+
+    public static void openProfileLanguages(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            String className = NetflixSettings.getProfileDetailsClassName();
+            String guid = activeProfileGuid;
+            if (className == null || className.isEmpty()) {
+                Toast.makeText(
+                        context,
+                        NetflixI18n.t(
+                                "Không tìm thấy màn hình Cài đặt Profile trên phiên bản này.",
+                                "Profile Settings screen was not resolved on this Netflix version."
+                        ),
+                        Toast.LENGTH_LONG
+                ).show();
+                return;
+            }
+            if (guid == null || guid.isEmpty()) {
+                Toast.makeText(
+                        context,
+                        NetflixI18n.t(
+                                "Chưa nhận diện được Profile đang mở. Hãy lướt Trang chủ 1 giây rồi thử lại.",
+                                "Active profile ID not captured yet. Browse Home briefly and try again."
+                        ),
+                        Toast.LENGTH_LONG
+                ).show();
+                return;
+            }
+            Class<?> cls = Class.forName(className);
+            Intent i = new Intent(context, cls);
+            i.putExtra("extra_profile_id", guid);
+            if (!(context instanceof Activity)) {
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+            context.startActivity(i);
+            NetflixLogger.info("Opened native ProfileDetailsActivity for profile=" + guid);
+        } catch (Throwable t) {
+            NetflixLogger.error("openProfileLanguages failed", t);
+            Toast.makeText(
+                    context,
+                    NetflixI18n.t(
+                            "Không thể mở Cài đặt Profile trực tiếp. Vào Netflix của tôi -> Quản lý hồ sơ.",
+                            "Could not open Profile Settings directly. Open My Netflix -> Manage Profiles."
+                    ),
+                    Toast.LENGTH_LONG
+            ).show();
+        }
     }
 
     // ---------------------------------------------------------------- Settings & Shortcuts Integration

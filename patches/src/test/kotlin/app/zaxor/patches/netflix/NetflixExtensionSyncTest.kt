@@ -12,6 +12,7 @@ import app.zaxor.patches.netflix.appearance.amoledDarkThemePatch
 import app.zaxor.patches.netflix.appearance.customAppNamePatch
 import app.zaxor.patches.netflix.appearance.enableSplitScreenPatch
 import app.zaxor.patches.netflix.appearance.hiddenCategoriesPatch
+import app.zaxor.patches.netflix.appearance.unlockCatalogLanguagesPatch
 import app.zaxor.patches.netflix.playback.autoSkipPatch
 import app.zaxor.patches.netflix.playback.backgroundPlaybackPatch
 import app.zaxor.patches.netflix.playback.customHoldSpeedPatch
@@ -65,6 +66,7 @@ class NetflixExtensionSyncTest {
         hideGamesRowsPatch,
         declutterHomeFeedPatch,
         hiddenCategoriesPatch,
+        unlockCatalogLanguagesPatch,
         amoledDarkThemePatch,
         enableSplitScreenPatch,
         customAppNamePatch,
@@ -85,8 +87,8 @@ class NetflixExtensionSyncTest {
     }
 
     @Test
-    fun `all 30 Netflix patches have unique names and target com_netflix_mediaclient`() {
-        assertEquals(30, allPatches.size)
+    fun `all 31 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(31, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -129,8 +131,9 @@ class NetflixExtensionSyncTest {
             NetflixFeatureId.OFFLINE_DOWNLOAD_TWEAKS,
             NetflixFeatureId.PLAYER_SWIPE_GESTURES,
             NetflixFeatureId.ALLOW_SCREENSHOTS,
+            NetflixFeatureId.UNLOCK_CATALOG_LANGUAGES,
         )
-        assertEquals(29, kotlinIds.size)
+        assertEquals(30, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
@@ -191,6 +194,10 @@ class NetflixExtensionSyncTest {
             "attachSettingsBanner",
             "attachSettingsActivityOverlay",
             "attachMyNetflixPill",
+            "overrideCatalogLocaleMap",
+            "overrideManifestLanguages",
+            "captureActiveProfileFromHeaders",
+            "openProfileLanguages",
         ).forEach { methodName ->
             assertTrue(runtimeText.contains(methodName), "NetflixRuntime missing $methodName")
         }

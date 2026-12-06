@@ -71,6 +71,11 @@ public final class NetflixSettings {
     public static final String KEY_SWIPE_BRIGHTNESS = "nf_swipe_brightness";
     public static final String KEY_SWIPE_VOLUME = "nf_swipe_volume";
 
+    // Wave 3: Catalog language unlock sub-options
+    public static final String KEY_CATALOG_LOCALE = "nf_catalog_locale";
+    public static final String KEY_CATALOG_MERGE_TRACKS = "nf_catalog_merge_tracks";
+    public static final String KEY_PROFILE_DETAILS_CLASS = "nf_profile_details_class";
+
     // Sleep timer (runtime ephemeral, 0 = off)
     public static final String KEY_SLEEP_TIMER_END_MS = "nf_sleep_timer_end_ms";
     public static final String KEY_SLEEP_TIMER_MINUTES = "nf_sleep_timer_minutes";
@@ -425,6 +430,34 @@ public final class NetflixSettings {
 
     public static void setSwipeVolume(boolean v) {
         putBoolean(KEY_SWIPE_VOLUME, v);
+    }
+
+    public static String getCatalogLocale() {
+        String raw = getString(KEY_CATALOG_LOCALE, defaultString(KEY_CATALOG_LOCALE, "en-US"));
+        if (raw == null || raw.trim().isEmpty()) {
+            return "en-US";
+        }
+        return raw.trim();
+    }
+
+    public static void setCatalogLocale(String localeTag) {
+        if (localeTag == null || localeTag.trim().isEmpty()) {
+            putString(KEY_CATALOG_LOCALE, "en-US");
+        } else {
+            putString(KEY_CATALOG_LOCALE, localeTag.trim());
+        }
+    }
+
+    public static boolean isCatalogMergeTracks() {
+        return getBoolean(KEY_CATALOG_MERGE_TRACKS, defaultBoolean(KEY_CATALOG_MERGE_TRACKS, true));
+    }
+
+    public static void setCatalogMergeTracks(boolean v) {
+        putBoolean(KEY_CATALOG_MERGE_TRACKS, v);
+    }
+
+    public static String getProfileDetailsClassName() {
+        return defaultString(KEY_PROFILE_DETAILS_CLASS, "");
     }
 
     public static int getSleepTimerMinutes() {

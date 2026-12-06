@@ -9,7 +9,12 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import static org.junit.Assert.*;
 
@@ -143,5 +148,47 @@ public class NetflixExtensionTest {
         List filteredAll = NetflixRuntime.filterHomeRows(rows);
         assertEquals(1, filteredAll.size());
         assertEquals("Row(continueWatching)", filteredAll.get(0));
+    }
+
+    @Test
+    public void testCatalogLanguageLocaleOverrideAndManifestMerge() throws Exception {
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("x-netflix.context.locales", "vi");
+        headers.put("x-netflix.request.client.languages", "vi");
+        headers.put("languages", "vi");
+        headers.put("x-netflix.client.current-profile-guid", "PROFILE_TU_123");
+
+        // Disabled by default: only profile GUID is captured, headers untouched
+        NetflixRuntime.overrideCatalogLocaleMap(headers);
+        assertEquals("PROFILE_TU_123", NetflixRuntime.getActiveProfileGuid());
+        assertEquals("vi", headers.get("x-netflix.context.locales"));
+        assertEquals("vi", headers.get("x-netflix.request.client.languages"));
+        assertEquals("vi", headers.get("languages"));
+
+        // Enabled with default en-US
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES, true);
+        NetflixRuntime.overrideCatalogLocaleMap(headers);
+        assertEquals("en-US", headers.get("x-netflix.context.locales"));
+        assertEquals("en-US", headers.get("x-netflix.request.client.languages"));
+        assertEquals("en-US", headers.get("languages"));
+
+        // Custom ja locale + manifest track merge
+        NetflixSettings.setCatalogLocale("ja");
+        JSONObject manifest = new JSONObject();
+        manifest.put("languages", new JSONArray(Arrays.asList("vi")));
+        NetflixRuntime.overrideManifestLanguages(manifest);
+        JSONArray langs = manifest.getJSONArray("languages");
+        assertEquals(2, langs.length());
+        assertEquals("ja", langs.getString(0));
+        assertEquals("vi", langs.getString(1));
+
+        // Merge disabled: only target locale requested
+        NetflixSettings.setCatalogMergeTracks(false);
+        JSONObject manifestNoMerge = new JSONObject();
+        manifestNoMerge.put("languages", new JSONArray(Arrays.asList("vi")));
+        NetflixRuntime.overrideManifestLanguages(manifestNoMerge);
+        JSONArray langsNoMerge = manifestNoMerge.getJSONArray("languages");
+        assertEquals(1, langsNoMerge.length());
+        assertEquals("ja", langsNoMerge.getString(0));
     }
 }

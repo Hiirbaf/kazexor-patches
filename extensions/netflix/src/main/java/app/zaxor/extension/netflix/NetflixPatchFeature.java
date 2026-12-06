@@ -325,6 +325,17 @@ public enum NetflixPatchFeature {
             "Allow UI screenshots (Strip FLAG_SECURE)",
             "Gỡ cờ FLAG_SECURE trên các màn hình giao diện/phụ đề (video DRM phần cứng vẫn do Android bảo vệ).",
             "Strips Window FLAG_SECURE on app screens (hardware Widevine L1 video surfaces remain OS-protected)."
+    ),
+    UNLOCK_CATALOG_LANGUAGES(
+            "unlock_catalog_languages",
+            "nf_unlock_catalog_languages",
+            false,
+            Section.APPEARANCE,
+            true,
+            "Mở kho phim ẩn theo ngôn ngữ (Catalog Locale)",
+            "Unlock catalog languages (Catalog Locale)",
+            "Ép ngôn ngữ kho phim gửi lên Netflix (en-US, ja, ko...) để hiện phim/anime không có phụ đề Việt — không cần VPN, giữ giao diện app, kèm nút mở nhanh Ngôn ngữ Profile.",
+            "Overrides GraphQL/Falkor/manifest catalog locale (en-US, ja, ko...) to surface titles hidden from your UI language without VPN, plus a 1-tap Profile Languages shortcut."
     );
 
     public enum Section {

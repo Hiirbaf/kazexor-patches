@@ -85,4 +85,5 @@ internal object NetflixFeatureId {
     const val OFFLINE_DOWNLOAD_TWEAKS = "offline_download_tweaks"
     const val PLAYER_SWIPE_GESTURES = "player_swipe_gestures"
     const val ALLOW_SCREENSHOTS = "allow_screenshots"
+    const val UNLOCK_CATALOG_LANGUAGES = "unlock_catalog_languages"
 }

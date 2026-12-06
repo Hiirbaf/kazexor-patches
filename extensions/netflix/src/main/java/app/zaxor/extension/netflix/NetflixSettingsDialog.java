@@ -218,8 +218,9 @@ public final class NetflixSettingsDialog {
             // Sleep Timer card
             container.addView(makeSleepTimerCard(activity, rebuild));
 
-            // Quick Actions (Hidden Categories & Surprise Me)
-            if (NetflixSettings.isApplied(NetflixPatchFeature.HIDDEN_CATEGORIES)) {
+            // Quick Actions (Hidden Categories, Surprise Me & Profile Languages)
+            if (NetflixSettings.isApplied(NetflixPatchFeature.HIDDEN_CATEGORIES)
+                    || NetflixSettings.isApplied(NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES)) {
                 container.addView(makeQuickActionsCard(activity));
             }
         }
@@ -316,7 +317,8 @@ public final class NetflixSettingsDialog {
                             || f == NetflixPatchFeature.BACKGROUND_PLAYBACK
                             || f == NetflixPatchFeature.REMOVE_NAV_TABS
                             || f == NetflixPatchFeature.UNLOCK_CODECS_HDR
-                            || f == NetflixPatchFeature.OFFLINE_DOWNLOAD_TWEAKS) {
+                            || f == NetflixPatchFeature.OFFLINE_DOWNLOAD_TWEAKS
+                            || f == NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES) {
                         Toast.makeText(activity, NetflixI18n.t("Khởi động lại Netflix để áp dụng đầy đủ.", "Restart Netflix to apply."), Toast.LENGTH_SHORT).show();
                     }
                     rebuild.run();
@@ -492,6 +494,58 @@ public final class NetflixSettingsDialog {
                     new Runnable() { @Override public void run() { NetflixSettings.setSwipeVolume(!NetflixSettings.isSwipeVolume()); rebuild.run(); } },
             });
         }
+        if (f == NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES) {
+            LinearLayout box = new LinearLayout(activity);
+            box.setOrientation(LinearLayout.VERTICAL);
+
+            final String cur = NetflixSettings.getCatalogLocale();
+            final String[] locales = new String[]{"en-US", "en-GB", "ja", "ko", "zh-Hant", "fr", "es", "de"};
+            final String[] labels = new String[]{
+                    "English (US)", "English (UK)", "日本語 (JP)", "한국어 (KR)", "中文 (TW)", "Français", "Español", "Deutsch"
+            };
+            String[] chipTexts = new String[locales.length];
+            Runnable[] chipActions = new Runnable[locales.length];
+            for (int i = 0; i < locales.length; i++) {
+                final String tag = locales[i];
+                chipTexts[i] = (tag.equalsIgnoreCase(cur) ? "● " : "") + labels[i];
+                chipActions[i] = new Runnable() {
+                    @Override
+                    public void run() {
+                        NetflixSettings.setCatalogLocale(tag);
+                        Toast.makeText(
+                                activity,
+                                NetflixI18n.t(
+                                        "Đã chọn kho " + tag + ". Khởi động lại Netflix để nạp lại toàn bộ danh sách.",
+                                        "Catalog locale set to " + tag + ". Restart Netflix to reload browse rows."
+                                ),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        rebuild.run();
+                    }
+                };
+            }
+            box.addView(makeChipRow(activity, chipTexts, chipActions));
+            box.addView(makeChipRow(activity, new String[]{
+                    (NetflixSettings.isCatalogMergeTracks() ? "✓ " : "")
+                            + NetflixI18n.t("Giữ phụ đề gốc", "Keep original subs"),
+                    NetflixI18n.t("Mở Ngôn ngữ Profile", "Profile Languages"),
+            }, new Runnable[]{
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            NetflixSettings.setCatalogMergeTracks(!NetflixSettings.isCatalogMergeTracks());
+                            rebuild.run();
+                        }
+                    },
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            NetflixRuntime.openProfileLanguages(activity);
+                        }
+                    }
+            }));
+            return box;
+        }
         return null;
     }
 
@@ -531,7 +585,7 @@ public final class NetflixSettingsDialog {
 
     private static View makeQuickActionsCard(final Activity activity) {
         LinearLayout card = new LinearLayout(activity);
-        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(roundedRect(BG_CARD, dp(activity, 10)));
         int p = dp(activity, 10);
         card.setPadding(p, p, p, p);
@@ -540,25 +594,50 @@ public final class NetflixSettingsDialog {
         lp.bottomMargin = dp(activity, 8);
         card.setLayoutParams(lp);
 
-        Button cats = makeChipButton(activity, NetflixI18n.t("Thể loại ẩn (4799)", "Hidden Categories"));
-        cats.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                NetflixRuntime.openHiddenCategories(activity);
-            }
-        });
-        card.addView(cats);
+        HorizontalScrollView hsv = new HorizontalScrollView(activity);
+        hsv.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
 
-        Button surprise = makeChipButton(activity, NetflixI18n.t("Ngẫu nhiên", "Surprise Me"));
-        LinearLayout.LayoutParams slp = (LinearLayout.LayoutParams) surprise.getLayoutParams();
-        slp.leftMargin = dp(activity, 8);
-        surprise.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                NetflixRuntime.openSurpriseMe(activity);
+        boolean first = true;
+        if (NetflixSettings.isApplied(NetflixPatchFeature.HIDDEN_CATEGORIES)) {
+            Button cats = makeChipButton(activity, NetflixI18n.t("Thể loại ẩn (4799)", "Hidden Categories"));
+            cats.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    NetflixRuntime.openHiddenCategories(activity);
+                }
+            });
+            row.addView(cats);
+            first = false;
+
+            Button surprise = makeChipButton(activity, NetflixI18n.t("Ngẫu nhiên", "Surprise Me"));
+            ((LinearLayout.LayoutParams) surprise.getLayoutParams()).leftMargin = dp(activity, 8);
+            surprise.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    NetflixRuntime.openSurpriseMe(activity);
+                }
+            });
+            row.addView(surprise);
+        }
+
+        if (NetflixSettings.isApplied(NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES)) {
+            Button profLang = makeChipButton(activity, NetflixI18n.t("Ngôn ngữ Profile", "Profile Languages"));
+            if (!first) {
+                ((LinearLayout.LayoutParams) profLang.getLayoutParams()).leftMargin = dp(activity, 8);
             }
-        });
-        card.addView(surprise);
+            profLang.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    NetflixRuntime.openProfileLanguages(activity);
+                }
+            });
+            row.addView(profLang);
+        }
+
+        hsv.addView(row);
+        card.addView(hsv);
         return card;
     }
 
