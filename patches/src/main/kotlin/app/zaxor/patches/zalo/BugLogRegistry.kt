@@ -90,6 +90,14 @@ internal object PatchId {
     const val INBOX_FILTER_CHIPS = "inbox-filter-chips"
     const val HIDE_ZALO_UPDATE_PROMPTS = "hide-zalo-update-prompts"
     const val CONFIRM_BEFORE_CALL = "confirm-before-call"
+    const val NOTIFICATION_HISTORY = "notification-history"
+    const val MESSAGE_SHIELD = "message-shield"
+    const val EXACT_MESSAGE_TIMESTAMPS = "exact-message-timestamps"
+    const val KEEP_SCREEN_ON_IN_CHAT = "keep-screen-on-in-chat"
+    const val CONFIRM_BEFORE_SENDING_STICKERS = "confirm-before-sending-stickers"
+    const val HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES = "hide-friend-suggestions-in-messages"
+    const val HIDE_STICKER_SUGGESTIONS = "hide-sticker-suggestions"
+    const val HIDE_VIDEO_SECTION_IN_TIMELINE = "hide-video-section-in-timeline"
 }
 
 private class BugLogRegistry {

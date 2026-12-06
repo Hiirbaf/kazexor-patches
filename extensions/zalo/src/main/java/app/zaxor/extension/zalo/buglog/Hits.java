@@ -237,4 +237,36 @@ public final class Hits {
     public static void confirmBeforeCall() {
         ZaxorLog.hit(Patch.CONFIRM_BEFORE_CALL);
     }
+
+    public static void notificationHistory() {
+        ZaxorLog.hit(Patch.NOTIFICATION_HISTORY);
+    }
+
+    public static void messageShield() {
+        ZaxorLog.hit(Patch.MESSAGE_SHIELD);
+    }
+
+    public static void exactMessageTimestamps() {
+        ZaxorLog.hit(Patch.EXACT_MESSAGE_TIMESTAMPS);
+    }
+
+    public static void keepScreenOnInChat() {
+        ZaxorLog.hit(Patch.KEEP_SCREEN_ON_IN_CHAT);
+    }
+
+    public static void confirmBeforeSendingStickers() {
+        ZaxorLog.hit(Patch.CONFIRM_BEFORE_SENDING_STICKERS);
+    }
+
+    public static void hideFriendSuggestionsInMessages() {
+        ZaxorLog.hit(Patch.HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES);
+    }
+
+    public static void hideStickerSuggestions() {
+        ZaxorLog.hit(Patch.HIDE_STICKER_SUGGESTIONS);
+    }
+
+    public static void hideVideoSectionInTimeline() {
+        ZaxorLog.hit(Patch.HIDE_VIDEO_SECTION_IN_TIMELINE);
+    }
 }

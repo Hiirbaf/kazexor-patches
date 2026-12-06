@@ -12,8 +12,8 @@ import app.morphe.patcher.string
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 
-// 26.12.01 unified both direct and group typing into SendTypingUseCase (bnn.a(ann, boolean)).
-// ann.b (the single non-static int field on the request param) == 0 marks text typing.
+// 26.12.01 unified both direct/group text typing (ann.b == 0) and voice recording (ann.b == 2)
+// into SendTypingUseCase (bnn.a(ann, boolean)).
 private object SendTypingUseCaseFingerprint : Fingerprint(
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -30,7 +30,7 @@ private object SendTypingUseCaseFingerprint : Fingerprint(
 @Suppress("unused")
 val hideTextTypingPatch = patch(
     name = "Hide text typing",
-    description = "Hide outgoing text typing in direct and group chats when enabled in Zaxor Settings.",
+    description = "Hide outgoing text typing and voice recording indicators in direct and group chats when enabled in Zaxor Settings.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -54,15 +54,15 @@ val hideTextTypingPatch = patch(
             !AccessFlags.STATIC.isSet(it.accessFlags) && it.type == "I"
         }
         val impl = method.implementation!!
-        check(impl.registerCount - 3 >= 1) { "SendTypingUseCase has no free local register" }
+        check(impl.registerCount - 3 >= 2) { "SendTypingUseCase has fewer than 2 free local registers" }
         val first = impl.instructions.first()
         method.addInstructionsWithLabels(0, """
-            if-eqz p1, :zaxor_send_typing
-            iget v0, p1, $paramType->${typeField.name}:I
-            if-nez v0, :zaxor_send_typing
+            move-object/from16 v0, p1
+            if-eqz v0, :zaxor_send_typing
+            iget v1, v0, $paramType->${typeField.name}:I
             invoke-static {}, Lcom/zing/zalo/MainApplication;->getAppContext()Landroid/content/Context;
             move-result-object v0
-            invoke-static {v0}, $CHAT_OPTIONS->isTypingHidden(Landroid/content/Context;)Z
+            invoke-static {v0, v1}, $CHAT_OPTIONS->shouldHideTypingEvent(Landroid/content/Context;I)Z
             move-result v0
             if-eqz v0, :zaxor_send_typing
             return-void

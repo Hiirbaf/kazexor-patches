@@ -22,6 +22,10 @@ public final class MessagesTab {
         return ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_MESSAGE_ADS, true);
     }
 
+    public static boolean isFriendSuggestionsHidden(Context context) {
+        return ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS, false);
+    }
+
     /**
      * Asks Zalo to rebuild the Messages list so a changed option shows at once.
      * {@code caller} is the patch a failure is logged under.

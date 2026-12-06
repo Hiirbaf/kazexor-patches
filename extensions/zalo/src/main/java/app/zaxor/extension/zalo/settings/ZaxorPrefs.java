@@ -10,6 +10,8 @@ public final class ZaxorPrefs {
     private static final String NAME = "zaxor_settings";
     public static final String REACTION = "unlock_icon_react";
     public static final String HIDE_TYPING = "hide_text_typing";
+    /** Hide outgoing voice recording ("Recording voice...") indicator; default off. */
+    public static final String HIDE_VOICE_RECORDING = "hide_voice_recording";
     public static final String HIDE_READ_RECEIPTS = "hide_read_receipts";
     /** Child of {@link #HIDE_READ_RECEIPTS}: whether the chat toolbar shows the Mark as read button. */
     public static final String SHOW_MARK_AS_READ_BUTTON = "show_mark_as_read_button";
@@ -175,15 +177,44 @@ public final class ZaxorPrefs {
     public static final String CLEAN_TRACKING_URLS = "clean_tracking_urls";
     /** Preferred start tab enum name on launch; absent/empty follows the first visible tab. */
     public static final String NAV_START_TAB = "nav_start_tab";
+    /** Record incoming Zalo notifications locally on-device (opt-in); default off. */
+    public static final String NOTIFICATION_HISTORY = "notification_history";
+    /** Anti-snooping privacy blur shield for Inbox & Chat screens (opt-in); default off. */
+    public static final String MESSAGE_SHIELD = "message_shield";
+    /** Child of {@link #MESSAGE_SHIELD}: blur Messages inbox list; default on when shield is enabled. */
+    public static final String MESSAGE_SHIELD_INBOX = "message_shield_inbox";
+    /** Child of {@link #MESSAGE_SHIELD}: blur active chat message list; default on when shield is enabled. */
+    public static final String MESSAGE_SHIELD_CHAT = "message_shield_chat";
+    /** Child of {@link #MESSAGE_SHIELD}: show 1-tap floating shield toggle button; default on when shield is enabled. */
+    public static final String MESSAGE_SHIELD_FAB = "message_shield_fab";
+    /** Show exact seconds (HH:mm:ss) on chat message timestamps (opt-in); default off. */
+    public static final String EXACT_TIMESTAMPS = "exact_timestamps";
+    /** Keep the screen awake while viewing a chat conversation (opt-in); default off. */
+    public static final String KEEP_SCREEN_ON_IN_CHAT = "keep_screen_on_in_chat";
+    /** Require double-tap within 2.5s before sending a sticker (opt-in); default off. */
+    public static final String CONFIRM_STICKER_SEND = "confirm_sticker_send";
+    /** Hide "People you may know" friend suggestion cards in Messages tab (opt-in); default off. */
+    public static final String HIDE_FRIEND_SUGGESTIONS = "hide_friend_suggestions";
+    /** Hide floating sticker auto-suggestions while typing in chats and feed (opt-in); default off. */
+    public static final String HIDE_STICKER_SUGGESTIONS = "hide_sticker_suggestions";
+    /** Hide Zalo Video / video cards section in Timeline feed (opt-in); default off. */
+    public static final String HIDE_FEED_VIDEO_SECTION = "hide_feed_video_section";
+    /** Unlock and select native original photo quality by default; default on. */
+    public static final String SEND_ORIGINAL_PHOTOS = "send_original_photos";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {
         return context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
     }
 
-    /** Reads a boolean option; a missing context means the option is treated as off. */
+    /** Reads a boolean option; a missing context means off, and a mismatched stored type returns {@code fallback}. */
     public static boolean bool(Context context, String key, boolean fallback) {
-        return context != null && of(context).getBoolean(key, fallback);
+        if (context == null) return false;
+        try {
+            return of(context).getBoolean(key, fallback);
+        } catch (ClassCastException wrongType) {
+            return fallback;
+        }
     }
 
     /** Reads an int option; a missing context or a value stored with another type gives {@code fallback}. */

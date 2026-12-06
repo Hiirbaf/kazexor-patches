@@ -40,7 +40,8 @@ public enum Patch {
     HIDE_DELIVERY_RECEIPTS("hide-delivery-receipts", "chat.ChatOptions#isDeliveryReceiptsHidden"),
     HIDE_FEED_ADS("hide-feed-ads", "feed.FeedAds"),
     HIDE_READ_RECEIPTS("hide-read-receipts", "chat.ChatOptions#isReadReceiptsHidden", "chat.MarkAsRead"),
-    HIDE_TEXT_TYPING("hide-text-typing", "chat.ChatOptions#isTypingHidden"),
+    HIDE_TEXT_TYPING("hide-text-typing", "chat.ChatOptions#isTypingHidden",
+        "chat.ChatOptions#isVoiceRecordingHidden", "chat.ChatOptions#shouldHideTypingEvent"),
     HIDE_ZALO_VIDEO_ADS("hide-zalo-video-ads", "video.VideoAds"),
     KEEP_RECALLED_MESSAGES("keep-recalled-messages", "chat.RecalledMessages", "chat.RecallHistory", "chat.RecallHistoryPage"),
     LIQUID_GLASS_NAVIGATION_BAR("liquid-glass-navigation-bar", "navigation.LiquidGlassNav", "navigation.liquidglass."),
@@ -52,7 +53,7 @@ public enum Patch {
     PASSCODE_RELOCK_GRACE("passcode-relock-grace", "passcode."),
     RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),
     SAVE_MEDIA("save-media", "media."),
-    SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
+    SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality", "chat.ChatOptions#isOriginalPhotoQualityEnabled"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),
     VIEW_ONLINE_STATUS_PRIVATELY("view-online-status-privately", "chat.OnlineStatus"),
     CHAT_FILE_KEEPER("chat-file-keeper", "vault."),
@@ -79,7 +80,17 @@ public enum Patch {
     READ_ONLY_CHATS("read-only-chats", "chat.ReadOnlyChats"),
     INBOX_FILTER_CHIPS("inbox-filter-chips", "messages.InboxFilter"),
     HIDE_ZALO_UPDATE_PROMPTS("hide-zalo-update-prompts", "extras.ZaxorExtras#isZaloUpdatePromptsHidden"),
-    CONFIRM_BEFORE_CALL("confirm-before-call", "call.CallConfirmation");
+    CONFIRM_BEFORE_CALL("confirm-before-call", "call.CallConfirmation"),
+    NOTIFICATION_HISTORY("notification-history", "messages.NotificationHistory", "messages.NotificationHistoryPage"),
+    MESSAGE_SHIELD("message-shield", "ui.MessageShield"),
+    EXACT_MESSAGE_TIMESTAMPS("exact-message-timestamps", "chat.ExactTimestamps"),
+    KEEP_SCREEN_ON_IN_CHAT("keep-screen-on-in-chat", "chat.ChatOptions#isKeepScreenOnEnabled",
+        "chat.ChatOptions#applyKeepScreenOn"),
+    CONFIRM_BEFORE_SENDING_STICKERS("confirm-before-sending-stickers", "chat.StickerSendGuard"),
+    HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES("hide-friend-suggestions-in-messages",
+        "messages.MessagesTab#isFriendSuggestionsHidden"),
+    HIDE_STICKER_SUGGESTIONS("hide-sticker-suggestions", "extras.ZaxorExtras#isStickerSuggestionsHidden"),
+    HIDE_VIDEO_SECTION_IN_TIMELINE("hide-video-section-in-timeline", "extras.ZaxorExtras#isFeedVideoSectionHidden");
 
     static final String EXTENSION_PACKAGE = "app.zaxor.extension.zalo.";
 

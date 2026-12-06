@@ -17,9 +17,9 @@ import app.zaxor.extension.zalo.shared.ZaloEnv;
 public final class SettingsLabel {
     private SettingsLabel() { }
 
-    public static final String DEFAULT = "Cài đặt Zaxor";
+    public static final String DEFAULT = "Cài đặt Zalo X0R";
 
-    static final String DEFAULT_EN = "Zaxor Settings";
+    static final String DEFAULT_EN = "Zalo X0R Settings";
 
     /** Suggested Vietnamese names; the first one is the default. */
     static final List<String> PRESETS = Collections.unmodifiableList(

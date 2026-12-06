@@ -27,7 +27,9 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -92,28 +94,125 @@ public final class SettingsBackup extends Fragment {
         }
     }
 
-    /** Returns true when a preference key is safe, portable user configuration. */
+    /**
+     * Explicit allowlist mapping every portable user-configurable {@link ZaxorPrefs} key to its
+     * expected serialized type tag ({@code "b"}, {@code "i"}, or {@code "s"}). Per-account, local
+     * vault, device-local file/URI, and unknown keys are rejected by default.
+     */
+    private static final Map<String, String> PORTABLE_PREF_TYPES = buildPortablePrefTypes();
+
+    private static Map<String, String> buildPortablePrefTypes() {
+        Map<String, String> map = new HashMap<>();
+        String[] boolKeys = {
+            ZaxorPrefs.REACTION,
+            ZaxorPrefs.HIDE_TYPING,
+            ZaxorPrefs.HIDE_VOICE_RECORDING,
+            ZaxorPrefs.HIDE_READ_RECEIPTS,
+            ZaxorPrefs.SHOW_MARK_AS_READ_BUTTON,
+            ZaxorPrefs.HIDE_DELIVERY_RECEIPTS,
+            ZaxorPrefs.BYPASS_CONVERSATION_PROTECTION,
+            ZaxorPrefs.RICH_TEXT,
+            ZaxorPrefs.RICH_TEXT_TOOLBAR_OPEN,
+            ZaxorPrefs.HIDE_MEDIA_BOX,
+            ZaxorPrefs.HIDE_BUSINESS_BOX,
+            ZaxorPrefs.HIDE_OA_MESSAGES,
+            ZaxorPrefs.MUTE_OA_MESSAGES,
+            ZaxorPrefs.MUTE_ALL_IN_MUTED_GROUPS,
+            ZaxorPrefs.HIDE_MESSAGE_ADS,
+            ZaxorPrefs.HIDE_FEED_ADS,
+            ZaxorPrefs.HIDE_ZALO_VIDEO_ADS,
+            ZaxorPrefs.KEEP_RECALLED_MESSAGES,
+            ZaxorPrefs.HIDE_ONLINE_STATUS,
+            ZaxorPrefs.HIDE_CONTACTS,
+            ZaxorPrefs.HIDE_DISCOVERY,
+            ZaxorPrefs.HIDE_TIMELINE,
+            ZaxorPrefs.LIQUID_GLASS_NAV,
+            ZaxorPrefs.LIQUID_GLASS_DROP,
+            ZaxorPrefs.LIQUID_GLASS_DRAG,
+            ZaxorPrefs.LIQUID_GLASS_PRESS,
+            ZaxorPrefs.CALL_RECORDING,
+            ZaxorPrefs.CALL_RECORDING_AUTO,
+            ZaxorPrefs.CALL_RECORDING_AUTO_VOICE,
+            ZaxorPrefs.CALL_RECORDING_AUTO_VIDEO,
+            ZaxorPrefs.CALL_RECORDING_AUTO_GROUP,
+            ZaxorPrefs.CALL_RECORDING_VIDEO,
+            ZaxorPrefs.CALL_RECORDING_AUTO_SEND,
+            ZaxorPrefs.CALL_RECORDING_DELETE_AFTER_SEND,
+            ZaxorPrefs.CALL_RECORDING_PROGRESS,
+            ZaxorPrefs.ACCENT_ENABLED,
+            ZaxorPrefs.ACCENT_HEADER_END_CUSTOM,
+            ZaxorPrefs.TRUE_BLACK_CALL_SCREEN,
+            ZaxorPrefs.BUG_LOG_DETAILED,
+            ZaxorPrefs.BUG_LOG_OFF,
+            ZaxorPrefs.UPDATE_NOTIFY,
+            ZaxorPrefs.UPDATE_PREVIEW,
+            ZaxorPrefs.UPDATE_PREVIEW_USER_SET,
+            ZaxorPrefs.HIDE_STORY_VIEWS,
+            ZaxorPrefs.FORCE_HIGH_VIDEO_QUALITY,
+            ZaxorPrefs.HIDE_CALL_ENDED_TOAST,
+            ZaxorPrefs.FILTER_PROMO_NOTIFICATIONS,
+            ZaxorPrefs.STRANGER_NOTIFICATIONS,
+            ZaxorPrefs.HIDE_ZSTYLE_BUSINESS,
+            ZaxorPrefs.AVATAR_COMET_ENABLED,
+            ZaxorPrefs.AVATAR_COMET_CHAT,
+            ZaxorPrefs.AVATAR_COMET_LIST,
+            ZaxorPrefs.SEARCH_RECENT_CONTACTS_GRID,
+            ZaxorPrefs.READ_ONLY_CHATS,
+            ZaxorPrefs.INBOX_FILTER_CHIPS,
+            ZaxorPrefs.HIDE_ME_QR_WALLET,
+            ZaxorPrefs.HIDE_ME_ZCLOUD,
+            ZaxorPrefs.HIDE_ME_BUSINESS_TOOLS,
+            ZaxorPrefs.HIDE_ZALO_UPDATE_PROMPTS,
+            ZaxorPrefs.BYPASS_GLOBAL_FLAG_SECURE,
+            ZaxorPrefs.CONFIRM_BEFORE_CALL,
+            ZaxorPrefs.CLEAN_TRACKING_URLS,
+            ZaxorPrefs.NOTIFICATION_HISTORY,
+            ZaxorPrefs.MESSAGE_SHIELD,
+            ZaxorPrefs.MESSAGE_SHIELD_INBOX,
+            ZaxorPrefs.MESSAGE_SHIELD_CHAT,
+            ZaxorPrefs.MESSAGE_SHIELD_FAB,
+            ZaxorPrefs.EXACT_TIMESTAMPS,
+            ZaxorPrefs.KEEP_SCREEN_ON_IN_CHAT,
+            ZaxorPrefs.CONFIRM_STICKER_SEND,
+            ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS,
+            ZaxorPrefs.HIDE_STICKER_SUGGESTIONS,
+            ZaxorPrefs.HIDE_FEED_VIDEO_SECTION,
+            ZaxorPrefs.SEND_ORIGINAL_PHOTOS
+        };
+        for (String key : boolKeys) map.put(key, "b");
+
+        String[] intKeys = {
+            ZaxorPrefs.MESSAGE_INPUT_LINES,
+            ZaxorPrefs.LIQUID_GLASS_BLUR_DP,
+            ZaxorPrefs.LIQUID_GLASS_REFRACT_DP,
+            ZaxorPrefs.LIQUID_GLASS_TINT_LIGHT,
+            ZaxorPrefs.LIQUID_GLASS_TINT_DARK,
+            ZaxorPrefs.LIQUID_GLASS_DISPERSION,
+            ZaxorPrefs.CALL_RECORDING_VIDEO_QUALITY,
+            ZaxorPrefs.CALL_RECORDING_AAC_KBPS,
+            ZaxorPrefs.CALL_RECORDING_OPUS_KBPS,
+            ZaxorPrefs.ACCENT_COLOR,
+            ZaxorPrefs.ACCENT_HEADER_END,
+            ZaxorPrefs.BACKUP_INTERVAL_HOURS,
+            ZaxorPrefs.AVATAR_COMET_COLOR
+        };
+        for (String key : intKeys) map.put(key, "i");
+
+        String[] stringKeys = {
+            ZaxorPrefs.NAV_TAB_ORDER,
+            ZaxorPrefs.NAV_START_TAB,
+            ZaxorPrefs.CALL_RECORDING_VIDEO_CODEC,
+            ZaxorPrefs.CALL_RECORDING_AUDIO_CODEC,
+            ZaxorPrefs.SETTINGS_LABEL
+        };
+        for (String key : stringKeys) map.put(key, "s");
+
+        return Collections.unmodifiableMap(map);
+    }
+
+    /** Returns true when a preference key is in the explicit portable user-configuration allowlist. */
     public static boolean isBackupableKey(String key) {
-        if (key == null || key.isEmpty() || key.length() > 80) return false;
-        // Every colon-scoped key (oa_flag_f2_migrated:<uid>, oa_muted_uids:<uid>, read_only_chat_ids:<uid>,
-        // mute_all_override:<uid>:<gid>, ...) carries per-account or per-chat IDs and must never be exported.
-        if (key.indexOf(':') >= 0) return false;
-        if (key.startsWith("recalled_ids_")) return false;
-        if (key.startsWith("oa_flag_")) return false;
-        if (key.startsWith(ZaxorPrefs.OA_MUTED_UIDS)) return false;
-        if (key.startsWith(ZaxorPrefs.OA_KNOWN_UIDS)) return false;
-        if (key.startsWith(ZaxorPrefs.READ_ONLY_CHAT_IDS)) return false;
-        if (key.startsWith(ZaxorPrefs.MUTE_ALL_GROUP_OVERRIDE)) return false;
-        if (key.startsWith("feedback_")) return false;
-        if (key.startsWith("zvault_")) return false;
-        if (key.equals(ZaxorPrefs.BUG_LOG_EXIT_SEEN)) return false;
-        if (key.equals(ZaxorPrefs.UPDATE_LAST_CHECK)) return false;
-        if (key.equals(ZaxorPrefs.UPDATE_SKIPPED_VERSION)) return false;
-        if (key.equals(ZaxorPrefs.SAVED_ONLINE_SHARING)) return false;
-        if (key.equals("custom_font")) return false;
-        if (key.equals(ZaxorPrefs.CALL_RECORDING_FOLDER)) return false;
-        if (key.equals(ZaxorPrefs.APP_ICON)) return false;
-        return true;
+        return key != null && PORTABLE_PREF_TYPES.containsKey(key);
     }
 
     /** Pure JSON serializer for unit tests and on-device export. */
@@ -214,6 +313,8 @@ public final class SettingsBackup extends Fragment {
     }
 
     private static Object validateValue(String key, String type, Object raw) {
+        String expectedType = PORTABLE_PREF_TYPES.get(key);
+        if (expectedType == null || !expectedType.equals(type)) return null;
         switch (type) {
             case "b":
                 return raw instanceof Boolean ? raw : null;

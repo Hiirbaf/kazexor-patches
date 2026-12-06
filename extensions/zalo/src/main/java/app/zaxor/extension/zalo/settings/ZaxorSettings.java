@@ -168,4 +168,40 @@ public final class ZaxorSettings {
     public static void attachCleanTrackingUrls(View root, View anchor) {
         ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CLEAN_TRACKING_URLS);
     }
+
+    public static void attachNotificationHistory(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_NOTIFICATION_HISTORY);
+    }
+
+    public static void attachMessageShield(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_MESSAGE_SHIELD);
+    }
+
+    public static void attachExactTimestamps(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_EXACT_TIMESTAMPS);
+    }
+
+    public static void attachKeepScreenOnInChat(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_KEEP_SCREEN_ON_IN_CHAT);
+    }
+
+    public static void attachConfirmStickerSend(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_CONFIRM_STICKER_SEND);
+    }
+
+    public static void attachFriendSuggestions(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_FRIEND_SUGGESTIONS);
+    }
+
+    public static void attachStickerSuggestions(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_STICKER_SUGGESTIONS);
+    }
+
+    public static void attachFeedVideoSection(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_FEED_VIDEO_SECTION);
+    }
+
+    public static void attachOriginalPhotos(View root, View anchor) {
+        ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_ORIGINAL_PHOTOS);
+    }
 }

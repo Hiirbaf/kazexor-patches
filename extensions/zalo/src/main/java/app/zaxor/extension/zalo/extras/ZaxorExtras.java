@@ -251,6 +251,18 @@ public final class ZaxorExtras {
         return null;
     }
 
+    /** Hide floating sticker auto-suggestions while typing in chats/feed; opt-in default off. */
+    public static boolean isStickerSuggestionsHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_STICKER_SUGGESTIONS);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_STICKER_SUGGESTIONS, false);
+    }
+
+    /** Hide video/Zalo Video shelf in Timeline feed; opt-in default off. */
+    public static boolean isFeedVideoSectionHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_VIDEO_SECTION_IN_TIMELINE);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_FEED_VIDEO_SECTION, false);
+    }
+
     /**
      * Overrides Zalo's automatic Drive backup interval (in ms) when the user picked 1, 3, 6, or 12 hours
      * in Zaxor Settings; 0 (default) keeps Zalo's original server interval unchanged.

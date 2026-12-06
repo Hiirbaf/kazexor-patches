@@ -1,7 +1,7 @@
 package app.zaxor.patches.zalo
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
@@ -10,6 +10,7 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -45,7 +46,7 @@ private object NativePhotoQualityFingerprint : Fingerprint(
 @Suppress("unused")
 val sendPhotoAsFilePatch = patch(
     name = "Send photos in original quality",
-    description = "Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker.",
+    description = "Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker, toggleable in Zaxor Settings.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -58,6 +59,7 @@ val sendPhotoAsFilePatch = patch(
     ))
 
     dependsOn(nativeSignaturePatch)
+    extendWith("extensions/zalo.mpe")
 
     execute {
         registerApplied(PatchId.SEND_PHOTOS_IN_ORIGINAL_QUALITY)
@@ -82,10 +84,23 @@ val sendPhotoAsFilePatch = patch(
             .filter { it.returnType == "Z" && it.parameterTypes.isEmpty() }
             .distinct()
         check(gates.size == 2) { "Expected 2 entitlement predicates but found ${gates.size}" }
-        val gateMethods = gates.map { gate ->
+        val gateMethods = gates.mapIndexed { idx, gate ->
             mutableClassDefBy(gate.definingClass).methods
                 .single { it.name == gate.name && it.parameterTypes.isEmpty() && it.returnType == "Z" }
-                .apply { addInstructions(0, "const/4 v0, 0x1\n return v0") }
+                .apply {
+                    val first = implementation!!.instructions.first()
+                    addInstructionsWithLabels(
+                        0,
+                        """
+                            invoke-static {}, $CHAT_OPTIONS->isOriginalPhotoQualityEnabled()Z
+                            move-result v0
+                            if-eqz v0, :zaxor_photo_gate_orig_$idx
+                            const/4 v0, 0x1
+                            return v0
+                        """.trimIndent(),
+                        ExternalLabel("zaxor_photo_gate_orig_$idx", first),
+                    )
+                }
         }
 
         // The picker's default quality resolver (static ()I on the same class) is consumed per chat
@@ -117,19 +132,39 @@ val sendPhotoAsFilePatch = patch(
         }
         val enumRef = (defaultInstructions[enumIndex] as ReferenceInstruction).reference as FieldReference
         val valueRef = (defaultInstructions.drop(enumIndex + 1).first { it.opcode == Opcode.IGET } as ReferenceInstruction).reference as FieldReference
-        defaultQuality.addInstructions(
+        val defaultFirst = defaultInstructions.first()
+        defaultQuality.addInstructionsWithLabels(
             0,
             """
+                invoke-static {}, $CHAT_OPTIONS->isOriginalPhotoQualityEnabled()Z
+                move-result v0
+                if-eqz v0, :zaxor_photo_default_orig
                 sget-object v0, ${enumRef.definingClass}->${enumRef.name}:${enumRef.type}
                 iget v0, v0, ${valueRef.definingClass}->${valueRef.name}:${valueRef.type}
                 return v0
-            """,
+            """.trimIndent(),
+            ExternalLabel("zaxor_photo_default_orig", defaultFirst),
         )
 
-        method.replaceInstruction(
-            hdIndex,
-            "sget-object v$register, ${originalRef.definingClass}->${originalRef.name}:${originalRef.type}",
+        val hdRef = (instructions[hdIndex] as ReferenceInstruction).reference as FieldReference
+        check(hdIndex + 1 < instructions.size) { "Expected instruction after CHAT_PHOTO_HD fallback" }
+        val afterHd = instructions[hdIndex + 1]
+        // Replace instructions[hdIndex] in-place so incoming conditional branch labels from both
+        // entitlement checks land directly on the runtime toggle guard instead of skipping past it.
+        method.replaceInstruction(hdIndex, "invoke-static {}, $CHAT_OPTIONS->isOriginalPhotoQualityEnabled()Z")
+        method.addInstructionsWithLabels(
+            hdIndex + 1,
+            """
+                move-result v$register
+                if-eqz v$register, :zaxor_photo_hd_fallback
+                sget-object v$register, ${originalRef.definingClass}->${originalRef.name}:${originalRef.type}
+                goto :zaxor_photo_after_hd
+                :zaxor_photo_hd_fallback
+                sget-object v$register, ${hdRef.definingClass}->${hdRef.name}:${hdRef.type}
+            """.trimIndent(),
+            ExternalLabel("zaxor_photo_after_hd", afterHd),
         )
         registerHooks(PatchId.SEND_PHOTOS_IN_ORIGINAL_QUALITY, *gateMethods.toTypedArray(), defaultQuality, method)
+        attachZaxorSettings("attachOriginalPhotos")
     }
 }

@@ -69,7 +69,7 @@ public final class RestartPrompt {
         Activity activity = ZaloEnv.activityOf(context);
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             // No window to show the dialog on; the banner asks next time the page opens.
-            onLater.run();
+            if (onLater != null) onLater.run();
             return;
         }
         boolean vietnamese = ZaloEnv.isVietnamese(Patch.CORE, context);

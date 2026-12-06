@@ -47,6 +47,7 @@ import app.zaxor.extension.zalo.appearance.AccentColor;
 import app.zaxor.extension.zalo.appearance.CustomFont;
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
 import app.zaxor.extension.zalo.buglog.Patch;
+import app.zaxor.extension.zalo.settings.SettingsSearch;
 import app.zaxor.extension.zalo.shared.ZaloEnv;
 
 /** Zalo-styled view builders shared by Zaxor screens: rows, switches, icons, groups, pages. */
@@ -280,11 +281,17 @@ public final class ZaloUi {
         }
     }
 
+    public static final String GROUP_SPACER_TAG = "zaxor-group-spacer";
+
+    public static final String GROUP_HEADING_TAG = "zaxor-group-heading";
+
     public static void addGroup(LinearLayout list, Context context, String title, boolean darkMode) {
         View spacer = new View(context);
+        spacer.setTag(GROUP_SPACER_TAG);
         spacer.setBackgroundColor(sectionColor(context, darkMode));
         list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 8)));
         TextView heading = label(context, title, darkMode);
+        heading.setTag(GROUP_HEADING_TAG);
         heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         heading.setTextColor(groupColor(darkMode));
         heading.setPadding(dp(context, 16), 0, 0, 0);
@@ -304,9 +311,11 @@ public final class ZaloUi {
             return;
         }
         View spacer = new View(context);
+        spacer.setTag(GROUP_SPACER_TAG);
         spacer.setBackgroundColor(sectionColor(context, darkMode));
         list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 8)));
         LinearLayout heading = new LinearLayout(context);
+        heading.setTag(GROUP_HEADING_TAG);
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setPadding(dp(context, 16), 0, dp(context, 4), 0);
         heading.setBackgroundColor(surfaceColor(context, darkMode));
@@ -428,6 +437,7 @@ public final class ZaloUi {
      * re-trimmed when the row appears and after it is gone, so the bar spans the row while it animates.
      */
     public static void setChildRowVisible(LinearLayout list, View row, boolean visible, boolean animate) {
+        SettingsSearch.clearSearchHidden(row);
         Object running = row.getTag(ROW_ANIMATOR_KEY);
         row.setTag(ROW_ANIMATOR_KEY, null);
         if (running instanceof ValueAnimator) ((ValueAnimator) running).cancel();
@@ -489,6 +499,7 @@ public final class ZaloUi {
     }
 
     private static void settleChildRow(LinearLayout list, View row, boolean visible) {
+        SettingsSearch.clearSearchHidden(row);
         ViewGroup.LayoutParams params = row.getLayoutParams();
         if (params != null && params.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
             params.height = ViewGroup.LayoutParams.WRAP_CONTENT;

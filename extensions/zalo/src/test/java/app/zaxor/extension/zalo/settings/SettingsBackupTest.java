@@ -10,25 +10,25 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
 public class SettingsBackupTest {
     @Test
-    public void roundTripAllSupportedTypesAndFiltersPrivateKeys() {
+    public void roundTripAllowlistedTypesAndFiltersPrivateOrDeviceLocalKeys() {
         Map<String, Object> input = new LinkedHashMap<>();
         input.put(ZaxorPrefs.KEEP_RECALLED_MESSAGES, Boolean.TRUE);
         input.put(ZaxorPrefs.HIDE_READ_RECEIPTS, Boolean.FALSE);
+        input.put(ZaxorPrefs.HIDE_VOICE_RECORDING, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS, Boolean.TRUE);
+        input.put(ZaxorPrefs.SEND_ORIGINAL_PHOTOS, Boolean.FALSE);
         input.put(ZaxorPrefs.MESSAGE_INPUT_LINES, 8);
         input.put(ZaxorPrefs.BACKUP_INTERVAL_HOURS, 6);
         input.put(ZaxorPrefs.NAV_TAB_ORDER, "MESSAGE,ME,TIMELINE");
         input.put(ZaxorPrefs.NAV_START_TAB, "ME");
         input.put(ZaxorPrefs.SETTINGS_LABEL, "C\u00e0i \u0111\u1eb7t \"Zaxor\"\nVi\u1ec7t");
-        input.put("custom_long", 1234567890123L);
-        input.put("custom_float", 2.5f);
-        input.put("custom_set", new HashSet<>(Arrays.asList("alpha", "beta")));
 
-        // Private / transient / device-local keys MUST be excluded.
+        // Private / transient / device-local / unknown keys MUST be excluded by the allowlist.
         input.put("recalled_ids_abc123", new HashSet<>(Arrays.asList("secret")));
+        input.put("notif_history_meta", "private");
         input.put("oa_flag_f2_migrated:460900200", Boolean.TRUE);
         input.put(ZaxorPrefs.OA_MUTED_UIDS + "123", new HashSet<>(Arrays.asList("oa1")));
         input.put(ZaxorPrefs.READ_ONLY_CHAT_IDS + "123", new HashSet<>(Arrays.asList("c1")));
@@ -37,17 +37,26 @@ public class SettingsBackupTest {
         input.put(ZaxorPrefs.BUG_LOG_EXIT_SEEN, 999L);
         input.put(ZaxorPrefs.UPDATE_LAST_CHECK, 888L);
         input.put("custom_font", "font.ttf");
+        input.put("custom_notification_sound", "zaxor-sound-1.audio");
+        input.put("custom_ringtone", "zaxor-sound-2.audio");
         input.put(ZaxorPrefs.CALL_RECORDING_FOLDER, "content://tree/1");
+        input.put(ZaxorPrefs.APP_ICON, "glitch");
         input.put("zvault_key", "sensitive");
+        input.put("unknown_arbitrary_key", "injected");
 
         String json = SettingsBackup.exportToJson(input, "2.5.0");
         assertFalse(json.contains("recalled_ids_abc123"));
+        assertFalse(json.contains("notif_history_meta"));
         assertFalse(json.contains("oa_flag_f2_migrated"));
         assertFalse(json.contains("460900200"));
         assertFalse(json.contains("mute_all_override"));
         assertFalse(json.contains("feedback_anon_id"));
         assertFalse(json.contains("zvault_key"));
         assertFalse(json.contains("custom_font"));
+        assertFalse(json.contains("custom_notification_sound"));
+        assertFalse(json.contains("custom_ringtone"));
+        assertFalse(json.contains("app_icon"));
+        assertFalse(json.contains("unknown_arbitrary_key"));
 
         SettingsBackup.ParseResult parsed = SettingsBackup.parseBackupJson(json);
         assertTrue(parsed.isOk());
@@ -55,18 +64,18 @@ public class SettingsBackupTest {
         assertEquals(10, parsed.entries.size());
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.KEEP_RECALLED_MESSAGES));
         assertEquals(Boolean.FALSE, parsed.entries.get(ZaxorPrefs.HIDE_READ_RECEIPTS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_VOICE_RECORDING));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_FRIEND_SUGGESTIONS));
+        assertEquals(Boolean.FALSE, parsed.entries.get(ZaxorPrefs.SEND_ORIGINAL_PHOTOS));
         assertEquals(8, parsed.entries.get(ZaxorPrefs.MESSAGE_INPUT_LINES));
         assertEquals(6, parsed.entries.get(ZaxorPrefs.BACKUP_INTERVAL_HOURS));
         assertEquals("MESSAGE,ME,TIMELINE", parsed.entries.get(ZaxorPrefs.NAV_TAB_ORDER));
         assertEquals("ME", parsed.entries.get(ZaxorPrefs.NAV_START_TAB));
         assertEquals("C\u00e0i \u0111\u1eb7t \"Zaxor\"\nVi\u1ec7t", parsed.entries.get(ZaxorPrefs.SETTINGS_LABEL));
-        assertEquals(1234567890123L, parsed.entries.get("custom_long"));
-        assertEquals(2.5f, (Float) parsed.entries.get("custom_float"), 0.001f);
-        assertEquals(new HashSet<>(Arrays.asList("alpha", "beta")), parsed.entries.get("custom_set"));
     }
 
     @Test
-    public void clampsOutOfRangeNumericPrefsAndSkipsInvalidOrPrivateEntries() {
+    public void clampsOutOfRangeNumericPrefsAndRejectsMismatchedTypesOrUnknownKeys() {
         String crafted = "{"
             + "\"format\":\"zaxor-settings\","
             + "\"schemaVersion\":1,"
@@ -78,19 +87,23 @@ public class SettingsBackupTest {
             + "  \"avatar_comet_color\":{\"t\":\"i\",\"v\":50},"
             + "  \"recalled_ids_injected\":{\"t\":\"s\",\"v\":\"nope\"},"
             + "  \"oa_flag_f2_migrated:999\":{\"t\":\"b\",\"v\":true},"
-            + "  \"wrong_type\":{\"t\":\"b\",\"v\":\"not-a-bool\"}"
+            + "  \"hide_text_typing\":{\"t\":\"s\",\"v\":\"true\"},"
+            + "  \"custom_notification_sound\":{\"t\":\"s\",\"v\":\"leak.audio\"},"
+            + "  \"unknown_injected\":{\"t\":\"b\",\"v\":true}"
             + "}"
             + "}";
         SettingsBackup.ParseResult parsed = SettingsBackup.parseBackupJson(crafted);
         assertTrue(parsed.isOk());
-        assertEquals(3, parsed.skippedCount);
+        assertEquals(5, parsed.skippedCount);
         assertEquals(25, parsed.entries.get(ZaxorPrefs.MESSAGE_INPUT_LINES));
         assertEquals(0, parsed.entries.get(ZaxorPrefs.BACKUP_INTERVAL_HOURS));
         assertEquals(0, parsed.entries.get(ZaxorPrefs.LIQUID_GLASS_BLUR_DP));
         assertEquals(2, parsed.entries.get(ZaxorPrefs.CALL_RECORDING_VIDEO_QUALITY));
         assertEquals(6, parsed.entries.get(ZaxorPrefs.AVATAR_COMET_COLOR));
         assertFalse(parsed.entries.containsKey("recalled_ids_injected"));
-        assertFalse(parsed.entries.containsKey("wrong_type"));
+        assertFalse(parsed.entries.containsKey(ZaxorPrefs.HIDE_TYPING));
+        assertFalse(parsed.entries.containsKey("custom_notification_sound"));
+        assertFalse(parsed.entries.containsKey("unknown_injected"));
     }
 
     @Test
