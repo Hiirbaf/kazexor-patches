@@ -1,3 +1,9 @@
+## [1.16.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.15.0...v1.16.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add 8 Batch 6 privacy, QoL, and 5-tab bubble color studio patches ([31605d7](https://github.com/k4z3x0r/kazexor-patches/commit/31605d7d099dad7fd0bd36ee653bfad3c769a98d))
+
 ## [1.15.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.14.0...v1.15.0) (2026-12-06)
 
 ### ✨ New Features
