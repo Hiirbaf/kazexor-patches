@@ -69,6 +69,7 @@ import app.zaxor.extension.zalo.ui.ZaloUi;
 public final class BiometricLock {
     private static final String TAG = "BiometricLock";
     public static final int MENU_ITEM_ID = 0x5A58424C; // "ZXBL"
+    public static final int CHAT_INFO_ROW_ID = 0x4e82;
 
     public static final String SCOPE_BOTH = "both";
     public static final String SCOPE_APP = "app";
@@ -248,6 +249,83 @@ public final class BiometricLock {
             return;
         }
         authenticate(activity, title, onAuthorized, null);
+    }
+
+    public static Set<String> lockedChats(Context context) {
+        if (context == null) return Collections.emptySet();
+        Set<String> stored = ZaxorPrefs.of(context).getStringSet(chatPrefsKey(context), Collections.emptySet());
+        return stored == null ? Collections.emptySet() : new HashSet<>(stored);
+    }
+
+    /** True when notifications for {@code convId} must be auto-redacted because this chat is locked. */
+    public static boolean shouldRedactNotificationForChat(Context context, String convId) {
+        if (context == null || convId == null || convId.isEmpty()) return false;
+        return locksChats(context) && isChatLocked(context, convId);
+    }
+
+    /** Registers a Chat Info toggle row so users can also lock/unlock chats from inside Chat Info. */
+    public static void registerChatInfoRows() {
+        app.zaxor.extension.zalo.chat.ChatInfoRows.register(new app.zaxor.extension.zalo.chat.ChatInfoRows.Feature() {
+            @Override public Patch patch() { return Patch.BIOMETRIC_APP_LOCK; }
+            @Override public int[] ids() { return new int[] { CHAT_INFO_ROW_ID }; }
+
+            @Override
+            public void addRows(app.zaxor.extension.zalo.chat.ChatInfoRows.Chat chat, List<app.zaxor.extension.zalo.chat.ChatInfoRows.Row> rows) {
+                Context context = ZaloEnv.appContext(Patch.BIOMETRIC_APP_LOCK);
+                if (context == null) return;
+                boolean vi = ZaloEnv.isVietnamese(Patch.BIOMETRIC_APP_LOCK, context);
+                boolean locked = isChatLocked(context, chat.uid);
+                String pkg = context.getPackageName();
+                int icon = app.zaxor.extension.zalo.chat.MessageMenuRegistry.resolveDrawableId(
+                    context, "zds_ic_lock_line_24", "zds_ic_shield_line_24");
+                int tint = icon == 0 ? 0 : context.getResources().getIdentifier("TextColor2", "attr", pkg);
+                String sub = locked
+                    ? (vi ? "Đang khóa vân tay & tự ẩn nội dung thông báo" : "Biometric locked & notification preview auto-redacted")
+                    : (vi ? "Khóa riêng đoạn chat này (không phá Mini Chat)" : "Lock only this chat (keeps Mini Chat working)");
+                rows.add(new app.zaxor.extension.zalo.chat.ChatInfoRows.Row(
+                    CHAT_INFO_ROW_ID, icon, tint,
+                    vi ? "Khóa sinh trắc học hội thoại (X0R)" : "Biometric chat lock (X0R)",
+                    sub, locked));
+            }
+
+            @Override
+            public boolean onClick(int id, app.zaxor.extension.zalo.chat.ChatInfoRows.Chat chat) {
+                Activity activity = ZaloEnv.topActivity(null);
+                Context ctx = activity != null ? activity : ZaloEnv.appContext(Patch.BIOMETRIC_APP_LOCK);
+                if (ctx == null) return false;
+                boolean vi = ZaloEnv.isVietnamese(Patch.BIOMETRIC_APP_LOCK, ctx);
+                if (isChatLocked(ctx, chat.uid)) {
+                    guardSensitiveAction(ctx,
+                        vi ? "Xác thực để mở khóa hội thoại" : "Verify to unlock conversation",
+                        () -> {
+                            toggleChatLock(ctx, chat.uid);
+                            chat.refresh();
+                        });
+                    return false;
+                }
+                if (!isDeviceSecure(ctx)) {
+                    Toast.makeText(ctx,
+                        vi ? "Hãy cài khóa màn hình (PIN / Vân tay / Khuôn mặt) trong Cài đặt điện thoại trước"
+                            : "Set up a device screen lock (PIN / Biometrics) in Android Settings first",
+                        Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                if (!isEnabled(ctx)) {
+                    // Auto-enabling from Chat Info locks only chats (never unexpectedly locking the whole app).
+                    ZaxorPrefs.of(ctx).edit()
+                        .putBoolean(ZaxorPrefs.BIOMETRIC_LOCK_ENABLED, true)
+                        .putString(ZaxorPrefs.BIOMETRIC_LOCK_SCOPE, SCOPE_CHAT)
+                        .apply();
+                    markAuthenticatedNow();
+                } else if (SCOPE_APP.equals(currentScope(ctx))) {
+                    ZaxorPrefs.of(ctx).edit()
+                        .putString(ZaxorPrefs.BIOMETRIC_LOCK_SCOPE, SCOPE_BOTH)
+                        .apply();
+                }
+                toggleChatLock(ctx, chat.uid);
+                return true;
+            }
+        });
     }
 
     public static void registerMenuContributor() {

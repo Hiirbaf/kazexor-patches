@@ -123,7 +123,7 @@ val sendPhotoAsFilePatch = patch(
                     addInstructionsWithLabels(
                         0,
                         """
-                            invoke-static {}, $CHAT_OPTIONS->isOriginalPhotoQualityEnabled()Z
+                            invoke-static {}, $CHAT_OPTIONS->isOriginalOrHdPhotoEnabled()Z
                             move-result v0
                             if-eqz v0, :zaxor_photo_gate_orig_$idx
                             const/4 v0, 0x1
@@ -163,14 +163,23 @@ val sendPhotoAsFilePatch = patch(
         }
         val enumRef = (defaultInstructions[enumIndex] as ReferenceInstruction).reference as FieldReference
         val valueRef = (defaultInstructions.drop(enumIndex + 1).first { it.opcode == Opcode.IGET } as ReferenceInstruction).reference as FieldReference
+        val hdEnumField = app.morphe.patcher.patch.classDefBy(enumRef.definingClass).fields
+            .single { it.name == "HD" && it.type == enumRef.type }
         val defaultFirst = defaultInstructions.first()
         defaultQuality.addInstructionsWithLabels(
             0,
             """
                 invoke-static {}, $CHAT_OPTIONS->isOriginalPhotoQualityEnabled()Z
                 move-result v0
-                if-eqz v0, :zaxor_photo_default_orig
+                if-eqz v0, :zaxor_photo_check_hd
                 sget-object v0, ${enumRef.definingClass}->${enumRef.name}:${enumRef.type}
+                iget v0, v0, ${valueRef.definingClass}->${valueRef.name}:${valueRef.type}
+                return v0
+                :zaxor_photo_check_hd
+                invoke-static {}, $CHAT_OPTIONS->isHdPhotoDefaultEnabled()Z
+                move-result v0
+                if-eqz v0, :zaxor_photo_default_orig
+                sget-object v0, ${enumRef.definingClass}->${hdEnumField.name}:${hdEnumField.type}
                 iget v0, v0, ${valueRef.definingClass}->${valueRef.name}:${valueRef.type}
                 return v0
             """.trimIndent(),
@@ -201,7 +210,7 @@ val sendPhotoAsFilePatch = patch(
         val shareView = ShareViewOriginalPhotoFingerprint.method
         val shareInsns = shareView.implementation!!.instructions.toList()
         val liveKeyRegs = HashMap<Int, String>()
-        val shareSites = mutableListOf<Pair<Int, Int>>()
+        val shareSites = mutableListOf<Triple<Int, Int, String>>()
         for (i in 0 until shareInsns.size - 1) {
             val insn = shareInsns[i]
             if (insn.opcode == Opcode.CONST_STRING || insn.opcode == Opcode.CONST_STRING_JUMBO) {
@@ -224,8 +233,9 @@ val sendPhotoAsFilePatch = patch(
                         else -> -1
                     }
                     val moveInsn = shareInsns[i + 1]
-                    if (keyReg in liveKeyRegs && moveInsn.opcode == Opcode.MOVE_RESULT) {
-                        shareSites += (i + 1) to (moveInsn as OneRegisterInstruction).registerA
+                    val keyName = liveKeyRegs[keyReg]
+                    if (keyName != null && moveInsn.opcode == Opcode.MOVE_RESULT) {
+                        shareSites += Triple(i + 1, (moveInsn as OneRegisterInstruction).registerA, keyName)
                     }
                 }
                 continue
@@ -235,11 +245,12 @@ val sendPhotoAsFilePatch = patch(
             }
         }
         check(shareSites.size in 2..4) { "Expected 2..4 ShareView incoming photo quality flags, found ${shareSites.size}" }
-        for ((moveIdx, reg) in shareSites.sortedByDescending { it.first }) {
+        for ((moveIdx, reg, keyName) in shareSites.sortedByDescending { it.first }) {
+            val helper = if (keyName == "bol_extra_photo_hd") "preferHdPhotoFlag" else "preferOriginalPhotoFlag"
             shareView.addInstructions(
                 moveIdx + 1,
                 """
-                    invoke-static/range {v$reg .. v$reg}, $CHAT_OPTIONS->preferOriginalPhotoFlag(Z)Z
+                    invoke-static/range {v$reg .. v$reg}, $CHAT_OPTIONS->$helper(Z)Z
                     move-result v$reg
                 """.trimIndent(),
             )
@@ -277,16 +288,19 @@ val sendPhotoAsFilePatch = patch(
         camSendMethod.addInstructionsWithLabels(
             0,
             """
-                invoke-static/range {p5 .. p5}, $CHAT_OPTIONS->shouldForceOriginalCameraPhoto(Ljava/lang/String;)Z
+                invoke-static/range {p5 .. p5}, $CHAT_OPTIONS->shouldForceHdCameraPhoto(Ljava/lang/String;)Z
                 move-result v0
                 if-eqz v0, :zaxor_cam_send_orig
                 const/16 p2, 0x1
+                invoke-static/range {p5 .. p5}, $CHAT_OPTIONS->shouldForceOriginalCameraPhoto(Ljava/lang/String;)Z
+                move-result v0
+                if-eqz v0, :zaxor_cam_send_orig
                 const/16 p3, 0x1
             """.trimIndent(),
             ExternalLabel("zaxor_cam_send_orig", camSendFirst),
         )
 
-        // Clipboard-pasted photo send (10-arg sendImg with src == 50): force isHd=true & isOriginal=true.
+        // Clipboard-pasted photo send (10-arg sendImg with src == 50): force isHd=true (and isOriginal=true in original mode).
         check(SendImageClipboardPasteFingerprint.matchAll(1..1).size == 1)
         val pasteSend = SendImageClipboardPasteFingerprint.method
         // Non-static 10-arg method occupies 11 parameter registers; require >= 1 free local (v0).
@@ -297,10 +311,13 @@ val sendPhotoAsFilePatch = patch(
         pasteSend.addInstructionsWithLabels(
             0,
             """
-                invoke-static/range {p8 .. p8}, $CHAT_OPTIONS->shouldForceOriginalClipboardPhoto(I)Z
+                invoke-static/range {p8 .. p8}, $CHAT_OPTIONS->shouldForceHdClipboardPhoto(I)Z
                 move-result v0
                 if-eqz v0, :zaxor_paste_send_orig
                 const/16 p3, 0x1
+                invoke-static/range {p8 .. p8}, $CHAT_OPTIONS->shouldForceOriginalClipboardPhoto(I)Z
+                move-result v0
+                if-eqz v0, :zaxor_paste_send_orig
                 const/16 p4, 0x1
             """.trimIndent(),
             ExternalLabel("zaxor_paste_send_orig", pasteSendFirst),

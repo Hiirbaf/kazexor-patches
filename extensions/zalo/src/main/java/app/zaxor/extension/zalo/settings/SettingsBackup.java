@@ -229,7 +229,15 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.CUSTOM_EMOJI_REACTION,
             ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP,
             ZaxorPrefs.FAST_NOTIFICATIONS_ENABLED,
-            ZaxorPrefs.FAST_NOTIFICATIONS_KEEP_ALIVE
+            ZaxorPrefs.FAST_NOTIFICATIONS_KEEP_ALIVE,
+            ZaxorPrefs.STRIP_PHOTO_EXIF,
+            ZaxorPrefs.INLINE_TRANSLATOR,
+            ZaxorPrefs.MESSAGE_BOOKMARKS,
+            ZaxorPrefs.CONTACT_NOTES,
+            ZaxorPrefs.SAVE_STICKER_GIF,
+            ZaxorPrefs.AUTO_REPLY_GROUPS,
+            ZaxorPrefs.OFFLINE_CHAT_EXPORTER,
+            ZaxorPrefs.MESSAGE_SHIELD_AUTO_RESUME
         };
         for (String key : boolKeys) map.put(key, "b");
 
@@ -260,7 +268,10 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.CHAT_WALLPAPER_COLOR,
             ZaxorPrefs.CHAT_WALLPAPER_DIM,
             ZaxorPrefs.CALL_RECORDING_RETENTION_DAYS,
-            ZaxorPrefs.CUSTOM_TTL_SECONDS
+            ZaxorPrefs.CUSTOM_TTL_SECONDS,
+            ZaxorPrefs.VOICE_PLAYBACK_SPEED_PCT,
+            ZaxorPrefs.AUTO_REPLY_COOLDOWN_MIN,
+            ZaxorPrefs.MESSAGE_SHIELD_BLUR_DP
         };
         for (String key : intKeys) map.put(key, "i");
 
@@ -270,7 +281,10 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.CALL_RECORDING_VIDEO_CODEC,
             ZaxorPrefs.CALL_RECORDING_AUDIO_CODEC,
             ZaxorPrefs.SETTINGS_LABEL,
-            ZaxorPrefs.DEFAULT_INBOX_FILTER
+            ZaxorPrefs.DEFAULT_INBOX_FILTER,
+            ZaxorPrefs.DEFAULT_PHOTO_QUALITY,
+            ZaxorPrefs.INLINE_TRANSLATOR_LANG,
+            ZaxorPrefs.AUTO_REPLY_MESSAGE
         };
         for (String key : stringKeys) map.put(key, "s");
 
@@ -408,6 +422,16 @@ public final class SettingsBackup extends Fragment {
                     }
                     return "ALL";
                 }
+                if (ZaxorPrefs.DEFAULT_PHOTO_QUALITY.equals(key)) {
+                    String lower = s.trim().toLowerCase(Locale.ROOT);
+                    if ("original".equals(lower) || "hd".equals(lower) || "default".equals(lower)) {
+                        return lower;
+                    }
+                    return "original";
+                }
+                if (ZaxorPrefs.INLINE_TRANSLATOR_LANG.equals(key)) {
+                    return app.zaxor.extension.zalo.chat.MessageTranslator.normalizeLang(s);
+                }
                 String safeStr = stripUnsafeChars(s);
                 return safeStr.length() <= 512 ? safeStr : safeStr.substring(0, 512);
             case "ss":
@@ -509,6 +533,15 @@ public final class SettingsBackup extends Fragment {
         if (ZaxorPrefs.CUSTOM_TTL_SECONDS.equals(key)) {
             return Math.max(0, Math.min(2_592_000, value));
         }
+        if (ZaxorPrefs.VOICE_PLAYBACK_SPEED_PCT.equals(key)) {
+            return (value == 100 || value == 125 || value == 150 || value == 200) ? value : 100;
+        }
+        if (ZaxorPrefs.AUTO_REPLY_COOLDOWN_MIN.equals(key)) {
+            return Math.max(1, Math.min(180, value));
+        }
+        if (ZaxorPrefs.MESSAGE_SHIELD_BLUR_DP.equals(key)) {
+            return (value == 8 || value == 14 || value == 22) ? value : 14;
+        }
         return value;
     }
 
@@ -539,6 +572,12 @@ public final class SettingsBackup extends Fragment {
                 editor.putStringSet(key, new HashSet<>((Set<String>) val));
                 applied++;
             }
+        }
+        // Reconcile legacy backup files that have send_original_photos without default_photo_quality.
+        if (result.entries.containsKey(ZaxorPrefs.SEND_ORIGINAL_PHOTOS)
+                && !result.entries.containsKey(ZaxorPrefs.DEFAULT_PHOTO_QUALITY)) {
+            boolean orig = Boolean.TRUE.equals(result.entries.get(ZaxorPrefs.SEND_ORIGINAL_PHOTOS));
+            editor.putString(ZaxorPrefs.DEFAULT_PHOTO_QUALITY, orig ? "original" : "default");
         }
         editor.apply();
         return applied;
@@ -743,6 +782,7 @@ public final class SettingsBackup extends Fragment {
                             app.zaxor.extension.zalo.messages.FastNotifications.syncKeepAliveService(
                                 activity,
                                 app.zaxor.extension.zalo.messages.FastNotifications.isKeepAliveEnabled(activity));
+                            app.zaxor.extension.zalo.messages.SmartAutoReply.resetState();
                             if (callback != null) callback.run();
                             RestartPrompt.ask(activity, dark, null);
                         });

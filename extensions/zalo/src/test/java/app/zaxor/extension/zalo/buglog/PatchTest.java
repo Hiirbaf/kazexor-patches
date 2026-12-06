@@ -133,6 +133,16 @@ public class PatchTest {
         assertEquals(Patch.DISABLE_TELEMETRY_AD_ID, Patch.ownerOf(extrasClass, "zeroAdvertisingIdInfo"));
         assertEquals(Patch.FAST_NOTIFICATIONS, Patch.ownerOf("app.zaxor.extension.zalo.messages.FastNotifications", "onFcmMessageReceived"));
         assertEquals(Patch.FAST_NOTIFICATIONS, Patch.ownerOf("app.zaxor.extension.zalo.messages.FastPushKeepAliveService", "onStartCommand"));
+        assertEquals(Patch.STRIP_PHOTO_EXIF, Patch.ownerOf("app.zaxor.extension.zalo.media.ExifStripper", "sanitizePhotoPath"));
+        assertEquals(Patch.INLINE_MESSAGE_TRANSLATOR, Patch.ownerOf("app.zaxor.extension.zalo.chat.MessageTranslator", "parseGtxResponse"));
+        assertEquals(Patch.VOICE_NOTE_TOOLS, Patch.ownerOf("app.zaxor.extension.zalo.media.VoiceNoteTools", "onVoicePlayerStart"));
+        assertEquals(Patch.MESSAGE_BOOKMARKS, Patch.ownerOf("app.zaxor.extension.zalo.chat.MessageBookmarks", "toggle"));
+        assertEquals(Patch.CONTACT_NOTES, Patch.ownerOf("app.zaxor.extension.zalo.chat.ContactNotes", "setNote"));
+        assertEquals(Patch.SAVE_STICKER_GIF, Patch.ownerOf("app.zaxor.extension.zalo.media.StickerSaver", "saveAsync"));
+        assertEquals(Patch.SMART_AUTO_REPLY, Patch.ownerOf("app.zaxor.extension.zalo.messages.SmartAutoReply", "onNotificationPosted"));
+        assertEquals(Patch.OFFLINE_CHAT_EXPORTER, Patch.ownerOf("app.zaxor.extension.zalo.chat.ChatExporter", "renderHtml"));
+        assertEquals(Patch.CONFIRM_SEND_GUARD, Patch.ownerOf("app.zaxor.extension.zalo.chat.ConfirmSendGuard", "interceptSend"));
+        assertEquals(Patch.PER_CONTACT_SOUNDS, Patch.ownerOf("app.zaxor.extension.zalo.sound.PerContactSounds", "resolveActiveContactFile"));
     }
 
     @Test

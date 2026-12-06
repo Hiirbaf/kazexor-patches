@@ -92,7 +92,11 @@ public final class NotificationPrivacyShield {
         try {
             Context context = ZaloEnv.appContext(Patch.NOTIFICATION_PRIVACY_SHIELD);
             int mode = currentMode(context);
-            if (mode == MODE_OFF || context == null) return notification;
+            if (context == null) return notification;
+            if (mode != MODE_STEALTH_ALL && isLockedChatNotification(context, notification)) {
+                mode = MODE_STEALTH_ALL;
+            }
+            if (mode == MODE_OFF) return notification;
 
             Bundle extras = notification.extras;
             String extraType = extras == null ? "" : safe(extras.getString("EXTRA_KEY_TYPE"));
@@ -131,6 +135,28 @@ public final class NotificationPrivacyShield {
             ZaxorLog.swallowedOnce(Patch.NOTIFICATION_PRIVACY_SHIELD, TAG, "privacy shield apply failed", failure);
             return notification;
         }
+    }
+
+    private static boolean isLockedChatNotification(Context context, Notification notification) {
+        try {
+            if (notification == null) return false;
+            String cid = Build.VERSION.SDK_INT >= 26 ? notification.getShortcutId() : null;
+            if (cid != null && !cid.isEmpty()
+                    && app.zaxor.extension.zalo.passcode.BiometricLock.shouldRedactNotificationForChat(context, cid)) {
+                return true;
+            }
+            Bundle extras = notification.extras;
+            if (extras != null) {
+                for (String key : new String[] { "EXTRA_KEY_SUB_TYPE", "cid", "uid", "EXTRA_KEY_UID", "fromUid", "ownerId" }) {
+                    String val = extras.getString(key);
+                    if (val != null && !val.isEmpty()
+                            && app.zaxor.extension.zalo.passcode.BiometricLock.shouldRedactNotificationForChat(context, val)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
+        return false;
     }
 
     private static boolean isOsLockScreenPrivateAllowed(Context context) {

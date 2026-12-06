@@ -26,7 +26,7 @@ public final class SettingsReset {
         List<String> keys = new ArrayList<>();
         if (allPrefs == null || allPrefs.isEmpty()) return keys;
         for (String key : allPrefs.keySet()) {
-            if (SettingsBackup.isBackupableKey(key)) {
+            if (SettingsBackup.isBackupableKey(key) || ZaxorPrefs.AUTO_REPLY_ENABLED.equals(key)) {
                 keys.add(key);
             }
         }
@@ -64,6 +64,7 @@ public final class SettingsReset {
             ChatWallpaper.clearPhoto(context);
         }
         app.zaxor.extension.zalo.messages.FastNotifications.onSettingsReset(context);
+        app.zaxor.extension.zalo.messages.SmartAutoReply.resetState();
 
         // Restore Zalo's native online-status sharing flag if Zaxor had forced it OFF.
         if (wasHidingOnline && OnlineStatus.isOnlinePatchAvailable()) {

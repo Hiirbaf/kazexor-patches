@@ -362,6 +362,42 @@ public final class ZaxorPrefs {
     public static final String FAST_NOTIFICATIONS_ENABLED = "fast_notifications_enabled";
     /** Opt-in silent Keep-Alive foreground service (specialUse) under Fast notifications; default off. */
     public static final String FAST_NOTIFICATIONS_KEEP_ALIVE = "fast_notifications_keep_alive";
+    /** Preferred outgoing photo quality mode ("original", "hd", "default"); absent falls back to SEND_ORIGINAL_PHOTOS. */
+    public static final String DEFAULT_PHOTO_QUALITY = "default_photo_quality";
+    /** Strip sensitive GPS & camera EXIF metadata from outgoing photos; default on. */
+    public static final String STRIP_PHOTO_EXIF = "strip_photo_exif";
+    /** Enable Inline Message Translator in message long-press menu; default on. */
+    public static final String INLINE_TRANSLATOR = "inline_translator";
+    /** Preferred target language code for Inline Message Translator (vi, en, zh-CN, ja, ko, fr, de, th). */
+    public static final String INLINE_TRANSLATOR_LANG = "inline_translator_lang";
+    /** Chat voice note playback speed in percent (100, 125, 150, 200); default 100. */
+    public static final String VOICE_PLAYBACK_SPEED_PCT = "voice_playback_speed_pct";
+    /** Enable Local Message Bookmarks in message menu & Chat Info; default on. */
+    public static final String MESSAGE_BOOKMARKS = "message_bookmarks";
+    /** Enable Per-Contact Private Notes in Chat Info & conversation menu; default on. */
+    public static final String CONTACT_NOTES = "contact_notes";
+    /** Enable Save Sticker / GIF action in message menu; default on. */
+    public static final String SAVE_STICKER_GIF = "save_sticker_gif";
+    /** Opt-in Away / Driving smart auto-reply master toggle; default off. */
+    public static final String AUTO_REPLY_ENABLED = "auto_reply_enabled";
+    /** Allow Smart Auto-Reply in group chats (child of AUTO_REPLY_ENABLED); default off. */
+    public static final String AUTO_REPLY_GROUPS = "auto_reply_groups";
+    /** Per-conversation Smart Auto-Reply cooldown in minutes (1..180); default 30. */
+    public static final String AUTO_REPLY_COOLDOWN_MIN = "auto_reply_cooldown_min";
+    /** Customizable Smart Auto-Reply away message template. */
+    public static final String AUTO_REPLY_MESSAGE = "auto_reply_message";
+    /** Enable Offline Chat History Exporter in Chat Info & conversation menu; default on. */
+    public static final String OFFLINE_CHAT_EXPORTER = "offline_chat_exporter";
+    /** Per-account prefix storing conversation IDs guarded by Confirm Send Guard. */
+    public static final String SEND_GUARD_CHAT_IDS = "send_guard_chat_ids:";
+    /** Prefix storing custom audio filename per conversation ID (device-local). */
+    public static final String PER_CONTACT_SOUND_PREFIX = "per_contact_sound:";
+    /** Prefix storing contact display label per custom sound entry (device-local). */
+    public static final String PER_CONTACT_SOUND_LABEL_PREFIX = "per_contact_sound_label:";
+    /** Privacy blur shield radius in dp (8 = light, 14 = medium, 22 = strong); default 14. */
+    public static final String MESSAGE_SHIELD_BLUR_DP = "message_shield_blur_dp";
+    /** Automatically re-engage Message Shield blur whenever returning to Zalo from background; default off. */
+    public static final String MESSAGE_SHIELD_AUTO_RESUME = "message_shield_auto_resume";
     public static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

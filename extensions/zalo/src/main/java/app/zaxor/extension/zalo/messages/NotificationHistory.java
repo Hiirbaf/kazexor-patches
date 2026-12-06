@@ -162,6 +162,12 @@ public final class NotificationHistory {
 
             String type = extras == null ? "" : safeTrim(extras.getString("EXTRA_KEY_TYPE"));
             String subType = extras == null ? "" : safeTrim(extras.getString("EXTRA_KEY_SUB_TYPE"));
+            if (app.zaxor.extension.zalo.passcode.BiometricLock.shouldRedactNotificationForChat(context, subType)) {
+                boolean vi = ZaloEnv.isVietnamese(Patch.NOTIFICATION_HISTORY, context);
+                title = "Zalo";
+                text = vi ? "Tin nhắn mới (hội thoại đã khóa)" : "New message (locked chat)";
+                subText = "";
+            }
             String channelId = Build.VERSION.SDK_INT >= 26 ? safeTrim(notification.getChannelId()) : "";
             long now = System.currentTimeMillis();
             String category = classifyCategory(type, channelId);

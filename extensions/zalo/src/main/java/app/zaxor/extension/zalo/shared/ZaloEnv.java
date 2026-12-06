@@ -1,7 +1,11 @@
 package app.zaxor.extension.zalo.shared;
 
 import android.app.Activity;
+import android.app.Application;
 import android.content.Context;
+import android.os.Bundle;
+
+import java.lang.ref.WeakReference;
 
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
 import app.zaxor.extension.zalo.buglog.Patch;
@@ -9,6 +13,74 @@ import app.zaxor.extension.zalo.buglog.Patch;
 /** Reflection helpers for Zalo's runtime: app context, signed-in account, language, coroutines. */
 public final class ZaloEnv {
     private ZaloEnv() { }
+
+    private static volatile WeakReference<Activity> topActivityRef = new WeakReference<>(null);
+    private static volatile boolean lifecycleTrackerRegistered;
+
+    /** Ensures a lightweight Application.ActivityLifecycleCallbacks tracks the top resumed Activity. */
+    public static void ensureActivityTracking(Context context) {
+        if (lifecycleTrackerRegistered || context == null) return;
+        Application app = context instanceof Application
+            ? (Application) context
+            : (context.getApplicationContext() instanceof Application
+                ? (Application) context.getApplicationContext()
+                : null);
+        if (app == null) return;
+        synchronized (ZaloEnv.class) {
+            if (lifecycleTrackerRegistered) return;
+            lifecycleTrackerRegistered = true;
+            app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+                @Override public void onActivityCreated(Activity a, Bundle b) { topActivityRef = new WeakReference<>(a); }
+                @Override public void onActivityStarted(Activity a) { topActivityRef = new WeakReference<>(a); }
+                @Override public void onActivityResumed(Activity a) { topActivityRef = new WeakReference<>(a); }
+                @Override public void onActivityPaused(Activity a) { }
+                @Override public void onActivityStopped(Activity a) { }
+                @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
+                @Override public void onActivityDestroyed(Activity a) {
+                    if (topActivityRef.get() == a) topActivityRef = new WeakReference<>(null);
+                }
+            });
+        }
+    }
+
+    /** Returns the current foreground Activity if alive, or null. */
+    public static Activity topActivity(Context fallbackContext) {
+        Activity direct = activityOf(fallbackContext);
+        if (direct != null && !direct.isFinishing() && !direct.isDestroyed()) return direct;
+        Activity tracked = topActivityRef.get();
+        if (tracked != null && !tracked.isFinishing() && !tracked.isDestroyed()) return tracked;
+        Context ctx = fallbackContext != null ? fallbackContext : appContext(Patch.CORE);
+        ensureActivityTracking(ctx);
+        try {
+            Class<?> at = Class.forName("android.app.ActivityThread");
+            Object thread = at.getMethod("currentActivityThread").invoke(null);
+            if (thread != null) {
+                java.lang.reflect.Field f = at.getDeclaredField("mActivities");
+                f.setAccessible(true);
+                Object map = f.get(thread);
+                if (map instanceof java.util.Map) {
+                    for (Object record : ((java.util.Map<?, ?>) map).values()) {
+                        if (record == null) continue;
+                        java.lang.reflect.Field pausedF = record.getClass().getDeclaredField("paused");
+                        pausedF.setAccessible(true);
+                        if (!pausedF.getBoolean(record)) {
+                            java.lang.reflect.Field actF = record.getClass().getDeclaredField("activity");
+                            actF.setAccessible(true);
+                            Object act = actF.get(record);
+                            if (act instanceof Activity) {
+                                Activity a = (Activity) act;
+                                if (!a.isFinishing() && !a.isDestroyed()) {
+                                    topActivityRef = new WeakReference<>(a);
+                                    return a;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
 
     public static void collectNativeFlow(Object flow) throws ReflectiveOperationException {
         Object ioContext = Class.forName("kotlinx.coroutines.scheduling.DefaultIoScheduler")

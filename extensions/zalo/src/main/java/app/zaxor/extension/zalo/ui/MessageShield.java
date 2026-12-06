@@ -40,7 +40,10 @@ public final class MessageShield {
     private static final String FAB_TAG = "zaxor-message-shield-fab";
     private static final String VEIL_TAG = "zaxor-message-shield-veil";
     public static final String FAB_CONTENT_DESC = "Zaxor Message Shield";
-    private static final float BLUR_RADIUS_DP = 12f;
+    private static final float BLUR_RADIUS_DP = 14f;
+    public static final int BLUR_LIGHT_DP = 8;
+    public static final int BLUR_MEDIUM_DP = 14;
+    public static final int BLUR_STRONG_DP = 22;
 
     public static final int SCOPE_INBOX = 1;
     public static final int SCOPE_CHAT = 2;
@@ -48,6 +51,9 @@ public final class MessageShield {
     private static final Object LOCK = new Object();
     private static final WeakHashMap<View, ShieldHost> HOSTS = new WeakHashMap<>();
     private static volatile boolean shieldActive = true;
+    private static volatile boolean resumeTrackerRegistered;
+    private static int startedActivityCount;
+    private static boolean wentToBackground;
 
     private static volatile boolean renderEffectProbed;
     private static volatile Method createBlurEffectMethod;
@@ -67,6 +73,80 @@ public final class MessageShield {
 
     public static boolean isFabEnabled(Context context) {
         return isEnabled(context) && ZaxorPrefs.bool(context, ZaxorPrefs.MESSAGE_SHIELD_FAB, true);
+    }
+
+    public static int normalizeBlurDp(int dp) {
+        if (dp <= 10) return BLUR_LIGHT_DP;
+        if (dp >= 18) return BLUR_STRONG_DP;
+        return BLUR_MEDIUM_DP;
+    }
+
+    public static int blurRadiusDp(Context context) {
+        if (context == null) return BLUR_MEDIUM_DP;
+        return normalizeBlurDp(ZaxorPrefs.integer(context, ZaxorPrefs.MESSAGE_SHIELD_BLUR_DP, BLUR_MEDIUM_DP));
+    }
+
+    public static boolean isAutoBlurOnResumeEnabled(Context context) {
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.MESSAGE_SHIELD_AUTO_RESUME, false);
+    }
+
+    private static void ensureResumeTracker(Context context) {
+        if (resumeTrackerRegistered || context == null) return;
+        android.app.Application app = context instanceof android.app.Application
+            ? (android.app.Application) context
+            : (context.getApplicationContext() instanceof android.app.Application
+                ? (android.app.Application) context.getApplicationContext()
+                : null);
+        if (app == null) return;
+        synchronized (MessageShield.class) {
+            if (resumeTrackerRegistered) return;
+            resumeTrackerRegistered = true;
+            // When lazily attached from an already-running Activity/View, seed count=1 so opening a
+            // second Activity does not look like a cold background-to-foreground resume.
+            if (!(context instanceof android.app.Application) && startedActivityCount == 0) {
+                startedActivityCount = 1;
+            }
+            app.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
+                @Override public void onActivityCreated(android.app.Activity a, android.os.Bundle b) { }
+                @Override public void onActivityStarted(android.app.Activity a) {
+                    if (recordActivityStarted() && isEnabled(a) && isAutoBlurOnResumeEnabled(a)) {
+                        setActive(true);
+                    }
+                }
+                @Override public void onActivityResumed(android.app.Activity a) { }
+                @Override public void onActivityPaused(android.app.Activity a) { }
+                @Override public void onActivityStopped(android.app.Activity a) {
+                    recordActivityStopped(a.isChangingConfigurations());
+                }
+                @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
+                @Override public void onActivityDestroyed(android.app.Activity a) { }
+            });
+        }
+    }
+
+    /** Pure lifecycle state step: returns true iff the app just returned from genuine background. */
+    public static synchronized boolean recordActivityStarted() {
+        startedActivityCount++;
+        if (wentToBackground) {
+            wentToBackground = false;
+            return true;
+        }
+        return false;
+    }
+
+    /** Pure lifecycle state step: decrements count even across configuration changes (rotations). */
+    public static synchronized void recordActivityStopped(boolean changingConfigurations) {
+        startedActivityCount = Math.max(0, startedActivityCount - 1);
+        if (changingConfigurations) return;
+        if (startedActivityCount == 0) {
+            wentToBackground = true;
+        }
+    }
+
+    /** Resets resume lifecycle counters (for unit tests). */
+    public static synchronized void resetLifecycleForTest(int initialStartedCount) {
+        startedActivityCount = Math.max(0, initialStartedCount);
+        wentToBackground = false;
     }
 
     public static boolean isShieldActive() {
@@ -178,6 +258,7 @@ public final class MessageShield {
             if (root == null || target == null) return;
             Context context = root.getContext();
             if (context == null) return;
+            ensureResumeTracker(context);
             boolean master = isEnabled(context);
             boolean scopeEnabled = host.scope == SCOPE_INBOX
                 ? ZaxorPrefs.bool(context, ZaxorPrefs.MESSAGE_SHIELD_INBOX, true)
@@ -193,7 +274,7 @@ public final class MessageShield {
 
             View veil = host.veil();
             if (supportsRenderEffect()) {
-                applyRenderEffectBlur(target, blur ? ZaloUi.px(context, BLUR_RADIUS_DP) : 0f);
+                applyRenderEffectBlur(target, blur ? ZaloUi.px(context, blurRadiusDp(context)) : 0f);
                 if (veil != null) veil.setVisibility(View.GONE);
             } else if (veil != null) {
                 veil.setVisibility(blur ? View.VISIBLE : View.GONE);

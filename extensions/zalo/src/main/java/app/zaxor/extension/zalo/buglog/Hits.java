@@ -477,4 +477,44 @@ public final class Hits {
     public static void fastNotifications() {
         ZaxorLog.hit(Patch.FAST_NOTIFICATIONS);
     }
+
+    public static void stripPhotoExif() {
+        ZaxorLog.hit(Patch.STRIP_PHOTO_EXIF);
+    }
+
+    public static void inlineMessageTranslator() {
+        ZaxorLog.hit(Patch.INLINE_MESSAGE_TRANSLATOR);
+    }
+
+    public static void voiceNoteTools() {
+        ZaxorLog.hit(Patch.VOICE_NOTE_TOOLS);
+    }
+
+    public static void messageBookmarks() {
+        ZaxorLog.hit(Patch.MESSAGE_BOOKMARKS);
+    }
+
+    public static void contactNotes() {
+        ZaxorLog.hit(Patch.CONTACT_NOTES);
+    }
+
+    public static void saveStickerGif() {
+        ZaxorLog.hit(Patch.SAVE_STICKER_GIF);
+    }
+
+    public static void smartAutoReply() {
+        ZaxorLog.hit(Patch.SMART_AUTO_REPLY);
+    }
+
+    public static void offlineChatExporter() {
+        ZaxorLog.hit(Patch.OFFLINE_CHAT_EXPORTER);
+    }
+
+    public static void confirmSendGuard() {
+        ZaxorLog.hit(Patch.CONFIRM_SEND_GUARD);
+    }
+
+    public static void perContactSounds() {
+        ZaxorLog.hit(Patch.PER_CONTACT_SOUNDS);
+    }
 }
