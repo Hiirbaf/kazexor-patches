@@ -78,6 +78,26 @@ public final class MapsAppLock {
         }
     }
 
+    /**
+     * Fail-closed lock check for background services and early intent hooks (onCreate/onNewIntent)
+     * that execute before onResume(). Returns true if currently locked OR if App Lock is enabled on
+     * a secure device and the session has not yet been unlocked.
+     */
+    public static boolean isLockedOrUnauthenticated(Context ctx) {
+        if (ctx != null) {
+            try {
+                ZaxorMapsPrefs.refresh(ctx);
+            } catch (Throwable ignored) {}
+        }
+        synchronized (LOCK) {
+            if (locked) return true;
+            if (ctx != null && isFeatureEnabled(ctx) && !unlockedThisSession) {
+                return true;
+            }
+            return false;
+        }
+    }
+
     /** Pure-Java deterministic timeout evaluation for unit tests. */
     public static boolean shouldRequireUnlock(
             boolean alreadyUnlocked,

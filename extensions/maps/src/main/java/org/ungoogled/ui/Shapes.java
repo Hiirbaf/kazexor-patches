@@ -933,11 +933,13 @@ public final class Shapes {
             startPopupTicker();
             int night = mapsNightMode(base);
             float customFontScale = app.zaxor.extension.maps.MapsMapUiTweaks.effectiveFontScale();
-            if (!RECT && !BLACK && customFontScale <= 0f && (night == 0 || !AppLanguage.patched())) return base;
             Configuration current = base.getResources().getConfiguration();
+            int customDensityDpi = app.zaxor.extension.maps.MapsMapUiTweaks.effectiveDensityDpi(current.densityDpi);
+            if (!RECT && !BLACK && customFontScale <= 0f && customDensityDpi <= 0 && (night == 0 || !AppLanguage.patched())) return base;
             Configuration c = new Configuration();   // all undefined: the rest follows the screen
             c.setLocales(current.getLocales());
             if (customFontScale > 0f) c.fontScale = customFontScale;
+            if (customDensityDpi > 0) c.densityDpi = customDensityDpi;
             if (RECT) c.mnc = MNC_RECT;
             if (BLACK) {
                 c.mcc = MCC_BLACK;   // night itself comes from Maps' own dark_mode setting, see setBlackEnabled

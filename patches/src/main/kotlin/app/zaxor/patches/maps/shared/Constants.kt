@@ -10,6 +10,8 @@ object Constants {
     const val MAPS_PACKAGE_NAME = "com.google.android.apps.maps"
     const val MAPS_STABLE_VERSION = "26.47.00.1022347503"
     const val MAPS_STABLE_VERSION_CODE = 1068892333
+    const val MAPS_COMPAT_2644_VERSION = "26.44.06.1006895251"
+    const val MAPS_COMPAT_2644_VERSION_CODE = 1068856906
 
     const val CATEGORY_CORE = "Core & Accounts"
     const val CATEGORY_CUSTOMIZATION = "Customization & Appearance"
@@ -25,7 +27,7 @@ object Constants {
         "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83",
     )
 
-    /** Latest stable Google Maps build verified end-to-end against DEX, resources, and real device. */
+    /** Official Google LLC Maps builds verified end-to-end against DEX, resources, SDK, and real device. */
     val COMPATIBILITY_MAPS = Compatibility(
         name = "Google Maps",
         packageName = MAPS_PACKAGE_NAME,
@@ -38,6 +40,11 @@ object Constants {
             AppTarget(
                 version = MAPS_STABLE_VERSION,
                 versionCodes = SupportedAbi.entries.associateWith { MAPS_STABLE_VERSION_CODE },
+                minSdk = 29,
+            ),
+            AppTarget(
+                version = MAPS_COMPAT_2644_VERSION,
+                versionCodes = SupportedAbi.entries.associateWith { MAPS_COMPAT_2644_VERSION_CODE },
                 minSdk = 29,
             ),
         ),

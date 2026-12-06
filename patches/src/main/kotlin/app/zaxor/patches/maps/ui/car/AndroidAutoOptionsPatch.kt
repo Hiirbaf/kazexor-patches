@@ -6,12 +6,14 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import app.zaxor.patches.maps.ui.SHAPES
 import app.zaxor.patches.maps.ui.markPatched
 import app.zaxor.patches.maps.ui.ownExtensionClass
@@ -52,30 +54,73 @@ val androidAutoOptionsPatch = bytecodePatch(
         markPatched("carOptionsPatched")
 
         /**
-         * Replace the literal `false` of `settings.V(bace.<field>, false)` with a read of the Shapes
-         * switch, at every site. Returns how many sites changed.
+         * Resolve the static preference-key field whose `<clinit>` assigns [keyName] (e.g. `"car_satellite"`).
+         * Structural across Maps versions so obfuscated holder/key names never break compatibility.
          */
-        fun readSwitchAtDefaultSites(field: String, shapesField: String): Int {
+        fun resolvePrefKeyField(keyName: String): FieldReference {
+            var resolved: FieldReference? = null
+            classDefForEach { cls ->
+                if (resolved != null || ownExtensionClass(cls.type)) return@classDefForEach
+                if (cls.staticFields.count() < 50) return@classDefForEach
+                val ins = cls.methods.firstOrNull { it.name == "<clinit>" }?.implementation?.instructions?.toList()
+                    ?: return@classDefForEach
+                for (i in ins.indices) {
+                    if (ins[i].opcode == Opcode.CONST_STRING &&
+                        ((ins[i] as ReferenceInstruction).reference as? StringReference)?.string == keyName
+                    ) {
+                        val sput = (i + 1 until minOf(ins.size, i + 6)).firstOrNull { ins[it].opcode == Opcode.SPUT_OBJECT }
+                        if (sput != null) {
+                            resolved = (ins[sput] as ReferenceInstruction).reference as FieldReference
+                            break
+                        }
+                    }
+                }
+            }
+            return resolved ?: throw PatchException("Android Auto options: preference key '$keyName' not found")
+        }
+
+        /**
+         * Hooks `settings.get(keyField, false)` sites to fall back to [shapesField] at runtime.
+         * Supports both inline `const/4 vR, 0x0` default arguments and hoisted zero registers.
+         */
+        fun readSwitchAtDefaultSites(keyField: FieldReference, shapesField: String): Int {
             var changed = 0
+            val expectedParams = listOf(keyField.type, "Z")
             classDefForEach { classDef ->
-                if (ownExtensionClass(classDef.type)) return@classDefForEach
+                if (ownExtensionClass(classDef.type) || classDef.type == keyField.definingClass) return@classDefForEach
                 for (method in classDef.methods) {
                     val code = method.implementation?.instructions?.toList() ?: continue
-                    val sites = mutableListOf<Int>()
-                    for (i in 1 until code.size - 1) {
-                        val read = code[i - 1] as? ReferenceInstruction ?: continue
+                    // Pair(index, isInlineConst), deduplicated by instruction index.
+                    val sites = mutableListOf<Pair<Int, Boolean>>()
+                    val seenIndices = HashSet<Int>()
+                    for (i in 0 until code.size - 2) {
+                        val read = code[i] as? ReferenceInstruction ?: continue
                         if (read.opcode != Opcode.SGET_OBJECT) continue
                         val flag = read.reference as? FieldReference ?: continue
-                        if (flag.definingClass != "Lbace;" || flag.name != field) continue
-                        val literal = code[i]
-                        if (literal.opcode != Opcode.CONST_4) continue
-                        if ((literal as NarrowLiteralInstruction).narrowLiteral != 0) continue
-                        val call = code[i + 1] as? ReferenceInstruction ?: continue
-                        if (call.opcode != Opcode.INVOKE_INTERFACE) continue
-                        val getter = call.reference as? MethodReference ?: continue
-                        if (getter.definingClass != "Lbabo;" || getter.name != "V") continue
-                        if (getter.parameterTypes.map(CharSequence::toString) != listOf("Lbabv;", "Z")) continue
-                        sites += i
+                        if (flag.definingClass != keyField.definingClass || flag.name != keyField.name) continue
+                        val next = code[i + 1]
+                        if (next.opcode == Opcode.CONST_4 && (next as NarrowLiteralInstruction).narrowLiteral == 0) {
+                            val call = code[i + 2] as? ReferenceInstruction ?: continue
+                            if (call.opcode != Opcode.INVOKE_INTERFACE) continue
+                            val getter = call.reference as? MethodReference ?: continue
+                            if (getter.returnType == "Z" && getter.parameterTypes.map(CharSequence::toString) == expectedParams &&
+                                seenIndices.add(i + 1)
+                            ) {
+                                sites += (i + 1) to true
+                            }
+                        } else {
+                            // Hoisted zero register (e.g. Laixu.run / Laixx.g in 26.44, Lajfa.run in 26.47).
+                            val invokeIdx = (i + 1 until minOf(code.size - 2, i + 4)).firstOrNull { j ->
+                                code[j].opcode == Opcode.INVOKE_INTERFACE &&
+                                    ((code[j] as ReferenceInstruction).reference as? MethodReference)?.let { getter ->
+                                        getter.returnType == "Z" && getter.parameterTypes.map(CharSequence::toString) == expectedParams
+                                    } == true &&
+                                    code[j + 1].opcode == Opcode.MOVE_RESULT
+                            }
+                            if (invokeIdx != null && invokeIdx + 2 < code.size && seenIndices.add(invokeIdx + 1)) {
+                                sites += (invokeIdx + 1) to false
+                            }
+                        }
                     }
                     if (sites.isEmpty()) continue
                     val mutable = mutableClassDefBy(classDef.type).methods.single {
@@ -83,9 +128,21 @@ val androidAutoOptionsPatch = bytecodePatch(
                             it.parameterTypes.map(CharSequence::toString) ==
                             method.parameterTypes.map(CharSequence::toString)
                     }
-                    for (index in sites.asReversed()) {
+                    for ((index, isInlineConst) in sites.asReversed()) {
                         val register = (code[index] as OneRegisterInstruction).registerA
-                        mutable.replaceInstruction(index, "sget-boolean v$register, $SHAPES->$shapesField:Z")
+                        if (isInlineConst) {
+                            mutable.replaceInstruction(index, "sget-boolean v$register, $SHAPES->$shapesField:Z")
+                        } else {
+                            val after = mutable.getInstruction(index + 1)
+                            mutable.addInstructionsWithLabels(
+                                index + 1,
+                                """
+                                    if-nez v$register, :zaxor_aa_keep
+                                    sget-boolean v$register, $SHAPES->$shapesField:Z
+                                """.trimIndent(),
+                                ExternalLabel("zaxor_aa_keep", after),
+                            )
+                        }
                         changed++
                     }
                 }
@@ -93,21 +150,28 @@ val androidAutoOptionsPatch = bytecodePatch(
             return changed
         }
 
-        val satellite = readSwitchAtDefaultSites("fW", "CAR_SATELLITE") // car_satellite
+        val carSatKey = resolvePrefKeyField("car_satellite")
+        val satStartupKey = resolvePrefKeyField("satellite_on_at_startup")
+        val satellite = readSwitchAtDefaultSites(carSatKey, "CAR_SATELLITE")
         if (satellite == 0) throw PatchException("car satellite setting has no read site any more")
-        val startup = readSwitchAtDefaultSites("N", "SATELLITE_STARTUP") // satellite_on_at_startup
+        val startup = readSwitchAtDefaultSites(satStartupKey, "SATELLITE_STARTUP")
         if (startup == 0) throw PatchException("satellite-on-startup setting has no read site any more")
         println("Android Auto options: runtime switches at $satellite car-satellite and $startup startup sites")
 
-        // The navatar controller's private guard, 26.47 Lvot; / 26.44 Lvok;. The guard takes the mode,
-        // so it always has a local register for the switch.
+        // The navatar controller's private guard, 26.47 Lvot; / 26.44 Lvok;. Probe read-only before proxying.
         val guard = listOf("Lvot;" to "Lckmg;", "Lvok;" to "Lckbl;").firstNotNullOfOrNull { (owner, mode) ->
-            runCatching {
-                mutableClassDefBy(owner).methods.single {
+            val cls = classDefByOrNull(owner) ?: return@firstNotNullOfOrNull null
+            val raw = cls.methods.singleOrNull {
+                !AccessFlags.STATIC.isSet(it.accessFlags) &&
                     it.name == "u" && it.parameterTypes.map(CharSequence::toString) == listOf(mode) &&
-                        it.returnType == "Z"
-                }
-            }.getOrNull()?.let { owner to it }
+                    it.returnType == "Z"
+            } ?: return@firstNotNullOfOrNull null
+            val mut = mutableClassDefBy(owner).methods.single {
+                !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.name == raw.name && it.parameterTypes.map(CharSequence::toString) == listOf(mode) &&
+                    it.returnType == "Z"
+            }
+            owner to mut
         } ?: throw PatchException("the Android Auto navatar guard has no known read site")
         val method = guard.second
         if (method.implementation!!.registerCount - method.parameterTypes.size - 1 < 1) {

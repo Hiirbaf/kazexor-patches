@@ -23,6 +23,8 @@ val screenComfortPatch = bytecodePatch(
     execute {
         val onResume = findMapsActivityMethod("onResume")
         onResume.addInstructionsAtLabel(0, "invoke-static/range { p0 .. p0 }, $SCREEN_COMFORT->apply(Landroid/app/Activity;)V")
+        val onPause = findMapsActivityMethod("onPause")
+        onPause.addInstructionsAtLabel(0, "invoke-static/range { p0 .. p0 }, $SCREEN_COMFORT->onPause(Landroid/app/Activity;)V")
         markZaxorPatched("screenComfortPatched")
     }
 }

@@ -1,11 +1,15 @@
 package app.zaxor.extension.maps;
 
 import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import java.lang.ref.WeakReference;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -14,12 +18,16 @@ import java.util.WeakHashMap;
  * Runtime Screen Comfort controller on MapsActivity:
  * 1) Per-window Outdoor Brightness Boost (75% / 90% / 100%, zero WRITE_SETTINGS permission)
  * 2) Non-touchable AMOLED Night Dimmer overlay inside DecorView (20%–75%, zero SYSTEM_ALERT_WINDOW)
+ *    with automatic live dusk/dawn schedule transitions while Maps stays in the foreground.
  */
 public final class MapsScreenComfort {
     private static final String TAG_DIMMER = "zaxor_night_dimmer_overlay";
 
     private static final Map<Window, Boolean> BRIGHTNESS_OWNED =
             Collections.synchronizedMap(new WeakHashMap<Window, Boolean>());
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static Runnable pendingScheduleTick;
+    private static WeakReference<Activity> scheduleHost = new WeakReference<>(null);
 
     private MapsScreenComfort() {}
 
@@ -44,6 +52,31 @@ public final class MapsScreenComfort {
         if (clamped <= 0) return 0;
         int alpha = Math.round((clamped / 100f) * 255f);
         return (alpha & 0xFF) << 24;
+    }
+
+    /** Clamps 24-hour clock hour to 0..23. */
+    public static int clampHour(int hour) {
+        if (hour < 0) return 0;
+        if (hour > 23) return 23;
+        return hour;
+    }
+
+    /** Returns true if [hour] falls inside [startHour, endHour) supporting midnight wrap-around. */
+    public static boolean isInNightSchedule(int hour, int startHour, int endHour) {
+        int h = clampHour(hour);
+        int s = clampHour(startHour);
+        int e = clampHour(endHour);
+        if (s == e) return true;
+        if (s < e) return h >= s && h < e;
+        return h >= s || h < e;
+    }
+
+    /** Computes active night dimmer opacity considering optional scheduled Auto Night Dimmer. */
+    public static int effectiveNightDimmerPct(int manualPct, boolean autoEnabled, int hour, int startHour, int endHour) {
+        int clamped = clampNightDimmerPct(manualPct);
+        if (!autoEnabled) return clamped;
+        if (!isInNightSchedule(hour, startHour, endHour)) return 0;
+        return clamped > 0 ? clamped : 35;
     }
 
     public static void apply(Activity activity) {
@@ -72,7 +105,14 @@ public final class MapsScreenComfort {
                 }
             }
 
-            int dimPct = paused ? 0 : clampNightDimmerPct(ZaxorMapsPrefs.NIGHT_DIMMER_PCT);
+            boolean autoDim = !paused && ZaxorMapsPrefs.autoNightDimmerPatched() && ZaxorMapsPrefs.AUTO_NIGHT_DIMMER;
+            int nowHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+            int dimPct = paused ? 0 : effectiveNightDimmerPct(
+                    ZaxorMapsPrefs.NIGHT_DIMMER_PCT, autoDim, nowHour,
+                    ZaxorMapsPrefs.AUTO_NIGHT_START_HR, ZaxorMapsPrefs.AUTO_NIGHT_END_HR);
+            if (autoDim && dimPct > 0) {
+                ZaxorMapsPrefs.recordHit("comfort.auto_night_dimmer");
+            }
             View rawDecor = window.getDecorView();
             if (!(rawDecor instanceof ViewGroup)) return;
             ViewGroup decor = (ViewGroup) rawDecor;
@@ -104,6 +144,65 @@ public final class MapsScreenComfort {
             } else if (existing != null) {
                 decor.removeView(existing);
             }
+            scheduleNextTransition(activity, autoDim,
+                    ZaxorMapsPrefs.AUTO_NIGHT_START_HR, ZaxorMapsPrefs.AUTO_NIGHT_END_HR);
         } catch (Throwable ignored) {}
+    }
+
+    public static void onPause(Activity activity) {
+        if (!MapsWindowSecurity.isMainMapsActivity(activity)) return;
+        Activity host = scheduleHost.get();
+        if (host == null || host == activity) {
+            cancelScheduleTick();
+        }
+    }
+
+    private static void cancelScheduleTick() {
+        if (pendingScheduleTick != null) {
+            MAIN.removeCallbacks(pendingScheduleTick);
+            pendingScheduleTick = null;
+        }
+        scheduleHost = new WeakReference<>(null);
+    }
+
+    /** Computes milliseconds until the next hour boundary matching [startHour] or [endHour]. */
+    static long millisUntilNextBoundary(Calendar now, int startHour, int endHour) {
+        int s = clampHour(startHour);
+        int e = clampHour(endHour);
+        if (s == e) return -1L;
+        long nowMs = now.getTimeInMillis();
+        long best = Long.MAX_VALUE;
+        int[] targets = { s, e };
+        for (int targetHour : targets) {
+            Calendar cand = (Calendar) now.clone();
+            cand.set(Calendar.HOUR_OF_DAY, targetHour);
+            cand.set(Calendar.MINUTE, 0);
+            cand.set(Calendar.SECOND, 2);
+            cand.set(Calendar.MILLISECOND, 0);
+            if (cand.getTimeInMillis() <= nowMs) {
+                cand.add(Calendar.DAY_OF_YEAR, 1);
+            }
+            long delta = cand.getTimeInMillis() - nowMs;
+            if (delta > 0L && delta < best) best = delta;
+        }
+        return best == Long.MAX_VALUE ? -1L : best;
+    }
+
+    private static void scheduleNextTransition(Activity activity, boolean autoDim, int startHour, int endHour) {
+        cancelScheduleTick();
+        if (!autoDim || activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        long delayMs = millisUntilNextBoundary(Calendar.getInstance(), startHour, endHour);
+        if (delayMs <= 0L) return;
+        final WeakReference<Activity> ref = new WeakReference<>(activity);
+        scheduleHost = ref;
+        pendingScheduleTick = new Runnable() {
+            @Override public void run() {
+                Activity a = ref.get();
+                if (a != null && !a.isFinishing() && !a.isDestroyed()) {
+                    apply(a);
+                }
+            }
+        };
+        MAIN.postDelayed(pendingScheduleTick, delayMs);
     }
 }

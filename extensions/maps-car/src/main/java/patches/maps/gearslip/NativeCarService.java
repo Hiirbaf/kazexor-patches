@@ -125,6 +125,27 @@ public final class NativeCarService extends Service {
         }
     }
 
+    private boolean isMapsAppLocked() {
+        try {
+            Class<?> lockCls = Class.forName("app.zaxor.extension.maps.MapsAppLock");
+            java.lang.reflect.Method check = lockCls.getMethod("isLockedOrUnauthenticated", android.content.Context.class);
+            Object res = check.invoke(null, this);
+            if (res instanceof Boolean) return ((Boolean) res).booleanValue();
+        } catch (ClassNotFoundException ignored) {
+            // Standalone maps-car unit tests do not bundle extensions/maps; fall back to prefs check.
+        } catch (Throwable ignored) {
+            return true; // Fail closed if App Lock class exists but reflection check unexpectedly fails.
+        }
+        try {
+            android.content.SharedPreferences zp = getSharedPreferences("zaxor_maps_prefs", MODE_PRIVATE);
+            if (zp != null && zp.getBoolean("app_lock_enabled", false)) {
+                android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+                if (km != null && km.isDeviceSecure()) return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
     private Session authenticate(Binding binding, int uid, Bundle handshake) throws Exception {
         if (handshake == null || !"androidx.car.app.HandshakeInfo".equals(handshake.getString("tag_class_name"))) {
             throw new IllegalArgumentException("Missing car host handshake");
@@ -133,6 +154,9 @@ public final class NativeCarService extends Service {
         int api = CarProtocol.member(handshake, "mHostCarAppApiLevel").getInt("tag_value");
         if (!HostPolicy.permits(host, uid, getPackageManager().getPackagesForUid(uid))) {
             throw new SecurityException("Unrecognized car host or caller package mismatch");
+        }
+        if (isMapsAppLocked()) {
+            throw new SecurityException("Google Maps is locked by App Lock");
         }
         if (api < 5 || api > 7) throw new IllegalArgumentException("Unsupported car API level " + api);
         Session replacement, previous;

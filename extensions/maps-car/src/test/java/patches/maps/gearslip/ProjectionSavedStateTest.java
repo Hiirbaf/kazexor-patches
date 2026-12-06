@@ -81,7 +81,7 @@ public class ProjectionSavedStateTest {
         set(renderer,"controller",controller);set(renderer,"created",true);
         Intent incoming=new Intent("androidx.car.app.action.NAVIGATE",Uri.parse("google.navigation:q=52.0,4.3"));incoming.putExtra("request","original");
         renderer.newIntent(incoming);
-        assertNotNull(activity.received);assertEquals(Intent.ACTION_VIEW,activity.received.getAction());assertEquals(incoming.getData(),activity.received.getData());assertEquals("original",activity.received.getStringExtra("request"));
+        assertNotNull(activity.received);assertEquals(Intent.ACTION_VIEW,activity.received.getAction());assertEquals(incoming.getData(),activity.received.getData());assertNull("Untrusted caller extras must be stripped",activity.received.getStringExtra("request"));
         assertSame(field(renderer,"intent"),activity.received);renderer.close();
     }
     public static class DisplayHolder {

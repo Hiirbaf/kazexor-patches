@@ -19,7 +19,8 @@ internal fun validateMapsNativeContent(classBy: (String) -> ClassDef) {
     }
     // 26.47: the windows are qfp/qdu, the row interfaces qfa/qdo, the row item qfb, the footer qdv,
     // and the three row binders implement Lbhuq; with a(Lbhui;)Object.
-    if (classBy("Lqeh;").interfaces.contains("Lbhuq;")) {
+    val is2647 = runCatching { classBy("Lqeh;").interfaces.contains("Lbhuq;") }.getOrDefault(false)
+    if (is2647) {
         for (owner in listOf("Lqeh;", "Lpyg;", "Lqeu;")) {
             check(classBy(owner).methods.count {
                 it.name == "a" && it.parameterTypes.map(CharSequence::toString) == listOf("Lbhui;") &&
@@ -30,26 +31,34 @@ internal fun validateMapsNativeContent(classBy: (String) -> ClassDef) {
         field("Lqfp;", "d", "Landroid/content/Context;")
         field("Lqdu;", "b", "Lbhsn;")
         field("Lqdu;", "p", "Landroid/content/Context;")
+        method("Lqfa;", "e", emptyList(), "Lcom/google/common/collect/ImmutableList;")
         method("Lqdo;", "c", emptyList(), "Lcom/google/common/collect/ImmutableList;")
-        method("Lqfb;", "h", emptyList(), "Ljava/lang/String;")
+        method("Lqdo;", "b", emptyList(), "Lbhui;")
+        for (name in listOf("g", "h", "i")) method("Lqfb;", name, emptyList(), "Ljava/lang/String;")
+        method("Lqfb;", "j", emptyList(), "V")
+        field("Lqdr;", "a", "Lqcx;")
+        for (name in listOf("d", "e")) method("Lqcx;", name, emptyList(), "Ljava/lang/CharSequence;")
+        field("Lqdv;", "a", "Ljava/lang/CharSequence;")
+        method("Lpqg;", "<init>", listOf("I"), "V")
+        method("Lpqg;", "accept", listOf("Ljava/lang/Object;"), "V")
         return
     }
-    // Owner resolution: the car window that produced the recents (qdf) and search (qbn) models.
-    field(if (classBy("Lqeh;").interfaces.contains("Lbhuq;")) "Lqfp;" else "Lqdf;", "b", if (classBy("Lqeh;").interfaces.contains("Lbhuq;")) "Lbhsn;" else "Lbhfu;")
-    field(if (classBy("Lqeh;").interfaces.contains("Lbhuq;")) "Lqfp;" else "Lqdf;", "c", "Landroid/content/Context;")
-    field(if (classBy("Lqeh;").interfaces.contains("Lbhuq;")) "Lqdu;" else "Lqbn;", "b", if (classBy("Lqeh;").interfaces.contains("Lbhuq;")) "Lbhsn;" else "Lbhfu;")
-    field("Lqdu;", "p", "Landroid/content/Context;")
+    // 26.44: recents (qdf) and search (qbn) models, binders qca/qbc/snk with Lbhhr;.
+    field("Lqdf;", "b", "Lbhfu;")
+    field("Lqdf;", "c", "Landroid/content/Context;")
+    field("Lqbn;", "b", "Lbhfu;")
+    field("Lqbn;", "p", "Landroid/content/Context;")
     method("Lqcq;", "d", emptyList(), "Lcom/google/common/collect/ImmutableList;")
     method("Lqbh;", "c", emptyList(), "Lcom/google/common/collect/ImmutableList;")
-    method("Lqbh;", "b", emptyList(), "Lbhui;")
+    method("Lqbh;", "b", emptyList(), "Lbhhr;")
     for (name in listOf("g", "h", "i")) method("Lqcr;", name, emptyList(), "Ljava/lang/String;")
     method("Lqcr;", "j", emptyList(), "V")
-    field("Lqdr;", "a", "Lqcx;")
-    for (name in listOf("d", "e")) method("Lqcx;", name, emptyList(), "Ljava/lang/CharSequence;")
-    field("Lqdv;", "a", "Ljava/lang/CharSequence;")
-    method("Lpqg;", "<init>", listOf("I"), "V")
-    method("Lpqg;", "accept", listOf("Ljava/lang/Object;"), "V")
-    for (owner in listOf("Lqca;", "Lpyg;", "Lokg;")) method(owner, "a", listOf("Lbhui;"), "Ljava/lang/Object;")
+    field("Lqbj;", "a", "Lqaq;")
+    for (name in listOf("d", "e")) method("Lqaq;", name, emptyList(), "Ljava/lang/CharSequence;")
+    field("Lqbo;", "a", "Ljava/lang/CharSequence;")
+    method("Lpoe;", "<init>", listOf("I"), "V")
+    method("Lpoe;", "accept", listOf("Ljava/lang/Object;"), "V")
+    for (owner in listOf("Lqca;", "Lqbc;", "Lsnk;")) method(owner, "a", listOf("Lbhhr;"), "Ljava/lang/Object;")
 }
 
 internal fun bindMapsNativeContent(
@@ -57,9 +66,10 @@ internal fun bindMapsNativeContent(
     mutableMethod: (String, String, List<String>, String) -> MutableMethod,
 ) {
     validateMapsNativeContent(classBy)
-    val binders = if (classBy("Lqeh;").interfaces.contains("Lbhuq;")) listOf("Lqeh;", "Lpyg;", "Lqeu;")
-        else listOf("Lqca;", "Lpyg;", "Lokg;")
-    val rowType = if (classBy("Lqeh;").interfaces.contains("Lbhuq;")) "Lbhui;" else "Lbhhr;"
+    val is2647 = runCatching { classBy("Lqeh;").interfaces.contains("Lbhuq;") }.getOrDefault(false)
+    val binders = if (is2647) listOf("Lqeh;", "Lpyg;", "Lqeu;")
+        else listOf("Lqca;", "Lqbc;", "Lsnk;")
+    val rowType = if (is2647) "Lbhui;" else "Lbhhr;"
     for (owner in binders) {
         mutableMethod(owner, "a", listOf(rowType), "Ljava/lang/Object;")
             .addInstructions(0, "invoke-static/range {p1 .. p1}, $CONTENT->capture(Ljava/lang/Object;)V")

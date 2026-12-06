@@ -222,6 +222,7 @@ public final class MapsLiveHud {
                 lastLocation = loc;
                 lastLocationSynthetic = false;
                 MapsGpxRecorder.onLocationFix(loc);
+                MapsTripComputer.onLocationFix(loc);
                 refreshUi(loc);
             }
             @Override public void onStatusChanged(String p, int s, Bundle e) {}
@@ -266,10 +267,14 @@ public final class MapsLiveHud {
         TextView metaTv = pill.findViewWithTag("meta");
         if (speedTv == null || metaTv == null) return;
         String vBadge = MapsVirtualLocation.badgeText();
+        String pBadge = MapsParkingSpot.hudBadge(pill.getContext());
+        String tripSeg = MapsTripComputer.hudSegment(ZaxorMapsPrefs.HUD_IMPERIAL);
         if (loc == null) {
             speedTv.setText(ZaxorMapsPrefs.HUD_IMPERIAL ? "-- mph" : "-- km/h");
             StringBuilder fallback = new StringBuilder();
             if (!vBadge.isEmpty()) fallback.append('[').append(vBadge).append("] ");
+            if (!pBadge.isEmpty()) fallback.append('[').append(pBadge).append("] ");
+            if (!tripSeg.isEmpty()) fallback.append(tripSeg).append(" \u00B7 ");
             if (MapsGpxRecorder.isRecording()) fallback.append("REC(").append(MapsGpxRecorder.pointCount()).append(") ");
             fallback.append(MapsI18n.t(pill.getContext(), "Đang dò GPS…", "Acquiring GPS…"));
             metaTv.setText(fallback.toString());
@@ -288,6 +293,8 @@ public final class MapsLiveHud {
         String acc = loc.hasAccuracy() ? ("\u00B1" + Math.round(loc.getAccuracy()) + "m") : "";
         StringBuilder meta = new StringBuilder();
         if (!vBadge.isEmpty()) meta.append('[').append(vBadge).append("] ");
+        if (!pBadge.isEmpty()) meta.append('[').append(pBadge).append("] ");
+        if (!tripSeg.isEmpty()) meta.append(tripSeg).append(" \u00B7 ");
         if (MapsGpxRecorder.isRecording()) meta.append("REC(").append(MapsGpxRecorder.pointCount()).append(") ");
         meta.append(heading).append(" \u00B7 ").append(alt);
         if (!acc.isEmpty()) meta.append(" \u00B7 ").append(acc);
@@ -322,51 +329,86 @@ public final class MapsLiveHud {
         final String geo = MapsCoordToolkit.buildGeoUri(lat, lng);
         final boolean gpxPatched = ZaxorMapsPrefs.gpxRecorderPatched();
         final boolean rec = MapsGpxRecorder.isRecording();
+        final boolean parkPatched = ZaxorMapsPrefs.parkingSpotPatched() && !ZaxorMapsPrefs.isMasterPaused();
+        final boolean hasParked = parkPatched && MapsParkingSpot.hasSpot(activity);
+        final boolean tripPatched = ZaxorMapsPrefs.tripComputerPatched() && !ZaxorMapsPrefs.isMasterPaused();
+        final boolean tripRunning = MapsTripComputer.isActive();
 
         java.util.List<String> items = new java.util.ArrayList<>();
+        java.util.List<Runnable> actions = new java.util.ArrayList<>();
         items.add(MapsI18n.t(activity, "Sao chép tọa độ (" + coords + ")", "Copy coordinates (" + coords + ")"));
+        actions.add(() -> copy(activity, coords));
         items.add(MapsI18n.t(activity, "Sao chép DMS (" + dms + ")", "Copy DMS (" + dms + ")"));
+        actions.add(() -> copy(activity, dms));
         items.add(MapsI18n.t(activity, "Sao chép Plus Code (" + plusCode + ")", "Copy Plus Code (" + plusCode + ")"));
+        actions.add(() -> copy(activity, plusCode));
         items.add(MapsI18n.t(activity, "Sao chép link Google Maps sạch", "Copy clean Google Maps link"));
+        actions.add(() -> copy(activity, gmaps));
         items.add(MapsI18n.t(activity, "Sao chép link OpenStreetMap", "Copy OpenStreetMap link"));
+        actions.add(() -> copy(activity, osm));
         items.add(MapsI18n.t(activity, "Mở bằng ứng dụng bản đồ khác (OsmAnd/Organic/Waze)", "Open in external map app (OsmAnd/Organic/Waze)"));
+        actions.add(() -> MapsCoordToolkit.openExternalNavChooser(activity, lat, lng));
         items.add(MapsI18n.t(activity, "Chia sẻ tọa độ / geo: URI", "Share coordinates / geo: URI"));
+        actions.add(() -> {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, coords + "\n" + plusCode + "\n" + gmaps + "\n" + geo);
+            activity.startActivity(Intent.createChooser(send, "Share location"));
+        });
         items.add(MapsI18n.t(activity, "Đổi đơn vị (km/h ↔ mph)", "Switch speed unit (km/h ↔ mph)"));
+        actions.add(() -> {
+            ZaxorMapsPrefs.setBool(activity, ZaxorMapsPrefs.KEY_HUD_IMPERIAL, !ZaxorMapsPrefs.HUD_IMPERIAL);
+            refreshUi(activeLoc);
+        });
+        if (parkPatched) {
+            items.add(MapsI18n.t(activity, "Lưu vị trí đỗ xe tại đây (60 phút)", "Save parked car here (60m timer)"));
+            actions.add(() -> {
+                MapsParkingSpot.saveSpot(activity, lat, lng, "", 60);
+                Toast.makeText(activity, MapsI18n.t(activity, "Đã lưu vị trí đỗ xe!", "Parking spot saved!"), Toast.LENGTH_SHORT).show();
+                refreshUi(activeLoc);
+            });
+            if (hasParked) {
+                items.add(MapsI18n.t(activity, "Dẫn đường quay lại xe đã đỗ", "Walk back to parked car"));
+                actions.add(() -> MapsParkingSpot.navigateBack(activity));
+                items.add(MapsI18n.t(activity, "Xóa vị trí đỗ xe đã lưu", "Clear saved parking spot"));
+                actions.add(() -> {
+                    MapsParkingSpot.clearSpot(activity);
+                    refreshUi(activeLoc);
+                });
+            }
+        }
+        if (tripPatched) {
+            items.add(tripRunning
+                    ? MapsI18n.t(activity, "Dừng đồng hồ chuyến đi (" + MapsTripComputer.summaryLine(activity, ZaxorMapsPrefs.HUD_IMPERIAL) + ")",
+                            "Stop trip computer (" + MapsTripComputer.summaryLine(activity, ZaxorMapsPrefs.HUD_IMPERIAL) + ")")
+                    : MapsI18n.t(activity, "Bắt đầu đo quãng đường & chi phí xăng/điện", "Start trip computer & fuel/EV cost"));
+            actions.add(() -> {
+                if (tripRunning) MapsTripComputer.stop();
+                else MapsTripComputer.start();
+                refreshUi(activeLoc);
+            });
+        }
         if (gpxPatched) {
             items.add(rec
                     ? MapsI18n.t(activity, "Dừng ghi hành trình GPX (" + MapsGpxRecorder.summaryLine(ZaxorMapsPrefs.HUD_IMPERIAL) + ")",
                             "Stop GPX recording (" + MapsGpxRecorder.summaryLine(ZaxorMapsPrefs.HUD_IMPERIAL) + ")")
                     : MapsI18n.t(activity, "Bắt đầu ghi hành trình GPX mới", "Start new GPX trip recording"));
+            actions.add(() -> {
+                if (rec) MapsGpxRecorder.stopTrip();
+                else MapsGpxRecorder.startNewTrip();
+                refreshUi(activeLoc);
+            });
             if (MapsGpxRecorder.pointCount() > 0) {
                 items.add(MapsI18n.t(activity, "Chia sẻ file GPX (" + MapsGpxRecorder.pointCount() + " điểm)",
                         "Share GPX track (" + MapsGpxRecorder.pointCount() + " pts)"));
+                actions.add(() -> MapsGpxRecorder.shareGpxText(activity));
             }
         }
 
         new AlertDialog.Builder(activity)
                 .setTitle(MapsI18n.t(activity, "Zaxor GPS HUD & Tọa độ", "Zaxor GPS HUD & Toolkit"))
                 .setItems(items.toArray(new String[0]), (d, which) -> {
-                    if (which == 0) copy(activity, coords);
-                    else if (which == 1) copy(activity, dms);
-                    else if (which == 2) copy(activity, plusCode);
-                    else if (which == 3) copy(activity, gmaps);
-                    else if (which == 4) copy(activity, osm);
-                    else if (which == 5) MapsCoordToolkit.openExternalNavChooser(activity, lat, lng);
-                    else if (which == 6) {
-                        Intent send = new Intent(Intent.ACTION_SEND);
-                        send.setType("text/plain");
-                        send.putExtra(Intent.EXTRA_TEXT, coords + "\n" + plusCode + "\n" + gmaps + "\n" + geo);
-                        activity.startActivity(Intent.createChooser(send, "Share location"));
-                    } else if (which == 7) {
-                        ZaxorMapsPrefs.setBool(activity, ZaxorMapsPrefs.KEY_HUD_IMPERIAL, !ZaxorMapsPrefs.HUD_IMPERIAL);
-                        refreshUi(activeLoc);
-                    } else if (gpxPatched && which == 8) {
-                        if (rec) MapsGpxRecorder.stopTrip();
-                        else MapsGpxRecorder.startNewTrip();
-                        refreshUi(activeLoc);
-                    } else if (gpxPatched && which == 9) {
-                        MapsGpxRecorder.shareGpxText(activity);
-                    }
+                    if (which >= 0 && which < actions.size()) actions.get(which).run();
                 })
                 .setNegativeButton(MapsI18n.t(activity, "Đóng", "Close"), null)
                 .show();

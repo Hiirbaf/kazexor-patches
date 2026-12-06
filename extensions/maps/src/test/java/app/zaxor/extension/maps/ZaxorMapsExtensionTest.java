@@ -53,9 +53,27 @@ public class ZaxorMapsExtensionTest {
         ZaxorMapsPrefs.IMMERSIVE_MODE = false;
         ZaxorMapsPrefs.FONT_SCALE_PCT = 0;
         ZaxorMapsPrefs.DOUBLE_BACK_EXIT = false;
+        ZaxorMapsPrefs.HIDE_WATERMARK = false;
+        ZaxorMapsPrefs.DISABLE_VIDEO_AUTOPLAY = true;
+        ZaxorMapsPrefs.DISABLE_SURVEYS = true;
+        ZaxorMapsPrefs.ALLOW_OFFLINE_MOBILE = false;
+        ZaxorMapsPrefs.UNLOCK_SPEED_CAM_ALERTS = true;
+        ZaxorMapsPrefs.HIDE_ASK_MAPS = true;
+        ZaxorMapsPrefs.DENSITY_SCALE_PCT = 0;
+        ZaxorMapsPrefs.EXTERNAL_LINKS = true;
+        ZaxorMapsPrefs.AUTO_NIGHT_DIMMER = false;
+        ZaxorMapsPrefs.AUTO_NIGHT_START_HR = 19;
+        ZaxorMapsPrefs.AUTO_NIGHT_END_HR = 6;
+        ZaxorMapsPrefs.TRIP_EV_MODE = false;
+        ZaxorMapsPrefs.TRIP_CONSUMPTION_X10 = 75;
+        ZaxorMapsPrefs.TRIP_UNIT_PRICE = 22000;
+        ZaxorMapsPrefs.TRIP_CURRENCY = "VND";
+        ZaxorMapsPrefs.VIETMAP_PROVIDER = "";
         MapsDoubleBackExit.resetForTest();
         MapsAppLock.resetForTest();
         MapsGpxRecorder.clearTrip();
+        MapsTripComputer.stop();
+        MapsTripComputer.reset();
     }
 
     @After
@@ -443,5 +461,159 @@ public class ZaxorMapsExtensionTest {
         MapsGpxRecorder.startForTest();
         assertTrue(MapsGpxRecorder.recordPoint(21.0285, 105.8541, 10.0, true, Float.NaN, 1700000000000L));
         assertEquals(0f, MapsGpxRecorder.maxSpeedMs(), 1e-6f);
+    }
+
+    @Test
+    public void wave4ExternalLinksParkingTripComputerAutoNightDimmerAndVietnamAlerts() {
+        // 1. External map link offline URI translation & strict host/security validation
+        assertEquals("geo:21.028511,105.854165?q=21.028511,105.854165(Hoan%20Kiem)",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com/?ll=21.028511,105.854165&q=Hoan%20Kiem"));
+        assertEquals("geo:21.028511,105.854165?q=21.028511,105.854165",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://www.openstreetmap.org/?mlat=21.028511&mlon=105.854165#map=16/21.0285/105.8542"));
+        assertEquals("geo:35.676192,139.650311?q=35.676192,139.650311",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://openstreetmap.org/#map=15/35.676192/139.650311"));
+        assertEquals("geo:10.776889,106.700897?q=10.776889,106.700897",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://waze.com/ul?ll=10.776889,106.700897&navigate=yes"));
+        assertEquals("geo:51.507351,-0.127758?q=51.507351,-0.127758",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://www.bing.com/maps?cp=51.507351~-0.127758&lvl=14"));
+        assertEquals("geo:0,0?q=7PH72VH3%2BCM",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://plus.codes/7PH72VH3+CM"));
+
+        // Security rejections: untrusted host, userinfo/port spoof, bad scheme, out-of-range coords, control/BiDi chars
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://evil.com/?ll=21.0,105.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com@evil.com/?ll=21.0,105.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com:80%40evil.com/?q=Phishing"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com:evil.com/?ll=21.0,105.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com:8443/?ll=21.0,105.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com\\@evil.com/?ll=21.0,105.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("javascript:alert(1)"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com/?ll=95.0,105.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com/?ll=123.45,10.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com/?ll=-123.45,10.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://openstreetmap.org/#map=17/10.0/1234.5"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://www.bing.com/mapstore?cp=51.5,-0.1"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://waze.com/ultra?ll=10.7,106.7"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com/?ll=21.0,105.0\r\nEvil"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("\nhttps://maps.apple.com/?ll=21.0,105.0"));
+        assertNull(MapsExternalLinks.parseExternalUrlToGeoUri("https://plus.codes/not-a-plus-code"));
+
+        // Wave 4 audit regression tests: 15-decimal IEEE-754 coords, street addresses, Bing multi-leg rtp, legacy OSM, 8-char Plus Code, BiDi stripping
+        assertEquals("geo:21.028511,105.854165?q=21.028511,105.854165",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com/?ll=21.02851123456789,105.85416512345678"));
+        assertEquals("geo:0,0?q=12%2C%2034%20Nguyen%20Trai",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com/?q=12,%2034%20Nguyen%20Trai"));
+        assertEquals("geo:10.776889,106.700897?q=10.776889,106.700897",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://www.bing.com/maps?rtp=pos.21.0285_105.8541~pos.10.776889_106.700897"));
+        assertEquals("geo:48.856600,2.352200?q=48.856600,2.352200",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://www.openstreetmap.org/?lat=48.8566&lon=2.3522"));
+        assertEquals("geo:0,0?q=849VCWC8%2B",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://plus.codes/849VCWC8+"));
+        assertEquals("geo:21.028511,105.854165?q=21.028511,105.854165(Safe)",
+                MapsExternalLinks.parseExternalUrlToGeoUri("https://maps.apple.com/?ll=21.028511,105.854165&q=Sa(fe)"));
+
+        // 2. Parking Spot Saver helpers (parens + BiDi stripping, overflow-safe countdown)
+        assertTrue(MapsParkingSpot.isValidLatLng(21.0285, 105.8542));
+        assertFalse(MapsParkingSpot.isValidLatLng(Double.NaN, 105.0));
+        assertFalse(MapsParkingSpot.isValidLatLng(91.0, 105.0));
+        assertEquals(0, MapsParkingSpot.clampTimerMinutes(-10));
+        assertEquals(1440, MapsParkingSpot.clampTimerMinutes(9999));
+        assertEquals("B2 Bay 14 North", MapsParkingSpot.sanitizeNote("  B2\u0000 Bay 14 (\u202ENorth)\n "));
+        assertEquals("EXPIRED", MapsParkingSpot.formatCountdown(0L));
+        assertEquals("EXPIRED", MapsParkingSpot.formatCountdown(-5000L));
+        assertEquals("1m", MapsParkingSpot.formatCountdown(30_000L));
+        assertEquals("45m", MapsParkingSpot.formatCountdown(45 * 60_000L));
+        assertEquals("1h30m", MapsParkingSpot.formatCountdown(90 * 60_000L));
+        assertEquals("2h", MapsParkingSpot.formatCountdown(120 * 60_000L));
+        assertFalse(MapsParkingSpot.formatCountdown(Long.MAX_VALUE).startsWith("-"));
+
+        // 3. Trip Computer distance, glitch rejection, NaN/Infinity safety, long-pause re-anchor & fuel/EV cost math
+        MapsTripComputer.reset();
+        MapsTripComputer.start();
+        MapsTripComputer.recordSample(Double.NaN, 105.854100, 500L, Float.NaN);
+        MapsTripComputer.recordSample(21.028500, 105.854100, 1000L, 10.0f);
+        // <3m noise ignored
+        MapsTripComputer.recordSample(21.028501, 105.854101, 2000L, 0.0f);
+        // ~111m north in 10s (~40 km/h) accepted
+        MapsTripComputer.recordSample(21.029500, 105.854100, 11_000L, 11.1f);
+        // Impossible 500km teleport in 1s rejected (must NOT pollute maxSpeedKmh)
+        MapsTripComputer.recordSample(25.000000, 105.854100, 12_000L, 80.0f);
+        assertTrue(MapsTripComputer.maxSpeedKmh() < 50f);
+        // Long pause >30s re-anchors cleanly without crediting phantom distance or inflating avgSpeed
+        MapsTripComputer.recordSample(21.031500, 105.854100, 100_000L, 5.0f);
+        assertTrue(MapsTripComputer.distanceKm() > 0.10 && MapsTripComputer.distanceKm() < 0.12);
+        assertEquals(10_000L, MapsTripComputer.movingTimeMs());
+        assertTrue(MapsTripComputer.avgSpeedKmh() > 35f && MapsTripComputer.avgSpeedKmh() < 45f);
+        assertEquals(0.0, MapsTripComputer.estimateEnergyUnits(Double.NaN, 75), 1e-6);
+        assertEquals(0.0, MapsTripComputer.estimateEnergyUnits(Double.POSITIVE_INFINITY, 75), 1e-6);
+        assertEquals("$0.00", MapsTripComputer.formatCost(Double.NaN, "USD"));
+        assertEquals("0\u20AB", MapsTripComputer.formatCost(-50.0, "VND"));
+        assertEquals(7.5, MapsTripComputer.estimateEnergyUnits(100.0, 75), 1e-6);
+        assertEquals(165_000.0, MapsTripComputer.estimateCost(100.0, 75, 22000), 1e-3);
+        assertEquals("165.0k\u20AB", MapsTripComputer.formatCost(165_000.0, "VND"));
+        assertEquals("$12.50", MapsTripComputer.formatCost(12.5, "USD"));
+        assertEquals("\u20AC8.20", MapsTripComputer.formatCost(8.2, "EUR"));
+        MapsTripComputer.stop();
+        MapsTripComputer.reset();
+
+        // 4. Scheduled Auto Night Dimmer midnight wrap-around, daytime disable, s < e & s == e
+        assertTrue(MapsScreenComfort.isInNightSchedule(22, 19, 6));
+        assertTrue(MapsScreenComfort.isInNightSchedule(3, 19, 6));
+        assertFalse(MapsScreenComfort.isInNightSchedule(12, 19, 6));
+        assertFalse(MapsScreenComfort.isInNightSchedule(6, 19, 6));
+        assertTrue(MapsScreenComfort.isInNightSchedule(14, 13, 16));
+        assertFalse(MapsScreenComfort.isInNightSchedule(17, 13, 16));
+        assertTrue(MapsScreenComfort.isInNightSchedule(12, 20, 20));
+        assertEquals(35, MapsScreenComfort.effectiveNightDimmerPct(0, true, 22, 19, 6));
+        assertEquals(50, MapsScreenComfort.effectiveNightDimmerPct(50, true, 22, 19, 6));
+        assertEquals(0, MapsScreenComfort.effectiveNightDimmerPct(50, true, 12, 19, 6));
+        assertEquals(50, MapsScreenComfort.effectiveNightDimmerPct(50, false, 12, 19, 6));
+
+        // 5. Display Density DPI clamping & pure-Java scaling math
+        assertEquals(0, MapsMapUiTweaks.clampDensityScalePct(0));
+        assertEquals(80, MapsMapUiTweaks.clampDensityScalePct(50));
+        assertEquals(125, MapsMapUiTweaks.clampDensityScalePct(200));
+        assertEquals(0, MapsMapUiTweaks.scaleDensityDpi(440, 100));
+        assertEquals(352, MapsMapUiTweaks.scaleDensityDpi(440, 80));
+        assertEquals(550, MapsMapUiTweaks.scaleDensityDpi(440, 125));
+        assertEquals(120, MapsMapUiTweaks.scaleDensityDpi(100, 80));
+        assertEquals(800, MapsMapUiTweaks.scaleDensityDpi(700, 125));
+
+        // 6. Strict currency rejection + security-boundary denylist in ZaxorMapsPrefs
+        assertTrue(ZaxorMapsPrefs.isSensitiveKey("app_lock_enabled"));
+        assertTrue(ZaxorMapsPrefs.isSensitiveKey("master_pause"));
+        assertTrue(ZaxorMapsPrefs.isSensitiveKey("privacy_shield_mode"));
+        assertTrue(ZaxorMapsPrefs.isSensitiveKey("virtual_loc_coords"));
+        Map<String, Object> badCur = ZaxorMapsPrefs.validateImportForTest("{\"schema\":\"zaxor-maps-settings-v1\",\"zaxor\":{\"trip_currency\":\"BTC\"}}");
+        assertNotNull(badCur);
+        assertFalse(badCur.containsKey("zaxor.trip_currency"));
+
+        // 6. VietMap Live / WYN / Waze Mod / xADAS scoped provider allowlist
+        assertTrue(MapsVietnamAlerts.isSupportedPackage("vn.vietmap.live"));
+        assertEquals("vn.vietmap.live.sharealerts.BIND", MapsVietnamAlerts.bindActionFor("vn.vietmap.live"));
+        assertEquals("com.wynauto.wyn.sharealerts.REQUEST_ACCESS", MapsVietnamAlerts.requestAccessActionFor("com.wynauto.wyn"));
+        assertEquals("com.wazemod.api.action.BIND", MapsVietnamAlerts.bindActionFor("com.chisadin.wazemod"));
+        assertEquals("com.kaibatech.drivedeck.xadas.action.BIND_LINK", MapsVietnamAlerts.bindActionFor("com.kaibatech.drivedeck.xadas"));
+        assertFalse(MapsVietnamAlerts.isSupportedPackage("com.evil.spoof"));
+        assertNull(MapsVietnamAlerts.bindActionFor("com.evil.spoof"));
+
+        // 7. Wave 4 JSON backup allowlist: clamps new ints, rejects bad provider, strips parking_* PII
+        String wave4Json = "{\"schema\":\"zaxor-maps-settings-v1\",\"zaxor\":{"
+                + "\"density_scale_pct\":999,\"auto_night_start_hr\":99,\"auto_night_end_hr\":-5,"
+                + "\"trip_consumption_x10\":999,\"trip_unit_price\":999999,\"trip_currency\":\"USD\","
+                + "\"vietmap_provider\":\"com.evil.app\",\"hide_watermark\":true,"
+                + "\"parking_lat\":\"21.0\",\"parking_note\":\"Secret Home\"}}";
+        Map<String, Object> w4 = ZaxorMapsPrefs.validateImportForTest(wave4Json);
+        assertNotNull(w4);
+        assertEquals(125, w4.get("zaxor.density_scale_pct"));
+        assertEquals(23, w4.get("zaxor.auto_night_start_hr"));
+        assertEquals(0, w4.get("zaxor.auto_night_end_hr"));
+        assertEquals(400, w4.get("zaxor.trip_consumption_x10"));
+        assertEquals(200_000, w4.get("zaxor.trip_unit_price"));
+        assertEquals("USD", w4.get("zaxor.trip_currency"));
+        assertEquals(Boolean.TRUE, w4.get("zaxor.hide_watermark"));
+        assertFalse(w4.containsKey("zaxor.vietmap_provider"));
+        assertFalse(w4.containsKey("zaxor.parking_lat"));
+        assertFalse(w4.containsKey("zaxor.parking_note"));
+        assertTrue(ZaxorMapsPrefs.isSensitiveKey("parking_lat"));
     }
 }

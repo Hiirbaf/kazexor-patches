@@ -65,6 +65,22 @@ public final class ZaxorMapsPrefs {
     public static final String KEY_IMMERSIVE_MODE = "immersive_mode";
     public static final String KEY_FONT_SCALE_PCT = "font_scale_pct";
     public static final String KEY_DOUBLE_BACK_EXIT = "double_back_exit";
+    public static final String KEY_HIDE_WATERMARK = "hide_watermark";
+    public static final String KEY_DISABLE_VIDEO_AUTOPLAY = "disable_video_autoplay";
+    public static final String KEY_DISABLE_SURVEYS = "disable_surveys";
+    public static final String KEY_ALLOW_OFFLINE_MOBILE = "allow_offline_mobile";
+    public static final String KEY_UNLOCK_SPEED_CAM_ALERTS = "unlock_speed_cam_alerts";
+    public static final String KEY_HIDE_ASK_MAPS = "hide_ask_maps";
+    public static final String KEY_DENSITY_SCALE_PCT = "density_scale_pct";
+    public static final String KEY_EXTERNAL_LINKS = "external_links";
+    public static final String KEY_AUTO_NIGHT_DIMMER = "auto_night_dimmer";
+    public static final String KEY_AUTO_NIGHT_START_HR = "auto_night_start_hr";
+    public static final String KEY_AUTO_NIGHT_END_HR = "auto_night_end_hr";
+    public static final String KEY_TRIP_EV_MODE = "trip_ev_mode";
+    public static final String KEY_TRIP_CONSUMPTION_X10 = "trip_consumption_x10";
+    public static final String KEY_TRIP_UNIT_PRICE = "trip_unit_price";
+    public static final String KEY_TRIP_CURRENCY = "trip_currency";
+    public static final String KEY_VIETMAP_PROVIDER = "vietmap_provider";
 
     // Patch presence markers (rewritten to return true at patch time when the patch is included)
     public static boolean pipPatched() { return false; }
@@ -106,6 +122,18 @@ public final class ZaxorMapsPrefs {
     public static boolean doubleBackExitPatched() { return false; }
     public static boolean versionCodePatched() { return false; }
     public static boolean trustUserCertsPatched() { return false; }
+    public static boolean hideWatermarkPatched() { return false; }
+    public static boolean disableVideoAutoplayPatched() { return false; }
+    public static boolean disableSurveysPatched() { return false; }
+    public static boolean allowOfflineMobileDataPatched() { return false; }
+    public static boolean unlockSpeedCamAlertsPatched() { return false; }
+    public static boolean hideAskMapsPatched() { return false; }
+    public static boolean customDensityPatched() { return false; }
+    public static boolean externalLinksPatched() { return false; }
+    public static boolean parkingSpotPatched() { return false; }
+    public static boolean tripComputerPatched() { return false; }
+    public static boolean autoNightDimmerPatched() { return false; }
+    public static boolean vietMapAlertsPatched() { return false; }
 
     // Default dp injected by ElevateRightNavButtonsPatch option
     public static int defaultElevateNavDp() { return 165; }
@@ -155,6 +183,22 @@ public final class ZaxorMapsPrefs {
     public static volatile boolean IMMERSIVE_MODE = false;
     public static volatile int FONT_SCALE_PCT = 0;
     public static volatile boolean DOUBLE_BACK_EXIT = false;
+    public static volatile boolean HIDE_WATERMARK = false;
+    public static volatile boolean DISABLE_VIDEO_AUTOPLAY = true;
+    public static volatile boolean DISABLE_SURVEYS = true;
+    public static volatile boolean ALLOW_OFFLINE_MOBILE = false;
+    public static volatile boolean UNLOCK_SPEED_CAM_ALERTS = true;
+    public static volatile boolean HIDE_ASK_MAPS = true;
+    public static volatile int DENSITY_SCALE_PCT = 0;
+    public static volatile boolean EXTERNAL_LINKS = true;
+    public static volatile boolean AUTO_NIGHT_DIMMER = false;
+    public static volatile int AUTO_NIGHT_START_HR = 19;
+    public static volatile int AUTO_NIGHT_END_HR = 6;
+    public static volatile boolean TRIP_EV_MODE = false;
+    public static volatile int TRIP_CONSUMPTION_X10 = 75;
+    public static volatile int TRIP_UNIT_PRICE = 22000;
+    public static volatile String TRIP_CURRENCY = "VND";
+    public static volatile String VIETMAP_PROVIDER = "";
 
     private static final ConcurrentHashMap<String, AtomicInteger> HOOK_HITS = new ConcurrentHashMap<>();
     private static volatile Context appContext;
@@ -185,7 +229,7 @@ public final class ZaxorMapsPrefs {
     }
 
     private static final int MAX_IMPORT_JSON_CHARS = 32_768;
-    private static final int MAX_IMPORT_KEYS = 100;
+    private static final int MAX_IMPORT_KEYS = 150;
     private static final int MAX_STRING_VALUE_LEN = 64;
 
     private enum PrefType { BOOL, INT, STRING }
@@ -233,9 +277,25 @@ public final class ZaxorMapsPrefs {
         m.put(KEY_IMMERSIVE_MODE, PrefType.BOOL);
         m.put(KEY_FONT_SCALE_PCT, PrefType.INT);
         m.put(KEY_DOUBLE_BACK_EXIT, PrefType.BOOL);
+        m.put(KEY_HIDE_WATERMARK, PrefType.BOOL);
+        m.put(KEY_DISABLE_VIDEO_AUTOPLAY, PrefType.BOOL);
+        m.put(KEY_DISABLE_SURVEYS, PrefType.BOOL);
+        m.put(KEY_ALLOW_OFFLINE_MOBILE, PrefType.BOOL);
+        m.put(KEY_UNLOCK_SPEED_CAM_ALERTS, PrefType.BOOL);
+        m.put(KEY_HIDE_ASK_MAPS, PrefType.BOOL);
+        m.put(KEY_DENSITY_SCALE_PCT, PrefType.INT);
+        m.put(KEY_EXTERNAL_LINKS, PrefType.BOOL);
+        m.put(KEY_AUTO_NIGHT_DIMMER, PrefType.BOOL);
+        m.put(KEY_AUTO_NIGHT_START_HR, PrefType.INT);
+        m.put(KEY_AUTO_NIGHT_END_HR, PrefType.INT);
+        m.put(KEY_TRIP_EV_MODE, PrefType.BOOL);
+        m.put(KEY_TRIP_CONSUMPTION_X10, PrefType.INT);
+        m.put(KEY_TRIP_UNIT_PRICE, PrefType.INT);
+        m.put(KEY_TRIP_CURRENCY, PrefType.STRING);
+        m.put(KEY_VIETMAP_PROVIDER, PrefType.STRING);
         // Deliberately exclude security/privacy-boundary keys (KEY_MASTER_PAUSE, KEY_APP_LOCK_ENABLED,
-        // KEY_APP_LOCK_TIMEOUT_SEC, KEY_PRIVACY_SHIELD_MODE, KEY_VIRTUAL_LOC_MODE, KEY_VIRTUAL_LOC_COORDS)
-        // from JSON export/import so untrusted backups cannot weaken locks, shields, or leak saved pins.
+        // KEY_APP_LOCK_TIMEOUT_SEC, KEY_PRIVACY_SHIELD_MODE, KEY_VIRTUAL_LOC_MODE, KEY_VIRTUAL_LOC_COORDS,
+        // and parking_* saved car location PII) from JSON export/import.
         return Collections.unmodifiableMap(m);
     }
 
@@ -366,6 +426,25 @@ public final class ZaxorMapsPrefs {
                     ? MapsMapUiTweaks.clampFontScalePct(safeInt(p, KEY_FONT_SCALE_PCT, 0))
                     : 0;
             DOUBLE_BACK_EXIT = doubleBackExitPatched() && safeBool(p, KEY_DOUBLE_BACK_EXIT, false);
+            HIDE_WATERMARK = hideWatermarkPatched() && safeBool(p, KEY_HIDE_WATERMARK, false);
+            DISABLE_VIDEO_AUTOPLAY = disableVideoAutoplayPatched() && safeBool(p, KEY_DISABLE_VIDEO_AUTOPLAY, true);
+            DISABLE_SURVEYS = disableSurveysPatched() && safeBool(p, KEY_DISABLE_SURVEYS, true);
+            ALLOW_OFFLINE_MOBILE = allowOfflineMobileDataPatched() && safeBool(p, KEY_ALLOW_OFFLINE_MOBILE, false);
+            UNLOCK_SPEED_CAM_ALERTS = unlockSpeedCamAlertsPatched() && safeBool(p, KEY_UNLOCK_SPEED_CAM_ALERTS, true);
+            HIDE_ASK_MAPS = hideAskMapsPatched() && safeBool(p, KEY_HIDE_ASK_MAPS, true);
+            DENSITY_SCALE_PCT = customDensityPatched()
+                    ? MapsMapUiTweaks.clampDensityScalePct(safeInt(p, KEY_DENSITY_SCALE_PCT, 0))
+                    : 0;
+            EXTERNAL_LINKS = externalLinksPatched() && safeBool(p, KEY_EXTERNAL_LINKS, true);
+            AUTO_NIGHT_DIMMER = autoNightDimmerPatched() && safeBool(p, KEY_AUTO_NIGHT_DIMMER, false);
+            AUTO_NIGHT_START_HR = MapsScreenComfort.clampHour(safeInt(p, KEY_AUTO_NIGHT_START_HR, 19));
+            AUTO_NIGHT_END_HR = MapsScreenComfort.clampHour(safeInt(p, KEY_AUTO_NIGHT_END_HR, 6));
+            TRIP_EV_MODE = safeBool(p, KEY_TRIP_EV_MODE, false);
+            TRIP_CONSUMPTION_X10 = MapsTripComputer.clampConsumptionX10(safeInt(p, KEY_TRIP_CONSUMPTION_X10, TRIP_EV_MODE ? 160 : 75));
+            TRIP_UNIT_PRICE = MapsTripComputer.clampUnitPrice(safeInt(p, KEY_TRIP_UNIT_PRICE, TRIP_EV_MODE ? 3500 : 22000));
+            TRIP_CURRENCY = MapsTripComputer.normalizeCurrency(safeString(p, KEY_TRIP_CURRENCY, "VND"));
+            String rawVm = safeString(p, KEY_VIETMAP_PROVIDER, "");
+            VIETMAP_PROVIDER = MapsVietnamAlerts.isSupportedPackage(rawVm) ? rawVm : "";
         } catch (Throwable ignored) {}
     }
 
@@ -512,6 +591,46 @@ public final class ZaxorMapsPrefs {
         return "android".equals(s) || "google".equals(s) || "microg".equals(s);
     }
 
+    /** Shared strict validator for allowlisted JSON import values (used by both live import and tests). */
+    private static Object sanitizeAllowlistedValue(String k, PrefType expected, Object v) {
+        if (v == null || v == JSONObject.NULL) return null;
+        if (expected == PrefType.BOOL && v instanceof Boolean) {
+            return v;
+        }
+        if (expected == PrefType.INT && (v instanceof Integer || v instanceof Long)) {
+            long raw = ((Number) v).longValue();
+            if (raw < Integer.MIN_VALUE || raw > Integer.MAX_VALUE) return null;
+            int iv = (int) raw;
+            if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
+            else if (KEY_NAV_AUDIO_CHANNEL.equals(k)) iv = MapsAudioRouting.clampChannel(iv);
+            else if (KEY_VIRTUAL_LOC_JITTER_M.equals(k)) iv = MapsVirtualLocation.clampJitterMeters(iv);
+            else if (KEY_BRIGHTNESS_BOOST_PCT.equals(k)) iv = MapsScreenComfort.clampBrightnessPct(iv);
+            else if (KEY_NIGHT_DIMMER_PCT.equals(k)) iv = MapsScreenComfort.clampNightDimmerPct(iv);
+            else if (KEY_ORIENTATION_MODE.equals(k)) iv = MapsDisplayControl.clampOrientationMode(iv);
+            else if (KEY_FONT_SCALE_PCT.equals(k)) iv = MapsMapUiTweaks.clampFontScalePct(iv);
+            else if (KEY_DENSITY_SCALE_PCT.equals(k)) iv = MapsMapUiTweaks.clampDensityScalePct(iv);
+            else if (KEY_AUTO_NIGHT_START_HR.equals(k) || KEY_AUTO_NIGHT_END_HR.equals(k)) iv = MapsScreenComfort.clampHour(iv);
+            else if (KEY_TRIP_CONSUMPTION_X10.equals(k)) iv = MapsTripComputer.clampConsumptionX10(iv);
+            else if (KEY_TRIP_UNIT_PRICE.equals(k)) iv = MapsTripComputer.clampUnitPrice(iv);
+            else if ("nav_tile_left".equals(k) || "nav_tile_bottom".equals(k)) iv = clampTilePos(iv);
+            else if (Shapes.KEY_SPEEDING_CHIME.equals(k) && (iv < 0 || iv > 3)) return null;
+            return iv;
+        }
+        if (expected == PrefType.STRING && v instanceof String) {
+            String sv = (String) v;
+            if (sv.length() > MAX_STRING_VALUE_LEN) return null;
+            if (Shapes.KEY_MAP_REGION.equals(k) && !isValidMapRegion(sv)) return null;
+            if (Shapes.KEY_LOCATION_SOURCE.equals(k) && !isValidLocationSource(sv)) return null;
+            if (KEY_TRIP_CURRENCY.equals(k)) {
+                if (!MapsTripComputer.isValidCurrency(sv)) return null;
+                sv = MapsTripComputer.normalizeCurrency(sv);
+            }
+            if (KEY_VIETMAP_PROVIDER.equals(k) && !sv.isEmpty() && !MapsVietnamAlerts.isSupportedPackage(sv)) return null;
+            return sv;
+        }
+        return null;
+    }
+
     static int applyAllowlisted(JSONObject obj, Map<String, PrefType> allowlist,
                                 SharedPreferences.Editor ed, int maxRemaining) {
         int count = 0;
@@ -522,40 +641,20 @@ public final class ZaxorMapsPrefs {
             if (k == null || isSensitiveKey(k)) continue;
             PrefType expected = allowlist.get(k);
             if (expected == null) continue;
-            Object v = obj.opt(k);
-            if (v == null || v == JSONObject.NULL) continue;
-            if (expected == PrefType.BOOL && v instanceof Boolean) {
-                ed.putBoolean(k, (Boolean) v);
-                count++;
-            } else if (expected == PrefType.INT && (v instanceof Integer || v instanceof Long)) {
-                long raw = ((Number) v).longValue();
-                if (raw < Integer.MIN_VALUE || raw > Integer.MAX_VALUE) continue;
-                int iv = (int) raw;
-                if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
-                else if (KEY_NAV_AUDIO_CHANNEL.equals(k)) iv = MapsAudioRouting.clampChannel(iv);
-                else if (KEY_VIRTUAL_LOC_JITTER_M.equals(k)) iv = MapsVirtualLocation.clampJitterMeters(iv);
-                else if (KEY_BRIGHTNESS_BOOST_PCT.equals(k)) iv = MapsScreenComfort.clampBrightnessPct(iv);
-                else if (KEY_NIGHT_DIMMER_PCT.equals(k)) iv = MapsScreenComfort.clampNightDimmerPct(iv);
-                else if (KEY_ORIENTATION_MODE.equals(k)) iv = MapsDisplayControl.clampOrientationMode(iv);
-                else if (KEY_FONT_SCALE_PCT.equals(k)) iv = MapsMapUiTweaks.clampFontScalePct(iv);
-                else if ("nav_tile_left".equals(k) || "nav_tile_bottom".equals(k)) iv = clampTilePos(iv);
-                else if (Shapes.KEY_SPEEDING_CHIME.equals(k) && (iv < 0 || iv > 3)) continue;
-                ed.putInt(k, iv);
-                count++;
-            } else if (expected == PrefType.STRING && v instanceof String) {
-                String sv = (String) v;
-                if (sv.length() > MAX_STRING_VALUE_LEN) continue;
-                if (Shapes.KEY_MAP_REGION.equals(k) && !isValidMapRegion(sv)) continue;
-                if (Shapes.KEY_LOCATION_SOURCE.equals(k) && !isValidLocationSource(sv)) continue;
-                ed.putString(k, sv);
-                count++;
-            }
+            Object clean = sanitizeAllowlistedValue(k, expected, obj.opt(k));
+            if (clean == null) continue;
+            if (expected == PrefType.BOOL) ed.putBoolean(k, (Boolean) clean);
+            else if (expected == PrefType.INT) ed.putInt(k, (Integer) clean);
+            else if (expected == PrefType.STRING) ed.putString(k, (String) clean);
+            count++;
         }
         return count;
     }
 
     public static void resetAllDefaults(Context ctx) {
         if (ctx == null) return;
+        MapsTripComputer.stop();
+        MapsTripComputer.reset();
         SharedPreferences zp = prefs(ctx);
         boolean keepLock = safeBool(zp, KEY_APP_LOCK_ENABLED, false);
         int keepTimeout = safeInt(zp, KEY_APP_LOCK_TIMEOUT_SEC, 60);
@@ -583,7 +682,9 @@ public final class ZaxorMapsPrefs {
                 || low.contains("secret") || low.contains("password") || low.contains("auth")
                 || low.contains("proxy") || low.contains("cred") || low.contains("cookie")
                 || low.contains("email") || low.contains("account") || low.contains("notice_accepted")
-                || low.startsWith("prev_") || low.contains("pulled_at");
+                || low.startsWith("prev_") || low.contains("pulled_at") || low.startsWith("parking_")
+                || low.contains("app_lock") || low.equals("master_pause") || low.contains("privacy_shield")
+                || low.equals("virtual_loc_mode") || low.equals("virtual_loc_coords");
     }
 
     /** Pure-Java helper for unit tests verifying allowlist filtering without Android SharedPreferences. */
@@ -617,28 +718,8 @@ public final class ZaxorMapsPrefs {
             if (k == null || isSensitiveKey(k)) continue;
             PrefType expected = allowlist.get(k);
             if (expected == null) continue;
-            Object v = obj.opt(k);
-            if (expected == PrefType.BOOL && v instanceof Boolean) out.put(prefix + k, v);
-            else if (expected == PrefType.INT && (v instanceof Integer || v instanceof Long)) {
-                long raw = ((Number) v).longValue();
-                if (raw < Integer.MIN_VALUE || raw > Integer.MAX_VALUE) continue;
-                int iv = (int) raw;
-                if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
-                else if (KEY_NAV_AUDIO_CHANNEL.equals(k)) iv = MapsAudioRouting.clampChannel(iv);
-                else if (KEY_VIRTUAL_LOC_JITTER_M.equals(k)) iv = MapsVirtualLocation.clampJitterMeters(iv);
-                else if (KEY_BRIGHTNESS_BOOST_PCT.equals(k)) iv = MapsScreenComfort.clampBrightnessPct(iv);
-                else if (KEY_NIGHT_DIMMER_PCT.equals(k)) iv = MapsScreenComfort.clampNightDimmerPct(iv);
-                else if (KEY_ORIENTATION_MODE.equals(k)) iv = MapsDisplayControl.clampOrientationMode(iv);
-                else if (KEY_FONT_SCALE_PCT.equals(k)) iv = MapsMapUiTweaks.clampFontScalePct(iv);
-                else if ("nav_tile_left".equals(k) || "nav_tile_bottom".equals(k)) iv = clampTilePos(iv);
-                else if (Shapes.KEY_SPEEDING_CHIME.equals(k) && (iv < 0 || iv > 3)) continue;
-                out.put(prefix + k, iv);
-            } else if (expected == PrefType.STRING && v instanceof String && ((String) v).length() <= MAX_STRING_VALUE_LEN) {
-                String sv = (String) v;
-                if (Shapes.KEY_MAP_REGION.equals(k) && !isValidMapRegion(sv)) continue;
-                if (Shapes.KEY_LOCATION_SOURCE.equals(k) && !isValidLocationSource(sv)) continue;
-                out.put(prefix + k, sv);
-            }
+            Object clean = sanitizeAllowlistedValue(k, expected, obj.opt(k));
+            if (clean != null) out.put(prefix + k, clean);
         }
     }
 
@@ -710,6 +791,19 @@ public final class ZaxorMapsPrefs {
         appendFlag(sb, "Double-Back to Exit", doubleBackExitPatched(), DOUBLE_BACK_EXIT);
         appendFlag(sb, "Change Version Code", versionCodePatched(), true);
         appendFlag(sb, "Trust User CA Certificates", trustUserCertsPatched(), true);
+        appendFlag(sb, "Hide Map Watermark", hideWatermarkPatched(), HIDE_WATERMARK);
+        appendFlag(sb, "Disable Video Autoplay", disableVideoAutoplayPatched(), DISABLE_VIDEO_AUTOPLAY);
+        appendFlag(sb, "Disable Surveys & Shake Feedback", disableSurveysPatched(), DISABLE_SURVEYS);
+        appendFlag(sb, "Allow Offline Maps Over Mobile Data", allowOfflineMobileDataPatched(), ALLOW_OFFLINE_MOBILE);
+        appendFlag(sb, "Unlock Speed-Cam Full Audio & Alerts", unlockSpeedCamAlertsPatched(), UNLOCK_SPEED_CAM_ALERTS);
+        appendFlag(sb, "Hide Ask Maps & Gemini Search", hideAskMapsPatched(), HIDE_ASK_MAPS);
+        appendFlag(sb, "Custom Display Density (" + DENSITY_SCALE_PCT + "%)", customDensityPatched(), DENSITY_SCALE_PCT > 0 && DENSITY_SCALE_PCT != 100);
+        appendFlag(sb, "Open External Map Links", externalLinksPatched(), EXTERNAL_LINKS);
+        appendFlag(sb, "Parking Spot Saver & Timer", parkingSpotPatched(), MapsParkingSpot.hasSpot(ctx));
+        appendFlag(sb, "Trip Computer & Fuel/EV Cost", tripComputerPatched(), MapsTripComputer.isActive());
+        appendFlag(sb, "Scheduled Auto Night Dimmer (" + AUTO_NIGHT_START_HR + "h-" + AUTO_NIGHT_END_HR + "h)", autoNightDimmerPatched(), AUTO_NIGHT_DIMMER);
+        appendFlag(sb, "VietMap / WYN / Waze Mod Companion Setup", vietMapAlertsPatched(),
+                !VIETMAP_PROVIDER.isEmpty() && MapsVietnamAlerts.isProviderInstalled(ctx, VIETMAP_PROVIDER));
         appendFlag(sb, "Location Provider Toggle", Shapes.locationSourcePatched(), true);
         appendFlag(sb, "HTTP Proxy", Shapes.proxyPatched(), ctx != null && !Shapes.proxy(ctx).isEmpty());
         appendFlag(sb, "MicroG-RE Mode", Shapes.microgPatched(), Shapes.microgPatched());

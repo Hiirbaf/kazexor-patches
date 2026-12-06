@@ -548,8 +548,24 @@ public final class ProjectionRenderer {
 
     private ComponentName originalComponent() { return new ComponentName(service.getPackageName(), ORIGINAL); }
     private Intent nativeIntent(Intent value) {
-        Intent result = value == null ? new Intent(Intent.ACTION_MAIN) : new Intent(value);
-        if ("androidx.car.app.action.NAVIGATE".equals(result.getAction())) result.setAction(Intent.ACTION_VIEW);
+        String action = Intent.ACTION_MAIN;
+        android.net.Uri safeData = null;
+        if (value != null) {
+            String rawAction = value.getAction();
+            if ("androidx.car.app.action.NAVIGATE".equals(rawAction) || Intent.ACTION_VIEW.equals(rawAction)) {
+                action = Intent.ACTION_VIEW;
+            }
+            android.net.Uri data = value.getData();
+            if (data != null) {
+                String scheme = data.getScheme();
+                if ("geo".equalsIgnoreCase(scheme) || "google.navigation".equalsIgnoreCase(scheme)) {
+                    safeData = data;
+                    action = Intent.ACTION_VIEW;
+                }
+            }
+        }
+        Intent result = new Intent(action);
+        if (safeData != null) result.setData(safeData);
         return result.setComponent(originalComponent()).setPackage(service.getPackageName());
     }
     private void showSurface() throws Exception {
