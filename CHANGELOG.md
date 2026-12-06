@@ -1,3 +1,16 @@
+## [1.5.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.4.0...v1.5.0) (2026-12-06)
+
+### ✨ New Features
+
+* **chatgpt:** add 40 non-root Morphe patches, bilingual Settings hub, AMOLED studio, Statsig explorer & device coordinator ([dae8af6](https://github.com/k4z3x0r/kazexor-patches/commit/dae8af60b323c14546a69770579e3994fd823c74))
+* **chatgpt:** merge 40 non-root ChatGPT patches and bilingual ChatGPT X0R extension ([#2](https://github.com/k4z3x0r/kazexor-patches/issues/2)) ([72156fd](https://github.com/k4z3x0r/kazexor-patches/commit/72156fd513a9148dc5b6096232a8b87ddc3e17f3))
+* **soundcloud:** add 33 non-root SoundCloud patches, Audio Studio DSP & shared-device coordinator ([799c3ef](https://github.com/k4z3x0r/kazexor-patches/commit/799c3ef9b1787404d68c8693690265032c29847c))
+* **soundcloud:** merge 33 non-root SoundCloud patches and Audio Studio DSP ([1685e9a](https://github.com/k4z3x0r/kazexor-patches/commit/1685e9a7211831e51b8e38a3d3a37024fd8d0aba))
+
+### 🐛 Bug Fixes
+
+* **chatgpt:** resolve FontEngine weightedMethod ART verifier merge, enforce 100% dialog FLAG_SECURE, complete GPL notices & final v1.0.3 verification ([4b014ca](https://github.com/k4z3x0r/kazexor-patches/commit/4b014ca155a31caa13cdac136221cc547ad5a3aa))
+
 ## [1.4.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.3.0...v1.4.0) (2026-12-06)
 
 ### ✨ New Features
