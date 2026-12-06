@@ -1,0 +1,269 @@
+// extensions/soundcloud/src/test/java/app/zaxor/extension/soundcloud/SoundCloudExtensionLogicTest.java
+// Java / Pure JVM JUnit 4 / Comprehensive logic & DSP unit tests for Zaxor SoundCloud extension
+
+package app.zaxor.extension.soundcloud;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import app.zaxor.extension.soundcloud.audio.SoundCloudAudioStudio;
+import app.zaxor.extension.soundcloud.audio.SoundCloudCrossfade;
+import app.zaxor.extension.soundcloud.audio.SoundCloudForegroundGuard;
+import app.zaxor.extension.soundcloud.audio.SoundCloudListeningStats;
+import app.zaxor.extension.soundcloud.audio.SoundCloudPlayNext;
+import app.zaxor.extension.soundcloud.audio.SoundCloudPlaybackSpeed;
+import app.zaxor.extension.soundcloud.audio.SoundCloudStreamCache;
+import app.zaxor.extension.soundcloud.auto.HomeMapper;
+import app.zaxor.extension.soundcloud.dsp.EffectParams;
+import app.zaxor.extension.soundcloud.dsp.SoftEffects;
+import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerController;
+import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerMath;
+import app.zaxor.extension.soundcloud.ui.SoundCloudStreamReposts;
+import app.zaxor.extension.soundcloud.ui.SoundCloudWidgetHeart;
+import app.zaxor.extension.soundcloud.ui.VietnameseLabels;
+
+import static org.junit.Assert.*;
+
+public class SoundCloudExtensionLogicTest {
+
+    @Before
+    public void setUp() {
+        SoundCloudSettings.resetForTesting();
+        SoundCloudCrossfade.resetForTesting();
+        SoundCloudListeningStats.clearAll();
+        SoundCloudLogger.clear();
+    }
+
+    @Test
+    public void settingsMasterPauseDefaultsResetAndJsonBackupRoundTrip() {
+        SoundCloudSettings.markApplied("software_equalizer");
+        SoundCloudSettings.markApplied("clean_tracking_urls");
+        assertTrue(SoundCloudSettings.isActive("software_equalizer"));
+        assertTrue(SoundCloudSettings.isActive("clean_tracking_urls"));
+
+        SoundCloudSettings.setMasterPaused(true);
+        assertFalse(SoundCloudSettings.isActive("software_equalizer"));
+        assertFalse(SoundCloudSettings.isActive("clean_tracking_urls"));
+        SoundCloudSettings.setMasterPaused(false);
+        assertTrue(SoundCloudSettings.isActive("software_equalizer"));
+
+        SoundCloudSettings.setSpeedPercent(125);
+        SoundCloudSettings.setStereoBalancePercent(-40);
+        SoundCloudSettings.setMonoDownmixEnabled(true);
+        SoundCloudSettings.setStereoWidthPercent(135);
+        SoundCloudSettings.setSafeCeilingDb(-6);
+        SoundCloudSettings.setNightDimmerPercent(15);
+        SoundCloudSettings.setInboxPollSeconds(240);
+        SoundCloudSettings.setWaveformAccentColor(0xFF00D2FF);
+
+        String json = SoundCloudSettings.exportBackupJson();
+        assertTrue(json.contains("zaxor-soundcloud-settings"));
+
+        SoundCloudSettings.resetAllToDefaults();
+        assertEquals(100, SoundCloudSettings.getSpeedPercent());
+        assertEquals(0, SoundCloudSettings.getStereoBalancePercent());
+        assertFalse(SoundCloudSettings.isMonoDownmixEnabled());
+
+        int restored = SoundCloudSettings.importBackupJson(json);
+        assertTrue("Expected restored keys > 5, got " + restored, restored > 5);
+        assertEquals(125, SoundCloudSettings.getSpeedPercent());
+        assertEquals(-40, SoundCloudSettings.getStereoBalancePercent());
+        assertTrue(SoundCloudSettings.isMonoDownmixEnabled());
+        assertEquals(135, SoundCloudSettings.getStereoWidthPercent());
+        assertEquals(-6f, SoundCloudSettings.getSafeCeilingDb(), 0.01f);
+        assertEquals(15, SoundCloudSettings.getNightDimmerPercent());
+        assertEquals(240, SoundCloudSettings.getInboxPollSeconds());
+        assertEquals(0xFF00D2FF, SoundCloudSettings.getWaveformAccentColor());
+
+        assertEquals(-1, SoundCloudSettings.importBackupJson("{\"format\":\"wrong\"}"));
+    }
+
+    @Test
+    public void urlCleanerStripsTrackingParamsAndPreservesValidLinks() {
+        String dirty = "https://soundcloud.com/artist/track-name?si=abc123&utm_source=clipboard&utm_medium=text&ref=clipboard&fbclid=xyz&in=artist/sets/album";
+        String cleaned = SoundCloudUrlCleaner.cleanUrl(dirty);
+        assertEquals("https://soundcloud.com/artist/track-name?in=artist/sets/album", cleaned);
+
+        String pure = "https://soundcloud.com/artist/track-name?si=12345&utm_campaign=share";
+        assertEquals("https://soundcloud.com/artist/track-name", SoundCloudUrlCleaner.cleanUrl(pure));
+
+        String text = "Check this track https://soundcloud.com/dj/mix?si=999&utm_source=app right now!";
+        assertEquals("Check this track https://soundcloud.com/dj/mix right now!", SoundCloudUrlCleaner.cleanText(text));
+    }
+
+    @Test
+    public void dspSoftEffectsNeutralPassthroughEqMonoBalanceAndSafeCeiling() {
+        SoftEffects fx = new SoftEffects();
+        fx.configure(48_000, 2, SoftEffects.ENCODING_PCM_FLOAT);
+        fx.setParams(EffectParams.NONE);
+
+        ByteBuffer in = ByteBuffer.allocate(4 * 2 * 64).order(ByteOrder.nativeOrder());
+        ByteBuffer out = ByteBuffer.allocate(4 * 2 * 64).order(ByteOrder.nativeOrder());
+        for (int i = 0; i < 64; i++) {
+            in.putFloat(0.6f); // L
+            in.putFloat(0.2f); // R
+        }
+        in.flip();
+        assertFalse("Neutral params must bypass cleanly", fx.process(in, out));
+
+        // Mono downmix: L=0.6, R=0.2 -> both become ~0.4
+        EffectParams mono = new EffectParams(new float[10], 0f, 0f, 0, false, 0f, true, 1.0f, 0f);
+        fx.configure(48_000, 2, SoftEffects.ENCODING_PCM_FLOAT);
+        fx.setParams(mono);
+        in.rewind();
+        out.clear();
+        assertTrue(fx.process(in, out));
+        out.flip();
+        float l = out.getFloat();
+        float r = out.getFloat();
+        assertEquals(l, r, 0.005f);
+        assertEquals(0.4f, l, 0.02f);
+
+        // Full left balance: R attenuated to 0, L stays ~0.6
+        EffectParams leftOnly = new EffectParams(new float[10], 0f, 0f, 0, false, -1.0f, false, 1.0f, 0f);
+        fx.configure(48_000, 2, SoftEffects.ENCODING_PCM_FLOAT);
+        fx.setParams(leftOnly);
+        in.rewind();
+        out.clear();
+        assertTrue(fx.process(in, out));
+        out.flip();
+        float l2 = out.getFloat();
+        float r2 = out.getFloat();
+        assertTrue("Left channel should remain active", Math.abs(l2) > 0.5f);
+        assertEquals("Right channel should be attenuated", 0f, r2, 0.01f);
+
+        // Safe ear-protection ceiling (-12 dB -> ~0.243 linear max)
+        EffectParams safeCeil = new EffectParams(new float[10], 6f, 0f, 0, false, 0f, false, 1.0f, -12f);
+        fx.configure(48_000, 2, SoftEffects.ENCODING_PCM_FLOAT);
+        fx.setParams(safeCeil);
+        ByteBuffer loud = ByteBuffer.allocate(4 * 2 * 128).order(ByteOrder.nativeOrder());
+        ByteBuffer limited = ByteBuffer.allocate(4 * 2 * 128).order(ByteOrder.nativeOrder());
+        for (int i = 0; i < 128; i++) {
+            loud.putFloat(0.95f);
+            loud.putFloat(-0.95f);
+        }
+        loud.flip();
+        fx.process(loud, limited);
+        limited.flip();
+        double maxAbs = 0;
+        while (limited.hasRemaining()) {
+            maxAbs = Math.max(maxAbs, Math.abs(limited.getFloat()));
+        }
+        assertTrue("Safe ceiling -12 dB must clamp peak <= 0.26, got " + maxAbs, maxAbs <= 0.26);
+        assertEquals(14, SoundCloudAudioStudio.PRESETS.size());
+    }
+
+    @Test
+    public void playbackSpeedRetimedDetectorAndCrossfadeCurve() {
+        assertTrue(SoundCloudPlaybackSpeed.isRetimedTitle("Midnight City (Slowed + Reverb)"));
+        assertTrue(SoundCloudPlaybackSpeed.isRetimedTitle("Dreamscape [Nightcore]"));
+        assertTrue(SoundCloudPlaybackSpeed.isRetimedTitle("Hit Song sped-up version"));
+        assertFalse(SoundCloudPlaybackSpeed.isRetimedTitle("Original Studio Mix"));
+
+        assertEquals(1f, SoundCloudCrossfade.computeFadeGain(15_000, 180_000, 4_000, true), 0.001f);
+        float fadeInMid = SoundCloudCrossfade.computeFadeGain(2_000, 180_000, 4_000, true);
+        assertEquals(0.5f, fadeInMid, 0.02f);
+        float fadeOutEnd = SoundCloudCrossfade.computeFadeGain(178_000, 180_000, 4_000, false);
+        assertEquals(0.5f, fadeOutEnd, 0.02f);
+        assertEquals(1f, SoundCloudCrossfade.computeFadeGain(5_000, 10_000, 4_000, true), 0.001f);
+    }
+
+    @Test
+    public void foregroundGuardDetectsDemotedMediaServiceOnApi29Plus() {
+        assertFalse(SoundCloudForegroundGuard.isActuallyInForeground(false, 35, 2));
+        assertTrue(SoundCloudForegroundGuard.isActuallyInForeground(true, 28, 0));
+        assertFalse(SoundCloudForegroundGuard.isActuallyInForeground(true, 35, 0));
+        assertTrue(SoundCloudForegroundGuard.isActuallyInForeground(true, 35, 2)); // FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK = 2
+    }
+
+    @Test
+    public void localListeningStatsTracksDurationPlaysAndTopTracks() {
+        SoundCloudSettings.markApplied("listening_stats");
+        SoundCloudListeningStats.onPlaybackItemAt("soundcloud:tracks:101", "Sunset Tape", 1_000L);
+        SoundCloudListeningStats.onPlayerStateAt(true, 3, 1_000L);
+        // Listen for 25 seconds (>= 20s threshold -> 1 play)
+        SoundCloudListeningStats.onPlayerStateAt(false, 4, 26_000L);
+
+        assertEquals(1, SoundCloudListeningStats.getTotalPlays());
+        assertEquals(25_000L, SoundCloudListeningStats.getTotalListenedMs());
+        List<SoundCloudListeningStats.TrackStat> top = SoundCloudListeningStats.getTopTracks(5);
+        assertEquals(1, top.size());
+        assertEquals("Sunset Tape", top.get(0).title);
+        assertEquals("25s", SoundCloudListeningStats.formatDuration(25_000L));
+        assertEquals("1h 05m", SoundCloudListeningStats.formatDuration(3900_000L));
+
+        SoundCloudListeningStats.clearAll();
+        assertEquals(0, SoundCloudListeningStats.getTotalPlays());
+        assertTrue(SoundCloudListeningStats.getTopTracks(5).isEmpty());
+    }
+
+    @Test
+    public void widgetHeartContrastFitDistinguishesVibrantAndMonochromeCovers() {
+        assertEquals("Monochrome grey returns 0", 0, SoundCloudWidgetHeart.fitAccentRgb(120, 120, 120, true));
+        assertEquals("Near-black returns 0", 0, SoundCloudWidgetHeart.fitAccentRgb(10, 12, 14, false));
+
+        int darkCardAccent = SoundCloudWidgetHeart.fitAccentRgb(255, 85, 0, true);
+        int lightCardAccent = SoundCloudWidgetHeart.fitAccentRgb(255, 85, 0, false);
+        assertNotEquals(0, darkCardAccent);
+        assertNotEquals(0, lightCardAccent);
+        assertNotEquals("Night and day luminance fittings should differ", darkCardAccent, lightCardAccent);
+    }
+
+    @Test
+    public void streamCachePlayNextSleepTimerI18nAndVietnameseLabels() {
+        long cap = SoundCloudStreamCache.limitBySpace(5L * 1024 * 1024 * 1024, 0L);
+        assertEquals(4L * 1024 * 1024 * 1024, cap);
+        long lowSpace = SoundCloudStreamCache.limitBySpace(500L * 1024 * 1024, 0L);
+        assertEquals(120L * 1024 * 1024, lowSpace);
+
+        // PlayNext FIFO: playing=0 with [PUT_NEXT, PUT_NEXT, QUEUE] inserts at index 3
+        assertEquals(1, SoundCloudPlayNext.computeInsertPosition(0, Collections.singletonList(SoundCloudPlayNext.Kind.QUEUE)));
+        assertEquals(3, SoundCloudPlayNext.computeInsertPosition(0, Arrays.asList(
+                SoundCloudPlayNext.Kind.PUT_NEXT, SoundCloudPlayNext.Kind.PUT_NEXT, SoundCloudPlayNext.Kind.QUEUE)));
+
+        // SleepTimerMath & Controller
+        assertEquals("1 h 30 min", SleepTimerMath.formatMinutes(90, false));
+        assertEquals("1 giờ 30 phút", SleepTimerMath.formatMinutes(90, true));
+        List<Integer> favs = SleepTimerMath.parseFavorites("15,30,45");
+        assertTrue(SleepTimerMath.addFavorite(favs, 20));
+        assertFalse(SleepTimerMath.addFavorite(favs, 30));
+        assertEquals(Arrays.asList(15, 20, 30, 45), favs);
+
+        final int[] started = {0};
+        final boolean[] running = {false};
+        SleepTimerController ctrl = new SleepTimerController(new SleepTimerController.Backend() {
+            @Override public boolean isRunning() { return running[0]; }
+            @Override public void start(int m) { started[0] = m; running[0] = true; }
+            @Override public void stop() { running[0] = false; }
+            @Override public void extend(int m) { started[0] += m; }
+        });
+        ctrl.onPreset(25);
+        assertTrue(running[0]);
+        assertEquals(25, started[0]);
+        assertTrue(ctrl.onAddTime());
+        assertEquals(30, started[0]);
+
+        // Vietnamese search folding & SDUI labels
+        assertEquals("hen gio tat nhac", SoundCloudI18n.foldForSearch("Hẹn giờ tắt nhạc"));
+        SoundCloudSettings.markApplied("vietnamese_language");
+        SoundCloudSettings.setLanguage("vi");
+        assertEquals("Gợi ý cho bạn", VietnameseLabels.translate("Recommended for you"));
+        assertEquals("Thêm nhạc bạn yêu thích", VietnameseLabels.translate("More of what you like"));
+
+        // Android Auto HomeMapper handles empty/null safely
+        assertTrue(HomeMapper.map(new Object(), null).isEmpty());
+
+        // Stream reposts filter drops matching items while preserving originals
+        List<String> filtered = SoundCloudStreamReposts.filterList(
+                Arrays.asList("orig1", "repost1", "orig2"),
+                s -> s.startsWith("repost")
+        );
+        assertEquals(Arrays.asList("orig1", "orig2"), filtered);
+    }
+}

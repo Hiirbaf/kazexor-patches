@@ -1,0 +1,306 @@
+// patches/src/test/kotlin/app/zaxor/patches/soundcloud/SoundCloudExtensionSyncTest.kt
+// Kotlin / kotlin.test + JUnit 5 (JVM 11) / Contract sync, non-root & compliance tests for SoundCloud patch suite
+
+package app.zaxor.patches.soundcloud
+
+import app.zaxor.patches.soundcloud.playback.androidAutoHomeQueuePatch
+import app.zaxor.patches.soundcloud.playback.autoPauseNoisyPatch
+import app.zaxor.patches.soundcloud.playback.fixForegroundServicePatch
+import app.zaxor.patches.soundcloud.playback.fixNotificationArtworkPatch
+import app.zaxor.patches.soundcloud.playback.fixPlayNextOrderPatch
+import app.zaxor.patches.soundcloud.playback.hidePopupCommentsPatch
+import app.zaxor.patches.soundcloud.playback.playAlongWithOtherAppsPatch
+import app.zaxor.patches.soundcloud.playback.playbackSpeedPitchPatch
+import app.zaxor.patches.soundcloud.playback.sleepTimerPatch
+import app.zaxor.patches.soundcloud.playback.smoothCrossfadePatch
+import app.zaxor.patches.soundcloud.playback.softwareEqualizerPatch
+import app.zaxor.patches.soundcloud.playback.streamCacheControlPatch
+import app.zaxor.patches.soundcloud.settings.soundCloudSettingsMenuPatch
+import app.zaxor.patches.soundcloud.shared.SoundCloudConstants
+import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
+import app.zaxor.patches.soundcloud.system.batteryOptimizationPatch
+import app.zaxor.patches.soundcloud.system.cleanTrackingUrlsPatch
+import app.zaxor.patches.soundcloud.system.customSoundCloudAppNamePatch
+import app.zaxor.patches.soundcloud.system.disableScreenshotSharePatch
+import app.zaxor.patches.soundcloud.system.listeningStatsPatch
+import app.zaxor.patches.soundcloud.system.lowerMinSdkPatch
+import app.zaxor.patches.soundcloud.system.screenComfortPatch
+import app.zaxor.patches.soundcloud.system.widgetHeartTintPatch
+import app.zaxor.patches.soundcloud.ui.amoledDarkThemePatch
+import app.zaxor.patches.soundcloud.ui.customWaveformColorPatch
+import app.zaxor.patches.soundcloud.ui.customizeBottomBarPatch
+import app.zaxor.patches.soundcloud.ui.hideCastIconPatch
+import app.zaxor.patches.soundcloud.ui.hideFeedRepostsPatch
+import app.zaxor.patches.soundcloud.ui.hideImportBannerPatch
+import app.zaxor.patches.soundcloud.ui.hideMessageIconPatch
+import app.zaxor.patches.soundcloud.ui.liquidGlassTabBarPatch
+import app.zaxor.patches.soundcloud.ui.materialYouThemePatch
+import app.zaxor.patches.soundcloud.ui.performanceSmoothUiPatch
+import app.zaxor.patches.soundcloud.ui.vietnameseLanguagePatch
+import app.zaxor.patches.soundcloud.ui.wholeCoverPlayerPatch
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class SoundCloudExtensionSyncTest {
+
+    private val allPatches = listOf(
+        soundCloudSettingsMenuPatch,
+        softwareEqualizerPatch,
+        playbackSpeedPitchPatch,
+        sleepTimerPatch,
+        smoothCrossfadePatch,
+        playAlongWithOtherAppsPatch,
+        autoPauseNoisyPatch,
+        androidAutoHomeQueuePatch,
+        streamCacheControlPatch,
+        fixPlayNextOrderPatch,
+        hidePopupCommentsPatch,
+        fixNotificationArtworkPatch,
+        fixForegroundServicePatch,
+        vietnameseLanguagePatch,
+        liquidGlassTabBarPatch,
+        amoledDarkThemePatch,
+        materialYouThemePatch,
+        customWaveformColorPatch,
+        wholeCoverPlayerPatch,
+        customizeBottomBarPatch,
+        hideFeedRepostsPatch,
+        hideCastIconPatch,
+        hideMessageIconPatch,
+        performanceSmoothUiPatch,
+        hideImportBannerPatch,
+        widgetHeartTintPatch,
+        listeningStatsPatch,
+        cleanTrackingUrlsPatch,
+        disableScreenshotSharePatch,
+        batteryOptimizationPatch,
+        screenComfortPatch,
+        customSoundCloudAppNamePatch,
+        lowerMinSdkPatch,
+    )
+
+    private val optInPatches = setOf(
+        liquidGlassTabBarPatch,
+        materialYouThemePatch,
+        hideCastIconPatch,
+        hideMessageIconPatch,
+        customSoundCloudAppNamePatch,
+        lowerMinSdkPatch,
+    )
+
+    @Test
+    fun `every SoundCloud patch has valid metadata, category, defaults, and compatibility`() {
+        val allowedCategories = setOf(
+            SoundCloudConstants.CATEGORY_SETTINGS,
+            SoundCloudConstants.CATEGORY_PLAYBACK,
+            SoundCloudConstants.CATEGORY_INTERFACE,
+            SoundCloudConstants.CATEGORY_SYSTEM,
+        )
+        assertEquals(33, allPatches.size, "Expected 33 SoundCloud patches (1 base + 32 features).")
+        val names = allPatches.mapNotNull { it.name }
+        assertEquals(33, names.toSet().size, "All SoundCloud patch names must be unique.")
+
+        for (patch in allPatches) {
+            assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
+            assertFalse(patch.description.isNullOrBlank(), "Patch ${patch.name} missing description.")
+            assertTrue(
+                patch.category in allowedCategories,
+                "Patch ${patch.name} has unexpected category: ${patch.category}",
+            )
+            if (patch in optInPatches) {
+                assertFalse(patch.default, "Opt-in patch ${patch.name} must default to OFF.")
+            } else {
+                assertTrue(patch.default, "Core patch ${patch.name} must default to ON.")
+            }
+            val compat = patch.compatibility?.singleOrNull()
+            assertNotNull(compat, "Patch ${patch.name} must declare SoundCloud compatibility.")
+            assertEquals(SoundCloudConstants.PACKAGE_NAME, compat.packageName)
+            assertTrue(
+                compat.signatures?.contains(SoundCloudConstants.SOUNDCLOUD_SIGNATURE_SHA256) == true,
+                "Patch ${patch.name} must include verified SoundCloud SHA-256 signature.",
+            )
+        }
+    }
+
+    @Test
+    fun `Kotlin SoundCloudFeatureId and patches stay 1-to-1 with Java SoundCloudPatchFeature`() {
+        val repoRoot = checkNotNull(locateRepoRoot()) {
+            "Could not locate repository root from user.dir=${System.getProperty("user.dir")}"
+        }
+        val patchesRoot = File(repoRoot, "patches/src/main/kotlin/app/zaxor/patches/soundcloud")
+        val extRoot = File(repoRoot, "extensions/soundcloud/src/main/java/app/zaxor/extension/soundcloud")
+
+        val featureJava = File(extRoot, "SoundCloudPatchFeature.java").readText()
+        val patchSources = patchesRoot.walkTopDown()
+            .filter {
+                it.isFile &&
+                    it.extension == "kt" &&
+                    !it.relativeTo(patchesRoot).path.startsWith("shared${File.separator}")
+            }
+            .map { it.name to it.readText() }
+            .toList()
+        assertEquals(33, patchSources.size, "Expected 33 Kotlin SoundCloud patch files.")
+
+        val enumEntryRegex = Regex(
+            """[A-Z0-9_]+\(\s*"([^"]+)",\s*(?:"([^"]+)"|null),\s*(true|false),\s*Section\.""",
+            RegexOption.DOT_MATCHES_ALL,
+        )
+        val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
+        assertEquals(32, javaFeatureIds.size, "Expected 32 enum entries in SoundCloudPatchFeature.java.")
+
+        val kotlinFeatureIds = setOf(
+            SoundCloudFeatureId.SOFTWARE_EQUALIZER,
+            SoundCloudFeatureId.PLAYBACK_SPEED_PITCH,
+            SoundCloudFeatureId.SLEEP_TIMER,
+            SoundCloudFeatureId.SMOOTH_CROSSFADE,
+            SoundCloudFeatureId.PLAY_ALONG_WITH_OTHER_APPS,
+            SoundCloudFeatureId.AUTO_PAUSE_NOISY,
+            SoundCloudFeatureId.ANDROID_AUTO_HOME_QUEUE,
+            SoundCloudFeatureId.STREAM_CACHE_CONTROL,
+            SoundCloudFeatureId.FIX_PLAY_NEXT_ORDER,
+            SoundCloudFeatureId.HIDE_POPUP_COMMENTS,
+            SoundCloudFeatureId.FIX_NOTIFICATION_ARTWORK,
+            SoundCloudFeatureId.FIX_FOREGROUND_SERVICE,
+            SoundCloudFeatureId.VIETNAMESE_LANGUAGE,
+            SoundCloudFeatureId.LIQUID_GLASS_TAB_BAR,
+            SoundCloudFeatureId.AMOLED_DARK_THEME,
+            SoundCloudFeatureId.MATERIAL_YOU_THEME,
+            SoundCloudFeatureId.CUSTOM_WAVEFORM_COLOR,
+            SoundCloudFeatureId.WHOLE_COVER_PLAYER,
+            SoundCloudFeatureId.CUSTOMIZE_BOTTOM_BAR,
+            SoundCloudFeatureId.HIDE_FEED_REPOSTS,
+            SoundCloudFeatureId.HIDE_CAST_ICON,
+            SoundCloudFeatureId.HIDE_MESSAGE_ICON,
+            SoundCloudFeatureId.PERFORMANCE_SMOOTH_UI,
+            SoundCloudFeatureId.HIDE_IMPORT_BANNER,
+            SoundCloudFeatureId.WIDGET_HEART_TINT,
+            SoundCloudFeatureId.LISTENING_STATS,
+            SoundCloudFeatureId.CLEAN_TRACKING_URLS,
+            SoundCloudFeatureId.DISABLE_SCREENSHOT_SHARE,
+            SoundCloudFeatureId.BATTERY_OPTIMIZATION,
+            SoundCloudFeatureId.SCREEN_COMFORT,
+            SoundCloudFeatureId.CUSTOM_APP_NAME,
+            SoundCloudFeatureId.LOWER_MIN_SDK,
+        )
+        assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin SoundCloudFeatureId must match Java enum 1:1.")
+
+        val combinedKotlin = patchSources.joinToString("\n") { it.second }
+        val markRegex = Regex("""markSoundCloudFeatureApplied\(SoundCloudFeatureId\.([A-Z0-9_]+)\)""")
+        val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
+        assertEquals(32, markedConsts.size, "All 32 feature patches must call markSoundCloudFeatureApplied(...).")
+    }
+
+    @Test
+    fun `SoundCloud extension is strictly non-root and contains zero DRM, payment, or security bypasses`() {
+        val repoRoot = checkNotNull(locateRepoRoot())
+        val extRoot = File(repoRoot, "extensions/soundcloud/src/main/java")
+        val patchesRoot = File(repoRoot, "patches/src/main/kotlin/app/zaxor/patches/soundcloud")
+
+        val forbiddenTokens = listOf(
+            "su -c",
+            "/system/bin/su",
+            "Runtime.getRuntime().exec",
+            "CertificatePinner",
+            "HostnameVerifier",
+            "co.datadome.sdk",
+            "ShortLivedLicenseRepository",
+            "UserConsumerPlan",
+            "DeviceManagement",
+            "SimplePaywallActivity",
+            "AdPlacementConfiguration",
+            "ExternalDownloadMenuItem",
+            "isGoFeatureEnabled",
+            "enable_soundcloud_go",
+            "bypass_ssl_pinning",
+        )
+
+        val allSourceFiles = extRoot.walkTopDown().filter { it.isFile && it.extension == "java" }.toList() +
+            patchesRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+        assertTrue(allSourceFiles.size >= 60, "Expected >= 60 SoundCloud Java + Kotlin source files.")
+
+        for (file in allSourceFiles) {
+            val content = file.readText()
+            for (token in forbiddenTokens) {
+                assertFalse(
+                    content.contains(token),
+                    "Forbidden root/bypass/DRM token '$token' detected in ${file.name}",
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `every DEX bridge method called by Kotlin patches exists in SoundCloud Java extension`() {
+        val repoRoot = checkNotNull(locateRepoRoot())
+        val extRoot = File(repoRoot, "extensions/soundcloud/src/main/java/app/zaxor/extension/soundcloud")
+
+        val expectedBridges = mapOf(
+            "SoundCloudRuntime.java" to listOf(
+                "onApplicationCreate(Application",
+                "onActivityCreate(Activity",
+                "addSettingsEntry(Composer",
+                "openSleepTimer()",
+                "shouldShowSleepTimerItem()",
+                "isFeatureActive(String",
+                "filterImportBannerState(Object",
+                "showPopupComments(boolean",
+                "shouldShareScreenshot()",
+                "allowScreenshotCallback(Object",
+                "applyAmoledBottomBar(View",
+                "inboxPollSeconds(long",
+                "keepWifiAwake(boolean",
+                "imageProviderPackage(String",
+                "interceptClipboard(ClipboardManager",
+                "cleanShareIntent(Intent",
+            ),
+            "SoundCloudSettings.java" to listOf("markApplied(String", "applyPatchDefault(String"),
+            "audio/SoundCloudAudioStudio.java" to listOf("withProcessor(AudioProcessor[]"),
+            "audio/SoundCloudPlaybackSpeed.java" to listOf("onPlay(Object", "onProgress(long"),
+            "audio/SoundCloudMixAudio.java" to listOf("skipAudioFocus(Object"),
+            "audio/SoundCloudStreamCache.java" to listOf(
+                "hasCustomSize()",
+                "customSize()",
+                "safeExternalFilesDir(Context",
+                "safeExternalFilesDirs(Context",
+                "beforeOpen(File",
+            ),
+            "audio/SoundCloudPlayNext.java" to listOf("insert(Object"),
+            "audio/SoundCloudForegroundGuard.java" to listOf("isActuallyInForeground(Object"),
+            "audio/SoundCloudListeningStats.java" to listOf("onPlayerState(boolean"),
+            "glass/LiquidGlassTabBar.java" to listOf("attach(View"),
+            "ui/VietnameseLabels.java" to listOf("translate(String", "translateChoice(String", "translateSystemPlaylist(String"),
+            "ui/SoundCloudNavTabs.java" to listOf("arrangeTabs(List", "rememberSelection(View", "hideButtonsAndApplyStartTab(View"),
+            "ui/SoundCloudWholeCover.java" to listOf("skipSlide(View", "onArtworkSized(View"),
+            "ui/SoundCloudSmoothUi.java" to listOf("atTopOnly(", "onSheetState(", "skipSlide(", "roundArtwork(", "squareArtwork(", "artworkCreated("),
+            "ui/SoundCloudStreamReposts.java" to listOf("hideReposts(Object", "hideFollowingReposts(List"),
+            "ui/SoundCloudWaveformColor.java" to listOf("recolour(View"),
+            "ui/SoundCloudWidgetHeart.java" to listOf("begin(Object", "tint(RemoteViews"),
+            "auto/HomeSections.java" to listOf("setServiceProvider(Object", "load(Object"),
+            "auto/QueueExport.java" to listOf("attach(Object", "detach(Object", "stateChanged(Object", "select(Object"),
+        )
+
+        for ((relPath, sigs) in expectedBridges) {
+            val file = File(extRoot, relPath)
+            assertTrue(file.isFile, "Missing extension file: $relPath")
+            val text = file.readText()
+            for (sig in sigs) {
+                assertTrue(text.contains(sig), "Missing DEX bridge signature '$sig' in $relPath")
+            }
+        }
+    }
+
+    private fun locateRepoRoot(): File? {
+        var dir: File? = File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null) {
+            if (File(dir, "settings.gradle.kts").isFile && File(dir, "extensions/soundcloud").isDirectory) {
+                return dir
+            }
+            dir = dir.parentFile
+        }
+        return null
+    }
+}

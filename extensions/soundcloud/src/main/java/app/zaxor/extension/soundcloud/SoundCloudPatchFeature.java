@@ -1,0 +1,442 @@
+// extensions/soundcloud/src/main/java/app/zaxor/extension/soundcloud/SoundCloudPatchFeature.java
+// Java / Android API 26+ / Single-source-of-truth declarative registry for Zaxor SoundCloud features
+
+package app.zaxor.extension.soundcloud;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Declarative registry for every patchable SoundCloud feature, synchronized 1:1 with Kotlin
+ * {@code SoundCloudFeatureId} constants (enforced by {@code SoundCloudExtensionSyncTest}).
+ */
+public enum SoundCloudPatchFeature {
+
+    // ---- Section 1: Playback & Audio Studio (12) ----
+
+    SOFTWARE_EQUALIZER(
+            "software_equalizer",
+            "sc_software_eq",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Software EQ & Audio Studio",
+            "Equalizer phần mềm & Phòng thu âm thanh",
+            "10-band biquad EQ (14 presets), preamp, bass boost, Schroeder reverb, -14 LUFS loudness normalizer, stereo balance, mono downmix, stereo width & safe volume ceiling",
+            "EQ 10 dải tần (14 preset), preamp, tăng bass, reverb, cân bằng -14 LUFS, cân bằng trái/phải, trộn Mono trợ năng, độ rộng stereo và giới hạn âm lượng bảo vệ tai"
+    ),
+    PLAYBACK_SPEED_PITCH(
+            "playback_speed_pitch",
+            "sc_playback_speed",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Playback speed & pitch",
+            "Tốc độ phát & cao độ",
+            "Adjusts Media3 playback speed (0.5x–2.0x) with optional pitch-link (Slowed/Nightcore vs Podcast) and smart skip for already-retimed titles",
+            "Chỉnh tốc độ phát 0.5x–2.0x, hỗ trợ khóa cao độ hoặc gắn cao độ Slowed/Nightcore và tự bỏ qua bài đã chỉnh sẵn tốc độ"
+    ),
+    SLEEP_TIMER(
+            "sleep_timer",
+            "sc_sleep_timer",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Sleep timer in track menu",
+            "Hẹn giờ tắt nhạc trong menu bài hát",
+            "Bilingual circular sleep timer with saved presets, end-of-current-track mode, +5 min quick extend, and smooth 30-second audio fade-out",
+            "Đồng hồ hẹn giờ xoay tròn song ngữ có lưu mốc yêu thích, chế độ dừng cuối bài hiện tại, gia hạn +5 phút và giảm dần âm lượng 30 giây cuối"
+    ),
+    SMOOTH_CROSSFADE(
+            "smooth_crossfade",
+            "sc_smooth_crossfade",
+            false,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Smooth track crossfade",
+            "Chuyển bài êm ái (Fade-out / Fade-in)",
+            "Gently fades volume down at the end of a track and fades smoothly back in as the next track starts (configurable 2s–8s)",
+            "Giảm dần âm lượng êm ái ở cuối bài hát và tăng dần khi bài kế tiếp bắt đầu (tùy chỉnh 2–8 giây)"
+    ),
+    PLAY_ALONG_WITH_OTHER_APPS(
+            "play_along_with_other_apps",
+            "sc_mix_other_apps",
+            false,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Play along with other apps",
+            "Phát nhạc song song ứng dụng khác",
+            "Keeps SoundCloud playing alongside videos, games, or navigation while still pausing automatically for phone and VoIP calls",
+            "Giữ nhạc tiếp tục phát khi xem video, chơi game hoặc mở bản đồ; vẫn tự tạm dừng khi có cuộc gọi đến"
+    ),
+    AUTO_PAUSE_NOISY(
+            "auto_pause_noisy",
+            "sc_auto_pause_noisy",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Auto-pause on headset disconnect",
+            "Tự tạm dừng khi rút tai nghe / ngắt Bluetooth",
+            "Guards against sudden speaker blasts by pausing playback immediately on ACTION_AUDIO_BECOMING_NOISY events",
+            "Tự động tạm dừng phát nhạc ngay khi rút tai nghe dây hoặc ngắt kết nối tai nghe Bluetooth để tránh phát bất ngờ ra loa ngoài"
+    ),
+    ANDROID_AUTO_HOME_QUEUE(
+            "android_auto_home_queue",
+            "sc_android_auto_home",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Home & Up Next in Android Auto",
+            "Trang chủ & Hàng đợi trên Android Auto",
+            "Populates the Android Auto Home tab from phone SDUI Home and exports the real Up Next playback queue with direct item selection",
+            "Hiển thị đầy đủ trang Khám phá trên Android Auto và đồng bộ hàng đợi phát kế tiếp thật sự cho phép chọn bài trực tiếp"
+    ),
+    STREAM_CACHE_CONTROL(
+            "stream_cache_control",
+            "sc_stream_cache",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.RESTART,
+            "Stream cache control (up to 20 GB)",
+            "Quản lý bộ nhớ đệm nhạc (tối đa 20 GB)",
+            "Configures ExoPlayer stream cache capacity (250 MB – 20 GB with 1 GiB free-space guard), safe storage fallback, auto-pruning & one-tap clear",
+            "Tùy chỉnh dung lượng bộ nhớ đệm ExoPlayer 250 MB – 20 GB (luôn giữ trống >= 1 GiB), tự dọn cache cũ theo ngày và nút xóa cache an toàn"
+    ),
+    FIX_PLAY_NEXT_ORDER(
+            "fix_play_next_order",
+            "sc_fix_play_next",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Fix 'Play next' queue order",
+            "Sửa lỗi thứ tự 'Phát kế tiếp'",
+            "Queues consecutive 'Play next' taps in natural FIFO order right after the current track without displacing the playing slot",
+            "Xếp đúng thứ tự lần lượt (FIFO) khi bấm 'Phát kế tiếp' nhiều bài liên tiếp mà không bị đảo ngược hay nhảy đè bài đang phát"
+    ),
+    HIDE_POPUP_COMMENTS(
+            "hide_popup_comments",
+            "sc_hide_popup_comments",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Hide pop-up player comments",
+            "Ẩn bình luận nổi che ảnh bìa",
+            "Hides timed comment pop-ups floating over the player artwork while keeping the full comments sheet intact",
+            "Ẩn các bình luận tự bật đè lên ảnh bìa khi đang phát nhạc, vẫn mở đọc và viết bình luận bình thường"
+    ),
+    FIX_NOTIFICATION_ARTWORK(
+            "fix_notification_artwork",
+            "sc_fix_notif_artwork",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Fix notification cover artwork",
+            "Sửa lỗi mất ảnh bìa trên thông báo",
+            "Fixes Android 13+ notification and lock-screen artwork placeholder by matching the installed package imageProvider authority",
+            "Sửa lỗi hiển thị ảnh trống thay vì ảnh bìa bài hát trên thông báo và màn hình khóa Android 13+"
+    ),
+    FIX_FOREGROUND_SERVICE(
+            "fix_foreground_service",
+            "sc_fix_foreground_service",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Fix Android 14+ background playback",
+            "Sửa lỗi ngắt nhạc nền trên Android 14–17",
+            "Detects when Android demotes MediaService out of mediaPlayback foreground state and re-pins it cleanly so background audio never drops",
+            "Phát hiện khi hệ thống hạ quyền chạy nền MediaService trên Android 14+ và tự ghim lại để nhạc không bị tắt đột ngột"
+    ),
+
+    // ---- Section 2: Interface, Localization & Themes (12) ----
+
+    VIETNAMESE_LANGUAGE(
+            "vietnamese_language",
+            "sc_vietnamese_labels",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Vietnamese language & UI labels",
+            "Tiếng Việt toàn diện & dịch nhãn SDUI",
+            "Full Vietnamese localization resources plus live translation of server-driven Home/Search section headers and system playlists",
+            "Việt hóa toàn bộ giao diện ứng dụng cùng bản dịch động các tiêu đề mục Khám phá/Tìm kiếm và danh sách phát hệ thống"
+    ),
+    LIQUID_GLASS_TAB_BAR(
+            "liquid_glass_tab_bar",
+            "sc_liquid_glass",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.RESTART,
+            "Liquid Glass tab bar & mini-player",
+            "Thanh điều hướng & mini-player Kính Lỏng",
+            "Floating Liquid Glass bottom capsule and mini-player with real-time AGSL blur, refraction, RGB dispersion, and spring sliding lens",
+            "Biến thanh điều hướng và mini-player thành viên nang kính lỏng trong suốt có làm mờ, khúc xạ, tán sắc RGB và thấu kính trượt"
+    ),
+    AMOLED_DARK_THEME(
+            "amoled_dark_theme",
+            "sc_amoled_dark",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.RESTART,
+            "AMOLED true black dark theme",
+            "Chủ đề tối AMOLED đen tuyền (#000000)",
+            "Turns dark theme backgrounds, bottom bar, and mini-player footer pure black (#000000) while preserving orange accents",
+            "Chuyển nền chế độ tối, thanh đáy và chân mini-player sang đen tuyền #000000 tiết kiệm pin OLED"
+    ),
+    MATERIAL_YOU_THEME(
+            "material_you_theme",
+            null,
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.PATCH_ONLY,
+            "Material You dynamic theme",
+            "Màu nhấn động Material You (Android 12+)",
+            "Applies Android 12+ wallpaper Monet accent colors to SoundCloud buttons, links, and waveform scrubber",
+            "Áp dụng màu nhấn động theo hình nền hệ thống Android 12+ cho nút bấm, liên kết và sóng nhạc"
+    ),
+    CUSTOM_WAVEFORM_COLOR(
+            "custom_waveform_color",
+            "sc_custom_waveform",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Custom waveform accent color",
+            "Đổi màu sóng nhạc phát bài hát",
+            "Recolors played audio waveform bars using curated accent presets or any custom #RRGGBB hex color",
+            "Tùy chỉnh màu sắc thanh sóng nhạc đang phát theo bảng màu cài sẵn hoặc mã màu #RRGGBB bất kỳ"
+    ),
+    WHOLE_COVER_PLAYER(
+            "whole_cover_player",
+            "sc_whole_cover",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.RESTART,
+            "Whole square cover in player",
+            "Hiển thị trọn vẹn ảnh bìa vuông",
+            "Shows the complete rounded square artwork centered on a soft blurred backdrop instead of a cropped sliding strip",
+            "Hiển thị trọn vẹn ảnh bìa vuông bo góc trên nền mờ nghệ thuật thay vì bị phóng to cắt hai bên"
+    ),
+    CUSTOMIZE_BOTTOM_BAR(
+            "customize_bottom_bar",
+            "sc_custom_bottom_bar",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.RESTART,
+            "Customize bottom bar & start tab",
+            "Tùy chỉnh thanh đáy & tab mặc định",
+            "Hide optional navigation tabs (Home, Feed, Search), preserve selected tab across rebuilds, and choose your default launch tab",
+            "Ẩn/hiện các tab điều hướng tùy chọn (Khám phá, Bảng tin, Tìm kiếm), giữ tab đang mở và chọn tab khởi động mặc định"
+    ),
+    HIDE_FEED_REPOSTS(
+            "hide_feed_reposts",
+            "sc_hide_feed_reposts",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Hide reposts in Feed",
+            "Ẩn bài đăng lại (Repost) trong Bảng tin",
+            "Filters out track and playlist reposts in both legacy Feed and GraphQL Following feed so only original artist uploads appear",
+            "Lọc bỏ bài đăng lại khỏi Bảng tin và tab Đang theo dõi để chỉ hiện nhạc gốc của nghệ sĩ"
+    ),
+    HIDE_CAST_ICON(
+            "hide_cast_icon",
+            "sc_hide_cast_icon",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Hide Cast button",
+            "Ẩn biểu tượng Truyền phát (Cast)",
+            "Hides the Cast button in toolbar menus and standalone media route button views to prevent accidental taps",
+            "Ẩn nút Cast truyền phát trên thanh công cụ và giao diện phát nhạc để tránh bấm nhầm"
+    ),
+    HIDE_MESSAGE_ICON(
+            "hide_message_icon",
+            "sc_hide_message_icon",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Hide Message / Inbox icon",
+            "Ẩn biểu tượng Tin nhắn / Hộp thư",
+            "Hides the top toolbar Inbox icon and direct-message buttons on artist profiles for a cleaner listening interface",
+            "Ẩn biểu tượng hộp thư ở thanh tiêu đề và nút nhắn tin trên trang hồ sơ nghệ sĩ để giao diện gọn gàng hơn"
+    ),
+    PERFORMANCE_SMOOTH_UI(
+            "performance_smooth_ui",
+            "sc_smooth_ui",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "120Hz Smooth UI & Top Fans",
+            "Tối ưu mượt 120Hz & BXH Top Fans",
+            "Fixes Likes scroll jank, smooths player sheet collapse, stops idle 120fps ring/marquee/spinner redraws, polishes Read More links, and restores Top Fans",
+            "Sửa giật lag cuộn Bài đã thích, vuốt đóng player mượt hơn, tắt vẽ thừa 120fps, làm gọn nút Xem thêm và khôi phục BXH Top Fans"
+    ),
+    HIDE_IMPORT_BANNER(
+            "hide_import_banner",
+            "sc_hide_import_banner",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Hide library import banner",
+            "Ẩn banner chuyển thư viện nhạc",
+            "Hides the recurring third-party 'Transfer your gems' library import prompt banner inside Library",
+            "Ẩn banner mời chuyển thư viện nhạc từ ứng dụng khác hay lặp lại trong mục Thư viện"
+    ),
+
+    // ---- Section 3: Widgets, Stats, Privacy & System (8) ----
+
+    WIDGET_HEART_TINT(
+            "widget_heart_tint",
+            "sc_widget_heart_tint",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Dynamic cover-tinted widget heart",
+            "Nút tim Widget đổi màu theo ảnh bìa",
+            "Extracts a contrast-fitted accent color from the playing track's album cover to dynamically tint the home screen player widget heart",
+            "Trích xuất màu chủ đạo cân bằng độ tương phản từ ảnh bìa bài hát để nhuộm màu nút tim trên Widget màn hình chính"
+    ),
+    LISTENING_STATS(
+            "listening_stats",
+            "sc_listening_stats",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Local listening statistics",
+            "Thống kê nghe nhạc riêng tư trên máy",
+            "Counts tracks played, listening duration, and recent top plays 100% locally on your device with zero external uploads",
+            "Ghi nhận số lượt phát, tổng thời lượng nghe và top bài nghe gần đây hoàn toàn cục bộ trên máy, không gửi ra ngoài"
+    ),
+    CLEAN_TRACKING_URLS(
+            "clean_tracking_urls",
+            "sc_clean_tracking_urls",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Clean shared tracking URLs",
+            "Xóa tham số theo dõi khi chia sẻ link",
+            "Strips si, utm_*, ref, fbclid, and gclid tracking parameters from copied or shared SoundCloud links",
+            "Tự động cắt sạch tham số si, utm_*, ref, fbclid khỏi liên kết SoundCloud khi sao chép hoặc chia sẻ"
+    ),
+    DISABLE_SCREENSHOT_SHARE(
+            "disable_screenshot_share",
+            "sc_disable_screenshot_share",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Disable screenshot share sheet",
+            "Tắt bảng chia sẻ sau khi chụp màn hình",
+            "Disables Android 14+ screenshot detection callbacks and the pop-up 'Share screenshot' overlay",
+            "Tắt phát hiện chụp màn hình Android 14+ và bảng 'Chia sẻ ảnh chụp màn hình' phiền phức"
+    ),
+    BATTERY_OPTIMIZATION(
+            "battery_optimization",
+            "sc_battery_opt",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Battery optimization (polling & Wi-Fi lock)",
+            "Tiết kiệm pin (giãn kiểm tra & khóa Wi-Fi)",
+            "Extends background inbox polling from 30s to configurable 60s–300s and releases unnecessary ExoPlayer Wi-Fi wake lock during cached playback",
+            "Giãn chu kỳ kiểm tra hộp thư nền từ 30s lên 60s–300s và nhả khóa Wi-Fi không cần thiết khi phát nhạc đệm để tiết kiệm pin"
+    ),
+    SCREEN_COMFORT(
+            "screen_comfort",
+            "sc_keep_screen_awake",
+            false,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Keep screen awake & Night dimmer",
+            "Giữ màn hình sáng & Giảm sáng ban đêm",
+            "Keeps the display awake (FLAG_KEEP_SCREEN_ON) and offers an optional ultra-low night brightness override for dark-room listening",
+            "Giữ màn hình không tự tắt và hỗ trợ hạ độ sáng cực thấp cho chế độ nghe nhạc phòng tối"
+    ),
+    CUSTOM_APP_NAME(
+            "custom_app_name",
+            null,
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.PATCH_ONLY,
+            "Custom app name",
+            "Đổi tên ứng dụng",
+            "Changes the launcher icon display label without changing package ID",
+            "Thay đổi tên hiển thị của ứng dụng trên màn hình chính"
+    ),
+    LOWER_MIN_SDK(
+            "lower_min_sdk",
+            null,
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.PATCH_ONLY,
+            "Lower minimum Android version",
+            "Hạ phiên bản Android tối thiểu",
+            "Lowers minSdkVersion in AndroidManifest.xml so newer SoundCloud builds can install on older Android devices",
+            "Hạ minSdkVersion trong Manifest để cài SoundCloud bản mới trên máy Android đời cũ hơn"
+    );
+
+    public enum Section {
+        PLAYBACK_AUDIO("Playback & Audio Studio", "Phát nhạc & Phòng thu âm thanh"),
+        INTERFACE_THEMES("Interface, Glass & Themes", "Giao diện, Kính lỏng & Chủ đề"),
+        WIDGETS_PRIVACY_SYSTEM("Widgets, Stats, Privacy & System", "Widget, Thống kê, Riêng tư & Hệ thống");
+
+        public final String titleEn;
+        public final String titleVi;
+
+        Section(String titleEn, String titleVi) {
+            this.titleEn = titleEn;
+            this.titleVi = titleVi;
+        }
+    }
+
+    public enum ToggleMode {
+        LIVE,
+        RESTART,
+        PATCH_ONLY
+    }
+
+    public final String id;
+    public final String prefKey;
+    public final boolean defaultEnabled;
+    public final Section section;
+    public final ToggleMode toggleMode;
+    public final String titleEn;
+    public final String titleVi;
+    public final String summaryEn;
+    public final String summaryVi;
+
+    SoundCloudPatchFeature(
+            String id,
+            String prefKey,
+            boolean defaultEnabled,
+            Section section,
+            ToggleMode toggleMode,
+            String titleEn,
+            String titleVi,
+            String summaryEn,
+            String summaryVi
+    ) {
+        this.id = id;
+        this.prefKey = prefKey;
+        this.defaultEnabled = defaultEnabled;
+        this.section = section;
+        this.toggleMode = toggleMode;
+        this.titleEn = titleEn;
+        this.titleVi = titleVi;
+        this.summaryEn = summaryEn;
+        this.summaryVi = summaryVi;
+    }
+
+    private static final Map<String, SoundCloudPatchFeature> BY_ID;
+
+    static {
+        Map<String, SoundCloudPatchFeature> map = new HashMap<>();
+        for (SoundCloudPatchFeature f : values()) {
+            map.put(f.id, f);
+        }
+        BY_ID = Collections.unmodifiableMap(map);
+    }
+
+    public static SoundCloudPatchFeature byId(String id) {
+        return id == null ? null : BY_ID.get(id);
+    }
+}
