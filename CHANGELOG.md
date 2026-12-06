@@ -1,3 +1,10 @@
+## [1.22.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.21.0...v1.22.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger:** expand Messenger X0R to 96 patches (Wave 2 Morphe Ultimate: 120Hz, story & voice save, auto-reply, privacy & declutter suite) ([047b6a9](https://github.com/k4z3x0r/kazexor-patches/commit/047b6a97a006ff894fbd11ab8e26fdeff1102786))
+* **soundcloud:** expand SoundCloud X0R to 50 patches (synced LRCLIB lyrics, Play Mode control, queue swipe, telemetry & OneTrust/MoEngage blockers) ([e5c9f1b](https://github.com/k4z3x0r/kazexor-patches/commit/e5c9f1b2c05402159b1f5fd56fc123ff2996ff5e))
+
 ## [1.21.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.20.0...v1.21.0) (2026-12-06)
 
 ### ✨ New Features

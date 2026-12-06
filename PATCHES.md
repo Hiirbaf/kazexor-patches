@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.21.0** (`main`) · **426 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.22.0** (`main`) · **481 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -218,54 +218,99 @@
 | Patch | Details |
 |---|---|
 | **AMOLED pure black theme** | Applies pure #000000 AMOLED backgrounds, status bar, and navigation bar in Dark Mode at the Activity window layer with zero hot-path Context.getColor CPU overhead. [Toggle in Settings: Live] |
+| **Allow landscape** | Unlocks landscape rotation across Messenger following your phone's auto-rotate setting while keeping calls and camera upright (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart] |
 | **Allow screenshots &amp; screen recording** | Removes FLAG_SECURE restrictions on ephemeral/disappearing/quicksnap viewers and blocks screenshot &amp; screen-recording detection observers including Android 14 ScreenCaptureCallback and Android 15 ScreenRecordingCallback. [Toggle in Settings: Live] |
 | **Appear offline** | Hides your online presence across MSYS, DGW PresenceWriteRequest, and MQTT /set_client_settings while keeping other people's green active dots visible. [Toggle in Settings: Live] |
+| **Ask before a call** | Shows a localized confirmation dialog before starting an audio or video call so accidental taps never ring anyone. [Toggle in Settings: Live] |
+| **Ask before messaging strangers** | Holds the first Send tap in a 1-on-1 chat with someone you aren't friends with; tap Send again within 5 seconds to confirm. [Toggle in Settings: Live] |
+| **Auto reply to messages** | Automatically replies to matching or all incoming messages via Messenger's notification RemoteInput (works in E2EE chats with anti-loop protection &amp; cooldowns). [Toggle in Settings: Live] |
+| **Block Meta AI chats** | Stops direct conversations with Meta AI and AI bots from opening via search, links, or the chat list. [Toggle in Settings: Live] |
+| **Blur behind menus (Android 12+)** | Adds native GPU backdrop blur behind long-press message/chat menus, popup sheets, and dialogs on Android 12+. [Toggle in Settings: Live] |
+| **Bold and italic text** | Adds Bold and Italic Unicode formatting actions to the text selection menu inside Messenger's composer. [Toggle in Settings: Live] |
 | **Change Photos picker package** | Redirects Messenger's media-tray Google Photos shortcut to a custom patched Photos package name (e.g., app.morphe.android.apps.photos).<br><sub>Options: Custom Photos package</sub> |
+| **Clear unread locally without sending Seen** | Clears bold unread indicators and unread badge counts locally on your phone when opening chats or tapping Mark as read without notifying the sender. [Toggle in Settings: Live] |
 | **Custom app name** | Changes Messenger's launcher display label in AndroidManifest.xml.<br><sub>Options: Custom app name</sub> |
+| **Custom chat &amp; notification sounds** | Hooks in-app sound playback and optionally replaces Messenger's new-message, send, sent, and in-app sound resources (.ogg/.m4a/.mp3/.wav &lt;= 1 MB) at patch time. [Toggle in Settings: Live]<br><sub>Options: New message notification sound path, Send sound path, Sent sound path, +1 more</sub> |
+| **Custom home header** | Replaces the Messenger wordmark at the top of the chat list with your own custom title and optional centering. [Toggle in Settings: Live] |
+| **Custom launcher icon** | Restyles Messenger's adaptive launcher icon to minimal monochrome white-on-black or black-on-white at patch time (keeps Android 13 themed icon intact). [Toggle in Settings: Restart]<br><sub>Options: Launcher icon style</sub> |
 | **Disable disappearing messages swipe-up** | Prevents accidental upward overscroll gestures inside a chat from toggling disappearing messages mode. [Toggle in Settings: Live] |
-| **Enable chat heads &amp; split screen** | Unlocks Chat Heads by bypassing low-RAM device checks and enables full Android multi-window split-screen support in AndroidManifest. [Toggle in Settings: Restart] |
+| **Enable chat heads &amp; split screen** | Unlocks Chat Heads and Android 11+ Native Bubbles (with Bubble keyboard inset fix) and enables full Android multi-window split-screen support in AndroidManifest. [Toggle in Settings: Restart] |
 | **Fix Photos picker button not opening** | Bypasses Meta's SecureContextHelper IntentScope filter on both xapp and legacy media pickers so tapping Photos/Gallery always launches cleanly. |
 | **Fix videos in chat heads** | Uses TextureView over SurfaceView for videos in chat heads and Groot players to prevent black or stuck video frames (null-safe). [Toggle in Settings: Live] |
 | **Fix videos that won't send (xHE-AAC)** | Transparently re-encodes xHE-AAC audio tracks to AAC-LC using Android MediaCodec so shared and picked videos always send cleanly. [Toggle in Settings: Live] |
 | **Hide AI sticker tools** | Hides AI-generated sticker tabs and GenAI sticker suggestion rows in the sticker tray. [Toggle in Settings: Restart] |
 | **Hide AI unread summaries** | Hides Meta AI 'Summarize N unread messages' floating pills, unread divider summary links, and inbox summary pills. [Toggle in Settings: Live] |
 | **Hide Chat Moments &amp; Reels badge** | Hides the Chat Moments navigation folder and distracting Reels badges. [Toggle in Settings: Restart] |
+| **Hide Create story tile** | Removes the Create story tile at the start of the stories and notes row (588/589 dynamic parameter discovery). [Toggle in Settings: Live] |
 | **Hide Customize &amp; Mark-as-read clutter** | Hides the Customize button on chat details screens and the Mark as read action in thread long-press menus. [Toggle in Settings: Restart] |
 | **Hide Facebook buttons &amp; shortcuts** | Hides cross-app Facebook toolbar buttons, Marketplace/FB drawer shortcuts, profile links, and share-to-Facebook buttons. [Toggle in Settings: Restart] |
+| **Hide Instants + button** | Hides the floating Instants/Quicksnap + button on the right edge of your chat list and under chat heads. [Toggle in Settings: Live] |
 | **Hide Notifications tab** | Hides the Notifications (Jewel) tab from the bottom navigation bar. [Toggle in Settings: Restart] |
 | **Hide People You May Know &amp; Friend Requests** | Hides People You May Know sections (top and end of inbox) and inline Friend Request cards. [Toggle in Settings: Restart] |
 | **Hide People tab** | Hides the People tab from the bottom navigation bar. [Toggle in Settings: Restart] |
+| **Hide Stories tab** | Removes the Stories tab from Messenger's bottom navigation bar. [Toggle in Settings: Restart] |
+| **Hide Suggested, Recent Reels &amp; Strangers in Search** | Removes null-state suggestions, recently viewed Reels, AI bots, and non-friends from Search results (588/589 flexible constructor discovery). [Toggle in Settings: Live] |
+| **Hide View profile in empty chat** | Hides the View profile action button on the empty conversation header. [Toggle in Settings: Live] |
+| **Hide Your story when sharing** | Removes Messenger's Your Story target from Android's share sheet and the in-app Send-to list so you never post to Story by mistake. [Toggle in Settings: Live] |
 | **Hide avatar stickers tab** | Hides the 3D Meta Avatar tab from the sticker keyboard. [Toggle in Settings: Restart] |
 | **Hide business ad banners &amp; prompts** | Hides click-to-message ad context banners, business suggested replies, and business typing suggestions. [Toggle in Settings: Restart] |
+| **Hide call buttons** | Removes audio and video call buttons from chat top bars, business bars, and the New Message screen so you cannot tap one by accident. [Toggle in Settings: Live] |
 | **Hide delivery receipts** | Prevents Messenger from publishing /t_dr_batch delivery receipts after draining the batch safely (no queue pile-up). [Toggle in Settings: Live] |
+| **Hide games in calls** | Removes in-call games from video call menus and sharing lists (0 hardcoded MobileConfig IDs). [Toggle in Settings: Live] |
 | **Hide growth &amp; notes upsell prompts** | Hides growth promotion cards and repetitive Notes NUX upsell bottom sheets. [Toggle in Settings: Restart] |
 | **Hide inbox &amp; chat promotions** | Hides QuickPromotion banners in thread lists, inside conversations, and event promotion prompts. [Toggle in Settings: Restart] |
 | **Hide inbox ads** | Filters sponsored ad threads (AdContextData) directly out of the Messenger inbox list on Messenger 588/589+. [Toggle in Settings: Live] |
 | **Hide inbox subtabs** | Hides the secondary inbox filter subtab bar (Chats / Channels / Unread). [Toggle in Settings: Restart] |
+| **Hide messages with chosen words** | Masks messages containing your chosen keywords as [hidden] locally and suppresses their notifications without deleting anything. [Toggle in Settings: Live] |
+| **Hide new message button** | Removes the Compose / New Message button from the top toolbar of the Chats screen. [Toggle in Settings: Live] |
+| **Hide pictures on Blocked list** | Hides profile pictures on the Blocked accounts list while keeping names and the Unblock button. [Toggle in Settings: Live] |
 | **Hide read receipts** | Prevents Messenger from sending 'Seen' read receipts in both standard and E2EE MSYS chats while preserving manual Mark as read. [Toggle in Settings: Live] |
+| **Hide recent photo card** | Stops the quick-send card above the message box that suggests sending your latest screenshot or photo. [Toggle in Settings: Live] |
 | **Hide stories and notes tray** | Hides the horizontal Stories and Notes tray at the top of the Chats inbox. [Toggle in Settings: Restart] |
+| **Hide tab badges** | Hides red unread dots and badge counters on bottom navigation tabs and the top Facebook button. [Toggle in Settings: Restart] |
+| **Hide tab labels** | Removes text labels beneath bottom navigation icons while keeping accessibility descriptions intact. [Toggle in Settings: Restart] |
 | **Hide typing indicator** | Prevents others from seeing 'Typing...' in both regular and E2EE MSYS conversations. [Toggle in Settings: Live] |
 | **Hold stories at the end** | Prevents stories from automatically advancing after the timer or video finishes so you can read at your own pace. [Toggle in Settings: Live] |
 | **Install beside Meta apps** | Namespaces shared Meta signature permissions in AndroidManifest and DEX so patched Messenger installs cleanly beside Facebook and other Meta apps without breaking component security. |
 | **Keep &amp; replay Quicksnap &amp; View Once** | Blocks local and server mark-seen / expiration calls for Quicksnap (consumption repo + GraphQL FBQuicksnapMarkSeenMutation) and View Once media across Classic, GraphQL, and E2EE MSYS chats so snaps can be replayed indefinitely without notifying the sender. [Toggle in Settings: Live] |
+| **Keep a renamed copy working** | Fixes encrypted backup prefs, TAM attachment authority checks, and push dedup provider URIs so renamed/cloned Messenger copies run cleanly. [Toggle in Settings: Restart] |
+| **Keep chat pop-ups** | Prevents Messenger from demoting the chat notification channel importance to silent and automatically restores pop-ups unless lowered manually. [Toggle in Settings: Live] |
 | **Keep screen awake** | Keeps the display awake (FLAG_KEEP_SCREEN_ON) while Messenger is active in the foreground. [Toggle in Settings: Live] |
+| **Keep the search bar** | Keeps the full search bar at the top of your chat list instead of collapsing it into a toolbar icon (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart] |
 | **Keep unsent messages** | Intercepts ACTION_REVOKE_MESSAGE intents to prevent message removal and flags recalled message IDs in the Messenger X0R Message Log. [Toggle in Settings: Live] |
 | **Liquid glass floating tab bar** | Styles Messenger's bottom navigation bar as a floating translucent rounded capsule with adaptive dark/light contrast and automatic clean stock restoration. [Toggle in Settings: Live] |
 | **Message log** | Captures incoming messages (including muted chats) locally inside app-private storage with searchable viewer &amp; unsent badges inside Messenger X0R. [Toggle in Settings: Live] |
+| **Notify for restricted chats** | Delivers notifications for restricted contacts while keeping your active status and read receipts hidden from them. [Toggle in Settings: Live] |
+| **Offer View once in every chat** | Always offers the View once toggle inside the media gallery picker across all conversations including group chats. [Toggle in Settings: Live] |
 | **Open links externally** | Opens clicked web links in your default external browser instead of Messenger's built-in in-app browser. [Toggle in Settings: Live] |
+| **Paste photo into composer** | Routes photos pasted from your keyboard or clipboard into Messenger's editor instead of sending immediately so you can review or caption them. [Toggle in Settings: Live] |
 | **Play sound in open chat** | Plays Messenger's in-app incoming message sound even when the conversation is already open on screen (respects ringer &amp; app sound settings). [Toggle in Settings: Live] |
+| **Preview chats on long press &amp; bigger preview** | Enables Messenger's long-press chat preview (peek without marking read) and expands the preview to 65% height with drag-to-scroll support. [Toggle in Settings: Restart] |
 | **Quicksnap Select All recipients** | Adds a 1-tap draggable ✓ Select All / Clear All pill (with automatic multi-page loading) to both Quicksnap Audience Picker and Audience List Editor so you can select all friends at once instead of tapping each person one by one. [Toggle in Settings: Live] |
+| **Quiet incoming calls** | Silences incoming call ringtones, vibration, and full-screen pop-ups while keeping Answer/Decline in the notification shade. [Toggle in Settings: Live] |
 | **Remove Meta AI** | Removes Meta AI surfaces (floating AI FAB, AI/MUSE bottom tabs, toolbar button, Create/Chat with AIs drawer items, and dynamic Meta AI MobileConfig flags). [Toggle in Settings: Live / Restart for tabs] |
+| **Restore old emoji drawer &amp; keep emoji search** | Disables Meta's redesigned emoji drawer (0 hardcoded MobileConfig IDs) and prevents typing in emoji search from jumping to sticker search. [Toggle in Settings: Restart] |
 | **Restore screens on re-signed builds** | Restores Meta self-signature trust and FBNS push checks on re-signed Messenger builds, and enables fallback launching for Threads and Instagram links. |
 | **Save Quicksnap &amp; View Once media** | Adds a draggable 💾 Save button to Quicksnap and View Once viewers (with optional Auto-Save for Quicksnap) and unlocks native Save/Forward actions on E2EE View Once photos and videos using 100% non-root Android MediaStore. [Toggle in Settings: Live] |
+| **Save any story** | Adds Messenger's native Save option to the More options menu on other people's photo and video stories (589 Redex-merged click dispatcher aware). [Toggle in Settings: Live] |
+| **Save voice messages you play** | Automatically saves each voice message you play to Recordings/Messenger via non-root MediaStore (SHA-256 deduplicated). [Toggle in Settings: Live] |
+| **Screen refresh rate** | Requests your chosen display refresh rate (60Hz, 90Hz, 120Hz, or Max) for Messenger windows with zero extra DEX hooks. [Toggle in Settings: Live] |
 | **Secure chat &amp; hide in Recents** | Applies FLAG_SECURE to Messenger activities to blank chat previews in Android Recents and block unauthorized screen capture. Conflict-aware with Allow screenshots. [Toggle in Settings: Live] |
 | **Send photos at original quality** | Preserves full-resolution JPEG photo uploads (up to 20 MB) by disabling native UIT downscaling and passing original JPEG bytes through DefaultMediaTranscoder. [Toggle in Settings: Live] |
 | **Send videos without re-encoding** | Keeps original video quality by bypassing bitrate-triggered re-encoding on uploads up to 25 MB in DefaultMediaTranscoder. [Toggle in Settings: Live] |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Messenger X0R' control hub inside Messenger Settings, optional ⚙ X0R quick pill on Chats, launcher dynamic shortcut, and zaxor-messenger://settings deep link with live search, Master Pause, CrashGuard safe mode, Message Log viewer, and JSON backup/restore.<br><sub>Options: Default settings language</sub> |
+| **Show 40-character recovery code** | Restores the 40-character recovery code row inside end-to-end encrypted Message Storage settings (resolved dynamically from FRSC strings). [Toggle in Settings: Live] |
+| **Show hidden bottom tabs (Menu / Settings / Instants)** | Restores hidden Menu, People, Settings, or Instants tabs in the bottom navigation bar (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart] |
+| **Skip passkey sign-in** | Skips passkey prompts during sign-in so re-signed builds avoid attestation loops and fall back to password or device approval. [Toggle in Settings: Live] |
+| **Slide chats in and out** | Applies smooth iOS-style horizontal slide animations when opening and closing conversations without breaking chat heads or bubbles. [Toggle in Settings: Live] |
 | **Spoof package version** | Raises android:versionCode in AndroidManifest.xml (default 2147483647) to prevent Google Play from auto-updating over your patched Messenger.<br><sub>Options: Spoofed versionCode</sub> |
 | **Stop MQTT telemetry &amp; PhoneID sync** | Drops MQTT telemetry topics (switching /mqtt_health_stats keepalives to plain pings) and stops cross-app Meta PhoneID enumeration and broadcasts. [Toggle in Settings: Live] |
 | **Stop ad event &amp; dwell time tracking** | Stops inbox visibility impression events (inbox2_vr), click-to-message ad entry events, and fine-grained attention dwell logging. [Toggle in Settings: Live] |
 | **Stop analytics &amp; attribution uploads** | Stops Analytics2 upload services/receivers, native XAnalytics flush timers, and LatStatusJob Advertising ID attribution uploads. [Toggle in Settings: Live] |
+| **Stop nearby Wi-Fi &amp; Bluetooth scans** | Stops Messenger's background Wi-Fi, Bluetooth, and location scan timers and masks SSID/BSSID reads outside WebRTC calls. [Toggle in Settings: Live] |
+| **Thin story rings** | Draws thinner colored story rings around profile pictures at your chosen thickness (and suppresses rings automatically when Stories tray is hidden). [Toggle in Settings: Live] |
+| **Typing indicator in chat list** | Shows 'typing...' directly over a conversation's last message in your inbox list without opening the chat (0 hardcoded MobileConfig IDs). [Toggle in Settings: Restart] |
+| **Use system emoji** | Renders emoji using your phone's native system emoji font instead of Meta's bundled emoji while keeping Messenger's Like thumb intact. [Toggle in Settings: Restart] |
 | **View stories anonymously** | Prevents Messenger from reporting Story views back to Meta servers. [Toggle in Settings: Live] |
 | **Write longer notes** | Raises the 60-character limit in Messenger Notes up to 500 characters (configurable live in Messenger X0R: 60 / 120 / 250 / 500). [Toggle in Settings: Live]<br><sub>Options: Default Note character limit</sub> |
 
@@ -341,18 +386,23 @@
 | **Auto-pause on headset disconnect** | Registers an ACTION_AUDIO_BECOMING_NOISY safeguard so unplugging wired headphones or disconnecting Bluetooth earbuds pauses playback immediately without speaker blasts. |
 | **Auto-skip 30s preview tracks** | Automatically skips 30-second snipped Go+ preview tracks in playlists and stations. |
 | **Battery optimization (polling &amp; Wi-Fi lock)** | Extends background inbox polling from 30s to configurable 60s–300s (default 180s) and releases idle ExoPlayer Wi-Fi wake locks while preserving all permissions and security protections. |
+| **Block MoEngage promos &amp; upsell banners** | Suppresses startup MoEngage marketing popups and nudges, hides the Library upgrade button, and suppresses SDUI Home upsell/ad banner placeholders. |
 | **Clean shared tracking URLs** | Automatically strips si, utm_*, ref, fbclid, and gclid tracking parameters when copying or sharing SoundCloud links. |
 | **Custom app name** | Sets a custom launcher display label for SoundCloud without modifying the package ID.<br><sub>Options: Custom app name</sub> |
 | **Custom waveform accent color** | Recolors SoundCloud's played audio waveform bars with curated accent presets or any custom #RRGGBB hex color chosen live in SoundCloud X0R Settings. |
 | **Customize bottom bar &amp; start tab** | Hide optional bottom navigation tabs (Home, Feed, Search), preserve selected tab across bar rebuilds, and choose your preferred default launch tab. |
+| **Disable OneTrust consent popup** | Routes SoundCloud to its built-in NoopPrivacyConsentController when enabled and collapses the OneTrust consent banner layout. |
 | **Disable screenshot share sheet** | Disables Android 14+ screenshot capture callbacks and the pop-up 'Share screenshot' sheet. |
 | **Dynamic cover-tinted widget heart** | Extracts a contrast-fitted accent color from the playing track's album cover and dynamically tints the home screen player widget heart icon. |
 | **Fix 'Play next' queue order** | Fixes SoundCloud's 'Play next' insertion order so consecutive taps play in natural FIFO order right after the current track without shifting the playing slot. |
+| **Fix 'Your likes' widget covers** | Prevents null or corrupt cached cover images from breaking SoundCloud's 'Your likes' home screen widget. |
 | **Fix Android 14+ background playback** | Guards MediaService's cached foreground flag against OS demotion on Android 14–17 by checking Service.getForegroundServiceType() and re-pinning mediaPlayback cleanly. |
+| **Fix Android 8–10 edge-to-edge overlap** | Prevents SoundCloud from forcing legacy edge-to-edge window flags on Android 8–10 (API &lt; 30) where bars otherwise overlap the player. Automatic no-op on Android 11+. |
 | **Fix notification cover artwork** | Fixes Android 13+ notification and lock-screen artwork placeholders by resolving the installed package's imageProvider authority dynamically. |
 | **Hide Cast button** | Hides SoundCloud's Chromecast button in toolbar menus and standalone media route views (live toggle in Settings). |
 | **Hide Message / Inbox icon** | Hides the top toolbar Inbox icon and direct-message buttons on artist profiles (live toggle in Settings). |
 | **Hide Play Services missing dialog** | Suppresses Google Play Services availability error dialogs and notifications on Huawei and de-Googled devices. |
+| **Hide duplicate recommendations** | Filters duplicate and re-uploaded tracks across Home SDUI carousels, galleries, and Search/Home sections. |
 | **Hide library import banner** | Hides the recurring third-party 'Transfer your gems' library import prompt banner inside the Library screen. |
 | **Hide pop-up player comments** | Hides timed listener comment pop-ups floating over the full-screen player artwork while keeping the comments sheet intact. |
 | **Hide promoted items in Feed** | Filters promoted tracks and sponsored playlists out of Feed and Following. |
@@ -363,16 +413,21 @@
 | **Local listening statistics** | Counts tracks played, listening duration, and top recent plays 100% locally on your device inside SoundCloud X0R Settings with zero external uploads. |
 | **Lower minimum Android version** | Experimental opt-in patch that lowers minSdkVersion in AndroidManifest.xml so newer SoundCloud releases can install on older Android versions.<br><sub>Options: Minimum Android API level</sub> |
 | **Material You dynamic theme** | Applies Android 12+ Material You dynamic wallpaper Monet accent colors to SoundCloud buttons, links, and waveform scrubber. |
+| **Notification pacing &amp; Play Mode control** | Paces media notification updates under Android's 5/sec drop limit when skipping rapidly and adds 5-mode Repeat/Shuffle cycling in SoundCloud X0R. |
 | **Play along with other apps** | Optional runtime toggle (off by default) allowing SoundCloud to keep playing alongside videos, games, or navigation while still pausing automatically for phone/VoIP calls. |
 | **Playback speed &amp; pitch** | Adjusts Media3 playback speed (0.5x–2.0x) with optional pitch-link (Slowed/Nightcore vs Podcast) and automatic skip for already-retimed track titles. |
+| **Remove Phone State permission** | Removes unnecessary android.permission.READ_PHONE_STATE from AndroidManifest.xml (Android audio focus already pauses playback during phone calls). |
 | **Settings menu** | Adds a bilingual (Vietnamese/English) 'SoundCloud X0R' settings hub inside SoundCloud Settings with live toggles, Master Pause, Audio Studio DSP, Liquid Glass Tuner, Local Stats, Comfort Dimmer, and JSON Backup.<br><sub>Options: Default settings language</sub> |
 | **Shake to skip / play-pause** | Uses the accelerometer while active to skip tracks or toggle play/pause with configurable sensitivity. |
 | **Skip extended silence** | Trims extended silent intro and outro gaps in Media3 audio output. |
 | **Sleep timer in track menu** | Adds a bilingual circular sleep timer to the track menu with saved presets, end-of-current-track mode, +5 min quick extend, and smooth 30-second fade-out. |
+| **Smart telemetry blocker** | Drops UI, screen, ad, error, and performance analytics while keeping PlaybackSessionEvent intact so Play History and Top Fans leaderboard continue to work. |
 | **Smooth track crossfade** | Gently fades volume down at the end of a track and fades smoothly back in as the next track starts (configurable 2–8s, off by default in Settings). |
 | **Software EQ &amp; Audio Studio** | Injects a zero-clip software Media3 AudioProcessor providing 10-band EQ (14 presets), preamp, bass shelf, Schroeder reverb, -14 LUFS loudness normalizer, stereo balance, mono downmix, stereo width, and safe ear-protection volume ceiling. |
 | **SoundCloud Go+ &amp; Ad/Upsell Controls** | Controls local Go+ plan and /configuration feature flags (offline_sync, no_audio_ads, hq_audio), hides Go upsell and user plan conversion screens, and disables client ad requests and ad display placements. SoundCloud servers still govern stream URLs, downloads, and audio quality. |
 | **Stream cache control** | Configures SoundCloud's ExoPlayer stream cache capacity (250 MB – 20 GB with &gt;= 1 GiB free-space guard), adds unwritable OEM storage fallback, auto-prunes stale chunks, and provides one-tap clear on next launch. |
+| **Swipe left in Up Next to Play Next** | Adds a left-swipe gesture on Up Next play queue rows to immediately queue that track as Play Next while keeping stock right-swipe remove. |
+| **Synced Lyrics (LRCLIB) &amp; real track metadata** | Fetches synced LRC and plain lyrics from open LRCLIB with live line highlight, tap-to-seek, and real track titles for Listening Stats. |
 | **Vietnamese language &amp; UI labels** | Adds full Vietnamese UI resources (strings, plurals, arrays, locale config) and live translation for server-driven Home/Search section headers and system playlists while preserving track and artist titles. |
 | **Whole square cover in player** | Displays the complete rounded-square album cover centered on a soft blurred backdrop instead of a zoomed, side-cropped strip. |
 
