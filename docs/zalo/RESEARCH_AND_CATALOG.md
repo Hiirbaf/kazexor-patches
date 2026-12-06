@@ -1,6 +1,6 @@
 # Zalo Patch Research & Feature Catalog (`com.zing.zalo` `26.12.01`)
 
-> Total Zalo patches in bundle: **74** (`73` applied in `zalo-261201-zaxor-device-v90.apk`, `1` patch-time opt-in `Change Photos picker package` intentionally disabled by default).
+> Total Zalo patches in bundle: **82** (`81` applied in `zalo-261201-zaxor-device-v92.apk`, `1` patch-time opt-in `Change Photos picker package` intentionally disabled by default).
 > Target APK: `com.zing.zalo` `26.12.01` (`arm64-v8a`), clone package `com.zing.zalo.clone`.
 
 ## 1. Ecosystem Research Inventory
@@ -46,3 +46,20 @@
 | **Hide Stories bar** | `hide-stories-bar` | Default patch / OFF | Live (`hide_stories`) | Hooks `Lycp;->d()Z` (`ENABLE_STORY`) to hide the Stories bar and story rings across Timeline, Contacts, and Profiles. |
 | **Hide Birthday hub** | `hide-birthday-hub` | Default patch / OFF | Live (`hide_birthday_hub`) | Hooks `Lx02;->c()Z` (`features@contacttab@enable_birthday_hub`, gating all Contacts birthday red dots) and `Ligl;->h()Z` (`LAST_TIME_SHOW_NOTI_NEW_BIRTHDAY_TODAY_`) to hide Birthday Hub and daily birthday reminders. |
 | **Hide chat tooltips** | `hide-chat-tooltips` | Default patch / OFF | Live (`hide_chat_tooltips`) | Hooks `ChatView;->g8(String, xfk)Z` (`tip.csc.sticker.trending`, `tip.zcloud.file.status`, `tip.community.auto_upgrade`) and `Lx8s;->C2/E2/i2()Z` (HD photo nag, remove-friend suggestion, missed-call popup). |
+
+## 4. Batch 4 — Anti-Annoyance, Search Hygiene & Power-User Wave (`v92`, 8 New Patches + 128-Bit Settings Bank)
+
+| Patch / Feature | Patch ID | Default | Runtime Toggle | Summary |
+|---|---|---|---|---|
+| **Block rating prompts** | `block-rating-prompts` | Default patch / OFF | Live (`block_rating_prompts`) | Hooks `Lf8d;->c` (Play In-App Review interval gate), filters `platform.inapp_review.enable` in `Lu7d;->b` (preserving `this.b.D1(...)` action callbacks), and skips `RatingCallView` launch in `Lxu1;->invokeSuspend` with strict ART/CFG try-block & register invariants. |
+| **Clean Global Search** | `clean-global-search` | Default patch / OFF | Live (`clean_global_search`) | Blocks auto-added Game Center (`Lpse;->i`) & Zalo Video (`Lpse;->j`) quick-access tiles, forces Global Search OA Ads (`Ltw1;->w`) to `0`, and returns empty JSON array `"[]"` (zero `JSONException` overhead) for trending autocomplete in both `Lika;->o` and `Lika;->invokeSuspend`. |
+| **Hide zCloud prompts** | `hide-zcloud-prompts` | Default patch / OFF | Live (`hide_zcloud_prompts`) | Hooks `Lk830;->a` (Personal-tab zCloud migration red dots) and `Lt7u;->o` (`SMLZCloudRemindTabMe` upgrade/migration reminder sheet). |
+| **Disable chat effects** | `disable-chat-effects` | Default patch / OFF | Live + `RestartPrompt` (`disable_chat_effects`) | Disables full-screen chat keyword effects (`Lx8s;->E1()Z`, `SERVER_ENABLE_EFFECT`) and forces GIF panel auto-play (`Lvfb;->a`, `features@chat.auto_play_gif.panel`) to `0`. Tracked via `RestartPrompt` for `Lg4m` cached GIF config. |
+| **Hide Timeline ZVideo tab** | `hide-timeline-zvideo-tab` | Default patch / OFF | Live + `RestartPrompt` (`hide_timeline_zvideo_tab`) | Filters all 3 `La5v;->a` config gates (`enable_zvideo_timeline`, `ENABLE_FEATURE_TIMELINE_ZVIDEO_TAB_`, `zvideo_tab_badge@enable`) to hide the Zalo Video sub-tab and badge inside Timeline. Tracked via `RestartPrompt` for `Lg4m`/`Lmaq` singletons. |
+| **Hide chat list call button** | `hide-chat-list-call-button` | Default patch / OFF | Live (`hide_chat_list_call_button`) | Filters `ENABLE_CALL_BACK_CHAT_LIST_%s` in `NormalMsgModuleView;->N` to hide quick 1-tap call-back buttons on missed-call rows in Messages list (live refresh via `MessagesTab.refreshList`). |
+| **Expand multi-select limit** | `expand-multi-select-limit` | Default patch / OFF | Live + `RestartPrompt` (`expand_multi_select_limit`) | Raises client-side caps in `Lgo3;->a` to **200** selected messages (`max_number_of_selected_messages`) and **100** photos per chat send batch (`max_photo_chat_send`), never lowering higher server values (`Math.max`). Tracked via `RestartPrompt`. |
+| **Boost call volume** | `boost-call-volume` | Default patch / OFF | Live (`boost_call_volume`) | Forces `ENABLE_BOOST_VOLUME_IN_CALL%s` (`ZmInCallActivity.p4`) to `1` in `ZmInCallActivity;->onCreate`, unlocking Zalo's native in-call volume boost popup when pressing hardware Volume Up at max call volume. |
+
+### Architecture Notes & Intentionally Excluded Candidates
+- **128-Bit `ZaxorSettingsPage` Bank:** Upgraded `EntryState` from a single 64-bit `features` bitmask to dual 64-bit banks (`features` + `features2` = 128 distinct slots) with full group-header gating and reflective bitmask uniqueness verification in `PatchTest`.
+- **Intentionally Excluded (Honesty & Non-Root Client-Side Scope):** Server-entitled features (`Voice-to-Text E2EE`, `Feed Translate`) and generic `ZMediaPlayer.setSpeed` (which affects all media players, not just voice notes) were excluded; URL tracking-parameter stripping was already implemented inside `OpenLinksExternallyPatch.kt`.

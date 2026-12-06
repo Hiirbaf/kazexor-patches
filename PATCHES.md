@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.9.0** (`main`) · **282 patches** across **5 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.9.0** (`main`) · **290 patches** across **5 apps** · back to [README](README.md)
 
 ---
 
@@ -266,6 +266,8 @@
 |---|---|
 | **AMOLED dark theme** | Use true-black backgrounds in Zalo's dark mode, with slightly lifted popups, sheets and chat bubbles, and a dimmed call screen that can be made true black in Zaxor Settings. |
 | **Auto-hide keyboard on scroll** | Opt-in toggle in Zaxor Settings to automatically dismiss the soft keyboard when scrolling through chat messages. |
+| **Block rating prompts** | Opt-in toggle in Zaxor Settings to suppress post-call quality rating screens and Google Play in-app review prompts. |
+| **Boost call volume** | Opt-in toggle in Zaxor Settings to unlock Zalo's native in-call volume boost control during voice and video calls. |
 | **Bug log** | Adds a Debugging section to Zaxor Settings with a local log, 1-tap feedback/bug reporting, and 1-tap log sharing. Errors, crashes and ANRs are always recorded and named by patch.<br><sub>Options: Feedback gateway URL</sub> |
 | **Bypass Drive Contacts permission** | Allows Google Drive backup and restore account selection without requiring the Contacts permission. |
 | **Bypass conversation protection** | Unblock screenshots, screen recording, forwarding, copying and saving media in protected conversations when enabled in Zaxor Settings. |
@@ -275,6 +277,7 @@
 | **Chat avatar comet** | Draws a customizable animated glowing comet border around avatars in chats and the conversation list. |
 | **Chat heads instead of Android bubbles** | Use Zalo's overlay chat heads rather than native Android bubbles on Android 11 and newer. |
 | **Chat reaction picker** | Allow the enabled chat reaction UI without a matching subscription package. |
+| **Clean Global Search** | Opt-in toggle in Zaxor Settings to remove OA ads, trending autocomplete suggestions, and auto-added Game Center / Zalo Video quick-access tiles from Global Search. |
 | **Clone package** | Install an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.<br><sub>Options: Clone package name, Clone app name</sub> |
 | **Configurable backup interval** | Lets you customize Zalo's automatic Drive backup interval (default 24h, or 1 / 3 / 6 / 12 hours) live in Zaxor Settings. |
 | **Confirm before call** | Shows a native confirmation dialog before placing voice, video, or group calls from the chat header, toggleable in Zaxor Settings. |
@@ -287,11 +290,13 @@
 | **Customize navigation tabs** | Hide and reorder the tabs of Zalo's main navigation bar in Zaxor Settings. The first tab opens when Zalo starts. |
 | **Disable Timeline video autoplay** | Opt-in toggle in Zaxor Settings to force Timeline video autoplay to Never, saving battery, RAM, and mobile data. |
 | **Disable animated sticker autoplay** | Opt-in toggle in Zaxor Settings to stop animated stickers from auto-playing in bubbles, banners, replies, and the sticker panel, and to suppress full-screen sticker popups. |
+| **Disable chat effects** | Opt-in toggle in Zaxor Settings to disable full-screen chat keyword effects and stop GIF previews from auto-playing in the GIF panel. |
 | **Disable sponsored and offline ads** | Disables Story sponsored ads, Community ads, and Adtima offline ad gates while keeping messages and calls untouched. |
 | **Disable telemetry &amp; Ad ID** | Strips Google Advertising ID permissions, disables Firebase Crashlytics telemetry uploads, forces Adtima Limit Ad Tracking (LAT), and removes third-party AdMob/DFP/IMA ad networks. |
 | **Drive backup via microG** | Enable Google Drive photo backup and use microG for Drive accounts and authentication. |
 | **Enable stranger notifications** | Adds an opt-in switch in Zaxor Settings to allow out-of-app notifications for Stranger Box messages. |
 | **Exact message timestamps** | Opt-in toggle in Zaxor Settings to show exact seconds (HH:mm:ss) on chat message timestamps. |
+| **Expand multi-select limit** | Opt-in toggle in Zaxor Settings to raise the client-side multi-select message limit to 200 and chat photo batch send limit to 100. |
 | **Filter promo notifications** | Filters Timeline, Stories, and Zalo Video push notifications while keeping message, call, friend-request, and birthday notifications intact. Toggleable in Zaxor Settings. |
 | **Fix video call volume** | Fixes very low incoming voice volume on video calls by re-applying the speaker route after the call connects. Only enable this if your video calls are too quiet on speaker. |
 | **Force highest video quality** | Prefer 1080p, 8 Mbps, 60 fps when compressing outgoing videos instead of Zalo's lower defaults, toggleable in Zaxor Settings. |
@@ -300,10 +305,12 @@
 | **Hide Media Box in Messages** | Hide the Media Box row in Messages when enabled in Zaxor Settings. |
 | **Hide OA accounts in Messages** | Hide OA accounts in Messages and/or mute their notifications. Both options are configurable in Zaxor Settings. |
 | **Hide Stories bar** | Opt-in toggle in Zaxor Settings to hide the Stories bar and story rings across Timeline, Contacts, and Profiles. |
+| **Hide Timeline ZVideo tab** | Opt-in toggle in Zaxor Settings to hide the Zalo Video sub-tab and its badge inside the Timeline tab. |
 | **Hide Zalo Video ads** | Stop Zalo Video from loading sponsored videos, overlay, comment and outstream ads when enabled in Zaxor Settings. |
 | **Hide Zalo update prompts** | Suppresses Zalo's native in-app update reminders, red warning badges, and Play Core update prompts, toggleable in Zaxor Settings. |
 | **Hide ads in Messages** | Hide Z Instant Ads rows in Zalo's Messages page when enabled in Zaxor Settings. |
 | **Hide call ended toast** | Suppresses the toast popup when the other party ends a call, toggleable in Zaxor Settings. |
+| **Hide chat list call button** | Opt-in toggle in Zaxor Settings to hide quick call-back buttons on missed-call rows in the Messages list, preventing accidental calls. |
 | **Hide chat tooltips** | Opt-in toggle in Zaxor Settings to suppress promotional tooltips in chat (trending stickers, zCloud/HD photo nags, community upgrades, remove-friend suggestions, and missed-call popups). |
 | **Hide delivery receipts** | Suppress outgoing message delivery ACKs when enabled in Zaxor Settings. |
 | **Hide feed ads** | Remove sponsored and advertising items from Zalo's user feed when enabled in Zaxor Settings. |
@@ -314,6 +321,7 @@
 | **Hide story views** | Watch others' Zalo Stories anonymously without sending seen/view reports, toggleable in Zaxor Settings. |
 | **Hide text typing** | Hide outgoing text typing and voice recording indicators in direct and group chats when enabled in Zaxor Settings. |
 | **Hide video section in Timeline** | Opt-in toggle in Zaxor Settings to hide injected video and Zalo Video cards in the Timeline feed. |
+| **Hide zCloud prompts** | Opt-in toggle in Zaxor Settings to hide zCloud upgrade/migration reminder sheets and Personal-tab red dots. |
 | **Hide zStyle and zBusiness** | Hides the promotional zStyle conversation in Messages and zBusiness/zStyle banners in the Personal tab, toggleable in Zaxor Settings. |
 | **Inbox filter chips** | Adds a quick horizontal filter bar (All, Unread, Direct, Groups, Strangers, OA) at the top of the Messages tab, toggleable in Zaxor Settings. |
 | **Keep expired media accessible** | Prevents Zalo from marking old chat files and media as expired when still locally or remotely readable. |

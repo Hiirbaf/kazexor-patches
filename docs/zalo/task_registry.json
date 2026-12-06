@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06T12:17:00+07:00",
+  "updated_at": "2026-12-06T13:50:00+07:00",
   "application": {
     "name": "Zalo",
     "package_name": "com.zing.zalo",
@@ -8,14 +8,14 @@
     "target_version": "26.12.01",
     "target_abi": "arm64-v8a",
     "input_apks_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
-    "final_apk_version_tag": "v90",
-    "final_apk_sha256": "945EB9A306CE512C4756408B7E8669DB706E16B17C08887413BA560CF18E1105",
-    "final_apk_size_bytes": 127310297,
+    "final_apk_version_tag": "v92",
+    "final_apk_sha256": "31931680E857835BE6435777B86A28608242A7A41F07EE5005FB4E82DCC623C9",
+    "final_apk_size_bytes": 127375833,
     "signer_cert_sha256": "056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c",
-    "total_patches_in_bundle": 74,
-    "applied_patches_in_final_apk": 73,
+    "total_patches_in_bundle": 82,
+    "applied_patches_in_final_apk": 81,
     "junit_suites": 46,
-    "junit_tests_passed": 253,
+    "junit_tests_passed": 255,
     "animalsniffer_api_26": "PASS"
   },
   "shared_device_coordinator": {
@@ -27,8 +27,8 @@
     "lock_released": true
   },
   "independent_reviews": {
-    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90)",
-    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; Batch 3 security checks verified in v90)"
+    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90; Batch 4: 1H/3M/5L fixed in v92)",
+    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; Batch 3-4 security & non-root checks verified in v92)"
   },
   "non_root_compatibility": {
     "static_root_api_matches": 0,
@@ -288,6 +288,94 @@
         "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
       ],
       "evidence": "Hooks ChatView.g8(String, xfk)Z + Lx8s.C2/E2/i2()Z with exact instance+wide paramSlots guard. Hook fired live; UI row verified."
+    },
+    {
+      "id": "ZALO-B4-001",
+      "title": "Block post-call rating prompts & Play in-app review dialogs",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/BlockRatingPromptsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lf8d.c, callback-preserving platform.inapp_review.enable filter in Lu7d.b, and RatingCallView launch guard in Lxu1.invokeSuspend with strict try-block/branch/register invariants. Strict 81/81 + ART verify=Success + live UI row verified on v92."
+    },
+    {
+      "id": "ZALO-B4-002",
+      "title": "Clean Global Search (OA ads, trending spam, auto-added Game/ZVideo quick access)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/CleanGlobalSearchPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lpse.i/j, Ltw1.w (OA ads -> 0), and both Lika.o & Lika.invokeSuspend (trending -> valid empty JSON array []). clean-global-search/Hook fired live on v92 + UI row verified."
+    },
+    {
+      "id": "ZALO-B4-003",
+      "title": "Hide zCloud upgrade/migration reminder sheets & Personal-tab red dots",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideZCloudPromptsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lk830.a and Lt7u.o (SMLZCloudRemindTabMe). hide-zcloud-prompts/Hook fired live on Personal tab on v92 + UI row verified."
+    },
+    {
+      "id": "ZALO-B4-004",
+      "title": "Disable full-screen chat keyword effects & GIF panel auto-play",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/DisableChatEffectsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lx8s.E1 (SERVER_ENABLE_EFFECT) and Lvfb.a (features@chat.auto_play_gif.panel) with RestartPrompt tracking for Lg4m cache. Live UI toggle verified triggering Khởi động lại Zalo? dialog on v92."
+    },
+    {
+      "id": "ZALO-B4-005",
+      "title": "Hide Timeline Zalo Video sub-tab & short-video badge",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideTimelineZVideoTabPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters all 3 La5v.a gates (enable_zvideo_timeline, ENABLE_FEATURE_TIMELINE_ZVIDEO_TAB_, zvideo_tab_badge@enable) with RestartPrompt tracking. hide-timeline-zvideo-tab/Hook fired live on Timeline tab on v92 + UI row verified."
+    },
+    {
+      "id": "ZALO-B4-006",
+      "title": "Hide quick call-back button on missed-call rows in Messages list",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideChatListCallButtonPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters formatted ENABLE_CALL_BACK_CHAT_LIST_%s lookup in NormalMsgModuleView.N with live MessagesTab.refreshList. hide-chat-list-call-button/Hook fired live on v92 + UI row verified."
+    },
+    {
+      "id": "ZALO-B4-007",
+      "title": "Expand multi-select message limit (200) & photo batch send limit (100)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/ExpandMultiSelectLimitPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Raises client-side limits in Lgo3.a via non-shrinking Math.max with RestartPrompt tracking for Lg4m singletons. Strict 81/81 + ART verify=Success + UI row + ZaxorExtrasTest verified on v92."
+    },
+    {
+      "id": "ZALO-B4-008",
+      "title": "Unlock native in-call volume boost popup (Volume Up at max call volume)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/BoostCallVolumePatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters formatted ENABLE_BOOST_VOLUME_IN_CALL%s lookup in ZmInCallActivity.onCreate to force p4=1. Strict 81/81 + ART verify=Success + UI row + ZaxorExtrasTest verified on v92."
     }
   ]
 }

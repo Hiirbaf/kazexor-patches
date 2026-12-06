@@ -1,4 +1,4 @@
-# Zalo v90 Acceptance Test Matrix, Bug Fixes & Non-Root Compatibility Report
+# Zalo v92 Acceptance Test Matrix, Bug Fixes & Non-Root Compatibility Report
 
 ## 1. Exact Final Artifact Integrity
 
@@ -7,15 +7,15 @@
 | Target App | Zalo `com.zing.zalo` v`26.12.01` (`arm64-v8a`) |
 | Installed Clone Package | `com.zing.zalo.clone` (app name: `Zalo X0R`) |
 | Input `.apks` SHA-256 | `108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5` |
-| Final Signed APK | `zalo-261201-zaxor-device-v90.apk` (`127,310,297` bytes) |
-| Final APK SHA-256 | `945EB9A306CE512C4756408B7E8669DB706E16B17C08887413BA560CF18E1105` |
+| Final Signed APK | `zalo-261201-zaxor-device-v92.apk` (`127,375,833` bytes) |
+| Final APK SHA-256 | `31931680E857835BE6435777B86A28608242A7A41F07EE5005FB4E82DCC623C9` |
 | Signer Certificate (`apksigner verify`) | `CN=Morphe`, SHA-256 `056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c` |
-| Patch Bundle | `patches-1.5.2.mpp` — **73/73 applied** (of 74 total Zalo patches; `Change Photos picker package` intentionally disabled) |
-| Unit Tests | `extensions:zalo`: `46/46` JUnit suites (`253/253` tests); `patches`: `45/45` suites (`99/99` tests) — **PASS** (`0` failures, `0` errors) |
+| Patch Bundle | `patches-1.8.0.mpp` — **81/81 applied** (of 82 total Zalo patches; `Change Photos picker package` intentionally disabled) |
+| Unit Tests | `extensions:zalo`: `46/46` JUnit suites (`255/255` tests); `patches`: `45/45` suites (`99/99` tests) — **PASS** (`0` failures, `0` errors) |
 | Static API Gate (`:patches:checkAndroidApi`) | **PASS** (AnimalSniffer Android API 26) |
 | Test Device | Xiaomi 12T Pro (`22081212G`, serial `<REDACTED_DEVICE_SERIAL>`, Android 15 / API 35 HyperOS, KernelSU root for dev/test only) |
-| Process Health (`v90`) | `pid1_same=True`, `pid2_same=True`, `logcat_fatals=0`, `zaxor_log_warn_err=0`, `ART verify=Success` |
-| Memory Profile (`dumpsys meminfo`, `v90`) | `TOTAL PSS: 221,342 KB` (`Java Heap: 23,660 KB`, `Native Heap: 64,132 KB`) |
+| Process Health (`v92`) | `pid1_same=True`, `pid2_same=True`, `pid3_same=True`, `logcat_fatals=0`, `zaxor_log_warn_err=0`, `ART verify=Success` |
+| Memory Profile (`dumpsys meminfo`, `v92`) | `TOTAL PSS: 279,219 KB` idle / `408,317 KB` post-multi-tab navigation (`Java Heap: 28,588–41,836 KB`, `Native Heap: 78,236–170,188 KB`) |
 
 ## 2. Feature Acceptance Test Matrix
 
@@ -42,6 +42,14 @@
 | `ZALO-B3-007` | Hide Stories bar | `hide-stories-bar/Hook` fired live; UI row verified | Restored `false` | Verified | **VERIFIED PASS** |
 | `ZALO-B3-008` | Hide Birthday hub | `hide-birthday-hub/Hook` fired live (`Lx02.c` + `Ligl.h`); UI row verified | Restored `false` | Verified | **VERIFIED PASS** |
 | `ZALO-B3-009` | Hide chat tooltips | `hide-chat-tooltips/Hook` fired live (`ChatView.g8` + 3 `Lx8s` gates); UI row verified | Restored `false` | Verified | **VERIFIED PASS** |
+| `ZALO-B4-001` | Block rating prompts | Strict `81/81` + ART `verify=Success`; UI row verified (`8/8`); `Lu7d.b` callback-preserving flag filter + `Lxu1` CFG/try-block assertions + `ZaxorExtrasTest` pass *(post-call/Play-review UI requires live call end)* | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B4-002` | Clean Global Search | `clean-global-search/Hook` fired live during Global Search typing; UI row verified; `"[]"` empty JSON array avoids `JSONException` | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B4-003` | Hide zCloud prompts | `hide-zcloud-prompts/Hook` fired live on Personal tab (`Lk830.a` + `Lt7u.o`); UI row verified | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B4-004` | Disable chat effects | Live UI toggle triggered `RestartPrompt` dialog (`Khởi động lại Zalo?`); strict `81/81` + ART `verify=Success`; `ZaxorExtrasTest` pass | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B4-005` | Hide Timeline ZVideo tab | `hide-timeline-zvideo-tab/Hook` fired live on Timeline tab across `La5v.a`; UI row + `RestartPrompt` tracking verified | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B4-006` | Hide chat list call button | `hide-chat-list-call-button/Hook` fired live on Messages tab (`NormalMsgModuleView.N`); UI row verified | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B4-007` | Expand multi-select limit | Strict `81/81` + ART `verify=Success`; UI row + `RestartPrompt` tracking verified; `ZaxorExtrasTest` verifies 200/100 caps + non-shrinking `Math.max` | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B4-008` | Boost call volume | Strict `81/81` + ART `verify=Success`; UI row verified (`ZmInCallActivity.onCreate` -> `p4 = 1`); `ZaxorExtrasTest` pass *(active VoIP call Volume-Up popup requires live call)* | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
 
 ## 3. Defects Diagnosed & Repaired During Testing
 
@@ -67,11 +75,18 @@
      - `RecentsPrivacy.java` + `HideInRecentsPatch.kt` (MEDIUM): Tracked per-Activity Zaxor disable state so OFF never clobbers Zalo's own passcode/vault Recents protection, skipped API 26–32 cover in multi-window/PiP with `clickable/focusable` + `bringToFront`, added `Hits.hidePreviewInRecents()`, and installed after `ZaxorLog.install`.
      - `NotificationCooldown.java` + `ZaxorSettingsPage.java` + tests (LOW): Added `CATEGORY_CALL`/`fullScreenIntent` call exclusion and empty `id==0` key guard; refreshed runtime state in Settings Restore; expanded `SettingsBackupTest` & `SettingsResetTest` to cover all 9 Batch 3 keys (`253/253` Zalo unit tests PASS).
 
+5. **Batch 4 Independent Code Review Remediation (`v91 -> v92`, 1 HIGH / 3 MEDIUM / 5 LOW — all 9 fixed):**
+   - **HIGH #1 — `Lg4m`/`Lmaq` Singleton Cache `RestartPrompt` Tracking:** Added `RestartPrompt.track`/`changed` + `"cần khởi động lại Zalo"`/`"restart required"` subtitles for `DISABLE_CHAT_EFFECTS`, `HIDE_TIMELINE_ZVIDEO_TAB`, and `EXPAND_MULTI_SELECT_LIMIT`; live verified `Khởi động lại Zalo?` dialog on `v92`.
+   - **MEDIUM #2 — Complete `Patch.ownerOf` Attribution:** Added `ZaxorExtras#expandLimit`, `ZaxorExtras#filterRatingPromptFlag`, and pre-existing `ZaxorExtras#shouldHidePersonalRowTag` to `Patch.java`; added reflective `PatchTest` asserting every `public static` helper in `ZaxorExtras` maps to a non-`CORE` patch.
+   - **MEDIUM #3 — `BlockRatingPromptsPatch` Hook 2 Callback Preservation:** Replaced index-0 `return-void` in `Lu7d.b` with key-bound filtering of `platform.inapp_review.enable` (`filterRatingPromptFlag`), letting Zalo run its native disabled branch and cleanly resolve `this.b.D1(...)`.
+   - **MEDIUM #4 — `BlockRatingPromptsPatch` Hook 3 ART/CFG Assertions:** Added explicit try-block overlap check, skipped-range branch/switch target check, `registerG == scratchReg` check, and `GOTO -> SGET_OBJECT -> RETURN_OBJECT` destination check in `Lxu1.invokeSuspend`.
+   - **LOW #5–9:** Changed `filterSearchTrendingJson` to return `"[]"` (zero `JSONException` in `Lq8b.b`), switched 5 R8-merged dispatchers to `selfReportedHook = true` + `Hits.*()` inside exact `ZaxorExtras` helpers (zero false-positive breadcrumbs), enforced key-to-invoke register binding across all 7 key-scanner patches, clarified `BoostCallVolumePatch` copy for hardware Volume Up at max call volume, and added `FEATURE_*`/`FEATURE2_*` bitmask uniqueness + null/boundary unit tests (`255/255` Zalo tests PASS).
+
 ## 4. Non-Root Compatibility Audit
 
 - **Static Code Audit:** Scanned `extensions/zalo/src/main` and `patches/src/main/kotlin/app/zaxor/patches/zalo` for `su`, `Runtime.getRuntime`, `ProcessBuilder`, `xposed`, `lsposed`, `magisk`, `kernelsu`, `apatch`, `WRITE_SECURE_SETTINGS`, `INJECT_EVENTS`, `MOUNT_UNMOUNT` -> **0 production matches**.
-- **Secrets Audit:** Scanned `extensions/zalo/src/main` for hardcoded credentials/tokens -> **0 leaked secrets**; `SettingsBackup` enforces a 99-key explicit allowlist (`BACKUP_LEAKED_KEYS=0`).
-- **Runtime Sandbox Proof (`v90`):** Verified `com.zing.zalo.clone` runs strictly as unprivileged `u0_a295` inside SELinux domain `u:r:untrusted_app` with zero root/su capability.
+- **Secrets Audit:** Scanned `extensions/zalo/src/main` for hardcoded credentials/tokens -> **0 leaked secrets**; `SettingsBackup` enforces a 107-key explicit allowlist (`BACKUP_LEAKED_KEYS=0`).
+- **Runtime Sandbox Proof (`v92`):** Verified `com.zing.zalo.clone` runs strictly as unprivileged `u0_a295` inside SELinux domain `u:r:untrusted_app` with zero root/su capability.
 - **Honest Verification Limitation:** No separate non-rooted physical Android device or Android AVD emulator (`emulator.exe`) is installed on this Windows host, so end-to-end non-root acceptance on a second non-rooted device remains **NOT TESTED** and is explicitly noted here.
 
 ## 5. Shared-Device FIFO Coordinator Evidence
