@@ -3004,6 +3004,33 @@
       "options": []
     },
     {
+      "name": "Custom app font scale",
+      "description": "Opt-in preset selector in Zaxor Settings (89%–160%) to override Zalo's global font scale ratio independently of Android system font size.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Custom app icon",
       "description": "Adds launcher icon presets (Original, Nature, Glitch, Pixel, and an optional Custom icon from your own images) that can be switched in Zaxor Settings. The splash screen and Zalo notifications follow the selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset.",
       "default": false,
@@ -3254,6 +3281,33 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Custom chat text color",
+      "description": "Live color studio in Zaxor Settings to customize outgoing, incoming, and link text colors inside chat bubbles without restarting.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Custom double-tap seek step",
@@ -4110,6 +4164,33 @@
       ]
     },
     {
+      "name": "Disable built-in DoH",
+      "description": "Opt-in toggle in Zaxor Settings to skip Zalo's built-in DoH setup so Android Private DNS, AdGuard, or NextDNS takes effect.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable chat effects",
       "description": "Opt-in toggle in Zaxor Settings to disable full-screen chat keyword effects and stop GIF previews from auto-playing in the GIF panel.",
       "default": true,
@@ -4600,6 +4681,33 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Enable group nicknames",
+      "description": "Opt-in toggle in Zaxor Settings to unlock setting and displaying custom member nicknames inside group conversations.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -7349,6 +7457,33 @@
           }
         }
       ]
+    },
+    {
+      "name": "High-quality voice messages",
+      "description": "Opt-in toggle in Zaxor Settings to upgrade AAC voice note recording from 16 kHz / 64 kbps to studio 44.1 kHz / 128 kbps.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Home & Up Next in Android Auto",
@@ -10518,6 +10653,33 @@
       "options": []
     },
     {
+      "name": "Restore profile music",
+      "description": "Opt-in toggle in Zaxor Settings to re-enable MP3 profile background music flags and prevent forcing migration to paid zStyle RBT.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Retro film date stamp",
       "description": "Imprints a glowing 90s film-camera date stamp ('26 12 06) in the bottom-right corner of captured and uploaded Moment photos with 4 styles. [Toggle in Settings: Live, default OFF]",
       "default": true,
@@ -12474,6 +12636,33 @@
           }
         }
       ]
+    },
+    {
+      "name": "Unlock chat labels",
+      "description": "Opt-in toggle in Zaxor Settings to unlock Comm4Work conversation labels, tag manager, and label filter controls.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Unmirror front camera",

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06T13:50:00+07:00",
+  "updated_at": "2026-12-06T18:15:00+07:00",
   "application": {
     "name": "Zalo",
     "package_name": "com.zing.zalo",
@@ -8,14 +8,14 @@
     "target_version": "26.12.01",
     "target_abi": "arm64-v8a",
     "input_apks_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
-    "final_apk_version_tag": "v92",
-    "final_apk_sha256": "31931680E857835BE6435777B86A28608242A7A41F07EE5005FB4E82DCC623C9",
-    "final_apk_size_bytes": 127375833,
+    "final_apk_version_tag": "v94",
+    "final_apk_sha256": "D8D79D826AA3BB14C6570948CB80AFB7EB83D5FD2833FAD5D05D57E7B162BBF6",
+    "final_apk_size_bytes": 127490521,
     "signer_cert_sha256": "056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c",
-    "total_patches_in_bundle": 82,
-    "applied_patches_in_final_apk": 81,
-    "junit_suites": 46,
-    "junit_tests_passed": 255,
+    "total_patches_in_bundle": 89,
+    "applied_patches_in_final_apk": 88,
+    "junit_suites": 47,
+    "junit_tests_passed": 259,
     "animalsniffer_api_26": "PASS"
   },
   "shared_device_coordinator": {
@@ -27,8 +27,8 @@
     "lock_released": true
   },
   "independent_reviews": {
-    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90; Batch 4: 1H/3M/5L fixed in v92)",
-    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; Batch 3-4 security & non-root checks verified in v92)"
+    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90; Batch 4: 1H/3M/5L fixed in v92; Batch 5: 1C/3H/2M/1L fixed in v94)",
+    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; Batch 3-5 security & non-root checks verified in v94)"
   },
   "non_root_compatibility": {
     "static_root_api_matches": 0,
@@ -376,6 +376,86 @@
         "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
       ],
       "evidence": "Filters formatted ENABLE_BOOST_VOLUME_IN_CALL%s lookup in ZmInCallActivity.onCreate to force p4=1. Strict 81/81 + ART verify=Success + UI row + ZaxorExtrasTest verified on v92."
+    },
+    {
+      "id": "ZALO-B5-001",
+      "title": "Custom chat text color (Live Color Studio for Outgoing/Incoming/Links)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/CustomChatTextColorPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/appearance/ChatTextColor.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/appearance/ChatTextColorPage.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/appearance/ChatTextColorTest.java"
+      ],
+      "evidence": "In-place replaceInstruction on ChatRowHasCaption.U(Canvas) with 5 dynamically baked fields and zero-lock volatile cache. Live verified on v94: full-screen Color Studio, 2-bubble live preview, #00B0FF/#FFD600/#00C853 synced live, custom-chat-text-color/Hook fired in live chat (same PID 2895, 0 fatals, 0 W/E)."
+    },
+    {
+      "id": "ZALO-B5-002",
+      "title": "High-quality AAC voice messages (44.1 kHz / 128 kbps)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HighQualityVoiceMessagesPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Upgrades Lehj.g0 (AAC-ADTS), Ljvd.c (MPEG-4), and Ljx4.b metadata JSON from 16 kHz / 64 kbps to 44.1 kHz / 128 kbps via non-shrinking Math.max. Strict 88/88 + ART verify=Success + UI row + ZaxorExtrasTest verified on v94."
+    },
+    {
+      "id": "ZALO-B5-003",
+      "title": "Disable Zalo built-in DoH (respect Android Private DNS / AdGuard / NextDNS)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/DisableBuiltInDohPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks NativeSocket.p(String) (nativeSetDohUrl) with RestartPrompt tracking. disable-built-in-doh/Hook fired live on v94 during cold boot + UI row verified."
+    },
+    {
+      "id": "ZALO-B5-004",
+      "title": "Unlock Comm4Work chat labels, tag manager, and label filter",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/UnlockChatLabelsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters all 3 Comm4Work label config flags in Lfz3.a with RestartPrompt tracking. unlock-chat-labels/Hook fired live on v94 during cold boot + UI row verified."
+    },
+    {
+      "id": "ZALO-B5-005",
+      "title": "Enable custom member nicknames inside group chats",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/EnableGroupNicknamesPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lx8s.n0()I (ENABLE_NICKNAME_IN_GROUP) to return 1 when enabled. Strict 88/88 + ART verify=Success + UI row verified on v94."
+    },
+    {
+      "id": "ZALO-B5-006",
+      "title": "Restore MP3 profile background music (disable forced zStyle RBT migration)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/RestoreProfileMusicPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Lym1.<init> (4 sites with strict StringBuilder.<init> -> Lxe6.B binding, selfReportedHook=true) and Ljh.p0 toast gate. Strict 88/88 + ART verify=Success + UI row + ZaxorExtrasTest verified on v94."
+    },
+    {
+      "id": "ZALO-B5-007",
+      "title": "Custom app font scale (89%-160% independent of Android system font size)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/CustomAppFontScalePatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/settings/ZaxorSettingsPage.java"
+      ],
+      "evidence": "Hooks both Lx8s.G()F (APP_FONT_SIZE_RATIO) and Lrgy.p()Z (OS font sync override) across Zalo's 7 exact Lrim.e(F) stops (89%-160%). Live verified on v94: picker rendered 89%..160%, 110% triggered RestartPrompt, custom-app-font-scale/Hook fired live on startup."
     }
   ]
 }

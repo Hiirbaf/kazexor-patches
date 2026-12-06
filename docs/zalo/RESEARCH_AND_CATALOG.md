@@ -1,6 +1,6 @@
 # Zalo Patch Research & Feature Catalog (`com.zing.zalo` `26.12.01`)
 
-> Total Zalo patches in bundle: **82** (`81` applied in `zalo-261201-zaxor-device-v92.apk`, `1` patch-time opt-in `Change Photos picker package` intentionally disabled by default).
+> Total Zalo patches in bundle: **89** (`88` applied in `zalo-261201-zaxor-device-v94.apk`, `1` patch-time opt-in `Change Photos picker package` intentionally disabled by default).
 > Target APK: `com.zing.zalo` `26.12.01` (`arm64-v8a`), clone package `com.zing.zalo.clone`.
 
 ## 1. Ecosystem Research Inventory
@@ -63,3 +63,15 @@
 ### Architecture Notes & Intentionally Excluded Candidates
 - **128-Bit `ZaxorSettingsPage` Bank:** Upgraded `EntryState` from a single 64-bit `features` bitmask to dual 64-bit banks (`features` + `features2` = 128 distinct slots) with full group-header gating and reflective bitmask uniqueness verification in `PatchTest`.
 - **Intentionally Excluded (Honesty & Non-Root Client-Side Scope):** Server-entitled features (`Voice-to-Text E2EE`, `Feed Translate`) and generic `ZMediaPlayer.setSpeed` (which affects all media players, not just voice notes) were excluded; URL tracking-parameter stripping was already implemented inside `OpenLinksExternallyPatch.kt`.
+
+## 5. Batch 5 — Live Color Studio, HD Voice, DNS Freedom & Power-User Wave (`v94`, 7 New Patches)
+
+| Patch / Feature | Patch ID | Default | Runtime Toggle | Summary |
+|---|---|---|---|---|
+| **Custom chat text color** | `custom-chat-text-color` | Default patch / OFF | Live Color Studio (`chat_text_color_enabled` + `_out` / `_in` / `_link`) | Replaces `Layout.draw(Canvas)` in `ChatRowHasCaption.U(Canvas)` in-place (preserving `try/catch` & `goto` targets) with zero-lock `volatile`-cached `ChatTextColor.drawLayout(...)`. Dynamically bakes all 5 obfuscated field/class names (`ChatRow.i`, `Lh04.c`, `CoreUtility.i`, `ChatRowHasCaption.v7`). Independent Outgoing/Incoming/Link colors with full-screen 2-bubble live preview Color Studio, 12 curated swatches, custom `#RRGGBB` Hex input, Rich Text `ForegroundColorSpan` + recalled/dimmed row preservation, and zero restart. |
+| **High-quality voice messages** | `high-quality-voice-messages` | Default patch / OFF | Live (`high_quality_voice`) | Upgrades both AAC voice recorders (`Lehj;->g0` AAC-ADTS & `Ljvd;->c` MPEG-4) and metadata JSON (`Ljx4;->b`) from stock 16 kHz / 64 kbps to studio **44.1 kHz / 128 kbps** using non-shrinking `Math.max`. |
+| **Disable built-in DoH** | `disable-built-in-doh` | Default patch / OFF | Live + `RestartPrompt` (`disable_built_in_doh`) | Skips `NativeSocket;->p(String)` (`nativeSetDohUrl`) when enabled so Android Private DNS, AdGuard, or NextDNS resolves traffic normally instead of being bypassed by Zalo's built-in DoH. |
+| **Unlock chat labels** | `unlock-chat-labels` | Default patch / OFF | Live + `RestartPrompt` (`unlock_chat_labels`) | Filters all 3 Comm4Work label config flags in `Lfz3;->a` (`enable_manage_tag` -> `1`, `force_setting_filter` -> `1`, `enable_chat_filter` -> `2`) to unlock conversation labels, tag manager, and label filter controls for standard accounts. |
+| **Enable group nicknames** | `enable-group-nicknames` | Default patch / OFF | Live (`enable_group_nicknames`) | Hooks `Lx8s;->n0()I` (`ENABLE_NICKNAME_IN_GROUP`) to return `1`, unlocking setting and displaying custom member nicknames inside group chats. |
+| **Restore profile music** | `restore-profile-music` | Default patch / OFF | Live (`restore_profile_music`) | Filters all 4 presenter constructor gates in `Lym1;-><init>` (with strict `StringBuilder.<init>` -> `Lxe6.B` register binding) and `Ljh;->p0` toast gate to re-enable MP3 profile background music flags (`i=true, j=true`) while turning off forced migration to paid zStyle RBT (`k=false`). |
+| **Custom app font scale** | `custom-app-font-scale` | Default patch / OFF | Preset picker + `RestartPrompt` (`app_font_scale_percent`: `0/89/100/110/121/133/146/160`) | Hooks both `Lx8s;->G()F` (`APP_FONT_SIZE_RATIO`) and `Lrgy;->p()Z` ("Sync font size with OS") so all 7 discrete Zalo font stops (`89%–160%`, matching `Lrim.e(F)` / `Lzkq.TEXT`) override system font scaling cleanly when selected and fall through untouched on `0` (Default). |
