@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.6.0...v1.6.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **netflix:** clear FINAL on ancestor dispatchTouchEvent to prevent LinkageError ([e99cdb1](https://github.com/k4z3x0r/kazexor-patches/commit/e99cdb17ab15504a09e905d041e6bb0edef6dbb6))
+
 ## [1.6.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.4...v1.6.0) (2026-12-06)
 
 ### ✨ New Features
