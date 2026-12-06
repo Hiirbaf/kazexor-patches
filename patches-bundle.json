@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T18:56:53",
-  "description": "## [1.31.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.30.0...v1.31.0) (2026-12-06)\n\n### ✨ New Features\n\n* **messenger:** redesign Messenger X0R settings hub with Hush-grade native Dark/Light UI v4 ([1584d3d](https://github.com/k4z3x0r/kazexor-patches/commit/1584d3d1562da526d1d12f0a9698ffc44c1e8305))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.31.0/patches-1.31.0.mpp",
+  "created_at": "2026-12-06T19:45:53",
+  "description": "## [1.32.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.31.0...v1.32.0) (2026-12-06)\n\n### ✨ New Features\n\n* **locket:** add 10 Wave 11 non-root patches, 4 Studios & optical film FX (123 total) ([d6ada81](https://github.com/k4z3x0r/kazexor-patches/commit/d6ada81d6e9119ed79379aecdc2a12571f4b5a7d))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.32.0/patches-1.32.0.mpp",
   "signature_download_url": "",
-  "version": "1.31.0"
+  "version": "1.32.0"
 }
