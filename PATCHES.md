@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.25.0** (`main`) · **511 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.26.0** (`main`) · **523 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 <img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="48" height="48" alt="">
 
-**Supported versions:** `26.47.00.1022347503`
+**Supported versions:** `26.47.00.1022347503` `26.44.06.1006895251`
 
 | Patch | Details |
 |---|---|
@@ -17,6 +17,7 @@
 | **Add microG-RE support** | Signs in to your Google account through microG-RE (MicroG-RE or ReVanced GmsCore), keeping the name from Change app name. Not for root installs; for original microG, use Add original microG support. |
 | **Add original microG support** | Signs in through original microG on ROMs with signature spoofing. Keeps Maps' own package name; allow signature spoofing for it. |
 | **Allow Morphe YouTube Music mini player** | Redirects Maps' built-in YouTube Music navigation mini-player to your modded YouTube Music package (Morphe / ReVanced / RVX) with clean scoped &lt;queries&gt; package visibility.<br><sub>Options: YouTube Music package name</sub> |
+| **Allow offline maps over mobile data** | Adds a live Customization toggle to bypass the Wi-Fi-only lock when downloading or updating offline map areas over 4G/5G mobile data (off by default). |
 | **Always show map scale bar** | Keeps Maps' distance scale bar permanently visible instead of auto-fading after zoom gestures. Live-toggleable in Customization. |
 | **Android Auto options** | Adds an Android Auto page to the Customization screen: satellite view in the car, restoring satellite view on startup, and keeping your navatar on car screens. All three are read live, so changing one takes effect without repatching, and Maps' own settings stay the fallback. Nothing here changes Maps' entitlements or downloads extra content. |
 | **Android Auto template-only app** | Optional: declares Maps strictly as an Android Auto navigation (template) app and removes legacy projection intent filters that can cause some head units to fall back to messaging. |
@@ -36,11 +37,14 @@
 | **Change package name** | Installs alongside stock Google Maps under its own package name. On by default, because stock Maps comes built into most phones and cannot be replaced by a patched copy.<br><sub>Options: Package name</sub> |
 | **Change version code** | Raises android:versionCode in AndroidManifest.xml (default 2147483647) to prevent Google Play Store or Aurora Store from overwriting your patched Maps build. [Opt-in]<br><sub>Options: Spoofed versionCode</sub> |
 | **Clean shared Maps links** | Automatically strips tracking parameters (g_st, entry, coh, g_ep, utm_*, etc.) from outgoing Google Maps share links before opening Android's share sheet. Toggleable live in Customization. |
+| **Custom UI display density (DPI)** | Adds an independent UI density scale selector (80%–125% DPI) in Customization so you can show more map canvas or enlarge controls on car/tablet displays without changing system DPI (Auto by default). |
 | **Custom UI font scale** | Adds an independent font size selector (85%–145%) in Customization so street names, turn cards, and menus stay readable on car/motorcycle mounts regardless of system font size (Auto by default). |
 | **Customization screen** | Adds a Customization row under Settings on the account sheet, with switches for the patches here that can be turned back off inside the app. |
 | **Device certification fix** | Skips Google's uncertified-device lockout screen (UncertifiedDeviceActivity) so Maps stays usable on custom ROMs, Chinese firmware, and uncertified Android head units. |
 | **Disable Live Update notification** | Adds a live Customization toggle to stop Google Maps from requesting Android 15/16 promoted Live Update notifications, keeping a standard ongoing navigation notification (off by default). |
 | **Disable UI haptics toggle** | Adds a live Customization toggle to disable haptic feedback vibrations in Google Maps (off by default; preserves normal haptics when disabled or Master Paused). |
+| **Disable surveys &amp; shake feedback** | Suppresses HaTS satisfaction survey popups and accidental shake-to-send-feedback dialogs on rough roads or mounts. Live-toggleable in Customization. |
+| **Disable video autoplay in places** | Prevents videos in place details from auto-playing to save mobile data and battery. Live-toggleable in Customization and respects Master Pause. |
 | **Ditto 3D navigation vehicle** | Optional: adds an animated Ditto to the 3D vehicles picker during navigation (offers a one-time download of the Pokémon X/Y Ditto model archive on first launch). |
 | **Double-back to exit** | Adds an optional Customization toggle requiring two Back presses within 2 seconds at Maps' root screen before exiting, preventing accidental exits while driving (off by default). |
 | **EV arrival battery icon** | Draws EV arrival battery estimates as a color-coded horizontal battery pill with the percentage inside (green, amber, or red by level). Toggleable in Customization. |
@@ -51,8 +55,10 @@
 | **Flock cameras** | Puts Flock and other license plate reader cameras on the map, from OpenStreetMap -- the cameras DeFlock's volunteers map -- and chimes and shows a note when one is coming up ahead. Off until turned on in Waze &amp; external data source, a row on the account sheet, because it downloads the ones near you from an OpenStreetMap server, over the same area as the speed cameras. |
 | **Follow playing media** | Navigation's media controls show what an app is playing, also apps that refuse Maps such as Pocket Casts and TIDAL. Needs notification access (Customization), not on root mount installs. |
 | **GPX trip recorder &amp; coordinate toolkit** | Adds an offline GPX 1.1 trip recorder with SAF .gpx export plus Google Plus Codes, DMS coordinates, and 1-tap external map handoff (OsmAnd, Organic Maps, Waze) in the GPS HUD &amp; Customization. |
+| **Hide Ask Maps &amp; Gemini search promos** | Disables Ask Maps and generative AI search opt-in prompts inside Google Maps. Live-toggleable in Customization and respects Master Pause. |
 | **Hide Live View AR button** | Adds a Customization toggle to hide the AR Live View / Lens camera button from the Google Maps search bar for a cleaner map UI (off by default). |
 | **Hide ads and clutter** | Hides promoted map pins (on the map, in search results and along a route) and "Sponsored" search results, Gemini's AI summaries ("Know before you go" and the review summary), the row of businesses under an address on its place sheet, the home tab's Explore feed and the Explore / Contribute / You tabs. Each can be switched back on on the Customization screen. |
+| **Hide map watermark** | Adds a Customization toggle to hide the floating Google watermark logo on the map canvas (off by default; live-toggleable and respects Master Pause). |
 | **Hide screenshot share sheet** | Stops Maps from opening its share sheet when you take a screenshot, restoring system scrolling screenshots. Toggleable in Customization. |
 | **Home and Work shortcuts** | Adds Home and Work shortcut chips beside Maps' category carousel for one-tap routing from Offline saved places, with clean Back navigation. Toggleable at runtime in Customization. |
 | **Keep screen awake** | Adds a live Customization toggle to keep the screen awake while viewing Google Maps (even outside active turn-by-turn navigation). Uses standard FLAG_KEEP_SCREEN_ON (off by default). |
@@ -69,7 +75,9 @@
 | **Navigation audio channel &amp; BYD routing** | Routes spoken directions to BYD DiLink's dedicated navigation stream (14) automatically on BYD head units, and lets phone users choose a separate audio channel (Alarm / Notification / Voice Call / Stock) in Customization to control navigation volume independently from music. |
 | **Navigation vehicle in all travel modes** | Shows your chosen 3D driving vehicle while navigating on foot, by bike, two-wheeler, taxi, or transit instead of the plain blue arrow. Toggleable live in Customization. |
 | **Offline saved places** | Save places without a Google account, kept only on the phone: Save opens Maps' own "Place saved" sheet (Want to go, Travel plans, Starred places, Favorites, your own lists, a note), and a "Local saved" row on the account sheet rebuilds Maps' You tab -- your recent places, your lists and labels (Home, Work, your own) -- with export and import (backup file, KML, Google Takeout's saved lists and Saved Places.json, several files or the whole Takeout .zip at once). It also has a Timeline: where the phone has been, grouped into days and visits, kept only on the phone, with GPX export. Recording is off until switched on there; it shows a notification while it runs. With Add microG-RE support, Maps' own Save keeps syncing to your account and Local saved instead copies the account's saved lists to the phone (Pull from Google account). |
+| **Open external map links** | Lets Google Maps open Apple Maps, OpenStreetMap, Waze, Bing Maps, and Plus Codes links directly by translating them offline into geo: URIs (zero network calls; respects Master Pause). |
 | **Orientation lock &amp; immersive mode** | Adds live screen orientation lock (Portrait, Landscape, Reverse Landscape, Full Sensor) and edge-to-edge immersive fullscreen mode on MapsActivity (off by default). |
+| **Parking spot saver &amp; timer** | Adds an offline parked-car pin saver with floor/bay notes, meter countdown badge in the Live GPS HUD, and one-tap walk-back directions (never uploaded or exported in backups). |
 | **Picture-in-picture toggle** | Adds a live Picture-in-picture ON/OFF switch in Customization. Turn it off so navigation does not open a floating mini window when leaving Maps (default ON, matching stock Maps). |
 | **Pokémon GO auto-catcher stats** | Optional: shows your Pokémon GO auto-catcher's catches, spins, and runaways in a compact draggable card over the map (requires standard Android notification access when Pokémon GO is installed). |
 | **Power saving mode** | Brings the Pixel-only power saving mode to every phone: while driving with navigation, press the power button and Maps shows only key information such as the next turn on a black screen. Turn it on or off in Settings &gt; Navigation &gt; Power saving mode. Pixels that have it built in keep Google's own version unless Power saving mode is turned on in Power Saving Options, a row on the account sheet under Customization, which also has: a navigation button that opens the power saving screen without locking the phone, switching to it by itself when idle, a speedometer on it, a lower frame rate, and its black map in navigation or all over Maps. |
@@ -81,15 +89,19 @@
 | **Remove sign-in prompts** | Removes Google's sign-in prompts: the first-launch "Make it your map" page, the search screen's "Tired of typing?" card and the account sheet's "Sign in" pill. Tapping "Your profile" (or the pill, where it still shows) answers with a "Can't sign in" toast instead of nothing. With Add microG-RE support, which signs in, only the first-launch page and the card go. |
 | **Remove telemetry** | Points the Firebase Installations and Play services compliance check-ins at an unresolvable host, stops every ad impression and click ping from being sent, and deregisters Google's logging, performance-monitoring, survey and Location History libraries and the on-device federated-learning services. With Add microG-RE support, Firebase Installations and Location History are left alone, so Timeline, account sync and push messages keep working. |
 | **Review counts in navigation search** | Places found while navigating show their review count next to the rating. |
+| **Scheduled auto night dimmer** | Automatically activates the AMOLED night dimmer overlay only during your configured evening/night schedule (e.g. 19:00–06:00) and disables it during daytime (off by default). |
 | **Show all map icons while navigating** | Keeps place icons (restaurants, shops, gas stations) and your pins (Home, Work, saved places, Find Hub people) on the map during navigation on phone and Android Auto. Toggleable in Customization. |
 | **Speed cameras** | Chimes and shows a note when a speed or red light camera is coming up ahead, and puts the cameras on the map, from OpenStreetMap. Off until turned on in Waze &amp; external data source, a row on the account sheet, because it downloads the cameras near you from an OpenStreetMap server -- an area you choose there, about 25 to 175 km across. |
 | **Speeding chime** | Plays a chime when your speed passes the speed limit during navigation, as Waze does. Maps itself only turns its speedometer red. When it chimes is chosen in Waze &amp; external data source, a row on the account sheet. |
 | **Spoof Play Store installer** | Reports com.android.vending (Google Play Store) to Maps' internal installer checks so sideloaded installs avoid non-Play degradation paths. Live-toggleable in Customization. |
 | **Trim account menu** | Removes Your Timeline, Location sharing, Your data in Maps and Help &amp; feedback from the account sheet. Left out with Add microG-RE support, whose account features need them. |
+| **Trip computer &amp; fuel/EV cost estimator** | Tracks live trip distance, average/max speed, and estimated fuel (L/100km) or EV energy (kWh/100km) cost in VND/USD/EUR completely offline inside the HUD and Customization Hub. |
 | **Trust user certificates** | Updates network_security_config to trust user-installed CA certificates (with overridePins) for HTTPS debugging proxies, AdGuard HTTPS filtering, or enterprise CAs without root. [Opt-in] |
 | **Unlock 3D buildings in navigation** | Unlocks the 3D buildings layer and Navigation Settings toggle during turn-by-turn navigation even when disabled by server-side flags. Toggleable in Customization. |
 | **Unlock speed limits setting** | Prevents Maps from hiding the native Speed Limits toggle inside Navigation Settings in restricted regions or fresh non-GMS installs. Live-toggleable in Customization. |
+| **Unlock speed-cam full audio &amp; alert options** | Unlocks Maps' native Navigation Alert Options menu and full spoken speed-camera audio alerts globally regardless of server region flags. Live-toggleable in Customization. |
 | **Use the system voice for navigation** | Uses the phone's selected text-to-speech engine (e.g. DriveDeck, Sherpa-ONNX, Samsung TTS) for Maps navigation instead of requiring Google TTS. Toggleable at runtime in Customization (off by default); coexists cleanly with ElevenLabs voice. |
+| **VietMap Live, WYN &amp; Waze Mod companion setup** | Detects installed VIETMAP LIVE, WYN Auto, Waze Mod, and xADAS alert providers via scoped manifest queries (zero QUERY_ALL_PACKAGES) and offers 1-tap alert-sharing permission setup in Customization. |
 | **Virtual GPS &amp; location privacy** | Adds optional in-app Privacy Jitter (±250 m to ±2 km) and Teleport Pin modes inside Maps without root or Android Mock Location settings. Starts OFF in Customization. |
 | **Zoom controls in navigation** | Adds +, − and reset tiles during turn-by-turn that change the navigation zoom while the camera keeps following the car. |
 

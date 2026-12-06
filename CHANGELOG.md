@@ -1,3 +1,9 @@
+## [1.26.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.25.0...v1.26.0) (2026-12-06)
+
+### ✨ New Features
+
+* **maps:** expand to 92 non-root patches, dual 26.47/26.44 support & Wave 4 hardening ([c6daab8](https://github.com/k4z3x0r/kazexor-patches/commit/c6daab87b7d161cb221c0046ac4fe5a2e7129ba5))
+
 ## [1.25.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.24.0...v1.25.0) (2026-12-06)
 
 ### ✨ New Features
