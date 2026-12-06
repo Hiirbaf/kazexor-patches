@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.15.0** (`main`) · **366 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.15.0** (`main`) · **374 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -346,6 +346,7 @@
 |---|---|
 | **AMOLED dark theme** | Use true-black backgrounds in Zalo's dark mode, with slightly lifted popups, sheets and chat bubbles, and a dimmed call screen that can be made true black in Zaxor Settings. |
 | **Auto-hide keyboard on scroll** | Opt-in toggle in Zaxor Settings to automatically dismiss the soft keyboard when scrolling through chat messages. |
+| **Block background trackers** | Opt-in toggle in Zaxor Settings to disable startup/gallery passive GPS location, CPU/RAM telemetry trackers, and social data sharing. |
 | **Block rating prompts** | Opt-in toggle in Zaxor Settings to suppress post-call quality rating screens and Google Play in-app review prompts. |
 | **Boost call volume** | Opt-in toggle in Zaxor Settings to unlock Zalo's native in-call volume boost control during voice and video calls. |
 | **Bug log** | Adds a Debugging section to Zaxor Settings with a local log, 1-tap feedback/bug reporting, and 1-tap log sharing. Errors, crashes and ANRs are always recorded and named by patch.<br><sub>Options: Feedback gateway URL</sub> |
@@ -366,19 +367,23 @@
 | **Custom accent color** | Choose Zalo's accent color and light header gradient in Zaxor Settings (Android 11+). Buttons, links, tabs, checkmarks and the header follow it, with white or black text picked for contrast. Applied after restarting Zalo. |
 | **Custom app font scale** | Opt-in preset selector in Zaxor Settings (89%–160%) to override Zalo's global font scale ratio independently of Android system font size. |
 | **Custom app icon** | Adds launcher icon presets (Original, Nature, Glitch, Pixel, and an optional Custom icon from your own images) that can be switched in Zaxor Settings. The splash screen and Zalo notifications follow the selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset.<br><sub>Options: Custom icon: foreground, Custom icon: monochrome, Custom icon: notification, +2 more</sub> |
-| **Custom chat text color** | Live color studio in Zaxor Settings to customize outgoing, incoming, and link text colors inside chat bubbles without restarting. |
+| **Custom chat text color** | Live 5-target color studio in Zaxor Settings to customize outgoing/incoming text, links, and chat bubble background colors without restarting. |
 | **Custom font** | Choose a font in Zaxor Settings for Zalo's text, chat messages, info card, options, and contacts. |
 | **Custom sounds** | Choose custom notification and incoming-call sounds in Zaxor Settings. |
 | **Customize navigation tabs** | Hide and reorder the tabs of Zalo's main navigation bar in Zaxor Settings. The first tab opens when Zalo starts. |
+| **Disable Timeline precache and reload** | Opt-in toggle in Zaxor Settings to disable Timeline background video precaching and stop Timeline from auto-reloading to the top. |
 | **Disable Timeline video autoplay** | Opt-in toggle in Zaxor Settings to force Timeline video autoplay to Never, saving battery, RAM, and mobile data. |
 | **Disable animated sticker autoplay** | Opt-in toggle in Zaxor Settings to stop animated stickers from auto-playing in bubbles, banners, replies, and the sticker panel, and to suppress full-screen sticker popups. |
+| **Disable auto-share profile updates** | Opt-in toggle in Zaxor Settings to uncheck auto-sharing avatar, cover photo, and bio edits to Timeline by default. |
 | **Disable built-in DoH** | Opt-in toggle in Zaxor Settings to skip Zalo's built-in DoH setup so Android Private DNS, AdGuard, or NextDNS takes effect. |
 | **Disable chat effects** | Opt-in toggle in Zaxor Settings to disable full-screen chat keyword effects and stop GIF previews from auto-playing in the GIF panel. |
 | **Disable sponsored and offline ads** | Disables Story sponsored ads, Community ads, and Adtima offline ad gates while keeping messages and calls untouched. |
 | **Disable telemetry &amp; Ad ID** | Strips Google Advertising ID permissions, disables Firebase Crashlytics telemetry uploads, forces Adtima Limit Ad Tracking (LAT), and removes third-party AdMob/DFP/IMA ad networks. |
 | **Drive backup via microG** | Enable Google Drive photo backup and use microG for Drive accounts and authentication. |
+| **Enable E2EE everywhere** | Opt-in toggle in Zaxor Settings to unlock End-to-End Encryption entry points for group chats and stranger conversations. |
 | **Enable group nicknames** | Opt-in toggle in Zaxor Settings to unlock setting and displaying custom member nicknames inside group conversations. |
 | **Enable stranger notifications** | Adds an opt-in switch in Zaxor Settings to allow out-of-app notifications for Stranger Box messages. |
+| **Enhance video calls** | Opt-in toggle in Zaxor Settings to unlock video call screen rotation &amp; beauty filters and suppress post-call RBT upsell banners. |
 | **Exact message timestamps** | Opt-in toggle in Zaxor Settings to show exact seconds (HH:mm:ss) on chat message timestamps. |
 | **Expand multi-select limit** | Opt-in toggle in Zaxor Settings to raise the client-side multi-select message limit to 200 and chat photo batch send limit to 100. |
 | **Filter promo notifications** | Filters Timeline, Stories, and Zalo Video push notifications while keeping message, call, friend-request, and birthday notifications intact. Toggleable in Zaxor Settings. |
@@ -409,6 +414,7 @@
 | **Hide zStyle and zBusiness** | Hides the promotional zStyle conversation in Messages and zBusiness/zStyle banners in the Personal tab, toggleable in Zaxor Settings. |
 | **High-quality voice messages** | Opt-in toggle in Zaxor Settings to upgrade AAC voice note recording from 16 kHz / 64 kbps to studio 44.1 kHz / 128 kbps. |
 | **Inbox filter chips** | Adds a quick horizontal filter bar (All, Unread, Direct, Groups, Strangers, OA) at the top of the Messages tab, toggleable in Zaxor Settings. |
+| **Keep disappearing messages** | Opt-in toggle in Zaxor Settings to stop Zalo's local TTL expiry worker and message-expiry check from deleting disappearing messages on your device. |
 | **Keep expired media accessible** | Prevents Zalo from marking old chat files and media as expired when still locally or remotely readable. |
 | **Keep recalled messages** | Keep received messages and locally available photos after another user recalls them, when enabled in Zaxor Settings. |
 | **Keep screen on in chat** | Opt-in toggle in Zaxor Settings to keep the display awake while viewing a chat conversation. |
@@ -430,7 +436,9 @@
 | **Search recent contacts grid** | Shows up to 10 recent searched contacts in a 5x2 grid inside Global Search V3, toggleable in Zaxor Settings. |
 | **Selectable partial text copy** | Opt-in toggle in Zaxor Settings to open a selectable text dialog when tapping Copy on a chat message, letting you highlight and copy any exact substring plus a 1-tap Copy all button. |
 | **Send photos in original quality** | Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker, toggleable in Zaxor Settings. |
+| **Share hidden sticker packs** | Opt-in toggle in Zaxor Settings to bypass the hidden-pack share restriction in both the sticker panel and chat sticker bubbles. |
 | **Unlimited quick messages** | Remove the client-side limit on the number of quick messages, ignoring the server-provided cap. |
+| **Unlock My Cloud hide and pinning** | Opt-in toggle in Zaxor Settings to allow hiding My Cloud behind a PIN and unlock pinning OA and stranger conversations (up to 10). |
 | **Unlock chat labels** | Opt-in toggle in Zaxor Settings to unlock Comm4Work conversation labels, tag manager, and label filter controls. |
 | **View online status privately** | Hide your activity and show confirmed current-online status in the individual chat header when available. |
 

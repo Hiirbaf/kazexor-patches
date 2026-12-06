@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06T18:15:00+07:00",
+  "updated_at": "2026-12-06T19:22:00+07:00",
   "application": {
     "name": "Zalo",
     "package_name": "com.zing.zalo",
@@ -8,14 +8,14 @@
     "target_version": "26.12.01",
     "target_abi": "arm64-v8a",
     "input_apks_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
-    "final_apk_version_tag": "v94",
-    "final_apk_sha256": "D8D79D826AA3BB14C6570948CB80AFB7EB83D5FD2833FAD5D05D57E7B162BBF6",
-    "final_apk_size_bytes": 127490521,
+    "final_apk_version_tag": "v96",
+    "final_apk_sha256": "B8BFC87DA8F738DDD0A0138147D7D97618CD26CC1D7A4A1AA42C4BBF72147321",
+    "final_apk_size_bytes": 127556057,
     "signer_cert_sha256": "056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c",
-    "total_patches_in_bundle": 89,
-    "applied_patches_in_final_apk": 88,
+    "total_patches_in_bundle": 97,
+    "applied_patches_in_final_apk": 96,
     "junit_suites": 47,
-    "junit_tests_passed": 259,
+    "junit_tests_passed": 260,
     "animalsniffer_api_26": "PASS"
   },
   "shared_device_coordinator": {
@@ -27,8 +27,8 @@
     "lock_released": true
   },
   "independent_reviews": {
-    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90; Batch 4: 1H/3M/5L fixed in v92; Batch 5: 1C/3H/2M/1L fixed in v94)",
-    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; Batch 3-5 security & non-root checks verified in v94)"
+    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90; Batch 4: 1H/3M/5L fixed in v92; Batch 5: 1C/3H/2M/1L fixed in v94; Batch 6: 2C/3H/3M/3L fixed in v96)",
+    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; Batch 3-6 security & non-root checks verified in v96)"
   },
   "non_root_compatibility": {
     "static_root_api_matches": 0,
@@ -456,6 +456,107 @@
         "extensions/zalo/src/main/java/app/zaxor/extension/zalo/settings/ZaxorSettingsPage.java"
       ],
       "evidence": "Hooks both Lx8s.G()F (APP_FONT_SIZE_RATIO) and Lrgy.p()Z (OS font sync override) across Zalo's 7 exact Lrim.e(F) stops (89%-160%). Live verified on v94: picker rendered 89%..160%, 110% triggered RestartPrompt, custom-app-font-scale/Hook fired live on startup."
+    },
+    {
+      "id": "ZALO-B6-000",
+      "title": "Upgrade Custom chat text color to 5-Tab Live Color Studio (+ Outgoing/Incoming Bubble Backgrounds)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/CustomChatTextColorPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/appearance/ChatTextColor.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/appearance/ChatTextColorPage.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/appearance/ChatTextColorTest.java"
+      ],
+      "evidence": "Hooks ChatRow.R(Canvas,IIII)V in-place and dynamically resolves Lhl2 Paint.Style.FILL color fields (n, o) stopping at STROKE, skipping transparent sticker/media bubbles and restoring in finally. Live verified on v96: 10/10 5-tab modal checks, #FFFFFF/#FFD600/#00C853/#2962FF/#111827 synced live, drawLayout + drawBubble fired live in chat (same PID 23935, 0 crashes, 0 W/E)."
+    },
+    {
+      "id": "ZALO-B6-001",
+      "title": "Block background location, CPU/RAM telemetry trackers & social data sharing",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/BlockBackgroundTrackersPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters 5 flags across Le3d.a, Lpxe.a, Ln03.a, Lm69.d with RestartPrompt tracking. block-background-trackers/Hook fired live on v96 cold boot + UI row verified."
+    },
+    {
+      "id": "ZALO-B6-002",
+      "title": "Disable auto-share profile updates (avatar, cover photo, bio)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/DisableAutoShareProfilePatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters cover/avatar/bio default_share_feed flags in Lu1h.invokeSuspend and Ltoo.invokeSuspend -> 0. Strict 96/96 + SMALI_ISSUES=0 + ART verify=Success + UI row verified on v96."
+    },
+    {
+      "id": "ZALO-B6-003",
+      "title": "Disable Timeline background video precaching & feed auto-reload",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/DisableTimelinePrecacheAndReloadPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters Lwij.invokeSuspend & Lina.invokeSuspend with RestartPrompt tracking for Lz98.h static cache. disable-timeline-precache-and-reload/Hook fired live on v96 Timeline visit + RestartPrompt verified live."
+    },
+    {
+      "id": "ZALO-B6-004",
+      "title": "Enhance video calls (screen rotation, Video Filter V2 & suppress RBT finish banner)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/EnhanceVideoCallsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Ljfo.x1 (rotation=1), Lq8t.l0 (filter UI=1), Lib9.i (Filter V2=2 via enableVideoCallFilterV2), and Lwt2.a (RBT finish banner=0) with RestartPrompt tracking. Strict 96/96 + SMALI_ISSUES=0 + ART verify=Success + UI row verified on v96."
+    },
+    {
+      "id": "ZALO-B6-005",
+      "title": "Unlock My Cloud hide behind PIN & OA/stranger pinning (maxPinOther >= 10)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/UnlockMyCloudHideAndPinningPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters ENABLE_HIDDEN_CHAT_MY_CLOUD_ (StringBuilder-bound) & enable_pin_stranger in TabMsgContextMenuView.Z6, unlocks Lvfj.i/j, and raises Lvfj.e via Math.max(orig, 10) inside 0..50 clamp. unlock-my-cloud-hide-and-pinning/Hook fired live on v96 + UI row verified."
+    },
+    {
+      "id": "ZALO-B6-006",
+      "title": "Keep disappearing messages locally (TTL worker & message expiry guard)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/KeepDisappearingMessagesPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Short-circuits Lzcq.c (Z:TTLMessagesWorker enqueue) and Lh04.f4 (dynamically resolved from Lzcq.b) without interfering with chat TTL settings UI. keep-disappearing-messages/Hook fired live on v96 + UI row verified."
+    },
+    {
+      "id": "ZALO-B6-007",
+      "title": "Enable E2EE everywhere (group chats & stranger conversations)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/EnableE2eeEverywherePatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Filters ENABLE_ENTRY_POINT_E2EE_GROUP_ (StringBuilder-bound in E2EESettingView.S6) and both E2EE_ALLOW_STRANGER gates (Ld88.V, Lpem.a). enable-e2ee-everywhere/Hook fired live on v96 + UI row verified."
+    },
+    {
+      "id": "ZALO-B6-008",
+      "title": "Share hidden and event sticker packs (sticker panel + chat bubble gate)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/ShareHiddenStickerPacksPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Dynamically resolves is_hidden (Lnzo.n:I) from JSON serializer and clears it in both Lg3p.y (Sticker Panel menu) and Lu4p.o (chat sticker bubble share gate). Strict 96/96 + SMALI_ISSUES=0 + ART verify=Success + UI row verified on v96."
     }
   ]
 }

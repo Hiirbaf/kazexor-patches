@@ -1,4 +1,4 @@
-# Zalo v94 Acceptance Test Matrix, Bug Fixes & Non-Root Compatibility Report
+# Zalo v96 Acceptance Test Matrix, Bug Fixes & Non-Root Compatibility Report
 
 ## 1. Exact Final Artifact Integrity
 
@@ -7,14 +7,14 @@
 | Target App | Zalo `com.zing.zalo` v`26.12.01` (`arm64-v8a`) |
 | Installed Clone Package | `com.zing.zalo.clone` (app name: `Zalo X0R`) |
 | Input `.apks` SHA-256 | `108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5` |
-| Final Signed APK | `zalo-261201-zaxor-device-v94.apk` (`127,490,521` bytes / `121.58 MB`) |
-| Final APK SHA-256 | `D8D79D826AA3BB14C6570948CB80AFB7EB83D5FD2833FAD5D05D57E7B162BBF6` |
+| Final Signed APK | `zalo-261201-zaxor-device-v96.apk` (`127,556,057` bytes / `121.65 MB`) |
+| Final APK SHA-256 | `B8BFC87DA8F738DDD0A0138147D7D97618CD26CC1D7A4A1AA42C4BBF72147321` |
 | Signer Certificate (`apksigner verify`) | `CN=Morphe`, SHA-256 `056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c` |
-| Patch Bundle | `patches-1.11.3.mpp` — **88/88 applied** (of 89 total Zalo patches; `Change Photos picker package` intentionally disabled) |
-| Unit Tests | `extensions:zalo`: `47/47` JUnit suites (`259/259` tests); `patches`: `45/45` suites (`99/99` tests) — **PASS** (`0` failures, `0` errors) |
+| Patch Bundle | `patches-1.13.0.mpp` — **96/96 applied** (`SMALI_ISSUES=0`; of 97 total Zalo patches, `Change Photos picker package` intentionally disabled) |
+| Unit Tests | `extensions:zalo`: `47/47` JUnit suites (`260/260` tests); `patches`: `45/45` suites (`99/99` tests) — **PASS** (`0` failures, `0` errors) |
 | Static API Gate (`:patches:checkAndroidApi`) | **PASS** (AnimalSniffer Android API 26) |
 | Test Device | Xiaomi 12T Pro (`22081212G`, serial `<REDACTED_DEVICE_SERIAL>`, Android 15 / API 35 HyperOS, KernelSU root for dev/test only) |
-| Process Health (`v94`) | `same_pid_live_chat=True` (`2895 == 2895`), cold-boot all-7-ON `pid=3708` zero crash, clean-restore `pid=5323`, `logcat_fatals=0`, `zaxor_log_warn_err=0` (`2,578` lines since install), `ART verify=Success` |
+| Process Health (`v96`) | `same_pid_live_chat=True` (`23935 == 23935`), cold-boot all-8-ON `pid=24374` zero crash, clean-restore `pid=24913`, `logcat_fatals=0`, `zaxor_log_warn_err=0` (`672` fresh lines since install), `ART verify=Success` |
 | Memory Profile (`dumpsys meminfo`, `v92` baseline) | `TOTAL PSS: 279,219 KB` idle / `408,317 KB` post-multi-tab navigation (`Java Heap: 28,588–41,836 KB`, `Native Heap: 78,236–170,188 KB`) |
 
 ## 2. Feature Acceptance Test Matrix
@@ -57,6 +57,15 @@
 | `ZALO-B5-005` | Enable group nicknames | Strict `88/88` + ART `verify=Success`; UI row verified (`7/7`); `Lx8s.n0` hooked cleanly; cold-boot active run `0` crashes *(group nickname menu requires opening a group chat)* | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
 | `ZALO-B5-006` | Restore profile music | Strict `88/88` + ART `verify=Success`; UI row verified (`7/7`); `Lym1.<init>` (4 sites with `StringBuilder.<init>` -> `Lxe6.B` binding) + `Ljh.p0` verified; `ZaxorExtrasTest` pass | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
 | `ZALO-B5-007` | Custom app font scale (89%–160%) | Live verified on `v94`: picker rendered all 8 stops (`0/89/100/110/121/133/146/160`), selected `110%`, triggered `RestartPrompt`, `custom-app-font-scale/Hook` fired live on startup overriding both `Lrgy.p()` (OS sync) and `Lx8s.G()` | Restored `0` (Default); `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-000` | Custom chat text & bubble colors (5-Tab Live Color Studio upgrade) | Live verified on `v96`: `10/10` 5-tab modal checks (`fullscreen_width_ok=True`, 5 tabs Out/In/Link text + Out/In bubble BG, `48dp` targets), picked `#FFFFFF/#FFD600/#00C853/#2962FF/#111827`, summary synced live, `custom-chat-text-color/Hook` (`drawLayout` + `drawBubble`) fired live in real chat (`start_pid=23935 == mid_pid=23935`, `0` crashes) | Restored clean (`chat_text_color_*` & `chat_bubble_color_*` removed); `ChatTextColorTest` + `SettingsBackup` & `SettingsReset` verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-001` | Block background trackers | `block-background-trackers/Hook` fired live on `v96` cold boot (`Le3d.a`, `Lpxe.a`, `Ln03.a`, `Lm69.d`); UI row (`9/9`) + `RestartPrompt` tracking verified | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-002` | Disable auto-share profile updates | Strict `96/96` + `SMALI_ISSUES=0` + ART `verify=Success`; UI row (`9/9`) verified; `Lu1h.invokeSuspend` + `Ltoo.invokeSuspend` + `ZaxorExtrasTest` pass *(profile edit screen triggers hook on edit)* | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-003` | Disable Timeline precache & auto-reload | `disable-timeline-precache-and-reload/Hook` fired live on `v96` Timeline visit (`Lwij.invokeSuspend` + `Lina.invokeSuspend`); live UI toggle verified triggering `RestartPrompt` (`Để sau`) | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-004` | Enhance video calls (rotation, Filter V2 & no RBT banner) | Strict `96/96` + `SMALI_ISSUES=0` + ART `verify=Success`; UI row (`9/9`) + `RestartPrompt` tracking verified; `Lib9.i` returns `2` (`enableVideoCallFilterV2`) + `Ljfo.x1`/`Lq8t.l0`/`Lwt2.a` verified *(VoIP video call requires active call)* | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-005` | Unlock My Cloud hide & OA/stranger pinning | `unlock-my-cloud-hide-and-pinning/Hook` fired live on `v96` (`TabMsgContextMenuView.Z6` + `Lvfj.i/j/e`, non-shrinking `Math.max(orig, 10)`); UI row (`9/9`) verified | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-006` | Keep disappearing messages (TTL worker + expiry guard) | `keep-disappearing-messages/Hook` fired live on `v96` (`Lzcq.c` + `Lh04.f4`); preserves incoming server-stamped & stored TTL messages without breaking chat TTL settings UI; UI row (`9/9`) verified | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-007` | Enable E2EE everywhere (groups & strangers) | `enable-e2ee-everywhere/Hook` fired live on `v96` (`E2EESettingView.S6` + `Ld88.V` + `Lpem.a`); UI row (`9/9`) verified | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
+| `ZALO-B6-008` | Share hidden sticker packs | Strict `96/96` + `SMALI_ISSUES=0` + ART `verify=Success`; UI row (`9/9`) verified; dual-gate (`Lg3p.y` sticker panel + `Lu4p.o` chat bubble share) + `ZaxorExtrasTest` pass *(requires tapping Share on a hidden sticker pack)* | Restored `false`; `SettingsBackup` & `SettingsReset` round-trip verified | Verified | **VERIFIED PASS** |
 
 ## 3. Defects Diagnosed & Repaired During Testing
 
@@ -98,11 +107,21 @@
    - **MEDIUM #6 — `ChatTextColorPage` Contrast, IME & Accessibility Polish:** Switched active tabs and Apply button to `ZaloUi.onAccentColor(darkMode)`, added high-contrast swatch strokes + contrasting `✓` indicator, expanded Hex `LengthFilter` to `16` with `IME_ACTION_DONE`, and moved swatch click targets to `48dp` cells.
    - **LOW #7 — Voice Copy Alignment & Dead-Wrapper Pruning:** Aligned HD Voice copy to Zalo's true stock fallback `16 kHz / 64 kbps` and removed unused `ZaxorExtras` wrappers (`259/259` Zalo JUnit tests PASS).
 
+7. **Batch 6 Independent Code Review Remediation (`v95 -> v96`, 2 CRITICAL / 3 HIGH / 3 MEDIUM / 3 LOW — all 11 fixed):**
+   - **CRITICAL #1 & LOW #9 — `UnlockMyCloudHideAndPinningPatch` `maxPinOther` Smali `const/4` Overflow & Non-Shrinking Cap:** `const/4 v0, 0xa` exceeded 4-bit `-8..+7` and was silently dropped by Smali in `v95`. Replaced with `Lvpl;->f` key-bound filtering via `ZaxorExtras.unlockMyCloudMaxPinOther(int)` (`Math.max(original, 10)`), eliminating literal overflow, preserving Zalo's `0..50` clamp, and never downgrading higher server caps (`SMALI_ISSUES=0` verified).
+   - **CRITICAL #2 — `EnhanceVideoCallsPatch` Video Filter V2 `== 2` Polarity:** DEX verification of `Lib9;->i` revealed it checks `features@voip@display_videocall_filter == 2` (returning `1` disabled Filter V2). Added `ZaxorExtras.enableVideoCallFilterV2(int)` returning `2` when enabled, hooked `Lib9;->i` cleanly, and registered in `Patch.ENHANCE_VIDEO_CALLS`.
+   - **HIGH #3 — `KeepDisappearingMessagesPatch` True Worker/Expiry Guard:** Zeroing `Lcjn;->e(String)J` missed server-stamped incoming TTL payloads (`Lh04.B > 0`) and short-circuited `0L == 0L` when turning TTL off in chat settings. Replaced with direct hooks on `Z:TTLMessagesWorker` enqueue (`Lzcq;->c(Lh04;Z)V` early `return-void`) and `Lh04;->f4()Z` (resolved dynamically from `Lzcq;->b()J`, returning `false` when enabled).
+   - **HIGH #4 — `DisableTimelinePrecacheAndReloadPatch` `RestartPrompt` Tracking:** `Lwij` stores `precache_video@enable` into process-lifetime static `Lz98;->h`. Added `RestartPrompt.track`/`changed` and restart subtitle; verified live triggering `Để sau` dialog on `v96`.
+   - **HIGH #5 & LOW #10–11 — `ChatTextColor.drawBubble` Exception-Safe Restoration & Guards:** Separated reflection writes (`fillApplied`/`topApplied`) from `bubble.draw(canvas)` so a `RuntimeException` inside `draw()` never double-draws with mutated fields; added `!mf.getType().isPrimitive()` fallback guard and pure `isTransparentFill(int)` helper with unit tests (`260/260` Zalo tests PASS).
+   - **MEDIUM #6 — `ShareHiddenStickerPacksPatch` Dual Share Gate:** Added second fingerprint `ChatStickerBubbleShareFingerprint` on `Lu4p;->o(I)Z` alongside `Lg3p;->y` so hidden/event sticker packs can be shared from both the Sticker Panel and received chat sticker bubbles.
+   - **MEDIUM #7 — `CustomChatTextColorPatch` `Paint.Style.FILL` Boundary:** Restricted `Lhl2.draw(Canvas)` fill-field scan to `Paint$Style;->FILL`, stopping at `Paint$Style;->STROKE` so stroke border fields (`p`/`q`/`s`) can never be misbound as fills.
+   - **MEDIUM #8 — `ChatTextColorPage` `48dp` Accessibility Targets:** Set `setMinimumHeight(48dp)` across all 5 target chips, `hexInput`, and `applyBtn`.
+
 ## 4. Non-Root Compatibility Audit
 
 - **Static Code Audit:** Scanned `extensions/zalo/src/main` and `patches/src/main/kotlin/app/zaxor/patches/zalo` for `su`, `Runtime.getRuntime`, `ProcessBuilder`, `xposed`, `lsposed`, `magisk`, `kernelsu`, `apatch`, `WRITE_SECURE_SETTINGS`, `INJECT_EVENTS`, `MOUNT_UNMOUNT` -> **0 production matches**.
-- **Secrets Audit:** Scanned `extensions/zalo/src/main` for hardcoded credentials/tokens -> **0 leaked secrets**; `SettingsBackup` enforces a 117-key explicit allowlist (`BACKUP_LEAKED_KEYS=0`).
-- **Runtime Sandbox Proof (`v94`):** Verified `com.zing.zalo.clone` runs strictly as unprivileged `u0_a295` inside SELinux domain `u:r:untrusted_app` with zero root/su capability.
+- **Secrets Audit:** Scanned `extensions/zalo/src/main` for hardcoded credentials/tokens -> **0 leaked secrets**; `SettingsBackup` enforces a 127-key explicit allowlist (`BACKUP_LEAKED_KEYS=0`).
+- **Runtime Sandbox Proof (`v96`):** Verified `com.zing.zalo.clone` runs strictly as unprivileged `u0_a295` inside SELinux domain `u:r:untrusted_app` with zero root/su capability.
 - **Honest Verification Limitation:** No separate non-rooted physical Android device or Android AVD emulator (`emulator.exe`) is installed on this Windows host, so end-to-end non-root acceptance on a second non-rooted device remains **NOT TESTED** and is explicitly noted here.
 
 ## 5. Shared-Device FIFO Coordinator Evidence
