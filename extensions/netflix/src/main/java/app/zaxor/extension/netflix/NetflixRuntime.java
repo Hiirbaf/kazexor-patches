@@ -573,6 +573,175 @@ public final class NetflixRuntime {
         }
     }
 
+    /**
+     * Attaches an always-visible bottom action bar + top-right X0R chip on Netflix's App Settings Activity
+     * (works for both Jetpack Compose App Settings on 9.95.0+ and legacy PreferenceFragment).
+     */
+    public static void attachSettingsActivityOverlay(final Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        try {
+            NetflixSettings.init(activity);
+            final View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
+            if (decor == null) {
+                return;
+            }
+            decor.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (activity.isFinishing() || activity.isDestroyed()) {
+                            return;
+                        }
+                        View content = activity.findViewById(android.R.id.content);
+                        if (!(content instanceof ViewGroup)) {
+                            return;
+                        }
+                        ViewGroup root = (ViewGroup) content;
+                        if (root.findViewWithTag("zaxor_settings_overlay_bar") != null) {
+                            return;
+                        }
+                        float d = activity.getResources().getDisplayMetrics().density;
+                        int padH = Math.round(16 * d);
+                        int padV = Math.round(12 * d);
+
+                        LinearLayout bar = new LinearLayout(activity);
+                        bar.setTag("zaxor_settings_overlay_bar");
+                        bar.setOrientation(LinearLayout.HORIZONTAL);
+                        bar.setGravity(Gravity.CENTER_VERTICAL);
+                        bar.setPadding(padH, padV, padH, padV);
+                        bar.setElevation(12 * d);
+                        GradientDrawable bg = new GradientDrawable();
+                        bg.setColor(0xF2181818);
+                        bg.setCornerRadius(16 * d);
+                        bg.setStroke(Math.round(1.5f * d), 0xFFE50914);
+                        bar.setBackground(bg);
+
+                        LinearLayout textCol = new LinearLayout(activity);
+                        textCol.setOrientation(LinearLayout.VERTICAL);
+                        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                        TextView title = new TextView(activity);
+                        title.setText("Netflix X0R  •  " + NetflixSettings.getAppliedCount() + NetflixI18n.t(" bản vá", " patches"));
+                        title.setTextColor(Color.WHITE);
+                        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                        title.setTypeface(Typeface.DEFAULT_BOLD);
+                        textCol.addView(title);
+
+                        TextView sub = new TextView(activity);
+                        sub.setText(NetflixI18n.t(
+                                "Bật/tắt tính năng • Thể loại ẩn • Hẹn giờ ngủ",
+                                "Toggle features • Hidden Categories • Sleep Timer"));
+                        sub.setTextColor(0xFFCCCCCC);
+                        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                        textCol.addView(sub);
+                        bar.addView(textCol);
+
+                        TextView pill = new TextView(activity);
+                        pill.setText(NetflixI18n.t("MỞ", "OPEN"));
+                        pill.setTextColor(Color.WHITE);
+                        pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                        pill.setTypeface(Typeface.DEFAULT_BOLD);
+                        pill.setPadding(Math.round(14 * d), Math.round(7 * d), Math.round(14 * d), Math.round(7 * d));
+                        GradientDrawable pillBg = new GradientDrawable();
+                        pillBg.setColor(0xFFE50914);
+                        pillBg.setCornerRadius(18 * d);
+                        pill.setBackground(pillBg);
+                        bar.addView(pill);
+
+                        bar.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                openSettings(activity);
+                            }
+                        });
+
+                        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                        lp.gravity = Gravity.BOTTOM;
+                        lp.setMargins(Math.round(14 * d), 0, Math.round(14 * d), Math.round(32 * d));
+                        root.addView(bar, lp);
+                        NetflixLogger.info("Attached Netflix X0R overlay bar to App Settings Activity");
+                    } catch (Throwable t) {
+                        NetflixLogger.error("attachSettingsActivityOverlay inner failed", t);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            NetflixLogger.error("attachSettingsActivityOverlay failed", t);
+        }
+    }
+
+    /**
+     * Attaches a compact floating "⚙ X0R" quick-settings pill on the My Netflix tab screen
+     * so users can open Netflix X0R toggles in 1 tap without digging into App Settings.
+     */
+    public static void attachMyNetflixPill(final Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        try {
+            NetflixSettings.init(activity);
+            final View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
+            if (decor == null) {
+                return;
+            }
+            decor.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (activity.isFinishing() || activity.isDestroyed()) {
+                            return;
+                        }
+                        View content = activity.findViewById(android.R.id.content);
+                        if (!(content instanceof ViewGroup)) {
+                            return;
+                        }
+                        ViewGroup root = (ViewGroup) content;
+                        if (root.findViewWithTag("zaxor_my_netflix_pill") != null) {
+                            return;
+                        }
+                        float d = activity.getResources().getDisplayMetrics().density;
+
+                        TextView pill = new TextView(activity);
+                        pill.setTag("zaxor_my_netflix_pill");
+                        pill.setText("⚙ X0R");
+                        pill.setTextColor(Color.WHITE);
+                        pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                        pill.setTypeface(Typeface.DEFAULT_BOLD);
+                        pill.setGravity(Gravity.CENTER);
+                        pill.setPadding(Math.round(14 * d), Math.round(8 * d), Math.round(14 * d), Math.round(8 * d));
+                        pill.setElevation(10 * d);
+                        GradientDrawable bg = new GradientDrawable();
+                        bg.setColor(0xE6E50914);
+                        bg.setCornerRadius(20 * d);
+                        bg.setStroke(Math.round(1 * d), 0x66FFFFFF);
+                        pill.setBackground(bg);
+
+                        pill.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                openSettings(activity);
+                            }
+                        });
+
+                        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                        lp.gravity = Gravity.BOTTOM | Gravity.END;
+                        lp.setMargins(0, 0, Math.round(16 * d), Math.round(92 * d));
+                        root.addView(pill, lp);
+                        NetflixLogger.info("Attached Netflix X0R pill to My Netflix");
+                    } catch (Throwable t) {
+                        NetflixLogger.error("attachMyNetflixPill inner failed", t);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            NetflixLogger.error("attachMyNetflixPill failed", t);
+        }
+    }
+
     // ---------------------------------------------------------------- AMOLED Appearance Hooks
 
     public static void setViewBackgroundColor(View view, int color) {

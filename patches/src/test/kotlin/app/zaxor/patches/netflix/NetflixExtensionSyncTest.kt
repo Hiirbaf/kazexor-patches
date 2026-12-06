@@ -189,6 +189,8 @@ class NetflixExtensionSyncTest {
             "filterWindowAddFlags",
             "filterWindowSetFlags",
             "attachSettingsBanner",
+            "attachSettingsActivityOverlay",
+            "attachMyNetflixPill",
         ).forEach { methodName ->
             assertTrue(runtimeText.contains(methodName), "NetflixRuntime missing $methodName")
         }
