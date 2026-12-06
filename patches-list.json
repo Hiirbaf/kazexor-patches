@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.11.3",
+  "version": "1.12.0",
   "patches": [
     {
       "name": "120 refresh rate",
@@ -42,6 +42,56 @@
       "description": "Fixes Likes screen scroll jank, smooths player collapse transitions, eliminates idle 120fps ring/marquee/spinner redraws, polishes Read More links, and restores Top Fans leaderboard visibility.",
       "default": true,
       "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "A-B Loop",
+      "description": "Loops a chosen A-to-B segment on the current track from the Zaxor Settings panel.",
+      "default": true,
+      "category": "Playback & Audio",
       "compatiblePackages": [
         {
           "packageName": "com.soundcloud.android",
@@ -1067,6 +1117,56 @@
           }
         }
       ]
+    },
+    {
+      "name": "Auto-skip 30s preview tracks",
+      "description": "Automatically skips 30-second snipped Go+ preview tracks in playlists and stations.",
+      "default": false,
+      "category": "Playback & Audio",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Auto-skip intros & recaps",
@@ -5964,6 +6064,56 @@
       "options": []
     },
     {
+      "name": "Hide Play Services missing dialog",
+      "description": "Suppresses Google Play Services availability error dialogs and notifications on Huawei and de-Googled devices.",
+      "default": true,
+      "category": "Widgets, Privacy & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Rollcall banners",
       "description": "Hides intrusive Rollcall promotional banners on the Home camera and Profile screens without breaking friends' Rollcall posts. [Toggle in Settings: Restart]",
       "default": true,
@@ -6658,6 +6808,56 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide promoted items in Feed",
+      "description": "Filters promoted tracks and sponsored playlists out of Feed and Following.",
+      "default": true,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -10925,6 +11125,56 @@
       ]
     },
     {
+      "name": "Shake to skip / play-pause",
+      "description": "Uses the accelerometer while active to skip tracks or toggle play/pause with configurable sensitivity.",
+      "default": false,
+      "category": "Widgets, Privacy & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Show all map icons while navigating",
       "description": "Keeps place icons (restaurants, shops, gas stations) and your pins (Home, Work, saved places, Find Hub people) on the map during navigation on phone and Android Auto. Toggleable in Customization.",
       "default": true,
@@ -11051,6 +11301,56 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Skip extended silence",
+      "description": "Trims extended silent intro and outro gaps in Media3 audio output.",
+      "default": false,
+      "category": "Playback & Audio",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
               "description": null
             }
           ]
@@ -11262,6 +11562,56 @@
       "description": "Injects a zero-clip software Media3 AudioProcessor providing 10-band EQ (14 presets), preamp, bass shelf, Schroeder reverb, -14 LUFS loudness normalizer, stereo balance, mono downmix, stereo width, and safe ear-protection volume ceiling.",
       "default": true,
       "category": "Playback & Audio",
+      "compatiblePackages": [
+        {
+          "packageName": "com.soundcloud.android",
+          "name": "SoundCloud",
+          "description": "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FF5500",
+          "signatures": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2026.12.03-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.20-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": "2026.11.02-release",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "SoundCloud Go+ & Ad/Upsell Controls",
+      "description": "Controls local Go+ plan and /configuration feature flags (offline_sync, no_audio_ads, hq_audio), hides Go upsell and user plan conversion screens, and disables client ad requests and ad display placements. SoundCloud servers still govern stream URLs, downloads, and audio quality.",
+      "default": true,
+      "category": "Widgets, Privacy & System",
       "compatiblePackages": [
         {
           "packageName": "com.soundcloud.android",

@@ -1,3 +1,9 @@
+## [1.12.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.3...v1.12.0) (2026-12-06)
+
+### ✨ New Features
+
+* **soundcloud:** expand SoundCloud X0R to 40 patches (A-B loop, silence & preview skippers, shake controls, SoundCloud Go & feed promo filter) ([f1d6003](https://github.com/k4z3x0r/kazexor-patches/commit/f1d6003c455d284e72c3fff7f3b0deb5561bf1a3))
+
 ## [1.11.3](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.2...v1.11.3) (2026-12-06)
 
 ### 🐛 Bug Fixes
