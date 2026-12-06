@@ -137,13 +137,15 @@ private val driveMicroGManifest = patch{
         document("AndroidManifest.xml").use { document ->
             val application = document.getElementsByTagName("application").item(0) as Element
             val queries = document.manifestQueries()
-            if ((0 until queries.childNodes.length).none {
-                    val node = queries.childNodes.item(it) as? Element
-                    node?.tagName == "package" && node.getAttribute("android:name") == "app.revanced.android.gms"
-                }) {
-                queries.appendChild(document.createElement("package").apply {
-                    setAttribute("android:name", "app.revanced.android.gms")
-                })
+            for (pkg in listOf("app.revanced.android.gms")) {
+                if ((0 until queries.childNodes.length).none {
+                        val node = queries.childNodes.item(it) as? Element
+                        node?.tagName == "package" && node.getAttribute("android:name") == pkg
+                    }) {
+                    queries.appendChild(document.createElement("package").apply {
+                        setAttribute("android:name", pkg)
+                    })
+                }
             }
             val metadata = mapOf(
                 "app.revanced.android.gms.SPOOFED_PACKAGE_NAME" to "com.zing.zalo",

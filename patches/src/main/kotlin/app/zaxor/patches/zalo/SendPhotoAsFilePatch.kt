@@ -5,10 +5,12 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.string
@@ -16,9 +18,11 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -56,6 +60,17 @@ private object ShareViewOriginalPhotoFingerprint : Fingerprint(
         string("bol_extra_photo_hd"),
         string("bol_extra_photo_original"),
         string("EXTRA_FROM_ACTION_LIST_MEDIA_PICKER"),
+    ),
+)
+
+private object SendImageClipboardPasteFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(
+        "Ljava/lang/String;", "Ljava/lang/String;", "Z", "Z", "Ljava/lang/String;",
+        "L", "L", "I", "L", "L",
+    ),
+    filters = listOf(
+        methodCall(definingClass = "Landroid/text/TextUtils;", name = "isEmpty"),
     ),
 )
 
@@ -230,7 +245,71 @@ val sendPhotoAsFilePatch = patch(
             )
         }
 
-        registerHooks(PatchId.SEND_PHOTOS_IN_ORIGINAL_QUALITY, *gateMethods.toTypedArray(), defaultQuality, method, shareView)
+        // In-app camera send helper (9-arg static method in ChatRichContentPhoto sender class):
+        // force isHd=true & isOriginal=true when source == "chat_send".
+        val richPhotoClasses = mutableListOf<com.android.tools.smali.dexlib2.iface.ClassDef>()
+        classDefForEach { cls ->
+            val hasMarker = cls.methods.any { m ->
+                m.implementation?.instructions?.any { ins ->
+                    (ins as? ReferenceInstruction)?.reference.let { it as? StringReference }
+                        ?.string == "invalid original rich content. Must be ChatRichContentPhoto"
+                } == true
+            }
+            if (hasMarker) richPhotoClasses += cls
+        }
+        check(richPhotoClasses.size == 1) { "Expected 1 ChatRichContentPhoto sender class, found ${richPhotoClasses.size}" }
+        val camSendMethod = mutableClassDefBy(richPhotoClasses.single().type).methods.single { m ->
+            m.returnType == "V" &&
+                (m.accessFlags and AccessFlags.STATIC.value) != 0 &&
+                m.parameterTypes.map(CharSequence::toString).let { p ->
+                    p.size == 9 &&
+                        p[0] == "Ljava/lang/String;" && p[1] == "Ljava/lang/String;" &&
+                        p[2] == "Z" && p[3] == "Z" &&
+                        p[4] == "Ljava/lang/String;" && p[5] == "Ljava/lang/String;" &&
+                        p[6] == "I" && p[7] == "J"
+                }
+        }
+        // Static 9-arg method with one J param occupies 10 parameter registers; require >= 1 free local (v0).
+        check(camSendMethod.implementation!!.registerCount >= 11) {
+            "Camera send helper lacks free local register v0: regs=${camSendMethod.implementation!!.registerCount}"
+        }
+        val camSendFirst = camSendMethod.implementation!!.instructions.first()
+        camSendMethod.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static/range {p5 .. p5}, $CHAT_OPTIONS->shouldForceOriginalCameraPhoto(Ljava/lang/String;)Z
+                move-result v0
+                if-eqz v0, :zaxor_cam_send_orig
+                const/16 p2, 0x1
+                const/16 p3, 0x1
+            """.trimIndent(),
+            ExternalLabel("zaxor_cam_send_orig", camSendFirst),
+        )
+
+        // Clipboard-pasted photo send (10-arg sendImg with src == 50): force isHd=true & isOriginal=true.
+        check(SendImageClipboardPasteFingerprint.matchAll(1..1).size == 1)
+        val pasteSend = SendImageClipboardPasteFingerprint.method
+        // Non-static 10-arg method occupies 11 parameter registers; require >= 1 free local (v0).
+        check(pasteSend.implementation!!.registerCount >= 12) {
+            "Clipboard paste send helper lacks free local register v0: regs=${pasteSend.implementation!!.registerCount}"
+        }
+        val pasteSendFirst = pasteSend.implementation!!.instructions.first()
+        pasteSend.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static/range {p8 .. p8}, $CHAT_OPTIONS->shouldForceOriginalClipboardPhoto(I)Z
+                move-result v0
+                if-eqz v0, :zaxor_paste_send_orig
+                const/16 p3, 0x1
+                const/16 p4, 0x1
+            """.trimIndent(),
+            ExternalLabel("zaxor_paste_send_orig", pasteSendFirst),
+        )
+
+        registerHooks(
+            PatchId.SEND_PHOTOS_IN_ORIGINAL_QUALITY,
+            *gateMethods.toTypedArray(), defaultQuality, method, shareView, camSendMethod, pasteSend,
+        )
         attachZaxorSettings("attachOriginalPhotos")
     }
 }

@@ -10,22 +10,6 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
-
-private object ReadOnlyMenuCreateFingerprint : Fingerprint(
-    definingClass = "Lcom/zing/zalo/ui/chat/contextmenu/ConversationContextMenuView;",
-    name = "X6",
-    parameters = listOf("Lxeq;"),
-    returnType = "Lcom/zing/zalo/zdesign/component/popover/PopoverView;",
-)
-
-private object ReadOnlyMenuClickFingerprint : Fingerprint(
-    definingClass = "Lcom/zing/zalo/ui/chat/contextmenu/ConversationContextMenuView;",
-    name = "Y6",
-    parameters = emptyList(),
-    returnType = "V",
-)
 
 private object ReadOnlyChatInputBarFingerprint : Fingerprint(
     definingClass = "Lcom/zing/zalo/ui/chat/widget/inputbar/ChatInputBar;",
@@ -75,43 +59,12 @@ val readOnlyChatsPatch = patch(
 
     execute {
         registerApplied(PatchId.READ_ONLY_CHATS)
-        check(ReadOnlyMenuCreateFingerprint.matchAll(1..1).size == 1)
-        check(ReadOnlyMenuClickFingerprint.matchAll(1..1).size == 1)
+        installSharedConversationMenuHook(PatchId.READ_ONLY_CHATS)
+        enableConversationMenuContributor("isReadOnlyPatchApplied")
         check(ReadOnlyChatInputBarFingerprint.matchAll(1..1).size == 1)
         check(ReadOnlyReactionPickerFingerprint.matchAll(1..1).size == 1)
         check(ReadOnlyQuickHeartFingerprint.matchAll(1..1).size == 1)
         check(ReadOnlyActionBarButtonFingerprint.matchAll(1..1).size == 1)
-
-        // 1. Append the Read-only toggle item to the conversation context menu list.
-        // In X6(Lxeq;), Z6(p1) returns the List into v12 (overwriting p1), while v0 is free until new-instance Lmm1.
-        val menuCreate = ReadOnlyMenuCreateFingerprint.method
-        val createCode = checkNotNull(menuCreate.implementation).instructions.toList()
-        val buildListIdx = createCode.indices.single {
-            (createCode[it] as? ReferenceInstruction)?.reference?.toString() ==
-                "Lcom/zing/zalo/ui/chat/contextmenu/ConversationContextMenuView;->Z6(Lxeq;)Ljava/util/List;"
-        }
-        check(createCode[buildListIdx + 1].opcode == Opcode.MOVE_RESULT_OBJECT)
-        val listReg = (createCode[buildListIdx + 1] as OneRegisterInstruction).registerA
-        check(menuCreate.implementation!!.registerCount <= 16)
-        menuCreate.addInstructions(
-            buildListIdx + 2,
-            "invoke-static {v$listReg, p0, v0}, $READ_ONLY_CHATS->appendMenuItem(Ljava/util/List;Ljava/lang/Object;Ljava/lang/Object;)V",
-        )
-        menuCreate.addInstructions(buildListIdx, "move-object v0, p1")
-
-        // 2. Handle clicks on our Read-only menu item before Zalo dispatches native menu actions.
-        val menuClick = ReadOnlyMenuClickFingerprint.method
-        val clickFirst = checkNotNull(menuClick.implementation).instructions.first()
-        menuClick.addInstructionsWithLabels(
-            0,
-            """
-                invoke-static {p0}, $READ_ONLY_CHATS->handleMenuClick(Ljava/lang/Object;)Z
-                move-result v0
-                if-eqz v0, :zaxor_native_conv_menu
-                return-void
-            """.trimIndent(),
-            ExternalLabel("zaxor_native_conv_menu", clickFirst),
-        )
 
         // 3. Replace composer with Read-only banner when entering a locked chat.
         val inputBarInit = ReadOnlyChatInputBarFingerprint.method
@@ -167,7 +120,7 @@ val readOnlyChatsPatch = patch(
 
         registerHooks(
             PatchId.READ_ONLY_CHATS,
-            menuCreate, menuClick, inputBarInit, reactionInit, quickHeart, actionBarBtn,
+            inputBarInit, reactionInit, quickHeart, actionBarBtn,
         )
         attachZaxorSettings("attachReadOnlyChats")
     }

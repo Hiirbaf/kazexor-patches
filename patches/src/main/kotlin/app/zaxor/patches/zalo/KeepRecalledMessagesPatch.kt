@@ -104,16 +104,25 @@ val keepRecalledMessagesPatch = patch(
             """.trimIndent(), ExternalLabel("zaxor_original_recall", originalStart))
         }
 
-        // Diagnostics only: SpecialMessageProcessor.b(vv3, Z) with Z=true (socket batch commands)
-        // queues delete-control targets in the app's pending map without calling d(), so those
-        // deletes skip the hook above. Log each batch so bug logs show when that path is taken.
-        // b has 20 registers, so p1/p2 are v18/v19: needs the /range form.
+        // Intercept deferred batch delete-control commands (SpecialMessageProcessor.b(Lh04;, Z) with Z=true)
+        // after Zalo has authenticated, ACKed, and parsed the server packet: record every target in
+        // RecallHistory & RecalledMessages and return early so deferred deletions never wipe kept messages.
+        // b has 20 registers (locals=17, p0=v17, p1=v18, p2=v19), so invoke-static/range {p0 .. p2} + v0 is safe.
         val deleteBatch = mutableClassDefBy(undo.definingClass).methods.single {
             it.name == "b" && it.parameterTypes == listOf(message, "Z") && it.returnType == "V"
         }
-        deleteBatch.addInstructions(0, """
-            invoke-static/range {p1 .. p2}, $RECALLED_MESSAGES->traceDeleteBatch(Ljava/lang/Object;Z)V
-        """.trimIndent())
+        check(deleteBatch.implementation!!.registerCount >= 4)
+        val deleteBatchFirst = deleteBatch.implementation!!.instructions.first()
+        deleteBatch.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static/range {p0 .. p2}, $RECALLED_MESSAGES->interceptDeferredDeleteBatch(Ljava/lang/Object;Ljava/lang/Object;Z)Z
+                move-result v0
+                if-eqz v0, :zaxor_original_delete_batch
+                return-void
+            """.trimIndent(),
+            ExternalLabel("zaxor_original_delete_batch", deleteBatchFirst),
+        )
 
         val row = mutableClassDefBy("Lcom/zing/zalo/ui/chat/chatrow/ChatRow;")
         val timeText = row.methods.single {
@@ -200,8 +209,8 @@ val keepRecalledMessagesPatch = patch(
             )
         }
 
-        registerHooks(PatchId.KEEP_RECALLED_MESSAGES, undo, control, deleteBatch, *timeTextCallers.toTypedArray(),
-            timeVisible, bind, drawFooter)
+        registerHooks(PatchId.KEEP_RECALLED_MESSAGES, undo, control, deleteBatch,
+            *timeTextCallers.toTypedArray(), timeVisible, bind, drawFooter)
 
         attachZaxorSettings("attachRecalledMessages")
     }

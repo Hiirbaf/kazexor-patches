@@ -2,6 +2,7 @@ package app.zaxor.extension.zalo.chat;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -46,5 +47,18 @@ public class RecalledMessagesTest {
         assertEquals("Xanh băng", ChatAvatarComet.colorName(0, true));
         assertEquals("Crimson Fire", ChatAvatarComet.colorName(4, false));
         assertTrue(ReadOnlyChats.MENU_ITEM_ID != 0);
+    }
+
+    @Test
+    public void interceptsOnlyIncomingDeferredDeleteBatchesWhenEnabled() {
+        assertTrue(RecalledMessages.shouldInterceptDeferredBatch(true, true, "200", "100"));
+        assertFalse(RecalledMessages.shouldInterceptDeferredBatch(false, true, "200", "100"));
+        assertFalse(RecalledMessages.shouldInterceptDeferredBatch(true, false, "200", "100"));
+        assertFalse(RecalledMessages.shouldInterceptDeferredBatch(true, true, "100", "100"));
+        assertFalse(RecalledMessages.shouldInterceptDeferredBatch(true, true, "0", "100"));
+        assertFalse(RecalledMessages.shouldInterceptDeferredBatch(true, true, "", "100"));
+        assertFalse(RecalledMessages.shouldInterceptDeferredBatch(true, true, null, "100"));
+        assertFalse(RecalledMessages.shouldInterceptDeferredBatch(true, true, "200", ""));
+        assertFalse(RecalledMessages.shouldInterceptDeferredBatch(true, true, "200", null));
     }
 }

@@ -103,8 +103,9 @@ final class GlassTabIndicator implements ViewTreeObserver.OnPreDrawListener, Vie
         drop.setClickable(false);
         drop.setFocusable(false);
 
-        host = new Host(pill.getContext());
+        host = new Host(pill.getContext(), tabBar, dark);
         host.setClickable(false);
+        host.setWillNotDraw(false);
         host.addView(drop, new FrameLayout.LayoutParams(0, 0));
     }
 
@@ -138,11 +139,16 @@ final class GlassTabIndicator implements ViewTreeObserver.OnPreDrawListener, Vie
 
     /** Off: the drop is hidden and touches are ignored (the tabs still get them). */
     void setDropEnabled(boolean enabled) {
-        if (dropEnabled == enabled) return;
+        boolean glowActive = UnreadGlow.isEnabled(pill.getContext());
+        if (dropEnabled == enabled) {
+            host.setVisibility((enabled || glowActive) ? View.VISIBLE : View.GONE);
+            return;
+        }
         dropEnabled = enabled;
         release();
         drop.setDynamicBackground(enabled);
-        host.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        drop.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        host.setVisibility((enabled || glowActive) ? View.VISIBLE : View.GONE);
         // Snap to the selected tab when it comes back instead of gliding from where it was hidden.
         placed = false;
         pill.postInvalidateOnAnimation();
@@ -350,13 +356,25 @@ final class GlassTabIndicator implements ViewTreeObserver.OnPreDrawListener, Vie
 
     /** Lays its single child at a rectangle the indicator moves every frame. */
     static final class Host extends FrameLayout {
+        private final ViewGroup tabBar;
+        private final boolean dark;
         private int l;
         private int t;
         private int r;
         private int b;
 
-        Host(android.content.Context context) {
+        Host(android.content.Context context, ViewGroup tabBar, boolean dark) {
             super(context);
+            this.tabBar = tabBar;
+            this.dark = dark;
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            if (UnreadGlow.drawOnTabBar(canvas, tabBar, dark)) {
+                postInvalidateDelayed(33L);
+            }
         }
 
         void place(int left, int top, int right, int bottom) {

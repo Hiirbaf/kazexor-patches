@@ -214,7 +214,20 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.QUICK_RENAME_IN_CHAT_HEADER,
             ZaxorPrefs.HIDE_TOP_BAR_QR,
             ZaxorPrefs.HIDE_TOP_BAR_PLUS,
-            ZaxorPrefs.ASK_LINK_HANDLER
+            ZaxorPrefs.ASK_LINK_HANDLER,
+            ZaxorPrefs.RESTORE_GROUP_TAB,
+            ZaxorPrefs.CLEAN_CHAT_HIDE_TIME,
+            ZaxorPrefs.CLEAN_CHAT_HIDE_DRAFT,
+            ZaxorPrefs.CLEAN_CHAT_STRIP_EMOJIS,
+            ZaxorPrefs.CLEAN_CHAT_READONLY_NO_UNREAD,
+            ZaxorPrefs.INSTANT_DELETE_FOR_ME,
+            ZaxorPrefs.THANOS_DELETE_EFFECT,
+            ZaxorPrefs.CHAT_SCREEN_GLASS,
+            ZaxorPrefs.LIQUID_GLASS_SOFT_BLUR,
+            ZaxorPrefs.LIQUID_GLASS_UNREAD_GLOW,
+            ZaxorPrefs.HIDE_REACTION_BAR,
+            ZaxorPrefs.CUSTOM_EMOJI_REACTION,
+            ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP
         };
         for (String key : boolKeys) map.put(key, "b");
 
@@ -243,7 +256,9 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.NOTIFICATION_PRIVACY_MODE,
             ZaxorPrefs.CHAT_WALLPAPER_MODE,
             ZaxorPrefs.CHAT_WALLPAPER_COLOR,
-            ZaxorPrefs.CHAT_WALLPAPER_DIM
+            ZaxorPrefs.CHAT_WALLPAPER_DIM,
+            ZaxorPrefs.CALL_RECORDING_RETENTION_DAYS,
+            ZaxorPrefs.CUSTOM_TTL_SECONDS
         };
         for (String key : intKeys) map.put(key, "i");
 
@@ -370,7 +385,9 @@ public final class SettingsBackup extends Fragment {
                 return raw instanceof Boolean ? raw : null;
             case "i":
                 if (!(raw instanceof Number)) return null;
-                return clampIntKey(key, ((Number) raw).intValue());
+                long longVal = ((Number) raw).longValue();
+                if (longVal < Integer.MIN_VALUE || longVal > Integer.MAX_VALUE) return null;
+                return clampIntKey(key, (int) longVal);
             case "l":
                 if (!(raw instanceof Number)) return null;
                 return ((Number) raw).longValue();
@@ -389,7 +406,8 @@ public final class SettingsBackup extends Fragment {
                     }
                     return "ALL";
                 }
-                return s.length() <= 512 ? s : s.substring(0, 512);
+                String safeStr = stripUnsafeChars(s);
+                return safeStr.length() <= 512 ? safeStr : safeStr.substring(0, 512);
             case "ss":
                 if (!(raw instanceof List)) return null;
                 List<?> arr = (List<?>) raw;
@@ -404,6 +422,23 @@ public final class SettingsBackup extends Fragment {
         }
     }
 
+    private static String stripUnsafeChars(String raw) {
+        if (raw == null) return "";
+        StringBuilder sb = new StringBuilder(raw.length());
+        for (int i = 0; i < raw.length(); ) {
+            int cp = raw.codePointAt(i);
+            i += Character.charCount(cp);
+            if ((Character.isISOControl(cp) && cp != '\n')
+                    || cp == 0x061C || cp == 0x200E || cp == 0x200F
+                    || (cp >= 0x202A && cp <= 0x202E)
+                    || (cp >= 0x2066 && cp <= 0x2069)) {
+                continue;
+            }
+            sb.appendCodePoint(cp);
+        }
+        return sb.toString();
+    }
+
     private static int clampIntKey(String key, int value) {
         if (ZaxorPrefs.MESSAGE_INPUT_LINES.equals(key)) {
             return Math.max(0, Math.min(25, value));
@@ -413,6 +448,15 @@ public final class SettingsBackup extends Fragment {
         }
         if (ZaxorPrefs.CALL_RECORDING_VIDEO_QUALITY.equals(key)) {
             return Math.max(0, Math.min(2, value));
+        }
+        if (ZaxorPrefs.CALL_RECORDING_AAC_KBPS.equals(key)) {
+            return Math.max(32, Math.min(320, value));
+        }
+        if (ZaxorPrefs.CALL_RECORDING_OPUS_KBPS.equals(key)) {
+            return Math.max(16, Math.min(256, value));
+        }
+        if (ZaxorPrefs.ACCENT_COLOR.equals(key) || ZaxorPrefs.ACCENT_HEADER_END.equals(key)) {
+            return value == 0 ? 0 : (value | 0xFF000000);
         }
         if (ZaxorPrefs.LIQUID_GLASS_BLUR_DP.equals(key)) {
             return Math.max(0, Math.min(8, value));
@@ -456,6 +500,12 @@ public final class SettingsBackup extends Fragment {
         }
         if (ZaxorPrefs.CHAT_WALLPAPER_DIM.equals(key)) {
             return (value == 25 || value == 45 || value == 65) ? value : 0;
+        }
+        if (ZaxorPrefs.CALL_RECORDING_RETENTION_DAYS.equals(key)) {
+            return (value == 30 || value == 60 || value == 90) ? value : 0;
+        }
+        if (ZaxorPrefs.CUSTOM_TTL_SECONDS.equals(key)) {
+            return Math.max(0, Math.min(2_592_000, value));
         }
         return value;
     }
@@ -633,54 +683,73 @@ public final class SettingsBackup extends Fragment {
     }
 
     private void handleSelectedUri(Activity activity, Uri uri) {
-        try (InputStream in = activity.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("empty stream");
-            ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            byte[] chunk = new byte[4096];
-            int total = 0;
-            int n;
-            while ((n = in.read(chunk)) >= 0) {
-                total += n;
-                if (total > MAX_JSON_BYTES) {
-                    Toast.makeText(activity,
-                        vietnamese ? "Tệp quá lớn (tối đa 256 KB)." : "File too large (max 256 KB).",
-                        Toast.LENGTH_LONG).show();
-                    return;
+        final Context appCtx = activity.getApplicationContext();
+        final boolean dark = darkMode;
+        final boolean vi = vietnamese;
+        final Runnable callback = onRestored;
+        Handler main = new Handler(Looper.getMainLooper());
+        Thread worker = new Thread(() -> {
+            try (InputStream in = appCtx.getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new IOException("empty stream");
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] chunk = new byte[4096];
+                int total = 0;
+                int n;
+                while ((n = in.read(chunk)) >= 0) {
+                    total += n;
+                    if (total > MAX_JSON_BYTES) {
+                        main.post(() -> Toast.makeText(appCtx,
+                            vi ? "Tệp quá lớn (tối đa 256 KB)." : "File too large (max 256 KB).",
+                            Toast.LENGTH_LONG).show());
+                        return;
+                    }
+                    buf.write(chunk, 0, n);
                 }
-                buf.write(chunk, 0, n);
-            }
-            String json = new String(buf.toByteArray(), StandardCharsets.UTF_8);
-            ParseResult parsed = parseBackupJson(json);
-            if (!parsed.isOk() || parsed.entries.isEmpty()) {
-                Toast.makeText(activity,
-                    vietnamese ? "Tệp sao lưu không hợp lệ hoặc trống." : "Invalid or empty Zaxor backup file.",
-                    Toast.LENGTH_LONG).show();
-                return;
-            }
-            int count = parsed.entries.size();
-            ZaloUi.confirm(activity, darkMode,
-                vietnamese ? "Khôi phục cấu hình Zaxor?" : "Restore Zaxor settings?",
-                vietnamese
-                    ? "Tìm thấy " + count + " thiết lập hợp lệ. Khôi phục ngay bây giờ?"
-                    : "Found " + count + " valid settings. Restore them now?",
-                vietnamese ? "Hủy" : "Cancel",
-                vietnamese ? "Khôi phục" : "Restore",
-                null,
-                () -> {
-                    int applied = applyParsed(ZaxorPrefs.of(activity), parsed);
-                    ZaxorLog.i(Patch.CORE, TAG, "restored " + applied + " prefs (skipped=" + parsed.skippedCount + ")");
-                    Toast.makeText(activity,
-                        vietnamese ? "Đã khôi phục " + applied + " thiết lập Zaxor!" : "Restored " + applied + " Zaxor settings!",
-                        Toast.LENGTH_SHORT).show();
-                    if (onRestored != null) onRestored.run();
-                    RestartPrompt.ask(activity, darkMode, null);
+                String json = new String(buf.toByteArray(), StandardCharsets.UTF_8);
+                ParseResult parsed = parseBackupJson(json);
+                main.post(() -> {
+                    if (activity.isFinishing() || activity.isDestroyed()) return;
+                    if (!parsed.isOk() || parsed.entries.isEmpty()) {
+                        Toast.makeText(activity,
+                            vi ? "Tệp sao lưu không hợp lệ hoặc trống." : "Invalid or empty Zaxor backup file.",
+                            Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    int count = parsed.entries.size();
+                    ZaloUi.confirm(activity, dark,
+                        vi ? "Khôi phục cấu hình Zaxor?" : "Restore Zaxor settings?",
+                        vi
+                            ? "Tìm thấy " + count + " thiết lập hợp lệ. Khôi phục ngay bây giờ?"
+                            : "Found " + count + " valid settings. Restore them now?",
+                        vi ? "Hủy" : "Cancel",
+                        vi ? "Khôi phục" : "Restore",
+                        null,
+                        () -> {
+                            int applied = applyParsed(ZaxorPrefs.of(activity), parsed);
+                            ZaxorLog.i(Patch.CORE, TAG, "restored " + applied + " prefs (skipped=" + parsed.skippedCount + ")");
+                            Toast.makeText(activity,
+                                vi ? "Đã khôi phục " + applied + " thiết lập Zaxor!" : "Restored " + applied + " Zaxor settings!",
+                                Toast.LENGTH_SHORT).show();
+                            app.zaxor.extension.zalo.ui.MessageShield.refreshAll();
+                            app.zaxor.extension.zalo.ui.RecentsPrivacy.refreshAll();
+                            app.zaxor.extension.zalo.ui.HighRefreshRate.refreshAll();
+                            app.zaxor.extension.zalo.appearance.ChatWallpaper.refreshAll();
+                            app.zaxor.extension.zalo.messages.InboxFilter.resetSessionDefault();
+                            app.zaxor.extension.zalo.chat.StickerSendGuard.reset();
+                            app.zaxor.extension.zalo.messages.NotificationCooldown.reset();
+                            if (callback != null) callback.run();
+                            RestartPrompt.ask(activity, dark, null);
+                        });
                 });
-        } catch (IOException | RuntimeException failure) {
-            ZaxorLog.e(Patch.CORE, TAG, "backup restore failed", failure);
-            Toast.makeText(activity,
-                vietnamese ? "Không thể đọc tệp sao lưu." : "Unable to read backup file.",
-                Toast.LENGTH_LONG).show();
-        }
+            } catch (IOException | RuntimeException failure) {
+                ZaxorLog.e(Patch.CORE, TAG, "backup restore failed", failure);
+                main.post(() -> Toast.makeText(appCtx,
+                    vi ? "Không thể đọc tệp sao lưu." : "Unable to read backup file.",
+                    Toast.LENGTH_LONG).show());
+            }
+        }, "ZaxorSettingsImport");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private void detachSelf() {

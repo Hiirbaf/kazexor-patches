@@ -140,6 +140,15 @@ internal object PatchId {
     const val HIDE_DISCOVERY_RED_DOTS = "hide-discovery-red-dots"
     const val QUICK_RENAME_IN_CHAT_HEADER = "quick-rename-in-chat-header"
     const val MINIMAL_TOP_BAR = "minimal-top-bar"
+    const val BIOMETRIC_APP_LOCK = "biometric-app-lock"
+    const val NOTIFICATION_RULES = "notification-rules"
+    const val CLEAN_CHAT_LIST = "clean-chat-list"
+    const val INSTANT_DELETE_EFFECT = "instant-delete-effect"
+    const val CHAT_SCREEN_GLASS = "chat-screen-glass"
+    const val REACTION_CONTROLS = "reaction-controls"
+    const val RESTORE_GOOGLE_DRIVE_BACKUP = "restore-google-drive-backup"
+    const val CUSTOM_DISAPPEARING_TTL = "custom-disappearing-ttl"
+    const val CHANGE_APP_NAME = "change-app-name"
 }
 
 private class BugLogRegistry {

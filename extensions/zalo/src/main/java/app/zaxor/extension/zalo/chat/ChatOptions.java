@@ -100,6 +100,26 @@ public final class ChatOptions {
         return enabled || original;
     }
 
+    /** Returns true when an in-app camera capture sent to chat should be forced to original quality. */
+    public static boolean shouldForceOriginalCameraPhoto(String source) {
+        return shouldForceOriginalCameraPhoto(source, isOriginalPhotoQualityEnabled());
+    }
+
+    /** Pure helper for unit tests. */
+    public static boolean shouldForceOriginalCameraPhoto(String source, boolean enabled) {
+        return enabled && "chat_send".equals(source);
+    }
+
+    /** Returns true when a clipboard-pasted photo (src == 50) should be forced to original quality. */
+    public static boolean shouldForceOriginalClipboardPhoto(int src) {
+        return shouldForceOriginalClipboardPhoto(src, isOriginalPhotoQualityEnabled());
+    }
+
+    /** Pure helper for unit tests. */
+    public static boolean shouldForceOriginalClipboardPhoto(int src, boolean enabled) {
+        return enabled && src == 50;
+    }
+
     /** Auto-hide the soft keyboard when scrolling the chat message list; opt-in default off. */
     public static boolean isAutoHideKeyboardEnabled(Context context) {
         return ZaxorPrefs.bool(context, ZaxorPrefs.AUTO_HIDE_KEYBOARD, false);

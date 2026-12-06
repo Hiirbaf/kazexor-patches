@@ -102,6 +102,7 @@ final class RecordingSaver {
      */
     static void save(Job job) {
         Context context = ZaloEnv.appContext(Patch.CALL_RECORDING);
+        RecordingRetention.maybeSweepAsync(context);
         RecordingProgress.Job progress = job.progress;
         File wav = job.wav;
         boolean haveWav = wav != null && wav.isFile();

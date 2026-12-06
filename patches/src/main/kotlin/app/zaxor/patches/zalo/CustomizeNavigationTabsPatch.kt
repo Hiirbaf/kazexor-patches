@@ -18,7 +18,9 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
 /**
  * The main-tab list builder (y5f.p on 26.11.01): adds the enabled tabs to the list, then reads its
@@ -98,6 +100,27 @@ val customizeNavigationTabsPatch = patch(
                 "invoke-static {v$list}, $NAVIGATION_TABS->applyTabConfig(Ljava/util/List;)V")
             method.addInstruction(sizeIndex + 1, "invoke-virtual {v$list}, Ljava/util/ArrayList;->size()I")
             check(method.getInstruction(sizeIndex + 2).opcode == Opcode.MOVE_RESULT)
+
+            // Restore Groups tab override: replace the iput-boolean in-place (preserving any goto
+            // label landing on it) and re-add the original iput-boolean right after.
+            val groupStrIdx = fingerprint.instructionMatches[0].index
+            val timelineStrIdx = fingerprint.instructionMatches[1].index
+            val insns = method.implementation!!.instructions.toList()
+            val groupIputIdx = (groupStrIdx + 1 until timelineStrIdx).single { insns[it].opcode == Opcode.IPUT_BOOLEAN }
+            val groupIput = insns[groupIputIdx] as TwoRegisterInstruction
+            val groupField = (insns[groupIputIdx] as ReferenceInstruction).reference as FieldReference
+            val groupReg = groupIput.registerA
+            val objReg = groupIput.registerB
+            check(groupReg < 16 && objReg < 16)
+            method.replaceInstruction(
+                groupIputIdx,
+                "invoke-static {v$groupReg}, $NAVIGATION_TABS->overrideGroupTab(Z)Z",
+            )
+            method.addInstructions(groupIputIdx + 1, """
+                move-result v$groupReg
+                iput-boolean v$groupReg, v$objReg, ${groupField.definingClass}->${groupField.name}:Z
+            """.trimIndent())
+
             registerHooks(PatchId.CUSTOMIZE_NAVIGATION_TABS, method)
         }
 

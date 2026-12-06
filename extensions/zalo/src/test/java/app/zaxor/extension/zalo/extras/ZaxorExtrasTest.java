@@ -321,4 +321,31 @@ public class ZaxorExtrasTest {
         assertEquals("https://qos.zaloapp.com/api/qos/uploadv3",
             ZaxorExtras.filterZaloApiUrl("https://qos.zaloapp.com/api/qos/uploadv3"));
     }
+
+    @Test
+    public void batch8OptInTogglesDefaultToOffAndNormalizeTtlCleanly() {
+        assertFalse(ZaxorExtras.isRestoreGoogleDriveBackupEnabled());
+        assertEquals(0, ZaxorExtras.customDisappearingTtlSeconds());
+        assertEquals(0L, ZaxorExtras.customDisappearingTtlMs());
+
+        assertEquals(0, ZaxorExtras.normalizeCustomTtlSeconds(-10));
+        assertEquals(0, ZaxorExtras.normalizeCustomTtlSeconds(0));
+        assertEquals(30, ZaxorExtras.normalizeCustomTtlSeconds(30));
+        assertEquals(43_200, ZaxorExtras.normalizeCustomTtlSeconds(43_200));
+        assertEquals(86400, ZaxorExtras.normalizeCustomTtlSeconds(86400));
+        assertEquals(2_592_000, ZaxorExtras.normalizeCustomTtlSeconds(9_999_999));
+
+        // Normal chats (originalMs <= 0) must NEVER be converted into disappearing chats
+        assertEquals(0L, ZaxorExtras.overrideDisappearingTtlMs(0L, 300));
+        assertEquals(-1L, ZaxorExtras.overrideDisappearingTtlMs(-1L, 300));
+        // Disappearing chats preserve original TTL when custom TTL is off (0)
+        assertEquals(86_400_000L, ZaxorExtras.overrideDisappearingTtlMs(86_400_000L, 0));
+        // Disappearing chats use custom TTL when enabled (including 12h preset and 30d cap)
+        assertEquals(300_000L, ZaxorExtras.overrideDisappearingTtlMs(86_400_000L, 300));
+        assertEquals(43_200_000L, ZaxorExtras.overrideDisappearingTtlMs(86_400_000L, 43_200));
+        assertEquals(2_592_000_000L, ZaxorExtras.overrideDisappearingTtlMs(86_400_000L, 9_999_999));
+        // Without Android context, pass-through preserves original value
+        assertEquals(0L, ZaxorExtras.overrideDisappearingTtlMs(0L));
+        assertEquals(86_400_000L, ZaxorExtras.overrideDisappearingTtlMs(86_400_000L));
+    }
 }

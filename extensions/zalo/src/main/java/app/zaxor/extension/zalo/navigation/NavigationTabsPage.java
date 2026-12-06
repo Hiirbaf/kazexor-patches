@@ -151,18 +151,40 @@ public final class NavigationTabsPage {
         });
         list.addView(startRow);
 
+        String groupTitle = vietnamese ? "Khôi phục tab Nhóm" : "Restore Groups tab";
+        View groupRow = ZaloUi.toggleRow(list, context, groupTitle, "group",
+            NavigationTabs.isGroupTabRestored(context), darkMode,
+            (btn, checked) -> NavigationTabs.setGroupTabRestored(context, checked));
+        ZaloUi.setRowNote(ZaloUi.rowTitle(groupRow), groupTitle,
+            vietnamese ? "Hiện lại tab Nhóm riêng trên thanh điều hướng dưới"
+                : "Show the dedicated Groups tab on the bottom navigation bar",
+            ZaloUi.secondaryText(darkMode));
+
         View reset = ZaloUi.row(context, vietnamese ? "Khôi phục mặc định" : "Reset to default",
             ZaloUi.zdsIcon(context, "auto_counter_clockwise", darkMode), false, darkMode, null);
         reset.setOnClickListener(view -> {
             NavigationTabs.reset(context);
             reorder.build(darkMode, vietnamese);
             updateStartNote.run();
+            CompoundButton sw = findSwitchInView(groupRow);
+            if (sw != null) sw.setChecked(false);
         });
         list.addView(reset);
 
         ZaloUi.trimGroupDividers(list);
         page.show();
         page.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+    }
+
+    private static CompoundButton findSwitchInView(View view) {
+        if (view instanceof CompoundButton) return (CompoundButton) view;
+        if (!(view instanceof ViewGroup)) return null;
+        ViewGroup vg = (ViewGroup) view;
+        for (int i = 0; i < vg.getChildCount(); i++) {
+            CompoundButton found = findSwitchInView(vg.getChildAt(i));
+            if (found != null) return found;
+        }
+        return null;
     }
 
     /**

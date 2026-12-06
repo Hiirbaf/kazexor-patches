@@ -74,16 +74,33 @@ public final class ReadOnlyChats {
         return nowLocked;
     }
 
-    /** Appends the "Lock read-only" / "Unlock read-only" action to the conversation long-press menu. */
-    @SuppressWarnings({ "unchecked", "rawtypes" })
-    public static void appendMenuItem(List items, Object menuView, Object conversationRow) {
-        if (items == null || menuView == null || conversationRow == null) return;
-        try {
-            Context context = extractContext(menuView);
-            if (context == null || !isFeatureEnabled(context)) return;
-            String convId = extractConvId(conversationRow);
-            if (convId == null || convId.isEmpty()) return;
+    public static void registerMenuContributor() {
+        ConversationMenuRegistry.register(new ConversationMenuRegistry.Contributor() {
+            @Override
+            public void appendItems(List<Object> items, Object menuView, Context context, String convId, Object conversationRow) {
+                appendMenuItem(items, menuView, context, convId);
+            }
 
+            @Override
+            public boolean handleClick(int itemId, Object menuView, Context context, String convId, Object conversationRow) {
+                if (itemId != MENU_ITEM_ID) return false;
+                if (context != null && convId != null && !convId.isEmpty()) {
+                    boolean locked = toggleChatLock(context, convId);
+                    boolean vietnamese = ZaloEnv.isVietnamese(Patch.READ_ONLY_CHATS, context);
+                    String toast = locked
+                        ? (vietnamese ? "Đã khóa chỉ đọc hội thoại này" : "Read-only mode enabled")
+                        : (vietnamese ? "Đã mở khóa chỉ đọc" : "Read-only mode disabled");
+                    Toast.makeText(context, toast, Toast.LENGTH_SHORT).show();
+                }
+                return true;
+            }
+        });
+    }
+
+    private static void appendMenuItem(List<Object> items, Object menuView, Context context, String convId) {
+        if (items == null || menuView == null || context == null || convId == null || convId.isEmpty()) return;
+        if (!isFeatureEnabled(context)) return;
+        try {
             boolean locked = isChatLocked(context, convId);
             boolean vietnamese = ZaloEnv.isVietnamese(Patch.READ_ONLY_CHATS, context);
             String title = locked
@@ -91,52 +108,9 @@ public final class ReadOnlyChats {
                 : (vietnamese ? "Khóa chỉ đọc" : "Enable read-only");
             boolean dark = ZaloUi.isDarkMode(context);
             Drawable icon = ZaloUi.zdsIcon(context, locked ? "unlock" : "lock", dark);
-
-            ClassLoader cl = menuView.getClass().getClassLoader();
-            Class<?> itemCls = cl.loadClass("hnj");
-            Class<?> typeCls = cl.loadClass("knj");
-            Class<?> badgeCls = cl.loadClass("v91");
-            Object normalType = Enum.valueOf((Class<Enum>) typeCls, "NORMAL");
-            Constructor<?> ctor = itemCls.getDeclaredConstructor(
-                int.class, Drawable.class, String.class, boolean.class, badgeCls, typeCls, int.class
-            );
-            ctor.setAccessible(true);
-            Object item = ctor.newInstance(MENU_ITEM_ID, icon, title, true, null, normalType, 0);
-            items.add(item);
+            items.add(ConversationMenuRegistry.createItem(menuView, MENU_ITEM_ID, icon, title));
         } catch (Throwable failure) {
             ZaxorLog.swallowedOnce(Patch.READ_ONLY_CHATS, TAG, "appendMenuItem failed", failure);
-        }
-    }
-
-    /**
-     * Runs at the entry of {@code ConversationContextMenuView.Y6()}. Returns {@code true} when
-     * the clicked item is our Read-only toggle and has been handled.
-     */
-    public static boolean handleMenuClick(Object menuView) {
-        if (menuView == null) return false;
-        try {
-            Field clickedField = findField(menuView.getClass(), "I1");
-            Object clicked = clickedField.get(menuView);
-            if (clicked == null) return false;
-            Object idObj = clicked.getClass().getMethod("getId").invoke(clicked);
-            if (!(idObj instanceof Integer) || ((Integer) idObj) != MENU_ITEM_ID) return false;
-
-            Context context = extractContext(menuView);
-            Object row = findField(menuView.getClass(), "E1").get(menuView);
-            String convId = extractConvId(row);
-            if (context != null && convId != null && !convId.isEmpty()) {
-                boolean locked = toggleChatLock(context, convId);
-                boolean vietnamese = ZaloEnv.isVietnamese(Patch.READ_ONLY_CHATS, context);
-                String toast = locked
-                    ? (vietnamese ? "Đã khóa chỉ đọc hội thoại này" : "Read-only mode enabled")
-                    : (vietnamese ? "Đã mở khóa chỉ đọc" : "Read-only mode disabled");
-                Toast.makeText(context, toast, Toast.LENGTH_SHORT).show();
-            }
-            dismissMenu(menuView);
-            return true;
-        } catch (Throwable failure) {
-            ZaxorLog.swallowedOnce(Patch.READ_ONLY_CHATS, TAG, "handleMenuClick failed", failure);
-            return false;
         }
     }
 
@@ -234,58 +208,6 @@ public final class ReadOnlyChats {
                 button.setVisibility(View.GONE);
             }
         } catch (Throwable ignored) { }
-    }
-
-    private static Context extractContext(Object menuView) {
-        try {
-            Method m = findMethod(menuView.getClass(), "P5");
-            Object res = m.invoke(menuView);
-            if (res instanceof Context) return (Context) res;
-        } catch (Throwable ignored) { }
-        try {
-            Method m = findMethod(menuView.getClass(), "getContext");
-            Object res = m.invoke(menuView);
-            if (res instanceof Context) return (Context) res;
-        } catch (Throwable ignored) { }
-        return ZaloEnv.appContext(Patch.READ_ONLY_CHATS);
-    }
-
-    private static String extractConvId(Object row) {
-        if (row == null) return null;
-        try {
-            Object val = findMethod(row.getClass(), "e").invoke(row);
-            return val instanceof String ? (String) val : null;
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    private static void dismissMenu(Object menuView) {
-        try {
-            findMethod(menuView.getClass(), "K4").invoke(menuView);
-        } catch (Throwable ignored) { }
-    }
-
-    private static Method findMethod(Class<?> cls, String name, Class<?>... params) throws NoSuchMethodException {
-        for (Class<?> cur = cls; cur != null; cur = cur.getSuperclass()) {
-            try {
-                Method m = cur.getDeclaredMethod(name, params);
-                m.setAccessible(true);
-                return m;
-            } catch (NoSuchMethodException ignored) { }
-        }
-        throw new NoSuchMethodException(cls.getName() + "." + name);
-    }
-
-    private static Field findField(Class<?> cls, String name) throws NoSuchFieldException {
-        for (Class<?> cur = cls; cur != null; cur = cur.getSuperclass()) {
-            try {
-                Field f = cur.getDeclaredField(name);
-                f.setAccessible(true);
-                return f;
-            } catch (NoSuchFieldException ignored) { }
-        }
-        throw new NoSuchFieldException(cls.getName() + "." + name);
     }
 
     private static int dp(Context context, float value) {

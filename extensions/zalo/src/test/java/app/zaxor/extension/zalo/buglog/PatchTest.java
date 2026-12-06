@@ -121,6 +121,16 @@ public class PatchTest {
         assertEquals(Patch.HIDE_DISCOVERY_RED_DOTS, Patch.ownerOf(extrasClass, "hideDiscoveryBadgeDot"));
         assertEquals(Patch.QUICK_RENAME_IN_CHAT_HEADER, Patch.ownerOf("app.zaxor.extension.zalo.chat.ChatQuickRename", "attach"));
         assertEquals(Patch.MINIMAL_TOP_BAR, Patch.ownerOf(extrasClass, "applyMinimalTopBar"));
+        assertEquals(Patch.BIOMETRIC_APP_LOCK, Patch.ownerOf("app.zaxor.extension.zalo.passcode.BiometricLock", "install"));
+        assertEquals(Patch.NOTIFICATION_RULES, Patch.ownerOf("app.zaxor.extension.zalo.messages.NotificationRules", "shouldBlock"));
+        assertEquals(Patch.CLEAN_CHAT_LIST, Patch.ownerOf("app.zaxor.extension.zalo.messages.CleanChatList", "sanitizeDisplayName"));
+        assertEquals(Patch.INSTANT_DELETE_EFFECT, Patch.ownerOf("app.zaxor.extension.zalo.chat.InstantDeleteEffect", "captureDeletedMessages"));
+        assertEquals(Patch.CHAT_SCREEN_GLASS, Patch.ownerOf("app.zaxor.extension.zalo.navigation.ChatScreenGlass", "attachChat"));
+        assertEquals(Patch.CHAT_SCREEN_GLASS, Patch.ownerOf("app.zaxor.extension.zalo.navigation.UnreadGlow", "pulseFactor"));
+        assertEquals(Patch.REACTION_CONTROLS, Patch.ownerOf("app.zaxor.extension.zalo.chat.ReactionControls", "onReactionPickerCreated"));
+        assertEquals(Patch.RESTORE_GOOGLE_DRIVE_BACKUP, Patch.ownerOf(extrasClass, "isRestoreGoogleDriveBackupEnabled"));
+        assertEquals(Patch.CUSTOM_DISAPPEARING_TTL, Patch.ownerOf(extrasClass, "customDisappearingTtlSeconds"));
+        assertEquals(Patch.DISABLE_TELEMETRY_AD_ID, Patch.ownerOf(extrasClass, "zeroAdvertisingIdInfo"));
     }
 
     @Test
@@ -141,6 +151,6 @@ public class PatchTest {
             }
         }
         assertTrue("expected FEATURE_ bits", bank1.size() >= 50);
-        assertTrue("expected FEATURE2_ bits", bank2.size() >= 33);
+        assertTrue("expected FEATURE2_ bits", bank2.size() >= 41);
     }
 }

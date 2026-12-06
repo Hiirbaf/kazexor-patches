@@ -1019,4 +1019,61 @@ public final class ZaxorExtras {
         }
         return originalMillis;
     }
+
+    /** Returns an all-zeros AdvertisingIdClient$Info (LAT=true) without calling Google Play Services. */
+    public static Object zeroAdvertisingIdInfo() {
+        try {
+            Class<?> infoCls = Class.forName(
+                "com.google.android.gms.ads.identifier.AdvertisingIdClient$Info",
+                false,
+                ZaxorExtras.class.getClassLoader()
+            );
+            java.lang.reflect.Constructor<?> ctor = infoCls.getDeclaredConstructor(String.class, boolean.class);
+            ctor.setAccessible(true);
+            return ctor.newInstance("00000000-0000-0000-0000-000000000000", true);
+        } catch (Throwable failure) {
+            ZaxorLog.swallowedOnce(Patch.DISABLE_TELEMETRY_AD_ID, "ZaxorExtras", "zeroAdvertisingIdInfo failed", failure);
+            return null;
+        }
+    }
+
+    /** Unhide Zalo's hidden / maintenance-only Google Drive backup UI sections; opt-in default off. */
+    public static boolean isRestoreGoogleDriveBackupEnabled() {
+        Context context = ZaloEnv.appContext(Patch.RESTORE_GOOGLE_DRIVE_BACKUP);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP, false);
+    }
+
+    /** Pure normalizer for custom disappearing-message TTL in seconds (0 = Zalo default, max 30d). */
+    public static int normalizeCustomTtlSeconds(int seconds) {
+        if (seconds <= 0) return 0;
+        return Math.min(seconds, 2_592_000);
+    }
+
+    /** Custom disappearing-message timer override in seconds (0 = Zalo default). */
+    public static int customDisappearingTtlSeconds() {
+        Context context = ZaloEnv.appContext(Patch.CUSTOM_DISAPPEARING_TTL);
+        if (context == null) return 0;
+        return normalizeCustomTtlSeconds(ZaxorPrefs.integer(context, ZaxorPrefs.CUSTOM_TTL_SECONDS, 0));
+    }
+
+    /** Custom disappearing-message timer override in milliseconds (0 = Zalo default). */
+    public static long customDisappearingTtlMs() {
+        return customDisappearingTtlSeconds() * 1000L;
+    }
+
+    /**
+     * Hooked at the non-null {@code return-wide} of Zalo's disappearing-message TTL getter:
+     * overrides the outgoing timer ONLY when the chat already has disappearing messages active
+     * ({@code originalMs > 0L}), leaving all normal chats ({@code 0L}) completely untouched.
+     */
+    public static long overrideDisappearingTtlMs(long originalMs) {
+        return overrideDisappearingTtlMs(originalMs, customDisappearingTtlSeconds());
+    }
+
+    /** Pure helper for unit tests. */
+    public static long overrideDisappearingTtlMs(long originalMs, int customSeconds) {
+        int clamped = normalizeCustomTtlSeconds(customSeconds);
+        if (originalMs <= 0L || clamped <= 0) return originalMs;
+        return clamped * 1000L;
+    }
 }

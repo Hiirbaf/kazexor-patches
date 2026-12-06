@@ -48,6 +48,8 @@ public final class RecalledMessages {
         BADGE_STROKE_PAINT.setStyle(Paint.Style.STROKE);
     }
 
+    private static final int MAX_RECALLED_KEYS = 2000;
+
     private static String recallAccount;
 
     private static Set<String> recalledMessages = new HashSet<>();
@@ -75,37 +77,82 @@ public final class RecalledMessages {
     }
 
     /**
-     * Hooked at the start of the delete-control batch handler ({@code SpecialMessageProcessor.b}).
-     * With {@code deferred=true} (socket packets of some batch commands), the app queues the deletes
-     * in its pending map instead of calling the per-target handler the keep patch hooks, so those
-     * deletes are NOT kept. Log only; behaviour is unchanged.
+     * Pure decision helper for unit tests and deferred batch delete interception:
+     * only intercepts when {@code deferred=true}, the user enabled Keep Recalled Messages,
+     * and the delete-control sender is another user (never our own account).
      */
-    public static void traceDeleteBatch(Object message, boolean deferred) {
+    public static boolean shouldInterceptDeferredBatch(
+            boolean deferred, boolean keepEnabled, String senderId, String currentAccount) {
+        return deferred && keepEnabled
+            && senderId != null && !senderId.isEmpty() && !"0".equals(senderId)
+            && currentAccount != null && !currentAccount.isEmpty()
+            && !currentAccount.equals(senderId);
+    }
+
+    /**
+     * Hooked at entry of {@code SpecialMessageProcessor.b(Lh04;, Z)V} (after Zalo has already
+     * authenticated, ACKed, and parsed the server delete-control event).
+     * For {@code deferred=true} incoming batches, records every {@code Lkh7.b} target into
+     * {@link RecallHistory} and our local recall store and returns {@code true} so the batch is
+     * NOT queued for deferred deletion. Non-deferred batches fall through to the existing per-target
+     * {@code d()} hook.
+     */
+    public static boolean interceptDeferredDeleteBatch(Object processor, Object message, boolean deferred) {
         try {
-            if (message == null) return;
+            if (message == null) return false;
             String sender = null;
-            int targets = -1;
+            java.util.Collection<?> targets = null;
             try {
-                sender = (String) message.getClass().getField("c").get(message);
+                Object rawSender = message.getClass().getField("c").get(message);
+                if (rawSender instanceof String) sender = (String) rawSender;
                 Object payload = message.getClass().getField("I1").get(message);
                 if (payload != null) {
                     Object list = payload.getClass().getField("e").get(payload);
-                    if (list instanceof java.util.Collection) targets = ((java.util.Collection<?>) list).size();
+                    if (list instanceof java.util.Collection) targets = (java.util.Collection<?>) list;
                 }
             } catch (ReflectiveOperationException | RuntimeException failure) {
-                ZaxorLog.swallowedOnce(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "delete batch fields unavailable", failure);
+                ZaxorLog.swallowedOnce(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages",
+                    "delete batch fields unavailable", failure);
             }
+            Context context = ZaloEnv.appContext(Patch.KEEP_RECALLED_MESSAGES);
+            boolean keepEnabled = isRecalledMessagesKept(context);
             String account = ZaloEnv.currentAccount(Patch.KEEP_RECALLED_MESSAGES);
-            boolean incoming = account != null && !account.isEmpty()
-                && sender != null && !sender.isEmpty() && !account.equals(sender);
-            String line = "delete-control batch deferred=" + deferred + " incoming=" + incoming + " targets=" + targets;
-            if (deferred && incoming && isRecalledMessagesKept(ZaloEnv.appContext(Patch.KEEP_RECALLED_MESSAGES))) {
-                ZaxorLog.w(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", line + " -> queued by app, bypasses keep");
-            } else {
-                ZaxorLog.i(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", line);
+            boolean intercept = shouldInterceptDeferredBatch(deferred, keepEnabled, sender, account);
+            int targetCount = targets == null ? -1 : targets.size();
+            ZaxorLog.i(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages",
+                "delete-control batch deferred=" + deferred + " intercept=" + intercept + " targets=" + targetCount);
+            if (!intercept) return false;
+            if (targets != null) {
+                for (Object item : targets) {
+                    if (item == null) continue;
+                    try {
+                        Object msgId = item.getClass().getField("b").get(item);
+                        if (msgId != null) {
+                            markIncomingRecall(processor, msgId, message, 1);
+                        }
+                    } catch (ReflectiveOperationException | RuntimeException failure) {
+                        ZaxorLog.swallowedOnce(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages",
+                            "batch target mark failed", failure);
+                    }
+                }
             }
+            return true;
         } catch (Throwable failure) {
-            ZaxorLog.swallowedOnce(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "delete batch trace failed", failure);
+            ZaxorLog.swallowedOnce(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages",
+                "interceptDeferredDeleteBatch failed", failure);
+            return false;
+        }
+    }
+
+    /** Caps stored recall keys to bound SharedPreferences memory & disk footprint. */
+    private static void enforceRecallCapLocked() {
+        if (recalledMessages.size() <= MAX_RECALLED_KEYS) return;
+        java.util.Iterator<String> it = recalledMessages.iterator();
+        int excess = recalledMessages.size() - MAX_RECALLED_KEYS;
+        while (excess > 0 && it.hasNext()) {
+            it.next();
+            it.remove();
+            excess--;
         }
     }
 
@@ -179,6 +226,7 @@ public final class RecalledMessages {
                 ZaxorLog.i(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "target already marked");
                 return;
             }
+            enforceRecallCapLocked();
             ZaxorPrefs.of(context).edit()
                 .putStringSet(accountKey, new HashSet<>(recalledMessages)).apply();
             rows = new ArrayList<>(RECALL_ROWS.keySet());

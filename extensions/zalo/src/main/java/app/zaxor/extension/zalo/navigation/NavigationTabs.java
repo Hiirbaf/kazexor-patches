@@ -37,6 +37,7 @@ public final class NavigationTabs {
 
     public static final String MESSAGE = "MESSAGE";
     public static final String PHONEBOOK = "PHONEBOOK";
+    public static final String GROUP = "GROUP";
     public static final String DISCOVERY = "DISCOVERY";
     public static final String TIMELINE = "TIMELINE";
     public static final String ME = "ME";
@@ -149,12 +150,29 @@ public final class NavigationTabs {
         return idx >= 0 ? idx : 0;
     }
 
+    /** Whether the user enabled restoring Zalo's dedicated Groups bottom tab; opt-in default off. */
+    public static boolean isGroupTabRestored(Context context) {
+        return ZaxorPrefs.bool(context, ZaxorPrefs.RESTORE_GROUP_TAB, false);
+    }
+
+    public static void setGroupTabRestored(Context context, boolean restored) {
+        if (context == null) return;
+        ZaxorPrefs.of(context).edit().putBoolean(ZaxorPrefs.RESTORE_GROUP_TAB, restored).apply();
+    }
+
+    /** Hooked in Zalo's tab list builder (Lykf;->p) to enable the dedicated Groups tab when requested. */
+    public static boolean overrideGroupTab(boolean original) {
+        Context context = ZaloEnv.appContext(Patch.CUSTOMIZE_NAVIGATION_TABS);
+        return original || isGroupTabRestored(context);
+    }
+
     /** Back to Zalo's order with only Discovery hidden and start tab reset to first tab. */
     public static void reset(Context context) {
         if (context == null) return;
         ZaxorPrefs.of(context).edit()
             .remove(ZaxorPrefs.NAV_TAB_ORDER)
             .remove(ZaxorPrefs.NAV_START_TAB)
+            .remove(ZaxorPrefs.RESTORE_GROUP_TAB)
             .remove(ZaxorPrefs.HIDE_CONTACTS)
             .remove(ZaxorPrefs.HIDE_DISCOVERY)
             .remove(ZaxorPrefs.HIDE_TIMELINE)
@@ -165,6 +183,7 @@ public final class NavigationTabs {
     public static String snapshot(Context context) {
         StringBuilder value = new StringBuilder(join(order(context)));
         value.append(";start=").append(startTab(context));
+        value.append(";group=").append(isGroupTabRestored(context));
         for (String tab : DEFAULT_ORDER) {
             if (isHideable(tab)) value.append(';').append(tab).append('=').append(isHidden(context, tab));
         }

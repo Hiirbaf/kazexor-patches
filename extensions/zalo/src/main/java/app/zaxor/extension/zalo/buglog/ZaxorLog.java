@@ -387,7 +387,7 @@ public final class ZaxorLog {
             int shownCount = 0;
             for (Map.Entry<String, ?> entry : all.entrySet()) {
                 String key = entry.getKey();
-                if (key.contains(":") || key.startsWith("bug_log")) continue;
+                if (key.contains(":") || key.startsWith("bug_log") || key.startsWith("recalled_ids_")) continue;
                 Object value = entry.getValue();
                 // Only flags and numbers; strings may hold file names or uris picked by the user.
                 String shown = value instanceof Boolean || value instanceof Number ? String.valueOf(value) : "<set>";

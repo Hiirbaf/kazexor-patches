@@ -49,4 +49,16 @@ public class ChatOptionsTest {
         assertTrue(ChatOptions.preferOriginalPhotoFlag(false, true));
         assertTrue(ChatOptions.preferOriginalPhotoFlag(true, true));
     }
+
+    @Test
+    public void forcesOriginalQualityForInAppCameraAndClipboardPaste() {
+        assertTrue(ChatOptions.shouldForceOriginalCameraPhoto("chat_send", true));
+        assertFalse(ChatOptions.shouldForceOriginalCameraPhoto("story_send", true));
+        assertFalse(ChatOptions.shouldForceOriginalCameraPhoto(null, true));
+        assertFalse(ChatOptions.shouldForceOriginalCameraPhoto("chat_send", false));
+
+        assertTrue(ChatOptions.shouldForceOriginalClipboardPhoto(50, true));
+        assertFalse(ChatOptions.shouldForceOriginalClipboardPhoto(49, true));
+        assertFalse(ChatOptions.shouldForceOriginalClipboardPhoto(50, false));
+    }
 }

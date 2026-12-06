@@ -75,10 +75,18 @@ public class SettingsResetTest {
         all.put(ZaxorPrefs.HIDE_TOP_BAR_PLUS, Boolean.TRUE);
         all.put(ZaxorPrefs.ASK_LINK_HANDLER, Boolean.TRUE);
         all.put(ZaxorPrefs.DEFAULT_INBOX_FILTER, "GROUPS");
+        all.put(ZaxorPrefs.RESTORE_GROUP_TAB, Boolean.TRUE);
+        all.put(ZaxorPrefs.CALL_RECORDING_RETENTION_DAYS, 30);
+        all.put(ZaxorPrefs.CLEAN_CHAT_HIDE_TIME, Boolean.TRUE);
+        all.put(ZaxorPrefs.INSTANT_DELETE_FOR_ME, Boolean.TRUE);
+        all.put(ZaxorPrefs.CHAT_SCREEN_GLASS, Boolean.TRUE);
+        all.put(ZaxorPrefs.CUSTOM_EMOJI_REACTION, Boolean.TRUE);
+        all.put(ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP, Boolean.TRUE);
+        all.put(ZaxorPrefs.CUSTOM_TTL_SECONDS, 300);
         all.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 30);
         all.put(ZaxorPrefs.SETTINGS_LABEL, "Custom");
 
-        // Private / account-scoped / device-local keys MUST be preserved.
+        // Private / account-scoped / security / device-local keys MUST be preserved.
         all.put("recalled_ids_acct1", new HashSet<>(Arrays.asList("1")));
         all.put("notif_history_meta", "keep");
         all.put("custom_notification_sound", "zaxor-sound-notif.audio");
@@ -86,6 +94,15 @@ public class SettingsResetTest {
         all.put(ZaxorPrefs.READ_ONLY_CHAT_IDS + "12345", new HashSet<>(Arrays.asList("c1")));
         all.put(ZaxorPrefs.MUTE_ALL_GROUP_OVERRIDE + "12345:group_1", "block");
         all.put(ZaxorPrefs.OA_MUTED_UIDS + "12345", new HashSet<>(Arrays.asList("oa1")));
+        all.put(ZaxorPrefs.BIOMETRIC_LOCK_ENABLED, Boolean.TRUE);
+        all.put(ZaxorPrefs.BIOMETRIC_LOCK_SCOPE, "both");
+        all.put(ZaxorPrefs.BIOMETRIC_LOCK_TIMEOUT_SEC, 60);
+        all.put(ZaxorPrefs.BIOMETRIC_LOCK_CHAT_IDS + "12345", new HashSet<>(Arrays.asList("c9")));
+        all.put(ZaxorPrefs.NOTIFICATION_RULES_ENABLED, Boolean.TRUE);
+        all.put(ZaxorPrefs.NOTIFICATION_RULES_JSON, "{\"bk\":[\"spam\"]}");
+        all.put(ZaxorPrefs.CLEAN_CHAT_HIDDEN_PREVIEW_IDS + "12345", new HashSet<>(Arrays.asList("c9")));
+        all.put(ZaxorPrefs.CUSTOM_EMOJI_RECENTS, "[\"🔥\"]");
+        all.put(ZaxorPrefs.CALL_RECORDING_RETENTION_LAST_SWEEP, 999999L);
         all.put(ZaxorPrefs.FEEDBACK_ANON_ID, "salt");
         all.put(ZaxorPrefs.BUG_LOG_EXIT_SEEN, 123L);
         all.put(ZaxorPrefs.UPDATE_LAST_CHECK, 456L);
@@ -98,7 +115,7 @@ public class SettingsResetTest {
         all.put("zvault_token", "secret");
 
         List<String> toRemove = SettingsReset.keysToReset(all);
-        assertEquals(60, toRemove.size());
+        assertEquals(68, toRemove.size());
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TYPING));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_VOICE_RECORDING));
         assertTrue(toRemove.contains(ZaxorPrefs.MESSAGE_SHIELD));
@@ -157,6 +174,14 @@ public class SettingsResetTest {
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TOP_BAR_PLUS));
         assertTrue(toRemove.contains(ZaxorPrefs.ASK_LINK_HANDLER));
         assertTrue(toRemove.contains(ZaxorPrefs.DEFAULT_INBOX_FILTER));
+        assertTrue(toRemove.contains(ZaxorPrefs.RESTORE_GROUP_TAB));
+        assertTrue(toRemove.contains(ZaxorPrefs.CALL_RECORDING_RETENTION_DAYS));
+        assertTrue(toRemove.contains(ZaxorPrefs.CLEAN_CHAT_HIDE_TIME));
+        assertTrue(toRemove.contains(ZaxorPrefs.INSTANT_DELETE_FOR_ME));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_SCREEN_GLASS));
+        assertTrue(toRemove.contains(ZaxorPrefs.CUSTOM_EMOJI_REACTION));
+        assertTrue(toRemove.contains(ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP));
+        assertTrue(toRemove.contains(ZaxorPrefs.CUSTOM_TTL_SECONDS));
         assertTrue(toRemove.contains(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertTrue(toRemove.contains(ZaxorPrefs.SETTINGS_LABEL));
 
@@ -167,6 +192,15 @@ public class SettingsResetTest {
         assertFalse(toRemove.contains(ZaxorPrefs.READ_ONLY_CHAT_IDS + "12345"));
         assertFalse(toRemove.contains(ZaxorPrefs.MUTE_ALL_GROUP_OVERRIDE + "12345:group_1"));
         assertFalse(toRemove.contains(ZaxorPrefs.OA_MUTED_UIDS + "12345"));
+        assertFalse(toRemove.contains(ZaxorPrefs.BIOMETRIC_LOCK_ENABLED));
+        assertFalse(toRemove.contains(ZaxorPrefs.BIOMETRIC_LOCK_SCOPE));
+        assertFalse(toRemove.contains(ZaxorPrefs.BIOMETRIC_LOCK_TIMEOUT_SEC));
+        assertFalse(toRemove.contains(ZaxorPrefs.BIOMETRIC_LOCK_CHAT_IDS + "12345"));
+        assertFalse(toRemove.contains(ZaxorPrefs.NOTIFICATION_RULES_ENABLED));
+        assertFalse(toRemove.contains(ZaxorPrefs.NOTIFICATION_RULES_JSON));
+        assertFalse(toRemove.contains(ZaxorPrefs.CLEAN_CHAT_HIDDEN_PREVIEW_IDS + "12345"));
+        assertFalse(toRemove.contains(ZaxorPrefs.CUSTOM_EMOJI_RECENTS));
+        assertFalse(toRemove.contains(ZaxorPrefs.CALL_RECORDING_RETENTION_LAST_SWEEP));
         assertFalse(toRemove.contains(ZaxorPrefs.FEEDBACK_ANON_ID));
         assertFalse(toRemove.contains(ZaxorPrefs.APP_ICON));
         assertFalse(toRemove.contains(ZaxorPrefs.GHOST_MODE_SNAPSHOT));

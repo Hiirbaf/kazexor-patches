@@ -307,6 +307,57 @@ public final class ZaxorPrefs {
     public static final String ASK_LINK_HANDLER = "ask_link_handler";
     /** Default inbox filter chip applied on cold start (ALL/UNREAD/DIRECT/GROUPS/STRANGERS/OA); default ALL. */
     public static final String DEFAULT_INBOX_FILTER = "default_inbox_filter";
+    /** Restore Zalo's dedicated Groups bottom navigation tab; opt-in default off. */
+    public static final String RESTORE_GROUP_TAB = "restore_group_tab";
+    /** Auto-delete call recordings older than N days (0=off, 30/60/90); default 0. */
+    public static final String CALL_RECORDING_RETENTION_DAYS = "call_recording_retention_days";
+    /** Last wall-clock millis when call recording retention sweep ran (device-local). */
+    public static final String CALL_RECORDING_RETENTION_LAST_SWEEP = "call_recording_retention_last_sweep";
+    /** Biometric app & per-chat lock master enable (security-sensitive, excluded from backup); default off. */
+    public static final String BIOMETRIC_LOCK_ENABLED = "biometric_lock_enabled";
+    /** Biometric lock scope: "app", "chat", or "both"; default "both". */
+    public static final String BIOMETRIC_LOCK_SCOPE = "biometric_lock_scope";
+    /** Biometric re-lock grace timeout in seconds (0/30/60/300/900); default 60. */
+    public static final String BIOMETRIC_LOCK_TIMEOUT_SEC = "biometric_lock_timeout_sec";
+    /** Per-account prefix storing biometrically locked conversation ids (excluded from backup). */
+    public static final String BIOMETRIC_LOCK_CHAT_IDS = "biometric_lock_chat_ids:";
+    /** Custom notification keyword/sender rules enabled; opt-in default off. */
+    public static final String NOTIFICATION_RULES_ENABLED = "notification_rules_enabled";
+    /** JSON serialized custom notification rules (block/allow keywords & senders). */
+    public static final String NOTIFICATION_RULES_JSON = "notification_rules_json";
+    /** Clean chat list: hide message timestamps globally in Messages tab; opt-in default off. */
+    public static final String CLEAN_CHAT_HIDE_TIME = "clean_chat_hide_time";
+    /** Clean chat list: hide "Draft"/"Bản nháp" label in Messages tab; opt-in default off. */
+    public static final String CLEAN_CHAT_HIDE_DRAFT = "clean_chat_hide_draft";
+    /** Clean chat list: strip emojis from chat list message previews; opt-in default off. */
+    public static final String CLEAN_CHAT_STRIP_EMOJIS = "clean_chat_strip_emojis";
+    /** Clean chat list: auto-suppress unread highlight & badge on Read-only chats; opt-in default off. */
+    public static final String CLEAN_CHAT_READONLY_NO_UNREAD = "clean_chat_readonly_no_unread";
+    /** Per-account prefixes for per-chat clean chat list overrides (excluded from backup). */
+    public static final String CLEAN_CHAT_HIDDEN_PREVIEW_IDS = "clean_chat_hidden_preview:";
+    public static final String CLEAN_CHAT_HIDDEN_AVATAR_IDS = "clean_chat_hidden_avatar:";
+    public static final String CLEAN_CHAT_NO_UNREAD_IDS = "clean_chat_no_unread:";
+    public static final String CLEAN_CHAT_CUSTOM_NAMES_PREFIX = "clean_chat_custom_names:";
+    /** Instant delete-for-me: skip delete confirmation dialog and undo snackbar; opt-in default off. */
+    public static final String INSTANT_DELETE_FOR_ME = "instant_delete_for_me";
+    /** Play Thanos dust particle disintegration effect when deleting chat messages; opt-in default off. */
+    public static final String THANOS_DELETE_EFFECT = "thanos_delete_effect";
+    /** Apply Liquid Glass lens to Chat header/composer & Global Search screens; opt-in default off. */
+    public static final String CHAT_SCREEN_GLASS = "chat_screen_glass";
+    /** Soft blur preset ("Blur nhẹ") for Liquid Glass bars; opt-in default off. */
+    public static final String LIQUID_GLASS_SOFT_BLUR = "liquid_glass_soft_blur";
+    /** Pulsing radial glow halo behind unread tab badges in Liquid Glass dock; opt-in default off. */
+    public static final String LIQUID_GLASS_UNREAD_GLOW = "liquid_glass_unread_glow";
+    /** Completely hide the chat reaction bar & suppress accidental heart long-press; opt-in default off. */
+    public static final String HIDE_REACTION_BAR = "hide_reaction_bar";
+    /** Add custom arbitrary Unicode emoji reaction picker button on reaction bar; opt-in default off. */
+    public static final String CUSTOM_EMOJI_REACTION = "custom_emoji_reaction";
+    /** Recent custom reaction emojis (comma-separated, device-local). */
+    public static final String CUSTOM_EMOJI_RECENTS = "custom_emoji_recents";
+    /** Unhide Zalo's hidden/maintenance-only Google Drive backup UI sections; opt-in default off. */
+    public static final String RESTORE_GOOGLE_DRIVE_BACKUP = "restore_google_drive_backup";
+    /** Custom disappearing message outgoing timer in seconds (0 = Zalo default); default 0. */
+    public static final String CUSTOM_TTL_SECONDS = "custom_ttl_seconds";
     public static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

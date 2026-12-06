@@ -372,4 +372,36 @@ public final class ZaxorSettings {
     public static void attachMinimalTopBar(View root, View anchor) {
         ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_MINIMAL_TOP_BAR);
     }
+
+    public static void attachBiometricAppLock(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_BIOMETRIC_APP_LOCK);
+    }
+
+    public static void attachNotificationRules(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_NOTIFICATION_RULES);
+    }
+
+    public static void attachCleanChatList(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CLEAN_CHAT_LIST);
+    }
+
+    public static void attachInstantDeleteEffect(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_INSTANT_DELETE_EFFECT);
+    }
+
+    public static void attachChatScreenGlass(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CHAT_SCREEN_GLASS);
+    }
+
+    public static void attachReactionControls(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_REACTION_CONTROLS);
+    }
+
+    public static void attachRestoreGoogleDriveBackup(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_RESTORE_GOOGLE_DRIVE_BACKUP);
+    }
+
+    public static void attachCustomDisappearingTtl(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CUSTOM_DISAPPEARING_TTL);
+    }
 }

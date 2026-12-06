@@ -437,4 +437,40 @@ public final class Hits {
     public static void minimalTopBar() {
         ZaxorLog.hit(Patch.MINIMAL_TOP_BAR);
     }
+
+    public static void biometricAppLock() {
+        ZaxorLog.hit(Patch.BIOMETRIC_APP_LOCK);
+    }
+
+    public static void notificationRules() {
+        ZaxorLog.hit(Patch.NOTIFICATION_RULES);
+    }
+
+    public static void cleanChatList() {
+        ZaxorLog.hit(Patch.CLEAN_CHAT_LIST);
+    }
+
+    public static void instantDeleteEffect() {
+        ZaxorLog.hit(Patch.INSTANT_DELETE_EFFECT);
+    }
+
+    public static void chatScreenGlass() {
+        ZaxorLog.hit(Patch.CHAT_SCREEN_GLASS);
+    }
+
+    public static void reactionControls() {
+        ZaxorLog.hit(Patch.REACTION_CONTROLS);
+    }
+
+    public static void restoreGoogleDriveBackup() {
+        ZaxorLog.hit(Patch.RESTORE_GOOGLE_DRIVE_BACKUP);
+    }
+
+    public static void customDisappearingTtl() {
+        ZaxorLog.hit(Patch.CUSTOM_DISAPPEARING_TTL);
+    }
+
+    public static void changeAppName() {
+        ZaxorLog.hit(Patch.CHANGE_APP_NAME);
+    }
 }
