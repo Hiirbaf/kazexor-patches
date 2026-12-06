@@ -1,3 +1,9 @@
+## [1.7.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.6.2...v1.7.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add 9 Batch 3 QoL, privacy, and declutter patches ([8f36e02](https://github.com/k4z3x0r/kazexor-patches/commit/8f36e02b2631e9dd40268a49e106ffd01ea0a86a))
+
 ## [1.6.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.6.1...v1.6.2) (2026-12-06)
 
 ### 🐛 Bug Fixes
