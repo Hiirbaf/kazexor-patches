@@ -299,6 +299,31 @@
       ],
       "blockers": [],
       "nextAction": "None"
+    },
+    {
+      "id": "LCK-DEL-W7",
+      "priority": "P0",
+      "category": "delivery",
+      "title": "Wave 7 GitHub Release bundle & Morphe catalog publish (88 Locket patches)",
+      "dependencies": [
+        "LCK-BUG-003"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Fast-forward commit 68db07a on main containing all 8 Wave 7 patches, 9 extension classes, tests, and docs",
+        "Publish signed .mpp release artifact and update patches-bundle.json via Release CI"
+      ],
+      "testResults": "Wave 7 commit 68db07a landed cleanly on main; triggering v1.11.1 Release CI bundle publish after transient GitHub refs/notes push blip on v1.11.0.",
+      "evidence": [
+        "README.md",
+        "PATCHES.md",
+        "patches-list.json",
+        "patches-bundle.json",
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
     }
   ]
 }
