@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.1.0...v1.2.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add 8 non-root patches, Mini Chat camera fix, Settings search/reset, and live toggles ([5129dfd](https://github.com/k4z3x0r/kazexor-patches/commit/5129dfd54f018a826038dff2d33de02141df5687))
+
 ## [1.1.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.0.3...v1.1.0) (2026-12-06)
 
 ### ✨ New Features
