@@ -12,7 +12,6 @@ import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -26,6 +25,7 @@ import java.util.Calendar;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.WeakHashMap;
 
 /**
  * Native photo & live viewfinder processing engine powering three flagship Locket features:
@@ -121,6 +121,10 @@ public final class LocketPhotoProcessor {
 
     private static final Object PATH_LOCK = new Object();
     private static final LinkedHashSet<String> PROCESSED_CAMERA_NAMES = new LinkedHashSet<>();
+
+    private static final Object FILTER_SYNC_LOCK = new Object();
+    private static final WeakHashMap<TextureView, String> APPLIED_FILTER_KEYS = new WeakHashMap<>();
+    private static final WeakHashMap<View, String> PENDING_FILTER_SYNC_KEYS = new WeakHashMap<>();
 
     private static volatile boolean lastManipulatorIsProcessedCamera;
     private static volatile long lastManipulatorRecordedMs;
@@ -454,12 +458,12 @@ public final class LocketPhotoProcessor {
 
     /**
      * Called by {@code LiveCameraFiltersPatch} DEX hook on Nitro Camera {@code HybridPreviewView}
-     * to prefer {@code COMPATIBLE} ({@link TextureView}) mode on Android 12+ so live 120 fps GPU
-     * {@link RenderEffect} filters work instantaneously without camera rebind flicker.
+     * to prefer {@code COMPATIBLE} ({@link TextureView}) mode so live 120 fps GPU
+     * {@link TextureView#setLayerPaint(Paint)} color filters work instantaneously across Android
+     * 8–15 without camera rebind flicker or Adreno Vulkan {@code RenderEffect} blanking.
      */
     public static boolean shouldUseCompatiblePreviewMode() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                && LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
+        return LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_CAMERA_FILTERS);
     }
 
@@ -473,40 +477,128 @@ public final class LocketPhotoProcessor {
     }
 
     /**
-     * Applies (or clears) the live GPU {@link RenderEffect} filter onto {@code previewView}'s child
-     * {@link TextureView} on Android 12+ (API 31+). Never sets a RenderEffect on {@code previewView}
-     * itself so {@link LocketGridDrawable} HUD overlays stay sharp and untinted.
+     * Builds a canonical cache key for the live viewfinder filter state (`"none"` or
+     * `"<preset>@<intensity>"`) so redundant GPU {@link RenderEffect} assignments are skipped.
      */
-    public static void applyLivePreviewFilter(View previewView) {
-        if (previewView == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+    static String buildLiveFilterKey(String presetId, int intensityPct) {
+        String norm = normalizeFilterId(presetId);
+        int clamped = clamp(intensityPct, 0, 100);
+        if (FILTER_NONE.equals(norm) || clamped <= 0) {
+            return FILTER_NONE;
+        }
+        return norm + "@" + clamped;
+    }
+
+    /**
+     * Fast non-mutating check called from {@link LocketGridDrawable#draw(Canvas)} to detect a newly
+     * added CameraX {@link TextureView} child (or a filter/pause state change) without touching
+     * {@code ViewGroup.setOnHierarchyChangeListener}. Posts {@link #applyLivePreviewFilter(View)}
+     * at most once per {@code (previewView, desiredKey)} transition.
+     */
+    public static void syncLivePreviewFilterAsync(final View previewView) {
+        if (previewView == null) {
             return;
         }
         String preset = getActiveFilterPreset();
-        float[] rawMatrix = getFilterColorMatrix(preset);
         int intensity = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_FILTER_INTENSITY_PCT);
-        float[] matrix = rawMatrix != null ? blendColorMatrix(rawMatrix, intensity) : null;
-        RenderEffect effect = matrix != null
-                ? RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(new ColorMatrix(matrix)))
-                : null;
-        applyRenderEffectToTextureViews(previewView, effect);
+        final String desiredKey = buildLiveFilterKey(preset, intensity);
+        if (!hasUnsyncedTextureView(previewView, desiredKey)) {
+            return;
+        }
+        synchronized (FILTER_SYNC_LOCK) {
+            if (desiredKey.equals(PENDING_FILTER_SYNC_KEYS.get(previewView))) {
+                return;
+            }
+            PENDING_FILTER_SYNC_KEYS.put(previewView, desiredKey);
+        }
+        previewView.post(() -> applyLivePreviewFilter(previewView));
     }
 
-    private static void applyRenderEffectToTextureViews(View view, RenderEffect effect) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || view == null) {
+    private static boolean hasUnsyncedTextureView(View view, String desiredKey) {
+        if (view == null) {
+            return false;
+        }
+        if (view instanceof TextureView) {
+            String applied;
+            synchronized (FILTER_SYNC_LOCK) {
+                applied = APPLIED_FILTER_KEYS.get((TextureView) view);
+            }
+            if (applied == null) {
+                // Fresh TextureView starts with layerPaint == null; only sync if a filter is active.
+                return !FILTER_NONE.equals(desiredKey);
+            }
+            return !desiredKey.equals(applied);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) view;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                if (hasUnsyncedTextureView(vg.getChildAt(i), desiredKey)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Applies (or clears) the live GPU {@link ColorMatrixColorFilter} onto {@code previewView}'s
+     * child {@link TextureView} via {@link TextureView#setLayerPaint(Paint)}.
+     *
+     * <p>Using {@code setLayerPaint} composites the color matrix directly in HWUI's
+     * {@code TextureLayer} pass rather than forcing an intermediate offscreen {@code RenderEffect}
+     * FBO copy, avoiding the Qualcomm Adreno / Android 15 Vulkan bug where
+     * {@code TextureView.setRenderEffect()} blanks external YUV camera textures to black.
+     * Never mutates {@code previewView} itself so {@link LocketGridDrawable} HUD overlays stay
+     * crisp and untinted.
+     */
+    public static void applyLivePreviewFilter(View previewView) {
+        if (previewView == null) {
+            return;
+        }
+        String preset = getActiveFilterPreset();
+        int intensity = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_FILTER_INTENSITY_PCT);
+        String desiredKey = buildLiveFilterKey(preset, intensity);
+        synchronized (FILTER_SYNC_LOCK) {
+            PENDING_FILTER_SYNC_KEYS.remove(previewView);
+        }
+        float[] rawMatrix = FILTER_NONE.equals(desiredKey) ? null : getFilterColorMatrix(preset);
+        float[] matrix = rawMatrix != null ? blendColorMatrix(rawMatrix, intensity) : null;
+        Paint layerPaint = null;
+        if (matrix != null) {
+            layerPaint = new Paint();
+            layerPaint.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(matrix)));
+        }
+        applyLayerPaintToTextureViews(previewView, layerPaint, desiredKey);
+    }
+
+    private static void applyLayerPaintToTextureViews(View view, Paint layerPaint, String desiredKey) {
+        if (view == null) {
             return;
         }
         if (view instanceof TextureView) {
+            TextureView tv = (TextureView) view;
+            synchronized (FILTER_SYNC_LOCK) {
+                String applied = APPLIED_FILTER_KEYS.get(tv);
+                if (desiredKey.equals(applied) || (applied == null && layerPaint == null)) {
+                    APPLIED_FILTER_KEYS.put(tv, desiredKey);
+                    return;
+                }
+            }
             try {
-                view.setRenderEffect(effect);
+                tv.setLayerPaint(layerPaint);
+                tv.invalidate();
+                synchronized (FILTER_SYNC_LOCK) {
+                    APPLIED_FILTER_KEYS.put(tv, desiredKey);
+                }
             } catch (RuntimeException ex) {
-                LocketPatchesLogger.warn("PhotoFilter", "setRenderEffect failed: " + ex.getMessage());
+                LocketPatchesLogger.warn("PhotoFilter", "setLayerPaint failed: " + ex.getMessage());
             }
             return;
         }
         if (view instanceof ViewGroup) {
             ViewGroup vg = (ViewGroup) view;
             for (int i = 0; i < vg.getChildCount(); i++) {
-                applyRenderEffectToTextureViews(vg.getChildAt(i), effect);
+                applyLayerPaintToTextureViews(vg.getChildAt(i), layerPaint, desiredKey);
             }
         }
     }
@@ -534,7 +626,32 @@ public final class LocketPhotoProcessor {
                 PROCESSED_CAMERA_NAMES.add(key);
             }
         }
-        return applyActiveFilterAndDateStamp(src, "camera");
+        // When TextureView.setLayerPaint() is actively compositing this exact color filter on the
+        // live viewfinder, Android's TextureView.getBitmap() (used by HybridPreviewView.takeSnapshot)
+        // ALREADY includes mLayerPaint in the copied bitmap. Skip re-applying the ColorMatrix so
+        // captured snapshots match the viewfinder 1:1 instead of double-filtering, while still
+        // baking optional analog film grain/vignette and retro date stamp.
+        boolean skipColorMatrix = isLiveLayerPaintAppliedForActiveFilter();
+        return applyActiveEffects(src, "camera", true, !skipColorMatrix);
+    }
+
+    private static boolean isLiveLayerPaintAppliedForActiveFilter() {
+        String desiredKey = buildLiveFilterKey(
+                getActiveFilterPreset(),
+                LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_FILTER_INTENSITY_PCT)
+        );
+        if (FILTER_NONE.equals(desiredKey)) {
+            return false;
+        }
+        synchronized (FILTER_SYNC_LOCK) {
+            for (WeakHashMap.Entry<TextureView, String> entry : APPLIED_FILTER_KEYS.entrySet()) {
+                TextureView tv = entry.getKey();
+                if (tv != null && tv.isAttachedToWindow() && desiredKey.equals(entry.getValue())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -670,16 +787,21 @@ public final class LocketPhotoProcessor {
     }
 
     private static Bitmap applyFilterAndFilmOnly(Bitmap src, String sourceTag) {
-        return applyActiveEffects(src, sourceTag, false);
+        return applyActiveEffects(src, sourceTag, false, true);
     }
 
     private static Bitmap applyActiveFilterAndDateStamp(Bitmap src, String sourceTag) {
-        return applyActiveEffects(src, sourceTag, true);
+        return applyActiveEffects(src, sourceTag, true, true);
     }
 
-    private static Bitmap applyActiveEffects(Bitmap src, String sourceTag, boolean allowDateStamp) {
+    private static Bitmap applyActiveEffects(
+            Bitmap src,
+            String sourceTag,
+            boolean allowDateStamp,
+            boolean allowColorMatrix
+    ) {
         String filterId = getActiveFilterPreset();
-        float[] rawMatrix = getFilterColorMatrix(filterId);
+        float[] rawMatrix = allowColorMatrix ? getFilterColorMatrix(filterId) : null;
         int intensity = LocketPatchesSettings.getOptionInt(LocketPatchOption.CAMERA_FILTER_INTENSITY_PCT);
         float[] filterMatrix = rawMatrix != null ? blendColorMatrix(rawMatrix, intensity) : null;
         boolean filtersFeatureActive = LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_CAMERA_FILTERS)

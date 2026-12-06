@@ -24,6 +24,7 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.ImageView;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.WeakHashMap;
@@ -146,26 +147,29 @@ public final class LocketGridDrawable extends Drawable {
     private final Path clipPath = new Path();
     private final RectF scratchRectF = new RectF();
     private final float density;
+    private final WeakReference<View> hostViewRef;
     private volatile int pressedButton = BTN_NONE;
 
     private static final class Attachment {
         final LocketGridDrawable drawable;
         final View.OnLayoutChangeListener layoutListener;
-        final ViewGroup.OnHierarchyChangeListener hierarchyListener;
 
         Attachment(
                 LocketGridDrawable drawable,
-                View.OnLayoutChangeListener layoutListener,
-                ViewGroup.OnHierarchyChangeListener hierarchyListener
+                View.OnLayoutChangeListener layoutListener
         ) {
             this.drawable = drawable;
             this.layoutListener = layoutListener;
-            this.hierarchyListener = hierarchyListener;
         }
     }
 
     LocketGridDrawable(float density) {
+        this(density, null);
+    }
+
+    LocketGridDrawable(float density, View hostView) {
         this.density = density > 0f ? density : 1f;
+        this.hostViewRef = hostView != null ? new WeakReference<>(hostView) : null;
         this.linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         this.linePaint.setStyle(Paint.Style.STROKE);
         this.linePaint.setStrokeCap(Paint.Cap.SQUARE);
@@ -247,7 +251,7 @@ public final class LocketGridDrawable extends Drawable {
             float density = previewView.getResources() != null
                     ? previewView.getResources().getDisplayMetrics().density
                     : 1f;
-            final LocketGridDrawable drawable = new LocketGridDrawable(density);
+            final LocketGridDrawable drawable = new LocketGridDrawable(density, previewView);
             drawable.setBounds(0, 0, previewView.getWidth(), previewView.getHeight());
             View.OnLayoutChangeListener listener = (v, l, t, r, b, ol, ot, or_, ob) -> {
                 drawable.setBounds(0, 0, Math.max(0, r - l), Math.max(0, b - t));
@@ -255,25 +259,14 @@ public final class LocketGridDrawable extends Drawable {
                 drawable.invalidateSelf();
             };
             previewView.addOnLayoutChangeListener(listener);
-            ViewGroup.OnHierarchyChangeListener hierarchyListener = null;
-            if (previewView instanceof ViewGroup) {
-                final ViewGroup vg = (ViewGroup) previewView;
-                hierarchyListener = new ViewGroup.OnHierarchyChangeListener() {
-                    @Override
-                    public void onChildViewAdded(View parent, View child) {
-                        LocketPhotoProcessor.applyLivePreviewFilter(vg);
-                    }
-
-                    @Override
-                    public void onChildViewRemoved(View parent, View child) {
-                        // No-op.
-                    }
-                };
-                vg.setOnHierarchyChangeListener(hierarchyListener);
-            }
+            // NEVER call setOnHierarchyChangeListener on PreviewView: Nitro Camera installs
+            // ViewGroupExtensions.installHierarchyFitter (LXf/a$a) to measure & layout CameraX's
+            // dynamically added SurfaceView/TextureView under React Native Fabric. Overwriting
+            // that single-slot listener leaves the camera surface at 0x0 px (solid black screen).
+            // Live filters sync safely on child TextureViews via addOnLayoutChangeListener + draw().
             previewView.getOverlay().add(drawable);
             LocketPhotoProcessor.applyLivePreviewFilter(previewView);
-            ATTACHED.put(previewView, new Attachment(drawable, listener, hierarchyListener));
+            ATTACHED.put(previewView, new Attachment(drawable, listener));
             LocketPatchesLogger.debug("Grid", "Attached LocketGridDrawable to PreviewView");
         }
     }
@@ -304,9 +297,6 @@ public final class LocketGridDrawable extends Drawable {
         }
         if (removed != null) {
             previewView.removeOnLayoutChangeListener(removed.layoutListener);
-            if (previewView instanceof ViewGroup && removed.hierarchyListener != null) {
-                ((ViewGroup) previewView).setOnHierarchyChangeListener(null);
-            }
             previewView.getOverlay().remove(removed.drawable);
             LocketPatchesLogger.debug("Grid", "Detached LocketGridDrawable from PreviewView");
         }
@@ -1301,6 +1291,10 @@ public final class LocketGridDrawable extends Drawable {
 
     @Override
     public void draw(Canvas canvas) {
+        View host = hostViewRef != null ? hostViewRef.get() : null;
+        if (host != null) {
+            LocketPhotoProcessor.syncLivePreviewFilterAsync(host);
+        }
         if (LocketPatchesSettings.isPaused()) {
             return;
         }
@@ -1319,9 +1313,7 @@ public final class LocketGridDrawable extends Drawable {
         float[] timerState = computeCountdownState(timerStartMs, timerDurationMs, SystemClock.uptimeMillis());
         boolean showCountdown = timerState.length == 2;
         String activeFilter = LocketPhotoProcessor.getActiveFilterPreset();
-        int fallbackTint = android.os.Build.VERSION.SDK_INT < 31
-                ? LocketPhotoProcessor.getPreviewFallbackTintColor(activeFilter)
-                : 0;
+        int fallbackTint = 0;
         long nowMs = SystemClock.uptimeMillis();
         boolean showFilterPill = filterHudText != null && nowMs < filterHudUntilMs;
         if (!gridEnabled && !showDrawer && !showCountdown && fallbackTint == 0 && !showFilterPill) {

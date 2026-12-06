@@ -85,4 +85,14 @@ public class LocketPhotoProcessorTest {
         assertEquals("IMG_001.png", LocketPhotoProcessor.extractFileNameKey("content://media/external/images/IMG_001.png"));
         assertEquals("", LocketPhotoProcessor.extractFileNameKey(null));
     }
+
+    @Test
+    public void liveFilterCacheKeyNormalizesInactiveAndClampedIntensity() {
+        assertEquals(LocketPhotoProcessor.FILTER_NONE, LocketPhotoProcessor.buildLiveFilterKey(null, 100));
+        assertEquals(LocketPhotoProcessor.FILTER_NONE, LocketPhotoProcessor.buildLiveFilterKey("none", 100));
+        assertEquals(LocketPhotoProcessor.FILTER_NONE, LocketPhotoProcessor.buildLiveFilterKey("ios_vivid", 0));
+        assertEquals(LocketPhotoProcessor.FILTER_NONE, LocketPhotoProcessor.buildLiveFilterKey("unknown_preset", 80));
+        assertEquals("ios_vivid@100", LocketPhotoProcessor.buildLiveFilterKey("IOS_VIVID", 140));
+        assertEquals("cpm35@75", LocketPhotoProcessor.buildLiveFilterKey("cpm35", 75));
+    }
 }
