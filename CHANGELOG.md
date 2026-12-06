@@ -1,3 +1,9 @@
+## [1.29.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.28.0...v1.29.0) (2026-12-06)
+
+### ✨ New Features
+
+* **soundcloud:** achieve full Go+ parity with parse-time Feature/UserConsumerPlan, downgrade storage, lifecycle transition & mapToPlan hooks ([c9bd85a](https://github.com/k4z3x0r/kazexor-patches/commit/c9bd85a093d9653b9c92f297fd49fafd422ab1f4))
+
 ## [1.28.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.27.0...v1.28.0) (2026-12-06)
 
 ### ✨ New Features
