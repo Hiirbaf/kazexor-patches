@@ -1,3 +1,9 @@
+## [1.20.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.19.0...v1.20.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add Batch 7 cross-app Morphe wave (10 new patches + 3 upgrades, 107 total) ([1030790](https://github.com/k4z3x0r/kazexor-patches/commit/10307908fb46e6a40da93c6ed98f3c4ee2d5dc40))
+
 ## [1.19.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.18.0...v1.19.0) (2026-12-06)
 
 ### ✨ New Features
