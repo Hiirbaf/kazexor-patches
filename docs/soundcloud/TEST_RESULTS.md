@@ -16,7 +16,7 @@
 | **L4** Morphe CLI Real Bundle Load (`list-patches`) | **PASS** | `33/33` SoundCloud patches loaded | Zero loader warnings/errors; options, defaults (`27 ON / 6 OFF`), and version targets verified |
 | **L5** Host-Wide Shared-Device Coordinator Tests | **PASS** | `4/4` Python unittest PASS (`0.177s`) | Windows named mutex, FIFO ordering, simultaneous multi-thread contention, live-vs-dead PID crash recovery, disruptive ADB guard |
 | **L6** Android 15 Physical Device Runtime Harness (`49d8c506`) | **PASS** | `15/15` on-device tests PASS (`422 ms`), `0` Logcat fatal/VerifyError | Executed under exclusive FIFO coordinator ownership on Xiaomi 12T Pro (`22081212G`, Android 15 / API 35, `arm64-v8a`), unprivileged app UID `10304`, visually verified VI Settings & Sleep Timer UIs, cleanly uninstalled |
-| **L7** Stock `com.soundcloud.android` APK Patch & Launch | **BLOCKED** | External prerequisite missing | Official `com.soundcloud.android` (`2026.12.03-release`) APK/APKM is not present on workstation or device; unauthorized downloads & CAPTCHA bypassing are strictly prohibited |
+| **L7** Stock `com.soundcloud.android` APK Patch & Live Launch | **PASS** | `33/33` & `27/27` patched (`--validate`), **57** DEX hooks verified, live Android 15 launch `0` crashes | Real `2026.12.03-release` (`384050`, `arm64-v8a` `.apkm`) patched cleanly in `6.0s–6.2s`, caught & fixed `WifiLockManager` hook, installed & launched under unprivileged UID `10328` on Xiaomi 12T Pro (`ZaxorSoundCloud runtime attached`, live Vietnamese UI verified, warm relaunch `0` fatal/linkage errors) |
 | **L8** Unrooted Physical Hardware / Stock AVD Execution | **BLOCKED** | Environment limitation | No unrooted second device or Android Emulator AVD is installed; mitigated by running L6 under unprivileged non-root UID (`10304`) with zero privileged permissions + L2 static zero-root audit |
 
 ---
@@ -26,7 +26,10 @@
 | Artifact | Size (bytes) | SHA-256 |
 | :--- | ---: | :--- |
 | `extensions/soundcloud/build/morphe/extensions/soundcloud.mpe` | `315,224` | `7D9CD86A6F8B38DFDB5149B3DFFB406F48A5FB426E56F06141D9973D4F959B3C` |
-| `patches/build/libs/patches-1.0.3.mpp` | `3,743,815` | `16D57F074A4A3CE57239B44517EBFCFA8F414F64960702CC658B044A2FBAB6C4` |
+| `patches/build/libs/patches-1.0.3.mpp` | `3,742,867` | `31C9A6951C26D126E2AC03B591EE8AE80C3E8F44E1C6D17CCD558D1D81447406` |
+| Stock input `com.soundcloud.android` `2026.12.03-release` (`384050`, `arm64-v8a` `.apkm`) | `43,521,759` | `CEFD78A60F5EF0191E0AC297AC8A99647FC49EDB2F9E1789DF434172ED85A4BC` |
+| Patched `soundcloud-2026.12.03-zaxor-all33.apk` (all 33 patches, `--validate`, `apksigner` OK) | `56,346,003` | `AA1BB2520A60B2CE4F4490D0F820E7E3A0E1B2D6E6725D7014AA59C6ED0D0607` |
+| Patched `soundcloud-2026.12.03-zaxor.apk` (27 default patches, `--validate`, `apksigner` OK) | `56,329,619` | `61C2BDCA972CADB27DD7B18975FBFF897D960F05D76BE35C4A9ED8213175FDD2` |
 | `zaxor-sc-harness-signed.apk` (temporary L6 harness, APK Sig v2+v3 verified, uninstalled after run) | `889,241` | `45DBA3D46D0624757654DF234EA3AE0B76689951B1E3980FA949A8D1D6937FC2` |
 
 ---
@@ -62,14 +65,19 @@
 
 ---
 
-## 4. Honest Blocker Disclosure & How to Run Remaining Acceptance Steps
+## 4. End-to-End Real Stock SoundCloud `2026.12.03-release` Verification (`L7` — `VERIFIED PASS`)
 
-1. **Stock `com.soundcloud.android` APK Patching (`L7` — `BLOCKED`):**
-   - **Cause:** No official `com.soundcloud.android` (`2026.12.03-release`) APK/APKM binary exists on this workstation or on device `49d8c506`.
-   - **To complete once supplied:**
-     ```powershell
-     java -jar morphe-cli.jar patch -p patches/build/libs/patches-1.0.3.mpp -o soundcloud-patched.apk soundcloud-2026.12.03.apkm
-     ```
-2. **Unrooted Physical Device / Stock AVD Testing (`L8` — `BLOCKED`):**
-   - **Cause:** No unrooted physical Android phone or Android Emulator AVD is available on this host.
-   - **Mitigation already verified:** All production patches and extension classes contain zero root/privileged APIs (enforced statically by `SoundCloudExtensionSyncTest`) and executed cleanly on Android 15 under unprivileged app UID `10304` (`T15`).
+- **Real-APK Bug Discovered & Fixed via DEX Bytecode Audit:**
+  - Auditing `classes9.dex` of the first patched build revealed that `BatteryOptimizationPatch.kt` skipped its Wi-Fi wake lock hook because `ExoPlayerImpl` had two zero-arg `void` methods calling `WifiLockManager` (`G0()` and `release()`), making `singleOrNull` return `null`.
+  - **Fix:** Refactored `BatteryOptimizationPatch.kt` to hook `Landroidx/media3/common/util/WifiLockManager;` directly at entry of its unique `(Z)V` virtual method (`setStayAwake`). Rebuilt, re-patched, and confirmed `SoundCloudRuntime.keepWifiAwake` present in `classes9.dex` (**57 unique Zaxor runtime entrypoints** called across **101** mutated SoundCloud classes; **32/32** `markApplied` feature IDs registered).
+- **Live Xiaomi 12T Pro (`49d8c506`, Android 15 / API 35, `arm64-v8a`) E2E Runs (via Shared-Device FIFO Coordinator):**
+  - **ALL-33 Build (`job-9bd2e5a97894`, `AA1BB252...`):** Streamed install `Success` (`minSdk=26` lowered cleanly from `29`, `appId=10328` non-root UID, `has_settings_activity=True`) → Cold launch `pid=3148` (`AuthenticationActivity`) → Logcat confirmed `ZaxorSoundCloud: Zaxor SoundCloud runtime attached to com.soundcloud.android`, `0` fatal/ANR/`VerifyError`/`NoSuchMethodError`/`NoClassDefFoundError` (`137` lines), `234 MB` PSS → Warm relaunch `pid=3695` (`142` lines, `0` errors) → Coordinator lock released `outcome=VERIFIED`.
+  - **Default-27 Build (`61C2BDCA...`):** Streamed install `Success` (`minSdk=29`, `appId=10328`, `has_settings_activity=True`) → Cold launch & warm relaunch both `0` errors → Live `screencap` & `uiautomator dump` verified Vietnamese localization rendered cleanly on SoundCloud's welcome screen (`"Chúng tôi dẫn đầu những gì tiếp theo trong âm nhạc."`, `"Tạo một tài khoản"`, `"Đăng nhập"`).
+
+---
+
+## 5. Remaining Environment Scope Limitation (`L8`)
+
+- **Unrooted Physical Device / Stock AVD Testing (`L8` — `BLOCKED`):**
+  - **Cause:** No unrooted physical Android phone or Android Emulator AVD is available on this host.
+  - **Mitigation already verified:** All production patches and extension classes contain zero root/privileged APIs (enforced statically by `SoundCloudExtensionSyncTest`), ran cleanly in the Android 15 runtime harness under unprivileged app UID `10304` (`L6`), and installed & ran live inside real patched `com.soundcloud.android` under unprivileged app UID `10328` (`L7`). Note that authenticated playback/Settings UI walkthrough inside real SoundCloud requires signing in with a personal user account on-device.

@@ -17,9 +17,7 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
 import app.zaxor.patches.soundcloud.shared.exactMethodOrNull
 import app.zaxor.patches.soundcloud.shared.indexOfFirstOrThrow
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
-import app.zaxor.patches.soundcloud.shared.methodRefOrNull
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 @Suppress("unused")
@@ -56,26 +54,18 @@ val batteryOptimizationPatch = patch(
         }
 
         // 2. Release unnecessary ExoPlayer Wi-Fi wake lock when Battery Optimization is active.
-        mutableClassDefByOrNull("Landroidx/media3/exoplayer/ExoPlayerImpl;")?.methods?.singleOrNull { m ->
-            m.returnType == "V" && m.parameterTypes.isEmpty() &&
-                m.implementation?.instructions?.any { insn ->
-                    insn.methodRefOrNull()?.definingClass == "Landroidx/media3/common/util/WifiLockManager;"
-                } == true
+        // Hook Media3 WifiLockManager.setStayAwake(Z)V directly (its unique single-boolean method),
+        // avoiding brittle ExoPlayerImpl method matching when release() also calls WifiLockManager.
+        mutableClassDefByOrNull("Landroidx/media3/common/util/WifiLockManager;")?.methods?.singleOrNull { m ->
+            m.returnType == "V" && m.parameterTypes == listOf("Z")
         }?.let { method ->
-            runCatching {
-                val callIdx = method.indexOfFirstOrThrow(what = "WifiLockManager call") { insn ->
-                    insn.opcode == Opcode.INVOKE_VIRTUAL &&
-                        insn.methodRefOrNull()?.definingClass == "Landroidx/media3/common/util/WifiLockManager;"
-                }
-                val flagReg = (method.getInstruction(callIdx) as FiveRegisterInstruction).registerD
-                method.addInstructions(
-                    callIdx,
-                    """
-                        invoke-static { v$flagReg }, $RUNTIME_CLASS->keepWifiAwake(Z)Z
-                        move-result v$flagReg
-                    """.trimIndent(),
-                )
-            }
+            method.addInstructions(
+                0,
+                """
+                    invoke-static { p1 }, $RUNTIME_CLASS->keepWifiAwake(Z)Z
+                    move-result p1
+                """.trimIndent(),
+            )
         }
     }
 }
