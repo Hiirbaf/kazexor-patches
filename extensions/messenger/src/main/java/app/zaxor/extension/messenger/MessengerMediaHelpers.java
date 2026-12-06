@@ -21,6 +21,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
@@ -285,21 +287,30 @@ public final class MessengerMediaHelpers {
         return stockCompareResult;
     }
 
-    // ── xHE-AAC Video Audio Fix ─────────────────────────────────────────────
+    // ── xHE-AAC & Samsung Screen Recording (sefd) Video Fix ─────────────────
+
+    private static final int MP4_FTYP = 0x66747970; // 'ftyp'
+    private static final int MP4_SEFD = 0x73656664; // 'sefd' (Samsung screen recorder tag)
+    private static final int MP4_FREE = 0x66726565; // 'free'
 
     public static void fixSharedVideoFile(File file) {
         if (file == null || !file.isFile()) return;
         if (!MessengerSettings.isActive(MessengerPatchFeature.FIX_XHE_AUDIO_VIDEO)) return;
         try {
-            if (!hasXheAacAudio(file.getAbsolutePath())) return;
-            File fixed = remuxAudioToAacLc(file);
-            if (fixed != null && fixed.isFile() && fixed.length() > 0) {
-                if (!fixed.renameTo(file)) {
-                    copyBoundedFile(fixed, file, VIDEO_MAX_BYTES * 4L);
-                    //noinspection ResultOfMethodCallIgnored
-                    fixed.delete();
+            if (hasXheAacAudio(file.getAbsolutePath())) {
+                File fixed = remuxAudioToAacLc(file);
+                if (fixed != null && fixed.isFile() && fixed.length() > 0) {
+                    if (!fixed.renameTo(file)) {
+                        copyBoundedFile(fixed, file, VIDEO_MAX_BYTES * 4L);
+                        //noinspection ResultOfMethodCallIgnored
+                        fixed.delete();
+                    }
+                    MessengerLogger.i("Fixed xHE-AAC audio in shared video: " + file.getName());
                 }
-                MessengerLogger.i("Fixed xHE-AAC audio in shared video: " + file.getName());
+                return;
+            }
+            if (patchSamsungSefdInPlace(file)) {
+                MessengerLogger.i("Neutralized Samsung sefd MP4 tag in shared video: " + file.getName());
             }
         } catch (Throwable t) {
             MessengerLogger.w("fixSharedVideoFile skipped: " + t.getMessage());
@@ -311,16 +322,145 @@ public final class MessengerMediaHelpers {
         if (!MessengerSettings.isActive(MessengerPatchFeature.FIX_XHE_AUDIO_VIDEO)) return sourcePath;
         try {
             File src = resolveLocalFile(sourcePath);
-            if (src == null || !hasXheAacAudio(src.getAbsolutePath())) return sourcePath;
-            File fixed = remuxAudioToAacLc(src);
-            if (fixed != null && fixed.isFile() && fixed.length() > 0) {
-                MessengerLogger.i("Transcoded xHE-AAC audio to AAC-LC for video send: " + fixed.getName());
-                return sourcePath.startsWith("file://") ? Uri.fromFile(fixed).toString() : fixed.getAbsolutePath();
+            boolean tempCopiedFromContent = false;
+            if (src == null && sourcePath.startsWith("content://")) {
+                src = copyContentUriToTemp(sourcePath);
+                tempCopiedFromContent = (src != null);
+            }
+            if (src == null) return sourcePath;
+
+            if (hasXheAacAudio(src.getAbsolutePath())) {
+                File fixed = remuxAudioToAacLc(src);
+                if (tempCopiedFromContent) {
+                    //noinspection ResultOfMethodCallIgnored
+                    src.delete();
+                }
+                if (fixed != null && fixed.isFile() && fixed.length() > 0) {
+                    MessengerLogger.i("Transcoded xHE-AAC audio to AAC-LC for video send: " + fixed.getName());
+                    return sourcePath.startsWith("file://") ? Uri.fromFile(fixed).toString() : fixed.getAbsolutePath();
+                }
+                return sourcePath;
+            }
+
+            if (hasSamsungSefdBox(src)) {
+                File copy = tempCopiedFromContent ? src : copyFileToCache(src);
+                if (copy != null && patchSamsungSefdInPlace(copy)) {
+                    MessengerLogger.i("Neutralized Samsung sefd MP4 tag for video send: " + copy.getName());
+                    return sourcePath.startsWith("file://") ? Uri.fromFile(copy).toString() : copy.getAbsolutePath();
+                }
+                if (copy != null && copy != src) {
+                    //noinspection ResultOfMethodCallIgnored
+                    copy.delete();
+                }
+            }
+            if (tempCopiedFromContent) {
+                //noinspection ResultOfMethodCallIgnored
+                src.delete();
             }
         } catch (Throwable t) {
             MessengerLogger.w("fixTranscodeSource fallback: " + t.getMessage());
         }
         return sourcePath;
+    }
+
+    static boolean hasSamsungSefdBox(File file) {
+        if (file == null || !file.isFile() || file.length() < 16L) return false;
+        try (RandomAccessFile raf = new RandomAccessFile(file, "r")) {
+            return walkTopLevelBoxes(raf, false);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    static boolean patchSamsungSefdInPlace(File file) {
+        if (file == null || !file.isFile() || file.length() < 16L) return false;
+        try (RandomAccessFile raf = new RandomAccessFile(file, "rw")) {
+            return walkTopLevelBoxes(raf, true);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Walks top-level ISO-BMFF (MP4) boxes safely (32-bit and 64-bit extended sizes, bounded to 4,096 boxes).
+     * When {@code patch} is true, renames any top-level {@code sefd} FourCC to {@code free} in-place (0 offset shift).
+     */
+    private static boolean walkTopLevelBoxes(RandomAccessFile raf, boolean patch) throws IOException {
+        long fileLen = raf.length();
+        long pos = 0L;
+        boolean found = false;
+        for (int count = 0; count < 4096 && pos + 8L <= fileLen; count++) {
+            raf.seek(pos);
+            long size = raf.readInt() & 0xFFFFFFFFL;
+            int type = raf.readInt();
+            if (count == 0 && type != MP4_FTYP) return false;
+            long headerLen = 8L;
+            if (size == 1L) {
+                if (pos + 16L > fileLen) break;
+                size = raf.readLong();
+                headerLen = 16L;
+            } else if (size == 0L) {
+                size = fileLen - pos;
+            }
+            if (size < headerLen || pos + size > fileLen) break;
+            if (type == MP4_SEFD) {
+                found = true;
+                if (patch) {
+                    raf.seek(pos + 4L);
+                    raf.writeInt(MP4_FREE);
+                } else {
+                    return true;
+                }
+            }
+            pos += size;
+        }
+        return found;
+    }
+
+    private static File copyFileToCache(File src) {
+        Context ctx = MessengerSettings.getAppContext();
+        File dir = ctx != null ? ctx.getCacheDir() : src.getParentFile();
+        if (dir == null) return null;
+        File dst = null;
+        try {
+            dst = File.createTempFile("zaxor_sefd_", ".mp4", dir);
+            copyBoundedFile(src, dst, VIDEO_MAX_BYTES * 8L);
+            return dst;
+        } catch (Throwable t) {
+            if (dst != null) {
+                //noinspection ResultOfMethodCallIgnored
+                dst.delete();
+            }
+            return null;
+        }
+    }
+
+    private static File copyContentUriToTemp(String uriStr) {
+        Context ctx = MessengerSettings.getAppContext();
+        if (ctx == null) return null;
+        File dst = null;
+        try (InputStream is = ctx.getContentResolver().openInputStream(Uri.parse(uriStr))) {
+            if (is == null) return null;
+            dst = File.createTempFile("zaxor_vid_", ".mp4", ctx.getCacheDir());
+            try (FileOutputStream fos = new FileOutputStream(dst)) {
+                byte[] buf = new byte[16384];
+                long total = 0L;
+                long cap = VIDEO_MAX_BYTES * 8L;
+                int n;
+                while ((n = is.read(buf)) != -1) {
+                    total += n;
+                    if (total > cap) throw new IOException("Video exceeds cap");
+                    fos.write(buf, 0, n);
+                }
+            }
+            return dst;
+        } catch (Throwable t) {
+            if (dst != null) {
+                //noinspection ResultOfMethodCallIgnored
+                dst.delete();
+            }
+            return null;
+        }
     }
 
     static boolean hasXheAacAudio(String path) {

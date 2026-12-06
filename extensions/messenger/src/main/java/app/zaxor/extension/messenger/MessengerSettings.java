@@ -31,6 +31,19 @@ public final class MessengerSettings {
     public static final String KEY_QUICK_PILL = "msg_show_quick_pill";
     public static final String KEY_NOTE_LIMIT = "msg_note_char_limit";
     public static final String KEY_QUICKSNAP_AUTOSAVE = "msg_quicksnap_autosave";
+    public static final String KEY_BUBBLES_MODE = "msg_bubbles_mode";
+    public static final String KEY_REFRESH_RATE_HZ = "msg_refresh_rate_hz";
+    public static final String KEY_STORY_RING_PCT = "msg_story_ring_pct";
+    public static final String KEY_HOME_HEADER_TEXT = "msg_home_header_text";
+    public static final String KEY_HOME_HEADER_CENTER = "msg_home_header_center";
+    public static final String KEY_HIDDEN_WORDS = "msg_hidden_words";
+    public static final String KEY_AUTO_REPLY_KEYWORDS = "msg_auto_reply_keywords";
+    public static final String KEY_AUTO_REPLY_TEXT = "msg_auto_reply_text";
+    public static final String KEY_AUTO_REPLY_COOLDOWN_SEC = "msg_auto_reply_cooldown_sec";
+    public static final String KEY_SHOW_TAB_MENU = "msg_show_tab_menu";
+    public static final String KEY_SHOW_TAB_SETTINGS = "msg_show_tab_settings";
+    public static final String KEY_SHOW_TAB_INSTANTS = "msg_show_tab_instants";
+    public static final String KEY_SHOW_TAB_PEOPLE = "msg_show_tab_people";
 
     private static final Set<String> APPLIED_FEATURES = ConcurrentHashMap.newKeySet();
     private static final ConcurrentHashMap<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
@@ -180,6 +193,106 @@ public final class MessengerSettings {
     public static void setQuicksnapAutoSaveEnabled(boolean enabled) {
         putBoolean(KEY_QUICKSNAP_AUTOSAVE, enabled);
     }
+
+    /** "chat_heads" (default when enabled), "bubbles" (Android 11+ native), or "stock". */
+    public static String getBubblesMode() {
+        String raw = getString(KEY_BUBBLES_MODE, patchDefaultString(KEY_BUBBLES_MODE, "chat_heads"));
+        if ("bubbles".equals(raw) || "stock".equals(raw) || "chat_heads".equals(raw)) return raw;
+        return "chat_heads";
+    }
+
+    public static void setBubblesMode(String mode) {
+        String clean = ("bubbles".equals(mode) || "stock".equals(mode)) ? mode : "chat_heads";
+        putString(KEY_BUBBLES_MODE, clean);
+    }
+
+    /** 0 = system default, -1 = max supported Hz, or 60 / 90 / 120. */
+    public static int getRefreshRateHz() {
+        int hz = getInt(KEY_REFRESH_RATE_HZ, patchDefaultInt(KEY_REFRESH_RATE_HZ, -1));
+        if (hz == -1 || hz == 0 || hz == 60 || hz == 90 || hz == 120 || hz == 144) return hz;
+        return -1;
+    }
+
+    public static void setRefreshRateHz(int hz) {
+        int clean = (hz == -1 || hz == 0 || hz == 60 || hz == 90 || hz == 120 || hz == 144) ? hz : -1;
+        putInt(KEY_REFRESH_RATE_HZ, clean);
+    }
+
+    /** Story ring stroke percentage: 40..100 (default 55). */
+    public static int getStoryRingPct() {
+        int pct = getInt(KEY_STORY_RING_PCT, patchDefaultInt(KEY_STORY_RING_PCT, 55));
+        return Math.max(30, Math.min(100, pct));
+    }
+
+    public static void setStoryRingPct(int pct) {
+        putInt(KEY_STORY_RING_PCT, Math.max(30, Math.min(100, pct)));
+    }
+
+    public static String getHomeHeaderText() {
+        return getString(KEY_HOME_HEADER_TEXT, "");
+    }
+
+    public static void setHomeHeaderText(String text) {
+        String clean = text == null ? "" : text.trim();
+        if (clean.length() > 40) clean = clean.substring(0, 40);
+        putString(KEY_HOME_HEADER_TEXT, clean);
+    }
+
+    public static boolean isHomeHeaderCentered() {
+        return getBooleanRaw(KEY_HOME_HEADER_CENTER, false);
+    }
+
+    public static void setHomeHeaderCentered(boolean centered) {
+        putBoolean(KEY_HOME_HEADER_CENTER, centered);
+    }
+
+    public static String getHiddenWordsCsv() {
+        return getString(KEY_HIDDEN_WORDS, "");
+    }
+
+    public static void setHiddenWordsCsv(String csv) {
+        String clean = csv == null ? "" : csv.trim();
+        if (clean.length() > 1000) clean = clean.substring(0, 1000);
+        putString(KEY_HIDDEN_WORDS, clean);
+    }
+
+    public static String getAutoReplyKeywordsCsv() {
+        return getString(KEY_AUTO_REPLY_KEYWORDS, "");
+    }
+
+    public static void setAutoReplyKeywordsCsv(String csv) {
+        String clean = csv == null ? "" : csv.trim();
+        if (clean.length() > 500) clean = clean.substring(0, 500);
+        putString(KEY_AUTO_REPLY_KEYWORDS, clean);
+    }
+
+    public static String getAutoReplyText() {
+        return getString(KEY_AUTO_REPLY_TEXT, "");
+    }
+
+    public static void setAutoReplyText(String text) {
+        String clean = text == null ? "" : text.trim();
+        if (clean.length() > 500) clean = clean.substring(0, 500);
+        putString(KEY_AUTO_REPLY_TEXT, clean);
+    }
+
+    public static int getAutoReplyCooldownSec() {
+        int sec = getInt(KEY_AUTO_REPLY_COOLDOWN_SEC, 300);
+        return Math.max(5, Math.min(86400, sec));
+    }
+
+    public static void setAutoReplyCooldownSec(int sec) {
+        putInt(KEY_AUTO_REPLY_COOLDOWN_SEC, Math.max(5, Math.min(86400, sec)));
+    }
+
+    public static boolean isShowTabMenu() { return getBooleanRaw(KEY_SHOW_TAB_MENU, true); }
+    public static void setShowTabMenu(boolean v) { putBoolean(KEY_SHOW_TAB_MENU, v); }
+    public static boolean isShowTabSettings() { return getBooleanRaw(KEY_SHOW_TAB_SETTINGS, false); }
+    public static void setShowTabSettings(boolean v) { putBoolean(KEY_SHOW_TAB_SETTINGS, v); }
+    public static boolean isShowTabInstants() { return getBooleanRaw(KEY_SHOW_TAB_INSTANTS, false); }
+    public static void setShowTabInstants(boolean v) { putBoolean(KEY_SHOW_TAB_INSTANTS, v); }
+    public static boolean isShowTabPeople() { return getBooleanRaw(KEY_SHOW_TAB_PEOPLE, false); }
+    public static void setShowTabPeople(boolean v) { putBoolean(KEY_SHOW_TAB_PEOPLE, v); }
 
     /**
      * Hot-path feature check: O(1) lock-free lookup respecting Master Pause, CrashGuard safe mode,
@@ -359,7 +472,14 @@ public final class MessengerSettings {
         if (key == null || !key.startsWith("msg_")) return false;
         if (KEY_PAUSED.equals(key) || KEY_LANGUAGE.equals(key)
                 || KEY_QUICK_PILL.equals(key) || KEY_NOTE_LIMIT.equals(key)
-                || KEY_QUICKSNAP_AUTOSAVE.equals(key)) {
+                || KEY_QUICKSNAP_AUTOSAVE.equals(key)
+                || KEY_BUBBLES_MODE.equals(key) || KEY_REFRESH_RATE_HZ.equals(key)
+                || KEY_STORY_RING_PCT.equals(key) || KEY_HOME_HEADER_TEXT.equals(key)
+                || KEY_HOME_HEADER_CENTER.equals(key) || KEY_HIDDEN_WORDS.equals(key)
+                || KEY_AUTO_REPLY_KEYWORDS.equals(key) || KEY_AUTO_REPLY_TEXT.equals(key)
+                || KEY_AUTO_REPLY_COOLDOWN_SEC.equals(key)
+                || KEY_SHOW_TAB_MENU.equals(key) || KEY_SHOW_TAB_SETTINGS.equals(key)
+                || KEY_SHOW_TAB_INSTANTS.equals(key) || KEY_SHOW_TAB_PEOPLE.equals(key)) {
             return true;
         }
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
@@ -382,6 +502,19 @@ public final class MessengerSettings {
             settings.put(KEY_QUICK_PILL, isQuickPillEnabled());
             settings.put(KEY_NOTE_LIMIT, getNoteCharLimit());
             settings.put(KEY_QUICKSNAP_AUTOSAVE, isQuicksnapAutoSaveEnabled());
+            settings.put(KEY_BUBBLES_MODE, getBubblesMode());
+            settings.put(KEY_REFRESH_RATE_HZ, getRefreshRateHz());
+            settings.put(KEY_STORY_RING_PCT, getStoryRingPct());
+            settings.put(KEY_HOME_HEADER_TEXT, getHomeHeaderText());
+            settings.put(KEY_HOME_HEADER_CENTER, isHomeHeaderCentered());
+            settings.put(KEY_HIDDEN_WORDS, getHiddenWordsCsv());
+            settings.put(KEY_AUTO_REPLY_KEYWORDS, getAutoReplyKeywordsCsv());
+            settings.put(KEY_AUTO_REPLY_TEXT, getAutoReplyText());
+            settings.put(KEY_AUTO_REPLY_COOLDOWN_SEC, getAutoReplyCooldownSec());
+            settings.put(KEY_SHOW_TAB_MENU, isShowTabMenu());
+            settings.put(KEY_SHOW_TAB_SETTINGS, isShowTabSettings());
+            settings.put(KEY_SHOW_TAB_INSTANTS, isShowTabInstants());
+            settings.put(KEY_SHOW_TAB_PEOPLE, isShowTabPeople());
             for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
                 if (f.isToggleable()) {
                     settings.put(f.prefKey, getFeatureEnabled(f));
@@ -421,14 +554,17 @@ public final class MessengerSettings {
                 String k = keys.next();
                 if (!isAllowedBackupKey(k)) continue;
                 Object v = settings.opt(k);
-                if (KEY_LANGUAGE.equals(k)) {
+                if (KEY_LANGUAGE.equals(k) || KEY_BUBBLES_MODE.equals(k)
+                        || KEY_HOME_HEADER_TEXT.equals(k) || KEY_HIDDEN_WORDS.equals(k)
+                        || KEY_AUTO_REPLY_KEYWORDS.equals(k) || KEY_AUTO_REPLY_TEXT.equals(k)) {
                     if (v instanceof String) {
                         staged.put(k, v);
                         applied++;
                     }
-                } else if (KEY_NOTE_LIMIT.equals(k)) {
+                } else if (KEY_NOTE_LIMIT.equals(k) || KEY_REFRESH_RATE_HZ.equals(k)
+                        || KEY_STORY_RING_PCT.equals(k) || KEY_AUTO_REPLY_COOLDOWN_SEC.equals(k)) {
                     if (v instanceof Number) {
-                        staged.put(k, Math.max(60, Math.min(500, ((Number) v).intValue())));
+                        staged.put(k, ((Number) v).intValue());
                         applied++;
                     }
                 } else if (v instanceof Boolean) {
@@ -440,12 +576,28 @@ public final class MessengerSettings {
             for (Map.Entry<String, Object> e : staged.entrySet()) {
                 String k = e.getKey();
                 Object v = e.getValue();
-                if (v instanceof Boolean) {
-                    putBoolean(k, (Boolean) v);
-                } else if (v instanceof Integer) {
-                    putInt(k, (Integer) v);
-                } else if (v instanceof String) {
+                if (KEY_LANGUAGE.equals(k)) {
                     setLanguage((String) v);
+                } else if (KEY_BUBBLES_MODE.equals(k)) {
+                    setBubblesMode((String) v);
+                } else if (KEY_HOME_HEADER_TEXT.equals(k)) {
+                    setHomeHeaderText((String) v);
+                } else if (KEY_HIDDEN_WORDS.equals(k)) {
+                    setHiddenWordsCsv((String) v);
+                } else if (KEY_AUTO_REPLY_KEYWORDS.equals(k)) {
+                    setAutoReplyKeywordsCsv((String) v);
+                } else if (KEY_AUTO_REPLY_TEXT.equals(k)) {
+                    setAutoReplyText((String) v);
+                } else if (KEY_NOTE_LIMIT.equals(k)) {
+                    setNoteCharLimit((Integer) v);
+                } else if (KEY_REFRESH_RATE_HZ.equals(k)) {
+                    setRefreshRateHz((Integer) v);
+                } else if (KEY_STORY_RING_PCT.equals(k)) {
+                    setStoryRingPct((Integer) v);
+                } else if (KEY_AUTO_REPLY_COOLDOWN_SEC.equals(k)) {
+                    setAutoReplyCooldownSec((Integer) v);
+                } else if (v instanceof Boolean) {
+                    putBoolean(k, (Boolean) v);
                 }
             }
             // Enforce mutual exclusion after bulk import

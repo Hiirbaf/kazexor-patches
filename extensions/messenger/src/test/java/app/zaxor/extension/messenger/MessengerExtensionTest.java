@@ -427,4 +427,103 @@ public class MessengerExtensionTest {
         assertTrue(enUnsent.contains("[UNSENT]"));
         assertTrue(MessengerQuicksnapHelpers.localizeSaveError(new java.io.IOException("Empty media payload")).contains("Empty media"));
     }
+
+    @Test
+    public void samsungSefdMp4BoxWalkerNeutralizesSefdInPlace() throws Exception {
+        java.io.File tmp = java.io.File.createTempFile("zaxor_sefd_test_", ".mp4");
+        try {
+            byte[] payload = new byte[]{
+                    // Box 1: ftyp (size=16)
+                    0, 0, 0, 16, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 0, 0,
+                    // Box 2: sefd (size=12)
+                    0, 0, 0, 12, 's', 'e', 'f', 'd', 1, 2, 3, 4
+            };
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tmp)) {
+                fos.write(payload);
+            }
+            assertTrue(MessengerMediaHelpers.hasSamsungSefdBox(tmp));
+            assertTrue(MessengerMediaHelpers.patchSamsungSefdInPlace(tmp));
+            assertFalse(MessengerMediaHelpers.hasSamsungSefdBox(tmp));
+            assertEquals(payload.length, tmp.length());
+            byte[] after = new byte[payload.length];
+            try (java.io.FileInputStream fis = new java.io.FileInputStream(tmp)) {
+                assertEquals(payload.length, fis.read(after));
+            }
+            assertEquals('f', (char) after[20]);
+            assertEquals('r', (char) after[21]);
+            assertEquals('e', (char) after[22]);
+            assertEquals('e', (char) after[23]);
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
+        }
+    }
+
+    @Test
+    public void wave2PrivacyVoiceAppearanceHelpersBehaveCorrectly() {
+        MessengerPrivacySafetyHelpers.clearTestState();
+
+        // Audio format magic-byte sniffer
+        assertEquals("ogg", MessengerVoiceAndStoryHelpers.sniffAudioFormat("OggS00000000".getBytes())[0]);
+        assertEquals("m4a", MessengerVoiceAndStoryHelpers.sniffAudioFormat("\0\0\0\0ftypM4A ".getBytes())[0]);
+        assertEquals("wav", MessengerVoiceAndStoryHelpers.sniffAudioFormat("RIFF0000WAVE".getBytes())[0]);
+        assertEquals("mp3", MessengerVoiceAndStoryHelpers.sniffAudioFormat("ID3\3\0\0\0\0\0\0\0\0".getBytes())[0]);
+
+        // Hidden words diacritic-insensitive masking (VI & EN)
+        MessengerSettings.markApplied(MessengerPatchFeature.HIDE_KEYWORD_MESSAGES.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.HIDE_KEYWORD_MESSAGES, true);
+        MessengerSettings.setHiddenWordsCsv("quang cao, vay von");
+        MessengerSettings.setLanguage("vi");
+        assertEquals("[đã ẩn]", MessengerPrivacySafetyHelpers.maskHiddenWords("Nhận quảng cáo ưu đãi!"));
+        assertEquals("Tin nhắn bình thường", MessengerPrivacySafetyHelpers.maskHiddenWords("Tin nhắn bình thường"));
+        MessengerSettings.setLanguage("en");
+        assertEquals("[hidden]", MessengerPrivacySafetyHelpers.maskHiddenWords("Free vay von now"));
+
+        // Stop nearby scans Wi-Fi SSID/BSSID masking
+        MessengerSettings.markApplied(MessengerPatchFeature.STOP_NEARBY_SCANS.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.STOP_NEARBY_SCANS, true);
+        assertEquals("<unknown ssid>", MessengerPrivacySafetyHelpers.filterWifiSsid("\"HomeWiFi\""));
+        assertEquals("02:00:00:00:00:00", MessengerPrivacySafetyHelpers.filterWifiBssid("aa:bb:cc:dd:ee:ff"));
+
+        // Local read state & badge deduction
+        MessengerSettings.markApplied(MessengerPatchFeature.LOCAL_READ_STATE.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.LOCAL_READ_STATE, true);
+        assertTrue(MessengerPrivacySafetyHelpers.interceptMarkThreads("ONE_TO_ONE:42", 1_700_000_000_000L, true));
+        assertEquals(2, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(3));
+        MessengerPrivacySafetyHelpers.clearThreadLocallyRead("ONE_TO_ONE:42");
+        assertEquals(3, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(3));
+
+        // Unicode Bold & Italic conversion + Emoji Like fallback + Emoji Search mode
+        String bold = MessengerAppearanceNavHelpers.toUnicodeStyled("Hi 9!", true);
+        assertFalse("Hi 9!".equals(bold));
+        assertTrue(bold.endsWith("!"));
+        MessengerSettings.markApplied(MessengerPatchFeature.USE_SYSTEM_EMOJI.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.USE_SYSTEM_EMOJI, true);
+        assertEquals("\uD83D\uDC4D", MessengerAppearanceNavHelpers.filterEmojiSnippet("\uDB80\uDC00").toString());
+
+        MessengerSettings.markApplied(MessengerPatchFeature.RESTORE_OLD_EMOJI_DRAWER.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.RESTORE_OLD_EMOJI_DRAWER, true);
+        assertEquals("expression", MessengerAppearanceNavHelpers.filterEmojiSearchMode("expression_search"));
+
+        // Typed settings JSON backup/restore round-trip
+        MessengerSettings.setBubblesMode("bubbles");
+        MessengerSettings.setRefreshRateHz(120);
+        MessengerSettings.setStoryRingPct(40);
+        MessengerSettings.setHomeHeaderText("X0R");
+        MessengerSettings.setHomeHeaderCentered(true);
+        MessengerSettings.setAutoReplyKeywordsCsv("alo");
+        MessengerSettings.setAutoReplyText("Busy");
+        MessengerSettings.setAutoReplyCooldownSec(60);
+        String exported = MessengerSettings.exportJson();
+        MessengerSettings.resetAllToDefaults();
+        assertTrue(MessengerSettings.importJson(exported) >= 85);
+        assertEquals("bubbles", MessengerSettings.getBubblesMode());
+        assertEquals(120, MessengerSettings.getRefreshRateHz());
+        assertEquals(40, MessengerSettings.getStoryRingPct());
+        assertEquals("X0R", MessengerSettings.getHomeHeaderText());
+        assertTrue(MessengerSettings.isHomeHeaderCentered());
+        assertEquals("alo", MessengerSettings.getAutoReplyKeywordsCsv());
+        assertEquals("Busy", MessengerSettings.getAutoReplyText());
+        assertEquals(60, MessengerSettings.getAutoReplyCooldownSec());
+    }
 }

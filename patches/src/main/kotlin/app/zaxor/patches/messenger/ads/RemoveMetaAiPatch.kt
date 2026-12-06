@@ -7,6 +7,8 @@ package app.zaxor.patches.messenger.ads
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.OpcodesFilter
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -17,12 +19,17 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.CATEGORY_ADS_AI
 import app.zaxor.patches.messenger.shared.MessengerConstants.COMPATIBILITY_MESSENGER
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_FILE
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_PREFIX
+import app.zaxor.patches.messenger.shared.MessengerConstants.FB_USER_SESSION
+import app.zaxor.patches.messenger.shared.MessengerConstants.PRIVACY_SAFETY_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.RUNTIME_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.THREAD_KEY_TYPE
 import app.zaxor.patches.messenger.shared.MessengerFeatureId
 import app.zaxor.patches.messenger.shared.ensureMessengerLifecycleHooked
+import app.zaxor.patches.messenger.shared.ensureTabConfigHooked
 import app.zaxor.patches.messenger.shared.hookId
 import app.zaxor.patches.messenger.shared.hookPluginGates
 import app.zaxor.patches.messenger.shared.injectRuntimeGuard
+import app.zaxor.patches.messenger.shared.injectStaticGuard
 import app.zaxor.patches.messenger.shared.localRegisterCount
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 import app.zaxor.patches.messenger.shared.parameterRegister
@@ -30,10 +37,13 @@ import app.zaxor.patches.messenger.shared.stringConstants
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val MOBILE_CONFIG_UNSAFE_CONTEXT = "Lcom/facebook/mobileconfig/factory/MobileConfigUnsafeContext;"
 private const val META_AI_KS_SUFFIX = "SearchAiagentImplementationsKillSwitch"
@@ -227,8 +237,156 @@ val removeMetaAiPatch = bytecodePatch(
             }
         }
 
-        // 4) AI toolbar button & AI/MUSE bottom tab plugin composite gates
+        // 4) AI toolbar button & AI/MUSE bottom tab plugin composite gates + tab list filter
         hooked += hookPluginGates(MessengerFeatureId.REMOVE_META_AI, META_AI_PLUGIN_GATES, required = false)
+        if (ensureTabConfigHooked()) hooked++
+
+        // 5) Plain Search Hint ("Ask Meta AI or search" -> "Search" in inbox bar & search screen)
+        var hintCheckRef: String? = null
+        var plainId = 0
+        var aiId = 0
+        val hintTargets = LinkedHashSet<Pair<String, String>>()
+        classDefForEach { cls ->
+            if (hintCheckRef != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                val code = m.implementation?.instructions?.toList() ?: continue
+                if ("search_bar" !in m.stringConstants()) continue
+                for (i in 0 until (code.size - 6).coerceAtLeast(0)) {
+                    val call = code[i]
+                    val ref = (call as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                    if (ref.returnType != "Z" || ref.parameterTypes.map { it.toString() } != listOf(FB_USER_SESSION)) continue
+                    val mv = code[i + 1]
+                    if (mv.opcode != Opcode.MOVE_RESULT) continue
+                    val hReg = (mv as OneRegisterInstruction).registerA
+                    val window = code.subList(i + 2, minOf(code.size, i + 12))
+                    val hasGetStr = window.any { w ->
+                        ((w as? ReferenceInstruction)?.reference as? MethodReference)?.let {
+                            it.definingClass == "Landroid/content/res/Resources;" && it.name == "getString"
+                        } == true
+                    }
+                    val consts = window.filter { it.opcode == Opcode.CONST }.map { (it as NarrowLiteralInstruction).narrowLiteral }
+                    val hasBranch = window.any { (it.opcode == Opcode.IF_EQZ || it.opcode == Opcode.IF_NEZ) && (it as OneRegisterInstruction).registerA == hReg }
+                    if (hasGetStr && hasBranch && consts.size >= 2) {
+                        hintCheckRef = "${ref.definingClass}->${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}"
+                        plainId = consts[0]
+                        aiId = consts[1]
+                        hintTargets.add(cls.type to m.hookId())
+                        break
+                    }
+                }
+            }
+        }
+        val checkRefStr = hintCheckRef
+        if (checkRefStr != null) {
+            classDefForEach { cls ->
+                if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+                for (m in cls.methods) {
+                    val code = m.implementation?.instructions?.toList() ?: continue
+                    val callsCheck = code.any { ins ->
+                        val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: return@any false
+                        "${ref.definingClass}->${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}" == checkRefStr
+                    }
+                    if (!callsCheck) continue
+                    val consts = code.filter { it.opcode == Opcode.CONST }.map { (it as NarrowLiteralInstruction).narrowLiteral }.toSet()
+                    if (plainId in consts && aiId in consts) {
+                        hintTargets.add(cls.type to m.hookId())
+                    }
+                }
+            }
+            for ((clsType, methodId) in hintTargets) {
+                val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+                val code = m.implementation!!.instructions.toList()
+                val sites = code.indices.filter { idx ->
+                    val ref = (code[idx] as? ReferenceInstruction)?.reference as? MethodReference ?: return@filter false
+                    "${ref.definingClass}->${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}" == checkRefStr &&
+                        code.getOrNull(idx + 1)?.opcode == Opcode.MOVE_RESULT
+                }
+                for (idx in sites.sortedDescending()) {
+                    val reg = (code[idx + 1] as OneRegisterInstruction).registerA
+                    if (reg < 16) {
+                        m.addInstructions(
+                            idx + 2,
+                            """
+                                invoke-static {v$reg}, $PRIVACY_SAFETY_CLASS->filterAiSearchHint(Z)Z
+                                move-result v$reg
+                            """.trimIndent(),
+                        )
+                        hooked++
+                    }
+                }
+            }
+        }
+
+        // 6) Hide @ Mention AI plugins (supports both const-string and const-string/jumbo) & / AI commands
+        val aiMentionTargets = setOf(
+            "messaging.aibot.core.mentionai.MentionAiRowSupplier",
+            "messaging.aibot.core.imagine.ImagineRowSupplier",
+            "messaging.communitymessaging.ai.mentionrowsupplier.CommunityAiRowSupplier",
+        )
+        val mentionMethods = mutableListOf<Pair<String, String>>()
+        val commandMethods = mutableListOf<Pair<String, String>>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                val code = m.implementation?.instructions?.toList() ?: continue
+                val strs = m.stringConstants()
+                if (m.returnType == "V" && "messaging.mentions.composer.MentionRowSupplierSpec" in strs &&
+                    strs.any { it in aiMentionTargets }
+                ) {
+                    mentionMethods.add(cls.type to m.hookId())
+                }
+                if (AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.returnType == "Ljava/util/List;" &&
+                    m.parameterTypes.size == 2 &&
+                    m.parameterTypes[1].toString() == THREAD_KEY_TYPE &&
+                    code.any { ins ->
+                        ins.opcode == Opcode.CHECK_CAST &&
+                            ((ins as ReferenceInstruction).reference as? TypeReference)?.type ==
+                            "Lcom/facebook/messaging/aibot/page/customcommand/AiPageCustomCommand;"
+                    }
+                ) {
+                    commandMethods.add(cls.type to m.hookId())
+                }
+            }
+        }
+        for ((clsType, methodId) in mentionMethods) {
+            val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+            val code = m.implementation!!.instructions.toList()
+            val eqIndices = code.indices.filter { idx ->
+                code[idx].opcode == Opcode.IF_EQ &&
+                    (idx + 1 until minOf(code.size, idx + 8)).any { j ->
+                        ((code[j] as? ReferenceInstruction)?.reference as? MethodReference)?.let {
+                            it.definingClass == "Ljava/util/concurrent/atomic/AtomicInteger;" && it.name == "getAndIncrement"
+                        } == true
+                    }
+            }
+            for (idx in eqIndices.sortedDescending()) {
+                val eq = code[idx] as TwoRegisterInstruction
+                val stateReg = eq.registerA
+                val sentinelReg = eq.registerB
+                if (stateReg < 16 && sentinelReg < 16 && m.localRegisterCount() >= 1) {
+                    val afterIf = m.getInstruction(idx)
+                    m.addInstructionsWithLabels(
+                        idx,
+                        """
+                            invoke-static {}, $PRIVACY_SAFETY_CLASS->shouldHideAiMentionsOrCommands()Z
+                            move-result v0
+                            if-eqz v0, :stock_ai_mention_$idx
+                            move-object v$stateReg, v$sentinelReg
+                        """.trimIndent(),
+                        app.morphe.patcher.util.smali.ExternalLabel("stock_ai_mention_$idx", afterIf),
+                    )
+                    hooked++
+                }
+            }
+        }
+        for ((clsType, methodId) in commandMethods) {
+            val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+            if (m.localRegisterCount() >= 1) {
+                m.injectStaticGuard(PRIVACY_SAFETY_CLASS, "shouldHideAiMentionsOrCommands", "const/4 v0, 0x0\nreturn-object v0")
+                hooked++
+            }
+        }
 
         if (hooked == 0) {
             throw PatchException("Messenger removeMetaAi: Could not match any Meta AI surface")

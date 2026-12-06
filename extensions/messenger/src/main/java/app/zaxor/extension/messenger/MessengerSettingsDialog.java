@@ -306,6 +306,162 @@ public final class MessengerSettingsDialog {
                         MessengerSettings.isQuicksnapAutoSaveEnabled(),
                         checked -> MessengerSettings.setQuicksnapAutoSaveEnabled(checked));
             }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.ENABLE_CHAT_HEADS_SPLIT)) {
+                addDivider(ctx, topCard);
+                TextView bubHdr = makeDesc(ctx, MessengerI18n.t(
+                        "Chế độ Bong bóng nổi:", "Floating chat mode:"));
+                topCard.addView(bubHdr);
+                HorizontalScrollView hsvBub = new HorizontalScrollView(ctx);
+                LinearLayout bubRow = new LinearLayout(ctx);
+                bubRow.setOrientation(LinearLayout.HORIZONTAL);
+                String curMode = MessengerSettings.getBubblesMode();
+                String[][] modes = {
+                        {"chat_heads", MessengerI18n.t("Bong bóng Chat Heads", "Chat Heads")},
+                        {"bubbles", MessengerI18n.t("Bong bóng Android", "Android Bubbles")},
+                        {"stock", MessengerI18n.t("Mặc định gốc", "Stock")}
+                };
+                for (final String[] m : modes) {
+                    Button chip = makeChipButton(ctx, m[1]);
+                    if (m[0].equals(curMode)) {
+                        chip.setBackground(roundedRect(ACCENT_BLUE, dp(ctx, 8)));
+                    }
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.rightMargin = dp(ctx, 8);
+                    lp.topMargin = dp(ctx, 6);
+                    chip.setLayoutParams(lp);
+                    chip.setOnClickListener(v -> {
+                        MessengerSettings.setBubblesMode(m[0]);
+                        onReload.run();
+                    });
+                    bubRow.addView(chip);
+                }
+                hsvBub.addView(bubRow);
+                topCard.addView(hsvBub);
+            }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.SCREEN_REFRESH_RATE)) {
+                addDivider(ctx, topCard);
+                TextView hzHdr = makeDesc(ctx, MessengerI18n.t(
+                        "Tần số quét màn hình:", "Display refresh rate:"));
+                topCard.addView(hzHdr);
+                HorizontalScrollView hsvHz = new HorizontalScrollView(ctx);
+                LinearLayout hzRow = new LinearLayout(ctx);
+                hzRow.setOrientation(LinearLayout.HORIZONTAL);
+                int curHz = MessengerSettings.getRefreshRateHz();
+                int[] hzOpts = {-1, 120, 90, 60, 0};
+                for (final int hz : hzOpts) {
+                    String lbl = hz < 0 ? MessengerI18n.t("Tối đa", "Max")
+                            : hz == 0 ? MessengerI18n.t("Mặc định", "System")
+                            : hz + "Hz";
+                    Button chip = makeChipButton(ctx, lbl);
+                    if (hz == curHz) {
+                        chip.setBackground(roundedRect(ACCENT_BLUE, dp(ctx, 8)));
+                    }
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.rightMargin = dp(ctx, 8);
+                    lp.topMargin = dp(ctx, 6);
+                    chip.setLayoutParams(lp);
+                    chip.setOnClickListener(v -> {
+                        MessengerSettings.setRefreshRateHz(hz);
+                        onReload.run();
+                    });
+                    hzRow.addView(chip);
+                }
+                hsvHz.addView(hzRow);
+                topCard.addView(hsvHz);
+            }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.THIN_STORY_RINGS)) {
+                addDivider(ctx, topCard);
+                TextView ringHdr = makeDesc(ctx, MessengerI18n.t(
+                        "Độ mảnh vòng viền Story:", "Story ring thickness:"));
+                topCard.addView(ringHdr);
+                HorizontalScrollView hsvRing = new HorizontalScrollView(ctx);
+                LinearLayout ringRow = new LinearLayout(ctx);
+                ringRow.setOrientation(LinearLayout.HORIZONTAL);
+                int curPct = MessengerSettings.getStoryRingPct();
+                for (final int pct : new int[]{40, 55, 75}) {
+                    Button chip = makeChipButton(ctx, pct + "%");
+                    if (pct == curPct) {
+                        chip.setBackground(roundedRect(ACCENT_BLUE, dp(ctx, 8)));
+                    }
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.rightMargin = dp(ctx, 8);
+                    lp.topMargin = dp(ctx, 6);
+                    chip.setLayoutParams(lp);
+                    chip.setOnClickListener(v -> {
+                        MessengerSettings.setStoryRingPct(pct);
+                        onReload.run();
+                    });
+                    ringRow.addView(chip);
+                }
+                hsvRing.addView(ringRow);
+                topCard.addView(hsvRing);
+            }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.SHOW_HIDDEN_TABS)) {
+                addDivider(ctx, topCard);
+                TextView tabHdr = makeDesc(ctx, MessengerI18n.t(
+                        "Chọn tab cần khôi phục (khi bật Khôi phục tab ẩn):",
+                        "Tabs to restore (when Show hidden tabs is ON):"));
+                topCard.addView(tabHdr);
+                HorizontalScrollView hsvTab = new HorizontalScrollView(ctx);
+                LinearLayout tabRow = new LinearLayout(ctx);
+                tabRow.setOrientation(LinearLayout.HORIZONTAL);
+                addToggleChip(ctx, tabRow, MessengerI18n.t("Menu", "Menu"),
+                        MessengerSettings.isShowTabMenu(), () -> {
+                            MessengerSettings.setShowTabMenu(!MessengerSettings.isShowTabMenu());
+                            onReload.run();
+                        });
+                addToggleChip(ctx, tabRow, MessengerI18n.t("Cài đặt", "Settings"),
+                        MessengerSettings.isShowTabSettings(), () -> {
+                            MessengerSettings.setShowTabSettings(!MessengerSettings.isShowTabSettings());
+                            onReload.run();
+                        });
+                addToggleChip(ctx, tabRow, "Instants",
+                        MessengerSettings.isShowTabInstants(), () -> {
+                            MessengerSettings.setShowTabInstants(!MessengerSettings.isShowTabInstants());
+                            onReload.run();
+                        });
+                addToggleChip(ctx, tabRow, MessengerI18n.t("Danh bạ", "People"),
+                        MessengerSettings.isShowTabPeople(), () -> {
+                            MessengerSettings.setShowTabPeople(!MessengerSettings.isShowTabPeople());
+                            onReload.run();
+                        });
+                hsvTab.addView(tabRow);
+                topCard.addView(hsvTab);
+            }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.HIDE_KEYWORD_MESSAGES)) {
+                addDivider(ctx, topCard);
+                Button kwBtn = makeAccentButton(ctx,
+                        MessengerI18n.t("🔇 Cài đặt từ khóa ẩn tin nhắn", "🔇 Configure Hidden Words"),
+                        BG_CHIP);
+                kwBtn.setOnClickListener(v -> showHiddenWordsDialog(activity));
+                topCard.addView(kwBtn);
+            }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.AUTO_REPLY)) {
+                addDivider(ctx, topCard);
+                Button arBtn = makeAccentButton(ctx,
+                        MessengerI18n.t("💬 Cài đặt Tự động trả lời", "💬 Configure Auto Reply"),
+                        BG_CHIP);
+                arBtn.setOnClickListener(v -> showAutoReplyDialog(activity));
+                topCard.addView(arBtn);
+            }
+
+            if (MessengerSettings.isApplied(MessengerPatchFeature.CUSTOM_HOME_HEADER)) {
+                addDivider(ctx, topCard);
+                Button hdrBtn = makeAccentButton(ctx,
+                        MessengerI18n.t("✏ Tùy chỉnh chữ Tiêu đề Trang chủ", "✏ Configure Custom Home Header"),
+                        BG_CHIP);
+                hdrBtn.setOnClickListener(v -> showHomeHeaderDialog(activity));
+                topCard.addView(hdrBtn);
+            }
             container.addView(topCard);
         }
 
@@ -584,6 +740,165 @@ public final class MessengerSettingsDialog {
                     Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký chẩn đoán!", "Diagnostic logs cleared!"), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
+                .create());
+    }
+
+    private static void addToggleChip(
+            Context ctx,
+            LinearLayout parent,
+            String label,
+            boolean active,
+            final Runnable onClick
+    ) {
+        Button chip = makeChipButton(ctx, (active ? "✓ " : "") + label);
+        if (active) {
+            chip.setBackground(roundedRect(ACCENT_BLUE, dp(ctx, 8)));
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.rightMargin = dp(ctx, 8);
+        lp.topMargin = dp(ctx, 6);
+        chip.setLayoutParams(lp);
+        chip.setOnClickListener(v -> onClick.run());
+        parent.addView(chip);
+    }
+
+    private static void showHiddenWordsDialog(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        LinearLayout wrap = new LinearLayout(activity);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setBackgroundColor(BG_DARK);
+        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
+
+        TextView hint = makeDesc(activity, MessengerI18n.t(
+                "Nhập các từ khóa cách nhau bằng dấu phẩy (ví dụ: quảng cáo, vay vốn). Tin nhắn chứa từ khóa này sẽ bị che thành [đã ẩn] và tắt thông báo.",
+                "Enter comma-separated keywords. Matching messages are masked as [hidden] locally and their notifications are muted."));
+        wrap.addView(hint);
+
+        final EditText input = new EditText(activity);
+        input.setText(MessengerSettings.getHiddenWordsCsv());
+        input.setHint(MessengerI18n.t("từ khóa 1, từ khóa 2...", "word1, word2..."));
+        input.setTextColor(TEXT_PRIMARY);
+        input.setHintTextColor(TEXT_SECONDARY);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        input.setMinLines(2);
+        input.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
+        input.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(activity, 8);
+        input.setLayoutParams(lp);
+        wrap.addView(input);
+
+        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+                .setTitle(MessengerI18n.t("Từ khóa ẩn tin nhắn", "Hidden Message Keywords"))
+                .setView(wrap)
+                .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
+                    MessengerSettings.setHiddenWordsCsv(input.getText().toString());
+                    Toast.makeText(activity, MessengerI18n.t("Đã lưu danh sách từ khóa ẩn!", "Saved hidden keywords!"), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
+                .create());
+    }
+
+    private static void showAutoReplyDialog(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        LinearLayout wrap = new LinearLayout(activity);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setBackgroundColor(BG_DARK);
+        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
+
+        wrap.addView(makeDesc(activity, MessengerI18n.t(
+                "Từ khóa kích hoạt (để trống = trả lời mọi tin nhắn):",
+                "Trigger keywords (leave blank to match all messages):")));
+        final EditText kwInput = new EditText(activity);
+        kwInput.setText(MessengerSettings.getAutoReplyKeywordsCsv());
+        kwInput.setHint(MessengerI18n.t("đang đâu, ngủ chưa, alo...", "busy, hello, urgent..."));
+        kwInput.setTextColor(TEXT_PRIMARY);
+        kwInput.setHintTextColor(TEXT_SECONDARY);
+        kwInput.setSingleLine(true);
+        kwInput.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
+        kwInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
+        wrap.addView(kwInput);
+
+        TextView replyLbl = makeDesc(activity, MessengerI18n.t(
+                "Nội dung tự động trả lời:", "Auto-reply message text:"));
+        replyLbl.setPadding(0, dp(activity, 10), 0, 0);
+        wrap.addView(replyLbl);
+        final EditText msgInput = new EditText(activity);
+        msgInput.setText(MessengerSettings.getAutoReplyText());
+        msgInput.setHint(MessengerI18n.t("Mình đang bận chút, lát nhắn lại nhé!", "Busy right now, will reply soon!"));
+        msgInput.setTextColor(TEXT_PRIMARY);
+        msgInput.setHintTextColor(TEXT_SECONDARY);
+        msgInput.setMinLines(2);
+        msgInput.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
+        msgInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
+        wrap.addView(msgInput);
+
+        TextView cdLbl = makeDesc(activity, MessengerI18n.t(
+                "Thời gian giãn cách mỗi đoạn chat (giây, mặc định 300):",
+                "Per-chat cooldown (seconds, default 300):"));
+        cdLbl.setPadding(0, dp(activity, 10), 0, 0);
+        wrap.addView(cdLbl);
+        final EditText cdInput = new EditText(activity);
+        cdInput.setText(String.valueOf(MessengerSettings.getAutoReplyCooldownSec()));
+        cdInput.setTextColor(TEXT_PRIMARY);
+        cdInput.setSingleLine(true);
+        cdInput.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
+        cdInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
+        wrap.addView(cdInput);
+
+        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+                .setTitle(MessengerI18n.t("Cài đặt Tự động trả lời", "Auto Reply Rules"))
+                .setView(wrap)
+                .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
+                    MessengerSettings.setAutoReplyKeywordsCsv(kwInput.getText().toString());
+                    MessengerSettings.setAutoReplyText(msgInput.getText().toString());
+                    try {
+                        MessengerSettings.setAutoReplyCooldownSec(Integer.parseInt(cdInput.getText().toString().trim()));
+                    } catch (Throwable ignored) {}
+                    Toast.makeText(activity, MessengerI18n.t("Đã lưu quy tắc Tự động trả lời!", "Saved Auto Reply rules!"), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
+                .create());
+    }
+
+    private static void showHomeHeaderDialog(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        LinearLayout wrap = new LinearLayout(activity);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setBackgroundColor(BG_DARK);
+        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
+
+        wrap.addView(makeDesc(activity, MessengerI18n.t(
+                "Nhập chữ hiển thị thay cho biểu trưng Messenger (để trống = giữ nguyên gốc):",
+                "Enter custom header text replacing the Messenger wordmark (blank = keep stock):")));
+        final EditText txtInput = new EditText(activity);
+        txtInput.setText(MessengerSettings.getHomeHeaderText());
+        txtInput.setHint(MessengerI18n.t("Ví dụ: Messenger X0R", "e.g., Messenger X0R"));
+        txtInput.setTextColor(TEXT_PRIMARY);
+        txtInput.setHintTextColor(TEXT_SECONDARY);
+        txtInput.setSingleLine(true);
+        txtInput.setBackground(roundedRect(BG_CARD, dp(activity, 8)));
+        txtInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
+        wrap.addView(txtInput);
+
+        final boolean[] centered = new boolean[]{MessengerSettings.isHomeHeaderCentered()};
+        addSwitchRow(activity, wrap,
+                MessengerI18n.t("Căn giữa tiêu đề", "Center header text"),
+                MessengerI18n.t("Đưa dòng tiêu đề ra chính giữa thanh trên cùng.", "Centers the title horizontally."),
+                centered[0],
+                v -> centered[0] = v);
+
+        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
+                .setTitle(MessengerI18n.t("Tiêu đề Trang chủ tùy chỉnh", "Custom Home Header"))
+                .setView(wrap)
+                .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
+                    MessengerSettings.setHomeHeaderText(txtInput.getText().toString());
+                    MessengerSettings.setHomeHeaderCentered(centered[0]);
+                    Toast.makeText(activity, MessengerI18n.t("Đã lưu tiêu đề Trang chủ!", "Saved custom home header!"), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
                 .create());
     }
 

@@ -19,11 +19,16 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.messenger.shared.MessengerConstants.APP_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.APPEARANCE_NAV_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.COMPONENT_FACTORY_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_PREFIX
+import app.zaxor.patches.messenger.shared.MessengerConstants.FB_USER_SESSION
+import app.zaxor.patches.messenger.shared.MessengerConstants.IMMUTABLE_LIST
 import app.zaxor.patches.messenger.shared.MessengerConstants.MEDIA_VIEW_FRAGMENT_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.PRIVACY_SAFETY_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.QUICKSNAP_CLASS
 import app.zaxor.patches.messenger.shared.MessengerConstants.RUNTIME_CLASS
+import app.zaxor.patches.messenger.shared.MessengerConstants.THREAD_KEY_TYPE
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
@@ -40,6 +45,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import java.util.WeakHashMap
@@ -49,6 +55,10 @@ internal class MessengerRunState {
     var factoryHooked = false
     var mediaViewFragmentHooked = false
     var ephemeralMediaActionHooked = false
+    var tabConfigHooked = false
+    var callButtonsHooked = false
+    var storyRingHooked = false
+    var searchSectionsHooked = false
     val markedFeatures = LinkedHashSet<String>()
     val appliedDefaults = LinkedHashSet<String>()
     var appOnCreateMethod: MutableMethod? = null
@@ -615,6 +625,310 @@ internal fun ensureEphemeralMediaActionHooked(): Boolean {
     }
     if (hooked > 0) {
         state.ephemeralMediaActionHooked = true
+        return true
+    }
+    return false
+}
+
+/**
+ * Hooks MessengerTabConfigurationCreator.createTabConfiguration once per run so HideStoriesTab,
+ * ShowHiddenTabs, HidePeopleTab, HideNotificationsTab, and RemoveMetaAi all filter/inject tabs cleanly.
+ */
+internal fun ensureTabConfigHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.tabConfigHooked) return true
+    var target: Pair<String, String>? = null
+    classDefForEach { cls ->
+        if (target != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (AccessFlags.STATIC.isSet(m.accessFlags) || m.implementation == null) continue
+            if (m.parameterTypes.map { it.toString() } != listOf("Landroid/content/Context;", FB_USER_SESSION)) continue
+            if ("MessengerTabConfigurationCreator.createTabConfiguration" in m.stringConstants()) {
+                target = cls.type to m.hookId()
+                break
+            }
+        }
+    }
+    val (clsType, methodId) = target ?: return false
+    val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+    val code = m.implementation!!.instructions.toList()
+    // Find trailing invoke-direct <Config>-><init>(Ljava/util/List;Ljava/util/List;)V
+    val ctorIdx = code.indexOfLast { ins ->
+        ins.opcode == Opcode.INVOKE_DIRECT &&
+            ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                ref.name == "<init>" && ref.parameterTypes.map { it.toString() } ==
+                    listOf("Ljava/util/List;", "Ljava/util/List;")
+            } == true
+    }
+    if (ctorIdx < 0) return false
+    val regs = code[ctorIdx].invokeRegisters()
+    if (regs.size < 3) return false
+    val listReg = regs[1]
+    // Find new-instance right before or preceding ctorIdx so we insert safely before it
+    var insertAt = ctorIdx
+    for (i in (ctorIdx - 1) downTo 0) {
+        if (code[i].opcode == Opcode.NEW_INSTANCE &&
+            (code[i] as OneRegisterInstruction).registerA == regs[0]
+        ) {
+            insertAt = i
+            break
+        }
+    }
+    m.addInstruction(
+        insertAt,
+        "invoke-static/range {v$listReg .. v$listReg}, $APPEARANCE_NAV_CLASS->filterAndInjectTabs(Ljava/util/List;)V",
+    )
+    state.tabConfigHooked = true
+    return true
+}
+
+/**
+ * Hooks the 2 call-button builders ("audio_call_button", "video_call_button") and all their list callers
+ * once per run so HideCallButtonsPatch and ConfirmBeforeCallPatch coexist with zero duplicate hooks.
+ */
+internal fun ensureCallButtonsHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.callButtonsHooked) return true
+    var audioBuilder: Pair<String, String>? = null
+    var videoBuilder: Pair<String, String>? = null
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (m.implementation == null || m.returnType == "V" || m.returnType.length <= 1) continue
+            val params = m.parameterTypes.map { it.toString() }
+            if (THREAD_KEY_TYPE !in params) continue
+            val strs = m.stringConstants()
+            if (audioBuilder == null && "audio_call_button" in strs && "video_call_button" !in strs) {
+                audioBuilder = cls.type to m.hookId()
+            } else if (videoBuilder == null && "video_call_button" in strs && "audio_call_button" !in strs) {
+                videoBuilder = cls.type to m.hookId()
+            }
+        }
+    }
+    val audio = audioBuilder ?: return false
+    val video = videoBuilder ?: return false
+    val audioMethodId = audio.second
+    val videoMethodId = video.second
+
+    // 1) Hook both builders at return-object to wrap click listeners for ConfirmBeforeCall
+    var hooked = 0
+    for ((pair, isVideo) in listOf(audio to false, video to true)) {
+        val m = mutableClassDefBy(pair.first).methods.first { it.hookId() == pair.second }
+        if (m.localRegisterCount() < 1) continue
+        val code = m.implementation!!.instructions.toList()
+        val rets = code.indices.filter { code[it].opcode == Opcode.RETURN_OBJECT }
+        val vidFlag = if (isVideo) "0x1" else "0x0"
+        val retType = m.returnType
+        for (retIdx in rets.sortedDescending()) {
+            val retReg = (code[retIdx] as OneRegisterInstruction).registerA
+            // Use free v0 only if retReg != 0, else choose safe register if localRegisterCount >= 2
+            val scratch = if (retReg != 0) 0 else if (m.localRegisterCount() >= 2) 1 else continue
+            m.replaceInstruction(retIdx, "const/4 v$scratch, $vidFlag")
+            m.addInstructions(
+                retIdx + 1,
+                """
+                    invoke-static {v$retReg, v$scratch}, $PRIVACY_SAFETY_CLASS->wrapCallButtonConfirm(Ljava/lang/Object;Z)Ljava/lang/Object;
+                    move-result-object v$retReg
+                    check-cast v$retReg, $retType
+                    return-object v$retReg
+                """.trimIndent(),
+            )
+            hooked++
+        }
+    }
+
+    // 2) Hook every caller of BOTH builders that returns a List / ImmutableList to filter call buttons
+    val listCallers = LinkedHashSet<Pair<String, String>>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (m.implementation == null) continue
+            if (m.returnType != IMMUTABLE_LIST && m.returnType != "Ljava/util/List;") continue
+            val called = m.implementation!!.instructions.mapNotNull { ins ->
+                val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: return@mapNotNull null
+                "${ref.definingClass}->${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}"
+            }.toSet()
+            if (audioMethodId in called && videoMethodId in called) {
+                listCallers.add(cls.type to m.hookId())
+            }
+        }
+    }
+    for ((clsType, methodId) in listCallers) {
+        val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+        val retType = m.returnType
+        val code = m.implementation!!.instructions.toList()
+        val rets = code.indices.filter { code[it].opcode == Opcode.RETURN_OBJECT }
+        for (retIdx in rets.sortedDescending()) {
+            val retReg = (code[retIdx] as OneRegisterInstruction).registerA
+            m.replaceInstruction(
+                retIdx,
+                "invoke-static/range {v$retReg .. v$retReg}, $PRIVACY_SAFETY_CLASS->filterCallButtonsFromList(Ljava/lang/Object;)Ljava/lang/Object;",
+            )
+            m.addInstructions(
+                retIdx + 1,
+                """
+                    move-result-object v$retReg
+                    check-cast v$retReg, $retType
+                    return-object v$retReg
+                """.trimIndent(),
+            )
+            hooked++
+        }
+    }
+    if (hooked > 0) {
+        state.callButtonsHooked = true
+        return true
+    }
+    return false
+}
+
+/**
+ * Hooks the 4-color story ring mount spec and its Drawable.draw(Canvas) drawArc call once per run.
+ */
+internal fun ensureStoryRingHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.storyRingHooked) return true
+    val ringColors = setOf("#0099FF", "#A033FF", "#FF5280", "#FF7061")
+    var mountSpec: Pair<String, String>? = null
+    var drawableType: String? = null
+    classDefForEach { cls ->
+        if (mountSpec != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        val allStrs = cls.methods.flatMap { it.stringConstants() }.toSet()
+        if (!ringColors.all { it in allStrs }) return@classDefForEach
+        val create = cls.methods.firstOrNull {
+            it.name == "onCreateMountContent" &&
+                it.parameterTypes.map { p -> p.toString() } == listOf("Landroid/content/Context;") &&
+                it.implementation != null
+        } ?: return@classDefForEach
+        val newIns = create.implementation!!.instructions.firstOrNull { it.opcode == Opcode.NEW_INSTANCE }
+            ?: return@classDefForEach
+        val dType = ((newIns as ReferenceInstruction).reference as? TypeReference)?.type ?: return@classDefForEach
+        mountSpec = cls.type to create.hookId()
+        drawableType = dType
+    }
+    val (specCls, specMethodId) = mountSpec ?: return false
+    val dType = drawableType ?: return false
+    val drawableCls = mutableClassDefByOrNull(dType) ?: return false
+    val drawMethod = drawableCls.methods.firstOrNull {
+        it.name == "draw" && it.parameterTypes.map { p -> p.toString() } == listOf("Landroid/graphics/Canvas;") &&
+            it.implementation != null
+    } ?: return false
+
+    // Hook mount spec return-object to register created drawable
+    val createM = mutableClassDefBy(specCls).methods.first { it.hookId() == specMethodId }
+    val createCode = createM.implementation!!.instructions.toList()
+    val retIdx = createCode.indexOfLast { it.opcode == Opcode.RETURN_OBJECT }
+    if (retIdx < 0) return false
+    val retReg = (createCode[retIdx] as OneRegisterInstruction).registerA
+    createM.replaceInstruction(
+        retIdx,
+        "invoke-static/range {v$retReg .. v$retReg}, $APPEARANCE_NAV_CLASS->registerStoryRingDrawable(Ljava/lang/Object;)V",
+    )
+    createM.addInstruction(retIdx + 1, "return-object v$retReg")
+
+    // Replace Canvas.drawArc range call inside Drawable.draw(Canvas) with 7-arg static wrapper
+    val drawCode = drawMethod.implementation!!.instructions.toList()
+    val arcIdx = drawCode.indexOfFirst { ins ->
+        ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE &&
+            ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.toString() ==
+            "Landroid/graphics/Canvas;->drawArc(Landroid/graphics/RectF;FFZLandroid/graphics/Paint;)V"
+    }
+    if (arcIdx < 0) return false
+    val range = drawCode[arcIdx] as RegisterRangeInstruction
+    val selfReg = drawMethod.parameterRegister(0)
+    if (range.startRegister + range.registerCount != selfReg) return false
+    drawMethod.replaceInstruction(
+        arcIdx,
+        "invoke-static/range {v${range.startRegister} .. v$selfReg}, $APPEARANCE_NAV_CLASS->drawStoryRingArc(Landroid/graphics/Canvas;Landroid/graphics/RectF;FFZLandroid/graphics/Paint;Ljava/lang/Object;)V",
+    )
+    state.storyRingHooked = true
+    return true
+}
+
+/**
+ * Hooks Messenger's Search Section constructor (flexible 7/8-param for 588/589+) and PYMK result constructor once per run.
+ */
+internal fun ensureSearchSectionsHooked(): Boolean {
+    val state = messengerRunState()
+    if (state.searchSectionsHooked) return true
+    var sectionEnumType: String? = null
+    var pymkResultType: String? = null
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        if (sectionEnumType == null && cls.superclass == "Ljava/lang/Enum;") {
+            val clinit = cls.methods.firstOrNull { it.name == "<clinit>" }
+            val strs = clinit?.stringConstants().orEmpty()
+            if ("NULL_STATE_AI_BOTS" in strs && "NULL_STATE_SUGGESTIONS" in strs) {
+                sectionEnumType = cls.type
+            }
+        }
+        if (pymkResultType == null) {
+            for (m in cls.methods) {
+                val strs = m.stringConstants()
+                if ("PeopleYouMayKnowSectionDataSource" in strs && "Failed to load people you may know" in strs) {
+                    val ret = m.returnType
+                    if (ret.startsWith("L") && ret != "Ljava/lang/Object;") {
+                        pymkResultType = ret
+                    }
+                }
+            }
+        }
+    }
+    var hooked = 0
+    val enumType = sectionEnumType
+    if (enumType != null) {
+        val ctors = mutableListOf<Pair<String, String>>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (m.name != "<init>" || m.implementation == null) continue
+                val pts = m.parameterTypes.map { it.toString() }
+                if (pts.size >= 6 && pts[0] == enumType && pts[1] == IMMUTABLE_LIST) {
+                    ctors.add(cls.type to m.hookId())
+                }
+            }
+        }
+        for ((clsType, methodId) in ctors) {
+            val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
+            val enumReg = m.parameterRegister(1)
+            val listReg = m.parameterRegister(2)
+            val afterSuper = m.indexAfterSuperCall("<init>")
+            if (enumReg < 16 && listReg < 16) {
+                m.addInstructions(
+                    afterSuper,
+                    """
+                        invoke-static {v$enumReg, v$listReg}, $APPEARANCE_NAV_CLASS->filterSearchSectionItems(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                        move-result-object v$listReg
+                        check-cast v$listReg, $IMMUTABLE_LIST
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+        }
+    }
+    val pymkType = pymkResultType
+    if (pymkType != null) {
+        val pymkCls = mutableClassDefByOrNull(pymkType)
+        val ctor = pymkCls?.methods?.firstOrNull {
+            it.name == "<init>" && it.implementation != null &&
+                it.parameterTypes.firstOrNull()?.toString() == IMMUTABLE_LIST
+        }
+        if (ctor != null) {
+            val listReg = ctor.parameterRegister(1)
+            val afterSuper = ctor.indexAfterSuperCall("<init>")
+            ctor.addInstructions(
+                afterSuper,
+                """
+                    invoke-static/range {v$listReg .. v$listReg}, $APPEARANCE_NAV_CLASS->filterPymkSearchList(Ljava/lang/Object;)Ljava/lang/Object;
+                    move-result-object v$listReg
+                    check-cast v$listReg, $IMMUTABLE_LIST
+                """.trimIndent(),
+            )
+            hooked++
+        }
+    }
+    if (hooked > 0) {
+        state.searchSectionsHooked = true
         return true
     }
     return false

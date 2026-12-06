@@ -258,6 +258,9 @@ public final class MessengerRuntime {
                     }
                 }
             }
+
+            // Screen refresh rate preference (0 DEX hooks, live restore when OFF)
+            MessengerAppearanceNavHelpers.applyRefreshRate(activity);
         } catch (Throwable t) {
             MessengerLogger.w("applyActivityPolicies error: " + t.getMessage());
         }

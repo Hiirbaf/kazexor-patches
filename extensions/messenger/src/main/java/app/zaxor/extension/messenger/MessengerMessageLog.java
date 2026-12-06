@@ -94,12 +94,13 @@ public final class MessengerMessageLog {
         String msgId = PENDING_MESSAGE_ID.get();
         PENDING_MESSAGE_ID.remove();
         try {
+            String threadKey = threadKeyObj != null ? String.valueOf(threadKeyObj) : THREAD_UNKNOWN;
+            MessengerPrivacySafetyHelpers.onIncomingNotificationMessage(threadKey, msgId, bodyText);
             if (!MessengerSettings.isActive(MessengerPatchFeature.MESSAGE_LOG)) return;
             ensureLoaded();
             if (msgId == null || msgId.isEmpty()) {
                 msgId = "auto_" + System.currentTimeMillis() + "_" + System.nanoTime();
             }
-            String threadKey = threadKeyObj != null ? String.valueOf(threadKeyObj) : THREAD_UNKNOWN;
             String cleanText = (bodyText == null || bodyText.isEmpty()) ? MARKER_MEDIA : bodyText;
             recordDirect(msgId, threadKey, cleanText, System.currentTimeMillis());
         } catch (Throwable t) {
