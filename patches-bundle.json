@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T03:37:41",
-  "description": "## [1.5.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.0...v1.5.1) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* **netflix:** preserve original networkSecurityConfig CAs in BypassSslPinningPatch ([da12e85](https://github.com/k4z3x0r/kazexor-patches/commit/da12e85b86cf056a01d99ffcf4e1174ecd4aa37a))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.5.1/patches-1.5.1.mpp",
+  "created_at": "2026-12-06T03:53:20",
+  "description": "## [1.5.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.1...v1.5.2) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* **locket:** silence FirebaseContextProvider App Check spam and guard isolated-process storage ([968e049](https://github.com/k4z3x0r/kazexor-patches/commit/968e0496cc1fbaad53251831208aab13e58d843b))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.5.2/patches-1.5.2.mpp",
   "signature_download_url": "",
-  "version": "1.5.1"
+  "version": "1.5.2"
 }
