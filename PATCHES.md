@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.36.0** (`main`) · **677 patches** across **7 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.36.0** (`main`) · **735 patches** across **8 apps** · back to [README](README.md)
 
 ---
 
@@ -617,6 +617,75 @@
 | **Synced Lyrics (LRCLIB) &amp; real track metadata** | Adds a 1-tap Lyrics button directly on the full-screen player, fetches synced LRC and plain lyrics from open LRCLIB with live line highlight &amp; tap-to-seek, and feeds real track titles into Listening Stats. |
 | **Vietnamese language &amp; UI labels** | Adds full Vietnamese UI resources (strings, plurals, arrays, locale config) and live translation for server-driven Home/Search section headers and system playlists while preserving track and artist titles. |
 | **Whole square cover in player** | Displays the complete rounded-square album cover centered on a soft blurred backdrop instead of a zoomed, side-cropped strip. |
+
+---
+
+## Threads (com.instagram.barcelona)
+
+<img src="https://publicmetadata.co.uk/com.instagram.barcelona" width="48" height="48" alt="">
+
+**Supported versions:** `457.0.0.57.74`
+
+| Patch | Details |
+|---|---|
+| **Allow landscape &amp; split-screen** | Enables split-screen resizing in the manifest and unlocks full landscape rotation at runtime. Starts off in Threads X0R settings &gt; Display. |
+| **Allow screenshots everywhere** | Intercepts Window.setFlags/addFlags to allow screenshots on protected Threads screens. Automatically yields when App lock or Recents privacy shield is enabled. Starts off in Threads X0R settings &gt; Security. |
+| **App lock (Biometric &amp; PIN)** | Protects Threads with Android BiometricPrompt and a local salted SHA-256 PIN (4-8 digits) with configurable background lock timeout. 100% non-root. Starts off in Threads X0R settings &gt; Security. |
+| **Auto-reveal spoiler text** | Automatically reveals hidden spoiler text in posts and replies without requiring a tap. Starts off. Turn it on in Threads X0R settings &gt; Posts. |
+| **Block background-return feed refresh** | Keeps your place in your feed when you leave Threads and come back within ten minutes. Pulling down to refresh still loads new posts. Good if you hate losing the post you were reading. Starts off. Turn it on in HushThreads settings &gt; Feed. |
+| **Change app name** | Changes the name under the app's icon, so a copy you install beside Threads with Change package name is easy to tell apart. It isn't selected by default. Works as soon as you patch it in, with no switch.<br><sub>Options: App name</sub> |
+| **Change package name** | Gives the patched Threads its own package name, so it installs beside the Threads you already have instead of over it. It's a separate app with its own sign-in. It isn't selected by default. Works as soon as you patch it in, with no switch.<br><sub>Options: Package name</sub> |
+| **Change version code** | Raises the version number as high as Android allows, so Google Play won't offer Meta's updates over it. Going back to stock Threads means uninstalling, which deletes its data. It isn't selected by default. Works as soon as you patch it in, with no switch. |
+| **Custom UI font scale** | Applies an independent UI font scale (80% to 135%) inside Threads without altering Android system font size. Starts off in Threads X0R settings &gt; Appearance. |
+| **Custom accent color** | Lets you choose from 8 curated accent colors or Android 12+ Material You dynamic color for the Floating tab bar active highlight and Threads X0R accents. Starts off in Threads X0R settings &gt; Appearance. |
+| **Custom font** | Shows Threads' text in a font file you pick, a .ttf or .otf. Icons keep their own font. Starts off. Turn it on and pick the file in HushThreads settings &gt; Appearance, then restart Threads. |
+| **Custom launcher icon** | Swaps the Threads icon on your home screen for the HushThreads logo, with a one-color version for themed icons, so a patched copy is easy to spot. It isn't selected by default. Works as soon as you patch it in, with no switch. |
+| **Custom share domain** | Rewrites shared Threads post domains to embed-friendly or custom hosts (vxthreads.net, fixthreads.net, threads.net, or your own host) after stripping tracking parameters. Starts off in Threads X0R settings &gt; Privacy. |
+| **DM ghost mode — Hide read receipts** | Suppresses Slide DM read receipts, active-in-thread presence beacons, and Direct mark-thread-seen requests so messages remain unread to senders. Starts off. Turn it on in Threads X0R settings &gt; Privacy. |
+| **DM ghost mode — Hide typing indicator** | Suppresses outgoing DM typing indicator mutations so contacts never see when you are typing. Starts off. Turn it on in Threads X0R settings &gt; Privacy. |
+| **Dark theme palettes** | Extends Pure black dark mode with 6 curated dark surface palettes: AMOLED Pure Black, Catppuccin Mocha, Nord Polar Night, Tokyo Night, Midnight Ocean, and Dracula. Choose your palette in Threads X0R settings &gt; Appearance. |
+| **Disable HDR brightness boost** | Forces Threads windows to SDR color mode and clamps Android 14+ HDR headroom to 1.0x so bright HDR photos and videos stop blinding your eyes. Starts off in Threads X0R settings &gt; Display. |
+| **Disable analytics** | Stops Threads from sending most of its usage reports to Meta. A few may still get through. Good if you'd rather share less about how you use the app. On by default. Turn it off in HushThreads settings &gt; Privacy. |
+| **Disable haptic feedback** | Silences haptic vibration feedback across Compose, Views, and long-press actions in Threads. Starts off in Threads X0R settings &gt; Appearance. |
+| **Disable screenshot detection** | Threads isn't told when you take a screenshot. It stops watching your photos for new screenshots. Good if you want to screenshot without Threads noticing. Starts off. Turn it on in HushThreads settings &gt; Privacy. |
+| **Disable swipe to Search** | Stops a sideways swipe on your feed from sliding into Search. The Search button still opens Search. Threads only has the swipe on some accounts. Good if you keep landing in Search while you scroll. Starts off. Turn it on in HushThreads settings &gt; Feed. |
+| **Disable video autoplay** | Videos in your feed wait for a tap instead of playing as you scroll. Good for a calmer feed and less data use. Starts off. Turn it on in HushThreads settings &gt; Feed. |
+| **Disable video looping** | Prevents videos in Threads from looping endlessly after playback finishes. Starts off. Turn it on in Threads X0R settings &gt; Feed. |
+| **Double-back to exit** | Requires pressing Back twice within two seconds on the main screen to avoid accidentally exiting Threads. Starts off in Threads X0R settings &gt; Appearance. |
+| **Filter comments** | Leaves out the replies to a post that match words or domains you list, such as the shop link a spam reply ends with, before Threads shows them. A second switch under it also hides any reply with a web link. The replies that stay keep their order. Starts off. Turn it on and add your list in HushThreads settings &gt; Comments. |
+| **Filter feed posts** | Filters feed posts locally by custom keywords, #hashtags, @usernames, /regex/, reposts, quote posts, external links, AI-labeled content, ghost posts, or verified accounts. All switches start off in Threads X0R settings &gt; Feed. |
+| **Floating tab bar** | Turns the tab bar at the bottom into a rounded, see-through bar that floats over your feed, with the tab you're on highlighted. It slides away as you scroll down and comes back when you scroll up. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
+| **Full size profile pictures** | Opens a profile picture full size when you tap it on a profile, so you can zoom in and save it, instead of Threads' small circle. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
+| **Hide Meta AI prompts** | Suppresses Ask Meta AI post upsells and Meta AI feed units. Starts off. Turn it on in Threads X0R settings &gt; Feed. |
+| **Hide ads** | Removes sponsored posts from your feed and from under the posts you open before Threads shows them, so they leave no gap. On by default. Turn it off in HushThreads settings &gt; Feed. |
+| **Hide feed trends &amp; promo cards** | Adds 4 independent Feed switches to hide trending topic cards &amp; ticker, communities/channels promos, surveys/upsells/welcome cards, and cross-app Reels &amp; shopping units. All start off in Threads X0R settings &gt; Feed. |
+| **Hide ghost post bubbles** | Takes the ghost post bubbles off profile pictures, on profiles and in the row at the top of your feed. The pictures and the ghost posts themselves stay. Good for a calmer look. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
+| **Hide interest prompts** | Takes away the "Interested in this post?" card under posts, and "Is this relevant to your search?" in search. Nothing is answered for you. On by default. Turn it off in HushThreads settings &gt; Feed. |
+| **Hide post buttons** | Takes the like, reply, repost, share and save buttons off posts and replies, each on its own switch. A hidden button's count goes with it. Good if you keep tapping one by mistake. Every button starts out showing. Pick the ones to hide in HushThreads settings &gt; Posts. |
+| **Hide suggested users** | Removes the cards that suggest accounts to follow, in your feed and on profiles, the Follow suggestions row in Search and the suggested threads under a post you open. Normal posts and reposts stay, and so do a post's replies and the rest of a profile or Search. Good if you only want posts in your feed. On by default. Its three switches are in HushThreads settings &gt; Feed. |
+| **Hide the Activity badge** | Takes the red dot or number off the Activity (heart) tab, so new replies and likes don't show a badge every time you open Threads. Messages keep theirs. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
+| **Hide the Create group button** | Takes the Create group button off the share sheet, so picking two people or more only offers Send separately. You can still start a group from your messages. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
+| **Hide the Instagram button** | Takes the Instagram button off the top of profiles, yours and other people's. The other buttons stay. Good for a tidier profile. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
+| **Hide verified badges** | Hides verified checkmark badges next to usernames in feeds and posts (UI-only, leaves feed filters intact). Starts off. Turn it on in Threads X0R settings &gt; Appearance. |
+| **High refresh rate (120Hz / 90Hz)** | Locks Threads windows to your chosen display refresh rate (Max / 120Hz / 90Hz / 60Hz) for buttery scrolling. Starts off in Threads X0R settings &gt; Display. |
+| **Keep screen awake** | Keeps the display awake while Threads is in the foreground. Starts off in Threads X0R settings &gt; Display. |
+| **Max image quality** | Loads photos at the largest size Threads has, instead of one picked for your screen. Photos look sharper but use more data. Starts off. Turn it on in HushThreads settings &gt; Feed. |
+| **OLED night dimmer &amp; warm filter** | Adds a touch-transparent dimming (0-75%) and warm amber filter (0-65%) overlay across Threads for comfortable late-night OLED reading. Starts off in Threads X0R settings &gt; Display. |
+| **Open links in browser** | Opens links you tap in your regular browser instead of inside Threads, and skips Threads' link tracking. Threads, Instagram and other Meta pages still open in Threads. On by default. Turn it off in HushThreads settings &gt; Privacy. |
+| **Per-app HTTP proxy** | Configures an app-scoped HTTP/HTTPS proxy (host, port, optional auth) strictly for Threads. Credentials are never exported or logged. Starts off in Threads X0R settings &gt; Security. |
+| **Pure black dark mode** | Makes Threads' dark mode truly black instead of dark gray behind your feed and posts. It looks deeper and can save battery on OLED screens. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
+| **Recents &amp; screenshot privacy shield** | Applies FLAG_SECURE and Android 13+ setRecentsScreenshotEnabled(false) across Threads windows so app switcher previews and screen captures stay blank. Starts off in Threads X0R settings &gt; Security. |
+| **Remove invasive permissions** | Strips contacts, phone state, call phone, fine/coarse/media location, and Android 14+ OS screenshot/screen-recording detection permissions from the manifest at patch time. Opt-in (off by default). |
+| **Remove share targets** | Takes Threads out of the share menu in other apps, so it isn't offered when you share a link, photo or video. Sharing from Threads still works. It isn't selected by default. Works as soon as you patch it in, with no switch. |
+| **Remove the advertising ID** | Stops Threads from reading your phone's advertising ID. It gets a string of zeros instead. Good for making your phone harder to track across apps. Works as soon as you patch it in, with no switch. |
+| **Restore screens on re-signed builds** | Fixes Threads screens that fail on a patched app because they check who signed it. Also lets Threads share sign-in with an Instagram signed with this build's key, and makes the share sheet's tiles open patched Meta apps. Works as soon as you patch it in, with no switch. |
+| **Sanitize sharing links** | Removes tracking tags from links you copy or share from Threads, and turns short share links into the post's own link. The link still opens the same post. On by default. Turn it off in HushThreads settings &gt; Privacy. |
+| **Save photos and videos** | Adds Save to a post's menu, below Copy link. It saves the photo or video to your gallery, every page of a carousel too, and on a text post it saves the video that post links or quotes. Good for keeping posts you like. On by default. Turn it off in HushThreads settings &gt; Downloads. |
+| **Settings menu** | Adds a HushThreads page to Threads where you turn features on or off, pause HushThreads, back up your settings and read the licenses. Open it from Threads' own settings, or long-press the Threads logo at the top of your feed. Works as soon as you patch it in. Each way in has its own switch under Pause, backup and diagnostics, and the last one that's on stays on. |
+| **Show exact post times** | Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format. Good if you want to know exactly when something was posted. Starts off. Turn it on in HushThreads settings &gt; Posts. |
+| **Spoof SIM region** | Threads sees a SIM and network from a country you pick, with one of that country's real carriers, instead of your own. Meta can still go by your connection and your account. Starts off. Turn it on in HushThreads settings &gt; Privacy. |
+| **Threads X0R header logo** | Shows the HushThreads logo at the top of your feed instead of the Threads logo. It stays still while the feed refreshes, where Threads' logo spins. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
+| **Trust user-added certificates** | Lets Threads accept security certificates you installed yourself, such as for a work network or a debugging proxy. Meta's own checks stay, so a proxy can't read most traffic. It isn't selected by default. Works as soon as you patch it in, with no switch. |
 
 ---
 

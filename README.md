@@ -2,14 +2,14 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **7 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger** và **Chess.com**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **8 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, **Chess.com** và **Threads**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.36.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.36.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**677 patches** across **7 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.36.0](https://github.com/K4Z3X0R/kazexor-patches/releases/tag/v1.36.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**735 patches** across **8 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -19,7 +19,8 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | 4 | <img src="https://publicmetadata.co.uk/com.facebook.orca" width="24" height="24" align="absmiddle" alt=""> [**Messenger**](PATCHES.md#messenger-comfacebookorca) | 161 | `589.0.0.118.98`, `588.1.0.66.98` | [`com.facebook.orca`](https://play.google.com/store/apps/details?id=com.facebook.orca) |
 | 5 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 60 | `experimental 9.96.0 build 10 74962`, `experimental 9.96.0 build 7 74946`, `9.95.0 build 3 74918`, `9.95.0 build 3 74917`, `9.95.0 build 3 74836`, `9.94.0 build 2 74898`, `9.94.0 build 2 74816`, `9.93.0 build 8 74889`, `9.93.0 build 8 74808`, `experimental 9.93.0 build 7 74878`, `9.92.0 build 9 74772`, `9.91.0 build 10 74833`, `9.91.0 build 10 74752`, `9.90.1 build 12 74736`, `9.90.0 build 10 74793`, `9.90.0 build 10 74712`, `9.89.0 build 14 74684`, `9.88.0 build 7 74729` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
 | 6 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 57 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, `2026.10.28-release`, `2026.09.09-release`, `2026.08.26-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
-| 7 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 127 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 7 | <img src="https://publicmetadata.co.uk/com.instagram.barcelona" width="24" height="24" align="absmiddle" alt=""> [**Threads**](PATCHES.md#threads-cominstagrambarcelona) | 58 | `457.0.0.57.74` | [`com.instagram.barcelona`](https://play.google.com/store/apps/details?id=com.instagram.barcelona) |
+| 8 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 127 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ---
@@ -28,7 +29,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 7 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
+**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 8 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
 
 ### Cài đặt qua Morphe Manager
 
@@ -47,6 +48,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.88.0–9.96.0` | Universal `.apkm` |
 | **Messenger** | `Messenger X0R` | `com.facebook.orca` | `589.0.0.118.98` (`347826165`), `588.1.0.66.98` | `arm64-v8a` `.apk` (`nodpi`) |
 | **Chess.com** | `Chess X0R` | `com.chess` | `4.10.33-googleplay` (`280151`) | `arm64-v8a` split `.xapk` |
+| **Threads** | `Threads X0R` | `com.instagram.barcelona` | `457.0.0.57.74` (`512708498` / `512708510`) | `arm64-v8a` / `x86_64` split `.xapk` |
 
 ### Locket Widget (113 bản vá)
 
@@ -101,10 +103,18 @@ Xem tài liệu kỹ thuật đầy đủ tại [`docs/chess/PATCH_CATALOG.md`](
 - **Bàn cờ, Tiện nghi & Tập trung:** **Vẽ mũi tên tính nước thủ công trong ván & Game Review**, **tọa độ mọi ô bàn cờ (`a1–h8`) tương phản cao**, **chế độ cờ mù (`Blindfold`)**, **đọc nước đi & tọa độ song ngữ VI/EN (TTS)**, **hiệu ứng Arcade**, **thể thức siêu chớp 15s/30s**, **Chế độ Thiền (`Zen Mode`: ẩn Elo đối thủ, giải đấu & chat)**, **chỉnh âm lượng tiếng cờ độc lập `0%–100%` (Chế độ học yên tĩnh)**, **tắt riêng rung khi đi quân**, **nhấn Back 2 lần để thoát**, **giữ màn hình sáng** và **thống kê phiên chơi ngoại tuyến + nhắc nghỉ chống cay cú (`Tilt Guard`)**.
 - **Giao diện 120Hz, Chủ đề & Quyền riêng tư:** **AMOLED đen tuyền + 6 bảng màu tối tuyển chọn** (Catppuccin Mocha / Nord / Dracula / Tokyo Night / Slate Tournament), **mở khóa 120Hz**, **lọc ánh sáng xanh & giảm sáng sâu ban đêm có hẹn giờ**, **tùy chỉnh màu nhấn, màu bàn cờ (hoặc giữ chủ đề gốc), Trang chủ, thanh điều hướng dưới, khóa xoay/Immersive, cỡ chữ UI & danh hiệu cục bộ**, chặn quảng cáo / hộp thoại đánh giá / banner nâng cấp Diamond, **gỡ 4 quyền `AD_ID`/`DETECT_SCREEN_CAPTURE` & chặn telemetry/AppsFlyer**, **làm sạch link chia sẻ**, **khóa ứng dụng Vân tay/PIN (PBKDF2 100.000 vòng) + khiên Đa nhiệm `FLAG_SECURE`**, cùng tùy chọn **Discord Rich Presence (OAuth2 PKCE, tắt mặc định)**.
 
+### Threads (58 bản vá — 100% Non-Root & 100% Tiếng Việt)
+
+Xem hướng dẫn 100% Tiếng Việt tại [`docs/threads/HUONG_DAN_VI.md`](docs/threads/HUONG_DAN_VI.md), danh mục 58 bản vá tại [`docs/threads/PATCH_CATALOG.md`](docs/threads/PATCH_CATALOG.md) và kết quả kiểm thử máy thật (Android 12 Non-Root & Android 15 ARM64) tại [`docs/threads/TEST_RESULTS.md`](docs/threads/TEST_RESULTS.md):
+- **Trung tâm điều khiển `Threads X0R` 100% Tiếng Việt (`539` chuỗi) & Tương thích bản ký lại:** Tích hợp trong Cài đặt Threads, nhấn giữ logo đầu bảng tin, lối tắt biểu tượng ứng dụng và deep link `zaxor-threads://settings`; hỗ trợ **chuyển đổi 12 ngôn ngữ trực tiếp** (Tiếng Việt / English / ...), tìm kiếm trực tiếp, **Tạm dừng toàn bộ (Master Pause)**, **CrashGuard Safe Mode**, sao lưu/khôi phục JSON tự ẩn bí mật, **Thống kê chặn & riêng tư phiên cục bộ**, **Dọn bộ nhớ đệm đa phương tiện an toàn** (không mất đăng nhập), sửa màn hình bản ký lại và tùy chọn **Đổi tên gói cài song song (`com.instagram.barcelona.zaxor`) / Đổi tên ứng dụng / Biểu tượng tùy chỉnh / Nâng `versionCode` chống Play Store ghi đè**.
+- **Quyền riêng tư, DM Ghost Mode & Bảo mật:** **DM Ghost Mode 3 lớp ẩn Đã xem & trực tuyến trong DM** (`BcnMarkThreadReadMutationProcessor` + `BcnMarkUserActiveInThreadProcessor` + `mark_thread_seen-`), **DM Ghost Mode ẩn Đang gõ**, **Khóa ứng dụng Sinh trắc học & mã PIN băm muối SHA-256**, **Lá chắn riêng tư Đa nhiệm `FLAG_SECURE`**, **Cho phép chụp màn hình mọi nơi** (tự nhường quyền chống xung đột), **Proxy HTTP riêng cho ứng dụng** (ẩn xác thực khỏi bản sao lưu/log), chặn phân tích (`PIGEON`, `DEFAULT`, `MQTT`), tắt phát hiện chụp màn hình, làm sạch mã theo dõi liên kết, giả lập vùng SIM, gỡ quyền `AD_ID`, tin cậy chứng chỉ người dùng và tùy chọn **Gỡ 8 quyền xâm phạm quyền riêng tư**.
+- **Bảng tin sạch, Lọc bài viết, Bình luận & Đa phương tiện:** Ẩn quảng cáo, ẩn gợi ý người dùng, **ẩn thẻ xu hướng & quảng bá**, **ẩn lời nhắc Meta AI**, ẩn gợi ý sở thích, ẩn bong bóng bài viết ẩn danh, **Bộ lọc bài viết cục bộ** (từ khóa, `#hashtag`, `@username`, `/regex/`, ẩn đăng lại, ẩn trích dẫn, ẩn liên kết ngoài, ẩn bài gắn nhãn AI, ẩn bài tự hủy, ẩn tích xanh), lọc bình luận rác, **tự động mở văn bản spoiler**, chặn tự làm mới bảng tin khi quay lại, tắt tự động phát video, **tắt lặp lại video**, ẩn từng nút tương tác (Thích/Trả lời/Đăng lại/Chia sẻ/Lưu), hiện giờ đăng chính xác, giữ sao chép văn bản, mở liên kết ngoài trình duyệt, **đổi tên miền chia sẻ** (`vxthreads.net` / `fixthreads.net`), **lưu ảnh, video & bộ ảnh carousel**, xem ảnh đại diện gốc và ép chất lượng ảnh tối đa.
+- **Màn hình 120Hz & Giao diện OLED Cao Cấp:** **Khóa tần số quét 120Hz/90Hz**, **tắt chói tăng sáng HDR**, **Bộ lọc tối dịu mắt OLED & ánh sáng ấm ban đêm**, giữ màn hình luôn sáng, **xoay ngang & chia đôi màn hình**, tắt rung, AMOLED đen tuyền + **6 bảng màu tối tuyển chọn** (AMOLED / Catppuccin Mocha / Nord / Tokyo Night / Midnight Ocean / Dracula), **9 màu nhấn tùy chỉnh + Material You (Android 12+)**, **tỷ lệ cỡ chữ giao diện độc lập (`80%–135%`)**, phông chữ tùy chỉnh (`.ttf`/`.otf`), thanh tab nổi đổi màu nhấn, **ẩn tích xanh (chỉ giao diện UI)**, ẩn chấm Hoạt động / nút Instagram / nút Tạo nhóm, tắt vuốt sang Tìm kiếm, **bấm Back 2 lần để thoát** và logo tiêu đề `Threads X0R`.
+
 ### Tự biên dịch từ mã nguồn
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test :extensions:threads:test
 ```
 
 Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
@@ -119,7 +129,7 @@ Dự án được phát hành theo giấy phép [GNU General Public License v3.0
 
 ## English
 
-**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **7 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, and **Chess.com**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
+**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **8 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, **Chess.com**, and **Threads**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
 
 ### Installation (Morphe Manager)
 
@@ -138,6 +148,7 @@ https://github.com/K4Z3X0R/kazexor-patches
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.88.0–9.96.0` | Universal `.apkm` |
 | **Messenger** | `Messenger X0R` | `com.facebook.orca` | `589.0.0.118.98` (`347826165`), `588.1.0.66.98` | `arm64-v8a` `.apk` (`nodpi`) |
 | **Chess.com** | `Chess X0R` | `com.chess` | `4.10.33-googleplay` (`280151`) | `arm64-v8a` split `.xapk` |
+| **Threads** | `Threads X0R` | `com.instagram.barcelona` | `457.0.0.57.74` (`512708498` / `512708510`) | `arm64-v8a` / `x86_64` split `.xapk` |
 
 ### Locket Widget (113 Patches)
 
@@ -192,10 +203,18 @@ See [`docs/chess/PATCH_CATALOG.md`](docs/chess/PATCH_CATALOG.md), [`docs/chess/R
 - **Board, Focus & Comfort:** **Manual planning Arrows in games & Game Review**, **All-square coordinates with high-contrast toggle**, **Blindfold training mode**, **bilingual VI/EN spoken coordinates & moves (TTS)**, **Arcade animations**, **15s/30s Hyperbullet time controls**, **Zen / Focus Mode** (hides opponent Elo, leagues & chat bubbles), **independent `0%–100%` chess SoundPool volume & Quiet Study Mode**, **independent move haptic disable**, **Double-back exit guard**, **Keep screen on**, and **100% offline Session Stats & Tilt Guard**.
 - **120Hz Interface, Themes & Privacy:** **AMOLED black + 6 curated dark palettes** (Catppuccin Mocha / Nord / Dracula / Tokyo Night / Slate Tournament), **120Hz high refresh rate**, **scheduled Night Dimmer & blue-light filter**, **Accent & Board color studios (including stock theme option), customizable Home & Bottom bar, Orientation lock & Immersive fullscreen, UI font scaling & local cosmetic title flair**, ad/rating-prompt/upsell declutter, **manifest `AD_ID`/`DETECT_SCREEN_CAPTURE` removal + Analytics/AppsFlyer blocking**, **shared link tracking sanitizer**, **PBKDF2 Biometric/PIN App Lock + `FLAG_SECURE` Recents shield**, and opt-in **Discord Rich Presence (OAuth2 PKCE, off by default)**.
 
+### Threads (58 Patches — 100% Non-Root & 100% Vietnamese)
+
+See [`docs/threads/PATCH_CATALOG.md`](docs/threads/PATCH_CATALOG.md), [`docs/threads/HUONG_DAN_VI.md`](docs/threads/HUONG_DAN_VI.md) (100% Vietnamese guide), and [`docs/threads/TEST_RESULTS.md`](docs/threads/TEST_RESULTS.md) for verified Android 12 non-root & Android 15 ARM64 test evidence:
+- **`Threads X0R` Control Hub (12 Languages incl. 100% Vietnamese) & Coexistence:** Accessible from Threads Settings, long-pressing the feed header logo, dynamic launcher shortcut, and `zaxor-threads://settings` deep link; features live search, **Master Pause**, **CrashGuard Safe Mode**, credential-redacted JSON settings backup/restore, **Local Session Filter & Privacy Stats**, **Safe Media Cache Cleaner**, re-signed screen restoration, and opt-in **Change package name (`com.instagram.barcelona.zaxor`) / Change app name / Custom launcher icon / Change version code / Remove share targets**.
+- **Privacy, DM Ghost Mode & Security:** **3-layer DM Ghost Mode Hide Read Receipts** (`BcnMarkThreadReadMutationProcessor` + `BcnMarkUserActiveInThreadProcessor` + `mark_thread_seen-`), **DM Ghost Mode Hide Typing Indicator**, **Biometric & salted SHA-256 PIN App Lock**, **Recents & Screenshot Privacy Shield (`FLAG_SECURE`)**, **Allow Screenshots Everywhere** (conflict-safe mutual exclusion), **Per-App HTTP Proxy** (redacted auth), `PIGEON`/`DEFAULT`/`MQTT` analytics blocking, screenshot detection blocking, sharing link sanitizer, SIM region spoof, `AD_ID` removal, user CA trust, and opt-in **Remove 8 invasive manifest permissions**.
+- **Clean Feed, Post/Comment Filters & Media Downloads:** Hide ads, hide suggested users, **hide feed trends & promo cards**, **hide Meta AI prompts**, hide interest prompts, hide ghost post bubbles, **multi-rule Feed Post Filter** (keywords, `#hashtags`, `@usernames`, `/regex/`, reposts, quote posts, external links, AI-labeled posts, ghost posts, verified accounts), spam comment filter, **auto-reveal spoiler text**, block background-return refresh, disable video autoplay, **disable video looping**, granular post button hiding, exact post timestamps, hold-to-copy text, external browser link opening, **custom share domain** (`vxthreads.net` / `fixthreads.net`), **save photos, videos & carousels**, full-size profile pictures, and max image quality.
+- **120Hz Display & OLED Theme Studio:** **High refresh rate lock (120Hz/90Hz/60Hz)**, **disable HDR brightness boost (SDR + Android 14+ headroom clamp)**, **touch-transparent OLED night dimmer & warm amber filter**, keep screen awake, **allow landscape & split-screen**, disable haptic feedback, Pure Black AMOLED + **6 curated dark palettes** (AMOLED / Catppuccin Mocha / Nord / Tokyo Night / Midnight Ocean / Dracula), **9 custom accents + Android 12+ Material You**, **independent UI font scale (`80%–135%`)**, custom `.ttf`/`.otf` fonts, accent-tinted floating tab bar, **UI-only hide verified badges**, hide Activity badge / Instagram button / Create group button, disable swipe to Search, **double-back to exit**, and `Threads X0R` header logo.
+
 ### Building Locally
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test :extensions:threads:test
 ```
 
 The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.
