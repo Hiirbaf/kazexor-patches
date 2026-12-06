@@ -2,14 +2,14 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **6 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix** và **Messenger**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **7 ứng dụng** gồm **Spotify**, **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix** và **Messenger**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng. Xem bảng tổng hợp toàn bộ 7 ứng dụng tại [`docs/APP_REGISTRY.md`](docs/APP_REGISTRY.md).
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.28.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.28.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**595 patches** across **6 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.28.0](https://github.com/K4Z3X0R/kazexor-patches/releases/tag/v1.28.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**636 patches** across **7 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -18,7 +18,8 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | 3 | <img src="https://publicmetadata.co.uk/com.facebook.orca" width="24" height="24" align="absmiddle" alt=""> [**Messenger**](PATCHES.md#messenger-comfacebookorca) | 161 | `589.0.0.118.98`, `588.1.0.66.98` | [`com.facebook.orca`](https://play.google.com/store/apps/details?id=com.facebook.orca) |
 | 4 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 56 | `experimental 9.96.0 build 10 74962`, `experimental 9.96.0 build 7 74946`, `9.95.0 build 3 74918`, `9.95.0 build 3 74917`, `9.95.0 build 3 74836`, `9.94.0 build 2 74898`, `9.94.0 build 2 74816`, `9.93.0 build 8 74889`, `9.93.0 build 8 74808`, `experimental 9.93.0 build 7 74878`, `9.92.0 build 9 74772`, `9.91.0 build 10 74833`, `9.91.0 build 10 74752`, `9.90.1 build 12 74736`, `9.90.0 build 10 74793`, `9.90.0 build 10 74712`, `9.89.0 build 14 74684`, `9.88.0 build 7 74729` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
 | 5 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 57 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, `2026.10.28-release`, `2026.09.09-release`, `2026.08.26-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
-| 6 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 116 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 6 | <img src="https://publicmetadata.co.uk/com.spotify.music" width="24" height="24" align="absmiddle" alt=""> [**Spotify**](PATCHES.md#spotify-comspotifymusic) | 41 | `9.2.6.2785`, `9.2.4.2659`, `9.2.4.2644` | [`com.spotify.music`](https://play.google.com/store/apps/details?id=com.spotify.music) |
+| 7 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 116 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ---
@@ -27,7 +28,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 6 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
+**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 7 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
 
 ### Cài đặt qua Morphe Manager
 
@@ -39,12 +40,20 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 
 | Ứng dụng | Thương hiệu cài đặt | Package | Phiên bản khuyến nghị | Định dạng gói |
 | :--- | :--- | :--- | :--- | :--- |
+| **Spotify** | `Spotify X0R` | `com.spotify.music` | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | Universal `.apk` / `.xapk` |
 | **Locket Widget** | `Locket X0R` | `com.locket.Locket` | `1.247.3` (`636`), `1.247.1` | Universal `.apkm` |
 | **Zalo** | `Zalo X0R` | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Google Maps** | `Zaxor Maps` | `com.google.android.apps.maps` | `26.47.00.1022347503` (`1068892333`), `26.44.06.1006895251` (`1068856906`) | `arm64-v8a` split `.xapk` / `.apkm` / `.apk` |
 | **SoundCloud** | `SoundCloud X0R` | `com.soundcloud.android` | `2026.12.03-release`, `2026.11.20`, `2026.11.02` | Universal `.apkm` |
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.88.0–9.96.0` | Universal `.apkm` |
 | **Messenger** | `Messenger X0R` | `com.facebook.orca` | `589.0.0.118.98` (`347826165`), `588.1.0.66.98` | `arm64-v8a` `.apk` (`nodpi`) |
+
+### Spotify (41 bản vá)
+
+Xem danh mục kỹ thuật đầy đủ tại [`docs/spotify/PATCH_CATALOG.md`](docs/spotify/PATCH_CATALOG.md), nghiên cứu 17 repo tại [`docs/spotify/RESEARCH.md`](docs/spotify/RESEARCH.md), và báo cáo kiểm thử máy thật (Android 15 ARM64 + Non-Root Android 12) tại [`docs/spotify/TEST_RESULTS.md`](docs/spotify/TEST_RESULTS.md):
+- **Trung tâm điều khiển song ngữ (`Spotify X0R`) & Cài đặt nhanh:** Nút nổi màu ngọc `X0R` kéo thả (chạm mở Hub, nhấn giữ mở nhanh Hẹn giờ ngủ), lối tắt màn hình chính bản địa hóa, deep link `zaxor-spotify://settings`, chuyển ngữ trực tiếp **Tiếng Việt / English / Tự động** (0 rò chữ), tìm kiếm không dấu toàn bộ 40 tính năng + nút `Xóa tìm kiếm`, 4 preset 1 chạm (`⚡ Siêu mượt 120Hz`, `🎧 Phòng thu`, `🌙 Đêm AMOLED`, `🛡 Riêng tư`), **Master Pause**, **CrashGuard Safe Mode** và sao lưu/khôi phục JSON theo allowlist (tự loại bỏ mã PIN).
+- **Phát nhạc, Hàng đợi & Phòng thu Âm thanh (15 bản vá):** **Shuffle+ (xáo trộn ngẫu nhiên thật `SecureRandom` Fisher-Yates + đẩy bài vừa nghe xuống cuối 0–168 giờ + tùy chọn chạm 1 lần)**, **Shuffle+ từ xe hơi/Bluetooth**, **Tắt mặc định Xáo trộn thông minh (Smart Shuffle)**, **Phòng thu Âm thanh DSP** (`Equalizer` 12 cấu hình chuẩn Android, `BassBoost`, `LoudnessEnhancer` `+0..+15 dB`, giới hạn âm lượng bảo vệ tai), **Đồng hồ hẹn giờ ngủ xoay tròn (`5–180 phút`, giảm âm mượt 30s cuối, dừng cuối bài, `+5 phút`)**, **Lặp đoạn A-B**, **Thùng rác tự bỏ qua bài hát/nghệ sĩ (nhập/xuất JSON tương thích Spicetify máy tính)**, **Giữ chế độ Lặp 1 bài**, **Phát ngẫu nhiên 1 bài từ Thư viện**, **Bật menu tốc độ gốc Zephyr** (100% DEX sạch, 0 nhị phân `.so`), tự bỏ qua bài nhạy cảm / video ca nhạc (tùy chọn, không đụng quảng cáo), phát nhạc song song app khác (vẫn tự dừng khi gọi điện), tự dừng khi rút tai nghe/Bluetooth (`RECEIVER_NOT_EXPORTED`) và lắc máy đổi bài khi mở màn hình.
+- **Giao diện, Chủ đề, Quyền riêng tư, Tiện ích & Xe hơi (25 bản vá):** **Khôi phục vị trí cuộn Trang chủ & băng chuyền** (sửa lỗi trắng Trang chủ khi bấm Quay lại), **Kéo xuống làm mới Trang chủ**, **Nút ổ khóa cuộn màn hình Đang phát**, **Trình phát tối/AMOLED trực tiếp 7 bảng màu** (`AMOLED #000000`, `Catppuccin Mocha`, `Nord`, `Dracula`, `Tokyo Night`, `Midnight Ocean`, `AURA Olive`), **Chủ đề tối XML + Compose**, **Xưởng phông chữ (6 phông + nạp `.ttf`/`.otf` qua SAF + cỡ chữ 85%–135%)**, **120Hz/90Hz**, lọc kệ Podcast/Video thuần âm nhạc (giữ nguyên kiểu `ProtobufList`, không đụng quảng cáo), chế độ thuần âm thanh (tắt giải mã video Canvas) & tiết kiệm ảnh bìa, giữ sáng màn hình + lọc đêm OLED, **Làm sạch liên kết chia sẻ 4 lớp** (`ShareResult`, URL builder, `ClipData.newPlainText`, Share Sheet), thống kê nghe nhạc 100% ngoại tuyến, **Khóa Vân tay / PIN & Khiên đa nhiệm**, nhấn Back 2 lần thoát, tắt rung toàn app, nhấn giữ phím âm lượng chuyển bài, **Sửa tiện ích cho launcher bên thứ ba** (hỗ trợ cả `MediaProvider.openFile` bị R8 inline trên Spotify `9.2.4`–`9.2.6`), **Hỗ trợ Android Auto cho mọi đầu giải trí xe hơi**, khóa xoay/chế độ ngang ô tô, đổi tên hiển thị, **Đổi tên gói cài song song (`com.spotify.music.x0r`, tự viết lại cả quyền & `@string/` provider)** và chặn Google Play tự cập nhật đè bản vá.
 
 ### Locket Widget (113 bản vá)
 
@@ -94,7 +103,7 @@ Xem hướng dẫn 100% Tiếng Việt tại [`docs/messenger/HUONG_DAN_VI.md`](
 ### Tự biên dịch từ mã nguồn
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:spotify:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test
 ```
 
 Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
@@ -109,7 +118,7 @@ Dự án được phát hành theo giấy phép [GNU General Public License v3.0
 
 ## English
 
-**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **6 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, and **Messenger**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
+**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **7 apps**: **Spotify**, **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, and **Messenger**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore. See the multi-app portfolio registry in [`docs/APP_REGISTRY.md`](docs/APP_REGISTRY.md).
 
 ### Installation (Morphe Manager)
 
@@ -121,12 +130,20 @@ https://github.com/K4Z3X0R/kazexor-patches
 
 | App | In-App Brand | Package | Recommended Version | Bundle Format |
 | :--- | :--- | :--- | :--- | :--- |
+| **Spotify** | `Spotify X0R` | `com.spotify.music` | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | Universal `.apk` / `.xapk` |
 | **Locket Widget** | `Locket X0R` | `com.locket.Locket` | `1.247.3` (`636`), `1.247.1` | Universal `.apkm` |
 | **Zalo** | `Zalo X0R` | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Google Maps** | `Zaxor Maps` | `com.google.android.apps.maps` | `26.47.00.1022347503` (`1068892333`), `26.44.06.1006895251` (`1068856906`) | `arm64-v8a` split `.xapk` / `.apkm` / `.apk` |
 | **SoundCloud** | `SoundCloud X0R` | `com.soundcloud.android` | `2026.12.03-release`, `2026.11.20`, `2026.11.02` | Universal `.apkm` |
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.88.0–9.96.0` | Universal `.apkm` |
 | **Messenger** | `Messenger X0R` | `com.facebook.orca` | `589.0.0.118.98` (`347826165`), `588.1.0.66.98` | `arm64-v8a` `.apk` (`nodpi`) |
+
+### Spotify (41 Patches)
+
+See [`docs/spotify/PATCH_CATALOG.md`](docs/spotify/PATCH_CATALOG.md), [`docs/spotify/RESEARCH.md`](docs/spotify/RESEARCH.md) (17-repository ecosystem audit), and [`docs/spotify/TEST_RESULTS.md`](docs/spotify/TEST_RESULTS.md) (verified on Android 15 ARM64 & genuine non-root Android 12):
+- **Bilingual Control Hub (`Spotify X0R`) & Quick Access:** Draggable emerald `X0R` floating pill (tap: Control Hub; long-press: Sleep Timer), localized dynamic launcher shortcut, cold/warm `zaxor-spotify://settings` deep link, live **Vietnamese / English / Auto** switching (zero leaks), diacritic-insensitive search across all 40 features, 4 one-tap presets (`⚡ Smooth 120Hz`, `🎧 Audiophile`, `🌙 AMOLED Night`, `🛡 Privacy`), global **Master Pause**, **CrashGuard Safe Mode**, and allowlisted JSON v1 backup/restore (PIN redacted).
+- **Playback, Queue & Audio Studio (15 Patches):** **Shuffle+ (unbiased `SecureRandom` Fisher-Yates + 0–168h recently-played cooldown + optional single-tap replace)**, **Shuffle+ from car & external controls**, **Disable Smart Shuffle default**, **Audio Studio DSP** (standard Android `Equalizer` with 12 presets, `BassBoost`, `LoudnessEnhancer` `+0..+15 dB`, Safe Volume Ceiling across 7 hooked audio session sites), **Circular Sleep Timer dial (`5–180 min`, 30s smooth fade-out, End of Track, +5m extend)**, **A-B section loop**, **Trash Bin** (auto-skip songs/artists with loop guard & Spicetify Desktop JSON import/export), **Keep Repeat One**, **Play a random song from Library**, **Native song speed menu (Zephyr)** (pure DEX, zero opaque `.so` binaries), opt-in Auto-skip explicit tracks & music videos (never skips ads), Play along with other apps (still pauses for calls), Auto-pause on headset disconnect (`RECEIVER_NOT_EXPORTED`), and foreground-only Shake controls.
+- **Interface, Privacy, Widgets & Car System (25 Patches):** **Restore Home scroll position & carousels** (fixes blank Home after Back), **Home pull-to-refresh**, **Now Playing draggable vertical scroll lock**, **Live 7-palette Dark & AMOLED Now Playing player** (`AMOLED #000000`, `Catppuccin Mocha`, `Nord`, `Dracula`, `Tokyo Night`, `Midnight Ocean`, `AURA Olive`), **Custom AMOLED & curated XML/Compose palettes**, **Custom Font Studio** (6 styles + zero-permission SAF `.ttf`/`.otf` + 85%–135% UI scale), **120Hz/90Hz refresh rate**, non-ad `ProtobufList`-safe Home Podcast & Video shelf filters, opt-in Audio-only mode (disable Canvas/video codecs) & cover image data saver, Screen comfort & OLED night dimmer, **4-layer Sharing & Clipboard URL sanitizer** (`ShareResult`, URL builder, `ClipData.newPlainText`, Share Sheet), 100% offline local listening stats, **Biometric / PIN lock & Recents shield**, Double-back to exit, Disable haptic feedback, Long-press volume keys to skip tracks, **Fix third-party launchers widgets** (upgraded for R8-inlined `MediaProvider.openFile` on Spotify `9.2.4`–`9.2.6`), **Android Auto support for all car hosts**, Orientation lock & car landscape mode, Custom launcher app name, **Change package name (`com.spotify.music.x0r` side-by-side install rewriting permissions & `@string/` authorities)**, and Disable Play Store auto-updates.
 
 ### Locket Widget (113 Patches)
 
@@ -176,7 +193,7 @@ See [`docs/messenger/PATCH_CATALOG.md`](docs/messenger/PATCH_CATALOG.md), [`docs
 ### Building Locally
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:spotify:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test
 ```
 
 The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.
