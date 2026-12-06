@@ -305,4 +305,36 @@ public final class Hits {
     public static void hideChatTooltips() {
         ZaxorLog.hit(Patch.HIDE_CHAT_TOOLTIPS);
     }
+
+    public static void blockRatingPrompts() {
+        ZaxorLog.hit(Patch.BLOCK_RATING_PROMPTS);
+    }
+
+    public static void cleanGlobalSearch() {
+        ZaxorLog.hit(Patch.CLEAN_GLOBAL_SEARCH);
+    }
+
+    public static void hideZcloudPrompts() {
+        ZaxorLog.hit(Patch.HIDE_ZCLOUD_PROMPTS);
+    }
+
+    public static void disableChatEffects() {
+        ZaxorLog.hit(Patch.DISABLE_CHAT_EFFECTS);
+    }
+
+    public static void hideTimelineZvideoTab() {
+        ZaxorLog.hit(Patch.HIDE_TIMELINE_ZVIDEO_TAB);
+    }
+
+    public static void hideChatListCallButton() {
+        ZaxorLog.hit(Patch.HIDE_CHAT_LIST_CALL_BUTTON);
+    }
+
+    public static void expandMultiSelectLimit() {
+        ZaxorLog.hit(Patch.EXPAND_MULTI_SELECT_LIMIT);
+    }
+
+    public static void boostCallVolume() {
+        ZaxorLog.hit(Patch.BOOST_CALL_VOLUME);
+    }
 }

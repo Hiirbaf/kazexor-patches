@@ -81,5 +81,40 @@ public class PatchTest {
         assertEquals(Patch.CORE, Patch.ownerOf("app.zaxor.extension.zalo.settings.ZaxorSettingsPage", "show"));
         assertEquals(null, Patch.ownerOf("com.zing.zalo.MainApplication", "onCreate"));
         assertEquals(Patch.SAVE_MEDIA, Patch.byId("save-media"));
+
+        // Verify every public static helper in ZaxorExtras maps to its owning Patch (never Patch.CORE).
+        String extrasClass = app.zaxor.extension.zalo.extras.ZaxorExtras.class.getName();
+        for (Method m : app.zaxor.extension.zalo.extras.ZaxorExtras.class.getDeclaredMethods()) {
+            if (Modifier.isPublic(m.getModifiers()) && Modifier.isStatic(m.getModifiers())) {
+                Patch owner = Patch.ownerOf(extrasClass, m.getName());
+                assertNotNull("missing owner for ZaxorExtras#" + m.getName(), owner);
+                assertTrue("ZaxorExtras#" + m.getName() + " fell back to CORE", owner != Patch.CORE);
+            }
+        }
+        assertEquals(Patch.BLOCK_RATING_PROMPTS, Patch.ownerOf(extrasClass, "filterRatingPromptFlag"));
+        assertEquals(Patch.EXPAND_MULTI_SELECT_LIMIT, Patch.ownerOf(extrasClass, "expandLimit"));
+        assertEquals(Patch.CLEAN_GLOBAL_SEARCH, Patch.ownerOf(extrasClass, "filterSearchTrendingJson"));
+        assertEquals(Patch.BOOST_CALL_VOLUME, Patch.ownerOf(extrasClass, "boostCallVolumeFlag"));
+    }
+
+    @Test
+    public void settingsPageFeatureMasksAreDistinctSingleBits() throws IllegalAccessException {
+        Set<Long> bank1 = new HashSet<>();
+        Set<Long> bank2 = new HashSet<>();
+        for (java.lang.reflect.Field f : app.zaxor.extension.zalo.settings.ZaxorSettingsPage.class.getDeclaredFields()) {
+            int mods = f.getModifiers();
+            if (!Modifier.isStatic(mods) || !Modifier.isFinal(mods) || f.getType() != long.class) continue;
+            f.setAccessible(true);
+            long bit = f.getLong(null);
+            if (f.getName().startsWith("FEATURE_")) {
+                assertEquals("not single bit: " + f.getName(), 1, Long.bitCount(bit));
+                assertTrue("duplicate FEATURE_ bit: " + f.getName(), bank1.add(bit));
+            } else if (f.getName().startsWith("FEATURE2_")) {
+                assertEquals("not single bit: " + f.getName(), 1, Long.bitCount(bit));
+                assertTrue("duplicate FEATURE2_ bit: " + f.getName(), bank2.add(bit));
+            }
+        }
+        assertTrue("expected FEATURE_ bits", bank1.size() >= 50);
+        assertTrue("expected FEATURE2_ bits", bank2.size() >= 8);
     }
 }

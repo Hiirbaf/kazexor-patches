@@ -10,8 +10,10 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Locale;
 
+import app.zaxor.extension.zalo.buglog.Hits;
 import app.zaxor.extension.zalo.buglog.Patch;
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
+import app.zaxor.extension.zalo.settings.RestartPrompt;
 import app.zaxor.extension.zalo.settings.ZaxorPrefs;
 import app.zaxor.extension.zalo.shared.ZaloEnv;
 
@@ -291,6 +293,155 @@ public final class ZaxorExtras {
     public static boolean isChatTooltipsHidden() {
         Context context = ZaloEnv.appContext(Patch.HIDE_CHAT_TOOLTIPS);
         return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_CHAT_TOOLTIPS, false);
+    }
+
+    /** Block post-call quality rating dialogs and Google Play in-app review prompts; opt-in default off. */
+    public static boolean isRatingPromptsBlocked() {
+        Context context = ZaloEnv.appContext(Patch.BLOCK_RATING_PROMPTS);
+        if (context == null) return false;
+        Hits.blockRatingPrompts();
+        return ZaxorPrefs.bool(context, ZaxorPrefs.BLOCK_RATING_PROMPTS, false);
+    }
+
+    public static int filterRatingPromptFlag(int original) {
+        return filterRatingPromptFlag(original, isRatingPromptsBlocked());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterRatingPromptFlag(int original, boolean blocked) {
+        return blocked ? 0 : original;
+    }
+
+    /** Clean Global Search OA ads, trending autocomplete, and Game Center / Zalo Video quick access; opt-in default off. */
+    public static boolean isGlobalSearchCleaned() {
+        Context context = ZaloEnv.appContext(Patch.CLEAN_GLOBAL_SEARCH);
+        if (context == null) return false;
+        Hits.cleanGlobalSearch();
+        return ZaxorPrefs.bool(context, ZaxorPrefs.CLEAN_GLOBAL_SEARCH, false);
+    }
+
+    public static int filterSearchIntFlag(int original) {
+        return filterSearchIntFlag(original, isGlobalSearchCleaned());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterSearchIntFlag(int original, boolean cleaned) {
+        return cleaned ? 0 : original;
+    }
+
+    public static String filterSearchTrendingJson(String original) {
+        return filterSearchTrendingJson(original, isGlobalSearchCleaned());
+    }
+
+    /** Pure helper for unit tests; returns valid empty JSON array to avoid JSONException in Lq8b.b. */
+    public static String filterSearchTrendingJson(String original, boolean cleaned) {
+        return cleaned ? "[]" : original;
+    }
+
+    /** Hide zCloud upgrade/migration reminder sheets and Personal-tab red dots; opt-in default off. */
+    public static boolean isZCloudPromptsHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_ZCLOUD_PROMPTS);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_ZCLOUD_PROMPTS, false);
+    }
+
+    /** Disable full-screen chat keyword effects and GIF panel auto-play; opt-in default off. */
+    public static boolean isChatEffectsDisabled() {
+        Context context = ZaloEnv.appContext(Patch.DISABLE_CHAT_EFFECTS);
+        if (context == null) return false;
+        Hits.disableChatEffects();
+        boolean disabled = ZaxorPrefs.bool(context, ZaxorPrefs.DISABLE_CHAT_EFFECTS, false);
+        RestartPrompt.track(ZaxorPrefs.DISABLE_CHAT_EFFECTS, disabled);
+        return disabled;
+    }
+
+    public static int filterGifAutoPlayFlag(int original) {
+        return filterGifAutoPlayFlag(original, isChatEffectsDisabled());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterGifAutoPlayFlag(int original, boolean disabled) {
+        return disabled ? 0 : original;
+    }
+
+    /** Hide the Zalo Video sub-tab and badge inside Timeline; opt-in default off. */
+    public static boolean isTimelineZVideoTabHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_TIMELINE_ZVIDEO_TAB);
+        if (context == null) return false;
+        Hits.hideTimelineZvideoTab();
+        boolean hidden = ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, false);
+        RestartPrompt.track(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, hidden);
+        return hidden;
+    }
+
+    public static int filterTimelineZVideoInt(int original) {
+        return filterTimelineZVideoInt(original, isTimelineZVideoTabHidden());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterTimelineZVideoInt(int original, boolean hidden) {
+        return hidden ? 0 : original;
+    }
+
+    public static boolean filterTimelineZVideoBool(boolean original) {
+        return filterTimelineZVideoBool(original, isTimelineZVideoTabHidden());
+    }
+
+    /** Pure helper for unit tests. */
+    public static boolean filterTimelineZVideoBool(boolean original, boolean hidden) {
+        return !hidden && original;
+    }
+
+    /** Hide quick call-back buttons on missed-call rows in Messages list; opt-in default off. */
+    public static boolean isChatListCallButtonHidden() {
+        Context context = ZaloEnv.appContext(Patch.HIDE_CHAT_LIST_CALL_BUTTON);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON, false);
+    }
+
+    public static int filterChatListCallButton(int original) {
+        return filterChatListCallButton(original, isChatListCallButtonHidden());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterChatListCallButton(int original, boolean hidden) {
+        return hidden ? 0 : original;
+    }
+
+    /** Expand client-side multi-select message limit (200) and chat photo send batch limit (100); opt-in default off. */
+    public static boolean isMultiSelectLimitExpanded() {
+        Context context = ZaloEnv.appContext(Patch.EXPAND_MULTI_SELECT_LIMIT);
+        if (context == null) return false;
+        Hits.expandMultiSelectLimit();
+        boolean expanded = ZaxorPrefs.bool(context, ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, false);
+        RestartPrompt.track(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, expanded);
+        return expanded;
+    }
+
+    public static int expandMultiSelectMessages(int original) {
+        return expandLimit(original, 200, isMultiSelectLimitExpanded());
+    }
+
+    public static int expandMaxPhotoChatSend(int original) {
+        return expandLimit(original, 100, isMultiSelectLimitExpanded());
+    }
+
+    /** Pure helper for unit tests: raises lower limits to {@code target} without ever reducing higher values. */
+    public static int expandLimit(int original, int target, boolean expanded) {
+        return expanded ? Math.max(original, target) : original;
+    }
+
+    /** Unlock Zalo's native in-call volume boost popup when pressing Volume Up at max call volume; opt-in default off. */
+    public static boolean isCallVolumeBoostUnlocked() {
+        Context context = ZaloEnv.appContext(Patch.BOOST_CALL_VOLUME);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.BOOST_CALL_VOLUME, false);
+    }
+
+    public static int boostCallVolumeFlag(int original) {
+        return boostCallVolumeFlag(original, isCallVolumeBoostUnlocked());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int boostCallVolumeFlag(int original, boolean unlocked) {
+        return unlocked ? 1 : original;
     }
 
     /**

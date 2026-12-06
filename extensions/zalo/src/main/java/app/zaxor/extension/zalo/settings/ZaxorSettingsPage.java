@@ -181,13 +181,40 @@ public final class ZaxorSettingsPage {
 
     static final long FEATURE_HIDE_CHAT_TOOLTIPS = 1L << 57;
 
+    // Second 64-bit feature bank (total 128 feature slots) — zero overflow risk for future waves.
+    static final long FEATURE2_BLOCK_RATING_PROMPTS = 1L << 0;
+
+    static final long FEATURE2_CLEAN_GLOBAL_SEARCH = 1L << 1;
+
+    static final long FEATURE2_HIDE_ZCLOUD_PROMPTS = 1L << 2;
+
+    static final long FEATURE2_DISABLE_CHAT_EFFECTS = 1L << 3;
+
+    static final long FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB = 1L << 4;
+
+    static final long FEATURE2_HIDE_CHAT_LIST_CALL_BUTTON = 1L << 5;
+
+    static final long FEATURE2_EXPAND_MULTI_SELECT_LIMIT = 1L << 6;
+
+    static final long FEATURE2_BOOST_CALL_VOLUME = 1L << 7;
+
     static void attach(View root, View anchor, long feature) {
+        attach(root, anchor, feature, 0L);
+    }
+
+    static void attach2(View root, View anchor, long feature2) {
+        attach(root, anchor, 0L, feature2);
+    }
+
+    private static void attach(View root, View anchor, long feature, long feature2) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
         ViewGroup parent = (ViewGroup) anchor.getParent();
         for (int index = 0; index < parent.getChildCount(); index++) {
             Object tag = parent.getChildAt(index).getTag();
             if (tag instanceof EntryState) {
-                ((EntryState) tag).features |= feature;
+                EntryState existing = (EntryState) tag;
+                existing.features |= feature;
+                existing.features2 |= feature2;
                 return;
             }
         }
@@ -201,7 +228,7 @@ public final class ZaxorSettingsPage {
         if (background != null && background.getConstantState() != null) {
             entry.setBackground(background.getConstantState().newDrawable(context.getResources()).mutate());
         }
-        EntryState state = new EntryState(feature, ZaloUi.rowTitle(entry));
+        EntryState state = new EntryState(feature, feature2, ZaloUi.rowTitle(entry));
         entry.setTag(state);
         entry.setOnClickListener(view -> show(context, darkMode, state));
         parent.addView(entry, parent.indexOfChild(anchor) + 1);
@@ -212,11 +239,13 @@ public final class ZaxorSettingsPage {
 
     private static final class EntryState {
         private long features;
+        private long features2;
         /** Title of the entry row in Zalo's settings screen, renamed live from the page. */
         private final TextView title;
 
-        private EntryState(long features, TextView title) {
+        private EntryState(long features, long features2, TextView title) {
             this.features = features;
+            this.features2 = features2;
             this.title = title;
         }
     }
@@ -224,6 +253,7 @@ public final class ZaxorSettingsPage {
     private static void show(Context context, boolean darkMode, EntryState state) {
         boolean vietnamese = ZaloEnv.isVietnamese(Patch.CORE, context);
         long features = state.features;
+        long features2 = state.features2;
         boolean hasChatFeatures = (features & (FEATURE_ONLINE_STATUS | FEATURE_REACTION |
             FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
             FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
@@ -232,7 +262,8 @@ public final class ZaxorSettingsPage {
             FEATURE_KEEP_SCREEN_ON_IN_CHAT | FEATURE_CONFIRM_STICKER_SEND |
             FEATURE_STICKER_SUGGESTIONS | FEATURE_ORIGINAL_PHOTOS |
             FEATURE_AUTO_HIDE_KEYBOARD | FEATURE_HIDE_IN_RECENTS | FEATURE_PARTIAL_TEXT_COPY |
-            FEATURE_DISABLE_AUTOPLAY_STICKERS | FEATURE_HIDE_CHAT_TOOLTIPS)) != 0;
+            FEATURE_DISABLE_AUTOPLAY_STICKERS | FEATURE_HIDE_CHAT_TOOLTIPS)) != 0
+            || (features2 & (FEATURE2_DISABLE_CHAT_EFFECTS | FEATURE2_EXPAND_MULTI_SELECT_LIMIT)) != 0;
         String reactionLabel = vietnamese ? "Mở khóa biểu tượng cảm xúc" : "Unlock reaction icons";
         String typingLabel = vietnamese ? "Ẩn trạng thái đang nhập" : "Hide typing status";
         String readLabel = vietnamese ? "Ẩn trạng thái đã xem" : "Hide read receipts";
@@ -252,6 +283,15 @@ public final class ZaxorSettingsPage {
         SharedPreferences prefs = ZaxorPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
+        if ((features2 & FEATURE2_DISABLE_CHAT_EFFECTS) != 0) {
+            RestartPrompt.track(ZaxorPrefs.DISABLE_CHAT_EFFECTS, prefs.getBoolean(ZaxorPrefs.DISABLE_CHAT_EFFECTS, false));
+        }
+        if ((features2 & FEATURE2_EXPAND_MULTI_SELECT_LIMIT) != 0) {
+            RestartPrompt.track(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, prefs.getBoolean(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, false));
+        }
+        if ((features2 & FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB) != 0) {
+            RestartPrompt.track(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, prefs.getBoolean(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, false));
+        }
         Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
         Dialog page = ZaloUi.page(context, SettingsLabel.current(context), darkMode);
         boolean[] navigationTabsChanged = { false };
@@ -580,6 +620,34 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(tipsRow), tipsLabel, tipsNote, darkMode);
             SettingsSearch.tagKeywords(tipsRow, "tooltip tip popup promo nag meo goi y thong bao");
         }
+        if ((features2 & FEATURE2_DISABLE_CHAT_EFFECTS) != 0) {
+            String fxLabel = vietnamese ? "Tắt hiệu ứng chữ & tự phát GIF" : "Disable chat effects & GIF autoplay";
+            String fxNote = vietnamese
+                ? "Tắt hiệu ứng pháo hoa/chữ rơi toàn màn hình trong chat và ngăn GIF tự chạy trong bảng GIF (cần khởi động lại Zalo)"
+                : "Stops full-screen chat keyword effects and disables GIF auto-play in the GIF picker (restart required)";
+            View fxRow = ZaloUi.toggleRow(list, context, fxLabel, "hide",
+                prefs.getBoolean(ZaxorPrefs.DISABLE_CHAT_EFFECTS, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.DISABLE_CHAT_EFFECTS, checked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.DISABLE_CHAT_EFFECTS, checked);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(fxRow), fxLabel, fxNote, darkMode);
+            SettingsSearch.tagKeywords(fxRow, "effect gif fireworks confetti autoplay hieu ung phao hoa");
+        }
+        if ((features2 & FEATURE2_EXPAND_MULTI_SELECT_LIMIT) != 0) {
+            String multiLabel = vietnamese ? "Nâng giới hạn chọn nhiều tin nhắn & ảnh" : "Expand multi-select & photo send limits";
+            String multiNote = vietnamese
+                ? "Tăng trần chọn cùng lúc lên 200 tin nhắn và 100 ảnh mỗi lượt gửi trong cuộc trò chuyện (cần khởi động lại Zalo)"
+                : "Raises client-side selection cap to 200 messages and 100 photos per chat send batch (restart required)";
+            View multiRow = ZaloUi.toggleRow(list, context, multiLabel, "grid_view",
+                prefs.getBoolean(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, checked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, checked);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(multiRow), multiLabel, multiNote, darkMode);
+            SettingsSearch.tagKeywords(multiRow, "multi select photo limit max batch chon nhieu tin nhan anh");
+        }
         if ((features & FEATURE_MESSAGE_INPUT_LINES) != 0) {
             try {
                 addMessageInputLinesRow(list, context, prefs, darkMode, vietnamese);
@@ -587,7 +655,8 @@ public final class ZaxorSettingsPage {
                 ZaxorLog.e(Patch.MESSAGE_INPUT_LINES, "ZaxorSettingsPage", "message input lines row failed", failure);
             }
         }
-        if ((features & (FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV | FEATURE_SEARCH_CONTACTS_GRID)) != 0) {
+        if ((features & (FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV | FEATURE_SEARCH_CONTACTS_GRID)) != 0
+                || (features2 & FEATURE2_CLEAN_GLOBAL_SEARCH) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Điều hướng" : "Navigation", darkMode);
         }
         if ((features & FEATURE_NAVIGATION_TABS) != 0) {
@@ -622,8 +691,20 @@ public final class ZaxorSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.SEARCH_RECENT_CONTACTS_GRID, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(gridRow), gridLabel, gridNote, darkMode);
         }
+        if ((features2 & FEATURE2_CLEAN_GLOBAL_SEARCH) != 0) {
+            String searchLabel = vietnamese ? "Dọn sạch rác Tìm kiếm (OA Ads, Game, Xu hướng)" : "Clean Global Search clutter";
+            String searchNote = vietnamese
+                ? "Chặn quảng cáo OA, từ khóa xu hướng rác và ngăn tự thêm Game Center / Zalo Video vào Tìm kiếm"
+                : "Blocks OA ads, trending autocomplete spam, and auto-added Game Center / Zalo Video shortcuts";
+            View searchRow = ZaloUi.toggleRow(list, context, searchLabel, "search",
+                prefs.getBoolean(ZaxorPrefs.CLEAN_GLOBAL_SEARCH, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.CLEAN_GLOBAL_SEARCH, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(searchRow), searchLabel, searchNote, darkMode);
+            SettingsSearch.tagKeywords(searchRow, "search global oa ads trending game video tim kiem rac");
+        }
         if ((features & (FEATURE_FEED_ADS | FEATURE_STORY_VIEWS | FEATURE_FEED_VIDEO_SECTION
-                | FEATURE_DISABLE_VIDEO_AUTOPLAY | FEATURE_HIDE_STORIES | FEATURE_HIDE_BIRTHDAY_HUB)) != 0) {
+                | FEATURE_DISABLE_VIDEO_AUTOPLAY | FEATURE_HIDE_STORIES | FEATURE_HIDE_BIRTHDAY_HUB)) != 0
+                || (features2 & FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Bảng tin" : "Feed", darkMode);
         }
         if ((features & FEATURE_FEED_ADS) != 0) {
@@ -684,6 +765,20 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(bdayRow), bdayLabel, bdayNote, darkMode);
             SettingsSearch.tagKeywords(bdayRow, "birthday reminder red dot sinh nhat thong bao");
         }
+        if ((features2 & FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB) != 0) {
+            String zvidTabLabel = vietnamese ? "Ẩn tab phụ Zalo Video trên Nhật ký" : "Hide Zalo Video sub-tab in Timeline";
+            String zvidTabNote = vietnamese
+                ? "Ẩn tab chuyển sang Zalo Video và chấm đỏ thông báo video ngắn trên đầu trang Nhật ký (cần khởi động lại Zalo)"
+                : "Hides the Zalo Video sub-tab switcher and short-video badge at the top of Timeline (restart required)";
+            View zvidTabRow = ZaloUi.toggleRow(list, context, zvidTabLabel, "video",
+                prefs.getBoolean(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, checked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, checked);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(zvidTabRow), zvidTabLabel, zvidTabNote, darkMode);
+            SettingsSearch.tagKeywords(zvidTabRow, "timeline zvideo tab short video badge nhat ky");
+        }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
             ZaloUi.toggleRow(list, context, videoAdsLabel, "video", prefs.getBoolean(ZaxorPrefs.HIDE_ZALO_VIDEO_ADS, true), darkMode,
@@ -692,7 +787,8 @@ public final class ZaxorSettingsPage {
         if ((features & (FEATURE_INBOX_FILTER_CHIPS | FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS
                 | FEATURE_MUTE_MENTION_ALL | FEATURE_FILTER_PROMO_NOTIFICATIONS
                 | FEATURE_STRANGER_NOTIFICATIONS | FEATURE_ZSTYLE_BUSINESS | FEATURE_NOTIFICATION_HISTORY
-                | FEATURE_FRIEND_SUGGESTIONS | FEATURE_NOTIFICATION_COOLDOWN)) != 0) {
+                | FEATURE_FRIEND_SUGGESTIONS | FEATURE_NOTIFICATION_COOLDOWN)) != 0
+                || (features2 & (FEATURE2_HIDE_CHAT_LIST_CALL_BUTTON | FEATURE2_HIDE_ZCLOUD_PROMPTS | FEATURE2_BLOCK_RATING_PROMPTS)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
         }
         if ((features & FEATURE_INBOX_FILTER_CHIPS) != 0) {
@@ -806,6 +902,42 @@ public final class ZaxorSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.STRANGER_NOTIFICATIONS, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(strangerRow), strangerLabel, strangerNote, darkMode);
         }
+        if ((features2 & FEATURE2_HIDE_CHAT_LIST_CALL_BUTTON) != 0) {
+            String callBackLabel = vietnamese ? "Ẩn nút gọi lại trên danh sách Tin nhắn" : "Hide call-back button in Messages list";
+            String callBackNote = vietnamese
+                ? "Ẩn nút gọi nhanh ở dòng cuộc gọi nhỡ ngoài màn hình Tin nhắn để tránh bấm nhầm gọi lại"
+                : "Hides the 1-tap call-back button on missed-call conversation rows to prevent accidental calls";
+            View callBackRow = ZaloUi.toggleRow(list, context, callBackLabel, "call",
+                prefs.getBoolean(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON, checked).apply();
+                    MessagesTab.refreshList(Patch.HIDE_CHAT_LIST_CALL_BUTTON);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(callBackRow), callBackLabel, callBackNote, darkMode);
+            SettingsSearch.tagKeywords(callBackRow, "call back missed accidental inbox button goi lai nham");
+        }
+        if ((features2 & FEATURE2_HIDE_ZCLOUD_PROMPTS) != 0) {
+            String zcLabel = vietnamese ? "Ẩn banner gạ nâng cấp zCloud & chấm đỏ" : "Hide zCloud upgrade banners & red dots";
+            String zcNote = vietnamese
+                ? "Chặn bảng nhắc bật/nâng cấp zCloud và chấm đỏ chuyển dữ liệu ở tab Cá nhân"
+                : "Suppresses zCloud migration reminder sheets and Personal-tab red dots";
+            View zcRow = ZaloUi.toggleRow(list, context, zcLabel, "hide",
+                prefs.getBoolean(ZaxorPrefs.HIDE_ZCLOUD_PROMPTS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.HIDE_ZCLOUD_PROMPTS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(zcRow), zcLabel, zcNote, darkMode);
+            SettingsSearch.tagKeywords(zcRow, "zcloud cloud banner red dot upsell remind cham do");
+        }
+        if ((features2 & FEATURE2_BLOCK_RATING_PROMPTS) != 0) {
+            String rateLabel = vietnamese ? "Chặn popup đánh giá cuộc gọi & đánh giá app" : "Block call rating & app review prompts";
+            String rateNote = vietnamese
+                ? "Tắt màn hình chấm điểm chất lượng cuộc gọi sau khi cúp máy và hộp thoại xin đánh giá 5 sao"
+                : "Blocks the post-call quality rating dialog and Google Play in-app review prompts";
+            View rateRow = ZaloUi.toggleRow(list, context, rateLabel, "notif_off",
+                prefs.getBoolean(ZaxorPrefs.BLOCK_RATING_PROMPTS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.BLOCK_RATING_PROMPTS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(rateRow), rateLabel, rateNote, darkMode);
+            SettingsSearch.tagKeywords(rateRow, "rating review star call feedback danh gia cuoc goi 5 sao");
+        }
         if ((features & FEATURE_ZSTYLE_BUSINESS) != 0) {
             LinearLayout meCleanGroup = ZaloUi.linkedRows(list, context, darkMode);
             String zStyleLabel = vietnamese ? "Ẩn mục zStyle và quảng bá zBusiness" : "Hide zStyle & zBusiness promotions";
@@ -893,8 +1025,20 @@ public final class ZaxorSettingsPage {
             addSoundRows(list, context, CustomSounds.RINGTONE, "call",
                 vietnamese ? "Nhạc chuông cuộc gọi" : "Incoming-call ringtone", darkMode, vietnamese);
         }
-        if ((features & (FEATURE_CONFIRM_BEFORE_CALL | FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND | FEATURE_HIDE_CALL_ENDED_TOAST)) != 0) {
+        if ((features & (FEATURE_CONFIRM_BEFORE_CALL | FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND | FEATURE_HIDE_CALL_ENDED_TOAST)) != 0
+                || (features2 & FEATURE2_BOOST_CALL_VOLUME) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Cuộc gọi" : "Calls", darkMode);
+        }
+        if ((features2 & FEATURE2_BOOST_CALL_VOLUME) != 0) {
+            String boostLabel = vietnamese ? "Mở khóa tăng âm lượng cuộc gọi" : "Unlock in-call volume boost";
+            String boostNote = vietnamese
+                ? "Mở khóa hộp thoại tăng âm lượng cuộc gọi tích hợp của Zalo khi nhấn phím Tăng âm lượng ở mức tối đa"
+                : "Unlocks Zalo's native in-call volume boost popup when pressing Volume Up at max call volume";
+            View boostRow = ZaloUi.toggleRow(list, context, boostLabel, "call",
+                prefs.getBoolean(ZaxorPrefs.BOOST_CALL_VOLUME, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.BOOST_CALL_VOLUME, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(boostRow), boostLabel, boostNote, darkMode);
+            SettingsSearch.tagKeywords(boostRow, "call volume boost loud speaker tang am luong cuoc goi");
         }
         if ((features & FEATURE_CONFIRM_BEFORE_CALL) != 0) {
             String confirmCallLabel = vietnamese ? "Xác nhận trước khi gọi" : "Confirm before calling";

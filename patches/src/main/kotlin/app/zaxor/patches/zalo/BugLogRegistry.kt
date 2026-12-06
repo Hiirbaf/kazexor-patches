@@ -107,6 +107,14 @@ internal object PatchId {
     const val HIDE_STORIES_BAR = "hide-stories-bar"
     const val HIDE_BIRTHDAY_HUB = "hide-birthday-hub"
     const val HIDE_CHAT_TOOLTIPS = "hide-chat-tooltips"
+    const val BLOCK_RATING_PROMPTS = "block-rating-prompts"
+    const val CLEAN_GLOBAL_SEARCH = "clean-global-search"
+    const val HIDE_ZCLOUD_PROMPTS = "hide-zcloud-prompts"
+    const val DISABLE_CHAT_EFFECTS = "disable-chat-effects"
+    const val HIDE_TIMELINE_ZVIDEO_TAB = "hide-timeline-zvideo-tab"
+    const val HIDE_CHAT_LIST_CALL_BUTTON = "hide-chat-list-call-button"
+    const val EXPAND_MULTI_SELECT_LIMIT = "expand-multi-select-limit"
+    const val BOOST_CALL_VOLUME = "boost-call-volume"
 }
 
 private class BugLogRegistry {

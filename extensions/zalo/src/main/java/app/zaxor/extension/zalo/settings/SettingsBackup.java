@@ -185,7 +185,15 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.DISABLE_AUTOPLAY_STICKERS,
             ZaxorPrefs.HIDE_STORIES,
             ZaxorPrefs.HIDE_BIRTHDAY_HUB,
-            ZaxorPrefs.HIDE_CHAT_TOOLTIPS
+            ZaxorPrefs.HIDE_CHAT_TOOLTIPS,
+            ZaxorPrefs.BLOCK_RATING_PROMPTS,
+            ZaxorPrefs.CLEAN_GLOBAL_SEARCH,
+            ZaxorPrefs.HIDE_ZCLOUD_PROMPTS,
+            ZaxorPrefs.DISABLE_CHAT_EFFECTS,
+            ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB,
+            ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON,
+            ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT,
+            ZaxorPrefs.BOOST_CALL_VOLUME
         };
         for (String key : boolKeys) map.put(key, "b");
 

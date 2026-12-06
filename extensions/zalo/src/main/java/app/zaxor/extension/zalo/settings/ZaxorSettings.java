@@ -240,4 +240,36 @@ public final class ZaxorSettings {
     public static void attachHideChatTooltips(View root, View anchor) {
         ZaxorSettingsPage.attach(root, anchor, ZaxorSettingsPage.FEATURE_HIDE_CHAT_TOOLTIPS);
     }
+
+    public static void attachBlockRatingPrompts(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_BLOCK_RATING_PROMPTS);
+    }
+
+    public static void attachCleanGlobalSearch(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CLEAN_GLOBAL_SEARCH);
+    }
+
+    public static void attachHideZCloudPrompts(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_HIDE_ZCLOUD_PROMPTS);
+    }
+
+    public static void attachDisableChatEffects(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_DISABLE_CHAT_EFFECTS);
+    }
+
+    public static void attachHideTimelineZVideoTab(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB);
+    }
+
+    public static void attachHideChatListCallButton(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_HIDE_CHAT_LIST_CALL_BUTTON);
+    }
+
+    public static void attachExpandMultiSelectLimit(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_EXPAND_MULTI_SELECT_LIMIT);
+    }
+
+    public static void attachBoostCallVolume(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_BOOST_CALL_VOLUME);
+    }
 }

@@ -126,4 +126,58 @@ public class ZaxorExtrasTest {
     public void zaloUpdatePromptsHiddenDefaultsToOnWithoutContext() {
         assertTrue(ZaxorExtras.isZaloUpdatePromptsHidden());
     }
+
+    @Test
+    public void batch4OptInTogglesDefaultToOffAndTransformCleanly() {
+        assertFalse(ZaxorExtras.isRatingPromptsBlocked());
+        assertFalse(ZaxorExtras.isGlobalSearchCleaned());
+        assertFalse(ZaxorExtras.isZCloudPromptsHidden());
+        assertFalse(ZaxorExtras.isChatEffectsDisabled());
+        assertFalse(ZaxorExtras.isTimelineZVideoTabHidden());
+        assertFalse(ZaxorExtras.isChatListCallButtonHidden());
+        assertFalse(ZaxorExtras.isMultiSelectLimitExpanded());
+        assertFalse(ZaxorExtras.isCallVolumeBoostUnlocked());
+
+        assertEquals("{\"items\":[1]}", ZaxorExtras.filterSearchTrendingJson("{\"items\":[1]}", false));
+        assertEquals("[]", ZaxorExtras.filterSearchTrendingJson("{\"items\":[1]}", true));
+        assertEquals(null, ZaxorExtras.filterSearchTrendingJson(null, false));
+        assertEquals("[]", ZaxorExtras.filterSearchTrendingJson(null, true));
+        assertEquals("", ZaxorExtras.filterSearchTrendingJson("", false));
+
+        assertEquals(50, ZaxorExtras.expandLimit(50, 200, false));
+        assertEquals(200, ZaxorExtras.expandLimit(50, 200, true));
+        assertEquals(200, ZaxorExtras.expandLimit(200, 200, true));
+        assertEquals(350, ZaxorExtras.expandLimit(350, 200, true));
+        assertEquals(100, ZaxorExtras.expandLimit(9, 100, true));
+        assertEquals(100, ZaxorExtras.expandLimit(0, 100, true));
+        assertEquals(100, ZaxorExtras.expandLimit(-1, 100, true));
+
+        // Pure enabled/disabled transforms across all Batch 4 helpers.
+        assertEquals(1, ZaxorExtras.filterRatingPromptFlag(1, false));
+        assertEquals(0, ZaxorExtras.filterRatingPromptFlag(1, true));
+        assertEquals(1, ZaxorExtras.filterSearchIntFlag(1, false));
+        assertEquals(0, ZaxorExtras.filterSearchIntFlag(1, true));
+        assertEquals(1, ZaxorExtras.filterGifAutoPlayFlag(1, false));
+        assertEquals(0, ZaxorExtras.filterGifAutoPlayFlag(1, true));
+        assertEquals(1, ZaxorExtras.filterTimelineZVideoInt(1, false));
+        assertEquals(0, ZaxorExtras.filterTimelineZVideoInt(1, true));
+        assertTrue(ZaxorExtras.filterTimelineZVideoBool(true, false));
+        assertFalse(ZaxorExtras.filterTimelineZVideoBool(true, true));
+        assertFalse(ZaxorExtras.filterTimelineZVideoBool(false, false));
+        assertEquals(1, ZaxorExtras.filterChatListCallButton(1, false));
+        assertEquals(0, ZaxorExtras.filterChatListCallButton(1, true));
+        assertEquals(0, ZaxorExtras.boostCallVolumeFlag(0, false));
+        assertEquals(1, ZaxorExtras.boostCallVolumeFlag(0, true));
+
+        // Without Android context, pass-through filters preserve original values untouched.
+        assertEquals(1, ZaxorExtras.filterRatingPromptFlag(1));
+        assertEquals(1, ZaxorExtras.filterSearchIntFlag(1));
+        assertEquals(1, ZaxorExtras.filterGifAutoPlayFlag(1));
+        assertEquals(1, ZaxorExtras.filterTimelineZVideoInt(1));
+        assertTrue(ZaxorExtras.filterTimelineZVideoBool(true));
+        assertEquals(1, ZaxorExtras.filterChatListCallButton(1));
+        assertEquals(50, ZaxorExtras.expandMultiSelectMessages(50));
+        assertEquals(9, ZaxorExtras.expandMaxPhotoChatSend(9));
+        assertEquals(0, ZaxorExtras.boostCallVolumeFlag(0));
+    }
 }

@@ -34,6 +34,14 @@ public class SettingsResetTest {
         all.put(ZaxorPrefs.HIDE_STORIES, Boolean.TRUE);
         all.put(ZaxorPrefs.HIDE_BIRTHDAY_HUB, Boolean.TRUE);
         all.put(ZaxorPrefs.HIDE_CHAT_TOOLTIPS, Boolean.TRUE);
+        all.put(ZaxorPrefs.BLOCK_RATING_PROMPTS, Boolean.TRUE);
+        all.put(ZaxorPrefs.CLEAN_GLOBAL_SEARCH, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_ZCLOUD_PROMPTS, Boolean.TRUE);
+        all.put(ZaxorPrefs.DISABLE_CHAT_EFFECTS, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, Boolean.TRUE);
+        all.put(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON, Boolean.TRUE);
+        all.put(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, Boolean.TRUE);
+        all.put(ZaxorPrefs.BOOST_CALL_VOLUME, Boolean.TRUE);
         all.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 30);
         all.put(ZaxorPrefs.SETTINGS_LABEL, "Custom");
 
@@ -54,7 +62,7 @@ public class SettingsResetTest {
         all.put("zvault_token", "secret");
 
         List<String> toRemove = SettingsReset.keysToReset(all);
-        assertEquals(19, toRemove.size());
+        assertEquals(27, toRemove.size());
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TYPING));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_VOICE_RECORDING));
         assertTrue(toRemove.contains(ZaxorPrefs.MESSAGE_SHIELD));
@@ -72,6 +80,14 @@ public class SettingsResetTest {
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_STORIES));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_BIRTHDAY_HUB));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_CHAT_TOOLTIPS));
+        assertTrue(toRemove.contains(ZaxorPrefs.BLOCK_RATING_PROMPTS));
+        assertTrue(toRemove.contains(ZaxorPrefs.CLEAN_GLOBAL_SEARCH));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_ZCLOUD_PROMPTS));
+        assertTrue(toRemove.contains(ZaxorPrefs.DISABLE_CHAT_EFFECTS));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB));
+        assertTrue(toRemove.contains(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON));
+        assertTrue(toRemove.contains(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT));
+        assertTrue(toRemove.contains(ZaxorPrefs.BOOST_CALL_VOLUME));
         assertTrue(toRemove.contains(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertTrue(toRemove.contains(ZaxorPrefs.SETTINGS_LABEL));
 

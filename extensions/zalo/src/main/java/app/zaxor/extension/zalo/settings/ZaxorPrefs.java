@@ -219,6 +219,22 @@ public final class ZaxorPrefs {
     public static final String HIDE_BIRTHDAY_HUB = "hide_birthday_hub";
     /** Hide chat promo tooltips, HD photo nags, remove-friend prompts, and missed-call popups (opt-in); default off. */
     public static final String HIDE_CHAT_TOOLTIPS = "hide_chat_tooltips";
+    /** Block post-call quality rating screens and Google Play in-app review popups (opt-in); default off. */
+    public static final String BLOCK_RATING_PROMPTS = "block_rating_prompts";
+    /** Clean OA ads, trending autocomplete, Game Center & Zalo Video quick access from Global Search (opt-in); default off. */
+    public static final String CLEAN_GLOBAL_SEARCH = "clean_global_search";
+    /** Hide zCloud upgrade/migration reminder sheets and Personal-tab red dots (opt-in); default off. */
+    public static final String HIDE_ZCLOUD_PROMPTS = "hide_zcloud_prompts";
+    /** Disable full-screen chat keyword effects and GIF panel auto-play (opt-in); default off. */
+    public static final String DISABLE_CHAT_EFFECTS = "disable_chat_effects";
+    /** Hide the Zalo Video sub-tab and badge inside Timeline (opt-in); default off. */
+    public static final String HIDE_TIMELINE_ZVIDEO_TAB = "hide_timeline_zvideo_tab";
+    /** Hide the quick call-back button on missed-call rows in Messages list (opt-in); default off. */
+    public static final String HIDE_CHAT_LIST_CALL_BUTTON = "hide_chat_list_call_button";
+    /** Expand client-side multi-select message limit (200) and chat photo send batch limit (100) (opt-in); default off. */
+    public static final String EXPAND_MULTI_SELECT_LIMIT = "expand_multi_select_limit";
+    /** Unlock Zalo's native in-call volume boost toggle in VoIP calls (opt-in); default off. */
+    public static final String BOOST_CALL_VOLUME = "boost_call_volume";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

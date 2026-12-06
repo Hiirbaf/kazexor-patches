@@ -28,6 +28,14 @@ public class SettingsBackupTest {
         input.put(ZaxorPrefs.HIDE_STORIES, Boolean.TRUE);
         input.put(ZaxorPrefs.HIDE_BIRTHDAY_HUB, Boolean.TRUE);
         input.put(ZaxorPrefs.HIDE_CHAT_TOOLTIPS, Boolean.TRUE);
+        input.put(ZaxorPrefs.BLOCK_RATING_PROMPTS, Boolean.TRUE);
+        input.put(ZaxorPrefs.CLEAN_GLOBAL_SEARCH, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_ZCLOUD_PROMPTS, Boolean.TRUE);
+        input.put(ZaxorPrefs.DISABLE_CHAT_EFFECTS, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB, Boolean.TRUE);
+        input.put(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON, Boolean.TRUE);
+        input.put(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT, Boolean.TRUE);
+        input.put(ZaxorPrefs.BOOST_CALL_VOLUME, Boolean.TRUE);
         input.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 15);
         input.put(ZaxorPrefs.MESSAGE_INPUT_LINES, 8);
         input.put(ZaxorPrefs.BACKUP_INTERVAL_HOURS, 6);
@@ -70,7 +78,7 @@ public class SettingsBackupTest {
         SettingsBackup.ParseResult parsed = SettingsBackup.parseBackupJson(json);
         assertTrue(parsed.isOk());
         assertEquals(0, parsed.skippedCount);
-        assertEquals(19, parsed.entries.size());
+        assertEquals(27, parsed.entries.size());
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.KEEP_RECALLED_MESSAGES));
         assertEquals(Boolean.FALSE, parsed.entries.get(ZaxorPrefs.HIDE_READ_RECEIPTS));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_VOICE_RECORDING));
@@ -84,6 +92,14 @@ public class SettingsBackupTest {
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_STORIES));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_BIRTHDAY_HUB));
         assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_CHAT_TOOLTIPS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.BLOCK_RATING_PROMPTS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.CLEAN_GLOBAL_SEARCH));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_ZCLOUD_PROMPTS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.DISABLE_CHAT_EFFECTS));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_TIMELINE_ZVIDEO_TAB));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.HIDE_CHAT_LIST_CALL_BUTTON));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.EXPAND_MULTI_SELECT_LIMIT));
+        assertEquals(Boolean.TRUE, parsed.entries.get(ZaxorPrefs.BOOST_CALL_VOLUME));
         assertEquals(15, parsed.entries.get(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertEquals(8, parsed.entries.get(ZaxorPrefs.MESSAGE_INPUT_LINES));
         assertEquals(6, parsed.entries.get(ZaxorPrefs.BACKUP_INTERVAL_HOURS));
