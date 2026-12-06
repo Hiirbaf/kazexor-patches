@@ -2,23 +2,24 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **6 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix** và **Messenger**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **7 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger** và **Chess.com**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.35.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.35.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**620 patches** across **6 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.35.0](https://github.com/K4Z3X0R/kazexor-patches/releases/tag/v1.35.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**669 patches** across **7 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | <img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="24" height="24" align="absmiddle" alt=""> [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 92 | `26.47.00.1022347503`, `26.44.06.1006895251` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
-| 2 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 123 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
-| 3 | <img src="https://publicmetadata.co.uk/com.facebook.orca" width="24" height="24" align="absmiddle" alt=""> [**Messenger**](PATCHES.md#messenger-comfacebookorca) | 161 | `589.0.0.118.98`, `588.1.0.66.98` | [`com.facebook.orca`](https://play.google.com/store/apps/details?id=com.facebook.orca) |
-| 4 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 60 | `experimental 9.96.0 build 10 74962`, `experimental 9.96.0 build 7 74946`, `9.95.0 build 3 74918`, `9.95.0 build 3 74917`, `9.95.0 build 3 74836`, `9.94.0 build 2 74898`, `9.94.0 build 2 74816`, `9.93.0 build 8 74889`, `9.93.0 build 8 74808`, `experimental 9.93.0 build 7 74878`, `9.92.0 build 9 74772`, `9.91.0 build 10 74833`, `9.91.0 build 10 74752`, `9.90.1 build 12 74736`, `9.90.0 build 10 74793`, `9.90.0 build 10 74712`, `9.89.0 build 14 74684`, `9.88.0 build 7 74729` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
-| 5 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 57 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, `2026.10.28-release`, `2026.09.09-release`, `2026.08.26-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
-| 6 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 127 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 1 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 49 | `4.10.33-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
+| 2 | <img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="24" height="24" align="absmiddle" alt=""> [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 92 | `26.47.00.1022347503`, `26.44.06.1006895251` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
+| 3 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 123 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
+| 4 | <img src="https://publicmetadata.co.uk/com.facebook.orca" width="24" height="24" align="absmiddle" alt=""> [**Messenger**](PATCHES.md#messenger-comfacebookorca) | 161 | `589.0.0.118.98`, `588.1.0.66.98` | [`com.facebook.orca`](https://play.google.com/store/apps/details?id=com.facebook.orca) |
+| 5 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 60 | `experimental 9.96.0 build 10 74962`, `experimental 9.96.0 build 7 74946`, `9.95.0 build 3 74918`, `9.95.0 build 3 74917`, `9.95.0 build 3 74836`, `9.94.0 build 2 74898`, `9.94.0 build 2 74816`, `9.93.0 build 8 74889`, `9.93.0 build 8 74808`, `experimental 9.93.0 build 7 74878`, `9.92.0 build 9 74772`, `9.91.0 build 10 74833`, `9.91.0 build 10 74752`, `9.90.1 build 12 74736`, `9.90.0 build 10 74793`, `9.90.0 build 10 74712`, `9.89.0 build 14 74684`, `9.88.0 build 7 74729` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
+| 6 | <img src="https://publicmetadata.co.uk/com.soundcloud.android" width="24" height="24" align="absmiddle" alt=""> [**SoundCloud**](PATCHES.md#soundcloud-comsoundcloudandroid) | 57 | `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, `2026.10.28-release`, `2026.09.09-release`, `2026.08.26-release` | [`com.soundcloud.android`](https://play.google.com/store/apps/details?id=com.soundcloud.android) |
+| 7 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 127 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ---
@@ -27,7 +28,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 6 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
+**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 7 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
 
 ### Cài đặt qua Morphe Manager
 
@@ -45,6 +46,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | **SoundCloud** | `SoundCloud X0R` | `com.soundcloud.android` | `2026.12.03-release`, `2026.11.20`, `2026.11.02` | Universal `.apkm` |
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.88.0–9.96.0` | Universal `.apkm` |
 | **Messenger** | `Messenger X0R` | `com.facebook.orca` | `589.0.0.118.98` (`347826165`), `588.1.0.66.98` | `arm64-v8a` `.apk` (`nodpi`) |
+| **Chess.com** | `Chess X0R` | `com.chess` | `4.10.33-googleplay` (`280151`) | `arm64-v8a` split `.xapk` |
 
 ### Locket Widget (113 bản vá)
 
@@ -91,10 +93,18 @@ Xem hướng dẫn 100% Tiếng Việt tại [`docs/messenger/HUONG_DAN_VI.md`](
 - **Chặn Quảng cáo, Meta AI & Dọn dẹp toàn diện (25 bản vá):** Lọc quảng cáo hộp thư `589+` (`AdContextData`), gỡ tận gốc **Meta AI** (MobileConfig + FAB/AI & MUSE/toolbar/menu), ẩn tóm tắt AI & sticker AI, ẩn QuickPromotion / banner doanh nghiệp / mẹo Ghi chú, dọn gọn Stories/Subtabs/PYMK/nút Facebook/tab Danh bạ/tab Thông báo/tab Stories/Khoảnh khắc & Reels/nhãn dán Avatar/nút thừa menu chat, **ẩn game trong cuộc gọi, ô Tạo tin, nút Instants `+`, nút Tin nhắn mới, thẻ ảnh gần đây, rác Tìm kiếm (Gợi ý/Reels/Người lạ), nút Xem trang cá nhân ở chat trống**, **giữ thanh Tìm kiếm** và **khôi phục bảng Emoji cổ điển**.
 - **Media, Trò chuyện, Giao diện 120Hz & Chống theo dõi:** Gửi ảnh gốc tới 20 MB, video passthrough tới 25 MB, tự chuyển `xHE-AAC → AAC-LC`, sửa video bong bóng chat (`TextureView`), sửa Google Photos picker + đổi gói Photos, **tự động trả lời (`Auto reply`)**, **chữ đậm/nghiêng**, **nhấn giữ xem trước chat cỡ lớn**, **hiện trạng thái đang gõ ngoài danh sách chat**, **ẩn mục Tin của bạn khi chia sẻ**, mở link ngoài, chặn vuốt tin tự hủy, viết Ghi chú 60–500 ký tự, giữ Story khi hết giờ, phát âm báo trong chat mở; **AMOLED đen tuyền 0% CPU spin**, **Liquid Glass thanh tab**, **làm mờ nền menu (Android 12+)**, **tần số quét màn hình 120Hz**, **xoay ngang (`Allow landscape`)**, **hiệu ứng trượt khung chat**, **đổi tiêu đề Trang chủ & biểu tượng ứng dụng**, **ẩn nhãn/chấm đỏ tab, hiện tab ẩn (Menu/Cài đặt/Instants), vòng Story mảnh, dùng Emoji hệ thống**, giữ sáng màn hình, đổi tên app, chống Play Store ghi đè và chặn toàn diện Analytics2/XAnalytics/Ad Dwell/MQTT/PhoneID.
 
+### Chess.com (49 bản vá — 100% Non-Root & Fair-Play Chuẩn Mực)
+
+Xem tài liệu kỹ thuật đầy đủ tại [`docs/chess/PATCH_CATALOG.md`](docs/chess/PATCH_CATALOG.md), [`docs/chess/RESEARCH.md`](docs/chess/RESEARCH.md) và [`docs/chess/TEST_RESULTS.md`](docs/chess/TEST_RESULTS.md):
+- **Trung tâm điều khiển song ngữ (`Chess X0R Studio`) & Chẩn đoán:** Tích hợp thẳng vào tab **Thêm (`More`)** + deep link `zaxor-chess://settings` + nhấn giữ thanh tiêu đề mở **Quick Menu** song ngữ; hỗ trợ **chuyển đổi VI/EN tức thì không cần khởi động lại**, **tìm kiếm không dấu**, **Master Pause**, **sao lưu/khôi phục JSON tự lọc sạch bí mật**, **trình quản lý bộ nhớ đệm (`Cache Manager`)**, **Global Crash Handler**, **App Logs tự che token/cookie**, **sửa biểu tượng EMUI** và tùy chọn **nhân bản (`com.chess.x0r`) / đổi tên app / chống Play Store tự cập nhật đè**.
+- **Phân tích sau ván & Bài tập (Tuyệt đối Fair-Play — Không mở khóa paywall, không chạy engine trong ván trực tiếp):** **Phân tích ván đấu cục bộ bằng Stockfish 19 ngoại tuyến** (`libstockfish.so` theo ABI, MultiPV 1–3, thanh đánh giá, giới hạn sức mạnh Elo thật qua `UCI_LimitStrength`/`UCI_Elo`), **phân loại nước Tuyệt vời (`!`) & Thiên tài (`!!`)**, **đẩy phân tích sang máy tính qua Wi-Fi (`sf-bridge`) + tự quét mạng LAN nội bộ**, **Lichess Cloud Eval (depth 30+) & Cờ tàn 7 quân Syzygy Tablebase**, **Bài tập Lichess nguồn mở CC0** chạy trên bàn cờ gốc với điểm Glicko-2 cục bộ, và **sao chép FEN / mở phân tích Lichess 1 chạm** (khóa cứng fail-closed chỉ cho phép trên ván đã kết thúc / Lưu trữ / Phân tích độc lập).
+- **Bàn cờ, Tiện nghi & Tập trung:** **Vẽ mũi tên tính nước thủ công trong ván & Game Review**, **tọa độ mọi ô bàn cờ (`a1–h8`) tương phản cao**, **chế độ cờ mù (`Blindfold`)**, **đọc nước đi & tọa độ song ngữ VI/EN (TTS)**, **hiệu ứng Arcade**, **thể thức siêu chớp 15s/30s**, **Chế độ Thiền (`Zen Mode`: ẩn Elo đối thủ, giải đấu & chat)**, **chỉnh âm lượng tiếng cờ độc lập `0%–100%` (Chế độ học yên tĩnh)**, **tắt riêng rung khi đi quân**, **nhấn Back 2 lần để thoát**, **giữ màn hình sáng** và **thống kê phiên chơi ngoại tuyến + nhắc nghỉ chống cay cú (`Tilt Guard`)**.
+- **Giao diện 120Hz, Chủ đề & Quyền riêng tư:** **AMOLED đen tuyền + 6 bảng màu tối tuyển chọn** (Catppuccin Mocha / Nord / Dracula / Tokyo Night / Slate Tournament), **mở khóa 120Hz**, **lọc ánh sáng xanh & giảm sáng sâu ban đêm có hẹn giờ**, **tùy chỉnh màu nhấn, màu bàn cờ (hoặc giữ chủ đề gốc), Trang chủ, thanh điều hướng dưới, khóa xoay/Immersive, cỡ chữ UI & danh hiệu cục bộ**, chặn quảng cáo / hộp thoại đánh giá / banner nâng cấp Diamond, **gỡ 4 quyền `AD_ID`/`DETECT_SCREEN_CAPTURE` & chặn telemetry/AppsFlyer**, **làm sạch link chia sẻ**, **khóa ứng dụng Vân tay/PIN (PBKDF2 100.000 vòng) + khiên Đa nhiệm `FLAG_SECURE`**, cùng tùy chọn **Discord Rich Presence (OAuth2 PKCE, tắt mặc định)**.
+
 ### Tự biên dịch từ mã nguồn
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test
 ```
 
 Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
@@ -109,7 +119,7 @@ Dự án được phát hành theo giấy phép [GNU General Public License v3.0
 
 ## English
 
-**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **6 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, and **Messenger**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
+**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **7 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, and **Chess.com**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
 
 ### Installation (Morphe Manager)
 
@@ -127,6 +137,7 @@ https://github.com/K4Z3X0R/kazexor-patches
 | **SoundCloud** | `SoundCloud X0R` | `com.soundcloud.android` | `2026.12.03-release`, `2026.11.20`, `2026.11.02` | Universal `.apkm` |
 | **Netflix** | `Netflix X0R` | `com.netflix.mediaclient` | `9.95.0` (`74918`), `9.88.0–9.96.0` | Universal `.apkm` |
 | **Messenger** | `Messenger X0R` | `com.facebook.orca` | `589.0.0.118.98` (`347826165`), `588.1.0.66.98` | `arm64-v8a` `.apk` (`nodpi`) |
+| **Chess.com** | `Chess X0R` | `com.chess` | `4.10.33-googleplay` (`280151`) | `arm64-v8a` split `.xapk` |
 
 ### Locket Widget (113 Patches)
 
@@ -173,10 +184,18 @@ See [`docs/messenger/PATCH_CATALOG.md`](docs/messenger/PATCH_CATALOG.md), [`docs
 - **Ads, Meta AI & Complete Declutter (25 Patches):** `589+` inbox ad filtering (`AdContextData`), comprehensive Meta AI removal (dynamic MobileConfig prefix + `MobileConfigUnsafeContext.(J)Z` + FAB/AI & MUSE/toolbar/menu), hide AI unread summaries & AI stickers, block QuickPromotions/business banners/growth prompts, modular decluttering of Stories tray, inbox subtabs, PYMK, Facebook buttons, People/Notifications/Stories tabs, Moments/Reels badge, avatar stickers, chat menu clutter, **call games, Create Story tile, Instants `+` button, New Message button, recent photo card, Search clutter (Suggested/Reels/Strangers), View Profile in empty chat**, **keep Search bar**, and **restore classic emoji drawer**.
 - **Media, Conversations, 120Hz Appearance & Tracking:** Original photo quality (20 MB), video passthrough (25 MB), `xHE-AAC → AAC-LC` audio fix, chat-head `TextureView` video fix, Photos picker fix & custom package redirect, **auto reply**, **bold & italic text**, **long-press chat preview**, **typing indicator in chat list**, **hide Your Story when sharing**, external link routing, disable disappearing-messages swipe-up, longer Notes (60–500 chars), hold stories at end, play sound in open chat; **zero-CPU-spin AMOLED dark theme**, **Liquid Glass floating tab bar**, **blur behind menus (Android 12+)**, **120Hz screen refresh rate**, **allow landscape**, **slide chat transitions**, **custom home header & launcher icon**, **hide tab labels/badges, show hidden tabs (Menu/Settings/Instants), thin story rings, system emoji**, keep screen awake, custom app name, version code spoofing, and Analytics2/XAnalytics/Ad Dwell/MQTT/PhoneID blockers.
 
+### Chess.com (49 Patches — 100% Non-Root & Fair-Play Certified)
+
+See [`docs/chess/PATCH_CATALOG.md`](docs/chess/PATCH_CATALOG.md), [`docs/chess/RESEARCH.md`](docs/chess/RESEARCH.md), and [`docs/chess/TEST_RESULTS.md`](docs/chess/TEST_RESULTS.md) for verified Android 15 & genuine non-root Android 12 test evidence:
+- **Bilingual Control Hub (`Chess X0R Studio`) & Diagnostics:** Embedded inside the `More` tab + `zaxor-chess://settings` deep link + top-bar long-press bilingual **Quick Menu**; instant **VI/EN live switching**, **diacritic-insensitive search**, **Master Pause**, **secret-redacted JSON backup/restore**, **Cache Manager**, **Global Crash Handler**, **redacted App Logs viewer**, **EMUI adaptive launcher icon fix**, plus opt-in **Clone (`com.chess.x0r`)**, **Custom app name**, and **Disable Play Store auto-updates**.
+- **Post-Game Analysis & Puzzles (Strict Fair-Play — Zero Paywall Bypass, Never Active in Live Games):** **Offline Stockfish 19 post-game analysis & local Game Review** (per-ABI `libstockfish.so`, MultiPV 1–3, eval bar, real UCI `UCI_LimitStrength`/`UCI_Elo` strength control), **Great (`!`) & Brilliant (`!!`) move classification**, **PC LAN `sf-bridge` offloading (RFC1918-restricted) + subnet auto-discovery**, **Lichess Cloud Eval (depth 30+) & 7-piece Syzygy Tablebase**, **CC0 Lichess Puzzles** with local Glicko-2 rating, and **1-tap Post-Game FEN & Lichess Export** strictly gated fail-closed to finished/archived/standalone analysis screens.
+- **Board, Focus & Comfort:** **Manual planning Arrows in games & Game Review**, **All-square coordinates with high-contrast toggle**, **Blindfold training mode**, **bilingual VI/EN spoken coordinates & moves (TTS)**, **Arcade animations**, **15s/30s Hyperbullet time controls**, **Zen / Focus Mode** (hides opponent Elo, leagues & chat bubbles), **independent `0%–100%` chess SoundPool volume & Quiet Study Mode**, **independent move haptic disable**, **Double-back exit guard**, **Keep screen on**, and **100% offline Session Stats & Tilt Guard**.
+- **120Hz Interface, Themes & Privacy:** **AMOLED black + 6 curated dark palettes** (Catppuccin Mocha / Nord / Dracula / Tokyo Night / Slate Tournament), **120Hz high refresh rate**, **scheduled Night Dimmer & blue-light filter**, **Accent & Board color studios (including stock theme option), customizable Home & Bottom bar, Orientation lock & Immersive fullscreen, UI font scaling & local cosmetic title flair**, ad/rating-prompt/upsell declutter, **manifest `AD_ID`/`DETECT_SCREEN_CAPTURE` removal + Analytics/AppsFlyer blocking**, **shared link tracking sanitizer**, **PBKDF2 Biometric/PIN App Lock + `FLAG_SECURE` Recents shield**, and opt-in **Discord Rich Presence (OAuth2 PKCE, off by default)**.
+
 ### Building Locally
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test
 ```
 
 The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.

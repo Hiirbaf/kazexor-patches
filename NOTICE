@@ -101,6 +101,17 @@ projects under GPL-3.0:
 - C10udburst/MessengerEx (MIT: Analytics2 upload service entrypoint research)
 - YMGPwcca/FacebookGoodies (Apache-2.0: independent public reference for Messenger 589
   inbox ad filtering concepts; no source code copied)
+- ImNoammm/Noams-Morphe-Patches, hyzor/hyzor-morphe-patches, PrathxmOp/Prathxm-Patches,
+  quwi26/Quwis-Patches, salmanbappi/Quwis-Patches, and VenusIsJaded/Prathxm-Patches
+  (GPL-3.0: Chess.com 4.10.33 core Morphe architecture, local Stockfish 19 post-game
+  analysis & Game Review, per-ABI Stockfish bundling, Lichess Puzzles, Arrows in games
+  & reviews, Great & Brilliant moves heuristics, LAN sf-bridge PC offloading & subnet
+  discovery, Lichess Cloud Eval & Syzygy Tablebase, Blindfold, All-square coordinates,
+  Move speech TTS, Arcade animations, Time controls under a minute, AMOLED/Accent/Board
+  colors, Home & Bottom bar customization, Global Crash Handler, App Logs, EMUI adaptive
+  launcher icon fix, opt-in Discord Rich Presence, and strict online-game fair-play gate)
+- Official Stockfish 19 (GPL-3.0, https://github.com/official-stockfish/Stockfish) and
+  Lichess CC0 Puzzle Database (https://database.lichess.org/)
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

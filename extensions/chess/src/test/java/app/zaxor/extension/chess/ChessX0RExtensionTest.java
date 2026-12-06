@@ -1,0 +1,185 @@
+package app.zaxor.extension.chess;
+
+import org.junit.Test;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import app.zaxor.extension.chess.gamereview.GameReview;
+import app.zaxor.extension.chess.stockfish.Analysis;
+import app.zaxor.extension.chess.x0r.AudioHapticsControl;
+import app.zaxor.extension.chess.x0r.BackupManager;
+import app.zaxor.extension.chess.x0r.BiometricAppLock;
+import app.zaxor.extension.chess.x0r.CacheManager;
+import app.zaxor.extension.chess.x0r.CuratedPalettes;
+import app.zaxor.extension.chess.x0r.DoubleBackExit;
+import app.zaxor.extension.chess.x0r.LinkSanitizer;
+import app.zaxor.extension.chess.x0r.LocalCustomTitle;
+import app.zaxor.extension.chess.x0r.NightDimmer;
+import app.zaxor.extension.chess.x0r.PgnExport;
+import app.zaxor.extension.chess.x0r.SessionStats;
+import app.zaxor.extension.chess.x0r.ZenMode;
+
+import static org.junit.Assert.*;
+
+public class ChessX0RExtensionTest {
+
+    @Test
+    public void fairPlayAllowlistBlocksAllLiveAndPuzzleScreens() {
+        // Strictly forbidden during active play / puzzles / engineless daily analysis
+        String[] blocked = {
+            "com.chess.features.gameplayv6.LiveGameV6Activity",
+            "com.chess.features.daily.DailyGameActivity",
+            "com.chess.features.puzzles.rated.RatedPuzzlesGameActivity",
+            "com.chess.features.puzzles.rush.game.RushPuzzlesGameActivity",
+            "com.chess.features.puzzles.battle.PuzzlesBattleGameActivity",
+            "com.chess.features.versusbots.game.BotGameActivityV2",
+            "com.chess.features.guidedcoachgame.GuidedCoachGameActivity",
+            "com.chess.features.analysis.selfengineless.AnalysisSelfEnginelessActivity",
+            "com.chess.home.HomeActivity",
+        };
+        for (String screen : blocked) {
+            assertFalse("Stockfish must NEVER allow " + screen, Analysis.isFairPlayAllowedScreen(screen));
+            assertFalse("PGN Export must NEVER allow " + screen, PgnExport.isAllowedPostGameScreen(screen));
+            assertTrue("GameReview.isLiveMatch must block " + screen, GameReview.isLiveMatch(screen));
+        }
+        assertTrue("GameReview.isLiveMatch must fail-closed on null", GameReview.isLiveMatch((String) null));
+
+        // Allowed post-game / standalone / archive screens
+        String[] allowed = {
+            "com.chess.features.explorer.GameExplorerActivity",
+            "com.chess.features.live.archive.ArchivedLiveGameActivity",
+            "com.chess.features.versusbots.archive.ArchivedBotGameActivityV2",
+            "com.chess.features.analysis.standalone.StandaloneAnalysisActivity",
+            "com.chess.features.analysis.standalonev2.StandaloneAnalysisActivityV2",
+            "com.chess.gamereview.v2.GameReviewActivity",
+        };
+        for (String screen : allowed) {
+            assertTrue("Stockfish should allow post-game " + screen, Analysis.isFairPlayAllowedScreen(screen));
+            assertTrue("PGN Export should allow post-game " + screen, PgnExport.isAllowedPostGameScreen(screen));
+            assertFalse("GameReview.isLiveMatch should allow post-game " + screen, GameReview.isLiveMatch(screen));
+        }
+    }
+
+    @Test
+    public void vietnameseDiacriticSearchMatchesCleanly() {
+        assertEquals("che do thien tap trung", ChessI18n.fold("Chế độ Thiền tập trung"));
+        assertEquals("doc nuoc di", ChessI18n.fold("Đọc nước đi"));
+        assertTrue(ChessI18n.matches("co mu", "Blindfold Mode", "Chế độ Cờ mù (Blindfold)"));
+        assertTrue(ChessI18n.matches("doc toa do", "Speak Moves", "Đọc tọa độ & nước đi"));
+        assertFalse(ChessI18n.matches("nonexistent_xyz", "Zen Mode", "Chế độ Thiền"));
+    }
+
+    @Test
+    public void linkSanitizerStripsTrackingParamsOnly() {
+        String dirty = "Check out this game: https://www.chess.com/game/live/123456?utm_source=share&utm_medium=android&fbclid=abc&move=12#top";
+        String cleaned = LinkSanitizer.cleanText(dirty);
+        assertEquals("Check out this game: https://www.chess.com/game/live/123456?move=12#top", cleaned);
+
+        assertEquals(
+            "https://www.chess.com/member/magnuscarlsen",
+            LinkSanitizer.cleanUrl("https://www.chess.com/member/magnuscarlsen?ref=xyz&af_dp=chess")
+        );
+    }
+
+    @Test
+    public void backupManagerRedactsAllSensitiveKeys() throws Exception {
+        Map<String, Object> raw = new HashMap<>();
+        raw.put("zen_mode", true);
+        raw.put("x0r_sound_volume_pct", 40);
+        raw.put("x0r_dark_palette", "catppuccin");
+        raw.put("x0r_lock_pin_hash", "deadbeef");
+        raw.put("x0r_lock_pin_salt", "123456");
+        raw.put("discord_oauth_token", "secret-token");
+        raw.put("lichess_session_cookie", "lila2=xyz");
+        raw.put("bridge_auth_token", "lan-secret");
+        raw.put("bridge_host", "192.168.1.99");
+        raw.put("bridge_saved", "192.168.1.99:7892");
+        raw.put("biometric_lock", false);
+        raw.put("x0r_recents_shield", false);
+        raw.put("x0r_master_pause", true);
+
+        String json = BackupManager.exportMapToJson(raw);
+        assertTrue(json.contains("zen_mode"));
+        assertTrue(json.contains("catppuccin"));
+        assertFalse(json.contains("deadbeef"));
+        assertFalse(json.contains("secret-token"));
+        assertFalse(json.contains("lila2=xyz"));
+        assertFalse(json.contains("lan-secret"));
+        assertFalse(json.contains("192.168.1.99"));
+        assertFalse(json.contains("biometric_lock"));
+        assertFalse(json.contains("x0r_recents_shield"));
+        assertFalse(json.contains("x0r_master_pause"));
+
+        Map<String, Object> parsed = BackupManager.parseBackupJson(
+            "{\"settings\":{\"zen_mode\":true,\"bridge_host\":\"evil.example\",\"biometric_lock\":false,\"x0r_master_pause\":true}}"
+        );
+        assertEquals(Boolean.TRUE, parsed.get("zen_mode"));
+        assertNull(parsed.get("bridge_host"));
+        assertNull(parsed.get("biometric_lock"));
+        assertNull(parsed.get("x0r_master_pause"));
+    }
+
+    @Test
+    public void doubleBackExitRequiresSecondPressWithinWindow() {
+        DoubleBackExit.reset();
+        assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 10_000L, false));
+        assertFalse(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 11_200L, false));
+        // After reset / expiry, first press intercepts again
+        assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 15_000L, false));
+        assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 18_500L, false));
+    }
+
+    @Test
+    public void nightDimmerScheduleHandlesMidnightWrap() {
+        assertTrue(NightDimmer.isWithinSchedule(22, 21, 6));
+        assertTrue(NightDimmer.isWithinSchedule(3, 21, 6));
+        assertFalse(NightDimmer.isWithinSchedule(14, 21, 6));
+        assertTrue(NightDimmer.isWithinSchedule(10, 9, 17));
+        assertFalse(NightDimmer.isWithinSchedule(20, 9, 17));
+    }
+
+    @Test
+    public void audioVolumeScalingClampsCleanly() {
+        assertEquals(0.0f, AudioHapticsControl.scaleVolumeWithPercent(1.0f, 0), 0.0001f);
+        assertEquals(0.5f, AudioHapticsControl.scaleVolumeWithPercent(1.0f, 50), 0.0001f);
+        assertEquals(1.0f, AudioHapticsControl.scaleVolumeWithPercent(1.0f, 150), 0.0001f);
+        assertEquals(0.25f, AudioHapticsControl.scaleVolumeWithPercent(0.5f, 50), 0.0001f);
+    }
+
+    @Test
+    public void helperUtilitiesAndRedactionWorkCorrectly() {
+        assertEquals("GM", LocalCustomTitle.sanitizeBadge(" gm!! "));
+        assertEquals("X0R99", LocalCustomTitle.sanitizeBadge("x0r-99999"));
+        assertEquals("1h 5m", SessionStats.formatDuration(3_900_000L));
+        assertEquals("1.50 MB", CacheManager.formatBytes(1_572_864L));
+        assertEquals(6, CuratedPalettes.PALETTES.length);
+        assertTrue(ZenMode.isGameScreen("com.chess.features.gameplayv6.LiveGameV6Activity"));
+        assertFalse(ZenMode.isGameScreen("com.chess.home.HomeActivity"));
+
+        String hash1 = BiometricAppLock.hashPin("1234", "saltA");
+        String hash2 = BiometricAppLock.hashPin("1234", "saltB");
+        assertEquals(64, hash1.length());
+        assertNotEquals(hash1, hash2);
+
+        String redacted = Utils.redact(
+            "Authorization: Bearer abc123.xyz\n"
+                + "Cookie: foo=bar; lila2=secret_val_2\n"
+                + "{\"access_token\": \"eyJ_json_secret\", \"refresh_token\": \"ref_999\"}\n"
+                + "auth super_bridge_key"
+        );
+        assertFalse(redacted.contains("abc123.xyz"));
+        assertFalse(redacted.contains("secret_val_2"));
+        assertFalse(redacted.contains("eyJ_json_secret"));
+        assertFalse(redacted.contains("ref_999"));
+        assertFalse(redacted.contains("super_bridge_key"));
+    }
+
+    @Test
+    public void lichessAnalysisUrlFormatsFenProperly() {
+        assertEquals(
+            "https://lichess.org/analysis/rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR_b_KQkq_-_0_1",
+            PgnExport.lichessAnalysisUrl("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")
+        );
+    }
+}

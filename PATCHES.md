@@ -1,6 +1,66 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.35.0** (`main`) · **620 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.35.0** (`main`) · **669 patches** across **7 apps** · back to [README](README.md)
+
+---
+
+## Chess.com (com.chess)
+
+<img src="https://publicmetadata.co.uk/com.chess" width="48" height="48" alt="">
+
+**Supported versions:** `4.10.33-googleplay`
+
+| Patch | Details |
+|---|---|
+| **120Hz high refresh rate** | Unlocks highest hardware display refresh rate (90Hz / 120Hz / 144Hz) for ultra-smooth piece dragging and board animations. |
+| **AMOLED black** | Pure black backgrounds instead of chess.com's dark grey, in the newer and the older screens. Switch it in Chess X0R (then restart the app). |
+| **Accent color** | Your own colour in place of chess.com's green, chosen in Chess X0R → Accent color: buttons, highlights, icons and text of the app. |
+| **All-square coordinates** | Adds an All-square coordinates toggle in Prathxm Patches and the Quick Menu that shows subtle a1–h8 notation on every square of the board. |
+| **App logs** | Keeps the app's recent logs on this phone and shows them in Chess X0R, so a bug report can include what happened before the app restarted. The log screen does not work with root mounting. |
+| **Arcade animations** | Adds the chess.com website's Arcade piece animations to the classic board (live games and the Puzzle Rush, Puzzle Battle, Learning and Review puzzle modes): light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. The newer board used by bot games, the Daily Puzzle, Solve Puzzles and Lichess Puzzles is not covered yet. Switch it in Chess X0R. |
+| **Arrows in games** | Adds manual finger-drawn planning Arrows and Clear buttons to game bars, just like right-clicking on Chess.com web. |
+| **Arrows in reviews** | Adds Arrows and Clear to Game Review's bottom bar. While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. Clear joins Arrows while drawing and folds away when it is switched off, so the bar keeps its space. |
+| **Audio volume &amp; quiet study mode** | Independent software volume control (0%–100%) for chess move sounds without changing system or music volume. |
+| **Biometric / PIN app lock &amp; Recents shield** | Protects Chess.com with Biometric/PIN authentication, configurable relock grace delay, and FLAG_SECURE Recents privacy. |
+| **Blindfold mode** | Hides all piece sprites on the board while keeping squares, coordinates and legal moves active for blindfold training. |
+| **Block telemetry &amp; trackers** | Blocks AppsFlyer attribution, analytics event beacons, and invasive AD_ID permissions while keeping game sync and history intact. |
+| **Board colors** | Choose the board's square colours: your own, or one of chess.com's colour themes, on every board of the app. In Chess X0R → Board colors. |
+| **Chess X0R settings** | Adds the bilingual (VI/EN) Chess X0R Studio hub at the top of the More tab and via zaxor-chess://settings. |
+| **Clone Chess.com** | Renames the app to com.chess.x0r so it installs next to the real Chess.com app instead of over it. Leave it off to keep updating your current install. |
+| **Curated dark theme palettes** | Extends AMOLED black with 6 hand-tuned dark palettes: Pitch Black, Catppuccin Mocha, Nord, Dracula, Tokyo Night &amp; Forest. |
+| **Custom UI font scale &amp; high-contrast coordinates** | Independent UI typography scaling (85%–135%) and high-contrast board coordinate labels for improved accessibility. |
+| **Custom app name** | Changes Chess.com's launcher display name (default: Chess X0R).<br><sub>Options: App name</sub> |
+| **Customize Home screen** | Choose which tiles and sections the Home screen shows, and the order of the tiles. |
+| **Customize bottom bar** | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train) and their order, in Chess X0R → Bottom bar. |
+| **Disable Play Store auto-updates** | Bumps AndroidManifest versionCode to 2147483647 so Google Play Store never silently overwrites your patched Chess.com build. |
+| **Disable move haptics** | Independently disables move, capture, and check vibrations inside Chess.com without affecting system haptics. |
+| **Discord Rich Presence** | Opt-in Discord status showing what you are doing on Chess.com (game, review, or puzzles) via Discord's official OAuth page. |
+| **Double-back exit guard** | Requires pressing Back twice within 2 seconds on Home and live games to prevent accidental exits. |
+| **Find the computer on the network** | Adds Find on the network to its own settings page: it sweeps the phone's Wi-Fi and fills in the address sf-bridge answers on, keeps the addresses that worked, and lets a review find the computer by itself when the set address no longer answers. In a guest, office or co-working network the devices are often kept apart, and then nothing is found. Needs Game Review on your computer, from this bundle. |
+| **Fix EMUI adaptive launcher icon** | Keeps the launcher icon the system returned when it is not a plain AdaptiveIconDrawable, preventing crashes on EMUI and custom launchers. |
+| **Game Review on your computer** | Adds Stockfish on your computer to Game Review: the same review, searched there over Wi-Fi by sf-bridge, much faster than on the phone. The settings have the computer's address and token, its own depth and thread count, a connection test and a benchmark. Selected by default. Needs Unlimited Game Review from this bundle: select both patches, and do not also select Unlimited Game Review from another source - two of them cannot be applied to one app, the second one fails. |
+| **Global Crash Handler** | Catches uncaught exceptions and displays a custom crash screen with details to report issues. The crash screen does not work with root mounting; Android shows its own dialog instead. |
+| **Great and Brilliant moves analysis** | Marks chess.com's Great (!) and Brilliant (!!) moves in a review by Local Stockfish or by Stockfish on your computer: the engine's own best move when it was the only one that kept the position good, and a best or nearly best move that offers material for good. It needs the engine's second-best line, so a review asks for two lines at once (MultiPV 2) - no extra time at the same node budget, but the best line ends a ply or two shallower. Selected by default. Needs Unlimited Game Review from this bundle: select both patches, and do not also select Unlimited Game Review from another source - two of them cannot be applied to one app, the second one fails. |
+| **Hide Premium-only content** | Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Premium toolbar button, the Home and More banners and the Settings Upgrade row, the Home diamond, the sale banner and More's Membership row are gone. Nothing is unlocked. |
+| **Keep screen on** | Keeps the screen awake whenever Chess.com is open. Switch it in Prathxm Patches. |
+| **Lichess Cloud Eval &amp; Syzygy Tablebase** | Enables fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for post-game reviews. |
+| **Lichess Puzzles** | Puzzles from Lichess becomes the Puzzles tab's big button, with chess.com's Solve Puzzles above it. Lichess's puzzles play in chess.com's own puzzle screen (board, coach, sounds), rated on the phone the way Lichess rates them; nothing is sent to chess.com. |
+| **Limits as toasts** | When a free limit is reached (Game Review, puzzles, lessons, drills, videos…) a short toast says so instead of a full-screen Premium offer, and promotional pop-ups are not shown. Nothing is unlocked: the limits stay exactly as they are. |
+| **Local cosmetic title flair** | 100% offline local-only cosmetic title badge (GM, IM, FM, X0R...) next to your own username. Zero external server calls. |
+| **Local session stats &amp; Tilt Guard** | 100% offline local tracker for play time, game/puzzle/review counts, and configurable Tilt-Guard break reminders. |
+| **Night dimmer &amp; blue-light filter** | Non-interactive OLED sub-1% night dimmer and warm amber blue-light filter with optional dusk-to-dawn schedule. |
+| **No ads** | Banner, full-screen and game-over ads are not loaded or shown, and neither are their Remove Ads links: the app's own "ads enabled" state and the account's show-ads flag, which are off for members, stay off. |
+| **No rating prompts** | The app doesn't ask you to rate it on Google Play. Switch it in Chess X0R. |
+| **Orientation lock &amp; immersive fullscreen** | Adds Portrait/Landscape orientation locking and Immersive fullscreen mode toggle in Chess X0R settings. |
+| **Post-game FEN &amp; Lichess export** | One-tap FEN copy and Open-in-Lichess-Analysis pill on finished/archived/analysis screens only (never active in live games). |
+| **Sanitize shared links** | Automatically strips utm_*, ref, fbclid, and marketing tracking query parameters from shared Chess.com links. |
+| **Speak coordinates &amp; move notation (TTS)** | Speaks tapped squares and played moves aloud in English or Vietnamese via Android TextToSpeech. |
+| **Stockfish analysis** | Stockfish 19 on your phone, offline (arm64-v8a and x86_64): best-move arrows on finished games, the analysis boards, the game explorer and Game Review (in a Lichess review, on the moves Lichess didn't mark), and an eval bar where chess.com has none of its own. It never shows while a game is being played or in puzzles. Patching downloads Stockfish 19 (80 MB per engine) while it runs, so it needs internet.<br><sub>Options: Engine build, Downloaded Stockfish archive</sub> |
+| **Storage &amp; cache manager** | Adds an in-app storage breakdown and safe one-tap cleaner for caches, Lichess puzzles DB, saved reviews, and logs. |
+| **Time controls under a minute** | The custom time slider goes below one minute: 10, 15, 20, 30 and 45 seconds, with or without increment, the way the website allows. Labels read "30 sec" and "0:30+1". |
+| **Top-bar long-press Quick Menu** | Long-press the top bar anywhere in Chess.com for instant Zen Mode, Blindfold, Coordinates, Dimmer &amp; Audio toggles. |
+| **Unlimited Game Review** | Game Review asks who reviews the game: chess.com, Lichess's servers (online, with your Lichess account) or, with the Stockfish analysis patch, Stockfish on your phone (offline, no daily limit). A Lichess or phone review is scored the Lichess way (accuracy, centipawn loss, and inaccuracies, mistakes and blunders) and shown in chess.com's own review screen. Finished games only; a live game on screen is never analysed. |
+| **Zen / Focus mode** | Hides opponent rating, trophies/leagues, and chat bubbles during matches so you focus purely on the board. |
 
 ---
 
