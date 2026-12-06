@@ -1,3 +1,9 @@
+## [1.9.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.8.0...v1.9.0) (2026-12-06)
+
+### ✨ New Features
+
+* **maps:** add 6 upstream & mobile patches + ActivityResultRegistry guard (64 Maps patches) ([a75a70b](https://github.com/k4z3x0r/kazexor-patches/commit/a75a70b86cfe9a6594fb053ab10c114377d9ffd6))
+
 ## [1.8.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.7.0...v1.8.0) (2026-12-06)
 
 ### ✨ New Features
