@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T18:15:01",
-  "description": "## [1.29.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.28.0...v1.29.0) (2026-12-06)\n\n### ✨ New Features\n\n* **soundcloud:** achieve full Go+ parity with parse-time Feature/UserConsumerPlan, downgrade storage, lifecycle transition & mapToPlan hooks ([c9bd85a](https://github.com/k4z3x0r/kazexor-patches/commit/c9bd85a093d9653b9c92f297fd49fafd422ab1f4))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.29.0/patches-1.29.0.mpp",
+  "created_at": "2026-12-06T18:40:13",
+  "description": "## [1.30.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.29.0...v1.30.0) (2026-12-06)\n\n### ✨ New Features\n\n* **zalo:** add Fast notifications & anti-delay patch (117 total) ([b006ae2](https://github.com/k4z3x0r/kazexor-patches/commit/b006ae23fb8561cf2fd68f9f72f0b98a11ac974e))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.30.0/patches-1.30.0.mpp",
   "signature_download_url": "",
-  "version": "1.29.0"
+  "version": "1.30.0"
 }
