@@ -1,6 +1,126 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.3** (`main`) · **114 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.3** (`main`) · **301 patches** across **6 apps** · back to [README](README.md)
+
+---
+
+## ChatGPT (com.openai.chatgpt)
+
+<img src="https://publicmetadata.co.uk/com.openai.chatgpt" width="48" height="48" alt="">
+
+**Supported versions:** `1.2026.335` `1.2026.328`
+
+| Patch | Details |
+|---|---|
+| **AMOLED dark theme** | Remaps ChatGPT's Jetpack Compose dark theme palette, XML night colors, Activity window background, status/navigation bars, and View dark fills to Pure Black (#000000), Midnight Navy, or Obsidian while leaving Light mode untouched. [Toggle in Settings: Restart, opt-in]<br><sub>Options: AMOLED dark theme preset, Keep elevated cards slightly lifted (#0E0E0E)</sub> |
+| **Biometric / PIN app lock** | Locks ChatGPT with Android's standard Fingerprint, Face, PIN, or Pattern screen lock on launch and resume after a configurable timeout. 100% non-root. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default re-lock timeout</sub> |
+| **Block in-app update &amp; review prompts** | Prevents Google Play Core in-app update nags and automatic store review popups (including R8-obfuscated Play Core calls) so your patched ChatGPT version stays undisturbed. [Toggle in Settings: Live] |
+| **Bypass SSL pinning** | Trusts user-installed CA certificates via network_security_config (preserving TLS hostname verification) and neutralizes OkHttp CertificatePinner for HTTPS debugging proxies (mitmproxy, Charles, HTTP Toolkit). [Patch-time opt-in] |
+| **Clean tracking URLs** | Automatically strips utm_source=chatgpt.com, utm_*, fbclid, gclid, and referral tracking parameters from every link opened or copied from ChatGPT. [Toggle in Settings: Live] |
+| **Clone package** | Changes ChatGPT's package ID, provider authorities, custom permissions, and launcher label so you can install patched ChatGPT side-by-side with the stock app. [Patch-time opt-in]<br><sub>Options: Clone package name, Clone launcher app name</sub> |
+| **Copy answers as plain text** | Copies ChatGPT responses as clean plain text (no ** stars, # headings, or private citation tokens) while preserving code blocks, or keeps Markdown with citations stripped. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default copy sanitizer mode</sub> |
+| **Custom app name** | Changes ChatGPT's home-screen launcher name (for example 'ChatGPT X0R') without modifying the package ID. [Patch-time opt-in]<br><sub>Options: Launcher app name</sub> |
+| **Custom font** | Replaces ChatGPT's Compose, Design System, Valdi, and Spaces UI fonts with your own TTF/OTF font (supports variable weights and OpenType features). [Toggle in Settings: Restart, opt-in]<br><sub>Options: Custom UI font (.ttf / .otf), OpenType font feature settings</sub> |
+| **Custom monospace font** | Replaces ChatGPT's code-block and inline monospace fonts across Compose, Valdi, direct Typeface.MONOSPACE spans, and Spaces previews. [Toggle in Settings: Restart, opt-in]<br><sub>Options: Custom monospace font (.ttf / .otf)</sub> |
+| **Developer settings &amp; Feature Flag Explorer** | Unlocks ChatGPT's hidden Debug / Developer Settings &amp; Experiment Overrides menu in Settings and powers the live Statsig Feature Flag Explorer with local client-side boolean overrides. [Toggle in Settings: Live / Restart, default OFF] |
+| **Disable haptic feedback &amp; SafeVibrator** | Silences continuous vibration while ChatGPT streams responses and wraps all 14 android.os.Vibrator calls with crash-proof SafeVibrator guards for tablets and custom ROMs. [Toggle in Settings: Live, default OFF] |
+| **Double-tap Back to exit** | Requires pressing Back twice within 2 seconds on the root screen before closing ChatGPT to prevent accidental exits. [Toggle in Settings: Live, default OFF] |
+| **Export chats (MD / HTML / JSON / TXT &amp; Bulk)** | Adds 'Export chat' to every conversation's ⋮ menu supporting Markdown, print-ready HTML, JSON, and Plain Text, plus offline Local Chat Search and Bulk Backup in Zaxor ChatGPT Settings. [Toggle in Settings: Live]<br><sub>Options: Default export format, Open Share sheet after export</sub> |
+| **Force high refresh rate (120Hz+)** | Requests the display's maximum supported refresh rate mode (90Hz / 120Hz / 144Hz) on ChatGPT's window for silky-smooth scrolling without root. [Toggle in Settings: Live, default OFF] |
+| **GmsCore support** | Routes Google Play services and FCM push notifications through MicroG-RE (app.revanced.android.gms) with automatic X-Android-Cert spoofing and legacy Credential Manager routing. Use email/password login if Play Integrity blocks Google sign-in. [Patch-time opt-in]<br><sub>Options: Original signature SHA-1 (optional)</sub> |
+| **Hide UI clutter &amp; tooltips** | Hides non-essential disclaimer banners, inline ad surveys, beacon/onboarding banners, promo cards, and preview branding using verified Compose SentryTags. [Toggle in Settings: Live, default OFF] |
+| **Hide ads** | Hides sponsored ad cards below answers, horizontal ad carousels, and sponsored search overlays on the Free and Go plans without altering responses. [Toggle in Settings: Live] |
+| **Hide chat &amp; legal disclaimers** | Hides repetitive bottom and inline disclaimer notices (AI mistakes, memory, finance, regulated disclaimers) for a cleaner reading flow. [Toggle in Settings: Live, default OFF] |
+| **Hide follow-up suggestions** | Hides suggested next questions below answers, writing-block follow-ups, and the floating follow-up button. [Toggle in Settings: Live, default OFF] |
+| **Hide sidebar extra sections** | Hides secondary and promotional sidebar items (GPTs, plugins, sites, voice placeholders, rooms) to keep your navigation drawer focused strictly on chats. [Toggle in Settings: Live, default OFF] |
+| **Hide starter prompts** | Hides suggested starter prompt chips and empty-state suggestion cards on the New Chat screen for a clean minimal canvas. [Toggle in Settings: Live, default OFF] |
+| **Hide upgrade prompts** | Hides Try Plus/Go trial sheets, upgrade banners, referral invite sheets, and the Upgrade row in Settings. [Toggle in Settings: Live] |
+| **Immersive fullscreen mode** | Hides status and navigation bars via standard Android WindowInsetsController for maximum reading space; swipe from any edge to temporarily reveal bars. [Toggle in Settings: Live, default OFF] |
+| **In-app font scale** | Scales ChatGPT's text size independently of system settings (80% – 140%) via MainActivity.attachBaseContext. [Toggle in Settings: Restart, default OFF]<br><sub>Options: Default font scale (%)</sub> |
+| **Keep screen awake** | Applies FLAG_KEEP_SCREEN_ON while ChatGPT is open so your display never dims during Deep Research, long code generations, or Voice Mode. [Toggle in Settings: Live, default OFF] |
+| **Lower minSdkVersion (Android 10/11)** | Lowers ChatGPT's AndroidManifest.xml minSdkVersion from API 32 (Android 12L) to API 30 (Android 11) or API 29 (Android 10) for older devices. [Patch-time opt-in]<br><sub>Options: Target minSdkVersion</sub> |
+| **Open links in external browser** | Opens web citations and links directly in your system default browser instead of ChatGPT's in-app Custom Tab. [Toggle in Settings: Live, default OFF] |
+| **Prompt library &amp; quick templates** | Adds a curated bilingual (Vietnamese/English) Pro Prompt Library plus unlimited personal custom prompt templates with 1-tap copy inside Zaxor ChatGPT Settings. [Toggle in Settings: Live] |
+| **Remove location, contacts &amp; phone permissions** | Strips location, contacts, phone-state, and SMS permissions from AndroidManifest.xml while preserving chat, files, voice framework, and push notifications. [Patch-time opt-in] |
+| **Remove microphone &amp; camera permissions** | Removes RECORD_AUDIO, CAMERA, FOREGROUND_SERVICE_MICROPHONE, and camera/mic uses-feature entries from AndroidManifest.xml so OS access cannot be granted. Voice Mode and in-app camera capture will be disabled; file picker &amp; notifications keep working. [Patch-time opt-in] |
+| **Remove telemetry &amp; trackers** | Blocks Sentry crash/replay, Datadog RUM, Segment, Bitdrift session replay, OpenAI CES event endpoints, Valdi analytics, and AD_ID/install-referrer permissions without affecting chats, login, or push notifications. [Toggle in Settings: Live] |
+| **Screen capture protection** | Adds a live FLAG_SECURE privacy shield to hide sensitive ChatGPT conversations from screenshots, screen recording, and the Recent Apps switcher (or explicitly allow capture). [Toggle in Settings: Live, default OFF]<br><sub>Options: Default screen capture mode</sub> |
+| **Screen orientation control** | Allows full auto-rotation, portrait lock, or landscape lock across ChatGPT screens and overrides app-forced orientation locks live. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default orientation mode</sub> |
+| **Settings menu** | Adds a bilingual (Vietnamese/English) 'ChatGPT X0R' settings hub right inside ChatGPT Settings with live toggles, Master Pause, Prompt Library, Local Chat Search, Bulk Export, and JSON Backup.<br><sub>Options: Default settings language</sub> |
+| **Spoof app signature** | Proxies PackageInfo.CREATOR at startup so in-app PackageManager certificate checks see OpenAI's original signing certificate after Morphe re-signs the APK. Does not bypass server-side Play Integrity hardware attestation. [Patch-time opt-in]<br><sub>Options: Certificate Base64 override (optional)</sub> |
+| **Spoof install source** | Reports Google Play Store (com.android.vending) as ChatGPT's install source across PackageManager/InstallSourceInfo DEX call sites and ActivityThread.sPackageManager. [Patch-time opt-in]<br><sub>Options: Store package to impersonate</sub> |
+| **Spoof region &amp; locale** | Overrides Locale, LocaleList, TelephonyManager SIM/network country &amp; carrier, and optional TimeZone reported inside ChatGPT. Change country/timezone anytime in ChatGPT X0R Settings. [Toggle in Settings: Restart, default OFF]<br><sub>Options: Default spoofed country (ISO 2-letter), Keep system UI language, Default spoofed timezone (optional)</sub> |
+| **Temporary chats by default** | Starts every new ChatGPT conversation in Temporary Chat mode so chats are not saved to history or used for model training. [Toggle in Settings: Live, default OFF] |
+| **Voice media speaker routing** | Routes ChatGPT Voice Mode audio to the normal full-volume media speaker instead of the quiet VoIP call stream, with automatic Bluetooth/wired headphone detection. [Toggle in Settings: Live, default OFF]<br><sub>Options: Respect Bluetooth &amp; wired headphones</sub> |
+
+---
+
+## Google Maps (com.google.android.apps.maps)
+
+<img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="48" height="48" alt="">
+
+**Supported versions:** `26.47.00.1022347503`
+
+| Patch | Details |
+|---|---|
+| **120 refresh rate** | Lifts the 60 Hz limit Maps puts on itself, on the app and on the map, so it can run at your screen's full refresh rate (such as 120 Hz). Uses more battery, most of all while navigating. Off by default: switch it on on the Customization screen. |
+| **Account sheet cleanup** | Removes the "More from this app" label from the account sheet, and keeps the sheet open when you come back from Settings or Customization or tap "Your profile", instead of dropping back to the map. |
+| **Add microG-RE support** | Signs in to your Google account through microG-RE (MicroG-RE or ReVanced GmsCore), keeping the name from Change app name. Not for root installs; for original microG, use Add original microG support. |
+| **Add original microG support** | Signs in through original microG on ROMs with signature spoofing. Keeps Maps' own package name; allow signature spoofing for it. |
+| **Allow Morphe YouTube Music mini player** | Redirects Maps' built-in YouTube Music navigation mini-player to your modded YouTube Music package (Morphe / ReVanced / RVX) with clean scoped &lt;queries&gt; package visibility.<br><sub>Options: YouTube Music package name</sub> |
+| **Android Auto options** | Adds an Android Auto page to the Customization screen: satellite view in the car, restoring satellite view on startup, and keeping your navatar on car screens. All three are read live, so changing one takes effect without repatching, and Maps' own settings stay the fallback. Nothing here changes Maps' entitlements or downloads extra content. |
+| **Android Auto template-only app** | Optional: declares Maps strictly as an Android Auto navigation (template) app and removes legacy projection intent filters that can cause some head units to fall back to messaging. |
+| **Android Auto travel modes &amp; crash guard** | Allows driving and two-wheeler routes on Android Auto without mode-mismatch errors, adds an optional motorcycle (two-wheeler) default switch, and guards re-signed builds against the private CarConnectionHandler SecurityException crash. All three options are live-toggleable in Customization. |
+| **Any media app** | Navigation's Default media app (Settings &gt; Navigation) offers every music and podcast app that works with Android Auto, such as Poweramp, also where Google switches media controls off. YouTube Music and Spotify only connect to Google's own Maps. |
+| **Avoid Flock cameras** | Steers driving directions around Flock cameras: when Google's route passes one, a camera-free way is worked out with BRouter, an OpenStreetMap router, and Maps asks Google again for a route through it, so Google still times and navigates the trip, and keeps it through reroutes. A detour longer than half again the distance is dropped. Off until turned on in Waze &amp; external data source, with Flock cameras; your route's start and end go to brouter.de. Trips with stops are left as they are. |
+| **BYD EV battery &amp; range on navigation card** | Optional: appends your BYD EV's live battery percentage and remaining electric range (from byd-open-remote) to the navigation card status line on phone and Android Auto. Toggleable in Customization. |
+| **Better offline maps** | Reworks the offline area picker: zooming out really selects more instead of being shrunk to Google's size cap, the box can be resized by dragging its edges and corners, a large area is split into several downloads whose true total size is shown, and areas already downloaded are drawn on the map. Can be turned off on the Customization screen. |
+| **Black theme** | AMOLED-black theme. Pins Maps' own dark mode and its separate navigation colour scheme, and remaps colour resources, drawable fills and draw-time paints so no surface is left grey. |
+| **Blue pin** | Chromium-coloured flat map pin on every in-app product logo and the search bar's leading icon. |
+| **Bypass Play Services checks** | Makes Maps' bundled Play services signature and availability checks always pass, so it runs re-signed and with Play services disabled or absent, and lets it load tiles, search and routing by sending Google's own package and certificate in the identity headers the Maps backend checks. Where Play services rejects the re-signed app, Maps degrades instead of crashing. Also skips Google's "isn't Play Protect certified" page, and with no Play services at all uses Android's own Cronet so the map still loads. |
+| **Change app name** | Sets the launcher and app-switcher name, with a choice of launcher icon styles on light or dark backgrounds.<br><sub>Options: App name, App icon</sub> |
+| **Change package name** | Installs alongside stock Google Maps under its own package name. On by default, because stock Maps comes built into most phones and cannot be replaced by a patched copy.<br><sub>Options: Package name</sub> |
+| **Clean shared Maps links** | Automatically strips tracking parameters (g_st, entry, coh, g_ep, utm_*, etc.) from outgoing Google Maps share links before opening Android's share sheet. Toggleable live in Customization. |
+| **Customization screen** | Adds a Customization row under Settings on the account sheet, with switches for the patches here that can be turned back off inside the app. |
+| **Disable Live Update notification** | Adds a live Customization toggle to stop Google Maps from requesting Android 15/16 promoted Live Update notifications, keeping a standard ongoing navigation notification (off by default). |
+| **Disable UI haptics toggle** | Adds a live Customization toggle to disable haptic feedback vibrations in Google Maps (off by default; preserves normal haptics when disabled or Master Paused). |
+| **Ditto 3D navigation vehicle** | Optional: adds an animated Ditto to the 3D vehicles picker during navigation (offers a one-time download of the Pokémon X/Y Ditto model archive on first launch). |
+| **Elevate right navigation buttons** | Elevates the right-side navigation buttons (Search, Sound, Report, Media) above the media player and bottom sheet during portrait turn-by-turn navigation. Toggleable and adjustable (dp) live in Customization.<br><sub>Options: Default elevation (dp)</sub> |
+| **ElevenLabs voice for navigation** | Speaks navigation instructions with an ElevenLabs AI voice. Adds an "ElevenLabs voice" entry in Maps' Navigation Settings (Sound &amp; voice) and Customization Hub for API key, voice, and model. Falls back seamlessly to System TTS or Google's voice when disabled, unconfigured, or offline. |
+| **Find Hub people on Android Auto** | Optional: shows people sharing their location with you (Find Hub) on the Android Auto map with high-res profile photo pins (for signed-in / microG builds).<br><sub>Options: Photo pin size</sub> |
+| **Flock cameras** | Puts Flock and other license plate reader cameras on the map, from OpenStreetMap -- the cameras DeFlock's volunteers map -- and chimes and shows a note when one is coming up ahead. Off until turned on in Waze &amp; external data source, a row on the account sheet, because it downloads the ones near you from an OpenStreetMap server, over the same area as the speed cameras. |
+| **Follow playing media** | Navigation's media controls show what an app is playing, also apps that refuse Maps such as Pocket Casts and TIDAL. Needs notification access (Customization), not on root mount installs. |
+| **Hide ads and clutter** | Hides promoted map pins (on the map, in search results and along a route) and "Sponsored" search results, Gemini's AI summaries ("Know before you go" and the review summary), the row of businesses under an address on its place sheet, the home tab's Explore feed and the Explore / Contribute / You tabs. Each can be switched back on on the Customization screen. |
+| **Hide screenshot share sheet** | Stops Maps from opening its share sheet when you take a screenshot, restoring system scrolling screenshots. Toggleable in Customization. |
+| **Home and Work shortcuts** | Adds Home and Work shortcut chips beside Maps' category carousel for one-tap routing from Offline saved places, with clean Back navigation. Toggleable at runtime in Customization. |
+| **Keep screen awake** | Adds a live Customization toggle to keep the screen awake while viewing Google Maps (even outside active turn-by-turn navigation). Uses standard FLAG_KEEP_SCREEN_ON (off by default). |
+| **Label search suggestions** | Shows matching local Home, Work, custom labels, saved places (by name, note, or category), and recent places above Maps' search suggestions as you type — case/accent-insensitive and 100% on-device. Toggleable at runtime in Customization. |
+| **Legacy icon** | Uses the flat multicolour pin Maps had before the 2025 gradient icon as the launcher icon and on the screen Maps opens with. With Add microG-RE support, microG's C sits in the pin's circle. |
+| **Light map** | Adds a Customization switch that keeps the map light while Maps' menus are dark. |
+| **Live GPS speed &amp; compass HUD** | Adds a draggable Live GPS HUD overlay (speed in km/h or mph, compass bearing, altitude, GPS accuracy, and one-tap coordinate/OSM copy) visible outside and during navigation. Off until enabled in Customization. |
+| **Live mobile speed cameras (Blitzer.de)** | Adds live mobile speed traps and radar alerts from Blitzer.de/Atudo directly into Maps' speed camera overlay and audio chime system. Off until enabled in Customization (Safety Cameras). |
+| **Location provider toggle** | Adds a Location source choice to the Customization screen: Android's own location providers, microG-RE's or Google Play services' fused provider. With Android, neither is ever asked for a location. A source that is missing or disabled is never used, so location keeps working without it. Also keeps the network (Wi-Fi/cell) provider registered when no fused provider answers, instead of GPS only, so a fix does not go stale indoors.<br><sub>Options: Default to Play services location</sub> |
+| **Map region** | Adds a Customization option to pick the country the map's names and borders are shown for. |
+| **Media panel can be closed** | Navigation's media button stays above the media controls, so they can be closed again; the lowered sheet ends right below them and the row of media apps scrolls. |
+| **Native navigation for any Android Auto host** | Shows Maps' own car interface, as in Google's Android Auto, on any Android Auto compatible host: Google's Android Auto and community hosts such as DriveDeck, Gearslip, MyCar, Flywheel, BetterAuto, AndroidAuto and AARE. Maps draws its map, turn and ETA cards, buttons, search, settings and route panels itself; the host shows the screen, passes touches through and supplies its keyboard for typing. |
+| **Navigation vehicle in all travel modes** | Shows your chosen 3D driving vehicle while navigating on foot, by bike, two-wheeler, taxi, or transit instead of the plain blue arrow. Toggleable live in Customization. |
+| **Offline saved places** | Save places without a Google account, kept only on the phone: Save opens Maps' own "Place saved" sheet (Want to go, Travel plans, Starred places, Favorites, your own lists, a note), and a "Local saved" row on the account sheet rebuilds Maps' You tab -- your recent places, your lists and labels (Home, Work, your own) -- with export and import (backup file, KML, Google Takeout's saved lists and Saved Places.json, several files or the whole Takeout .zip at once). It also has a Timeline: where the phone has been, grouped into days and visits, kept only on the phone, with GPX export. Recording is off until switched on there; it shows a notification while it runs. With Add microG-RE support, Maps' own Save keeps syncing to your account and Local saved instead copies the account's saved lists to the phone (Pull from Google account). |
+| **Picture-in-picture toggle** | Adds a live Picture-in-picture ON/OFF switch in Customization. Turn it off so navigation does not open a floating mini window when leaving Maps (default ON, matching stock Maps). |
+| **Pokémon GO auto-catcher stats** | Optional: shows your Pokémon GO auto-catcher's catches, spins, and runaways in a compact draggable card over the map (requires standard Android notification access when Pokémon GO is installed). |
+| **Power saving mode** | Brings the Pixel-only power saving mode to every phone: while driving with navigation, press the power button and Maps shows only key information such as the next turn on a black screen. Turn it on or off in Settings &gt; Navigation &gt; Power saving mode. Pixels that have it built in keep Google's own version unless Power saving mode is turned on in Power Saving Options, a row on the account sheet under Customization, which also has: a navigation button that opens the power saving screen without locking the phone, switching to it by itself when idle, a speedometer on it, a lower frame rate, and its black map in navigation or all over Maps. |
+| **Proxy** | Adds a Proxy screen to Customization that sends Maps' own traffic, map data included, through an HTTP proxy -- for example Orbot's (127.0.0.1:8118) to use Tor. Map data never falls back to a direct connection: if the proxy stops, Maps stops loading. Needs a recent Play services network engine (Cronet); Maps warns when it cannot take the proxy. |
+| **Receive alerts from a third-party application** | Receives road alerts, current speed, speed limits and average-speed zones from a third-party application through an extendable provider interface, and shows them as map pins, car pills, chimes and voice. Today it supports the patched Waze (De-Waze) and Flitsmeister from Dutch App Patches (gitlab.com/johninnld/nl-morphe-patches), plus bearinmind's Waze Share alerts with Maps feed; further providers can be added. Choose a provider in Waze &amp; external data source; external data is off by default. Updated patched providers start silently and are monitored while Maps is in use. Complete provider setup and location permissions once. |
+| **Rectangle shapes** | Squares off rounded corners across the UI, including the two round navigation buttons. |
+| **Remove permissions** | Removes permissions that only serve Google-account features or Google's data collection: background location, physical activity, contacts, microphone (voice search stops working), camera (Lens and Live View stop working), car speed, advertising ID, push messages and Google services settings. Left out with Add microG-RE support, whose account features need them. |
+| **Remove sign-in prompts** | Removes Google's sign-in prompts: the first-launch "Make it your map" page, the search screen's "Tired of typing?" card and the account sheet's "Sign in" pill. Tapping "Your profile" (or the pill, where it still shows) answers with a "Can't sign in" toast instead of nothing. With Add microG-RE support, which signs in, only the first-launch page and the card go. |
+| **Remove telemetry** | Points the Firebase Installations and Play services compliance check-ins at an unresolvable host, stops every ad impression and click ping from being sent, and deregisters Google's logging, performance-monitoring, survey and Location History libraries and the on-device federated-learning services. With Add microG-RE support, Firebase Installations and Location History are left alone, so Timeline, account sync and push messages keep working. |
+| **Review counts in navigation search** | Places found while navigating show their review count next to the rating. |
+| **Show all map icons while navigating** | Keeps place icons (restaurants, shops, gas stations) and your pins (Home, Work, saved places, Find Hub people) on the map during navigation on phone and Android Auto. Toggleable in Customization. |
+| **Speed cameras** | Chimes and shows a note when a speed or red light camera is coming up ahead, and puts the cameras on the map, from OpenStreetMap. Off until turned on in Waze &amp; external data source, a row on the account sheet, because it downloads the cameras near you from an OpenStreetMap server -- an area you choose there, about 25 to 175 km across. |
+| **Speeding chime** | Plays a chime when your speed passes the speed limit during navigation, as Waze does. Maps itself only turns its speedometer red. When it chimes is chosen in Waze &amp; external data source, a row on the account sheet. |
+| **Trim account menu** | Removes Your Timeline, Location sharing, Your data in Maps and Help &amp; feedback from the account sheet. Left out with Add microG-RE support, whose account features need them. |
+| **Use the system voice for navigation** | Uses the phone's selected text-to-speech engine (e.g. DriveDeck, Sherpa-ONNX, Samsung TTS) for Maps navigation instead of requiring Google TTS. Toggleable at runtime in Customization (off by default); coexists cleanly with ElevenLabs voice. |
+| **Zoom controls in navigation** | Adds +, − and reset tiles during turn-by-turn that change the navigation zoom while the camera keeps following the car. |
 
 ---
 
@@ -13,45 +133,66 @@
 | Patch | Details |
 |---|---|
 | **Account export &amp; copy link** | Unlocks Account Data Export in Privacy settings and 1-tap Copy Profile Link in the Invite sheet. [Toggle in Settings: Restart] |
+| **Always-on flash (hold icon)** | Hold the camera flash icon to latch continuous hardware LED torch on across live preview, photo capture, and video recording, with automatic pause on review/background and 1-tap off. [Toggle in Settings: Restart]<br><sub>Options: Flash icon hold delay (ms), Turn off torch after capture</sub> |
 | **Anti-unsend (keep retracted messages)** | Keeps DM and Group Chat messages visible when the other person unsends them, with persistent 1-on-1 DM storage across restarts, configurable auto-delete interval, and optional [unsent] badge. [Toggle in Settings: Restart]<br><sub>Options: 1-on-1 DM persistence mode, Auto-delete kept messages (hours), Mark kept messages as [unsent]</sub> |
+| **App &amp; chat biometric lock** | Locks Locket launch/resume and/or Chat behind fingerprint, face, or device PIN with a recents privacy shield. Starts OFF in Settings until you enable it. [Toggle in Settings: Live]<br><sub>Options: Default lock scope, Default re-lock timeout (seconds)</sub> |
+| **Auto-save sent moments** | Automatically saves a clean copy of every photo and/or video Moment you send directly into DCIM/Locket without saving discarded retakes or avatars. [Toggle in Settings: Live]<br><sub>Options: Auto-save media scope</sub> |
+| **Bulk save moments** | Batch-downloads loaded History photos and videos in full quality to DCIM/Locket with original capture timestamps, friend/scope filters, and duplicate skip tracking. [Toggle in Settings: Live] |
 | **Bypass SSL pinning** | Trusts user-installed CA certificates and disables OkHttp certificate pinning and hostname checks for HTTPS proxy inspection. [Patch-time opt-in] |
 | **Bypass forced updates** | Prevents forced update dialogs, Google Play in-app update flows, and automatic review prompts. [Toggle in Settings: Live (native Play update flow)] |
+| **Bypass remaining reCAPTCHA gates** | Disables broken Android reCAPTCHA checks on friending, group joins, username edits, data export, and signup that otherwise fail signature attestation on patched APKs. [Toggle in Settings: Restart] |
 | **Camera brightness boost** | Adds a 1-tap max screen brightness boost (selfie fill-light / QR helper) in Settings and the camera viewfinder drawer. [Toggle in Settings: Live, default OFF] |
 | **Camera grid overlay** | Draws a live composition grid (Rule of Thirds, 4x4, Golden Ratio, or Crosshair) and a quick toggle button on the viewfinder without appearing in captured photos. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default grid layout, Default grid opacity (%), Show viewfinder quick toggle button</sub> |
 | **Camera orientation rotation** | Unlocks automatic camera control rotation and orientation handling when holding the phone sideways. [Toggle in Settings: Restart] |
 | **Camera roll home preview** | Unlocks the live thumbnail preview of your latest Camera Roll photo on Locket's home camera screen. [Toggle in Settings: Restart] |
+| **Cap camera photo resolution** | Caps VisionCamera's default photo output fallback at 1440x1920 (FHD_4_3) instead of 12MP+ UHD_4_3 for ~4x faster photo capture and lower RAM usage. [Patch-time only] |
+| **Chat conversation export** | Exports 1-on-1 DM threads (merging loaded messages and kept unsent vault entries) and full Group Chat histories to formatted .txt or structured .json files. [Toggle in Settings: Live]<br><sub>Options: Default export format</sub> |
 | **Chat ghost mode** | Suppresses read receipts in 1-on-1 DMs and Group Chats (while clearing local badges) and adds a manual mark-as-read eye icon in chat headers. [Toggle in Settings: Restart (defaults OFF)] |
-| **Custom app name** | Changes Locket's home-screen launcher name (for example 'Zaxor Locket' or 'Locket Gold') without changing the package ID. [Patch-time opt-in]<br><sub>Options: Launcher app name</sub> |
+| **Custom app name** | Changes Locket's home-screen launcher name (for example 'Locket X0R' or 'Locket Gold') without changing the package ID. [Patch-time opt-in]<br><sub>Options: Launcher app name</sub> |
 | **Custom quick reactions** | Replaces the Moment quick-reaction bar with your own custom emojis. [Toggle in Settings: Restart (defaults OFF)]<br><sub>Options: Quick-reaction emojis, Pin exact emoji order</sub> |
 | **Default back camera** | Starts the main camera on the back lens instead of the front selfie camera. [Toggle in Settings: Restart] |
+| **Default start tab** | Lets you choose whether a plain launcher cold start opens Camera, History, or Chat without affecting widget taps, notifications, or deep links. [Toggle in Settings: Restart]<br><sub>Options: Default start tab</sub> |
 | **Disable haptic feedback** | Disables vibration and haptic feedback across camera, tabs, and buttons. [Toggle in Settings: Restart (defaults OFF)] |
 | **Disable tracking and analytics** | Disables AppsFlyer, Amplitude, Sentry crash/tracing, Firebase Analytics/Performance/Crashlytics/Sessions, and native telemetry. [Toggle in Settings: Live (native dispatchers &amp; Promise hooks; manifest flags stay disabled)] |
 | **Exact timestamps** | Replaces fuzzy relative dates (2h, 3d, just now) with compact exact clock times &amp; dates across History, Catch Up, and chat. [Toggle in Settings: Restart]<br><sub>Options: 24-hour clock, Always show chat timestamps</sub> |
 | **Extended zoom tap stops** | Customize the camera zoom pill stop cycle (e.g. 0.5x / 1x / 3x or 0.5x / 1x / 2x / 3x) with live presets &amp; custom lists, safely clamped to each lens's hardware range. [Toggle in Settings: Restart]<br><sub>Options: Default zoom tap stops</sub> |
 | **Extra caption presets** | Adds 8 decorative emoji &amp; gradient caption cards (Fit check, Coffee run, On my way, Weekend, Good vibes, Photo dump, Sunset, Late night) to the caption picker. [Patch-time only] |
 | **Faster camera shutter** | Uses fast preview snapshots on Android 14+ (API 34+) instead of full-capture takePhoto. Trades HDR/low-light quality for shutter speed. [Toggle in Settings: Restart] |
+| **Faster photo fallback** | Uses speed-first ZSL camera capture when Remote Config omits photo tuning and adds a live JPEG quality control (60–100%) on VisionCamera's PhotoOutputOptions. [Toggle in Settings: Live]<br><sub>Options: Default camera JPEG quality (%)</sub> |
 | **Fix Weather &amp; Location overlays** | Restores live Weather (MET Norway / wttr.in / Open-Meteo failover) and Location search (OpenStreetMap Photon / Nominatim) overlays broken by App Check on re-signed APKs. [Toggle in Settings: Live] |
 | **Fix reactions in History** | Includes from_memory: true in History reaction requests so reactions register on the server. [Patch-time only] |
 | **FlashList fast gallery** | Enables Locket's high-performance FlashList gallery grid recycler for smoother 120Hz scrolling in History. [Toggle in Settings: Restart] |
+| **Force crisp JPEG uploads** | Disables Android's WebP thumbnail down-conversion so Locket uploads crisp universal JPEG images matching iOS quality. [Toggle in Settings: Restart] |
 | **Force-silent shutter** | Forces the camera shutter completely silent even when Remote Config sets shutterSound="on" or on JP/KR regional defaults, without affecting capture callbacks. [Toggle in Settings: Live] |
 | **Frosted background blur** | Enables Locket's frosted glass background blur across navigation bars, reply bars, and sheets. [Toggle in Settings: Restart] |
 | **Full-res avatar viewer &amp; save** | Long-press any profile avatar in chats, headers, or friend lists to preview it in full resolution and save it to Pictures/Locket. [Toggle in Settings: Live] |
 | **Ghost mode** | Prevents Locket from marking viewed History moments as seen and adds a manual mark-as-viewed eye icon on friend moments. [Toggle in Settings: Restart (defaults OFF)] |
 | **Hide History friend suggestions** | Removes injected friend-suggestion cards from the History feed and dismisses nagging QR &amp; username discovery tooltips. [Toggle in Settings: Restart] |
+| **Hide Locket in Recents** | Blanks Locket's thumbnail in Android's Recent Apps switcher without requiring biometric lock and without breaking in-app screenshots on Android 13+. [Toggle in Settings: Live, default OFF] |
 | **Hide Rollcall banners** | Hides intrusive Rollcall promotional banners on the Home camera and Profile screens without breaking friends' Rollcall posts. [Toggle in Settings: Restart] |
 | **Hide upgrade and invite prompts** | Hides Gold subscription banners, feature discovery popups, settings upsells, and rewarded referral prompts. [Toggle in Settings: Restart] |
-| **High-quality media** | Uploads high-quality photos (92% WebP/JPEG, 1440px+), unlocks 1080p extended camera video recording, and loads full-res photos in History. [Toggle in Settings: Restart]<br><sub>Options: Photo upload size (px), Photo upload quality (%), Camera video resolution (px), +1 more</sub> |
+| **High refresh rate (120Hz)** | Locks Locket's display window to your screen's highest supported refresh rate (120Hz/144Hz, or optional 90Hz/60Hz cap) to prevent OEM 60Hz throttling. [Toggle in Settings: Live]<br><sub>Options: Default target refresh rate</sub> |
+| **High-quality media** | Uploads high-quality photos (92% WebP/JPEG, 1440px+), unlocks 1080p extended camera video recording, and loads full-res photos in History. [Toggle in Settings: Restart]<br><sub>Options: Photo upload size (px), Photo upload quality (%), Camera video resolution (px), +2 more</sub> |
 | **Keep screen awake** | Prevents the screen from dimming or sleeping while Locket is open (ideal for framing shots, self-timers, or reading History). [Toggle in Settings: Live, default OFF] |
+| **Live camera filters (iOS &amp; Film)** | Adds 15 real-time GPU viewfinder &amp; capture filters (iOS Vivid, CPM35, D Classic, GRD R, Fuji Classic, Kodak 90s, B&amp;W Noir, Soft Pink, CineTeal...) switchable live from the camera drawer and Settings. [Toggle in Settings: Live]<br><sub>Options: Default camera filter, Show viewfinder filter button, Default filter intensity (%), +1 more</sub> |
+| **Local friend feed mute** | Hides chosen friends' moments from your History feed and Catch Up deck locally without unadding or notifying them, while keeping recipient pickers intact. [Toggle in Settings: Restart] |
 | **Locket Gold ring &amp; badge** | Shows the client-side Locket Gold avatar ring and self-only Gold heart badge locally. [Toggle in Settings: Restart (badge defaults OFF)] |
 | **Long-press copy captions** | Long-press any moment caption to copy it to your clipboard, and enables copying captions on Group Chat moments from the chat menu. [Toggle in Settings: Live] |
 | **Lossless square video passthrough** | Skips Media3 video re-encoding and stream-copies directly when a video already matches target square dimensions and upload size limit. [Toggle in Settings: Live] |
 | **Microphone toggle** | Adds a live microphone mute/unmute toggle in the camera viewfinder drawer and Settings to record videos with or without sound, and auto-requests RECORD_AUDIO permission. [Toggle in Settings: Live] |
+| **Minimalist home-screen widget** | Turns Locket's home-screen widget into a clean minimalist photo frame by selectively hiding caption overlays, sender avatar, unread/streak badges, or decorative frames live. [Toggle in Settings: Live, default OFF]<br><sub>Options: Hide widget captions &amp; overlays, Hide sender avatar badge, Hide unread &amp; streak badges, +1 more</sub> |
+| **Monthly Rewind 24/7** | Unlocks Locket's Monthly Rewind video recap generator and Journal banner every day of the month instead of only during the brief end-of-month window. [Toggle in Settings: Restart] |
+| **No-Crop gallery blur fit &amp; Polaroid** | Keeps full portrait/landscape gallery photos uncropped inside a 1:1 Gaussian-blurred background or white/black Polaroid frame instead of slicing them square. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default No-Crop frame style</sub> |
+| **Notification privacy shield** | Masks sender names, DM text, captions, and preview thumbnails on incoming push notifications (Lockscreen-only or Always Stealth mode) while keeping notification taps working. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default privacy masking mode, Default masked text</sub> |
+| **Per-friend notification mute** | Silences push notifications (moments, Group Chats, reactions, and Rollcalls) from chosen friends live while optionally still delivering their 1-on-1 direct messages. [Toggle in Settings: Live]<br><sub>Options: Allow 1-on-1 direct messages</sub> |
 | **Prevent double shutter firing** | Prevents duplicate full-photo shutter fallback on snapshot errors unless the camera preview truly had no frame ready. [Toggle in Settings: Restart] |
 | **Remote Config explorer** | Adds an in-app Firebase Remote Config browser &amp; typed override editor inside Locket Patches Settings (live for native getters, restart for JS). [Toggle in Settings: Live] |
 | **Remove ads** | Disables history feed ads, ad reporting, client-side ad eligibility gates, and Nimbus ad SDK startup. [Toggle in Settings: Restart] |
 | **Remove share watermarks** | Strips Locket overlay watermarks from shared History and Moment images while preserving normal saving and scaling. [Toggle in Settings: Live] |
+| **Retro film date stamp** | Imprints a glowing 90s film-camera date stamp ('26 12 06) in the bottom-right corner of captured and uploaded Moment photos with 4 styles. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default date stamp style, Default date stamp corner, Default LED glow color</sub> |
 | **Save &amp; share any moment** | Unlocks History sharing on restricted/celebrity accounts, exports raw video Memories as MP4, and removes Rewind watermarks. [Toggle in Settings: Restart] |
 | **Screenshot &amp; recording privacy** | Blocks Android 14+ screenshot detection callbacks, strips FLAG_SECURE restrictions, and disables Sentry UI screenshot capture. [Toggle in Settings: Live] |
+| **Selfie screen-flash boost** | Boosts display brightness to 100% before front-camera capture (with configurable warm-up delay and guaranteed restore) and lets you customize the softbox flash color tone. [Toggle in Settings: Live (peak brightness) / Restart (tone &amp; delay)]<br><sub>Options: Default screen-flash color tone, Boost screen brightness to 100%, Flash warm-up delay (ms)</sub> |
 | **Settings menu** | Adds a Locket-styled 'Locket Patches' bottom sheet inside Locket's Support settings to toggle patches live or on restart, plus a master Pause all patches switch.<br><sub>Options: Default diagnostic logging mode</sub> |
 | **Show usernames in friend lists** | Always displays each account's @username under their display name in friend search results and suggestions. [Patch-time only] |
 | **Smooth camera UI render** | Moves CameraConfig capture overrides off the synchronous React Native JS render thread to reduce camera UI jank. [Patch-time only] |
@@ -66,9 +207,91 @@
 | **Unsend &amp; delete** | Unlocks Group Chat message unsend, removes the 24-hour DM unsend limit, and enables deleting any History moment. [Toggle in Settings: Restart]<br><sub>Options: Skip confirmation prompts</sub> |
 | **Upload size debug** | Shows the exact photo/video file size as a toast and log entry right before Firebase Storage upload. [Toggle in Settings: Live, opt-in] |
 | **Upload videos from camera roll** | Allows selecting and uploading videos from the device gallery alongside photos. [Patch-time only; requires Unlock Gold]<br><sub>Options: Max video file size (MiB)</sub> |
+| **Video autoplay &amp; data saver** | Controls video moment autoplay (Always, Wi-Fi / unmetered only, or Tap to play), gates cellular video prefetching until tapped, and optionally starts videos muted with tap-to-unmute. [Toggle in Settings: Restart]<br><sub>Options: Video autoplay, Start videos muted</sub> |
+| **Vietnamese viral caption pack** | Adds 12 Vietnamese Gen Z gradient caption cards (🇻🇳 Trend VN) and optional custom gradient caption cards to Locket's caption picker alongside Extra caption presets. [Toggle in Settings: Restart]<br><sub>Options: Custom gradient captions (optional)</sub> |
 | **Volume zoom &amp; self-timer** | Repurposes volume keys on the camera screen to step zoom stops or zoom smoothly ±0.5x (or restore stock shutter / system volume), and adds a live customizable 1–60 s photo &amp; video self-timer with viewfinder countdown HUD. [Toggle in Settings: Live]<br><sub>Options: Default volume rocker action, Default camera self-timer (seconds), Show viewfinder timer button</sub> |
 | **Widget refresh control** | Customize the home-screen widget background refresh interval (0 = Manual only, 1-14 min AlarmManager, 15-720 min WorkManager) with live rescheduling. [Toggle in Settings: Live]<br><sub>Options: Widget refresh interval (minutes), Stealth widget open</sub> |
 | **iOS-smooth History &amp; archive boost** | Unlocks 5,000-moment local archive (90d cache), 3x faster History pagination, 7-day friend profile cache, 24x parallel CDN downloads (OkHttp), 768 MiB Glide disk cache, and silences App Check stalls for buttery iOS-like scrolling with 100+ friends. [Toggle in Settings: Restart] |
+
+---
+
+## Netflix (com.netflix.mediaclient)
+
+<img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="48" height="48" alt="">
+
+**Supported versions:** `9.95.0 build 3 74918` `9.94.0 build 2 74816` `9.93.0 build 8 74808` `9.92.0 build 9 74772`
+
+| Patch | Details |
+|---|---|
+| **AMOLED dark theme** | Remaps dark gray backgrounds and Activity windows to pure #000000 AMOLED black dynamically. [Toggle in Settings: Live (recreate screen)]<br><sub>Options: Keep subtle elevated card contrast</sub> |
+| **Auto-skip intros &amp; recaps** | Automatically taps Skip Intro and Skip Recap in Netflix's player. Individually toggleable in Netflix X0R Settings. [Toggle in Settings: Live]<br><sub>Options: Skip intros, Skip recaps</sub> |
+| **Block telemetry &amp; analytics** | Strips Advertising ID / Install Referrer permissions, disables Firebase Analytics collection, and suppresses non-essential CL/Bugsnag telemetry uploads. [Toggle in Settings: Live]<br><sub>Options: Strip AD_ID &amp; Install Referrer permissions</sub> |
+| **Bypass SSL pinning** | Trusts user-installed CA certificates via network_security_config and neutralizes OkHttp CertificatePinner / HostnameVerifier for HTTPS inspection proxies. [Patch-time opt-in] |
+| **Bypass forced update** | Prevents Netflix from blocking playback or forcing an app upgrade via DeviceConfigData appMinVersion / maxAppLifeDays. [Toggle in Settings: Live] |
+| **Bypass tamper protection** | Keeps a patched (re-signed) Netflix build from killing its own process after launch using bundled libnfkill.so. Non-root compatible and preserves Widevine L1. Required for all other Netflix patches. |
+| **Custom app name** | Changes the Netflix launcher app name (default: Netflix X0R). [Patch-time]<br><sub>Options: App name</sub> |
+| **Custom double-tap seek step** | Lets you customize double-tap forward/backward seek jump duration (5s, 10s, 15s, 20s, or 30s) live in Settings. [Toggle in Settings: Live]<br><sub>Options: Default double-tap seek step</sub> |
+| **Custom hold-to-speedup rate** | Lets you customize Netflix's press-and-hold fast-forward speed (1.5x, 2.0x, 2.5x, or 3.0x) live in Settings. [Toggle in Settings: Live]<br><sub>Options: Default press-and-hold speed</sub> |
+| **Disable autoplay** | Stops Netflix from auto-playing preview trailers while browsing and/or auto-advancing to the next episode. Each option is toggleable live in Settings. [Toggle in Settings: Live]<br><sub>Options: Stop preview autoplay, Stop next-episode autoplay</sub> |
+| **Disable pause timeout** | Stops Netflix from closing the video player after several minutes of being paused, preserving your resume position. [Toggle in Settings: Live] |
+| **Enable split-screen multi-window** | Sets android:resizeableActivity="true" on Netflix's application and player activities so split-screen and freeform windows work on all devices. [Patch-time] |
+| **Hidden categories &amp; Surprise Me** | Bundles Netflix's 4,799+ secret genre codes with instant search, favorites, and a Surprise Me launcher activity accessible from Netflix X0R Settings. |
+| **Hide device identifiers &amp; VPN** | Spoofs Settings.Secure android_id, hides VPN transport from NetworkCapabilities checks, and optionally reports Wi-Fi transport. [Toggle in Settings: Live]<br><sub>Options: Spoof Android ID, Hide VPN status, Spoof Wi-Fi connection</sub> |
+| **Hide games rows** | Removes Netflix Games carousels and billboards from the Home feed. [Toggle in Settings: Live (pull-to-refresh)] |
+| **Hide pause ads** | Prevents Netflix from presenting PauseAdsScreen and ModularPauseAdsScreen when playback is paused. [Toggle in Settings: Live] |
+| **Keep playing in background** | Keeps Netflix playing when you leave the app or turn off the screen. [Toggle in Settings: Restart] |
+| **Keep screen awake &amp; Sleep timer** | Applies FLAG_KEEP_SCREEN_ON during playback and connects the in-app Sleep Timer to PlayerActivity. [Toggle in Settings: Live] |
+| **Keep screen brightness** | Stops Netflix from overriding your system screen brightness during playback. [Toggle in Settings: Live] |
+| **Picture-in-Picture always on** | Keeps Picture-in-Picture available even when Netflix disables it for your device via server config. [Toggle in Settings: Live] |
+| **Remove bottom navigation tabs** | Selectively hide Clips (Fast Laughs), New &amp; Hot (Up Next), Search, or My Netflix tabs from the bottom bar. [Toggle in Settings: Live (restart for bar redraw)]<br><sub>Options: Hide Clips / Fast Laughs tab, Hide New &amp; Hot / Up Next tab, Hide Search tab, +1 more</sub> |
+| **Respect rotation lock** | Keeps the player on one side of landscape while auto-rotate is off instead of flipping upside down. [Toggle in Settings: Live] |
+| **Settings menu** | Adds the bilingual (Vietnamese/English) 'Netflix X0R' settings hub via launcher shortcut and zaxor-netflix://settings with live toggles, Master Pause, Sleep Timer, Hidden Categories, JSON Backup, and Diagnostic Logs.<br><sub>Options: Default settings language</sub> |
+| **Skip "Are you still watching?" prompt** | Automatically confirms Continue Watching when Netflix's binge-watching interrupter prompt appears. [Toggle in Settings: Live] |
+| **Skip video ads** | Filters out pre-roll, mid-roll, and post-roll ad breaks from playback manifest models. [Toggle in Settings: Live] |
+
+---
+
+## SoundCloud (com.soundcloud.android)
+
+<img src="https://publicmetadata.co.uk/com.soundcloud.android" width="48" height="48" alt="">
+
+**Supported versions:** `2026.12.03-release` `2026.11.20-release` `2026.11.02-release`
+
+| Patch | Details |
+|---|---|
+| **120Hz Smooth UI &amp; Top Fans** | Fixes Likes screen scroll jank, smooths player collapse transitions, eliminates idle 120fps ring/marquee/spinner redraws, polishes Read More links, and restores Top Fans leaderboard visibility. |
+| **AMOLED true black dark theme** | Turns dark theme surfaces, bottom navigation bar, and mini-player footer pure black (#000000) for OLED displays while preserving orange accents and yielding automatically to Liquid Glass. |
+| **Auto-pause on headset disconnect** | Registers an ACTION_AUDIO_BECOMING_NOISY safeguard so unplugging wired headphones or disconnecting Bluetooth earbuds pauses playback immediately without speaker blasts. |
+| **Battery optimization (polling &amp; Wi-Fi lock)** | Extends background inbox polling from 30s to configurable 60s–300s (default 180s) and releases idle ExoPlayer Wi-Fi wake locks while preserving all permissions and security protections. |
+| **Clean shared tracking URLs** | Automatically strips si, utm_*, ref, fbclid, and gclid tracking parameters when copying or sharing SoundCloud links. |
+| **Custom app name** | Sets a custom launcher display label for SoundCloud without modifying the package ID.<br><sub>Options: Custom app name</sub> |
+| **Custom waveform accent color** | Recolors SoundCloud's played audio waveform bars with curated accent presets or any custom #RRGGBB hex color chosen live in Zaxor SoundCloud Settings. |
+| **Customize bottom bar &amp; start tab** | Hide optional bottom navigation tabs (Home, Feed, Search), preserve selected tab across bar rebuilds, and choose your preferred default launch tab. |
+| **Disable screenshot share sheet** | Disables Android 14+ screenshot capture callbacks and the pop-up 'Share screenshot' sheet. |
+| **Dynamic cover-tinted widget heart** | Extracts a contrast-fitted accent color from the playing track's album cover and dynamically tints the home screen player widget heart icon. |
+| **Fix 'Play next' queue order** | Fixes SoundCloud's 'Play next' insertion order so consecutive taps play in natural FIFO order right after the current track without shifting the playing slot. |
+| **Fix Android 14+ background playback** | Guards MediaService's cached foreground flag against OS demotion on Android 14–17 by checking Service.getForegroundServiceType() and re-pinning mediaPlayback cleanly. |
+| **Fix notification cover artwork** | Fixes Android 13+ notification and lock-screen artwork placeholders by resolving the installed package's imageProvider authority dynamically. |
+| **Hide Cast button** | Hides SoundCloud's Chromecast button in toolbar menus and standalone media route views (live toggle in Settings). |
+| **Hide Message / Inbox icon** | Hides the top toolbar Inbox icon and direct-message buttons on artist profiles (live toggle in Settings). |
+| **Hide library import banner** | Hides the recurring third-party 'Transfer your gems' library import prompt banner inside the Library screen. |
+| **Hide pop-up player comments** | Hides timed listener comment pop-ups floating over the full-screen player artwork while keeping the comments sheet intact. |
+| **Hide reposts in Feed** | Optional runtime toggle (off by default) that filters reposted tracks and playlists out of Feed and Following so only original artist uploads appear. |
+| **Home &amp; Up Next in Android Auto** | Populates the Android Auto Home tab from SoundCloud's phone SDUI Home and exports the real Up Next playback queue with direct item selection, falling back safely to stock car Home if unavailable. |
+| **Keep screen awake &amp; Night dimmer** | Provides live toggles for FLAG_KEEP_SCREEN_ON (car mounts / DJ desks) and an optional ultra-low night brightness dimmer (1%–50%) for pitch-black bedroom listening. |
+| **Liquid Glass tab bar &amp; mini-player** | Replaces SoundCloud's bottom navigation bar and mini-player with a floating Liquid Glass capsule featuring Android 13+ real-time AGSL backdrop blur, refraction, RGB dispersion, sliding spring lens, and live Zaxor Settings tuner. |
+| **Local listening statistics** | Counts tracks played, listening duration, and top recent plays 100% locally on your device inside Zaxor SoundCloud Settings with zero external uploads. |
+| **Lower minimum Android version** | Experimental opt-in patch that lowers minSdkVersion in AndroidManifest.xml so newer SoundCloud releases can install on older Android versions.<br><sub>Options: Minimum Android API level</sub> |
+| **Material You dynamic theme** | Applies Android 12+ Material You dynamic wallpaper Monet accent colors to SoundCloud buttons, links, and waveform scrubber. |
+| **Play along with other apps** | Optional runtime toggle (off by default) allowing SoundCloud to keep playing alongside videos, games, or navigation while still pausing automatically for phone/VoIP calls. |
+| **Playback speed &amp; pitch** | Adjusts Media3 playback speed (0.5x–2.0x) with optional pitch-link (Slowed/Nightcore vs Podcast) and automatic skip for already-retimed track titles. |
+| **Settings menu** | Adds a bilingual (Vietnamese/English) 'Zaxor SoundCloud' settings hub inside SoundCloud Settings with live toggles, Master Pause, Audio Studio DSP, Liquid Glass Tuner, Local Stats, Comfort Dimmer, and JSON Backup.<br><sub>Options: Default settings language</sub> |
+| **Sleep timer in track menu** | Adds a bilingual circular sleep timer to the track menu with saved presets, end-of-current-track mode, +5 min quick extend, and smooth 30-second fade-out. |
+| **Smooth track crossfade** | Gently fades volume down at the end of a track and fades smoothly back in as the next track starts (configurable 2–8s, off by default in Settings). |
+| **Software EQ &amp; Audio Studio** | Injects a zero-clip software Media3 AudioProcessor providing 10-band EQ (14 presets), preamp, bass shelf, Schroeder reverb, -14 LUFS loudness normalizer, stereo balance, mono downmix, stereo width, and safe ear-protection volume ceiling. |
+| **Stream cache control** | Configures SoundCloud's ExoPlayer stream cache capacity (250 MB – 20 GB with &gt;= 1 GiB free-space guard), adds unwritable OEM storage fallback, auto-prunes stale chunks, and provides one-tap clear on next launch. |
+| **Vietnamese language &amp; UI labels** | Adds full Vietnamese UI resources (strings, plurals, arrays, locale config) and live translation for server-driven Home/Search section headers and system playlists while preserving track and artist titles. |
+| **Whole square cover in player** | Displays the complete rounded-square album cover centered on a soft blurred backdrop instead of a zoomed, side-cropped strip. |
 
 ---
 
@@ -93,6 +316,7 @@
 | **Clone package** | Install an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.<br><sub>Options: Clone package name, Clone app name</sub> |
 | **Configurable backup interval** | Lets you customize Zalo's automatic Drive backup interval (default 24h, or 1 / 3 / 6 / 12 hours) live in Zaxor Settings. |
 | **Confirm before call** | Shows a native confirmation dialog before placing voice, video, or group calls from the chat header, toggleable in Zaxor Settings. |
+| **Confirm before sending stickers** | Opt-in double-tap protection in Zaxor Settings to prevent accidentally sending stickers on a single tap. |
 | **Conversation glass menu** | Applies the live Liquid Glass lens to the conversation long-press context menu when Liquid Glass is enabled. |
 | **Custom accent color** | Choose Zalo's accent color and light header gradient in Zaxor Settings (Android 11+). Buttons, links, tabs, checkmarks and the header follow it, with white or black text picked for contrast. Applied after restarting Zalo. |
 | **Custom app icon** | Adds launcher icon presets (Original, Nature, Glitch, Pixel, and an optional Custom icon from your own images) that can be switched in Zaxor Settings. The splash screen and Zalo notifications follow the selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset.<br><sub>Options: Custom icon: foreground, Custom icon: monochrome, Custom icon: notification, +2 more</sub> |
@@ -103,6 +327,7 @@
 | **Disable telemetry &amp; Ad ID** | Strips Google Advertising ID permissions, disables Firebase Crashlytics telemetry uploads, forces Adtima Limit Ad Tracking (LAT), and removes third-party AdMob/DFP/IMA ad networks. |
 | **Drive backup via microG** | Enable Google Drive photo backup and use microG for Drive accounts and authentication. |
 | **Enable stranger notifications** | Adds an opt-in switch in Zaxor Settings to allow out-of-app notifications for Stranger Box messages. |
+| **Exact message timestamps** | Opt-in toggle in Zaxor Settings to show exact seconds (HH:mm:ss) on chat message timestamps. |
 | **Filter promo notifications** | Filters Timeline, Stories, and Zalo Video push notifications while keeping message, call, friend-request, and birthday notifications intact. Toggleable in Zaxor Settings. |
 | **Fix video call volume** | Fixes very low incoming voice volume on video calls by re-applying the speaker route after the call connects. Only enable this if your video calls are too quiet on speaker. |
 | **Force highest video quality** | Prefer 1080p, 8 Mbps, 60 fps when compressing outgoing videos instead of Zalo's lower defaults, toggleable in Zaxor Settings. |
@@ -115,18 +340,24 @@
 | **Hide call ended toast** | Suppresses the toast popup when the other party ends a call, toggleable in Zaxor Settings. |
 | **Hide delivery receipts** | Suppress outgoing message delivery ACKs when enabled in Zaxor Settings. |
 | **Hide feed ads** | Remove sponsored and advertising items from Zalo's user feed when enabled in Zaxor Settings. |
+| **Hide friend suggestions in Messages** | Opt-in toggle in Zaxor Settings to hide "People you may know" friend suggestion cards from the Messages tab. |
 | **Hide read receipts** | Keep outgoing read receipts private while retaining delivery ACKs when enabled in Zaxor Settings. Adds a Mark as read button to the chat toolbar for sending a read receipt on demand; the button can be hidden in Zaxor Settings. |
+| **Hide sticker suggestions** | Opt-in toggle in Zaxor Settings to disable floating sticker auto-suggestion popups while typing in chats and feed. |
 | **Hide story views** | Watch others' Zalo Stories anonymously without sending seen/view reports, toggleable in Zaxor Settings. |
-| **Hide text typing** | Hide outgoing text typing in direct and group chats when enabled in Zaxor Settings. |
+| **Hide text typing** | Hide outgoing text typing and voice recording indicators in direct and group chats when enabled in Zaxor Settings. |
+| **Hide video section in Timeline** | Opt-in toggle in Zaxor Settings to hide injected video and Zalo Video cards in the Timeline feed. |
 | **Hide zStyle and zBusiness** | Hides the promotional zStyle conversation in Messages and zBusiness/zStyle banners in the Personal tab, toggleable in Zaxor Settings. |
 | **Inbox filter chips** | Adds a quick horizontal filter bar (All, Unread, Direct, Groups, Strangers, OA) at the top of the Messages tab, toggleable in Zaxor Settings. |
 | **Keep expired media accessible** | Prevents Zalo from marking old chat files and media as expired when still locally or remotely readable. |
 | **Keep recalled messages** | Keep received messages and locally available photos after another user recalls them, when enabled in Zaxor Settings. |
+| **Keep screen on in chat** | Opt-in toggle in Zaxor Settings to keep the display awake while viewing a chat conversation. |
 | **Liquid glass navigation bar** | Turn the main-screen tab bar into a floating glass pill that content scrolls behind. Can be switched off in Zaxor Settings. |
 | **Mark as read from notifications** | Adds Mark as read to chat, reaction, message error and missed Zalo call notifications, and Mark all as read when two or more conversations have notifications. Read receipts follow the Hide read receipts setting. |
 | **Message input lines** | Adds a setting to change how many lines the chat message input shows before scrolling. |
+| **Message shield** | Opt-in anti-snooping privacy blur for the Messages list and chat conversations with a 1-tap floating toggle button. |
 | **Mute @All notifications** | Block @All and forced notifications in muted group chats. Configurable in Zaxor Settings and per group in the group options. |
 | **Native signature fix** | Allow Zalo 26.12.01 ARM64 to start after patching and re-signing. ARMv7 is not supported. |
+| **Notification history** | Opt-in local notification log (up to 500 entries per account) with search, category filters, copy, and JSON export in Zaxor Settings. |
 | **Open links in external browser** | Applies Zalo's "Mở bằng trình duyệt web" choice (Settings &gt; Privacy &gt; Chọn cách mở link) to all links, including link-preview video cards, feed and comment links, group board/My Cloud links and scanned QR links. Zalo's own links (zalo.me) still open in Zalo. You must select "Mở bằng trình duyệt web" in that setting; with the default "Mở bằng Zalo" nothing changes. |
 | **Passcode relock grace** | Adds 5, 10 and 30 minute options to Zalo's passcode lock timeout, plus a "When app closes or screen turns off" option that keeps Zalo unlocked while you switch apps and locks it when the screen turns off or Zalo is closed. |
 | **Read-only chats** | Long-press a conversation in the Messages list to lock it read-only, preventing accidental messages, reactions, or calls. |
@@ -134,7 +365,7 @@
 | **Rich text formatting** | Adds a formatting toolbar (Aa) to the message composer and sends bold, italic, underline, strikethrough, size, color, lists and indent as rich text that the Zalo app and Zalo Web display. Copying a formatted message or composer text and pasting it into the composer keeps the formatting. Toggle in Zaxor Settings. |
 | **Save media** | Adds Save to Gallery for profile avatar, profile cover, Story, Zalo Video, feed videos, and post videos and photos. |
 | **Search recent contacts grid** | Shows up to 10 recent searched contacts in a 5x2 grid inside Global Search V3, toggleable in Zaxor Settings. |
-| **Send photos in original quality** | Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker. |
+| **Send photos in original quality** | Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker, toggleable in Zaxor Settings. |
 | **Unlimited quick messages** | Remove the client-side limit on the number of quick messages, ignoring the server-provided cap. |
 | **View online status privately** | Hide your activity and show confirmed current-online status in the individual chat header when available. |
 
