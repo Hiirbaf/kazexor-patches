@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.0.3...v1.1.0) (2026-12-06)
+
+### ✨ New Features
+
+* **netflix:** add 25 non-root Netflix 9.95.0 patches and bilingual Netflix X0R extension ([f7973fc](https://github.com/k4z3x0r/kazexor-patches/commit/f7973fc1678b34e8307a1f0c1a6b708edc0e17db))
+
 ## [1.0.3](https://github.com/k4z3x0r/kazexor-patches/compare/v1.0.2...v1.0.3) (2026-12-05)
 
 ### 🐛 Bug Fixes
