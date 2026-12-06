@@ -187,6 +187,21 @@ public final class SoundCloudGo {
         return high != null ? high : stockTier;
     }
 
+    /** Overrides {@code UserConsumerPlan.<init>} tier string to {@code "high_tier"} when Go+ plan override is active. */
+    public static String resolvePlanTierString(String stockTier) {
+        return isPlanOverrideActive() ? "high_tier" : stockTier;
+    }
+
+    /** Overrides {@code UserConsumerPlan.<init>} plan code to {@code "go-plus"} when Go+ plan override is active. */
+    public static String resolvePlanCode(String stockPlan) {
+        return isPlanOverrideActive() ? "go-plus" : stockPlan;
+    }
+
+    /** Overrides {@code UserConsumerPlan.<init>} display title to {@code "SoundCloud Go+"} when Go+ plan override is active. */
+    public static String resolvePlanTitle(String stockTitle) {
+        return isPlanOverrideActive() ? "SoundCloud Go+" : stockTitle;
+    }
+
     /**
      * Clears upsell offers on {@code UserConsumerPlan} before persistence without mutating
      * {@code currentTier} or {@code currentConsumerPlan} in place (which would trigger

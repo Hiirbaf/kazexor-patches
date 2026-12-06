@@ -284,6 +284,11 @@ public class SoundCloudExtensionLogicTest {
         assertEquals(1, SoundCloudGo.filterFeatureOverride("no_audio_ads"));
         assertEquals(1, SoundCloudGo.filterFeatureOverride("hq_audio"));
         assertEquals(-1, SoundCloudGo.filterFeatureOverride("other_flag"));
+        assertTrue(SoundCloudGo.filterFeatureEnabled("offline_sync", false));
+        assertFalse(SoundCloudGo.filterFeatureEnabled("other_flag", false));
+        assertEquals("high_tier", SoundCloudGo.resolvePlanTierString("free"));
+        assertEquals("go-plus", SoundCloudGo.resolvePlanCode("free"));
+        assertEquals("SoundCloud Go+", SoundCloudGo.resolvePlanTitle("Free"));
         assertFalse(SoundCloudGo.shouldShowUpsell(true));
         assertTrue(SoundCloudGo.shouldHideUpsells());
         assertFalse(SoundCloudGo.shouldRequestAds(true));
@@ -298,6 +303,10 @@ public class SoundCloudExtensionLogicTest {
         SoundCloudSettings.setMasterPaused(true);
         assertFalse(SoundCloudGo.isEnabled());
         assertEquals(-1, SoundCloudGo.filterFeatureOverride("hq_audio"));
+        assertEquals("free", SoundCloudGo.resolvePlanTierString("free"));
+        assertEquals("free", SoundCloudGo.resolvePlanCode("free"));
+        assertEquals("Free", SoundCloudGo.resolvePlanTitle("Free"));
+        assertFalse(SoundCloudGo.filterFeatureEnabled("offline_sync", false));
         assertTrue(SoundCloudGo.shouldShowUpsell(true));
         assertTrue(SoundCloudGo.shouldRequestAds(true));
     }

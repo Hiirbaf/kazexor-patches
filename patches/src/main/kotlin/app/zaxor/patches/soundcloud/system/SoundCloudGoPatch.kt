@@ -20,7 +20,9 @@ import app.zaxor.patches.soundcloud.shared.exactMethodOrNull
 import app.zaxor.patches.soundcloud.shared.indexAfterSuperCall
 import app.zaxor.patches.soundcloud.shared.localRegisterCount
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
+import app.zaxor.patches.soundcloud.shared.stringConstants
 import app.zaxor.patches.soundcloud.shared.wrapEveryReturn
+import app.morphe.patcher.patch.mutableClassDefByOrNull
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
@@ -41,7 +43,91 @@ val soundCloudGoPatch = patch(
         val featureStorage = "${SC_ROOT}configuration/features/FeatureStorage;"
         val consumerPlan = "${SC_ROOT}configuration/plans/ConsumerPlan;"
         val userConsumerPlan = "${SC_ROOT}configuration/plans/UserConsumerPlan;"
+        val featurePlanClass = "${SC_ROOT}configuration/plans/Feature;"
         val tier = "${SC_ROOT}configuration/plans/Tier;"
+
+        // 0. Override Feature.<init> and UserConsumerPlan.<init> directly at parse time (V4n1X / 2kshoka / Longthree1 / Kondratjev parity, live-toggleable).
+        listOf(
+            listOf("Ljava/lang/String;", "Z", "Ljava/util/List;"),
+            listOf("Ljava/lang/String;", "Z"),
+        ).forEach { params ->
+            exactMethodOrNull(
+                featurePlanClass,
+                name = "<init>",
+                returnType = "V",
+                parameters = params,
+            )?.addInstructions(
+                0,
+                """
+                    invoke-static/range { p1 .. p2 }, $GO_CLASS->filterFeatureEnabled(Ljava/lang/String;Z)Z
+                    move-result p2
+                """.trimIndent(),
+            )
+        }
+
+        exactMethodOrNull(
+            userConsumerPlan,
+            name = "<init>",
+            returnType = "V",
+            parameters = listOf(
+                "Ljava/lang/String;",
+                "Z",
+                "Ljava/lang/String;",
+                "Ljava/util/List;",
+                "Ljava/lang/String;",
+                "Ljava/lang/String;",
+            ),
+        )?.addInstructions(
+            0,
+            """
+                invoke-static/range { p1 .. p1 }, $GO_CLASS->resolvePlanTierString(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object p1
+                invoke-static/range { p5 .. p5 }, $GO_CLASS->resolvePlanCode(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object p5
+                invoke-static/range { p6 .. p6 }, $GO_CLASS->resolvePlanTitle(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object p6
+            """.trimIndent(),
+        )
+
+        // Override ConfigurationSettingsStorage pending_plan_downgrade -> Tier.HIGH to prevent offboarding/downgrade checks.
+        mutableClassDefByOrNull("${SC_ROOT}configuration/data/ConfigurationSettingsStorage;")
+            ?.methods
+            ?.firstOrNull { m ->
+                m.implementation != null &&
+                    m.returnType == tier &&
+                    m.parameterTypes.isEmpty() &&
+                    "pending_plan_downgrade" in m.stringConstants()
+            }?.wrapEveryReturn(
+                Opcode.RETURN_OBJECT,
+                "$GO_CLASS->resolveTier(Ljava/lang/Object;)Ljava/lang/Object;",
+                castTo = tier,
+            )
+
+        // Suppress DefaultConfigurationUpdatesLifecycleObserver onboarding/offboarding transition triggers across versions.
+        mutableClassDefByOrNull("${SC_ROOT}configuration/DefaultConfigurationUpdatesLifecycleObserver;")
+            ?.methods
+            ?.filter { m ->
+                m.implementation != null &&
+                    m.returnType == "V" &&
+                    m.parameterTypes.any { p ->
+                        val s = p.toString()
+                        s.contains("TransitionType\$Offboarding") || s.contains("TransitionType\$Onboarding")
+                    }
+            }?.forEach { method ->
+                if (method.localRegisterCount() >= 1) {
+                    method.addInstructionsWithLabels(
+                        0,
+                        """
+                            invoke-static {}, $GO_CLASS->shouldHideUpsells()Z
+                            move-result v0
+                            if-eqz v0, :zaxor_sc_go_keep_cfg_transition
+                            return-void
+                            :zaxor_sc_go_keep_cfg_transition
+                            nop
+                        """.trimIndent(),
+                    )
+                }
+            }
 
         // 1. /configuration persistence & local Go+ plan / feature flags (offline_sync, no_audio_ads, hq_audio)
         exactMethod(
@@ -303,6 +389,15 @@ val soundCloudGoPatch = patch(
                 castTo = upsellType,
             )
         }
+        exactMethodOrNull(
+            "${SC_ROOT}upsell/UpsellVisibilityController;",
+            name = "mapToPlan",
+            returnType = upsellType,
+        )?.wrapEveryReturn(
+            Opcode.RETURN_OBJECT,
+            "$GO_CLASS->filterUpsellType(Ljava/lang/Object;)Ljava/lang/Object;",
+            castTo = upsellType,
+        )
 
         exactMethodOrNull(
             "${SC_ROOT}ads/timer/AdTimerManagerImpl;",
