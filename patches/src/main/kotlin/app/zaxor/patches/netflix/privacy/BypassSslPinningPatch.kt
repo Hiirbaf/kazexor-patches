@@ -34,26 +34,68 @@ val bypassSslPinningPatch = patch(
     execute {
         markNetflixFeatureApplied(NetflixFeatureId.BYPASS_SSL_PINNING)
 
+        var existingNscRelPath: String? = null
         document("AndroidManifest.xml").use { doc ->
             val application = doc.getElementsByTagName("application").item(0) as? Element
                 ?: throw PatchException("Netflix: AndroidManifest.xml missing <application> element.")
-            application.setAttribute("android:networkSecurityConfig", "@xml/zaxor_network_security_config")
+            val attr = application.getAttribute("android:networkSecurityConfig").trim()
+            if (attr.startsWith("@") && attr.contains("/")) {
+                val candidate = "res/${attr.removePrefix("@")}.xml"
+                if (resourceFile(candidate).isFile) {
+                    existingNscRelPath = candidate
+                }
+            }
+            if (existingNscRelPath == null) {
+                application.setAttribute("android:networkSecurityConfig", "@xml/zaxor_network_security_config")
+            }
         }
 
-        resourceFile("res/xml").mkdirs()
-        resourceFile("res/xml/zaxor_network_security_config.xml").writeText(
-            """
-            <?xml version="1.0" encoding="utf-8"?>
-            <network-security-config>
-                <base-config cleartextTrafficPermitted="false">
-                    <trust-anchors>
-                        <certificates src="system" />
-                        <certificates src="user" overridePins="true" />
-                    </trust-anchors>
-                </base-config>
-            </network-security-config>
-            """.trimIndent() + "\n",
-        )
+        val nscPath = existingNscRelPath
+        if (nscPath != null) {
+            // Preserve Netflix's bundled @raw/* root CAs and appboot domain-configs; only add user CA trust.
+            document(nscPath).use { nscDoc ->
+                val root = nscDoc.documentElement
+                val baseConfigs = root.getElementsByTagName("base-config")
+                val baseConfig = if (baseConfigs.length > 0) {
+                    baseConfigs.item(0) as Element
+                } else {
+                    nscDoc.createElement("base-config").also { root.appendChild(it) }
+                }
+                val anchorsList = baseConfig.getElementsByTagName("trust-anchors")
+                val trustAnchors = if (anchorsList.length > 0) {
+                    anchorsList.item(0) as Element
+                } else {
+                    nscDoc.createElement("trust-anchors").also { baseConfig.appendChild(it) }
+                }
+                val certs = trustAnchors.getElementsByTagName("certificates")
+                val hasUser = (0 until certs.length).any { idx ->
+                    (certs.item(idx) as? Element)?.getAttribute("src") == "user"
+                }
+                if (!hasUser) {
+                    trustAnchors.appendChild(
+                        nscDoc.createElement("certificates").apply {
+                            setAttribute("src", "user")
+                            setAttribute("overridePins", "true")
+                        },
+                    )
+                }
+            }
+        } else {
+            resourceFile("res/xml").mkdirs()
+            resourceFile("res/xml/zaxor_network_security_config.xml").writeText(
+                """
+                <?xml version="1.0" encoding="utf-8"?>
+                <network-security-config>
+                    <base-config cleartextTrafficPermitted="true">
+                        <trust-anchors>
+                            <certificates src="system" />
+                            <certificates src="user" overridePins="true" />
+                        </trust-anchors>
+                    </base-config>
+                </network-security-config>
+                """.trimIndent() + "\n",
+            )
+        }
 
         val pinnerOwners = mutableListOf<String>()
         val verifierOwners = mutableListOf<String>()
