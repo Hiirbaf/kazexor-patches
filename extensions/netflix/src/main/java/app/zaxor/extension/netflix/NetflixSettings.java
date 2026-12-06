@@ -76,6 +76,25 @@ public final class NetflixSettings {
     public static final String KEY_CATALOG_MERGE_TRACKS = "nf_catalog_merge_tracks";
     public static final String KEY_PROFILE_DETAILS_CLASS = "nf_profile_details_class";
 
+    // Wave 3: Auto-select profile sub-options
+    public static final String KEY_DEFAULT_PROFILE_GUID = "nf_default_profile_guid";
+    public static final String KEY_DEFAULT_PROFILE_NAME = "nf_default_profile_name";
+    public static final String KEY_AUTO_PROFILE_COLD_ONLY = "nf_auto_profile_cold_only";
+
+    // Wave 3: Custom subtitle styling sub-options
+    public static final String KEY_SUBTITLE_PREF_CLASS = "nf_subtitle_pref_class";
+    public static final String KEY_SUB_COLOR = "nf_sub_color";
+    public static final String KEY_SUB_SIZE_PCT = "nf_sub_size_pct";
+    public static final String KEY_SUB_BG_OPACITY = "nf_sub_bg_opacity";
+    public static final String KEY_SUB_EDGE = "nf_sub_edge";
+
+    // Wave 3: Expanded & persistent playback speed sub-options
+    public static final String KEY_PERSISTENT_SPEED_X100 = "nf_persistent_speed_x100";
+    public static final String KEY_SPEED_SLIDER_MAX_X10 = "nf_speed_slider_max_x10";
+
+    // Wave 3: Block UMA popups sub-options
+    public static final String KEY_BLOCK_HARD_UMA = "nf_block_hard_uma";
+
     // Sleep timer (runtime ephemeral, 0 = off)
     public static final String KEY_SLEEP_TIMER_END_MS = "nf_sleep_timer_end_ms";
     public static final String KEY_SLEEP_TIMER_MINUTES = "nf_sleep_timer_minutes";
@@ -458,6 +477,113 @@ public final class NetflixSettings {
 
     public static String getProfileDetailsClassName() {
         return defaultString(KEY_PROFILE_DETAILS_CLASS, "");
+    }
+
+    public static String getDefaultProfileGuid() {
+        return getString(KEY_DEFAULT_PROFILE_GUID, "");
+    }
+
+    public static void setDefaultProfileGuid(String guid) {
+        putString(KEY_DEFAULT_PROFILE_GUID, guid == null ? "" : guid.trim());
+    }
+
+    public static String getDefaultProfileName() {
+        return getString(KEY_DEFAULT_PROFILE_NAME, "");
+    }
+
+    public static void setDefaultProfileName(String name) {
+        putString(KEY_DEFAULT_PROFILE_NAME, name == null ? "" : name.trim());
+    }
+
+    public static boolean isAutoProfileColdOnly() {
+        return getBoolean(KEY_AUTO_PROFILE_COLD_ONLY, defaultBoolean(KEY_AUTO_PROFILE_COLD_ONLY, true));
+    }
+
+    public static void setAutoProfileColdOnly(boolean v) {
+        putBoolean(KEY_AUTO_PROFILE_COLD_ONLY, v);
+    }
+
+    public static String getSubtitlePrefClassName() {
+        return defaultString(KEY_SUBTITLE_PREF_CLASS, "");
+    }
+
+    public static String getSubtitleColor() {
+        String raw = getString(KEY_SUB_COLOR, defaultString(KEY_SUB_COLOR, "white"));
+        return (raw == null || raw.trim().isEmpty()) ? "white" : raw.trim().toLowerCase();
+    }
+
+    public static void setSubtitleColor(String color) {
+        putString(KEY_SUB_COLOR, (color == null || color.trim().isEmpty()) ? "white" : color.trim().toLowerCase());
+    }
+
+    public static int getSubtitleSizePercent() {
+        int val = getInt(KEY_SUB_SIZE_PCT, defaultInt(KEY_SUB_SIZE_PCT, 125));
+        if (val < 50) {
+            return 50;
+        }
+        return Math.min(val, 220);
+    }
+
+    public static void setSubtitleSizePercent(int pct) {
+        putInt(KEY_SUB_SIZE_PCT, Math.max(50, Math.min(220, pct)));
+    }
+
+    public static String getSubtitleBgOpacity() {
+        String raw = getString(KEY_SUB_BG_OPACITY, defaultString(KEY_SUB_BG_OPACITY, "NONE"));
+        return (raw == null || raw.trim().isEmpty()) ? "NONE" : raw.trim().toUpperCase();
+    }
+
+    public static void setSubtitleBgOpacity(String opacity) {
+        putString(KEY_SUB_BG_OPACITY, (opacity == null || opacity.trim().isEmpty()) ? "NONE" : opacity.trim().toUpperCase());
+    }
+
+    public static String getSubtitleEdgeStyle() {
+        String raw = getString(KEY_SUB_EDGE, defaultString(KEY_SUB_EDGE, "DROP_SHADOW"));
+        return (raw == null || raw.trim().isEmpty()) ? "DROP_SHADOW" : raw.trim().toUpperCase();
+    }
+
+    public static void setSubtitleEdgeStyle(String edge) {
+        putString(KEY_SUB_EDGE, (edge == null || edge.trim().isEmpty()) ? "DROP_SHADOW" : edge.trim().toUpperCase());
+    }
+
+    public static int getPersistentSpeedX100() {
+        int val = getInt(KEY_PERSISTENT_SPEED_X100, defaultInt(KEY_PERSISTENT_SPEED_X100, 125));
+        if (val < 50) {
+            return 50;
+        }
+        return Math.min(val, 300);
+    }
+
+    public static void setPersistentSpeedX100(int x100) {
+        putInt(KEY_PERSISTENT_SPEED_X100, Math.max(50, Math.min(300, x100)));
+    }
+
+    public static float getPersistentSpeedFloat() {
+        return getPersistentSpeedX100() / 100.0f;
+    }
+
+    public static int getSpeedSliderMaxX10() {
+        int val = getInt(KEY_SPEED_SLIDER_MAX_X10, defaultInt(KEY_SPEED_SLIDER_MAX_X10, 25));
+        if (val < 15) {
+            return 15;
+        }
+        return Math.min(val, 30);
+    }
+
+    public static void setSpeedSliderMaxX10(int x10) {
+        putInt(KEY_SPEED_SLIDER_MAX_X10, Math.max(15, Math.min(30, x10)));
+    }
+
+    public static float getSpeedSliderMaxFloat() {
+        return getSpeedSliderMaxX10() / 10.0f;
+    }
+
+    public static boolean isBlockHardUma() {
+        return getBoolean(KEY_BLOCK_HARD_UMA, defaultBoolean(KEY_BLOCK_HARD_UMA, false));
+    }
+
+    public static void setBlockHardUma(boolean v) {
+        putBoolean(KEY_BLOCK_HARD_UMA, v);
     }
 
     public static int getSleepTimerMinutes() {

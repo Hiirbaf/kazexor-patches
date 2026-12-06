@@ -336,6 +336,72 @@ public enum NetflixPatchFeature {
             "Unlock catalog languages (Catalog Locale)",
             "Ép ngôn ngữ kho phim gửi lên Netflix (en-US, ja, ko...) để hiện phim/anime không có phụ đề Việt — không cần VPN, giữ giao diện app, kèm nút mở nhanh Ngôn ngữ Profile.",
             "Overrides GraphQL/Falkor/manifest catalog locale (en-US, ja, ko...) to surface titles hidden from your UI language without VPN, plus a 1-tap Profile Languages shortcut."
+    ),
+    AUTO_SELECT_PROFILE(
+            "auto_select_profile",
+            "nf_auto_select_profile",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Tự động vào thẳng Profile (Bỏ qua Chọn hồ sơ)",
+            "Auto-select profile (Skip profile gate)",
+            "Tự nhớ hồ sơ bạn chọn và vào thẳng Trang chủ mỗi lần mở app (bỏ qua màn hình Chọn hồ sơ của bạn; không tự bấm hồ sơ khóa PIN).",
+            "Remembers your chosen profile and skips the \"Who's Watching?\" screen automatically on startup (skips PIN-locked profiles)."
+    ),
+    CUSTOM_SUBTITLE_STYLE(
+            "custom_subtitle_style",
+            "nf_custom_subtitle_style",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Tùy biến giao diện Phụ đề trực tiếp",
+            "Custom subtitle styling",
+            "Đổi màu chữ (Trắng/Vàng/Xanh), cỡ chữ (75%–175%), viền bóng và xóa khung nền đen ngay trong app mà không cần vào web Netflix.",
+            "Override subtitle text color, font size (75%–175%), drop shadow edge, and transparent background right inside the app."
+    ),
+    PERSISTENT_PLAYBACK_SPEED(
+            "persistent_playback_speed",
+            "nf_persistent_playback_speed",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Mở rộng tốc độ phát (2.5x/3.0x) & Nhớ tốc độ",
+            "Expanded & persistent playback speed",
+            "Mở khóa thanh tốc độ trong trình phát lên tới 3.0x (vượt giới hạn 1.5x gốc) và tự áp dụng lại tốc độ xem yêu thích cho mọi tập/phim.",
+            "Expands the player speed slider up to 3.0x (past stock 1.5x) and automatically remembers your playback speed across episodes."
+    ),
+    HIDE_CONTENT_ADVISORY(
+            "hide_content_advisory",
+            "nf_hide_content_advisory",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Ẩn cảnh báo độ tuổi & nội dung đầu phim",
+            "Hide content advisory & rating badge",
+            "Tắt bảng cảnh báo độ tuổi (16+, 18+, bạo lực, ngôn ngữ...) hiện ở góc trên trái mỗi khi bắt đầu phát tập phim.",
+            "Hides the age-rating and content advisory badge shown in the corner at playback start."
+    ),
+    DISABLE_POST_PLAY_SHRINK(
+            "disable_post_play_shrink",
+            "nf_disable_post_play_shrink",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Chống thu nhỏ màn hình cuối phim (Xem full credits)",
+            "Disable Post-Play credit shrink",
+            "Tự động giữ toàn màn hình khi phim vào phần danh đề cuối (after-credit) thay vì bị co nhỏ góc màn hình và bật trailer phim khác.",
+            "Automatically expands end credits back to full screen instead of shrinking into a Post-Play promo card."
+    ),
+    BLOCK_UMA_POPUPS(
+            "block_uma_popups",
+            "nf_block_uma_popups",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Chặn popup quảng bá & nâng cấp gói (UMA)",
+            "Block UMA promo & upsell popups",
+            "Chặn các hộp thoại/banner rác từ server (mời nâng cấp gói, khảo sát, thêm thành viên); vẫn chừa cảnh báo tài khoản bắt buộc trừ khi bạn chọn chặn hết.",
+            "Suppresses server-pushed UMA promo/upsell modals and banners while preserving blocking account alerts unless overridden."
     );
 
     public enum Section {

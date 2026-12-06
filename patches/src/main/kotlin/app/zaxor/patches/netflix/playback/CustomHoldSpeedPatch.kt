@@ -17,6 +17,7 @@ import app.zaxor.patches.netflix.shared.NetflixConstants.EXTENSION_PREFIX
 import app.zaxor.patches.netflix.shared.NetflixConstants.RUNTIME_CLASS
 import app.zaxor.patches.netflix.shared.NetflixFeatureId
 import app.zaxor.patches.netflix.shared.applyNetflixDefault
+import app.zaxor.patches.netflix.shared.ensurePlaybackSpeedClampRaised
 import app.zaxor.patches.netflix.shared.markNetflixFeatureApplied
 import app.zaxor.patches.netflix.shared.paramTypeStrings
 import com.android.tools.smali.dexlib2.Opcode
@@ -58,32 +59,8 @@ val customHoldSpeedPatch = bytecodePatch(
         markNetflixFeatureApplied(NetflixFeatureId.CUSTOM_HOLD_SPEED)
         applyNetflixDefault("nf_hold_speed_x10", (holdSpeedOption.value ?: 20).toString())
 
-        // 1. Raise upper speed clamp in PlayerFragment.a(float): clamp(f, 0.5f, 2.0f) -> clamp(f, 0.5f, getMaxPlaybackSpeedCap(2.0f))
-        var clampHooked = false
-        classDefForEach { cls ->
-            if (cls.type.startsWith(EXTENSION_PREFIX) || clampHooked) return@classDefForEach
-            for (m in cls.methods) {
-                if (m.returnType == "V" && m.paramTypeStrings() == listOf("F")) {
-                    val insns = m.implementation?.instructions?.toList() ?: continue
-                    val hasHalf = insns.any { it.opcode == Opcode.CONST_HIGH16 && (it as com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction).wideLiteral == ZERO_POINT_FIVE_BITS }
-                    val twoIdx = insns.indexOfFirst { it.opcode == Opcode.CONST_HIGH16 && (it as com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction).wideLiteral == TWO_POINT_ZERO_BITS }
-                    if (hasHalf && twoIdx >= 0) {
-                        val mutMethod = mutableClassDefBy(cls.type).methods.first { it.name == m.name && it.paramTypeStrings() == listOf("F") }
-                        val reg = (insns[twoIdx] as OneRegisterInstruction).registerA
-                        mutMethod.addInstructions(
-                            twoIdx + 1,
-                            """
-                                invoke-static/range {v$reg .. v$reg}, $RUNTIME_CLASS->getMaxPlaybackSpeedCap(F)F
-                                move-result v$reg
-                            """.trimIndent(),
-                        )
-                        clampHooked = true
-                        break
-                    }
-                }
-            }
-        }
-        if (!clampHooked) throw PatchException("Netflix playback speed clamp method not found")
+        // 1. Idempotently raise upper speed clamp in PlayerFragment.a(float) (shared with ExpandedPlaybackSpeedPatch).
+        ensurePlaybackSpeedClampRaised()
 
         // 2. Hook every 1.5f constant passed to setPlaybackSpeed(1.5f) in the hold-to-fast-forward handler (o.ozb).
         var holdHooked = 0

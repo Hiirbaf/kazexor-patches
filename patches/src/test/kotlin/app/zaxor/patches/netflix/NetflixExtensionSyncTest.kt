@@ -3,12 +3,14 @@
 
 package app.zaxor.patches.netflix
 
+import app.zaxor.patches.netflix.ads.blockUmaPopupsPatch
 import app.zaxor.patches.netflix.ads.declutterHomeFeedPatch
 import app.zaxor.patches.netflix.ads.hideGamesRowsPatch
 import app.zaxor.patches.netflix.ads.hidePauseAdsPatch
 import app.zaxor.patches.netflix.ads.removeNavTabsPatch
 import app.zaxor.patches.netflix.ads.skipAdsPatch
 import app.zaxor.patches.netflix.appearance.amoledDarkThemePatch
+import app.zaxor.patches.netflix.appearance.autoSelectProfilePatch
 import app.zaxor.patches.netflix.appearance.customAppNamePatch
 import app.zaxor.patches.netflix.appearance.enableSplitScreenPatch
 import app.zaxor.patches.netflix.appearance.hiddenCategoriesPatch
@@ -17,9 +19,13 @@ import app.zaxor.patches.netflix.playback.autoSkipPatch
 import app.zaxor.patches.netflix.playback.backgroundPlaybackPatch
 import app.zaxor.patches.netflix.playback.customHoldSpeedPatch
 import app.zaxor.patches.netflix.playback.customSeekStepPatch
+import app.zaxor.patches.netflix.playback.customSubtitleStylePatch
 import app.zaxor.patches.netflix.playback.disableAutoplayPatch
 import app.zaxor.patches.netflix.playback.disablePauseTimeoutPatch
+import app.zaxor.patches.netflix.playback.disablePostPlayShrinkPatch
 import app.zaxor.patches.netflix.playback.enablePictureInPicturePatch
+import app.zaxor.patches.netflix.playback.expandedPlaybackSpeedPatch
+import app.zaxor.patches.netflix.playback.hideContentAdvisoryPatch
 import app.zaxor.patches.netflix.playback.keepBrightnessPatch
 import app.zaxor.patches.netflix.playback.keepScreenAwakePatch
 import app.zaxor.patches.netflix.playback.offlineDownloadTweaksPatch
@@ -75,6 +81,12 @@ class NetflixExtensionSyncTest {
         bypassForcedUpdatePatch,
         bypassSslPinningPatch,
         allowScreenshotsPatch,
+        autoSelectProfilePatch,
+        customSubtitleStylePatch,
+        expandedPlaybackSpeedPatch,
+        hideContentAdvisoryPatch,
+        disablePostPlayShrinkPatch,
+        blockUmaPopupsPatch,
     )
 
     private fun resolveRepoRoot(): File {
@@ -87,8 +99,8 @@ class NetflixExtensionSyncTest {
     }
 
     @Test
-    fun `all 31 Netflix patches have unique names and target com_netflix_mediaclient`() {
-        assertEquals(31, allPatches.size)
+    fun `all 37 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(37, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -132,8 +144,14 @@ class NetflixExtensionSyncTest {
             NetflixFeatureId.PLAYER_SWIPE_GESTURES,
             NetflixFeatureId.ALLOW_SCREENSHOTS,
             NetflixFeatureId.UNLOCK_CATALOG_LANGUAGES,
+            NetflixFeatureId.AUTO_SELECT_PROFILE,
+            NetflixFeatureId.CUSTOM_SUBTITLE_STYLE,
+            NetflixFeatureId.PERSISTENT_PLAYBACK_SPEED,
+            NetflixFeatureId.HIDE_CONTENT_ADVISORY,
+            NetflixFeatureId.DISABLE_POST_PLAY_SHRINK,
+            NetflixFeatureId.BLOCK_UMA_POPUPS,
         )
-        assertEquals(30, kotlinIds.size)
+        assertEquals(36, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
@@ -201,6 +219,17 @@ class NetflixExtensionSyncTest {
             "overrideManifestLanguages",
             "captureActiveProfileFromHeaders",
             "openProfileLanguages",
+            "onProfileTileClicked",
+            "onProfileTileBound",
+            "overrideSubtitlePref",
+            "overrideSubtitleTextStyle",
+            "getSpeedSliderMax",
+            "onUserSelectedPlaybackSpeed",
+            "applyPersistentSpeedIfNeeded",
+            "shouldDisableContentAdvisory",
+            "onWatchCreditsCta",
+            "shouldAllowUmaAlert",
+            "shouldBlockUmaDialog",
         ).forEach { methodName ->
             assertTrue(runtimeText.contains(methodName), "NetflixRuntime missing $methodName")
         }

@@ -86,4 +86,10 @@ internal object NetflixFeatureId {
     const val PLAYER_SWIPE_GESTURES = "player_swipe_gestures"
     const val ALLOW_SCREENSHOTS = "allow_screenshots"
     const val UNLOCK_CATALOG_LANGUAGES = "unlock_catalog_languages"
+    const val AUTO_SELECT_PROFILE = "auto_select_profile"
+    const val CUSTOM_SUBTITLE_STYLE = "custom_subtitle_style"
+    const val PERSISTENT_PLAYBACK_SPEED = "persistent_playback_speed"
+    const val HIDE_CONTENT_ADVISORY = "hide_content_advisory"
+    const val DISABLE_POST_PLAY_SHRINK = "disable_post_play_shrink"
+    const val BLOCK_UMA_POPUPS = "block_uma_popups"
 }

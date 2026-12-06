@@ -37,6 +37,8 @@ private class NetflixPatchState {
     var applicationDescriptor: String? = null
     var appOnCreateHooked: Boolean = false
     var homeRowsHooked: Boolean = false
+    var speedClampHooked: Boolean = false
+    var playbackSessionSpeedTarget: Pair<String, String>? = null
     val markedFeatures = mutableSetOf<String>()
     val appliedDefaults = mutableMapOf<String, String>()
 }
@@ -400,4 +402,62 @@ internal fun ensureHomeRowsFiltered() {
         throw PatchException("Netflix Home state getHasBillboard/transformer hooks not found")
     }
     state.homeRowsHooked = true
+}
+
+private const val SPEED_ZERO_POINT_FIVE_BITS = 0x3f000000L // 0.5f
+private const val SPEED_TWO_POINT_ZERO_BITS = 0x40000000L // 2.0f
+
+/**
+ * Idempotently raises the upper playback speed clamp in PlayerFragment.a(float):
+ * {@code clamp(f, 0.5f, 2.0f) -> clamp(f, 0.5f, getMaxPlaybackSpeedCap(2.0f))}.
+ * Returns (sessionInterfaceDescriptor, setSpeedMethodName), e.g. ("Lo/lfH;", "d"), so
+ * ExpandedPlaybackSpeedPatch can also resolve the ExoPlayer session without duplicating hooks.
+ */
+internal fun ensurePlaybackSpeedClampRaised(): Pair<String, String> {
+    val state = currentState()
+    if (state.speedClampHooked && state.playbackSessionSpeedTarget != null) {
+        return state.playbackSessionSpeedTarget!!
+    }
+    var resolved: Pair<String, String>? = null
+    classDefForEach { cls ->
+        if (cls.type.startsWith(NetflixConstants.EXTENSION_PREFIX) || resolved != null) return@classDefForEach
+        for (m in cls.methods) {
+            if (m.returnType == "V" && m.paramTypeStrings() == listOf("F")) {
+                val insns = m.implementation?.instructions?.toList() ?: continue
+                val hasHalf = insns.any {
+                    it.opcode == Opcode.CONST_HIGH16 &&
+                        (it as com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction).wideLiteral == SPEED_ZERO_POINT_FIVE_BITS
+                }
+                val twoIdx = insns.indexOfFirst {
+                    it.opcode == Opcode.CONST_HIGH16 &&
+                        (it as com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction).wideLiteral == SPEED_TWO_POINT_ZERO_BITS
+                }
+                if (hasHalf && twoIdx >= 0) {
+                    val invokeSession = insns.drop(twoIdx).firstOrNull { ins ->
+                        (ins.opcode == Opcode.INVOKE_INTERFACE || ins.opcode == Opcode.INVOKE_INTERFACE_RANGE) &&
+                            ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                                ref.returnType == "V" && ref.parameterTypes.map { it.toString() } == listOf("F")
+                            } == true
+                    }?.let { (it as ReferenceInstruction).reference as MethodReference }
+                    val mutMethod = mutableClassDefBy(cls.type).methods.first {
+                        it.name == m.name && it.paramTypeStrings() == listOf("F")
+                    }
+                    val reg = (insns[twoIdx] as OneRegisterInstruction).registerA
+                    mutMethod.addInstructions(
+                        twoIdx + 1,
+                        """
+                            invoke-static/range {v$reg .. v$reg}, $RUNTIME_CLASS->getMaxPlaybackSpeedCap(F)F
+                            move-result v$reg
+                        """.trimIndent(),
+                    )
+                    resolved = (invokeSession?.definingClass ?: "") to (invokeSession?.name ?: "")
+                    break
+                }
+            }
+        }
+    }
+    val target = resolved ?: throw PatchException("Netflix playback speed clamp method not found")
+    state.speedClampHooked = true
+    state.playbackSessionSpeedTarget = target
+    return target
 }

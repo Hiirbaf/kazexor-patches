@@ -246,4 +246,98 @@ public class NetflixExtensionTest {
         assertFalse(NetflixRuntime.shouldHidePinotSection("PinotPageData(type=home)"));
         assertEquals(0xFF000000, NetflixRuntime.remapAmoledColor(0xFF1F1F1F));
     }
+
+    public static final class FakeSubtitlePref {
+        public final String json;
+        public FakeSubtitlePref(String json) { this.json = json; }
+    }
+
+    private static final class FakeTextStyle {
+        public Integer fontSize = 100;
+    }
+
+    private static final class FakePlaybackSession {
+        private float speed = 1.0f;
+        public float getSpeed() { return speed; }
+        public void setSpeed(float s) { this.speed = s; }
+    }
+
+    private static final class FakeProfileItem {
+        private final String repr;
+        FakeProfileItem(String repr) { this.repr = repr; }
+        @Override public String toString() { return repr; }
+    }
+
+    private static final class FakeProfileClickLambda {
+        final FakeProfileItem model;
+        final boolean editMode;
+        FakeProfileClickLambda(FakeProfileItem m, boolean edit) { this.model = m; this.editMode = edit; }
+        public Object invoke() { return null; }
+    }
+
+    private static final class FakeUmaAlert {
+        private final boolean blocking;
+        FakeUmaAlert(boolean blocking) { this.blocking = blocking; }
+        @Override public String toString() { return "UmaAlert(blocking=" + blocking + ")"; }
+    }
+
+    @Test
+    public void testWave3SubtitleSpeedAdvisoryUmaAndProfileLogic() {
+        // 1. Custom subtitle styling override
+        NetflixSettings.markApplied(NetflixPatchFeature.CUSTOM_SUBTITLE_STYLE.id);
+        NetflixSettings.applyPatchDefault("nf_subtitle_pref_class=" + FakeSubtitlePref.class.getName());
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CUSTOM_SUBTITLE_STYLE, true);
+        NetflixSettings.setSubtitleColor("yellow");
+        NetflixSettings.setSubtitleSizePercent(150);
+        NetflixSettings.setSubtitleBgOpacity("NONE");
+        NetflixSettings.setSubtitleEdgeStyle("DROP_SHADOW");
+
+        Object overridden = NetflixRuntime.overrideSubtitlePref(null);
+        assertTrue(overridden instanceof FakeSubtitlePref);
+        String json = ((FakeSubtitlePref) overridden).json;
+        assertTrue(json.contains("\"charColor\":\"yellow\""));
+        assertTrue(json.contains("\"backgroundOpacity\":\"NONE\""));
+        assertTrue(json.contains("\"charEdgeAttrs\":\"DROP_SHADOW\""));
+        FakeTextStyle ts = new FakeTextStyle();
+        NetflixRuntime.overrideSubtitleTextStyle(ts);
+        assertEquals(Integer.valueOf(150), ts.fontSize);
+
+        // 2. Expanded & persistent playback speed
+        NetflixSettings.markApplied(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED, true);
+        NetflixSettings.setPersistentSpeedX100(200);
+        NetflixSettings.setSpeedSliderMaxX10(30);
+        assertEquals(3.0f, NetflixRuntime.getMaxPlaybackSpeedCap(2.0f), 0.01f);
+        assertEquals(3.0f, NetflixRuntime.getSpeedSliderMax(1.5f), 0.01f);
+
+        FakePlaybackSession session = new FakePlaybackSession();
+        NetflixRuntime.applyPersistentSpeedIfNeeded(session, true, "setSpeed", "getSpeed");
+        assertEquals(2.0f, session.getSpeed(), 0.01f);
+        NetflixRuntime.onUserSelectedPlaybackSpeed(1.75f);
+        assertEquals(175, NetflixSettings.getPersistentSpeedX100());
+
+        // 3. Hide content advisory
+        NetflixSettings.markApplied(NetflixPatchFeature.HIDE_CONTENT_ADVISORY.id);
+        assertFalse(NetflixRuntime.shouldDisableContentAdvisory(false));
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.HIDE_CONTENT_ADVISORY, true);
+        assertTrue(NetflixRuntime.shouldDisableContentAdvisory(false));
+
+        // 4. Block UMA popups (soft vs blocking)
+        NetflixSettings.markApplied(NetflixPatchFeature.BLOCK_UMA_POPUPS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.BLOCK_UMA_POPUPS, true);
+        assertFalse(NetflixRuntime.shouldAllowUmaAlert(true, new FakeUmaAlert(false)));
+        assertTrue(NetflixRuntime.shouldAllowUmaAlert(true, new FakeUmaAlert(true)));
+        NetflixSettings.setBlockHardUma(true);
+        assertFalse(NetflixRuntime.shouldAllowUmaAlert(true, new FakeUmaAlert(true)));
+
+        // 5. Auto-select profile remembers clicked profile and ignores edit mode
+        NetflixSettings.markApplied(NetflixPatchFeature.AUTO_SELECT_PROFILE.id);
+        NetflixRuntime.resetProfileAutoStateForTest();
+        FakeProfileItem tu = new FakeProfileItem("ProfileGridItemUiModel(name=Tú, locked=false, isKids=false, restricted=false, nonSelectable=false, profileGuid=GUID_TU, isCurrentProfile=true)");
+        NetflixRuntime.onProfileTileClicked(new FakeProfileClickLambda(tu, true));
+        assertEquals("", NetflixSettings.getDefaultProfileGuid());
+        NetflixRuntime.onProfileTileClicked(new FakeProfileClickLambda(tu, false));
+        assertEquals("GUID_TU", NetflixSettings.getDefaultProfileGuid());
+        assertEquals("Tú", NetflixSettings.getDefaultProfileName());
+    }
 }

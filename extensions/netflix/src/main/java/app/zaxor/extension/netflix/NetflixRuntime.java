@@ -50,12 +50,18 @@ public final class NetflixRuntime {
 
     private static volatile boolean nativeLoaded;
     private static volatile long lastInterrupterAtMs;
+    private static volatile long lastWatchCreditsAtMs;
+    private static volatile long lastProfileAutoAtMs;
+    private static volatile boolean profileAutoSelectedThisSession;
     private static volatile WeakReference<Activity> activePlayerRef;
     private static volatile Handler sleepHandler;
     private static volatile Runnable sleepRunnable;
     private static volatile String activeProfileGuid;
     private static volatile String lastCatalogLocaleLog;
     private static volatile String lastHomeFilterLog;
+    private static volatile String lastSubtitleStyleLog;
+    private static volatile String lastUmaBlockLog;
+    private static volatile String lastSpeedApplyLog;
     private static final ConcurrentHashMap<Class<?>, Field> LOMO_WRAPPER_FIELD_CACHE = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Class<?>, Method> LOMO_TYPE_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Class<?>, Field> ENUM_STRING_FIELD_CACHE = new ConcurrentHashMap<>();
@@ -140,10 +146,99 @@ public final class NetflixRuntime {
     }
 
     public static float getMaxPlaybackSpeedCap(float originalMax) {
+        float cap = originalMax;
         if (NetflixSettings.isActive(NetflixPatchFeature.CUSTOM_HOLD_SPEED)) {
-            return Math.max(originalMax, NetflixSettings.getHoldSpeedFloat());
+            cap = Math.max(cap, NetflixSettings.getHoldSpeedFloat());
+        }
+        if (NetflixSettings.isActive(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED)) {
+            cap = Math.max(cap, Math.max(NetflixSettings.getPersistentSpeedFloat(), NetflixSettings.getSpeedSliderMaxFloat()));
+        }
+        return cap;
+    }
+
+    public static float getSpeedSliderMax(float originalMax) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED)) {
+            return Math.max(originalMax, NetflixSettings.getSpeedSliderMaxFloat());
         }
         return originalMax;
+    }
+
+    public static void onUserSelectedPlaybackSpeed(float speed) {
+        if (speed >= 0.5f && speed <= 3.0f) {
+            int x100 = Math.round(speed * 100.0f);
+            NetflixSettings.setPersistentSpeedX100(x100);
+            NetflixLogger.info("Saved playback speed preference: " + (x100 / 100.0f) + "x");
+        }
+    }
+
+    public static void applyPersistentSpeedIfNeeded(Object session, boolean playWhenReady, String setMethodName, String getMethodName) {
+        if (!playWhenReady || session == null || !NetflixSettings.isActive(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED)) {
+            return;
+        }
+        try {
+            float target = NetflixSettings.getPersistentSpeedFloat();
+            if (target < 0.5f || target > 3.0f || Math.abs(target - 1.0f) < 0.01f) {
+                return;
+            }
+            float current = 1.0f;
+            if (getMethodName != null && !getMethodName.isEmpty()) {
+                Method gm = session.getClass().getMethod(getMethodName);
+                Object r = gm.invoke(session);
+                if (r instanceof Float) {
+                    current = (Float) r;
+                }
+            }
+            if (Math.abs(current - 1.0f) > 0.02f) {
+                return;
+            }
+            Method sm = session.getClass().getMethod(setMethodName, float.class);
+            sm.invoke(session, target);
+            String sig = "speed:" + target;
+            if (!sig.equals(lastSpeedApplyLog)) {
+                lastSpeedApplyLog = sig;
+                NetflixLogger.info("Applied persistent playback speed: " + target + "x");
+            }
+        } catch (Throwable t) {
+            NetflixLogger.error("applyPersistentSpeedIfNeeded failed", t);
+        }
+    }
+
+    public static boolean shouldDisableContentAdvisory(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_CONTENT_ADVISORY)) {
+            return true;
+        }
+        return original;
+    }
+
+    public static void onWatchCreditsCta(final Object onClickZeroArg) {
+        if (onClickZeroArg == null || !NetflixSettings.isActive(NetflixPatchFeature.DISABLE_POST_PLAY_SHRINK)) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastWatchCreditsAtMs < 2000L) {
+            return;
+        }
+        lastWatchCreditsAtMs = now;
+        try {
+            final Method invoke = findZeroArgMethod(onClickZeroArg.getClass());
+            if (invoke == null) {
+                return;
+            }
+            invoke.setAccessible(true);
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        invoke.invoke(onClickZeroArg);
+                        NetflixLogger.info("Auto-expanded Watch Credits (disabled Post-Play shrink)");
+                    } catch (Throwable t) {
+                        NetflixLogger.error("onWatchCreditsCta invoke failed", t);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            NetflixLogger.error("onWatchCreditsCta error", t);
+        }
     }
 
     public static int getSeekStepSeconds(int originalSeconds) {
@@ -1355,6 +1450,290 @@ public final class NetflixRuntime {
                     Toast.LENGTH_LONG
             ).show();
         }
+    }
+
+    // ---------------------------------------------------------------- Wave 3: Profile Gate, Subtitles & UMA Popups
+
+    public static void onProfileTileClicked(Object onClickLambda) {
+        if (onClickLambda == null) {
+            return;
+        }
+        try {
+            if (hasTrueBooleanField(onClickLambda)) {
+                return;
+            }
+            String modelStr = findProfileGridModelString(onClickLambda);
+            if (modelStr == null) {
+                return;
+            }
+            String guid = extractModelProp(modelStr, "profileGuid=");
+            String name = extractModelProp(modelStr, "name=");
+            if (guid != null && !guid.isEmpty()) {
+                NetflixSettings.setDefaultProfileGuid(guid);
+                activeProfileGuid = guid;
+                if (name != null && !name.isEmpty()) {
+                    NetflixSettings.setDefaultProfileName(name);
+                }
+                NetflixLogger.info("Remembered selected profile: " + name + " (" + guid + ")");
+            }
+        } catch (Throwable t) {
+            NetflixLogger.error("onProfileTileClicked failed", t);
+        }
+    }
+
+    public static void onProfileTileBound(final Object onClickLambda) {
+        if (onClickLambda == null || !NetflixSettings.isActive(NetflixPatchFeature.AUTO_SELECT_PROFILE)) {
+            return;
+        }
+        try {
+            if (NetflixSettings.isAutoProfileColdOnly() && profileAutoSelectedThisSession) {
+                return;
+            }
+            long now = System.currentTimeMillis();
+            if (now - lastProfileAutoAtMs < 4000L) {
+                return;
+            }
+            if (hasTrueBooleanField(onClickLambda)) {
+                return;
+            }
+            String modelStr = findProfileGridModelString(onClickLambda);
+            if (modelStr == null) {
+                return;
+            }
+            if (modelStr.contains("locked=true") || modelStr.contains("nonSelectable=true") || modelStr.contains("restricted=true")) {
+                return;
+            }
+            String guid = extractModelProp(modelStr, "profileGuid=");
+            String name = extractModelProp(modelStr, "name=");
+            if (guid == null || guid.isEmpty()) {
+                return;
+            }
+            String savedGuid = NetflixSettings.getDefaultProfileGuid();
+            String savedName = NetflixSettings.getDefaultProfileName();
+            boolean match;
+            if (!savedGuid.isEmpty()) {
+                match = savedGuid.equals(guid);
+            } else if (!savedName.isEmpty() && name != null) {
+                match = savedName.equalsIgnoreCase(name);
+            } else if (activeProfileGuid != null && !activeProfileGuid.isEmpty()) {
+                match = activeProfileGuid.equals(guid);
+            } else {
+                match = modelStr.contains("isCurrentProfile=true") || !modelStr.contains("isKids=true");
+            }
+            if (!match) {
+                return;
+            }
+            final Method invoke = findZeroArgMethod(onClickLambda.getClass());
+            if (invoke == null) {
+                return;
+            }
+            invoke.setAccessible(true);
+            lastProfileAutoAtMs = now;
+            profileAutoSelectedThisSession = true;
+            if (savedGuid.isEmpty()) {
+                NetflixSettings.setDefaultProfileGuid(guid);
+                if (name != null && !name.isEmpty()) {
+                    NetflixSettings.setDefaultProfileName(name);
+                }
+            }
+            NetflixLogger.info("Auto-selecting profile: " + name + " (" + guid + ")");
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        invoke.invoke(onClickLambda);
+                    } catch (Throwable t) {
+                        NetflixLogger.error("Auto-select profile invoke failed", t);
+                    }
+                }
+            }, 180L);
+        } catch (Throwable t) {
+            NetflixLogger.error("onProfileTileBound failed", t);
+        }
+    }
+
+    static void resetProfileAutoStateForTest() {
+        lastProfileAutoAtMs = 0L;
+        profileAutoSelectedThisSession = false;
+    }
+
+    private static boolean hasTrueBooleanField(Object obj) {
+        Class<?> c = obj.getClass();
+        while (c != null && c != Object.class) {
+            for (Field f : c.getDeclaredFields()) {
+                if (f.getType() == boolean.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                    try {
+                        f.setAccessible(true);
+                        if (f.getBoolean(obj)) {
+                            return true;
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            c = c.getSuperclass();
+        }
+        return false;
+    }
+
+    private static String findProfileGridModelString(Object lambda) {
+        Class<?> c = lambda.getClass();
+        while (c != null && c != Object.class) {
+            for (Field f : c.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) {
+                    continue;
+                }
+                try {
+                    f.setAccessible(true);
+                    Object v = f.get(lambda);
+                    if (v != null) {
+                        String s = v.toString();
+                        if (s != null && s.startsWith("ProfileGridItemUiModel(")) {
+                            return s;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            c = c.getSuperclass();
+        }
+        return null;
+    }
+
+    private static String extractModelProp(String modelStr, String keyEq) {
+        int start = modelStr.indexOf(keyEq);
+        if (start < 0) {
+            return null;
+        }
+        start += keyEq.length();
+        int end = modelStr.indexOf(',', start);
+        if (end < 0) {
+            end = modelStr.indexOf(')', start);
+        }
+        if (end <= start) {
+            return null;
+        }
+        return modelStr.substring(start, end).trim();
+    }
+
+    public static Object overrideSubtitlePref(Object original) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.CUSTOM_SUBTITLE_STYLE)) {
+            return original;
+        }
+        try {
+            String prefClassName = NetflixSettings.getSubtitlePrefClassName();
+            if (prefClassName == null || prefClassName.isEmpty()) {
+                return original;
+            }
+            JSONObject json = new JSONObject();
+            String color = NetflixSettings.getSubtitleColor();
+            String bgOpacity = NetflixSettings.getSubtitleBgOpacity();
+            String edge = NetflixSettings.getSubtitleEdgeStyle();
+            int sizePct = NetflixSettings.getSubtitleSizePercent();
+            String charSize = sizePct <= 85 ? "SMALL" : (sizePct >= 135 ? "LARGE" : "MEDIUM");
+
+            json.put("charColor", color);
+            json.put("charOpacity", "OPAQUE");
+            json.put("charSize", charSize);
+            json.put("charStyle", "proportional_sans_serif");
+            json.put("charEdgeAttrs", edge);
+            json.put("charEdgeColor", "black");
+            json.put("backgroundColor", "NONE".equals(bgOpacity) ? "transparent" : "black");
+            json.put("backgroundOpacity", bgOpacity);
+            json.put("windowColor", "transparent");
+            json.put("windowOpacity", "NONE");
+
+            Class<?> cls = Class.forName(prefClassName);
+            Object custom = cls.getConstructor(String.class).newInstance(json.toString());
+            String sig = color + "/" + sizePct + "%/" + bgOpacity + "/" + edge;
+            if (!sig.equals(lastSubtitleStyleLog)) {
+                lastSubtitleStyleLog = sig;
+                NetflixLogger.info("Applied custom subtitle style: " + sig);
+            }
+            return custom;
+        } catch (Throwable t) {
+            NetflixLogger.error("overrideSubtitlePref failed", t);
+            return original;
+        }
+    }
+
+    public static Object overrideSubtitleTextStyle(Object textStyle) {
+        if (textStyle == null || !NetflixSettings.isActive(NetflixPatchFeature.CUSTOM_SUBTITLE_STYLE)) {
+            return textStyle;
+        }
+        try {
+            int sizePct = NetflixSettings.getSubtitleSizePercent();
+            for (Field f : textStyle.getClass().getDeclaredFields()) {
+                if (f.getType() == Integer.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                    f.setAccessible(true);
+                    f.set(textStyle, Integer.valueOf(sizePct));
+                    break;
+                }
+            }
+        } catch (Throwable t) {
+            NetflixLogger.error("overrideSubtitleTextStyle failed", t);
+        }
+        return textStyle;
+    }
+
+    public static boolean shouldAllowUmaAlert(boolean original, Object umaAlert) {
+        if (!original || !NetflixSettings.isActive(NetflixPatchFeature.BLOCK_UMA_POPUPS)) {
+            return original;
+        }
+        if (umaAlert != null && !NetflixSettings.isBlockHardUma() && isUmaBlockingAlert(umaAlert)) {
+            return original;
+        }
+        String sig = "uma:" + (umaAlert == null ? "null" : umaAlert.getClass().getSimpleName());
+        if (!sig.equals(lastUmaBlockLog)) {
+            lastUmaBlockLog = sig;
+            NetflixLogger.info("Blocked UMA promo/upsell alert");
+        }
+        return false;
+    }
+
+    public static boolean shouldBlockUmaDialog(Object umaDialogFrag) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.BLOCK_UMA_POPUPS)) {
+            return false;
+        }
+        if (umaDialogFrag != null && !NetflixSettings.isBlockHardUma()) {
+            try {
+                for (Field f : umaDialogFrag.getClass().getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) {
+                        continue;
+                    }
+                    f.setAccessible(true);
+                    Object v = f.get(umaDialogFrag);
+                    if (v != null && isUmaBlockingAlert(v)) {
+                        return false;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        NetflixLogger.info("Blocked UmaDialogFrag modal popup");
+        return true;
+    }
+
+    private static boolean isUmaBlockingAlert(Object umaAlert) {
+        try {
+            String s = umaAlert.toString();
+            if (s != null && s.contains("blocking=true")) {
+                return true;
+            }
+            for (Field f : umaAlert.getClass().getDeclaredFields()) {
+                if (f.getType() != boolean.class) {
+                    continue;
+                }
+                for (java.lang.annotation.Annotation ann : f.getAnnotations()) {
+                    if (ann.toString().contains("blocking")) {
+                        f.setAccessible(true);
+                        return f.getBoolean(umaAlert);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------- Settings & Shortcuts Integration
