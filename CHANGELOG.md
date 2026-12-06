@@ -1,3 +1,9 @@
+## [1.5.3](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.2...v1.5.3) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **locket:** preserve PreviewView hierarchy fitter and fix live camera filters on Android 15 ([bd3f356](https://github.com/k4z3x0r/kazexor-patches/commit/bd3f3567e45ffca3cc365ae4b4f193e86f93233b))
+
 ## [1.5.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.1...v1.5.2) (2026-12-06)
 
 ### 🐛 Bug Fixes
