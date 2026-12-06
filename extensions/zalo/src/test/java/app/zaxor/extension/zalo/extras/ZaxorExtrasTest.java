@@ -233,4 +233,53 @@ public class ZaxorExtrasTest {
         assertTrue(ZaxorExtras.restoreProfileMusicForceRbt(true));
         assertEquals(0f, ZaxorExtras.customAppFontScaleOrZero(), 0.0001f);
     }
+
+    @Test
+    public void batch6OptInTogglesDefaultToOffAndTransformCleanly() {
+        assertFalse(ZaxorExtras.isBackgroundTrackersBlocked());
+        assertFalse(ZaxorExtras.isAutoShareProfileDisabled());
+        assertFalse(ZaxorExtras.isTimelinePrecacheReloadDisabled());
+        assertFalse(ZaxorExtras.isVideoCallsEnhanced());
+        assertFalse(ZaxorExtras.isMyCloudHideAndPinningUnlocked());
+        assertFalse(ZaxorExtras.isDisappearingMessagesKept());
+        assertFalse(ZaxorExtras.isE2eeEverywhereEnabled());
+        assertFalse(ZaxorExtras.isShareHiddenStickerPacksEnabled());
+
+        assertEquals(1, ZaxorExtras.filterBackgroundTrackerFlag(1, false));
+        assertEquals(0, ZaxorExtras.filterBackgroundTrackerFlag(1, true));
+        assertEquals(1, ZaxorExtras.filterAutoShareProfileFlag(1, false));
+        assertEquals(0, ZaxorExtras.filterAutoShareProfileFlag(1, true));
+        assertEquals(1, ZaxorExtras.filterTimelinePrecacheFlag(1, false));
+        assertEquals(0, ZaxorExtras.filterTimelinePrecacheFlag(1, true));
+        assertEquals(0, ZaxorExtras.enableVideoCallFeature(0, false));
+        assertEquals(1, ZaxorExtras.enableVideoCallFeature(0, true));
+        assertEquals(0, ZaxorExtras.enableVideoCallFilterV2(0, false));
+        assertEquals(2, ZaxorExtras.enableVideoCallFilterV2(0, true));
+        assertEquals(2, ZaxorExtras.enableVideoCallFilterV2(1, true));
+        assertEquals(2, ZaxorExtras.enableVideoCallFilterV2(2, false));
+        assertEquals(1, ZaxorExtras.disableCallRbtFinishBanner(1, false));
+        assertEquals(0, ZaxorExtras.disableCallRbtFinishBanner(1, true));
+        assertEquals(0, ZaxorExtras.unlockMyCloudHideAndPinFlag(0, false));
+        assertEquals(1, ZaxorExtras.unlockMyCloudHideAndPinFlag(0, true));
+        assertEquals(1, ZaxorExtras.unlockMyCloudMaxPinOther(1, false));
+        assertEquals(10, ZaxorExtras.unlockMyCloudMaxPinOther(1, true));
+        assertEquals(25, ZaxorExtras.unlockMyCloudMaxPinOther(25, true));
+        assertFalse(ZaxorExtras.overrideE2eeGate(false, false));
+        assertTrue(ZaxorExtras.overrideE2eeGate(false, true));
+        assertTrue(ZaxorExtras.overrideE2eeGate(true, false));
+        assertEquals(1, ZaxorExtras.filterHiddenStickerPackFlag(1, false));
+        assertEquals(0, ZaxorExtras.filterHiddenStickerPackFlag(1, true));
+
+        // Without Android context, pass-through helpers preserve original values untouched.
+        assertEquals(1, ZaxorExtras.filterBackgroundTrackerFlag(1));
+        assertEquals(1, ZaxorExtras.filterAutoShareProfileFlag(1));
+        assertEquals(1, ZaxorExtras.filterTimelinePrecacheFlag(1));
+        assertEquals(0, ZaxorExtras.enableVideoCallFeature(0));
+        assertEquals(0, ZaxorExtras.enableVideoCallFilterV2(0));
+        assertEquals(1, ZaxorExtras.disableCallRbtFinishBanner(1));
+        assertEquals(0, ZaxorExtras.unlockMyCloudHideAndPinFlag(0));
+        assertEquals(1, ZaxorExtras.unlockMyCloudMaxPinOther(1));
+        assertFalse(ZaxorExtras.overrideE2eeGate(false));
+        assertEquals(1, ZaxorExtras.filterHiddenStickerPackFlag(1));
+    }
 }

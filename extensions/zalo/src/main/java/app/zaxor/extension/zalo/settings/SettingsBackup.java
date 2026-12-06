@@ -199,7 +199,15 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.DISABLE_BUILT_IN_DOH,
             ZaxorPrefs.UNLOCK_CHAT_LABELS,
             ZaxorPrefs.ENABLE_GROUP_NICKNAMES,
-            ZaxorPrefs.RESTORE_PROFILE_MUSIC
+            ZaxorPrefs.RESTORE_PROFILE_MUSIC,
+            ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS,
+            ZaxorPrefs.DISABLE_AUTO_SHARE_PROFILE,
+            ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD,
+            ZaxorPrefs.ENHANCE_VIDEO_CALLS,
+            ZaxorPrefs.UNLOCK_MY_CLOUD_PINNING,
+            ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES,
+            ZaxorPrefs.ENABLE_E2EE_EVERYWHERE,
+            ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS
         };
         for (String key : boolKeys) map.put(key, "b");
 
@@ -221,6 +229,8 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.CHAT_TEXT_COLOR_OUT,
             ZaxorPrefs.CHAT_TEXT_COLOR_IN,
             ZaxorPrefs.CHAT_TEXT_COLOR_LINK,
+            ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT,
+            ZaxorPrefs.CHAT_BUBBLE_COLOR_IN,
             ZaxorPrefs.APP_FONT_SCALE_PERCENT
         };
         for (String key : intKeys) map.put(key, "i");
@@ -407,7 +417,9 @@ public final class SettingsBackup extends Fragment {
         }
         if (ZaxorPrefs.CHAT_TEXT_COLOR_OUT.equals(key)
                 || ZaxorPrefs.CHAT_TEXT_COLOR_IN.equals(key)
-                || ZaxorPrefs.CHAT_TEXT_COLOR_LINK.equals(key)) {
+                || ZaxorPrefs.CHAT_TEXT_COLOR_LINK.equals(key)
+                || ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT.equals(key)
+                || ZaxorPrefs.CHAT_BUBBLE_COLOR_IN.equals(key)) {
             return value == 0 ? 0 : (value | 0xFF000000);
         }
         return value;

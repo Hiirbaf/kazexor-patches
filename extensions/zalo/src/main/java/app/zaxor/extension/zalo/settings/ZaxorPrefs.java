@@ -243,6 +243,10 @@ public final class ZaxorPrefs {
     public static final String CHAT_TEXT_COLOR_IN = "chat_text_color_in";
     /** Custom link text color inside chat bubbles (opaque ARGB, 0 = Zalo default). */
     public static final String CHAT_TEXT_COLOR_LINK = "chat_text_color_link";
+    /** Custom outgoing message bubble background color (opaque ARGB, 0 = Zalo default). */
+    public static final String CHAT_BUBBLE_COLOR_OUT = "chat_bubble_color_out";
+    /** Custom incoming message bubble background color (opaque ARGB, 0 = Zalo default). */
+    public static final String CHAT_BUBBLE_COLOR_IN = "chat_bubble_color_in";
     /** Record AAC voice messages at 44.1 kHz / 128 kbps instead of 16 kHz / 64 kbps (opt-in); default off. */
     public static final String HIGH_QUALITY_VOICE = "high_quality_voice";
     /** Skip Zalo's built-in DoH URL setup so system/AdGuard/NextDNS DNS applies (opt-in); default off. */
@@ -253,8 +257,24 @@ public final class ZaxorPrefs {
     public static final String ENABLE_GROUP_NICKNAMES = "enable_group_nicknames";
     /** Restore MP3 profile background music flags instead of forcing zStyle RBT (opt-in); default off. */
     public static final String RESTORE_PROFILE_MUSIC = "restore_profile_music";
-    /** Custom app-wide font scale percentage: 0 = Zalo default, or 80/90/100/110/120/130/145. */
+    /** Custom app-wide font scale percentage: 0 = Zalo default, or 89/100/110/121/133/146/160. */
     public static final String APP_FONT_SCALE_PERCENT = "app_font_scale_percent";
+    /** Block passive startup/gallery GPS location, CPU/RAM trackers, and social data sharing (opt-in); default off. */
+    public static final String BLOCK_BACKGROUND_TRACKERS = "block_background_trackers";
+    /** Uncheck auto-sharing avatar, cover, and bio updates to Timeline feed by default (opt-in); default off. */
+    public static final String DISABLE_AUTO_SHARE_PROFILE = "disable_auto_share_profile";
+    /** Disable Timeline background video precaching and stop Timeline auto-reloading to top (opt-in); default off. */
+    public static final String DISABLE_TIMELINE_PRECACHE_RELOAD = "disable_timeline_precache_reload";
+    /** Unlock video call rotation & beauty filter and suppress post-call RBT upsell banner (opt-in); default off. */
+    public static final String ENHANCE_VIDEO_CALLS = "enhance_video_calls";
+    /** Unlock hiding My Cloud chat behind PIN and extra OA/stranger pinning gates (opt-in); default off. */
+    public static final String UNLOCK_MY_CLOUD_PINNING = "unlock_my_cloud_pinning";
+    /** Prevent self-destructing (TTL) messages from expiring locally by returning 0 TTL (opt-in); default off. */
+    public static final String KEEP_DISAPPEARING_MESSAGES = "keep_disappearing_messages";
+    /** Unlock End-to-End Encryption entry points for groups and stranger conversations (opt-in); default off. */
+    public static final String ENABLE_E2EE_EVERYWHERE = "enable_e2ee_everywhere";
+    /** Allow sharing hidden/event sticker packs by bypassing the is_hidden share gate (opt-in); default off. */
+    public static final String SHARE_HIDDEN_STICKER_PACKS = "share_hidden_sticker_packs";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

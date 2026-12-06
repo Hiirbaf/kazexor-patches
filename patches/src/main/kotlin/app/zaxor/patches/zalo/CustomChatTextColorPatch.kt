@@ -12,6 +12,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -40,10 +41,23 @@ private object ChatRowTimeTextAnchorFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
+private object ChatRowBubbleDrawFingerprint : Fingerprint(
+    definingClass = CHAT_ROW,
+    returnType = "V",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    parameters = listOf("Landroid/graphics/Canvas;", "I", "I", "I", "I"),
+    filters = listOf(
+        methodCall(
+            definingClass = CHAT_ROW,
+            name = "getBubbleBackgroundType",
+        ),
+    ),
+)
+
 @Suppress("unused")
 val customChatTextColorPatch = patch(
     name = "Custom chat text color",
-    description = "Live color studio in Zaxor Settings to customize outgoing, incoming, and link text colors inside chat bubbles without restarting.",
+    description = "Live 5-target color studio in Zaxor Settings to customize outgoing/incoming text, links, and chat bubble background colors without restarting.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -62,6 +76,7 @@ val customChatTextColorPatch = patch(
         registerApplied(PatchId.CUSTOM_CHAT_TEXT_COLOR)
         check(ChatRowHasCaptionDrawFingerprint.matchAll(1..1).size == 1)
         check(ChatRowTimeTextAnchorFingerprint.matchAll(1..1).size == 1)
+        check(ChatRowBubbleDrawFingerprint.matchAll(1..1).size == 1)
 
         val drawMethod = ChatRowHasCaptionDrawFingerprint.method
         val drawImpl = drawMethod.implementation!!
@@ -141,19 +156,105 @@ val customChatTextColorPatch = patch(
         }
         val binding = bindings.single()
 
+        // Dynamically locate ChatRow's bubble drawable class and its fill color fields via Paint.setColor(I).
+        val bubbleMethod = ChatRowBubbleDrawFingerprint.method
+        val bubbleImpl = bubbleMethod.implementation!!
+        val bubbleInsns = bubbleImpl.instructions.toList()
+        val bubbleDrawIdx = bubbleInsns.indices.single { idx ->
+            val ins = bubbleInsns[idx]
+            val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+            ins.opcode == Opcode.INVOKE_VIRTUAL &&
+                ref != null &&
+                ref.name == "draw" &&
+                ref.parameterTypes.map { it.toString() } == listOf("Landroid/graphics/Canvas;") &&
+                !ref.definingClass.startsWith("Landroid/") &&
+                !ref.definingClass.startsWith("Ljava/")
+        }
+        val bubbleDrawCall = bubbleInsns[bubbleDrawIdx] as FiveRegisterInstruction
+        val bubbleDrawRef = (bubbleInsns[bubbleDrawIdx] as ReferenceInstruction).reference as MethodReference
+        val bubbleThisReg = bubbleImpl.registerCount - 6
+        val bubbleObjReg = bubbleDrawCall.registerC
+        val bubbleCanvasReg = bubbleDrawCall.registerD
+        check(bubbleThisReg in 0..15 && bubbleObjReg in 0..15 && bubbleCanvasReg in 0..15) {
+            "Unexpected registers in ChatRow bubble draw: this=v$bubbleThisReg bubble=v$bubbleObjReg canvas=v$bubbleCanvasReg"
+        }
+
+        val bubbleClassDef = mutableClassDefBy(bubbleDrawRef.definingClass)
+        val bubbleClassDrawInsns = bubbleClassDef.methods.single { m ->
+            m.name == "draw" &&
+                m.returnType == "V" &&
+                m.parameterTypes.map { it.toString() } == listOf("Landroid/graphics/Canvas;")
+        }.implementation!!.instructions.toList()
+
+        val fillFields = mutableListOf<String>()
+        var inFillStyle = false
+        for (idx in bubbleClassDrawInsns.indices) {
+            val ins = bubbleClassDrawInsns[idx]
+            if (ins.opcode == Opcode.SGET_OBJECT) {
+                val styleRef = (ins as ReferenceInstruction).reference as? FieldReference
+                if (styleRef?.definingClass == "Landroid/graphics/Paint\$Style;") {
+                    if (styleRef.name == "FILL") {
+                        inFillStyle = true
+                    } else if (styleRef.name == "STROKE") {
+                        inFillStyle = false
+                        if (fillFields.isNotEmpty()) break
+                    }
+                }
+                continue
+            }
+            if (!inFillStyle) continue
+            val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+            if (ins.opcode != Opcode.INVOKE_VIRTUAL ||
+                ref.definingClass != "Landroid/graphics/Paint;" ||
+                ref.name != "setColor" ||
+                ref.parameterTypes.map { it.toString() } != listOf("I")
+            ) {
+                continue
+            }
+            val colorReg = (ins as FiveRegisterInstruction).registerD
+            val fieldName = (idx - 1 downTo maxOf(0, idx - 4)).firstNotNullOfOrNull { back ->
+                val prev = bubbleClassDrawInsns[back]
+                if (prev.opcode == Opcode.IGET && (prev as TwoRegisterInstruction).registerA == colorReg) {
+                    val fRef = (prev as ReferenceInstruction).reference as? FieldReference
+                    if (fRef != null && fRef.definingClass == bubbleDrawRef.definingClass && fRef.type == "I") {
+                        fRef.name
+                    } else {
+                        null
+                    }
+                } else {
+                    null
+                }
+            }
+            if (fieldName != null && fieldName !in fillFields) {
+                fillFields += fieldName
+            }
+        }
+        check(fillFields.isNotEmpty()) { "Could not resolve bubble fill color field on ${bubbleDrawRef.definingClass}" }
+
         bakeStringStub(CHAT_TEXT_COLOR, "bakedMsgField", binding.msgFieldName)
         bakeStringStub(CHAT_TEXT_COLOR, "bakedSenderField", binding.senderFieldName)
         bakeStringStub(CHAT_TEXT_COLOR, "bakedCurrentUidClass", binding.currentUidClass)
         bakeStringStub(CHAT_TEXT_COLOR, "bakedCurrentUidField", binding.currentUidFieldName)
         bakeStringStub(CHAT_TEXT_COLOR, "bakedDimmedField", dimmedFieldName)
+        bakeStringStub(
+            CHAT_TEXT_COLOR,
+            "bakedBubbleClass",
+            bubbleDrawRef.definingClass.removePrefix("L").removeSuffix(";").replace('/', '.'),
+        )
+        bakeStringStub(CHAT_TEXT_COLOR, "bakedBubbleFillField", fillFields[0])
+        bakeStringStub(CHAT_TEXT_COLOR, "bakedBubbleTopFillField", fillFields.getOrElse(1) { "" })
 
-        // Replace Layout.draw(Canvas) in-place so existing goto targets and try/catch ranges stay untouched.
+        // Replace Layout.draw(Canvas) and bubble Drawable.draw(Canvas) in-place so goto targets & try/catch stay intact.
         drawMethod.replaceInstruction(
             drawIdx,
             "invoke-static {v$thisReg, v$layoutReg, v$canvasReg}, $CHAT_TEXT_COLOR->drawLayout(Landroid/view/View;Landroid/text/Layout;Landroid/graphics/Canvas;)V",
         )
+        bubbleMethod.replaceInstruction(
+            bubbleDrawIdx,
+            "invoke-static {v$bubbleThisReg, v$bubbleObjReg, v$bubbleCanvasReg}, $CHAT_TEXT_COLOR->drawBubble(Landroid/view/View;Landroid/graphics/drawable/Drawable;Landroid/graphics/Canvas;)V",
+        )
 
-        registerHooks(PatchId.CUSTOM_CHAT_TEXT_COLOR, drawMethod)
+        registerHooks(PatchId.CUSTOM_CHAT_TEXT_COLOR, drawMethod, bubbleMethod)
         attachZaxorSettings("attachCustomChatTextColor")
     }
 }

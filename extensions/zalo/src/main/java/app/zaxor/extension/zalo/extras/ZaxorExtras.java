@@ -561,6 +561,160 @@ public final class ZaxorExtras {
         return customAppFontScaleForPercent(pct);
     }
 
+    /** Block passive startup/gallery GPS location, CPU/RAM trackers, and social data sharing; opt-in default off. */
+    public static boolean isBackgroundTrackersBlocked() {
+        Context context = ZaloEnv.appContext(Patch.BLOCK_BACKGROUND_TRACKERS);
+        if (context == null) return false;
+        Hits.blockBackgroundTrackers();
+        boolean blocked = ZaxorPrefs.bool(context, ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS, false);
+        RestartPrompt.track(ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS, blocked);
+        return blocked;
+    }
+
+    public static int filterBackgroundTrackerFlag(int original) {
+        return filterBackgroundTrackerFlag(original, isBackgroundTrackersBlocked());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterBackgroundTrackerFlag(int original, boolean blocked) {
+        return blocked ? 0 : original;
+    }
+
+    /** Uncheck auto-sharing avatar, cover, and bio edits to Timeline feed by default; opt-in default off. */
+    public static boolean isAutoShareProfileDisabled() {
+        Context context = ZaloEnv.appContext(Patch.DISABLE_AUTO_SHARE_PROFILE_UPDATES);
+        if (context == null) return false;
+        Hits.disableAutoShareProfileUpdates();
+        return ZaxorPrefs.bool(context, ZaxorPrefs.DISABLE_AUTO_SHARE_PROFILE, false);
+    }
+
+    public static int filterAutoShareProfileFlag(int original) {
+        return filterAutoShareProfileFlag(original, isAutoShareProfileDisabled());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterAutoShareProfileFlag(int original, boolean disabled) {
+        return disabled ? 0 : original;
+    }
+
+    /** Disable Timeline background video precaching and stop Timeline auto-reloading to top; opt-in default off. */
+    public static boolean isTimelinePrecacheReloadDisabled() {
+        Context context = ZaloEnv.appContext(Patch.DISABLE_TIMELINE_PRECACHE_AND_RELOAD);
+        if (context == null) return false;
+        Hits.disableTimelinePrecacheAndReload();
+        boolean disabled = ZaxorPrefs.bool(context, ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD, false);
+        RestartPrompt.track(ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD, disabled);
+        return disabled;
+    }
+
+    public static int filterTimelinePrecacheFlag(int original) {
+        return filterTimelinePrecacheFlag(original, isTimelinePrecacheReloadDisabled());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterTimelinePrecacheFlag(int original, boolean disabled) {
+        return disabled ? 0 : original;
+    }
+
+    /** Unlock video call rotation & beauty filter and suppress post-call RBT upsell banner; opt-in default off. */
+    public static boolean isVideoCallsEnhanced() {
+        Context context = ZaloEnv.appContext(Patch.ENHANCE_VIDEO_CALLS);
+        if (context == null) return false;
+        Hits.enhanceVideoCalls();
+        boolean enhanced = ZaxorPrefs.bool(context, ZaxorPrefs.ENHANCE_VIDEO_CALLS, false);
+        RestartPrompt.track(ZaxorPrefs.ENHANCE_VIDEO_CALLS, enhanced);
+        return enhanced;
+    }
+
+    public static int enableVideoCallFeature(int original) {
+        return enableVideoCallFeature(original, isVideoCallsEnhanced());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int enableVideoCallFeature(int original, boolean enhanced) {
+        return enhanced ? 1 : original;
+    }
+
+    /** Video Filter V2 engine checks {@code features@voip@display_videocall_filter == 2}. */
+    public static int enableVideoCallFilterV2(int original) {
+        return enableVideoCallFilterV2(original, isVideoCallsEnhanced());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int enableVideoCallFilterV2(int original, boolean enhanced) {
+        return enhanced ? 2 : original;
+    }
+
+    public static int disableCallRbtFinishBanner(int original) {
+        return disableCallRbtFinishBanner(original, isVideoCallsEnhanced());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int disableCallRbtFinishBanner(int original, boolean enhanced) {
+        return enhanced ? 0 : original;
+    }
+
+    /** Unlock hiding My Cloud behind PIN and extra OA/stranger pinning gates; opt-in default off. */
+    public static boolean isMyCloudHideAndPinningUnlocked() {
+        Context context = ZaloEnv.appContext(Patch.UNLOCK_MY_CLOUD_HIDE_AND_PINNING);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.UNLOCK_MY_CLOUD_PINNING, false);
+    }
+
+    public static int unlockMyCloudHideAndPinFlag(int original) {
+        return unlockMyCloudHideAndPinFlag(original, isMyCloudHideAndPinningUnlocked());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int unlockMyCloudHideAndPinFlag(int original, boolean unlocked) {
+        return unlocked ? 1 : original;
+    }
+
+    /** Raises {@code maxPinOther} to at least 10 without downgrading higher server caps (0..50). */
+    public static int unlockMyCloudMaxPinOther(int original) {
+        return unlockMyCloudMaxPinOther(original, isMyCloudHideAndPinningUnlocked());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int unlockMyCloudMaxPinOther(int original, boolean unlocked) {
+        return unlocked ? Math.max(original, 10) : original;
+    }
+
+    /** Keep self-destructing (TTL) messages locally by returning 0 TTL; opt-in default off. */
+    public static boolean isDisappearingMessagesKept() {
+        Context context = ZaloEnv.appContext(Patch.KEEP_DISAPPEARING_MESSAGES);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES, false);
+    }
+
+    /** Unlock End-to-End Encryption entry points for groups and stranger conversations; opt-in default off. */
+    public static boolean isE2eeEverywhereEnabled() {
+        Context context = ZaloEnv.appContext(Patch.ENABLE_E2EE_EVERYWHERE);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.ENABLE_E2EE_EVERYWHERE, false);
+    }
+
+    public static boolean overrideE2eeGate(boolean original) {
+        return overrideE2eeGate(original, isE2eeEverywhereEnabled());
+    }
+
+    /** Pure helper for unit tests. */
+    public static boolean overrideE2eeGate(boolean original, boolean enabled) {
+        return enabled || original;
+    }
+
+    /** Allow sharing hidden/event sticker packs by clearing the is_hidden share gate; opt-in default off. */
+    public static boolean isShareHiddenStickerPacksEnabled() {
+        Context context = ZaloEnv.appContext(Patch.SHARE_HIDDEN_STICKER_PACKS);
+        return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS, false);
+    }
+
+    public static int filterHiddenStickerPackFlag(int original) {
+        return filterHiddenStickerPackFlag(original, isShareHiddenStickerPacksEnabled());
+    }
+
+    /** Pure helper for unit tests. */
+    public static int filterHiddenStickerPackFlag(int original, boolean enabled) {
+        return enabled ? 0 : original;
+    }
+
     /**
      * Overrides Zalo's automatic Drive backup interval (in ms) when the user picked 1, 3, 6, or 12 hours
      * in Zaxor Settings; 0 (default) keeps Zalo's original server interval unchanged.

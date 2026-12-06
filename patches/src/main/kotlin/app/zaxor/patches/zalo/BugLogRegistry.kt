@@ -122,6 +122,14 @@ internal object PatchId {
     const val ENABLE_GROUP_NICKNAMES = "enable-group-nicknames"
     const val RESTORE_PROFILE_MUSIC = "restore-profile-music"
     const val CUSTOM_APP_FONT_SCALE = "custom-app-font-scale"
+    const val BLOCK_BACKGROUND_TRACKERS = "block-background-trackers"
+    const val DISABLE_AUTO_SHARE_PROFILE_UPDATES = "disable-auto-share-profile-updates"
+    const val DISABLE_TIMELINE_PRECACHE_AND_RELOAD = "disable-timeline-precache-and-reload"
+    const val ENHANCE_VIDEO_CALLS = "enhance-video-calls"
+    const val UNLOCK_MY_CLOUD_HIDE_AND_PINNING = "unlock-my-cloud-hide-and-pinning"
+    const val KEEP_DISAPPEARING_MESSAGES = "keep-disappearing-messages"
+    const val ENABLE_E2EE_EVERYWHERE = "enable-e2ee-everywhere"
+    const val SHARE_HIDDEN_STICKER_PACKS = "share-hidden-sticker-packs"
 }
 
 private class BugLogRegistry {

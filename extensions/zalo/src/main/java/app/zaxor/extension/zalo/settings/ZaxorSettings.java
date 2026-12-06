@@ -300,4 +300,36 @@ public final class ZaxorSettings {
     public static void attachCustomAppFontScale(View root, View anchor) {
         ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CUSTOM_APP_FONT_SCALE);
     }
+
+    public static void attachBlockBackgroundTrackers(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_BLOCK_BACKGROUND_TRACKERS);
+    }
+
+    public static void attachDisableAutoShareProfile(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_DISABLE_AUTO_SHARE_PROFILE);
+    }
+
+    public static void attachDisableTimelinePrecacheReload(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_DISABLE_TIMELINE_PRECACHE_RELOAD);
+    }
+
+    public static void attachEnhanceVideoCalls(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_ENHANCE_VIDEO_CALLS);
+    }
+
+    public static void attachUnlockMyCloudPinning(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_UNLOCK_MY_CLOUD_PINNING);
+    }
+
+    public static void attachKeepDisappearingMessages(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_KEEP_DISAPPEARING_MESSAGES);
+    }
+
+    public static void attachEnableE2eeEverywhere(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_ENABLE_E2EE_EVERYWHERE);
+    }
+
+    public static void attachShareHiddenStickerPacks(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_SHARE_HIDDEN_STICKER_PACKS);
+    }
 }

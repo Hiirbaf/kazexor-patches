@@ -214,6 +214,22 @@ public final class ZaxorSettingsPage {
 
     static final long FEATURE2_CUSTOM_APP_FONT_SCALE = 1L << 14;
 
+    static final long FEATURE2_BLOCK_BACKGROUND_TRACKERS = 1L << 15;
+
+    static final long FEATURE2_DISABLE_AUTO_SHARE_PROFILE = 1L << 16;
+
+    static final long FEATURE2_DISABLE_TIMELINE_PRECACHE_RELOAD = 1L << 17;
+
+    static final long FEATURE2_ENHANCE_VIDEO_CALLS = 1L << 18;
+
+    static final long FEATURE2_UNLOCK_MY_CLOUD_PINNING = 1L << 19;
+
+    static final long FEATURE2_KEEP_DISAPPEARING_MESSAGES = 1L << 20;
+
+    static final long FEATURE2_ENABLE_E2EE_EVERYWHERE = 1L << 21;
+
+    static final long FEATURE2_SHARE_HIDDEN_STICKER_PACKS = 1L << 22;
+
     static void attach(View root, View anchor, long feature) {
         attach(root, anchor, feature, 0L);
     }
@@ -280,7 +296,9 @@ public final class ZaxorSettingsPage {
             FEATURE_AUTO_HIDE_KEYBOARD | FEATURE_HIDE_IN_RECENTS | FEATURE_PARTIAL_TEXT_COPY |
             FEATURE_DISABLE_AUTOPLAY_STICKERS | FEATURE_HIDE_CHAT_TOOLTIPS)) != 0
             || (features2 & (FEATURE2_DISABLE_CHAT_EFFECTS | FEATURE2_EXPAND_MULTI_SELECT_LIMIT
-                | FEATURE2_HIGH_QUALITY_VOICE | FEATURE2_ENABLE_GROUP_NICKNAMES)) != 0;
+                | FEATURE2_HIGH_QUALITY_VOICE | FEATURE2_ENABLE_GROUP_NICKNAMES
+                | FEATURE2_KEEP_DISAPPEARING_MESSAGES | FEATURE2_ENABLE_E2EE_EVERYWHERE
+                | FEATURE2_SHARE_HIDDEN_STICKER_PACKS)) != 0;
         String reactionLabel = vietnamese ? "Mở khóa biểu tượng cảm xúc" : "Unlock reaction icons";
         String typingLabel = vietnamese ? "Ẩn trạng thái đang nhập" : "Hide typing status";
         String readLabel = vietnamese ? "Ẩn trạng thái đã xem" : "Hide read receipts";
@@ -318,6 +336,15 @@ public final class ZaxorSettingsPage {
         if ((features2 & FEATURE2_CUSTOM_APP_FONT_SCALE) != 0) {
             int fontScale = ZaxorExtras.normalizeAppFontScalePercent(ZaxorPrefs.integer(context, ZaxorPrefs.APP_FONT_SCALE_PERCENT, 0));
             RestartPrompt.track(ZaxorPrefs.APP_FONT_SCALE_PERCENT, fontScale);
+        }
+        if ((features2 & FEATURE2_BLOCK_BACKGROUND_TRACKERS) != 0) {
+            RestartPrompt.track(ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS, prefs.getBoolean(ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS, false));
+        }
+        if ((features2 & FEATURE2_DISABLE_TIMELINE_PRECACHE_RELOAD) != 0) {
+            RestartPrompt.track(ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD, prefs.getBoolean(ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD, false));
+        }
+        if ((features2 & FEATURE2_ENHANCE_VIDEO_CALLS) != 0) {
+            RestartPrompt.track(ZaxorPrefs.ENHANCE_VIDEO_CALLS, prefs.getBoolean(ZaxorPrefs.ENHANCE_VIDEO_CALLS, false));
         }
         Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
         Dialog page = ZaloUi.page(context, SettingsLabel.current(context), darkMode);
@@ -697,6 +724,39 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(nickRow), nickLabel, nickNote, darkMode);
             SettingsSearch.tagKeywords(nickRow, "group nickname alias member biet danh nhom thanh vien");
         }
+        if ((features2 & FEATURE2_KEEP_DISAPPEARING_MESSAGES) != 0) {
+            String ttlLabel = vietnamese ? "Giữ tin nhắn tự xóa (không tự hủy)" : "Keep disappearing messages";
+            String ttlNote = vietnamese
+                ? "Chặn bộ xử lý tự hủy xóa tin nhắn tự xóa cục bộ trên máy (vẫn chỉnh bật/tắt tự xóa bình thường)"
+                : "Stops Zalo's local TTL expiry worker from deleting disappearing messages on your device";
+            View ttlRow = ZaloUi.toggleRow(list, context, ttlLabel, "recall",
+                prefs.getBoolean(ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(ttlRow), ttlLabel, ttlNote, darkMode);
+            SettingsSearch.tagKeywords(ttlRow, "disappearing ttl self destruct expire keep tin nhan tu xoa tu huy");
+        }
+        if ((features2 & FEATURE2_ENABLE_E2EE_EVERYWHERE) != 0) {
+            String e2eeLabel = vietnamese ? "Mở khóa mã hóa đầu cuối (E2EE) cho nhóm & người lạ" : "Enable E2EE for groups & strangers";
+            String e2eeNote = vietnamese
+                ? "Mở điểm bật Mã hóa đầu cuối trong cài đặt nhóm chat và hội thoại với người lạ"
+                : "Unlocks End-to-End Encryption entry points for group chats and stranger conversations";
+            View e2eeRow = ZaloUi.toggleRow(list, context, e2eeLabel, "lock",
+                prefs.getBoolean(ZaxorPrefs.ENABLE_E2EE_EVERYWHERE, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.ENABLE_E2EE_EVERYWHERE, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(e2eeRow), e2eeLabel, e2eeNote, darkMode);
+            SettingsSearch.tagKeywords(e2eeRow, "e2ee encryption end to end group stranger ma hoa dau cuoi nhom nguoi la");
+        }
+        if ((features2 & FEATURE2_SHARE_HIDDEN_STICKER_PACKS) != 0) {
+            String hidStickerLabel = vietnamese ? "Chia sẻ bộ nhãn dán ẩn / sự kiện" : "Share hidden & event sticker packs";
+            String hidStickerNote = vietnamese
+                ? "Gỡ khóa cấm chia sẻ các bộ sticker ẩn hoặc sticker sự kiện trong bảng nhãn dán"
+                : "Bypasses the hidden-pack restriction so hidden/event sticker packs can be shared";
+            View hidStickerRow = ZaloUi.toggleRow(list, context, hidStickerLabel, "face_smile",
+                prefs.getBoolean(ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(hidStickerRow), hidStickerLabel, hidStickerNote, darkMode);
+            SettingsSearch.tagKeywords(hidStickerRow, "sticker hidden event share pack nhan dan an su kien chia se");
+        }
         if ((features & FEATURE_MESSAGE_INPUT_LINES) != 0) {
             try {
                 addMessageInputLinesRow(list, context, prefs, darkMode, vietnamese);
@@ -753,7 +813,8 @@ public final class ZaxorSettingsPage {
         }
         if ((features & (FEATURE_FEED_ADS | FEATURE_STORY_VIEWS | FEATURE_FEED_VIDEO_SECTION
                 | FEATURE_DISABLE_VIDEO_AUTOPLAY | FEATURE_HIDE_STORIES | FEATURE_HIDE_BIRTHDAY_HUB)) != 0
-                || (features2 & (FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB | FEATURE2_RESTORE_PROFILE_MUSIC)) != 0) {
+                || (features2 & (FEATURE2_HIDE_TIMELINE_ZVIDEO_TAB | FEATURE2_RESTORE_PROFILE_MUSIC
+                    | FEATURE2_DISABLE_AUTO_SHARE_PROFILE | FEATURE2_DISABLE_TIMELINE_PRECACHE_RELOAD)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Bảng tin" : "Feed", darkMode);
         }
         if ((features & FEATURE_FEED_ADS) != 0) {
@@ -839,6 +900,31 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(musicRow), musicLabel, musicNote, darkMode);
             SettingsSearch.tagKeywords(musicRow, "profile music mp3 rbt zstyle nhac nen trang ca nhan");
         }
+        if ((features2 & FEATURE2_DISABLE_AUTO_SHARE_PROFILE) != 0) {
+            String shareProfLabel = vietnamese ? "Tắt tự động đăng Nhật ký khi đổi ảnh/tiểu sử" : "Disable auto-share profile updates";
+            String shareProfNote = vietnamese
+                ? "Tự động bỏ tick mục chia sẻ lên Bảng tin khi bạn đổi ảnh đại diện, ảnh bìa hoặc tiểu sử"
+                : "Unchecks sharing to Timeline by default when updating your avatar, cover photo, or bio";
+            View shareProfRow = ZaloUi.toggleRow(list, context, shareProfLabel, "hide",
+                prefs.getBoolean(ZaxorPrefs.DISABLE_AUTO_SHARE_PROFILE, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.DISABLE_AUTO_SHARE_PROFILE, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(shareProfRow), shareProfLabel, shareProfNote, darkMode);
+            SettingsSearch.tagKeywords(shareProfRow, "profile avatar cover bio share timeline feed anh dai dien anh bia tieu su nhat ky");
+        }
+        if ((features2 & FEATURE2_DISABLE_TIMELINE_PRECACHE_RELOAD) != 0) {
+            String precacheLabel = vietnamese ? "Tắt tự tải trước video & tự tải lại Nhật ký" : "Disable Timeline precache & auto-reload";
+            String precacheNote = vietnamese
+                ? "Chặn Nhật ký tự tải trước video ngầm và ngăn tự làm mới lên đầu trang để tiết kiệm pin & 4G (cần khởi động lại Zalo)"
+                : "Stops background Timeline video precaching and prevents the feed from auto-reloading to the top (restart required)";
+            View precacheRow = ZaloUi.toggleRow(list, context, precacheLabel, "video",
+                prefs.getBoolean(ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD, checked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD, checked);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(precacheRow), precacheLabel, precacheNote, darkMode);
+            SettingsSearch.tagKeywords(precacheRow, "timeline precache reload refresh battery data saver nhat ky tai truoc lam moi");
+        }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
             ZaloUi.toggleRow(list, context, videoAdsLabel, "video", prefs.getBoolean(ZaxorPrefs.HIDE_ZALO_VIDEO_ADS, true), darkMode,
@@ -849,7 +935,9 @@ public final class ZaxorSettingsPage {
                 | FEATURE_STRANGER_NOTIFICATIONS | FEATURE_ZSTYLE_BUSINESS | FEATURE_NOTIFICATION_HISTORY
                 | FEATURE_FRIEND_SUGGESTIONS | FEATURE_NOTIFICATION_COOLDOWN)) != 0
                 || (features2 & (FEATURE2_HIDE_CHAT_LIST_CALL_BUTTON | FEATURE2_HIDE_ZCLOUD_PROMPTS
-                    | FEATURE2_BLOCK_RATING_PROMPTS | FEATURE2_UNLOCK_CHAT_LABELS | FEATURE2_DISABLE_BUILT_IN_DOH)) != 0) {
+                    | FEATURE2_BLOCK_RATING_PROMPTS | FEATURE2_UNLOCK_CHAT_LABELS
+                    | FEATURE2_DISABLE_BUILT_IN_DOH | FEATURE2_UNLOCK_MY_CLOUD_PINNING
+                    | FEATURE2_BLOCK_BACKGROUND_TRACKERS)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
         }
         if ((features & FEATURE_INBOX_FILTER_CHIPS) != 0) {
@@ -1027,6 +1115,31 @@ public final class ZaxorSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(dohRow), dohLabel, dohNote, darkMode);
             SettingsSearch.tagKeywords(dohRow, "dns doh private adguard nextdns vpn network mang");
         }
+        if ((features2 & FEATURE2_UNLOCK_MY_CLOUD_PINNING) != 0) {
+            String pinCloudLabel = vietnamese ? "Mở khóa ẩn My Cloud & ghim OA / người lạ" : "Unlock My Cloud hide & extra pinning";
+            String pinCloudNote = vietnamese
+                ? "Cho phép ẩn trò chuyện My Cloud bằng mã PIN và mở khóa ghim hội thoại OA, người lạ (tối đa 10)"
+                : "Allows hiding My Cloud behind a PIN and unlocks pinning OA and stranger conversations (up to 10)";
+            View pinCloudRow = ZaloUi.toggleRow(list, context, pinCloudLabel, "lock",
+                prefs.getBoolean(ZaxorPrefs.UNLOCK_MY_CLOUD_PINNING, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.UNLOCK_MY_CLOUD_PINNING, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(pinCloudRow), pinCloudLabel, pinCloudNote, darkMode);
+            SettingsSearch.tagKeywords(pinCloudRow, "my cloud hide pin oa stranger conversation an ghim dam may");
+        }
+        if ((features2 & FEATURE2_BLOCK_BACKGROUND_TRACKERS) != 0) {
+            String trackLabel = vietnamese ? "Chặn theo dõi vị trí ngầm, CPU/RAM & chia sẻ dữ liệu" : "Block background location & telemetry trackers";
+            String trackNote = vietnamese
+                ? "Tắt lấy vị trí GPS ngầm khi mở app/thư viện ảnh, tắt đo CPU/RAM và chia sẻ dữ liệu xã hội (cần khởi động lại Zalo)"
+                : "Disables startup/gallery passive GPS, CPU/RAM trackers, and social data sharing (restart required)";
+            View trackRow = ZaloUi.toggleRow(list, context, trackLabel, "shield",
+                prefs.getBoolean(ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS, checked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS, checked);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(trackRow), trackLabel, trackNote, darkMode);
+            SettingsSearch.tagKeywords(trackRow, "tracker telemetry privacy location gps cpu ram memory data sharing theo doi vi tri rieng tu");
+        }
         if ((features & FEATURE_ZSTYLE_BUSINESS) != 0) {
             LinearLayout meCleanGroup = ZaloUi.linkedRows(list, context, darkMode);
             String zStyleLabel = vietnamese ? "Ẩn mục zStyle và quảng bá zBusiness" : "Hide zStyle & zBusiness promotions";
@@ -1130,8 +1243,22 @@ public final class ZaxorSettingsPage {
                 vietnamese ? "Nhạc chuông cuộc gọi" : "Incoming-call ringtone", darkMode, vietnamese);
         }
         if ((features & (FEATURE_CONFIRM_BEFORE_CALL | FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND | FEATURE_HIDE_CALL_ENDED_TOAST)) != 0
-                || (features2 & FEATURE2_BOOST_CALL_VOLUME) != 0) {
+                || (features2 & (FEATURE2_BOOST_CALL_VOLUME | FEATURE2_ENHANCE_VIDEO_CALLS)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Cuộc gọi" : "Calls", darkMode);
+        }
+        if ((features2 & FEATURE2_ENHANCE_VIDEO_CALLS) != 0) {
+            String vidCallLabel = vietnamese ? "Nâng cấp gọi video (xoay ngang, làm đẹp & chặn RBT)" : "Enhance video calls (rotation, filter & no RBT)";
+            String vidCallNote = vietnamese
+                ? "Mở khóa xoay màn hình và bộ lọc làm đẹp khi gọi video, đồng thời ẩn banner nhạc chờ sau cuộc gọi (cần khởi động lại Zalo)"
+                : "Unlocks video call rotation & beauty filters and suppresses post-call RBT upsell banners (restart required)";
+            View vidCallRow = ZaloUi.toggleRow(list, context, vidCallLabel, "video",
+                prefs.getBoolean(ZaxorPrefs.ENHANCE_VIDEO_CALLS, false), darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.ENHANCE_VIDEO_CALLS, checked).apply();
+                    RestartPrompt.changed(ZaxorPrefs.ENHANCE_VIDEO_CALLS, checked);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(vidCallRow), vidCallLabel, vidCallNote, darkMode);
+            SettingsSearch.tagKeywords(vidCallRow, "video call rotation beauty filter rbt banner goi video xoay man hinh lam dep");
         }
         if ((features2 & FEATURE2_BOOST_CALL_VOLUME) != 0) {
             String boostLabel = vietnamese ? "Mở khóa tăng âm lượng cuộc gọi" : "Unlock in-call volume boost";

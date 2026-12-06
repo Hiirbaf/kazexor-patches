@@ -40,6 +40,21 @@ public class ChatTextColorTest {
         assertEquals(0, ChatTextColor.resolveBubbleLinkColor(true, true, 0xFF00B0FF));
         assertEquals(0xFF00B0FF, ChatTextColor.resolveBubbleLinkColor(true, false, 0x0000B0FF));
         assertEquals(0, ChatTextColor.resolveBubbleLinkColor(true, false, 0));
+
+        assertEquals(0, ChatTextColor.resolveBubbleBgColor(false, true, 0xFF1A3A5C, 0xFF22262C));
+        assertEquals(0, ChatTextColor.resolveBubbleBgColor(false, false, 0xFF1A3A5C, 0xFF22262C));
+        assertEquals(0xFF1A3A5C, ChatTextColor.resolveBubbleBgColor(true, true, 0x001A3A5C, 0x0022262C));
+        assertEquals(0xFF22262C, ChatTextColor.resolveBubbleBgColor(true, false, 0x001A3A5C, 0x0022262C));
+        assertEquals(0, ChatTextColor.resolveBubbleBgColor(true, true, 0, 0xFF22262C));
+        assertEquals(0, ChatTextColor.resolveBubbleBgColor(true, false, 0xFF1A3A5C, 0));
+
+        assertEquals(0, ChatTextColor.ensureOpaque(0));
+        assertEquals(0xFF123456, ChatTextColor.ensureOpaque(0x00123456));
+        assertEquals(0xFF123456, ChatTextColor.ensureOpaque(0x80123456));
+        assertTrue(ChatTextColor.isTransparentFill(0));
+        assertTrue(ChatTextColor.isTransparentFill(0x00FFFFFF));
+        assertFalse(ChatTextColor.isTransparentFill(0x01000000));
+        assertFalse(ChatTextColor.isTransparentFill(0xFF000000));
     }
 
     @Test

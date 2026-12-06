@@ -46,12 +46,22 @@ public class SettingsResetTest {
         all.put(ZaxorPrefs.CHAT_TEXT_COLOR_OUT, 0xFFE53935);
         all.put(ZaxorPrefs.CHAT_TEXT_COLOR_IN, 0xFF00C853);
         all.put(ZaxorPrefs.CHAT_TEXT_COLOR_LINK, 0xFF2962FF);
+        all.put(ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT, 0xFF1A3A5C);
+        all.put(ZaxorPrefs.CHAT_BUBBLE_COLOR_IN, 0xFF22262C);
         all.put(ZaxorPrefs.HIGH_QUALITY_VOICE, Boolean.TRUE);
         all.put(ZaxorPrefs.DISABLE_BUILT_IN_DOH, Boolean.TRUE);
         all.put(ZaxorPrefs.UNLOCK_CHAT_LABELS, Boolean.TRUE);
         all.put(ZaxorPrefs.ENABLE_GROUP_NICKNAMES, Boolean.TRUE);
         all.put(ZaxorPrefs.RESTORE_PROFILE_MUSIC, Boolean.TRUE);
         all.put(ZaxorPrefs.APP_FONT_SCALE_PERCENT, 121);
+        all.put(ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS, Boolean.TRUE);
+        all.put(ZaxorPrefs.DISABLE_AUTO_SHARE_PROFILE, Boolean.TRUE);
+        all.put(ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD, Boolean.TRUE);
+        all.put(ZaxorPrefs.ENHANCE_VIDEO_CALLS, Boolean.TRUE);
+        all.put(ZaxorPrefs.UNLOCK_MY_CLOUD_PINNING, Boolean.TRUE);
+        all.put(ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES, Boolean.TRUE);
+        all.put(ZaxorPrefs.ENABLE_E2EE_EVERYWHERE, Boolean.TRUE);
+        all.put(ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS, Boolean.TRUE);
         all.put(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC, 30);
         all.put(ZaxorPrefs.SETTINGS_LABEL, "Custom");
 
@@ -72,7 +82,7 @@ public class SettingsResetTest {
         all.put("zvault_token", "secret");
 
         List<String> toRemove = SettingsReset.keysToReset(all);
-        assertEquals(37, toRemove.size());
+        assertEquals(47, toRemove.size());
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_TYPING));
         assertTrue(toRemove.contains(ZaxorPrefs.HIDE_VOICE_RECORDING));
         assertTrue(toRemove.contains(ZaxorPrefs.MESSAGE_SHIELD));
@@ -102,12 +112,22 @@ public class SettingsResetTest {
         assertTrue(toRemove.contains(ZaxorPrefs.CHAT_TEXT_COLOR_OUT));
         assertTrue(toRemove.contains(ZaxorPrefs.CHAT_TEXT_COLOR_IN));
         assertTrue(toRemove.contains(ZaxorPrefs.CHAT_TEXT_COLOR_LINK));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT));
+        assertTrue(toRemove.contains(ZaxorPrefs.CHAT_BUBBLE_COLOR_IN));
         assertTrue(toRemove.contains(ZaxorPrefs.HIGH_QUALITY_VOICE));
         assertTrue(toRemove.contains(ZaxorPrefs.DISABLE_BUILT_IN_DOH));
         assertTrue(toRemove.contains(ZaxorPrefs.UNLOCK_CHAT_LABELS));
         assertTrue(toRemove.contains(ZaxorPrefs.ENABLE_GROUP_NICKNAMES));
         assertTrue(toRemove.contains(ZaxorPrefs.RESTORE_PROFILE_MUSIC));
         assertTrue(toRemove.contains(ZaxorPrefs.APP_FONT_SCALE_PERCENT));
+        assertTrue(toRemove.contains(ZaxorPrefs.BLOCK_BACKGROUND_TRACKERS));
+        assertTrue(toRemove.contains(ZaxorPrefs.DISABLE_AUTO_SHARE_PROFILE));
+        assertTrue(toRemove.contains(ZaxorPrefs.DISABLE_TIMELINE_PRECACHE_RELOAD));
+        assertTrue(toRemove.contains(ZaxorPrefs.ENHANCE_VIDEO_CALLS));
+        assertTrue(toRemove.contains(ZaxorPrefs.UNLOCK_MY_CLOUD_PINNING));
+        assertTrue(toRemove.contains(ZaxorPrefs.KEEP_DISAPPEARING_MESSAGES));
+        assertTrue(toRemove.contains(ZaxorPrefs.ENABLE_E2EE_EVERYWHERE));
+        assertTrue(toRemove.contains(ZaxorPrefs.SHARE_HIDDEN_STICKER_PACKS));
         assertTrue(toRemove.contains(ZaxorPrefs.NOTIFICATION_COOLDOWN_SEC));
         assertTrue(toRemove.contains(ZaxorPrefs.SETTINGS_LABEL));
 

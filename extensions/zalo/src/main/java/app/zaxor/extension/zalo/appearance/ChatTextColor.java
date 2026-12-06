@@ -3,6 +3,7 @@ package app.zaxor.extension.zalo.appearance;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.text.Layout;
 import android.text.TextPaint;
 import android.view.View;
@@ -15,9 +16,10 @@ import app.zaxor.extension.zalo.buglog.ZaxorLog;
 import app.zaxor.extension.zalo.settings.ZaxorPrefs;
 
 /**
- * Live per-side custom text color renderer for Zalo chat message bubbles and media captions.
- * Replaces {@code Layout.draw(Canvas)} inside {@code ChatRowHasCaption.U(Canvas)} while preserving
- * recalled/dimmed text styling and explicit Rich Text {@code ForegroundColorSpan} colors.
+ * Live per-side custom text and bubble-background color renderer for Zalo chat message rows.
+ * Replaces {@code Layout.draw(Canvas)} inside {@code ChatRowHasCaption} and
+ * {@code Drawable.draw(Canvas)} inside {@code ChatRow} while preserving recalled/dimmed text
+ * styling, transparent sticker/media bubbles, and explicit Rich Text {@code ForegroundColorSpan}.
  */
 public final class ChatTextColor {
     private ChatTextColor() { }
@@ -45,12 +47,17 @@ public final class ChatTextColor {
     private static Field senderField;
     private static Field currentUidField;
     private static Field dimmedField;
+    private static Class<?> bubbleClass;
+    private static Field bubbleFillField;
+    private static Field bubbleTopFillField;
 
     private static volatile boolean prefsRegistered;
     private static volatile boolean cachedEnabled;
     private static volatile int cachedOutColor;
     private static volatile int cachedInColor;
     private static volatile int cachedLinkColor;
+    private static volatile int cachedBubbleOutColor;
+    private static volatile int cachedBubbleInColor;
 
     /** Strong static reference prevents SharedPreferences weak-map eviction of our live cache listener. */
     private static final SharedPreferences.OnSharedPreferenceChangeListener PREF_LISTENER =
@@ -59,7 +66,9 @@ public final class ChatTextColor {
                     || ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED.equals(key)
                     || ZaxorPrefs.CHAT_TEXT_COLOR_OUT.equals(key)
                     || ZaxorPrefs.CHAT_TEXT_COLOR_IN.equals(key)
-                    || ZaxorPrefs.CHAT_TEXT_COLOR_LINK.equals(key)) {
+                    || ZaxorPrefs.CHAT_TEXT_COLOR_LINK.equals(key)
+                    || ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT.equals(key)
+                    || ZaxorPrefs.CHAT_BUBBLE_COLOR_IN.equals(key)) {
                 syncCacheFrom(prefs);
             }
         };
@@ -89,6 +98,21 @@ public final class ChatTextColor {
         return "";
     }
 
+    /** Baked by CustomChatTextColorPatch: concrete bubble background Drawable class name (e.g. hl2). */
+    private static String bakedBubbleClass() {
+        return "";
+    }
+
+    /** Baked by CustomChatTextColorPatch: main bubble fill int color field on the bubble Drawable. */
+    private static String bakedBubbleFillField() {
+        return "";
+    }
+
+    /** Baked by CustomChatTextColorPatch: top-region bubble fill int color field on the bubble Drawable. */
+    private static String bakedBubbleTopFillField() {
+        return "";
+    }
+
     public static boolean isEnabled(Context context) {
         return context != null && ZaxorPrefs.bool(context, ZaxorPrefs.CHAT_TEXT_COLOR_ENABLED, false);
     }
@@ -108,9 +132,24 @@ public final class ChatTextColor {
         return ensureOpaque(ZaxorPrefs.integer(context, ZaxorPrefs.CHAT_TEXT_COLOR_LINK, 0));
     }
 
+    public static int bubbleOutColor(Context context) {
+        if (context == null) return 0;
+        return ensureOpaque(ZaxorPrefs.integer(context, ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT, 0));
+    }
+
+    public static int bubbleInColor(Context context) {
+        if (context == null) return 0;
+        return ensureOpaque(ZaxorPrefs.integer(context, ZaxorPrefs.CHAT_BUBBLE_COLOR_IN, 0));
+    }
+
     /** Ensures non-zero RGB colors carry full alpha (0xFF000000); 0 means "use Zalo default". */
     public static int ensureOpaque(int color) {
         return color == 0 ? 0 : (color | 0xFF000000);
+    }
+
+    /** Returns true when a bubble fill color is fully transparent (alpha == 0). */
+    public static boolean isTransparentFill(int color) {
+        return (color >>> 24) == 0;
     }
 
     /** Parses "#RRGGBB" or "RRGGBB" to opaque ARGB, or 0 when blank/invalid. */
@@ -144,6 +183,12 @@ public final class ChatTextColor {
     public static int resolveBubbleLinkColor(boolean enabled, boolean dimmed, int linkColor) {
         if (!enabled || dimmed) return 0;
         return ensureOpaque(linkColor);
+    }
+
+    /** Pure resolver for unit tests and runtime bubble draw path. Returns 0 when Zalo default should be kept. */
+    public static int resolveBubbleBgColor(boolean enabled, boolean outgoing, int outBgColor, int inBgColor) {
+        if (!enabled) return 0;
+        return ensureOpaque(outgoing ? outBgColor : inBgColor);
     }
 
     public static String presetName(int index, boolean vietnamese) {
@@ -202,8 +247,8 @@ public final class ChatTextColor {
 
         ensureFieldsResolved(row);
         boolean dimmed = readDimmed(row);
-        boolean outgoing = readOutgoing(row);
-        int customText = resolveBubbleTextColor(true, dimmed, outgoing, outColor, inColor);
+        int direction = readDirection(row);
+        int customText = direction == 0 ? 0 : resolveBubbleTextColor(true, dimmed, direction > 0, outColor, inColor);
         int customLink = resolveBubbleLinkColor(true, dimmed, linkCol);
         if (customText == 0 && customLink == 0) {
             layout.draw(canvas);
@@ -219,6 +264,115 @@ public final class ChatTextColor {
         } finally {
             if (customText != 0) paint.setColor(savedColor);
             if (customLink != 0) paint.linkColor = savedLink;
+        }
+    }
+
+    /**
+     * Hook replacing {@code Drawable.draw(Canvas)} inside {@code ChatRow.R(Canvas, int, int, int, int)}.
+     * Applies user-chosen outgoing/incoming bubble background colors live on opaque bubbles and
+     * restores the drawable's fill fields inside {@code finally} so pooled drawables stay clean.
+     */
+    public static void drawBubble(View row, Drawable bubble, Canvas canvas) {
+        if (bubble == null || canvas == null) return;
+        if (row == null) {
+            bubble.draw(canvas);
+            return;
+        }
+        Context context = row.getContext();
+        if (context == null) {
+            bubble.draw(canvas);
+            return;
+        }
+        ensurePrefsCached(context);
+        if (!cachedEnabled) {
+            bubble.draw(canvas);
+            return;
+        }
+
+        int outBg = cachedBubbleOutColor;
+        int inBg = cachedBubbleInColor;
+        if (outBg == 0 && inBg == 0) {
+            bubble.draw(canvas);
+            return;
+        }
+
+        ensureFieldsResolved(row);
+        Class<?> bCls = bubbleClass;
+        Field fillField = bubbleFillField;
+        if (bCls == null || fillField == null || !bCls.isInstance(bubble)) {
+            bubble.draw(canvas);
+            return;
+        }
+
+        int direction = readDirection(row);
+        if (direction == 0) {
+            bubble.draw(canvas);
+            return;
+        }
+        int customBg = resolveBubbleBgColor(true, direction > 0, outBg, inBg);
+        if (customBg == 0) {
+            bubble.draw(canvas);
+            return;
+        }
+
+        int savedFill;
+        try {
+            savedFill = fillField.getInt(bubble);
+        } catch (IllegalAccessException | RuntimeException ignored) {
+            bubble.draw(canvas);
+            return;
+        }
+        // Keep transparent bubbles (stickers, emoji-only rows, bare media) untouched.
+        if (isTransparentFill(savedFill)) {
+            bubble.draw(canvas);
+            return;
+        }
+
+        Field topField = bubbleTopFillField;
+        int savedTop = 0;
+        boolean patchTop = false;
+        if (topField != null) {
+            try {
+                savedTop = topField.getInt(bubble);
+                patchTop = !isTransparentFill(savedTop);
+            } catch (IllegalAccessException | RuntimeException ignored) {
+                patchTop = false;
+            }
+        }
+
+        boolean fillApplied = false;
+        boolean topApplied = false;
+        try {
+            try {
+                fillField.setInt(bubble, customBg);
+                fillApplied = true;
+                if (patchTop) {
+                    topField.setInt(bubble, customBg);
+                    topApplied = true;
+                }
+            } catch (IllegalAccessException | RuntimeException ignored) {
+                if (fillApplied) {
+                    try {
+                        fillField.setInt(bubble, savedFill);
+                    } catch (IllegalAccessException | RuntimeException ignoredRestore) {
+                    }
+                    fillApplied = false;
+                }
+            }
+            bubble.draw(canvas);
+        } finally {
+            if (fillApplied) {
+                try {
+                    fillField.setInt(bubble, savedFill);
+                } catch (IllegalAccessException | RuntimeException ignored) {
+                }
+            }
+            if (topApplied) {
+                try {
+                    topField.setInt(bubble, savedTop);
+                } catch (IllegalAccessException | RuntimeException ignored) {
+                }
+            }
         }
     }
 
@@ -245,6 +399,8 @@ public final class ChatTextColor {
         cachedOutColor = readInt(prefs, ZaxorPrefs.CHAT_TEXT_COLOR_OUT);
         cachedInColor = readInt(prefs, ZaxorPrefs.CHAT_TEXT_COLOR_IN);
         cachedLinkColor = readInt(prefs, ZaxorPrefs.CHAT_TEXT_COLOR_LINK);
+        cachedBubbleOutColor = readInt(prefs, ZaxorPrefs.CHAT_BUBBLE_COLOR_OUT);
+        cachedBubbleInColor = readInt(prefs, ZaxorPrefs.CHAT_BUBBLE_COLOR_IN);
     }
 
     private static int readInt(SharedPreferences prefs, String key) {
@@ -275,7 +431,7 @@ public final class ChatTextColor {
                 if (!msgName.isEmpty() && !senderName.isEmpty() && !uidClsName.isEmpty() && !uidFieldName.isEmpty()) {
                     Field mf = findDeclaredField(loader, "com.zing.zalo.ui.chat.chatrow.ChatRow", msgName);
                     if (mf == null) mf = findField(row.getClass(), msgName);
-                    if (mf != null) {
+                    if (mf != null && !mf.getType().isPrimitive()) {
                         Field sf = findField(mf.getType(), senderName);
                         Class<?> uidCls = Class.forName(uidClsName, false, loader);
                         Field uf = uidCls.getDeclaredField(uidFieldName);
@@ -285,6 +441,28 @@ public final class ChatTextColor {
                             senderField = sf;
                             currentUidField = uf;
                         }
+                    }
+                }
+                String bClsName = bakedBubbleClass();
+                String bFillName = bakedBubbleFillField();
+                String bTopName = bakedBubbleTopFillField();
+                if (!bClsName.isEmpty() && !bFillName.isEmpty()) {
+                    Class<?> bCls = Class.forName(bClsName, false, loader);
+                    Field bf = bCls.getDeclaredField(bFillName);
+                    bf.setAccessible(true);
+                    if (bf.getType() == int.class) {
+                        Field btf = null;
+                        if (!bTopName.isEmpty() && !bTopName.equals(bFillName)) {
+                            try {
+                                Field cand = bCls.getDeclaredField(bTopName);
+                                cand.setAccessible(true);
+                                if (cand.getType() == int.class) btf = cand;
+                            } catch (NoSuchFieldException ignored) {
+                            }
+                        }
+                        bubbleClass = bCls;
+                        bubbleFillField = bf;
+                        bubbleTopFillField = btf;
                     }
                 }
             } catch (Throwable failure) {
@@ -328,19 +506,21 @@ public final class ChatTextColor {
         }
     }
 
-    private static boolean readOutgoing(View row) {
+    /** Returns +1 for outgoing (current user), -1 for incoming, or 0 when message/UID is unavailable. */
+    private static int readDirection(View row) {
         Field mf = msgField;
         Field sf = senderField;
         Field uf = currentUidField;
-        if (mf == null || sf == null || uf == null) return false;
+        if (mf == null || sf == null || uf == null) return 0;
         try {
             Object msg = mf.get(row);
-            if (msg == null) return false;
+            if (msg == null) return 0;
             Object sender = sf.get(msg);
             Object me = uf.get(null);
-            return me != null && me.equals(sender);
+            if (me == null) return 0;
+            return me.equals(sender) ? 1 : -1;
         } catch (IllegalAccessException | RuntimeException ignored) {
-            return false;
+            return 0;
         }
     }
 }

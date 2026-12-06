@@ -365,4 +365,36 @@ public final class Hits {
     public static void customAppFontScale() {
         ZaxorLog.hit(Patch.CUSTOM_APP_FONT_SCALE);
     }
+
+    public static void blockBackgroundTrackers() {
+        ZaxorLog.hit(Patch.BLOCK_BACKGROUND_TRACKERS);
+    }
+
+    public static void disableAutoShareProfileUpdates() {
+        ZaxorLog.hit(Patch.DISABLE_AUTO_SHARE_PROFILE_UPDATES);
+    }
+
+    public static void disableTimelinePrecacheAndReload() {
+        ZaxorLog.hit(Patch.DISABLE_TIMELINE_PRECACHE_AND_RELOAD);
+    }
+
+    public static void enhanceVideoCalls() {
+        ZaxorLog.hit(Patch.ENHANCE_VIDEO_CALLS);
+    }
+
+    public static void unlockMyCloudHideAndPinning() {
+        ZaxorLog.hit(Patch.UNLOCK_MY_CLOUD_HIDE_AND_PINNING);
+    }
+
+    public static void keepDisappearingMessages() {
+        ZaxorLog.hit(Patch.KEEP_DISAPPEARING_MESSAGES);
+    }
+
+    public static void enableE2eeEverywhere() {
+        ZaxorLog.hit(Patch.ENABLE_E2EE_EVERYWHERE);
+    }
+
+    public static void shareHiddenStickerPacks() {
+        ZaxorLog.hit(Patch.SHARE_HIDDEN_STICKER_PACKS);
+    }
 }

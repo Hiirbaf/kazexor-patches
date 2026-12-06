@@ -96,12 +96,21 @@ public class PatchTest {
         assertEquals(Patch.CLEAN_GLOBAL_SEARCH, Patch.ownerOf(extrasClass, "filterSearchTrendingJson"));
         assertEquals(Patch.BOOST_CALL_VOLUME, Patch.ownerOf(extrasClass, "boostCallVolumeFlag"));
         assertEquals(Patch.CUSTOM_CHAT_TEXT_COLOR, Patch.ownerOf("app.zaxor.extension.zalo.appearance.ChatTextColor", "drawLayout"));
+        assertEquals(Patch.CUSTOM_CHAT_TEXT_COLOR, Patch.ownerOf("app.zaxor.extension.zalo.appearance.ChatTextColor", "drawBubble"));
         assertEquals(Patch.HIGH_QUALITY_VOICE_MESSAGES, Patch.ownerOf(extrasClass, "overrideVoiceBitRate"));
         assertEquals(Patch.DISABLE_BUILT_IN_DOH, Patch.ownerOf(extrasClass, "isBuiltInDohDisabled"));
         assertEquals(Patch.UNLOCK_CHAT_LABELS, Patch.ownerOf(extrasClass, "unlockChatLabelFilterMode"));
         assertEquals(Patch.ENABLE_GROUP_NICKNAMES, Patch.ownerOf(extrasClass, "isGroupNicknamesEnabled"));
         assertEquals(Patch.RESTORE_PROFILE_MUSIC, Patch.ownerOf(extrasClass, "restoreProfileMusicEnable"));
         assertEquals(Patch.CUSTOM_APP_FONT_SCALE, Patch.ownerOf(extrasClass, "customAppFontScaleOrZero"));
+        assertEquals(Patch.BLOCK_BACKGROUND_TRACKERS, Patch.ownerOf(extrasClass, "filterBackgroundTrackerFlag"));
+        assertEquals(Patch.DISABLE_AUTO_SHARE_PROFILE_UPDATES, Patch.ownerOf(extrasClass, "filterAutoShareProfileFlag"));
+        assertEquals(Patch.DISABLE_TIMELINE_PRECACHE_AND_RELOAD, Patch.ownerOf(extrasClass, "filterTimelinePrecacheFlag"));
+        assertEquals(Patch.ENHANCE_VIDEO_CALLS, Patch.ownerOf(extrasClass, "enableVideoCallFeature"));
+        assertEquals(Patch.UNLOCK_MY_CLOUD_HIDE_AND_PINNING, Patch.ownerOf(extrasClass, "unlockMyCloudHideAndPinFlag"));
+        assertEquals(Patch.KEEP_DISAPPEARING_MESSAGES, Patch.ownerOf(extrasClass, "isDisappearingMessagesKept"));
+        assertEquals(Patch.ENABLE_E2EE_EVERYWHERE, Patch.ownerOf(extrasClass, "overrideE2eeGate"));
+        assertEquals(Patch.SHARE_HIDDEN_STICKER_PACKS, Patch.ownerOf(extrasClass, "filterHiddenStickerPackFlag"));
     }
 
     @Test
@@ -122,6 +131,6 @@ public class PatchTest {
             }
         }
         assertTrue("expected FEATURE_ bits", bank1.size() >= 50);
-        assertTrue("expected FEATURE2_ bits", bank2.size() >= 15);
+        assertTrue("expected FEATURE2_ bits", bank2.size() >= 23);
     }
 }
