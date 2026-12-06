@@ -14,21 +14,21 @@
     "nonRootCompatible": true
   },
   "finalArtifactBinding": {
-    "apkName": "locket-1.247.3-wave10.apk",
-    "sha256": "4B954CFDB7BB88B35F1A79186EA00BAB8E21AED35E8F60EEF9799C2CC9760550",
-    "installedDeviceSha256": "4B954CFDB7BB88B35F1A79186EA00BAB8E21AED35E8F60EEF9799C2CC9760550",
+    "apkName": "locket-1.247.3-wave11.apk",
+    "sha256": "3859866B4FDDB263F60662B18DE1720F2A7AFD6625D20C01408D1F7892508E55",
+    "installedDeviceSha256": "AE4769549399F3BE6BFEA6590B64B9AAC244B297E6BF628D0B2F1DCC50E1C6F6",
     "patchTotals": {
-      "patches": 113,
-      "defaultEnabledPatches": 109,
+      "patches": 123,
+      "defaultEnabledPatches": 119,
       "optInPatches": 4,
-      "features": 112,
-      "options": 121,
-      "wireKeys": 29
+      "features": 122,
+      "options": 139,
+      "wireKeys": 32
     },
-    "device": "Xiaomi 12T Pro (22081212G, Android 15 / API 35, arm64-v8a)",
-    "sandboxProof": "uid=u0_a296 (NO_SU)",
-    "localEmulatorAvdAvailable": false,
-    "verifiedAt": "2026-12-06T23:31:56+07:00"
+    "device": "Android 12 Non-Root Sandbox (127.0.0.1:16544, Wave 11) + Xiaomi 12T Pro (Android 15 / API 35, Waves 5-10)",
+    "sandboxProof": "uid=u0_a62 (NO_SU)",
+    "localEmulatorAvdAvailable": true,
+    "verifiedAt": "2026-12-07T02:42:00+07:00"
   },
   "tasks": [
     {
@@ -403,6 +403,31 @@
         "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave10HermesRewriter.kt",
         "patches/src/test/kotlin/app/zaxor/patches/locket/LocketWave10FeaturesTest.kt",
         "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave10EnginesTest.java",
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-FEAT-W11",
+      "priority": "P0",
+      "category": "feature-expansion",
+      "title": "Wave 11 expansion (+10 non-root patches -> 123 total): Now Playing Music Spoofer Studio, 12-Zodiac Year-Round Spoofer, Celebrity Star Badge (self), Deep History Cache/Birthday/Client Friend Cap, Live Dynamic Photo Badges Studio (Battery %, Love Counter, Mini Music), 35mm Half-Frame Diptych Studio, CineStill 800T Halation/Light Leak/RGB FX, Procedural Mechanical Camera Shutter Sounds, Offline Ghost Friends Radar Studio & Foreground Double-Shake Panic Privacy Shield (Obsidian Lock & Decoy Calculator)",
+      "dependencies": [
+        "LCK-FEAT-W10"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "All 123 Locket patches (119 default + 4 opt-in), 122 features, 139 options, and 32 Hermes wire keys pass ExtensionSyncTest with 100% VI/EN i18n parity",
+        "DEFAULT-119, ALL-123, and 10/10 isolated --exclusive --validate pass with VerifyAllDexLinks broken=0, HBC96 sha1Match=true, apksigner v2 pass, aapt2 QS TileService verified, and rootHits=0 across 262 production files",
+        "Non-root Android 12 E2E verifies all 4 new Studios, live badge rendering, real 1080x1080 Half-Frame & Friend Radar exports, Leica M6 PCM shutter playback, both FLAG_SECURE Panic Shield modes (Obsidian & Decoy Calculator), and cold-restart RNFBConfigModule publication with 0 crashes and 6/6 independent Visual QA PASS"
+      ],
+      "testResults": "100% PASS on APK 3859866B4FDDB263F60662B18DE1720F2A7AFD6625D20C01408D1F7892508E55: DEFAULT-119 (5.8s, 10308 invokes broken=0), ALL-123 (6.5s, 10361 invokes broken=0), 10/10 isolated exclusive PASS, HBC96 sha1Match=true, rootHits=0 across 262 files, 8/8 non-root E2E stages PASS, 6/6 Visual QA PASS, 0 crashes.",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave11HermesRewriter.kt",
+        "patches/src/test/kotlin/app/zaxor/patches/locket/LocketWave11FeaturesTest.kt",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave11EnginesTest.java",
         "docs/LOCKET_ENGINEERING_REPORT.md"
       ],
       "blockers": [],

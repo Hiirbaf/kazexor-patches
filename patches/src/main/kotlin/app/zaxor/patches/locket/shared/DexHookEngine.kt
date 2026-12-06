@@ -200,6 +200,16 @@ internal object PatchFeatureId {
     const val CAPTION_TEMPLATES_STUDIO = "caption_templates_studio"
     const val UNLOCK_GROUPS_ROLLCALL = "unlock_groups_rollcall"
     const val GRANULAR_CAPTION_FILTERS = "granular_caption_filters"
+    const val MUSIC_CAPTION_SPOOFER = "music_caption_spoofer"
+    const val ZODIAC_SEASON_SPOOFER = "zodiac_season_spoofer"
+    const val CELEBRITY_STAR_BADGE = "celebrity_star_badge"
+    const val HISTORY_CACHE_AND_EVENTS = "history_cache_and_events"
+    const val LIVE_DYNAMIC_BADGES = "live_dynamic_badges"
+    const val HALF_FRAME_DIPTYCH = "half_frame_diptych"
+    const val CINEMA_FILM_FX = "cinema_film_fx"
+    const val MECHANICAL_SHUTTER_SOUND = "mechanical_shutter_sound"
+    const val GHOST_FRIENDS_RADAR = "ghost_friends_radar"
+    const val PANIC_PRIVACY_SHIELD = "panic_privacy_shield"
 }
 
 /** Option IDs matching `LocketPatchOption.id` in the Java extension (verified 1:1 by `ExtensionSyncTest`). */
@@ -325,6 +335,24 @@ internal object PatchOptionId {
     const val CAPTION_SHOW_REVIEW = "caption_show_review"
     const val CAPTION_SHOW_TIME = "caption_show_time"
     const val CAPTION_SHOW_DECORATIVE = "caption_show_decorative"
+    const val MUSIC_SPOOF_PROVIDER = "music_spoof_provider"
+    const val ZODIAC_OVERRIDE_SIGN = "zodiac_override_sign"
+    const val JOURNAL_CACHED_MONTHS = "journal_cached_months"
+    const val CLIENT_MAX_FRIENDS_CAP = "client_max_friends_cap"
+    const val BADGE_SHOW_BATTERY = "badge_show_battery"
+    const val BADGE_SHOW_LOVE_DAYS = "badge_show_love_days"
+    const val BADGE_SHOW_MINI_MUSIC = "badge_show_mini_music"
+    const val BADGE_POSITION = "badge_position"
+    const val HALF_FRAME_STYLE = "half_frame_style"
+    const val HALF_FRAME_SWAP_SIDES = "half_frame_swap_sides"
+    const val CINEMA_FX_PRESET = "cinema_fx_preset"
+    const val CINEMA_FX_INTENSITY_PCT = "cinema_fx_intensity_pct"
+    const val SHUTTER_SOUND_PROFILE = "shutter_sound_profile"
+    const val SHUTTER_SOUND_VOLUME_PCT = "shutter_sound_volume_pct"
+    const val GHOST_RADAR_INACTIVE_DAYS = "ghost_radar_inactive_days"
+    const val PANIC_SHIELD_STYLE = "panic_shield_style"
+    const val PANIC_SHAKE_TRIGGER = "panic_shake_trigger"
+    const val PANIC_REQUIRE_BIOMETRIC = "panic_require_biometric"
 }
 
 internal val mainApplicationOnCreateFingerprint = Fingerprint(

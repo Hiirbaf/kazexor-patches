@@ -71,7 +71,9 @@ public final class LocketDualCamEngine {
     public static void setArmed(boolean enable) {
         synchronized (LOCK) {
             armed = enable;
-            if (!enable) {
+            if (enable) {
+                LocketHalfFrameEngine.setArmed(false);
+            } else {
                 clearStageOneLocked();
             }
         }

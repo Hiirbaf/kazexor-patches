@@ -3,6 +3,71 @@
   "version": "1.31.0",
   "patches": [
     {
+      "name": "12-Zodiac Star Sign spoofer",
+      "description": "Lets you switch Locket's native Star Sign caption card to any of the 12 Zodiac signs all year round (instead of being locked to the current calendar month). [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "zodiacOverrideSign",
+          "title": "Default Zodiac Star Sign",
+          "description": "Choose any of the 12 Zodiac signs (or Auto for today's date).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "auto",
+          "values": {
+            "Auto (Current Season)": "auto",
+            "Aries ♈": "aries",
+            "Taurus ♉": "taurus",
+            "Gemini ♊": "gemini",
+            "Cancer ♋": "cancer",
+            "Leo ♌": "leo",
+            "Virgo ♍": "virgo",
+            "Libra ♎": "libra",
+            "Scorpio ♏": "scorpio",
+            "Sagittarius ♐": "sagittarius",
+            "Capricorn ♑": "capricorn",
+            "Aquarius ♒": "aquarius",
+            "Pisces ♓": "pisces"
+          }
+        }
+      ]
+    },
+    {
       "name": "120 refresh rate",
       "description": "Lifts the 60 Hz limit Maps puts on itself, on the app and on the map, so it can run at your screen's full refresh rate (such as 120 Hz). Uses more battery, most of all while navigating. Off by default: switch it on on the Customization screen.",
       "default": true,
@@ -119,6 +184,70 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "35mm Half-Frame Diptych camera",
+      "description": "Adds an Olympus Pen F 35mm Half-Frame 2-shot split camera pipeline (17A | 18A) with Kodak sprockets, Classic Black & Minimal White frames, plus an interactive 2-photo Gallery Studio. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "halfFrameStyle",
+          "title": "Half-Frame film strip style",
+          "description": "Default border style for 35mm Half-Frame 2-in-1 diptychs.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "kodak_sprocket",
+          "values": {
+            "Kodak 35mm Sprocket (Default)": "kodak_sprocket",
+            "Classic Black Film": "classic_black",
+            "Minimal White Gallery": "minimal_white"
+          }
+        },
+        {
+          "key": "halfFrameSwapSides",
+          "title": "Swap Left & Right frames",
+          "description": "Places Shot #2 on the left half (17A) and Shot #1 on the right half (18A).",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
     },
     {
       "name": "3D LUT (.cube) cinema color grading",
@@ -5517,6 +5646,47 @@
       "options": []
     },
     {
+      "name": "Celebrity Star badge (self)",
+      "description": "Displays Locket's verified Celebrity star badge next to your own moments in History (strictly local & self-only; defaults OFF in Settings). [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Gold & Appearance",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Change Photos picker package",
       "description": "Redirects Messenger's media-tray Google Photos shortcut to a custom patched Photos package name (e.g., app.morphe.android.apps.photos).",
       "default": false,
@@ -6211,6 +6381,72 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "CineStill 800T Halation, Light Leak & RGB FX",
+      "description": "Applies authentic analog film optical effects to captured Locket snapshots: CineStill 800T crimson highlight Halation, warm Light Leaks, RGB Prism dispersion, or full pack. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "cinemaFxPreset",
+          "title": "Optical cinema film effect",
+          "description": "Default analog optical effect applied to camera captures.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Default)": "off",
+            "CineStill 800T Red Halation": "halation_800t",
+            "Vintage Warm Light Leak": "light_leak_warm",
+            "RGB Prism Chromatic Edge": "rgb_prism",
+            "CineStill Full Pack (Halation + Leak)": "cinestill_pack"
+          }
+        },
+        {
+          "key": "cinemaFxIntensityPct",
+          "title": "Cinema FX intensity (%)",
+          "description": "Strength of Halation bloom, Light Leak warmth, or RGB prism separation (20–100%).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 70,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Cinema night filter, Extra-Dim & OLED Blackout",
@@ -9355,6 +9591,66 @@
           "required": true,
           "type": "boolean (Kotlin reflection is not available)",
           "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Deep History cache, Birthday & client friend cap",
+      "description": "Expands offline History journal cache up to 60 months, unlocks Birthday frame/menu config, and raises client max_friends_count display cap. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Feed & Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "journalCachedMonths",
+          "title": "History journal cache depth (months)",
+          "description": "Months of History journal calendar kept cached locally (12–60 months).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 36,
+          "values": null
+        },
+        {
+          "key": "clientMaxFriendsCap",
+          "title": "Client max-friends cap",
+          "description": "Client-side max_friends_count display ceiling (20–100; server limits still apply).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 50,
           "values": null
         }
       ]
@@ -13962,6 +14258,57 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Ghost Friends detector & activity radar",
+      "description": "100% offline Friend Activity Radar identifying dormant Ghost friends (configurable 7–180 day threshold), Top Active posters & Night Owls, with 1080×1080 PNG summary card export. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "ghostInactiveDays",
+          "title": "Ghost inactivity threshold (days)",
+          "description": "Minimum days without a Moment before classifying a friend as a Ghost (7–180 days).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 30,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Ghost mode",
@@ -21450,6 +21797,89 @@
       "options": []
     },
     {
+      "name": "Live photo badges (Battery, Love Counter & Music)",
+      "description": "Burns glassmorphic live phone Battery %, Love/Anniversary day counter (D+), and Mini Music pills directly onto captured photos with an interactive Live Badges Studio. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "showBatteryBadge",
+          "title": "Imprint live Battery % badge",
+          "description": "Draws your phone's real-time battery % pill onto captured photos by default.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "showLoveCounterBadge",
+          "title": "Imprint Love / Anniversary day counter",
+          "description": "Draws an automatic D+xxx day counter pill configured in Live Badges Studio.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "showMiniMusicBadge",
+          "title": "Imprint Mini Music pill",
+          "description": "Draws a compact glass music pill synced with your Music Spoofer Studio track.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "badgeCornerPosition",
+          "title": "Live badge corner",
+          "description": "Caption-safe photo corner where dynamic badges stack cleanly.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "top_right",
+          "values": {
+            "Top Right (Default)": "top_right",
+            "Top Left": "top_left",
+            "Bottom Left": "bottom_left",
+            "Bottom Right": "bottom_right"
+          }
+        }
+      ]
+    },
+    {
       "name": "Local drafts vault",
       "description": "Privately archives captured & graded camera shots into a bounded local drafts vault so cancelling review never loses a great photo. [Toggle in Settings: Live, default OFF]",
       "default": true,
@@ -22249,6 +22679,71 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Mechanical camera shutter sounds",
+      "description": "Synthesizes realistic 44.1 kHz analog film shutter clicks (Leica M6, Nikon F3, Polaroid SX-70) with live Settings preview; honors Force-Silent Shutter & defaults OFF. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "shutterSoundProfile",
+          "title": "Mechanical shutter profile",
+          "description": "Film camera body acoustic model synthesized on capture.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "leica_m6",
+          "values": {
+            "Leica M6 (Cloth Focal-Plane)": "leica_m6",
+            "Nikon F3 (Titanium SLR Slap)": "nikon_f3",
+            "Polaroid SX-70 (Snap + Motor Whirr)": "polaroid_sx70",
+            "Muted (Off)": "off"
+          }
+        },
+        {
+          "key": "shutterSoundVolumePct",
+          "title": "Shutter sound volume (%)",
+          "description": "Playback volume for procedural shutter acoustics (10–100%).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 75,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Media panel can be closed",
@@ -23581,6 +24076,61 @@
       "options": []
     },
     {
+      "name": "Now Playing Music spoofer",
+      "description": "Spoofs Locket's native Now Playing caption card with any custom song title, artist, album art URL, and Spotify / Apple Music / YouTube Music badge (includes 8 one-tap hit presets in Settings Studio). [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "musicSpoofProvider",
+          "title": "Spoofed music platform",
+          "description": "Default streaming service badge shown in spoofed Now Playing music cards.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "spotify",
+          "values": {
+            "Spotify (Default)": "spotify",
+            "Apple Music": "apple_music",
+            "YouTube Music": "youtube_music"
+          }
+        }
+      ]
+    },
+    {
       "name": "Offer View once in every chat",
       "description": "Always offers the View once toggle inside the media gallery picker across all conversations including group chats. [Toggle in Settings: Live]",
       "default": true,
@@ -24125,6 +24675,79 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Panic privacy blur & shake-to-lock shield",
+      "description": "Double-shake while Locket is open (0% background drain) to throw an instant FLAG_SECURE Obsidian Lock or interactive Decoy Calculator curtain over photos & chats; defaults OFF. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "panicShieldStyle",
+          "title": "Panic curtain appearance",
+          "description": "Visual disguise displayed when Panic Privacy Shield activates.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "frosted_black",
+          "values": {
+            "Obsidian Frosted Lock (Default)": "frosted_black",
+            "Decoy Calculator (Hold '=' to unlock)": "decoy_calculator",
+            "Minimalist Dark Lock": "minimal_lock"
+          }
+        },
+        {
+          "key": "panicShakeTrigger",
+          "title": "Foreground double-shake trigger",
+          "description": "Listens to the accelerometer only while Locket is open to trigger on a double-shake.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "panicRequireBiometric",
+          "title": "Require biometric / PIN to unlock",
+          "description": "Prompts fingerprint, face unlock, or device PIN before dismissing the Panic Shield.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Parking spot saver & timer",

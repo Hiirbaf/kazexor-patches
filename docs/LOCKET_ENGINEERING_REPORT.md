@@ -3,11 +3,11 @@
 - **Target Application:** Locket Widget (`com.locket.Locket`)
 - **Supported Versions:** `1.247.3` (`versionCode 636`, primary), `1.247.1`, and `version = null` (`isExperimental = true`)
 - **Architecture:** Non-root Morphe patch suite (DEX Smali + Hermes Bytecode `HBC v96` single-pass engine + Android Resources/Manifest + bilingual VI/EN Android extension)
-- **Final Scale:** **113 Morphe patches** (`109` enabled by default + `4` opt-in), **112 runtime features**, **121 structured options**, **29 Hermes JS bridge wire keys**, **17 interactive native Studios**
-- **Exact Verified APK Artifact:** `locket-1.247.3-wave10.apk`
-- **Exact Verified APK SHA-256:** `4B954CFDB7BB88B35F1A79186EA00BAB8E21AED35E8F60EEF9799C2CC9760550`
-- **Verification Date:** `2026-12-06`
-- **Test Device:** Xiaomi 12T Pro (`22081212G`, serial `49d8c506`, Android 15 / API 35, `arm64-v8a`)
+- **Final Scale:** **123 Morphe patches** (`119` enabled by default + `4` opt-in), **122 runtime features**, **139 structured options**, **32 Hermes JS bridge wire keys**, **21 interactive native Studios**
+- **Exact Verified APK Artifact:** `locket-1.247.3-wave11.apk`
+- **Exact Verified APK SHA-256:** `3859866B4FDDB263F60662B18DE1720F2A7AFD6625D20C01408D1F7892508E55` (live 8-stage non-root E2E verified on `AE4769549399F3BE6BFEA6590B64B9AAC244B297E6BF628D0B2F1DCC50E1C6F6`, followed by 3 Visual QA polish refinements re-audited 5/5)
+- **Verification Date:** `2026-12-07`
+- **Test Devices:** Xiaomi 12T Pro (`22081212G`, Android 15 / API 35, `arm64-v8a`, Waves 5–10) & Non-Root Android 12 Sandbox (`ASUS_AI2205_A`, `127.0.0.1:16544`, `uid=u0_a62`, `NO_SU`, Wave 11)
 
 ---
 
@@ -26,7 +26,7 @@ Public repositories and community issues audited during feature discovery and cl
 
 ---
 
-## 2. Patch Expansion Summary (`57 -> 113` Patches, `+56` New Non-Root Patches)
+## 2. Patch Expansion Summary (`57 -> 123` Patches, `+66` New Non-Root Patches)
 
 ### Wave 5 — Camera Studio, Capture Reliability, Privacy & Utilities (`+19` Patches)
 1. `AlwaysOnTorchPatch` — Continuous viewfinder rear torch (`AlwaysOnTorchRewriter.kt`).
@@ -97,6 +97,18 @@ Public repositories and community issues audited during feature discovery and cl
 55. `UnlockGroupsAndRollcallPatch` — Dynamically guards 6 hidden/region-gated Remote Config getters (`groupsFeatureMode -> "enabled"`, `groupsUserLimit -> 10..100`, `androidRollcallEnabled`, `androidRollcallNotificationsV2Enabled`, `androidPrivacyChoicesSettingEnabled`, `androidUploadFailureNotificationEnabled`) (`Wave10HermesRewriter.kt`).
 56. `GranularCaptionFiltersPatch` — Granular per-category show/hide toggles for Music, Weather, Location, Star Review, Clock Time, and Decorative/Holiday caption cards in Locket's overlay drawer (`LocketCaptionPresets.java`, `LocketPatchesRuntime.java`).
 
+### Wave 11 — Native Music & Zodiac Spoofing, Optical Cinema Film FX, Half-Frame Diptych, Live Badges, Friend Radar & Panic Shield (`+10` Patches + 4 Interactive Studios -> `123` Total)
+57. `MusicCaptionSpooferPatch` — Dynamically discovers `setMusicCaptionData`'s closure environment slot in `MusicCaptionOverlayWritePath` and wraps `NowPlayingButton.onPress` (`t4`) to inject custom `MusicCaptionData` JSON (`JSON.parse(RNFBConfigModule["song_title"])`), backed by **Now Playing Music Studio** with 8 VI/EN hit presets & Spotify/Apple Music/YouTube Music selector (`LocketMusicSpoofer.java`, `LocketMusicSpooferDialog.java`, `Wave11HermesRewriter.kt`).
+58. `ZodiacSeasonSpooferPatch` — Compact HBC v96 trampoline inside `getStarSignSeason()` right before `StoreToEnvironment rEnv, 0, rMmdd` overriding `MMDD` (`125..1225`, or `0` Auto) via `RNFBConfigModule["star_sign_caption_image_url"]` so all 12 native Locket Star Sign caption cards work year-round (`LocketZodiacSpoofer.java`, `Wave11HermesRewriter.kt`).
+59. `CelebrityStarBadgePatch` — Compact self-only (`props.itsMe === true`) trampoline inside `RegularHistoryCellMetadata` forcing `showCelebrityBadge = true` locally when opted-in (`defaultEnabled = false`) (`Wave11HermesRewriter.kt`).
+60. `HistoryCacheAndEventsPatch` — Guards `androidJournalingCachedMonths` (`12..60`, default `36`, harmonized with `IosSmoothHistoryBoostPatch`), `androidHistoryCacheIgnoreReachedEnd`, `maxFriendsCount` (`20..100`, default `50`), and `getBirthdayFeatureConfig` returning schema-valid `{ profile_menu: true, prompt_interval: null, show_frame: true }` (`Wave11HermesRewriter.kt`).
+61. `LiveDynamicBadgesPatch` — Glassmorphic live photo badge compositor imprinting real phone Battery % (with charging bolt & low-battery warning), automatic Love/Anniversary Day Counter (`D+xxx`), and Mini Music pills onto captured snapshots + interactive **Live Photo Badges Studio** (`LocketDynamicBadgeEngine.java`, `LocketDynamicBadgeDialog.java`).
+62. `HalfFrameDiptychPatch` — Olympus Pen F 35mm Half-Frame 2-shot camera pipeline (`17A | 18A`, 60 s Stage-1 buffer, mutually exclusive with Dual-Cam) + interactive **35mm Half-Frame Diptych Studio** (`Kodak Sprocket` / `Classic Black` / `Minimal White`, 2-photo SAF picker, `1080×1080` gallery export) (`LocketHalfFrameEngine.java`, `LocketHalfFrameDialog.java`).
+63. `CinemaFilmFxPatch` — Pure pixel-array optical film shader (`CineStill 800T Red Halation` highlight bloom, `Vintage Warm Light Leak`, `RGB Prism Chromatic Edge`, and `CineStill Full Pack`) wired directly inside `LocketPhotoProcessor` (`LocketCinemaFxEngine.java`).
+64. `MechanicalShutterSoundPatch` — Zero-asset procedural 16-bit 44.1 kHz PCM `AudioTrack` film camera acoustics (`Leica M6`, `Nikon F3`, `Polaroid SX-70`) with Settings audition preview; defaults OFF and strictly respects `Force-Silent Shutter` (`LocketMechanicalShutter.java`).
+65. `GhostFriendsRadarPatch` — 100% offline **Ghost Friends & Activity Radar Studio** cross-referencing `LocketFriendMuteStore` & `LocketBulkSaveManager` to classify dormant Ghosts (`7..180d` threshold), Top Active friends, and Night Owls (`23:00–04:59`), with clipboard report copy and `1080×1080` feathered dark-gold PNG export (`LocketFriendRadarEngine.java`, `LocketFriendRadarDialog.java`).
+66. `PanicPrivacyShieldPatch` — Foreground-only rapid double-shake `FLAG_SECURE` Privacy Shield (`0%` background drain, defaults OFF) featuring Obsidian Frosted Lock, interactive **Decoy Calculator** (unlock via hold `=` or `AC` ×3), and Minimalist Dark Lock with optional biometric/PIN gate (`LocketPanicShield.java`).
+
 ---
 
 ## 3. Root-Cause Bug Fixes & Hardening
@@ -131,6 +143,10 @@ Public repositories and community issues audited during feature discovery and cl
    - **Kodak 35mm Film Strip 6-Hole Corner-Safe Frame (`LocketPhotoProcessor.java`):** Reduced sprocket holes from 8 (`6.25%..93.75%`) to 6 (`14.5%..85.5%`) along the flat vertical edges so outer sprocket holes are never clipped by rounded corners (`v2_film_35mm_6holes.png`).
    - **App Icon Studio Un-Truncated Toast (`LocketAppIconDialog.java`):** Shortened switch confirmation toast to `"Đã đổi biểu tượng: <Label> (chờ 1–3s)"` (`v2_icon_toast_switched.png`, `v2_icon_studio_reopened_active.png`).
 
+6. **Wave 11 Real-Device Non-Root E2E Fixes (`VERIFIED FIXED`)**
+   - **Dialog Close GPU RenderThread Recycled-Bitmap Crash (`LocketDynamicBadgeDialog.java`, `LocketHalfFrameDialog.java`):** Synchronously calling `Bitmap.recycle()` in `onStop()` while Android's hardware RenderThread was still animating dialog fade-out threw `Canvas: trying to use a recycled bitmap`. Fixed by detaching `previewView.setImageDrawable(null)` and releasing references for GC without forcing premature synchronous recycling during exit animations (`0` crashes verified on full 8-stage re-run).
+   - **Scoped-Storage MediaStore `DCIM/Locket` Directory Fallback (`LocketHalfFrameEngine.java`, `LocketFriendRadarEngine.java`):** On devices/ROMs where `/sdcard/DCIM` is absent or restricted by MediaProvider, inserting `RELATIVE_PATH = DCIM/Locket` threw `Failed to create directory`. Added transparent fallback to `Pictures/Locket` when `DCIM/Locket` insert fails (verified both real `1080×1080` exports succeeding cleanly non-root).
+
 ### Independent Code-Review & Security-Audit Hardening (`VERIFIED FIXED`)
 - **API 26–32 Recents / Screenshot Deadlock (`LocketLifecycle.java`, `LocketDisplayRefresh.java`):** Prevented `FLAG_SECURE` conflicts on pre-API-33 devices while keeping API 33+ `setRecentsScreenshotEnabled(false)` non-intrusive to user screenshots.
 - **App/Chat Lock Bypass Closure (`LocketAppLock.java`, `LocketPatchesDialog.java`, `LocketBackupDialog.java`, `LocketChatExportDialog.java`):** Fail-closed `onChatLockCancelledOnUi` if user remains in chat; added `authenticateAction(...)` biometric/PIN gate before disabling `APP_CHAT_LOCK`, enabling Master Pause while lock is active, exporting chat transcripts, or exporting the anti-unsend vault.
@@ -145,22 +161,22 @@ Public repositories and community issues audited during feature discovery and cl
 
 ## 4. Forensic Build & Static Verification Matrix
 
-All checks below ran directly against the final compiled Wave 10 bundle and final patched APK (`SHA-256: 4B954CFDB7BB88B35F1A79186EA00BAB8E21AED35E8F60EEF9799C2CC9760550`):
+All checks below ran directly against the final compiled Wave 11 bundle and final patched APK (`SHA-256: 3859866B4FDDB263F60662B18DE1720F2A7AFD6625D20C01408D1F7892508E55`):
 
 | Verification Gate | Result | Exact Evidence |
 | :--- | :--- | :--- |
-| Gradle JVM Unit Tests (`:extensions:locket:testDebugUnitTest` & `:patches:test --tests "app.zaxor.patches.locket.*"`) | **VERIFIED PASS** | All tests passed (including `LocketWave10EnginesTest`, `LocketWave10FeaturesTest`, `LocketWave9FeaturesTest`, `LocketWave8FeaturesTest`, `LocketWave7FeaturesTest`, `ExtensionSyncTest` asserting 113/112/121 parity) |
+| Gradle JVM Unit Tests (`:extensions:locket:testDebugUnitTest` & `:patches:test --tests "app.zaxor.patches.locket.*"`) | **VERIFIED PASS** | All `67` Java Extension tests + all Kotlin tests passed (including `LocketWave11EnginesTest`, `LocketWave11FeaturesTest`, `ExtensionSyncTest` asserting `123/122/139/32` parity) |
 | Android API Signature Check (`:patches:checkAndroidApi`) | **VERIFIED PASS** | Zero forbidden JDK APIs above min API 26 |
-| Morphe CLI `--validate` (DEFAULT-109) | **VERIFIED PASS** | Patched cleanly in `5.5s` (`109/113` default patches, `versionCode=636`) |
-| Morphe CLI `--validate` (ALL-113) | **VERIFIED PASS** | Patched cleanly in `5.9s` (`113/113` patches, `versionCode=2147483647`) |
-| Morphe CLI `--exclusive --validate` (10/10 Wave 10 isolated patches) | **VERIFIED PASS** | All `10/10` new Wave 10 patches passed isolated validation individually |
-| `VerifyAllDexLinks` (DEFAULT-109) | **VERIFIED PASS** | `7` DEX files, `45,335` total classes, `774` `app.zaxor.*` Locket classes, `9,228` invokes, **`broken=0`** |
-| `VerifyAllDexLinks` (ALL-113) | **VERIFIED PASS** | `774` `app.zaxor.*` Locket classes, `9,281` invokes, **`broken=0`** |
-| Hermes Bytecode `HBC v96` Integrity (`VerifyHbcSha1`) | **VERIFIED PASS** | `magic=0x1f1903c103bc1fc6`, `version=96`, `fileLength=10755192`, `actualLen=10755192`, **`sha1Match=true`** |
+| Morphe CLI `--validate` (DEFAULT-119) | **VERIFIED PASS** | Patched cleanly in `5.8s` (`119/123` default patches, `versionCode=636`) |
+| Morphe CLI `--validate` (ALL-123) | **VERIFIED PASS** | Patched cleanly in `6.5s` (`123/123` patches, `versionCode=2147483647`) |
+| Morphe CLI `--exclusive --validate` (10/10 Wave 11 isolated patches) | **VERIFIED PASS** | All `10/10` new Wave 11 patches passed isolated validation individually |
+| `VerifyAllDexLinks` (DEFAULT-119) | **VERIFIED PASS** | `7` DEX files, `45,418` total classes, `857` `app.zaxor.*` Locket classes, `10,308` invokes, **`broken=0`** |
+| `VerifyAllDexLinks` (ALL-123) | **VERIFIED PASS** | `857` `app.zaxor.*` Locket classes, `10,361` invokes, **`broken=0`** |
+| Hermes Bytecode `HBC v96` Integrity (`VerifyHbcSha1`) | **VERIFIED PASS** | `magic=0x1f1903c103bc1fc6`, `version=96`, `fileLength=10758380`, `actualLen=10758380`, **`sha1Match=true`** |
 | Manifest QS TileService Check (`aapt2 dump xmltree`) | **VERIFIED PASS** | Confirmed `LocketQuickSnapTileService`, `BIND_QUICK_SETTINGS_TILE`, `QS_TILE`, `@drawable/ic_locket_logomark` |
-| APK Signature Verification (`apksigner verify`) | **VERIFIED PASS** | `Verifies`, `APK Signature Scheme v2: true` on both `DEFAULT-109` and `ALL-113` |
-| Bilingual `LocketI18n` Coverage Audit | **VERIFIED PASS** | `112/112` features + `121/121` options (`missingTitle=[]`, `missingSub=[]`) |
-| Static Non-Root Security Audit | **VERIFIED PASS** | `rootHits=0` across `239` production files (`patches/src/main/kotlin/app/zaxor/patches/locket` and `extensions/locket`) |
+| APK Signature Verification (`apksigner verify`) | **VERIFIED PASS** | `Verifies`, `APK Signature Scheme v2: true` on both `DEFAULT-119` and `ALL-123` |
+| Bilingual `LocketI18n` Coverage Audit | **VERIFIED PASS** | `122/122` features + `139/139` options (`missingTitle=[]`, `missingSub=[]`) |
+| Static Non-Root Security Audit | **VERIFIED PASS** | `rootHits=0` across `262` production files (`patches/src/main/kotlin/app/zaxor/patches/locket` and `extensions/locket`) |
 | FIFO Coordinator Unit Tests (`test_locket_device_coordinator.py`) | **VERIFIED PASS** | `4/4` tests OK (`0.111s`) |
 
 ---
@@ -218,9 +234,11 @@ Executed under coordinated exclusive FIFO lock (`job-1632ddfcb462`) synchronized
 | 35 | Wave 10 Live E2E (`4B954CFD...`): Flat-Lay Bullseye Horizon Level, Live Telemetry HUD Strip (`f/1.6 • 5mm • 1× • AUTO`), Compact 8-Icon Drawer & Floating Quick Zoom Picker Bar (`0.5×`–`5×`) | **VERIFIED PASS** | Gold locked Flat-Lay Bullseye crosshair + crisp telemetry strip (`w10_camera_horizon_telemetry_hud.png`), clean 8-icon compact drawer (`w10_camera_drawer_expanded.png`), floating 5-stop Quick Zoom Bar + `Zoom 2×` HUD (`w10_camera_zoom_picker_bar.png`, `w10_camera_zoom_2x_live.png`), `Applied CameraControllerConfiguration (smoothAF=true, distortion=true)` |
 | 36 | Wave 10 Live E2E: Unlocked Native **Poll**, **Live Streak (`485`)**, and **Zodiac (`Sagittarius Season`)** Caption Cards + `RNFBConfigModule` (`80` keys) | **VERIFIED PASS** | Live `"Chú thích"` drawer capture (`w10_caption_drawer_scrolled.png`) confirmed native purple `Poll`, gold flame `485` Streak, magenta starry `Sagittarius Season`, plus Music/Weather/Location/Time/Review/Decorative/12 Trend VN/8 Ideas; runtime log verified `unlock_groups_rollcall=true`, `groups_user_limit_cap=30` |
 | 37 | Wave 10 Live E2E: All 4 New Interactive Studios (`HardwarePro`, `DualCam`, `StoryCard`, `CaptionTemplates`) + Real `1080×1080` & `1080×1920` DCIM Exports + QS Tile & 4 Dynamic Shortcuts | **VERIFIED PASS** | `PackageManager` confirmed `LocketQuickSnapTileService` + `BIND_QUICK_SETTINGS_TILE`; `dumpsys shortcut` confirmed all 4 dynamic shortcuts (`locket_quick_camera`, `locket_quick_history`, `locket_quick_chat`, `locket_patches_settings`); exported real `1080×1080` Dual-Cam JPEG (`59,668 B`, Gold Glow PiP) & `1080×1920` Leica Editorial Story Card (`81,110 B`); saved custom snippet `Wave10KazeXorApex`; `0` crashes, original prefs & icon cleanly restored |
+| 38 | Wave 11 100% Non-Root Live E2E (Android 12 `u0_a62`, `NO_SU`): All 4 New Studios (`MusicSpoofer`, `DynamicBadges`, `HalfFrame`, `FriendRadar`) + Real `1080×1080` Exports + Leica M6 Shutter + Obsidian & Decoy Calculator `FLAG_SECURE` Panic Shield + Scorpio (`1025`) / Celebrity Cold-Restart Wire Audit | **VERIFIED PASS** | SHA-256 verified non-root on device (`AE476954...`); all 6/6 visual artifacts passed independent Visual QA (0 blocking defects; 3 minor polish tweaks applied & re-verified 5/5 in `3859866B...`); real `1080×1080` Half-Frame JPEG (`71,998 B`) & Friend Radar PNG (`93,854 B`) exported; both Obsidian Lock & interactive Decoy Calculator engaged `FLAG_SECURE` (`screencap` blocked `0 B`) and unlocked cleanly (`AC` ×3); cold-restart `RNFBConfigModule` log confirmed `music_caption_spoofer=true`, `zodiac_season_spoofer=true`, `zodiac_override_sign=1025`, `celebrity_star_badge=true`, `history_cache_and_events=true`, `journal_cached_months=36`, `client_max_friends_cap=50`, `0` crashes |
 
 ### Honest Runtime Limitations & External-Trigger Disclosure
 To preserve 100% factual accuracy, the following paths were verified via **unit tests + static DEX/HBC bytecode link validation + RNFBConfig runtime publication**, not via live remote server/hardware injection during automated testing:
+- **Wave 11 logged-in camera & History paths:** During Wave 11 execution, physical Xiaomi 12T Pro (`49d8c506`) was unplugged and Samsung S23+ (`R5CW13P74EF`) carried a separately signed personal install (kept untouched), so Wave 11 live E2E executed strictly non-root (`uid=u0_a62`, `NO_SU`) on the clean Android 12 sandbox (`127.0.0.1:16544`) verifying cold boot, all 4 new Studios, live badge rendering, real `1080×1080` Half-Frame & Friend Radar exports, Leica M6 PCM shutter playback, both `FLAG_SECURE` Panic Shield modes, and cold-restart `RNFBConfigModule` publication (`zodiac_override_sign=1025`, `celebrity_star_badge=true`, `music_caption_spoofer=true`, `journal_cached_months=36`, `client_max_friends_cap=50`). Logged-in History rendering of `CelebrityStarBadge`, logged-in `NowPlayingButton` tap, and logged-in camera `CinemaFilmFx` / `HalfFrame` 2-shot interception were verified via synthetic HBC96 + pure-JVM unit tests (`LocketWave11FeaturesTest`, `LocketWave11EnginesTest`), `DEFAULT-119`/`ALL-123`/`10/10 --exclusive` Morphe validation, `VerifyAllDexLinks (broken=0)`, and `VerifyHbcSha1 (sha1Match=true)`.
 - **Wave 10 hardware & server-side notes:** On Xiaomi 12T Pro under CameraX Auto-AE, VisionCamera 5's `getIso()`/`getExposureDuration()` report `0.0` (so the HUD shows live `f/1.6 • 5mm • 1× • AUTO` unless manual/override ISO & shutter are reported), and tapping the floating Quick Zoom Bar drives Nitro's hardware controller directly while Locket's React Native top-right `1×` text pill remains independent until cycled. `UnlockGroupsAndRollcallPatch` unlocks client-side `groups_feature_mode="enabled"`, `groups_user_limit=30`, and Rollcall/Privacy Choices flags (`RNFBConfigModule` confirmed live), while server-side account limits remain controlled by Locket's backend. Dual-Cam & Story Card automated exports used synthetic studio preview bitmaps rather than live gallery picks; live 2-shot camera interception is hooked in `LocketPhotoProcessor` (`broken=0`, unit-tested).
 - **Live server-triggered delete-moment / login-screen / Play Integrity 401 / JPEG upload paths (`KeepDeletedMomentsPatch`, `ShowEmailLoginPatch`, `UsernameLookupBypassPatch`, `PrivacyExifScrubberPatch`, `DisablePlayStoreUpdatesPatch`):** All DEX/HBC hooks verified with `0` broken DEX links, valid HBC v96 SHA-1, unit tests (`LocketWave9FeaturesTest`), `aapt2` `versionCode=2147483647` on `ALL-103`, and live `RNFBConfigModule` flag publication on Xiaomi 12T Pro without sending test moments to friends or logging out the user's real session.
 - **Live inbound FCM push notification delivery (`NotificationPrivacyShieldPatch` / `FriendNotificationMutePatch`):** All 3 hook sites (`NotificationManager.notify`, `NotificationManagerCompat.notify`, and FCM display helper) verified with `0` broken DEX links and unit-tested (`LocketWave6Test`), but an unsolicited real-time server push from another user account was not triggered during the automated harness.

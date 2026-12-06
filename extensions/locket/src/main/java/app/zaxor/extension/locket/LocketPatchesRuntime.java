@@ -95,6 +95,16 @@ public final class LocketPatchesRuntime {
                     detailBuf.append("RewindScheduleJsonCodec=<len=").append(rewindScheduleJson.length()).append('>');
                 }
             }
+            if (feature == LocketPatchFeature.MUSIC_CAPTION_SPOOFER) {
+                String musicJson = LocketMusicSpoofer.buildActiveJson();
+                values.put("song_title", musicJson);
+                if (detailBuf != null) {
+                    if (detailBuf.length() > 0) {
+                        detailBuf.append(", ");
+                    }
+                    detailBuf.append("song_title=<len=").append(musicJson.length()).append('>');
+                }
+            }
             if (feature == LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS
                     || feature == LocketPatchFeature.POLL_STREAK_ZODIAC_CAPTIONS
                     || feature == LocketPatchFeature.GRANULAR_CAPTION_FILTERS) {
@@ -200,6 +210,11 @@ public final class LocketPatchesRuntime {
                 }
                 if (option == LocketPatchOption.SELFIE_FLASH_TONE) {
                     return LocketScreenFlash.resolveToneHex(LocketPatchesSettings.getOptionString(option));
+                }
+                if (option == LocketPatchOption.ZODIAC_OVERRIDE_SIGN) {
+                    return Integer.valueOf(
+                            LocketZodiacSpoofer.resolveMmddForSign(LocketPatchesSettings.getOptionString(option))
+                    );
                 }
                 // DEFAULT_START_TAB_TARGET and VIDEO_AUTOPLAY_MODE publish raw preset strings
                 // ("camera"/"history"/"chat", "always"/"wifi_only"/"off") directly.

@@ -1108,6 +1108,166 @@ final class LocketPatchesDialog extends Dialog {
                                     && LocketPatchesSettings.isActive(LocketPatchFeature.CAPTION_TEMPLATES_STUDIO)
                     );
                 }
+                if (feature == LocketPatchFeature.MUSIC_CAPTION_SPOOFER) {
+                    TextView musSub = ui.addActionRow(
+                            card,
+                            "ic_music_note",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Fake Nhạc Đang Phát", "Open Now Playing Music Studio"),
+                            LocketI18n.tr(
+                                    "Chọn 8 bài hit VN/US hoặc tự nhập tên bài hát, ca sĩ, ảnh bìa & Spotify/Apple Music",
+                                    "Pick from 8 hit presets or type custom song title, artist, cover & Spotify/Apple Music badge"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketMusicSpooferDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.MUSIC_CAPTION_SPOOFER);
+                            }).show()
+                    );
+                    View musRow = (View) musSub.getParent().getParent();
+                    registerSearchEntry(
+                            musRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " music spotify apple nhac fake song title spoofer studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.MUSIC_CAPTION_SPOOFER)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.MUSIC_CAPTION_SPOOFER)
+                    );
+                }
+                if (feature == LocketPatchFeature.LIVE_DYNAMIC_BADGES) {
+                    TextView bdgSub = ui.addActionRow(
+                            card,
+                            "ic_sparkle",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Nhãn Động (Pin & Đếm Ngày Yêu)", "Open Live Photo Badges Studio"),
+                            LocketI18n.tr(
+                                    "Xem trước & chỉnh nhãn % Pin điện thoại, Đếm ngày yêu (D+) và Nhạc mini in trực tiếp lên ảnh",
+                                    "Preview & customize live Battery %, Love/Anniversary counter (D+) and Mini Music pills"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketDynamicBadgeDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.LIVE_DYNAMIC_BADGES);
+                            }).show()
+                    );
+                    View bdgRow = (View) bdgSub.getParent().getParent();
+                    registerSearchEntry(
+                            bdgRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " battery pin badge love counter ngay yeu dynamic pill studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_DYNAMIC_BADGES)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_DYNAMIC_BADGES)
+                    );
+                }
+                if (feature == LocketPatchFeature.HALF_FRAME_DIPTYCH) {
+                    TextView hfSub = ui.addActionRow(
+                            card,
+                            "ic_photo_camera",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Phim 35mm Half-Frame (2-in-1)", "Open 35mm Half-Frame Diptych Studio"),
+                            LocketI18n.tr(
+                                    "Bật chụp Half-Frame 2 bước kiểu Olympus Pen F hoặc ghép 2 ảnh thư viện 1080×1080 Kodak Sprocket",
+                                    "Arm 2-shot Olympus Pen F Half-Frame capture or compose 2 gallery photos into a 1080×1080 film strip"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketHalfFrameDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.HALF_FRAME_DIPTYCH);
+                            }).show()
+                    );
+                    View hfRow = (View) hfSub.getParent().getParent();
+                    registerSearchEntry(
+                            hfRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " half frame diptych 35mm olympus pen kodak sprocket studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.HALF_FRAME_DIPTYCH)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.HALF_FRAME_DIPTYCH)
+                    );
+                }
+                if (feature == LocketPatchFeature.MECHANICAL_SHUTTER_SOUND) {
+                    TextView shSub = ui.addActionRow(
+                            card,
+                            "ic_music_note",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🔊 Nghe thử tiếng cò chụp cơ học", "🔊 Preview mechanical shutter sound"),
+                            LocketI18n.tr(
+                                    "Phát thử ngay âm thanh Leica M6 / Nikon F3 / Polaroid SX-70 đang chọn",
+                                    "Audition the selected Leica M6, Nikon F3, or Polaroid SX-70 procedural shutter right now"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> {
+                                String prof = LocketPatchesSettings.getOptionString(LocketPatchOption.SHUTTER_SOUND_PROFILE);
+                                int vol = LocketPatchesSettings.getOptionInt(LocketPatchOption.SHUTTER_SOUND_VOLUME_PCT);
+                                LocketMechanicalShutter.playPreview(hostActivity, prof, vol);
+                                Toast.makeText(hostActivity,
+                                        LocketI18n.tr("🔊 Đang phát thử tiếng cò: " + prof, "🔊 Playing shutter preview: " + prof),
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                    );
+                    View shRow = (View) shSub.getParent().getParent();
+                    registerSearchEntry(
+                            shRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " shutter sound leica nikon polaroid preview audio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.MECHANICAL_SHUTTER_SOUND)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.MECHANICAL_SHUTTER_SOUND)
+                    );
+                }
+                if (feature == LocketPatchFeature.GHOST_FRIENDS_RADAR) {
+                    TextView radSub = ui.addActionRow(
+                            card,
+                            "ic_search",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Radar Bạn Bè Ngủ Đông (Offline)", "Open Ghost Friends & Activity Radar"),
+                            LocketI18n.tr(
+                                    "Soi top bạn bè lâu không đăng, bạn tích cực nhất, cú đêm & xuất thẻ PNG 1080×1080",
+                                    "Inspect dormant Ghost friends, Top Active posters, Night Owls & export a 1080×1080 PNG card"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketFriendRadarDialog(hostActivity, theme).show()
+                    );
+                    View radRow = (View) radSub.getParent().getParent();
+                    registerSearchEntry(
+                            radRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " ghost friends radar ngu dong activity night owl studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.GHOST_FRIENDS_RADAR)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.GHOST_FRIENDS_RADAR)
+                    );
+                }
+                if (feature == LocketPatchFeature.PANIC_PRIVACY_SHIELD) {
+                    TextView panSub = ui.addActionRow(
+                            card,
+                            "ic_eye_slash",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🛡️ Kích hoạt thử Khiên Ẩn Nhanh", "🛡️ Test Panic Privacy Shield now"),
+                            LocketI18n.tr(
+                                    "Bật ngay màn che Obsidian / Máy tính ngụy trang (giữ '=' trên Máy tính để mở lại)",
+                                    "Engage the Obsidian Lock or Decoy Calculator curtain immediately (hold '=' on Calculator to unlock)"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> {
+                                dismiss();
+                                LocketPanicShield.triggerPanicShield(hostActivity);
+                            }
+                    );
+                    View panRow = (View) panSub.getParent().getParent();
+                    registerSearchEntry(
+                            panRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " panic shield privacy decoy calculator shake lock test",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.PANIC_PRIVACY_SHIELD)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.PANIC_PRIVACY_SHIELD)
+                    );
+                }
             }
             if (card.getChildCount() > 0) {
                 registerSearchSection(ui.addSection(content, LocketI18n.sectionHeader(section), card), card);

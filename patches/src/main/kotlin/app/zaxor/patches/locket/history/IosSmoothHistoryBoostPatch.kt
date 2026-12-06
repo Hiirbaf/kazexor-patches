@@ -275,6 +275,7 @@ val iosSmoothHistoryBoostPatch = patch(
                 functionName = "androidJournalingCachedMonths",
                 configKey = "android_history_manager_max_window_size",
                 intValue = 12,
+                valueKey = "android_journaling_cached_months",
             ),
             HermesMutation.GuardWithRNFBConfig(
                 functionName = "androidHistoryCacheIgnoreReachedEnd",

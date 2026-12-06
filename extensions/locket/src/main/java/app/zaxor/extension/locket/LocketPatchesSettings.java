@@ -423,6 +423,16 @@ public final class LocketPatchesSettings {
                 LocketDualCamEngine.setArmed(false);
             }
             LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.HALF_FRAME_DIPTYCH) {
+            if (!enabled) {
+                LocketHalfFrameEngine.setArmed(false);
+            }
+            LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.PANIC_PRIVACY_SHIELD) {
+            LocketPanicShield.refreshRegistration();
+            if (!enabled) {
+                LocketPanicShield.dismissPanicShield(LocketPatchesEntry.getCurrentActivity());
+            }
         } else if (feature == LocketPatchFeature.QUICK_TILE_SHORTCUTS) {
             LocketPatchesEntry.refreshLauncherShortcuts(LocketPatchesEntry.getCurrentActivity());
         } else if (feature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER) {
@@ -760,6 +770,8 @@ public final class LocketPatchesSettings {
             LocketCleanWidget.requestWidgetRefresh(appContext);
         } else if (option.feature == LocketPatchFeature.CAMERA_GESTURES_REMOTE) {
             LocketCameraGestures.refreshRegistration();
+        } else if (option.feature == LocketPatchFeature.PANIC_PRIVACY_SHIELD) {
+            LocketPanicShield.refreshRegistration();
         } else if (option == LocketPatchOption.APP_LOCK_SCOPE || option == LocketPatchOption.APP_LOCK_TIMEOUT_SEC) {
             LocketAppLock.onSettingsChanged();
         } else if (option == LocketPatchOption.SELFIE_FLASH_PEAK_BRIGHTNESS) {
