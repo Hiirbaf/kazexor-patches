@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.2.0...v1.3.0) (2026-12-06)
+
+### ✨ New Features
+
+* **locket:** expand Locket Widget to 80 non-root patches, Studio Pro, Android 15 and Master Pause fixes ([0f6faa4](https://github.com/k4z3x0r/kazexor-patches/commit/0f6faa4f610e5add0f8efb16bcde31866f9fe7bf))
+
 ## [1.2.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.1.0...v1.2.0) (2026-12-06)
 
 ### ✨ New Features
