@@ -63,6 +63,7 @@ public final class SettingsReset {
         if (hasWallpaperPhoto) {
             ChatWallpaper.clearPhoto(context);
         }
+        app.zaxor.extension.zalo.messages.FastNotifications.onSettingsReset(context);
 
         // Restore Zalo's native online-status sharing flag if Zaxor had forced it OFF.
         if (wasHidingOnline && OnlineStatus.isOnlinePatchAvailable()) {

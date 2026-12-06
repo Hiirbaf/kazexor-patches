@@ -131,6 +131,8 @@ public class PatchTest {
         assertEquals(Patch.RESTORE_GOOGLE_DRIVE_BACKUP, Patch.ownerOf(extrasClass, "isRestoreGoogleDriveBackupEnabled"));
         assertEquals(Patch.CUSTOM_DISAPPEARING_TTL, Patch.ownerOf(extrasClass, "customDisappearingTtlSeconds"));
         assertEquals(Patch.DISABLE_TELEMETRY_AD_ID, Patch.ownerOf(extrasClass, "zeroAdvertisingIdInfo"));
+        assertEquals(Patch.FAST_NOTIFICATIONS, Patch.ownerOf("app.zaxor.extension.zalo.messages.FastNotifications", "onFcmMessageReceived"));
+        assertEquals(Patch.FAST_NOTIFICATIONS, Patch.ownerOf("app.zaxor.extension.zalo.messages.FastPushKeepAliveService", "onStartCommand"));
     }
 
     @Test
@@ -151,6 +153,6 @@ public class PatchTest {
             }
         }
         assertTrue("expected FEATURE_ bits", bank1.size() >= 50);
-        assertTrue("expected FEATURE2_ bits", bank2.size() >= 41);
+        assertTrue("expected FEATURE2_ bits", bank2.size() >= 42);
     }
 }

@@ -404,4 +404,8 @@ public final class ZaxorSettings {
     public static void attachCustomDisappearingTtl(View root, View anchor) {
         ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CUSTOM_DISAPPEARING_TTL);
     }
+
+    public static void attachFastNotifications(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_FAST_NOTIFICATIONS);
+    }
 }

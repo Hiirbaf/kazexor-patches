@@ -14,6 +14,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
@@ -51,6 +52,7 @@ import app.zaxor.extension.zalo.chat.RecallHistoryPage;
 import app.zaxor.extension.zalo.chat.StickerSendGuard;
 import app.zaxor.extension.zalo.extras.ZaxorExtras;
 import app.zaxor.extension.zalo.messages.CleanChatList;
+import app.zaxor.extension.zalo.messages.FastNotifications;
 import app.zaxor.extension.zalo.messages.InboxFilter;
 import app.zaxor.extension.zalo.messages.MessagesTab;
 import app.zaxor.extension.zalo.messages.NotificationCooldown;
@@ -281,6 +283,8 @@ public final class ZaxorSettingsPage {
     static final long FEATURE2_RESTORE_GOOGLE_DRIVE_BACKUP = 1L << 39;
 
     static final long FEATURE2_CUSTOM_DISAPPEARING_TTL = 1L << 40;
+
+    static final long FEATURE2_FAST_NOTIFICATIONS = 1L << 41;
 
     static void attach(View root, View anchor, long feature) {
         attach(root, anchor, feature, 0L);
@@ -1242,7 +1246,7 @@ public final class ZaxorSettingsPage {
                     | FEATURE2_DISABLE_BUILT_IN_DOH | FEATURE2_UNLOCK_MY_CLOUD_PINNING
                     | FEATURE2_BLOCK_BACKGROUND_TRACKERS | FEATURE2_NOTIFICATION_PRIVACY_SHIELD
                     | FEATURE2_BLOCK_ZALO_TRACKING_ENDPOINTS | FEATURE2_NOTIFICATION_RULES
-                    | FEATURE2_CLEAN_CHAT_LIST)) != 0) {
+                    | FEATURE2_CLEAN_CHAT_LIST | FEATURE2_FAST_NOTIFICATIONS)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
         }
         if ((features & FEATURE_INBOX_FILTER_CHIPS) != 0) {
@@ -1335,6 +1339,13 @@ public final class ZaxorSettingsPage {
                 prefs.getBoolean(ZaxorPrefs.FILTER_PROMO_NOTIFICATIONS, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(ZaxorPrefs.FILTER_PROMO_NOTIFICATIONS, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(promoNotif), promoNotifLabel, promoNotifNote, darkMode);
+        }
+        if ((features2 & FEATURE2_FAST_NOTIFICATIONS) != 0) {
+            try {
+                addFastNotificationsRows(list, context, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                ZaxorLog.e(Patch.FAST_NOTIFICATIONS, "ZaxorSettingsPage", "fast notifications rows failed", failure);
+            }
         }
         if ((features & FEATURE_NOTIFICATION_HISTORY) != 0) {
             LinearLayout notifGroup = ZaloUi.linkedRows(list, context, darkMode);
@@ -2869,6 +2880,101 @@ public final class ZaxorSettingsPage {
         group.addView(manageRow);
         manageRowRef[0] = manageRow;
         manageRow.setVisibility(enabled ? View.VISIBLE : View.GONE);
+    }
+
+    private static void addFastNotificationsRows(LinearLayout list, Context context,
+            boolean darkMode, boolean vietnamese) {
+        LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
+        boolean enabled = FastNotifications.isEnabled(context);
+        boolean keepAlive = FastNotifications.isKeepAlivePreferenceEnabled(context);
+
+        String masterLabel = vietnamese ? "Thông báo nhanh & chống trễ nền" : "Fast notifications & anti-delay";
+        String masterNote = vietnamese
+            ? "Giữ CPU tỉnh 8 giây có giới hạn khi nhận FCM, rút ngắn độ trễ nối lại socket tối đa 15 giây khi có mạng và hỗ trợ Keep-Alive / miễn Doze"
+            : "Holds a rate-budgeted 8s partial WakeLock on FCM wakeup, caps online socket reconnect backoff at 15s, with Keep-Alive & Doze tools";
+
+        View[] childRows = new View[3];
+        View masterRow = ZaloUi.toggleRow(group, context, masterLabel, "notif", enabled, darkMode,
+            (button, checked) -> {
+                FastNotifications.setEnabled(context, checked);
+                for (View child : childRows) {
+                    if (child != null) ZaloUi.setChildRowVisible(list, child, checked, true);
+                }
+            });
+        ZaloUi.setRowNote(ZaloUi.rowTitle(masterRow), masterLabel, masterNote, darkMode);
+        SettingsSearch.tagKeywords(masterRow,
+            "fast notifications instant push delay fcm doze keep alive socket battery pin ngu dong channel kenh heads up wifi 4g thong bao nhanh cham tre nen");
+
+        String keepAliveLabel = vietnamese ? "Giữ tiến trình nền liên tục (Keep-Alive)" : "Persistent Keep-Alive service";
+        String keepAliveNote = vietnamese
+            ? "Chạy dịch vụ nền ẩn (không âm thanh, không rung) chống ROM đóng băng socket khi tắt màn hình và tự nối lại ngay khi đổi Wi-Fi/4G"
+            : "Runs a silent low-profile foreground service to prevent OEM sleep freezes and reconnect immediately on network change";
+        View keepAliveRow = ZaloUi.toggleRow(group, context, keepAliveLabel, "auto_clockwise", keepAlive, darkMode,
+            (button, checked) -> FastNotifications.setKeepAliveEnabled(context, checked));
+        ZaloUi.setRowNote(ZaloUi.rowTitle(keepAliveRow), keepAliveLabel, keepAliveNote, darkMode);
+        SettingsSearch.tagKeywords(keepAliveRow, "keep alive foreground service persistent background network wifi 4g giu nen");
+        childRows[0] = keepAliveRow;
+
+        String batteryTitle = vietnamese ? "Miễn tối ưu pin (Chống ngủ đông Doze)" : "Bypass battery optimization (Doze)";
+        View batteryRow = ZaloUi.row(context, batteryTitle, ZaloUi.zdsIcon(context, "shield", darkMode),
+            true, darkMode, null);
+        TextView batteryLabel = ZaloUi.rowTitle(batteryRow);
+        Runnable updateBatteryNote = () -> {
+            boolean exempted = FastNotifications.isIgnoringBatteryOptimizations(context);
+            String note = exempted
+                ? (vietnamese ? "Đang bật: Không hạn chế pin (Tối ưu tối đa)" : "Active: Unrestricted battery (Optimal)")
+                : (vietnamese ? "Đang bị giới hạn pin — chạm để cấp quyền Không hạn chế" : "Restricted — tap to allow Unrestricted background");
+            ZaloUi.setRowNote(batteryLabel, batteryTitle, note, ZaloUi.secondaryText(darkMode));
+        };
+        updateBatteryNote.run();
+        batteryRow.setOnClickListener(v -> FastNotifications.openBatteryOptimizationSettings(context));
+        SettingsSearch.tagKeywords(batteryRow, "battery optimization doze unrestricted whitelist pin ngu dong khong han che");
+        group.addView(batteryRow);
+        childRows[1] = batteryRow;
+
+        String channelTitle = vietnamese ? "Kiểm tra kênh thông báo Tin nhắn" : "Inspect Messages notification channel";
+        View channelRow = ZaloUi.row(context, channelTitle, ZaloUi.zdsIcon(context, "setting", darkMode),
+            true, darkMode, null);
+        TextView channelLabel = ZaloUi.rowTitle(channelRow);
+        Runnable updateChannelNote = () -> {
+            int imp = FastNotifications.getPrimaryMessageChannelImportance(context);
+            String impDesc = FastNotifications.describeChannelImportance(imp, vietnamese);
+            int wakes = FastNotifications.fcmWakeCount();
+            int clamps = FastNotifications.clampedReconnectCount();
+            String stats = (wakes > 0 || clamps > 0) ? (" • FCM: " + wakes + " | Socket: " + clamps) : "";
+            ZaloUi.setRowNote(channelLabel, channelTitle, impDesc + stats, ZaloUi.secondaryText(darkMode));
+        };
+        updateChannelNote.run();
+        channelRow.setOnClickListener(v -> FastNotifications.openMessageChannelSettings(context));
+        SettingsSearch.tagKeywords(channelRow, "notification channel heads up importance high kenh thong bao tin nhan noi");
+        group.addView(channelRow);
+        childRows[2] = channelRow;
+
+        // Refresh live Doze/channel status whenever the user returns from Android Settings, and
+        // clean up the listener on detach so detached views/context are never retained.
+        ViewTreeObserver.OnWindowFocusChangeListener focusListener = hasFocus -> {
+            if (hasFocus) {
+                updateBatteryNote.run();
+                updateChannelNote.run();
+            }
+        };
+        group.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {
+                ViewTreeObserver vto = v.getViewTreeObserver();
+                if (vto.isAlive()) vto.addOnWindowFocusChangeListener(focusListener);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                ViewTreeObserver vto = v.getViewTreeObserver();
+                if (vto.isAlive()) vto.removeOnWindowFocusChangeListener(focusListener);
+            }
+        });
+
+        for (View child : childRows) {
+            child.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        }
     }
 
     private static void addCleanChatListRows(LinearLayout list, Context context, SharedPreferences prefs,

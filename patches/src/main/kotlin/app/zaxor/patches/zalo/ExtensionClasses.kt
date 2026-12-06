@@ -85,6 +85,8 @@ internal const val CHAT_SCREEN_GLASS = "$EXTENSION/navigation/ChatScreenGlass;"
 internal const val REACTION_CONTROLS = "$EXTENSION/chat/ReactionControls;"
 internal const val RECORDING_LIBRARY = "$EXTENSION/call/RecordingLibrary;"
 internal const val RECORDING_RETENTION = "$EXTENSION/call/RecordingRetention;"
+internal const val FAST_NOTIFICATIONS = "$EXTENSION/messages/FastNotifications;"
+internal const val FAST_PUSH_KEEP_ALIVE_SERVICE_CLASS = "app.zaxor.extension.zalo.messages.FastPushKeepAliveService"
 
 /** Descriptor prefix of every extension class; methods under it are Zaxor code, not Zalo code. */
 internal const val EXTENSION_DESCRIPTOR_PREFIX = "$EXTENSION/"

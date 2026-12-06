@@ -358,6 +358,10 @@ public final class ZaxorPrefs {
     public static final String RESTORE_GOOGLE_DRIVE_BACKUP = "restore_google_drive_backup";
     /** Custom disappearing message outgoing timer in seconds (0 = Zalo default); default 0. */
     public static final String CUSTOM_TTL_SECONDS = "custom_ttl_seconds";
+    /** Fast notifications master toggle (FCM short WakeLock + 15s reconnect cap + priority boost); default off. */
+    public static final String FAST_NOTIFICATIONS_ENABLED = "fast_notifications_enabled";
+    /** Opt-in silent Keep-Alive foreground service (specialUse) under Fast notifications; default off. */
+    public static final String FAST_NOTIFICATIONS_KEEP_ALIVE = "fast_notifications_keep_alive";
     public static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

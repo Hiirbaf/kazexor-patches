@@ -473,4 +473,8 @@ public final class Hits {
     public static void changeAppName() {
         ZaxorLog.hit(Patch.CHANGE_APP_NAME);
     }
+
+    public static void fastNotifications() {
+        ZaxorLog.hit(Patch.FAST_NOTIFICATIONS);
+    }
 }

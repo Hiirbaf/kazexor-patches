@@ -227,7 +227,9 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.LIQUID_GLASS_UNREAD_GLOW,
             ZaxorPrefs.HIDE_REACTION_BAR,
             ZaxorPrefs.CUSTOM_EMOJI_REACTION,
-            ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP
+            ZaxorPrefs.RESTORE_GOOGLE_DRIVE_BACKUP,
+            ZaxorPrefs.FAST_NOTIFICATIONS_ENABLED,
+            ZaxorPrefs.FAST_NOTIFICATIONS_KEEP_ALIVE
         };
         for (String key : boolKeys) map.put(key, "b");
 
@@ -737,6 +739,10 @@ public final class SettingsBackup extends Fragment {
                             app.zaxor.extension.zalo.messages.InboxFilter.resetSessionDefault();
                             app.zaxor.extension.zalo.chat.StickerSendGuard.reset();
                             app.zaxor.extension.zalo.messages.NotificationCooldown.reset();
+                            app.zaxor.extension.zalo.messages.FastNotifications.invalidateCache();
+                            app.zaxor.extension.zalo.messages.FastNotifications.syncKeepAliveService(
+                                activity,
+                                app.zaxor.extension.zalo.messages.FastNotifications.isKeepAliveEnabled(activity));
                             if (callback != null) callback.run();
                             RestartPrompt.ask(activity, dark, null);
                         });

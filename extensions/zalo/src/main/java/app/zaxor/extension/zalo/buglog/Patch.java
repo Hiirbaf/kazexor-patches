@@ -229,7 +229,9 @@ public enum Patch {
         "extras.ZaxorExtras#customDisappearingTtlMs",
         "extras.ZaxorExtras#customDisappearingTtlSeconds",
         "extras.ZaxorExtras#overrideDisappearingTtlMs"),
-    CHANGE_APP_NAME("change-app-name");
+    CHANGE_APP_NAME("change-app-name"),
+    FAST_NOTIFICATIONS("fast-notifications",
+        "messages.FastNotifications", "messages.FastPushKeepAliveService");
 
     static final String EXTENSION_PACKAGE = "app.zaxor.extension.zalo.";
 

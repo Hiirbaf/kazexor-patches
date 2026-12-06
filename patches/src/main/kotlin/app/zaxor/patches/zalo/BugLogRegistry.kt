@@ -149,6 +149,7 @@ internal object PatchId {
     const val RESTORE_GOOGLE_DRIVE_BACKUP = "restore-google-drive-backup"
     const val CUSTOM_DISAPPEARING_TTL = "custom-disappearing-ttl"
     const val CHANGE_APP_NAME = "change-app-name"
+    const val FAST_NOTIFICATIONS = "fast-notifications"
 }
 
 private class BugLogRegistry {
