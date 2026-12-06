@@ -1,3 +1,9 @@
+## [1.31.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.30.0...v1.31.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger:** redesign Messenger X0R settings hub with Hush-grade native Dark/Light UI v4 ([1584d3d](https://github.com/k4z3x0r/kazexor-patches/commit/1584d3d1562da526d1d12f0a9698ffc44c1e8305))
+
 ## [1.30.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.29.0...v1.30.0) (2026-12-06)
 
 ### ✨ New Features
