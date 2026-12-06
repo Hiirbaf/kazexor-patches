@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.0...v1.5.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **netflix:** preserve original networkSecurityConfig CAs in BypassSslPinningPatch ([da12e85](https://github.com/k4z3x0r/kazexor-patches/commit/da12e85b86cf056a01d99ffcf4e1174ecd4aa37a))
+
 ## [1.5.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.4.0...v1.5.0) (2026-12-06)
 
 ### ✨ New Features
