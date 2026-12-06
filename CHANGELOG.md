@@ -1,3 +1,9 @@
+## [1.30.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.29.0...v1.30.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add Fast notifications & anti-delay patch (117 total) ([b006ae2](https://github.com/k4z3x0r/kazexor-patches/commit/b006ae23fb8561cf2fd68f9f72f0b98a11ac974e))
+
 ## [1.29.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.28.0...v1.29.0) (2026-12-06)
 
 ### ✨ New Features
