@@ -1,3 +1,9 @@
+## [1.15.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.14.0...v1.15.0) (2026-12-06)
+
+### ✨ New Features
+
+* **netflix:** add 6 Wave 3 patches (37 total) — Auto-select profile, Custom subtitles, 3.0x persistent speed, Hide advisory, Post-Play & UMA blocker ([a94ea33](https://github.com/k4z3x0r/kazexor-patches/commit/a94ea33b495e071cb882424df22d67f8dc549f59))
+
 ## [1.14.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.13.0...v1.14.0) (2026-12-06)
 
 ### ✨ New Features
