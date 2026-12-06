@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.19.0** (`main`) · **400 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.19.0** (`main`) · **410 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -372,6 +372,7 @@
 |---|---|
 | **AMOLED dark theme** | Use true-black backgrounds in Zalo's dark mode, with slightly lifted popups, sheets and chat bubbles, and a dimmed call screen that can be made true black in Zaxor Settings. |
 | **Auto-hide keyboard on scroll** | Opt-in toggle in Zaxor Settings to automatically dismiss the soft keyboard when scrolling through chat messages. |
+| **Block Zalo tracking endpoints** | Opt-in toggle in Zaxor Settings to block Zalo's QoS, ad-platform, tracking log upload, and Google CCT transport telemetry endpoints while keeping chat, media, and call traffic untouched. |
 | **Block background trackers** | Opt-in toggle in Zaxor Settings to disable startup/gallery passive GPS location, CPU/RAM telemetry trackers, and social data sharing. |
 | **Block rating prompts** | Opt-in toggle in Zaxor Settings to suppress post-call quality rating screens and Google Play in-app review prompts. |
 | **Boost call volume** | Opt-in toggle in Zaxor Settings to unlock Zalo's native in-call volume boost control during voice and video calls. |
@@ -394,6 +395,7 @@
 | **Custom app font scale** | Opt-in preset selector in Zaxor Settings (89%–160%) to override Zalo's global font scale ratio independently of Android system font size. |
 | **Custom app icon** | Adds launcher icon presets (Original, Nature, Glitch, Pixel, and an optional Custom icon from your own images) that can be switched in Zaxor Settings. The splash screen and Zalo notifications follow the selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset.<br><sub>Options: Custom icon: foreground, Custom icon: monochrome, Custom icon: notification, +2 more</sub> |
 | **Custom chat text color** | Live 5-target color studio in Zaxor Settings to customize outgoing/incoming text, links, and chat bubble background colors without restarting. |
+| **Custom chat wallpaper** | Full-screen Wallpaper Studio in Zaxor Settings with solid colors, procedural doodle patterns, custom gallery photos, dim scrim, and live chat preview. |
 | **Custom font** | Choose a font in Zaxor Settings for Zalo's text, chat messages, info card, options, and contacts. |
 | **Custom sounds** | Choose custom notification and incoming-call sounds in Zaxor Settings. |
 | **Customize navigation tabs** | Hide and reorder the tabs of Zalo's main navigation bar in Zaxor Settings. The first tab opens when Zalo starts. |
@@ -414,9 +416,11 @@
 | **Expand multi-select limit** | Opt-in toggle in Zaxor Settings to raise the client-side multi-select message limit to 200 and chat photo batch send limit to 100. |
 | **Filter promo notifications** | Filters Timeline, Stories, and Zalo Video push notifications while keeping message, call, friend-request, and birthday notifications intact. Toggleable in Zaxor Settings. |
 | **Fix video call volume** | Fixes very low incoming voice volume on video calls by re-applying the speaker route after the call connects. Only enable this if your video calls are too quiet on speaker. |
+| **Force high refresh rate** | Opt-in picker in Zaxor Settings to request Maximum (120-144Hz), 90Hz, or 60Hz refresh rate on every Zalo window while preserving native physical resolution. |
 | **Force highest video quality** | Prefer 1080p, 8 Mbps, 60 fps when compressing outgoing videos instead of Zalo's lower defaults, toggleable in Zaxor Settings. |
 | **Hide Birthday hub** | Opt-in toggle in Zaxor Settings to hide the Birthday hub, Contacts birthday red dots, and daily birthday reminder notifications. |
 | **Hide Business Box in Messages** | Hide the Business Box row in Messages when enabled in Zaxor Settings. |
+| **Hide Discovery red dots** | Opt-in toggle in Zaxor Settings to hide Discovery red notification dots and 'N' badges on bottom navigation tabs while keeping numeric unread message counts untouched. |
 | **Hide Media Box in Messages** | Hide the Media Box row in Messages when enabled in Zaxor Settings. |
 | **Hide OA accounts in Messages** | Hide OA accounts in Messages and/or mute their notifications. Both options are configurable in Zaxor Settings. |
 | **Hide Stories bar** | Opt-in toggle in Zaxor Settings to hide the Stories bar and story rings across Timeline, Contacts, and Profiles. |
@@ -439,6 +443,7 @@
 | **Hide zCloud prompts** | Opt-in toggle in Zaxor Settings to hide zCloud upgrade/migration reminder sheets and Personal-tab red dots. |
 | **Hide zStyle and zBusiness** | Hides the promotional zStyle conversation in Messages and zBusiness/zStyle banners in the Personal tab, toggleable in Zaxor Settings. |
 | **High-quality voice messages** | Opt-in toggle in Zaxor Settings to upgrade AAC voice note recording from 16 kHz / 64 kbps to studio 44.1 kHz / 128 kbps. |
+| **Hold stories at end** | Opt-in toggle in Zaxor Settings that stops Stories from automatically advancing to the next story when the timer completes, while keeping manual tap and swipe navigation untouched. |
 | **Inbox filter chips** | Adds a quick horizontal filter bar (All, Unread, Direct, Groups, Strangers, OA) at the top of the Messages tab, toggleable in Zaxor Settings. |
 | **Keep disappearing messages** | Opt-in toggle in Zaxor Settings to stop Zalo's local TTL expiry worker and message-expiry check from deleting disappearing messages on your device. |
 | **Keep expired media accessible** | Prevents Zalo from marking old chat files and media as expired when still locally or remotely readable. |
@@ -448,14 +453,19 @@
 | **Mark as read from notifications** | Adds Mark as read to chat, reaction, message error and missed Zalo call notifications, and Mark all as read when two or more conversations have notifications. Read receipts follow the Hide read receipts setting. |
 | **Message input lines** | Adds a setting to change how many lines the chat message input shows before scrolling. |
 | **Message shield** | Opt-in anti-snooping privacy blur for the Messages list and chat conversations with a 1-tap floating toggle button. |
+| **Minimal top bar** | Opt-in toggles in Zaxor Settings (Navigation) to independently hide the QR scanner icon and '+' add button on Zalo's main top action bar across all tabs. |
 | **Mute @All notifications** | Block @All and forced notifications in muted group chats. Configurable in Zaxor Settings and per group in the group options. |
 | **Native signature fix** | Allow Zalo 26.12.01 ARM64 to start after patching and re-signing. ARMv7 is not supported. |
 | **Notification burst cooldown** | Silences repeated sound and vibration bursts (FLAG_ONLY_ALERT_ONCE) when the same conversation sends rapid consecutive messages within a configurable cooldown window. Incoming calls are never muted. |
 | **Notification history** | Opt-in local notification log (up to 500 entries per account) with search, category filters, copy, and JSON export in Zaxor Settings. |
+| **Notification privacy shield** | Opt-in privacy shield in Zaxor Settings to hide Zalo message previews on the lock screen or rebuild stealth notifications everywhere (stripping avatars, shortcuts, MessagingStyle, actions, and RemoteViews) while keeping active calls untouched. |
+| **One-tap Ghost Mode** | Master 1-tap stealth toggle in Zaxor Settings that enables all 6 privacy shields (read receipts, delivery receipts, typing, voice recording, story views, and online status) and restores your prior settings cleanly when turned off. |
 | **Open links in external browser** | Applies Zalo's "Mở bằng trình duyệt web" choice (Settings &gt; Privacy &gt; Chọn cách mở link) to all links, including link-preview video cards, feed and comment links, group board/My Cloud links and scanned QR links. Zalo's own links (zalo.me) still open in Zalo. You must select "Mở bằng trình duyệt web" in that setting; with the default "Mở bằng Zalo" nothing changes. |
 | **Passcode relock grace** | Adds 5, 10 and 30 minute options to Zalo's passcode lock timeout, plus a "When app closes or screen turns off" option that keeps Zalo unlocked while you switch apps and locks it when the screen turns off or Zalo is closed. |
+| **Quick rename in chat header** | Opt-in toggle in Zaxor Settings so long-pressing a 1:1 conversation's title header opens Zalo's native nickname sheet directly. |
 | **Read-only chats** | Long-press a conversation in the Messages list to lock it read-only, preventing accidental messages, reactions, or calls. |
 | **Remove media backup age limit** | Overrides BACKUP_MEDIA_LIMIT_TIME_DAY readers to 0 so Zalo backs up older media without an age cutoff. |
+| **Restore Dev Tools menu** | Opt-in toggle in Zaxor Settings (Debugging) that unhides and wires functional Dev Tools inside Settings &gt; About Zalo. |
 | **Restore profile music** | Opt-in toggle in Zaxor Settings to re-enable MP3 profile background music flags and prevent forcing migration to paid zStyle RBT. |
 | **Rich text formatting** | Adds a formatting toolbar (Aa) to the message composer and sends bold, italic, underline, strikethrough, size, color, lists and indent as rich text that the Zalo app and Zalo Web display. Copying a formatted message or composer text and pasting it into the composer keeps the formatting. Toggle in Zaxor Settings. |
 | **Save media** | Adds Save to Gallery for profile avatar, profile cover, Story, Zalo Video, feed videos, and post videos and photos. |

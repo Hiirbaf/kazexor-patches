@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06T19:22:00+07:00",
+  "updated_at": "2026-12-06T20:47:00+07:00",
   "application": {
     "name": "Zalo",
     "package_name": "com.zing.zalo",
@@ -8,14 +8,14 @@
     "target_version": "26.12.01",
     "target_abi": "arm64-v8a",
     "input_apks_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
-    "final_apk_version_tag": "v96",
-    "final_apk_sha256": "B8BFC87DA8F738DDD0A0138147D7D97618CD26CC1D7A4A1AA42C4BBF72147321",
-    "final_apk_size_bytes": 127556057,
+    "final_apk_version_tag": "v98",
+    "final_apk_sha256": "C05BFE824EE5A16B2E002EC213B562D51C5B8DF6A415B1E6ACDAC06F9E37D1BA",
+    "final_apk_size_bytes": 127654361,
     "signer_cert_sha256": "056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c",
-    "total_patches_in_bundle": 97,
-    "applied_patches_in_final_apk": 96,
-    "junit_suites": 47,
-    "junit_tests_passed": 260,
+    "total_patches_in_bundle": 107,
+    "applied_patches_in_final_apk": 106,
+    "junit_suites": 52,
+    "junit_tests_passed": 272,
     "animalsniffer_api_26": "PASS"
   },
   "shared_device_coordinator": {
@@ -27,8 +27,8 @@
     "lock_released": true
   },
   "independent_reviews": {
-    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90; Batch 4: 1H/3M/5L fixed in v92; Batch 5: 1C/3H/2M/1L fixed in v94; Batch 6: 2C/3H/3M/3L fixed in v96)",
-    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; Batch 3-6 security & non-root checks verified in v96)"
+    "code_reviewer": "PASS_AFTER_REMEDIATION (Batches 1-2: 4H/4M/2L fixed in v88; Batch 3: 4H/4M/2L fixed in v90; Batch 4: 1H/3M/5L fixed in v92; Batch 5: 1C/3H/2M/1L fixed in v94; Batch 6: 2C/3H/3M/3L fixed in v96; Batch 7: 4C/8H/4M/3L fixed in v98)",
+    "security_auditor": "PASS_AFTER_REMEDIATION (Batches 1-2: 1H/3M/3L fixed in v88; Batch 7: 1C/3H/5M/3L fixed in v98; full non-root & zero-PII checks verified)"
   },
   "non_root_compatibility": {
     "static_root_api_matches": 0,
@@ -557,6 +557,134 @@
         "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
       ],
       "evidence": "Dynamically resolves is_hidden (Lnzo.n:I) from JSON serializer and clears it in both Lg3p.y (Sticker Panel menu) and Lu4p.o (chat sticker bubble share gate). Strict 96/96 + SMALI_ISSUES=0 + ART verify=Success + UI row verified on v96."
+    },
+    {
+      "id": "ZALO-B7-001",
+      "title": "One-tap Ghost Mode (master 6-flag stealth switch with atomic snapshot & restore)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/OneTapGhostModePatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/GhostMode.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/chat/GhostModeTest.java"
+      ],
+      "evidence": "Live verified on Xiaomi 12T Pro v98: ON saved snapshot 0,0,1,0,1,0 and enabled all stealth flags atomically; OFF deleted snapshot and restored prior values cleanly; one-tap-ghost-mode/Hook fired live."
+    },
+    {
+      "id": "ZALO-B7-002",
+      "title": "Force high refresh rate (Maximum 120-144Hz / 90Hz / 60Hz)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/ForceHighRefreshRatePatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/ui/HighRefreshRate.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/ui/HighRefreshRateTest.java"
+      ],
+      "evidence": "Live picker selected Maximum 120-144Hz on v98; force-high-refresh-rate/Hook fired at startup; preserves physical resolution and skips clobbering Zalo display modes when OFF."
+    },
+    {
+      "id": "ZALO-B7-003",
+      "title": "Notification privacy shield (Android 11-15 lock-screen VISIBILITY_SECRET & stealth rebuild)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/NotificationPrivacyShieldPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/messages/NotificationPrivacyShield.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/messages/NotificationPrivacyShieldTest.java"
+      ],
+      "evidence": "In-place replaceInstruction at Lpzu.f[192] (Le7i.d) after NotificationHistory & NotificationCooldown; Mode 2 rebuilds clean Notification stripping avatars/shortcuts/MessagingStyle/actions/RemoteViews; missed calls redacted; active calls exempt. Live picker + ART verify=Success + unit tests pass on v98."
+    },
+    {
+      "id": "ZALO-B7-004",
+      "title": "Custom chat wallpaper studio (Solid / 120Hz BitmapShader Doodle / Sanitized Gallery Photo)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/CustomChatWallpaperPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/appearance/ChatWallpaper.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/appearance/ChatWallpaperPage.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/appearance/ChatWallpaperTest.java"
+      ],
+      "evidence": "Live verified 10/10 Studio checks on v98 (4 modes, 25% dim, >=96px touch chips, summary synced); background-thread SAF import with decompression-bomb guard, EXIF rotation, JPEG re-encoding, and SettingsReset cleanup."
+    },
+    {
+      "id": "ZALO-B7-005",
+      "title": "Block Zalo tracking, QoS, ad-platform, and CCT transport endpoints",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/BlockZaloTrackingEndpointsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "4 surgical hooks (Lipn.c 7 enums, Ly1i.g0 10 paths, Luew.h upload, Ljn3.f HTTP 200 OK); live toggle triggered RestartPrompt and block-zalo-tracking-endpoints/Hook fired on v98 cold boot with 0 crashes."
+    },
+    {
+      "id": "ZALO-B7-006",
+      "title": "Hold stories at end (stop auto-advance while keeping manual tap/swipe)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HoldStoryAtEndPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks Ldpf.Q()V (49153092 -> StoryDetailsView.z7(Z)Z). Strict 106/106 + SMALI_ISSUES=0 + ART verify=Success + live UI row verified on v98."
+    },
+    {
+      "id": "ZALO-B7-007",
+      "title": "Restore functional Zalo Dev Tools menu in Settings > About Zalo",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/RestoreDevToolsMenuPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Live verified on v98: AboutView.W6 hook (restore-dev-tools-menu/Hook) fired and revealed clickable functional Dev Tools (dev_tools_visible=True) while hiding 10 R8-stripped no-op rows; excluded from SettingsBackup."
+    },
+    {
+      "id": "ZALO-B7-008",
+      "title": "Hide Discovery red dots & 'N' promotional tab badges",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideDiscoveryRedDotsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks CustomMainTab.a, <init> (deferred post), and b(View) returning null when enabled so Lh5.run() cannot re-show badge_dot. hide-discovery-red-dots/Hook fired live on v98."
+    },
+    {
+      "id": "ZALO-B7-009",
+      "title": "Quick rename in 1:1 chat header via native ChangeAliasBottomSheetView",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/QuickRenameInChatHeaderPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatQuickRename.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/chat/ChatQuickRenameTest.java"
+      ],
+      "evidence": "Dynamically resolves and bakes ChatView.H1, Lrd4.E3 (group guard), and Lrd4.K7 (native 1:1 alias sheet) with Unicode Bidi/surrogate sanitization. Strict 106/106 + ART verify=Success + live UI row + unit tests pass on v98."
+    },
+    {
+      "id": "ZALO-B7-010",
+      "title": "Minimal top bar (independently hide QR scanner and '+' buttons across all tabs)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/MinimalTopBarPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks both MainTabView.n5 and tab-switch handler K6 via p0 with dynamically baked ActionBarMenuItem fields (n2, q2/k2/m2) + action_bar_plus_btn/action_bar_qrcode. minimal-top-bar/Hook fired live on v98."
+    },
+    {
+      "id": "ZALO-B7-011",
+      "title": "Upgrades: Ask link handler chooser, Default inbox filter, and ShareView.w7 original photo flags",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/shared/Browser.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/messages/InboxFilter.java",
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/SendPhotoAsFilePatch.kt"
+      ],
+      "evidence": "Live UI rows verified on v98 (13/13); Browser enforces http(s), drops hostname logs, excludes self from chooser; InboxFilter applies default mode lazily and resets cleanly; SendPhotoAsFilePatch patches all 3 ShareView.w7 photo quality reads."
     }
   ]
 }
