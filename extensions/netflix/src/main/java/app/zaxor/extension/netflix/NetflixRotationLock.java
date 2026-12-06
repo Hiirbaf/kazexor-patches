@@ -14,14 +14,64 @@ import java.util.WeakHashMap;
 @SuppressWarnings("unused")
 public final class NetflixRotationLock {
 
+    public static final String ORIENT_DEFAULT = "default";
+    public static final String ORIENT_AUTO_SENSOR = "auto_sensor";
+    public static final String ORIENT_LANDSCAPE = "landscape";
+    public static final String ORIENT_REVERSE_LANDSCAPE = "reverse_landscape";
+    public static final String ORIENT_SENSOR_LANDSCAPE = "sensor_landscape";
+    public static final String ORIENT_PORTRAIT = "portrait";
+
     private static final WeakHashMap<Activity, Integer> REQUESTED = new WeakHashMap<>();
 
     private NetflixRotationLock() {
     }
 
+    public static int resolveCustomOrientationCode(String mode) {
+        if (ORIENT_AUTO_SENSOR.equals(mode)) {
+            return ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
+        }
+        if (ORIENT_LANDSCAPE.equals(mode)) {
+            return ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
+        }
+        if (ORIENT_REVERSE_LANDSCAPE.equals(mode)) {
+            return ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+        }
+        if (ORIENT_SENSOR_LANDSCAPE.equals(mode)) {
+            return ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        }
+        if (ORIENT_PORTRAIT.equals(mode)) {
+            return ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        }
+        return ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+    }
+
+    public static void applyPreferredOrientationIfNeeded(Activity activity) {
+        if (activity == null || !NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION)) {
+            return;
+        }
+        int custom = resolveCustomOrientationCode(NetflixSettings.getPlayerOrientationMode());
+        if (custom != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+            try {
+                activity.setRequestedOrientation(custom);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
     public static void setRequestedOrientation(Activity activity, int orientation) {
         if (activity == null) {
             return;
+        }
+        if (NetflixLifecycleController.isPlayerActivity(activity)
+                && NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION)) {
+            int custom = resolveCustomOrientationCode(NetflixSettings.getPlayerOrientationMode());
+            if (custom != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+                synchronized (REQUESTED) {
+                    REQUESTED.put(activity, orientation);
+                }
+                activity.setRequestedOrientation(custom);
+                return;
+            }
         }
         if (!NetflixSettings.isActive(NetflixPatchFeature.RESPECT_ROTATION_LOCK)) {
             synchronized (REQUESTED) {
@@ -46,6 +96,19 @@ public final class NetflixRotationLock {
             return ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
         }
         int actual = activity.getRequestedOrientation();
+        if (NetflixLifecycleController.isPlayerActivity(activity)
+                && NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION)) {
+            int custom = resolveCustomOrientationCode(NetflixSettings.getPlayerOrientationMode());
+            if (custom != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+                Integer original;
+                synchronized (REQUESTED) {
+                    original = REQUESTED.get(activity);
+                }
+                if (original != null) {
+                    return original;
+                }
+            }
+        }
         if (!NetflixSettings.isActive(NetflixPatchFeature.RESPECT_ROTATION_LOCK)) {
             return actual;
         }

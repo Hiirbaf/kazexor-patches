@@ -101,6 +101,7 @@ public final class NetflixAutoSkipper {
                 mainHandler = h;
             }
             NetflixLogger.info("AutoSkip firing for state=" + stateType);
+            NetflixSettings.incrementAutoSkips();
             h.post(new Runnable() {
                 @Override
                 public void run() {

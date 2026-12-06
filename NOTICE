@@ -50,11 +50,12 @@ projects under GPL-3.0:
 - MorpheApp/morphe-patches (GPL-3.0: universal Disable Play Store auto-updates
   manifest versionCode + in-app PackageInfo spoofing pattern; share link sanitization,
   LoudnessEnhancer sound boost, player overlay button declutter, fill-screen video zoom,
-  and haptic feedback disabling concepts)
+  display refresh rate control, and haptic feedback disabling concepts)
 - semicoloncolonel/mobile-morphe-patches (Netflix non-root patch research, libnfkill.so
   native tamper bypass, hidden_genres.tsv secret category catalog, player controls,
   rotation lock, still-watching, pause-timeout, background/PiP, cellular bitrate cap,
-  and device/carrier/network privacy research)
+  Play Store rating prompt suppression, per-app proxy routing, and device/carrier/network
+  privacy research)
 - ajstrick81/morphe-androidtv-patches (GPL-3.0: Netflix network fingerprint minimization
   research)
 - johninnld/nl-morphe-patches (Google Maps 26.47.00 core compatibility, native Android

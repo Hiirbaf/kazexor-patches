@@ -38,6 +38,7 @@ private class NetflixPatchState {
     var appOnCreateHooked: Boolean = false
     var homeRowsHooked: Boolean = false
     var speedClampHooked: Boolean = false
+    var orientationIntercepted: Boolean = false
     var playbackSessionSpeedTarget: Pair<String, String>? = null
     val markedFeatures = mutableSetOf<String>()
     val appliedDefaults = mutableMapOf<String, String>()
@@ -171,6 +172,40 @@ internal fun MutableMethod.replaceVirtualWithStatic(
             )
         }
         Opcode.INVOKE_VIRTUAL_RANGE -> {
+            val ins = instruction as RegisterRangeInstruction
+            BuilderInstruction3rc(
+                Opcode.INVOKE_STATIC_RANGE,
+                ins.startRegister,
+                ins.registerCount,
+                staticTarget,
+            )
+        }
+        else -> return false
+    }
+    replaceInstruction(index, replacement)
+    return true
+}
+
+internal fun MutableMethod.replaceStaticWithStatic(
+    index: Int,
+    instruction: Instruction,
+    staticTarget: ImmutableMethodReference,
+): Boolean {
+    val replacement = when (instruction.opcode) {
+        Opcode.INVOKE_STATIC -> {
+            val ins = instruction as FiveRegisterInstruction
+            BuilderInstruction35c(
+                Opcode.INVOKE_STATIC,
+                ins.registerCount,
+                ins.registerC,
+                ins.registerD,
+                ins.registerE,
+                ins.registerF,
+                ins.registerG,
+                staticTarget,
+            )
+        }
+        Opcode.INVOKE_STATIC_RANGE -> {
             val ins = instruction as RegisterRangeInstruction
             BuilderInstruction3rc(
                 Opcode.INVOKE_STATIC_RANGE,
@@ -460,4 +495,67 @@ internal fun ensurePlaybackSpeedClampRaised(): Pair<String, String> {
     state.speedClampHooked = true
     state.playbackSessionSpeedTarget = target
     return target
+}
+
+private val SET_ORIENTATION_TARGET = ImmutableMethodReference(
+    NetflixConstants.ROTATION_LOCK_CLASS,
+    "setRequestedOrientation",
+    listOf("Landroid/app/Activity;", "I"),
+    "V",
+)
+
+private val GET_ORIENTATION_TARGET = ImmutableMethodReference(
+    NetflixConstants.ROTATION_LOCK_CLASS,
+    "getRequestedOrientation",
+    listOf("Landroid/app/Activity;"),
+    "I",
+)
+
+/**
+ * Idempotently redirects all Activity.setRequestedOrientation / getRequestedOrientation calls
+ * in Netflix DEX through {@code NetflixRotationLock} so both RespectRotationLockPatch and
+ * PlayerOrientationPatch work seamlessly alone or together.
+ */
+internal fun ensureOrientationIntercepted() {
+    val state = currentState()
+    if (state.orientationIntercepted) return
+
+    var setCount = 0
+    var getCount = 0
+    val targetClasses = mutableListOf<String>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(NetflixConstants.EXTENSION_PREFIX)) return@classDefForEach
+        val hasOrientation = cls.methods.any { m ->
+            m.implementation?.instructions?.any { ins ->
+                (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                    ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                        ref.definingClass == "Landroid/app/Activity;" &&
+                            ((ref.name == "setRequestedOrientation" && ref.returnType == "V" && ref.parameterTypes.size == 1 && ref.parameterTypes[0].toString() == "I") ||
+                                (ref.name == "getRequestedOrientation" && ref.returnType == "I" && ref.parameterTypes.isEmpty()))
+                    } == true
+            } == true
+        }
+        if (hasOrientation) targetClasses += cls.type
+    }
+
+    for (type in targetClasses) {
+        mutableClassDefBy(type).methods.forEach { method ->
+            val insns = method.implementation?.instructions?.toList() ?: return@forEach
+            for (i in insns.indices.reversed()) {
+                val ins = insns[i]
+                if (ins.opcode != Opcode.INVOKE_VIRTUAL && ins.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                if (ref.definingClass != "Landroid/app/Activity;") continue
+                if (ref.name == "setRequestedOrientation" && ref.returnType == "V" && ref.parameterTypes.size == 1 && ref.parameterTypes[0].toString() == "I") {
+                    if (method.replaceVirtualWithStatic(i, ins, SET_ORIENTATION_TARGET)) setCount++
+                } else if (ref.name == "getRequestedOrientation" && ref.returnType == "I" && ref.parameterTypes.isEmpty()) {
+                    if (method.replaceVirtualWithStatic(i, ins, GET_ORIENTATION_TARGET)) getCount++
+                }
+            }
+        }
+    }
+
+    if (setCount == 0) throw PatchException("No Activity.setRequestedOrientation calls found in Netflix DEX")
+    if (getCount == 0) throw PatchException("No Activity.getRequestedOrientation calls found in Netflix DEX")
+    state.orientationIntercepted = true
 }

@@ -5,21 +5,28 @@ package app.zaxor.patches.netflix
 
 import app.zaxor.patches.netflix.ads.blockUmaPopupsPatch
 import app.zaxor.patches.netflix.ads.declutterHomeFeedPatch
+import app.zaxor.patches.netflix.ads.disableSmartDownloadsPatch
 import app.zaxor.patches.netflix.ads.hideGamesRowsPatch
 import app.zaxor.patches.netflix.ads.hidePauseAdsPatch
 import app.zaxor.patches.netflix.ads.hidePlayerButtonsPatch
+import app.zaxor.patches.netflix.ads.hideRatingPromptPatch
+import app.zaxor.patches.netflix.ads.muteFeedTrailersPatch
 import app.zaxor.patches.netflix.ads.removeNavTabsPatch
 import app.zaxor.patches.netflix.ads.skipAdsPatch
 import app.zaxor.patches.netflix.appearance.amoledDarkThemePatch
+import app.zaxor.patches.netflix.appearance.appRefreshRatePatch
 import app.zaxor.patches.netflix.appearance.autoSelectProfilePatch
 import app.zaxor.patches.netflix.appearance.customAppNamePatch
 import app.zaxor.patches.netflix.appearance.disableHapticFeedbackPatch
 import app.zaxor.patches.netflix.appearance.enableSplitScreenPatch
 import app.zaxor.patches.netflix.appearance.hiddenCategoriesPatch
+import app.zaxor.patches.netflix.appearance.skipStartupSplashPatch
 import app.zaxor.patches.netflix.appearance.unlockCatalogLanguagesPatch
 import app.zaxor.patches.netflix.playback.audioVolumeBoostPatch
 import app.zaxor.patches.netflix.playback.autoSkipPatch
 import app.zaxor.patches.netflix.playback.backgroundPlaybackPatch
+import app.zaxor.patches.netflix.playback.cinemaNightFilterPatch
+import app.zaxor.patches.netflix.playback.customControlsTimeoutPatch
 import app.zaxor.patches.netflix.playback.customHoldSpeedPatch
 import app.zaxor.patches.netflix.playback.customSeekStepPatch
 import app.zaxor.patches.netflix.playback.customSubtitleStylePatch
@@ -33,6 +40,8 @@ import app.zaxor.patches.netflix.playback.hideContentAdvisoryPatch
 import app.zaxor.patches.netflix.playback.keepBrightnessPatch
 import app.zaxor.patches.netflix.playback.keepScreenAwakePatch
 import app.zaxor.patches.netflix.playback.offlineDownloadTweaksPatch
+import app.zaxor.patches.netflix.playback.playerABLoopPatch
+import app.zaxor.patches.netflix.playback.playerOrientationPatch
 import app.zaxor.patches.netflix.playback.playerSwipeGesturesPatch
 import app.zaxor.patches.netflix.playback.preferredLanguagePatch
 import app.zaxor.patches.netflix.playback.removeBitrateCapPatch
@@ -40,10 +49,12 @@ import app.zaxor.patches.netflix.playback.respectRotationLockPatch
 import app.zaxor.patches.netflix.playback.skipStillWatchingPatch
 import app.zaxor.patches.netflix.playback.unlockCodecsAndHdrPatch
 import app.zaxor.patches.netflix.privacy.allowScreenshotsPatch
+import app.zaxor.patches.netflix.privacy.blockPromoNotificationsPatch
 import app.zaxor.patches.netflix.privacy.blockTelemetryPatch
 import app.zaxor.patches.netflix.privacy.bypassForcedUpdatePatch
 import app.zaxor.patches.netflix.privacy.bypassSslPinningPatch
 import app.zaxor.patches.netflix.privacy.hideDeviceIdentifiersPatch
+import app.zaxor.patches.netflix.privacy.networkProxyPatch
 import app.zaxor.patches.netflix.privacy.sanitizeShareLinksPatch
 import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
 import app.zaxor.patches.netflix.setup.bypassTamperProtectionPatch
@@ -103,6 +114,17 @@ class NetflixExtensionSyncTest {
         preferredLanguagePatch,
         disableHapticFeedbackPatch,
         disablePlayStoreUpdatesPatch,
+        skipStartupSplashPatch,
+        customControlsTimeoutPatch,
+        playerOrientationPatch,
+        cinemaNightFilterPatch,
+        playerABLoopPatch,
+        appRefreshRatePatch,
+        muteFeedTrailersPatch,
+        disableSmartDownloadsPatch,
+        blockPromoNotificationsPatch,
+        hideRatingPromptPatch,
+        networkProxyPatch,
     )
 
     private fun resolveRepoRoot(): File {
@@ -115,8 +137,8 @@ class NetflixExtensionSyncTest {
     }
 
     @Test
-    fun `all 45 Netflix patches have unique names and target com_netflix_mediaclient`() {
-        assertEquals(45, allPatches.size)
+    fun `all 56 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(56, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -174,8 +196,19 @@ class NetflixExtensionSyncTest {
             NetflixFeatureId.PREFERRED_LANGUAGE,
             NetflixFeatureId.DISABLE_HAPTIC_FEEDBACK,
             NetflixFeatureId.DISABLE_PLAY_STORE_UPDATES,
+            NetflixFeatureId.SKIP_STARTUP_SPLASH,
+            NetflixFeatureId.CUSTOM_CONTROLS_TIMEOUT,
+            NetflixFeatureId.PLAYER_ORIENTATION,
+            NetflixFeatureId.CINEMA_NIGHT_FILTER,
+            NetflixFeatureId.PLAYER_AB_LOOP,
+            NetflixFeatureId.APP_REFRESH_RATE,
+            NetflixFeatureId.MUTE_FEED_TRAILERS,
+            NetflixFeatureId.DISABLE_SMART_DOWNLOADS,
+            NetflixFeatureId.BLOCK_PROMO_NOTIFICATIONS,
+            NetflixFeatureId.HIDE_RATING_PROMPT,
+            NetflixFeatureId.NETWORK_PROXY,
         )
-        assertEquals(44, kotlinIds.size)
+        assertEquals(55, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
@@ -197,6 +230,10 @@ class NetflixExtensionSyncTest {
             "NetflixAutoSkipper.java",
             "NetflixRotationLock.java",
             "NetflixPlayerGestures.java",
+            "NetflixAudioDsp.java",
+            "NetflixProxyRouter.java",
+            "NetflixPlayerToolbox.java",
+            "NetflixLifecycleController.java",
             "NetflixRuntime.java",
             "NetflixSettingsDialog.java",
             "NetflixSettingsActivity.java",
@@ -285,6 +322,28 @@ class NetflixExtensionSyncTest {
             "vibrateMs",
             "vibrateEffect",
             "vibrateEffectCompat",
+            "overrideSubtitleBottomPadding",
+            "overrideSubtitleTypeface",
+            "shouldSkipStartupSplash",
+            "overridePlayerControlsTimeoutMs",
+            "configurePlayerSeekMethod",
+            "registerActivePlayerFragment",
+            "onPlaybackPositionMs",
+            "shouldMuteFeedTrailers",
+            "shouldDisableSmartDownloads",
+            "shouldBlockPromoNotification",
+            "notifyCompat",
+            "notifyTaggedCompat",
+            "shouldSuppressNotificationPermissionNag",
+            "shouldBlockRatingPrompt",
+            "shouldAllowRatingPrompt",
+            "getNetworkOperatorName",
+            "getSimOperatorName",
+            "getRestrictBackgroundStatus",
+            "hasNetworkCapability",
+            "getFilteredNetworkInterfaces",
+            "getWifiScanResults",
+            "getAllCellInfo",
         ).forEach { methodName ->
             assertTrue(runtimeText.contains(methodName), "NetflixRuntime missing $methodName")
         }

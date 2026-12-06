@@ -43,10 +43,24 @@ object NetflixConstants {
         formFactor = FormFactor.MOBILE,
         signatures = setOf(NETFLIX_CERT_SHA256_API33, NETFLIX_CERT_SHA256_LEGACY),
         targets = listOf(
+            AppTarget(version = "9.96.0 build 10 74962", isExperimental = true, minSdk = 28),
+            AppTarget(version = "9.96.0 build 7 74946", isExperimental = true, minSdk = 28),
             AppTarget(version = "9.95.0 build 3 74918", minSdk = 28),
+            AppTarget(version = "9.95.0 build 3 74917", minSdk = 28),
+            AppTarget(version = "9.95.0 build 3 74836", minSdk = 28),
+            AppTarget(version = "9.94.0 build 2 74898", minSdk = 28),
             AppTarget(version = "9.94.0 build 2 74816", minSdk = 28),
+            AppTarget(version = "9.93.0 build 8 74889", minSdk = 28),
             AppTarget(version = "9.93.0 build 8 74808", minSdk = 28),
+            AppTarget(version = "9.93.0 build 7 74878", isExperimental = true, minSdk = 28),
             AppTarget(version = "9.92.0 build 9 74772", minSdk = 28),
+            AppTarget(version = "9.91.0 build 10 74833", minSdk = 28),
+            AppTarget(version = "9.91.0 build 10 74752", minSdk = 28),
+            AppTarget(version = "9.90.1 build 12 74736", minSdk = 28),
+            AppTarget(version = "9.90.0 build 10 74793", minSdk = 28),
+            AppTarget(version = "9.90.0 build 10 74712", minSdk = 28),
+            AppTarget(version = "9.89.0 build 14 74684", minSdk = 28),
+            AppTarget(version = "9.88.0 build 7 74729", minSdk = 28),
             AppTarget(version = null, isExperimental = true, minSdk = 28),
         ),
     )
@@ -100,4 +114,15 @@ internal object NetflixFeatureId {
     const val PREFERRED_LANGUAGE = "preferred_language"
     const val DISABLE_HAPTIC_FEEDBACK = "disable_haptic_feedback"
     const val DISABLE_PLAY_STORE_UPDATES = "disable_play_store_updates"
+    const val SKIP_STARTUP_SPLASH = "skip_startup_splash"
+    const val CUSTOM_CONTROLS_TIMEOUT = "custom_controls_timeout"
+    const val PLAYER_ORIENTATION = "player_orientation"
+    const val CINEMA_NIGHT_FILTER = "cinema_night_filter"
+    const val PLAYER_AB_LOOP = "player_ab_loop"
+    const val APP_REFRESH_RATE = "app_refresh_rate"
+    const val MUTE_FEED_TRAILERS = "mute_feed_trailers"
+    const val DISABLE_SMART_DOWNLOADS = "disable_smart_downloads"
+    const val BLOCK_PROMO_NOTIFICATIONS = "block_promo_notifications"
+    const val HIDE_RATING_PROMPT = "hide_rating_prompt"
+    const val NETWORK_PROXY = "network_proxy"
 }

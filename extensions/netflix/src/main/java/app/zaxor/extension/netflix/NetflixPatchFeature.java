@@ -490,6 +490,127 @@ public enum NetflixPatchFeature {
             "Disable Play Store auto-updates",
             "Nâng versionCode trong AndroidManifest thêm +10.000.000 để Google Play Store không tự cập nhật đè mất bản vá.",
             "Bumps AndroidManifest versionCode by +10,000,000 so Google Play Store never auto-overwrites your patched build."
+    ),
+    SKIP_STARTUP_SPLASH(
+            "skip_startup_splash",
+            "nf_skip_startup_splash",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Bỏ qua video mở app & âm thanh Tudum",
+            "Skip startup splash & Tudum sound",
+            "Bỏ qua hoàn toàn video logo khởi động Netflix và tiếng \"Ta-dum\" để mở app nhanh hơn 1–2 giây và tránh giật mình ban đêm.",
+            "Skips the startup Netflix logo video & Tudum sound for faster cold launch and quiet late-night opening."
+    ),
+    CUSTOM_CONTROLS_TIMEOUT(
+            "custom_controls_timeout",
+            "nf_custom_controls_timeout",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Tùy chỉnh thời gian tự ẩn thanh điều khiển",
+            "Custom player controls auto-hide timeout",
+            "Tùy chọn thời gian thanh điều khiển trình phát tự ẩn (1.5s, 3s, 5s, 10s hoặc Giữ luôn đến khi chạm).",
+            "Customize how quickly the player HUD overlay fades out (1.5s, 3s, 5s, 10s, or Never auto-hide)."
+    ),
+    PLAYER_ORIENTATION(
+            "player_orientation",
+            "nf_player_orientation",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Khóa hướng xoay trình phát tùy chỉnh",
+            "Custom player orientation lock",
+            "Chọn cứng hướng xoay màn hình khi xem phim (Ngang, Ngang ngược, Tự xoay cảm biến, hoặc Dọc xem 1 tay trên giường).",
+            "Lock the player to Landscape, Reverse Landscape, Sensor Landscape, Auto-Sensor, or Portrait for one-handed viewing."
+    ),
+    CINEMA_NIGHT_FILTER(
+            "cinema_night_filter",
+            "nf_cinema_night_filter",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Lọc ánh sáng xanh, Giảm sáng sâu & OLED Blackout",
+            "Cinema night filter, Extra-Dim & OLED Blackout",
+            "Giảm sáng sâu dưới mức 1% của Android, phủ lớp lọc ánh sáng xanh dịu mắt ban đêm và chế độ tắt đen màn hình OLED nghe âm thanh.",
+            "Adds Extra-Dim (below 1% brightness), warm blue-light night tint, and 1-tap OLED pure-black screen blackout in the player."
+    ),
+    PLAYER_AB_LOOP(
+            "player_ab_loop",
+            "nf_player_ab_loop",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Lặp đoạn A-B (Học ngoại ngữ) & Hộp công cụ nổi",
+            "Player A-B Loop & Quick Toolbox",
+            "Nút nổi \"X0R\" nhỏ gọn trong trình phát để lặp đoạn thoại A↔B luyện nghe ngoại ngữ và bật nhanh Boost/Lọc đêm/Hẹn ngủ/Blackout.",
+            "Adds a compact draggable \"X0R\" pill inside the player for precision A-B dialogue looping and 1-tap quick controls."
+    ),
+    APP_REFRESH_RATE(
+            "app_refresh_rate",
+            "nf_app_refresh_rate",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Tần số quét màn hình (60Hz / 90Hz / 120Hz)",
+            "App refresh rate (60Hz / 90Hz / 120Hz)",
+            "Khóa tần số quét hiển thị: Thông minh (lướt Trang chủ 120Hz siêu mượt, vào phim hạ 60Hz tiết kiệm pin) hoặc cố định 60/90/120Hz.",
+            "Controls display refresh rate: Smart Cinema (120Hz Browse + 60Hz Player) or locked 60Hz / 90Hz / 120Hz."
+    ),
+    MUTE_FEED_TRAILERS(
+            "mute_feed_trailers",
+            "nf_mute_feed_trailers",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Tắt tiếng trailer tự phát trên Trang chủ",
+            "Mute browse & feed trailers",
+            "Giữ im lặng toàn bộ video xem trước trên Trang chủ / Sắp ra mắt kể cả khi bạn vẫn bật tự phát trailer.",
+            "Forces Home, Billboard, and Coming Soon preview mini-players to stay muted even when preview autoplay is on."
+    ),
+    DISABLE_SMART_DOWNLOADS(
+            "disable_smart_downloads",
+            "nf_disable_smart_downloads",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Tắt Tự tải thông minh & Tải xuống cho bạn",
+            "Disable Smart Downloads & Downloads For You",
+            "Chặn Netflix tự động tải ngầm phim gợi ý gây đầy bộ nhớ (vẫn tải thủ công các phim bạn chọn bình thường).",
+            "Stops Smart Downloads and Downloads For You from silently filling storage while keeping manual downloads intact."
+    ),
+    BLOCK_PROMO_NOTIFICATIONS(
+            "block_promo_notifications",
+            "nf_block_promo_notifications",
+            false,
+            Section.PRIVACY,
+            false,
+            "Chặn thông báo quảng bá & popup đòi quyền thông báo",
+            "Block promo notifications & permission nags",
+            "Chặn thông báo đẩy quảng cáo phim mới và hộp thoại đòi bật thông báo, vẫn giữ nguyên thông báo tải xuống và trình phát nhạc/video.",
+            "Suppresses marketing push notifications and notification permission nag dialogs while keeping playback & download notifications."
+    ),
+    HIDE_RATING_PROMPT(
+            "hide_rating_prompt",
+            "nf_hide_rating_prompt",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Chặn hộp thoại xin đánh giá Play Store",
+            "Hide Play Store rating prompts",
+            "Vô hiệu hóa luồng Google Play In-App Review để Netflix không bao giờ hiện popup xin chấm 5 sao.",
+            "Silences Google Play In-App Review prompts so Netflix never pops up 5-star rating dialogs."
+    ),
+    NETWORK_PROXY(
+            "network_proxy",
+            "nf_network_proxy",
+            false,
+            Section.PRIVACY,
+            false,
+            "Proxy riêng cho Netflix (SOCKS5 / HTTP)",
+            "Per-app SOCKS5 / HTTP proxy",
+            "Định tuyến kết nối Java/OkHttp của riêng Netflix qua máy chủ SOCKS5 hoặc HTTP Proxy tùy chỉnh (hỗ trợ user/pass).",
+            "Routes Netflix's OkHttp & HttpURLConnection traffic through a custom SOCKS5 or HTTP proxy (with optional auth)."
     );
 
     public enum Section {

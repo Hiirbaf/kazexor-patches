@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.intOption
+import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
 import app.zaxor.patches.netflix.shared.NetflixConstants.CATEGORY_PLAYBACK
@@ -26,7 +27,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 @Suppress("unused")
 val audioVolumeBoostPatch = bytecodePatch(
     name = "Audio volume boost (Loudness Enhancer)",
-    description = "Attaches Android's LoudnessEnhancer to ExoPlayer's AudioTrack session for +3 dB to +15 dB gain on quiet movies and dialogue, live-adjustable in Settings without restart. [Toggle in Settings: Live]",
+    description = "Attaches Android's LoudnessEnhancer (+3 dB to +15 dB) and API 28+ DynamicsProcessing Cinema DSP (Night Mode DRC, Dialogue Clarity, Cinema Bass) to ExoPlayer's AudioTrack, live-adjustable without restart. [Toggle in Settings: Live]",
     default = false,
 ) {
     category(CATEGORY_PLAYBACK)
@@ -38,6 +39,7 @@ val audioVolumeBoostPatch = bytecodePatch(
         key = "defaultAudioBoostDb",
         default = 6,
         values = mapOf(
+            "0 dB (DSP only)" to 0,
             "+3 dB" to 3,
             "+6 dB" to 6,
             "+9 dB" to 9,
@@ -49,9 +51,24 @@ val audioVolumeBoostPatch = bytecodePatch(
         required = true,
     ) { it in 0..15 }
 
+    val defaultDspPreset by stringOption(
+        key = "defaultAudioDspPreset",
+        default = "off",
+        values = mapOf(
+            "Off (Loudness boost only)" to "off",
+            "Night Mode (DRC — boost whispers, tame explosions)" to "night",
+            "Dialogue Clarity (Vocal boost)" to "dialogue",
+            "Cinema Bass" to "bass",
+        ),
+        title = "Default Cinema Audio DSP preset",
+        description = "Initial DynamicsProcessing compressor/EQ preset (Android 9+).",
+        required = true,
+    ) { it in setOf("off", "night", "dialogue", "bass") }
+
     execute {
         markNetflixFeatureApplied(NetflixFeatureId.AUDIO_VOLUME_BOOST)
         applyNetflixDefault("nf_audio_boost_db", (defaultGainDb ?: 6).toString())
+        applyNetflixDefault("nf_audio_dsp_preset", defaultDspPreset ?: "off")
 
         var hooked = 0
         classDefForEach { cls ->

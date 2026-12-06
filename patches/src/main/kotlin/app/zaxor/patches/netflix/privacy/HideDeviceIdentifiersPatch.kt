@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.stringOption
 import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
 import app.zaxor.patches.netflix.shared.NetflixConstants.CATEGORY_PRIVACY
 import app.zaxor.patches.netflix.shared.NetflixConstants.COMPATIBILITY_NETFLIX
@@ -19,6 +20,7 @@ import app.zaxor.patches.netflix.shared.NetflixFeatureId
 import app.zaxor.patches.netflix.shared.applyNetflixDefault
 import app.zaxor.patches.netflix.shared.markNetflixFeatureApplied
 import app.zaxor.patches.netflix.shared.paramTypeStrings
+import app.zaxor.patches.netflix.shared.replaceStaticWithStatic
 import app.zaxor.patches.netflix.shared.replaceVirtualWithStatic
 import app.zaxor.patches.netflix.shared.stringConstants
 import app.zaxor.patches.netflix.shared.wrapBooleanReturn
@@ -44,6 +46,94 @@ private val IS_METERED_TARGET = ImmutableMethodReference(
     listOf("Landroid/net/ConnectivityManager;"),
     "Z",
 )
+
+private val RESTRICT_BG_TARGET = ImmutableMethodReference(
+    RUNTIME_CLASS,
+    "getRestrictBackgroundStatus",
+    listOf("Landroid/net/ConnectivityManager;"),
+    "I",
+)
+
+private val HAS_CAPABILITY_TARGET = ImmutableMethodReference(
+    RUNTIME_CLASS,
+    "hasNetworkCapability",
+    listOf("Landroid/net/NetworkCapabilities;", "I"),
+    "Z",
+)
+
+private val NET_IFACES_TARGET = ImmutableMethodReference(
+    RUNTIME_CLASS,
+    "getFilteredNetworkInterfaces",
+    emptyList(),
+    "Ljava/util/Enumeration;",
+)
+
+private val NET_IFACE_BY_NAME_TARGET = ImmutableMethodReference(
+    RUNTIME_CLASS,
+    "getFilteredNetworkInterfaceByName",
+    listOf("Ljava/lang/String;"),
+    "Ljava/net/NetworkInterface;",
+)
+
+private val WIFI_SCANS_TARGET = ImmutableMethodReference(
+    RUNTIME_CLASS,
+    "getWifiScanResults",
+    listOf("Landroid/net/wifi/WifiManager;"),
+    "Ljava/util/List;",
+)
+
+private val CELL_INFO_TARGET = ImmutableMethodReference(
+    RUNTIME_CLASS,
+    "getAllCellInfo",
+    listOf("Landroid/telephony/TelephonyManager;"),
+    "Ljava/util/List;",
+)
+
+private val TM_NET_OP_NAME = ImmutableMethodReference(RUNTIME_CLASS, "getNetworkOperatorName", listOf("Landroid/telephony/TelephonyManager;"), "Ljava/lang/String;")
+private val TM_SIM_OP_NAME = ImmutableMethodReference(RUNTIME_CLASS, "getSimOperatorName", listOf("Landroid/telephony/TelephonyManager;"), "Ljava/lang/String;")
+private val TM_NET_OP = ImmutableMethodReference(RUNTIME_CLASS, "getNetworkOperator", listOf("Landroid/telephony/TelephonyManager;"), "Ljava/lang/String;")
+private val TM_SIM_OP = ImmutableMethodReference(RUNTIME_CLASS, "getSimOperator", listOf("Landroid/telephony/TelephonyManager;"), "Ljava/lang/String;")
+private val TM_SIM_CARRIER_ID = ImmutableMethodReference(RUNTIME_CLASS, "getSimCarrierId", listOf("Landroid/telephony/TelephonyManager;"), "I")
+private val TM_SIM_CARRIER_NAME = ImmutableMethodReference(RUNTIME_CLASS, "getSimCarrierIdName", listOf("Landroid/telephony/TelephonyManager;"), "Ljava/lang/CharSequence;")
+private val SUB_CARRIER_NAME = ImmutableMethodReference(RUNTIME_CLASS, "getSubscriptionCarrierName", listOf("Landroid/telephony/SubscriptionInfo;"), "Ljava/lang/CharSequence;")
+
+private fun virtualRewriteTarget(ref: MethodReference): ImmutableMethodReference? {
+    val params = ref.parameterTypes.map { it.toString() }
+    return when (ref.definingClass) {
+        "Landroid/net/wifi/WifiInfo;" -> if (ref.name == "getSSID" && params.isEmpty()) WIFI_SSID_TARGET else null
+        "Landroid/net/wifi/WifiManager;" -> if (ref.name == "getScanResults" && params.isEmpty()) WIFI_SCANS_TARGET else null
+        "Landroid/net/ConnectivityManager;" -> when {
+            ref.name == "isActiveNetworkMetered" && params.isEmpty() -> IS_METERED_TARGET
+            ref.name == "getRestrictBackgroundStatus" && params.isEmpty() -> RESTRICT_BG_TARGET
+            else -> null
+        }
+        "Landroid/net/NetworkCapabilities;" -> if (ref.name == "hasCapability" && params == listOf("I")) HAS_CAPABILITY_TARGET else null
+        "Landroid/telephony/SubscriptionInfo;" -> if (ref.name == "getCarrierName" && params.isEmpty()) SUB_CARRIER_NAME else null
+        "Landroid/telephony/TelephonyManager;" -> if (params.isEmpty()) {
+            when (ref.name) {
+                "getNetworkOperatorName" -> TM_NET_OP_NAME
+                "getSimOperatorName" -> TM_SIM_OP_NAME
+                "getNetworkOperator" -> TM_NET_OP
+                "getSimOperator" -> TM_SIM_OP
+                "getSimCarrierId" -> TM_SIM_CARRIER_ID
+                "getSimCarrierIdName" -> TM_SIM_CARRIER_NAME
+                "getAllCellInfo" -> CELL_INFO_TARGET
+                else -> null
+            }
+        } else null
+        else -> null
+    }
+}
+
+private fun staticRewriteTarget(ref: MethodReference): ImmutableMethodReference? {
+    if (ref.definingClass != "Ljava/net/NetworkInterface;") return null
+    val params = ref.parameterTypes.map { it.toString() }
+    return when {
+        ref.name == "getNetworkInterfaces" && params.isEmpty() -> NET_IFACES_TARGET
+        ref.name == "getByName" && params == listOf("Ljava/lang/String;") -> NET_IFACE_BY_NAME_TARGET
+        else -> null
+    }
+}
 
 @Suppress("unused")
 val hideDeviceIdentifiersPatch = bytecodePatch(
@@ -81,8 +171,15 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
         key = "hideCarrier",
         default = false,
         title = "Hide carrier & SIM metadata",
-        description = "Blank TelephonyManager operator name, MCC/MNC, carrier ID, and SIM info JSON.",
+        description = "Blank or spoof TelephonyManager / SubscriptionInfo operator name, MCC/MNC, carrier ID, and SIM info JSON.",
         required = true,
+    )
+    val customCarrierName by stringOption(
+        key = "customCarrierName",
+        default = "",
+        title = "Spoofed carrier name (optional)",
+        description = "Leave blank to hide carrier completely, or specify a custom carrier name when Hide carrier is enabled.",
+        required = false,
     )
     val hideVpn by booleanOption(
         key = "hideVpn",
@@ -105,6 +202,9 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
         applyNetflixDefault("nf_zero_ad_id", (zeroAdId == true).toString())
         applyNetflixDefault("nf_minimize_net_fp", (minimizeNetFp == true).toString())
         applyNetflixDefault("nf_hide_carrier", (hideCarrier == true).toString())
+        if (!customCarrierName.isNullOrBlank()) {
+            applyNetflixDefault("nf_custom_carrier_name", customCarrierName!!.trim())
+        }
         applyNetflixDefault("nf_hide_vpn", (hideVpn == true).toString())
         applyNetflixDefault("nf_spoof_wifi", (spoofWifi == true).toString())
 
@@ -217,12 +317,15 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
                             } == true
                     }
                 val hasNetCall = impl.instructions.any { ins ->
-                    (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
-                        ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: return@any false
+                    when (ins.opcode) {
+                        Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE ->
                             (ref.definingClass == "Landroid/net/NetworkCapabilities;" && ref.name == "hasTransport") ||
-                                (ref.definingClass == "Landroid/net/wifi/WifiInfo;" && ref.name == "getSSID" && ref.parameterTypes.isEmpty()) ||
-                                (ref.definingClass == "Landroid/net/ConnectivityManager;" && ref.name == "isActiveNetworkMetered" && ref.parameterTypes.isEmpty())
-                        } == true
+                                virtualRewriteTarget(ref) != null
+                        Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE ->
+                            staticRewriteTarget(ref) != null
+                        else -> false
+                    }
                 }
                 hasAndroidId || hasNetCall
             }
@@ -255,18 +358,14 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
                                 move-result-object v$reg
                             """.trimIndent(),
                         )
+                    } else if (ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE) {
+                        staticRewriteTarget(ref)?.let { target ->
+                            method.replaceStaticWithStatic(i, ins, target)
+                        }
                     } else if ((ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
-                        ref.definingClass == "Landroid/net/wifi/WifiInfo;" &&
-                        ref.name == "getSSID" &&
-                        ref.parameterTypes.isEmpty()
+                        virtualRewriteTarget(ref) != null
                     ) {
-                        method.replaceVirtualWithStatic(i, ins, WIFI_SSID_TARGET)
-                    } else if ((ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
-                        ref.definingClass == "Landroid/net/ConnectivityManager;" &&
-                        ref.name == "isActiveNetworkMetered" &&
-                        ref.parameterTypes.isEmpty()
-                    ) {
-                        method.replaceVirtualWithStatic(i, ins, IS_METERED_TARGET)
+                        method.replaceVirtualWithStatic(i, ins, virtualRewriteTarget(ref)!!)
                     } else if (ins.opcode == Opcode.INVOKE_VIRTUAL &&
                         ref.definingClass == "Landroid/net/NetworkCapabilities;" &&
                         ref.name == "hasTransport" &&

@@ -476,4 +476,133 @@ public class NetflixExtensionTest {
         NetflixSettings.setFeatureEnabled(NetflixPatchFeature.DISABLE_HAPTIC_FEEDBACK, true);
         assertTrue(NetflixRuntime.shouldDisableHaptics());
     }
+
+    private static final class FakePlayerFragment {
+        long lastSeekTarget = -1L;
+        public void seekToTs(long ms) {
+            this.lastSeekTarget = ms;
+        }
+    }
+
+    @Test
+    public void testWave5UltimateSuiteLogic() {
+        // 1. Skip startup splash & Tudum sound
+        NetflixSettings.markApplied(NetflixPatchFeature.SKIP_STARTUP_SPLASH.id);
+        assertFalse(NetflixRuntime.shouldSkipStartupSplash());
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.SKIP_STARTUP_SPLASH, true);
+        assertTrue(NetflixRuntime.shouldSkipStartupSplash());
+
+        // 2. Custom player controls auto-hide timeout
+        NetflixSettings.markApplied(NetflixPatchFeature.CUSTOM_CONTROLS_TIMEOUT.id);
+        assertEquals(3000, NetflixRuntime.overridePlayerControlsTimeoutMs(3000));
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CUSTOM_CONTROLS_TIMEOUT, true);
+        NetflixSettings.setControlsTimeoutMs(1500);
+        assertEquals(1500, NetflixRuntime.overridePlayerControlsTimeoutMs(3000));
+        NetflixSettings.setControlsTimeoutMs(0);
+        assertEquals(Integer.MAX_VALUE, NetflixRuntime.overridePlayerControlsTimeoutMs(3000));
+
+        // 3. Custom player orientation mapping
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+                NetflixRotationLock.resolveCustomOrientationCode(NetflixRotationLock.ORIENT_PORTRAIT));
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE,
+                NetflixRotationLock.resolveCustomOrientationCode(NetflixRotationLock.ORIENT_REVERSE_LANDSCAPE));
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR,
+                NetflixRotationLock.resolveCustomOrientationCode(NetflixRotationLock.ORIENT_AUTO_SENSOR));
+
+        // 4. Cinema Audio DSP presets (Night DRC / Dialogue / Cinema Bass)
+        NetflixSettings.markApplied(NetflixPatchFeature.AUDIO_VOLUME_BOOST.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, true);
+        NetflixSettings.setAudioDspPreset(NetflixAudioDsp.PRESET_NIGHT_DRC);
+        assertEquals(NetflixAudioDsp.PRESET_NIGHT_DRC, NetflixAudioDsp.getEffectiveDspPreset());
+        NetflixSettings.setAudioDspPreset("invalid");
+        assertEquals(NetflixAudioDsp.PRESET_OFF, NetflixAudioDsp.getEffectiveDspPreset());
+
+        // 5. Subtitle v2 bottom margin & font family
+        NetflixSettings.markApplied(NetflixPatchFeature.CUSTOM_SUBTITLE_STYLE.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CUSTOM_SUBTITLE_STYLE, true);
+        NetflixSettings.setSubtitleBottomMarginPct(14);
+        assertEquals(0.14f, NetflixRuntime.overrideSubtitleBottomPadding(0.08f), 0.001f);
+        NetflixSettings.setSubtitleFontFamily("serif");
+        assertEquals(android.graphics.Typeface.SERIF, NetflixRuntime.overrideSubtitleTypeface(android.graphics.Typeface.DEFAULT));
+
+        // 6. Cinema Night Filter overlay color computation
+        NetflixSettings.markApplied(NetflixPatchFeature.CINEMA_NIGHT_FILTER.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true);
+        NetflixSettings.setNightDimPercent(40);
+        NetflixSettings.setNightTintMode(NetflixPlayerToolbox.TINT_WARM);
+        assertTrue(NetflixPlayerToolbox.computeNightOverlayColor() != 0);
+
+        // 7. Precision A-B Loop & local watch-time tracking
+        NetflixPlayerToolbox.resetForTest();
+        NetflixSettings.markApplied(NetflixPatchFeature.PLAYER_AB_LOOP.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.PLAYER_AB_LOOP, true);
+        FakePlayerFragment fakeFrag = new FakePlayerFragment();
+        NetflixRuntime.configurePlayerSeekMethod("seekToTs");
+        NetflixRuntime.registerActivePlayerFragment(fakeFrag);
+        NetflixRuntime.onPlaybackPositionMs(10000L);
+        NetflixPlayerToolbox.setLoopPointA();
+        NetflixRuntime.onPlaybackPositionMs(15000L);
+        NetflixPlayerToolbox.setLoopPointB();
+        assertTrue(NetflixPlayerToolbox.isAbLoopActive());
+        assertEquals(10000L, fakeFrag.lastSeekTarget);
+        assertEquals("A-B 00:10↔00:15", NetflixPlayerToolbox.getAbLoopBadgeText());
+        NetflixPlayerToolbox.clearAbLoop();
+        assertFalse(NetflixPlayerToolbox.isAbLoopActive());
+
+        // 8. Mute feed trailers, Disable Smart Downloads, Hide Rating Prompt, Promo Notifications & Privacy v3
+        NetflixSettings.markApplied(NetflixPatchFeature.MUTE_FEED_TRAILERS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.MUTE_FEED_TRAILERS, true);
+        assertTrue(NetflixRuntime.shouldMuteFeedTrailers(false));
+
+        NetflixSettings.markApplied(NetflixPatchFeature.DISABLE_SMART_DOWNLOADS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.DISABLE_SMART_DOWNLOADS, true);
+        assertFalse(NetflixRuntime.shouldDisableSmartDownloads(true));
+
+        NetflixSettings.markApplied(NetflixPatchFeature.HIDE_RATING_PROMPT.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.HIDE_RATING_PROMPT, true);
+        assertFalse(NetflixRuntime.shouldAllowRatingPrompt(true));
+
+        NetflixSettings.markApplied(NetflixPatchFeature.BLOCK_PROMO_NOTIFICATIONS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.BLOCK_PROMO_NOTIFICATIONS, true);
+        assertFalse(NetflixRuntime.shouldSuppressNotificationPermissionNag(true));
+
+        NetflixSettings.markApplied(NetflixPatchFeature.HIDE_DEVICE_IDS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.HIDE_DEVICE_IDS, true);
+        NetflixSettings.setHideCarrier(true);
+        NetflixSettings.setCustomCarrierName("KazeNet");
+        assertEquals("KazeNet", NetflixRuntime.filterCarrierString("Viettel"));
+        assertTrue(NetflixRuntime.isVpnInterfaceName("tun0"));
+        assertTrue(NetflixRuntime.isVpnInterfaceName("wg0"));
+        assertFalse(NetflixRuntime.isVpnInterfaceName("wlan0"));
+
+        // 9. Per-app SOCKS5 / HTTP Proxy URI parsing
+        NetflixSettings.markApplied(NetflixPatchFeature.NETWORK_PROXY.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.NETWORK_PROXY, true);
+        assertTrue(NetflixProxyRouter.parseAndSaveProxyUri("socks5://alice:secret@127.0.0.1:9050"));
+        assertEquals("socks", NetflixSettings.getProxyType());
+        assertEquals("127.0.0.1", NetflixSettings.getProxyHost());
+        assertEquals(9050, NetflixSettings.getProxyPort());
+        assertEquals("alice", NetflixSettings.getProxyUser());
+        assertEquals("secret", NetflixSettings.getProxyPass());
+        assertTrue(NetflixProxyRouter.isInstalled());
+        String exported = NetflixSettings.exportJson();
+        assertFalse("Proxy credentials must never leak into JSON backup", exported.contains("alice"));
+        assertFalse("Proxy password must never leak into JSON backup", exported.contains("secret"));
+        assertTrue(NetflixProxyRouter.parseAndSaveProxyUri("http://[::1]:8080"));
+        assertEquals("http", NetflixSettings.getProxyType());
+        assertEquals("::1", NetflixSettings.getProxyHost());
+        assertEquals(8080, NetflixSettings.getProxyPort());
+        NetflixProxyRouter.parseAndSaveProxyUri("");
+        assertFalse(NetflixProxyRouter.isInstalled());
+
+        // 10. Local watch statistics counters
+        NetflixSettings.resetWatchStats();
+        NetflixSettings.addWatchSeconds(180);
+        NetflixSettings.incrementAutoSkips();
+        NetflixSettings.incrementAdsSkipped();
+        assertEquals(180, NetflixSettings.getWatchSecondsToday());
+        assertEquals(180, NetflixSettings.getWatchSecondsTotal());
+        assertEquals(1, NetflixSettings.getAutoSkipsCount());
+        assertEquals(1, NetflixSettings.getAdsSkippedCount());
+    }
 }

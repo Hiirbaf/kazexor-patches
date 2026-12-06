@@ -1,7 +1,10 @@
 // extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixRuntime.java
 package app.zaxor.extension.netflix;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
@@ -13,15 +16,19 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.media.AudioTrack;
-import android.media.audiofx.LoudnessEnhancer;
 import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.telephony.CellInfo;
+import android.telephony.SubscriptionInfo;
+import android.telephony.TelephonyManager;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -39,8 +46,11 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -73,10 +83,8 @@ public final class NetflixRuntime {
     private static volatile String lastShareSanitizeLog;
     private static volatile String lastButtonHideLog;
     private static volatile String lastPrefLangLog;
-    private static volatile int lastAudioSessionId;
-    private static volatile LoudnessEnhancer activeLoudnessEnhancer;
-    private static volatile int activeEnhancerSessionId;
-    private static final Object AUDIO_BOOST_LOCK = new Object();
+    private static volatile String lastSplashSkipLog;
+    private static volatile String lastPromoNotifLog;
     private static volatile String playerListFactoryClass = "";
     private static volatile String playerListFactoryMethod = "";
     private static volatile Method cachedPlayerListFactory;
@@ -119,6 +127,8 @@ public final class NetflixRuntime {
 
     public static void onApplicationCreate(Context context) {
         NetflixSettings.init(context);
+        NetflixLifecycleController.register(context);
+        NetflixProxyRouter.applyFromSettings();
         registerDynamicShortcuts(context);
     }
 
@@ -453,6 +463,9 @@ public final class NetflixRuntime {
     @SuppressWarnings("rawtypes")
     public static List filterAdBreaks(List original) {
         if (NetflixSettings.isActive(NetflixPatchFeature.SKIP_ADS)) {
+            if (original != null && !original.isEmpty()) {
+                NetflixSettings.incrementAdsSkipped();
+            }
             return Collections.emptyList();
         }
         return original;
@@ -1407,9 +1420,184 @@ public final class NetflixRuntime {
 
     public static String filterCarrierString(String original) {
         if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
-            return "";
+            return NetflixSettings.getCustomCarrierName();
         }
         return original;
+    }
+
+    public static String getNetworkOperatorName(TelephonyManager tm) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return NetflixSettings.getCustomCarrierName();
+        }
+        try {
+            return tm == null ? "" : tm.getNetworkOperatorName();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static String getSimOperatorName(TelephonyManager tm) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return NetflixSettings.getCustomCarrierName();
+        }
+        try {
+            return tm == null ? "" : tm.getSimOperatorName();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static String getNetworkOperator(TelephonyManager tm) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return "";
+        }
+        try {
+            return tm == null ? "" : tm.getNetworkOperator();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static String getSimOperator(TelephonyManager tm) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return "";
+        }
+        try {
+            return tm == null ? "" : tm.getSimOperator();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static int getSimCarrierId(TelephonyManager tm) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return -1;
+        }
+        if (tm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return getSimCarrierIdApi28(tm);
+        }
+        return -1;
+    }
+
+    @TargetApi(Build.VERSION_CODES.P)
+    private static int getSimCarrierIdApi28(TelephonyManager tm) {
+        try {
+            return tm.getSimCarrierId();
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
+    public static CharSequence getSimCarrierIdName(TelephonyManager tm) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return NetflixSettings.getCustomCarrierName();
+        }
+        if (tm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return getSimCarrierIdNameApi28(tm);
+        }
+        return "";
+    }
+
+    @TargetApi(Build.VERSION_CODES.P)
+    private static CharSequence getSimCarrierIdNameApi28(TelephonyManager tm) {
+        try {
+            return tm.getSimCarrierIdName();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static CharSequence getSubscriptionCarrierName(SubscriptionInfo info) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return NetflixSettings.getCustomCarrierName();
+        }
+        try {
+            return info == null ? "" : info.getCarrierName();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static int getRestrictBackgroundStatus(ConnectivityManager cm) {
+        if (shouldSpoofWifi()) {
+            return ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED;
+        }
+        try {
+            return cm == null ? ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED : cm.getRestrictBackgroundStatus();
+        } catch (Throwable ignored) {
+            return ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED;
+        }
+    }
+
+    public static boolean hasNetworkCapability(NetworkCapabilities caps, int capability) {
+        if (caps == null) {
+            return false;
+        }
+        if (capability == NetworkCapabilities.NET_CAPABILITY_NOT_VPN && shouldHideVpn()) {
+            return true;
+        }
+        if (capability == NetworkCapabilities.NET_CAPABILITY_NOT_METERED && shouldSpoofWifi()) {
+            return true;
+        }
+        try {
+            return caps.hasCapability(capability);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean isVpnInterfaceName(String name) {
+        if (name == null) {
+            return false;
+        }
+        String lower = name.toLowerCase(Locale.US);
+        return lower.startsWith("tun") || lower.startsWith("tap") || lower.startsWith("wg")
+                || lower.startsWith("ppp") || lower.startsWith("ipsec");
+    }
+
+    public static Enumeration<NetworkInterface> getFilteredNetworkInterfaces() throws SocketException {
+        Enumeration<NetworkInterface> orig = NetworkInterface.getNetworkInterfaces();
+        if (orig == null || !shouldHideVpn()) {
+            return orig;
+        }
+        ArrayList<NetworkInterface> filtered = new ArrayList<>();
+        while (orig.hasMoreElements()) {
+            NetworkInterface ni = orig.nextElement();
+            if (ni != null && !isVpnInterfaceName(ni.getName())) {
+                filtered.add(ni);
+            }
+        }
+        return Collections.enumeration(filtered);
+    }
+
+    public static NetworkInterface getFilteredNetworkInterfaceByName(String name) throws SocketException {
+        if (shouldHideVpn() && isVpnInterfaceName(name)) {
+            return null;
+        }
+        return NetworkInterface.getByName(name);
+    }
+
+    @SuppressWarnings({"rawtypes", "deprecation"})
+    public static List getWifiScanResults(WifiManager wm) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isMinimizeNetFp()) {
+            return Collections.emptyList();
+        }
+        try {
+            return wm == null ? Collections.emptyList() : wm.getScanResults();
+        } catch (Throwable ignored) {
+            return Collections.emptyList();
+        }
+    }
+
+    public static List<CellInfo> getAllCellInfo(TelephonyManager tm) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isMinimizeNetFp()) {
+            return Collections.emptyList();
+        }
+        try {
+            return tm == null ? Collections.emptyList() : tm.getAllCellInfo();
+        } catch (Throwable ignored) {
+            return Collections.emptyList();
+        }
     }
 
     public static int filterSimCarrierId(int original) {
@@ -1513,84 +1701,19 @@ public final class NetflixRuntime {
     }
 
     public static int getAudioBoostGainMb() {
-        if (!NetflixSettings.isActive(NetflixPatchFeature.AUDIO_VOLUME_BOOST)) {
-            return 0;
-        }
-        return NetflixSettings.getAudioBoostDb() * 100;
+        return NetflixAudioDsp.getBoostGainMb();
     }
 
     public static AudioTrack onAudioTrackBuilt(AudioTrack track) {
-        if (track == null) {
-            return null;
-        }
-        try {
-            int sessionId = track.getAudioSessionId();
-            if (sessionId > 0) {
-                lastAudioSessionId = sessionId;
-                applyAudioBoostToSession(sessionId);
-            }
-        } catch (Throwable t) {
-            NetflixLogger.error("onAudioTrackBuilt failed", t);
-        }
-        return track;
+        return NetflixAudioDsp.onAudioTrackBuilt(track);
     }
 
     public static void refreshAudioVolumeBoost() {
-        int sessionId = lastAudioSessionId;
-        if (sessionId > 0) {
-            applyAudioBoostToSession(sessionId);
-        } else if (getAudioBoostGainMb() <= 0) {
-            releaseAudioVolumeBoost();
-        }
+        NetflixAudioDsp.refresh();
     }
 
     public static void releaseAudioVolumeBoost() {
-        synchronized (AUDIO_BOOST_LOCK) {
-            LoudnessEnhancer le = activeLoudnessEnhancer;
-            activeLoudnessEnhancer = null;
-            activeEnhancerSessionId = 0;
-            if (le != null) {
-                try {
-                    le.setEnabled(false);
-                } catch (Throwable ignored) {
-                }
-                try {
-                    le.release();
-                } catch (Throwable ignored) {
-                }
-            }
-        }
-    }
-
-    private static void applyAudioBoostToSession(int sessionId) {
-        int gainMb = getAudioBoostGainMb();
-        synchronized (AUDIO_BOOST_LOCK) {
-            if (gainMb <= 0 || sessionId <= 0) {
-                releaseAudioVolumeBoost();
-                return;
-            }
-            try {
-                if (activeLoudnessEnhancer != null && activeEnhancerSessionId != sessionId) {
-                    try {
-                        activeLoudnessEnhancer.setEnabled(false);
-                        activeLoudnessEnhancer.release();
-                    } catch (Throwable ignored) {
-                    }
-                    activeLoudnessEnhancer = null;
-                    activeEnhancerSessionId = 0;
-                }
-                if (activeLoudnessEnhancer == null) {
-                    activeLoudnessEnhancer = new LoudnessEnhancer(sessionId);
-                    activeEnhancerSessionId = sessionId;
-                }
-                activeLoudnessEnhancer.setTargetGain(gainMb);
-                activeLoudnessEnhancer.setEnabled(true);
-                NetflixLogger.info("Applied audio volume boost: +" + (gainMb / 100) + " dB (session=" + sessionId + ")");
-            } catch (Throwable t) {
-                NetflixLogger.warn("LoudnessEnhancer attach skipped: " + t.getMessage());
-                releaseAudioVolumeBoost();
-            }
-        }
+        NetflixAudioDsp.releaseAll();
     }
 
     public static void configurePlayerListFactory(String className, String methodName) {
@@ -2401,7 +2524,14 @@ public final class NetflixRuntime {
             json.put("charColor", color);
             json.put("charOpacity", "OPAQUE");
             json.put("charSize", charSize);
-            json.put("charStyle", "proportional_sans_serif");
+            String fontStyle = NetflixSettings.getSubtitleFontFamily();
+            String charStyle = "proportional_sans_serif";
+            if ("serif".equals(fontStyle)) {
+                charStyle = "proportional_serif";
+            } else if ("mono".equals(fontStyle)) {
+                charStyle = "monospaced_sans_serif";
+            }
+            json.put("charStyle", charStyle);
             json.put("charEdgeAttrs", edge);
             json.put("charEdgeColor", "black");
             json.put("backgroundColor", "NONE".equals(bgOpacity) ? "transparent" : "black");
@@ -2440,6 +2570,140 @@ public final class NetflixRuntime {
             NetflixLogger.error("overrideSubtitleTextStyle failed", t);
         }
         return textStyle;
+    }
+
+    public static float overrideSubtitleBottomPadding(float original) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.CUSTOM_SUBTITLE_STYLE)) {
+            return original;
+        }
+        return NetflixSettings.getSubtitleBottomMarginPct() / 100.0f;
+    }
+
+    public static Typeface overrideSubtitleTypeface(Typeface original) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.CUSTOM_SUBTITLE_STYLE)) {
+            return original;
+        }
+        String font = NetflixSettings.getSubtitleFontFamily();
+        if ("bold".equals(font)) {
+            return Typeface.DEFAULT_BOLD;
+        }
+        if ("serif".equals(font)) {
+            return Typeface.SERIF;
+        }
+        if ("mono".equals(font)) {
+            return Typeface.MONOSPACE;
+        }
+        return original;
+    }
+
+    // ---------------------------------------------------------------- Wave 5: Ultimate Suite Bridges
+
+    public static boolean shouldSkipStartupSplash() {
+        boolean skip = NetflixSettings.isActive(NetflixPatchFeature.SKIP_STARTUP_SPLASH);
+        if (skip && !"skipped".equals(lastSplashSkipLog)) {
+            lastSplashSkipLog = "skipped";
+            NetflixLogger.info("Skipped startup splash video & Tudum sound");
+        }
+        return skip;
+    }
+
+    public static int overridePlayerControlsTimeoutMs(int originalMs) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.CUSTOM_CONTROLS_TIMEOUT)) {
+            return originalMs;
+        }
+        int custom = NetflixSettings.getControlsTimeoutMs();
+        if (custom <= 0) {
+            return Integer.MAX_VALUE; // Never auto-hide
+        }
+        return custom;
+    }
+
+    public static void configurePlayerSeekMethod(String name) {
+        NetflixPlayerToolbox.configureSeekMethodName(name);
+    }
+
+    public static void registerActivePlayerFragment(Object playerFragment) {
+        NetflixPlayerToolbox.registerActivePlayerFragment(playerFragment);
+    }
+
+    public static void onPlaybackPositionMs(long posMs) {
+        NetflixPlayerToolbox.onPlaybackPositionMs(posMs);
+    }
+
+    public static void onPlaybackPositionTick(Object playerFragment, long posMs) {
+        NetflixPlayerToolbox.onPlaybackPositionTick(playerFragment, posMs);
+    }
+
+    public static boolean shouldMuteFeedTrailers(boolean originalMuted) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.MUTE_FEED_TRAILERS)) {
+            return true;
+        }
+        return originalMuted;
+    }
+
+    public static boolean shouldDisableSmartDownloads(boolean originalEnabled) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.DISABLE_SMART_DOWNLOADS)) {
+            return false;
+        }
+        return originalEnabled;
+    }
+
+    public static boolean shouldBlockPromoNotification(Notification notification) {
+        if (notification == null || !NetflixSettings.isActive(NetflixPatchFeature.BLOCK_PROMO_NOTIFICATIONS)) {
+            return false;
+        }
+        String ch = notification.getChannelId();
+        if (ch == null) {
+            return false;
+        }
+        // Block marketing/recommendation push channels; always keep playback, downloads, help & MDX/Cast.
+        if ("messages_notitication_channel".equals(ch)
+                || "ngc_notification_channel".equals(ch)
+                || ch.contains("promo")
+                || ch.contains("marketing")) {
+            if (!ch.equals(lastPromoNotifLog)) {
+                lastPromoNotifLog = ch;
+                NetflixLogger.info("Blocked promo push notification on channel: " + ch);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public static void notifyCompat(NotificationManager nm, int id, Notification notification) {
+        if (nm == null || shouldBlockPromoNotification(notification)) {
+            return;
+        }
+        nm.notify(id, notification);
+    }
+
+    public static void notifyTaggedCompat(NotificationManager nm, String tag, int id, Notification notification) {
+        if (nm == null || shouldBlockPromoNotification(notification)) {
+            return;
+        }
+        nm.notify(tag, id, notification);
+    }
+
+    public static boolean shouldSuppressNotificationPermissionNag(boolean originalShouldShow) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.BLOCK_PROMO_NOTIFICATIONS)) {
+            return false;
+        }
+        return originalShouldShow;
+    }
+
+    public static boolean shouldBlockRatingPrompt() {
+        boolean block = NetflixSettings.isActive(NetflixPatchFeature.HIDE_RATING_PROMPT);
+        if (block) {
+            NetflixLogger.info("Blocked Google Play In-App Review rating prompt");
+        }
+        return block;
+    }
+
+    public static boolean shouldAllowRatingPrompt(boolean original) {
+        if (original && shouldBlockRatingPrompt()) {
+            return false;
+        }
+        return original;
     }
 
     public static boolean shouldAllowUmaAlert(boolean original, Object umaAlert) {
