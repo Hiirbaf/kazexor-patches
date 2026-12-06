@@ -1,3 +1,9 @@
+## [1.27.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.26.0...v1.27.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger:** expand Messenger X0R to 161 modular patches (Wave 3 Ultimate) & premium animated Control Hub UI ([31bc2b4](https://github.com/k4z3x0r/kazexor-patches/commit/31bc2b4c460aea8e2302638dfdbc46a42b31ef8e))
+
 ## [1.26.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.25.0...v1.26.0) (2026-12-06)
 
 ### ✨ New Features
