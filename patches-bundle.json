@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T04:44:21",
-  "description": "## [1.5.4](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.3...v1.5.4) (2026-12-06)\n\n### 🐛 Bug Fixes\n\n* **soundcloud:** hook Media3 WifiLockManager.setStayAwake directly & record live 2026.12.03 E2E verification ([45eafb9](https://github.com/k4z3x0r/kazexor-patches/commit/45eafb905062c4459f2677b4916f34ba6775242a))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.5.4/patches-1.5.4.mpp",
+  "created_at": "2026-12-06T04:58:18",
+  "description": "## [1.6.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.5.4...v1.6.0) (2026-12-06)\n\n### ✨ New Features\n\n* **netflix:** add Wave 2 (30 patches total) — native Settings banner, AV1/HDR10/DV, Home declutter, offline surround, swipe gestures & screenshots ([a8f6267](https://github.com/k4z3x0r/kazexor-patches/commit/a8f626721eb47226ea1010fce8e2649cbce82b15))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.6.0/patches-1.6.0.mpp",
   "signature_download_url": "",
-  "version": "1.5.4"
+  "version": "1.6.0"
 }
