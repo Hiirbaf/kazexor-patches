@@ -1,3 +1,9 @@
+## [1.34.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.33.0...v1.34.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add Wave 10 Mega Suite — 15 features ([#2](https://github.com/k4z3x0r/kazexor-patches/issues/2)-[#16](https://github.com/k4z3x0r/kazexor-patches/issues/16)), 9 App Icons default ON & security hardening (127 total) ([d11c270](https://github.com/k4z3x0r/kazexor-patches/commit/d11c270e10abbb106b007facf418d0cbf69bf6d4))
+
 ## [1.33.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.32.0...v1.33.0) (2026-12-06)
 
 ### ✨ New Features

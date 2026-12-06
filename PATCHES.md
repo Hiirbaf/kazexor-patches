@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.33.0** (`main`) · **606 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.34.0** (`main`) · **616 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -580,10 +580,12 @@
 | **Configurable backup interval** | Lets you customize Zalo's automatic Drive backup interval (default 24h, or 1 / 3 / 6 / 12 hours) live in Zaxor Settings. |
 | **Confirm before call** | Shows a native confirmation dialog before placing voice, video, or group calls from the chat header, toggleable in Zaxor Settings. |
 | **Confirm before sending stickers** | Opt-in double-tap protection in Zaxor Settings to prevent accidentally sending stickers on a single tap. |
+| **Confirm send guard** | Mark sensitive chats or work groups in Chat Info or Conversation long-press menu to require a 1-tap confirmation dialog before sending messages (with optional 60-second temporary unlock). |
+| **Contact notes** | Attach private offline notes (bank numbers, VIP details, reminders) to any contact or group via Chat Info and Conversation long-press menu, with a searchable Notes Vault in Zaxor Settings. |
 | **Conversation glass menu** | Applies the live Liquid Glass lens to the conversation long-press context menu when Liquid Glass is enabled. |
 | **Custom accent color** | Choose Zalo's accent color and light header gradient in Zaxor Settings (Android 11+). Buttons, links, tabs, checkmarks and the header follow it, with white or black text picked for contrast. Applied after restarting Zalo. |
 | **Custom app font scale** | Opt-in preset selector in Zaxor Settings (89%–160%) to override Zalo's global font scale ratio independently of Android system font size. |
-| **Custom app icon** | Adds launcher icon presets (Original, Nature, Glitch, Pixel, and an optional Custom icon from your own images) that can be switched in Zaxor Settings. The splash screen and Zalo notifications follow the selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset.<br><sub>Options: Custom icon: foreground, Custom icon: monochrome, Custom icon: notification, +2 more</sub> |
+| **Custom app icon** | Adds 9 launcher icon presets (Original, Nature, Glitch, Pixel, AMOLED Black, Cyberpunk Neon, Gold VIP, Minimal White, Stealth Notes, and an optional Custom icon from your own images) switchable live in Zaxor Settings. The splash screen and Zalo notifications follow the selected icon.<br><sub>Options: Custom icon: foreground, Custom icon: monochrome, Custom icon: notification, +2 more</sub> |
 | **Custom chat text color** | Live 5-target color studio in Zaxor Settings to customize outgoing/incoming text, links, and chat bubble background colors without restarting. |
 | **Custom chat wallpaper** | Full-screen Wallpaper Studio in Zaxor Settings with solid colors, procedural doodle patterns, custom gallery photos, dim scrim, and live chat preview. |
 | **Custom disappearing TTL** | Opt-in picker in Zaxor Settings to override the outgoing self-destruct timer for disappearing-message chats (10s, 30s, 1m, 5m, 15m, 1h, 6h, 12h, 24h, or 7d). Leaves normal chats untouched. |
@@ -637,6 +639,7 @@
 | **High-quality voice messages** | Opt-in toggle in Zaxor Settings to upgrade AAC voice note recording from 16 kHz / 64 kbps to studio 44.1 kHz / 128 kbps. |
 | **Hold stories at end** | Opt-in toggle in Zaxor Settings that stops Stories from automatically advancing to the next story when the timer completes, while keeping manual tap and swipe navigation untouched. |
 | **Inbox filter chips** | Adds a quick horizontal filter bar (All, Unread, Direct, Groups, Strangers, OA) at the top of the Messages tab, toggleable in Zaxor Settings. |
+| **Inline message translator** | Adds a Translate action to the chat message long-press menu to translate messages into Vietnamese, English, Chinese, Japanese, Korean, French, German, or Thai in a clean popup. |
 | **Instant delete effect** | Opt-in toggles in Zaxor Settings to skip the 'Delete for me' confirmation dialog &amp; undo snackbar and play a smooth Thanos dust particle disintegration animation when deleting messages. |
 | **Keep disappearing messages** | Opt-in toggle in Zaxor Settings to stop Zalo's local TTL expiry worker and message-expiry check from deleting disappearing messages on your device. |
 | **Keep expired media accessible** | Prevents Zalo from marking old chat files and media as expired when still locally or remotely readable. |
@@ -644,6 +647,7 @@
 | **Keep screen on in chat** | Opt-in toggle in Zaxor Settings to keep the display awake while viewing a chat conversation. |
 | **Liquid glass navigation bar** | Turn the main-screen tab bar into a floating glass pill that content scrolls behind. Can be switched off in Zaxor Settings. |
 | **Mark as read from notifications** | Adds Mark as read to chat, reaction, message error and missed Zalo call notifications, and Mark all as read when two or more conversations have notifications. Read receipts follow the Hide read receipts setting. |
+| **Message bookmarks** | Adds unlimited private local message bookmarking from the message long-press menu with a searchable Bookmarks Vault in Zaxor Settings and Chat Info (no 3-pin limit, never synced to cloud). |
 | **Message input lines** | Adds a setting to change how many lines the chat message input shows before scrolling. |
 | **Message shield** | Opt-in anti-snooping privacy blur for the Messages list and chat conversations with a 1-tap floating toggle button. |
 | **Minimal top bar** | Opt-in toggles in Zaxor Settings (Navigation) to independently hide the QR scanner icon and '+' add button on Zalo's main top action bar across all tabs. |
@@ -653,9 +657,11 @@
 | **Notification history** | Opt-in local notification log (up to 500 entries per account) with search, category filters, copy, and JSON export in Zaxor Settings. |
 | **Notification privacy shield** | Opt-in privacy shield in Zaxor Settings to hide Zalo message previews on the lock screen or rebuild stealth notifications everywhere (stripping avatars, shortcuts, MessagingStyle, actions, and RemoteViews) while keeping active calls untouched. |
 | **Notification rules** | Opt-in keyword and sender allow/block notification filter engine with Vietnamese diacritic-insensitive matching. Allow rules override block rules and active calls are never muted. |
+| **Offline chat exporter** | Adds Export chat history (styled offline HTML or plain TXT) to Chat Info and Conversation long-press menu, reading directly from Zalo's local database with zero cloud uploads. |
 | **One-tap Ghost Mode** | Master 1-tap stealth toggle in Zaxor Settings that enables all 6 privacy shields (read receipts, delivery receipts, typing, voice recording, story views, and online status) and restores your prior settings cleanly when turned off. |
 | **Open links in external browser** | Applies Zalo's "Mở bằng trình duyệt web" choice (Settings &gt; Privacy &gt; Chọn cách mở link) to all links, including link-preview video cards, feed and comment links, group board/My Cloud links and scanned QR links. Zalo's own links (zalo.me) still open in Zalo. You must select "Mở bằng trình duyệt web" in that setting; with the default "Mở bằng Zalo" nothing changes. |
 | **Passcode relock grace** | Adds 5, 10 and 30 minute options to Zalo's passcode lock timeout, plus a "When app closes or screen turns off" option that keeps Zalo unlocked while you switch apps and locks it when the screen turns off or Zalo is closed. |
+| **Per-contact sounds** | Assign unique notification alert sounds per contact or VIP group via Chat Info, Conversation long-press menu, and Zaxor Settings. |
 | **Quick rename in chat header** | Opt-in toggle in Zaxor Settings so long-pressing a 1:1 conversation's title header opens Zalo's native nickname sheet directly. |
 | **Reaction controls** | Opt-in toggles in Zaxor Settings to either hide the chat reaction bar &amp; suppress accidental heart gestures, or add a custom arbitrary Unicode emoji reaction picker button. |
 | **Read-only chats** | Long-press a conversation in the Messages list to lock it read-only, preventing accidental messages, reactions, or calls. |
@@ -665,13 +671,17 @@
 | **Restore profile music** | Opt-in toggle in Zaxor Settings to re-enable MP3 profile background music flags and prevent forcing migration to paid zStyle RBT. |
 | **Rich text formatting** | Adds a formatting toolbar (Aa) to the message composer and sends bold, italic, underline, strikethrough, size, color, lists and indent as rich text that the Zalo app and Zalo Web display. Copying a formatted message or composer text and pasting it into the composer keeps the formatting. Toggle in Zaxor Settings. |
 | **Save media** | Adds Save to Gallery for profile avatar, profile cover, Story, Zalo Video, feed videos, and post videos and photos. |
+| **Save sticker/GIF** | Adds a Save Sticker / GIF action to the message long-press menu to export chat stickers and GIFs directly to Pictures/ZaloStickers. |
 | **Search recent contacts grid** | Shows up to 10 recent searched contacts in a 5x2 grid inside Global Search V3, toggleable in Zaxor Settings. |
 | **Selectable partial text copy** | Opt-in toggle in Zaxor Settings to open a selectable text dialog when tapping Copy on a chat message, letting you highlight and copy any exact substring plus a 1-tap Copy all button. |
 | **Send photos in original quality** | Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker, toggleable in Zaxor Settings. |
 | **Share hidden sticker packs** | Opt-in toggle in Zaxor Settings to bypass the hidden-pack share restriction in both the sticker panel and chat sticker bubbles. |
+| **Smart auto-reply** | Opt-in Away / Driving auto-reply that responds to incoming direct message notifications via Android's official RemoteInput Quick Reply action with per-chat cooldown and loop protection. |
+| **Strip photo EXIF** | Losslessly strips GPS coordinates, camera model, and timestamps from outgoing photos before upload while keeping orientation and pixel quality intact, toggleable in Zaxor Settings. |
 | **Unlimited quick messages** | Remove the client-side limit on the number of quick messages, ignoring the server-provided cap. |
 | **Unlock My Cloud hide and pinning** | Opt-in toggle in Zaxor Settings to allow hiding My Cloud behind a PIN and unlock pinning OA and stranger conversations (up to 10). |
 | **Unlock chat labels** | Opt-in toggle in Zaxor Settings to unlock Comm4Work conversation labels, tag manager, and label filter controls. |
 | **View online status privately** | Hide your activity and show confirmed current-online status in the individual chat header when available. |
+| **Voice note tools** | Adds Save voice note (.m4a/.aac) to the message long-press menu and configurable playback speed (1.0x / 1.25x / 1.5x / 2.0x) for chat voice messages in Zaxor Settings. |
 
 ---
