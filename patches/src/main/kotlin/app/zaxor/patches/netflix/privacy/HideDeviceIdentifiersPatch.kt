@@ -6,6 +6,9 @@ package app.zaxor.patches.netflix.privacy
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
 import app.zaxor.patches.netflix.shared.NetflixConstants.CATEGORY_PRIVACY
 import app.zaxor.patches.netflix.shared.NetflixConstants.COMPATIBILITY_NETFLIX
@@ -15,18 +18,37 @@ import app.zaxor.patches.netflix.shared.NetflixConstants.RUNTIME_CLASS
 import app.zaxor.patches.netflix.shared.NetflixFeatureId
 import app.zaxor.patches.netflix.shared.applyNetflixDefault
 import app.zaxor.patches.netflix.shared.markNetflixFeatureApplied
+import app.zaxor.patches.netflix.shared.paramTypeStrings
+import app.zaxor.patches.netflix.shared.replaceVirtualWithStatic
 import app.zaxor.patches.netflix.shared.stringConstants
+import app.zaxor.patches.netflix.shared.wrapBooleanReturn
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
+
+private val WIFI_SSID_TARGET = ImmutableMethodReference(
+    RUNTIME_CLASS,
+    "getWifiSsid",
+    listOf("Landroid/net/wifi/WifiInfo;"),
+    "Ljava/lang/String;",
+)
+
+private val IS_METERED_TARGET = ImmutableMethodReference(
+    RUNTIME_CLASS,
+    "isActiveNetworkMetered",
+    listOf("Landroid/net/ConnectivityManager;"),
+    "Z",
+)
 
 @Suppress("unused")
 val hideDeviceIdentifiersPatch = bytecodePatch(
     name = "Hide device identifiers & VPN",
-    description = "Spoofs Settings.Secure android_id, hides VPN transport from NetworkCapabilities checks, and optionally reports Wi-Fi transport. [Toggle in Settings: Live]",
+    description = "Spoofs Settings.Secure android_id, zeroes Google Advertising ID (GAID), minimizes local network fingerprint (LAN IP/gateway/SSID), optionally hides carrier/SIM metadata, hides VPN transport, and optionally reports unmetered Wi-Fi. [Toggle in Settings: Live]",
     default = false,
 ) {
     category(CATEGORY_PRIVACY)
@@ -41,6 +63,27 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
         description = "Return a zeroed android_id to Netflix SDKs.",
         required = true,
     )
+    val zeroAdId by booleanOption(
+        key = "zeroAdvertisingId",
+        default = true,
+        title = "Zero Google Advertising ID (GAID)",
+        description = "Return 00000000-0000-0000-0000-000000000000 with limitAdTracking=true.",
+        required = true,
+    )
+    val minimizeNetFp by booleanOption(
+        key = "minimizeNetworkFingerprint",
+        default = true,
+        title = "Minimize local network fingerprint",
+        description = "Blank local LAN IP, gateway address, Wi-Fi networkId, and Wi-Fi SSID.",
+        required = true,
+    )
+    val hideCarrier by booleanOption(
+        key = "hideCarrier",
+        default = false,
+        title = "Hide carrier & SIM metadata",
+        description = "Blank TelephonyManager operator name, MCC/MNC, carrier ID, and SIM info JSON.",
+        required = true,
+    )
     val hideVpn by booleanOption(
         key = "hideVpn",
         default = true,
@@ -52,19 +95,117 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
         key = "spoofWifi",
         default = false,
         title = "Spoof Wi-Fi connection",
-        description = "Report TRANSPORT_WIFI in NetworkCapabilities.hasTransport(1).",
+        description = "Report TRANSPORT_WIFI and unmetered Wi-Fi across NetworkCapabilities, ConnectivityManager, and nf_net.",
         required = true,
     )
 
     execute {
         markNetflixFeatureApplied(NetflixFeatureId.HIDE_DEVICE_IDS)
         applyNetflixDefault("nf_spoof_android_id", (spoofAndroidId == true).toString())
+        applyNetflixDefault("nf_zero_ad_id", (zeroAdId == true).toString())
+        applyNetflixDefault("nf_minimize_net_fp", (minimizeNetFp == true).toString())
+        applyNetflixDefault("nf_hide_carrier", (hideCarrier == true).toString())
         applyNetflixDefault("nf_hide_vpn", (hideVpn == true).toString())
         applyNetflixDefault("nf_spoof_wifi", (spoofWifi == true).toString())
 
+        var adIdInfoType: String? = null
         var labelCounter = 0
         classDefForEach { classDef ->
             if (classDef.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+
+            // Discover Google Play Services AdvertisingIdClient$Info return type (o.cJF$b)
+            if (adIdInfoType == null) {
+                val getAdId = classDef.methods.firstOrNull {
+                    it.name == "getAdvertisingIdInfo" &&
+                        AccessFlags.STATIC.isSet(it.accessFlags) &&
+                        it.paramTypeStrings() == listOf("Landroid/content/Context;") &&
+                        it.returnType.startsWith("L")
+                }
+                if (getAdId != null && classDef.methods.any { "com.google.android.gms.ads.identifier.service.START" in it.stringConstants() }) {
+                    adIdInfoType = getAdId.returnType
+                }
+            }
+
+            // Hook Netflix's central network info helper (o.kfI: "nf_net" + "siminfo" + "currentoperator")
+            val allStrings = classDef.methods.flatMap { it.stringConstants() }.toSet()
+            if ("nf_net" in allStrings && "siminfo" in allStrings && "currentoperator" in allStrings) {
+                val mutNetCls = mutableClassDefBy(classDef)
+                for (m in mutNetCls.methods) {
+                    if (AccessFlags.STATIC.isSet(m.accessFlags)) continue
+                    val impl = m.implementation ?: continue
+                    val params = m.paramTypeStrings()
+                    val mStrings = m.stringConstants()
+                    val calledRefs = impl.instructions.mapNotNull {
+                        (it as? ReferenceInstruction)?.reference as? MethodReference
+                    }
+
+                    fun wrapObjectReturn(runtimeMethod: String, sigType: String) {
+                        val insns = m.implementation!!.instructions.toList()
+                        for (i in insns.indices.reversed()) {
+                            if (insns[i].opcode != Opcode.RETURN_OBJECT) continue
+                            val reg = (insns[i] as OneRegisterInstruction).registerA
+                            m.addInstructions(
+                                i,
+                                """
+                                    invoke-static/range { v$reg .. v$reg }, $RUNTIME_CLASS->$runtimeMethod($sigType)$sigType
+                                    move-result-object v$reg
+                                """.trimIndent(),
+                            )
+                        }
+                    }
+
+                    fun wrapIntReturn(runtimeMethod: String) {
+                        val insns = m.implementation!!.instructions.toList()
+                        for (i in insns.indices.reversed()) {
+                            if (insns[i].opcode != Opcode.RETURN) continue
+                            val reg = (insns[i] as OneRegisterInstruction).registerA
+                            m.addInstructions(
+                                i,
+                                """
+                                    invoke-static/range { v$reg .. v$reg }, $RUNTIME_CLASS->$runtimeMethod(I)I
+                                    move-result v$reg
+                                """.trimIndent(),
+                            )
+                        }
+                    }
+
+                    when {
+                        params.isEmpty() && m.returnType == "Ljava/lang/String;" &&
+                            calledRefs.any { it.definingClass == "Landroid/text/format/Formatter;" && it.name == "formatIpAddress" } -> {
+                            wrapObjectReturn("filterLocalIp", "Ljava/lang/String;")
+                        }
+                        params == listOf("Z", "Z") && m.returnType == "Ljava/net/InetAddress;" -> {
+                            wrapObjectReturn("filterLocalInetAddress", "Ljava/net/InetAddress;")
+                        }
+                        params.isEmpty() && m.returnType == "I" &&
+                            calledRefs.any { it.definingClass == "Landroid/net/wifi/WifiInfo;" && it.name == "getNetworkId" } -> {
+                            wrapIntReturn("filterWifiNetworkId")
+                        }
+                        params.isEmpty() && m.returnType == "Ljava/lang/String;" &&
+                            calledRefs.any {
+                                it.definingClass == "Landroid/telephony/TelephonyManager;" &&
+                                    (it.name == "getNetworkOperatorName" || it.name == "getNetworkOperator")
+                            } -> {
+                            wrapObjectReturn("filterCarrierString", "Ljava/lang/String;")
+                        }
+                        params.isEmpty() && m.returnType == "I" &&
+                            calledRefs.any { it.definingClass == "Landroid/telephony/TelephonyManager;" && it.name == "getSimCarrierId" } -> {
+                            wrapIntReturn("filterSimCarrierId")
+                        }
+                        params.isEmpty() && m.returnType == "Lorg/json/JSONObject;" && "siminfo" in mStrings -> {
+                            wrapObjectReturn("filterCarrierJson", "Lorg/json/JSONObject;")
+                        }
+                        params.isEmpty() && m.returnType == "Z" && "cdma" in mStrings && "gsm" in mStrings -> {
+                            m.wrapBooleanReturn("shouldReportMobileNetwork")
+                        }
+                        params.isEmpty() && m.returnType == "Z" &&
+                            calledRefs.any { it.definingClass == classDef.type && it.parameterTypes.isEmpty() && it.returnType.startsWith("L") } &&
+                            !calledRefs.any { it.definingClass == "Landroid/net/ConnectivityManager;" } -> {
+                            m.wrapBooleanReturn("shouldReportWifiOrWired")
+                        }
+                    }
+                }
+            }
 
             val candidateMethods = classDef.methods.filter { m ->
                 val impl = m.implementation ?: return@filter false
@@ -75,13 +216,15 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
                                 ref.definingClass == "Landroid/provider/Settings\$Secure;" && ref.name == "getString"
                             } == true
                     }
-                val hasTransportCheck = impl.instructions.any { ins ->
+                val hasNetCall = impl.instructions.any { ins ->
                     (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
                         ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
-                            ref.definingClass == "Landroid/net/NetworkCapabilities;" && ref.name == "hasTransport"
+                            (ref.definingClass == "Landroid/net/NetworkCapabilities;" && ref.name == "hasTransport") ||
+                                (ref.definingClass == "Landroid/net/wifi/WifiInfo;" && ref.name == "getSSID" && ref.parameterTypes.isEmpty()) ||
+                                (ref.definingClass == "Landroid/net/ConnectivityManager;" && ref.name == "isActiveNetworkMetered" && ref.parameterTypes.isEmpty())
                         } == true
                 }
-                hasAndroidId || hasTransportCheck
+                hasAndroidId || hasNetCall
             }
             if (candidateMethods.isEmpty()) return@classDefForEach
 
@@ -112,6 +255,18 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
                                 move-result-object v$reg
                             """.trimIndent(),
                         )
+                    } else if ((ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                        ref.definingClass == "Landroid/net/wifi/WifiInfo;" &&
+                        ref.name == "getSSID" &&
+                        ref.parameterTypes.isEmpty()
+                    ) {
+                        method.replaceVirtualWithStatic(i, ins, WIFI_SSID_TARGET)
+                    } else if ((ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                        ref.definingClass == "Landroid/net/ConnectivityManager;" &&
+                        ref.name == "isActiveNetworkMetered" &&
+                        ref.parameterTypes.isEmpty()
+                    ) {
+                        method.replaceVirtualWithStatic(i, ins, IS_METERED_TARGET)
                     } else if (ins.opcode == Opcode.INVOKE_VIRTUAL &&
                         ref.definingClass == "Landroid/net/NetworkCapabilities;" &&
                         ref.name == "hasTransport" &&
@@ -122,7 +277,6 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
                         val resultReg = (insns[i + 1] as OneRegisterInstruction).registerA
                         if (resultReg >= 16) continue
 
-                        // Inspect preceding 4 instructions for a constant literal loaded into argReg.
                         var literal: Int? = null
                         for (j in (i - 1) downTo maxOf(0, i - 4)) {
                             val prev = insns[j]
@@ -159,6 +313,32 @@ val hideDeviceIdentifiersPatch = bytecodePatch(
                             )
                         }
                     }
+                }
+            }
+        }
+
+        // Hook AdvertisingIdClient$Info.<init>(String, boolean) to zero GAID cleanly
+        adIdInfoType?.takeIf { classDefByOrNull(it) != null }?.let { infoType ->
+            val mutInfo = mutableClassDefBy(infoType)
+            val ctor = mutInfo.methods.firstOrNull {
+                it.name == "<init>" && it.paramTypeStrings() == listOf("Ljava/lang/String;", "Z") && it.implementation != null
+            }
+            if (ctor != null) {
+                val insns = ctor.implementation!!.instructions.toList()
+                val superIdx = insns.indexOfFirst { ins ->
+                    ins.opcode == Opcode.INVOKE_DIRECT &&
+                        ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.name == "<init>"
+                }
+                if (superIdx >= 0) {
+                    ctor.addInstructions(
+                        superIdx + 1,
+                        """
+                            invoke-static/range { p1 .. p1 }, $RUNTIME_CLASS->filterAdvertisingId(Ljava/lang/String;)Ljava/lang/String;
+                            move-result-object p1
+                            invoke-static/range { p2 .. p2 }, $RUNTIME_CLASS->shouldLimitAdTracking(Z)Z
+                            move-result p2
+                        """.trimIndent(),
+                    )
                 }
             }
         }

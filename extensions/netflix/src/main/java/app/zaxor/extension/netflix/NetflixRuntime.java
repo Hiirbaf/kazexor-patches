@@ -12,13 +12,20 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
+import android.media.AudioTrack;
+import android.media.audiofx.LoudnessEnhancer;
+import android.net.ConnectivityManager;
 import android.net.Uri;
+import android.net.wifi.WifiInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -31,6 +38,7 @@ import android.widget.Toast;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -62,6 +70,28 @@ public final class NetflixRuntime {
     private static volatile String lastSubtitleStyleLog;
     private static volatile String lastUmaBlockLog;
     private static volatile String lastSpeedApplyLog;
+    private static volatile String lastShareSanitizeLog;
+    private static volatile String lastButtonHideLog;
+    private static volatile String lastPrefLangLog;
+    private static volatile int lastAudioSessionId;
+    private static volatile LoudnessEnhancer activeLoudnessEnhancer;
+    private static volatile int activeEnhancerSessionId;
+    private static final Object AUDIO_BOOST_LOCK = new Object();
+    private static volatile String playerListFactoryClass = "";
+    private static volatile String playerListFactoryMethod = "";
+    private static volatile Method cachedPlayerListFactory;
+    private static volatile Method cachedSetZoomMethod;
+    private static volatile Method cachedVibrateAttrsMethod;
+    private static volatile String langDefaultAudioMethod = "";
+    private static volatile String langAudiosListField = "";
+    private static volatile String langSubsListField = "";
+    private static volatile String langAudioCodeField = "";
+    private static volatile String langAudioTrackTypeField = "";
+    private static volatile String langAudioRankField = "";
+    private static volatile String langAudioChannelsField = "";
+    private static volatile String langAudioCompatMethod = "";
+    private static volatile String langSubCodeMethod = "";
+    private static volatile String langSubTrackTypeMethod = "";
     private static final ConcurrentHashMap<Class<?>, Field> LOMO_WRAPPER_FIELD_CACHE = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Class<?>, Method> LOMO_TYPE_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Class<?>, Field> ENUM_STRING_FIELD_CACHE = new ConcurrentHashMap<>();
@@ -161,6 +191,15 @@ public final class NetflixRuntime {
             return Math.max(originalMax, NetflixSettings.getSpeedSliderMaxFloat());
         }
         return originalMax;
+    }
+
+    public static int getSpeedSliderSteps(int originalSteps) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED)) {
+            return originalSteps;
+        }
+        float max = getSpeedSliderMax(1.5f);
+        int intervals = Math.round((max - 0.5f) / 0.25f);
+        return Math.max(originalSteps, intervals - 1);
     }
 
     public static void onUserSelectedPlaybackSpeed(float speed) {
@@ -303,6 +342,7 @@ public final class NetflixRuntime {
         if (ref != null && ref.get() == activity) {
             activePlayerRef = null;
         }
+        releaseAudioVolumeBoost();
     }
 
     public static void applyPlayerKeepScreenAwake(Activity activity) {
@@ -878,22 +918,37 @@ public final class NetflixRuntime {
     }
 
     public static boolean shouldEnableHdr10(boolean original) {
-        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR) && NetflixSettings.isForceHdr10()) {
-            return true;
+        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR)) {
+            if (NetflixSettings.isForceSdr()) {
+                return false;
+            }
+            if (NetflixSettings.isForceHdr10()) {
+                return true;
+            }
         }
         return original;
     }
 
     public static boolean shouldEnableDolbyVision(boolean original) {
-        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR) && NetflixSettings.isForceDolbyVision()) {
-            return true;
+        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR)) {
+            if (NetflixSettings.isForceSdr()) {
+                return false;
+            }
+            if (NetflixSettings.isForceDolbyVision()) {
+                return true;
+            }
         }
         return original;
     }
 
     public static boolean shouldEnableAv1Hdr10Plus(boolean original) {
-        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR) && NetflixSettings.isForceAv1Hdr10Plus()) {
-            return true;
+        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR)) {
+            if (NetflixSettings.isForceSdr()) {
+                return false;
+            }
+            if (NetflixSettings.isForceAv1Hdr10Plus()) {
+                return true;
+            }
         }
         return original;
     }
@@ -1306,6 +1361,717 @@ public final class NetflixRuntime {
 
     public static boolean shouldHideVpn() {
         return NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideVpn();
+    }
+
+    public static String filterAdvertisingId(String original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isZeroAdId()) {
+            return "00000000-0000-0000-0000-000000000000";
+        }
+        return original;
+    }
+
+    public static boolean shouldLimitAdTracking(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isZeroAdId()) {
+            return true;
+        }
+        return original;
+    }
+
+    public static String filterLocalIp(String original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isMinimizeNetFp()) {
+            return null;
+        }
+        return original;
+    }
+
+    public static InetAddress filterLocalInetAddress(InetAddress original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isMinimizeNetFp()) {
+            return null;
+        }
+        return original;
+    }
+
+    public static int filterWifiNetworkId(int original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isMinimizeNetFp()) {
+            return -1;
+        }
+        return original;
+    }
+
+    public static String getWifiSsid(WifiInfo info) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isMinimizeNetFp()) {
+            return "<unknown ssid>";
+        }
+        return info == null ? "<unknown ssid>" : info.getSSID();
+    }
+
+    public static String filterCarrierString(String original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return "";
+        }
+        return original;
+    }
+
+    public static int filterSimCarrierId(int original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return -1;
+        }
+        return original;
+    }
+
+    public static JSONObject filterCarrierJson(JSONObject original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.HIDE_DEVICE_IDS) && NetflixSettings.isHideCarrier()) {
+            return null;
+        }
+        return original;
+    }
+
+    public static boolean isActiveNetworkMetered(ConnectivityManager cm) {
+        if (shouldSpoofWifi()) {
+            return false;
+        }
+        return cm != null && cm.isActiveNetworkMetered();
+    }
+
+    public static boolean shouldReportMobileNetwork(boolean original) {
+        if (shouldSpoofWifi()) {
+            return false;
+        }
+        return original;
+    }
+
+    public static boolean shouldReportWifiOrWired(boolean original) {
+        if (shouldSpoofWifi()) {
+            return true;
+        }
+        return original;
+    }
+
+    // ---------------------------------------------------------------- Wave 4: Share Sanitizer, Audio Boost, Player UI, Zoom, Bitrate, Language & Haptics
+
+    public static String sanitizeShareUrl(String url) {
+        if (url == null || url.isEmpty() || !NetflixSettings.isActive(NetflixPatchFeature.SANITIZE_SHARE_LINKS)) {
+            return url;
+        }
+        try {
+            String fragment = "";
+            String work = url;
+            int hashIdx = work.indexOf('#');
+            if (hashIdx >= 0) {
+                fragment = work.substring(hashIdx);
+                work = work.substring(0, hashIdx);
+            }
+            String query = null;
+            int qIdx = work.indexOf('?');
+            if (qIdx >= 0) {
+                query = work.substring(qIdx + 1);
+                work = work.substring(0, qIdx);
+            }
+            if (NetflixSettings.isStripShareLocale()) {
+                int schemeEnd = work.indexOf("://");
+                int pathStart = schemeEnd >= 0 ? work.indexOf('/', schemeEnd + 3) : -1;
+                if (pathStart > 0 && pathStart + 4 <= work.length()) {
+                    // Strip leading 2-letter locale segment such as /vn/title/80057281 or /us/watch/80057281
+                    if (work.charAt(pathStart) == '/'
+                            && Character.isLetter(work.charAt(pathStart + 1))
+                            && Character.isLetter(work.charAt(pathStart + 2))
+                            && work.charAt(pathStart + 3) == '/') {
+                        String tail = work.substring(pathStart + 3);
+                        if (tail.startsWith("/title/") || tail.startsWith("/watch/") || tail.startsWith("/browse/")) {
+                            work = work.substring(0, pathStart) + tail;
+                        }
+                    }
+                }
+            }
+            StringBuilder kept = new StringBuilder();
+            if (query != null && !query.isEmpty()) {
+                String[] parts = query.split("&");
+                for (String part : parts) {
+                    if (part.isEmpty()) {
+                        continue;
+                    }
+                    int eq = part.indexOf('=');
+                    String key = eq >= 0 ? part.substring(0, eq) : part;
+                    if ("t".equals(key) || "d".equals(key) || "momentUuid".equals(key)) {
+                        if (kept.length() > 0) {
+                            kept.append('&');
+                        }
+                        kept.append(part);
+                    }
+                }
+            }
+            String cleaned = kept.length() > 0 ? (work + "?" + kept + fragment) : (work + fragment);
+            if (!cleaned.equals(url) && !cleaned.equals(lastShareSanitizeLog)) {
+                lastShareSanitizeLog = cleaned;
+                NetflixLogger.info("Sanitized share URL: " + cleaned);
+            }
+            return cleaned;
+        } catch (Throwable t) {
+            NetflixLogger.error("sanitizeShareUrl failed", t);
+            return url;
+        }
+    }
+
+    public static int getAudioBoostGainMb() {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.AUDIO_VOLUME_BOOST)) {
+            return 0;
+        }
+        return NetflixSettings.getAudioBoostDb() * 100;
+    }
+
+    public static AudioTrack onAudioTrackBuilt(AudioTrack track) {
+        if (track == null) {
+            return null;
+        }
+        try {
+            int sessionId = track.getAudioSessionId();
+            if (sessionId > 0) {
+                lastAudioSessionId = sessionId;
+                applyAudioBoostToSession(sessionId);
+            }
+        } catch (Throwable t) {
+            NetflixLogger.error("onAudioTrackBuilt failed", t);
+        }
+        return track;
+    }
+
+    public static void refreshAudioVolumeBoost() {
+        int sessionId = lastAudioSessionId;
+        if (sessionId > 0) {
+            applyAudioBoostToSession(sessionId);
+        } else if (getAudioBoostGainMb() <= 0) {
+            releaseAudioVolumeBoost();
+        }
+    }
+
+    public static void releaseAudioVolumeBoost() {
+        synchronized (AUDIO_BOOST_LOCK) {
+            LoudnessEnhancer le = activeLoudnessEnhancer;
+            activeLoudnessEnhancer = null;
+            activeEnhancerSessionId = 0;
+            if (le != null) {
+                try {
+                    le.setEnabled(false);
+                } catch (Throwable ignored) {
+                }
+                try {
+                    le.release();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    private static void applyAudioBoostToSession(int sessionId) {
+        int gainMb = getAudioBoostGainMb();
+        synchronized (AUDIO_BOOST_LOCK) {
+            if (gainMb <= 0 || sessionId <= 0) {
+                releaseAudioVolumeBoost();
+                return;
+            }
+            try {
+                if (activeLoudnessEnhancer != null && activeEnhancerSessionId != sessionId) {
+                    try {
+                        activeLoudnessEnhancer.setEnabled(false);
+                        activeLoudnessEnhancer.release();
+                    } catch (Throwable ignored) {
+                    }
+                    activeLoudnessEnhancer = null;
+                    activeEnhancerSessionId = 0;
+                }
+                if (activeLoudnessEnhancer == null) {
+                    activeLoudnessEnhancer = new LoudnessEnhancer(sessionId);
+                    activeEnhancerSessionId = sessionId;
+                }
+                activeLoudnessEnhancer.setTargetGain(gainMb);
+                activeLoudnessEnhancer.setEnabled(true);
+                NetflixLogger.info("Applied audio volume boost: +" + (gainMb / 100) + " dB (session=" + sessionId + ")");
+            } catch (Throwable t) {
+                NetflixLogger.warn("LoudnessEnhancer attach skipped: " + t.getMessage());
+                releaseAudioVolumeBoost();
+            }
+        }
+    }
+
+    public static void configurePlayerListFactory(String className, String methodName) {
+        if (className != null) {
+            playerListFactoryClass = className;
+        }
+        if (methodName != null) {
+            playerListFactoryMethod = methodName;
+        }
+        cachedPlayerListFactory = null;
+    }
+
+    public static boolean shouldHidePlayerButtonLabel(String label, boolean isTopBar) {
+        if (label == null || label.isEmpty() || !NetflixSettings.isActive(NetflixPatchFeature.HIDE_PLAYER_BUTTONS)) {
+            return false;
+        }
+        if (isTopBar) {
+            if ("CAST".equals(label)) {
+                return NetflixSettings.isHideBtnCast();
+            }
+            if ("LOCK".equals(label)) {
+                return NetflixSettings.isHideBtnLock();
+            }
+            if ("REPORT_A_PROBLEM".equals(label)) {
+                return NetflixSettings.isHideBtnReport();
+            }
+            return false;
+        }
+        if ("Moments".equals(label)) {
+            return NetflixSettings.isHideBtnMoments();
+        }
+        if ("Altcast".equals(label)) {
+            return NetflixSettings.isHideBtnCast();
+        }
+        if ("NextEpisode".equals(label)) {
+            return NetflixSettings.isHideBtnNext();
+        }
+        if ("KeyPlays".equals(label)) {
+            return NetflixSettings.isHideBtnKeyPlays();
+        }
+        return false;
+    }
+
+    public static Object filterPlayerBottomBar(Object origList) {
+        return filterPlayerBarActions(origList, false);
+    }
+
+    public static Object filterPlayerTopBar(Object origList) {
+        return filterPlayerBarActions(origList, true);
+    }
+
+    private static Object filterPlayerBarActions(Object origList, boolean isTopBar) {
+        if (!(origList instanceof Iterable<?>) || !NetflixSettings.isActive(NetflixPatchFeature.HIDE_PLAYER_BUTTONS)) {
+            return origList;
+        }
+        try {
+            ArrayList<Object> kept = new ArrayList<>();
+            boolean changed = false;
+            for (Object item : (Iterable<?>) origList) {
+                String label = item == null ? null : item.toString();
+                if (shouldHidePlayerButtonLabel(label, isTopBar)) {
+                    changed = true;
+                } else {
+                    kept.add(item);
+                }
+            }
+            if (!changed) {
+                return origList;
+            }
+            Method factory = resolvePlayerListFactory();
+            if (factory == null) {
+                return origList;
+            }
+            Object rebuilt = factory.invoke(null, (Object) kept.toArray(new Object[0]));
+            if (rebuilt != null) {
+                String sig = (isTopBar ? "top:" : "bot:") + kept.size();
+                if (!sig.equals(lastButtonHideLog)) {
+                    lastButtonHideLog = sig;
+                    NetflixLogger.info("Filtered player " + (isTopBar ? "top" : "bottom") + " bar buttons -> " + kept.size() + " remaining");
+                }
+                return rebuilt;
+            }
+        } catch (Throwable t) {
+            NetflixLogger.error("filterPlayerBarActions failed", t);
+        }
+        return origList;
+    }
+
+    private static Method resolvePlayerListFactory() {
+        Method cached = cachedPlayerListFactory;
+        if (cached != null) {
+            return cached;
+        }
+        if (playerListFactoryClass.isEmpty() || playerListFactoryMethod.isEmpty()) {
+            return null;
+        }
+        try {
+            Class<?> cls = Class.forName(playerListFactoryClass);
+            Method m = cls.getMethod(playerListFactoryMethod, Object[].class);
+            m.setAccessible(true);
+            cachedPlayerListFactory = m;
+            return m;
+        } catch (Throwable t) {
+            NetflixLogger.error("resolvePlayerListFactory failed", t);
+            return null;
+        }
+    }
+
+    public static void onVideoViewAdded(Object container, View child) {
+        if (container == null || !(child instanceof SurfaceView) || !NetflixSettings.isActive(NetflixPatchFeature.DEFAULT_VIDEO_ZOOM)) {
+            return;
+        }
+        try {
+            Method m = cachedSetZoomMethod;
+            if (m == null || !m.getDeclaringClass().isInstance(container)) {
+                m = container.getClass().getMethod("setZoom", boolean.class);
+                m.setAccessible(true);
+                cachedSetZoomMethod = m;
+            }
+            m.invoke(container, Boolean.TRUE);
+            NetflixLogger.info("Applied default fill-screen video zoom");
+        } catch (Throwable t) {
+            NetflixLogger.error("onVideoViewAdded setZoom failed", t);
+        }
+    }
+
+    public static int filterCellularBitrateCap(int originalKbps) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.REMOVE_BITRATE_CAP)) {
+            return Math.max(originalKbps, 20000);
+        }
+        return originalKbps;
+    }
+
+    public static boolean shouldThrottleCellularBandwidth(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.REMOVE_BITRATE_CAP)) {
+            return false;
+        }
+        return original;
+    }
+
+    public static void configureLanguageManagerPacked(String packed) {
+        if (packed == null || packed.isEmpty()) {
+            return;
+        }
+        String[] parts = packed.split("\\|", -1);
+        if (parts.length >= 10) {
+            langAudiosListField = parts[8];
+            langSubsListField = parts[9];
+        }
+        if (parts.length >= 8) {
+            configureLanguageManager(parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], parts[6], parts[7]);
+        }
+    }
+
+    public static void configureLanguageManager(
+            String defaultAudioMethod,
+            String audioCodeField,
+            String audioTrackTypeField,
+            String audioRankField,
+            String audioChannelsField,
+            String audioCompatMethod,
+            String subCodeMethod,
+            String subTrackTypeMethod
+    ) {
+        if (defaultAudioMethod != null) langDefaultAudioMethod = defaultAudioMethod;
+        if (audioCodeField != null) langAudioCodeField = audioCodeField;
+        if (audioTrackTypeField != null) langAudioTrackTypeField = audioTrackTypeField;
+        if (audioRankField != null) langAudioRankField = audioRankField;
+        if (audioChannelsField != null) langAudioChannelsField = audioChannelsField;
+        if (audioCompatMethod != null) langAudioCompatMethod = audioCompatMethod;
+        if (subCodeMethod != null) langSubCodeMethod = subCodeMethod;
+        if (subTrackTypeMethod != null) langSubTrackTypeMethod = subTrackTypeMethod;
+    }
+
+    public static boolean matchesLanguageTag(String trackLang, String prefLang) {
+        if (trackLang == null || prefLang == null) {
+            return false;
+        }
+        String t = trackLang.trim().toLowerCase(Locale.US).replace('_', '-');
+        String p = prefLang.trim().toLowerCase(Locale.US).replace('_', '-');
+        if (t.isEmpty() || p.isEmpty()) {
+            return false;
+        }
+        return t.equals(p) || t.startsWith(p + "-") || p.startsWith(t + "-");
+    }
+
+    public static Object selectPreferredAudio(Object langMgr, Object currentAudio, List<?> audios) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.PREFERRED_LANGUAGE)) {
+            return currentAudio;
+        }
+        String prefAudio = NetflixSettings.getPrefAudioLang();
+        String prefSub = NetflixSettings.getPrefSubLang();
+        if ("default".equals(prefAudio) && "default".equals(prefSub)) {
+            return currentAudio;
+        }
+        if ("default".equals(prefAudio)) {
+            // Ensure currentAudio is non-null when user only configured a preferred subtitle,
+            // so Netflix's manifest selector takes the USER_OVERRIDE branch cleanly.
+            if (currentAudio != null) {
+                return currentAudio;
+            }
+            try {
+                if (langMgr != null && !langDefaultAudioMethod.isEmpty()) {
+                    Method m = langMgr.getClass().getMethod(langDefaultAudioMethod);
+                    m.setAccessible(true);
+                    Object def = m.invoke(langMgr);
+                    if (def != null) {
+                        return def;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            return (audios != null && !audios.isEmpty()) ? audios.get(0) : null;
+        }
+        if (audios == null || audios.isEmpty() || langAudioCodeField.isEmpty()) {
+            return currentAudio;
+        }
+        try {
+            Object best = null;
+            int bestScore = Integer.MIN_VALUE;
+            for (Object item : audios) {
+                if (item == null) {
+                    continue;
+                }
+                Class<?> cls = item.getClass();
+                String code = readStringFieldSafe(cls, item, langAudioCodeField);
+                int trackType = readIntFieldSafe(cls, item, langAudioTrackTypeField, 0);
+                int rank = readIntFieldSafe(cls, item, langAudioRankField, 999);
+                int channels = readIntFieldSafe(cls, item, langAudioChannelsField, 2);
+
+                if ("original".equals(prefAudio)) {
+                    // Original audio is PRIMARY (trackType == 0) with lowest rank (0) and highest channels.
+                    int score = (trackType == 0 ? 10000 : 0) - (rank * 100) + channels;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = item;
+                    }
+                } else if (matchesLanguageTag(code, prefAudio)) {
+                    int exactBonus = (code != null && code.equalsIgnoreCase(prefAudio)) ? 500 : 0;
+                    int score = (trackType == 0 ? 10000 : 0) + exactBonus + channels;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = item;
+                    }
+                }
+            }
+            if (best != null) {
+                String sig = "audio:" + prefAudio;
+                if (!sig.equals(lastPrefLangLog)) {
+                    lastPrefLangLog = sig;
+                    NetflixLogger.info("Selected preferred audio track (" + prefAudio + ")");
+                }
+                return best;
+            }
+        } catch (Throwable t) {
+            NetflixLogger.error("selectPreferredAudio failed", t);
+        }
+        return currentAudio;
+    }
+
+    public static Object selectPreferredSubtitle(Object currentSub, List<?> subtitles, Object selectedAudio) {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.PREFERRED_LANGUAGE)) {
+            return currentSub;
+        }
+        String prefSub = NetflixSettings.getPrefSubLang();
+        if ("default".equals(prefSub) || subtitles == null || subtitles.isEmpty() || langSubCodeMethod.isEmpty()) {
+            return currentSub;
+        }
+        try {
+            if ("off".equals(prefSub)) {
+                // First try an explicit NONE track that is compatible with selectedAudio
+                for (Object sub : subtitles) {
+                    if (sub == null) {
+                        continue;
+                    }
+                    String typeName = readEnumNameMethodSafe(sub, langSubTrackTypeMethod);
+                    if ("NONE".equals(typeName) && isSubtitleCompatible(selectedAudio, sub)) {
+                        NetflixLogger.info("Selected preferred subtitle: OFF (NONE track)");
+                        return sub;
+                    }
+                }
+                if (isSubtitleCompatible(selectedAudio, null)) {
+                    NetflixLogger.info("Selected preferred subtitle: OFF (null)");
+                    return null;
+                }
+                return currentSub;
+            }
+            Object best = null;
+            int bestScore = Integer.MIN_VALUE;
+            for (Object sub : subtitles) {
+                if (sub == null) {
+                    continue;
+                }
+                String code = readStringMethodSafe(sub, langSubCodeMethod);
+                if (!matchesLanguageTag(code, prefSub)) {
+                    continue;
+                }
+                if (!isSubtitleCompatible(selectedAudio, sub)) {
+                    continue;
+                }
+                String typeName = readEnumNameMethodSafe(sub, langSubTrackTypeMethod);
+                if ("NONE".equals(typeName) || "FORCED_NARRATIVE".equals(typeName)) {
+                    continue;
+                }
+                int score = "PRIMARY_SUBTITLE".equals(typeName) ? 1000 : ("CLOSED_CAPTION_SUBTITLE".equals(typeName) ? 500 : 100);
+                if (code != null && code.equalsIgnoreCase(prefSub)) {
+                    score += 200;
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = sub;
+                }
+            }
+            if (best != null) {
+                NetflixLogger.info("Selected preferred subtitle track (" + prefSub + ")");
+                return best;
+            }
+        } catch (Throwable t) {
+            NetflixLogger.error("selectPreferredSubtitle failed", t);
+        }
+        return currentSub;
+    }
+
+    public static Object selectPreferredAudioFromMgr(Object langMgr, Object currentAudio) {
+        if (langMgr == null || !NetflixSettings.isActive(NetflixPatchFeature.PREFERRED_LANGUAGE)) {
+            return currentAudio;
+        }
+        String prefAudio = NetflixSettings.getPrefAudioLang();
+        if ("default".equals(prefAudio)) {
+            return currentAudio;
+        }
+        List<?> audios = readListFieldSafe(langMgr, langAudiosListField);
+        return selectPreferredAudio(null, currentAudio, audios);
+    }
+
+    public static Object selectPreferredSubtitleFromMgr(Object langMgr, Object currentSub) {
+        if (langMgr == null || !NetflixSettings.isActive(NetflixPatchFeature.PREFERRED_LANGUAGE)) {
+            return currentSub;
+        }
+        String prefSub = NetflixSettings.getPrefSubLang();
+        if ("default".equals(prefSub)) {
+            return currentSub;
+        }
+        List<?> subtitles = readListFieldSafe(langMgr, langSubsListField);
+        List<?> audios = readListFieldSafe(langMgr, langAudiosListField);
+        Object audio = selectPreferredAudio(null, null, audios);
+        return selectPreferredSubtitle(currentSub, subtitles, audio);
+    }
+
+    private static List<?> readListFieldSafe(Object obj, String fieldName) {
+        if (obj == null || fieldName == null || fieldName.isEmpty()) {
+            return null;
+        }
+        try {
+            Field f = obj.getClass().getDeclaredField(fieldName);
+            f.setAccessible(true);
+            Object v = f.get(obj);
+            return v instanceof List<?> ? (List<?>) v : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static boolean isSubtitleCompatible(Object audioTrack, Object subTrack) {
+        if (audioTrack == null || langAudioCompatMethod.isEmpty()) {
+            return true;
+        }
+        try {
+            for (Method m : audioTrack.getClass().getMethods()) {
+                if (m.getName().equals(langAudioCompatMethod)
+                        && m.getParameterTypes().length == 1
+                        && m.getReturnType() == boolean.class) {
+                    Object res = m.invoke(audioTrack, subTrack);
+                    return !(res instanceof Boolean) || (Boolean) res;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return true;
+    }
+
+    private static String readStringFieldSafe(Class<?> cls, Object obj, String name) {
+        try {
+            Field f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            Object v = f.get(obj);
+            return v instanceof String ? (String) v : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static int readIntFieldSafe(Class<?> cls, Object obj, String name, int fallback) {
+        if (name == null || name.isEmpty()) {
+            return fallback;
+        }
+        try {
+            Field f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.getInt(obj);
+        } catch (Throwable ignored) {
+            return fallback;
+        }
+    }
+
+    private static String readStringMethodSafe(Object obj, String methodName) {
+        try {
+            Method m = obj.getClass().getMethod(methodName);
+            m.setAccessible(true);
+            Object v = m.invoke(obj);
+            return v instanceof String ? (String) v : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static String readEnumNameMethodSafe(Object obj, String methodName) {
+        if (methodName == null || methodName.isEmpty()) {
+            return "";
+        }
+        try {
+            Method m = obj.getClass().getMethod(methodName);
+            m.setAccessible(true);
+            Object v = m.invoke(obj);
+            return v == null ? "" : v.toString();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static boolean shouldDisableHaptics() {
+        return NetflixSettings.isActive(NetflixPatchFeature.DISABLE_HAPTIC_FEEDBACK);
+    }
+
+    public static boolean performHapticFeedback(View view, int feedbackConstant) {
+        if (view == null || shouldDisableHaptics()) {
+            return false;
+        }
+        return view.performHapticFeedback(feedbackConstant);
+    }
+
+    public static boolean performHapticFeedback(View view, int feedbackConstant, int flags) {
+        if (view == null || shouldDisableHaptics()) {
+            return false;
+        }
+        return view.performHapticFeedback(feedbackConstant, flags);
+    }
+
+    @SuppressWarnings("deprecation")
+    public static void vibrateMs(Vibrator vibrator, long milliseconds) {
+        if (vibrator == null || shouldDisableHaptics()) {
+            return;
+        }
+        vibrator.vibrate(milliseconds);
+    }
+
+    public static void vibrateEffect(Vibrator vibrator, VibrationEffect effect) {
+        if (vibrator == null || effect == null || shouldDisableHaptics()) {
+            return;
+        }
+        vibrator.vibrate(effect);
+    }
+
+    public static void vibrateEffectCompat(Vibrator vibrator, VibrationEffect effect, Object attrs) {
+        if (vibrator == null || effect == null || shouldDisableHaptics()) {
+            return;
+        }
+        if (attrs != null && Build.VERSION.SDK_INT >= 33) {
+            try {
+                Method m = cachedVibrateAttrsMethod;
+                if (m == null) {
+                    Class<?> attrsClass = Class.forName("android.os.VibrationAttributes");
+                    m = Vibrator.class.getMethod("vibrate", VibrationEffect.class, attrsClass);
+                    cachedVibrateAttrsMethod = m;
+                }
+                m.invoke(vibrator, effect, attrs);
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
+        vibrator.vibrate(effect);
     }
 
     // ---------------------------------------------------------------- Catalog Language Unlock Hooks

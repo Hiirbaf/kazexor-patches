@@ -313,6 +313,9 @@ public final class NetflixSettingsDialog {
                 @Override
                 public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                     NetflixSettings.setFeatureEnabled(f, isChecked);
+                    if (f == NetflixPatchFeature.AUDIO_VOLUME_BOOST) {
+                        NetflixRuntime.refreshAudioVolumeBoost();
+                    }
                     if (f == NetflixPatchFeature.AMOLED_DARK_THEME
                             || f == NetflixPatchFeature.BACKGROUND_PLAYBACK
                             || f == NetflixPatchFeature.REMOVE_NAV_TABS
@@ -351,6 +354,7 @@ public final class NetflixSettingsDialog {
                     (NetflixSettings.isSkipIntros() ? "✓ " : "") + NetflixI18n.t("Intro", "Intros"),
                     (NetflixSettings.isSkipRecaps() ? "✓ " : "") + NetflixI18n.t("Tóm tắt", "Recaps"),
                     (NetflixSettings.isSkipCustom() ? "✓ " : "") + NetflixI18n.t("Khác", "Other"),
+                    (NetflixSettings.isAutoNextEpisode() ? "✓ " : "") + NetflixI18n.t("Tự bấm Tập tiếp", "Auto Next Ep"),
             }, new Runnable[]{
                     new Runnable() {
                         @Override
@@ -370,6 +374,13 @@ public final class NetflixSettingsDialog {
                         @Override
                         public void run() {
                             NetflixSettings.setSkipCustom(!NetflixSettings.isSkipCustom());
+                            rebuild.run();
+                        }
+                    },
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            NetflixSettings.setAutoNextEpisode(!NetflixSettings.isAutoNextEpisode());
                             rebuild.run();
                         }
                     }
@@ -440,18 +451,32 @@ public final class NetflixSettingsDialog {
             });
         }
         if (f == NetflixPatchFeature.HIDE_DEVICE_IDS) {
-            return makeChipRow(activity, new String[]{
+            LinearLayout box = new LinearLayout(activity);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.addView(makeChipRow(activity, new String[]{
                     (NetflixSettings.isSpoofAndroidId() ? "✓ " : "") + "ANDROID_ID",
-                    (NetflixSettings.isSpoofWifi() ? "✓ " : "") + NetflixI18n.t("Giả lập Wi-Fi", "Report Wi-Fi"),
-                    (NetflixSettings.isHideVpn() ? "✓ " : "") + NetflixI18n.t("Ẩn VPN", "Hide VPN"),
+                    (NetflixSettings.isZeroAdId() ? "✓ " : "") + NetflixI18n.t("Xóa GAID", "Zero GAID"),
+                    (NetflixSettings.isMinimizeNetFp() ? "✓ " : "") + NetflixI18n.t("Ẩn IP/SSID LAN", "Hide LAN/SSID"),
             }, new Runnable[]{
                     new Runnable() { @Override public void run() { NetflixSettings.setSpoofAndroidId(!NetflixSettings.isSpoofAndroidId()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setZeroAdId(!NetflixSettings.isZeroAdId()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setMinimizeNetFp(!NetflixSettings.isMinimizeNetFp()); rebuild.run(); } },
+            }));
+            box.addView(makeChipRow(activity, new String[]{
+                    (NetflixSettings.isSpoofWifi() ? "✓ " : "") + NetflixI18n.t("Giả lập Wi-Fi", "Report Wi-Fi"),
+                    (NetflixSettings.isHideVpn() ? "✓ " : "") + NetflixI18n.t("Ẩn VPN", "Hide VPN"),
+                    (NetflixSettings.isHideCarrier() ? "✓ " : "") + NetflixI18n.t("Ẩn nhà mạng", "Hide Carrier"),
+            }, new Runnable[]{
                     new Runnable() { @Override public void run() { NetflixSettings.setSpoofWifi(!NetflixSettings.isSpoofWifi()); rebuild.run(); } },
                     new Runnable() { @Override public void run() { NetflixSettings.setHideVpn(!NetflixSettings.isHideVpn()); rebuild.run(); } },
-            });
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideCarrier(!NetflixSettings.isHideCarrier()); rebuild.run(); } },
+            }));
+            return box;
         }
         if (f == NetflixPatchFeature.UNLOCK_CODECS_HDR) {
-            return makeChipRow(activity, new String[]{
+            LinearLayout box = new LinearLayout(activity);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.addView(makeChipRow(activity, new String[]{
                     (NetflixSettings.isForceAv1() ? "✓ " : "") + "AV1",
                     (NetflixSettings.isForceHdr10() ? "✓ " : "") + "HDR10",
                     (NetflixSettings.isForceDolbyVision() ? "✓ " : "") + "Dolby Vision",
@@ -461,7 +486,13 @@ public final class NetflixSettingsDialog {
                     new Runnable() { @Override public void run() { NetflixSettings.setForceHdr10(!NetflixSettings.isForceHdr10()); rebuild.run(); } },
                     new Runnable() { @Override public void run() { NetflixSettings.setForceDolbyVision(!NetflixSettings.isForceDolbyVision()); rebuild.run(); } },
                     new Runnable() { @Override public void run() { NetflixSettings.setForceAv1Hdr10Plus(!NetflixSettings.isForceAv1Hdr10Plus()); rebuild.run(); } },
-            });
+            }));
+            box.addView(makeChipRow(activity, new String[]{
+                    (NetflixSettings.isForceSdr() ? "✓ " : "") + NetflixI18n.t("Ép SDR (Tắt HDR cho màn tối)", "Force SDR (Disable HDR)"),
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setForceSdr(!NetflixSettings.isForceSdr()); rebuild.run(); } },
+            }));
+            return box;
         }
         if (f == NetflixPatchFeature.DECLUTTER_HOME_FEED) {
             return makeChipRow(activity, new String[]{
@@ -647,6 +678,16 @@ public final class NetflixSettingsDialog {
                     new Runnable() { @Override public void run() { NetflixSettings.setPersistentSpeedX100(250); rebuild.run(); } },
                     new Runnable() { @Override public void run() { NetflixSettings.setPersistentSpeedX100(300); rebuild.run(); } },
             }));
+            final int maxX10 = NetflixSettings.getSpeedSliderMaxX10();
+            box.addView(makeChipRow(activity, new String[]{
+                    (maxX10 == 20 ? "● " : "") + NetflixI18n.t("Trần 2.0x", "Max 2.0x"),
+                    (maxX10 == 25 ? "● " : "") + NetflixI18n.t("Trần 2.5x", "Max 2.5x"),
+                    (maxX10 == 30 ? "● " : "") + NetflixI18n.t("Trần 3.0x", "Max 3.0x"),
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setSpeedSliderMaxX10(20); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setSpeedSliderMaxX10(25); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setSpeedSliderMaxX10(30); rebuild.run(); } },
+            }));
             return box;
         }
         if (f == NetflixPatchFeature.BLOCK_UMA_POPUPS) {
@@ -661,6 +702,111 @@ public final class NetflixSettingsDialog {
                         }
                     }
             });
+        }
+        if (f == NetflixPatchFeature.SANITIZE_SHARE_LINKS) {
+            return makeChipRow(activity, new String[]{
+                    (NetflixSettings.isStripShareLocale() ? "✓ " : "") + NetflixI18n.t("Gỡ mã vùng (/vn/) khỏi link", "Strip locale prefix (/vn/)"),
+            }, new Runnable[]{
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            NetflixSettings.setStripShareLocale(!NetflixSettings.isStripShareLocale());
+                            rebuild.run();
+                        }
+                    }
+            });
+        }
+        if (f == NetflixPatchFeature.AUDIO_VOLUME_BOOST) {
+            final int curDb = NetflixSettings.getAudioBoostDb();
+            return makeChipRow(activity, new String[]{
+                    (curDb == 3 ? "● " : "") + "+3 dB",
+                    (curDb == 6 ? "● " : "") + "+6 dB",
+                    (curDb == 9 ? "● " : "") + "+9 dB",
+                    (curDb == 12 ? "● " : "") + "+12 dB",
+                    (curDb == 15 ? "● " : "") + "+15 dB",
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBoostDb(3); NetflixRuntime.refreshAudioVolumeBoost(); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBoostDb(6); NetflixRuntime.refreshAudioVolumeBoost(); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBoostDb(9); NetflixRuntime.refreshAudioVolumeBoost(); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBoostDb(12); NetflixRuntime.refreshAudioVolumeBoost(); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBoostDb(15); NetflixRuntime.refreshAudioVolumeBoost(); rebuild.run(); } },
+            });
+        }
+        if (f == NetflixPatchFeature.HIDE_PLAYER_BUTTONS) {
+            LinearLayout box = new LinearLayout(activity);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.addView(makeChipRow(activity, new String[]{
+                    (NetflixSettings.isHideBtnMoments() ? "✓ " : "") + "Moments",
+                    (NetflixSettings.isHideBtnCast() ? "✓ " : "") + "Cast",
+                    (NetflixSettings.isHideBtnLock() ? "✓ " : "") + NetflixI18n.t("Khóa", "Lock"),
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideBtnMoments(!NetflixSettings.isHideBtnMoments()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideBtnCast(!NetflixSettings.isHideBtnCast()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideBtnLock(!NetflixSettings.isHideBtnLock()); rebuild.run(); } },
+            }));
+            box.addView(makeChipRow(activity, new String[]{
+                    (NetflixSettings.isHideBtnReport() ? "✓ " : "") + NetflixI18n.t("Báo lỗi", "Report"),
+                    (NetflixSettings.isHideBtnNext() ? "✓ " : "") + NetflixI18n.t("Tập tiếp", "Next Ep"),
+                    (NetflixSettings.isHideBtnKeyPlays() ? "✓ " : "") + "Key Plays",
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideBtnReport(!NetflixSettings.isHideBtnReport()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideBtnNext(!NetflixSettings.isHideBtnNext()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideBtnKeyPlays(!NetflixSettings.isHideBtnKeyPlays()); rebuild.run(); } },
+            }));
+            return box;
+        }
+        if (f == NetflixPatchFeature.PREFERRED_LANGUAGE) {
+            LinearLayout box = new LinearLayout(activity);
+            box.setOrientation(LinearLayout.VERTICAL);
+            final String curAudio = NetflixSettings.getPrefAudioLang();
+            TextView aLbl = new TextView(activity);
+            aLbl.setText(NetflixI18n.t("Âm thanh ưu tiên:", "Preferred Audio:"));
+            aLbl.setTextColor(TEXT_SECONDARY);
+            aLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            aLbl.setPadding(0, dp(activity, 4), 0, dp(activity, 2));
+            box.addView(aLbl);
+            box.addView(makeChipRow(activity, new String[]{
+                    ("default".equals(curAudio) ? "● " : "") + NetflixI18n.t("Mặc định", "Default"),
+                    ("original".equals(curAudio) ? "● " : "") + NetflixI18n.t("Bản gốc", "Original"),
+                    ("en".equals(curAudio) ? "● " : "") + "EN",
+                    ("ja".equals(curAudio) ? "● " : "") + "JA",
+                    ("ko".equals(curAudio) ? "● " : "") + "KO",
+                    ("vi".equals(curAudio) ? "● " : "") + "VI",
+                    ("zh".equals(curAudio) ? "● " : "") + "ZH",
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefAudioLang("default"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefAudioLang("original"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefAudioLang("en"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefAudioLang("ja"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefAudioLang("ko"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefAudioLang("vi"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefAudioLang("zh"); rebuild.run(); } },
+            }));
+            final String curSub = NetflixSettings.getPrefSubLang();
+            TextView sLbl = new TextView(activity);
+            sLbl.setText(NetflixI18n.t("Phụ đề ưu tiên:", "Preferred Subtitle:"));
+            sLbl.setTextColor(TEXT_SECONDARY);
+            sLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            sLbl.setPadding(0, dp(activity, 4), 0, dp(activity, 2));
+            box.addView(sLbl);
+            box.addView(makeChipRow(activity, new String[]{
+                    ("default".equals(curSub) ? "● " : "") + NetflixI18n.t("Mặc định", "Default"),
+                    ("vi".equals(curSub) ? "● " : "") + "VI",
+                    ("en".equals(curSub) ? "● " : "") + "EN",
+                    ("ja".equals(curSub) ? "● " : "") + "JA",
+                    ("ko".equals(curSub) ? "● " : "") + "KO",
+                    ("zh".equals(curSub) ? "● " : "") + "ZH",
+                    ("off".equals(curSub) ? "● " : "") + NetflixI18n.t("Tắt", "Off"),
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefSubLang("default"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefSubLang("vi"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefSubLang("en"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefSubLang("ja"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefSubLang("ko"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefSubLang("zh"); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setPrefSubLang("off"); rebuild.run(); } },
+            }));
+            return box;
         }
         return null;
     }

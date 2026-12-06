@@ -340,4 +340,140 @@ public class NetflixExtensionTest {
         assertEquals("GUID_TU", NetflixSettings.getDefaultProfileGuid());
         assertEquals("Tú", NetflixSettings.getDefaultProfileName());
     }
+
+    private static final class FakeAudioTrack {
+        final String lang;
+        final int trackType;
+        final int rank;
+        final int channels;
+        FakeAudioTrack(String lang, int trackType, int rank, int channels) {
+            this.lang = lang;
+            this.trackType = trackType;
+            this.rank = rank;
+            this.channels = channels;
+        }
+        public boolean isCompatible(Object sub) {
+            return true;
+        }
+    }
+
+    private static final class FakeSubTrack {
+        final String lang;
+        final String type;
+        FakeSubTrack(String lang, String type) {
+            this.lang = lang;
+            this.type = type;
+        }
+        public String getCode() { return lang; }
+        public String getType() { return type; }
+    }
+
+    @Test
+    public void testWave4SanitizerBoostButtonsBitrateLanguageAndPrivacyUpgrades() {
+        // 1. Sanitize sharing links (strips tracking params & optional 2-letter locale prefix, keeps t/d/momentUuid)
+        NetflixSettings.markApplied(NetflixPatchFeature.SANITIZE_SHARE_LINKS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.SANITIZE_SHARE_LINKS, true);
+        NetflixSettings.setStripShareLocale(true);
+        String dirty = "https://www.netflix.com/vn/title/80057281?s=a&trkid=13747225&t=142&shareType=TITLE&shareUuid=abc&trg=more&unifiedEntityIdEncoded=xyz&vlang=vi";
+        assertEquals("https://www.netflix.com/title/80057281?t=142", NetflixRuntime.sanitizeShareUrl(dirty));
+        NetflixSettings.setStripShareLocale(false);
+        assertEquals("https://www.netflix.com/vn/title/80057281?t=142", NetflixRuntime.sanitizeShareUrl(dirty));
+        String plain = "https://www.netflix.com/us/title/70143836?s=a&trkid=1234&shareUuid=u1";
+        NetflixSettings.setStripShareLocale(true);
+        assertEquals("https://www.netflix.com/title/70143836", NetflixRuntime.sanitizeShareUrl(plain));
+
+        // 2. Audio volume boost gain mB calculation & clamping
+        NetflixSettings.markApplied(NetflixPatchFeature.AUDIO_VOLUME_BOOST.id);
+        assertEquals(0, NetflixRuntime.getAudioBoostGainMb());
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, true);
+        NetflixSettings.setAudioBoostDb(9);
+        assertEquals(900, NetflixRuntime.getAudioBoostGainMb());
+        NetflixSettings.setAudioBoostDb(99);
+        assertEquals(1500, NetflixRuntime.getAudioBoostGainMb());
+
+        // 3. Hide player overlay buttons (bottom & top bar labels)
+        NetflixSettings.markApplied(NetflixPatchFeature.HIDE_PLAYER_BUTTONS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.HIDE_PLAYER_BUTTONS, true);
+        assertTrue(NetflixRuntime.shouldHidePlayerButtonLabel("Moments", false));
+        assertFalse(NetflixRuntime.shouldHidePlayerButtonLabel("Episodes", false));
+        assertFalse(NetflixRuntime.shouldHidePlayerButtonLabel("CAST", true));
+        NetflixSettings.setHideBtnCast(true);
+        NetflixSettings.setHideBtnLock(true);
+        NetflixSettings.setHideBtnReport(true);
+        NetflixSettings.setHideBtnNext(true);
+        assertTrue(NetflixRuntime.shouldHidePlayerButtonLabel("CAST", true));
+        assertTrue(NetflixRuntime.shouldHidePlayerButtonLabel("Altcast", false));
+        assertTrue(NetflixRuntime.shouldHidePlayerButtonLabel("LOCK", true));
+        assertTrue(NetflixRuntime.shouldHidePlayerButtonLabel("REPORT_A_PROBLEM", true));
+        assertTrue(NetflixRuntime.shouldHidePlayerButtonLabel("NextEpisode", false));
+
+        // 4. Cellular bitrate cap removal
+        NetflixSettings.markApplied(NetflixPatchFeature.REMOVE_BITRATE_CAP.id);
+        assertEquals(600, NetflixRuntime.filterCellularBitrateCap(600));
+        assertTrue(NetflixRuntime.shouldThrottleCellularBandwidth(true));
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.REMOVE_BITRATE_CAP, true);
+        assertEquals(20000, NetflixRuntime.filterCellularBitrateCap(600));
+        assertFalse(NetflixRuntime.shouldThrottleCellularBandwidth(true));
+
+        // 5. Speed slider steps & Force SDR upgrades
+        NetflixSettings.markApplied(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED, true);
+        NetflixSettings.setSpeedSliderMaxX10(25);
+        assertEquals(7, NetflixRuntime.getSpeedSliderSteps(3));
+        NetflixSettings.setSpeedSliderMaxX10(30);
+        assertEquals(9, NetflixRuntime.getSpeedSliderSteps(3));
+
+        NetflixSettings.markApplied(NetflixPatchFeature.UNLOCK_CODECS_HDR.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.UNLOCK_CODECS_HDR, true);
+        NetflixSettings.setForceHdr10(true);
+        assertTrue(NetflixRuntime.shouldEnableHdr10(false));
+        NetflixSettings.setForceSdr(true);
+        assertFalse(NetflixRuntime.shouldEnableHdr10(true));
+        assertFalse(NetflixRuntime.shouldEnableDolbyVision(true));
+        assertFalse(NetflixRuntime.shouldEnableAv1Hdr10Plus(true));
+
+        // 6. Upgraded HideDeviceIdentifiers (GAID, network fingerprint, carrier, Wi-Fi spoof)
+        NetflixSettings.markApplied(NetflixPatchFeature.HIDE_DEVICE_IDS.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.HIDE_DEVICE_IDS, true);
+        NetflixSettings.setZeroAdId(true);
+        NetflixSettings.setMinimizeNetFp(true);
+        NetflixSettings.setHideCarrier(true);
+        NetflixSettings.setSpoofWifi(true);
+        assertEquals("00000000-0000-0000-0000-000000000000", NetflixRuntime.filterAdvertisingId("1234-abcd"));
+        assertTrue(NetflixRuntime.shouldLimitAdTracking(false));
+        assertNull(NetflixRuntime.filterLocalIp("192.168.1.42"));
+        assertEquals(-1, NetflixRuntime.filterWifiNetworkId(12));
+        assertEquals("", NetflixRuntime.filterCarrierString("Viettel"));
+        assertEquals(-1, NetflixRuntime.filterSimCarrierId(45204));
+        assertFalse(NetflixRuntime.shouldReportMobileNetwork(true));
+        assertTrue(NetflixRuntime.shouldReportWifiOrWired(false));
+
+        // 7. Preferred audio & subtitle language selection
+        NetflixSettings.markApplied(NetflixPatchFeature.PREFERRED_LANGUAGE.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.PREFERRED_LANGUAGE, true);
+        NetflixRuntime.configureLanguageManager("", "lang", "trackType", "rank", "channels", "isCompatible", "getCode", "getType");
+        FakeAudioTrack enTrack = new FakeAudioTrack("en-US", 0, 1, 6);
+        FakeAudioTrack jaOrig = new FakeAudioTrack("ja", 0, 0, 2);
+        FakeAudioTrack jaDesc = new FakeAudioTrack("ja", 2, 0, 2);
+        List<FakeAudioTrack> audios = Arrays.asList(enTrack, jaDesc, jaOrig);
+        NetflixSettings.setPrefAudioLang("original");
+        assertEquals(jaOrig, NetflixRuntime.selectPreferredAudio(null, enTrack, audios));
+        NetflixSettings.setPrefAudioLang("en");
+        assertEquals(enTrack, NetflixRuntime.selectPreferredAudio(null, jaOrig, audios));
+
+        FakeSubTrack subNone = new FakeSubTrack("none", "NONE");
+        FakeSubTrack subEnCc = new FakeSubTrack("en", "CLOSED_CAPTION_SUBTITLE");
+        FakeSubTrack subVi = new FakeSubTrack("vi", "PRIMARY_SUBTITLE");
+        List<FakeSubTrack> subs = Arrays.asList(subNone, subEnCc, subVi);
+        NetflixSettings.setPrefSubLang("vi");
+        assertEquals(subVi, NetflixRuntime.selectPreferredSubtitle(subEnCc, subs, jaOrig));
+        NetflixSettings.setPrefSubLang("off");
+        assertEquals(subNone, NetflixRuntime.selectPreferredSubtitle(subVi, subs, jaOrig));
+
+        // 8. Disable haptic feedback
+        NetflixSettings.markApplied(NetflixPatchFeature.DISABLE_HAPTIC_FEEDBACK.id);
+        assertFalse(NetflixRuntime.shouldDisableHaptics());
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.DISABLE_HAPTIC_FEEDBACK, true);
+        assertTrue(NetflixRuntime.shouldDisableHaptics());
+    }
 }

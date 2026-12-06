@@ -7,19 +7,23 @@ import app.zaxor.patches.netflix.ads.blockUmaPopupsPatch
 import app.zaxor.patches.netflix.ads.declutterHomeFeedPatch
 import app.zaxor.patches.netflix.ads.hideGamesRowsPatch
 import app.zaxor.patches.netflix.ads.hidePauseAdsPatch
+import app.zaxor.patches.netflix.ads.hidePlayerButtonsPatch
 import app.zaxor.patches.netflix.ads.removeNavTabsPatch
 import app.zaxor.patches.netflix.ads.skipAdsPatch
 import app.zaxor.patches.netflix.appearance.amoledDarkThemePatch
 import app.zaxor.patches.netflix.appearance.autoSelectProfilePatch
 import app.zaxor.patches.netflix.appearance.customAppNamePatch
+import app.zaxor.patches.netflix.appearance.disableHapticFeedbackPatch
 import app.zaxor.patches.netflix.appearance.enableSplitScreenPatch
 import app.zaxor.patches.netflix.appearance.hiddenCategoriesPatch
 import app.zaxor.patches.netflix.appearance.unlockCatalogLanguagesPatch
+import app.zaxor.patches.netflix.playback.audioVolumeBoostPatch
 import app.zaxor.patches.netflix.playback.autoSkipPatch
 import app.zaxor.patches.netflix.playback.backgroundPlaybackPatch
 import app.zaxor.patches.netflix.playback.customHoldSpeedPatch
 import app.zaxor.patches.netflix.playback.customSeekStepPatch
 import app.zaxor.patches.netflix.playback.customSubtitleStylePatch
+import app.zaxor.patches.netflix.playback.defaultVideoZoomPatch
 import app.zaxor.patches.netflix.playback.disableAutoplayPatch
 import app.zaxor.patches.netflix.playback.disablePauseTimeoutPatch
 import app.zaxor.patches.netflix.playback.disablePostPlayShrinkPatch
@@ -30,6 +34,8 @@ import app.zaxor.patches.netflix.playback.keepBrightnessPatch
 import app.zaxor.patches.netflix.playback.keepScreenAwakePatch
 import app.zaxor.patches.netflix.playback.offlineDownloadTweaksPatch
 import app.zaxor.patches.netflix.playback.playerSwipeGesturesPatch
+import app.zaxor.patches.netflix.playback.preferredLanguagePatch
+import app.zaxor.patches.netflix.playback.removeBitrateCapPatch
 import app.zaxor.patches.netflix.playback.respectRotationLockPatch
 import app.zaxor.patches.netflix.playback.skipStillWatchingPatch
 import app.zaxor.patches.netflix.playback.unlockCodecsAndHdrPatch
@@ -38,8 +44,10 @@ import app.zaxor.patches.netflix.privacy.blockTelemetryPatch
 import app.zaxor.patches.netflix.privacy.bypassForcedUpdatePatch
 import app.zaxor.patches.netflix.privacy.bypassSslPinningPatch
 import app.zaxor.patches.netflix.privacy.hideDeviceIdentifiersPatch
+import app.zaxor.patches.netflix.privacy.sanitizeShareLinksPatch
 import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
 import app.zaxor.patches.netflix.setup.bypassTamperProtectionPatch
+import app.zaxor.patches.netflix.setup.disablePlayStoreUpdatesPatch
 import app.zaxor.patches.netflix.shared.NetflixConstants
 import app.zaxor.patches.netflix.shared.NetflixFeatureId
 import java.io.File
@@ -87,6 +95,14 @@ class NetflixExtensionSyncTest {
         hideContentAdvisoryPatch,
         disablePostPlayShrinkPatch,
         blockUmaPopupsPatch,
+        sanitizeShareLinksPatch,
+        audioVolumeBoostPatch,
+        hidePlayerButtonsPatch,
+        defaultVideoZoomPatch,
+        removeBitrateCapPatch,
+        preferredLanguagePatch,
+        disableHapticFeedbackPatch,
+        disablePlayStoreUpdatesPatch,
     )
 
     private fun resolveRepoRoot(): File {
@@ -99,8 +115,8 @@ class NetflixExtensionSyncTest {
     }
 
     @Test
-    fun `all 37 Netflix patches have unique names and target com_netflix_mediaclient`() {
-        assertEquals(37, allPatches.size)
+    fun `all 45 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(45, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -150,8 +166,16 @@ class NetflixExtensionSyncTest {
             NetflixFeatureId.HIDE_CONTENT_ADVISORY,
             NetflixFeatureId.DISABLE_POST_PLAY_SHRINK,
             NetflixFeatureId.BLOCK_UMA_POPUPS,
+            NetflixFeatureId.SANITIZE_SHARE_LINKS,
+            NetflixFeatureId.AUDIO_VOLUME_BOOST,
+            NetflixFeatureId.HIDE_PLAYER_BUTTONS,
+            NetflixFeatureId.DEFAULT_VIDEO_ZOOM,
+            NetflixFeatureId.REMOVE_BITRATE_CAP,
+            NetflixFeatureId.PREFERRED_LANGUAGE,
+            NetflixFeatureId.DISABLE_HAPTIC_FEEDBACK,
+            NetflixFeatureId.DISABLE_PLAY_STORE_UPDATES,
         )
-        assertEquals(36, kotlinIds.size)
+        assertEquals(44, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
@@ -230,6 +254,37 @@ class NetflixExtensionSyncTest {
             "onWatchCreditsCta",
             "shouldAllowUmaAlert",
             "shouldBlockUmaDialog",
+            "getSpeedSliderSteps",
+            "filterAdvertisingId",
+            "shouldLimitAdTracking",
+            "filterLocalIp",
+            "filterLocalInetAddress",
+            "filterWifiNetworkId",
+            "getWifiSsid",
+            "filterCarrierString",
+            "filterSimCarrierId",
+            "filterCarrierJson",
+            "isActiveNetworkMetered",
+            "shouldReportMobileNetwork",
+            "shouldReportWifiOrWired",
+            "sanitizeShareUrl",
+            "onAudioTrackBuilt",
+            "refreshAudioVolumeBoost",
+            "configurePlayerListFactory",
+            "filterPlayerBottomBar",
+            "filterPlayerTopBar",
+            "onVideoViewAdded",
+            "filterCellularBitrateCap",
+            "shouldThrottleCellularBandwidth",
+            "configureLanguageManagerPacked",
+            "selectPreferredAudio",
+            "selectPreferredSubtitle",
+            "selectPreferredAudioFromMgr",
+            "selectPreferredSubtitleFromMgr",
+            "performHapticFeedback",
+            "vibrateMs",
+            "vibrateEffect",
+            "vibrateEffectCompat",
         ).forEach { methodName ->
             assertTrue(runtimeText.contains(methodName), "NetflixRuntime missing $methodName")
         }

@@ -1268,6 +1268,80 @@
       "options": []
     },
     {
+      "name": "Audio volume boost (Loudness Enhancer)",
+      "description": "Attaches Android's LoudnessEnhancer to ExoPlayer's AudioTrack session for +3 dB to +15 dB gain on quiet movies and dialogue, live-adjustable in Settings without restart. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Playback & Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultAudioBoostDb",
+          "title": "Default volume boost gain (dB)",
+          "description": "Initial LoudnessEnhancer boost level when enabled in Settings.",
+          "required": true,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 6,
+          "values": {
+            "+3 dB": 3,
+            "+6 dB": 6,
+            "+9 dB": 9,
+            "+12 dB": 12,
+            "+15 dB": 15
+          }
+        }
+      ]
+    },
+    {
       "name": "Auto-hide keyboard on scroll",
       "description": "Opt-in toggle in Zaxor Settings to automatically dismiss the soft keyboard when scrolling through chat messages.",
       "default": true,
@@ -1590,6 +1664,15 @@
           "required": true,
           "type": "boolean (Kotlin reflection is not available)",
           "default": true,
+          "values": null
+        },
+        {
+          "key": "autoNextEpisode",
+          "title": "Auto-play Next Episode immediately",
+          "description": "Automatically tap Next Episode as soon as the Post-Play CTA appears (skips countdown).",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
           "values": null
         }
       ]
@@ -4651,6 +4734,99 @@
       ]
     },
     {
+      "name": "Default audio & subtitle language",
+      "description": "Automatically selects your preferred audio language (Original, EN, JA, KO, VI, ZH...) and subtitle language (or Off) when starting playback without interfering with manual switching. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Playback & Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultAudioLanguage",
+          "title": "Preferred audio language",
+          "description": "Initial preferred audio track when enabled (changeable live in Settings).",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "original",
+          "values": {
+            "Default (Netflix)": "default",
+            "Original Audio": "original",
+            "English (en)": "en",
+            "Japanese (ja)": "ja",
+            "Korean (ko)": "ko",
+            "Vietnamese (vi)": "vi",
+            "Chinese (zh)": "zh"
+          }
+        },
+        {
+          "key": "defaultSubtitleLanguage",
+          "title": "Preferred subtitle language",
+          "description": "Initial preferred subtitle track when enabled (changeable live in Settings).",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "default",
+          "values": {
+            "Default (Netflix)": "default",
+            "Vietnamese (vi)": "vi",
+            "English (en)": "en",
+            "Japanese (ja)": "ja",
+            "Korean (ko)": "ko",
+            "Chinese (zh)": "zh",
+            "Off (None)": "off"
+          }
+        }
+      ]
+    },
+    {
       "name": "Default back camera",
       "description": "Starts the main camera on the back lens instead of the front selfie camera. [Toggle in Settings: Restart]",
       "default": true,
@@ -4684,6 +4860,64 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Default fill-screen video zoom",
+      "description": "Automatically enables crop-to-fill zoom on VideoViewContainer when playback starts to fill ultrawide phone displays; you can still pinch to zoom out anytime. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Playback & Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -4856,6 +5090,78 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Disable Play Store auto-updates",
+      "description": "Bumps AndroidManifest versionCode by +10,000,000 so Google Play Store never silently overwrites your patched Netflix APK. [Patch-time]",
+      "default": false,
+      "category": "Setup",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "versionCodeOffset",
+          "title": "versionCode offset",
+          "description": "Amount added to AndroidManifest android:versionCode (capped at Int.MAX_VALUE).",
+          "required": true,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 10000000,
+          "values": {
+            "+10,000,000 (Recommended)": 10000000,
+            "+100,000,000": 100000000,
+            "Max (2,147,483,647)": 2147483647
+          }
+        }
+      ]
     },
     {
       "name": "Disable Post-Play credit shrink",
@@ -5267,6 +5573,64 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable haptic feedback",
+      "description": "Silences View, Jetpack Compose, and Vibrator haptic feedback across the Netflix app and player controls. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Appearance & Categories",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
               "description": null
             }
           ]
@@ -8524,7 +8888,7 @@
     },
     {
       "name": "Hide device identifiers & VPN",
-      "description": "Spoofs Settings.Secure android_id, hides VPN transport from NetworkCapabilities checks, and optionally reports Wi-Fi transport. [Toggle in Settings: Live]",
+      "description": "Spoofs Settings.Secure android_id, zeroes Google Advertising ID (GAID), minimizes local network fingerprint (LAN IP/gateway/SSID), optionally hides carrier/SIM metadata, hides VPN transport, and optionally reports unmetered Wi-Fi. [Toggle in Settings: Live]",
       "default": false,
       "category": "Privacy & Network",
       "compatiblePackages": [
@@ -8589,6 +8953,33 @@
           "values": null
         },
         {
+          "key": "zeroAdvertisingId",
+          "title": "Zero Google Advertising ID (GAID)",
+          "description": "Return 00000000-0000-0000-0000-000000000000 with limitAdTracking=true.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "minimizeNetworkFingerprint",
+          "title": "Minimize local network fingerprint",
+          "description": "Blank local LAN IP, gateway address, Wi-Fi networkId, and Wi-Fi SSID.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hideCarrier",
+          "title": "Hide carrier & SIM metadata",
+          "description": "Blank TelephonyManager operator name, MCC/MNC, carrier ID, and SIM info JSON.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hideVpn",
           "title": "Hide VPN status",
           "description": "Hide TRANSPORT_VPN in NetworkCapabilities.hasTransport(4).",
@@ -8600,7 +8991,7 @@
         {
           "key": "spoofWifi",
           "title": "Spoof Wi-Fi connection",
-          "description": "Report TRANSPORT_WIFI in NetworkCapabilities.hasTransport(1).",
+          "description": "Report TRANSPORT_WIFI and unmetered Wi-Fi across NetworkCapabilities, ConnectivityManager, and nf_net.",
           "required": true,
           "type": "boolean (Kotlin reflection is not available)",
           "default": false,
@@ -9003,6 +9394,101 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Hide player overlay buttons",
+      "description": "Cleanly hides unwanted Compose player bar buttons (Moments, Cast/Altcast, Lock, Report a Problem, Next Episode, Key Plays) with zero empty gaps. Individually toggleable in Settings. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Ads & Declutter",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "hideMomentsButton",
+          "title": "Hide Moments button",
+          "description": "Remove the Moments clip button from the player bottom bar.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hideCastButton",
+          "title": "Hide Cast / Altcast button",
+          "description": "Remove the Cast icon from the top bar and Altcast from the bottom bar.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hideLockButton",
+          "title": "Hide Lock button",
+          "description": "Remove the screen Lock button from the player top bar.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hideReportButton",
+          "title": "Hide Report a Problem button",
+          "description": "Remove the Report a Problem button from the player top bar.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Hide pop-up player comments",
@@ -13513,6 +13999,64 @@
       ]
     },
     {
+      "name": "Remove cellular bitrate cap",
+      "description": "Lifts Netflix's client-side cellular bandwidth-saver cap (BwCap 600 kbps default and auto bandwidth throttling) for maximum quality on unlimited 4G/5G plans. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Playback & Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Remove media backup age limit",
       "description": "Overrides BACKUP_MEDIA_LIMIT_TIME_DAY readers to 0 so Zalo backs up older media without an age cutoff.",
       "default": true,
@@ -13960,6 +14504,74 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Sanitize sharing links",
+      "description": "Strips tracking query parameters (trkid, shareUuid, shareType, trg, unifiedEntityIdEncoded, vlang) and optionally the 2-letter locale prefix from shared Netflix URLs while preserving clip timestamps. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Privacy & Network",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "stripLocalePrefix",
+          "title": "Strip 2-letter locale path prefix",
+          "description": "Shorten /vn/title/ID or /us/title/ID to /title/ID.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Save & share any moment",
@@ -15961,6 +16573,15 @@
           "key": "forceAv1Hdr10Plus",
           "title": "Enable AV1 HDR10+",
           "description": "Force DeviceConfigData.isAV1Hdr10PlusEnabled to true.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "forceSdr",
+          "title": "Force SDR (Disable HDR)",
+          "description": "Disable HDR10, Dolby Vision, and AV1 HDR10+ for brighter SDR playback on dim displays.",
           "required": true,
           "type": "boolean (Kotlin reflection is not available)",
           "default": false,

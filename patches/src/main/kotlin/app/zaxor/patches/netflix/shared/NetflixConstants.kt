@@ -92,4 +92,12 @@ internal object NetflixFeatureId {
     const val HIDE_CONTENT_ADVISORY = "hide_content_advisory"
     const val DISABLE_POST_PLAY_SHRINK = "disable_post_play_shrink"
     const val BLOCK_UMA_POPUPS = "block_uma_popups"
+    const val SANITIZE_SHARE_LINKS = "sanitize_share_links"
+    const val AUDIO_VOLUME_BOOST = "audio_volume_boost"
+    const val HIDE_PLAYER_BUTTONS = "hide_player_buttons"
+    const val DEFAULT_VIDEO_ZOOM = "default_video_zoom"
+    const val REMOVE_BITRATE_CAP = "remove_bitrate_cap"
+    const val PREFERRED_LANGUAGE = "preferred_language"
+    const val DISABLE_HAPTIC_FEEDBACK = "disable_haptic_feedback"
+    const val DISABLE_PLAY_STORE_UPDATES = "disable_play_store_updates"
 }

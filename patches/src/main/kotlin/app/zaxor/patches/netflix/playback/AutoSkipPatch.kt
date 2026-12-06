@@ -10,19 +10,25 @@ import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.zaxor.patches.netflix.settings.netflixSettingsMenuPatch
 import app.zaxor.patches.netflix.shared.NetflixConstants.AUTO_SKIPPER_CLASS
 import app.zaxor.patches.netflix.shared.NetflixConstants.CATEGORY_PLAYBACK
 import app.zaxor.patches.netflix.shared.NetflixConstants.COMPATIBILITY_NETFLIX
 import app.zaxor.patches.netflix.shared.NetflixConstants.EXTENSION_FILE
+import app.zaxor.patches.netflix.shared.NetflixConstants.EXTENSION_PREFIX
 import app.zaxor.patches.netflix.shared.NetflixFeatureId
 import app.zaxor.patches.netflix.shared.applyNetflixDefault
 import app.zaxor.patches.netflix.shared.ensureApplicationOnCreateHooked
 import app.zaxor.patches.netflix.shared.escapeSmali
 import app.zaxor.patches.netflix.shared.markNetflixFeatureApplied
+import app.zaxor.patches.netflix.shared.stringConstantOrNull
+import app.zaxor.patches.netflix.shared.stringConstants
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -55,11 +61,19 @@ val autoSkipPatch = bytecodePatch(
         description = "Automatically tap Skip Recap.",
         required = true,
     )
+    val autoNextEpisode by booleanOption(
+        key = "autoNextEpisode",
+        default = false,
+        title = "Auto-play Next Episode immediately",
+        description = "Automatically tap Next Episode as soon as the Post-Play CTA appears (skips countdown).",
+        required = true,
+    )
 
     execute {
         markNetflixFeatureApplied(NetflixFeatureId.AUTO_SKIP)
         applyNetflixDefault("nf_skip_intros", (skipIntros == true).toString())
         applyNetflixDefault("nf_skip_recaps", (skipRecaps == true).toString())
+        applyNetflixDefault("nf_auto_next_episode", (autoNextEpisode == true).toString())
 
         val method = SkipButtonFingerprint.methodOrNull
             ?: throw PatchException("Netflix skip button method not found")
@@ -136,5 +150,32 @@ val autoSkipPatch = bytecodePatch(
         onCreate.addInstruction(insertAt, "const-string v2, \"${escapeSmali(stateFieldName)}\"")
         onCreate.addInstruction(insertAt, "const-string v1, \"${escapeSmali(recapClass)}\"")
         onCreate.addInstruction(insertAt, "const-string v0, \"${escapeSmali(introClass)}\"")
+
+        // Also hook Post-Play Next Episode CTA so binge-watchers can skip the countdown immediately
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                val strings = m.stringConstants()
+                if ("NextEpisodeButtonTestTag" !in strings || "WatchCreditsButtonTestTag" !in strings) continue
+                val mutMethod = mutableClassDefBy(cls.type).methods.first {
+                    it.name == m.name && it.parameterTypes == m.parameterTypes && it.returnType == m.returnType
+                }
+                val mInsns = mutMethod.implementation?.instructions?.toList() ?: continue
+                val tagIdx = mInsns.indexOfFirst { it.stringConstantOrNull() == "WatchCreditsButtonTestTag" }
+                if (tagIdx < 0) continue
+                for (i in (tagIdx + 1) until minOf(mInsns.size, tagIdx + 18)) {
+                    val ins = mInsns[i]
+                    if (ins.opcode != Opcode.INVOKE_STATIC_RANGE) continue
+                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                    if (ref.parameterTypes.size < 12) continue
+                    val nextEpReg = (ins as RegisterRangeInstruction).startRegister + 1
+                    mutMethod.addInstruction(
+                        i,
+                        "invoke-static/range { v$nextEpReg .. v$nextEpReg }, $AUTO_SKIPPER_CLASS->onNextEpisodeCta(Ljava/lang/Object;)V",
+                    )
+                    break
+                }
+            }
+        }
     }
 }

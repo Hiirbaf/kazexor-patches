@@ -402,6 +402,94 @@ public enum NetflixPatchFeature {
             "Block UMA promo & upsell popups",
             "Chặn các hộp thoại/banner rác từ server (mời nâng cấp gói, khảo sát, thêm thành viên); vẫn chừa cảnh báo tài khoản bắt buộc trừ khi bạn chọn chặn hết.",
             "Suppresses server-pushed UMA promo/upsell modals and banners while preserving blocking account alerts unless overridden."
+    ),
+    SANITIZE_SHARE_LINKS(
+            "sanitize_share_links",
+            "nf_sanitize_share_links",
+            false,
+            Section.PRIVACY,
+            false,
+            "Làm sạch liên kết chia sẻ (Xóa mã theo dõi)",
+            "Sanitize sharing links",
+            "Xóa các tham số theo dõi (trkid, shareUuid, unifiedEntityIdEncoded, vlang...) khỏi link chia sẻ Netflix, chỉ giữ lại ID phim và mốc thời gian.",
+            "Strips tracking query parameters (trkid, shareUuid, unifiedEntityIdEncoded, vlang) from shared Netflix links while preserving timestamps."
+    ),
+    AUDIO_VOLUME_BOOST(
+            "audio_volume_boost",
+            "nf_audio_boost",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Khuếch đại âm lượng (Loudness Enhancer)",
+            "Audio volume boost (Loudness Enhancer)",
+            "Tăng âm lượng phim nhỏ tiếng thêm +3 dB đến +15 dB bằng bộ khuếch đại chuẩn Android (LoudnessEnhancer), chỉnh trực tiếp không cần khởi động lại.",
+            "Boosts quiet movies by +3 dB to +15 dB using Android's LoudnessEnhancer effect, live-adjustable without restart."
+    ),
+    HIDE_PLAYER_BUTTONS(
+            "hide_player_buttons",
+            "nf_hide_player_buttons",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Ẩn nút thừa trên trình phát (Moments / Cast / Lock)",
+            "Hide player overlay buttons",
+            "Ẩn gọn các nút không dùng trên thanh điều khiển trình phát (Moments, Cast/Altcast, Khóa màn hình, Báo lỗi, Tập tiếp, Key Plays) không để lại khoảng trống.",
+            "Cleanly removes unwanted player bar buttons (Moments, Cast, Lock, Report a Problem, Next Episode, Key Plays) with zero empty gaps."
+    ),
+    DEFAULT_VIDEO_ZOOM(
+            "default_video_zoom",
+            "nf_default_video_zoom",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Mặc định phóng to toàn màn hình (Fill Screen)",
+            "Default fill-screen video zoom",
+            "Tự động phóng to vừa khít màn hình (crop-to-fill) mỗi khi bắt đầu phát phim để bỏ viền đen hai bên; vẫn thu nhỏ lại bằng 2 ngón tay bất cứ lúc nào.",
+            "Automatically enables crop-to-fill zoom when playback starts to fill wide phone screens; you can still pinch to zoom out anytime."
+    ),
+    REMOVE_BITRATE_CAP(
+            "remove_bitrate_cap",
+            "nf_remove_bitrate_cap",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Gỡ giới hạn băng thông mạng di động (4G/5G Max)",
+            "Remove cellular bitrate cap",
+            "Gỡ trần tiết kiệm dữ liệu di động mặc định (600 kbps) để xem chất lượng cao tối đa trên mạng 4G/5G không giới hạn.",
+            "Lifts Netflix's client-side cellular bandwidth-saver cap (600 kbps) for maximum streaming quality on unlimited 4G/5G."
+    ),
+    PREFERRED_LANGUAGE(
+            "preferred_language",
+            "nf_preferred_language",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Tự chọn ngôn ngữ Âm thanh & Phụ đề mặc định",
+            "Default audio & subtitle language",
+            "Tự động chọn sẵn ngôn ngữ âm thanh (Gốc, Anh, Nhật, Hàn, Việt...) và phụ đề yêu thích (hoặc Tắt phụ đề) mỗi khi mở tập phim mới.",
+            "Automatically picks your preferred audio language (Original, EN, JA, KO, VI...) and subtitle language (or Off) when starting playback."
+    ),
+    DISABLE_HAPTIC_FEEDBACK(
+            "disable_haptic_feedback",
+            "nf_disable_haptics",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Tắt phản hồi rung (Haptic Feedback)",
+            "Disable haptic feedback",
+            "Tắt hoàn toàn rung phản hồi khi chạm nút, kéo thanh trượt hoặc hiệu ứng rung trên trình phát.",
+            "Silences View, Compose, and Vibrator haptic feedback across the Netflix app and player."
+    ),
+    DISABLE_PLAY_STORE_UPDATES(
+            "disable_play_store_updates",
+            null,
+            false,
+            Section.SETUP,
+            false,
+            "Chặn Play Store tự cập nhật đè bản vá",
+            "Disable Play Store auto-updates",
+            "Nâng versionCode trong AndroidManifest thêm +10.000.000 để Google Play Store không tự cập nhật đè mất bản vá.",
+            "Bumps AndroidManifest versionCode by +10,000,000 so Google Play Store never auto-overwrites your patched build."
     );
 
     public enum Section {

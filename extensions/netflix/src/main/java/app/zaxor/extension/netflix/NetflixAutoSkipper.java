@@ -19,6 +19,7 @@ public final class NetflixAutoSkipper {
     private static volatile Handler mainHandler;
     private static volatile Object lastState;
     private static volatile long lastAtMs;
+    private static volatile long lastNextEpAtMs;
 
     private static volatile String cachedIntroClass = "";
     private static volatile String cachedRecapClass = "";
@@ -112,6 +113,54 @@ public final class NetflixAutoSkipper {
             });
         } catch (Throwable t) {
             NetflixLogger.error("AutoSkip onSkipCta error", t);
+        }
+    }
+
+    /**
+     * Called from Netflix's Compose Post-Play CTA bar when the Next Episode button is composed.
+     * Respects DisableAutoplay (stop next ep) and DisablePostPlayShrink so features never conflict.
+     */
+    public static void onNextEpisodeCta(final Object onClick) {
+        if (onClick == null
+                || !NetflixSettings.isActive(NetflixPatchFeature.AUTO_SKIP)
+                || !NetflixSettings.isAutoNextEpisode()) {
+            return;
+        }
+        if (NetflixSettings.isActive(NetflixPatchFeature.DISABLE_AUTOPLAY) && NetflixSettings.isDisableNextEpisode()) {
+            return;
+        }
+        if (NetflixSettings.isActive(NetflixPatchFeature.DISABLE_POST_PLAY_SHRINK)) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastNextEpAtMs < 2500L) {
+            return;
+        }
+        lastNextEpAtMs = now;
+        try {
+            final Method invoke = findInvokeMethod(onClick.getClass());
+            if (invoke == null) {
+                return;
+            }
+            invoke.setAccessible(true);
+            Handler h = mainHandler;
+            if (h == null) {
+                h = new Handler(Looper.getMainLooper());
+                mainHandler = h;
+            }
+            NetflixLogger.info("AutoSkip firing Next Episode immediately");
+            h.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        invoke.invoke(onClick);
+                    } catch (Throwable t) {
+                        NetflixLogger.error("AutoSkip Next Episode invoke failed", t);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            NetflixLogger.error("AutoSkip onNextEpisodeCta error", t);
         }
     }
 

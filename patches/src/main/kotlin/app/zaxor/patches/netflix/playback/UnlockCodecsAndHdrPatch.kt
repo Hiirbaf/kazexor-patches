@@ -60,6 +60,13 @@ val unlockCodecsAndHdrPatch = patch(
         description = "Force DeviceConfigData.isAV1Hdr10PlusEnabled to true.",
         required = true,
     )
+    val forceSdr by booleanOption(
+        key = "forceSdr",
+        default = false,
+        title = "Force SDR (Disable HDR)",
+        description = "Disable HDR10, Dolby Vision, and AV1 HDR10+ for brighter SDR playback on dim displays.",
+        required = true,
+    )
 
     execute {
         markNetflixFeatureApplied(NetflixFeatureId.UNLOCK_CODECS_HDR)
@@ -67,6 +74,7 @@ val unlockCodecsAndHdrPatch = patch(
         applyNetflixDefault("nf_force_hdr10", (forceHdr10 == true).toString())
         applyNetflixDefault("nf_force_dolby_vision", (forceDolbyVision == true).toString())
         applyNetflixDefault("nf_force_av1_hdr10plus", (forceAv1Hdr10Plus == true).toString())
+        applyNetflixDefault("nf_force_sdr", (forceSdr == true).toString())
 
         var configType: String? = null
         classDefForEach { cls ->

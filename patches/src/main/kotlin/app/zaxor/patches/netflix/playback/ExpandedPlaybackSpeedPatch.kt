@@ -95,19 +95,36 @@ val expandedPlaybackSpeedPatch = bytecodePatch(
                             val ins = insns[i]
                             if (ins.opcode != Opcode.INVOKE_STATIC && ins.opcode != Opcode.INVOKE_STATIC_RANGE) continue
                             val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
-                            if (ref.parameterTypes.map { it.toString() } != listOf("F", "F")) continue
-                            if (!ref.returnType.startsWith("L")) continue
-                            val maxReg = when (ins) {
-                                is FiveRegisterInstruction -> ins.registerD
-                                is RegisterRangeInstruction -> ins.startRegister + 1
-                                else -> -1
-                            }
-                            if (maxReg >= 0) {
+                            val pTypes = ref.parameterTypes.map { it.toString() }
+                            if (pTypes == listOf("F", "F") && ref.returnType.startsWith("L")) {
+                                val maxReg = when (ins) {
+                                    is FiveRegisterInstruction -> ins.registerD
+                                    is RegisterRangeInstruction -> ins.startRegister + 1
+                                    else -> -1
+                                }
+                                if (maxReg >= 0) {
+                                    m.addInstructions(
+                                        i,
+                                        """
+                                            invoke-static/range { v$maxReg .. v$maxReg }, $RUNTIME_CLASS->getSpeedSliderMax(F)F
+                                            move-result v$maxReg
+                                        """.trimIndent(),
+                                    )
+                                    sliderHooked++
+                                }
+                            } else if (ins.opcode == Opcode.INVOKE_STATIC_RANGE &&
+                                pTypes.size >= 10 &&
+                                pTypes[0] == "F" &&
+                                pTypes[3] == "Z" &&
+                                pTypes[5] == "I"
+                            ) {
+                                // Scale Compose Slider `steps` (stock=3 for 0.5..1.5) so ticks stay on clean 0.25x steps!
+                                val stepsReg = (ins as RegisterRangeInstruction).startRegister + 5
                                 m.addInstructions(
                                     i,
                                     """
-                                        invoke-static/range { v$maxReg .. v$maxReg }, $RUNTIME_CLASS->getSpeedSliderMax(F)F
-                                        move-result v$maxReg
+                                        invoke-static/range { v$stepsReg .. v$stepsReg }, $RUNTIME_CLASS->getSpeedSliderSteps(I)I
+                                        move-result v$stepsReg
                                     """.trimIndent(),
                                 )
                                 sliderHooked++

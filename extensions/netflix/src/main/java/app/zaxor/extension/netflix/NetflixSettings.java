@@ -28,6 +28,7 @@ public final class NetflixSettings {
     public static final String KEY_SKIP_INTROS = "nf_skip_intros";
     public static final String KEY_SKIP_RECAPS = "nf_skip_recaps";
     public static final String KEY_SKIP_CUSTOM = "nf_skip_custom";
+    public static final String KEY_AUTO_NEXT_EPISODE = "nf_auto_next_episode";
 
     // Autoplay sub-options
     public static final String KEY_DISABLE_PREVIEWS = "nf_disable_previews";
@@ -50,12 +51,16 @@ public final class NetflixSettings {
     public static final String KEY_SPOOF_ANDROID_ID = "nf_spoof_android_id";
     public static final String KEY_SPOOF_WIFI = "nf_spoof_wifi";
     public static final String KEY_HIDE_VPN = "nf_hide_vpn";
+    public static final String KEY_ZERO_AD_ID = "nf_zero_ad_id";
+    public static final String KEY_MINIMIZE_NET_FP = "nf_minimize_net_fp";
+    public static final String KEY_HIDE_CARRIER = "nf_hide_carrier";
 
     // Wave 2: Codec / HDR sub-options
     public static final String KEY_FORCE_AV1 = "nf_force_av1";
     public static final String KEY_FORCE_HDR10 = "nf_force_hdr10";
     public static final String KEY_FORCE_DOLBY_VISION = "nf_force_dolby_vision";
     public static final String KEY_FORCE_AV1_HDR10PLUS = "nf_force_av1_hdr10plus";
+    public static final String KEY_FORCE_SDR = "nf_force_sdr";
 
     // Wave 2: Home declutter sub-options
     public static final String KEY_HIDE_BILLBOARD = "nf_hide_billboard";
@@ -94,6 +99,18 @@ public final class NetflixSettings {
 
     // Wave 3: Block UMA popups sub-options
     public static final String KEY_BLOCK_HARD_UMA = "nf_block_hard_uma";
+
+    // Wave 4: Share sanitizer, Audio boost, Hide player buttons, Preferred languages
+    public static final String KEY_STRIP_SHARE_LOCALE = "nf_strip_share_locale";
+    public static final String KEY_AUDIO_BOOST_DB = "nf_audio_boost_db";
+    public static final String KEY_HIDE_BTN_MOMENTS = "nf_hide_btn_moments";
+    public static final String KEY_HIDE_BTN_CAST = "nf_hide_btn_cast";
+    public static final String KEY_HIDE_BTN_LOCK = "nf_hide_btn_lock";
+    public static final String KEY_HIDE_BTN_REPORT = "nf_hide_btn_report";
+    public static final String KEY_HIDE_BTN_NEXT = "nf_hide_btn_next";
+    public static final String KEY_HIDE_BTN_KEYPLAYS = "nf_hide_btn_keyplays";
+    public static final String KEY_PREF_AUDIO_LANG = "nf_pref_audio_lang";
+    public static final String KEY_PREF_SUB_LANG = "nf_pref_sub_lang";
 
     // Sleep timer (runtime ephemeral, 0 = off)
     public static final String KEY_SLEEP_TIMER_END_MS = "nf_sleep_timer_end_ms";
@@ -584,6 +601,134 @@ public final class NetflixSettings {
 
     public static void setBlockHardUma(boolean v) {
         putBoolean(KEY_BLOCK_HARD_UMA, v);
+    }
+
+    // ---- Wave 4 & Upgrade Getters / Setters ----
+
+    public static boolean isAutoNextEpisode() {
+        return getBoolean(KEY_AUTO_NEXT_EPISODE, defaultBoolean(KEY_AUTO_NEXT_EPISODE, false));
+    }
+
+    public static void setAutoNextEpisode(boolean v) {
+        putBoolean(KEY_AUTO_NEXT_EPISODE, v);
+    }
+
+    public static boolean isZeroAdId() {
+        return getBoolean(KEY_ZERO_AD_ID, defaultBoolean(KEY_ZERO_AD_ID, true));
+    }
+
+    public static void setZeroAdId(boolean v) {
+        putBoolean(KEY_ZERO_AD_ID, v);
+    }
+
+    public static boolean isMinimizeNetFp() {
+        return getBoolean(KEY_MINIMIZE_NET_FP, defaultBoolean(KEY_MINIMIZE_NET_FP, true));
+    }
+
+    public static void setMinimizeNetFp(boolean v) {
+        putBoolean(KEY_MINIMIZE_NET_FP, v);
+    }
+
+    public static boolean isHideCarrier() {
+        return getBoolean(KEY_HIDE_CARRIER, defaultBoolean(KEY_HIDE_CARRIER, false));
+    }
+
+    public static void setHideCarrier(boolean v) {
+        putBoolean(KEY_HIDE_CARRIER, v);
+    }
+
+    public static boolean isForceSdr() {
+        return getBoolean(KEY_FORCE_SDR, defaultBoolean(KEY_FORCE_SDR, false));
+    }
+
+    public static void setForceSdr(boolean v) {
+        putBoolean(KEY_FORCE_SDR, v);
+    }
+
+    public static boolean isStripShareLocale() {
+        return getBoolean(KEY_STRIP_SHARE_LOCALE, defaultBoolean(KEY_STRIP_SHARE_LOCALE, true));
+    }
+
+    public static void setStripShareLocale(boolean v) {
+        putBoolean(KEY_STRIP_SHARE_LOCALE, v);
+    }
+
+    public static int getAudioBoostDb() {
+        int db = getInt(KEY_AUDIO_BOOST_DB, defaultInt(KEY_AUDIO_BOOST_DB, 6));
+        if (db < 0) {
+            return 0;
+        }
+        return Math.min(db, 15);
+    }
+
+    public static void setAudioBoostDb(int db) {
+        putInt(KEY_AUDIO_BOOST_DB, Math.max(0, Math.min(15, db)));
+    }
+
+    public static boolean isHideBtnMoments() {
+        return getBoolean(KEY_HIDE_BTN_MOMENTS, defaultBoolean(KEY_HIDE_BTN_MOMENTS, true));
+    }
+
+    public static void setHideBtnMoments(boolean v) {
+        putBoolean(KEY_HIDE_BTN_MOMENTS, v);
+    }
+
+    public static boolean isHideBtnCast() {
+        return getBoolean(KEY_HIDE_BTN_CAST, defaultBoolean(KEY_HIDE_BTN_CAST, false));
+    }
+
+    public static void setHideBtnCast(boolean v) {
+        putBoolean(KEY_HIDE_BTN_CAST, v);
+    }
+
+    public static boolean isHideBtnLock() {
+        return getBoolean(KEY_HIDE_BTN_LOCK, defaultBoolean(KEY_HIDE_BTN_LOCK, false));
+    }
+
+    public static void setHideBtnLock(boolean v) {
+        putBoolean(KEY_HIDE_BTN_LOCK, v);
+    }
+
+    public static boolean isHideBtnReport() {
+        return getBoolean(KEY_HIDE_BTN_REPORT, defaultBoolean(KEY_HIDE_BTN_REPORT, false));
+    }
+
+    public static void setHideBtnReport(boolean v) {
+        putBoolean(KEY_HIDE_BTN_REPORT, v);
+    }
+
+    public static boolean isHideBtnNext() {
+        return getBoolean(KEY_HIDE_BTN_NEXT, defaultBoolean(KEY_HIDE_BTN_NEXT, false));
+    }
+
+    public static void setHideBtnNext(boolean v) {
+        putBoolean(KEY_HIDE_BTN_NEXT, v);
+    }
+
+    public static boolean isHideBtnKeyPlays() {
+        return getBoolean(KEY_HIDE_BTN_KEYPLAYS, defaultBoolean(KEY_HIDE_BTN_KEYPLAYS, false));
+    }
+
+    public static void setHideBtnKeyPlays(boolean v) {
+        putBoolean(KEY_HIDE_BTN_KEYPLAYS, v);
+    }
+
+    public static String getPrefAudioLang() {
+        String raw = getString(KEY_PREF_AUDIO_LANG, defaultString(KEY_PREF_AUDIO_LANG, "default"));
+        return (raw == null || raw.trim().isEmpty()) ? "default" : raw.trim().toLowerCase();
+    }
+
+    public static void setPrefAudioLang(String lang) {
+        putString(KEY_PREF_AUDIO_LANG, (lang == null || lang.trim().isEmpty()) ? "default" : lang.trim().toLowerCase());
+    }
+
+    public static String getPrefSubLang() {
+        String raw = getString(KEY_PREF_SUB_LANG, defaultString(KEY_PREF_SUB_LANG, "default"));
+        return (raw == null || raw.trim().isEmpty()) ? "default" : raw.trim().toLowerCase();
+    }
+
+    public static void setPrefSubLang(String lang) {
+        putString(KEY_PREF_SUB_LANG, (lang == null || lang.trim().isEmpty()) ? "default" : lang.trim().toLowerCase());
     }
 
     public static int getSleepTimerMinutes() {

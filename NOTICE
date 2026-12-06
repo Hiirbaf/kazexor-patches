@@ -47,10 +47,15 @@ projects under GPL-3.0:
   Lockets, Global custom app font, Gold theme accent color palette, Always show email
   sign-in, and universal camera zoom overlay button visibility)
 - MorpheApp/morphe-patches (GPL-3.0: universal Disable Play Store auto-updates
-  manifest versionCode + in-app PackageInfo spoofing pattern)
+  manifest versionCode + in-app PackageInfo spoofing pattern; share link sanitization,
+  LoudnessEnhancer sound boost, player overlay button declutter, fill-screen video zoom,
+  and haptic feedback disabling concepts)
 - semicoloncolonel/mobile-morphe-patches (Netflix non-root patch research, libnfkill.so
   native tamper bypass, hidden_genres.tsv secret category catalog, player controls,
-  rotation lock, still-watching, pause-timeout, and background/PiP hook research)
+  rotation lock, still-watching, pause-timeout, background/PiP, cellular bitrate cap,
+  and device/carrier/network privacy research)
+- ajstrick81/morphe-androidtv-patches (GPL-3.0: Netflix network fingerprint minimization
+  research)
 - johninnld/nl-morphe-patches (Google Maps 26.47.00 core compatibility, native Android
   Auto host projection maps-car, external road alerts provider interface, System Voice
   navigation, microG-RE & original microG support, Pixel Power Saving mode, Offline Saved
