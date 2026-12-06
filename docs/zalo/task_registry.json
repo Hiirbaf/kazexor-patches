@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-06T07:14:00+07:00",
+  "application": {
+    "name": "Zalo",
+    "package_name": "com.zing.zalo",
+    "clone_package_name": "com.zing.zalo.clone",
+    "target_version": "26.12.01",
+    "target_abi": "arm64-v8a",
+    "input_apks_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
+    "final_apk_version_tag": "v88",
+    "final_apk_sha256": "7F6EB777A4DA8243CE3BA9A291D7B39E37B9F39F209DD3DE9B6CE91E354A358A",
+    "final_apk_size_bytes": 127277529,
+    "signer_cert_sha256": "056a8a0aa000200314d869de9f10ab7fda6b298606e3165d77e747ef07fd841c",
+    "total_patches_in_bundle": 65,
+    "applied_patches_in_final_apk": 64,
+    "junit_suites": 43,
+    "junit_tests_passed": 245,
+    "animalsniffer_api_26": "PASS"
+  },
+  "shared_device_coordinator": {
+    "script": "scripts/device_coordinator.py",
+    "tests": "scripts/test_device_coordinator.py",
+    "serial": "<REDACTED_DEVICE_SERIAL>",
+    "mechanism": "Windows OS Named Mutex (64-bit WinDLL ctypes) + transactional atomic JSON FIFO queue + cryptographic ownership token + dead-waiter eviction + dead-PID recovery",
+    "self_tests_passed": 8,
+    "lock_released": true
+  },
+  "independent_reviews": {
+    "code_reviewer": "PASS_AFTER_REMEDIATION (4 HIGH, 4 MEDIUM, 2 LOW all fixed in v88)",
+    "security_auditor": "PASS_AFTER_REMEDIATION (1 HIGH, 3 MEDIUM, 3 LOW all fixed in v88; non-root & no-paywall gates PASS)"
+  },
+  "non_root_compatibility": {
+    "static_root_api_matches": 0,
+    "privileged_permissions_added": 0,
+    "runtime_selinux_context": "u:r:untrusted_app:s0:c39,c257,c512,c768",
+    "runtime_uid": "u0_a295",
+    "separate_non_root_device_or_emulator_tested": false,
+    "limitation_note": "No separate non-rooted physical device or Android emulator (AVD) is installed on this Windows host; non-root compatibility is proven by static audit (0 su/Xposed/Magisk/KernelSU/privileged APIs) and runtime unprivileged untrusted_app execution on Android 15."
+  },
+  "tasks": [
+    {
+      "id": "ZALO-FIX-001",
+      "title": "Fix Mini Chat camera & video capture crash on Android 11-15",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/ChatHeadsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatHeadAction.java",
+        "extensions/zalo/src/test/java/app/zaxor/extension/zalo/chat/ChatHeadActionTest.java"
+      ],
+      "evidence": "Live verified on Xiaomi 12T Pro Android 15: Mini Chat camera button cleanly collapses overlay and redirects live camera/video modes to foreground ZaloLauncherActivity (camera ID 0 & 1 opened cleanly, gallery editor modes 4/5 preserved)."
+    },
+    {
+      "id": "ZALO-UX-001",
+      "title": "Pinned accent-insensitive Vietnamese/English Settings Search & Reset All Defaults",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/settings/SettingsSearch.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/settings/SettingsReset.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/settings/ZaxorSettingsPage.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/ui/ZaloUi.java"
+      ],
+      "evidence": "Live verified: Vietnamese diacritic-stripped & English bilingual queries, clear button, empty state, Reset confirmation dialog, SettingsBackup LEAKED_KEYS=0."
+    },
+    {
+      "id": "ZALO-B1-001",
+      "title": "Hide voice recording indicator (HideTextTypingPatch upgrade)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideTextTypingPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatOptions.java"
+      ],
+      "evidence": "Independent hide_voice_recording toggle ON/OFF verified in UI + prefs + ChatOptionsTest unit tests."
+    },
+    {
+      "id": "ZALO-B1-002",
+      "title": "Notification history local vault & searchable viewer",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/NotificationHistoryPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/messages/NotificationHistory.java",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/messages/NotificationHistoryPage.java"
+      ],
+      "evidence": "Opt-in toggle ON/OFF verified, full-screen NotificationHistoryPage UI verified (search + 4 category chips), NotificationHistoryTest passed, excluded from SettingsBackup."
+    },
+    {
+      "id": "ZALO-B1-003",
+      "title": "Message shield anti-snooping privacy blur (Inbox & Chat + 1-tap FAB)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/MessageShieldPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/ui/MessageShield.java"
+      ],
+      "evidence": "GPU RenderEffect blur (API 31+ via reflection for AnimalSniffer API 26) + API 26-30 scrim fallback verified live in both MessagesView and ChatView; floating FAB toggled ON/OFF cleanly; OFF state removes FAB and blur."
+    },
+    {
+      "id": "ZALO-B1-004",
+      "title": "Exact message timestamps (HH:mm:ss)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/ExactTimestampsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ExactTimestamps.java"
+      ],
+      "evidence": "Live verified on ChatView bubbles: ON renders exact seconds (22:31:43, 13:26:51), OFF reverts to HH:mm (exact_sec_count=0)."
+    },
+    {
+      "id": "ZALO-B1-005",
+      "title": "Keep screen on in chat",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/KeepScreenOnInChatPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatOptions.java"
+      ],
+      "evidence": "Live verified via dumpsys window: ON sets KEEP_SCREEN_ON inside ChatView and auto-clears on MainTab; OFF clears flag inside ChatView."
+    },
+    {
+      "id": "ZALO-B1-006",
+      "title": "Confirm before sending stickers (double-tap guard)",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/ConfirmStickerSendPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/StickerSendGuard.java"
+      ],
+      "evidence": "Live verified in Cloud chat: 1st tap blocked (id=1289 cat=58), 2nd tap within 2.5s confirmed & sent; OFF toggle verified."
+    },
+    {
+      "id": "ZALO-B2-001",
+      "title": "Hide friend suggestions in Messages (People you may know)",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideFriendSuggestionsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/messages/MessagesTab.java"
+      ],
+      "evidence": "Fixed v86 root cause by hooking Lf5b.b directly in v87. Live verified on Xiaomi 12T Pro without restart: ON drops SuggestFriendItem/SeeMore/SplitList/LabelModule from 3/1/1/1 to 0/0/0/0; OFF restores 3/1/1/1 cleanly."
+    },
+    {
+      "id": "ZALO-B2-002",
+      "title": "Hide sticker suggestions while typing",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideStickerSuggestionsPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks all 3 Zalo suggestion gates (enable_suggest_sticker, useSuggestStickerV2, useSuggestStickerOnFeed). Hook fired cleanly at runtime; ON/OFF toggle persistence verified."
+    },
+    {
+      "id": "ZALO-B2-003",
+      "title": "Hide video section in Timeline",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/HideFeedVideoSectionPatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/extras/ZaxorExtras.java"
+      ],
+      "evidence": "Hooks feedVideoEnable gate cleanly. Hook fired live on Timeline visit; ON/OFF toggle persistence verified."
+    },
+    {
+      "id": "ZALO-B2-004",
+      "title": "Runtime ON/OFF toggle for Send photos in original quality",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "files": [
+        "patches/src/main/kotlin/app/zaxor/patches/zalo/SendPhotoAsFilePatch.kt",
+        "extensions/zalo/src/main/java/app/zaxor/extension/zalo/chat/ChatOptions.java"
+      ],
+      "evidence": "Upgraded SendPhotoAsFilePatch with dynamic ChatOptions.isOriginalPhotoQualityEnabled() gate and ZaxorSettingsPage toggle (default ON, tested true->false->true live). Fixed CHAT_PHOTO_HD Dalvik branch-label retention via replaceInstruction in v88."
+    },
+    {
+      "id": "ZALO-COORD-001",
+      "title": "Host-wide shared Android device FIFO coordinator & ADB broker",
+      "priority": "P0",
+      "status": "VERIFIED",
+      "files": [
+        "scripts/device_coordinator.py",
+        "scripts/test_device_coordinator.py"
+      ],
+      "evidence": "8/8 self-tests passed (mutex concurrency, FIFO ordering, duplicate-job dedup + token redaction, re-acquire hijack prevention, stale-token rejection, dead-PID recovery, dead-queued-head eviction, cancel, serial collision isolation). Live-proven coordinating concurrent agents on physical Android 15 device and cleanly released."
+    }
+  ]
+}

@@ -1161,7 +1161,7 @@
           "description": "Name displayed in the launcher and Android app settings.",
           "required": true,
           "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "Zalo Clone",
+          "default": "Zalo X0R",
           "values": null
         }
       ]
@@ -1196,6 +1196,33 @@
     {
       "name": "Confirm before call",
       "description": "Shows a native confirmation dialog before placing voice, video, or group calls from the chat header, toggleable in Zaxor Settings.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Confirm before sending stickers",
+      "description": "Opt-in double-tap protection in Zaxor Settings to prevent accidentally sending stickers on a single tap.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -2158,6 +2185,33 @@
     {
       "name": "Enable stranger notifications",
       "description": "Adds an opt-in switch in Zaxor Settings to allow out-of-app notifications for Stranger Box messages.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Exact message timestamps",
+      "description": "Opt-in toggle in Zaxor Settings to show exact seconds (HH:mm:ss) on chat message timestamps.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -3219,6 +3273,33 @@
       "options": []
     },
     {
+      "name": "Hide friend suggestions in Messages",
+      "description": "Opt-in toggle in Zaxor Settings to hide \"People you may know\" friend suggestion cards from the Messages tab.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide games rows",
       "description": "Removes Netflix Games carousels and billboards from the Home feed. [Toggle in Settings: Live (pull-to-refresh)]",
       "default": false,
@@ -3362,6 +3443,33 @@
       "options": []
     },
     {
+      "name": "Hide sticker suggestions",
+      "description": "Opt-in toggle in Zaxor Settings to disable floating sticker auto-suggestion popups while typing in chats and feed.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide story views",
       "description": "Watch others' Zalo Stories anonymously without sending seen/view reports, toggleable in Zaxor Settings.",
       "default": true,
@@ -3390,7 +3498,7 @@
     },
     {
       "name": "Hide text typing",
-      "description": "Hide outgoing text typing in direct and group chats when enabled in Zaxor Settings.",
+      "description": "Hide outgoing text typing and voice recording indicators in direct and group chats when enabled in Zaxor Settings.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -3449,6 +3557,33 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide video section in Timeline",
+      "description": "Opt-in toggle in Zaxor Settings to hide injected video and Zalo Video cards in the Timeline feed.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -3879,6 +4014,33 @@
       "options": []
     },
     {
+      "name": "Keep screen on in chat",
+      "description": "Opt-in toggle in Zaxor Settings to keep the display awake while viewing a chat conversation.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Liquid glass navigation bar",
       "description": "Turn the main-screen tab bar into a floating glass pill that content scrolls behind. Can be switched off in Zaxor Settings.",
       "default": false,
@@ -4083,6 +4245,33 @@
       "options": []
     },
     {
+      "name": "Message shield",
+      "description": "Opt-in anti-snooping privacy blur for the Messages list and chat conversations with a 1-tap floating toggle button.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Microphone toggle",
       "description": "Adds a live microphone mute/unmute toggle in the camera viewfinder drawer and Settings to record videos with or without sound, and auto-requests RECORD_AUDIO permission. [Toggle in Settings: Live]",
       "default": true,
@@ -4153,6 +4342,33 @@
     {
       "name": "Native signature fix",
       "description": "Allow Zalo 26.12.01 ARM64 to start after patching and re-signing. ARMv7 is not supported.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": "Fast and reliable messaging, HD voice and video calls, file sharing, and social moments.",
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Notification history",
+      "description": "Opt-in local notification log (up to 500 entries per account) with search, category filters, copy, and JSON export in Zaxor Settings.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -4825,7 +5041,7 @@
     },
     {
       "name": "Send photos in original quality",
-      "description": "Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker.",
+      "description": "Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker, toggleable in Zaxor Settings.",
       "default": true,
       "category": null,
       "compatiblePackages": [
