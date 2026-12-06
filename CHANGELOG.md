@@ -1,3 +1,9 @@
+## [1.35.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.34.0...v1.35.0) (2026-12-06)
+
+### ✨ New Features
+
+* **netflix:** fix 10 P0/P1 issues, add 4 non-root patches (60 total) & full docs ([1407b61](https://github.com/k4z3x0r/kazexor-patches/commit/1407b61a5f04316274f8f5945c1419fc13bfcb36))
+
 ## [1.34.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.33.0...v1.34.0) (2026-12-06)
 
 ### ✨ New Features
