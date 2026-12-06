@@ -48,7 +48,7 @@ private val messengerSettingsManifestPatch = resourcePatch {
                         "android:exported" to "true",
                         "android:label" to "Messenger X0R",
                         "android:excludeFromRecents" to "true",
-                        "android:theme" to "@android:style/Theme.Translucent.NoTitleBar",
+                        "android:theme" to "@android:style/Theme.Material.NoActionBar",
                         children = listOf(
                             manifest.el(
                                 "intent-filter",

@@ -350,16 +350,16 @@ public final class MessengerRuntime {
                 bar.setPadding(padH, padV, padH, padV);
 
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(0xFF0A66FF);
-                bg.setCornerRadius(14 * d);
+                bg.setColor(0xFF0866FF);
+                bg.setCornerRadius(12 * d);
                 bar.setBackground(bg);
-                bar.setElevation(8 * d);
+                bar.setElevation(6 * d);
 
                 TextView label = new TextView(activity);
                 label.setText(bannerText);
                 label.setTextColor(Color.WHITE);
                 label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-                label.setTypeface(Typeface.DEFAULT_BOLD);
+                label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 bar.addView(label);
 
                 bar.setOnClickListener(v -> MessengerSettingsDialog.show(activity));
@@ -411,18 +411,19 @@ public final class MessengerRuntime {
                 float d = activity.getResources().getDisplayMetrics().density;
                 TextView pill = new TextView(activity);
                 pill.setTag(TAG_QUICK_PILL);
-                pill.setText("⚙ X0R");
+                pill.setText("X0R");
                 pill.setTextColor(Color.WHITE);
-                pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-                pill.setTypeface(Typeface.DEFAULT_BOLD);
-                pill.setPadding((int) (10 * d), (int) (5 * d), (int) (10 * d), (int) (5 * d));
+                pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                pill.setLetterSpacing(0.06f);
+                pill.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                pill.setPadding((int) (11 * d), (int) (5 * d), (int) (11 * d), (int) (5 * d));
 
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(0xCC0A66FF);
-                bg.setCornerRadius(16 * d);
-                bg.setStroke(Math.max(1, (int) d), 0x55FFFFFF);
+                bg.setColor(0xE00866FF);
+                bg.setCornerRadius(12 * d);
+                bg.setStroke(Math.max(1, (int) d), 0x44FFFFFF);
                 pill.setBackground(bg);
-                pill.setElevation(8 * d);
+                pill.setElevation(6 * d);
                 pill.setOnClickListener(v -> MessengerSettingsDialog.show(activity));
 
                 final int baseTop = (int) (10 * d);

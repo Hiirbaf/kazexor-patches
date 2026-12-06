@@ -627,4 +627,34 @@ public class MessengerExtensionTest {
         assertTrue(MessengerSettings.isActive(MessengerPatchFeature.SCREEN_REFRESH_RATE));
         assertEquals(120, MessengerSettings.getRefreshRateHz());
     }
+
+    @Test
+    public void hushGradeUiThemeAndListModePreferencesRoundTripInBackup() {
+        assertFalse(MessengerSettings.isUiLightTheme());
+        assertFalse(MessengerSettings.isUiFollowPhoneTheme());
+        assertFalse(MessengerSettings.isUiListMode());
+
+        MessengerSettings.setUiLightTheme(true);
+        MessengerSettings.setUiFollowPhoneTheme(true);
+        MessengerSettings.setUiListMode(true);
+        assertTrue(MessengerSettings.isUiLightTheme());
+        assertTrue(MessengerSettings.isUiFollowPhoneTheme());
+        assertTrue(MessengerSettings.isUiListMode());
+
+        String exported = MessengerSettings.exportJson();
+        assertTrue(exported.contains("\"msg_ui_light_theme\": true"));
+        assertTrue(exported.contains("\"msg_ui_follow_phone_theme\": true"));
+        assertTrue(exported.contains("\"msg_ui_list_mode\": true"));
+
+        MessengerSettings.resetAllToDefaults();
+        assertFalse(MessengerSettings.isUiLightTheme());
+        assertFalse(MessengerSettings.isUiFollowPhoneTheme());
+        assertFalse(MessengerSettings.isUiListMode());
+
+        int count = MessengerSettings.importJson(exported);
+        assertTrue(count > 10);
+        assertTrue(MessengerSettings.isUiLightTheme());
+        assertTrue(MessengerSettings.isUiFollowPhoneTheme());
+        assertTrue(MessengerSettings.isUiListMode());
+    }
 }
