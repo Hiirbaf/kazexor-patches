@@ -1,0 +1,520 @@
+package app.zaxor.extension.maps;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.json.JSONObject;
+import org.ungoogled.ui.Shapes;
+
+/**
+ * Centralized runtime configuration, Master Pause, live diagnostics hit counters,
+ * and JSON backup/restore (strictly excluding private API keys) for Zaxor Maps.
+ */
+public final class ZaxorMapsPrefs {
+    public static final String PREFS_NAME = "zaxor_maps_prefs";
+
+    // Core Zaxor toggles
+    public static final String KEY_MASTER_PAUSE = "master_pause";
+    public static final String KEY_PIP_ENABLED = "pip_enabled";
+    public static final String KEY_NO_LIVE_UPDATE = "no_live_update";
+    public static final String KEY_KEEP_AWAKE = "keep_awake";
+    public static final String KEY_DISABLE_HAPTICS = "disable_haptics";
+    public static final String KEY_LIVE_HUD = "live_hud";
+    public static final String KEY_HUD_IMPERIAL = "hud_imperial";
+    public static final String KEY_CLEAN_SHARE = "clean_share";
+    public static final String KEY_ELEVATE_NAV_BUTTONS = "elevate_nav_buttons";
+    public static final String KEY_ELEVATE_NAV_DP = "elevate_nav_dp";
+    public static final String KEY_SHOW_NAV_ICONS = "show_nav_icons";
+    public static final String KEY_NAVATAR_ALL_MODES = "navatar_all_modes";
+    public static final String KEY_AA_ANY_MODE = "aa_any_mode";
+    public static final String KEY_AA_ALWAYS_TWO_WHEELER = "aa_always_two_wheeler";
+    public static final String KEY_AA_SKIP_PRIVATE_CAR = "aa_skip_private_car";
+    public static final String KEY_HOME_WORK_CHIPS = "home_work_chips";
+    public static final String KEY_LABEL_SUGGESTIONS = "label_suggestions";
+    public static final String KEY_REVIEW_COUNTS = "review_counts";
+    public static final String KEY_SYSTEM_VOICE = "system_voice";
+    public static final String KEY_BLITZER_MOBILE = "blitzer_mobile";
+    public static final String KEY_BYD_BATTERY_CARD = "byd_battery_card";
+
+    // Patch presence markers (rewritten to return true at patch time when the patch is included)
+    public static boolean pipPatched() { return false; }
+    public static boolean noLiveUpdatePatched() { return false; }
+    public static boolean keepAwakePatched() { return false; }
+    public static boolean disableHapticsPatched() { return false; }
+    public static boolean liveHudPatched() { return false; }
+    public static boolean cleanSharePatched() { return false; }
+    public static boolean elevateNavButtonsPatched() { return false; }
+    public static boolean showNavIconsPatched() { return false; }
+    public static boolean navatarAllModesPatched() { return false; }
+    public static boolean aaAnyModePatched() { return false; }
+    public static boolean homeWorkChipsPatched() { return false; }
+    public static boolean labelSuggestionsPatched() { return false; }
+    public static boolean reviewCountsPatched() { return false; }
+    public static boolean systemVoicePatched() { return false; }
+    public static boolean elevenLabsPatched() { return false; }
+    public static boolean blitzerMobilePatched() { return false; }
+    public static boolean bydBatteryPatched() { return false; }
+
+    // Default dp injected by ElevateRightNavButtonsPatch option
+    public static int defaultElevateNavDp() { return 165; }
+
+    // Fast volatile mirrors refreshed on process start / activity attach / toggle write
+    public static volatile boolean MASTER_PAUSED = false;
+    public static volatile boolean PIP_ENABLED = true;
+    public static volatile boolean NO_LIVE_UPDATE = false;
+    public static volatile boolean KEEP_AWAKE = false;
+    public static volatile boolean DISABLE_HAPTICS = false;
+    public static volatile boolean LIVE_HUD = false;
+    public static volatile boolean HUD_IMPERIAL = false;
+    public static volatile boolean CLEAN_SHARE = true;
+    public static volatile boolean ELEVATE_NAV_BUTTONS = true;
+    public static volatile int ELEVATE_NAV_DP = 165;
+    public static volatile boolean SHOW_NAV_ICONS = true;
+    public static volatile boolean NAVATAR_ALL_MODES = true;
+    public static volatile boolean AA_ANY_MODE = true;
+    public static volatile boolean AA_ALWAYS_TWO_WHEELER = false;
+    public static volatile boolean AA_SKIP_PRIVATE_CAR = true;
+    public static volatile boolean HOME_WORK_CHIPS = true;
+    public static volatile boolean LABEL_SUGGESTIONS = true;
+    public static volatile boolean REVIEW_COUNTS = true;
+    public static volatile boolean SYSTEM_VOICE = false;
+    public static volatile boolean BLITZER_MOBILE = false;
+    public static volatile boolean BYD_BATTERY_CARD = true;
+
+    private static final ConcurrentHashMap<String, AtomicInteger> HOOK_HITS = new ConcurrentHashMap<>();
+    private static volatile Context appContext;
+
+    private ZaxorMapsPrefs() {}
+
+    public static void recordHit(String hookName) {
+        if (hookName == null || hookName.isEmpty()) return;
+        AtomicInteger counter = HOOK_HITS.get(hookName);
+        if (counter == null) {
+            AtomicInteger created = new AtomicInteger(0);
+            AtomicInteger existing = HOOK_HITS.putIfAbsent(hookName, created);
+            counter = existing != null ? existing : created;
+        }
+        counter.incrementAndGet();
+    }
+
+    public static Map<String, Integer> snapshotHits() {
+        Map<String, Integer> copy = new LinkedHashMap<>();
+        for (Map.Entry<String, AtomicInteger> e : HOOK_HITS.entrySet()) {
+            copy.put(e.getKey(), e.getValue().get());
+        }
+        return Collections.unmodifiableMap(copy);
+    }
+
+    public static SharedPreferences prefs(Context ctx) {
+        return ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    private static final int MAX_IMPORT_JSON_CHARS = 32_768;
+    private static final int MAX_IMPORT_KEYS = 100;
+    private static final int MAX_STRING_VALUE_LEN = 64;
+
+    private enum PrefType { BOOL, INT, STRING }
+
+    private static final Map<String, PrefType> ZAXOR_ALLOWLIST = buildZaxorAllowlist();
+    private static final Map<String, PrefType> UNGOOGLED_ALLOWLIST = buildUngoogledAllowlist();
+
+    private static Map<String, PrefType> buildZaxorAllowlist() {
+        Map<String, PrefType> m = new HashMap<>();
+        m.put(KEY_MASTER_PAUSE, PrefType.BOOL);
+        m.put(KEY_PIP_ENABLED, PrefType.BOOL);
+        m.put(KEY_NO_LIVE_UPDATE, PrefType.BOOL);
+        m.put(KEY_KEEP_AWAKE, PrefType.BOOL);
+        m.put(KEY_DISABLE_HAPTICS, PrefType.BOOL);
+        m.put(KEY_LIVE_HUD, PrefType.BOOL);
+        m.put(KEY_HUD_IMPERIAL, PrefType.BOOL);
+        m.put(KEY_CLEAN_SHARE, PrefType.BOOL);
+        m.put(KEY_ELEVATE_NAV_BUTTONS, PrefType.BOOL);
+        m.put(KEY_ELEVATE_NAV_DP, PrefType.INT);
+        m.put(KEY_SHOW_NAV_ICONS, PrefType.BOOL);
+        m.put(KEY_NAVATAR_ALL_MODES, PrefType.BOOL);
+        m.put(KEY_AA_ANY_MODE, PrefType.BOOL);
+        m.put(KEY_AA_ALWAYS_TWO_WHEELER, PrefType.BOOL);
+        m.put(KEY_AA_SKIP_PRIVATE_CAR, PrefType.BOOL);
+        m.put(KEY_HOME_WORK_CHIPS, PrefType.BOOL);
+        m.put(KEY_LABEL_SUGGESTIONS, PrefType.BOOL);
+        m.put(KEY_REVIEW_COUNTS, PrefType.BOOL);
+        m.put(KEY_SYSTEM_VOICE, PrefType.BOOL);
+        m.put(KEY_BLITZER_MOBILE, PrefType.BOOL);
+        m.put(KEY_BYD_BATTERY_CARD, PrefType.BOOL);
+        return Collections.unmodifiableMap(m);
+    }
+
+    /**
+     * Explicit allowlist of non-sensitive Ungoogled Maps UI keys safe for JSON backup/restore.
+     * Deliberately EXCLUDES proxy* (traffic hijack/LAN leakage), location_sharing_notice_accepted
+     * (Google account email PII Set<String>), prev_* internal restore state, and account_pulled_at.
+     */
+    private static Map<String, PrefType> buildUngoogledAllowlist() {
+        Map<String, PrefType> m = new HashMap<>();
+        m.put(Shapes.KEY_RECT, PrefType.BOOL);
+        m.put(Shapes.KEY_BLACK, PrefType.BOOL);
+        m.put(Shapes.KEY_HIDE_ADS, PrefType.BOOL);
+        m.put(Shapes.KEY_HIDE_EXPLORE, PrefType.BOOL);
+        m.put(Shapes.KEY_HIDE_TABS, PrefType.BOOL);
+        m.put(Shapes.KEY_HIDE_DIRECTORY, PrefType.BOOL);
+        m.put(Shapes.KEY_HIDE_AI, PrefType.BOOL);
+        m.put(Shapes.KEY_CAR_SATELLITE, PrefType.BOOL);
+        m.put(Shapes.KEY_SATELLITE_STARTUP, PrefType.BOOL);
+        m.put(Shapes.KEY_NAVATAR_KEEP, PrefType.BOOL);
+        m.put(Shapes.KEY_HIDE_SCREENSHOT_SHARE, PrefType.BOOL);
+        m.put(Shapes.KEY_LIGHT_MAP, PrefType.BOOL);
+        m.put(Shapes.KEY_MAP_REGION, PrefType.STRING);
+        m.put(Shapes.KEY_SPEEDING_CHIME, PrefType.INT);
+        m.put(Shapes.KEY_HIGH_REFRESH, PrefType.BOOL);
+        m.put(Shapes.KEY_BETTER_OFFLINE, PrefType.BOOL);
+        m.put(Shapes.KEY_PLAY_LOCATION, PrefType.BOOL);
+        m.put(Shapes.KEY_LOCATION_SOURCE, PrefType.STRING);
+        m.put(Shapes.KEY_NAV_ZOOM, PrefType.BOOL);
+        m.put("nav_tile_left", PrefType.INT);
+        m.put("nav_tile_bottom", PrefType.INT);
+        return Collections.unmodifiableMap(m);
+    }
+
+    public static Context getAppContext() {
+        Context c = appContext;
+        if (c != null) return c;
+        try {
+            Class<?> at = Class.forName("android.app.ActivityThread");
+            Object app = at.getMethod("currentApplication").invoke(null);
+            if (app instanceof Context) {
+                appContext = (Context) app;
+                return appContext;
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static boolean safeBool(SharedPreferences p, String key, boolean defVal) {
+        try { return p.getBoolean(key, defVal); } catch (ClassCastException ignored) { return defVal; }
+    }
+
+    private static int safeInt(SharedPreferences p, String key, int defVal) {
+        try { return p.getInt(key, defVal); } catch (ClassCastException ignored) { return defVal; }
+    }
+
+    public static void refresh(Context ctx) {
+        if (ctx == null) return;
+        try {
+            Context app = ctx.getApplicationContext();
+            if (app != null) appContext = app;
+            else if (appContext == null) appContext = ctx;
+            SharedPreferences p = prefs(ctx);
+            MASTER_PAUSED = safeBool(p, KEY_MASTER_PAUSE, false);
+            PIP_ENABLED = safeBool(p, KEY_PIP_ENABLED, true);
+            NO_LIVE_UPDATE = noLiveUpdatePatched() && safeBool(p, KEY_NO_LIVE_UPDATE, false);
+            KEEP_AWAKE = keepAwakePatched() && safeBool(p, KEY_KEEP_AWAKE, false);
+            DISABLE_HAPTICS = disableHapticsPatched() && safeBool(p, KEY_DISABLE_HAPTICS, false);
+            LIVE_HUD = liveHudPatched() && safeBool(p, KEY_LIVE_HUD, false);
+            HUD_IMPERIAL = safeBool(p, KEY_HUD_IMPERIAL, false);
+            CLEAN_SHARE = cleanSharePatched() && safeBool(p, KEY_CLEAN_SHARE, true);
+            ELEVATE_NAV_BUTTONS = elevateNavButtonsPatched() && safeBool(p, KEY_ELEVATE_NAV_BUTTONS, true);
+            ELEVATE_NAV_DP = clampDp(safeInt(p, KEY_ELEVATE_NAV_DP, defaultElevateNavDp()));
+            SHOW_NAV_ICONS = showNavIconsPatched() && safeBool(p, KEY_SHOW_NAV_ICONS, true);
+            NAVATAR_ALL_MODES = navatarAllModesPatched() && safeBool(p, KEY_NAVATAR_ALL_MODES, true);
+            AA_ANY_MODE = aaAnyModePatched() && safeBool(p, KEY_AA_ANY_MODE, true);
+            AA_ALWAYS_TWO_WHEELER = aaAnyModePatched() && safeBool(p, KEY_AA_ALWAYS_TWO_WHEELER, false);
+            AA_SKIP_PRIVATE_CAR = aaAnyModePatched() && safeBool(p, KEY_AA_SKIP_PRIVATE_CAR, true);
+            HOME_WORK_CHIPS = homeWorkChipsPatched() && safeBool(p, KEY_HOME_WORK_CHIPS, true);
+            LABEL_SUGGESTIONS = labelSuggestionsPatched() && safeBool(p, KEY_LABEL_SUGGESTIONS, true);
+            REVIEW_COUNTS = reviewCountsPatched() && safeBool(p, KEY_REVIEW_COUNTS, true);
+            SYSTEM_VOICE = systemVoicePatched() && safeBool(p, KEY_SYSTEM_VOICE, false);
+            BLITZER_MOBILE = blitzerMobilePatched() && safeBool(p, KEY_BLITZER_MOBILE, false);
+            BYD_BATTERY_CARD = bydBatteryPatched() && safeBool(p, KEY_BYD_BATTERY_CARD, true);
+        } catch (Throwable ignored) {}
+    }
+
+    public static int clampDp(int dp) {
+        if (dp < 0) return 0;
+        if (dp > 400) return 400;
+        return dp;
+    }
+
+    public static boolean isMasterPaused() {
+        return MASTER_PAUSED;
+    }
+
+    public static void setMasterPaused(Context ctx, boolean paused) {
+        if (ctx == null) return;
+        prefs(ctx).edit().putBoolean(KEY_MASTER_PAUSE, paused).commit();
+        MASTER_PAUSED = paused;
+        Shapes.wrap(ctx);
+    }
+
+    public static boolean getBool(Context ctx, String key, boolean defVal) {
+        if (ctx == null) return defVal;
+        return safeBool(prefs(ctx), key, defVal);
+    }
+
+    public static void setBool(Context ctx, String key, boolean value) {
+        if (ctx == null) return;
+        prefs(ctx).edit().putBoolean(key, value).commit();
+        refresh(ctx);
+    }
+
+    public static int getInt(Context ctx, String key, int defVal) {
+        if (ctx == null) return defVal;
+        return safeInt(prefs(ctx), key, defVal);
+    }
+
+    public static void setInt(Context ctx, String key, int value) {
+        if (ctx == null) return;
+        prefs(ctx).edit().putInt(key, value).commit();
+        refresh(ctx);
+    }
+
+    /** Export allowlisted non-sensitive Zaxor + Ungoogled settings to JSON (excludes API keys, proxy config, emails, and internal state). */
+    public static String exportSettingsJson(Context ctx) {
+        if (ctx == null) return "{}";
+        try {
+            JSONObject root = new JSONObject();
+            root.put("schema", "zaxor-maps-settings-v1");
+            root.put("language", MapsI18n.getLanguageMode(ctx));
+
+            JSONObject zaxor = new JSONObject();
+            exportAllowlisted(prefs(ctx).getAll(), ZAXOR_ALLOWLIST, zaxor);
+            root.put("zaxor", zaxor);
+
+            JSONObject ungoogled = new JSONObject();
+            SharedPreferences up = ctx.getSharedPreferences(Shapes.PREFS, Context.MODE_PRIVATE);
+            exportAllowlisted(up.getAll(), UNGOOGLED_ALLOWLIST, ungoogled);
+            root.put("ungoogled", ungoogled);
+            return root.toString(2);
+        } catch (Throwable t) {
+            return "{}";
+        }
+    }
+
+    static void exportAllowlisted(Map<String, ?> source, Map<String, PrefType> allowlist, JSONObject dest)
+            throws org.json.JSONException {
+        if (source == null) return;
+        for (Map.Entry<String, ?> e : source.entrySet()) {
+            String k = e.getKey();
+            Object v = e.getValue();
+            if (k == null || v == null || v instanceof Set || isSensitiveKey(k)) continue;
+            PrefType expected = allowlist.get(k);
+            if (expected == null) continue;
+            if (expected == PrefType.BOOL && v instanceof Boolean) {
+                dest.put(k, v);
+            } else if (expected == PrefType.INT && v instanceof Integer) {
+                dest.put(k, v);
+            } else if (expected == PrefType.STRING && v instanceof String && ((String) v).length() <= MAX_STRING_VALUE_LEN) {
+                dest.put(k, v);
+            }
+        }
+    }
+
+    /** Import allowlisted non-sensitive settings JSON safely with strict schema & type validation. Returns keys applied, or -1 on invalid JSON. */
+    public static int importSettingsJson(Context ctx, String json) {
+        if (ctx == null || json == null || json.length() > MAX_IMPORT_JSON_CHARS || json.trim().isEmpty()) return -1;
+        try {
+            JSONObject root = new JSONObject(json);
+            if (!"zaxor-maps-settings-v1".equals(root.optString("schema"))) return -1;
+            int count = 0;
+            Object langObj = root.opt("language");
+            if (langObj instanceof String) {
+                String lang = ((String) langObj).trim().toLowerCase(Locale.ROOT);
+                if ("auto".equals(lang) || "vi".equals(lang) || "en".equals(lang)) {
+                    MapsI18n.setLanguageMode(ctx, lang);
+                    count++;
+                }
+            }
+            JSONObject zaxor = root.optJSONObject("zaxor");
+            if (zaxor != null) {
+                SharedPreferences.Editor ed = prefs(ctx).edit();
+                count += applyAllowlisted(zaxor, ZAXOR_ALLOWLIST, ed, MAX_IMPORT_KEYS - count);
+                ed.commit();
+            }
+            JSONObject ungoogled = root.optJSONObject("ungoogled");
+            if (ungoogled != null) {
+                SharedPreferences.Editor ed = ctx.getSharedPreferences(Shapes.PREFS, Context.MODE_PRIVATE).edit();
+                count += applyAllowlisted(ungoogled, UNGOOGLED_ALLOWLIST, ed, MAX_IMPORT_KEYS - count);
+                ed.commit();
+            }
+            refresh(ctx);
+            Shapes.wrap(ctx);
+            return count;
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    static int applyAllowlisted(JSONObject obj, Map<String, PrefType> allowlist,
+                                SharedPreferences.Editor ed, int maxRemaining) {
+        int count = 0;
+        if (obj == null || maxRemaining <= 0) return 0;
+        java.util.Iterator<String> it = obj.keys();
+        while (it.hasNext() && count < maxRemaining) {
+            String k = it.next();
+            if (k == null || isSensitiveKey(k)) continue;
+            PrefType expected = allowlist.get(k);
+            if (expected == null) continue;
+            Object v = obj.opt(k);
+            if (v == null || v == JSONObject.NULL) continue;
+            if (expected == PrefType.BOOL && v instanceof Boolean) {
+                ed.putBoolean(k, (Boolean) v);
+                count++;
+            } else if (expected == PrefType.INT && (v instanceof Integer || v instanceof Long)) {
+                long raw = ((Number) v).longValue();
+                if (raw < Integer.MIN_VALUE || raw > Integer.MAX_VALUE) continue;
+                int iv = (int) raw;
+                if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
+                else if (Shapes.KEY_SPEEDING_CHIME.equals(k) && (iv < 0 || iv > 3)) continue;
+                ed.putInt(k, iv);
+                count++;
+            } else if (expected == PrefType.STRING && v instanceof String) {
+                String sv = (String) v;
+                if (sv.length() > MAX_STRING_VALUE_LEN) continue;
+                ed.putString(k, sv);
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static void resetAllDefaults(Context ctx) {
+        if (ctx == null) return;
+        prefs(ctx).edit().clear().commit();
+        SharedPreferences up = ctx.getSharedPreferences(Shapes.PREFS, Context.MODE_PRIVATE);
+        SharedPreferences.Editor ued = up.edit();
+        for (String k : up.getAll().keySet()) {
+            if (k != null && !k.startsWith("prev_") && !"location_sharing_notice_accepted".equals(k)) {
+                ued.remove(k);
+            }
+        }
+        ued.commit();
+        refresh(ctx);
+        Shapes.wrap(ctx);
+    }
+
+    static boolean isSensitiveKey(String key) {
+        if (key == null) return true;
+        String low = key.toLowerCase(Locale.ROOT);
+        return low.contains("api_key") || low.contains("apikey") || low.contains("token")
+                || low.contains("secret") || low.contains("password") || low.contains("auth")
+                || low.contains("proxy") || low.contains("cred") || low.contains("cookie")
+                || low.contains("email") || low.contains("account") || low.contains("notice_accepted")
+                || low.startsWith("prev_") || low.contains("pulled_at");
+    }
+
+    /** Pure-Java helper for unit tests verifying allowlist filtering without Android SharedPreferences. */
+    static JSONObject filterExportForTest(Map<String, ?> source, boolean isUngoogled) throws org.json.JSONException {
+        JSONObject out = new JSONObject();
+        exportAllowlisted(source, isUngoogled ? UNGOOGLED_ALLOWLIST : ZAXOR_ALLOWLIST, out);
+        return out;
+    }
+
+    /** Pure-Java helper for unit tests verifying strict typed allowlist import without Android SharedPreferences. */
+    static Map<String, Object> validateImportForTest(String json) {
+        if (json == null || json.length() > MAX_IMPORT_JSON_CHARS || json.trim().isEmpty()) return null;
+        try {
+            JSONObject root = new JSONObject(json);
+            if (!"zaxor-maps-settings-v1".equals(root.optString("schema"))) return null;
+            Map<String, Object> out = new LinkedHashMap<>();
+            collectValid(root.optJSONObject("zaxor"), ZAXOR_ALLOWLIST, "zaxor.", out);
+            collectValid(root.optJSONObject("ungoogled"), UNGOOGLED_ALLOWLIST, "ungoogled.", out);
+            return out;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static void collectValid(JSONObject obj, Map<String, PrefType> allowlist,
+                                     String prefix, Map<String, Object> out) {
+        if (obj == null) return;
+        java.util.Iterator<String> it = obj.keys();
+        while (it.hasNext() && out.size() < MAX_IMPORT_KEYS) {
+            String k = it.next();
+            if (k == null || isSensitiveKey(k)) continue;
+            PrefType expected = allowlist.get(k);
+            if (expected == null) continue;
+            Object v = obj.opt(k);
+            if (expected == PrefType.BOOL && v instanceof Boolean) out.put(prefix + k, v);
+            else if (expected == PrefType.INT && (v instanceof Integer || v instanceof Long)) {
+                int iv = ((Number) v).intValue();
+                if (KEY_ELEVATE_NAV_DP.equals(k)) iv = clampDp(iv);
+                out.put(prefix + k, iv);
+            } else if (expected == PrefType.STRING && v instanceof String && ((String) v).length() <= MAX_STRING_VALUE_LEN) {
+                out.put(prefix + k, v);
+            }
+        }
+    }
+
+    /** Human-readable summary of all compiled/active Maps patches & live hook counters. */
+    public static String buildDiagnosticReport(Context ctx) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Zaxor Google Maps Diagnostics\n");
+        sb.append("Package: ").append(ctx != null ? ctx.getPackageName() : "?").append('\n');
+        sb.append("Master Pause: ").append(MASTER_PAUSED ? "ON (Paused)" : "OFF (Active)").append('\n');
+        sb.append("UI Language: ").append(MapsI18n.getLanguageMode(ctx)).append('\n');
+        sb.append("\n[Active Patch Modules]\n");
+        appendFlag(sb, "Black Theme", Shapes.blackThemePatched(), Shapes.BLACK);
+        appendFlag(sb, "Light Map", Shapes.lightMapPatched(), Shapes.LIGHT_MAP);
+        appendFlag(sb, "120Hz Refresh Rate", Shapes.highRefreshPatched(), Shapes.HIGH_REFRESH);
+        appendFlag(sb, "Rectangle Shapes", Shapes.rectShapesPatched(), Shapes.RECT);
+        appendFlag(sb, "Map Region", Shapes.mapRegionPatched(), !Shapes.MAP_REGION.isEmpty());
+        appendFlag(sb, "Hide Ads & Sponsored", Shapes.hideAdsPatched(), Shapes.HIDE_ADS);
+        appendFlag(sb, "Hide Explore Feed", Shapes.hideExplorePatched(), Shapes.HIDE_EXPLORE);
+        appendFlag(sb, "Hide Bottom Tabs", Shapes.hideTabsPatched(), Shapes.HIDE_TABS);
+        appendFlag(sb, "Hide Directory Suggestions", Shapes.hideDirectoryPatched(), Shapes.HIDE_DIRECTORY);
+        appendFlag(sb, "Hide AI Summaries", Shapes.hideAiPatched(), Shapes.HIDE_AI);
+        appendFlag(sb, "Hide Screenshot Share", Shapes.screenshotSharePatched(), Shapes.HIDE_SCREENSHOT_SHARE);
+        appendFlag(sb, "Keep Screen Awake", keepAwakePatched(), KEEP_AWAKE);
+        appendFlag(sb, "Disable Haptics", disableHapticsPatched(), DISABLE_HAPTICS);
+        appendFlag(sb, "Live GPS HUD", liveHudPatched(), LIVE_HUD);
+        appendFlag(sb, "Clean Share Links", cleanSharePatched(), CLEAN_SHARE);
+        appendFlag(sb, "Picture-in-Picture Toggle", pipPatched(), PIP_ENABLED);
+        appendFlag(sb, "No Live Update Notification", noLiveUpdatePatched(), NO_LIVE_UPDATE);
+        appendFlag(sb, "Elevate Right Nav Buttons (" + ELEVATE_NAV_DP + "dp)", elevateNavButtonsPatched(), ELEVATE_NAV_BUTTONS);
+        appendFlag(sb, "Zoom Controls in Nav", Shapes.navZoomPatched(), Shapes.NAV_ZOOM_BUTTONS);
+        appendFlag(sb, "Show All Map Icons in Nav", showNavIconsPatched(), SHOW_NAV_ICONS);
+        appendFlag(sb, "3D Vehicle All Travel Modes", navatarAllModesPatched(), NAVATAR_ALL_MODES);
+        appendFlag(sb, "Review Counts in Nav Search", reviewCountsPatched(), REVIEW_COUNTS);
+        appendFlag(sb, "Power Saving Mode", Shapes.powerSavingPatched(), true);
+        appendFlag(sb, "Better Offline Maps", Shapes.betterOfflinePatched(), Shapes.BETTER_OFFLINE);
+        appendFlag(sb, "Offline Saved Places", Shapes.localSavedPatched(), true);
+        appendFlag(sb, "Home & Work Shortcuts", homeWorkChipsPatched(), HOME_WORK_CHIPS);
+        appendFlag(sb, "Label Search Suggestions", labelSuggestionsPatched(), LABEL_SUGGESTIONS);
+        appendFlag(sb, "Speeding Chime", Shapes.speedingChimePatched(), Shapes.SPEEDING_CHIME != 0);
+        appendFlag(sb, "OSM Speed Cameras", Shapes.speedCamerasPatched(), true);
+        appendFlag(sb, "Blitzer.de Live Mobile Cameras", blitzerMobilePatched(), BLITZER_MOBILE);
+        appendFlag(sb, "Flock ALPR Cameras", Shapes.flockCamerasPatched(), true);
+        appendFlag(sb, "Avoid Flock Cameras", Shapes.flockAvoidPatched(), true);
+        appendFlag(sb, "Third-Party Road Alerts", Shapes.wazeAlertsPatched(), true);
+        appendFlag(sb, "System TTS Voice", systemVoicePatched(), SYSTEM_VOICE);
+        appendFlag(sb, "ElevenLabs AI Voice", elevenLabsPatched(), true);
+        appendFlag(sb, "Android Auto Options", Shapes.carOptionsPatched(), Shapes.CAR_SATELLITE || Shapes.NAVATAR_KEEP);
+        appendFlag(sb, "AA Any Travel Mode / 2-Wheeler", aaAnyModePatched(), AA_ANY_MODE);
+        appendFlag(sb, "BYD EV Battery Card", bydBatteryPatched(), BYD_BATTERY_CARD);
+        appendFlag(sb, "Location Provider Toggle", Shapes.locationSourcePatched(), true);
+        appendFlag(sb, "HTTP Proxy", Shapes.proxyPatched(), ctx != null && !Shapes.proxy(ctx).isEmpty());
+        appendFlag(sb, "MicroG-RE Mode", Shapes.microgPatched(), Shapes.microgPatched());
+
+        sb.append("\n[Runtime Hook Hits]\n");
+        Map<String, Integer> hits = snapshotHits();
+        if (hits.isEmpty()) {
+            sb.append("  (none recorded yet)\n");
+        } else {
+            for (Map.Entry<String, Integer> e : hits.entrySet()) {
+                sb.append("  ").append(e.getKey()).append(": ").append(e.getValue()).append('\n');
+            }
+        }
+        return sb.toString();
+    }
+
+    private static void appendFlag(StringBuilder sb, String name, boolean patched, boolean active) {
+        if (!patched) return;
+        sb.append("  [v] ").append(name).append(" -> ").append(active ? "ON" : "OFF").append('\n');
+    }
+}

@@ -58,6 +58,28 @@ projects under GPL-3.0:
 - semicoloncolonel/mobile-morphe-patches (Netflix non-root patch research, libnfkill.so
   native tamper bypass, hidden_genres.tsv secret category catalog, player controls,
   rotation lock, still-watching, pause-timeout, and background/PiP hook research)
+- johninnld/nl-morphe-patches (Google Maps 26.47.00 core compatibility, native Android
+  Auto host projection maps-car, external road alerts provider interface, System Voice
+  navigation, microG-RE & original microG support, Pixel Power Saving mode, Offline Saved
+  Places & Timeline, Speed/Flock cameras, and Play Services bypass)
+- bearinmindcat/morphe-patches (Ungoogled Google Maps v2.10.4 refinements: ScrollRow,
+  MediaPanel, ReviewCounts, AppLanguage, ScreenCapture, SearchAds, BlackTheme, LightMap,
+  MapRegion, RectangleShapes, BluePin, LegacyIcon, BetterOfflineMaps, HideScreenshotShare,
+  NavigationReviewCounts, AnyMediaApp, MediaPanelClosable, and FollowPlayingMedia)
+- v1rtu0s/morphe-googlemaps-blitzer (Blitzer.de / Atudo live mobile speed camera alerts)
+- fangkampanat/google-maps-automotive-patches & fangkampanat/gmaps-patches (BYD EV battery
+  & range navigation card integration and ElevenLabs AI navigation voice synthesis UI)
+- ShindouAris/morphe-patches (elevate right navigation buttons, modded YouTube Music
+  mini-player, Picture-in-Picture toggle, and Android 15/16 Live Update toggle)
+- Dan1elTheMan1el/Morphe-Patches (show all map icons while navigating, 3D navigation
+  vehicle in all travel modes, Find Hub people on Android Auto, Ditto 3D vehicle, and
+  Pokémon GO auto-catcher stats)
+- selim-durmus/ungoogled-maps-local-enhancements (offline Home & Work shortcut chips and
+  on-device local label & saved-place search suggestions)
+- shuili1013/Maps-AA-AnyMode-Morphe (Android Auto unrestricted travel modes, two-wheeler
+  default, and template-only manifest mode)
+- kennyric/byd-maps-patches, Johnnycyan/waze-morphe-patches, bartlomiejfornalczyk/morphe-patches,
+  rhubarbshoelaces/morphe-patches, richomeless/x-swipe-patch (Google Maps cross-verification)
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
