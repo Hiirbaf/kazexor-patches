@@ -1,3 +1,9 @@
+## [1.32.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.31.0...v1.32.0) (2026-12-06)
+
+### ✨ New Features
+
+* **locket:** add 10 Wave 11 non-root patches, 4 Studios & optical film FX (123 total) ([d6ada81](https://github.com/k4z3x0r/kazexor-patches/commit/d6ada81d6e9119ed79379aecdc2a12571f4b5a7d))
+
 ## [1.31.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.30.0...v1.31.0) (2026-12-06)
 
 ### ✨ New Features
