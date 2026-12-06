@@ -62,6 +62,32 @@ val playerSwipeGesturesPatch = patch(
         val playerCls = mutableClassDefBy(playerDef)
         val superType = playerCls.superclass ?: "Landroid/app/Activity;"
 
+        // R8 marks dispatchTouchEvent final on Netflix's base activity (e.g. Lo/hHq;).
+        // Clear FINAL on every ancestor defining dispatchTouchEvent(MotionEvent)Z to prevent LinkageError.
+        var ancestorType: String? = playerCls.superclass
+        while (ancestorType != null && !ancestorType.startsWith("Landroid/") && !ancestorType.startsWith("Ljava/")) {
+            val ancestorDef = classDefByOrNull(ancestorType) ?: break
+            val hasFinalDispatch = ancestorDef.methods.any { m ->
+                m.name == "dispatchTouchEvent" &&
+                    m.parameterTypes.size == 1 &&
+                    m.parameterTypes[0].toString() == MOTION_EVENT_DESC &&
+                    m.returnType == "Z" &&
+                    AccessFlags.FINAL.isSet(m.accessFlags)
+            }
+            if (hasFinalDispatch) {
+                val mutableAncestor = mutableClassDefBy(ancestorDef)
+                mutableAncestor.methods.firstOrNull { m ->
+                    m.name == "dispatchTouchEvent" &&
+                        m.parameterTypes.size == 1 &&
+                        m.parameterTypes[0].toString() == MOTION_EVENT_DESC &&
+                        m.returnType == "Z"
+                }?.let { m ->
+                    m.accessFlags = m.accessFlags and AccessFlags.FINAL.value.inv()
+                }
+            }
+            ancestorType = ancestorDef.superclass
+        }
+
         val existing = playerCls.methods.firstOrNull {
             it.name == "dispatchTouchEvent" &&
                 it.parameterTypes.size == 1 &&
