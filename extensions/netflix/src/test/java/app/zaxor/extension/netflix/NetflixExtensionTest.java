@@ -106,4 +106,42 @@ public class NetflixExtensionTest {
                 NetflixRotationLock.userOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT));
         assertEquals("tieng viet", NetflixI18n.fold("Tiếng Việt"));
     }
+
+    @Test
+    public void testWave2CodecsOfflineAndHomeDeclutter() {
+        assertFalse(NetflixRuntime.shouldEnableAv1(false));
+        assertFalse(NetflixRuntime.shouldEnableHdr10(false));
+        assertFalse(NetflixRuntime.shouldEnableDolbyVision(false));
+        assertFalse(NetflixRuntime.shouldEnableAv1Hdr10Plus(false));
+
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.UNLOCK_CODECS_HDR, true);
+        assertTrue(NetflixRuntime.shouldEnableAv1(false));
+        assertTrue(NetflixRuntime.shouldEnableHdr10(false));
+        assertTrue(NetflixRuntime.shouldEnableDolbyVision(false));
+        assertFalse(NetflixRuntime.shouldEnableAv1Hdr10Plus(false)); // default false
+        NetflixSettings.setForceAv1Hdr10Plus(true);
+        assertTrue(NetflixRuntime.shouldEnableAv1Hdr10Plus(false));
+
+        assertFalse(NetflixRuntime.shouldEnableMultiChannelOffline(false));
+        assertTrue(NetflixRuntime.shouldDisableOfflineFeature(true));
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.OFFLINE_DOWNLOAD_TWEAKS, true);
+        assertTrue(NetflixRuntime.shouldEnableMultiChannelOffline(false));
+        assertFalse(NetflixRuntime.shouldDisableOfflineFeature(true));
+
+        List<Object> rows = Arrays.<Object>asList(
+                "Row(continueWatching)",
+                "Row(type=billboard)",
+                "Row(comingSoon)",
+                "Row(mostWatched)",
+                "Row(verticalClipSingleModule)");
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.DECLUTTER_HOME_FEED, true);
+        // Defaults: comingSoon=true, trendingClips=true, billboard=false, topTen=false
+        List filtered = NetflixRuntime.filterHomeRows(rows);
+        assertEquals(3, filtered.size());
+        NetflixSettings.setHideBillboard(true);
+        NetflixSettings.setHideTopTen(true);
+        List filteredAll = NetflixRuntime.filterHomeRows(rows);
+        assertEquals(1, filteredAll.size());
+        assertEquals("Row(continueWatching)", filteredAll.get(0));
+    }
 }

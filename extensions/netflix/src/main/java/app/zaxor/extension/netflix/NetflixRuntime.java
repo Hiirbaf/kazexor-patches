@@ -7,14 +7,23 @@ import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
@@ -323,13 +332,22 @@ public final class NetflixRuntime {
 
     @SuppressWarnings("rawtypes")
     public static List filterHomeRows(List rows) {
-        if (rows == null || rows.isEmpty() || !NetflixSettings.isActive(NetflixPatchFeature.HIDE_GAMES_ROWS)) {
+        boolean hideGames = NetflixSettings.isActive(NetflixPatchFeature.HIDE_GAMES_ROWS);
+        boolean declutter = NetflixSettings.isActive(NetflixPatchFeature.DECLUTTER_HOME_FEED);
+        if (rows == null || rows.isEmpty() || (!hideGames && !declutter)) {
             return rows;
         }
         try {
             ArrayList<Object> filtered = new ArrayList<>(rows.size());
             for (Object item : rows) {
-                if (item == null || isGamesRowItem(item)) {
+                if (item == null) {
+                    continue;
+                }
+                String lower = safeLower(item);
+                if (hideGames && isGamesRowText(lower)) {
+                    continue;
+                }
+                if (declutter && isDeclutteredRowText(lower)) {
                     continue;
                 }
                 filtered.add(item);
@@ -341,26 +359,218 @@ public final class NetflixRuntime {
         }
     }
 
-    private static boolean isGamesRowItem(Object item) {
+    private static String safeLower(Object item) {
         try {
             String s = item.toString();
-            if (s != null) {
-                String lower = s.toLowerCase(Locale.US);
-                if (lower.contains("gamesbillboard")
-                        || lower.contains("populargames")
-                        || lower.contains("toptengames")
-                        || lower.contains("gamesgenre")
-                        || lower.contains("gamestrailer")
-                        || lower.contains("configbased_gamesplaylist")
-                        || lower.contains("graphqldefaultgamesui")
-                        || lower.contains("gamecontentupdate")
-                        || lower.contains("readytoplay")) {
-                    return true;
-                }
-            }
+            return s == null ? "" : s.toLowerCase(Locale.US);
         } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    private static boolean isGamesRowText(String lower) {
+        return lower.contains("gamesbillboard")
+                || lower.contains("populargames")
+                || lower.contains("toptengames")
+                || lower.contains("gamesgenre")
+                || lower.contains("gamestrailer")
+                || lower.contains("gameidentity")
+                || lower.contains("configbased_gamesplaylist")
+                || lower.contains("configbased_ipbasedgames")
+                || lower.contains("recentlyreleasedgames")
+                || lower.contains("graphqldefaultgamesui")
+                || lower.contains("gamecontentupdate")
+                || lower.contains("readytoplay");
+    }
+
+    private static boolean isDeclutteredRowText(String lower) {
+        if (NetflixSettings.isHideBillboard()
+                && (lower.contains("=billboard") || lower.contains("type=billboard")
+                || lower.contains("billboard,") || lower.contains("billboard)"))) {
+            return true;
+        }
+        if (NetflixSettings.isHideComingSoon()
+                && (lower.contains("comingsoon") || lower.contains("reminders")
+                || lower.contains("trailers") || lower.contains("contentpreview"))) {
+            return true;
+        }
+        if (NetflixSettings.isHideTopTen()
+                && (lower.contains("mostwatched") || lower.contains("topten"))) {
+            return true;
+        }
+        if (NetflixSettings.isHideTrendingClips()
+                && (lower.contains("verticalclipsinglemodule")
+                || lower.contains("trendingnow")
+                || lower.contains("configbased_gobehindthescenes"))) {
+            return true;
         }
         return false;
+    }
+
+    // ---------------------------------------------------------------- Wave 2: Codecs, Offline, Gestures & Screenshots
+
+    public static boolean shouldEnableAv1(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR) && NetflixSettings.isForceAv1()) {
+            return true;
+        }
+        return original;
+    }
+
+    public static boolean shouldEnableHdr10(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR) && NetflixSettings.isForceHdr10()) {
+            return true;
+        }
+        return original;
+    }
+
+    public static boolean shouldEnableDolbyVision(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR) && NetflixSettings.isForceDolbyVision()) {
+            return true;
+        }
+        return original;
+    }
+
+    public static boolean shouldEnableAv1Hdr10Plus(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.UNLOCK_CODECS_HDR) && NetflixSettings.isForceAv1Hdr10Plus()) {
+            return true;
+        }
+        return original;
+    }
+
+    public static boolean shouldEnableMultiChannelOffline(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.OFFLINE_DOWNLOAD_TWEAKS) && NetflixSettings.isOfflineMultiChannel()) {
+            return true;
+        }
+        return original;
+    }
+
+    public static boolean shouldDisableOfflineFeature(boolean original) {
+        if (NetflixSettings.isActive(NetflixPatchFeature.OFFLINE_DOWNLOAD_TWEAKS) && NetflixSettings.isOfflineForceEnable()) {
+            return false;
+        }
+        return original;
+    }
+
+    public static boolean onPlayerTouchEvent(Activity activity, MotionEvent ev) {
+        return NetflixPlayerGestures.onTouchEvent(activity, ev);
+    }
+
+    public static void filterWindowAddFlags(Window window, int flags) {
+        if (window == null) {
+            return;
+        }
+        if (NetflixSettings.isActive(NetflixPatchFeature.ALLOW_SCREENSHOTS)) {
+            flags &= ~WindowManager.LayoutParams.FLAG_SECURE;
+        }
+        window.addFlags(flags);
+    }
+
+    public static void filterWindowSetFlags(Window window, int flags, int mask) {
+        if (window == null) {
+            return;
+        }
+        if (NetflixSettings.isActive(NetflixPatchFeature.ALLOW_SCREENSHOTS)) {
+            flags &= ~WindowManager.LayoutParams.FLAG_SECURE;
+        }
+        window.setFlags(flags, mask);
+    }
+
+    /**
+     * Injects a sleek native "Netflix X0R" entry card directly at the top of Netflix's App Settings screen
+     * using pure Android SDK View APIs (100% immune to R8 renaming of androidx.preference methods).
+     */
+    public static void attachSettingsBanner(final View rootView) {
+        if (!(rootView instanceof ViewGroup)) {
+            return;
+        }
+        try {
+            final ViewGroup group = (ViewGroup) rootView;
+            if (group.findViewWithTag("zaxor_netflix_settings_banner") != null) {
+                return;
+            }
+            final Context ctx = group.getContext();
+            if (ctx == null) {
+                return;
+            }
+            NetflixSettings.init(ctx);
+            float d = ctx.getResources().getDisplayMetrics().density;
+            int pad = Math.round(14 * d);
+            int margin = Math.round(12 * d);
+
+            LinearLayout card = new LinearLayout(ctx);
+            card.setTag("zaxor_netflix_settings_banner");
+            card.setOrientation(LinearLayout.HORIZONTAL);
+            card.setGravity(Gravity.CENTER_VERTICAL);
+            card.setPadding(pad, Math.round(12 * d), pad, Math.round(12 * d));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xFF1A1A1A);
+            bg.setCornerRadius(12 * d);
+            bg.setStroke(Math.round(1.5f * d), 0xFFE50914);
+            card.setBackground(bg);
+
+            LinearLayout textCol = new LinearLayout(ctx);
+            textCol.setOrientation(LinearLayout.VERTICAL);
+            textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView title = new TextView(ctx);
+            title.setText("Netflix X0R  •  " + NetflixSettings.getAppliedCount() + NetflixI18n.t(" bản vá", " patches"));
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            title.setTypeface(Typeface.DEFAULT_BOLD);
+            textCol.addView(title);
+
+            TextView sub = new TextView(ctx);
+            sub.setText(NetflixI18n.t(
+                    "Mở cài đặt nâng cao • Thể loại ẩn (4799) • Hẹn giờ ngủ",
+                    "Open advanced settings • Hidden Categories (4799) • Sleep Timer"));
+            sub.setTextColor(0xFFB3B3B3);
+            sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            textCol.addView(sub);
+            card.addView(textCol);
+
+            TextView pill = new TextView(ctx);
+            pill.setText(NetflixI18n.t("MỞ", "OPEN"));
+            pill.setTextColor(Color.WHITE);
+            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            pill.setTypeface(Typeface.DEFAULT_BOLD);
+            pill.setPadding(Math.round(12 * d), Math.round(6 * d), Math.round(12 * d), Math.round(6 * d));
+            GradientDrawable pillBg = new GradientDrawable();
+            pillBg.setColor(0xFFE50914);
+            pillBg.setCornerRadius(16 * d);
+            pill.setBackground(pillBg);
+            card.addView(pill);
+
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openSettings(ctx);
+                }
+            });
+
+            if (group instanceof LinearLayout) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(margin, margin, margin, Math.round(6 * d));
+                group.addView(card, 0, lp);
+            } else {
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.gravity = Gravity.TOP;
+                lp.setMargins(margin, margin, margin, 0);
+                if (group.getChildCount() > 0) {
+                    View child0 = group.getChildAt(0);
+                    child0.setPadding(
+                            child0.getPaddingLeft(),
+                            child0.getPaddingTop() + Math.round(76 * d),
+                            child0.getPaddingRight(),
+                            child0.getPaddingBottom());
+                }
+                group.addView(card, lp);
+            }
+            NetflixLogger.info("Attached Netflix X0R banner to App Settings");
+        } catch (Throwable t) {
+            NetflixLogger.error("attachSettingsBanner failed", t);
+        }
     }
 
     // ---------------------------------------------------------------- AMOLED Appearance Hooks

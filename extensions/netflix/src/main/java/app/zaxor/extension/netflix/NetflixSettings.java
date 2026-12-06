@@ -51,6 +51,26 @@ public final class NetflixSettings {
     public static final String KEY_SPOOF_WIFI = "nf_spoof_wifi";
     public static final String KEY_HIDE_VPN = "nf_hide_vpn";
 
+    // Wave 2: Codec / HDR sub-options
+    public static final String KEY_FORCE_AV1 = "nf_force_av1";
+    public static final String KEY_FORCE_HDR10 = "nf_force_hdr10";
+    public static final String KEY_FORCE_DOLBY_VISION = "nf_force_dolby_vision";
+    public static final String KEY_FORCE_AV1_HDR10PLUS = "nf_force_av1_hdr10plus";
+
+    // Wave 2: Home declutter sub-options
+    public static final String KEY_HIDE_BILLBOARD = "nf_hide_billboard";
+    public static final String KEY_HIDE_COMING_SOON = "nf_hide_coming_soon";
+    public static final String KEY_HIDE_TOP_TEN = "nf_hide_top_ten";
+    public static final String KEY_HIDE_TRENDING_CLIPS = "nf_hide_trending_clips";
+
+    // Wave 2: Offline download sub-options
+    public static final String KEY_OFFLINE_MULTICHANNEL = "nf_offline_multichannel";
+    public static final String KEY_OFFLINE_FORCE_ENABLE = "nf_offline_force_enable";
+
+    // Wave 2: Player swipe gesture sub-options
+    public static final String KEY_SWIPE_BRIGHTNESS = "nf_swipe_brightness";
+    public static final String KEY_SWIPE_VOLUME = "nf_swipe_volume";
+
     // Sleep timer (runtime ephemeral, 0 = off)
     public static final String KEY_SLEEP_TIMER_END_MS = "nf_sleep_timer_end_ms";
     public static final String KEY_SLEEP_TIMER_MINUTES = "nf_sleep_timer_minutes";
@@ -309,6 +329,102 @@ public final class NetflixSettings {
 
     public static void setHideVpn(boolean v) {
         putBoolean(KEY_HIDE_VPN, v);
+    }
+
+    public static boolean isForceAv1() {
+        return getBoolean(KEY_FORCE_AV1, defaultBoolean(KEY_FORCE_AV1, true));
+    }
+
+    public static void setForceAv1(boolean v) {
+        putBoolean(KEY_FORCE_AV1, v);
+    }
+
+    public static boolean isForceHdr10() {
+        return getBoolean(KEY_FORCE_HDR10, defaultBoolean(KEY_FORCE_HDR10, true));
+    }
+
+    public static void setForceHdr10(boolean v) {
+        putBoolean(KEY_FORCE_HDR10, v);
+    }
+
+    public static boolean isForceDolbyVision() {
+        return getBoolean(KEY_FORCE_DOLBY_VISION, defaultBoolean(KEY_FORCE_DOLBY_VISION, true));
+    }
+
+    public static void setForceDolbyVision(boolean v) {
+        putBoolean(KEY_FORCE_DOLBY_VISION, v);
+    }
+
+    public static boolean isForceAv1Hdr10Plus() {
+        return getBoolean(KEY_FORCE_AV1_HDR10PLUS, defaultBoolean(KEY_FORCE_AV1_HDR10PLUS, false));
+    }
+
+    public static void setForceAv1Hdr10Plus(boolean v) {
+        putBoolean(KEY_FORCE_AV1_HDR10PLUS, v);
+    }
+
+    public static boolean isHideBillboard() {
+        return getBoolean(KEY_HIDE_BILLBOARD, defaultBoolean(KEY_HIDE_BILLBOARD, false));
+    }
+
+    public static void setHideBillboard(boolean v) {
+        putBoolean(KEY_HIDE_BILLBOARD, v);
+    }
+
+    public static boolean isHideComingSoon() {
+        return getBoolean(KEY_HIDE_COMING_SOON, defaultBoolean(KEY_HIDE_COMING_SOON, true));
+    }
+
+    public static void setHideComingSoon(boolean v) {
+        putBoolean(KEY_HIDE_COMING_SOON, v);
+    }
+
+    public static boolean isHideTopTen() {
+        return getBoolean(KEY_HIDE_TOP_TEN, defaultBoolean(KEY_HIDE_TOP_TEN, false));
+    }
+
+    public static void setHideTopTen(boolean v) {
+        putBoolean(KEY_HIDE_TOP_TEN, v);
+    }
+
+    public static boolean isHideTrendingClips() {
+        return getBoolean(KEY_HIDE_TRENDING_CLIPS, defaultBoolean(KEY_HIDE_TRENDING_CLIPS, true));
+    }
+
+    public static void setHideTrendingClips(boolean v) {
+        putBoolean(KEY_HIDE_TRENDING_CLIPS, v);
+    }
+
+    public static boolean isOfflineMultiChannel() {
+        return getBoolean(KEY_OFFLINE_MULTICHANNEL, defaultBoolean(KEY_OFFLINE_MULTICHANNEL, true));
+    }
+
+    public static void setOfflineMultiChannel(boolean v) {
+        putBoolean(KEY_OFFLINE_MULTICHANNEL, v);
+    }
+
+    public static boolean isOfflineForceEnable() {
+        return getBoolean(KEY_OFFLINE_FORCE_ENABLE, defaultBoolean(KEY_OFFLINE_FORCE_ENABLE, true));
+    }
+
+    public static void setOfflineForceEnable(boolean v) {
+        putBoolean(KEY_OFFLINE_FORCE_ENABLE, v);
+    }
+
+    public static boolean isSwipeBrightness() {
+        return getBoolean(KEY_SWIPE_BRIGHTNESS, defaultBoolean(KEY_SWIPE_BRIGHTNESS, true));
+    }
+
+    public static void setSwipeBrightness(boolean v) {
+        putBoolean(KEY_SWIPE_BRIGHTNESS, v);
+    }
+
+    public static boolean isSwipeVolume() {
+        return getBoolean(KEY_SWIPE_VOLUME, defaultBoolean(KEY_SWIPE_VOLUME, true));
+    }
+
+    public static void setSwipeVolume(boolean v) {
+        putBoolean(KEY_SWIPE_VOLUME, v);
     }
 
     public static int getSleepTimerMinutes() {

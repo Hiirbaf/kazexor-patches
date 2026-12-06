@@ -80,4 +80,9 @@ internal object NetflixFeatureId {
     const val HIDE_DEVICE_IDS = "hide_device_ids"
     const val BYPASS_FORCED_UPDATE = "bypass_forced_update"
     const val BYPASS_SSL_PINNING = "bypass_ssl_pinning"
+    const val UNLOCK_CODECS_HDR = "unlock_codecs_hdr"
+    const val DECLUTTER_HOME_FEED = "declutter_home_feed"
+    const val OFFLINE_DOWNLOAD_TWEAKS = "offline_download_tweaks"
+    const val PLAYER_SWIPE_GESTURES = "player_swipe_gestures"
+    const val ALLOW_SCREENSHOTS = "allow_screenshots"
 }

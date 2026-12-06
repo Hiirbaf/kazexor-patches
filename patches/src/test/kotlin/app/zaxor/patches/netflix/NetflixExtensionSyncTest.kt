@@ -3,6 +3,7 @@
 
 package app.zaxor.patches.netflix
 
+import app.zaxor.patches.netflix.ads.declutterHomeFeedPatch
 import app.zaxor.patches.netflix.ads.hideGamesRowsPatch
 import app.zaxor.patches.netflix.ads.hidePauseAdsPatch
 import app.zaxor.patches.netflix.ads.removeNavTabsPatch
@@ -20,8 +21,12 @@ import app.zaxor.patches.netflix.playback.disablePauseTimeoutPatch
 import app.zaxor.patches.netflix.playback.enablePictureInPicturePatch
 import app.zaxor.patches.netflix.playback.keepBrightnessPatch
 import app.zaxor.patches.netflix.playback.keepScreenAwakePatch
+import app.zaxor.patches.netflix.playback.offlineDownloadTweaksPatch
+import app.zaxor.patches.netflix.playback.playerSwipeGesturesPatch
 import app.zaxor.patches.netflix.playback.respectRotationLockPatch
 import app.zaxor.patches.netflix.playback.skipStillWatchingPatch
+import app.zaxor.patches.netflix.playback.unlockCodecsAndHdrPatch
+import app.zaxor.patches.netflix.privacy.allowScreenshotsPatch
 import app.zaxor.patches.netflix.privacy.blockTelemetryPatch
 import app.zaxor.patches.netflix.privacy.bypassForcedUpdatePatch
 import app.zaxor.patches.netflix.privacy.bypassSslPinningPatch
@@ -51,10 +56,14 @@ class NetflixExtensionSyncTest {
         customHoldSpeedPatch,
         customSeekStepPatch,
         keepScreenAwakePatch,
+        unlockCodecsAndHdrPatch,
+        offlineDownloadTweaksPatch,
+        playerSwipeGesturesPatch,
         skipAdsPatch,
         hidePauseAdsPatch,
         removeNavTabsPatch,
         hideGamesRowsPatch,
+        declutterHomeFeedPatch,
         hiddenCategoriesPatch,
         amoledDarkThemePatch,
         enableSplitScreenPatch,
@@ -63,6 +72,7 @@ class NetflixExtensionSyncTest {
         hideDeviceIdentifiersPatch,
         bypassForcedUpdatePatch,
         bypassSslPinningPatch,
+        allowScreenshotsPatch,
     )
 
     private fun resolveRepoRoot(): File {
@@ -75,8 +85,8 @@ class NetflixExtensionSyncTest {
     }
 
     @Test
-    fun `all 25 Netflix patches have unique names and target com_netflix_mediaclient`() {
-        assertEquals(25, allPatches.size)
+    fun `all 30 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(30, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -114,8 +124,13 @@ class NetflixExtensionSyncTest {
             NetflixFeatureId.HIDE_DEVICE_IDS,
             NetflixFeatureId.BYPASS_FORCED_UPDATE,
             NetflixFeatureId.BYPASS_SSL_PINNING,
+            NetflixFeatureId.UNLOCK_CODECS_HDR,
+            NetflixFeatureId.DECLUTTER_HOME_FEED,
+            NetflixFeatureId.OFFLINE_DOWNLOAD_TWEAKS,
+            NetflixFeatureId.PLAYER_SWIPE_GESTURES,
+            NetflixFeatureId.ALLOW_SCREENSHOTS,
         )
-        assertEquals(24, kotlinIds.size)
+        assertEquals(29, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
@@ -136,6 +151,7 @@ class NetflixExtensionSyncTest {
             "NetflixSettings.java",
             "NetflixAutoSkipper.java",
             "NetflixRotationLock.java",
+            "NetflixPlayerGestures.java",
             "NetflixRuntime.java",
             "NetflixSettingsDialog.java",
             "NetflixSettingsActivity.java",
@@ -163,6 +179,16 @@ class NetflixExtensionSyncTest {
             "filterAndroidId",
             "shouldSpoofWifi",
             "shouldHideVpn",
+            "shouldEnableAv1",
+            "shouldEnableHdr10",
+            "shouldEnableDolbyVision",
+            "shouldEnableAv1Hdr10Plus",
+            "shouldEnableMultiChannelOffline",
+            "shouldDisableOfflineFeature",
+            "onPlayerTouchEvent",
+            "filterWindowAddFlags",
+            "filterWindowSetFlags",
+            "attachSettingsBanner",
         ).forEach { methodName ->
             assertTrue(runtimeText.contains(methodName), "NetflixRuntime missing $methodName")
         }

@@ -312,7 +312,11 @@ public final class NetflixSettingsDialog {
                 @Override
                 public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                     NetflixSettings.setFeatureEnabled(f, isChecked);
-                    if (f == NetflixPatchFeature.AMOLED_DARK_THEME || f == NetflixPatchFeature.BACKGROUND_PLAYBACK || f == NetflixPatchFeature.REMOVE_NAV_TABS) {
+                    if (f == NetflixPatchFeature.AMOLED_DARK_THEME
+                            || f == NetflixPatchFeature.BACKGROUND_PLAYBACK
+                            || f == NetflixPatchFeature.REMOVE_NAV_TABS
+                            || f == NetflixPatchFeature.UNLOCK_CODECS_HDR
+                            || f == NetflixPatchFeature.OFFLINE_DOWNLOAD_TWEAKS) {
                         Toast.makeText(activity, NetflixI18n.t("Khởi động lại Netflix để áp dụng đầy đủ.", "Restart Netflix to apply."), Toast.LENGTH_SHORT).show();
                     }
                     rebuild.run();
@@ -442,6 +446,50 @@ public final class NetflixSettingsDialog {
                     new Runnable() { @Override public void run() { NetflixSettings.setSpoofAndroidId(!NetflixSettings.isSpoofAndroidId()); rebuild.run(); } },
                     new Runnable() { @Override public void run() { NetflixSettings.setSpoofWifi(!NetflixSettings.isSpoofWifi()); rebuild.run(); } },
                     new Runnable() { @Override public void run() { NetflixSettings.setHideVpn(!NetflixSettings.isHideVpn()); rebuild.run(); } },
+            });
+        }
+        if (f == NetflixPatchFeature.UNLOCK_CODECS_HDR) {
+            return makeChipRow(activity, new String[]{
+                    (NetflixSettings.isForceAv1() ? "✓ " : "") + "AV1",
+                    (NetflixSettings.isForceHdr10() ? "✓ " : "") + "HDR10",
+                    (NetflixSettings.isForceDolbyVision() ? "✓ " : "") + "Dolby Vision",
+                    (NetflixSettings.isForceAv1Hdr10Plus() ? "✓ " : "") + "AV1 HDR10+",
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setForceAv1(!NetflixSettings.isForceAv1()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setForceHdr10(!NetflixSettings.isForceHdr10()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setForceDolbyVision(!NetflixSettings.isForceDolbyVision()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setForceAv1Hdr10Plus(!NetflixSettings.isForceAv1Hdr10Plus()); rebuild.run(); } },
+            });
+        }
+        if (f == NetflixPatchFeature.DECLUTTER_HOME_FEED) {
+            return makeChipRow(activity, new String[]{
+                    (NetflixSettings.isHideBillboard() ? "✓ " : "") + "Billboard",
+                    (NetflixSettings.isHideComingSoon() ? "✓ " : "") + NetflixI18n.t("Sắp ra mắt", "Coming Soon"),
+                    (NetflixSettings.isHideTopTen() ? "✓ " : "") + "Top 10",
+                    (NetflixSettings.isHideTrendingClips() ? "✓ " : "") + NetflixI18n.t("Clips / Xu hướng", "Clips / Trending"),
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideBillboard(!NetflixSettings.isHideBillboard()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideComingSoon(!NetflixSettings.isHideComingSoon()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideTopTen(!NetflixSettings.isHideTopTen()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setHideTrendingClips(!NetflixSettings.isHideTrendingClips()); rebuild.run(); } },
+            });
+        }
+        if (f == NetflixPatchFeature.OFFLINE_DOWNLOAD_TWEAKS) {
+            return makeChipRow(activity, new String[]{
+                    (NetflixSettings.isOfflineMultiChannel() ? "✓ " : "") + NetflixI18n.t("Âm thanh đa kênh", "Multi-channel audio"),
+                    (NetflixSettings.isOfflineForceEnable() ? "✓ " : "") + NetflixI18n.t("Ép bật tải về", "Force enable downloads"),
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setOfflineMultiChannel(!NetflixSettings.isOfflineMultiChannel()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setOfflineForceEnable(!NetflixSettings.isOfflineForceEnable()); rebuild.run(); } },
+            });
+        }
+        if (f == NetflixPatchFeature.PLAYER_SWIPE_GESTURES) {
+            return makeChipRow(activity, new String[]{
+                    (NetflixSettings.isSwipeBrightness() ? "✓ " : "") + NetflixI18n.t("Trái: Độ sáng", "Left: Brightness"),
+                    (NetflixSettings.isSwipeVolume() ? "✓ " : "") + NetflixI18n.t("Phải: Âm lượng", "Right: Volume"),
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setSwipeBrightness(!NetflixSettings.isSwipeBrightness()); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setSwipeVolume(!NetflixSettings.isSwipeVolume()); rebuild.run(); } },
             });
         }
         return null;

@@ -270,6 +270,61 @@ public enum NetflixPatchFeature {
             "Bypass SSL pinning (Proxy debug)",
             "Tin cậy chứng chỉ CA người dùng và bỏ qua OkHttp CertificatePinner.",
             "Trusts user CA certs and disables OkHttp pinning for HTTPS proxy debugging."
+    ),
+    UNLOCK_CODECS_HDR(
+            "unlock_codecs_hdr",
+            "nf_unlock_codecs_hdr",
+            false,
+            Section.PLAYBACK,
+            true,
+            "Ép mở Codec AV1 / HDR10 / Dolby Vision",
+            "Unlock AV1 / HDR10 / Dolby Vision",
+            "Bật cờ giải mã AV1, HDR10, Dolby Vision và AV1 HDR10+ trên máy bị server config tắt oan.",
+            "Overrides DeviceConfigData flags to enable AV1, HDR10, Dolby Vision, and AV1 HDR10+."
+    ),
+    DECLUTTER_HOME_FEED(
+            "declutter_home_feed",
+            "nf_declutter_home_feed",
+            false,
+            Section.ADS_DECLUTTER,
+            false,
+            "Dọn sạch rác Trang chủ (Billboard / Sắp ra mắt)",
+            "Declutter Home feed rows",
+            "Ẩn chọn lọc các hàng Billboard, Sắp ra mắt, Nhắc nhở, Top 10 và Clips trên Trang chủ.",
+            "Selectively hides Billboard, Coming Soon / Trailers, Top 10, and Clips rows from Home."
+    ),
+    OFFLINE_DOWNLOAD_TWEAKS(
+            "offline_download_tweaks",
+            "nf_offline_download_tweaks",
+            false,
+            Section.PLAYBACK,
+            true,
+            "Tối ưu tải phim Offline & Âm thanh đa kênh",
+            "Offline download & surround tweaks",
+            "Bật âm thanh đa kênh khi tải offline và ngăn server config vô hiệu hóa tính năng tải về.",
+            "Enables multi-channel surround offline audio and ignores server-side offline feature disable flags."
+    ),
+    PLAYER_SWIPE_GESTURES(
+            "player_swipe_gestures",
+            "nf_player_swipe_gestures",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Vuốt màn hình chỉnh Sáng & Âm lượng",
+            "Swipe brightness & volume gestures",
+            "Vuốt dọc nửa trái để chỉnh độ sáng, nửa phải để chỉnh âm lượng ngay trên trình phát (kiểu MX Player).",
+            "Vertical swipe on left half adjusts brightness; right half adjusts media volume with a live HUD."
+    ),
+    ALLOW_SCREENSHOTS(
+            "allow_screenshots",
+            "nf_allow_screenshots",
+            false,
+            Section.PRIVACY,
+            false,
+            "Cho phép chụp màn hình giao diện (Gỡ FLAG_SECURE)",
+            "Allow UI screenshots (Strip FLAG_SECURE)",
+            "Gỡ cờ FLAG_SECURE trên các màn hình giao diện/phụ đề (video DRM phần cứng vẫn do Android bảo vệ).",
+            "Strips Window FLAG_SECURE on app screens (hardware Widevine L1 video surfaces remain OS-protected)."
     );
 
     public enum Section {

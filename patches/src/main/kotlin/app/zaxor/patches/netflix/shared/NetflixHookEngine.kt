@@ -9,6 +9,8 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -20,6 +22,7 @@ import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction3rc
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -30,6 +33,7 @@ import java.util.WeakHashMap
 private class NetflixPatchState {
     var applicationDescriptor: String? = null
     var appOnCreateHooked: Boolean = false
+    var homeRowsHooked: Boolean = false
     val markedFeatures = mutableSetOf<String>()
     val appliedDefaults = mutableMapOf<String, String>()
 }
@@ -204,4 +208,53 @@ internal fun MutableMethod.indexAfterSuperCall(superName: String): Int {
             ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.name == superName
     }
     return if (idx >= 0) idx + 1 else 0
+}
+
+private const val GRAPHQL_LOMO_ON_DEPP =
+    "Lcom/netflix/mediaclient/ui/home/impl/repository/graphql/transformers/depp/GraphQLLomoOnDepp;"
+
+/**
+ * Idempotently hooks Netflix's Home LoMo transformer methods (returning {@code List} of rows constructed
+ * from {@code GraphQLLomoOnDepp}) through {@code NetflixRuntime.filterHomeRows(List)List}.
+ * Safe to invoke from both HideGamesRowsPatch and DeclutterHomeFeedPatch without double-hooking.
+ */
+internal fun ensureHomeRowsFiltered() {
+    val state = currentState()
+    if (state.homeRowsHooked) return
+
+    var patchedCount = 0
+    classDefForEach { classDef ->
+        for (method in classDef.methods) {
+            if (method.returnType != "Ljava/util/List;") continue
+            val impl = method.implementation ?: continue
+            val createsLomoOnDepp = impl.instructions.any { ins ->
+                if (ins.opcode != Opcode.INVOKE_DIRECT && ins.opcode != Opcode.INVOKE_DIRECT_RANGE) return@any false
+                val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: return@any false
+                ref.definingClass == GRAPHQL_LOMO_ON_DEPP && ref.name == "<init>"
+            }
+            if (!createsLomoOnDepp) continue
+
+            val mutableMethod = mutableClassDefBy(classDef).methods.first {
+                it.name == method.name && it.parameterTypes == method.parameterTypes && it.returnType == method.returnType
+            }
+            val insns = mutableMethod.implementation!!.instructions.toList()
+            for (i in insns.indices.reversed()) {
+                val ins = insns[i]
+                if (ins.opcode != Opcode.RETURN_OBJECT) continue
+                val reg = (ins as OneRegisterInstruction).registerA
+                mutableMethod.addInstructions(
+                    i,
+                    """
+                        invoke-static/range {v$reg .. v$reg}, $RUNTIME_CLASS->filterHomeRows(Ljava/util/List;)Ljava/util/List;
+                        move-result-object v$reg
+                    """.trimIndent(),
+                )
+                patchedCount++
+            }
+        }
+    }
+    if (patchedCount == 0) {
+        throw PatchException("Netflix home LoMo transformer methods not found")
+    }
+    state.homeRowsHooked = true
 }

@@ -3,18 +3,25 @@
 
 package app.zaxor.patches.netflix.settings
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
 import app.zaxor.patches.netflix.setup.bypassTamperProtectionPatch
 import app.zaxor.patches.netflix.shared.NetflixConstants.CATEGORY_SETTINGS
 import app.zaxor.patches.netflix.shared.NetflixConstants.COMPATIBILITY_NETFLIX
 import app.zaxor.patches.netflix.shared.NetflixConstants.EXTENSION_FILE
+import app.zaxor.patches.netflix.shared.NetflixConstants.EXTENSION_PREFIX
+import app.zaxor.patches.netflix.shared.NetflixConstants.RUNTIME_CLASS
 import app.zaxor.patches.netflix.shared.NetflixConstants.SETTINGS_ACTIVITY_NAME
 import app.zaxor.patches.netflix.shared.applyNetflixDefault
 import app.zaxor.patches.netflix.shared.ensureApplicationOnCreateHooked
+import app.zaxor.patches.netflix.shared.stringConstants
+import com.android.tools.smali.dexlib2.Opcode
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 
@@ -69,7 +76,7 @@ private val settingsManifestPatch = resourcePatch {
 @Suppress("unused")
 val netflixSettingsMenuPatch = bytecodePatch(
     name = "Settings menu",
-    description = "Adds the bilingual (Vietnamese/English) 'Netflix X0R' settings hub via launcher shortcut and zaxor-netflix://settings with live toggles, Master Pause, Sleep Timer, Hidden Categories, JSON Backup, and Diagnostic Logs.",
+    description = "Adds the bilingual (Vietnamese/English) 'Netflix X0R' settings hub directly inside Netflix App Settings, launcher shortcuts, and zaxor-netflix://settings with live toggles, Master Pause, Sleep Timer, Hidden Categories, JSON Backup, and Diagnostic Logs.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_NETFLIX)
@@ -81,6 +88,32 @@ val netflixSettingsMenuPatch = bytecodePatch(
     execute {
         ensureApplicationOnCreateHooked()
         applyNetflixDefault("nf_language", settingsLanguageOption.value ?: "auto")
+
+        // Inject native "Netflix X0R" entry banner into Netflix's own App Settings screen (SettingsFragment).
+        // Structurally identified by "pref.screen" + "nf_play_no_wifi_warning" and onViewCreated(View, Bundle).
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            val strings = cls.methods.flatMap { it.stringConstants() }.toSet()
+            if ("pref.screen" !in strings || "nf_play_no_wifi_warning" !in strings) return@classDefForEach
+
+            val mutableCls = mutableClassDefBy(cls)
+            val onViewCreated = mutableCls.methods.firstOrNull { m ->
+                m.returnType == "V" &&
+                    m.parameterTypes.size == 2 &&
+                    m.parameterTypes[0].toString() == "Landroid/view/View;" &&
+                    m.parameterTypes[1].toString() == "Landroid/os/Bundle;" &&
+                    m.implementation != null
+            } ?: return@classDefForEach
+
+            val insns = onViewCreated.implementation!!.instructions.toList()
+            val retIdx = insns.indexOfLast { it.opcode == Opcode.RETURN_VOID }
+            if (retIdx >= 0) {
+                onViewCreated.addInstruction(
+                    retIdx,
+                    "invoke-static/range {p1 .. p1}, $RUNTIME_CLASS->attachSettingsBanner(Landroid/view/View;)V",
+                )
+            }
+        }
     }
 }
 
