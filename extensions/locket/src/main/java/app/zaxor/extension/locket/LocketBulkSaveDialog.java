@@ -371,7 +371,7 @@ public final class LocketBulkSaveDialog extends Dialog {
         row.setOnClickListener(v -> openFriendPickerDialog());
 
         TextView label = new TextView(hostActivity);
-        label.setText("Selected friend");
+        label.setText(LocketI18n.tr("Bạn bè đã chọn", "Selected friend"));
         label.setTextColor(LocketTheme.COLOR_WHITE);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         label.setTypeface(theme.fontSemibold);
@@ -380,7 +380,7 @@ public final class LocketBulkSaveDialog extends Dialog {
         row.addView(label);
 
         friendTargetRowLabel = new TextView(hostActivity);
-        friendTargetRowLabel.setText("Choose friend");
+        friendTargetRowLabel.setText(LocketI18n.tr("Chọn bạn bè", "Choose friend"));
         friendTargetRowLabel.setTextColor(LocketTheme.COLOR_GOLD_LIGHT);
         friendTargetRowLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         friendTargetRowLabel.setTypeface(theme.fontBold);
@@ -408,7 +408,7 @@ public final class LocketBulkSaveDialog extends Dialog {
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView title = new TextView(hostActivity);
-        title.setText("Skip already saved moments");
+        title.setText(LocketI18n.tr("Bỏ qua khoảnh khắc đã lưu", "Skip already saved moments"));
         title.setTextColor(LocketTheme.COLOR_WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         title.setTypeface(theme.fontSemibold);
@@ -442,23 +442,30 @@ public final class LocketBulkSaveDialog extends Dialog {
 
     private void confirmClearSavedLedger(int savedCount) {
         new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Reset saved moments ledger?")
-                .setMessage("Clear " + savedCount + " recorded moment UIDs so previously saved moments can be downloaded again? Existing files in DCIM/Locket will not be deleted.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Reset", (d, w) -> {
+                .setTitle(LocketI18n.tr("Đặt lại danh sách đã lưu?", "Reset saved moments ledger?"))
+                .setMessage(LocketI18n.tr(
+                        "Xóa " + savedCount + " mã khoảnh khắc đã ghi nhận để tải lại từ đầu? Ảnh và video hiện có trong DCIM/Locket sẽ không bị xóa.",
+                        "Clear " + savedCount + " recorded moment UIDs so previously saved moments can be downloaded again? Existing files in DCIM/Locket will not be deleted."
+                ))
+                .setNegativeButton(LocketI18n.tr("Hủy", "Cancel"), null)
+                .setPositiveButton(LocketI18n.tr("Đặt lại", "Reset"), (d, w) -> {
                     LocketBulkSaveManager.clearSavedLedger(hostActivity);
                     refreshActionAndCountsUi();
-                    Toast.makeText(hostActivity, "Reset saved moments history", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(
+                            hostActivity,
+                            LocketI18n.tr("Đã đặt lại lịch sử tải hàng loạt", "Reset saved moments history"),
+                            Toast.LENGTH_SHORT
+                    ).show();
                 })
                 .show();
     }
 
     private void renderScopeChips() {
         scopeChipsContainer.removeAllViews();
-        addScopeChip(LocketBulkSaveManager.Scope.ALL, "All loaded");
-        addScopeChip(LocketBulkSaveManager.Scope.MINE_ONLY, "My moments");
-        addScopeChip(LocketBulkSaveManager.Scope.FRIENDS_ONLY, "Friends' moments");
-        addScopeChip(LocketBulkSaveManager.Scope.SPECIFIC_FRIEND, "Specific friend");
+        addScopeChip(LocketBulkSaveManager.Scope.ALL, LocketI18n.tr("Tất cả đã nạp", "All loaded"));
+        addScopeChip(LocketBulkSaveManager.Scope.MINE_ONLY, LocketI18n.tr("Ảnh của tôi", "My moments"));
+        addScopeChip(LocketBulkSaveManager.Scope.FRIENDS_ONLY, LocketI18n.tr("Ảnh bạn bè", "Friends' moments"));
+        addScopeChip(LocketBulkSaveManager.Scope.SPECIFIC_FRIEND, LocketI18n.tr("Một người bạn", "Specific friend"));
 
         if (friendTargetRowContainer != null) {
             friendTargetRowContainer.setVisibility(
@@ -511,7 +518,11 @@ public final class LocketBulkSaveDialog extends Dialog {
         Map<String, Integer> counts = LocketBulkSaveManager.getFriendMomentCounts();
         final List<String> uids = new ArrayList<>(counts.keySet());
         if (uids.isEmpty()) {
-            Toast.makeText(hostActivity, "No friend moments currently loaded in memory", Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    hostActivity,
+                    LocketI18n.tr("Chưa có ảnh bạn bè nào trong bộ nhớ", "No friend moments currently loaded in memory"),
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
         CharSequence[] items = new CharSequence[uids.size()];
@@ -523,11 +534,11 @@ public final class LocketBulkSaveDialog extends Dialog {
             }
             Integer count = counts.get(uid);
             int n = count != null ? count.intValue() : 0;
-            String unit = n == 1 ? " moment" : " moments";
+            String unit = LocketI18n.tr(" ảnh/video", n == 1 ? " moment" : " moments");
             items[i] = formatFriendDisplayLabel(uid) + " (" + n + unit + ")";
         }
         new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Choose friend")
+                .setTitle(LocketI18n.tr("Chọn bạn bè", "Choose friend"))
                 .setSingleChoiceItems(items, checkedIndex, (dialog, which) -> {
                     if (which >= 0 && which < uids.size()) {
                         selectedFriendUid = uids.get(which);
@@ -536,7 +547,7 @@ public final class LocketBulkSaveDialog extends Dialog {
                     }
                     dialog.dismiss();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(LocketI18n.tr("Hủy", "Cancel"), null)
                 .show();
     }
 
@@ -545,7 +556,7 @@ public final class LocketBulkSaveDialog extends Dialog {
             return;
         }
         if (selectedFriendUid == null || selectedFriendUid.isEmpty()) {
-            friendTargetRowLabel.setText("Choose friend");
+            friendTargetRowLabel.setText(LocketI18n.tr("Chọn bạn bè", "Choose friend"));
             return;
         }
         friendTargetRowLabel.setText(formatFriendDisplayLabel(selectedFriendUid));
@@ -553,19 +564,19 @@ public final class LocketBulkSaveDialog extends Dialog {
 
     private String formatFriendDisplayLabel(String uid) {
         if (uid == null || uid.isEmpty()) {
-            return "Unknown friend";
+            return LocketI18n.tr("Bạn chưa rõ tên", "Unknown friend");
         }
         String resolved = LocketFriendMuteStore.resolveDisplayName(hostActivity, uid);
         if (resolved != null && !resolved.trim().isEmpty()) {
             return resolved.trim();
         }
         String shortId = uid.length() > 8 ? uid.substring(0, 8) + "…" : uid;
-        return "Friend " + shortId;
+        return LocketI18n.tr("Bạn ", "Friend ") + shortId;
     }
 
     private void syncMomentsFromJs() {
         if (indexStatsView != null) {
-            indexStatsView.setText("Syncing loaded moments from memory...");
+            indexStatsView.setText(LocketI18n.tr("Đang đồng bộ danh sách khoảnh khắc từ bộ nhớ...", "Syncing loaded moments from memory..."));
         }
         LocketBulkSaveManager.requestMomentIndexFromJs((total, mine, friends, authors) -> runOnUiSafe(() -> {
             applyIndexResult(total, mine, friends, authors, true);
@@ -588,9 +599,15 @@ public final class LocketBulkSaveDialog extends Dialog {
         }
         if (indexStatsView != null) {
             if (total <= 0) {
-                indexStatsView.setText("0 moments loaded — open History and scroll first, then tap Sync");
+                indexStatsView.setText(LocketI18n.tr(
+                        "Chưa nạp khoảnh khắc nào — mở Lịch sử cuộn xuống rồi bấm Đồng bộ",
+                        "0 moments loaded — open History and scroll first, then tap Sync"
+                ));
             } else {
-                indexStatsView.setText(total + " loaded  •  " + mine + " mine  •  " + friends + " friends'");
+                indexStatsView.setText(LocketI18n.tr(
+                        total + " đã nạp  •  " + mine + " của tôi  •  " + friends + " bạn bè",
+                        total + " loaded  •  " + mine + " mine  •  " + friends + " friends'"
+                ));
             }
         }
         updateFriendTargetChipText();
@@ -599,18 +616,30 @@ public final class LocketBulkSaveDialog extends Dialog {
             int candidateCount = LocketBulkSaveManager.countMatchingMoments(
                     selectedScope, selectedFriendUid, skipAlreadySaved, hostActivity);
             progressStatusView.setText(candidateCount > 0
-                    ? "Ready: " + candidateCount + " moment" + (candidateCount == 1 ? "" : "s") + " queued for DCIM/Locket"
-                    : "No unsaved moments match the current scope");
+                    ? LocketI18n.tr(
+                            "Sẵn sàng: " + candidateCount + " khoảnh khắc chờ lưu vào DCIM/Locket",
+                            "Ready: " + candidateCount + " moment" + (candidateCount == 1 ? "" : "s") + " queued for DCIM/Locket"
+                    )
+                    : LocketI18n.tr(
+                            "Không có khoảnh khắc mới nào khớp bộ lọc hiện tại",
+                            "No unsaved moments match the current scope"
+                    ));
         }
     }
 
     private void refreshActionAndCountsUi() {
         int savedTotal = LocketBulkSaveManager.getSavedCount(hostActivity);
         if (savedLedgerSubtitle != null) {
-            savedLedgerSubtitle.setText(savedTotal + " saved in ledger (long-press to reset history)");
+            savedLedgerSubtitle.setText(LocketI18n.tr(
+                    "Đã lưu " + savedTotal + " mục trong sổ nhớ (nhấn giữ để đặt lại)",
+                    savedTotal + " saved in ledger (long-press to reset history)"
+            ));
         }
         if (headerSummaryView != null) {
-            headerSummaryView.setText(totalLoadedCount + " loaded  •  " + savedTotal + " saved so far");
+            headerSummaryView.setText(LocketI18n.tr(
+                    totalLoadedCount + " đã nạp  •  " + savedTotal + " đã lưu",
+                    totalLoadedCount + " loaded  •  " + savedTotal + " saved so far"
+            ));
         }
         if (primaryActionBtn == null) {
             return;
@@ -622,7 +651,7 @@ public final class LocketBulkSaveDialog extends Dialog {
             btnBg.setColor(LocketTheme.COLOR_DANGER_TINT);
             btnBg.setStroke(theme.dp(1), LocketTheme.COLOR_DANGER);
             primaryActionBtn.setTextColor(LocketTheme.COLOR_DANGER);
-            primaryActionBtn.setText("Cancel download");
+            primaryActionBtn.setText(LocketI18n.tr("Hủy tải xuống", "Cancel download"));
             primaryActionBtn.setEnabled(true);
             primaryActionBtn.setAlpha(1f);
         } else {
@@ -631,11 +660,11 @@ public final class LocketBulkSaveDialog extends Dialog {
             btnBg.setColor(LocketTheme.COLOR_GOLD);
             primaryActionBtn.setTextColor(LocketTheme.COLOR_SHEET_BG);
             if (toDownload > 0) {
-                primaryActionBtn.setText("Start download (" + toDownload + ")");
+                primaryActionBtn.setText(LocketI18n.tr("Bắt đầu tải (" + toDownload + ")", "Start download (" + toDownload + ")"));
                 primaryActionBtn.setEnabled(true);
                 primaryActionBtn.setAlpha(1f);
             } else {
-                primaryActionBtn.setText("Start download");
+                primaryActionBtn.setText(LocketI18n.tr("Bắt đầu tải xuống", "Start download"));
                 primaryActionBtn.setEnabled(false);
                 primaryActionBtn.setAlpha(0.45f);
             }
@@ -646,7 +675,7 @@ public final class LocketBulkSaveDialog extends Dialog {
     private void onPrimaryActionClicked() {
         if (LocketBulkSaveManager.isJobRunning()) {
             primaryActionBtn.setEnabled(false);
-            progressStatusView.setText("Cancelling active downloads...");
+            progressStatusView.setText(LocketI18n.tr("Đang hủy lượt tải hiện tại...", "Cancelling active downloads..."));
             LocketBulkSaveManager.cancelCurrentJob();
             return;
         }
@@ -656,7 +685,7 @@ public final class LocketBulkSaveDialog extends Dialog {
         }
         progressBar.setMax(100);
         progressBar.setProgress(0);
-        progressStatusView.setText("Starting download...");
+        progressStatusView.setText(LocketI18n.tr("Đang bắt đầu tải xuống...", "Starting download..."));
         LocketBulkSaveManager.ProgressListener listener = createUiProgressListener();
         LocketBulkSaveManager.startDownloadJob(
                 hostActivity,
@@ -681,10 +710,16 @@ public final class LocketBulkSaveDialog extends Dialog {
                         progressBar.setMax(total);
                         progressBar.setProgress(Math.min(processed, total));
                     }
-                    progressStatusView.setText("Processed " + processed + "/" + total
-                            + "  •  Downloaded: " + downloaded
-                            + "  •  Skipped: " + skipped
-                            + "  •  Failed: " + failed);
+                    progressStatusView.setText(LocketI18n.tr(
+                            "Đã xử lý " + processed + "/" + total
+                                    + "  •  Đã lưu: " + downloaded
+                                    + "  •  Bỏ qua: " + skipped
+                                    + "  •  Lỗi: " + failed,
+                            "Processed " + processed + "/" + total
+                                    + "  •  Downloaded: " + downloaded
+                                    + "  •  Skipped: " + skipped
+                                    + "  •  Failed: " + failed
+                    ));
                 });
             }
 
@@ -695,17 +730,25 @@ public final class LocketBulkSaveDialog extends Dialog {
                         progressBar.setMax(100);
                         progressBar.setProgress(100);
                     }
-                    String prefix = cancelled ? "Cancelled" : "Completed";
-                    String msg = prefix + "  •  Downloaded: " + downloaded
-                            + "  •  Skipped: " + skipped
-                            + "  •  Failed: " + failed;
+                    String msg = cancelled
+                            ? LocketI18n.tr(
+                                    "Đã hủy  •  Đã lưu: " + downloaded + "  •  Bỏ qua: " + skipped + "  •  Lỗi: " + failed,
+                                    "Cancelled  •  Downloaded: " + downloaded + "  •  Skipped: " + skipped + "  •  Failed: " + failed
+                            )
+                            : LocketI18n.tr(
+                                    "Hoàn tất  •  Đã lưu: " + downloaded + "  •  Bỏ qua: " + skipped + "  •  Lỗi: " + failed,
+                                    "Completed  •  Downloaded: " + downloaded + "  •  Skipped: " + skipped + "  •  Failed: " + failed
+                            );
                     progressStatusView.setText(msg);
                     refreshActionAndCountsUi();
                     Toast.makeText(
                             hostActivity,
                             cancelled
-                                    ? "Bulk save cancelled (" + downloaded + " saved)"
-                                    : "Saved " + downloaded + " moment" + (downloaded == 1 ? "" : "s") + " to DCIM/Locket",
+                                    ? LocketI18n.tr("Đã hủy tải hàng loạt (đã lưu " + downloaded + ")", "Bulk save cancelled (" + downloaded + " saved)")
+                                    : LocketI18n.tr(
+                                            "Đã lưu " + downloaded + " khoảnh khắc vào DCIM/Locket",
+                                            "Saved " + downloaded + " moment" + (downloaded == 1 ? "" : "s") + " to DCIM/Locket"
+                                    ),
                             Toast.LENGTH_SHORT
                     ).show();
                 });

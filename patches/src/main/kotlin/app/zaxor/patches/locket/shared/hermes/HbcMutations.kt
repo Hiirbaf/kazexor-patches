@@ -757,6 +757,7 @@ object HermesPatcher {
                     is HermesMutation.VideoPlaybackControl -> {
                         add(stringIds.getValue("useCatchUpPrefetch"))
                         add(stringIds.getValue(""))
+                        add(stringIds.getValue("PagerPage"))
                     }
                     is HermesMutation.KeepDeletedMoments -> add(stringIds.getValue(""))
                     is HermesMutation.ShowEmailLogin -> add(stringIds.getValue("androidAuthConfig"))
@@ -1434,6 +1435,8 @@ object HermesPatcher {
                     add("onTouchStart"); add("onTouchEnd"); add("nativeEvent")
                     add("pageX"); add("pageY"); add("timestamp"); add("number")
                     add("Math"); add("abs"); add("always"); add("off")
+                    add("PagerPage"); add("setActiveReactionsToPlay"); add("currentMomentIndex")
+                    add("currentScreen"); add("capture"); add("history"); add("isFocused")
                     add(m.configKey); add(m.autoplayModeValueKey)
                     add(m.startMutedValueKey); add(m.cellularValueKey)
                     add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")

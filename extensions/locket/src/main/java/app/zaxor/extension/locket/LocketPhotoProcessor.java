@@ -47,6 +47,9 @@ import java.util.WeakHashMap;
 @SuppressWarnings("unused")
 public final class LocketPhotoProcessor {
 
+    /** Shared monitor coordinating mutually exclusive camera capture modes (Burst, Dual-Cam, Half-Frame). */
+    static final Object CAMERA_MODE_LOCK = new Object();
+
     public static final String FILTER_NONE = "none";
     public static final String FILTER_IOS_VIVID = "ios_vivid";
     public static final String FILTER_FUJI_CLASSIC = "fuji_classic";
@@ -697,6 +700,13 @@ public final class LocketPhotoProcessor {
                     result.recycle();
                 }
                 result = halfFrame;
+            }
+            Bitmap burstPhotobooth = LocketBurstPhotoboothEngine.interceptCameraSnapshot(result);
+            if (burstPhotobooth != null && burstPhotobooth != result) {
+                if (result != src) {
+                    result.recycle();
+                }
+                result = burstPhotobooth;
             }
             // Live Dynamic Photo Badges (Battery %, Love Counter, Mini Music pill).
             Bitmap badged = LocketDynamicBadgeEngine.applyDynamicBadgesIfEnabled(result);

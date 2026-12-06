@@ -4,31 +4,84 @@
 package app.zaxor.extension.locket;
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Window;
 import android.view.WindowManager;
 
 import java.lang.ref.WeakReference;
+import java.util.Locale;
 
 /**
- * Temporarily boosts {@link WindowManager.LayoutParams#screenBrightness} to {@code 1.0f} while
- * Locket's front-camera {@code HomeFauxFlash} overlay is active, with guaranteed idempotent restore
- * back to the prior window brightness (usually {@link WindowManager.LayoutParams#BRIGHTNESS_OVERRIDE_NONE})
- * on {@code locket:flash:0}, {@code onActivityPaused}, camera {@code detach}, and a 2.5 s watchdog.
+ * Temporarily boosts {@link WindowManager.LayoutParams#screenBrightness} (configurable 60%–100%)
+ * while Locket's front-camera {@code HomeFauxFlash} overlay is active, with 12 Studio RGB tones +
+ * custom {@code #RRGGBB} hex support and guaranteed idempotent restore back to the prior window
+ * brightness on {@code locket:flash:0}, {@code onActivityPaused}, camera {@code detach}, and a 3.5 s watchdog.
  */
 @SuppressWarnings("unused")
 public final class LocketScreenFlash {
+
+    public static final class TonePreset {
+        public final String id;
+        public final String hex;
+        public final String viName;
+        public final String enName;
+
+        TonePreset(String id, String hex, String viName, String enName) {
+            this.id = id;
+            this.hex = hex;
+            this.viName = viName;
+            this.enName = enName;
+        }
+    }
 
     public static final String TONE_WHITE = "white";
     public static final String TONE_WARM = "warm";
     public static final String TONE_ROSE = "rose";
     public static final String TONE_GOLD = "gold";
+    public static final String TONE_PEACH_GLOW = "peach_glow";
+    public static final String TONE_LAVENDER = "lavender";
+    public static final String TONE_CYBER_CYAN = "cyber_cyan";
+    public static final String TONE_NEON_PINK = "neon_pink";
+    public static final String TONE_SUNSET_CORAL = "sunset_coral";
+    public static final String TONE_MINT_STUDIO = "mint_studio";
+    public static final String TONE_ICE_BLUE = "ice_blue";
+    public static final String TONE_CRIMSON_NOIR = "crimson_noir";
+    public static final String TONE_CUSTOM = "custom";
 
     public static final String HEX_WHITE = "#FFFFFF";
     public static final String HEX_WARM = "#FFF3DC";
     public static final String HEX_ROSE = "#FFE6EE";
     public static final String HEX_GOLD = "#FFE0B2";
+    public static final String HEX_PEACH_GLOW = "#FFD4C4";
+    public static final String HEX_LAVENDER = "#E8D6FF";
+    public static final String HEX_CYBER_CYAN = "#C4F7FF";
+    public static final String HEX_NEON_PINK = "#FFB8DE";
+    public static final String HEX_SUNSET_CORAL = "#FFCAB8";
+    public static final String HEX_MINT_STUDIO = "#C8FFE8";
+    public static final String HEX_ICE_BLUE = "#D4ECFF";
+    public static final String HEX_CRIMSON_NOIR = "#FF9CAE";
+
+    public static final TonePreset[] STUDIO_TONES = new TonePreset[]{
+            new TonePreset(TONE_WHITE, HEX_WHITE, "Trắng Tinh", "Pure White"),
+            new TonePreset(TONE_WARM, HEX_WARM, "Softbox Ấm", "Warm Softbox"),
+            new TonePreset(TONE_ROSE, HEX_ROSE, "Hồng Nhẹ", "Rose Tint"),
+            new TonePreset(TONE_GOLD, HEX_GOLD, "Hoàng Hôn", "Golden Hour"),
+            new TonePreset(TONE_PEACH_GLOW, HEX_PEACH_GLOW, "Đào Dịu", "Peach Glow"),
+            new TonePreset(TONE_LAVENDER, HEX_LAVENDER, "Tím Oải Hương", "Lavender"),
+            new TonePreset(TONE_CYBER_CYAN, HEX_CYBER_CYAN, "Cyber Cyan", "Cyber Cyan"),
+            new TonePreset(TONE_NEON_PINK, HEX_NEON_PINK, "Hồng Neon", "Neon Pink"),
+            new TonePreset(TONE_SUNSET_CORAL, HEX_SUNSET_CORAL, "San Hô", "Sunset Coral"),
+            new TonePreset(TONE_MINT_STUDIO, HEX_MINT_STUDIO, "Bạc Hà Mint", "Mint Studio"),
+            new TonePreset(TONE_ICE_BLUE, HEX_ICE_BLUE, "Xanh Băng", "Ice Blue"),
+            new TonePreset(TONE_CRIMSON_NOIR, HEX_CRIMSON_NOIR, "Đỏ Rượu", "Crimson Noir"),
+    };
+
+    private static final String PREFS_NAME = "locket_patches_prefs";
+    private static final String PREF_CUSTOM_FLASH_HEX = "lp_selfie_flash_custom_hex";
+    private static final String DEFAULT_CUSTOM_HEX = "#FFD4EC";
 
     static final long WATCHDOG_TIMEOUT_MS = 3500L;
     static final long FADE_TAIL_RESTORE_DELAY_MS = 150L;
@@ -36,6 +89,7 @@ public final class LocketScreenFlash {
 
     private static final Object LOCK = new Object();
     private static volatile Handler mainHandler;
+    private static volatile String cachedCustomHex = DEFAULT_CUSTOM_HEX;
     private static boolean boosted;
     private static float savedBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
     private static WeakReference<Activity> boostedActivityRef = new WeakReference<>(null);
@@ -43,6 +97,82 @@ public final class LocketScreenFlash {
     private static Runnable delayedRestoreTask;
 
     private LocketScreenFlash() {
+    }
+
+    /** Validates and uppercases a {@code #RRGGBB} hex string, or returns {@code null} if invalid. */
+    public static String normalizeHexOrNull(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim().toUpperCase(Locale.ROOT);
+        if (trimmed.length() == 6) {
+            trimmed = "#" + trimmed;
+        }
+        if (trimmed.length() != 7 || trimmed.charAt(0) != '#') {
+            return null;
+        }
+        for (int i = 1; i < 7; i++) {
+            char c = trimmed.charAt(i);
+            boolean hex = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F');
+            if (!hex) {
+                return null;
+            }
+        }
+        return trimmed;
+    }
+
+    public static String getCustomHex(Context context) {
+        SharedPreferences prefs = null;
+        if (context != null) {
+            try {
+                prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (prefs == null) {
+            try {
+                prefs = LocketPatchesSettings.getSharedPreferencesForBackup();
+            } catch (Throwable ignored) {
+            }
+        }
+        if (prefs != null) {
+            try {
+                String stored = prefs.getString(PREF_CUSTOM_FLASH_HEX, null);
+                String norm = normalizeHexOrNull(stored);
+                if (norm != null) {
+                    cachedCustomHex = norm;
+                    return norm;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return cachedCustomHex;
+    }
+
+    public static String getCustomHex() {
+        Context ctx = LocketPatchesEntry.getCurrentActivity();
+        if (ctx == null) {
+            ctx = LocketPatchesSettings.getAppContext();
+        }
+        return getCustomHex(ctx);
+    }
+
+    public static void setCustomHex(Context context, String rawHex) {
+        String norm = normalizeHexOrNull(rawHex);
+        if (norm == null) {
+            return;
+        }
+        cachedCustomHex = norm;
+        Context targetCtx = context != null ? context : LocketPatchesSettings.getAppContext();
+        if (targetCtx != null) {
+            try {
+                targetCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .edit()
+                        .putString(PREF_CUSTOM_FLASH_HEX, norm)
+                        .commit();
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     /**
@@ -57,18 +187,43 @@ public final class LocketScreenFlash {
         return rawBrightness;
     }
 
-    /** Resolves a persisted tone preset ID to its RGB hex string for {@code HomeFauxFlash}. */
+    /** Resolves a persisted tone preset ID (or custom #HEX) to its RGB hex string for {@code HomeFauxFlash}. */
     public static String resolveToneHex(String toneId) {
-        if (TONE_WARM.equals(toneId)) {
-            return HEX_WARM;
-        }
-        if (TONE_ROSE.equals(toneId)) {
-            return HEX_ROSE;
-        }
-        if (TONE_GOLD.equals(toneId)) {
-            return HEX_GOLD;
+        return resolveToneHex(toneId, getCustomHex());
+    }
+
+    /** Pure-JVM resolver accepting an explicit custom hex override. */
+    public static String resolveToneHex(String toneId, String customHexOverride) {
+        if (toneId != null) {
+            if (TONE_CUSTOM.equals(toneId)) {
+                String norm = normalizeHexOrNull(customHexOverride);
+                return norm != null ? norm : DEFAULT_CUSTOM_HEX;
+            }
+            String directHex = normalizeHexOrNull(toneId);
+            if (directHex != null) {
+                return directHex;
+            }
+            for (TonePreset p : STUDIO_TONES) {
+                if (p.id.equals(toneId)) {
+                    return p.hex;
+                }
+            }
         }
         return HEX_WHITE;
+    }
+
+    public static String getToneDisplayName(String toneId, boolean vietnamese) {
+        for (TonePreset p : STUDIO_TONES) {
+            if (p.id.equals(toneId)) {
+                return vietnamese ? p.viName : p.enName;
+            }
+        }
+        return vietnamese ? "Trắng Tinh" : "Pure White";
+    }
+
+    static float resolvePeakBrightnessFraction(int pct) {
+        int clamped = Math.max(60, Math.min(100, pct));
+        return clamped / 100.0f;
     }
 
     /**
@@ -135,8 +290,10 @@ public final class LocketScreenFlash {
                         : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
                 savedBrightness = sanitizeSavedBrightness(current);
             }
+            int targetPct = LocketPatchesSettings.getOptionInt(LocketPatchOption.SELFIE_FLASH_BRIGHTNESS_PCT);
+            float targetFraction = resolvePeakBrightnessFraction(targetPct);
             if (lp != null) {
-                lp.screenBrightness = 1.0f;
+                lp.screenBrightness = targetFraction;
                 try {
                     window.setAttributes(lp);
                 } catch (RuntimeException ex) {
@@ -150,8 +307,9 @@ public final class LocketScreenFlash {
             if (h != null) {
                 h.postDelayed(watchdogTask, WATCHDOG_TIMEOUT_MS);
             }
+            LocketPatchesLogger.debug("ScreenFlash",
+                    "Boosted window screenBrightness to " + targetFraction + " (" + targetPct + "%)");
         }
-        LocketPatchesLogger.debug("ScreenFlash", "Boosted window screenBrightness to 1.0");
     }
 
     private static void scheduleFadeTailRestoreOnUi() {

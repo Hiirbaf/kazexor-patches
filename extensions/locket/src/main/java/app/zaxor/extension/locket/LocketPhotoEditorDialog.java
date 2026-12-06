@@ -546,7 +546,7 @@ final class LocketPhotoEditorDialog extends Dialog {
             LocketPatchesLogger.info("PhotoEditor", "Exported edited photo -> " + path + " (" + workingBitmap.getWidth() + "x" + workingBitmap.getHeight() + ")");
             Toast.makeText(hostActivity, LocketI18n.tr("Đã lưu ảnh sửa: " + path, "Saved edited photo: " + path), Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
-            Toast.makeText(hostActivity, "Export failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(hostActivity, LocketI18n.tr("Xuất ảnh thất bại: ", "Export failed: ") + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 

@@ -76,6 +76,7 @@ public final class LocketPatchesSettings {
         LocketPatchesLogger.init(appContext);
         LocketUnsentStore.init(appContext);
         LocketCustomFontManager.init(appContext);
+        LocketScreenFlash.getCustomHex(appContext);
         LocketLifecycle.ensureRegistered(appContext);
     }
 
@@ -291,6 +292,9 @@ public final class LocketPatchesSettings {
         if (paused) {
             LocketBridgeDispatcher.cancelTimerCountdown();
             LocketScreenFlash.restoreImmediate();
+            LocketDualCamEngine.setArmed(false);
+            LocketHalfFrameEngine.setArmed(false);
+            LocketBurstPhotoboothEngine.setArmed(false);
         }
         LocketAppLock.onSettingsChanged();
         LocketWidgetController.rescheduleNow(appContext);
@@ -426,6 +430,11 @@ public final class LocketPatchesSettings {
         } else if (feature == LocketPatchFeature.HALF_FRAME_DIPTYCH) {
             if (!enabled) {
                 LocketHalfFrameEngine.setArmed(false);
+            }
+            LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.BURST_PHOTOBOOTH_LIVE) {
+            if (!enabled) {
+                LocketBurstPhotoboothEngine.setArmed(false);
             }
             LocketGridDrawable.refreshAll();
         } else if (feature == LocketPatchFeature.PANIC_PRIVACY_SHIELD) {
@@ -993,16 +1002,10 @@ public final class LocketPatchesSettings {
             }
             case SELFIE_FLASH_TONE: {
                 String tone = getOptionString(option);
-                if (LocketScreenFlash.TONE_WARM.equals(tone)) {
-                    return LocketI18n.tr("Ấm", "Warm");
+                if (LocketScreenFlash.TONE_CUSTOM.equals(tone)) {
+                    return LocketScreenFlash.getCustomHex();
                 }
-                if (LocketScreenFlash.TONE_ROSE.equals(tone)) {
-                    return LocketI18n.tr("Hồng", "Rose");
-                }
-                if (LocketScreenFlash.TONE_GOLD.equals(tone)) {
-                    return LocketI18n.tr("Vàng", "Gold");
-                }
-                return LocketI18n.tr("Trắng", "White");
+                return LocketScreenFlash.getToneDisplayName(tone, LocketI18n.isVietnamese());
             }
             case SELFIE_FLASH_PEAK_BRIGHTNESS:
                 return getOptionBoolean(option)
@@ -1160,6 +1163,9 @@ public final class LocketPatchesSettings {
         LocketBridgeDispatcher.pushTimerConfigFromSettings();
         LocketAppLock.onSettingsChanged();
         LocketScreenFlash.restoreImmediate();
+        LocketDualCamEngine.setArmed(false);
+        LocketHalfFrameEngine.setArmed(false);
+        LocketBurstPhotoboothEngine.setArmed(false);
         markPendingRestart();
         LocketPatchesLogger.info("Settings", "Reset all toggles to defaults");
     }

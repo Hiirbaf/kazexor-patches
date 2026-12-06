@@ -56,15 +56,21 @@ import java.util.concurrent.Executors;
 public final class LocketChatExportDialog extends Dialog {
 
     private enum ThreadFilter {
-        ALL("All"),
-        GROUPS("Groups"),
-        DMS("DMs"),
-        UNSENT("With unsent");
+        ALL("Tất cả", "All"),
+        GROUPS("Nhóm", "Groups"),
+        DMS("Tin nhắn 1-1", "DMs"),
+        UNSENT("Có thu hồi", "With unsent");
 
-        final String label;
+        final String viLabel;
+        final String enLabel;
 
-        ThreadFilter(String label) {
-            this.label = label;
+        ThreadFilter(String viLabel, String enLabel) {
+            this.viLabel = viLabel;
+            this.enLabel = enLabel;
+        }
+
+        String displayLabel() {
+            return LocketI18n.tr(viLabel, enLabel);
         }
     }
 
@@ -361,14 +367,14 @@ public final class LocketChatExportDialog extends Dialog {
         formatRow.setLayoutParams(fmtRowLp);
 
         TextView fmtLabel = new TextView(hostActivity);
-        fmtLabel.setText("Format:");
+        fmtLabel.setText(LocketI18n.tr("Định dạng:", "Format:"));
         fmtLabel.setTextColor(LocketTheme.COLOR_WHITE_60);
         fmtLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         fmtLabel.setTypeface(theme.fontSemibold);
         fmtLabel.setPadding(theme.dp(4), 0, theme.dp(8), 0);
         formatRow.addView(fmtLabel);
 
-        formatTxtChip = buildFormatOptionChip("Text (.txt)", LocketChatExporter.FORMAT_TXT);
+        formatTxtChip = buildFormatOptionChip(LocketI18n.tr("Văn bản (.txt)", "Text (.txt)"), LocketChatExporter.FORMAT_TXT);
         formatRow.addView(formatTxtChip);
 
         formatJsonChip = buildFormatOptionChip("JSON (.json)", LocketChatExporter.FORMAT_JSON);
@@ -378,7 +384,7 @@ public final class LocketChatExportDialog extends Dialog {
         spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
         formatRow.addView(spacer);
 
-        TextView selectAllBtn = buildMiniUtilityBtn("Select all", LocketTheme.COLOR_GOLD_LIGHT);
+        TextView selectAllBtn = buildMiniUtilityBtn(LocketI18n.tr("Chọn hết", "Select all"), LocketTheme.COLOR_GOLD_LIGHT);
         selectAllBtn.setOnClickListener(v -> {
             for (LocketChatExporter.ThreadSummary t : getFilteredThreads()) {
                 selectedIds.add(t.id);
@@ -388,7 +394,7 @@ public final class LocketChatExportDialog extends Dialog {
         });
         formatRow.addView(selectAllBtn);
 
-        TextView clearBtn = buildMiniUtilityBtn("Clear", LocketTheme.COLOR_WHITE_60);
+        TextView clearBtn = buildMiniUtilityBtn(LocketI18n.tr("Bỏ chọn", "Clear"), LocketTheme.COLOR_WHITE_60);
         clearBtn.setOnClickListener(v -> {
             selectedIds.clear();
             renderThreadList();
@@ -409,7 +415,7 @@ public final class LocketChatExportDialog extends Dialog {
         footer.setPadding(theme.dp(16), theme.dp(10), theme.dp(16), theme.dp(16));
 
         saveFileBtn = new TextView(hostActivity);
-        saveFileBtn.setText("Save file");
+        saveFileBtn.setText(LocketI18n.tr("Lưu tệp", "Save file"));
         saveFileBtn.setGravity(Gravity.CENTER);
         saveFileBtn.setTextColor(LocketTheme.COLOR_WHITE);
         saveFileBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
@@ -428,7 +434,7 @@ public final class LocketChatExportDialog extends Dialog {
         footer.addView(saveFileBtn);
 
         exportShareBtn = new TextView(hostActivity);
-        exportShareBtn.setText("Export & share");
+        exportShareBtn.setText(LocketI18n.tr("Xuất & chia sẻ", "Export & share"));
         exportShareBtn.setGravity(Gravity.CENTER);
         exportShareBtn.setTextColor(LocketTheme.COLOR_SHEET_BG);
         exportShareBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -507,7 +513,7 @@ public final class LocketChatExportDialog extends Dialog {
         for (final ThreadFilter filter : ThreadFilter.values()) {
             boolean active = filter == activeFilter;
             TextView chip = new TextView(hostActivity);
-            chip.setText(filter.label);
+            chip.setText(filter.displayLabel());
             chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
             chip.setPadding(theme.dp(13), theme.dp(6), theme.dp(13), theme.dp(6));
             styleSelectableChip(chip, active);
@@ -526,7 +532,7 @@ public final class LocketChatExportDialog extends Dialog {
 
     private void reloadThreadsAsync(final boolean requestJsSync) {
         if (headerSummaryView != null) {
-            headerSummaryView.setText("Syncing conversations...");
+            headerSummaryView.setText(LocketI18n.tr("Đang đồng bộ hội thoại...", "Syncing conversations..."));
         }
         IO_EXECUTOR.execute(() -> {
             final List<LocketChatExporter.ThreadSummary> localFirst =
@@ -565,10 +571,13 @@ public final class LocketChatExportDialog extends Dialog {
         }
 
         if (headerSummaryView != null) {
-            String base = groupCount + (groupCount == 1 ? " group" : " groups")
-                    + "  •  " + dmCount + (dmCount == 1 ? " DM" : " DMs");
+            String base = LocketI18n.tr(
+                    groupCount + " nhóm  •  " + dmCount + " hội thoại 1-1",
+                    groupCount + (groupCount == 1 ? " group" : " groups")
+                            + "  •  " + dmCount + (dmCount == 1 ? " DM" : " DMs")
+            );
             if (totalUnsent > 0) {
-                base = base + "  •  " + totalUnsent + " [unsent]";
+                base = base + "  •  " + totalUnsent + LocketI18n.tr(" [đã thu hồi]", " [unsent]");
             }
             headerSummaryView.setText(base);
         }
@@ -606,8 +615,14 @@ public final class LocketChatExportDialog extends Dialog {
         if (visible.isEmpty()) {
             TextView empty = new TextView(hostActivity);
             empty.setText(allThreads.isEmpty()
-                    ? "No local Group Chats or loaded DM conversations found yet. Open a chat thread first, then tap Refresh."
-                    : "No conversations match your current filter.");
+                    ? LocketI18n.tr(
+                            "Chưa có nhóm chat hoặc hội thoại 1-1 nào được nạp. Hãy mở một cuộc trò chuyện trước rồi bấm Làm mới.",
+                            "No local Group Chats or loaded DM conversations found yet. Open a chat thread first, then tap Refresh."
+                    )
+                    : LocketI18n.tr(
+                            "Không có hội thoại nào khớp bộ lọc hiện tại.",
+                            "No conversations match your current filter."
+                    ));
             empty.setTextColor(LocketTheme.COLOR_WHITE_60);
             empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
             empty.setTypeface(theme.fontMedium);
@@ -683,7 +698,7 @@ public final class LocketChatExportDialog extends Dialog {
         titleRow.addView(titleView);
 
         TextView kindPill = ui.buildPill(
-                item.isGroup ? "[Group]" : "[DM]",
+                item.isGroup ? LocketI18n.tr("[Nhóm]", "[Group]") : LocketI18n.tr("[1-1]", "[DM]"),
                 item.isGroup ? LocketTheme.COLOR_GOLD_TINT : LocketTheme.COLOR_WHITE_08,
                 item.isGroup ? LocketTheme.COLOR_GOLD_LIGHT : LocketTheme.COLOR_WHITE_60
         );
@@ -695,9 +710,9 @@ public final class LocketChatExportDialog extends Dialog {
         textCol.addView(titleRow);
 
         StringBuilder meta = new StringBuilder();
-        meta.append(item.messageCount).append(item.messageCount == 1 ? " message" : " messages");
+        meta.append(item.messageCount).append(LocketI18n.tr(" tin nhắn", item.messageCount == 1 ? " message" : " messages"));
         if (item.unsentCount > 0) {
-            meta.append("  •  ").append(item.unsentCount).append(" [unsent]");
+            meta.append("  •  ").append(item.unsentCount).append(LocketI18n.tr(" [đã thu hồi]", " [unsent]"));
         }
         if (item.lastTimestampMs > 0L) {
             meta.append("  •  ").append(SHORT_DATE_FMT.format(Instant.ofEpochMilli(item.lastTimestampMs)));
@@ -731,11 +746,11 @@ public final class LocketChatExportDialog extends Dialog {
             exportShareBtn.setEnabled(canExport);
             exportShareBtn.setAlpha(canExport ? 1f : 0.45f);
             if (exporting) {
-                exportShareBtn.setText("Exporting...");
+                exportShareBtn.setText(LocketI18n.tr("Đang xuất...", "Exporting..."));
             } else if (count > 0) {
-                exportShareBtn.setText("Export & share (" + count + ")");
+                exportShareBtn.setText(LocketI18n.tr("Xuất & chia sẻ (" + count + ")", "Export & share (" + count + ")"));
             } else {
-                exportShareBtn.setText("Export & share");
+                exportShareBtn.setText(LocketI18n.tr("Xuất & chia sẻ", "Export & share"));
             }
         }
         if (saveFileBtn != null) {
@@ -768,7 +783,7 @@ public final class LocketChatExportDialog extends Dialog {
                     refreshActionButtonsUi();
                     Toast.makeText(
                             hostActivity,
-                            ex.getMessage() != null ? ex.getMessage() : "Chat export failed",
+                            ex.getMessage() != null ? ex.getMessage() : LocketI18n.tr("Xuất hội thoại thất bại", "Chat export failed"),
                             Toast.LENGTH_SHORT
                     ).show();
                 });
@@ -815,7 +830,7 @@ public final class LocketChatExportDialog extends Dialog {
                     runOnUiSafe(() -> {
                         exporting = false;
                         refreshActionButtonsUi();
-                        Toast.makeText(hostActivity, "Saved chat export file", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(hostActivity, LocketI18n.tr("Đã lưu tệp lịch sử chat", "Saved chat export file"), Toast.LENGTH_SHORT).show();
                     });
                 } catch (IOException | RuntimeException ex) {
                     LocketPatchesLogger.warn("ChatExport", "SAF chat export failed: " + ex.getMessage());
@@ -824,7 +839,7 @@ public final class LocketChatExportDialog extends Dialog {
                         refreshActionButtonsUi();
                         Toast.makeText(
                                 hostActivity,
-                                "Save failed: " + ex.getMessage(),
+                                LocketI18n.tr("Lưu thất bại: ", "Save failed: ") + ex.getMessage(),
                                 Toast.LENGTH_SHORT
                         ).show();
                     });

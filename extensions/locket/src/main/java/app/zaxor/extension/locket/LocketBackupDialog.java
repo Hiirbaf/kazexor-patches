@@ -306,16 +306,16 @@ final class LocketBackupDialog extends Dialog {
                         String json = LocketBackupManager.exportBackupJson(hostActivity, withVault);
                         try (OutputStream os = openOutputStreamCompat(uri)) {
                             if (os == null) {
-                                postToast("Could not open file for writing");
+                                postToast(LocketI18n.tr("Không thể mở tệp để ghi dữ liệu", "Could not open file for writing"));
                                 return;
                             }
                             os.write(json.getBytes(StandardCharsets.UTF_8));
                             os.flush();
-                            postToast("Saved settings backup");
+                            postToast(LocketI18n.tr("Đã lưu tệp sao lưu cài đặt", "Saved settings backup"));
                         }
                     } catch (IOException | RuntimeException ex) {
                         LocketPatchesLogger.warn("Backup", "Failed writing SAF backup: " + ex.getMessage());
-                        postToast("Backup save failed: " + ex.getMessage());
+                        postToast(LocketI18n.tr("Lưu bản sao lưu thất bại: ", "Backup save failed: ") + ex.getMessage());
                     }
                 });
             });
@@ -339,10 +339,10 @@ final class LocketBackupDialog extends Dialog {
             share.putExtra(Intent.EXTRA_SUBJECT, LocketBackupManager.DEFAULT_FILENAME);
             share.putExtra(Intent.EXTRA_TEXT, json);
             try {
-                hostActivity.startActivity(Intent.createChooser(share, "Share Locket Patches backup"));
+                hostActivity.startActivity(Intent.createChooser(share, LocketI18n.tr("Chia sẻ bản sao lưu Locket X0R", "Share Locket Patches backup")));
             } catch (RuntimeException ex) {
                 LocketPatchesLogger.warn("Backup", "Share backup failed: " + ex.getMessage());
-                toast("No app available to share backup");
+                toast(LocketI18n.tr("Không có ứng dụng hỗ trợ chia sẻ bản sao lưu", "No app available to share backup"));
             }
         });
     }
@@ -355,10 +355,10 @@ final class LocketBackupDialog extends Dialog {
                 ClipboardManager cm = (ClipboardManager) hostActivity.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
                     cm.setPrimaryClip(ClipData.newPlainText("Locket Patches Backup", json));
-                    toast("Copied backup JSON to clipboard");
+                    toast(LocketI18n.tr("Đã sao chép JSON sao lưu vào bộ nhớ tạm", "Copied backup JSON to clipboard"));
                 }
             } catch (RuntimeException ex) {
-                toast("Clipboard copy failed");
+                toast(LocketI18n.tr("Sao chép bộ nhớ tạm thất bại", "Clipboard copy failed"));
             }
         });
     }
@@ -377,7 +377,7 @@ final class LocketBackupDialog extends Dialog {
                 try (InputStream is = hostActivity.getContentResolver().openInputStream(uri);
                      ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
                     if (is == null) {
-                        postToast("Could not read selected file");
+                        postToast(LocketI18n.tr("Không thể đọc tệp đã chọn", "Could not read selected file"));
                         return;
                     }
                     byte[] buf = new byte[4096];
@@ -386,7 +386,7 @@ final class LocketBackupDialog extends Dialog {
                     while ((n = is.read(buf)) >= 0) {
                         total += n;
                         if (total > 2 * 1024 * 1024) {
-                            postToast("Backup file too large (> 2 MB)");
+                            postToast(LocketI18n.tr("Tệp sao lưu quá lớn (> 2 MB)", "Backup file too large (> 2 MB)"));
                             return;
                         }
                         baos.write(buf, 0, n);
@@ -396,7 +396,7 @@ final class LocketBackupDialog extends Dialog {
                     runOnUiSafe(() -> confirmAndApplyPlan(plan));
                 } catch (IOException | RuntimeException ex) {
                     LocketPatchesLogger.warn("Backup", "Failed reading SAF backup: " + ex.getMessage());
-                    postToast("Import failed: " + ex.getMessage());
+                    postToast(LocketI18n.tr("Nhập sao lưu thất bại: ", "Import failed: ") + ex.getMessage());
                 }
             });
         });
@@ -406,17 +406,17 @@ final class LocketBackupDialog extends Dialog {
         try {
             ClipboardManager cm = (ClipboardManager) hostActivity.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm == null || !cm.hasPrimaryClip()) {
-                toast("Clipboard is empty");
+                toast(LocketI18n.tr("Bộ nhớ tạm đang trống", "Clipboard is empty"));
                 return;
             }
             ClipData clip = cm.getPrimaryClip();
             if (clip == null || clip.getItemCount() == 0) {
-                toast("Clipboard is empty");
+                toast(LocketI18n.tr("Bộ nhớ tạm đang trống", "Clipboard is empty"));
                 return;
             }
             CharSequence text = clip.getItemAt(0).coerceToText(hostActivity);
             if (text != null && text.length() > 2 * 1024 * 1024) {
-                toast("Clipboard backup too large (> 2 MB)");
+                toast(LocketI18n.tr("Dữ liệu sao lưu quá lớn (> 2 MB)", "Clipboard backup too large (> 2 MB)"));
                 return;
             }
             final String raw = text == null ? "" : text.toString();
@@ -426,11 +426,11 @@ final class LocketBackupDialog extends Dialog {
                     runOnUiSafe(() -> confirmAndApplyPlan(plan));
                 } catch (RuntimeException ex) {
                     LocketPatchesLogger.warn("Backup", "Backup validation failed: " + ex.getMessage());
-                    postToast(ex.getMessage() != null ? ex.getMessage() : "Invalid backup JSON");
+                    postToast(ex.getMessage() != null ? ex.getMessage() : LocketI18n.tr("JSON sao lưu không hợp lệ", "Invalid backup JSON"));
                 }
             });
         } catch (RuntimeException ex) {
-            toast("Could not read clipboard");
+            toast(LocketI18n.tr("Không thể đọc bộ nhớ tạm", "Could not read clipboard"));
         }
     }
 
@@ -439,20 +439,23 @@ final class LocketBackupDialog extends Dialog {
             return;
         }
         StringBuilder msg = new StringBuilder();
-        msg.append("Restore ").append(plan.summaryLine()).append("?");
+        msg.append(LocketI18n.tr("Khôi phục ", "Restore ")).append(plan.summaryLine()).append("?");
         if (plan.bundleVersion != null && !plan.bundleVersion.isEmpty()) {
-            msg.append("\n\nSource bundle: v").append(plan.bundleVersion);
+            msg.append(LocketI18n.tr("\n\nPhiên bản bản vá nguồn: v", "\n\nSource bundle: v")).append(plan.bundleVersion);
         }
-        msg.append("\n\nExisting Locket Patches toggles and options will be replaced.");
+        msg.append(LocketI18n.tr(
+                "\n\nCác công tắc và tùy chọn Locket X0R hiện tại sẽ được thay thế.",
+                "\n\nExisting Locket Patches toggles and options will be replaced."
+        ));
         new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Restore settings backup?")
+                .setTitle(LocketI18n.tr("Khôi phục bản sao lưu cài đặt?", "Restore settings backup?"))
                 .setMessage(msg.toString())
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Restore", (d, which) -> IO_EXECUTOR.execute(() -> {
+                .setNegativeButton(LocketI18n.tr("Hủy", "Cancel"), null)
+                .setPositiveButton(LocketI18n.tr("Khôi phục", "Restore"), (d, which) -> IO_EXECUTOR.execute(() -> {
                     try {
                         LocketBackupManager.applyImportPlan(hostActivity, plan);
                         runOnUiSafe(() -> {
-                            toast("Restored: " + plan.summaryLine());
+                            toast(LocketI18n.tr("Đã khôi phục: ", "Restored: ") + plan.summaryLine());
                             if (isShowing()) {
                                 dismiss();
                             }
@@ -462,7 +465,7 @@ final class LocketBackupDialog extends Dialog {
                         });
                     } catch (RuntimeException ex) {
                         LocketPatchesLogger.warn("Backup", "Backup restore failed: " + ex.getMessage());
-                        postToast(ex.getMessage() != null ? ex.getMessage() : "Restore failed");
+                        postToast(ex.getMessage() != null ? ex.getMessage() : LocketI18n.tr("Khôi phục thất bại", "Restore failed"));
                     }
                 }))
                 .show();

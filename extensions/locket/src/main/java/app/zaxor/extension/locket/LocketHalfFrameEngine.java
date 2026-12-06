@@ -37,7 +37,7 @@ public final class LocketHalfFrameEngine {
     public static final String STYLE_MINIMAL_WHITE = "minimal_white";
 
     private static final long STAGE_ONE_TTL_MS = 60_000L;
-    private static final Object LOCK = new Object();
+    private static final Object LOCK = LocketPhotoProcessor.CAMERA_MODE_LOCK;
 
     private static volatile boolean armed;
     private static Bitmap stageOneBitmap;
@@ -60,13 +60,20 @@ public final class LocketHalfFrameEngine {
         synchronized (LOCK) {
             armed = enable;
             if (enable) {
-                // Mutually exclusive with Dual-Cam 2-shot capture so shots never clash.
-                LocketDualCamEngine.setArmed(false);
+                // Mutually exclusive with Dual-Cam and Burst Photobooth capture so shots never clash.
+                LocketDualCamEngine.disarmLocked();
+                LocketBurstPhotoboothEngine.disarmLocked();
             } else {
                 clearStageOneLocked();
             }
         }
         LocketGridDrawable.refreshAll();
+    }
+
+    /** Caller must hold {@link LocketPhotoProcessor#CAMERA_MODE_LOCK}. */
+    static void disarmLocked() {
+        armed = false;
+        clearStageOneLocked();
     }
 
     public static boolean hasPendingStageOne() {

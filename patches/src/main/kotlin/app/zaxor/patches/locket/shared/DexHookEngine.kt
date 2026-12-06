@@ -210,6 +210,9 @@ internal object PatchFeatureId {
     const val MECHANICAL_SHUTTER_SOUND = "mechanical_shutter_sound"
     const val GHOST_FRIENDS_RADAR = "ghost_friends_radar"
     const val PANIC_PRIVACY_SHIELD = "panic_privacy_shield"
+    const val VIDEO_SPEED_AND_MUTE = "video_speed_and_mute"
+    const val BURST_PHOTOBOOTH_LIVE = "burst_photobooth_live"
+    const val NATIVE_UX_POLISH_PACK = "native_ux_polish_pack"
 }
 
 /** Option IDs matching `LocketPatchOption.id` in the Java extension (verified 1:1 by `ExtensionSyncTest`). */
@@ -252,6 +255,7 @@ internal object PatchOptionId {
     const val APP_LOCK_TIMEOUT_SEC = "app_lock_timeout_sec"
     const val DEFAULT_START_TAB_TARGET = "default_start_tab_target"
     const val SELFIE_FLASH_TONE = "selfie_flash_tone"
+    const val SELFIE_FLASH_BRIGHTNESS_PCT = "selfie_flash_brightness_pct"
     const val SELFIE_FLASH_PEAK_BRIGHTNESS = "selfie_flash_peak_brightness"
     const val SELFIE_FLASH_SETTLE_MS = "selfie_flash_settle_ms"
     const val TORCH_HOLD_DELAY_MS = "torch_hold_delay_ms"
@@ -353,6 +357,13 @@ internal object PatchOptionId {
     const val PANIC_SHIELD_STYLE = "panic_shield_style"
     const val PANIC_SHAKE_TRIGGER = "panic_shake_trigger"
     const val PANIC_REQUIRE_BIOMETRIC = "panic_require_biometric"
+    const val VIDEO_PLAYBACK_SPEED = "video_playback_speed"
+    const val VIDEO_MUTE_EXPORT_AUDIO = "video_mute_export_audio"
+    const val BURST_PHOTOBOOTH_LAYOUT = "burst_photobooth_layout"
+    const val BURST_PHOTOBOOTH_THEME = "burst_photobooth_theme"
+    const val UX_HIDE_QR_TOOLTIPS = "ux_hide_qr_tooltips"
+    const val UX_USERNAME_SUGGESTIONS = "ux_username_suggestions"
+    const val UX_FESTIVE_HORSE_ICON = "ux_festive_horse_icon"
 }
 
 internal val mainApplicationOnCreateFingerprint = Fingerprint(

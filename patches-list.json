@@ -23337,6 +23337,75 @@
       "options": []
     },
     {
+      "name": "Live 4-Shot Burst Photobooth Camera",
+      "description": "Arm sequential 2-shot or 4-shot live camera bursts (2×2 Grid, 4-Strip, or Polaroid Duo) that auto-compose a crisp 1440×1440 Photobooth directly onto the review screen. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultLayout",
+          "title": "Default Live Burst layout",
+          "description": "Collage layout auto-composed when armed live burst completes.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "grid_2x2",
+          "values": {
+            "2×2 Grid (4 shots — Default)": "grid_2x2",
+            "4-Photo Film Strip (4 shots)": "strip_4",
+            "Polaroid Duo (2 shots)": "polaroid_duo"
+          }
+        },
+        {
+          "key": "defaultTheme",
+          "title": "Default Live Burst frame palette",
+          "description": "Border color used for auto-composed live Photobooth collages.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "white",
+          "values": {
+            "Classic White (Default)": "white",
+            "Darkroom Black": "black",
+            "Cream Film": "cream",
+            "Pastel Pink": "pink"
+          }
+        }
+      ]
+    },
+    {
       "name": "Live GPS speed & compass HUD",
       "description": "Adds a draggable Live GPS HUD overlay (speed in km/h or mph, compass bearing, altitude, GPS accuracy, and one-tap coordinate/OSM copy) visible outside and during navigation. Off until enabled in Customization.",
       "default": true,
@@ -25444,6 +25513,75 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Native UI Polish & Hidden UX Flags",
+      "description": "Enables smooth Catch Up skeleton dismissal, smart username suggestions, native festive Year of the Horse icon & suppresses repetitive QR discovery tooltips with independent Settings toggles. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "hideQrTooltips",
+          "title": "Hide QR discovery tooltips",
+          "description": "Suppresses repetitive QR code onboarding tooltip popups on Home and Profile.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "usernameSuggestions",
+          "title": "Enable smart username suggestions",
+          "description": "Enables Locket's native smart @username suggestions UI.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "festiveHorseIcon",
+          "title": "Enable festive Year of the Horse icon",
+          "description": "Enables the native Lunar New Year Horse icon flag in Locket's icon picker.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Native floating tab bar",
@@ -31650,8 +31788,8 @@
       "options": [
         {
           "key": "defaultTone",
-          "title": "Default screen-flash color tone",
-          "description": "Softbox tint applied to Locket's front-camera screen flash.",
+          "title": "Default screen-flash RGB tone",
+          "description": "Studio RGB fill-light tint applied to Locket's front-camera screen flash (12 presets + custom #HEX).",
           "required": true,
           "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "white",
@@ -31659,7 +31797,30 @@
             "Pure white (#FFFFFF)": "white",
             "Warm softbox (#FFF3DC)": "warm",
             "Rose tint (#FFE6EE)": "rose",
-            "Golden hour (#FFE0B2)": "gold"
+            "Golden hour (#FFE0B2)": "gold",
+            "Peach glow (#FFD4C4)": "peach_glow",
+            "Lavender haze (#E8D6FF)": "lavender",
+            "Cyber cyan (#C4F7FF)": "cyber_cyan",
+            "Neon pink (#FFB8DE)": "neon_pink",
+            "Sunset coral (#FFCAB8)": "sunset_coral",
+            "Mint studio (#C8FFE8)": "mint_studio",
+            "Ice blue (#D4ECFF)": "ice_blue",
+            "Crimson noir (#FF9CAE)": "crimson_noir",
+            "Custom #HEX (RGB Studio)": "custom"
+          }
+        },
+        {
+          "key": "flashBrightnessPct",
+          "title": "Selfie flash brightness (%)",
+          "description": "Target window brightness when front-camera screen flash fires (60–100%).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 100,
+          "values": {
+            "60% (Gentle night fill)": 60,
+            "80% (Balanced)": 80,
+            "90% (Bright)": 90,
+            "100% (Max peak — Default)": 100
           }
         },
         {
@@ -37236,6 +37397,72 @@
           "key": "videoNoCropFit",
           "title": "Default No-Crop video fit",
           "description": "Fits portrait/landscape uploaded videos uncropped inside 1:1 square instead of center-cropping.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Video Speed (Slow-Mo / 2×) & Mute Export",
+      "description": "Change recorded & gallery video speed (0.5× Cinematic Slow-Mo to 2.0× Time-Lapse) or strip video audio cleanly via Media3 Transformer. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultVideoSpeed",
+          "title": "Default video export speed",
+          "description": "Playback speed baked into recorded and uploaded videos via Media3.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "1.0",
+          "values": {
+            "0.5× (Cinematic Slow-Mo)": "0.5",
+            "0.75× (Soft Slow-Mo)": "0.75",
+            "1.0× (Normal — Default)": "1.0",
+            "1.5× (Fast Motion)": "1.5",
+            "2.0× (Time-Lapse)": "2.0"
+          }
+        },
+        {
+          "key": "muteExportAudio",
+          "title": "Strip audio on video export",
+          "description": "Cleanly remove microphone/source audio track when uploading video moments.",
           "required": false,
           "type": "boolean (Kotlin reflection is not available)",
           "default": false,

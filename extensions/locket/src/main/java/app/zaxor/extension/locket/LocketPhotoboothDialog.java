@@ -51,6 +51,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Built-in Photobooth & Collage Studio for Locket (100% non-root).
@@ -79,6 +80,9 @@ final class LocketPhotoboothDialog extends Dialog {
     private final LocketTheme theme;
     private final LocketSheetComponents ui;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final AtomicInteger previewGeneration = new AtomicInteger(0);
+    private final AtomicInteger activeExports = new AtomicInteger(0);
+    private volatile boolean dismissed;
 
     private final List<Uri> pickedUris = new ArrayList<>();
     private final List<File> stagedFiles = new ArrayList<>();
@@ -94,12 +98,21 @@ final class LocketPhotoboothDialog extends Dialog {
     private TextView statusLabel;
     private TextView exportButton;
     private Bitmap previewBitmap;
+    private Runnable syncBurstUi;
 
     LocketPhotoboothDialog(Activity activity, LocketTheme theme) {
         super(activity, android.R.style.Theme_Translucent_NoTitleBar);
         this.hostActivity = activity;
         this.theme = theme;
         this.ui = new LocketSheetComponents(theme);
+        String savedLayout = LocketPatchesSettings.getOptionString(LocketPatchOption.BURST_PHOTOBOOTH_LAYOUT);
+        if (LAYOUT_GRID_2X2.equals(savedLayout) || LAYOUT_STRIP_4.equals(savedLayout) || LAYOUT_POLAROID_DUO.equals(savedLayout)) {
+            this.selectedLayout = savedLayout;
+        }
+        String savedTheme = LocketPatchesSettings.getOptionString(LocketPatchOption.BURST_PHOTOBOOTH_THEME);
+        if (THEME_WHITE.equals(savedTheme) || THEME_BLACK.equals(savedTheme) || THEME_CREAM.equals(savedTheme) || THEME_PINK.equals(savedTheme)) {
+            this.selectedTheme = savedTheme;
+        }
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setCanceledOnTouchOutside(true);
         buildUi();
@@ -134,15 +147,20 @@ final class LocketPhotoboothDialog extends Dialog {
 
     @Override
     public void dismiss() {
-        super.dismiss();
-        if (previewBitmap != null && !previewBitmap.isRecycled()) {
-            previewBitmap.recycle();
-            previewBitmap = null;
+        dismissed = true;
+        previewGeneration.incrementAndGet();
+        mainHandler.removeCallbacksAndMessages(null);
+        if (previewImageView != null) {
+            previewImageView.setImageDrawable(null);
         }
-        clearStagedFiles();
+        previewBitmap = null;
+        super.dismiss();
+        if (activeExports.get() == 0) {
+            clearStagedFiles();
+        }
     }
 
-    private void clearStagedFiles() {
+    private synchronized void clearStagedFiles() {
         for (File f : stagedFiles) {
             if (f != null && f.exists()) {
                 //noinspection ResultOfMethodCallIgnored
@@ -273,6 +291,63 @@ final class LocketPhotoboothDialog extends Dialog {
         );
         ui.addSection(content, LocketI18n.tr("MÀU KHUNG PHOTOBOOTH", "FRAME PALETTE"), themeCard);
 
+        // Live 4-Shot Burst Camera Arming Card
+        if (LocketBurstPhotoboothEngine.isFeatureActive()) {
+            LinearLayout burstCard = ui.buildCard();
+            burstCard.setPadding(theme.dp(14), theme.dp(12), theme.dp(14), theme.dp(12));
+
+            final TextView burstStatus = new TextView(hostActivity);
+            burstStatus.setTextColor(LocketTheme.COLOR_WHITE_60);
+            burstStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            burstStatus.setTypeface(theme.fontMedium);
+            burstCard.addView(burstStatus);
+
+            final TextView burstToggleBtn = buildButton("", 0xFF121212, LocketTheme.COLOR_GOLD);
+            LinearLayout.LayoutParams btLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            btLp.topMargin = theme.dp(8);
+            burstCard.addView(burstToggleBtn, btLp);
+
+            syncBurstUi = () -> {
+                boolean armed = LocketBurstPhotoboothEngine.isArmed();
+                int buf = LocketBurstPhotoboothEngine.getBufferedCount();
+                int target = LocketBurstPhotoboothEngine.getActiveTargetShots();
+                burstStatus.setText(armed
+                        ? LocketBurstPhotoboothEngine.formatProgressLabel(buf, target, LocketI18n.isVietnamese())
+                        : LocketI18n.tr(
+                                "Chụp " + target + " tấm liên tiếp trực tiếp trên camera — tự ghép Photobooth 1440px vào màn hình đăng!",
+                                "Capture " + target + " sequential camera snaps — auto-composes a 1440px Photobooth on the review screen!"
+                        ));
+                burstToggleBtn.setText(armed
+                        ? LocketI18n.tr("⏹ Tắt chế độ chụp liên tiếp Live Burst (" + buf + "/" + target + ")", "⏹ Disarm Live Burst Camera (" + buf + "/" + target + ")")
+                        : LocketI18n.tr("📸 Bật chụp liên tiếp " + target + " ảnh Photobooth (Live Burst)", "📸 Arm Live " + target + "-Shot Burst Photobooth"));
+                GradientDrawable bg = new GradientDrawable();
+                bg.setCornerRadius(theme.dp(13));
+                if (armed) {
+                    bg.setColor(LocketTheme.COLOR_DANGER_TINT);
+                    bg.setStroke(theme.dp(1), LocketTheme.COLOR_DANGER);
+                    burstToggleBtn.setTextColor(LocketTheme.COLOR_DANGER);
+                } else {
+                    bg.setColor(LocketTheme.COLOR_GOLD);
+                    burstToggleBtn.setTextColor(0xFF121212);
+                }
+                burstToggleBtn.setBackground(bg);
+            };
+            burstToggleBtn.setOnClickListener(v -> {
+                boolean nowArmed = LocketBurstPhotoboothEngine.toggleArmed();
+                syncBurstUi.run();
+                Toast.makeText(
+                        hostActivity,
+                        nowArmed
+                                ? LocketI18n.tr("📸 Đã bật Live Burst Photobooth! Quay lại Camera để chụp từng tấm.", "📸 Live Burst Photobooth armed! Return to Camera to snap.")
+                                : LocketI18n.tr("Đã tắt Live Burst Photobooth", "Live Burst Photobooth disarmed"),
+                        Toast.LENGTH_SHORT
+                ).show();
+            });
+            syncBurstUi.run();
+            ui.addSection(content, LocketI18n.tr("CHỤP LIÊN TIẾP TRỰC TIẾP", "LIVE BURST CAMERA"), burstCard);
+        }
+
         // Export CTA
         exportButton = buildButton(
                 LocketI18n.tr("Lưu ảnh ghép 1440px vào DCIM/Locket", "Save 1440px Collage to DCIM/Locket"),
@@ -311,10 +386,17 @@ final class LocketPhotoboothDialog extends Dialog {
                 chip.setOnClickListener(v -> {
                     if (isLayout) {
                         selectedLayout = val;
+                        if (LAYOUT_GRID_2X2.equals(val) || LAYOUT_STRIP_4.equals(val) || LAYOUT_POLAROID_DUO.equals(val)) {
+                            LocketPatchesSettings.setOptionString(hostActivity, LocketPatchOption.BURST_PHOTOBOOTH_LAYOUT, val);
+                        }
                     } else {
                         selectedTheme = val;
+                        LocketPatchesSettings.setOptionString(hostActivity, LocketPatchOption.BURST_PHOTOBOOTH_THEME, val);
                     }
                     refreshChipHighlights();
+                    if (syncBurstUi != null) {
+                        syncBurstUi.run();
+                    }
                     renderPreviewAsync();
                 });
                 if (isLayout) {
@@ -443,20 +525,32 @@ final class LocketPhotoboothDialog extends Dialog {
     }
 
     private void renderPreviewAsync() {
-        final List<File> filesCopy = new ArrayList<>(stagedFiles);
+        final int gen = previewGeneration.incrementAndGet();
+        final List<File> filesCopy;
+        synchronized (this) {
+            filesCopy = new ArrayList<>(stagedFiles);
+        }
         final List<Uri> urisCopy = new ArrayList<>(pickedUris);
         final String layout = selectedLayout;
         final String frameTheme = selectedTheme;
         new Thread(() -> {
             List<Bitmap> loaded = decodeSources(filesCopy, urisCopy, PREVIEW_SIZE_PX / 2);
             try {
-                Bitmap rendered = renderCollageBitmap(loaded, PREVIEW_SIZE_PX, layout, frameTheme);
+                final Bitmap rendered = renderCollageBitmap(loaded, PREVIEW_SIZE_PX, layout, frameTheme);
                 mainHandler.post(() -> {
-                    if (previewBitmap != null && !previewBitmap.isRecycled()) {
-                        previewBitmap.recycle();
+                    if (gen != previewGeneration.get() || dismissed || !isShowing()
+                            || hostActivity.isFinishing() || hostActivity.isDestroyed()) {
+                        if (rendered != null && !rendered.isRecycled()) {
+                            rendered.recycle();
+                        }
+                        return;
                     }
+                    // Do NOT call .recycle() on the previous previewBitmap; Android's async RenderThread
+                    // may still be drawing its display list. NativeAllocationRegistry frees it once detached.
                     previewBitmap = rendered;
-                    previewImageView.setImageBitmap(rendered);
+                    if (previewImageView != null) {
+                        previewImageView.setImageBitmap(rendered);
+                    }
                 });
             } finally {
                 recycleAll(loaded);
@@ -474,7 +568,11 @@ final class LocketPhotoboothDialog extends Dialog {
             return;
         }
         exportButton.setEnabled(false);
-        final List<File> filesCopy = new ArrayList<>(stagedFiles);
+        activeExports.incrementAndGet();
+        final List<File> filesCopy;
+        synchronized (this) {
+            filesCopy = new ArrayList<>(stagedFiles);
+        }
         final List<Uri> urisCopy = new ArrayList<>(pickedUris);
         final String layout = selectedLayout;
         final String frameTheme = selectedTheme;
@@ -494,7 +592,12 @@ final class LocketPhotoboothDialog extends Dialog {
                 rendered = renderCollageBitmap(graded, EXPORT_SIZE_PX, layout, frameTheme);
                 boolean ok = saveCollageToGallery(rendered);
                 mainHandler.post(() -> {
-                    exportButton.setEnabled(true);
+                    if (hostActivity.isFinishing() || hostActivity.isDestroyed()) {
+                        return;
+                    }
+                    if (exportButton != null) {
+                        exportButton.setEnabled(true);
+                    }
                     Toast.makeText(
                             hostActivity,
                             ok
@@ -505,7 +608,11 @@ final class LocketPhotoboothDialog extends Dialog {
                 });
             } catch (Throwable t) {
                 LocketPatchesLogger.warn("Photobooth", "Export failed: " + t.getMessage());
-                mainHandler.post(() -> exportButton.setEnabled(true));
+                mainHandler.post(() -> {
+                    if (!hostActivity.isFinishing() && !hostActivity.isDestroyed() && exportButton != null) {
+                        exportButton.setEnabled(true);
+                    }
+                });
             } finally {
                 if (rendered != null && !rendered.isRecycled()) {
                     rendered.recycle();
@@ -518,6 +625,9 @@ final class LocketPhotoboothDialog extends Dialog {
                     }
                 }
                 recycleAll(loaded);
+                if (activeExports.decrementAndGet() == 0 && dismissed) {
+                    clearStagedFiles();
+                }
             }
         }, "LocketPhotoboothExport").start();
     }

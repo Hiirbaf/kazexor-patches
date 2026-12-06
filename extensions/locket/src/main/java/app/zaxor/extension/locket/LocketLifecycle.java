@@ -126,6 +126,9 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
             LocketDisplayRefresh.onActivityDestroyed(activity);
             LocketAppLock.onActivityDestroyed(activity);
             LocketPanicShield.onActivityDestroyed(activity);
+            LocketDualCamEngine.setArmed(false);
+            LocketHalfFrameEngine.setArmed(false);
+            LocketBurstPhotoboothEngine.setArmed(false);
         }
     }
 }

@@ -1598,6 +1598,45 @@ public enum LocketPatchFeature {
             true,
             "Panic privacy blur & shake-to-lock shield",
             "Double-shake in foreground to instantly throw an Obsidian Lock or interactive Decoy Calculator curtain over Locket"
+    ),
+    VIDEO_SPEED_AND_MUTE(
+            "video_speed_and_mute",
+            "video_speed_and_mute",
+            "lp_video_speed_and_mute",
+            null,
+            true,
+            Section.CAMERA_MEDIA,
+            ToggleMode.LIVE,
+            "ic_videocam",
+            true,
+            "Video Speed (Slow-Mo / 2×) & Mute Export",
+            "Change recorded & uploaded video speed (0.5× Slow-Mo to 2.0× Time-Lapse) or strip video audio cleanly via Media3"
+    ),
+    BURST_PHOTOBOOTH_LIVE(
+            "burst_photobooth_live",
+            "burst_photobooth_live",
+            "lp_burst_photobooth_live",
+            null,
+            true,
+            Section.CAMERA_MEDIA,
+            ToggleMode.LIVE,
+            "ic_photo_library",
+            true,
+            "Live 4-Shot Burst Photobooth Camera",
+            "Arm sequential 2-shot or 4-shot live camera bursts that auto-compose a crisp 1440×1440 Photobooth directly onto the review screen"
+    ),
+    NATIVE_UX_POLISH_PACK(
+            "native_ux_polish_pack",
+            "native_ux_polish_pack",
+            "lp_native_ux_polish_pack",
+            "android_catch_up_skeleton_dismiss_enabled",
+            true,
+            Section.SYSTEM_TOOLS,
+            ToggleMode.RESTART,
+            "ic_sparkle",
+            true,
+            "Native UI Polish & Hidden UX Flags",
+            "Enables instant Catch Up skeleton dismiss, smart username suggestions, festive Horse icon & declutters QR discovery tooltips"
     );
 
     public enum Section {

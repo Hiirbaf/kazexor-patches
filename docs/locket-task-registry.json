@@ -14,21 +14,23 @@
     "nonRootCompatible": true
   },
   "finalArtifactBinding": {
-    "apkName": "locket-1.247.3-wave11.apk",
-    "sha256": "3859866B4FDDB263F60662B18DE1720F2A7AFD6625D20C01408D1F7892508E55",
-    "installedDeviceSha256": "AE4769549399F3BE6BFEA6590B64B9AAC244B297E6BF628D0B2F1DCC50E1C6F6",
+    "apkName": "locket-1.247.3-wave12.apk",
+    "sha256": "2D738E4D462224B412358B501E1AD787A572620DFD4077C7F9BC895B75E5FA61",
+    "installedDeviceSha256": "2D738E4D462224B412358B501E1AD787A572620DFD4077C7F9BC895B75E5FA61",
+    "all126Sha256": "C48780704D8044DD8D61866ECB958113716654FF0292FE3AD38DAE8B30ABA39D",
     "patchTotals": {
-      "patches": 123,
-      "defaultEnabledPatches": 119,
+      "patches": 126,
+      "defaultEnabledPatches": 122,
       "optInPatches": 4,
-      "features": 122,
-      "options": 139,
-      "wireKeys": 32
+      "features": 125,
+      "options": 147,
+      "wireKeys": 35,
+      "studios": 22
     },
-    "device": "Android 12 Non-Root Sandbox (127.0.0.1:16544, Wave 11) + Xiaomi 12T Pro (Android 15 / API 35, Waves 5-10)",
-    "sandboxProof": "uid=u0_a62 (NO_SU)",
+    "device": "Xiaomi 12T Pro (49d8c506, Android 15 / API 35, u0_a296) + Android 12 Non-Root Sandbox (127.0.0.1:16544, u0_a87, NO_SU)",
+    "sandboxProof": "uid=u0_a87 (NO_SU) & uid=u0_a296",
     "localEmulatorAvdAvailable": true,
-    "verifiedAt": "2026-12-07T02:42:00+07:00"
+    "verifiedAt": "2026-12-07T04:15:00+07:00"
   },
   "tasks": [
     {
@@ -428,6 +430,39 @@
         "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave11HermesRewriter.kt",
         "patches/src/test/kotlin/app/zaxor/patches/locket/LocketWave11FeaturesTest.kt",
         "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave11EnginesTest.java",
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-FEAT-W12",
+      "priority": "P0",
+      "category": "feature-expansion",
+      "title": "Wave 12 expansion (+3 non-root patches + Studio #22 -> 126 total): Media3 Video Speed & Mute Export, Live 4-Shot Burst Photobooth Camera, Native UX Polish Pack, Studio #22 RGB Selfie Ring Light (12 tones + #HEX + 60-100% brightness), Upstream Active-Video Audio Focus Isolation (HistoryCell + PagerPage), 100% VI Localization Sweep, Single-GitHub Settings Policy & 11/11 Senior Code Review Hardening",
+      "dependencies": [
+        "LCK-FEAT-W11"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "All 126 Locket patches (122 default + 4 opt-in), 125 features, 147 options, 35 Hermes wire keys, and 22 Studios pass ExtensionSyncTest with 100% VI/EN i18n completeness",
+        "Settings UI displays ONLY KazeXor Patches (K4Z3X0R/kazexor-patches) with zero third-party GitHub links (repo NOTICE preserved)",
+        "DEFAULT-122, ALL-126, and 5/5 isolated --exclusive --validate pass with VerifyAllDexLinks broken=0, HBC96 sha1Match=true, apksigner v2 pass, aapt2 QS TileService verified, and rootHits=0 across 267 production files",
+        "All 11/11 Senior Code Review findings remediated with regression tests (shared CAMERA_MODE_LOCK, Photobooth RenderThread safety, cold-start #HEX persistence, passthrough ThreadLocal cleanup, Android 15 Ring Light insets/lifecycle, HistoryCellFocusGate redirectTargetsAtInsertOff=true, Slow-Mo adaptive bitrate duration scaling)",
+        "Dual-device FIFO-coordinated E2E on exact final APK SHA-256 (Xiaomi 12T Pro Android 15 + Non-Root Android 12 NO_SU) passes 7/7 stages with 0 crashes and Visual QA PASS"
+      ],
+      "testResults": "100% PASS on hardened APK 2D738E4D462224B412358B501E1AD787A572620DFD4077C7F9BC895B75E5FA61: 74 Java tests + 104 Kotlin tests + checkAndroidApi PASS; DEFAULT-122 (10795 invokes broken=0), ALL-126 (9.1s, 10848 invokes broken=0), 5/5 isolated exclusive PASS, HBC96 sha1Match=true, rootHits=0 across 267 files, dual-device 7/7 E2E PASS, 6/6 Visual QA PASS + Android 15 inset QA verified, 0 crashes.",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/camera/VideoSpeedAndMutePatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/camera/BurstPhotoboothPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/misc/NativeUxPolishPackPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/Media3HookHelper.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave5Stage2Rewriter.kt",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketRingLightDialog.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketBurstPhotoboothEngine.java",
+        "patches/src/test/kotlin/app/zaxor/patches/locket/LocketWave12FeaturesTest.kt",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave12EnginesTest.java",
         "docs/LOCKET_ENGINEERING_REPORT.md"
       ],
       "blockers": [],

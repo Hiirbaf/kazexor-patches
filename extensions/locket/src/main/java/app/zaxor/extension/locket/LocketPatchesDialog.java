@@ -55,10 +55,6 @@ final class LocketPatchesDialog extends Dialog {
 
     static final String GITHUB_ZAXOR_URL = "https://github.com/K4Z3X0R/kazexor-patches";
     static final String GITHUB_ZAXOR_LABEL = "K4Z3X0R/kazexor-patches";
-    static final String GITHUB_RYUUSEI_URL = "https://github.com/RyuuseiAkira/locket-patches";
-    static final String GITHUB_RYUUSEI_LABEL = "RyuuseiAkira/locket-patches";
-    static final String GITHUB_TOIDICAKHIA_URL = "https://github.com/toidicakhia/morphe-app-patches";
-    static final String GITHUB_TOIDICAKHIA_LABEL = "toidicakhia/morphe-app-patches";
 
     private interface RowGate {
         boolean isAllowed();
@@ -418,7 +414,9 @@ final class LocketPatchesDialog extends Dialog {
                                     || currentFeature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER
                                     || currentFeature == LocketPatchFeature.PRO_CAMERA_STUDIO
                                     || currentFeature == LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS
-                                    || currentFeature == LocketPatchFeature.LOCKET_WRAPPED_STATS) {
+                                    || currentFeature == LocketPatchFeature.LOCKET_WRAPPED_STATS
+                                    || currentFeature == LocketPatchFeature.SELFIE_SCREEN_FLASH
+                                    || currentFeature == LocketPatchFeature.BURST_PHOTOBOOTH_LIVE) {
                                 refreshConditionalActionRows();
                             }
                             if (currentFeature == LocketPatchFeature.APP_CHAT_LOCK
@@ -1160,6 +1158,59 @@ final class LocketPatchesDialog extends Dialog {
                                     && LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_DYNAMIC_BADGES)
                     );
                 }
+                if (feature == LocketPatchFeature.SELFIE_SCREEN_FLASH) {
+                    TextView rlSub = ui.addActionRow(
+                            card,
+                            "ic_flash_small",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Đèn Selfie RGB (12 màu + #HEX)", "Open Studio RGB Ring Light (12 tones + #HEX)"),
+                            LocketI18n.tr(
+                                    "Chọn 12 màu đèn trợ sáng Selfie, nhập mã màu #RRGGBB tùy chỉnh & thử nháy đèn trực tiếp",
+                                    "Pick from 12 RGB fill-light tones, enter custom #RRGGBB hex & audition full-screen flash"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketRingLightDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.SELFIE_SCREEN_FLASH);
+                                if (LocketPatchesSettings.isPendingRestart()) {
+                                    showRestartBanner();
+                                }
+                            }).show()
+                    );
+                    View rlRow = (View) rlSub.getParent().getParent();
+                    registerSearchEntry(
+                            rlRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " ring light den selfie rgb hex studio flash color",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.SELFIE_SCREEN_FLASH)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.SELFIE_SCREEN_FLASH)
+                    );
+                }
+                if (feature == LocketPatchFeature.BURST_PHOTOBOOTH_LIVE) {
+                    TextView bpSub = ui.addActionRow(
+                            card,
+                            "ic_photo_library",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Photobooth & Bật Live Burst 4 ảnh", "Open Photobooth Studio & Arm 4-Shot Burst"),
+                            LocketI18n.tr(
+                                    "Bật chế độ chụp liên tiếp 2/4 ảnh tự ghép trực tiếp trên camera hoặc ghép ảnh từ thư viện",
+                                    "Arm sequential 2/4-shot live camera bursts or craft 1440px collages from gallery"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketPhotoboothDialog(hostActivity, theme).show()
+                    );
+                    View bpRow = (View) bpSub.getParent().getParent();
+                    registerSearchEntry(
+                            bpRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " burst photobooth 4 shot collage chup lien tiep studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.BURST_PHOTOBOOTH_LIVE)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.BURST_PHOTOBOOTH_LIVE)
+                    );
+                }
                 if (feature == LocketPatchFeature.HALF_FRAME_DIPTYCH) {
                     TextView hfSub = ui.addActionRow(
                             card,
@@ -1456,7 +1507,7 @@ final class LocketPatchesDialog extends Dialog {
         );
         registerSearchSection(ui.addSection(content, LocketI18n.tr("THAO TÁC", "ACTIONS"), actionsCard), actionsCard);
 
-        // 5. Credits
+        // 5. GitHub Repository (KazeXor only in Settings UI; third-party notices remain in repo NOTICE)
         LinearLayout creditsCard = ui.buildCard();
         View zaxorRow = ui.addCreditRow(
                 creditsCard,
@@ -1468,30 +1519,8 @@ final class LocketPatchesDialog extends Dialog {
                 () -> openExternalUrl(GITHUB_ZAXOR_URL, "KazeXor GitHub URL"),
                 () -> copyTextWithToast("KazeXor Patches GitHub", GITHUB_ZAXOR_URL, LocketI18n.tr("Đã sao chép link GitHub", "Copied GitHub URL"))
         );
-        registerSearchEntry(zaxorRow, null, "gioi thieu nguon credits github zaxor kazexor-patches source code", "");
-        View ryuuseiRow = ui.addCreditRow(
-                creditsCard,
-                LocketBrandIcons.buildGitHubDrawable(LocketTheme.COLOR_WHITE),
-                LocketTheme.COLOR_WHITE_08,
-                "RyuuseiAkira",
-                GITHUB_RYUUSEI_LABEL + LocketI18n.tr(" — lõi HBC v96 & UI cài đặt (GPL-3.0)", " — upstream HBC v96 & Settings UI (GPL-3.0)"),
-                "ic_chevron_right",
-                () -> openExternalUrl(GITHUB_RYUUSEI_URL, "RyuuseiAkira GitHub URL"),
-                () -> copyTextWithToast("RyuuseiAkira GitHub", GITHUB_RYUUSEI_URL, LocketI18n.tr("Đã sao chép link GitHub", "Copied GitHub URL"))
-        );
-        registerSearchEntry(ryuuseiRow, null, "gioi thieu nguon credits github ryuuseiakira locket-patches gpl", "");
-        View toidiRow = ui.addCreditRow(
-                creditsCard,
-                LocketBrandIcons.buildGitHubDrawable(LocketTheme.COLOR_WHITE),
-                LocketTheme.COLOR_WHITE_08,
-                "Toidicakhia",
-                GITHUB_TOIDICAKHIA_LABEL + LocketI18n.tr(" — bản vá tối ưu camera & cộng đồng (GPL-3.0)", " — camera & community patches (GPL-3.0)"),
-                "ic_chevron_right",
-                () -> openExternalUrl(GITHUB_TOIDICAKHIA_URL, "Toidicakhia GitHub URL"),
-                () -> copyTextWithToast("Toidicakhia GitHub", GITHUB_TOIDICAKHIA_URL, LocketI18n.tr("Đã sao chép link GitHub", "Copied GitHub URL"))
-        );
-        registerSearchEntry(toidiRow, null, "gioi thieu nguon credits github toidicakhia morphe-app-patches gpl", "");
-        registerSearchSection(ui.addSection(content, LocketI18n.tr("NGUỒN & GHI NHẬN", "CREDITS"), creditsCard), creditsCard);
+        registerSearchEntry(zaxorRow, null, "gioi thieu nguon kho ma nguon github zaxor kazexor-patches source code", "");
+        registerSearchSection(ui.addSection(content, LocketI18n.tr("KHO MÃ NGUỒN GITHUB", "GITHUB REPOSITORY"), creditsCard), creditsCard);
 
         applyPausedVisualState(LocketPatchesSettings.isPaused());
 

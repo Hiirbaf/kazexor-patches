@@ -428,7 +428,7 @@ final class LocketMemoriesDialog extends Dialog {
                                 String saved = LocketFavoritesStore.exportFavoriteToGallery(hostActivity, fav);
                                 Toast.makeText(hostActivity, LocketI18n.tr("Đã lưu: " + saved, "Saved: " + saved), Toast.LENGTH_SHORT).show();
                             } catch (Throwable t) {
-                                Toast.makeText(hostActivity, "Export failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(hostActivity, LocketI18n.tr("Xuất ảnh thất bại: ", "Export failed: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
                             }
                         }
                 );

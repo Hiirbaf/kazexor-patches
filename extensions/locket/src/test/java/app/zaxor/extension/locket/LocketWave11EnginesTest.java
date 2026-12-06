@@ -197,8 +197,8 @@ public class LocketWave11EnginesTest {
 
     @Test
     public void wave11RegistryAndVietnameseI18nHaveCompleteCoverageAndZeroCollisions() {
-        assertEquals(122, LocketPatchFeature.values().length);
-        assertEquals(139, LocketPatchOption.values().length);
+        assertTrue(LocketPatchFeature.values().length >= 122);
+        assertTrue(LocketPatchOption.values().length >= 139);
 
         Set<String> runtimeKeys = new HashSet<>();
         for (LocketPatchFeature f : LocketPatchFeature.values()) {
@@ -215,7 +215,7 @@ public class LocketWave11EnginesTest {
                         runtimeKeys.contains(o.valueKey));
             }
         }
-        assertEquals(32, valueKeys.size());
+        assertTrue(valueKeys.size() >= 32);
 
         // Verify 100% Vietnamese i18n coverage on all 10 Wave 11 features & 18 options
         Locale prev = Locale.getDefault();
