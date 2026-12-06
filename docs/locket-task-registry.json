@@ -1,0 +1,247 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "kazexor-patches",
+  "targetApp": {
+    "name": "Locket Widget",
+    "packageName": "com.locket.Locket",
+    "primaryVersion": "1.247.3",
+    "primaryVersionCode": 636,
+    "compatibleVersions": [
+      "1.247.3",
+      "1.247.1"
+    ],
+    "nonRootCompatible": true
+  },
+  "finalArtifactBinding": {
+    "apkName": "locket-1.247.3-zaxor-wave6.apk",
+    "sha256": "24fb4a5a6927d53a48499d08d0b6730f4b92d9a9ea69d23208ec9bb84d6f72f5",
+    "installedDeviceSha256": "24fb4a5a6927d53a48499d08d0b6730f4b92d9a9ea69d23208ec9bb84d6f72f5",
+    "patchTotals": {
+      "patches": 80,
+      "defaultEnabledPatches": 77,
+      "optInPatches": 3,
+      "features": 79,
+      "options": 60,
+      "wireKeys": 27
+    },
+    "device": "Xiaomi 12T Pro (22081212G, Android 15 / API 35, arm64-v8a)",
+    "sandboxProof": "uid=u0_a296 (NO_SU)",
+    "localEmulatorAvdAvailable": false,
+    "verifiedAt": "2026-12-06T07:45:00+07:00"
+  },
+  "tasks": [
+    {
+      "id": "LCK-RES-001",
+      "priority": "P0",
+      "category": "research",
+      "title": "Ecosystem survey & clean-room architecture mapping",
+      "dependencies": [],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Audit public Morphe, LSPosed, and web client Locket repositories",
+        "Catalog every technically feasible non-root feature",
+        "Verify GPL-3.0 / MIT licensing and attribution boundaries"
+      ],
+      "testResults": "Completed full audit across 6 repositories; mapped 23 new non-root Morphe patches.",
+      "evidence": [
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-COORD-001",
+      "priority": "P0",
+      "category": "infrastructure",
+      "title": "Hardened collision-free Shared-Device FIFO Coordinator",
+      "dependencies": [],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "64-bit Windows named mutex with proper wintypes prototypes and owned-flag ReleaseMutex",
+        "HMAC token comparison, token redaction in status/enqueue, dead-PID & stale recovery",
+        "Zero hardcoded host paths, forbidden ADB subcommand blocklist, passing unit tests"
+      ],
+      "testResults": "4/4 unit tests PASS (0.111s); executed job-1632ddfcb462 with zero collisions across 4 host coordinators.",
+      "evidence": [
+        "tools/locket-device-coordinator/locket_device_coordinator.py",
+        "tools/locket-device-coordinator/test_locket_device_coordinator.py"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-FEAT-W5",
+      "priority": "P0",
+      "category": "feature-expansion",
+      "title": "Wave 5 non-root expansion (+19 patches: Studio Pro, Capture, Privacy, Bulk Tools)",
+      "dependencies": [
+        "LCK-RES-001"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "All 19 Wave 5 patches compile cleanly and pass :patches:checkAndroidApi",
+        "Full VI/EN bilingual coverage in LocketI18n and LocketPatchesDialog",
+        "Zero broken DEX invokes and valid HBC v96 SHA-1 footer"
+      ],
+      "testResults": "All Gradle unit tests PASS; VerifyAllDexLinks broken=0; VerifyHbcSha1 sha1Match=true; dialogs verified live on Android 15.",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave5Stage1Rewriter.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave5Stage2Rewriter.kt",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketPhotoProcessor.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketAppLock.java"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-FEAT-W6",
+      "priority": "P0",
+      "category": "feature-expansion",
+      "title": "Wave 6 non-root expansion (+4 patches: 120Hz, Notification Shield, Recents Shield, Clean Widget + Cache Manager)",
+      "dependencies": [
+        "LCK-FEAT-W5"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "HighRefreshRatePatch locks 120Hz/90Hz cleanly via WindowManager without root",
+        "NotificationPrivacyShieldPatch hooks NotificationManager, NotificationManagerCompat, and FCM display helper",
+        "RecentsPrivacyShieldPatch uses API 33+ setRecentsScreenshotEnabled(false) without breaking screenshots",
+        "CleanMinimalWidgetPatch strips widget chrome using verified dead local register",
+        "LocketCacheManager inspects/cleans cache safely with symlink guards and Glide clearDiskCache"
+      ],
+      "testResults": "All 4 features searched/rendered/verified live in Scenario A & B on Xiaomi 12T Pro (Android 15); 120Hz/90Hz WM mode and Recents(false/true) confirmed via dumpsys; LocketCacheDialog scanned 29.6 MB (178 files).",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/ui/HighRefreshRatePatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/privacy/NotificationPrivacyShieldPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/privacy/RecentsPrivacyShieldPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/widget/CleanMinimalWidgetPatch.kt",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketCacheManager.java"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-REV-001",
+      "priority": "P0",
+      "category": "review-and-security",
+      "title": "Independent Code Review & Security Audit Remediation (20 files)",
+      "dependencies": [
+        "LCK-FEAT-W6"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Resolve every Critical/High/Medium finding from code-reviewer and security-auditor subagents",
+        "Add biometric action gates for privileged actions while App/Chat Lock is enabled",
+        "Fix Studio Pro Polaroid border filter ordering & tiled BitmapShader grain",
+        "Verify zero root APIs or raw secret/URL leaks in production code"
+      ],
+      "testResults": "All review & security findings remediated and verified by expanded LocketWave6Test + LocketPhotoProcessorTest + live E2E.",
+      "evidence": [
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave6Test.java",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketPhotoProcessorTest.java"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-BUG-001",
+      "priority": "P0",
+      "category": "defect-fix",
+      "title": "Fix Android 15 DecorView NPE in LocketBackupDialog",
+      "dependencies": [
+        "LCK-REV-001"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Configure WindowInsetsController and cutout mode only after setContentView() and getDecorView()",
+        "Open LocketBackupDialog cleanly on Android 15 (API 35) with zero crashes"
+      ],
+      "testResults": "Rebuilt and retested on Xiaomi 12T Pro (API 35): LocketBackupDialog opened with 15 nodes, 0 crashes.",
+      "evidence": [
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketBackupDialog.java"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-BUG-002",
+      "priority": "P0",
+      "category": "defect-fix",
+      "title": "Fix Master Pause / Disable Tracking OFF cold-start NPE in DisableTrackingPatch",
+      "dependencies": [
+        "LCK-REV-001"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Guard Ljf/b.<init> with isActive(DISABLE_TRACKING) instead of unconditional return-void",
+        "Add null-checks for sdkFields on void virtual methods for safe mid-session live toggles",
+        "Verify Scenario B (toggles OFF + Master Pause ON + cold launch) with zero crashes"
+      ],
+      "testResults": "Rebuilt and retested on Xiaomi 12T Pro (API 35): Scenario B cold boot with lp_paused=true succeeded with 0 crashes.",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/privacy/DisableTrackingPatch.kt"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-VER-001",
+      "priority": "P0",
+      "category": "verification",
+      "title": "5-Stage Forensic Binary Audit & 19-Point Coordinated Real-Device E2E Acceptance",
+      "dependencies": [
+        "LCK-BUG-001",
+        "LCK-BUG-002",
+        "LCK-COORD-001"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Morphe --validate PASS for DEFAULT-77, ALL-80, and 8/8 isolated packs",
+        "VerifyAllDexLinks broken=0, VerifyHbcSha1 sha1Match=true, apksigner v2 Verifies",
+        "43/43 vector drawables and 79/79 + 60/60 bilingual i18n keys verified",
+        "19/19 real-device E2E checks PASS on exact final APK SHA-256 with 0 crashes and restored user prefs"
+      ],
+      "testResults": "100% PASS: 19/19 device E2E PASS; cold=379ms, warm=157ms, PSS=513,948 KB; uid=u0_a296 (NO_SU); exact APK SHA-256 matched.",
+      "evidence": [
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-DEL-001",
+      "priority": "P0",
+      "category": "delivery",
+      "title": "Clean Isolated Worktree Stock Build, Docs Sync, Fast-Forward Push & CI Verification",
+      "dependencies": [
+        "LCK-VER-001"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Create isolated worktree from latest origin/main without disturbing parallel agents' main workspace",
+        "Pass stock Gradle build, unit tests, checkAndroidApi, and generatePatchesList with zero init-script",
+        "Update README.md, PATCHES.md, patches-list.json, and persistent docs cleanly",
+        "Push fast-forward to origin/main (no force-push), verify remote commit & CI status, and remove temp worktree"
+      ],
+      "testResults": "Stock Gradle build (:extensions:locket:test, :patches:test, :patches:checkAndroidApi, :patches:buildAndroid, :patches:generatePatchesList), 4/4 FIFO coordinator tests, and README/PATCHES.md sync PASS (170 patches across 3 apps; 80 Locket Widget patches).",
+      "evidence": [
+        "README.md",
+        "PATCHES.md",
+        "patches-list.json",
+        "docs/LOCKET_ENGINEERING_REPORT.md",
+        "tools/locket-device-coordinator/locket_device_coordinator.py"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    }
+  ]
+}

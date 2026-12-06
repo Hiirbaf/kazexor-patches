@@ -9,11 +9,11 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.2.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.2.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**147 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.2.0](https://github.com/K4Z3X0R/kazexor-patches/releases/tag/v1.2.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**170 patches** across **3 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 57 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
+| 1 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 80 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |
 | 2 | <img src="https://publicmetadata.co.uk/com.netflix.mediaclient" width="24" height="24" align="absmiddle" alt=""> [**Netflix**](PATCHES.md#netflix-comnetflixmediaclient) | 25 | `9.95.0 build 3 74918`, `9.94.0 build 2 74816`, `9.93.0 build 8 74808`, `9.92.0 build 9 74772` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
 | 3 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 65 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
@@ -39,27 +39,31 @@ Bộ bản vá mã nguồn mở đa ứng dụng dành cho Android, tương thí
 | **Zalo** | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Locket Widget** | `com.locket.Locket` | `1.247.3` (`636`), hỗ trợ thêm `1.247.1` | Universal `.apkm` |
 
-### Locket Widget (57 bản vá)
+### Locket Widget (80 bản vá)
 
-#### Cài đặt & Chẩn đoán
-- **Cài đặt song ngữ (`Cài đặt Zaxor Locket`):** Giao diện bottom sheet theo phong cách Locket, chuyển đổi Tiếng Việt / English / Tự động tức thì, tìm kiếm không dấu, công tắc tạm dừng tổng (`Master Pause`), **Firebase Remote Config Explorer**, tra cứu trang công khai (`locket.cam`) và xuất nhật ký lỗi.
-- **Mạng & Tiện ích:** Tự giả mạo chứng chỉ ký Firebase (`X-Android-Cert`), giữ màn hình sáng (`FLAG_KEEP_SCREEN_ON`), tùy chỉnh chu kỳ làm mới Widget & mở ẩn danh, tắt nhắc nhở chuỗi Streak, bỏ qua yêu cầu cập nhật bắt buộc, tùy chọn bỏ qua SSL pinning và gỡ lỗi dung lượng tải lên.
+#### Cài đặt, Sao lưu & Chẩn đoán
+- **Cài đặt song ngữ (`Cài đặt Zaxor Locket`):** Giao diện bottom sheet theo phong cách Locket, chuyển đổi Tiếng Việt / English / Tự động tức thì, tìm kiếm không dấu, công tắc tạm dừng tổng (`Master Pause`), **sao lưu/khôi phục JSON cài đặt**, **trình dọn dẹp bộ nhớ đệm trực tiếp (`Cache Manager`)**, **Firebase Remote Config Explorer**, tra cứu trang công khai (`locket.cam`) và xuất nhật ký lỗi.
+- **Mạng & Tiện ích:** Tự giả mạo chứng chỉ ký Firebase (`X-Android-Cert`), giữ màn hình sáng (`FLAG_KEEP_SCREEN_ON`), tùy chỉnh chu kỳ làm mới Widget & mở ẩn danh, **Widget màn hình chính tối giản (`Clean minimal widget`)**, tắt nhắc nhở chuỗi Streak, bỏ qua yêu cầu cập nhật bắt buộc, vượt cổng reCAPTCHA, tùy chọn bỏ qua SSL pinning và gỡ lỗi dung lượng tải lên.
 
 #### Gold, Giao diện & Hiệu năng
-- Mở khóa **Locket Gold**, viền avatar Gold và huy hiệu Gold hiển thị cục bộ.
+- Mở khóa **Locket Gold**, viền avatar Gold, huy hiệu Gold cục bộ và **Monthly Rewind 24/7**.
 - **Tăng tốc Lịch sử mượt như iOS (`iOS-smooth History & archive boost`):** Lưu cục bộ 5.000 ảnh / 90 ngày, tăng gấp 3 lần cỡ trang History V4, cache hồ sơ bạn bè 7 ngày (cho danh sách trên 100 bạn), tải CDN OkHttp song song 24 luồng, tăng Glide disk cache lên 768 MiB và ngắt nhanh (`<0.1ms`) token App Check để loại bỏ độ trễ 600–900ms.
-- **Thư viện FlashList 120Hz**, làm mờ nền kính (`Frosted blur`), tắt rung phản hồi, ẩn lời nhắc nâng cấp / mời bạn bè và tùy chọn đổi tên ứng dụng.
+- **Khóa tần số quét cao `120Hz` / `90Hz` (`High refresh rate`)**, thư viện FlashList 120Hz, chọn tab khởi động mặc định (`Camera` / `Lịch sử` / `Chat`), làm mờ nền kính (`Frosted blur`), tắt rung phản hồi, ẩn lời nhắc nâng cấp / mời bạn bè và tùy chọn đổi tên ứng dụng.
 
-#### Camera & Media
+#### Camera Studio Pro & Media
+- **Studio Pro — Bộ lọc màu, Film Analog, Khung ảnh & Dấu ngày (`Live camera filters` & `Retro date stamp`):** Giả lập film Portra / Kodak Gold / Fuji Superia / Cinestill / B&W, nhiễu hạt `BitmapShader`, khung Polaroid / Cinema Matte và dấu ngày cổ điển không trùng lặp.
 - **Khôi phục nhãn Thời tiết & Vị trí:** Thay thế lời gọi bị Play Integrity / App Check chặn bằng nguồn Thời tiết dự phòng (MET Norway / wttr.in / Open-Meteo) và tìm kiếm địa điểm OpenStreetMap.
-- **Chất lượng & Tác vụ nhanh:** Ảnh 1440px+ (92%), video 1080p kéo dài thời lượng, tải video từ thư viện, xem trước thư viện ảnh trên màn hình camera chính, xoay hướng camera, nút tăng sáng chụp đêm 1 chạm, nút bật/tắt micro trực tiếp (tự cấp quyền `RECORD_AUDIO`), giữ nguyên chất lượng video vuông không nén lại.
-- **Chú thích & Tiện ích chụp:** Thêm 8 mẫu chú thích trang trí, mở khóa toàn bộ nhãn chú thích 24/7, bỏ giới hạn độ dài chú thích, lưới bố cục camera, zoom bằng phím âm lượng & hẹn giờ, tùy chỉnh mốc chạm zoom, tắt tiếng màn trập, mặc định camera sau, chụp nhanh, chống lật gương camera trước, tối ưu dựng hình camera, chống bấm đúp màn trập, xóa watermark khi chia sẻ và lưu mọi khoảnh khắc.
+- **Chất lượng & Tác vụ chụp:** Ảnh 1440px+ (92%), giới hạn độ phân giải camera `FHD_4_3`, chụp dự phòng siêu tốc, ép định dạng JPEG khi tải lên, tải ảnh thư viện không cắt viền (`No-crop gallery fit`), tự động lưu ảnh vừa gửi vào thư viện (`Auto-save sent moments`), đèn pin bật liên tục (`Always-on torch`), đèn màn hình selfie (`Selfie screen flash`), video 1080p kéo dài thời lượng, kiểm soát tự phát & tiết kiệm dữ liệu video, tải video từ thư viện, xem trước thư viện ảnh trên camera chính, xoay hướng camera, nút tăng sáng chụp đêm 1 chạm, nút bật/tắt micro trực tiếp (tự cấp quyền `RECORD_AUDIO`) và giữ nguyên chất lượng video vuông không nén lại.
+- **Chú thích & Tiện ích chụp:** Bộ mẫu chú thích tiếng Việt + 8 mẫu trang trí + **trình tạo & lưu mẫu chú thích riêng (`Custom Captions`)**, mở khóa toàn bộ nhãn chú thích 24/7, bỏ giới hạn độ dài chú thích, lưới bố cục camera, zoom bằng phím âm lượng & hẹn giờ, tùy chỉnh mốc chạm zoom, tắt tiếng màn trập, mặc định camera sau, chụp nhanh, chống lật gương camera trước, tối ưu dựng hình camera, chống bấm đúp màn trập, xóa watermark khi chia sẻ, lưu từng khoảnh khắc và **tải hàng loạt khoảnh khắc (`Bulk save moments`)**.
 
-#### Bảng tin, Lịch sử & Quyền riêng tư
+#### Bảng tin, Lịch sử & Bảo mật nâng cao
 - **Chống thu hồi (`Anti-unsend`):** Lưu giữ bền vững tin nhắn DM và Nhóm khi đối phương thu hồi.
+- **Khóa bảo mật & Khiên quyền riêng tư:** **Khóa sinh trắc học / PIN cho Ứng dụng & Chat (`App & chat lock`)** kèm xác thực thao tác nhạy cảm, **Khiên ẩn nội dung thông báo đẩy (`Notification privacy shield`)**, **Ẩn màn hình Locket trong Đa nhiệm (`Recents privacy shield`)**, **tắt tiếng bảng tin & thông báo theo từng bạn bè (`Local friend mute` & `Friend notification mute`)** và **xuất toàn bộ lịch sử trò chuyện (`Chat export`)**.
 - **Thu hồi & Xóa mở rộng:** Hỗ trợ thu hồi trong Nhóm, bỏ giới hạn 24 giờ và cho phép xóa mục trong Lịch sử.
 - **Chế độ ẩn danh (`Ghost Mode`):** Ẩn trạng thái đã xem Locket và đã đọc Chat kèm nút đánh dấu thủ công.
 - **Khác:** Hiển thị username trong danh sách bạn bè, ẩn gợi ý kết bạn / tooltip QR & username / banner Rollcall, mốc thời gian chính xác, tùy chỉnh emoji cảm xúc nhanh, sửa lỗi cảm xúc trong Lịch sử, mở khóa Catch Up, mở khóa mã QR 3D & trình quét, nhấn giữ sao chép chú thích, xem & lưu avatar độ phân giải gốc, ẩn cảnh báo chụp/quay màn hình, xuất dữ liệu tài khoản & sao chép liên kết, chặn quảng cáo và tắt toàn bộ tracking/analytics.
+
+> Xem báo cáo kỹ thuật, ma trận kiểm thử trên thiết bị thật và sổ theo dõi tác vụ Locket tại [`docs/LOCKET_ENGINEERING_REPORT.md`](docs/LOCKET_ENGINEERING_REPORT.md) và [`docs/locket-task-registry.json`](docs/locket-task-registry.json).
 
 ### Zalo (57 bản vá)
 
@@ -113,27 +117,31 @@ https://github.com/K4Z3X0R/kazexor-patches
 | **Zalo** | `com.zing.zalo` | `26.12.01` (`261201901`) | `arm64-v8a` split `.apks` / `.apkm` |
 | **Locket Widget** | `com.locket.Locket` | `1.247.3` (`636`); also supports `1.247.1` | Universal `.apkm` |
 
-### Locket Widget (57 Patches)
+### Locket Widget (80 Patches)
 
-#### Settings & Diagnostics
-- **Bilingual Settings (`Cài đặt Zaxor Locket`):** Locket-styled bottom sheet with live Vietnamese / English / Auto switching, diacritic-insensitive search, master Pause switch, **Firebase Remote Config Explorer**, public profile lookup (`locket.cam`), and diagnostic log export.
-- **Network & Utilities:** Self-contained Firebase signing certificate spoofing (`X-Android-Cert`), keep screen awake (`FLAG_KEEP_SCREEN_ON`), widget refresh interval & stealth open, streak/nudge silencer, bypass forced updates, opt-in SSL pinning bypass, and opt-in upload size debug.
+#### Settings, Backup & Diagnostics
+- **Bilingual Settings (`Cài đặt Zaxor Locket`):** Locket-styled bottom sheet with live Vietnamese / English / Auto switching, diacritic-insensitive search, master Pause switch, **JSON settings backup & restore**, **live Storage & Cache Manager**, **Firebase Remote Config Explorer**, public profile lookup (`locket.cam`), and diagnostic log export.
+- **Network & Utilities:** Self-contained Firebase signing certificate spoofing (`X-Android-Cert`), keep screen awake (`FLAG_KEEP_SCREEN_ON`), widget refresh interval & stealth open, **Clean minimal home widget**, streak/nudge silencer, bypass forced updates, reCAPTCHA gate bypass, opt-in SSL pinning bypass, and opt-in upload size debug.
 
 #### Gold, UI & Performance
-- Unlock **Locket Gold**, Gold avatar ring, and local Gold badge.
+- Unlock **Locket Gold**, Gold avatar ring, local Gold badge, and **Monthly Rewind 24/7**.
 - **iOS-smooth History & archive boost:** 5,000-photo 90-day local archive, 3× larger History V4 pagination, 7-day friend profile cache (100+ friends), 24× parallel OkHttp CDN downloads, 768 MiB Glide disk cache, and `<0.1ms` App Check token fast-fail eliminating 600–900ms stalls.
-- **120Hz FlashList fast gallery**, frosted background blur, disable haptics, hide upgrade & invite prompts, and opt-in custom launcher app name.
+- **High refresh rate lock (`120Hz` / `90Hz` / `Max`)**, 120Hz FlashList fast gallery, selectable **Default start tab** (`Camera` / `History` / `Chat`), frosted background blur, disable haptics, hide upgrade & invite prompts, and opt-in custom launcher app name.
 
-#### Camera & Media
+#### Camera Studio Pro & Media
+- **Studio Pro — Color Grading, Analog Film, Frames & Date Stamps (`Live camera filters` & `Retro date stamp`):** Portra / Kodak Gold / Fuji Superia / Cinestill / B&W film looks, `BitmapShader` tiled grain, Polaroid / Cinema Matte borders, and non-duplicated retro date stamps.
 - **Fix Weather & Location overlays:** Restores live Weather (MET Norway / wttr.in / Open-Meteo failover) and OpenStreetMap Location search broken by Play Integrity / App Check on re-signed APKs.
-- **Quality & Capture:** 1440px+ 92% photos, 1080p extended video, upload videos from camera roll, camera roll home preview, camera orientation rotation, 1-tap night brightness boost, live microphone toggle (with auto `RECORD_AUDIO` permission), and lossless square video passthrough.
-- **Captions & Controls:** 8 decorative caption presets, unlock all caption overlays 24/7, unlimited captions, camera grid overlay, volume zoom & self-timer, custom zoom tap stops, silent shutter, default back camera, faster shutter, unmirror front camera, smooth camera render, double-shutter guard, remove share watermarks, and save/share any moment.
+- **Quality & Capture:** 1440px+ 92% photos, VisionCamera `FHD_4_3` photo resolution cap, speed-first photo fallback, force JPEG uploads, **No-crop gallery fit**, **Auto-save sent moments**, **Always-on torch**, **Selfie screen flash**, 1080p extended video, **Video playback & data saver controls**, upload videos from camera roll, camera roll home preview, camera orientation rotation, 1-tap night brightness boost, live microphone toggle (with auto `RECORD_AUDIO` permission), and lossless square video passthrough.
+- **Captions & Controls:** **Vietnamese & custom caption presets** (`LocketCustomCaptionsDialog`) plus 8 decorative presets, unlock all caption overlays 24/7, unlimited captions, camera grid overlay, volume zoom & self-timer, custom zoom tap stops, silent shutter, default back camera, faster shutter, unmirror front camera, smooth camera render, double-shutter guard, remove share watermarks, save/share any moment, and **Bulk save moments**.
 
-#### Feed, History & Privacy
+#### Feed, History & Advanced Privacy
 - **Anti-unsend:** Persistently retains retracted DM and Group Chat messages.
+- **Biometric Lock & Privacy Shields:** **App & chat biometric/PIN lock** with privileged action gating, **Notification privacy shield** (3-hook lockscreen/always content masking), **Recents privacy shield** (API 33+ `setRecentsScreenshotEnabled(false)`), **Per-friend local feed & notification mute**, and **Chat conversation exporter**.
 - **Extended unsend & delete:** Group Chat unsend, no 24-hour limit, and History deletion.
 - **Ghost Mode:** Anonymous Locket views and chat reading with manual mark-viewed/read buttons.
 - **Additional tools:** Show usernames in friend lists, hide friend suggestions / QR & username tooltips / Rollcall banners, exact timestamps, custom quick reactions, fix History reactions, unlock Catch Up, unlock 3D QR profile & scanner, long-press copy captions, full-res avatar viewer & save, screenshot/recording privacy, account export & copy link, ad removal, and full telemetry/analytics disabling.
+
+> See [`docs/LOCKET_ENGINEERING_REPORT.md`](docs/LOCKET_ENGINEERING_REPORT.md) and [`docs/locket-task-registry.json`](docs/locket-task-registry.json) for full research inventory, forensic audits, real-device acceptance tests, and non-root verification evidence.
 
 ### Zalo (57 Patches)
 
