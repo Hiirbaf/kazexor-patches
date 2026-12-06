@@ -1,3 +1,9 @@
+## [1.11.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.1...v1.11.2) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **netflix:** hook Compose Pinot Home section filtering & AMOLED base NetflixActivity ([7041028](https://github.com/k4z3x0r/kazexor-patches/commit/70410285e709b5a2275f693048b593884fd70a79))
+
 ## [1.11.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.0...v1.11.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
