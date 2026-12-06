@@ -1,3 +1,9 @@
+## [1.13.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.12.0...v1.13.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add 7 Batch 5 customization, HD voice, and power-user patches ([11aa4e6](https://github.com/k4z3x0r/kazexor-patches/commit/11aa4e6583898f2b94106c85cf9625b1ee0495d1))
+
 ## [1.12.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.3...v1.12.0) (2026-12-06)
 
 ### ✨ New Features
