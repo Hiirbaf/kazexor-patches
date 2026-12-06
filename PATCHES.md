@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.37.0** (`main`) · **740 patches** across **8 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.38.0** (`main`) · **744 patches** across **8 apps** · back to [README](README.md)
 
 ---
 
@@ -72,6 +72,7 @@
 
 | Patch | Details |
 |---|---|
+| **1-tap driving profiles** | Adds 1-tap curated driving presets (Daily Commute, Night Driver, Privacy Shield, Pure Stock) directly inside the Zaxor Maps Customization Hub. |
 | **120 refresh rate** | Lifts the 60 Hz limit Maps puts on itself, on the app and on the map, so it can run at your screen's full refresh rate (such as 120 Hz). Uses more battery, most of all while navigating. Off by default: switch it on on the Customization screen. |
 | **Account sheet cleanup** | Removes the "More from this app" label from the account sheet, and keeps the sheet open when you come back from Settings or Customization or tap "Your profile", instead of dropping back to the map. |
 | **Add microG-RE support** | Signs in to your Google account through microG-RE (MicroG-RE or ReVanced GmsCore), keeping the name from Change app name. Not for root installs; for original microG, use Add original microG support. |
@@ -98,10 +99,12 @@
 | **Change package name** | Installs alongside stock Google Maps under its own package name. On by default, because stock Maps comes built into most phones and cannot be replaced by a patched copy.<br><sub>Options: Package name</sub> |
 | **Change version code** | Raises android:versionCode in AndroidManifest.xml (default 2147483647) to prevent Google Play Store or Aurora Store from overwriting your patched Maps build. [Opt-in]<br><sub>Options: Spoofed versionCode</sub> |
 | **Clean shared Maps links** | Automatically strips tracking parameters (g_st, entry, coh, g_ep, utm_*, etc.) from outgoing Google Maps share links before opening Android's share sheet. Toggleable live in Customization. |
+| **Cockpit night-vision &amp; tunnel auto-dimmer** | Extends Screen Comfort with Warm Amber and Cockpit Red night-vision tints plus an ambient light sensor (&lt; 15 lux) Tunnel Auto-Dimmer for glare-free highway and tunnel driving. |
 | **Custom UI display density (DPI)** | Adds an independent UI density scale selector (80%–125% DPI) in Customization so you can show more map canvas or enlarge controls on car/tablet displays without changing system DPI (Auto by default). |
 | **Custom UI font scale** | Adds an independent font size selector (85%–145%) in Customization so street names, turn cards, and menus stay readable on car/motorcycle mounts regardless of system font size (Auto by default). |
 | **Customization screen** | Adds a Customization row under Settings on the account sheet, with switches for the patches here that can be turned back off inside the app. |
 | **Device certification fix** | Skips Google's uncertified-device lockout screen (UncertifiedDeviceActivity) so Maps stays usable on custom ROMs, Chinese firmware, and uncertified Android head units. |
+| **Digital compass &amp; parked-car radar** | Adds an offline stationary digital compass (Sensor.TYPE_ROTATION_VECTOR) and straight-line Parked-Car Radar pointing directly back to your saved parking spot from Live HUD and Customization. |
 | **Disable Live Update notification** | Adds a live Customization toggle to stop Google Maps from requesting Android 15/16 promoted Live Update notifications, keeping a standard ongoing navigation notification (off by default). |
 | **Disable UI haptics toggle** | Adds a live Customization toggle to disable haptic feedback vibrations in Google Maps (off by default; preserves normal haptics when disabled or Master Paused). |
 | **Disable surveys &amp; shake feedback** | Suppresses HaTS satisfaction survey popups and accidental shake-to-send-feedback dialogs on rough roads or mounts. Live-toggleable in Customization. |
@@ -137,6 +140,7 @@
 | **Navigation TTS warmup &amp; synthesized speech** | Pre-warms the TTS engine on Maps startup so early spoken directions don't drop, and prefers synthesized street-name speech while keeping canned fallback. Toggleable in Customization and respects Master Pause. |
 | **Navigation audio channel &amp; BYD routing** | Routes spoken directions to BYD DiLink's dedicated navigation stream (14) automatically on BYD head units, and lets phone users choose a separate audio channel (Alarm / Notification / Voice Call / Stock) in Customization to control navigation volume independently from music. |
 | **Navigation vehicle in all travel modes** | Shows your chosen 3D driving vehicle while navigating on foot, by bike, two-wheeler, taxi, or transit instead of the plain blue arrow. Toggleable live in Customization. |
+| **Offline GPX waypoint importer** | Parses GPX &lt;wpt&gt; and &lt;trkpt&gt; waypoints from clipboard or pasted text completely offline and launches any waypoint directly in Google Maps. |
 | **Offline quick waypoint &amp; place notes** | Save up to 100 private offline GPS waypoints with notes directly from the HUD or Hub with 1-tap navigation and copy, strictly excluded from portable JSON backups. |
 | **Offline saved places** | Save places without a Google account, kept only on the phone: Save opens Maps' own "Place saved" sheet (Want to go, Travel plans, Starred places, Favorites, your own lists, a note), and a "Local saved" row on the account sheet rebuilds Maps' You tab -- your recent places, your lists and labels (Home, Work, your own) -- with export and import (backup file, KML, Google Takeout's saved lists and Saved Places.json, several files or the whole Takeout .zip at once). It also has a Timeline: where the phone has been, grouped into days and visits, kept only on the phone, with GPX export. Recording is off until switched on there; it shows a notification while it runs. With Add microG-RE support, Maps' own Save keeps syncing to your account and Local saved instead copies the account's saved lists to the phone (Pull from Google account). |
 | **Open external map links** | Lets Google Maps open Apple Maps, OpenStreetMap, Waze, Bing Maps, and Plus Codes links directly by translating them offline into geo: URIs (zero network calls; respects Master Pause). |

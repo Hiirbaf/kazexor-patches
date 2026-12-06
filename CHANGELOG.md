@@ -1,3 +1,9 @@
+## [1.38.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.37.0...v1.38.0) (2026-12-06)
+
+### ✨ New Features
+
+* **maps:** Wave 6 — Cockpit Night Vision, Stationary Compass Radar, GPX Importer, Driving Profiles & P0 hardening (101 total) ([0cf693d](https://github.com/k4z3x0r/kazexor-patches/commit/0cf693d95f22daf3cab3bed993253eb80426e288))
+
 ## [1.37.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.36.0...v1.37.0) (2026-12-06)
 
 ### ✨ New Features
