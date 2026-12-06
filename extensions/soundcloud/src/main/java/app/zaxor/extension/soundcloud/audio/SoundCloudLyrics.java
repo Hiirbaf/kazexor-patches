@@ -28,6 +28,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.net.HttpURLConnection;
@@ -36,16 +39,23 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import android.graphics.Bitmap;
+
 import app.zaxor.extension.soundcloud.SoundCloudI18n;
+import app.zaxor.extension.soundcloud.SoundCloudRuntime;
 import app.zaxor.extension.soundcloud.SoundCloudSettings;
+import app.zaxor.extension.soundcloud.ui.SoundCloudSquareWidget;
 
 @SuppressWarnings("unused")
 public final class SoundCloudLyrics {
@@ -102,12 +112,158 @@ public final class SoundCloudLyrics {
                 }
             });
 
+    private static final String LYRICS_INDEX_FILE = "zaxor_sc_lyrics_index.json";
+    private static final Pattern SAFE_TRACK_URN = Pattern.compile("^soundcloud:tracks:\\d+$");
+    private static final Map<String, String> LYRICS_INDEX = Collections.synchronizedMap(new HashMap<>());
+    private static volatile boolean indexLoaded;
+
+    private static volatile String currentUrn = "";
     private static volatile String currentTitle = "";
     private static volatile String currentArtist = "";
     private static volatile long currentDurationMs;
     private static volatile long currentPositionMs;
 
     private SoundCloudLyrics() {
+    }
+
+    public static void setCurrentTrackUrn(String urn) {
+        if (urn != null && !urn.isEmpty()) {
+            currentUrn = urn;
+        }
+    }
+
+    /** Hooked at start of {@code TrackPagePresenter.i(View, PlayerItem)} to show & wire the in-player Lyrics icon. */
+    public static void onBindPlayerPage(Object rootViewObj, Object playerItem) {
+        if (!(rootViewObj instanceof View)) return;
+        try {
+            View root = (View) rootViewObj;
+            Context ctx = root.getContext();
+            if (ctx == null) return;
+            int btnId = ctx.getResources().getIdentifier("zaxor_lyrics_btn", "id", ctx.getPackageName());
+            if (btnId == 0) return;
+            View btn = root.findViewById(btnId);
+            if (btn == null) return;
+            if (!SoundCloudSettings.isActive("synced_lyrics")) {
+                btn.setVisibility(View.GONE);
+                return;
+            }
+            btn.setVisibility(View.VISIBLE);
+            btn.setOnClickListener(v -> {
+                Activity host = SoundCloudRuntime.getCurrentActivity();
+                if (host == null && v.getContext() instanceof Activity) {
+                    host = (Activity) v.getContext();
+                }
+                if (host != null) {
+                    showLyricsDialog(host);
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Hooked in {@code RoomLikesReadStorage.getLikedTracks}: appends {@code OR Tracks.urn IN (...)}
+     * for any locally cached track lyrics matching the user's likes search query.
+     */
+    public static String widenLikesSql(String sql, String query) {
+        if (sql == null || query == null || !SoundCloudSettings.isActive("search_likes_by_lyrics")) {
+            return sql;
+        }
+        String needle = query.trim().toLowerCase(Locale.ROOT);
+        if (needle.length() < 2) return sql;
+        ensureIndexLoaded();
+        List<String> matchedUrns = findMatchingUrns(needle);
+        if (matchedUrns.isEmpty()) return sql;
+        String marker = ") AND likes.removedAt IS NULL";
+        int idx = sql.indexOf(marker);
+        if (idx < 0) return sql;
+        StringBuilder inList = new StringBuilder();
+        for (int i = 0; i < matchedUrns.size(); i++) {
+            if (i > 0) inList.append(',');
+            inList.append('\'').append(matchedUrns.get(i)).append('\'');
+        }
+        return sql.substring(0, idx) + " OR Tracks.urn IN (" + inList + ") " + sql.substring(idx);
+    }
+
+    public static void indexLyricsForTesting(String urn, String lyricsText) {
+        if (urn != null && SAFE_TRACK_URN.matcher(urn).matches() && lyricsText != null) {
+            indexLoaded = true;
+            LYRICS_INDEX.put(urn, lyricsText.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    public static void clearIndexForTesting() {
+        LYRICS_INDEX.clear();
+        indexLoaded = false;
+    }
+
+    private static List<String> findMatchingUrns(String lowerQuery) {
+        List<String> matches = new ArrayList<>();
+        synchronized (LYRICS_INDEX) {
+            for (Map.Entry<String, String> e : LYRICS_INDEX.entrySet()) {
+                if (e.getValue() != null && e.getValue().contains(lowerQuery)
+                        && SAFE_TRACK_URN.matcher(e.getKey()).matches()) {
+                    matches.add(e.getKey());
+                    if (matches.size() >= 60) break;
+                }
+            }
+        }
+        return matches;
+    }
+
+    private static void ensureIndexLoaded() {
+        if (indexLoaded) return;
+        indexLoaded = true;
+        Context ctx = SoundCloudSettings.getAppContext();
+        if (ctx == null) return;
+        File file = new File(ctx.getFilesDir(), LYRICS_INDEX_FILE);
+        if (!file.isFile()) return;
+        try (FileInputStream fis = new FileInputStream(file)) {
+            byte[] buf = new byte[(int) Math.min(file.length(), 1024 * 1024)];
+            int n = fis.read(buf);
+            if (n <= 0) return;
+            JSONObject obj = new JSONObject(new String(buf, 0, n, StandardCharsets.UTF_8));
+            Iterator<String> keys = obj.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                String v = obj.optString(k, "");
+                if (SAFE_TRACK_URN.matcher(k).matches() && !v.isEmpty()) {
+                    LYRICS_INDEX.put(k, v);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void rememberLyricsInIndex(String urn, LyricsResult res) {
+        if (urn == null || !SAFE_TRACK_URN.matcher(urn).matches() || res == null) return;
+        StringBuilder sb = new StringBuilder();
+        if (res.plainLyrics != null && !res.plainLyrics.isEmpty()) {
+            sb.append(res.plainLyrics);
+        } else if (res.syncedLines != null) {
+            for (Line ln : res.syncedLines) sb.append(ln.text).append('\n');
+        }
+        String text = sb.toString().trim().toLowerCase(Locale.ROOT);
+        if (text.isEmpty()) return;
+        ensureIndexLoaded();
+        LYRICS_INDEX.put(urn, text);
+        Context ctx = SoundCloudSettings.getAppContext();
+        if (ctx == null) return;
+        try {
+            JSONObject obj = new JSONObject();
+            synchronized (LYRICS_INDEX) {
+                int count = 0;
+                for (Map.Entry<String, String> e : LYRICS_INDEX.entrySet()) {
+                    obj.put(e.getKey(), e.getValue());
+                    if (++count >= 250) break;
+                }
+            }
+            File file = new File(ctx.getFilesDir(), LYRICS_INDEX_FILE);
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                fos.write(obj.toString().getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Hooked in {@code MediaService.o(MediaMetadataCompat)} to capture real track title, artist & duration. */
@@ -123,11 +279,16 @@ public final class SoundCloudLyrics {
                     bundle.getString("android.media.metadata.ARTIST"),
                     bundle.getString("android.media.metadata.DISPLAY_SUBTITLE"));
             long duration = bundle.getLong("android.media.metadata.DURATION", 0L);
+            Bitmap art = null;
+            Object rawArt = bundle.get("android.media.metadata.ALBUM_ART");
+            if (!(rawArt instanceof Bitmap)) rawArt = bundle.get("android.media.metadata.ART");
+            if (rawArt instanceof Bitmap) art = (Bitmap) rawArt;
             if (title != null && !title.isEmpty()) {
                 currentTitle = title;
                 currentArtist = artist != null ? artist : "";
                 if (duration > 0L) currentDurationMs = duration;
                 SoundCloudListeningStats.updateActiveTrackMetadata(currentTitle, currentArtist);
+                SoundCloudSquareWidget.onMetadataUpdate(currentTitle, currentArtist, art);
             }
         } catch (Throwable ignored) {
         }
@@ -392,6 +553,7 @@ public final class SoundCloudLyrics {
                     best.optString("trackName", query),
                     best.optString("artistName", ""));
             CACHE.put(key, result);
+            rememberLyricsInIndex(currentUrn, result);
             return result;
         } catch (Throwable ignored) {
             return null;

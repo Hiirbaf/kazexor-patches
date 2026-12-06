@@ -559,6 +559,83 @@ public enum SoundCloudPatchFeature {
             "Sửa lỗi tràn thanh điều hướng Android 8–10",
             "Prevents SoundCloud from forcing broken legacy edge-to-edge flags on API < 30 devices (automatic no-op on Android 11+)",
             "Ngăn SoundCloud ép tràn viền gây đè thanh trạng thái/điều hướng trên Android 8–10 (tự bỏ qua trên Android 11+)"
+    ),
+    CHANGE_PACKAGE_NAME(
+            "change_package_name",
+            null,
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.PATCH_ONLY,
+            "Change package name (side-by-side install)",
+            "Đổi Package Name (cài song song bản gốc)",
+            "Renames the package ID, internal receiver permission, and provider authorities so modded SoundCloud installs alongside stock SoundCloud",
+            "Đổi mã gói, quyền receiver nội bộ và provider authorities để cài song song SoundCloud X0R với SoundCloud gốc"
+    ),
+    STOP_IDLE_DISCOVER_ANIMATIONS(
+            "stop_idle_discover_animations",
+            null,
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.PATCH_ONLY,
+            "Stop idle Discover animations",
+            "Tắt hoạt ảnh chạy ngầm tab Khám phá (tiết kiệm pin)",
+            "Stops the infinite 'Tap to preview' pulsing redraw loop and hidden loading spinners on Discover cards to save GPU and battery",
+            "Ngắt vòng lặp vẽ lại vô tận của biểu tượng loa và vòng xoay ẩn trên thẻ Khám phá giúp giảm nóng máy và tiết kiệm pin"
+    ),
+    SEARCH_LIKES_BY_LYRICS(
+            "search_likes_by_lyrics",
+            "sc_search_likes_by_lyrics",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Search Liked Tracks by Lyrics",
+            "Tìm bài đã thích theo lời bài hát",
+            "Extends 'Your likes' search SQL to match locally cached LRCLIB lyrics so you can find liked songs from any memorized line",
+            "Mở rộng thanh tìm kiếm trong 'Bài đã thích' để tìm bài theo câu hát đã lưu từ LRCLIB trên máy"
+    ),
+    SQUARE_PLAYER_WIDGET(
+            "square_player_widget",
+            "sc_square_player_widget",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Compact 2×2 square player widget",
+            "Widget trình phát vuông 2×2 ngoài màn hình chính",
+            "Adds a compact 2×2 dark square home-screen player widget synced live with track cover, title, artist, and transport controls",
+            "Thêm widget phát nhạc vuông 2×2 gọn gàng ngoài màn hình chính đồng bộ trực tiếp ảnh bìa, tên bài và nút điều khiển"
+    ),
+    MULTI_ACCOUNT_SWITCHER(
+            "multi_account_switcher",
+            "sc_multi_account_switcher",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Multi-account switcher & sign-in fix",
+            "Chuyển nhiều tài khoản & sửa lỗi đăng nhập ẩn",
+            "Fixes Android's hidden-account sign-in refusal and adds a quick multi-account switcher inside SoundCloud X0R",
+            "Sửa lỗi Android từ chối đăng nhập do tài khoản ẩn cũ và cho phép lưu/chuyển nhanh nhiều tài khoản SoundCloud trong X0R"
+    ),
+    CURATED_THEME_PALETTE(
+            "curated_theme_palette",
+            null,
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.PATCH_ONLY,
+            "Curated dark theme palettes",
+            "Bộ bảng màu tối chọn lọc (Catppuccin · Nord · Dracula · Tokyo Night)",
+            "Applies curated dark surface and accent palettes (Catppuccin Mocha, Nord, Dracula, Tokyo Night, Midnight Ocean) at patch time",
+            "Áp dụng bộ bảng màu tối cao cấp (Catppuccin Mocha, Nord, Dracula, Tokyo Night, Midnight Ocean) khi đóng gói bản vá"
+    ),
+    STREAMING_QUALITY_INFO(
+            "streaming_quality_info",
+            "sc_streaming_quality_info",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Streaming quality & Go+ info badge",
+            "Thẻ thông tin chất lượng phát & DSP",
+            "Shows a clear bilingual status badge inside Streaming Quality settings summarizing local Go+ HQ toggle, server delivery, and active DSP",
+            "Hiển thị thẻ thông tin song ngữ trong mục Chất lượng phát giúp nắm rõ trạng thái Go+ HQ cục bộ và bộ xử lý DSP đang chạy"
     );
 
     public enum Section {

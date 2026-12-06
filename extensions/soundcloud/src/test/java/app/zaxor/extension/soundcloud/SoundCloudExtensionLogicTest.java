@@ -33,6 +33,7 @@ import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerMath;
 import app.zaxor.extension.soundcloud.ui.SoundCloudDuplicateFilter;
 import app.zaxor.extension.soundcloud.ui.SoundCloudLikesWidgetFix;
 import app.zaxor.extension.soundcloud.ui.SoundCloudStreamReposts;
+import app.zaxor.extension.soundcloud.ui.SoundCloudStreamingQualityInfo;
 import app.zaxor.extension.soundcloud.ui.SoundCloudWidgetHeart;
 import app.zaxor.extension.soundcloud.ui.VietnameseLabels;
 
@@ -421,6 +422,50 @@ public class SoundCloudExtensionLogicTest {
         List<SoundCloudListeningStats.TrackStat> stats = SoundCloudListeningStats.getTopTracks(5);
         assertEquals(1, stats.size());
         assertEquals("Neon Lights — Kaze", stats.get(0).title);
+    }
+
+    @Test
+    public void lyricsSqlWideningAccountVaultAndQualityInfoWork() {
+        // 1. Search Liked Tracks by Lyrics widens SQL safely and rejects unsafe URNs
+        SoundCloudLyrics.clearIndexForTesting();
+        SoundCloudSettings.markApplied("search_likes_by_lyrics");
+        SoundCloudLyrics.indexLyricsForTesting("soundcloud:tracks:777123", "Waiting in the neon rain tonight");
+        SoundCloudLyrics.indexLyricsForTesting("soundcloud:tracks:1' OR 1=1 --", "neon rain");
+
+        String baseSql = "SELECT Tracks.* FROM Tracks WHERE (Tracks.title LIKE '%' || ? || '%') AND likes.removedAt IS NULL ORDER BY id";
+        String widened = SoundCloudLyrics.widenLikesSql(baseSql, "neon rain");
+        assertTrue("Expected safe URN injected into SQL", widened.contains("OR Tracks.urn IN ('soundcloud:tracks:777123')"));
+        assertFalse("Must reject unsafe URN", widened.contains("1=1"));
+        assertEquals("Unmatched phrase leaves SQL unchanged", baseSql, SoundCloudLyrics.widenLikesSql(baseSql, "unmatched_xyz"));
+
+        SoundCloudSettings.setMasterPaused(true);
+        assertEquals(baseSql, SoundCloudLyrics.widenLikesSql(baseSql, "neon rain"));
+        SoundCloudSettings.setMasterPaused(false);
+        SoundCloudLyrics.clearIndexForTesting();
+
+        // 2. Account Switcher JSON round-trip & wasAdded check
+        assertFalse(SoundCloudAccountSwitch.wasAdded(null));
+        assertTrue(SoundCloudAccountSwitch.wasAdded(new Object()));
+        List<SoundCloudAccountSwitch.SavedAccount> saved = Arrays.asList(
+                new SoundCloudAccountSwitch.SavedAccount("kaze_main", "com.soundcloud.android.account", "pw1", "tok1", "101"),
+                new SoundCloudAccountSwitch.SavedAccount("kaze_alt", "com.soundcloud.android.account", "", "tok2", "202")
+        );
+        String serialized = SoundCloudAccountSwitch.serializeSavedJson(saved);
+        List<SoundCloudAccountSwitch.SavedAccount> parsed = SoundCloudAccountSwitch.parseSavedJson(serialized);
+        assertEquals(2, parsed.size());
+        assertEquals("kaze_main", parsed.get(0).name);
+        assertEquals("tok2", parsed.get(1).authToken);
+
+        // 3. Streaming Quality info banner respects language & Go+ HQ toggle
+        SoundCloudSettings.markApplied("soundcloud_go");
+        SoundCloudSettings.setLanguage("vi");
+        assertTrue(SoundCloudStreamingQualityInfo.buildInfoText().contains("Go+ HQ"));
+        SoundCloudSettings.setLanguage("en");
+        assertTrue(SoundCloudStreamingQualityInfo.buildInfoText().contains("256 kbps"));
+
+        // 4. PlayMode custom action ignores unrelated SoundCloud actions
+        SoundCloudSettings.markApplied("play_mode_notification");
+        assertFalse(SoundCloudPlayMode.onCustomAction("com.soundcloud.android.playback.action.ACTION_LIKE_TRACK"));
     }
 
     private static final class FakePlaybackSessionEvent {

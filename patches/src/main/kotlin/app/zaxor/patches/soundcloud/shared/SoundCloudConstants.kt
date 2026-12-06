@@ -24,6 +24,7 @@ object SoundCloudConstants {
     const val RUNTIME_CLASS = "${EXTENSION_PREFIX}SoundCloudRuntime;"
     const val GO_CLASS = "${EXTENSION_PREFIX}SoundCloudGo;"
     const val TELEMETRY_CLASS = "${EXTENSION_PREFIX}SoundCloudTelemetry;"
+    const val ACCOUNT_SWITCH_CLASS = "${EXTENSION_PREFIX}SoundCloudAccountSwitch;"
     const val AUDIO_STUDIO_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudAudioStudio;"
     const val PLAYBACK_SPEED_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudPlaybackSpeed;"
     const val MIX_AUDIO_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudMixAudio;"
@@ -48,16 +49,19 @@ object SoundCloudConstants {
     const val LIKES_WIDGET_FIX_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudLikesWidgetFix;"
     const val WAVEFORM_COLOR_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudWaveformColor;"
     const val WIDGET_HEART_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudWidgetHeart;"
+    const val SQUARE_WIDGET_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudSquareWidget;"
+    const val SQUARE_WIDGET_NAME = "app.zaxor.extension.soundcloud.ui.SoundCloudSquareWidget"
+    const val STREAMING_QUALITY_INFO_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudStreamingQualityInfo;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.soundcloud.SoundCloudSettingsActivity"
 
-    /** Verified SoundCloud publisher SHA-256 certificate across 2026.10.28 – 2026.12.03 releases. */
+    /** Verified SoundCloud publisher SHA-256 certificate across 2026.08.26 – 2026.12.03 releases. */
     const val SOUNDCLOUD_SIGNATURE_SHA256 =
         "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
 
     val COMPATIBILITY_SOUNDCLOUD = Compatibility(
         name = "SoundCloud",
         packageName = PACKAGE_NAME,
-        description = "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, sleep timer, and Android Auto.",
+        description = "Discover, stream, and customize SoundCloud playback with studio DSP, themes, Vietnamese localization, synced lyrics, sleep timer, and Android Auto.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xFF5500,
         formFactor = FormFactor.MOBILE,
@@ -66,6 +70,9 @@ object SoundCloudConstants {
             AppTarget(version = "2026.12.03-release", minSdk = 29),
             AppTarget(version = "2026.11.20-release", minSdk = 29),
             AppTarget(version = "2026.11.02-release", minSdk = 29),
+            AppTarget(version = "2026.10.28-release", minSdk = 29),
+            AppTarget(version = "2026.09.09-release", minSdk = 29),
+            AppTarget(version = "2026.08.26-release", minSdk = 29),
             AppTarget(version = null, isExperimental = true, minSdk = 29),
         ),
     )
@@ -129,4 +136,11 @@ internal object SoundCloudFeatureId {
     const val QUEUE_SWIPE_ACTIONS = "queue_swipe_actions"
     const val FIX_LIKES_WIDGET = "fix_likes_widget"
     const val LEGACY_EDGE_TO_EDGE_FIX = "legacy_edge_to_edge_fix"
+    const val CHANGE_PACKAGE_NAME = "change_package_name"
+    const val STOP_IDLE_DISCOVER_ANIMATIONS = "stop_idle_discover_animations"
+    const val SEARCH_LIKES_BY_LYRICS = "search_likes_by_lyrics"
+    const val SQUARE_PLAYER_WIDGET = "square_player_widget"
+    const val MULTI_ACCOUNT_SWITCHER = "multi_account_switcher"
+    const val CURATED_THEME_PALETTE = "curated_theme_palette"
+    const val STREAMING_QUALITY_INFO = "streaming_quality_info"
 }

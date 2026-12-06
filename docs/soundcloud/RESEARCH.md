@@ -1,12 +1,12 @@
 # SoundCloud (`com.soundcloud.android`) Research Inventory
 
-This document records the open-source repositories, Android customization techniques, DEX hook patterns, licensing requirements, and scope filtering decisions used to engineer the **Zaxor SoundCloud** Morphe patch suite (50 patches: 1 base Settings Hub + 49 toggleable/configurable feature patches).
+This document records the open-source repositories, Android customization techniques, DEX hook patterns, licensing requirements, and scope filtering decisions used to engineer the **Zaxor SoundCloud** Morphe patch suite (57 patches: 1 base Settings Hub + 56 toggleable/configurable feature patches).
 
 ## Target Application Metadata
 
 - **Package**: `com.soundcloud.android`
 - **Publisher SHA-256 Certificate**: `aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2`
-- **Validated Target Versions**: `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, plus experimental fallback (`minSdk = 29`)
+- **Validated Target Versions**: `2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, `2026.10.28-release`, `2026.09.09-release`, `2026.08.26-release`, plus experimental fallback (`minSdk = 29`)
 - **Bundle Format**: `APKM` (`FormFactor.MOBILE`, icon accent `#FF5500`)
 
 ## Upstream Repositories & Sources Researched

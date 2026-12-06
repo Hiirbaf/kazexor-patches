@@ -343,6 +343,12 @@ public final class SoundCloudSettingsDialog extends Dialog {
                     populateList();
                 });
 
+        card.addView(divider());
+        addToolRow(card,
+                SoundCloudI18n.t("Account Switcher", "Chuyển đổi tài khoản"),
+                SoundCloudAccountSwitch.getAccountSummary(),
+                v -> SoundCloudAccountSwitch.showAccountSwitcherDialog(host));
+
         listContainer.addView(card, cardLp);
     }
 

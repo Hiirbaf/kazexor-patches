@@ -1,8 +1,8 @@
 # SoundCloud Patch Suite — Comprehensive Test Matrix
 
-> Target package: `com.soundcloud.android` (`2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, experimental fallback)  
+> Target package: `com.soundcloud.android` (`2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, `2026.10.28-release`, `2026.09.09-release`, `2026.08.26-release`, experimental fallback)  
 > Extension module: `:extensions:soundcloud` → `extensions/soundcloud.mpe`  
-> Patch bundle: `:patches` → `patches-1.14.0.mpp` (50 SoundCloud patches: 41 default ON, 9 opt-in OFF)
+> Patch bundle: `:patches` → `patches-1.22.0.mpp` (57 SoundCloud patches: 46 default ON, 11 opt-in OFF)
 
 ---
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. Per-Patch Verification Matrix (All 50 Patches)
+## 2. Per-Patch Verification Matrix (All 57 Patches)
 
 | # | Patch Name | Category | Default | Runtime Mode | Covered Layers | Stock APK E2E (L7) |
 | :-: | :--- | :--- | :-: | :--- | :--- | :---: |
@@ -70,11 +70,18 @@
 | 43 | `Remove Phone State permission` | Widgets, Privacy & System | ON | Patch-time Manifest | L2, L3, L4, L7 | **PASS** (`PKG_HAS_READ_PHONE_STATE=False` in live PackageManager) |
 | 44 | `Block MoEngage promos & upsell banners` | Interface & Themes | ON | Live + Resources | L1, L2, L3, L4, L7 | **PASS** (5/5 hooks + `InlineUpsellOperations`, `LIBRARY_HAS_UPGRADE_BTN=False`) |
 | 45 | `Hide duplicate recommendations` | Interface & Themes | ON | Live | L1, L2, L3, L4, L7 | **PASS** (SDUI Home views + `SectionsViewStateKt.e` audited & live launched) |
-| 46 | `Synced Lyrics (LRCLIB) & real track metadata` | Playback & Audio | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`MediaService.o` captured real title+artist into Stats & LRCLIB dialog live) |
-| 47 | `Notification pacing & Play Mode control` | Playback & Audio | ON | Live | L1, L2, L3, L4, L7 | **PASS** (4/4 hooks, all 5 `PlayQueueManager` modes cycled live on device) |
+| 46 | `Synced Lyrics (LRCLIB) & real track metadata` | Playback & Audio | ON | Live + Resources | L1, L2, L3, L4, L7 | **PASS** (in-player `zaxor_lyrics_btn` live-tapped, LRCLIB dialog opened, real title+artist in Stats) |
+| 47 | `Notification pacing & Play Mode control` | Playback & Audio | ON | Live + Resources | L1, L2, L3, L4, L7 | **PASS** (live `Action:mName='Theo thứ tự'` in Android 15 `MediaSession` + all 5 `PlayQueueManager` modes cycled) |
 | 48 | `Swipe left in Up Next to Play Next` | Playback & Audio | ON | Live | L2, L3, L4, L7 | **PASS** (`TrackPlayQueueItemViewHolder.bindItem` hooked & verified) |
 | 49 | `Fix 'Your likes' widget covers` | Widgets, Privacy & System | ON | Live | L2, L3, L4, L7 | **PASS** (`TrackImageKt` + `UserAvatarKt` hooked & verified) |
 | 50 | `Fix Android 8–10 edge-to-edge overlap` | Interface & Themes | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`WindowCompat.b` hooked, safe API 35 no-op verified live) |
+| 51 | `Change package name` | Widgets, Privacy & System | OFF (opt-in) | Patch-time Manifest | L2, L3, L4, L7 | **PASS** (full 57-patch `--validate` build verified `ALL57_HAS_RENAMED_PKG=True`) |
+| 52 | `Stop idle Discover animations` | Interface & Themes | ON | Patch-time Bytecode | L2, L3, L4, L7 | **PASS** (`FeedDiscoverKt` + `FeedOverlayKt` audited in DEX & live Feed tab verified) |
+| 53 | `Search Liked Tracks by Lyrics` | Playback & Audio | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`RoomLikesReadStorage.getLikedTracks` hooked & SQL injection-safe widening tested) |
+| 54 | `Compact 2×2 square player widget` | Widgets, Privacy & System | ON | Live + Resources | L2, L3, L4, L7 | **PASS** (`SoundCloudSquareWidget` registered in live Android 15 `AppWidgetService` & hooked) |
+| 55 | `Multi-account switcher & sign-in fix` | Widgets, Privacy & System | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`AccountOperations` + `SoundCloudAuthenticator` hooked; live switcher detected `tu-tuan-69981229`) |
+| 56 | `Curated dark theme palettes` | Interface & Themes | OFF (opt-in) | Patch-time Resources | L2, L3, L4, L7 | **PASS** (5 palettes: Catppuccin Mocha / Nord / Dracula / Tokyo Night / Midnight Ocean, full-57 `--validate` PASS) |
+| 57 | `Streaming quality & Go+ info badge` | Interface & Themes | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`StreamingQualitySettingsFragment.w0` hooked & bilingual info banner tested) |
 
 ---
 

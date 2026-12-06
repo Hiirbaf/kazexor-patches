@@ -79,6 +79,7 @@ public final class SoundCloudPlaybackSpeed {
                 SleepTimerEngine.onTrackChanged(SoundCloudSettings.getAppContext(), urn);
             }
             SoundCloudListeningStats.onPlaybackItem(urn, title);
+            SoundCloudLyrics.setCurrentTrackUrn(urn);
             SoundCloudCrossfade.onNewTrack(newTrack);
             SoundCloudPreviewSkipper.onPlay(urn, playbackItem);
             restoreVolumeIfFaded();
