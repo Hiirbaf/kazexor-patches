@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.18.0** (`main`) · **392 patches** across **6 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.19.0** (`main`) · **400 patches** across **6 apps** · back to [README](README.md)
 
 ---
 
@@ -265,8 +265,9 @@
 |---|---|
 | **AMOLED dark theme** | Remaps dark gray backgrounds and Activity windows to pure #000000 AMOLED black dynamically. [Toggle in Settings: Live (recreate screen)]<br><sub>Options: Keep subtle elevated card contrast</sub> |
 | **Allow UI screenshots** | Strips Window FLAG_SECURE on Netflix UI screens (note: hardware-protected Widevine L1 video surfaces remain OS-enforced). [Toggle in Settings: Live] |
+| **Audio volume boost (Loudness Enhancer)** | Attaches Android's LoudnessEnhancer to ExoPlayer's AudioTrack session for +3 dB to +15 dB gain on quiet movies and dialogue, live-adjustable in Settings without restart. [Toggle in Settings: Live]<br><sub>Options: Default volume boost gain (dB)</sub> |
 | **Auto-select profile** | Remembers your chosen profile and automatically skips the "Who's Watching?" profile gate on cold startup (skips PIN-locked profiles). [Toggle in Settings: Live]<br><sub>Options: Cold launch only</sub> |
-| **Auto-skip intros &amp; recaps** | Automatically taps Skip Intro and Skip Recap in Netflix's player. Individually toggleable in Netflix X0R Settings. [Toggle in Settings: Live]<br><sub>Options: Skip intros, Skip recaps</sub> |
+| **Auto-skip intros &amp; recaps** | Automatically taps Skip Intro and Skip Recap in Netflix's player. Individually toggleable in Netflix X0R Settings. [Toggle in Settings: Live]<br><sub>Options: Skip intros, Skip recaps, Auto-play Next Episode immediately</sub> |
 | **Block UMA promo &amp; upsell popups** | Suppresses server-pushed UMA promo, survey, and plan-upsell dialogs/banners while preserving critical blocking account alerts unless overridden. [Toggle in Settings: Live]<br><sub>Options: Also block critical/blocking UMAs</sub> |
 | **Block telemetry &amp; analytics** | Strips Advertising ID / Install Referrer permissions, disables Firebase Analytics collection, and suppresses non-essential CL/Bugsnag telemetry uploads. [Toggle in Settings: Live]<br><sub>Options: Strip AD_ID &amp; Install Referrer permissions</sub> |
 | **Bypass SSL pinning** | Trusts user-installed CA certificates via network_security_config and neutralizes OkHttp CertificatePinner / HostnameVerifier for HTTPS inspection proxies. [Patch-time opt-in] |
@@ -277,28 +278,35 @@
 | **Custom hold-to-speedup rate** | Lets you customize Netflix's press-and-hold fast-forward speed (1.5x, 2.0x, 2.5x, or 3.0x) live in Settings. [Toggle in Settings: Live]<br><sub>Options: Default press-and-hold speed</sub> |
 | **Custom subtitle styling** | Overrides subtitle text color, font size (75%–175%), drop shadow / outline edge, and background opacity directly inside Netflix X0R Settings without using the website. [Toggle in Settings: Live]<br><sub>Options: Default subtitle color, Default subtitle font size (%)</sub> |
 | **Declutter Home feed rows** | Selectively hides promo Billboard, Coming Soon / Trailers / Reminders, Top 10, and Clips / Trending rows from the Home feed. [Toggle in Settings: Live (pull-to-refresh)]<br><sub>Options: Hide top Billboard hero banner, Hide Coming Soon / Reminders / Trailers, Hide Top 10 rows, +1 more</sub> |
+| **Default audio &amp; subtitle language** | Automatically selects your preferred audio language (Original, EN, JA, KO, VI, ZH...) and subtitle language (or Off) when starting playback without interfering with manual switching. [Toggle in Settings: Live]<br><sub>Options: Preferred audio language, Preferred subtitle language</sub> |
+| **Default fill-screen video zoom** | Automatically enables crop-to-fill zoom on VideoViewContainer when playback starts to fill ultrawide phone displays; you can still pinch to zoom out anytime. [Toggle in Settings: Live] |
+| **Disable Play Store auto-updates** | Bumps AndroidManifest versionCode by +10,000,000 so Google Play Store never silently overwrites your patched Netflix APK. [Patch-time]<br><sub>Options: versionCode offset</sub> |
 | **Disable Post-Play credit shrink** | Automatically expands end credits back to full screen when Netflix shrinks the video into a Post-Play promo box. [Toggle in Settings: Live] |
 | **Disable autoplay** | Stops Netflix from auto-playing preview trailers while browsing and/or auto-advancing to the next episode. Each option is toggleable live in Settings. [Toggle in Settings: Live]<br><sub>Options: Stop preview autoplay, Stop next-episode autoplay</sub> |
+| **Disable haptic feedback** | Silences View, Jetpack Compose, and Vibrator haptic feedback across the Netflix app and player controls. [Toggle in Settings: Live] |
 | **Disable pause timeout** | Stops Netflix from closing the video player after several minutes of being paused, preserving your resume position. [Toggle in Settings: Live] |
 | **Enable split-screen multi-window** | Sets android:resizeableActivity="true" on Netflix's application and player activities so split-screen and freeform windows work on all devices. [Patch-time] |
 | **Expanded &amp; persistent playback speed** | Raises Netflix's speed slider limit above 1.5x (up to 3.0x) and automatically remembers &amp; reapplies your chosen playback speed across episodes and movies. [Toggle in Settings: Live]<br><sub>Options: Default persistent playback speed</sub> |
 | **Hidden categories &amp; Surprise Me** | Bundles Netflix's 4,799+ secret genre codes with instant search, favorites, and a Surprise Me launcher activity accessible from Netflix X0R Settings. |
 | **Hide content advisory &amp; rating badge** | Hides the age-rating and content advisory overlay (e.g. 16+, 18+, violence/language warning) shown in the corner when playback starts. [Toggle in Settings: Live] |
-| **Hide device identifiers &amp; VPN** | Spoofs Settings.Secure android_id, hides VPN transport from NetworkCapabilities checks, and optionally reports Wi-Fi transport. [Toggle in Settings: Live]<br><sub>Options: Spoof Android ID, Hide VPN status, Spoof Wi-Fi connection</sub> |
+| **Hide device identifiers &amp; VPN** | Spoofs Settings.Secure android_id, zeroes Google Advertising ID (GAID), minimizes local network fingerprint (LAN IP/gateway/SSID), optionally hides carrier/SIM metadata, hides VPN transport, and optionally reports unmetered Wi-Fi. [Toggle in Settings: Live]<br><sub>Options: Spoof Android ID, Zero Google Advertising ID (GAID), Minimize local network fingerprint, +3 more</sub> |
 | **Hide games rows** | Removes Netflix Games carousels and billboards from the Home feed. [Toggle in Settings: Live (pull-to-refresh)] |
 | **Hide pause ads** | Prevents Netflix from presenting PauseAdsScreen and ModularPauseAdsScreen when playback is paused. [Toggle in Settings: Live] |
+| **Hide player overlay buttons** | Cleanly hides unwanted Compose player bar buttons (Moments, Cast/Altcast, Lock, Report a Problem, Next Episode, Key Plays) with zero empty gaps. Individually toggleable in Settings. [Toggle in Settings: Live]<br><sub>Options: Hide Moments button, Hide Cast / Altcast button, Hide Lock button, +1 more</sub> |
 | **Keep playing in background** | Keeps Netflix playing when you leave the app or turn off the screen. [Toggle in Settings: Restart] |
 | **Keep screen awake &amp; Sleep timer** | Applies FLAG_KEEP_SCREEN_ON during playback and connects the in-app Sleep Timer to PlayerActivity. [Toggle in Settings: Live] |
 | **Keep screen brightness** | Stops Netflix from overriding your system screen brightness during playback. [Toggle in Settings: Live] |
 | **Offline download &amp; surround tweaks** | Enables multi-channel surround audio for offline downloads and prevents server config from disabling the offline feature flag. [Toggle in Settings: Restart]<br><sub>Options: Enable multi-channel offline audio, Ignore server offline-disabled flag</sub> |
 | **Picture-in-Picture always on** | Keeps Picture-in-Picture available even when Netflix disables it for your device via server config. [Toggle in Settings: Live] |
 | **Remove bottom navigation tabs** | Selectively hide Clips (Fast Laughs), New &amp; Hot (Up Next), Search, or My Netflix tabs from the bottom bar. [Toggle in Settings: Live (restart for bar redraw)]<br><sub>Options: Hide Clips / Fast Laughs tab, Hide New &amp; Hot / Up Next tab, Hide Search tab, +1 more</sub> |
+| **Remove cellular bitrate cap** | Lifts Netflix's client-side cellular bandwidth-saver cap (BwCap 600 kbps default and auto bandwidth throttling) for maximum quality on unlimited 4G/5G plans. [Toggle in Settings: Live] |
 | **Respect rotation lock** | Keeps the player on one side of landscape while auto-rotate is off instead of flipping upside down. [Toggle in Settings: Live] |
+| **Sanitize sharing links** | Strips tracking query parameters (trkid, shareUuid, shareType, trg, unifiedEntityIdEncoded, vlang) and optionally the 2-letter locale prefix from shared Netflix URLs while preserving clip timestamps. [Toggle in Settings: Live]<br><sub>Options: Strip 2-letter locale path prefix</sub> |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Netflix X0R' settings hub directly inside Netflix App Settings, launcher shortcuts, and zaxor-netflix://settings with live toggles, Master Pause, Sleep Timer, Hidden Categories, JSON Backup, and Diagnostic Logs.<br><sub>Options: Default settings language</sub> |
 | **Skip "Are you still watching?" prompt** | Automatically confirms Continue Watching when Netflix's binge-watching interrupter prompt appears. [Toggle in Settings: Live] |
 | **Skip video ads** | Filters out pre-roll, mid-roll, and post-roll ad breaks from playback manifest models. [Toggle in Settings: Live] |
 | **Swipe brightness &amp; volume gestures** | Adds MX-Player-style vertical swipe gestures to PlayerActivity: left half adjusts brightness, right half adjusts media volume with a translucent HUD. [Toggle in Settings: Live]<br><sub>Options: Left-side brightness swipe, Right-side volume swipe</sub> |
-| **Unlock AV1 / HDR10 / Dolby Vision** | Overrides Netflix DeviceConfigData flags to enable AV1, HDR10, Dolby Vision, and AV1 HDR10+ on devices disabled by server config. [Toggle in Settings: Restart]<br><sub>Options: Enable AV1 codec, Enable HDR10, Enable Dolby Vision, +1 more</sub> |
+| **Unlock AV1 / HDR10 / Dolby Vision** | Overrides Netflix DeviceConfigData flags to enable AV1, HDR10, Dolby Vision, and AV1 HDR10+ on devices disabled by server config. [Toggle in Settings: Restart]<br><sub>Options: Enable AV1 codec, Enable HDR10, Enable Dolby Vision, +2 more</sub> |
 | **Unlock catalog languages** | Overrides Netflix GraphQL, Falkor, and playback manifest locale headers (en-US, ja, ko, etc.) to surface titles hidden from your current UI language without VPN while preserving original subtitles, plus a 1-tap shortcut to native Profile Languages.<br><sub>Options: Default catalog locale</sub> |
 
 ---

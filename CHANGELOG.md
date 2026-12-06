@@ -1,3 +1,9 @@
+## [1.19.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.18.0...v1.19.0) (2026-12-06)
+
+### ✨ New Features
+
+* **netflix:** add Wave 4 Ultimate Edition (45 patches) & Morphe ecosystem upgrades ([32437c3](https://github.com/k4z3x0r/kazexor-patches/commit/32437c3a94f7cedc7063e7d3593d816bff404eaa))
+
 ## [1.18.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.17.0...v1.18.0) (2026-12-06)
 
 ### ✨ New Features
