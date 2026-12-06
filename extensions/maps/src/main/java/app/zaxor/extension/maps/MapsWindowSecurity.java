@@ -66,6 +66,43 @@ public final class MapsWindowSecurity {
         } catch (Throwable ignored) {}
     }
 
+    /** Returns true if any security owner currently requires FLAG_SECURE on [window] (or globally). */
+    public static boolean isWindowSecure(Window window) {
+        if (MapsAppLock.isLocked()) return true;
+        if (!ZaxorMapsPrefs.isMasterPaused()
+                && ZaxorMapsPrefs.privacyShieldPatched()
+                && ZaxorMapsPrefs.PRIVACY_SHIELD_MODE == MapsPrivacyShield.MODE_FULL_SHIELD) {
+            return true;
+        }
+        if (window == null) return false;
+        synchronized (MASK_LOCK) {
+            Integer v = SECURE_MASKS.get(window);
+            return v != null && v != 0;
+        }
+    }
+
+    /** Applies FLAG_SECURE to a dialog window whenever the host window / App Lock / Privacy Shield requires it. */
+    public static void secureDialog(Activity host, android.app.Dialog dialog) {
+        if (dialog == null) return;
+        try {
+            Window dw = dialog.getWindow();
+            if (dw == null) return;
+            Window hw = host != null ? host.getWindow() : null;
+            if (isWindowSecure(hw) || (host != null && MapsAppLock.isLockedOrUnauthenticated(host))) {
+                dw.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    /** Dismisses sensitive floating AlertDialogs so they can never remain visible above MapsAppLock shield. */
+    public static void dismissAllSensitiveDialogs() {
+        MapsSosCard.dismissDialog();
+        MapsQuickNotes.dismissDialogs();
+        MapsLiveHud.dismissDialog();
+        MapsCompassRadar.dismissDialog();
+        MapsGpxImporter.dismissDialog();
+    }
+
     /** Registers process-wide ActivityLifecycleCallbacks once during Application.attachBaseContext(). */
     public static void installLifecycle(Context ctx) {
         if (ctx == null) return;
@@ -91,6 +128,9 @@ public final class MapsWindowSecurity {
 
             @Override public void onActivityPaused(Activity activity) {
                 MapsPrivacyShield.onPause(activity);
+                if (MapsAppLock.isFeatureEnabled(activity) || isWindowSecure(activity != null ? activity.getWindow() : null)) {
+                    dismissAllSensitiveDialogs();
+                }
             }
 
             @Override public void onActivityStopped(Activity activity) {
@@ -100,6 +140,7 @@ public final class MapsWindowSecurity {
                     becameBackground = (startedCount == 0);
                 }
                 if (becameBackground && !activity.isChangingConfigurations()) {
+                    dismissAllSensitiveDialogs();
                     MapsAppLock.onProcessBackgrounded(activity);
                 }
             }

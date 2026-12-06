@@ -5,6 +5,7 @@
 package app.zaxor.extension.soundcloud.ui;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.View;
@@ -43,19 +44,21 @@ public final class SoundCloudStreamingQualityInfo {
             if (ctx == null) return;
             float d = ctx.getResources().getDisplayMetrics().density;
 
+            boolean dark = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                    == Configuration.UI_MODE_NIGHT_YES;
             TextView badge = new TextView(ctx);
             badge.setTag(BANNER_TAG);
             badge.setText(buildInfoText());
             badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-            badge.setTextColor(0xFFDADADA);
+            badge.setTextColor(dark ? 0xFFDADADA : 0xFF1A1A1E);
             int padH = Math.round(14 * d);
             int padV = Math.round(10 * d);
             badge.setPadding(padH, padV, padH, padV);
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0xFF1A1A1A);
+            bg.setColor(dark ? 0xFF1A1A1A : 0xFFF2F2F5);
             bg.setCornerRadius(12 * d);
-            bg.setStroke(Math.max(1, Math.round(d)), 0x44FF5500);
+            bg.setStroke(Math.max(1, Math.round(d)), dark ? 0x44FF5500 : 0x66FF5500);
             badge.setBackground(bg);
 
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

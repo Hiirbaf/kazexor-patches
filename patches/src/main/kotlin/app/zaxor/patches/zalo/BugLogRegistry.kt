@@ -149,6 +149,17 @@ internal object PatchId {
     const val RESTORE_GOOGLE_DRIVE_BACKUP = "restore-google-drive-backup"
     const val CUSTOM_DISAPPEARING_TTL = "custom-disappearing-ttl"
     const val CHANGE_APP_NAME = "change-app-name"
+    const val FAST_NOTIFICATIONS = "fast-notifications"
+    const val STRIP_PHOTO_EXIF = "strip-photo-exif"
+    const val INLINE_MESSAGE_TRANSLATOR = "inline-message-translator"
+    const val VOICE_NOTE_TOOLS = "voice-note-tools"
+    const val MESSAGE_BOOKMARKS = "message-bookmarks"
+    const val CONTACT_NOTES = "contact-notes"
+    const val SAVE_STICKER_GIF = "save-sticker-gif"
+    const val SMART_AUTO_REPLY = "smart-auto-reply"
+    const val OFFLINE_CHAT_EXPORTER = "offline-chat-exporter"
+    const val CONFIRM_SEND_GUARD = "confirm-send-guard"
+    const val PER_CONTACT_SOUNDS = "per-contact-sounds"
 }
 
 private class BugLogRegistry {

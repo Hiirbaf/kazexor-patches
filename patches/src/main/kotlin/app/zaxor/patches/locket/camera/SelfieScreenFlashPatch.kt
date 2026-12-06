@@ -19,10 +19,18 @@ import app.zaxor.patches.locket.shared.hermes.HermesMutation
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import app.zaxor.patches.locket.shared.queueBundleMutations
 
-internal val VALID_SELFIE_FLASH_TONES = setOf("white", "warm", "rose", "gold")
+internal val VALID_SELFIE_FLASH_TONES = setOf(
+    "white", "warm", "rose", "gold",
+    "peach_glow", "lavender", "cyber_cyan", "neon_pink",
+    "sunset_coral", "mint_studio", "ice_blue", "crimson_noir",
+    "custom",
+)
 internal const val SELFIE_FLASH_SETTLE_MIN_MS = 200
 internal const val SELFIE_FLASH_SETTLE_MAX_MS = 1000
 internal const val SELFIE_FLASH_SETTLE_DEFAULT_MS = 500
+internal const val SELFIE_FLASH_BRIGHTNESS_MIN_PCT = 60
+internal const val SELFIE_FLASH_BRIGHTNESS_MAX_PCT = 100
+internal const val SELFIE_FLASH_BRIGHTNESS_DEFAULT_PCT = 100
 
 /**
  * Attachment:
@@ -58,11 +66,34 @@ val selfieScreenFlashPatch = patch(
             "Warm softbox (#FFF3DC)" to "warm",
             "Rose tint (#FFE6EE)" to "rose",
             "Golden hour (#FFE0B2)" to "gold",
+            "Peach glow (#FFD4C4)" to "peach_glow",
+            "Lavender haze (#E8D6FF)" to "lavender",
+            "Cyber cyan (#C4F7FF)" to "cyber_cyan",
+            "Neon pink (#FFB8DE)" to "neon_pink",
+            "Sunset coral (#FFCAB8)" to "sunset_coral",
+            "Mint studio (#C8FFE8)" to "mint_studio",
+            "Ice blue (#D4ECFF)" to "ice_blue",
+            "Crimson noir (#FF9CAE)" to "crimson_noir",
+            "Custom #HEX (RGB Studio)" to "custom",
         ),
-        title = "Default screen-flash color tone",
-        description = "Softbox tint applied to Locket's front-camera screen flash.",
+        title = "Default screen-flash RGB tone",
+        description = "Studio RGB fill-light tint applied to Locket's front-camera screen flash (12 presets + custom #HEX).",
         required = true,
     ) { value -> value in VALID_SELFIE_FLASH_TONES }
+
+    val flashBrightnessPct by intOption(
+        key = "flashBrightnessPct",
+        default = SELFIE_FLASH_BRIGHTNESS_DEFAULT_PCT,
+        values = mapOf(
+            "60% (Gentle night fill)" to 60,
+            "80% (Balanced)" to 80,
+            "90% (Bright)" to 90,
+            "100% (Max peak — Default)" to 100,
+        ),
+        title = "Selfie flash brightness (%)",
+        description = "Target window brightness when front-camera screen flash fires (60–100%).",
+        required = false,
+    ) { value -> value != null && value in SELFIE_FLASH_BRIGHTNESS_MIN_PCT..SELFIE_FLASH_BRIGHTNESS_MAX_PCT }
 
     val peakBrightness by booleanOption(
         key = "peakBrightness",
@@ -92,6 +123,8 @@ val selfieScreenFlashPatch = patch(
             throw PatchException("defaultTone must be one of $VALID_SELFIE_FLASH_TONES (got '$resolvedTone').")
         }
         val resolvedBoost = peakBrightness ?: true
+        val resolvedBrightnessPct = (flashBrightnessPct ?: SELFIE_FLASH_BRIGHTNESS_DEFAULT_PCT)
+            .coerceIn(SELFIE_FLASH_BRIGHTNESS_MIN_PCT, SELFIE_FLASH_BRIGHTNESS_MAX_PCT)
         val resolvedSettleDelayMs = settleDelayMs ?: SELFIE_FLASH_SETTLE_DEFAULT_MS
         if (resolvedSettleDelayMs !in SELFIE_FLASH_SETTLE_MIN_MS..SELFIE_FLASH_SETTLE_MAX_MS) {
             throw PatchException(
@@ -101,6 +134,7 @@ val selfieScreenFlashPatch = patch(
 
         markFeatureAppliedInMainApplication(PatchFeatureId.SELFIE_SCREEN_FLASH)
         applyPatchDefaultInMainApplication(PatchOptionId.SELFIE_FLASH_TONE, resolvedTone)
+        applyPatchDefaultInMainApplication(PatchOptionId.SELFIE_FLASH_BRIGHTNESS_PCT, resolvedBrightnessPct.toString())
         applyPatchDefaultInMainApplication(PatchOptionId.SELFIE_FLASH_PEAK_BRIGHTNESS, resolvedBoost.toString())
         applyPatchDefaultInMainApplication(PatchOptionId.SELFIE_FLASH_SETTLE_MS, resolvedSettleDelayMs.toString())
 

@@ -263,7 +263,7 @@ final class LocketDraftsDialog extends Dialog {
         info.addView(ts);
 
         TextView meta = new TextView(hostActivity);
-        meta.setText((item.summaryTag.isEmpty() ? "original" : item.summaryTag)
+        meta.setText((item.summaryTag.isEmpty() ? LocketI18n.tr("ảnh gốc", "original") : item.summaryTag)
                 + (item.width > 0 ? (" • " + item.width + "px") : ""));
         meta.setTextColor(LocketTheme.COLOR_GOLD);
         meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
@@ -291,7 +291,7 @@ final class LocketDraftsDialog extends Dialog {
                             String out = LocketDraftsManager.exportDraftToGallery(hostActivity, item);
                             Toast.makeText(hostActivity, LocketI18n.tr("Đã lưu: " + out, "Saved: " + out), Toast.LENGTH_SHORT).show();
                         } catch (Throwable t) {
-                            Toast.makeText(hostActivity, "Export failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(hostActivity, LocketI18n.tr("Xuất ảnh thất bại: ", "Export failed: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
                         }
                     } else if (which == 2) {
                         LocketDraftsManager.deleteDraft(item);

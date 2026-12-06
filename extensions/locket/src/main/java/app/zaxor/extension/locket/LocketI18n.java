@@ -439,6 +439,32 @@ public final class LocketI18n {
                 return "Mở khóa Nhóm chat, Tạo nhóm & Rollcall";
             case GRANULAR_CAPTION_FILTERS:
                 return "Bộ lọc bật/tắt từng loại nhãn chú thích";
+            case MUSIC_CAPTION_SPOOFER:
+                return "Fake nhạc Đang phát (Spotify / Apple Music)";
+            case ZODIAC_SEASON_SPOOFER:
+                return "Fake 12 Cung Hoàng Đạo quanh năm";
+            case CELEBRITY_STAR_BADGE:
+                return "Huy hiệu Ngôi sao Người nổi tiếng (cá nhân)";
+            case HISTORY_CACHE_AND_EVENTS:
+                return "Mở rộng Cache Lịch sử, Sinh nhật & Giới hạn bạn";
+            case LIVE_DYNAMIC_BADGES:
+                return "Nhãn Động trên ảnh (% Pin, Đếm ngày yêu & Nhạc)";
+            case HALF_FRAME_DIPTYCH:
+                return "Chụp phim 35mm Half-Frame ghép đôi (2-in-1)";
+            case CINEMA_FILM_FX:
+                return "Hiệu ứng phim CineStill 800T, Light Leak & RGB";
+            case MECHANICAL_SHUTTER_SOUND:
+                return "Âm thanh màn trập máy phim cơ học";
+            case GHOST_FRIENDS_RADAR:
+                return "Radar soi bạn bè ngủ đông & Tần suất đăng";
+            case PANIC_PRIVACY_SHIELD:
+                return "Khiên Ẩn Nhanh & Lắc máy khóa ngụy trang";
+            case VIDEO_SPEED_AND_MUTE:
+                return "Tốc độ Video (Slow-Mo / 2×) & Tắt tiếng xuất";
+            case BURST_PHOTOBOOTH_LIVE:
+                return "Chụp liên tiếp 4 ảnh Photobooth trực tiếp";
+            case NATIVE_UX_POLISH_PACK:
+                return "Tinh chỉnh giao diện gốc & Tiện ích ẩn";
             default:
                 return feature.title;
         }
@@ -676,6 +702,32 @@ public final class LocketI18n {
                 return "Bật đầy đủ tính năng Nhóm chat & Tạo nhóm, nâng giới hạn thành viên nhóm, mở Rollcall cuối tuần & cài đặt Quyền riêng tư";
             case GRANULAR_CAPTION_FILTERS:
                 return "Tự do ẩn/hiện riêng từng thẻ Nhạc (Now Playing), Thời tiết, Vị trí, Đánh giá, Đồng hồ & Thẻ lễ hội cho gọn bảng chọn";
+            case MUSIC_CAPTION_SPOOFER:
+                return "Tự chèn bài hát, ca sĩ, ảnh bìa & logo Spotify/Apple/YouTube Music bất kỳ khi chạm nút 'Đang phát' gốc của Locket";
+            case ZODIAC_SEASON_SPOOFER:
+                return "Đổi thẻ Cung Hoàng Đạo gốc của Locket sang bất kỳ cung nào trong 12 cung suốt cả năm thay vì bị khóa theo tháng hiện tại";
+            case CELEBRITY_STAR_BADGE:
+                return "Hiển thị huy hiệu ngôi sao xác minh Celebrity cạnh bài đăng của riêng bạn trong Lịch sử (hiệu ứng cục bộ, tùy chọn bật)";
+            case HISTORY_CACHE_AND_EVENTS:
+                return "Tăng độ sâu bộ nhớ đệm Lịch sử lên tới 60 tháng, mở cấu hình khung Sinh nhật & nâng giới hạn hiển thị bạn bè phía máy khách";
+            case LIVE_DYNAMIC_BADGES:
+                return "In trực tiếp các nhãn kính mờ (% Pin thực tế, Đếm ngày yêu D+ & Nhạc mini) lên ảnh chụp — máy bạn bè xem được 100%";
+            case HALF_FRAME_DIPTYCH:
+                return "Chụp 2 tấm ghép dọc kiểu máy phim Olympus Pen F 35mm (17A | 18A) có lỗ phim Kodak & Studio ghép 2 ảnh thư viện";
+            case CINEMA_FILM_FX:
+                return "Xử lý quang học phim nhựa: quầng sáng đỏ CineStill 800T Halation, vệt lọt sáng Light Leak cổ điển & tách sắc RGB Prism";
+            case MECHANICAL_SHUTTER_SOUND:
+                return "Tổng hợp trực tiếp âm thanh cò chụp máy phim 44.1 kHz (Leica M6, Nikon F3, Polaroid SX-70) — tự nhường nếu bật Tắt tiếng chụp";
+            case GHOST_FRIENDS_RADAR:
+                return "Quét offline 100% tìm bạn bè lâu chưa đăng bài (Ghost), Top bạn tích cực, hội Cú đêm 23h–5h & xuất thẻ PNG 1080×1080";
+            case PANIC_PRIVACY_SHIELD:
+                return "Lắc nhanh 2 nhịp khi đang mở Locket (0% tốn pin nền) để bật ngay màn che khóa đen hoặc Máy tính ngụy trang an toàn";
+            case VIDEO_SPEED_AND_MUTE:
+                return "Chỉnh tốc độ video khi quay/tải lên (0.5× quay chậm đến 2.0× tua nhanh) hoặc tách sạch tiếng micro qua Media3";
+            case BURST_PHOTOBOOTH_LIVE:
+                return "Bật chế độ chụp liên tiếp 2 hoặc 4 tấm ngay trên camera — tự ghép Photobooth 1440×1440 thẳng vào màn hình đăng";
+            case NATIVE_UX_POLISH_PACK:
+                return "Tắt khung chờ Catch Up mượt hơn, bật gợi ý @username thông minh, mở icon Năm Ngọ & ẩn bớt bong bóng nhắc mã QR";
             default:
                 return feature.subtitle;
         }
@@ -764,7 +816,9 @@ public final class LocketI18n {
             case DEFAULT_START_TAB_TARGET:
                 return "Tab mở đầu khi vào app";
             case SELFIE_FLASH_TONE:
-                return "Tông màu đèn Flash màn hình";
+                return "Tông màu đèn Selfie RGB";
+            case SELFIE_FLASH_BRIGHTNESS_PCT:
+                return "Cường độ sáng đèn Selfie";
             case SELFIE_FLASH_PEAK_BRIGHTNESS:
                 return "Đẩy độ sáng màn hình lên 100%";
             case SELFIE_FLASH_SETTLE_MS:
@@ -931,6 +985,56 @@ public final class LocketI18n {
                 return "Hiện thẻ Giờ đồng hồ";
             case CAPTION_SHOW_DECORATIVE:
                 return "Hiện nhóm thẻ Trang trí & Lễ hội";
+            case MUSIC_SPOOF_PROVIDER:
+                return "Nền tảng phát nhạc hiển thị";
+            case ZODIAC_OVERRIDE_SIGN:
+                return "Cung Hoàng Đạo muốn hiển thị";
+            case JOURNAL_CACHED_MONTHS:
+                return "Độ sâu bộ nhớ đệm Lịch sử";
+            case CLIENT_MAX_FRIENDS_CAP:
+                return "Giới hạn bạn bè phía ứng dụng";
+            case BADGE_SHOW_BATTERY:
+                return "In nhãn % Pin điện thoại thực tế";
+            case BADGE_SHOW_LOVE_DAYS:
+                return "In nhãn Đếm ngày yêu / Kỷ niệm";
+            case BADGE_SHOW_MINI_MUSIC:
+                return "In nhãn Nhạc Mini góc ảnh";
+            case BADGE_POSITION:
+                return "Góc đặt Nhãn Động trên ảnh";
+            case HALF_FRAME_STYLE:
+                return "Kiểu khung phim Half-Frame 35mm";
+            case HALF_FRAME_SWAP_SIDES:
+                return "Đảo khung ảnh Trái ↔ Phải";
+            case CINEMA_FX_PRESET:
+                return "Hiệu ứng quang học phim nhựa";
+            case CINEMA_FX_INTENSITY_PCT:
+                return "Cường độ hiệu ứng phim";
+            case SHUTTER_SOUND_PROFILE:
+                return "Dòng máy phim giả lập tiếng cò";
+            case SHUTTER_SOUND_VOLUME_PCT:
+                return "Âm lượng tiếng màn trập";
+            case GHOST_RADAR_INACTIVE_DAYS:
+                return "Ngưỡng ngày coi là ngủ đông";
+            case PANIC_SHIELD_STYLE:
+                return "Giao diện màn che Ẩn Nhanh";
+            case PANIC_SHAKE_TRIGGER:
+                return "Lắc nhanh 2 nhịp để kích hoạt";
+            case PANIC_REQUIRE_BIOMETRIC:
+                return "Đòi vân tay / PIN khi mở lại";
+            case VIDEO_PLAYBACK_SPEED:
+                return "Tốc độ xuất video Media3";
+            case VIDEO_MUTE_EXPORT_AUDIO:
+                return "Tắt âm thanh gốc khi xuất video";
+            case BURST_PHOTOBOOTH_LAYOUT:
+                return "Bố cục ghép Live Burst Photobooth";
+            case BURST_PHOTOBOOTH_THEME:
+                return "Màu khung Live Burst Photobooth";
+            case UX_HIDE_QR_TOOLTIPS:
+                return "Ẩn bong bóng hướng dẫn quét mã QR";
+            case UX_USERNAME_SUGGESTIONS:
+                return "Bật gợi ý @username thông minh";
+            case UX_FESTIVE_HORSE_ICON:
+                return "Bật icon lễ hội Năm Ngọ (Year of the Horse)";
             default:
                 return option.title;
         }
@@ -1186,6 +1290,58 @@ public final class LocketI18n {
                 return "Hiển thị thẻ đồng hồ thời gian thực trong bảng chọn nhãn";
             case CAPTION_SHOW_DECORATIVE:
                 return "Hiển thị các thẻ trang trí & lễ hội (Party Time, Good morning, Goodnight, OOTD, Miss you)";
+            case MUSIC_SPOOF_PROVIDER:
+                return "Chọn biểu tượng Spotify, Apple Music hoặc YouTube Music gắn trên thẻ nhạc Đang phát";
+            case ZODIAC_OVERRIDE_SIGN:
+                return "Chọn 1 trong 12 Cung Hoàng Đạo (hoặc Tự động theo ngày hiện tại) cho thẻ Star Sign gốc của Locket";
+            case JOURNAL_CACHED_MONTHS:
+                return "Số tháng lịch sử được giữ sẵn trong bộ đệm cục bộ trên máy (12–60 tháng)";
+            case CLIENT_MAX_FRIENDS_CAP:
+                return "Nâng mức trần hiển thị max_friends_count phía ứng dụng (máy chủ vẫn kiểm tra khi thêm bạn)";
+            case BADGE_SHOW_BATTERY:
+                return "Đọc trực tiếp mức pin & trạng thái sạc hiện tại in thành thẻ kính mờ đẹp mắt lên ảnh";
+            case BADGE_SHOW_LOVE_DAYS:
+                return "Tự động tính số ngày D+xxx kể từ ngày kỷ niệm bạn đặt trong Studio Nhãn Động";
+            case BADGE_SHOW_MINI_MUSIC:
+                return "Hiển thị tên bài hát & ca sĩ nhỏ gọn lấy từ Studio Fake Nhạc ngay trên ảnh chụp";
+            case BADGE_POSITION:
+                return "Chọn góc hiển thị cụm Nhãn Động nằm gọn trong vùng an toàn không bị cắt bo tròn";
+            case HALF_FRAME_STYLE:
+                return "Chọn viền đục lỗ phim Kodak 35mm, khung đen cổ điển hoặc khung trắng tối giản cho ảnh ghép đôi";
+            case HALF_FRAME_SWAP_SIDES:
+                return "Đưa ảnh chụp thứ 2 sang khung bên trái (17A) và ảnh chụp thứ 1 sang khung bên phải (18A)";
+            case CINEMA_FX_PRESET:
+                return "Thêm quầng sáng đỏ CineStill 800T, vệt sáng cổ điển Light Leak, tách màu RGB Prism hoặc bộ đầy đủ";
+            case CINEMA_FX_INTENSITY_PCT:
+                return "Chỉnh độ mạnh yếu của hiệu ứng quang học phim nhựa (20%–100%)";
+            case SHUTTER_SOUND_PROFILE:
+                return "Chọn chất âm cơ học của Leica M6, Nikon F3 hay Polaroid SX-70 phát ra mỗi khi bấm chụp";
+            case SHUTTER_SOUND_VOLUME_PCT:
+                return "Điều chỉnh độ lớn âm thanh màn trập cơ học (10%–100%)";
+            case GHOST_RADAR_INACTIVE_DAYS:
+                return "Số ngày tối thiểu không có bài đăng mới để Radar xếp bạn bè vào danh sách Ngủ đông (7–180 ngày)";
+            case PANIC_SHIELD_STYLE:
+                return "Chọn màn khóa kính đen Obsidian, Máy tính ngụy trang bấm số thật hoặc màn khóa tối giản";
+            case PANIC_SHAKE_TRIGGER:
+                return "Theo dõi gia tốc kế chỉ khi mở Locket (0% hao pin nền) và bật màn che ngay khi lắc mạnh 2 nhịp";
+            case PANIC_REQUIRE_BIOMETRIC:
+                return "Yêu cầu xác thực vân tay, khuôn mặt hoặc mã PIN trước khi gỡ màn che Ẩn Nhanh";
+            case SELFIE_FLASH_BRIGHTNESS_PCT:
+                return "Độ sáng màn hình mục tiêu khi nháy đèn Selfie (60%–100%, giảm nhẹ để đỡ chói ban đêm)";
+            case VIDEO_PLAYBACK_SPEED:
+                return "Tốc độ phát được mã hóa thẳng vào video quay/tải lên qua Media3 (0.5× Slow-Mo tới 2.0× Time-Lapse)";
+            case VIDEO_MUTE_EXPORT_AUDIO:
+                return "Gỡ sạch rãnh âm thanh/micro khi xuất video để gửi video im lặng chuẩn sạch";
+            case BURST_PHOTOBOOTH_LAYOUT:
+                return "Kiểu bố cục tự động ghép khi chế độ chụp liên tiếp đủ 2 tấm (Polaroid) hoặc 4 tấm (Lưới/Dải phim)";
+            case BURST_PHOTOBOOTH_THEME:
+                return "Màu viền khung ảnh dùng khi tự ghép Photobooth trực tiếp từ camera";
+            case UX_HIDE_QR_TOOLTIPS:
+                return "Ẩn các bong bóng giới thiệu mã QR lặp đi lặp lại trên Trang chủ và Hồ sơ cho gọn mắt";
+            case UX_USERNAME_SUGGESTIONS:
+                return "Kích hoạt bộ gợi ý tên người dùng @username gốc của Locket trong phần hồ sơ";
+            case UX_FESTIVE_HORSE_ICON:
+                return "Mở khóa cờ biểu tượng lễ hội Năm Ngọ (Year of the Horse) trong bộ icon ứng dụng gốc";
             default:
                 return option.subtitle;
         }
@@ -1352,6 +1508,21 @@ public final class LocketI18n {
                 if ("warm".equals(v)) return "Softbox ấm (#FFF3DC)";
                 if ("rose".equals(v)) return "Ánh hồng nhẹ (#FFE6EE)";
                 if ("gold".equals(v)) return "Hoàng hôn vàng (#FFE0B2)";
+                if ("peach_glow".equals(v)) return "Đào dịu Peach Glow (#FFD4C4)";
+                if ("lavender".equals(v)) return "Tím Oải Hương (#E8D6FF)";
+                if ("cyber_cyan".equals(v)) return "Cyber Cyan (#C4F7FF)";
+                if ("neon_pink".equals(v)) return "Hồng Neon (#FFB8DE)";
+                if ("sunset_coral".equals(v)) return "San Hô Hoàng Hôn (#FFCAB8)";
+                if ("mint_studio".equals(v)) return "Bạc Hà Mint Studio (#C8FFE8)";
+                if ("ice_blue".equals(v)) return "Xanh Băng Ice Blue (#D4ECFF)";
+                if ("crimson_noir".equals(v)) return "Đỏ Rượu Crimson Noir (#FF9CAE)";
+                if ("custom".equals(v)) return "Màu #HEX tùy chỉnh (Studio RGB)";
+                return preset.label;
+            case SELFIE_FLASH_BRIGHTNESS_PCT:
+                if ("60".equals(v)) return "60% (Dịu mắt ban đêm)";
+                if ("80".equals(v)) return "80% (Cân bằng)";
+                if ("90".equals(v)) return "90% (Sáng rõ)";
+                if ("100".equals(v)) return "100% (Tối đa — Mặc định)";
                 return preset.label;
             case SELFIE_FLASH_SETTLE_MS:
                 if ("200".equals(v)) return "200 ms (Gốc — nhanh nhất)";
@@ -1591,6 +1762,121 @@ public final class LocketI18n {
                 if ("leica_editorial".equals(v)) return "Tạp chí Leica Editorial";
                 if ("neon_accent".equals(v)) return "Neon Điểm nhấn nổi bật";
                 return preset.label;
+            case ZODIAC_OVERRIDE_SIGN:
+                if ("auto".equals(v)) return "Tự động (Theo mùa hiện tại)";
+                if ("aries".equals(v)) return "Bạch Dương ♈ (21/3 – 19/4)";
+                if ("taurus".equals(v)) return "Kim Ngưu ♉ (20/4 – 20/5)";
+                if ("gemini".equals(v)) return "Song Tử ♊ (21/5 – 20/6)";
+                if ("cancer".equals(v)) return "Cự Giải ♋ (21/6 – 22/7)";
+                if ("leo".equals(v)) return "Sư Tử ♌ (23/7 – 22/8)";
+                if ("virgo".equals(v)) return "Xử Nữ ♍ (23/8 – 22/9)";
+                if ("libra".equals(v)) return "Thiên Bình ♎ (23/9 – 22/10)";
+                if ("scorpio".equals(v)) return "Bọ Cạp ♏ (23/10 – 21/11)";
+                if ("sagittarius".equals(v)) return "Nhân Mã ♐ (22/11 – 21/12)";
+                if ("capricorn".equals(v)) return "Ma Kết ♑ (22/12 – 19/1)";
+                if ("aquarius".equals(v)) return "Bảo Bình ♒ (20/1 – 18/2)";
+                if ("pisces".equals(v)) return "Song Ngư ♓ (19/2 – 20/3)";
+                return preset.label;
+            case JOURNAL_CACHED_MONTHS:
+                if ("12".equals(v)) return "12 tháng (1 năm)";
+                if ("24".equals(v)) return "24 tháng (2 năm)";
+                if ("36".equals(v)) return "36 tháng (3 năm — Mặc định)";
+                if ("60".equals(v)) return "60 tháng (5 năm)";
+                return preset.label;
+            case CLIENT_MAX_FRIENDS_CAP:
+                if ("20".equals(v)) return "20 bạn (Gốc)";
+                if ("50".equals(v)) return "50 bạn (Mặc định)";
+                return v + " bạn";
+            case BADGE_POSITION:
+                if ("top_right".equals(v)) return "Góc trên bên phải (Mặc định)";
+                if ("top_left".equals(v)) return "Góc trên bên trái";
+                if ("bottom_left".equals(v)) return "Góc dưới bên trái";
+                if ("bottom_right".equals(v)) return "Góc dưới bên phải";
+                return preset.label;
+            case HALF_FRAME_STYLE:
+                if ("kodak_sprocket".equals(v)) return "Cuộn phim Kodak 35mm (Mặc định)";
+                if ("classic_black".equals(v)) return "Viền đen phim cổ điển";
+                if ("minimal_white".equals(v)) return "Viền trắng triển lãm tối giản";
+                return preset.label;
+            case CINEMA_FX_PRESET:
+                if ("off".equals(v)) return "Tắt (Mặc định)";
+                if ("halation_800t".equals(v)) return "CineStill 800T Quầng đỏ Halation";
+                if ("light_leak_warm".equals(v)) return "Vệt lọt sáng cổ điển Light Leak";
+                if ("rgb_prism".equals(v)) return "Tách sắc RGB Prism viền ảnh";
+                if ("cinestill_pack".equals(v)) return "CineStill Đầy đủ (Halation + Light Leak)";
+                return preset.label;
+            case CINEMA_FX_INTENSITY_PCT:
+                if ("35".equals(v)) return "35% (Nhẹ nhàng)";
+                if ("70".equals(v)) return "70% (Cân bằng — Mặc định)";
+                if ("100".equals(v)) return "100% (Đậm điện ảnh)";
+                return preset.label;
+            case SHUTTER_SOUND_PROFILE:
+                if ("leica_m6".equals(v)) return "Leica M6 (Màn trập vải êm gọn)";
+                if ("nikon_f3".equals(v)) return "Nikon F3 (Gương lật SLR đanh thép)";
+                if ("polaroid_sx70".equals(v)) return "Polaroid SX-70 (Cò chụp + Mô-tơ đẩy phim)";
+                if ("off".equals(v)) return "Tắt âm (Im lặng)";
+                return preset.label;
+            case SHUTTER_SOUND_VOLUME_PCT:
+                if ("40".equals(v)) return "40% (Nhẹ)";
+                if ("75".equals(v)) return "75% (Mặc định)";
+                if ("100".equals(v)) return "100% (Tối đa)";
+                return preset.label;
+            case GHOST_RADAR_INACTIVE_DAYS:
+                if ("14".equals(v)) return "14 ngày";
+                if ("30".equals(v)) return "30 ngày (Mặc định)";
+                if ("60".equals(v)) return "60 ngày";
+                if ("90".equals(v)) return "90 ngày";
+                return preset.label;
+            case PANIC_SHIELD_STYLE:
+                if ("frosted_black".equals(v)) return "Màn khóa đen Obsidian (Mặc định)";
+                if ("decoy_calculator".equals(v)) return "Máy tính ngụy trang (Giữ '=' mở khóa)";
+                if ("minimal_lock".equals(v)) return "Màn khóa tối giản";
+                return preset.label;
+            case ZOOM_PICKER_STOPS:
+                if ("0.5, 1, 2, 3, 5".equals(v)) return "0.5× · 1× · 2× · 3× · 5× (Mặc định)";
+                if ("0.5, 1, 2, 3".equals(v)) return "0.5× · 1× · 2× · 3×";
+                if ("1, 2, 3, 5".equals(v)) return "1× · 2× · 3× · 5×";
+                return preset.label;
+            case OPTICAL_TORCH_STRENGTH_PCT:
+                if ("25".equals(v)) return "25% (Trợ sáng nhẹ)";
+                if ("50".equals(v)) return "50% (Cân bằng)";
+                if ("75".equals(v)) return "75% (Sáng rõ)";
+                if ("100".equals(v)) return "100% (Tối đa — Mặc định)";
+                return preset.label;
+            case DUAL_CAM_PIP_SCALE_PCT:
+                if ("24".equals(v)) return "24% (Gọn nhỏ)";
+                if ("30".equals(v)) return "30% (Chuẩn BeReal — Mặc định)";
+                if ("36".equals(v)) return "36% (Lớn rõ)";
+                return preset.label;
+            case GROUPS_USER_LIMIT_CAP:
+                if ("20".equals(v)) return "20 thành viên";
+                if ("30".equals(v)) return "30 thành viên (Mặc định)";
+                if ("50".equals(v)) return "50 thành viên";
+                if ("100".equals(v)) return "100 thành viên";
+                return preset.label;
+            case MUSIC_SPOOF_PROVIDER:
+                if ("spotify".equals(v)) return "Spotify (Xanh lá)";
+                if ("apple_music".equals(v)) return "Apple Music (Đỏ hồng)";
+                if ("youtube_music".equals(v)) return "YouTube Music (Đỏ)";
+                return preset.label;
+            case VIDEO_PLAYBACK_SPEED:
+                if ("0.5".equals(v)) return "0.5× (Quay chậm Slow-Mo điện ảnh)";
+                if ("0.75".equals(v)) return "0.75× (Chậm nhẹ mượt mà)";
+                if ("1.0".equals(v)) return "1.0× (Bình thường — Mặc định)";
+                if ("1.5".equals(v)) return "1.5× (Tua nhanh vừa)";
+                if ("2.0".equals(v)) return "2.0× (Tua nhanh Time-Lapse)";
+                return preset.label;
+            case BURST_PHOTOBOOTH_LAYOUT:
+                if ("grid_2x2".equals(v)) return "Lưới 2×2 (Chụp 4 tấm — Mặc định)";
+                if ("strip_4".equals(v)) return "Dải phim 4 ảnh (Chụp 4 tấm)";
+                if ("polaroid_duo".equals(v)) return "Polaroid Đôi (Chụp 2 tấm)";
+                return preset.label;
+            case BURST_PHOTOBOOTH_THEME:
+                if ("white".equals(v)) return "Trắng Cổ điển (Mặc định)";
+                if ("black".equals(v)) return "Đen Phòng tối";
+                if ("cream".equals(v)) return "Kem Phim nhựa";
+                if ("pink".equals(v)) return "Hồng Pastel";
+                return preset.label;
             default:
                 return preset.label;
         }
@@ -1611,6 +1897,10 @@ public final class LocketI18n {
                 return "dòng";
             case "chars":
                 return "ký tự";
+            case "mo":
+                return "tháng";
+            case "d":
+                return "ngày";
             default:
                 return rawUnit;
         }

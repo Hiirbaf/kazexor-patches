@@ -35,7 +35,16 @@ private const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
 private const val SPLASH_BACKGROUND_COLOR = "zaxor_splash_background"
 
 /** Preset key (resource names, preference value) to alias class suffix. Original uses Zalo's own mipmaps. */
-private val bundledPresets = listOf("nature" to "Nature", "glitch" to "Glitch", "pixel" to "Pixel")
+private val bundledPresets = listOf(
+    "nature" to "Nature",
+    "glitch" to "Glitch",
+    "pixel" to "Pixel",
+    "amoled" to "Amoled",
+    "cyberpunk" to "Cyberpunk",
+    "gold" to "Gold",
+    "minimal" to "Minimal",
+    "stealth" to "Stealth",
+)
 private val bundledLayers = listOf("background", "foreground", "monochrome")
 
 private val appIconCompatibility = Compatibility(
@@ -145,10 +154,10 @@ private class CustomImages(
 @Suppress("unused")
 val customAppIconPatch = patch(
     name = "Custom app icon",
-    description = "Adds launcher icon presets (Original, Nature, Glitch, Pixel, and an optional Custom icon from your " +
-        "own images) that can be switched in Zaxor Settings. The splash screen and Zalo notifications follow the " +
-        "selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset.",
-    default = false,
+    description = "Adds 9 launcher icon presets (Original, Nature, Glitch, Pixel, AMOLED Black, Cyberpunk Neon, Gold VIP, " +
+        "Minimal White, Stealth Notes, and an optional Custom icon from your own images) switchable live in Zaxor Settings. " +
+        "The splash screen and Zalo notifications follow the selected icon.",
+    default = true,
 ) {
     compatibleWith(appIconCompatibility)
     dependsOn(nativeSignaturePatch)

@@ -69,7 +69,9 @@ public final class MapsTripComputer {
                 @Override public void onLocationChanged(Location loc) {
                     if (loc == null) return;
                     Location effective = MapsVirtualLocation.transform(loc);
-                    onLocationFix(effective != null ? effective : loc);
+                    Location used = effective != null ? effective : loc;
+                    onLocationFix(used);
+                    MapsDrivingGuard.onLocationFix(used);
                 }
                 @Override public void onStatusChanged(String p, int s, Bundle e) {}
                 @Override public void onProviderEnabled(String p) {}

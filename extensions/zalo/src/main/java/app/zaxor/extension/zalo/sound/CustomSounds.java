@@ -50,16 +50,26 @@ public final class CustomSounds extends Fragment {
     }
 
     public static Notification.Builder notificationBuilder(Context context, String channelId) {
-        return new Notification.Builder(context, customChannel(context, channelId));
+        try {
+            return new Notification.Builder(context, customChannel(context, channelId));
+        } finally {
+            PerContactSounds.popCompatBuilder();
+        }
     }
 
     static String customChannel(Context context, String channelId) {
-        File file = selectedFile(context, NOTIFICATION);
+        String activeCid = PerContactSounds.activeConvId();
+        boolean lockedRedact = activeCid != null
+            && app.zaxor.extension.zalo.passcode.BiometricLock.shouldRedactNotificationForChat(context, activeCid);
+        File contactFile = lockedRedact ? null : PerContactSounds.resolveActiveContactFile(context);
+        String contactLabel = contactFile != null ? PerContactSounds.resolveActiveContactLabel(context) : null;
+        File file = contactFile != null ? contactFile : selectedFile(context, NOTIFICATION);
         if (file == null || channelId == null) return channelId;
+        String channelPrefix = contactFile != null ? "zaxor_csound_" : "zaxor_sound_";
         try {
             NotificationManager manager = context.getSystemService(NotificationManager.class);
             NotificationChannel original = manager.getNotificationChannel(channelId);
-            if (original == null || original.getSound() == null
+            if (original == null || (contactFile == null && original.getSound() == null)
                     || original.getImportance() < NotificationManager.IMPORTANCE_DEFAULT) return channelId;
             AudioAttributes attributes = original.getAudioAttributes();
             int usage = attributes == null ? AudioAttributes.USAGE_NOTIFICATION : attributes.getUsage();
@@ -68,10 +78,13 @@ public final class CustomSounds extends Fragment {
                 .digest(channelId.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String key = android.util.Base64.encodeToString(digest,
                 android.util.Base64.NO_WRAP | android.util.Base64.URL_SAFE);
-            String customId = "zaxor_sound_" + key + "_" + file.getName();
+            String customId = channelPrefix + key + "_" + file.getName();
             if (manager.getNotificationChannel(customId) == null) {
+                CharSequence channelName = (contactLabel != null && !contactLabel.isEmpty())
+                    ? (original.getName() + " · " + contactLabel)
+                    : original.getName();
                 NotificationChannel channel = new NotificationChannel(customId,
-                    original.getName(), original.getImportance());
+                    channelName, original.getImportance());
                 channel.setDescription(original.getDescription());
                 channel.setGroup(original.getGroup());
                 channel.setShowBadge(original.canShowBadge());

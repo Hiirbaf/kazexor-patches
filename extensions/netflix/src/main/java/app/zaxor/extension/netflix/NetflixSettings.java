@@ -43,6 +43,10 @@ public final class NetflixSettings {
     public static final String KEY_HIDE_TAB_UPNEXT = "nf_hide_tab_upnext";
     public static final String KEY_HIDE_TAB_SEARCH = "nf_hide_tab_search";
     public static final String KEY_HIDE_TAB_MY_NETFLIX = "nf_hide_tab_my_netflix";
+    public static final String KEY_HIDE_TAB_GAMES = "nf_hide_tab_games";
+    public static final String KEY_FAVORITE_GENRES = "nf_favorite_genres";
+    public static final String KEY_WATCH_GUARD_MINUTES = "nf_watch_guard_minutes";
+    public static final String KEY_APP_LOCK_TIMEOUT_SEC = "nf_app_lock_timeout_sec";
 
     // Appearance sub-options
     public static final String KEY_AMOLED_ELEVATED = "nf_amoled_elevated";
@@ -362,6 +366,79 @@ public final class NetflixSettings {
 
     public static void setHideTabMyNetflix(boolean v) {
         putBoolean(KEY_HIDE_TAB_MY_NETFLIX, v);
+    }
+
+    public static boolean isHideTabGames() {
+        return getBoolean(KEY_HIDE_TAB_GAMES, defaultBoolean(KEY_HIDE_TAB_GAMES, false));
+    }
+
+    public static void setHideTabGames(boolean v) {
+        putBoolean(KEY_HIDE_TAB_GAMES, v);
+    }
+
+    public static int getWatchGuardMinutes() {
+        int m = getInt(KEY_WATCH_GUARD_MINUTES, defaultInt(KEY_WATCH_GUARD_MINUTES, 60));
+        return Math.max(15, Math.min(240, m));
+    }
+
+    public static void setWatchGuardMinutes(int minutes) {
+        putInt(KEY_WATCH_GUARD_MINUTES, Math.max(15, Math.min(240, minutes)));
+    }
+
+    public static int getAppLockTimeoutSec() {
+        int s = getInt(KEY_APP_LOCK_TIMEOUT_SEC, defaultInt(KEY_APP_LOCK_TIMEOUT_SEC, 60));
+        return Math.max(0, Math.min(3600, s));
+    }
+
+    public static void setAppLockTimeoutSec(int sec) {
+        putInt(KEY_APP_LOCK_TIMEOUT_SEC, Math.max(0, Math.min(3600, sec)));
+    }
+
+    public static Set<String> getFavoriteGenres() {
+        String raw = getString(KEY_FAVORITE_GENRES, "");
+        Set<String> out = new HashSet<>();
+        if (raw != null && !raw.isEmpty()) {
+            for (String part : raw.split(",")) {
+                String t = part.trim();
+                if (!t.isEmpty()) {
+                    out.add(t);
+                }
+            }
+        }
+        return out;
+    }
+
+    public static boolean toggleFavoriteGenre(String genreId) {
+        if (genreId == null || genreId.trim().isEmpty()) {
+            return false;
+        }
+        String id = genreId.trim();
+        Set<String> set = getFavoriteGenres();
+        boolean added;
+        if (set.contains(id)) {
+            set.remove(id);
+            added = false;
+        } else {
+            set.add(id);
+            added = true;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String item : set) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(item);
+        }
+        putString(KEY_FAVORITE_GENRES, sb.toString());
+        return added;
+    }
+
+    public static int getActiveFeatureCount() {
+        int count = 0;
+        for (NetflixPatchFeature f : NetflixPatchFeature.values()) {
+            if (isApplied(f) && isActive(f)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public static boolean isAmoledElevated() {

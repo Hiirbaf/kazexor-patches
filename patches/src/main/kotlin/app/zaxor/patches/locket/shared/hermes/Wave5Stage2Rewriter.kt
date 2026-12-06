@@ -733,10 +733,371 @@ internal object Wave5Stage2Rewriter {
         stringIds: Map<String, Int>,
         mutation: HermesMutation.VideoPlaybackControl,
     ): RelocationResult {
-        val sites = ArrayList<AppliedSite>(5)
+        val sites = ArrayList<AppliedSite>(7)
         sites.addAll(patchUseCatchUpPrefetch(doc, stringIds, mutation).sites)
         sites.addAll(patchVideoMomentSuite(doc, stringIds, mutation).sites)
+        sites.addAll(patchHistoryCellActiveVideoGate(doc, stringIds, mutation).sites)
+        sites.addAll(patchPagerPageActiveVideoGate(doc, stringIds, mutation).sites)
         return RelocationResult(sites)
+    }
+
+    /**
+     * Dynamically tightens `HistoryCell`'s `shouldVideoPlay` gate (`fn#51711`) so when
+     * `VideoPlaybackControl` is active, only the focused moment (`index === currentMomentIndex &&
+     * currentScreen === 'history'`) plays audio/video — eliminating off-screen audio bleed when
+     * videos start unmuted, while preserving 100% stock behavior when the toggle is OFF.
+     */
+    internal fun patchHistoryCellActiveVideoGate(
+        doc: HbcDocument,
+        stringIds: Map<String, Int>,
+        mutation: HermesMutation.VideoPlaybackControl,
+    ): RelocationResult {
+        val orig = RNFBConfigGuardRewriter.findUniqueTarget(
+            doc = doc,
+            stringIds = stringIds,
+            functionName = "",
+            requiredStrings = listOf(
+                "setActiveReactionsToPlay",
+                "currentMomentIndex",
+                "currentScreen",
+                "shouldVideoPlay",
+                "VideoMoment",
+            ),
+        )
+        require(!orig.overflowed && (orig.flags and FLAG_HAS_DEBUG_INFO) == 0) {
+            "HistoryCell fn#${orig.index} uses unsupported header/debug flags."
+        }
+        val origCode = doc.copySlice(orig.codeOffset, orig.codeSize)
+        val excHandlers = HbcRelocator.readExceptionHandlers(doc, orig)
+
+        val curIdxStrId = stringIds.getValue("currentMomentIndex")
+        val curScreenStrId = stringIds.getValue("currentScreen")
+        val captureStrId = stringIds.getValue("capture")
+        val historyStrId = stringIds.getValue("history")
+        val configKeyId = stringIds.getValue(mutation.configKey)
+
+        val pcs = collectInsnPcs(origCode)
+        var rCurIdx = -1
+        var rCurIdxPc = -1
+        var rCurScreen = -1
+        var rCurScreenPc = -1
+        for (pc in pcs) {
+            val g = HbcDecoder.decodeGetById(origCode, pc) ?: continue
+            if (g.stringId == curIdxStrId && rCurIdx < 0) {
+                rCurIdx = g.dstReg
+                rCurIdxPc = pc
+            }
+            if (g.stringId == curScreenStrId && rCurScreen < 0) {
+                rCurScreen = g.dstReg
+                rCurScreenPc = pc
+            }
+        }
+        require(rCurIdx >= 0 && rCurScreen >= 0) {
+            "Could not resolve currentMomentIndex ($rCurIdx) / currentScreen ($rCurScreen) in HistoryCell fn#${orig.index}."
+        }
+
+        // Locate 7-instruction stock gate:
+        //   StrictEq rRes, rIdx, rZero
+        //   JmpFalse* -> p4, rRes
+        //   LoadConstString rTmp, "capture"
+        //   StrictNeq rRes, rCurScreen, rTmp
+        //   JmpTrue* -> after p6, rRes
+        //   LoadConstString rTmp, "history"
+        //   StrictEq rRes, rCurScreen, rTmp
+        val opStrictNeq: Byte = 0x11
+        var gateStartPc = -1
+        var gateEndPc = -1
+        var rRes = -1
+        var rIdx = -1
+        var rTmp = -1
+        var matches = 0
+
+        for (i in 0 until pcs.size - 6) {
+            val p0 = pcs[i]
+            val p1 = pcs[i + 1]
+            val p2 = pcs[i + 2]
+            val p3 = pcs[i + 3]
+            val p4 = pcs[i + 4]
+            val p5 = pcs[i + 5]
+            val p6 = pcs[i + 6]
+            if (origCode[p0] != HbcOpcodes.OP_STRICT_EQ) continue
+            val jmp1 = HbcDecoder.decodeJump(origCode, p1, origCode.size) ?: continue
+            if (origCode[p1] != HbcOpcodes.OP_JMP_FALSE && origCode[p1] != HbcOpcodes.OP_JMP_FALSE_LONG) continue
+            val strCapId = decodeLoadConstStringId(origCode, p2)
+            if (strCapId != captureStrId) continue
+            if (origCode[p3] != opStrictNeq) continue
+            val jmp2 = HbcDecoder.decodeJump(origCode, p4, origCode.size) ?: continue
+            if (origCode[p4] != HbcOpcodes.OP_JMP_TRUE && origCode[p4] != HbcOpcodes.OP_JMP_TRUE_LONG) continue
+            val strHistId = decodeLoadConstStringId(origCode, p5)
+            if (strHistId != historyStrId) continue
+            if (origCode[p6] != HbcOpcodes.OP_STRICT_EQ) continue
+
+            val candRes = origCode[p0 + 1].toInt() and 0xff
+            val candIdx = origCode[p0 + 2].toInt() and 0xff
+            val candTmp2 = origCode[p2 + 1].toInt() and 0xff
+            val candTmp5 = origCode[p5 + 1].toInt() and 0xff
+            if ((origCode[p3 + 1].toInt() and 0xff) != candRes ||
+                (origCode[p3 + 2].toInt() and 0xff) != rCurScreen ||
+                (origCode[p6 + 1].toInt() and 0xff) != candRes ||
+                (origCode[p6 + 2].toInt() and 0xff) != rCurScreen ||
+                candTmp2 != candTmp5 ||
+                jmp1.targetRelPc != p4 ||
+                jmp2.targetRelPc != p6 + HbcOpcodes.stepInstruction(origCode, p6, origCode.size)
+            ) {
+                continue
+            }
+            matches++
+            gateStartPc = p0
+            gateEndPc = jmp2.targetRelPc
+            rRes = candRes
+            rIdx = candIdx
+            rTmp = candTmp5
+        }
+        require(matches == 1 && gateStartPc >= 0 && gateEndPc > gateStartPc) {
+            "Expected 1 HistoryCell active-video play gate in fn#${orig.index}, found $matches."
+        }
+        require(rCurIdxPc < gateStartPc && rCurScreenPc < gateStartPc) {
+            "HistoryCell fn#${orig.index} defines currentMomentIndex/currentScreen after gateStartPc=$gateStartPc."
+        }
+        assertRegisterUnclobbered(origCode, pcs, rCurIdxPc, gateStartPc, rCurIdx, "currentMomentIndex", orig.index)
+        assertRegisterUnclobbered(origCode, pcs, rCurScreenPc, gateStartPc, rCurScreen, "currentScreen", orig.index)
+
+        val (s0, s1, s2) = MomentSaveShareRewriter.findDeadLowRegistersAtAll(
+            code = origCode,
+            atPcs = listOf(gateStartPc, gateEndPc),
+            frameSize = orig.frameSize,
+            exclude = setOf(rRes, rIdx, rCurIdx, rCurScreen, rTmp),
+            count = 3,
+            exceptionHandlers = excHandlers,
+        )
+
+        val jumpStub = byteArrayOf(OP_JMP_LONG, 0, 0, 0, 0)
+        val insertion = HbcRelocator.insertAndAdjustJumpsWithMap(
+            origCode = origCode,
+            insertOff = gateStartPc,
+            insertedBlock = jumpStub,
+            label = "${mutation.label}:HistoryCellFocusGate",
+            redirectTargetsAtInsertOff = true,
+        )
+        val body = insertion.code
+        val stubOff = insertion.insertedAtPc
+        val trampolineOff = body.size
+        HbcOpcodes.writeU32Le(body, stubOff + 1, (trampolineOff - stubOff).toLong() and 0xffffffffL)
+
+        val shiftedStart = insertion.origToNewPc.getValue(gateStartPc)
+        val shiftedEnd = insertion.origToNewPc.getValue(gateEndPc)
+
+        val baseCache = maxOf(orig.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(body)) + 1
+        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = body.size + 190)
+        asm.emitRaw(body)
+
+        val lblIsolate = asm.createLabel("hcFocusIsolate")
+        val lblStock = asm.createLabel("hcFocusStock")
+        val lblDone = asm.createLabel("hcFocusDone")
+
+        RNFBConfigGuardRewriter.emitCachedConfigCheck(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            r0 = s0,
+            r1 = s1,
+            r2 = s2,
+            configKeyId = configKeyId,
+            onTrue = lblIsolate,
+            onFalse = lblStock,
+        )
+
+        asm.bind(lblIsolate)
+        // rRes = (index === currentMomentIndex)
+        asm.emitByte(HbcOpcodes.OP_STRICT_EQ)
+        asm.emitByte(rRes.toByte())
+        asm.emitByte(rIdx.toByte())
+        asm.emitByte(rCurIdx.toByte())
+        asm.jmpFalse(rRes, lblDone)
+        // rRes = (currentScreen === "history")
+        asm.loadConstString(rTmp, historyStrId)
+        asm.emitByte(HbcOpcodes.OP_STRICT_EQ)
+        asm.emitByte(rRes.toByte())
+        asm.emitByte(rCurScreen.toByte())
+        asm.emitByte(rTmp.toByte())
+
+        asm.bind(lblDone)
+        val doneJmpOff = asm.pc
+        asm.emitByte(OP_JMP_LONG)
+        asm.emitI32Le(shiftedEnd - doneJmpOff)
+
+        asm.bind(lblStock)
+        val stockJmpOff = asm.pc
+        asm.emitByte(OP_JMP_LONG)
+        asm.emitI32Le(shiftedStart - stockJmpOff)
+
+        return HbcRelocator.relocateSmallFunction(
+            doc = doc,
+            orig = orig,
+            newCode = asm.finish(),
+            newFrameSize = orig.frameSize,
+            newHighestReadCacheIndex = maxOf(orig.highestReadCacheIndex, asm.highestReadCacheIndex),
+            siteLabel = "${mutation.label}:HistoryCellFocusGate",
+            exceptionHandlerMap = insertion.origToNewPc,
+        )
+    }
+
+    private fun decodeLoadConstStringId(code: ByteArray, pc: Int): Int {
+        if (pc >= code.size) return -1
+        return when (code[pc]) {
+            HbcOpcodes.OP_LOAD_CONST_STRING ->
+                if (pc + 4 <= code.size) HbcOpcodes.readU16Le(code, pc + 2) else -1
+            HbcOpcodes.OP_LOAD_CONST_STRING_LONG_INDEX ->
+                if (pc + 6 <= code.size) HbcOpcodes.readU32Le(code, pc + 2).toInt() else -1
+            else -> -1
+        }
+    }
+
+    private fun assertRegisterUnclobbered(
+        code: ByteArray,
+        pcs: IntArray,
+        defPc: Int,
+        usePc: Int,
+        reg: Int,
+        label: String,
+        fnIndex: Int,
+    ) {
+        for (pc in pcs) {
+            if (pc <= defPc || pc >= usePc) continue
+            val acc = HbcOpcodes.instructionRegAccess(code, pc, code.size)
+            for (w in acc.writes) {
+                require(w != reg) {
+                    "Register r$reg ($label) overwritten at pc=$pc before hook pc=$usePc in fn#$fnIndex."
+                }
+            }
+        }
+    }
+
+    /**
+     * Dynamically updates `PagerPage` (`fn#56979`) so its `VideoMoment` `shouldVideoPlay` prop
+     * binds to `isFocused` instead of hardcoded `true` whenever `VideoPlaybackControl` is active,
+     * preventing off-screen pager pages from leaking audio.
+     */
+    internal fun patchPagerPageActiveVideoGate(
+        doc: HbcDocument,
+        stringIds: Map<String, Int>,
+        mutation: HermesMutation.VideoPlaybackControl,
+    ): RelocationResult {
+        val orig = RNFBConfigGuardRewriter.findUniqueTarget(
+            doc = doc,
+            stringIds = stringIds,
+            functionName = "PagerPage",
+            requiredStrings = listOf("isFocused", "shouldVideoPlay", "VideoMoment"),
+        )
+        require(!orig.overflowed && (orig.flags and FLAG_HAS_DEBUG_INFO) == 0) {
+            "PagerPage fn#${orig.index} uses unsupported header/debug flags."
+        }
+        val origCode = doc.copySlice(orig.codeOffset, orig.codeSize)
+        val excHandlers = HbcRelocator.readExceptionHandlers(doc, orig)
+
+        val isFocusedStrId = stringIds.getValue("isFocused")
+        val shouldPlayStrId = stringIds.getValue("shouldVideoPlay")
+        val configKeyId = stringIds.getValue(mutation.configKey)
+
+        val pcs = collectInsnPcs(origCode)
+        var rFocused = -1
+        var rFocusedPc = -1
+        for (pc in pcs) {
+            val g = HbcDecoder.decodeGetById(origCode, pc) ?: continue
+            if (g.stringId == isFocusedStrId && rFocused < 0) {
+                rFocused = g.dstReg
+                rFocusedPc = pc
+                break
+            }
+        }
+        require(rFocused >= 0) {
+            "Could not resolve isFocused register in PagerPage fn#${orig.index}."
+        }
+
+        var putPc = -1
+        var rVal = -1
+        var matches = 0
+        for (i in 1 until pcs.size) {
+            val pc = pcs[i]
+            val put = HbcDecoder.decodePutNewOwnById(origCode, pc) ?: continue
+            if (put.stringId != shouldPlayStrId) continue
+            val prevPc = pcs[i - 1]
+            if (origCode[prevPc] == HbcOpcodes.OP_LOAD_CONST_TRUE &&
+                (origCode[prevPc + 1].toInt() and 0xff) == put.valReg
+            ) {
+                matches++
+                putPc = pc
+                rVal = put.valReg
+            }
+        }
+        require(matches == 1 && putPc > 0 && rVal >= 0) {
+            "Expected 1 LoadConstTrue -> PutNewOwnById('shouldVideoPlay') in PagerPage fn#${orig.index}, found $matches."
+        }
+        require(rFocusedPc < putPc) {
+            "PagerPage fn#${orig.index} defines isFocused at pc=$rFocusedPc after putPc=$putPc."
+        }
+        assertRegisterUnclobbered(origCode, pcs, rFocusedPc, putPc, rFocused, "isFocused", orig.index)
+
+        val (s0, s1, s2) = MomentSaveShareRewriter.findDeadLowRegisters(
+            code = origCode,
+            atPc = putPc,
+            frameSize = orig.frameSize,
+            exclude = setOf(rFocused, rVal),
+            count = 3,
+            exceptionHandlers = excHandlers,
+        )
+
+        val jumpStub = byteArrayOf(OP_JMP_LONG, 0, 0, 0, 0)
+        val insertion = HbcRelocator.insertAndAdjustJumpsWithMap(
+            origCode = origCode,
+            insertOff = putPc,
+            insertedBlock = jumpStub,
+            label = "${mutation.label}:PagerPageFocusGate",
+            redirectTargetsAtInsertOff = false,
+        )
+        val body = insertion.code
+        val stubOff = insertion.insertedAtPc
+        val trampolineOff = body.size
+        HbcOpcodes.writeU32Le(body, stubOff + 1, (trampolineOff - stubOff).toLong() and 0xffffffffL)
+
+        val shiftedPutPc = insertion.origToNewPc.getValue(putPc)
+
+        val baseCache = maxOf(orig.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(body)) + 1
+        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = body.size + 160)
+        asm.emitRaw(body)
+
+        val lblBindFocused = asm.createLabel("ppBindFocused")
+        val lblResume = asm.createLabel("ppResume")
+
+        RNFBConfigGuardRewriter.emitCachedConfigCheck(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            r0 = s0,
+            r1 = s1,
+            r2 = s2,
+            configKeyId = configKeyId,
+            onTrue = lblBindFocused,
+            onFalse = lblResume,
+        )
+
+        asm.bind(lblBindFocused)
+        asm.mov(rVal, rFocused)
+
+        asm.bind(lblResume)
+        val backOff = asm.pc
+        asm.emitByte(OP_JMP_LONG)
+        asm.emitI32Le(shiftedPutPc - backOff)
+
+        return HbcRelocator.relocateSmallFunction(
+            doc = doc,
+            orig = orig,
+            newCode = asm.finish(),
+            newFrameSize = orig.frameSize,
+            newHighestReadCacheIndex = maxOf(orig.highestReadCacheIndex, asm.highestReadCacheIndex),
+            siteLabel = "${mutation.label}:PagerPageFocusGate",
+            exceptionHandlerMap = insertion.origToNewPc,
+        )
     }
 
     /**

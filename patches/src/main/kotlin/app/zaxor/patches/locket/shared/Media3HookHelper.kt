@@ -62,6 +62,17 @@ private val bitmapOverlayTexFingerprint = Fingerprint(
     ),
 )
 
+private val editedMediaItemCtorFingerprint = Fingerprint(
+    name = "<init>",
+    returnType = "V",
+    strings = listOf("Audio and video cannot both be removed"),
+)
+
+private val editedMediaItemJsonFingerprint = Fingerprint(
+    returnType = "Lorg/json/JSONObject;",
+    strings = listOf("removeAudio", "EditedMediaItem"),
+)
+
 /**
  * Idempotent DEX hook installer shared by `HighQualityMediaPatch` and `VideoPassthroughPatch`:
  *
@@ -105,6 +116,121 @@ internal fun installVideoEffectsAndOverlayHooks() {
     hookMedia3DefaultShaderProgramRgbMatrix()
     registerDynamicMedia3OverlayClasses()
     ensurePlayerViewTextureModeHooked()
+}
+
+/**
+ * Idempotent Wave 12 Media3 Video Speed & Audio Mute hook installer (zero hardcoded R8 names):
+ * 1. Ensures `VideoTransformer.cropVideo` stages/clears `PENDING_VIDEO_TRANSCODE_ACTIVE`.
+ * 2. Dynamically discovers Media3's obfuscated `EditedMediaItem`, its `removeAudio:Z` field (from
+ *    `toJson()` `"removeAudio"`), and its `SpeedProvider` interface field (`(J)F` + `(J)J`).
+ * 3. Registers `<SpeedProviderIface>|<getSpeedMethod>|<nextChangeMethod>` in `MainApplication.onCreate`.
+ * 4. Hooks `EditedMediaItem.<init>(Builder)` right before `iput-boolean removeAudio` and
+ *    `iput-object speedProvider` via `LocketVideoHelper.resolveRemoveAudio(Z)Z` and
+ *    `LocketVideoHelper.resolveSpeedProvider(Object)Object`.
+ */
+internal fun installVideoSpeedAndMuteHooks() {
+    installVideoTransformerAndEncoderHooks()
+
+    val editedCtor = editedMediaItemCtorFingerprint.method
+    if (editedCtor.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolveSpeedProvider")) {
+        return
+    }
+    val editedClassType = editedCtor.definingClass
+
+    // 1. Dynamically locate `removeAudio:Z` field from `EditedMediaItem.toJson()` right after `"removeAudio"`.
+    val jsonMethod = editedMediaItemJsonFingerprint.method
+    var removeAudioFieldName: String? = null
+    var sawRemoveAudioStr = false
+    for (insn in jsonMethod.instructions) {
+        val ref = (insn as? ReferenceInstruction)?.reference
+        if (!sawRemoveAudioStr) {
+            if (insn.opcode == Opcode.CONST_STRING && ref is StringReference && ref.string == "removeAudio") {
+                sawRemoveAudioStr = true
+            }
+        } else if (insn.opcode == Opcode.IGET_BOOLEAN && ref is FieldReference && ref.definingClass == editedClassType) {
+            removeAudioFieldName = ref.name
+            break
+        }
+    }
+    val resolvedRemoveAudioField = removeAudioFieldName
+        ?: throw PatchException("Could not resolve removeAudio:Z field on $editedClassType.")
+
+    // 2. Locate `iput-boolean removeAudio` and `iput-object speedProvider` inside `EditedMediaItem.<init>(Builder)`.
+    val insns = editedCtor.instructions
+    var removeAudioPutIdx = -1
+    var removeAudioValRawReg = -1
+    var speedPutIdx = -1
+    var speedValRawReg = -1
+    var speedIfaceType: String? = null
+    var speedGetMethodName: String? = null
+    var speedNextMethodName: String? = null
+
+    for (i in insns.indices) {
+        val insn = insns[i]
+        val ref = (insn as? ReferenceInstruction)?.reference as? FieldReference ?: continue
+        if (ref.definingClass != editedClassType) continue
+        if (insn.opcode == Opcode.IPUT_BOOLEAN && ref.name == resolvedRemoveAudioField && insn is TwoRegisterInstruction) {
+            removeAudioPutIdx = i
+            removeAudioValRawReg = insn.registerA
+        } else if (insn.opcode == Opcode.IPUT_OBJECT && ref.type.startsWith("L") && insn is TwoRegisterInstruction) {
+            val candClass = runCatching { mutableClassDefBy(ref.type) }.getOrNull() ?: continue
+            if (!AccessFlags.INTERFACE.isSet(candClass.accessFlags)) continue
+            val getSpeedM = candClass.methods.singleOrNull { m ->
+                !AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.parameterTypes.size == 1 && m.parameterTypes[0].toString() == "J" && m.returnType == "F"
+            } ?: continue
+            val nextChangeM = candClass.methods.singleOrNull { m ->
+                !AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.parameterTypes.size == 1 && m.parameterTypes[0].toString() == "J" && m.returnType == "J"
+            } ?: continue
+            speedPutIdx = i
+            speedValRawReg = insn.registerA
+            speedIfaceType = ref.type
+            speedGetMethodName = getSpeedM.name
+            speedNextMethodName = nextChangeM.name
+        }
+    }
+
+    if (removeAudioPutIdx < 0 || removeAudioValRawReg !in 0..15) {
+        throw PatchException("Could not locate valid iput-boolean $resolvedRemoveAudioField in $editedClassType.<init>.")
+    }
+    val resolvedSpeedIface = speedIfaceType
+        ?: throw PatchException("Could not locate SpeedProvider interface field in $editedClassType.<init>.")
+    if (speedPutIdx < 0 || speedValRawReg !in 0..15 || speedGetMethodName == null || speedNextMethodName == null) {
+        throw PatchException("Invalid SpeedProvider hook site in $editedClassType.<init> (idx=$speedPutIdx, reg=$speedValRawReg).")
+    }
+
+    // 3. Register SpeedProvider interface & method names in MainApplication.onCreate.
+    val appOnCreate = mainApplicationOnCreateFingerprint.method
+    if (!appOnCreate.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "registerMedia3SpeedProviderSpec")) {
+        val packedSpec = "${descriptorToJavaName(resolvedSpeedIface)}|$speedGetMethodName|$speedNextMethodName"
+        appOnCreate.addInstructions(
+            appOnCreate.indexAfterSuperCall("onCreate"),
+            """
+                const-string v0, "$packedSpec"
+                invoke-static {v0}, $LOCKET_VIDEO_HELPER_CLASS->registerMedia3SpeedProviderSpec(Ljava/lang/String;)V
+            """.trimIndent(),
+        )
+    }
+
+    // 4. Insert both hooks in descending instruction index order so earlier indices stay exact.
+    val removeRegName = editedCtor.smaliRegisterName(removeAudioValRawReg)
+    val speedRegName = editedCtor.smaliRegisterName(speedValRawReg)
+    val hooks = listOf(
+        removeAudioPutIdx to """
+            invoke-static {$removeRegName}, $LOCKET_VIDEO_HELPER_CLASS->resolveRemoveAudio(Z)Z
+            move-result $removeRegName
+        """.trimIndent(),
+        speedPutIdx to """
+            invoke-static {$speedRegName}, $LOCKET_VIDEO_HELPER_CLASS->resolveSpeedProvider(Ljava/lang/Object;)Ljava/lang/Object;
+            move-result-object $speedRegName
+            check-cast $speedRegName, $resolvedSpeedIface
+        """.trimIndent(),
+    ).sortedByDescending { it.first }
+
+    for ((idx, smali) in hooks) {
+        editedCtor.addInstructions(idx, smali)
+    }
 }
 
 /**
@@ -425,6 +551,7 @@ private fun hookVideoTransformerCropVideo(cropMethod: MutableMethod) {
             invoke-static {$uriName, $outFileName, $wName, $hName, $promiseName}, $LOCKET_VIDEO_HELPER_CLASS->tryPassthroughOrPrepareTranscode($STRING_TYPE$FILE_TYPE${"II"}$OBJECT_TYPE)Z
             move-result $scratchName
             if-eqz $scratchName, :cond_continue_transcode
+            invoke-static {}, $LOCKET_VIDEO_HELPER_CLASS->clearTargetVideoBitrate()V
             return-void
             :cond_continue_transcode
         """.trimIndent(),

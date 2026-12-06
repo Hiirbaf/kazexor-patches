@@ -37,7 +37,7 @@ public final class SurpriseMeActivity extends Activity {
                 }
             }
             if (ids.isEmpty()) {
-                Toast.makeText(this, "No categories available.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, NetflixI18n.t("Không có thể loại ẩn nào.", "No categories available."), Toast.LENGTH_SHORT).show();
             } else {
                 String id = ids.get(new Random().nextInt(ids.size()));
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(GENRE_URL + id));
@@ -47,7 +47,7 @@ public final class SurpriseMeActivity extends Activity {
             }
         } catch (Throwable t) {
             NetflixLogger.error("SurpriseMeActivity failed", t);
-            Toast.makeText(this, "Could not open random category.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, NetflixI18n.t("Không thể mở thể loại ngẫu nhiên.", "Could not open random category."), Toast.LENGTH_SHORT).show();
         }
         finish();
     }

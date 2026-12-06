@@ -1,3 +1,78 @@
+## [1.40.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.39.0...v1.40.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger,locket,maps:** Wave D — Messenger 164 patches, Locket backup & Maps GPX/Radar hardening + 9-app Global Master Registries (827 total) ([3b0858f](https://github.com/k4z3x0r/kazexor-patches/commit/3b0858fbe55ba92db4f4ffcdd4b7ef547faa61cb))
+
+## [1.39.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.38.0...v1.39.0) (2026-12-06)
+
+### ✨ New Features
+
+* **instagram:** add Instagram X0R 80-patch non-root suite for v457.0.0.55.73 ([a2cef5e](https://github.com/k4z3x0r/kazexor-patches/commit/a2cef5e0978f4055081db870a4d3f80b4459789d))
+
+## [1.38.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.37.0...v1.38.0) (2026-12-06)
+
+### ✨ New Features
+
+* **maps:** Wave 6 — Cockpit Night Vision, Stationary Compass Radar, GPX Importer, Driving Profiles & P0 hardening (101 total) ([0cf693d](https://github.com/k4z3x0r/kazexor-patches/commit/0cf693d95f22daf3cab3bed993253eb80426e288))
+
+## [1.37.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.36.0...v1.37.0) (2026-12-06)
+
+### ✨ New Features
+
+* **soundcloud:** fix 2 critical conflicts & 10 bugs, add 5 non-root patches (62 total) & Studio Hub ([e4afc54](https://github.com/k4z3x0r/kazexor-patches/commit/e4afc540286fa9954b9e24a07c720a3a8c55d6fa))
+* **threads:** add Threads X0R 457.0.0.57.74 suite (58 patches, 100% non-root & 100% VI) ([5879b0b](https://github.com/k4z3x0r/kazexor-patches/commit/5879b0bcf6070722c1c38de41b2fdd9af79c0b9b))
+
+## [1.36.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.35.0...v1.36.0) (2026-12-06)
+
+### ✨ New Features
+
+* **chess:** add Chess X0R 4.10.33-googleplay suite (49 patches, 100% non-root, Fair-Play) ([5bb3d5b](https://github.com/k4z3x0r/kazexor-patches/commit/5bb3d5b05d3c555b7d38575f34bae8ccc96a59ff))
+* **locket:** Wave 12 — Media3 Speed/Mute, Burst Photobooth, RGB Ring Light Studio [#22](https://github.com/k4z3x0r/kazexor-patches/issues/22), Focus Audio Isolation, 100% VI & KazeXor-only GitHub UI (126 patches) ([c2d9927](https://github.com/k4z3x0r/kazexor-patches/commit/c2d992761e2a000e959e8fb6c963f53ef8e9c1ae))
+* **maps:** add Wave 5 Driver Safety, Thermal Shield & Emergency Offline Suite (97 total) + 6-app portfolio registry ([35cc13c](https://github.com/k4z3x0r/kazexor-patches/commit/35cc13c2ed84523011dc57112ca7a6d650fec122))
+
+## [1.35.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.34.0...v1.35.0) (2026-12-06)
+
+### ✨ New Features
+
+* **netflix:** fix 10 P0/P1 issues, add 4 non-root patches (60 total) & full docs ([1407b61](https://github.com/k4z3x0r/kazexor-patches/commit/1407b61a5f04316274f8f5945c1419fc13bfcb36))
+
+## [1.34.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.33.0...v1.34.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add Wave 10 Mega Suite — 15 features ([#2](https://github.com/k4z3x0r/kazexor-patches/issues/2)-[#16](https://github.com/k4z3x0r/kazexor-patches/issues/16)), 9 App Icons default ON & security hardening (127 total) ([d11c270](https://github.com/k4z3x0r/kazexor-patches/commit/d11c270e10abbb106b007facf418d0cbf69bf6d4))
+
+## [1.33.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.32.0...v1.33.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger:** introduce signature Messenger X0R Studio v5 Bento & Liquid Glass UI ([0c42b55](https://github.com/k4z3x0r/kazexor-patches/commit/0c42b55c651d6d038b166b87a283c350cf31bdc1))
+
+## [1.32.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.31.0...v1.32.0) (2026-12-06)
+
+### ✨ New Features
+
+* **locket:** add 10 Wave 11 non-root patches, 4 Studios & optical film FX (123 total) ([d6ada81](https://github.com/k4z3x0r/kazexor-patches/commit/d6ada81d6e9119ed79379aecdc2a12571f4b5a7d))
+
+## [1.31.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.30.0...v1.31.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger:** redesign Messenger X0R settings hub with Hush-grade native Dark/Light UI v4 ([1584d3d](https://github.com/k4z3x0r/kazexor-patches/commit/1584d3d1562da526d1d12f0a9698ffc44c1e8305))
+
+## [1.30.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.29.0...v1.30.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add Fast notifications & anti-delay patch (117 total) ([b006ae2](https://github.com/k4z3x0r/kazexor-patches/commit/b006ae23fb8561cf2fd68f9f72f0b98a11ac974e))
+
+## [1.29.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.28.0...v1.29.0) (2026-12-06)
+
+### ✨ New Features
+
+* **soundcloud:** achieve full Go+ parity with parse-time Feature/UserConsumerPlan, downgrade storage, lifecycle transition & mapToPlan hooks ([c9bd85a](https://github.com/k4z3x0r/kazexor-patches/commit/c9bd85a093d9653b9c92f297fd49fafd422ab1f4))
+
 ## [1.28.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.27.0...v1.28.0) (2026-12-06)
 
 ### ✨ New Features

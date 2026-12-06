@@ -404,4 +404,48 @@ public final class ZaxorSettings {
     public static void attachCustomDisappearingTtl(View root, View anchor) {
         ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CUSTOM_DISAPPEARING_TTL);
     }
+
+    public static void attachFastNotifications(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_FAST_NOTIFICATIONS);
+    }
+
+    public static void attachStripPhotoExif(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_STRIP_PHOTO_EXIF);
+    }
+
+    public static void attachInlineTranslator(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_INLINE_TRANSLATOR);
+    }
+
+    public static void attachVoiceNoteTools(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_VOICE_NOTE_TOOLS);
+    }
+
+    public static void attachMessageBookmarks(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_MESSAGE_BOOKMARKS);
+    }
+
+    public static void attachContactNotes(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CONTACT_NOTES);
+    }
+
+    public static void attachSaveSticker(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_SAVE_STICKER_GIF);
+    }
+
+    public static void attachSmartAutoReply(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_SMART_AUTO_REPLY);
+    }
+
+    public static void attachOfflineChatExporter(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_OFFLINE_CHAT_EXPORTER);
+    }
+
+    public static void attachConfirmSendGuard(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_CONFIRM_SEND_GUARD);
+    }
+
+    public static void attachPerContactSounds(View root, View anchor) {
+        ZaxorSettingsPage.attach2(root, anchor, ZaxorSettingsPage.FEATURE2_PER_CONTACT_SOUNDS);
+    }
 }

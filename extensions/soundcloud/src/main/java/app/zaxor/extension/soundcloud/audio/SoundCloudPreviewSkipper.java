@@ -37,7 +37,8 @@ public final class SoundCloudPreviewSkipper {
     }
 
     public static boolean isPreviewDuration(long durationMs) {
-        return durationMs >= 15_000L && durationMs <= PREVIEW_MAX_MS;
+        // SoundCloud Go+ snipped previews are strictly ~30s; narrow window avoids skipping 15-28s skits/interludes.
+        return durationMs >= 29_000L && durationMs <= 31_000L;
     }
 
     static boolean isSnippedItem(Object playbackItem) {

@@ -37,7 +37,7 @@ val biometricAppLockPatch = patch(
         targets = listOf(AppTarget(version = "26.12.01", minSdk = 32)),
     ))
 
-    dependsOn(nativeSignaturePatch)
+    dependsOn(nativeSignaturePatch, chatInfoRowsPatch, notificationPrivacyShieldPatch)
     extendWith("extensions/zalo.mpe")
 
     execute {
@@ -70,9 +70,10 @@ val biometricAppLockPatch = patch(
         )
         registerTouched(PatchId.BIOMETRIC_APP_LOCK, attach)
 
-        // 3. Shared conversation long-press menu hook for per-chat biometric lock.
+        // 3. Shared conversation long-press menu + ChatInfo row hooks for per-chat biometric lock.
         installSharedConversationMenuHook(PatchId.BIOMETRIC_APP_LOCK)
         enableConversationMenuContributor("isBiometricPatchApplied")
+        registerChatInfoRowFeature(PatchId.BIOMETRIC_APP_LOCK, BIOMETRIC_LOCK)
 
         // 4. Structurally resolve ChatView presenter field & conversation-ID getter (zero hardcoded field names).
         val chatViewCls = classDefBy("Lcom/zing/zalo/ui/chat/ChatView;")

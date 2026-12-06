@@ -57,6 +57,7 @@ import app.zaxor.patches.messenger.conversations.hideYourStoryOnSharePatch
 import app.zaxor.patches.messenger.conversations.holdStoryAtEndPatch
 import app.zaxor.patches.messenger.conversations.jumpToFirstOrDatePatch
 import app.zaxor.patches.messenger.conversations.keepTapsInChatPreviewPatch
+import app.zaxor.patches.messenger.conversations.messageLogExportPatch
 import app.zaxor.patches.messenger.conversations.openLinksExternallyPatch
 import app.zaxor.patches.messenger.conversations.pinMoreChatsPatch
 import app.zaxor.patches.messenger.conversations.playSoundInOpenChatPatch
@@ -121,6 +122,7 @@ import app.zaxor.patches.messenger.privacy.anonymousStoriesPatch
 import app.zaxor.patches.messenger.privacy.appearOfflinePatch
 import app.zaxor.patches.messenger.privacy.blockMetaAiChatsPatch
 import app.zaxor.patches.messenger.privacy.blockScreenshotDetectionPatch
+import app.zaxor.patches.messenger.privacy.cleanTrackingUrlsPatch
 import app.zaxor.patches.messenger.privacy.confirmBeforeCallPatch
 import app.zaxor.patches.messenger.privacy.confirmBeforeStrangersPatch
 import app.zaxor.patches.messenger.privacy.hideBlockedPicturesPatch
@@ -135,6 +137,7 @@ import app.zaxor.patches.messenger.privacy.localReadStatePatch
 import app.zaxor.patches.messenger.privacy.markChatsReadLocallyPatch
 import app.zaxor.patches.messenger.privacy.markReadButtonPatch
 import app.zaxor.patches.messenger.privacy.messageLogPatch
+import app.zaxor.patches.messenger.privacy.messengerAppLockPatch
 import app.zaxor.patches.messenger.privacy.notifyRestrictedChatsPatch
 import app.zaxor.patches.messenger.privacy.quicksnapViewOnceReplayPatch
 import app.zaxor.patches.messenger.privacy.quietIncomingCallsPatch
@@ -219,6 +222,8 @@ class MessengerExtensionSyncTest {
         specialContactsPatch,
         showRemoveContactPatch,
         seenMessageBordersPatch,
+        cleanTrackingUrlsPatch,
+        messengerAppLockPatch,
         // Ads & Meta AI (11)
         hideInboxAdsPatch,
         removeMetaAiPatch,
@@ -305,6 +310,7 @@ class MessengerExtensionSyncTest {
         customizeMessageActionsPatch,
         hideChatMenuItemsPatch,
         hideProfileMenuItemsPatch,
+        messageLogExportPatch,
         // Appearance, Navigation & Themes (31)
         amoledDarkThemePatch,
         materialYouThemePatch,
@@ -357,8 +363,8 @@ class MessengerExtensionSyncTest {
     }
 
     @Test
-    fun `all 161 Messenger patches have unique names and target com_facebook_orca`() {
-        assertEquals(161, allPatches.size)
+    fun `all 164 Messenger patches have unique names and target com_facebook_orca`() {
+        assertEquals(164, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -420,6 +426,8 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.SPECIAL_CONTACTS,
             MessengerFeatureId.SHOW_REMOVE_CONTACT,
             MessengerFeatureId.SEEN_MESSAGE_BORDERS,
+            MessengerFeatureId.CLEAN_TRACKING_URLS,
+            MessengerFeatureId.MESSENGER_APP_LOCK,
             // Ads & AI (11)
             MessengerFeatureId.HIDE_INBOX_ADS,
             MessengerFeatureId.REMOVE_META_AI,
@@ -506,6 +514,7 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.CUSTOMIZE_MESSAGE_ACTIONS,
             MessengerFeatureId.HIDE_CHAT_MENU_ITEMS,
             MessengerFeatureId.HIDE_PROFILE_MENU_ITEMS,
+            MessengerFeatureId.MESSAGE_LOG_EXPORT,
             // Appearance (31)
             MessengerFeatureId.AMOLED_DARK_THEME,
             MessengerFeatureId.MATERIAL_YOU_THEME,
@@ -547,7 +556,7 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.STOP_PHONEID_SYNC,
             MessengerFeatureId.SPOOF_PACKAGE_VERSION,
         )
-        assertEquals(160, kotlinIds.size)
+        assertEquals(163, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/messenger/src/main/java/app/zaxor/extension/messenger/MessengerPatchFeature.java")
@@ -586,6 +595,10 @@ class MessengerExtensionSyncTest {
             "MessengerLocalSearchActivity.java",
             "MessengerScheduledSendReceiver.java",
             "MessengerRuntime.java",
+            "MessengerSettingsUi.java",
+            "MessengerVectorIcons.java",
+            "MessengerLinkCleaner.java",
+            "MessengerAppLock.java",
             "MessengerSettingsDialog.java",
             "MessengerSettingsActivity.java",
         )

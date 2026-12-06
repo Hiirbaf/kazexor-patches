@@ -85,6 +85,7 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
         }
         LocketAppLock.onActivityResumed(activity);
         LocketCameraGestures.onActivityResumed(activity);
+        LocketPanicShield.onActivityResumed(activity);
         LocketStreakGuard.checkAndNotifyIfDue(activity);
     }
 
@@ -94,6 +95,7 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
             return;
         }
         LocketCameraGestures.onActivityPaused();
+        LocketPanicShield.onActivityPaused();
         LocketScreenFlash.onActivityPaused(activity);
         LocketDisplayRefresh.onActivityPaused(activity);
         LocketAppLock.onActivityPaused(activity);
@@ -123,6 +125,10 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
             LocketScreenFlash.onActivityPaused(activity);
             LocketDisplayRefresh.onActivityDestroyed(activity);
             LocketAppLock.onActivityDestroyed(activity);
+            LocketPanicShield.onActivityDestroyed(activity);
+            LocketDualCamEngine.setArmed(false);
+            LocketHalfFrameEngine.setArmed(false);
+            LocketBurstPhotoboothEngine.setArmed(false);
         }
     }
 }

@@ -14,6 +14,8 @@
     "signer_sha256_legacy": "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
   },
   "artifacts": {
+    "patched_apk_wave4_all162_vi_sha256": "9F3C971BA3B7BABEBBF03D227658A5CC1483F604ED7523C2470BA36C53B05948",
+    "patched_apk_wave4_all162_vi_size_bytes": 120289822,
     "patched_apk_all159_vi_sha256": "9CA53E68C895DBF6811D3B251E2BC59124DE8C196402C329BD2A5CD6F9A188DC",
     "patched_apk_all159_vi_size_bytes": 120248862,
     "patched_apk_all159_sha256": "90ABBF1DFE1815D6C893A6B623300DAEB366B246B1A36E3FE04F82DE3F7DD792",
@@ -25,7 +27,7 @@
     "validation_apk_clone_gms_sha256": "EC483FC9E9CBA157DF4AA34CFF5143C2CCCE97C7E2E372F578B53AA167A92703",
     "validation_apk_clone_gms_size_bytes": 118848030
   },
-  "updated_at": "2026-12-07T00:31:00+07:00",
+  "updated_at": "2026-12-07T04:58:00+07:00",
   "tasks": [
     {
       "id": "MSG-001",
@@ -168,6 +170,20 @@
         "OVERALL_TORTURE_E2E_PASS=True on both devices covering all 158 applied switches, Premium Control Hub v3 animations/filters/accordion/presets, 4/4 Wave 2+3 modals, 100% VI/EN leak audits, 0.0% idle CPU, 0 fatals/VerifyErrors/ANRs/WindowLeaked"
       ],
       "evidence": "Android 15 (49d8c506): install 17.66s, ART verify 4.25s / speed-profile 24.96s, applied=158, 241 VI strings (0 leaks), 4/4 Wave 2+3 modals PASS, 0.0% CPU, 355.3MB PSS, 0 fatals/ANRs/WindowLeaked (kept installed for user). Non-root Android 12 (127.0.0.1:16544, NO_SU, release-keys): install 7.29s, ART verify 8.55s / speed-profile 9.41s, applied=158, 299 VI strings (0 leaks), 4/4 Wave 2+3 modals PASS, 0.0% CPU, 276.0MB PSS, 0 fatals/ANRs/WindowLeaked (cleanly uninstalled)."
+    },
+    {
+      "id": "MSG-018",
+      "category": "Feature Expansion & Studio v5 Polish (Wave 4)",
+      "title": "Expand Messenger X0R from 161 to 164 patches (Clean Tracking URLs, TXT/JSON Log Export, Biometric & PIN App Lock) + Reversible Quick Profiles & Studio v5 Cleanup",
+      "priority": "P0",
+      "dependencies": ["MSG-017"],
+      "status": "VERIFIED PASS",
+      "acceptance_criteria": [
+        "164 unique patches (163/163 MessengerFeatureId <-> MessengerPatchFeature sync) with 100% pure VI/EN copy",
+        "Dead KEY_UI_LIST_MODE removed, empty vaultCard hidden on minimal builds, reversible Quick Profile Undo snapshot live, msg_app_lock excluded from JSON backups",
+        "162/162 stock-package VI APK passes apksigner verify, dexdump -c (21/21), and Genuine Non-Root Android 12 E2E (7/7 PASS, 0 fatals)"
+      ],
+      "evidence": "messenger-589.0.0.118.98-x0r-all162-vi.apk SHA-256 9F3C971BA3B7BABEBBF03D227658A5CC1483F604ED7523C2470BA36C53B05948 (120,289,822 B, 162/162 applied, apksigner RC=0, dexdump 21/21 PASS); independent final audits: code-reviewer APPROVE (9/9 fixed) & security-auditor PASS (0C/0H/0M/0L); Non-Root Android 12 (127.0.0.1:16544, SU=NO_SU): 7/7 PASS (ART verify, Studio v5 Hub, Ghost -> Undo snapshot restore, fbclid URL cleaner search, 0 fatals)."
     }
   ]
 }

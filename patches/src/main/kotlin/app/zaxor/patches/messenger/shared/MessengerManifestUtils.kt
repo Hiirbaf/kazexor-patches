@@ -115,6 +115,18 @@ internal fun Document.ensureQueriesPackage(pkgName: String) {
     queries.appendChild(el)
 }
 
+internal fun Document.ensureUsesPermission(permission: String) {
+    val root = documentElement
+    val existing = root.getElementsByTagName("uses-permission")
+    for (i in 0 until existing.length) {
+        val el = existing.item(i) as? Element ?: continue
+        if (el.getAttribute("android:name") == permission) return
+    }
+    val perm = createElement("uses-permission")
+    perm.setAttribute("android:name", permission)
+    root.insertBefore(perm, root.firstChild)
+}
+
 internal fun Document.ensureQueriesIntent(action: String, mimeType: String? = null) {
     val queries = ensureQueriesElement()
     val intents = queries.getElementsByTagName("intent")

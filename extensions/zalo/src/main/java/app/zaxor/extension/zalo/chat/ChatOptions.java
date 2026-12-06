@@ -84,15 +84,66 @@ public final class ChatOptions {
         return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.BYPASS_GLOBAL_FLAG_SECURE, true);
     }
 
+    public static final String PHOTO_QUALITY_ORIGINAL = "original";
+    public static final String PHOTO_QUALITY_HD = "hd";
+    public static final String PHOTO_QUALITY_DEFAULT = "default";
+
+    /** Normalizes stored default photo quality preference ("original", "hd", "default"). */
+    public static String normalizePhotoQualityMode(String raw, boolean legacyOriginalEnabled) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return legacyOriginalEnabled ? PHOTO_QUALITY_ORIGINAL : PHOTO_QUALITY_DEFAULT;
+        }
+        String lower = raw.trim().toLowerCase(java.util.Locale.ROOT);
+        if (PHOTO_QUALITY_ORIGINAL.equals(lower) || PHOTO_QUALITY_HD.equals(lower) || PHOTO_QUALITY_DEFAULT.equals(lower)) {
+            return lower;
+        }
+        return legacyOriginalEnabled ? PHOTO_QUALITY_ORIGINAL : PHOTO_QUALITY_DEFAULT;
+    }
+
+    public static String photoQualityMode(Context context) {
+        if (context == null) return PHOTO_QUALITY_ORIGINAL;
+        String stored = ZaxorPrefs.of(context).getString(ZaxorPrefs.DEFAULT_PHOTO_QUALITY, null);
+        boolean legacy = ZaxorPrefs.bool(context, ZaxorPrefs.SEND_ORIGINAL_PHOTOS, true);
+        return normalizePhotoQualityMode(stored, legacy);
+    }
+
+    public static void setPhotoQualityMode(Context context, String mode) {
+        if (context == null) return;
+        String normalized = normalizePhotoQualityMode(mode, true);
+        ZaxorPrefs.of(context).edit()
+            .putString(ZaxorPrefs.DEFAULT_PHOTO_QUALITY, normalized)
+            .putBoolean(ZaxorPrefs.SEND_ORIGINAL_PHOTOS, PHOTO_QUALITY_ORIGINAL.equals(normalized))
+            .apply();
+    }
+
     /** Unlock and select native original photo quality by default; default on. */
     public static boolean isOriginalPhotoQualityEnabled() {
         Context context = ZaloEnv.appContext(Patch.SEND_PHOTOS_IN_ORIGINAL_QUALITY);
-        return context == null || ZaxorPrefs.bool(context, ZaxorPrefs.SEND_ORIGINAL_PHOTOS, true);
+        return PHOTO_QUALITY_ORIGINAL.equals(photoQualityMode(context));
     }
 
-    /** Upgrades ShareView's incoming HD / original photo flags when Send Original Photos is enabled. */
+    /** Keeps manual Original photo entitlement unlocked when user chooses either Original or Always HD. */
+    public static boolean isOriginalOrHdPhotoEnabled() {
+        Context context = ZaloEnv.appContext(Patch.SEND_PHOTOS_IN_ORIGINAL_QUALITY);
+        String mode = photoQualityMode(context);
+        return PHOTO_QUALITY_ORIGINAL.equals(mode) || PHOTO_QUALITY_HD.equals(mode);
+    }
+
+    /** Select HD photo quality by default when mode is HD or Original. */
+    public static boolean isHdPhotoDefaultEnabled() {
+        Context context = ZaloEnv.appContext(Patch.SEND_PHOTOS_IN_ORIGINAL_QUALITY);
+        String mode = photoQualityMode(context);
+        return PHOTO_QUALITY_HD.equals(mode) || PHOTO_QUALITY_ORIGINAL.equals(mode);
+    }
+
+    /** Upgrades ShareView's incoming original photo flag when mode is Original. */
     public static boolean preferOriginalPhotoFlag(boolean original) {
         return preferOriginalPhotoFlag(original, isOriginalPhotoQualityEnabled());
+    }
+
+    /** Upgrades ShareView's incoming HD photo flag when mode is HD or Original. */
+    public static boolean preferHdPhotoFlag(boolean hd) {
+        return preferOriginalPhotoFlag(hd, isHdPhotoDefaultEnabled());
     }
 
     /** Pure helper for unit tests. */
@@ -105,6 +156,11 @@ public final class ChatOptions {
         return shouldForceOriginalCameraPhoto(source, isOriginalPhotoQualityEnabled());
     }
 
+    /** Returns true when an in-app camera capture sent to chat should be forced to HD quality. */
+    public static boolean shouldForceHdCameraPhoto(String source) {
+        return shouldForceOriginalCameraPhoto(source, isHdPhotoDefaultEnabled());
+    }
+
     /** Pure helper for unit tests. */
     public static boolean shouldForceOriginalCameraPhoto(String source, boolean enabled) {
         return enabled && "chat_send".equals(source);
@@ -113,6 +169,11 @@ public final class ChatOptions {
     /** Returns true when a clipboard-pasted photo (src == 50) should be forced to original quality. */
     public static boolean shouldForceOriginalClipboardPhoto(int src) {
         return shouldForceOriginalClipboardPhoto(src, isOriginalPhotoQualityEnabled());
+    }
+
+    /** Returns true when a clipboard-pasted photo (src == 50) should be forced to HD quality. */
+    public static boolean shouldForceHdClipboardPhoto(int src) {
+        return shouldForceOriginalClipboardPhoto(src, isHdPhotoDefaultEnabled());
     }
 
     /** Pure helper for unit tests. */

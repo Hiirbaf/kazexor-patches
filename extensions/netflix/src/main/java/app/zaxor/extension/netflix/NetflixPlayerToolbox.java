@@ -16,6 +16,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
@@ -46,6 +48,7 @@ public final class NetflixPlayerToolbox {
 
     private static final String TAG_NIGHT_OVERLAY = "zaxor_cinema_night_overlay";
     private static final String TAG_BLACKOUT_CURTAIN = "zaxor_oled_blackout_curtain";
+    private static final String TAG_TOUCH_LOCK = "zaxor_player_touch_lock";
     private static final String TAG_TOOLBOX_PILL = "zaxor_player_toolbox_pill";
 
     private static volatile WeakReference<Activity> playerActivityRef;
@@ -59,10 +62,15 @@ public final class NetflixPlayerToolbox {
     private static volatile long loopEndMs = -1L;
     private static volatile long lastLoopSeekAtMs;
     private static volatile boolean blackoutActive;
+    private static volatile boolean touchLockActive;
+    private static volatile boolean pillDragging;
+    private static volatile float savedBrightnessBeforeBlackout = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
 
-    // Local watch-time accumulator (flushed every 15s to SharedPreferences)
+    // Local watch-time accumulator (flushed every 15s to SharedPreferences) + Binge Guard session seconds
     private static volatile long lastHeartbeatUptimeMs;
     private static volatile int pendingWatchSeconds;
+    private static volatile int sessionWatchSeconds;
+    private static volatile int lastGuardMilestoneMinutes;
 
     private NetflixPlayerToolbox() {
     }
@@ -107,6 +115,10 @@ public final class NetflixPlayerToolbox {
         flushWatchSeconds();
         lastHeartbeatUptimeMs = 0L;
         blackoutActive = false;
+        touchLockActive = false;
+        pillDragging = false;
+        sessionWatchSeconds = 0;
+        lastGuardMilestoneMinutes = 0;
         clearAbLoop();
         Activity cur = playerActivityRef != null ? playerActivityRef.get() : null;
         if (cur == activity) {
@@ -146,9 +158,11 @@ public final class NetflixPlayerToolbox {
             if (deltaMs >= 400 && deltaMs <= 5000) {
                 int sec = (int) Math.max(1L, Math.round(deltaMs / 1000.0));
                 pendingWatchSeconds += sec;
+                sessionWatchSeconds += sec;
                 if (pendingWatchSeconds >= 15) {
                     flushWatchSeconds();
                 }
+                checkWatchTimeGuard();
             }
         }
 
@@ -348,12 +362,54 @@ public final class NetflixPlayerToolbox {
         }
     }
 
+    public static boolean isBlackoutActive() {
+        return blackoutActive;
+    }
+
+    public static boolean isTouchLockActive() {
+        return touchLockActive;
+    }
+
+    public static boolean isPillDragging() {
+        return pillDragging;
+    }
+
+    private static void checkWatchTimeGuard() {
+        if (!NetflixSettings.isActive(NetflixPatchFeature.WATCH_TIME_GUARD)) {
+            return;
+        }
+        int intervalMin = NetflixSettings.getWatchGuardMinutes();
+        int elapsedMin = sessionWatchSeconds / 60;
+        if (elapsedMin >= intervalMin && elapsedMin >= lastGuardMilestoneMinutes + intervalMin) {
+            lastGuardMilestoneMinutes = elapsedMin;
+            final Activity act = playerActivityRef != null ? playerActivityRef.get() : null;
+            if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+                final int mins = elapsedMin;
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            Toast.makeText(
+                                    act,
+                                    NetflixI18n.t(
+                                            "Bạn đã xem liên tục " + mins + " phút — nghỉ mắt 1 chút nhé!",
+                                            "You've watched " + mins + " minutes continuously — consider a quick break!"),
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
+            }
+        }
+    }
+
     public static void toggleBlackout(Activity activity) {
         applyBlackoutOverlay(activity, !blackoutActive);
     }
 
-    public static void applyBlackoutOverlay(final Activity activity, boolean enable) {
-        blackoutActive = enable;
+    public static void applyTouchLockOverlay(final Activity activity, boolean enable) {
+        touchLockActive = enable;
         if (activity == null || activity.getWindow() == null) {
             return;
         }
@@ -363,7 +419,7 @@ public final class NetflixPlayerToolbox {
                 return;
             }
             final ViewGroup root = (ViewGroup) decor;
-            View existing = root.findViewWithTag(TAG_BLACKOUT_CURTAIN);
+            View existing = root.findViewWithTag(TAG_TOUCH_LOCK);
             if (!enable) {
                 if (existing != null) {
                     root.removeView(existing);
@@ -373,6 +429,100 @@ public final class NetflixPlayerToolbox {
             if (existing != null) {
                 return;
             }
+            float d = activity.getResources().getDisplayMetrics().density;
+            FrameLayout shield = new FrameLayout(activity);
+            shield.setTag(TAG_TOUCH_LOCK);
+            shield.setBackgroundColor(Color.TRANSPARENT);
+            shield.setClickable(true);
+            shield.setFocusable(true);
+            shield.setElevation(998f);
+
+            final TextView badge = new TextView(activity);
+            badge.setText(NetflixI18n.t("🔒 Đã khóa cảm ứng • Chạm đúp để mở", "🔒 Screen Locked • Double-tap to unlock"));
+            badge.setTextColor(0xEEFFFFFF);
+            badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            badge.setTypeface(Typeface.DEFAULT_BOLD);
+            badge.setPadding(Math.round(14 * d), Math.round(7 * d), Math.round(14 * d), Math.round(7 * d));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xBB141414);
+            bg.setCornerRadius(16 * d);
+            bg.setStroke(Math.round(1 * d), 0xAAE50914);
+            badge.setBackground(bg);
+            FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            blp.topMargin = Math.round(36 * d);
+            shield.addView(badge, blp);
+
+            badge.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (touchLockActive) {
+                        badge.animate().alpha(0.18f).setDuration(500).start();
+                    }
+                }
+            }, 2200L);
+
+            final long[] lastTap = {0L};
+            shield.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    long now = SystemClock.uptimeMillis();
+                    if (now - lastTap[0] <= 420L) {
+                        applyTouchLockOverlay(activity, false);
+                    } else {
+                        lastTap[0] = now;
+                        badge.setAlpha(0.95f);
+                        badge.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (touchLockActive) {
+                                    badge.animate().alpha(0.18f).setDuration(500).start();
+                                }
+                            }
+                        }, 1500L);
+                    }
+                }
+            });
+
+            root.addView(shield, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            NetflixLogger.info("Activated Player Touch Lock shield");
+        } catch (Throwable t) {
+            NetflixLogger.error("applyTouchLockOverlay failed", t);
+        }
+    }
+
+    public static void applyBlackoutOverlay(final Activity activity, boolean enable) {
+        blackoutActive = enable;
+        if (activity == null || activity.getWindow() == null) {
+            return;
+        }
+        try {
+            Window w = activity.getWindow();
+            View decor = w.getDecorView();
+            if (!(decor instanceof ViewGroup)) {
+                return;
+            }
+            final ViewGroup root = (ViewGroup) decor;
+            View existing = root.findViewWithTag(TAG_BLACKOUT_CURTAIN);
+            if (!enable) {
+                if (existing != null) {
+                    root.removeView(existing);
+                }
+                WindowManager.LayoutParams lp = w.getAttributes();
+                lp.screenBrightness = savedBrightnessBeforeBlackout;
+                w.setAttributes(lp);
+                return;
+            }
+            if (existing != null) {
+                return;
+            }
+            WindowManager.LayoutParams lp = w.getAttributes();
+            savedBrightnessBeforeBlackout = lp.screenBrightness;
+            lp.screenBrightness = 0.01f;
+            w.setAttributes(lp);
+
             FrameLayout curtain = new FrameLayout(activity);
             curtain.setTag(TAG_BLACKOUT_CURTAIN);
             curtain.setBackgroundColor(Color.BLACK);
@@ -384,18 +534,20 @@ public final class NetflixPlayerToolbox {
             hint.setText(NetflixI18n.t(
                     "OLED Blackout đang bật\nChạm đúp để mở lại màn hình",
                     "OLED Blackout Active\nDouble-tap to wake screen"));
-            hint.setTextColor(0x55FFFFFF);
+            hint.setTextColor(0x66FFFFFF);
             hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             hint.setGravity(Gravity.CENTER);
             FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
             curtain.addView(hint, hlp);
 
-            // Fade hint out after 3 seconds for pure #000000 OLED savings
+            // Fade hint completely to 0f after 2.5s for true #000000 burn-in-safe OLED savings
             hint.postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    hint.animate().alpha(0.08f).setDuration(600).start();
+                    if (blackoutActive) {
+                        hint.animate().alpha(0f).setDuration(600).start();
+                    }
                 }
             }, 2500L);
 
@@ -413,7 +565,7 @@ public final class NetflixPlayerToolbox {
                             @Override
                             public void run() {
                                 if (blackoutActive) {
-                                    hint.animate().alpha(0.08f).setDuration(500).start();
+                                    hint.animate().alpha(0f).setDuration(500).start();
                                 }
                             }
                         }, 1500L);
@@ -440,8 +592,13 @@ public final class NetflixPlayerToolbox {
             }
             ViewGroup root = (ViewGroup) content;
             View existing = root.findViewWithTag(TAG_TOOLBOX_PILL);
-            boolean show = NetflixSettings.isActive(NetflixPatchFeature.PLAYER_AB_LOOP)
-                    && NetflixSettings.isShowPlayerToolboxPill();
+            boolean anyToolboxFeature = NetflixSettings.isActive(NetflixPatchFeature.PLAYER_AB_LOOP)
+                    || NetflixSettings.isActive(NetflixPatchFeature.CINEMA_NIGHT_FILTER)
+                    || NetflixSettings.isActive(NetflixPatchFeature.AUDIO_VOLUME_BOOST)
+                    || NetflixSettings.isActive(NetflixPatchFeature.PLAYER_TOUCH_LOCK)
+                    || NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION)
+                    || NetflixSettings.isActive(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED);
+            boolean show = anyToolboxFeature && NetflixSettings.isShowPlayerToolboxPill();
             if (!show) {
                 if (existing != null) {
                     root.removeView(existing);
@@ -484,6 +641,7 @@ public final class NetflixPlayerToolbox {
                             startTx = v.getTranslationX();
                             startTy = v.getTranslationY();
                             dragging = false;
+                            pillDragging = true;
                             v.setAlpha(0.95f);
                             return true;
                         case MotionEvent.ACTION_MOVE:
@@ -498,12 +656,14 @@ public final class NetflixPlayerToolbox {
                             }
                             return true;
                         case MotionEvent.ACTION_UP:
+                            pillDragging = false;
                             v.setAlpha(0.55f);
                             if (!dragging) {
                                 showQuickToolboxDialog(activity);
                             }
                             return true;
                         case MotionEvent.ACTION_CANCEL:
+                            pillDragging = false;
                             v.setAlpha(0.55f);
                             return true;
                         default:
@@ -591,6 +751,7 @@ public final class NetflixPlayerToolbox {
                             (!boostOn ? "● " : "") + NetflixI18n.t("Tắt", "Off"),
                             (boostOn && curDb == 6 ? "● " : "") + "+6 dB",
                             (boostOn && curDb == 12 ? "● " : "") + "+12 dB",
+                            (boostOn && NetflixAudioDsp.PRESET_OFF.equals(curDsp) ? "● " : "") + "DSP Off",
                             (boostOn && NetflixAudioDsp.PRESET_NIGHT_DRC.equals(curDsp) ? "● " : "") + NetflixI18n.t("Đêm DRC", "Night DRC"),
                             (boostOn && NetflixAudioDsp.PRESET_DIALOGUE.equals(curDsp) ? "● " : "") + NetflixI18n.t("Thoại rõ", "Dialogue"),
                             (boostOn && NetflixAudioDsp.PRESET_CINEMA_BASS.equals(curDsp) ? "● " : "") + "Bass",
@@ -598,32 +759,57 @@ public final class NetflixPlayerToolbox {
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, false); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, true); NetflixSettings.setAudioBoostDb(6); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, true); NetflixSettings.setAudioBoostDb(12); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, true); NetflixSettings.setAudioDspPreset(NetflixAudioDsp.PRESET_OFF); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, true); NetflixSettings.setAudioDspPreset(NetflixAudioDsp.PRESET_NIGHT_DRC); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, true); NetflixSettings.setAudioDspPreset(NetflixAudioDsp.PRESET_DIALOGUE); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_VOLUME_BOOST, true); NetflixSettings.setAudioDspPreset(NetflixAudioDsp.PRESET_CINEMA_BASS); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
                     });
                 }
 
-                // 3. Cinema Night Filter, Extra-Dim & OLED Blackout
-                if (NetflixSettings.isApplied(NetflixPatchFeature.CINEMA_NIGHT_FILTER)) {
+                // 3. Cinema Night Filter, Extra-Dim, OLED Blackout & Touch Lock
+                if (NetflixSettings.isApplied(NetflixPatchFeature.CINEMA_NIGHT_FILTER)
+                        || NetflixSettings.isApplied(NetflixPatchFeature.PLAYER_TOUCH_LOCK)) {
                     final int dim = NetflixSettings.getNightDimPercent();
                     final String tint = NetflixSettings.getNightTintMode();
                     final boolean nfOn = NetflixSettings.isActive(NetflixPatchFeature.CINEMA_NIGHT_FILTER);
-                    addSectionTitle(activity, container, NetflixI18n.t("Lọc đêm, Giảm sáng sâu & OLED Blackout", "Night Filter, Extra-Dim & OLED Blackout"));
+                    addSectionTitle(activity, container, NetflixI18n.t("Lọc đêm, Giảm sáng, OLED & Khóa cảm ứng", "Night Filter, Dim, OLED & Touch Lock"));
                     addChipRow(activity, container, new String[]{
                             (!nfOn ? "● " : "") + NetflixI18n.t("Tắt lọc", "Filter Off"),
+                            (nfOn && dim == 0 ? "● " : "") + "Dim 0%",
                             (nfOn && dim == 30 ? "● " : "") + "Dim 30%",
                             (nfOn && dim == 60 ? "● " : "") + "Dim 60%",
+                            (nfOn && TINT_OFF.equals(tint) ? "● " : "") + NetflixI18n.t("Không màu", "Tint Off"),
                             (nfOn && TINT_WARM.equals(tint) ? "● " : "") + NetflixI18n.t("Ấm", "Warm"),
                             (nfOn && TINT_CANDLE.equals(tint) ? "● " : "") + NetflixI18n.t("Nến", "Candle"),
                             NetflixI18n.t("Tắt màn OLED", "OLED Blackout"),
+                            NetflixI18n.t("🔒 Khóa cảm ứng", "🔒 Touch Lock"),
                     }, new Runnable[]{
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, false); refreshNightFilter(activity); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightDimPercent(0); refreshNightFilter(activity); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightDimPercent(30); refreshNightFilter(activity); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightDimPercent(60); refreshNightFilter(activity); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightTintMode(TINT_OFF); refreshNightFilter(activity); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightTintMode(TINT_WARM); refreshNightFilter(activity); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightTintMode(TINT_CANDLE); refreshNightFilter(activity); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { if (holder[0] != null) holder[0].dismiss(); applyBlackoutOverlay(activity, true); } },
+                            new Runnable() { @Override public void run() { if (holder[0] != null) holder[0].dismiss(); applyTouchLockOverlay(activity, true); } },
+                    });
+                }
+
+                // 3b. Quick Orientation Lock
+                if (NetflixSettings.isApplied(NetflixPatchFeature.PLAYER_ORIENTATION)) {
+                    final String curO = NetflixSettings.getPlayerOrientationMode();
+                    addSectionTitle(activity, container, NetflixI18n.t("Khóa hướng màn hình", "Player Orientation"));
+                    addChipRow(activity, container, new String[]{
+                            (NetflixRotationLock.ORIENT_DEFAULT.equals(curO) ? "● " : "") + NetflixI18n.t("Mặc định", "Default"),
+                            (NetflixRotationLock.ORIENT_LANDSCAPE.equals(curO) ? "● " : "") + NetflixI18n.t("Ngang", "Land"),
+                            (NetflixRotationLock.ORIENT_REVERSE_LANDSCAPE.equals(curO) ? "● " : "") + NetflixI18n.t("Ngang ngược", "Rev Land"),
+                            (NetflixRotationLock.ORIENT_PORTRAIT.equals(curO) ? "● " : "") + NetflixI18n.t("Dọc", "Portrait"),
+                    }, new Runnable[]{
+                            new Runnable() { @Override public void run() { NetflixSettings.setPlayerOrientationMode(NetflixRotationLock.ORIENT_DEFAULT); NetflixRotationLock.applyPreferredOrientationIfNeeded(activity); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.PLAYER_ORIENTATION, true); NetflixSettings.setPlayerOrientationMode(NetflixRotationLock.ORIENT_LANDSCAPE); NetflixRotationLock.applyPreferredOrientationIfNeeded(activity); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.PLAYER_ORIENTATION, true); NetflixSettings.setPlayerOrientationMode(NetflixRotationLock.ORIENT_REVERSE_LANDSCAPE); NetflixRotationLock.applyPreferredOrientationIfNeeded(activity); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.PLAYER_ORIENTATION, true); NetflixSettings.setPlayerOrientationMode(NetflixRotationLock.ORIENT_PORTRAIT); NetflixRotationLock.applyPreferredOrientationIfNeeded(activity); rebuildRef[0].run(); } },
                     });
                 }
 
@@ -748,6 +934,10 @@ public final class NetflixPlayerToolbox {
         loopEndMs = -1L;
         lastLoopSeekAtMs = 0L;
         blackoutActive = false;
+        touchLockActive = false;
+        pillDragging = false;
+        sessionWatchSeconds = 0;
+        lastGuardMilestoneMinutes = 0;
         lastHeartbeatUptimeMs = 0L;
         pendingWatchSeconds = 0;
         playerActivityRef = null;

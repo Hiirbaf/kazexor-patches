@@ -48,15 +48,21 @@ import java.util.Locale;
 public final class LocketFriendMuteDialog extends Dialog {
 
     private enum FilterMode {
-        ALL("All"),
-        MUTED("Muted"),
-        FEED("Feed muted"),
-        NOTIFS("Notifs muted");
+        ALL("Tất cả", "All"),
+        MUTED("Đã tắt/ẩn", "Muted"),
+        FEED("Ẩn bảng tin", "Feed muted"),
+        NOTIFS("Tắt thông báo", "Notifs muted");
 
-        final String label;
+        final String viLabel;
+        final String enLabel;
 
-        FilterMode(String label) {
-            this.label = label;
+        FilterMode(String viLabel, String enLabel) {
+            this.viLabel = viLabel;
+            this.enLabel = enLabel;
+        }
+
+        String displayLabel() {
+            return LocketI18n.tr(viLabel, enLabel);
         }
     }
 
@@ -320,7 +326,7 @@ public final class LocketFriendMuteDialog extends Dialog {
             }
             notifyChanged();
             reloadEntries();
-            Toast.makeText(hostActivity, "Unmuted all friends", Toast.LENGTH_SHORT).show();
+            Toast.makeText(hostActivity, LocketI18n.tr("Đã bỏ ẩn tất cả bạn bè", "Unmuted all friends"), Toast.LENGTH_SHORT).show();
         });
         header.addView(unmuteAllBtn);
 
@@ -394,7 +400,7 @@ public final class LocketFriendMuteDialog extends Dialog {
         for (final FilterMode mode : FilterMode.values()) {
             boolean selected = mode == activeFilter;
             TextView chip = new TextView(hostActivity);
-            chip.setText(mode.label);
+            chip.setText(mode.displayLabel());
             chip.setTextColor(selected ? LocketTheme.COLOR_SHEET_BG : LocketTheme.COLOR_WHITE);
             chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
             chip.setTypeface(selected ? theme.fontBold : theme.fontSemibold);
@@ -429,9 +435,10 @@ public final class LocketFriendMuteDialog extends Dialog {
         int totalCount = LocketFriendMuteStore.getAllFriends(hostActivity).size();
         int feedMuted = LocketFriendMuteStore.getFeedMutedCount(hostActivity);
         int notifMuted = LocketFriendMuteStore.getNotifMutedCount(hostActivity);
-        countSummary.setText(totalCount + " friends  •  "
-                + feedMuted + " feed muted  •  "
-                + notifMuted + " notif muted");
+        countSummary.setText(LocketI18n.tr(
+                totalCount + " bạn bè  •  " + feedMuted + " ẩn bảng tin  •  " + notifMuted + " tắt thông báo",
+                totalCount + " friends  •  " + feedMuted + " feed muted  •  " + notifMuted + " notif muted"
+        ));
         unmuteAllBtn.setVisibility((feedMuted > 0 || notifMuted > 0) ? View.VISIBLE : View.GONE);
     }
 
@@ -459,8 +466,14 @@ public final class LocketFriendMuteDialog extends Dialog {
             empty.setLayoutParams(new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             empty.setText(allFriends.isEmpty()
-                    ? "No synced friends yet. Open Locket's main screen once to sync your friend list, or tap \"Add by UID / name\" above."
-                    : "No friends match the current filter.");
+                    ? LocketI18n.tr(
+                            "Chưa có bạn bè đồng bộ. Hãy mở màn hình chính Locket một lần để nạp danh sách, hoặc bấm \"Thêm theo UID / tên\" bên trên.",
+                            "No synced friends yet. Open Locket's main screen once to sync your friend list, or tap \"Add by UID / name\" above."
+                    )
+                    : LocketI18n.tr(
+                            "Không có bạn bè nào khớp bộ lọc hiện tại.",
+                            "No friends match the current filter."
+                    ));
             empty.setTextColor(LocketTheme.COLOR_WHITE_60);
             empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
             empty.setTypeface(theme.fontMedium);
@@ -536,7 +549,7 @@ public final class LocketFriendMuteDialog extends Dialog {
 
         row.setOnLongClickListener(v -> {
             copyToClipboard("Locket Friend UID", initialEntry.uid);
-            Toast.makeText(hostActivity, "Copied UID: " + initialEntry.uid, Toast.LENGTH_SHORT).show();
+            Toast.makeText(hostActivity, LocketI18n.tr("Đã sao chép UID: ", "Copied UID: ") + initialEntry.uid, Toast.LENGTH_SHORT).show();
             return true;
         });
 
@@ -548,11 +561,11 @@ public final class LocketFriendMuteDialog extends Dialog {
 
         final boolean[] state = new boolean[]{initialEntry.muteFeed, initialEntry.muteNotif};
 
-        final TextView feedLabel = buildToggleColumnLabel("FEED", state[0]);
+        final TextView feedLabel = buildToggleColumnLabel(LocketI18n.tr("BẢNG TIN", "FEED"), state[0]);
         final LocketToggleView feedToggle = new LocketToggleView(hostActivity, state[0], true);
         LinearLayout feedCol = wrapToggleColumn(feedLabel, feedToggle, 0);
 
-        final TextView notifLabel = buildToggleColumnLabel("NOTIFS", state[1]);
+        final TextView notifLabel = buildToggleColumnLabel(LocketI18n.tr("THÔNG BÁO", "NOTIFS"), state[1]);
         final LocketToggleView notifToggle = new LocketToggleView(hostActivity, state[1], true);
         LinearLayout notifCol = wrapToggleColumn(notifLabel, notifToggle, theme.dp(12));
 
@@ -688,7 +701,7 @@ public final class LocketFriendMuteDialog extends Dialog {
         card.addView(ui.buildGrabber());
 
         TextView title = new TextView(hostActivity);
-        title.setText("Add friend by UID / name");
+        title.setText(LocketI18n.tr("Thêm bạn bè theo UID / tên", "Add friend by UID / name"));
         title.setTextColor(LocketTheme.COLOR_WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         title.setTypeface(theme.fontBold);
@@ -696,20 +709,23 @@ public final class LocketFriendMuteDialog extends Dialog {
         card.addView(title);
 
         TextView sub = new TextView(hostActivity);
-        sub.setText("Enter a Firebase UID (for feed + notification mute) and/or exact display name.");
+        sub.setText(LocketI18n.tr(
+                "Nhập Firebase UID (để ẩn bảng tin + tắt thông báo) và/hoặc tên hiển thị chính xác.",
+                "Enter a Firebase UID (for feed + notification mute) and/or exact display name."
+        ));
         sub.setTextColor(LocketTheme.COLOR_WHITE_60);
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         sub.setTypeface(theme.fontMedium);
         sub.setPadding(0, 0, 0, theme.dp(12));
         card.addView(sub);
 
-        final EditText uidInput = buildModalInput("Firebase UID (recommended for Feed mute)", true, 0);
+        final EditText uidInput = buildModalInput(LocketI18n.tr("Firebase UID (khuyên dùng để ẩn bảng tin)", "Firebase UID (recommended for Feed mute)"), true, 0);
         card.addView(uidInput);
 
-        final EditText nameInput = buildModalInput("Display name (e.g. Alice Smith)", false, theme.dp(8));
+        final EditText nameInput = buildModalInput(LocketI18n.tr("Tên hiển thị (VD: Minh Anh)", "Display name (e.g. Alice Smith)"), false, theme.dp(8));
         card.addView(nameInput);
 
-        final EditText userInput = buildModalInput("@username (optional)", false, theme.dp(8));
+        final EditText userInput = buildModalInput(LocketI18n.tr("@username (tùy chọn)", "@username (optional)"), false, theme.dp(8));
         card.addView(userInput);
 
         final boolean[] flags = new boolean[]{true, true};
@@ -719,7 +735,7 @@ public final class LocketFriendMuteDialog extends Dialog {
         fcLp.topMargin = theme.dp(12);
         flagsCard.setLayoutParams(fcLp);
 
-        flagsCard.addView(buildModalToggleRow("Mute moments in History & Catch Up", true, checked -> flags[0] = checked));
+        flagsCard.addView(buildModalToggleRow(LocketI18n.tr("Ẩn bài đăng trong Lịch sử & Catch Up", "Mute moments in History & Catch Up"), true, checked -> flags[0] = checked));
         View div = new View(hostActivity);
         div.setBackgroundColor(LocketTheme.COLOR_WHITE_08);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
@@ -727,7 +743,7 @@ public final class LocketFriendMuteDialog extends Dialog {
         dlp.rightMargin = theme.dp(14);
         div.setLayoutParams(dlp);
         flagsCard.addView(div);
-        flagsCard.addView(buildModalToggleRow("Silence push notifications", true, checked -> flags[1] = checked));
+        flagsCard.addView(buildModalToggleRow(LocketI18n.tr("Tắt thông báo đẩy của người này", "Silence push notifications"), true, checked -> flags[1] = checked));
         card.addView(flagsCard);
 
         final TextView errLabel = new TextView(hostActivity);
@@ -746,11 +762,11 @@ public final class LocketFriendMuteDialog extends Dialog {
         btnRowLp.topMargin = theme.dp(14);
         btnRow.setLayoutParams(btnRowLp);
 
-        TextView cancelBtn = buildSmallButton("Cancel", LocketTheme.COLOR_WHITE_08, LocketTheme.COLOR_WHITE);
+        TextView cancelBtn = buildSmallButton(LocketI18n.tr("Hủy", "Cancel"), LocketTheme.COLOR_WHITE_08, LocketTheme.COLOR_WHITE);
         cancelBtn.setOnClickListener(v -> modal.dismiss());
         btnRow.addView(cancelBtn);
 
-        TextView saveBtn = buildSmallButton("Save mute", LocketTheme.COLOR_GOLD, LocketTheme.COLOR_SHEET_BG);
+        TextView saveBtn = buildSmallButton(LocketI18n.tr("Lưu cấu hình", "Save mute"), LocketTheme.COLOR_GOLD, LocketTheme.COLOR_SHEET_BG);
         saveBtn.setOnClickListener(v -> {
             String rawUid = uidInput.getText() == null ? "" : uidInput.getText().toString().trim();
             String rawName = nameInput.getText() == null ? "" : nameInput.getText().toString().trim();
@@ -760,12 +776,18 @@ public final class LocketFriendMuteDialog extends Dialog {
             }
 
             if (rawUid.isEmpty() && rawName.length() < 2 && rawUser.isEmpty()) {
-                errLabel.setText("Enter at least a Firebase UID or display name (2+ characters).");
+                errLabel.setText(LocketI18n.tr(
+                        "Vui lòng nhập ít nhất Firebase UID hoặc tên hiển thị (từ 2 ký tự).",
+                        "Enter at least a Firebase UID or display name (2+ characters)."
+                ));
                 errLabel.setVisibility(View.VISIBLE);
                 return;
             }
             if (!flags[0] && !flags[1]) {
-                errLabel.setText("Enable at least Feed mute or Notification mute.");
+                errLabel.setText(LocketI18n.tr(
+                        "Hãy bật ít nhất Ẩn bảng tin hoặc Tắt thông báo.",
+                        "Enable at least Feed mute or Notification mute."
+                ));
                 errLabel.setVisibility(View.VISIBLE);
                 return;
             }

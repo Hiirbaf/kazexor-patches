@@ -47,6 +47,9 @@ import java.util.WeakHashMap;
 @SuppressWarnings("unused")
 public final class LocketPhotoProcessor {
 
+    /** Shared monitor coordinating mutually exclusive camera capture modes (Burst, Dual-Cam, Half-Frame). */
+    static final Object CAMERA_MODE_LOCK = new Object();
+
     public static final String FILTER_NONE = "none";
     public static final String FILTER_IOS_VIVID = "ios_vivid";
     public static final String FILTER_FUJI_CLASSIC = "fuji_classic";
@@ -669,16 +672,49 @@ public final class LocketPhotoProcessor {
         // ALREADY includes mLayerPaint in the copied bitmap. Skip re-applying the ColorMatrix so
         // captured snapshots match the viewfinder 1:1 instead of double-filtering, while still
         // baking optional analog film grain/vignette and retro date stamp.
+        // Play optional procedural mechanical camera shutter (respects Force-Silent Shutter).
+        LocketMechanicalShutter.playShutterIfEnabled(null);
         boolean skipColorMatrix = isLiveLayerPaintAppliedForActiveFilter();
         LocketExifMetadata.captureFromFile(outputPath);
         Bitmap result = applyActiveEffects(src, "camera", true, !skipColorMatrix);
         if (result != null && !result.isRecycled()) {
+            // CineStill 800T Red Halation / Light Leak / RGB Prism optical FX.
+            Bitmap cinema = LocketCinemaFxEngine.applyCinemaFxIfEnabled(result);
+            if (cinema != null && cinema != result) {
+                if (result != src) {
+                    result.recycle();
+                }
+                result = cinema;
+            }
+            // Dual-Cam 2-shot PiP or 35mm Half-Frame Diptych (mutually exclusive).
             Bitmap dual = LocketDualCamEngine.interceptCameraSnapshot(result);
             if (dual != null && dual != result) {
                 if (result != src) {
                     result.recycle();
                 }
                 result = dual;
+            }
+            Bitmap halfFrame = LocketHalfFrameEngine.interceptCameraSnapshot(result);
+            if (halfFrame != null && halfFrame != result) {
+                if (result != src) {
+                    result.recycle();
+                }
+                result = halfFrame;
+            }
+            Bitmap burstPhotobooth = LocketBurstPhotoboothEngine.interceptCameraSnapshot(result);
+            if (burstPhotobooth != null && burstPhotobooth != result) {
+                if (result != src) {
+                    result.recycle();
+                }
+                result = burstPhotobooth;
+            }
+            // Live Dynamic Photo Badges (Battery %, Love Counter, Mini Music pill).
+            Bitmap badged = LocketDynamicBadgeEngine.applyDynamicBadgesIfEnabled(result);
+            if (badged != null && badged != result) {
+                if (result != src) {
+                    result.recycle();
+                }
+                result = badged;
             }
             String tag = buildDraftSummaryTag();
             LocketDraftsManager.archiveCaptureAsync(result, tag);

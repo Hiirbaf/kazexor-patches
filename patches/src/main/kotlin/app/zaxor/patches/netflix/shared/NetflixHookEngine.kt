@@ -40,6 +40,7 @@ private class NetflixPatchState {
     var speedClampHooked: Boolean = false
     var orientationIntercepted: Boolean = false
     var playbackSessionSpeedTarget: Pair<String, String>? = null
+    var speedClampOwnerMethod: Pair<String, String>? = null
     val markedFeatures = mutableSetOf<String>()
     val appliedDefaults = mutableMapOf<String, String>()
 }
@@ -98,10 +99,12 @@ internal fun markNetflixFeatureApplied(featureId: String) {
     val state = currentState()
     if (!state.markedFeatures.add(featureId)) return
     val onCreate = ensureApplicationOnCreateHooked()
+    // Insert IMMEDIATELY BEFORE onApplicationCreate(p0) so APPLIED_FEATURES is populated
+    // before registerDynamicShortcuts() and NetflixProxyRouter.applyFromSettings() run!
     val insertAt = onCreate.instructions.indexOfFirst {
         it.opcode == Opcode.INVOKE_STATIC_RANGE &&
             ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "onApplicationCreate"
-    }.let { if (it >= 0) it + 1 else 0 }
+    }.let { if (it >= 0) it else 0 }
     onCreate.addInstructions(
         insertAt,
         """
@@ -116,10 +119,11 @@ internal fun applyNetflixDefault(key: String, value: String) {
     if (state.appliedDefaults[key] == value) return
     state.appliedDefaults[key] = value
     val onCreate = ensureApplicationOnCreateHooked()
+    // Insert IMMEDIATELY BEFORE onApplicationCreate(p0) so patch defaults exist on first launch!
     val insertAt = onCreate.instructions.indexOfFirst {
         it.opcode == Opcode.INVOKE_STATIC_RANGE &&
             ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "onApplicationCreate"
-    }.let { if (it >= 0) it + 1 else 0 }
+    }.let { if (it >= 0) it else 0 }
     onCreate.addInstructions(
         insertAt,
         """
@@ -486,6 +490,7 @@ internal fun ensurePlaybackSpeedClampRaised(): Pair<String, String> {
                         """.trimIndent(),
                     )
                     resolved = (invokeSession?.definingClass ?: "") to (invokeSession?.name ?: "")
+                    state.speedClampOwnerMethod = cls.type to m.name
                     break
                 }
             }
@@ -495,6 +500,12 @@ internal fun ensurePlaybackSpeedClampRaised(): Pair<String, String> {
     state.speedClampHooked = true
     state.playbackSessionSpeedTarget = target
     return target
+}
+
+internal fun getPlaybackSpeedClampOwnerMethod(): Pair<String, String> {
+    ensurePlaybackSpeedClampRaised()
+    return currentState().speedClampOwnerMethod
+        ?: throw PatchException("Netflix playback speed clamp owner method not cached")
 }
 
 private val SET_ORIENTATION_TARGET = ImmutableMethodReference(

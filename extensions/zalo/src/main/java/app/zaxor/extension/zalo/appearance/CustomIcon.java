@@ -36,17 +36,33 @@ public final class CustomIcon {
 
     static final int ORIGINAL = 0;
 
-    static final int CUSTOM = 4;
+    static final int CUSTOM = 9;
 
     /** Preference values and resource-name keys, in display order. */
-    static final String[] KEYS = { "original", "nature", "glitch", "pixel", "custom" };
+    static final String[] KEYS = {
+        "original", "nature", "glitch", "pixel",
+        "amoled", "cyberpunk", "gold", "minimal", "stealth",
+        "custom",
+    };
 
     /** Alias class suffixes. Must match the patch. */
-    private static final String[] ALIASES = { "Original", "Nature", "Glitch", "Pixel", "Custom" };
+    private static final String[] ALIASES = {
+        "Original", "Nature", "Glitch", "Pixel",
+        "Amoled", "Cyberpunk", "Gold", "Minimal", "Stealth",
+        "Custom",
+    };
 
-    static final String[] NAMES = { "Original", "Nature", "Glitch", "Pixel", "Custom" };
+    static final String[] NAMES = {
+        "Original", "Nature", "Glitch", "Pixel",
+        "AMOLED Black", "Cyberpunk Neon", "Gold VIP", "Minimal White", "Stealth Notes",
+        "Custom",
+    };
 
-    private static final String[] NAMES_VI = { "Mặc định", "Thiên nhiên", "Nhiễu sóng", "Điểm ảnh", "Tùy chỉnh" };
+    private static final String[] NAMES_VI = {
+        "Mặc định", "Thiên nhiên", "Nhiễu sóng", "Điểm ảnh",
+        "Đen AMOLED", "Cyberpunk Neon", "Vàng VIP", "Tối giản Trắng", "Ngụy trang Ghi chú",
+        "Tùy chỉnh",
+    };
 
     static String displayName(int preset, boolean vietnamese) {
         String[] list = vietnamese ? NAMES_VI : NAMES;
@@ -54,7 +70,11 @@ public final class CustomIcon {
     }
 
     /** Notification accent per preset; Original keeps Zalo's own color, so its value is unused. */
-    private static final int[] ACCENTS = { 0xFF0068FF, 0xFF5AA032, 0xFF003078, 0xFF0068FF, 0xFF0068FF };
+    private static final int[] ACCENTS = {
+        0xFF0068FF, 0xFF5AA032, 0xFF003078, 0xFF0068FF,
+        0xFF00B8D4, 0xFFE91E63, 0xFFD4AF37, 0xFF1F2937, 0xFF475569,
+        0xFF0068FF,
+    };
 
     private static volatile Context appContext;
 

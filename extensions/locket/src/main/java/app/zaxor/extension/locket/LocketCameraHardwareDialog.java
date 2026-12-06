@@ -186,7 +186,7 @@ final class LocketCameraHardwareDialog extends Dialog {
                 refreshTelemetry();
                 refreshZoomPills();
                 LocketGridDrawable.refreshAll();
-                Toast.makeText(hostActivity, "Zoom -> " + LocketCameraHardwarePro.formatZoomFactor(stop), Toast.LENGTH_SHORT).show();
+                Toast.makeText(hostActivity, LocketI18n.tr("Tiêu cự → ", "Zoom -> ") + LocketCameraHardwarePro.formatZoomFactor(stop), Toast.LENGTH_SHORT).show();
             });
             zoomRow.addView(pill, plp);
         }

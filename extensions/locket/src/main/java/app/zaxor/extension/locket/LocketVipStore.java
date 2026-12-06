@@ -58,6 +58,22 @@ public final class LocketVipStore {
     private static final int READ_TIMEOUT_MS = 20_000;
     private static final long MAX_MEDIA_BYTES = 80L * 1024L * 1024L;
     private static final int MAX_LEDGER_ENTRIES = 10_000;
+    public static final int MAX_VIP_UIDS = 200;
+    private static final int MAX_VIP_UID_LEN = 128;
+
+    /** Strictly validates a single VIP UID (1..128 safe chars, zero newlines/whitespace/control chars). */
+    public static String sanitizeVipUid(String raw) {
+        if (raw == null) return null;
+        String s = raw.trim();
+        if (s.isEmpty() || s.length() > MAX_VIP_UID_LEN) return null;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                    || c == '.' || c == '_' || c == ':' || c == '@' || c == '-';
+            if (!ok) return null;
+        }
+        return s;
+    }
 
     private static final Object LOCK = new Object();
     private static final LinkedHashSet<String> VIP_UIDS = new LinkedHashSet<>();
@@ -112,17 +128,19 @@ public final class LocketVipStore {
     }
 
     public static void setVip(Context context, String uid, boolean vip) {
-        if (uid == null || uid.trim().isEmpty()) {
+        String clean = sanitizeVipUid(uid);
+        if (clean == null) {
             return;
         }
         if (context != null) {
             init(context);
         }
-        String clean = uid.trim();
         synchronized (LOCK) {
             ensureLoadedLocked();
             if (vip) {
-                VIP_UIDS.add(clean);
+                if (VIP_UIDS.size() < MAX_VIP_UIDS) {
+                    VIP_UIDS.add(clean);
+                }
             } else {
                 VIP_UIDS.remove(clean);
             }
@@ -134,6 +152,26 @@ public final class LocketVipStore {
         synchronized (LOCK) {
             ensureLoadedLocked();
             return Collections.unmodifiableSet(new LinkedHashSet<>(VIP_UIDS));
+        }
+    }
+
+    /** Atomically replaces the VIP friend UID set (used by {@link LocketBackupManager}). */
+    public static void replaceVipUids(Context context, java.util.Collection<String> uids) {
+        if (context != null) {
+            init(context);
+        }
+        synchronized (LOCK) {
+            ensureLoadedLocked();
+            VIP_UIDS.clear();
+            if (uids != null) {
+                for (String u : uids) {
+                    String clean = sanitizeVipUid(u);
+                    if (clean != null && VIP_UIDS.size() < MAX_VIP_UIDS) {
+                        VIP_UIDS.add(clean);
+                    }
+                }
+            }
+            persistVipListLocked();
         }
     }
 
@@ -402,10 +440,10 @@ public final class LocketVipStore {
         if (vf != null && vf.isFile()) {
             try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(vf), StandardCharsets.UTF_8))) {
                 String line;
-                while ((line = br.readLine()) != null) {
-                    String trimmed = line.trim();
-                    if (!trimmed.isEmpty() && !trimmed.startsWith("{") && !trimmed.startsWith("}")) {
-                        VIP_UIDS.add(trimmed);
+                while ((line = br.readLine()) != null && VIP_UIDS.size() < MAX_VIP_UIDS) {
+                    String clean = sanitizeVipUid(line);
+                    if (clean != null) {
+                        VIP_UIDS.add(clean);
                     }
                 }
             } catch (Throwable ignored) {

@@ -16,8 +16,8 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SC_ROOT
 import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
 import app.zaxor.patches.soundcloud.shared.ensureExoPlayerPlayHooked
 import app.zaxor.patches.soundcloud.shared.ensureMediaMetadataHooked
+import app.zaxor.patches.soundcloud.shared.ensurePlayerPageBindHooked
 import app.zaxor.patches.soundcloud.shared.ensureProgressChangedHooked
-import app.zaxor.patches.soundcloud.shared.exactMethodOrNull
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 
 private val LYRICS_ICON_XML = """
@@ -79,15 +79,7 @@ val syncedLyricsPatch = patch(
             }
         }
 
-        // TrackPagePresenter.i(View, PlayerItem): bind & wire the 1-tap in-player Lyrics button.
-        exactMethodOrNull(
-            "${SC_ROOT}playback/ui/TrackPagePresenter;",
-            name = "i",
-            returnType = "V",
-            parameters = listOf("Landroid/view/View;", "${SC_ROOT}playback/ui/PlayerItem;"),
-        )?.addInstruction(
-            0,
-            "invoke-static/range { p1 .. p2 }, $LYRICS_CLASS->onBindPlayerPage(Ljava/lang/Object;Ljava/lang/Object;)V",
-        )
+        // TrackPagePresenter.i(View, PlayerItem): bind & wire the 1-tap in-player Lyrics button (shared idempotent hook).
+        ensurePlayerPageBindHooked()
     }
 }

@@ -103,10 +103,23 @@ import app.zaxor.patches.locket.camera.pollStreakZodiacCaptionsPatch
 import app.zaxor.patches.locket.camera.quickCaptionTemplatesPatch
 import app.zaxor.patches.locket.camera.storyCardStudioPatch
 import app.zaxor.patches.locket.camera.virtualHorizonAndProHudPatch
+import app.zaxor.patches.locket.camera.burstPhotoboothPatch
+import app.zaxor.patches.locket.camera.cinemaFilmFxPatch
+import app.zaxor.patches.locket.camera.halfFrameDiptychPatch
+import app.zaxor.patches.locket.camera.liveDynamicBadgesPatch
+import app.zaxor.patches.locket.camera.mechanicalShutterSoundPatch
+import app.zaxor.patches.locket.camera.musicCaptionSpooferPatch
+import app.zaxor.patches.locket.camera.videoSpeedAndMutePatch
+import app.zaxor.patches.locket.camera.zodiacSeasonSpooferPatch
+import app.zaxor.patches.locket.gold.celebrityStarBadgePatch
 import app.zaxor.patches.locket.gold.customGoldColorPatch
+import app.zaxor.patches.locket.history.historyCacheAndEventsPatch
+import app.zaxor.patches.locket.misc.ghostFriendsRadarPatch
 import app.zaxor.patches.locket.misc.memoriesCalendarAndFavoritesPatch
+import app.zaxor.patches.locket.misc.nativeUxPolishPackPatch
 import app.zaxor.patches.locket.network.showEmailLoginPatch
 import app.zaxor.patches.locket.privacy.keepDeletedMomentsPatch
+import app.zaxor.patches.locket.privacy.panicPrivacyShieldPatch
 import app.zaxor.patches.locket.privacy.privacyExifScrubberPatch
 import app.zaxor.patches.locket.privacy.unlockGroupsAndRollcallPatch
 import app.zaxor.patches.locket.privacy.usernameLookupBypassPatch
@@ -238,6 +251,19 @@ class ExtensionSyncTest {
         quickCaptionTemplatesPatch,
         unlockGroupsAndRollcallPatch,
         granularCaptionFiltersPatch,
+        musicCaptionSpooferPatch,
+        zodiacSeasonSpooferPatch,
+        celebrityStarBadgePatch,
+        historyCacheAndEventsPatch,
+        liveDynamicBadgesPatch,
+        halfFrameDiptychPatch,
+        cinemaFilmFxPatch,
+        mechanicalShutterSoundPatch,
+        ghostFriendsRadarPatch,
+        panicPrivacyShieldPatch,
+        videoSpeedAndMutePatch,
+        burstPhotoboothPatch,
+        nativeUxPolishPackPatch,
     )
 
     private val optInPatches = setOf(
@@ -256,7 +282,7 @@ class ExtensionSyncTest {
             Constants.CATEGORY_FEED_PRIVACY,
             Constants.CATEGORY_SYSTEM_TOOLS,
         )
-        assertEquals(113, allPatches.size)
+        assertEquals(126, allPatches.size)
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
             assertFalse(patch.description.isNullOrBlank(), "Patch ${patch.name} missing description.")
@@ -298,7 +324,7 @@ class ExtensionSyncTest {
             }
             .map { it.name to it.readText() }
             .toList()
-        assertEquals(113, patchSources.size, "Expected 113 Kotlin Locket patch files.")
+        assertEquals(126, patchSources.size, "Expected 126 Kotlin Locket patch files.")
 
         // 1. Parse all enum feature IDs and runtimeConfigKeys from LocketPatchFeature.java.
         val enumEntryRegex = Regex(
@@ -308,7 +334,7 @@ class ExtensionSyncTest {
         val javaFeatureEntries = enumEntryRegex.findAll(featureJava).toList()
         val javaFeatureIds = javaFeatureEntries.map { it.groupValues[1] }.toSet()
         val javaConfigKeys = javaFeatureEntries.mapNotNull { it.groupValues[4].takeIf(String::isNotEmpty) }.toSet()
-        assertEquals(112, javaFeatureIds.size, "Expected 112 feature entries in LocketPatchFeature.java.")
+        assertEquals(125, javaFeatureIds.size, "Expected 125 feature entries in LocketPatchFeature.java.")
 
         // 2. Every PatchFeatureId.* constant matches a LocketPatchFeature.id 1-to-1.
         val kotlinFeatureIds = setOf(
@@ -424,6 +450,19 @@ class ExtensionSyncTest {
             PatchFeatureId.CAPTION_TEMPLATES_STUDIO,
             PatchFeatureId.UNLOCK_GROUPS_ROLLCALL,
             PatchFeatureId.GRANULAR_CAPTION_FILTERS,
+            PatchFeatureId.MUSIC_CAPTION_SPOOFER,
+            PatchFeatureId.ZODIAC_SEASON_SPOOFER,
+            PatchFeatureId.CELEBRITY_STAR_BADGE,
+            PatchFeatureId.HISTORY_CACHE_AND_EVENTS,
+            PatchFeatureId.LIVE_DYNAMIC_BADGES,
+            PatchFeatureId.HALF_FRAME_DIPTYCH,
+            PatchFeatureId.CINEMA_FILM_FX,
+            PatchFeatureId.MECHANICAL_SHUTTER_SOUND,
+            PatchFeatureId.GHOST_FRIENDS_RADAR,
+            PatchFeatureId.PANIC_PRIVACY_SHIELD,
+            PatchFeatureId.VIDEO_SPEED_AND_MUTE,
+            PatchFeatureId.BURST_PHOTOBOOTH_LIVE,
+            PatchFeatureId.NATIVE_UX_POLISH_PACK,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin PatchFeatureId must match Java LocketPatchFeature 1-to-1.")
 
@@ -432,7 +471,7 @@ class ExtensionSyncTest {
             .findAll(patchSources.joinToString("\n") { it.second })
             .map { it.groupValues[1] }
             .toSet()
-        assertEquals(112, markedConsts.size, "All 112 PatchFeatureId constants must be marked applied by patches.")
+        assertEquals(125, markedConsts.size, "All 125 PatchFeatureId constants must be marked applied by patches.")
 
         // 4. Every configKey used in runtime-guarded Hermes mutations is declared in LocketPatchFeature or LocketPatchOption.
         val optionEntryRegex = Regex(
@@ -444,10 +483,10 @@ class ExtensionSyncTest {
         val javaOptionPrefKeys = javaOptionEntries.map { it.groupValues[2] }.toSet()
         val javaOptionValueKeysList = javaOptionEntries.mapNotNull { it.groupValues[3].takeIf(String::isNotEmpty) }
         val javaOptionValueKeys = javaOptionValueKeysList.toSet()
-        assertEquals(121, javaOptionIds.size, "Expected 121 option entries in LocketPatchOption.java.")
-        assertEquals(121, javaOptionPrefKeys.size, "Option SharedPreferences keys must be unique.")
+        assertEquals(147, javaOptionIds.size, "Expected 147 option entries in LocketPatchOption.java.")
+        assertEquals(147, javaOptionPrefKeys.size, "Option SharedPreferences keys must be unique.")
         assertEquals(javaOptionValueKeysList.size, javaOptionValueKeys.size, "Option RNFBConfigModule valueKeys must be unique.")
-        assertEquals(29, javaOptionValueKeys.size, "Expected 29 Hermes-wired option valueKeys (92 native-only options have null valueKey).")
+        assertEquals(35, javaOptionValueKeys.size, "Expected 35 Hermes-wired option valueKeys (112 native-only options have null valueKey).")
         assertTrue(
             (javaConfigKeys intersect javaOptionValueKeys).isEmpty(),
             "Option valueKeys must not collide with LocketPatchFeature runtimeConfigKeys: ${javaConfigKeys intersect javaOptionValueKeys}",
@@ -492,6 +531,7 @@ class ExtensionSyncTest {
             PatchOptionId.APP_LOCK_TIMEOUT_SEC,
             PatchOptionId.DEFAULT_START_TAB_TARGET,
             PatchOptionId.SELFIE_FLASH_TONE,
+            PatchOptionId.SELFIE_FLASH_BRIGHTNESS_PCT,
             PatchOptionId.SELFIE_FLASH_PEAK_BRIGHTNESS,
             PatchOptionId.SELFIE_FLASH_SETTLE_MS,
             PatchOptionId.TORCH_HOLD_DELAY_MS,
@@ -575,6 +615,31 @@ class ExtensionSyncTest {
             PatchOptionId.CAPTION_SHOW_REVIEW,
             PatchOptionId.CAPTION_SHOW_TIME,
             PatchOptionId.CAPTION_SHOW_DECORATIVE,
+            PatchOptionId.MUSIC_SPOOF_PROVIDER,
+            PatchOptionId.ZODIAC_OVERRIDE_SIGN,
+            PatchOptionId.JOURNAL_CACHED_MONTHS,
+            PatchOptionId.CLIENT_MAX_FRIENDS_CAP,
+            PatchOptionId.BADGE_SHOW_BATTERY,
+            PatchOptionId.BADGE_SHOW_LOVE_DAYS,
+            PatchOptionId.BADGE_SHOW_MINI_MUSIC,
+            PatchOptionId.BADGE_POSITION,
+            PatchOptionId.HALF_FRAME_STYLE,
+            PatchOptionId.HALF_FRAME_SWAP_SIDES,
+            PatchOptionId.CINEMA_FX_PRESET,
+            PatchOptionId.CINEMA_FX_INTENSITY_PCT,
+            PatchOptionId.SHUTTER_SOUND_PROFILE,
+            PatchOptionId.SHUTTER_SOUND_VOLUME_PCT,
+            PatchOptionId.GHOST_RADAR_INACTIVE_DAYS,
+            PatchOptionId.PANIC_SHIELD_STYLE,
+            PatchOptionId.PANIC_SHAKE_TRIGGER,
+            PatchOptionId.PANIC_REQUIRE_BIOMETRIC,
+            PatchOptionId.VIDEO_PLAYBACK_SPEED,
+            PatchOptionId.VIDEO_MUTE_EXPORT_AUDIO,
+            PatchOptionId.BURST_PHOTOBOOTH_LAYOUT,
+            PatchOptionId.BURST_PHOTOBOOTH_THEME,
+            PatchOptionId.UX_HIDE_QR_TOOLTIPS,
+            PatchOptionId.UX_USERNAME_SUGGESTIONS,
+            PatchOptionId.UX_FESTIVE_HORSE_ICON,
         )
         assertEquals(javaOptionIds, kotlinOptionIds, "Kotlin PatchOptionId must match Java LocketPatchOption 1-to-1.")
 
@@ -582,16 +647,21 @@ class ExtensionSyncTest {
             .findAll(patchSources.joinToString("\n") { it.second })
             .map { it.groupValues[1] }
             .toSet()
-        assertEquals(121, appliedDefaultConsts.size, "All 121 PatchOptionId constants must register defaults in patches.")
+        assertEquals(147, appliedDefaultConsts.size, "All 147 PatchOptionId constants must register defaults in patches.")
 
         val guardKeyRegex = Regex(
-            """(?:GuardWithRNFBConfig|GuardIntWithRNFBConfig|GuardDoubleWithRNFBConfig|UpgradeCameraQualityAndVideoConfig|UnlockAllCaptionOverlays|UnlockQrCode|UnlockMomentSavingAndSharing|CustomQuickReactions|GuardChatReadReceipts|GhostMomentManualView|UnlockUnsendAndDelete|UnlockUnlimitedCaptions|UnmirrorFrontCameraSelfie|ForceGoldAvatarRing|ForceSelfGoldBadge|BypassCaptureMethodTakePhoto|GuardInitialCameraFacing|FilterSnapshotFallbackCatch|UnlockCatchUpPreview|ZoomTapStops|ExactTimestamps|AntiUnsend|CopyText|StreakNudgeSilencer|InjectVietnameseCaptionPresets|UnlockMonthlyRewind247|DefaultStartTab|SelfieScreenFlash|AlwaysOnTorch|LocalFriendMute|VideoPlaybackControl|KeepDeletedMoments|ShowEmailLogin|AlwaysShowZoomButton|UnlockCameraDebugOverlay|UnlockGroupsAndRollcall)\([^)]*configKey\s*=\s*"([^"]+)"""",
+            """(?:GuardWithRNFBConfig|GuardIntWithRNFBConfig|GuardDoubleWithRNFBConfig|UpgradeCameraQualityAndVideoConfig|UnlockAllCaptionOverlays|UnlockQrCode|UnlockMomentSavingAndSharing|CustomQuickReactions|GuardChatReadReceipts|GhostMomentManualView|UnlockUnsendAndDelete|UnlockUnlimitedCaptions|UnmirrorFrontCameraSelfie|ForceGoldAvatarRing|ForceSelfGoldBadge|BypassCaptureMethodTakePhoto|GuardInitialCameraFacing|FilterSnapshotFallbackCatch|UnlockCatchUpPreview|ZoomTapStops|ExactTimestamps|AntiUnsend|CopyText|StreakNudgeSilencer|InjectVietnameseCaptionPresets|UnlockMonthlyRewind247|DefaultStartTab|SelfieScreenFlash|AlwaysOnTorch|LocalFriendMute|VideoPlaybackControl|KeepDeletedMoments|ShowEmailLogin|AlwaysShowZoomButton|UnlockCameraDebugOverlay|UnlockGroupsAndRollcall|SpoofMusicCaption|SpoofStarSignSeason|ForceSelfCelebrityBadge|UnlockHistoryCacheAndEvents)\([^)]*configKey\s*=\s*"([^"]+)"""",
             RegexOption.DOT_MATCHES_ALL,
         )
         val usedConfigKeys = patchSources.flatMap { (_, text) ->
             guardKeyRegex.findAll(text).map { it.groupValues[1] }
         }.toSet()
-        val expectedUsedKeys = javaConfigKeys + "android_catch_up_debug_always_open" + "camera_debug_overlay_enabled"
+        val expectedUsedKeys = javaConfigKeys +
+            "android_catch_up_debug_always_open" +
+            "camera_debug_overlay_enabled" +
+            "android_qr_code_discovery_tooltips_enabled" +
+            "android_username_suggestions_enabled" +
+            "android_year_of_the_horse_icon_enabled"
         assertEquals(expectedUsedKeys, usedConfigKeys, "Hermes runtime config keys must match LocketPatchFeature + option trigger keys 1-to-1.")
 
         // 5. Verify unified DEX bridge methods exist on LocketPatchesSettings and LocketPatchesRuntime.
@@ -678,6 +748,19 @@ class ExtensionSyncTest {
         assertEquals(true, defaultsById["caption_templates_studio"], "Caption Templates Studio must default ON in Settings.")
         assertEquals(true, defaultsById["unlock_groups_rollcall"], "Unlock Groups & Rollcall must default ON in Settings.")
         assertEquals(true, defaultsById["granular_caption_filters"], "Granular caption filters must default ON in Settings.")
+        assertEquals(true, defaultsById["music_caption_spoofer"], "Now Playing Music spoofer must default ON in Settings.")
+        assertEquals(true, defaultsById["zodiac_season_spoofer"], "12-Zodiac Star Sign spoofer must default ON in Settings.")
+        assertEquals(false, defaultsById["celebrity_star_badge"], "Celebrity Star badge (self) must default OFF in Settings.")
+        assertEquals(true, defaultsById["history_cache_and_events"], "Deep History cache & events must default ON in Settings.")
+        assertEquals(true, defaultsById["live_dynamic_badges"], "Live photo badges must default ON in Settings.")
+        assertEquals(true, defaultsById["half_frame_diptych"], "35mm Half-Frame Diptych must default ON in Settings.")
+        assertEquals(true, defaultsById["cinema_film_fx"], "CineStill 800T Cinema FX must default ON in Settings.")
+        assertEquals(false, defaultsById["mechanical_shutter_sound"], "Mechanical shutter sound must default OFF in Settings.")
+        assertEquals(true, defaultsById["ghost_friends_radar"], "Ghost Friends radar must default ON in Settings.")
+        assertEquals(false, defaultsById["panic_privacy_shield"], "Panic Privacy Shield must default OFF in Settings.")
+        assertEquals(true, defaultsById["video_speed_and_mute"], "Video Speed & Mute must default ON in Settings.")
+        assertEquals(true, defaultsById["burst_photobooth_live"], "Live 4-Shot Burst Photobooth must default ON in Settings.")
+        assertEquals(true, defaultsById["native_ux_polish_pack"], "Native UX Polish Pack must default ON in Settings.")
     }
 
     private fun locateRepoRoot(): File? {

@@ -114,6 +114,18 @@ public final class SoundCloudAbLoop {
         }
     }
 
+    public static boolean hasPointA() {
+        synchronized (LOCK) {
+            return pointAMs >= 0L;
+        }
+    }
+
+    public static boolean isActive() {
+        synchronized (LOCK) {
+            return pointAMs >= 0L && pointBMs > pointAMs + 500L;
+        }
+    }
+
     public static String getStatusSummary() {
         long a;
         long b;

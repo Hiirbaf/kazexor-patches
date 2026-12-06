@@ -476,6 +476,40 @@ sealed interface HermesMutation {
             get() = "UnlockGroupsAndRollcall($configKey,limit=$defaultGroupsUserLimit)"
     }
 
+    data class SpoofMusicCaption(
+        val configKey: String = "musicCaptionData",
+        val payloadKey: String = "song_title",
+    ) : HermesMutation {
+        override val label: String
+            get() = "SpoofMusicCaption($configKey,$payloadKey)"
+    }
+
+    data class SpoofStarSignSeason(
+        val configKey: String = "star_sign",
+        val valueKey: String = "star_sign_caption_image_url",
+    ) : HermesMutation {
+        override val label: String
+            get() = "SpoofStarSignSeason($configKey,$valueKey)"
+    }
+
+    data class ForceSelfCelebrityBadge(
+        val configKey: String = "showCelebrityBadge",
+    ) : HermesMutation {
+        override val label: String
+            get() = "ForceSelfCelebrityBadge($configKey)"
+    }
+
+    data class UnlockHistoryCacheAndEvents(
+        val configKey: String = "birthday_feature_config",
+        val cachedMonthsValueKey: String = "android_journaling_cached_months",
+        val defaultCachedMonths: Int = 36,
+        val maxFriendsValueKey: String = "max_friends_count",
+        val defaultMaxFriendsCap: Int = 50,
+    ) : HermesMutation {
+        override val label: String
+            get() = "UnlockHistoryCacheAndEvents($configKey,months=$defaultCachedMonths,friends=$defaultMaxFriendsCap)"
+    }
+
     companion object {
         const val DEFAULT_VIDEO_PICKER_MAX_FILE_BYTES: Int = 536_870_912 // 512 MiB
     }
@@ -723,6 +757,7 @@ object HermesPatcher {
                     is HermesMutation.VideoPlaybackControl -> {
                         add(stringIds.getValue("useCatchUpPrefetch"))
                         add(stringIds.getValue(""))
+                        add(stringIds.getValue("PagerPage"))
                     }
                     is HermesMutation.KeepDeletedMoments -> add(stringIds.getValue(""))
                     is HermesMutation.ShowEmailLogin -> add(stringIds.getValue("androidAuthConfig"))
@@ -737,6 +772,22 @@ object HermesPatcher {
                         add(stringIds.getValue("androidRollcallNotificationsV2Enabled"))
                         add(stringIds.getValue("androidPrivacyChoicesSettingEnabled"))
                         add(stringIds.getValue("androidUploadFailureNotificationEnabled"))
+                    }
+                    is HermesMutation.SpoofMusicCaption -> {
+                        add(stringIds.getValue("MusicCaptionOverlayWritePath"))
+                        add(stringIds.getValue("t4"))
+                    }
+                    is HermesMutation.SpoofStarSignSeason -> {
+                        add(stringIds.getValue("getStarSignSeason"))
+                    }
+                    is HermesMutation.ForceSelfCelebrityBadge -> {
+                        add(stringIds.getValue("RegularHistoryCellMetadata"))
+                    }
+                    is HermesMutation.UnlockHistoryCacheAndEvents -> {
+                        add(stringIds.getValue("androidJournalingCachedMonths"))
+                        add(stringIds.getValue("androidHistoryCacheIgnoreReachedEnd"))
+                        add(stringIds.getValue("maxFriendsCount"))
+                        add(stringIds.getValue("getBirthdayFeatureConfig"))
                     }
                 }
             }
@@ -879,6 +930,14 @@ object HermesPatcher {
                         appliedSites.addAll(Wave10HermesRewriter.applyUnlockCameraDebugOverlay(doc, stringIds, m).sites)
                     is HermesMutation.UnlockGroupsAndRollcall ->
                         appliedSites.addAll(Wave10HermesRewriter.applyUnlockGroupsAndRollcall(doc, stringIds, m).sites)
+                    is HermesMutation.SpoofMusicCaption ->
+                        appliedSites.addAll(Wave11HermesRewriter.applySpoofMusicCaption(doc, stringIds, m).sites)
+                    is HermesMutation.SpoofStarSignSeason ->
+                        appliedSites.addAll(Wave11HermesRewriter.applySpoofStarSignSeason(doc, stringIds, m).sites)
+                    is HermesMutation.ForceSelfCelebrityBadge ->
+                        appliedSites.addAll(Wave11HermesRewriter.applyForceSelfCelebrityBadge(doc, stringIds, m).sites)
+                    is HermesMutation.UnlockHistoryCacheAndEvents ->
+                        appliedSites.addAll(Wave11HermesRewriter.applyUnlockHistoryCacheAndEvents(doc, stringIds, m).sites)
                 }
             } catch (ex: RuntimeException) {
                 // Keep going so one patch run reports every incompatible patch at once; the partially
@@ -1376,6 +1435,8 @@ object HermesPatcher {
                     add("onTouchStart"); add("onTouchEnd"); add("nativeEvent")
                     add("pageX"); add("pageY"); add("timestamp"); add("number")
                     add("Math"); add("abs"); add("always"); add("off")
+                    add("PagerPage"); add("setActiveReactionsToPlay"); add("currentMomentIndex")
+                    add("currentScreen"); add("capture"); add("history"); add("isFocused")
                     add(m.configKey); add(m.autoplayModeValueKey)
                     add(m.startMutedValueKey); add(m.cellularValueKey)
                     add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
@@ -1415,6 +1476,38 @@ object HermesPatcher {
                     add("androidUploadFailureNotificationEnabled"); add("android_upload_failure_notification_enabled")
                     add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
                     add("getConstants"); add(m.configKey)
+                }
+                is HermesMutation.SpoofMusicCaption -> {
+                    add("MusicCaptionOverlayWritePath"); add("setMusicCaptionData")
+                    add("t4"); add("logMusicCaptionPickSongTapped"); add("apple"); add("apple_music")
+                    add("JSON"); add("parse")
+                    add(m.configKey); add(m.payloadKey)
+                    add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
+                    add("getConstants")
+                }
+                is HermesMutation.SpoofStarSignSeason -> {
+                    add("getStarSignSeason"); add("getMonth"); add("getDate"); add("starSignCaptionImageUrl")
+                    add(m.configKey); add(m.valueKey)
+                    add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
+                    add("getConstants")
+                }
+                is HermesMutation.ForceSelfCelebrityBadge -> {
+                    add("RegularHistoryCellMetadata"); add("itsMe"); add("showCelebrityBadge")
+                    add("CelebBadge"); add("captionOverlay")
+                    add(m.configKey)
+                    add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
+                    add("getConstants")
+                }
+                is HermesMutation.UnlockHistoryCacheAndEvents -> {
+                    add("androidJournalingCachedMonths"); add("android_journaling_cached_months")
+                    add(m.cachedMonthsValueKey)
+                    add("androidHistoryCacheIgnoreReachedEnd"); add("android_history_cache_ignore_reached_end")
+                    add("maxFriendsCount"); add("max_friends_count"); add(m.maxFriendsValueKey)
+                    add("getBirthdayFeatureConfig"); add("birthday_feature_config")
+                    add("profile_menu"); add("prompt_interval"); add("show_frame")
+                    add(m.configKey)
+                    add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
+                    add("getConstants")
                 }
             }
         }

@@ -17,6 +17,8 @@ import app.zaxor.patches.netflix.shared.NetflixConstants.EXTENSION_PREFIX
 import app.zaxor.patches.netflix.shared.NetflixConstants.RUNTIME_CLASS
 import app.zaxor.patches.netflix.shared.NetflixFeatureId
 import app.zaxor.patches.netflix.shared.markNetflixFeatureApplied
+import app.zaxor.patches.netflix.shared.paramTypeStrings
+import app.zaxor.patches.netflix.shared.stringConstants
 import app.zaxor.patches.netflix.shared.wrapBooleanReturn
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -77,6 +79,36 @@ val enablePictureInPicturePatch = bytecodePatch(
                             } == true
                     } == true
             }.forEach { it.wrapBooleanReturn("shouldDisablePip") }
+        }
+
+        // Also lift Netflix's AD_SUPPORTED plan PiP gate in pFX.e(Context, boolean)Z
+        // (structurally anchored via "ui.allowpip" literal + (Context, boolean)Z signature).
+        val pipGateOwners = mutableListOf<String>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            if (cls.methods.any { m ->
+                    m.returnType == "Z" &&
+                        m.paramTypeStrings() == listOf("Landroid/content/Context;", "Z") &&
+                        "ui.allowpip" in m.stringConstants()
+                }
+            ) {
+                pipGateOwners += cls.type
+            }
+        }
+        for (owner in pipGateOwners) {
+            mutableClassDefBy(owner).methods.filter { m ->
+                m.returnType == "Z" &&
+                    m.paramTypeStrings() == listOf("Landroid/content/Context;", "Z") &&
+                    "ui.allowpip" in m.stringConstants()
+            }.forEach { m ->
+                m.addInstructions(
+                    0,
+                    """
+                        invoke-static/range {p1 .. p1}, $RUNTIME_CLASS->filterPipAdSupported(Z)Z
+                        move-result p1
+                    """.trimIndent(),
+                )
+            }
         }
     }
 }

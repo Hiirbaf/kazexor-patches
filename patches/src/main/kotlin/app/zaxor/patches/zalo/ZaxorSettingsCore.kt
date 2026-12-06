@@ -6,6 +6,7 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -18,6 +19,7 @@ import java.util.jar.Manifest
 
 private const val MAIN_APPLICATION = "Lcom/zing/zalo/MainApplication;"
 private const val UPDATE_CHECKER_INSTALL = "$UPDATE_CHECKER->install(Landroid/content/Context;)V"
+private const val ZALO_ENV_TRACKING = "$ZALO_ENV->ensureActivityTracking(Landroid/content/Context;)V"
 private const val ZAXOR_LOG_INSTALL = "$ZAXOR_LOG->install(Landroid/content/Context;)V"
 
 /** Adds the Zaxor Settings entry for the feature behind [methodName] to Zalo's settings screen. */
@@ -68,8 +70,37 @@ private fun installZaxorCore() {
     if ((attach.implementation!!.instructions.getOrNull(index) as? ReferenceInstruction)?.reference?.toString() == ZAXOR_LOG_INSTALL) {
         index++
     }
-    attach.addInstructions(index, "invoke-static {p0}, $UPDATE_CHECKER_INSTALL")
+    attach.addInstructions(
+        index,
+        """
+            invoke-static {p0}, $ZALO_ENV_TRACKING
+            invoke-static {p0}, $UPDATE_CHECKER_INSTALL
+        """.trimIndent(),
+    )
     registerTouched(PatchId.CORE, attach)
+}
+
+/**
+ * Verifies none of [watchedRegs] are overwritten by any narrow or 64-bit wide destination register
+ * write across [insns] (catches both `setsRegister` on `r` and `setsWideRegister` on `r - 1`).
+ */
+internal fun assertRegistersNotWritten(
+    insns: List<Instruction>,
+    watchedRegs: IntArray,
+    contextLabel: String,
+) {
+    for (insn in insns) {
+        val writesNarrow = insn.opcode.setsRegister()
+        val writesWide = insn.opcode.setsWideRegister()
+        if (!writesNarrow && !writesWide) continue
+        if (insn !is OneRegisterInstruction) continue
+        val dst = insn.registerA
+        for (watched in watchedRegs) {
+            if (dst == watched || (writesWide && dst + 1 == watched)) {
+                error("$contextLabel overwrites parameter register v$watched via ${insn.opcode} v$dst")
+            }
+        }
+    }
 }
 
 /** `MainApplication.attachBaseContext(Context)`, where Zaxor's startup hooks go. */

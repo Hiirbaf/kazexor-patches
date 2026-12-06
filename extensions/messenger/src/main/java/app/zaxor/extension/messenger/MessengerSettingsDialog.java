@@ -4,32 +4,43 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.ActivityManager;
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.text.Editable;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.TypedValue;
+import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.view.animation.PathInterpolator;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -38,153 +49,195 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.lang.ref.WeakReference;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
-import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import java.util.WeakHashMap;
 
 /**
- * Ultra-Premium Animated Bilingual (100% Vietnamese / 100% English) Control Hub for Messenger X0R.
+ * Messenger X0R Studio v5 Control Hub ("Obsidian Velvet" & "Porcelain Silk").
  *
- * <p>Obsidian Aurora Glass aesthetic with hardware-accelerated spring entrance/exit transitions,
- * live active-count pill animation, interactive category filter chips, collapsible animated
- * accordion sections, 1-tap quick presets, tactile glowing switches with haptic feedback,
- * and strict zero-leak animator & dialog lifecycle tracking (0% idle CPU, 0 WindowLeaked).
+ * <p>Signature original mobile flagship interface:
+ * <ul>
+ *   <li>Floating frosted bottom pill navigation dock ({@code Overview} · {@code Features} · {@code System}).</li>
+ *   <li>Editorial top bar with 1-tap Search jump and live Dark/Light toggle.</li>
+ *   <li>Sculpted Bento Hero status card with live active counter, gradient meter, inline Master Pause
+ *       stadium switch, and 3 quick-profile tiles.</li>
+ *   <li>Apple/One UI 7 style Category Drill-Down navigation with jewel-tinted squircle icon medallions,
+ *       22dp tonal cards, inset dividers, stadium pill switches, and full Back-stack support.</li>
+ *   <li>100% pure Vietnamese & 100% pure English localization, zero external APK resources, API 26+.</li>
+ * </ul>
  */
-@SuppressWarnings("unused")
 public final class MessengerSettingsDialog {
-    // ── Obsidian Aurora Glass Palette ───────────────────────────────────────
-    private static final int BG_VOID_TOP = 0xFF060914;
-    private static final int BG_VOID_MID = 0xFF0B1224;
-    private static final int BG_VOID_BOT = 0xFF080D1B;
-    private static final int BG_CARD = 0xFF121A2E;
-    private static final int BG_CARD_ELEVATED = 0xFF162038;
-    private static final int BG_CHIP = 0xFF1E2942;
-    private static final int BORDER_GLASS = 0x24FFFFFF;
-    private static final int BORDER_ACCENT = 0x5538BDF8;
-    private static final int ACCENT_BLUE = 0xFF0A66FF;
-    private static final int ACCENT_CYAN = 0xFF00B4FF;
-    private static final int ACCENT_EMERALD = 0xFF10B981;
-    private static final int ACCENT_WARN = 0xFFF59E0B;
-    private static final int ACCENT_DANGER = 0xFFEF4444;
-    private static final int TEXT_PRIMARY = 0xFFF8FAFC;
-    private static final int TEXT_SECONDARY = 0xFF94A3B8;
+    private static final PathInterpolator EASE_OUT_CUBIC = new PathInterpolator(0.22f, 1f, 0.36f, 1f);
 
-    private static final PathInterpolator EASE_OUT_EXPO = new PathInterpolator(0.22f, 1f, 0.36f, 1f);
-    private static final PathInterpolator EASE_SPRING = new PathInterpolator(0.34f, 1.38f, 0.64f, 1f);
+    private static WeakReference<Dialog> activeFallbackDialog;
+    private static WeakReference<Activity> activeFallbackOwner;
+    private static WeakReference<Dialog> activeChildDialog;
+    private static final Map<Object, AnimTracker> TRACKERS = new IdentityHashMap<>();
+    private static final Map<Activity, BackHandler> BACK_HANDLERS = new IdentityHashMap<>();
 
-    private static final class DialogAnimTracker {
-        private final Set<Animator> all = Collections.synchronizedSet(new HashSet<>());
-        private final Set<Animator> body = Collections.synchronizedSet(new HashSet<>());
+    private interface BackHandler {
+        boolean onBackPressed();
+    }
 
-        void start(final Animator anim, final boolean isBodyAnim) {
-            if (anim == null) return;
-            all.add(anim);
-            if (isBodyAnim) body.add(anim);
-            anim.addListener(new AnimatorListenerAdapter() {
-                @Override public void onAnimationEnd(Animator animation) {
-                    all.remove(animation);
-                    if (isBodyAnim) body.remove(animation);
-                }
-                @Override public void onAnimationCancel(Animator animation) {
-                    all.remove(animation);
-                    if (isBodyAnim) body.remove(animation);
-                }
+    private static final class AnimTracker {
+        private final List<Animator> anims = new ArrayList<>();
+
+        void start(Animator a) {
+            if (a == null) return;
+            anims.add(a);
+            a.addListener(new AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(Animator animation) { anims.remove(animation); }
+                @Override public void onAnimationCancel(Animator animation) { anims.remove(animation); }
             });
-            anim.start();
-        }
-
-        void cancelBody() {
-            List<Animator> snap;
-            synchronized (body) {
-                snap = new ArrayList<>(body);
-                body.clear();
-            }
-            for (Animator a : snap) {
-                try { a.cancel(); } catch (Throwable ignored) {}
-            }
+            a.start();
         }
 
         void cancelAll() {
-            List<Animator> snap;
-            synchronized (all) {
-                snap = new ArrayList<>(all);
-                all.clear();
-                body.clear();
-            }
-            for (Animator a : snap) {
+            List<Animator> copy = new ArrayList<>(anims);
+            anims.clear();
+            for (Animator a : copy) {
                 try { a.cancel(); } catch (Throwable ignored) {}
             }
         }
     }
 
-    private static final Map<AlertDialog, DialogAnimTracker> DIALOG_TRACKERS =
-            Collections.synchronizedMap(new WeakHashMap<>());
-    private static volatile java.lang.ref.WeakReference<AlertDialog> activeChildDialog =
-            new java.lang.ref.WeakReference<>(null);
-    private static java.lang.ref.WeakReference<AlertDialog> activeMainDialog;
-    private static java.lang.ref.WeakReference<Activity> activeMainOwner;
+    private static final class HubState {
+        String activeTab = "overview"; // "overview" | "features" | "system"
+        MessengerPatchFeature.Section drillSection = null;
+        String featureFilter = "ALL";  // "ALL" | "ON" | Section.name()
+        String searchQuery = "";
+        boolean focusSearchNext = false;
+        int pendingRestarts = 0;
+        int overviewScrollY = 0;
+        int detailScrollY = 0;
+        int featuresScrollY = 0;
+        int systemScrollY = 0;
+    }
 
     private MessengerSettingsDialog() {}
 
-    private static void cancelAnimatorsFor(AlertDialog dlg) {
-        if (dlg == null) return;
-        DialogAnimTracker tr = DIALOG_TRACKERS.remove(dlg);
-        if (tr != null) tr.cancelAll();
+    static boolean handleBackPress(Activity activity) {
+        if (activity == null) return false;
+        BackHandler h = BACK_HANDLERS.get(activity);
+        return h != null && h.onBackPressed();
+    }
+
+    static void cancelAnimatorsFor(Object owner) {
+        AnimTracker t = TRACKERS.remove(owner);
+        if (t != null) t.cancelAll();
     }
 
     static void dismissActiveChildDialog() {
-        AlertDialog child = activeChildDialog.get();
-        activeChildDialog = new java.lang.ref.WeakReference<>(null);
-        if (child != null) {
-            try {
-                if (child.isShowing()) child.dismiss();
-            } catch (Throwable ignored) {}
+        Dialog c = activeChildDialog != null ? activeChildDialog.get() : null;
+        activeChildDialog = null;
+        if (c != null && c.isShowing()) {
+            try { c.dismiss(); } catch (Throwable ignored) {}
         }
     }
 
     public static void dismissForActivity(Activity activity) {
         if (activity == null) return;
-        Activity owner = activeMainOwner != null ? activeMainOwner.get() : null;
+        BACK_HANDLERS.remove(activity);
+        cancelAnimatorsFor(activity);
+        Activity owner = activeFallbackOwner != null ? activeFallbackOwner.get() : null;
         if (owner == activity) {
-            dismissActiveChildDialog();
-            AlertDialog main = activeMainDialog != null ? activeMainDialog.get() : null;
-            if (main != null) {
-                cancelAnimatorsFor(main);
-                if (main.isShowing()) {
+            Dialog d = activeFallbackDialog != null ? activeFallbackDialog.get() : null;
+            if (d != null) {
+                cancelAnimatorsFor(d);
+                if (d.isShowing()) {
                     try {
-                        main.setOnDismissListener(null);
-                        main.dismiss();
+                        d.setOnDismissListener(null);
+                        d.dismiss();
                     } catch (Throwable ignored) {}
                 }
             }
-            activeMainDialog = null;
-            activeMainOwner = null;
+            activeFallbackDialog = null;
+            activeFallbackOwner = null;
+            dismissActiveChildDialog();
+        } else if (activity instanceof MessengerSettingsActivity) {
+            dismissActiveChildDialog();
         }
     }
 
-    private static void showTrackedChildDialog(AlertDialog child) {
+    private static void showTrackedChildDialog(Dialog child) {
         dismissActiveChildDialog();
-        activeChildDialog = new java.lang.ref.WeakReference<>(child);
+        activeChildDialog = new WeakReference<>(child);
         child.show();
     }
 
-    public static AlertDialog show(final Activity activity) {
+    public static Dialog show(final Activity activity) {
         return show(activity, null);
     }
 
-    public static AlertDialog show(final Activity activity, final Runnable onDismissCallback) {
+    public static Dialog show(final Activity activity, final Runnable onDismissCallback) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             if (onDismissCallback != null) onDismissCallback.run();
             return null;
         }
-        AlertDialog prior = activeMainDialog != null ? activeMainDialog.get() : null;
+        MessengerSettings.init(activity);
+        if (!(activity instanceof MessengerSettingsActivity) && onDismissCallback == null && canLaunchSettingsActivity(activity)) {
+            try {
+                Intent i = new Intent(activity, MessengerSettingsActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                activity.startActivity(i);
+                return null;
+            } catch (Throwable t) {
+                MessengerLogger.w("MessengerSettingsActivity launch fallback: " + t.getMessage());
+            }
+        }
+        return showFallbackFullscreenDialog(activity, onDismissCallback);
+    }
+
+    private static boolean canLaunchSettingsActivity(Context ctx) {
+        try {
+            Intent i = new Intent(ctx, MessengerSettingsActivity.class);
+            return ctx.getPackageManager().resolveActivity(i, 0) != null;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** Mounts the Studio v5 Control Hub directly onto {@link MessengerSettingsActivity}. */
+    static void mountOnActivity(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        MessengerSettings.init(activity);
+        dismissActiveChildDialog();
+        cancelAnimatorsFor(activity);
+
+        final HubState state = new HubState();
+        final AnimTracker tracker = new AnimTracker();
+        TRACKERS.put(activity, tracker);
+
+        final FrameLayout host = new FrameLayout(activity);
+        activity.setContentView(host);
+
+        final Runnable[] renderRef = new Runnable[1];
+        renderRef[0] = () -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            boolean light = MessengerSettings.resolveUiLight(activity);
+            MessengerSettingsUi ui = new MessengerSettingsUi(activity, light);
+            applySystemBars(activity.getWindow(), ui);
+            host.removeAllViews();
+            View content = buildStudioRoot(activity, ui, state, tracker,
+                    () -> {
+                        if (!activity.isFinishing() && !activity.isDestroyed()) activity.finish();
+                    },
+                    () -> renderRef[0].run());
+            host.addView(content, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            applyEdgeToEdgeInsets(content);
+        };
+        renderRef[0].run();
+    }
+
+    private static Dialog showFallbackFullscreenDialog(final Activity activity, final Runnable onDismissCallback) {
+        Dialog prior = activeFallbackDialog != null ? activeFallbackDialog.get() : null;
         if (prior != null) {
             cancelAnimatorsFor(prior);
             if (prior.isShowing()) {
@@ -195,870 +248,1953 @@ public final class MessengerSettingsDialog {
             }
         }
         dismissActiveChildDialog();
-        MessengerSettings.init(activity);
-        final Context ctx = activity;
-        final DialogAnimTracker tracker = new DialogAnimTracker();
 
-        // UI state scoped to this dialog instance
-        final String[] activeFilter = new String[]{"ALL"};
-        final Set<MessengerPatchFeature.Section> collapsedSections = new HashSet<>();
-        final boolean[] isClosing = new boolean[]{false};
+        final HubState state = new HubState();
+        final AnimTracker tracker = new AnimTracker();
+        boolean initLight = MessengerSettings.resolveUiLight(activity);
 
-        final LinearLayout root = new LinearLayout(ctx);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackground(makeAuroraBackdrop(ctx));
-        int pad = dp(ctx, 14);
-        root.setPadding(pad, dp(ctx, 14), pad, pad);
-
-        // ── Premium Hero Header ─────────────────────────────────────────────
-        LinearLayout header = new LinearLayout(ctx);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setBackground(makeGlassCardDrawable(ctx, BG_CARD_ELEVATED, BORDER_ACCENT, 16));
-        header.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 10), dp(ctx, 10));
-        if (Build.VERSION.SDK_INT >= 21) header.setElevation(dp(ctx, 6));
-
-        // Glowing X0R monogram badge
-        TextView badgeTv = new TextView(ctx);
-        badgeTv.setText("X0R");
-        badgeTv.setTextColor(Color.WHITE);
-        badgeTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        badgeTv.setTypeface(Typeface.DEFAULT_BOLD);
-        badgeTv.setGravity(Gravity.CENTER);
-        badgeTv.setBackground(makeAccentGradient(ctx, ACCENT_BLUE, ACCENT_CYAN, 12));
-        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(dp(ctx, 38), dp(ctx, 38));
-        badgeLp.rightMargin = dp(ctx, 10);
-        badgeTv.setLayoutParams(badgeLp);
-        header.addView(badgeTv);
-
-        LinearLayout titleCol = new LinearLayout(ctx);
-        titleCol.setOrientation(LinearLayout.VERTICAL);
-        titleCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView titleTv = new TextView(ctx);
-        titleTv.setText("Messenger X0R");
-        titleTv.setTextColor(TEXT_PRIMARY);
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        titleTv.setTypeface(Typeface.DEFAULT_BOLD);
-        titleCol.addView(titleTv);
-
-        final TextView subTv = new TextView(ctx);
-        subTv.setTextColor(TEXT_SECONDARY);
-        subTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-        titleCol.addView(subTv);
-
-        final TextView activePillTv = new TextView(ctx);
-        activePillTv.setTextColor(0xFF7DD3FC);
-        activePillTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-        activePillTv.setTypeface(Typeface.DEFAULT_BOLD);
-        activePillTv.setPadding(dp(ctx, 7), dp(ctx, 2), dp(ctx, 7), dp(ctx, 2));
-        activePillTv.setBackground(makeGlassCardDrawable(ctx, 0x260A66FF, 0x5538BDF8, 10));
-        LinearLayout.LayoutParams apLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        apLp.topMargin = dp(ctx, 3);
-        activePillTv.setLayoutParams(apLp);
-        titleCol.addView(activePillTv);
-        header.addView(titleCol);
-
-        final Button langBtn = makeChipButton(ctx, langLabel());
-        header.addView(langBtn);
-
-        final Button closeBtn = makeChipButton(ctx, "✕");
-        closeBtn.setContentDescription(MessengerI18n.t("Đóng", "Close"));
-        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        closeLp.leftMargin = dp(ctx, 6);
-        closeBtn.setLayoutParams(closeLp);
-        header.addView(closeBtn);
-        root.addView(header);
-
-        // ── Glass Live Search Box ───────────────────────────────────────────
-        final EditText searchEt = new EditText(ctx);
-        searchEt.setHint(MessengerI18n.t("Tìm tính năng (không dấu vẫn khớp)...", "Search features..."));
-        searchEt.setHintTextColor(TEXT_SECONDARY);
-        searchEt.setTextColor(TEXT_PRIMARY);
-        searchEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-        searchEt.setSingleLine(true);
-        searchEt.setBackground(makeGlassCardDrawable(ctx, BG_CARD, BORDER_GLASS, 14));
-        searchEt.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
-        LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        searchLp.topMargin = dp(ctx, 10);
-        searchEt.setLayoutParams(searchLp);
-        root.addView(searchEt);
-
-        // ── Animated Category Filter Pill Bar ───────────────────────────────
-        HorizontalScrollView filterScroll = new HorizontalScrollView(ctx);
-        filterScroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout.LayoutParams fsLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        fsLp.topMargin = dp(ctx, 8);
-        filterScroll.setLayoutParams(fsLp);
-        final LinearLayout filterBar = new LinearLayout(ctx);
-        filterBar.setOrientation(LinearLayout.HORIZONTAL);
-        filterScroll.addView(filterBar);
-        root.addView(filterScroll);
-
-        // ── Scrollable Animated Body ────────────────────────────────────────
-        final ScrollView scroll = new ScrollView(ctx);
-        scroll.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-        scroll.setFocusableInTouchMode(true);
-        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        scrollLp.topMargin = dp(ctx, 8);
-        scroll.setLayoutParams(scrollLp);
-
-        final LinearLayout listContainer = new LinearLayout(ctx);
-        listContainer.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(listContainer);
-        root.addView(scroll);
-
-        final AlertDialog dialog = new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog)
-                .setView(root)
-                .create();
-        DIALOG_TRACKERS.put(dialog, tracker);
+        final Dialog dialog = new Dialog(activity,
+                initLight ? android.R.style.Theme_Material_Light_NoActionBar : android.R.style.Theme_Material_NoActionBar);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setCanceledOnTouchOutside(false);
+        TRACKERS.put(dialog, tracker);
+
+        final FrameLayout host = new FrameLayout(activity);
+        dialog.setContentView(host);
         dialog.setOnDismissListener(d -> {
             tracker.cancelAll();
-            DIALOG_TRACKERS.remove(dialog);
+            TRACKERS.remove(dialog);
             dismissActiveChildDialog();
-            AlertDialog curMain = activeMainDialog != null ? activeMainDialog.get() : null;
-            if (curMain == dialog) {
-                activeMainDialog = null;
-                activeMainOwner = null;
+            Dialog cur = activeFallbackDialog != null ? activeFallbackDialog.get() : null;
+            if (cur == dialog) {
+                activeFallbackDialog = null;
+                activeFallbackOwner = null;
             }
-            Activity cur = MessengerRuntime.getCurrentActivity();
-            if (cur != null) {
-                MessengerRuntime.applyActivityPolicies(cur);
-                MessengerAppearanceWave3Helpers.refreshMonetPalette(cur);
-                MessengerAppearanceWave3Helpers.applySmallerStoriesRowOnActivity(cur);
-                MessengerAppearanceWave3Helpers.applyInvisibleButtonsOnActivity(cur);
-                if (cur.getClass().getName().endsWith(".MainActivity")) {
-                    MessengerRuntime.attachQuickPill(cur);
-                    MessengerGlassTabBar.applyOrRestore(cur);
-                }
-            }
+            refreshHostPolicies();
             if (onDismissCallback != null) onDismissCallback.run();
         });
 
-        final Runnable updateCounters = () -> {
-            int applied = MessengerSettings.getAppliedCount();
-            int active = MessengerSettings.getActiveFeatureCount();
-            subTv.setText("v" + BuildConfig.BUNDLE_VERSION + " • "
-                    + applied + " "
-                    + MessengerI18n.t("bản vá đã cài", "patches applied"));
-            activePillTv.setText(MessengerSettings.isPaused()
-                    ? MessengerI18n.t("⏸ Đang tạm dừng toàn bộ", "⏸ All Paused")
-                    : active + " / " + applied + " " + MessengerI18n.t("đang bật", "active"));
-            pulseView(tracker, activePillTv, 1.09f);
+        final Runnable[] renderRef = new Runnable[1];
+        renderRef[0] = () -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            boolean light = MessengerSettings.resolveUiLight(activity);
+            MessengerSettingsUi ui = new MessengerSettingsUi(activity, light);
+            applySystemBars(dialog.getWindow(), ui);
+            host.removeAllViews();
+            View content = buildStudioRoot(activity, ui, state, tracker,
+                    () -> {
+                        try { if (dialog.isShowing()) dialog.dismiss(); } catch (Throwable ignored) {}
+                    },
+                    () -> renderRef[0].run());
+            host.addView(content, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            applyEdgeToEdgeInsets(content);
         };
+        renderRef[0].run();
 
-        final Runnable[] rebuildRef = new Runnable[1];
-        final Runnable rebuildFilterBar = () -> {
-            final int savedScrollX = filterScroll.getScrollX();
-            filterBar.removeAllViews();
-            String[][] tabs = {
-                    {"ALL", MessengerI18n.t("Tất cả", "All")},
-                    {"ON", MessengerI18n.t("Đang bật", "Enabled")},
-                    {MessengerPatchFeature.Section.PRIVACY.name(), MessengerI18n.t("Riêng tư", "Privacy")},
-                    {MessengerPatchFeature.Section.ADS_AI.name(), MessengerI18n.t("Quảng cáo & AI", "Ads & AI")},
-                    {MessengerPatchFeature.Section.DECLUTTER.name(), MessengerI18n.t("Dọn dẹp", "Declutter")},
-                    {MessengerPatchFeature.Section.MEDIA.name(), MessengerI18n.t("Ảnh & Video", "Media")},
-                    {MessengerPatchFeature.Section.CONVERSATIONS.name(), MessengerI18n.t("Trò chuyện", "Chats")},
-                    {MessengerPatchFeature.Section.APPEARANCE.name(), MessengerI18n.t("Giao diện", "Appearance")},
-                    {MessengerPatchFeature.Section.TRACKING.name(), MessengerI18n.t("Hệ thống", "Tracking")},
-                    {MessengerPatchFeature.Section.SETUP.name(), MessengerI18n.t("Nền tảng", "Setup")}
-            };
-            for (final String[] tab : tabs) {
-                boolean selected = tab[0].equals(activeFilter[0]);
-                Button pill = makeChipButton(ctx, tab[1]);
-                pill.setBackground(selected
-                        ? makeAccentGradient(ctx, ACCENT_BLUE, ACCENT_CYAN, 18)
-                        : makeGlassCardDrawable(ctx, BG_CHIP, BORDER_GLASS, 18));
-                pill.setTextColor(selected ? Color.WHITE : TEXT_SECONDARY);
-                pill.setPadding(dp(ctx, 12), dp(ctx, 6), dp(ctx, 12), dp(ctx, 6));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                lp.rightMargin = dp(ctx, 6);
-                pill.setLayoutParams(lp);
-                attachSpringTouch(pill);
-                pill.setOnClickListener(v -> {
-                    hapticTick(v);
-                    if (!tab[0].equals(activeFilter[0])) {
-                        activeFilter[0] = tab[0];
-                        rebuildRef[0].run();
-                        animateCrossfade(tracker, listContainer);
-                        scroll.smoothScrollTo(0, 0);
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            w.setBackgroundDrawable(new ColorDrawable(initLight ? 0xFFF3F4F8 : 0xFF090A0F));
+            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+
+        activeFallbackDialog = new WeakReference<>(dialog);
+        activeFallbackOwner = new WeakReference<>(activity);
+        dialog.show();
+        return dialog;
+    }
+
+    static void refreshHostPolicies() {
+        Activity cur = MessengerRuntime.getCurrentActivity();
+        if (cur != null && !(cur instanceof MessengerSettingsActivity)) {
+            MessengerRuntime.applyActivityPolicies(cur);
+            MessengerAppearanceWave3Helpers.refreshMonetPalette(cur);
+            MessengerAppearanceWave3Helpers.applySmallerStoriesRowOnActivity(cur);
+            MessengerAppearanceWave3Helpers.applyInvisibleButtonsOnActivity(cur);
+            if (cur.getClass().getName().endsWith(".MainActivity")) {
+                MessengerRuntime.attachQuickPill(cur);
+                MessengerGlassTabBar.applyOrRestore(cur);
+            }
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    static void applySystemBars(Window window, MessengerSettingsUi ui) {
+        if (window == null) return;
+        try {
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                    | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+            window.setStatusBarColor(ui.background);
+            window.setNavigationBarColor(ui.background);
+            window.setBackgroundDrawable(new ColorDrawable(ui.background));
+            View decor = window.getDecorView();
+            if (decor != null) {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    WindowInsetsController ctrl = decor.getWindowInsetsController();
+                    if (ctrl != null) {
+                        int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                        ctrl.setSystemBarsAppearance(ui.light ? mask : 0, mask);
                     }
-                });
-                filterBar.addView(pill);
-            }
-            if (savedScrollX > 0) {
-                filterScroll.post(() -> filterScroll.scrollTo(savedScrollX, 0));
-            }
-        };
-
-        rebuildRef[0] = () -> {
-            updateCounters.run();
-            langBtn.setText(langLabel());
-            closeBtn.setContentDescription(MessengerI18n.t("Đóng", "Close"));
-            searchEt.setHint(MessengerI18n.t("Tìm tính năng (không dấu vẫn khớp)...", "Search features..."));
-            rebuildFilterBar.run();
-            populateBody(activity, tracker, listContainer, searchEt.getText().toString(), activeFilter[0],
-                    collapsedSections, rebuildRef[0], updateCounters);
-        };
-
-        attachSpringTouch(langBtn);
-        langBtn.setOnClickListener(v -> {
-            hapticTick(v);
-            String cur = MessengerSettings.getLanguage();
-            String next = "auto".equals(cur) ? "vi" : "vi".equals(cur) ? "en" : "auto";
-            MessengerSettings.setLanguage(next);
-            MessengerRuntime.refreshLocalizedUi(activity);
-            pulseView(tracker, v, 1.08f);
-            rebuildRef[0].run();
-            animateCrossfade(tracker, listContainer);
-        });
-
-        attachSpringTouch(closeBtn);
-        closeBtn.setOnClickListener(v -> {
-            hapticTick(v);
-            if (isClosing[0]) return;
-            isClosing[0] = true;
-            final boolean[] canceled = new boolean[]{false};
-            AnimatorSet out = new AnimatorSet();
-            out.playTogether(
-                    ObjectAnimator.ofFloat(root, View.ALPHA, 1f, 0f),
-                    ObjectAnimator.ofFloat(root, View.TRANSLATION_Y, 0f, dp(ctx, 22)),
-                    ObjectAnimator.ofFloat(root, View.SCALE_X, 1f, 0.96f),
-                    ObjectAnimator.ofFloat(root, View.SCALE_Y, 1f, 0.96f)
-            );
-            out.setDuration(150L);
-            out.setInterpolator(EASE_OUT_EXPO);
-            out.addListener(new AnimatorListenerAdapter() {
-                @Override public void onAnimationCancel(Animator animation) {
-                    canceled[0] = true;
+                } else {
+                    int flags = decor.getSystemUiVisibility();
+                    int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    flags = ui.light ? (flags | lightFlags) : (flags & ~lightFlags);
+                    decor.setSystemUiVisibility(flags);
                 }
-                @Override public void onAnimationEnd(Animator animation) {
-                    if (canceled[0] || activity.isFinishing() || activity.isDestroyed()) return;
-                    try { if (dialog.isShowing()) dialog.dismiss(); } catch (Throwable ignored) {}
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void applyEdgeToEdgeInsets(final View root) {
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int left = insets.getSystemWindowInsetLeft();
+            int top = insets.getSystemWindowInsetTop();
+            int right = insets.getSystemWindowInsetRight();
+            int bottom = insets.getSystemWindowInsetBottom();
+            if (Build.VERSION.SDK_INT >= 28) {
+                DisplayCutout cutout = insets.getDisplayCutout();
+                if (cutout != null) {
+                    left = Math.max(left, cutout.getSafeInsetLeft());
+                    top = Math.max(top, cutout.getSafeInsetTop());
+                    right = Math.max(right, cutout.getSafeInsetRight());
+                    bottom = Math.max(bottom, cutout.getSafeInsetBottom());
+                }
+            }
+            v.setPadding(left, top, right, bottom);
+            return insets;
+        });
+        root.requestApplyInsets();
+    }
+
+    // ── Studio v5 Root Layout (Pages + Floating Bottom Pill Dock) ───────────
+
+    private static View buildStudioRoot(
+            final Activity activity,
+            final MessengerSettingsUi ui,
+            final HubState state,
+            final AnimTracker tracker,
+            final Runnable onClose,
+            final Runnable onFullRebuild
+    ) {
+        final FrameLayout root = new FrameLayout(activity);
+        root.setBackgroundColor(ui.background);
+
+        final int screenWdp = activity.getResources().getConfiguration().screenWidthDp;
+        final int sideGutterPx = screenWdp > 680
+                ? Math.max(0, (activity.getResources().getDisplayMetrics().widthPixels - ui.dp(600)) / 2)
+                : 0;
+        final int hPad = ui.dp(16) + sideGutterPx;
+        final int bottomClearance = ui.dp(112);
+
+        // Scrollable pages stack
+        final ScrollView overviewScroll = new ScrollView(activity);
+        overviewScroll.setFillViewport(true);
+        overviewScroll.setClipToPadding(false);
+        overviewScroll.setVerticalScrollBarEnabled(false);
+        final LinearLayout overviewContent = ui.column();
+        overviewContent.setPadding(hPad, ui.dp(12), hPad, bottomClearance);
+        overviewScroll.addView(overviewContent, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(overviewScroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        final ScrollView detailScroll = new ScrollView(activity);
+        detailScroll.setFillViewport(true);
+        detailScroll.setClipToPadding(false);
+        detailScroll.setVerticalScrollBarEnabled(false);
+        final LinearLayout detailContent = ui.column();
+        detailContent.setPadding(hPad, ui.dp(12), hPad, ui.dp(28));
+        detailScroll.addView(detailContent, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(detailScroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        final ScrollView featuresScroll = new ScrollView(activity);
+        featuresScroll.setFillViewport(true);
+        featuresScroll.setClipToPadding(false);
+        featuresScroll.setVerticalScrollBarEnabled(false);
+        featuresScroll.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+        featuresScroll.setFocusableInTouchMode(true);
+        final LinearLayout featuresContent = ui.column();
+        featuresContent.setPadding(hPad, ui.dp(12), hPad, bottomClearance);
+        featuresScroll.addView(featuresContent, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(featuresScroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        final ScrollView systemScroll = new ScrollView(activity);
+        systemScroll.setFillViewport(true);
+        systemScroll.setClipToPadding(false);
+        systemScroll.setVerticalScrollBarEnabled(false);
+        final LinearLayout systemContent = ui.column();
+        systemContent.setPadding(hPad, ui.dp(12), hPad, bottomClearance);
+        systemScroll.addView(systemContent, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(systemScroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Non-clickable bottom dissolve scrim so scrolling cards melt cleanly behind the floating dock
+        final View bottomScrim = new View(activity);
+        bottomScrim.setBackground(ui.bottomDockScrim());
+        bottomScrim.setClickable(false);
+        bottomScrim.setFocusable(false);
+        bottomScrim.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        root.addView(bottomScrim, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(104), Gravity.BOTTOM));
+
+        // Floating Bottom Stack: Contextual Restart Capsule + Frosted Pill Navigation Dock
+        LinearLayout floatingBottom = ui.column();
+        floatingBottom.setGravity(Gravity.CENTER_HORIZONTAL);
+        floatingBottom.setPadding(ui.dp(16) + sideGutterPx, 0, ui.dp(16) + sideGutterPx, ui.dp(14));
+
+        // Contextual Floating Restart Capsule (hidden until restart-required toggle changes)
+        final LinearLayout restartCapsule = ui.row();
+        restartCapsule.setBackground(ui.interactiveGradient(22));
+        restartCapsule.setElevation(ui.dp(8));
+        restartCapsule.setPadding(ui.dp(16), ui.dp(10), ui.dp(14), ui.dp(10));
+        restartCapsule.setClickable(true);
+        restartCapsule.setOnClickListener(v -> {
+            hapticTick(v);
+            restartMessenger(activity);
+        });
+        ImageView rwIv = new ImageView(activity);
+        rwIv.setImageDrawable(MessengerVectorIcons.icon(activity, MessengerVectorIcons.REFRESH, ui.onAccent));
+        LinearLayout.LayoutParams rwLp = new LinearLayout.LayoutParams(ui.dp(18), ui.dp(18));
+        rwLp.setMarginEnd(ui.dp(10));
+        restartCapsule.addView(rwIv, rwLp);
+        final TextView restartMsgTv = ui.text("", 13.5f, ui.onAccent, true);
+        restartCapsule.addView(restartMsgTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView restartCta = ui.text(MessengerI18n.t("Khởi động lại", "Restart"), 13f, ui.onAccent, true);
+        restartCta.setBackground(ui.shape(0x2EFFFFFF, 0, 12));
+        restartCta.setPadding(ui.dp(10), ui.dp(5), ui.dp(10), ui.dp(5));
+        LinearLayout.LayoutParams rcLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rcLp.setMarginStart(ui.dp(8));
+        restartCapsule.addView(restartCta, rcLp);
+        LinearLayout.LayoutParams capLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        capLp.bottomMargin = ui.dp(10);
+        restartCapsule.setVisibility(state.pendingRestarts > 0 ? View.VISIBLE : View.GONE);
+        floatingBottom.addView(restartCapsule, capLp);
+
+        final Runnable updateRestartCapsule = () -> {
+            boolean inDetNow = "overview".equals(state.activeTab) && state.drillSection != null;
+            if (state.pendingRestarts <= 0) {
+                restartCapsule.setVisibility(View.GONE);
+                bottomScrim.setVisibility(inDetNow ? View.GONE : View.VISIBLE);
+                return;
+            }
+            bottomScrim.setVisibility(View.VISIBLE);
+            restartMsgTv.setText(MessengerI18n.t(
+                    state.pendingRestarts + " thay đổi chờ khởi động lại",
+                    state.pendingRestarts + (state.pendingRestarts == 1 ? " change awaiting restart" : " changes awaiting restart")));
+            if (restartCapsule.getVisibility() != View.VISIBLE) {
+                restartCapsule.setVisibility(View.VISIBLE);
+                restartCapsule.setAlpha(0f);
+                restartCapsule.setTranslationY(ui.dp(16));
+                AnimatorSet in = new AnimatorSet();
+                in.playTogether(
+                        ObjectAnimator.ofFloat(restartCapsule, View.ALPHA, 0f, 1f),
+                        ObjectAnimator.ofFloat(restartCapsule, View.TRANSLATION_Y, ui.dp(16), 0f));
+                in.setDuration(220L);
+                in.setInterpolator(EASE_OUT_CUBIC);
+                tracker.start(in);
+            }
+        };
+        updateRestartCapsule.run();
+
+        // Floating Frosted Bottom Pill Navigation Dock (3 thumb-reachable tabs, compact centered capsule)
+        final LinearLayout dock = ui.row();
+        dock.setBackground(ui.dockBg());
+        dock.setElevation(ui.dp(ui.light ? 12 : 10));
+        dock.setPadding(ui.dp(5), ui.dp(5), ui.dp(5), ui.dp(5));
+
+        final LinearLayout[] dockTabs = new LinearLayout[3];
+        final ImageView[] dockIcons = new ImageView[3];
+        final TextView[] dockLabels = new TextView[3];
+        final String[] tabKeys = {"overview", "features", "system"};
+        final int[] tabIconKinds = {MessengerVectorIcons.HOME_BENTO, MessengerVectorIcons.SLIDERS, MessengerVectorIcons.HEX_COG};
+        final String[] tabTitles = {
+                MessengerI18n.t("Tổng quan", "Overview"),
+                MessengerI18n.t("Tính năng", "Features"),
+                MessengerI18n.t("Hệ thống", "System")
+        };
+
+        for (int i = 0; i < 3; i++) {
+            LinearLayout tab = ui.row();
+            tab.setGravity(Gravity.CENTER);
+            tab.setMinimumHeight(ui.dp(44));
+            tab.setPadding(ui.dp(8), ui.dp(7), ui.dp(8), ui.dp(7));
+            tab.setClickable(true);
+            tab.setFocusable(true);
+
+            ImageView iv = new ImageView(activity);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(ui.dp(18), ui.dp(18));
+            ivLp.setMarginEnd(ui.dp(6));
+            tab.addView(iv, ivLp);
+
+            TextView tv = ui.text(tabTitles[i], 13f, ui.muted, true);
+            tv.setMaxLines(1);
+            tab.addView(tv);
+
+            MessengerSettingsUi.attachPressSpring(tab);
+            dockTabs[i] = tab;
+            dockIcons[i] = iv;
+            dockLabels[i] = tv;
+            dock.addView(tab, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+
+        int screenWidthPx = activity.getResources().getDisplayMetrics().widthPixels;
+        int dockWidthPx = Math.min(Math.max(ui.dp(280), screenWidthPx - ui.dp(32)), ui.dp(360));
+        floatingBottom.addView(dock, new LinearLayout.LayoutParams(
+                dockWidthPx, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(floatingBottom, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+
+        final Runnable preservingRebuild = () -> {
+            state.overviewScrollY = overviewScroll.getScrollY();
+            state.detailScrollY = detailScroll.getScrollY();
+            state.featuresScrollY = featuresScroll.getScrollY();
+            state.systemScrollY = systemScroll.getScrollY();
+            onFullRebuild.run();
+        };
+
+        final EditText[] searchInputRef = new EditText[1];
+        final Runnable[] syncVisiblePageRef = new Runnable[1];
+        final Runnable[] refreshDetailRef = new Runnable[1];
+
+        refreshDetailRef[0] = () -> {
+            if (state.drillSection != null) {
+                populateCategoryDetailPage(activity, ui, state, detailContent,
+                        () -> {
+                            state.drillSection = null;
+                            syncVisiblePageRef[0].run();
+                            animateSlideReveal(tracker, overviewScroll, -ui.dp(18));
+                        },
+                        updateRestartCapsule, preservingRebuild);
+            }
+        };
+
+        syncVisiblePageRef[0] = () -> {
+            boolean isOv = "overview".equals(state.activeTab);
+            boolean inDetail = isOv && state.drillSection != null;
+            boolean isFeat = "features".equals(state.activeTab);
+            boolean isSys = "system".equals(state.activeTab);
+
+            overviewScroll.setVisibility(isOv && !inDetail ? View.VISIBLE : View.GONE);
+            detailScroll.setVisibility(inDetail ? View.VISIBLE : View.GONE);
+            featuresScroll.setVisibility(isFeat ? View.VISIBLE : View.GONE);
+            systemScroll.setVisibility(isSys ? View.VISIBLE : View.GONE);
+
+            dock.setVisibility(inDetail ? View.GONE : View.VISIBLE);
+            bottomScrim.setVisibility(inDetail && state.pendingRestarts <= 0 ? View.GONE : View.VISIBLE);
+
+            if (!isFeat) {
+                hideKeyboard(activity, root);
+            }
+
+            for (int i = 0; i < 3; i++) {
+                boolean selected = tabKeys[i].equals(state.activeTab);
+                dockTabs[i].setSelected(selected);
+                dockTabs[i].setBackground(selected ? ui.cobaltGradientBg(22) : ui.interactive(0, 0, 22, ui.accent, 0));
+                int fg = selected ? ui.onAccent : ui.muted;
+                dockIcons[i].setImageDrawable(MessengerVectorIcons.icon(activity, tabIconKinds[i], fg));
+                dockLabels[i].setTextColor(fg);
+            }
+        };
+
+        // Populate all 3 destinations + drill-down if active
+        Runnable jumpToSearch = () -> {
+            state.activeTab = "features";
+            state.drillSection = null;
+            state.focusSearchNext = true;
+            syncVisiblePageRef[0].run();
+            animateFadeReveal(tracker, featuresScroll);
+            if (searchInputRef[0] != null) {
+                searchInputRef[0].requestFocus();
+                showKeyboard(activity, searchInputRef[0]);
+            }
+        };
+
+        populateOverviewPage(activity, ui, state, overviewContent,
+                section -> {
+                    state.drillSection = section;
+                    state.detailScrollY = 0;
+                    refreshDetailRef[0].run();
+                    detailScroll.scrollTo(0, 0);
+                    syncVisiblePageRef[0].run();
+                    animateSlideReveal(tracker, detailScroll, ui.dp(24));
+                },
+                jumpToSearch, onClose, preservingRebuild);
+
+        refreshDetailRef[0].run();
+
+        populateFeaturesPage(activity, ui, state, tracker, featuresContent, searchInputRef,
+                onClose, updateRestartCapsule, preservingRebuild);
+
+        populateSystemPage(activity, ui, state, systemContent, onClose, preservingRebuild);
+
+        for (int i = 0; i < 3; i++) {
+            final String key = tabKeys[i];
+            dockTabs[i].setOnClickListener(v -> {
+                hapticTick(v);
+                if ("overview".equals(key) && "overview".equals(state.activeTab) && state.drillSection != null) {
+                    state.drillSection = null;
+                    syncVisiblePageRef[0].run();
+                    animateSlideReveal(tracker, overviewScroll, -ui.dp(18));
+                    return;
+                }
+                if (!key.equals(state.activeTab)) {
+                    state.activeTab = key;
+                    syncVisiblePageRef[0].run();
+                    View target = "overview".equals(key)
+                            ? (state.drillSection != null ? detailScroll : overviewScroll)
+                            : "features".equals(key) ? featuresScroll : systemScroll;
+                    animateFadeReveal(tracker, target);
                 }
             });
-            tracker.start(out, false);
+        }
+
+        // Wire Activity back-stack handler cleanly
+        BACK_HANDLERS.put(activity, () -> {
+            if ("overview".equals(state.activeTab) && state.drillSection != null) {
+                state.drillSection = null;
+                syncVisiblePageRef[0].run();
+                animateSlideReveal(tracker, overviewScroll, -ui.dp(18));
+                return true;
+            }
+            if (!"overview".equals(state.activeTab)) {
+                state.activeTab = "overview";
+                syncVisiblePageRef[0].run();
+                animateFadeReveal(tracker, overviewScroll);
+                return true;
+            }
+            return false;
         });
+
+        syncVisiblePageRef[0].run();
+
+        // Restore scroll offsets seamlessly after theme/language/inline-chip rebuild
+        if (state.overviewScrollY > 0) {
+            final int y = state.overviewScrollY;
+            overviewScroll.post(() -> overviewScroll.scrollTo(0, y));
+        }
+        if (state.detailScrollY > 0) {
+            final int y = state.detailScrollY;
+            detailScroll.post(() -> detailScroll.scrollTo(0, y));
+        }
+        if (state.featuresScrollY > 0) {
+            final int y = state.featuresScrollY;
+            featuresScroll.post(() -> featuresScroll.scrollTo(0, y));
+        }
+        if (state.systemScrollY > 0) {
+            final int y = state.systemScrollY;
+            systemScroll.post(() -> systemScroll.scrollTo(0, y));
+        }
+
+        return root;
+    }
+
+    // ── TAB 1: OVERVIEW (Editorial Hero + Status Bento + Quick Grid + Category Hub) ──
+
+    private interface SectionClick {
+        void onSectionClick(MessengerPatchFeature.Section section);
+    }
+
+    private static void populateOverviewPage(
+            final Activity activity,
+            final MessengerSettingsUi ui,
+            final HubState state,
+            final LinearLayout parent,
+            final SectionClick onOpenSection,
+            final Runnable onJumpToSearch,
+            final Runnable onClose,
+            final Runnable onFullRebuild
+    ) {
+        parent.removeAllViews();
+
+        // 1. Editorial Brand Header (Left-aligned Identity + 3 Tactile Circular Action Buttons)
+        LinearLayout topBar = ui.row();
+        topBar.setPadding(ui.dp(2), ui.dp(4), ui.dp(2), ui.dp(14));
+
+        ImageView logoIv = new ImageView(activity);
+        logoIv.setImageDrawable(MessengerVectorIcons.createLogoDrawable(activity));
+        logoIv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logoIv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(ui.dp(42), ui.dp(42));
+        logoLp.setMarginEnd(ui.dp(12));
+        topBar.addView(logoIv, logoLp);
+
+        LinearLayout brandCol = ui.column();
+        TextView brandTitle = ui.shimmerTitle("Messenger X0R", 22f);
+        brandTitle.setMaxLines(1);
+        brandTitle.setAutoSizeTextTypeUniformWithConfiguration(16, 22, 1, TypedValue.COMPLEX_UNIT_SP);
+        ui.add(brandCol, brandTitle, 0);
+
+        String hostVer = getHostVersionName(activity);
+        String subStr = hostVer != null && !hostVer.isEmpty()
+                ? "v" + BuildConfig.BUNDLE_VERSION + "  ·  Messenger " + hostVer
+                : "v" + BuildConfig.BUNDLE_VERSION;
+        ui.add(brandCol, ui.text(subStr, 12f, ui.muted, false), 2);
+        topBar.addView(brandCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // Circular Search Button (40x40dp machined hardware rim)
+        FrameLayout searchCircle = ui.circleIconButton(
+                MessengerVectorIcons.SEARCH, ui.text,
+                MessengerI18n.t("Tìm tính năng", "Search features"),
+                v -> { hapticTick(v); onJumpToSearch.run(); });
+        LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
+        scLp.setMarginStart(ui.dp(6));
+        topBar.addView(searchCircle, scLp);
+
+        // 1-Tap Live Dark / Light Mode Toggle Button
+        FrameLayout themeCircle = ui.circleIconButton(
+                ui.light ? MessengerVectorIcons.SUN_MOON : MessengerVectorIcons.SUN,
+                ui.light ? ui.accent : 0xFFFBBF24,
+                MessengerI18n.t("Đổi giao diện Sáng / Tối", "Toggle Light / Dark theme"),
+                v -> {
+                    hapticTick(v);
+                    MessengerSettings.setUiFollowPhoneTheme(false);
+                    MessengerSettings.setUiLightTheme(!ui.light);
+                    onFullRebuild.run();
+                });
+        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
+        tcLp.setMarginStart(ui.dp(8));
+        topBar.addView(themeCircle, tcLp);
+
+        // Circular Close Button
+        FrameLayout closeCircle = ui.circleIconButton(
+                MessengerVectorIcons.CLOSE, ui.muted,
+                MessengerI18n.t("Đóng", "Close"),
+                v -> { hapticTick(v); onClose.run(); });
+        LinearLayout.LayoutParams ccLp = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
+        ccLp.setMarginStart(ui.dp(8));
+        topBar.addView(closeCircle, ccLp);
+        ui.add(parent, topBar, 0);
+
+        // 2. Centerpiece Hero Status Bento Card (Sculpted Obsidian-Indigo Glass)
+        int applied = MessengerSettings.getAppliedCount();
+        int active = MessengerSettings.getActiveFeatureCount();
+        boolean paused = MessengerSettings.isPaused();
+
+        LinearLayout heroBento = ui.column();
+        heroBento.setBackground(ui.heroBentoBg());
+        heroBento.setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(16));
+        if (ui.light) heroBento.setElevation(ui.dp(3));
+
+        // Top Metric + Live Status + Tactile Pause Status Capsule
+        LinearLayout heroTop = ui.row();
+        heroTop.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout metricCol = ui.column();
+        LinearLayout statusPillRow = ui.row();
+        View statusDot = new View(activity);
+        statusDot.setBackground(ui.shape(paused ? ui.warning : ui.success, 0, 5));
+        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(ui.dp(8), ui.dp(8));
+        dotLp.setMarginEnd(ui.dp(6));
+        statusPillRow.addView(statusDot, dotLp);
+        TextView statusTag = ui.text(
+                paused
+                        ? MessengerI18n.t("Đang tạm dừng bản vá", "Patches paused")
+                        : MessengerI18n.t("Đang bảo vệ", "Protection active"),
+                12f, paused ? ui.warning : ui.success, true);
+        statusPillRow.addView(statusTag);
+        ui.add(metricCol, statusPillRow, 0);
+
+        LinearLayout numberRow = ui.row();
+        numberRow.setGravity(Gravity.BOTTOM);
+        TextView bigNum = ui.text(String.valueOf(paused ? 0 : active), 36f, ui.text, true);
+        bigNum.setFontFeatureSettings("tnum");
+        bigNum.setLetterSpacing(-0.03f);
+        numberRow.addView(bigNum);
+        TextView slashTotal = ui.text(" / " + applied, 15.5f, ui.light ? 0xFF475569 : 0xFFCBD5E1, true);
+        slashTotal.setFontFeatureSettings("tnum");
+        LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        stLp.bottomMargin = ui.dp(5);
+        numberRow.addView(slashTotal, stLp);
+        TextView activeWord = ui.text(" " + MessengerI18n.t("đang bật", "active"), 13.5f, ui.muted, false);
+        LinearLayout.LayoutParams awLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        awLp.bottomMargin = ui.dp(5);
+        numberRow.addView(activeWord, awLp);
+        ui.add(metricCol, numberRow, 5);
+
+        heroTop.addView(metricCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // Tactile Pause Status Capsule (crisp 34dp pill button instead of a floating stacked toggle)
+        final boolean isMasterPaused = MessengerSettings.isMasterPausedFlag();
+        LinearLayout pauseCapsule = ui.row();
+        pauseCapsule.setGravity(Gravity.CENTER);
+        pauseCapsule.setMinimumHeight(ui.dp(34));
+        pauseCapsule.setPadding(ui.dp(12), ui.dp(6), ui.dp(13), ui.dp(6));
+        pauseCapsule.setBackground(ui.interactive(
+                isMasterPaused ? ui.warningSurface : ui.surfaceElevated,
+                isMasterPaused ? ui.warningBorder : ui.rimBorder,
+                17,
+                isMasterPaused ? ui.warning : ui.accent,
+                1));
+        pauseCapsule.setClickable(true);
+        pauseCapsule.setFocusable(true);
+        pauseCapsule.setContentDescription(MessengerI18n.t("Tạm dừng toàn bộ bản vá", "Pause all changes"));
+        MessengerSettingsUi.attachPressSpring(pauseCapsule);
+
+        ImageView pauseIv = new ImageView(activity);
+        pauseIv.setImageDrawable(MessengerVectorIcons.icon(
+                activity,
+                isMasterPaused ? MessengerVectorIcons.PLAY : MessengerVectorIcons.PAUSE,
+                isMasterPaused ? ui.warning : ui.text));
+        pauseIv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams pIvLp = new LinearLayout.LayoutParams(ui.dp(14), ui.dp(14));
+        pIvLp.setMarginEnd(ui.dp(6));
+        pauseCapsule.addView(pauseIv, pIvLp);
+
+        TextView pauseLbl = ui.text(
+                isMasterPaused ? MessengerI18n.t("Tiếp tục", "Resume") : MessengerI18n.t("Tạm dừng", "Pause"),
+                12.5f,
+                isMasterPaused ? ui.warning : ui.text,
+                true);
+        pauseLbl.setMaxLines(1);
+        pauseCapsule.addView(pauseLbl);
+
+        pauseCapsule.setOnClickListener(v -> {
+            hapticTick(v);
+            MessengerSettings.setPaused(!MessengerSettings.isMasterPausedFlag());
+            onFullRebuild.run();
+        });
+        heroTop.addView(pauseCapsule);
+        ui.add(heroBento, heroTop, 0);
+
+        // Ambient Full-Pill Activity Progress Bar (weight-based -> 100% immune to offscreen rebuild width=0!)
+        LinearLayout meterTrack = ui.row();
+        meterTrack.setWeightSum(1f);
+        meterTrack.setBackground(ui.shape(ui.light ? 0x180F172A : 0x1EFFFFFF, 0, 3));
+        LinearLayout.LayoutParams mtLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(5));
+        mtLp.topMargin = ui.dp(12);
+        heroBento.addView(meterTrack, mtLp);
+
+        final float ratio = (paused || applied <= 0) ? 0f : Math.max(0.05f, Math.min(1f, active / (float) applied));
+        if (ratio > 0f) {
+            View meterFill = new View(activity);
+            meterFill.setBackground(ui.cobaltGradientBg(3));
+            meterTrack.addView(meterFill, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, ratio));
+            if (ratio < 1f) {
+                View meterGap = new View(activity);
+                meterTrack.addView(meterGap, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f - ratio));
+            }
+        }
+
+        if (MessengerLogger.isSafeMode()) {
+            ui.add(heroBento, ui.notice(MessengerI18n.t(
+                    "Chế độ An toàn CrashGuard đang bật. Mọi bản vá tùy chọn đang tạm ngưng.",
+                    "CrashGuard Safe Mode is active. Optional patches are paused."), true), 12);
+            Button clearSafe = ui.tonalButton(MessengerI18n.t("Tắt Chế độ An toàn", "Exit Safe Mode"));
+            clearSafe.setOnClickListener(v -> {
+                hapticTick(v);
+                MessengerLogger.clearSafeMode(activity);
+                onFullRebuild.run();
+            });
+            ui.add(heroBento, clearSafe, 8);
+        }
+
+        // 3 Tactile Quick-Profile Tiles inside Hero Bento (Ghost / 120Hz Smooth / Ultra Clean)
+        ui.fullRule(heroBento, 14);
+        ui.add(heroBento, ui.text(MessengerI18n.t("Hồ sơ nhanh 1 chạm", "1-tap profiles"), 12.5f, ui.muted, true), 12);
+
+        LinearLayout profileRow = ui.row();
+        Object[][] profiles = {
+                {"ghost", MessengerI18n.t("Tàng hình", "Ghost"), MessengerVectorIcons.EYE_OFF, ui.light ? 0xFF2563EB : 0xFF60A5FA},
+                {"smooth", MessengerI18n.t("Siêu mượt", "120Hz"), MessengerVectorIcons.BOLT, ui.light ? 0xFF0891B2 : 0xFF22D3EE},
+                {"clean", MessengerI18n.t("Siêu gọn", "Clean"), MessengerVectorIcons.SPARKLES, ui.light ? 0xFF7C3AED : 0xFFA78BFA}
+        };
+        for (int i = 0; i < profiles.length; i++) {
+            final String pKey = (String) profiles[i][0];
+            final String pTitle = (String) profiles[i][1];
+            int pIcon = (Integer) profiles[i][2];
+            int pColor = (Integer) profiles[i][3];
+
+            LinearLayout tile = ui.column();
+            tile.setGravity(Gravity.CENTER_HORIZONTAL);
+            tile.setBackground(ui.interactive(
+                    ui.light ? 0xFFF3F5FA : ui.surfaceElevated,
+                    ui.light ? 0x1A0F172A : ui.rimBorder,
+                    16, ui.accent, 1));
+            tile.setPadding(ui.dp(8), ui.dp(10), ui.dp(8), ui.dp(10));
+            tile.setClickable(true);
+            tile.setFocusable(true);
+            MessengerSettingsUi.attachPressSpring(tile);
+
+            FrameLayout halo = new FrameLayout(activity);
+            halo.setBackground(ui.shape(MessengerSettingsUi.withAlpha(pColor, ui.light ? 0x1A : 0x22), 0, 15));
+            ImageView piv = new ImageView(activity);
+            piv.setImageDrawable(MessengerVectorIcons.icon(activity, pIcon, pColor));
+            piv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            FrameLayout.LayoutParams pivLp = new FrameLayout.LayoutParams(ui.dp(16), ui.dp(16));
+            pivLp.gravity = Gravity.CENTER;
+            halo.addView(piv, pivLp);
+            tile.addView(halo, new LinearLayout.LayoutParams(ui.dp(30), ui.dp(30)));
+
+            TextView ptv = ui.text(pTitle, 12.5f, ui.text, true);
+            ptv.setMaxLines(1);
+            ptv.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams ptvLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            ptvLp.topMargin = ui.dp(6);
+            tile.addView(ptv, ptvLp);
+
+            tile.setOnClickListener(v -> {
+                hapticTick(v);
+                MessengerSettings.applyQuickPreset(pKey);
+                Toast.makeText(activity, MessengerI18n.t(
+                        "Đã kích hoạt hồ sơ " + pTitle + "!",
+                        "Applied " + pTitle + " profile!"), Toast.LENGTH_SHORT).show();
+                onFullRebuild.run();
+            });
+
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) tlp.setMarginStart(ui.dp(8));
+            profileRow.addView(tile, tlp);
+        }
+        ui.add(heroBento, profileRow, 8);
+        if (MessengerSettings.hasProfileUndoSnapshot()) {
+            Button undoProfile = ui.tonalButton(MessengerI18n.t("Hoàn tác hồ sơ trước đó", "Undo previous profile"));
+            undoProfile.setOnClickListener(v -> {
+                hapticTick(v);
+                if (MessengerSettings.undoQuickPreset()) {
+                    Toast.makeText(activity, MessengerI18n.t(
+                            "Đã khôi phục cấu hình trước khi đổi hồ sơ!",
+                            "Restored configuration prior to quick profile!"), Toast.LENGTH_SHORT).show();
+                    onFullRebuild.run();
+                }
+            });
+            ui.add(heroBento, undoProfile, 8);
+        }
+        ui.add(parent, heroBento, 0);
+
+        // 3. 2-Column Sculpted Quick-Action Bento Row (Message Log Vault + Restart Messenger)
+        LinearLayout quickGrid = ui.row();
+        boolean hasLog = MessengerSettings.isApplied(MessengerPatchFeature.MESSAGE_LOG)
+                || MessengerSettings.isApplied(MessengerPatchFeature.KEEP_UNSENT_MESSAGES);
+
+        if (hasLog) {
+            LinearLayout logTile = buildQuickBentoTile(
+                    activity, ui,
+                    MessengerVectorIcons.HISTORY,
+                    ui.light ? 0xFFE11D48 : 0xFFFB7185,
+                    MessengerI18n.t("Nhật ký thu hồi", "Message log"),
+                    MessengerMessageLog.size() + " " + MessengerI18n.t("bản ghi", "entries"),
+                    () -> showMessageLogDialog(activity, ui, onFullRebuild));
+            LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lLp.setMarginEnd(ui.dp(10));
+            quickGrid.addView(logTile, lLp);
+        }
+
+        LinearLayout restartTile = buildQuickBentoTile(
+                activity, ui,
+                MessengerVectorIcons.REFRESH,
+                ui.accent,
+                MessengerI18n.t("Khởi động lại", "Restart app"),
+                MessengerI18n.t("Áp dụng bản vá mới", "Apply pending tweaks"),
+                () -> restartMessenger(activity));
+        quickGrid.addView(restartTile, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ui.add(parent, quickGrid, 12);
+
+        // 4. Apple / One UI 7 Sculpted Category Hub Card (Drill-Down Navigation!)
+        ui.add(parent, ui.sectionLabel(MessengerI18n.t("Danh mục tính năng", "Feature categories")), 0);
+
+        LinearLayout catCard = ui.card();
+        catCard.setPadding(0, ui.dp(6), 0, ui.dp(6));
+        boolean firstCat = true;
+        for (final MessengerPatchFeature.Section sec : MessengerPatchFeature.Section.values()) {
+            int total = 0;
+            int on = 0;
+            for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
+                if (f.section != sec || !MessengerSettings.isApplied(f)) continue;
+                total++;
+                if (MessengerSettings.isActive(f)) on++;
+            }
+            if (total == 0) continue;
+
+            if (!firstCat) ui.insetRule(catCard, 66);
+            firstCat = false;
+
+            int jewel = ui.sectionJewelColor(sec);
+            LinearLayout row = ui.row();
+            row.setMinimumHeight(ui.dp(64));
+            row.setBackground(ui.interactive(0, 0, 14, ui.accent, 0));
+            row.setPadding(ui.dp(16), ui.dp(12), ui.dp(14), ui.dp(12));
+            row.setClickable(true);
+            row.setFocusable(true);
+
+            FrameLayout medallion = ui.iconMedallion(MessengerVectorIcons.forSection(sec), jewel, 38, 19);
+            LinearLayout.LayoutParams mLp = (LinearLayout.LayoutParams) medallion.getLayoutParams();
+            mLp.setMarginEnd(ui.dp(14));
+            row.addView(medallion, mLp);
+
+            LinearLayout col = ui.column();
+            ui.add(col, ui.text(MessengerI18n.t(sec.titleVi, sec.titleEn), 15.5f, ui.text, true), 0);
+            ui.add(col, ui.text(
+                    on + " / " + total + " " + MessengerI18n.t("đang bật", "active"),
+                    12.5f, ui.muted, false), 3);
+            row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            ImageView chev = new ImageView(activity);
+            chev.setImageDrawable(MessengerVectorIcons.chevron(ui.subtle, ui.dp(2), 0));
+            chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            row.addView(chev, new LinearLayout.LayoutParams(ui.dp(18), ui.dp(18)));
+
+            row.setOnClickListener(v -> {
+                hapticTick(v);
+                onOpenSection.onSectionClick(sec);
+            });
+            ui.add(catCard, row, 0);
+        }
+        ui.add(parent, catCard, 0);
+    }
+
+    private static LinearLayout buildQuickBentoTile(
+            Context ctx,
+            MessengerSettingsUi ui,
+            int iconKind,
+            int jewelColor,
+            String title,
+            String subtitle,
+            final Runnable onClick
+    ) {
+        LinearLayout tile = ui.row();
+        tile.setBackground(ui.interactive(ui.surface, ui.rimBorder, 20, ui.accent, 1));
+        if (ui.light) tile.setElevation(ui.dp(2));
+        tile.setPadding(ui.dp(14), ui.dp(14), ui.dp(14), ui.dp(14));
+        tile.setClickable(true);
+        tile.setFocusable(true);
+        MessengerSettingsUi.attachPressSpring(tile);
+
+        FrameLayout med = ui.iconMedallion(iconKind, jewelColor, 36, 18);
+        LinearLayout.LayoutParams mLp = (LinearLayout.LayoutParams) med.getLayoutParams();
+        mLp.setMarginEnd(ui.dp(12));
+        tile.addView(med, mLp);
+
+        LinearLayout col = ui.column();
+        TextView tTv = ui.text(title, 14.5f, ui.text, true);
+        tTv.setMaxLines(1);
+        ui.add(col, tTv, 0);
+        TextView sTv = ui.text(subtitle, 12f, ui.muted, false);
+        sTv.setMaxLines(1);
+        ui.add(col, sTv, 2);
+        tile.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        tile.setOnClickListener(v -> {
+            hapticTick(v);
+            onClick.run();
+        });
+        return tile;
+    }
+
+    // ── CATEGORY DRILL-DOWN DETAIL PAGE (Smooth Slide-In from Overview) ─────
+
+    private static void populateCategoryDetailPage(
+            final Activity activity,
+            final MessengerSettingsUi ui,
+            final HubState state,
+            final LinearLayout parent,
+            final Runnable onBackToOverview,
+            final Runnable onRestartNeeded,
+            final Runnable onFullRebuild
+    ) {
+        parent.removeAllViews();
+        final MessengerPatchFeature.Section sec = state.drillSection;
+        if (sec == null) return;
+
+        final List<MessengerPatchFeature> items = new ArrayList<>();
+        int onCount = 0;
+        for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
+            if (f.section != sec || !MessengerSettings.isApplied(f)) continue;
+            if (MessengerSettings.isActive(f)) onCount++;
+            items.add(f);
+        }
+
+        int jewel = ui.sectionJewelColor(sec);
+
+        // Clean Detail Navigation Bar
+        LinearLayout navBar = ui.row();
+        navBar.setPadding(0, ui.dp(4), 0, ui.dp(14));
+
+        FrameLayout backCircle = ui.circleIconButton(
+                MessengerVectorIcons.BACK, ui.text,
+                MessengerI18n.t("Quay lại Tổng quan", "Back to Overview"),
+                v -> { hapticTick(v); onBackToOverview.run(); });
+        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
+        bLp.setMarginEnd(ui.dp(12));
+        navBar.addView(backCircle, bLp);
+
+        LinearLayout titleCol = ui.column();
+        TextView detailTitle = ui.text(MessengerI18n.t(sec.titleVi, sec.titleEn), 18.5f, ui.text, true);
+        detailTitle.setMaxLines(2);
+        detailTitle.setEllipsize(TextUtils.TruncateAt.END);
+        ui.add(titleCol, detailTitle, 0);
+        final TextView countSub = ui.text(
+                onCount + " / " + items.size() + " " + MessengerI18n.t("đang bật", "active"),
+                12.5f, jewel, true);
+        ui.add(titleCol, countSub, 2);
+        navBar.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ui.add(parent, navBar, 0);
+
+        // Sculpted 22dp Card holding ONLY this category's features
+        LinearLayout card = ui.card();
+        card.setPadding(0, ui.dp(6), 0, ui.dp(6));
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) ui.insetRule(card, 64);
+            final MessengerPatchFeature f = items.get(i);
+            View row = buildStudioFeatureRow(activity, ui, f, jewel,
+                    () -> {
+                        int nowOn = 0;
+                        for (MessengerPatchFeature x : items) if (MessengerSettings.isActive(x)) nowOn++;
+                        countSub.setText(nowOn + " / " + items.size() + " " + MessengerI18n.t("đang bật", "active"));
+                    },
+                    () -> {
+                        state.pendingRestarts++;
+                        onRestartNeeded.run();
+                    },
+                    onFullRebuild);
+            ui.add(card, row, 0);
+        }
+        ui.add(parent, card, 0);
+    }
+
+    // ── TAB 2: FEATURES EXPLORER (Live Search + Smooth Filter Chips) ────────
+
+    private static void populateFeaturesPage(
+            final Activity activity,
+            final MessengerSettingsUi ui,
+            final HubState state,
+            final AnimTracker tracker,
+            final LinearLayout parent,
+            final EditText[] searchInputOut,
+            final Runnable onClose,
+            final Runnable onRestartNeeded,
+            final Runnable onFullRebuild
+    ) {
+        parent.removeAllViews();
+
+        // Editorial Page Title + Close
+        LinearLayout hdr = ui.row();
+        hdr.setPadding(ui.dp(4), ui.dp(4), ui.dp(2), ui.dp(12));
+        LinearLayout titleCol = ui.column();
+        ui.add(titleCol, ui.text(MessengerI18n.t("Tất cả tính năng", "All features"), 22f, ui.text, true), 0);
+        final TextView matchSub = ui.text("", 12.5f, ui.muted, false);
+        ui.add(titleCol, matchSub, 2);
+        hdr.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        FrameLayout closeCircle = ui.circleIconButton(
+                MessengerVectorIcons.CLOSE, ui.muted,
+                MessengerI18n.t("Đóng", "Close"),
+                v -> { hapticTick(v); onClose.run(); });
+        hdr.addView(closeCircle, new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40)));
+        ui.add(parent, hdr, 0);
+
+        // Soft Tonal Pill Search Bar with leading Search Vector Icon
+        LinearLayout searchPill = ui.row();
+        searchPill.setBackground(ui.shape(ui.surfaceElevated, ui.rimBorder, 18, 1, true));
+        searchPill.setPadding(ui.dp(14), ui.dp(2), ui.dp(8), ui.dp(2));
+
+        ImageView sIv = new ImageView(activity);
+        sIv.setImageDrawable(MessengerVectorIcons.icon(activity, MessengerVectorIcons.SEARCH, ui.muted));
+        LinearLayout.LayoutParams sIvLp = new LinearLayout.LayoutParams(ui.dp(18), ui.dp(18));
+        sIvLp.setMarginEnd(ui.dp(10));
+        searchPill.addView(sIv, sIvLp);
+
+        final EditText searchEt = new EditText(activity);
+        searchEt.setId(View.generateViewId());
+        searchEt.setHint(MessengerI18n.t("Tìm tính năng (không dấu vẫn khớp)", "Find a feature"));
+        searchEt.setHintTextColor(ui.hint);
+        searchEt.setTextColor(ui.text);
+        searchEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        searchEt.setSingleLine(true);
+        searchEt.setBackground(null);
+        searchEt.setMinHeight(ui.dp(44));
+        searchEt.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        if (!state.searchQuery.isEmpty()) {
+            searchEt.setText(state.searchQuery);
+            searchEt.setSelection(state.searchQuery.length());
+        }
+        searchEt.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard(activity, searchEt);
+                return true;
+            }
+            return false;
+        });
+        searchPill.addView(searchEt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        searchInputOut[0] = searchEt;
+
+        final FrameLayout clearCircle = ui.circleIconButton(
+                MessengerVectorIcons.CLOSE, ui.muted,
+                MessengerI18n.t("Xóa từ khóa", "Clear search"),
+                v -> {
+                    hapticTick(v);
+                    searchEt.setText("");
+                    searchEt.requestFocus();
+                });
+        clearCircle.setBackground(ui.interactive(0, 0, 16, ui.accent, 0));
+        clearCircle.setVisibility(state.searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+        searchPill.addView(clearCircle, new LinearLayout.LayoutParams(ui.dp(34), ui.dp(34)));
+        ui.add(parent, searchPill, 0);
+
+        // Horizontal Pill Filter Strip with soft right-edge fade hint
+        final HorizontalScrollView chipScroll = new HorizontalScrollView(activity);
+        chipScroll.setHorizontalScrollBarEnabled(false);
+        chipScroll.setHorizontalFadingEdgeEnabled(true);
+        chipScroll.setFadingEdgeLength(ui.dp(24));
+        final LinearLayout chipBar = ui.row();
+        chipScroll.addView(chipBar);
+        ui.add(parent, chipScroll, 12);
+
+        // Dynamic Results Container
+        final LinearLayout resultsHost = ui.column();
+        ui.add(parent, resultsHost, 6);
+
+        final Runnable[] renderListRef = new Runnable[1];
+        final Runnable rebuildChips = () -> {
+            int sx = chipScroll.getScrollX();
+            chipBar.removeAllViews();
+            String[][] tabs = {
+                    {"ALL", MessengerI18n.t("Tất cả", "All")},
+                    {"ON", MessengerI18n.t("Đang bật", "Active")},
+                    {MessengerPatchFeature.Section.PRIVACY.name(), MessengerI18n.t("Riêng tư", "Privacy")},
+                    {MessengerPatchFeature.Section.ADS_AI.name(), MessengerI18n.t("Quảng cáo & AI", "Ads & AI")},
+                    {MessengerPatchFeature.Section.DECLUTTER.name(), MessengerI18n.t("Dọn dẹp", "Inbox")},
+                    {MessengerPatchFeature.Section.MEDIA.name(), MessengerI18n.t("Quicksnap & Ảnh", "Media")},
+                    {MessengerPatchFeature.Section.CONVERSATIONS.name(), MessengerI18n.t("Trò chuyện", "Chats")},
+                    {MessengerPatchFeature.Section.APPEARANCE.name(), MessengerI18n.t("Giao diện", "Look")},
+                    {MessengerPatchFeature.Section.TRACKING.name(), MessengerI18n.t("Theo dõi", "Telemetry")},
+                    {MessengerPatchFeature.Section.SETUP.name(), MessengerI18n.t("Nền tảng", "Core")}
+            };
+            for (int i = 0; i < tabs.length; i++) {
+                final String key = tabs[i][0];
+                boolean selected = key.equals(state.featureFilter);
+                Button pill = ui.pillChip(tabs[i][1], selected);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                if (i > 0) lp.setMarginStart(ui.dp(7));
+                pill.setOnClickListener(v -> {
+                    hapticTick(v);
+                    if (!key.equals(state.featureFilter)) {
+                        state.featureFilter = key;
+                        renderListRef[0].run();
+                        animateFadeReveal(tracker, resultsHost);
+                    }
+                });
+                chipBar.addView(pill, lp);
+            }
+            if (sx > 0) chipScroll.post(() -> chipScroll.scrollTo(sx, 0));
+        };
+
+        renderListRef[0] = () -> {
+            rebuildChips.run();
+            resultsHost.removeAllViews();
+            String needle = MessengerI18n.fold(state.searchQuery);
+            int totalShown = 0;
+
+            for (final MessengerPatchFeature.Section sec : MessengerPatchFeature.Section.values()) {
+                if (!"ALL".equals(state.featureFilter) && !"ON".equals(state.featureFilter)
+                        && !sec.name().equals(state.featureFilter)) {
+                    continue;
+                }
+                final List<MessengerPatchFeature> items = new ArrayList<>();
+                int onInSec = 0;
+                for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
+                    if (f.section != sec || !MessengerSettings.isApplied(f)) continue;
+                    boolean active = MessengerSettings.isActive(f);
+                    if ("ON".equals(state.featureFilter) && !active) continue;
+                    if (!needle.isEmpty()) {
+                        String hay = MessengerI18n.fold(f.titleVi + " " + f.titleEn + " " + f.descVi + " " + f.descEn + " " + f.id);
+                        if (!hay.contains(needle)) continue;
+                    }
+                    if (active) onInSec++;
+                    items.add(f);
+                }
+                if (items.isEmpty()) continue;
+                totalShown += items.size();
+
+                int jewel = ui.sectionJewelColor(sec);
+                LinearLayout secRow = ui.row();
+                secRow.setPadding(ui.dp(6), ui.dp(16), ui.dp(6), ui.dp(8));
+                secRow.addView(ui.text(MessengerI18n.t(sec.titleVi, sec.titleEn), 13.5f, ui.muted, true),
+                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                final TextView tallyTv = ui.text(onInSec + "/" + items.size(), 12f, jewel, true);
+                secRow.addView(tallyTv);
+                ui.add(resultsHost, secRow, 0);
+
+                LinearLayout card = ui.card();
+                card.setPadding(0, ui.dp(6), 0, ui.dp(6));
+                for (int i = 0; i < items.size(); i++) {
+                    if (i > 0) ui.insetRule(card, 64);
+                    final MessengerPatchFeature f = items.get(i);
+                    View r = buildStudioFeatureRow(activity, ui, f, jewel,
+                            () -> {
+                                int nowOn = 0;
+                                for (MessengerPatchFeature x : items) if (MessengerSettings.isActive(x)) nowOn++;
+                                tallyTv.setText(nowOn + "/" + items.size());
+                            },
+                            () -> {
+                                state.pendingRestarts++;
+                                onRestartNeeded.run();
+                            },
+                            onFullRebuild);
+                    ui.add(card, r, 0);
+                }
+                ui.add(resultsHost, card, 0);
+            }
+
+            matchSub.setText(needle.isEmpty() && "ALL".equals(state.featureFilter)
+                    ? MessengerSettings.getAppliedCount() + " " + MessengerI18n.t("bản vá đã cài", "installed patches")
+                    : totalShown + " " + MessengerI18n.t("tính năng phù hợp", "matching features"));
+
+            if (totalShown == 0) {
+                LinearLayout empty = ui.card();
+                empty.setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(20));
+                ui.add(empty, ui.text(MessengerI18n.t("Không tìm thấy tính năng phù hợp", "No matching features"), 16f, ui.text, true), 0);
+                ui.add(empty, ui.text(MessengerI18n.t(
+                        "Thử từ khóa khác hoặc đặt lại bộ lọc đang chọn.",
+                        "Try a different keyword or reset the active filter."), 13f, ui.muted, false), 6);
+                Button clearF = ui.tonalButton(MessengerI18n.t("Xóa bộ lọc", "Reset filter"));
+                clearF.setOnClickListener(v -> {
+                    hapticTick(v);
+                    state.searchQuery = "";
+                    state.featureFilter = "ALL";
+                    searchEt.setText("");
+                    renderListRef[0].run();
+                });
+                ui.add(empty, clearF, 14);
+                ui.add(resultsHost, empty, 14);
+            }
+        };
 
         searchEt.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
-                populateBody(activity, tracker, listContainer, s == null ? "" : s.toString(), activeFilter[0],
-                        collapsedSections, rebuildRef[0], updateCounters);
+                state.searchQuery = s == null ? "" : s.toString();
+                clearCircle.setVisibility(state.searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                renderListRef[0].run();
             }
         });
 
-        rebuildRef[0].run();
-        activeMainDialog = new java.lang.ref.WeakReference<>(dialog);
-        activeMainOwner = new java.lang.ref.WeakReference<>(activity);
-        dialog.show();
-        scroll.post(() -> scroll.scrollTo(0, 0));
-
-        // Silky spring entrance animation
-        root.setAlpha(0f);
-        root.setTranslationY(dp(ctx, 26));
-        root.setScaleX(0.95f);
-        root.setScaleY(0.95f);
-        AnimatorSet enter = new AnimatorSet();
-        enter.playTogether(
-                ObjectAnimator.ofFloat(root, View.ALPHA, 0f, 1f),
-                ObjectAnimator.ofFloat(root, View.TRANSLATION_Y, dp(ctx, 26), 0f),
-                ObjectAnimator.ofFloat(root, View.SCALE_X, 0.95f, 1f),
-                ObjectAnimator.ofFloat(root, View.SCALE_Y, 0.95f, 1f)
-        );
-        enter.setDuration(260L);
-        enter.setInterpolator(EASE_OUT_EXPO);
-        tracker.start(enter, false);
-
-        Window w = dialog.getWindow();
-        if (w != null) {
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            w.setBackgroundDrawable(makeAuroraBackdrop(ctx));
-        }
-        return dialog;
+        renderListRef[0].run();
     }
 
-    private static void populateBody(
+    // ── FEATURE ROW WITH STADIUM SWITCH & INLINE EXTRAS ─────────────────────
+
+    private static View buildStudioFeatureRow(
             final Activity activity,
-            final DialogAnimTracker tracker,
-            final LinearLayout container,
-            final String query,
-            final String activeFilter,
-            final Set<MessengerPatchFeature.Section> collapsedSections,
-            final Runnable onReload,
-            final Runnable onCounterUpdate
+            final MessengerSettingsUi ui,
+            final MessengerPatchFeature f,
+            final int jewelColor,
+            final Runnable onCountsUpdated,
+            final Runnable onRestartNeeded,
+            final Runnable onFullRebuild
     ) {
-        tracker.cancelBody();
-        container.removeAllViews();
-        final Context ctx = activity;
-        final String needle = MessengerI18n.fold(query);
-        final boolean showAllView = needle.isEmpty() && "ALL".equals(activeFilter);
+        final boolean toggleable = f.isToggleable();
+        LinearLayout row = ui.row();
+        row.setMinimumHeight(ui.dp(64));
+        row.setGravity(Gravity.TOP);
+        row.setBackground(ui.interactive(0, 0, 12, ui.accent, 0));
+        row.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12));
 
-        // CrashGuard Safe Mode Banner
-        if (MessengerLogger.isSafeMode()) {
-            LinearLayout card = makeCard(ctx, 0xFF38161C, 0x66EF4444);
-            card.addView(makeTitle(ctx, MessengerI18n.t(
-                    "⚠ Chế độ An toàn CrashGuard đang bật",
-                    "⚠ CrashGuard Safe Mode Active")));
-            card.addView(makeDesc(ctx, MessengerI18n.t(
-                    "Phát hiện lỗi khởi động liên tiếp. Mọi bản vá tùy chọn đang tạm ngưng để giữ ứng dụng chạy ổn định.",
-                    "Repeated startup crashes detected. Optional patches are paused to keep Messenger stable.")));
-            Button clearBtn = makeAccentButton(ctx, MessengerI18n.t("Tắt Chế độ An toàn", "Exit Safe Mode"), ACCENT_WARN);
-            clearBtn.setOnClickListener(v -> {
-                hapticTick(v);
-                MessengerLogger.clearSafeMode(ctx);
-                onReload.run();
+        FrameLayout med = ui.iconMedallion(MessengerVectorIcons.forFeature(f), jewelColor, 36, 18);
+        LinearLayout.LayoutParams mLp = (LinearLayout.LayoutParams) med.getLayoutParams();
+        mLp.setMarginEnd(ui.dp(14));
+        mLp.topMargin = ui.dp(1);
+        row.addView(med, mLp);
+
+        LinearLayout labels = ui.column();
+        MessengerSettingsUi.TitleLine titleLine = ui.titleLine();
+        titleLine.setMinimumHeight(ui.dp(24));
+        TextView titleTv = ui.text(MessengerI18n.t(f.titleVi, f.titleEn), 15f, ui.text, true);
+        titleTv.setLineSpacing(0f, 1f);
+        titleLine.addView(titleTv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        if (f.restartRequired) {
+            TextView badge = ui.text(MessengerI18n.t("Khởi động lại", "Restart"), 10.5f, ui.warning, true);
+            badge.setBackground(ui.shape(ui.warningSurface, ui.warningBorder, 6));
+            badge.setPadding(ui.dp(6), ui.dp(2), ui.dp(6), ui.dp(2));
+            titleLine.badge(badge);
+        }
+
+        labels.addView(titleLine, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        String desc = MessengerI18n.t(f.descVi, f.descEn);
+        if (desc != null && !desc.isEmpty()) {
+            TextView descTv = ui.text(desc, 12.5f, ui.muted, false);
+            ui.add(labels, descTv, 4);
+        }
+        LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lblLp.setMarginEnd(ui.dp(12));
+        row.addView(labels, lblLp);
+
+        if (toggleable) {
+            final Switch sw = ui.stadiumToggle(
+                    MessengerI18n.t(f.titleVi, f.titleEn), desc, MessengerSettings.getFeatureEnabled(f));
+            sw.setOnCheckedChangeListener((btn, checked) -> {
+                hapticTick(btn);
+                // Require Android 10+ (API 29+) for native BiometricPrompt device-credential App Lock
+                if (f == MessengerPatchFeature.MESSENGER_APP_LOCK && checked && android.os.Build.VERSION.SDK_INT < 29) {
+                    btn.setChecked(false);
+                    Toast.makeText(activity, MessengerI18n.t(
+                            "Khóa ứng dụng yêu cầu Android 10 (API 29) trở lên.",
+                            "Biometric & PIN App Lock requires Android 10 (API 29) or higher."), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // Gate disabling App Lock behind live biometric / PIN verification
+                if (f == MessengerPatchFeature.MESSENGER_APP_LOCK && !checked && MessengerAppLock.isLockEnabled()) {
+                    MessengerAppLock.confirmSensitiveChange(activity, () -> {
+                        MessengerSettings.setFeatureEnabled(f, false);
+                        onCountsUpdated.run();
+                    }, () -> onFullRebuild.run());
+                    return;
+                }
+                boolean conflictDisabledOther =
+                        (checked && f == MessengerPatchFeature.SECURE_CHAT
+                                && MessengerSettings.isApplied(MessengerPatchFeature.ALLOW_SCREENSHOTS)
+                                && MessengerSettings.getFeatureEnabled(MessengerPatchFeature.ALLOW_SCREENSHOTS))
+                        || (checked && f == MessengerPatchFeature.ALLOW_SCREENSHOTS
+                                && MessengerSettings.isApplied(MessengerPatchFeature.SECURE_CHAT)
+                                && MessengerSettings.getFeatureEnabled(MessengerPatchFeature.SECURE_CHAT));
+                MessengerSettings.setFeatureEnabled(f, checked);
+                onCountsUpdated.run();
+                if (f.restartRequired) onRestartNeeded.run();
+                if (conflictDisabledOther) {
+                    String msg = (f == MessengerPatchFeature.SECURE_CHAT)
+                            ? MessengerI18n.t(
+                                    "Đã tự tắt 'Cho phép chụp màn hình' để tránh xung đột với 'Khóa riêng tư'.",
+                                    "Auto-disabled 'Allow screenshots' because it conflicts with 'Secure chat'.")
+                            : MessengerI18n.t(
+                                    "Đã tự tắt 'Khóa riêng tư' để tránh xung đột với 'Cho phép chụp màn hình'.",
+                                    "Auto-disabled 'Secure chat' because it conflicts with 'Allow screenshots'.");
+                    Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show();
+                    onFullRebuild.run();
+                }
             });
-            card.addView(clearBtn);
-            container.addView(card);
-        }
-
-        if (showAllView) {
-            LinearLayout topCard = makeCard(ctx, BG_CARD, BORDER_GLASS);
-
-            // 1-Tap Quick Profile Presets
-            TextView presetLbl = makeDesc(ctx, MessengerI18n.t("Cấu hình nhanh 1 chạm:", "1-Tap Quick Presets:"));
-            presetLbl.setTextColor(0xFF7DD3FC);
-            presetLbl.setTypeface(Typeface.DEFAULT_BOLD);
-            topCard.addView(presetLbl);
-
-            HorizontalScrollView hsvPreset = new HorizontalScrollView(ctx);
-            hsvPreset.setHorizontalScrollBarEnabled(false);
-            LinearLayout presetRow = new LinearLayout(ctx);
-            presetRow.setOrientation(LinearLayout.HORIZONTAL);
-            addPresetChip(ctx, presetRow, MessengerI18n.t("👻 Tàng hình tối đa", "👻 Max Ghost"), "ghost", onReload);
-            addPresetChip(ctx, presetRow, MessengerI18n.t("⚡ Siêu mượt 120Hz", "⚡ Ultra Smooth 120Hz"), "smooth", onReload);
-            addPresetChip(ctx, presetRow, MessengerI18n.t("🧹 Siêu gọn gàng", "🧹 Ultra Clean"), "clean", onReload);
-            hsvPreset.addView(presetRow);
-            topCard.addView(hsvPreset);
-
-            addDivider(ctx, topCard);
-
-            addSwitchRow(ctx, tracker, topCard,
-                    MessengerI18n.t("Tạm dừng toàn bộ bản vá", "Master Pause (Stock Behavior)"),
-                    MessengerI18n.t("Trả Messenger về trạng thái gốc ngay lập tức mà không làm mất cấu hình.",
-                            "Instantly restores stock behavior without losing your preferences."),
-                    MessengerSettings.isMasterPausedFlag(),
-                    checked -> {
-                        MessengerSettings.setPaused(checked);
-                        onReload.run();
-                    });
-
-            addDivider(ctx, topCard);
-
-            addSwitchRow(ctx, tracker, topCard,
-                    MessengerI18n.t("Hiện nút nổi ⚙ X0R trên màn hình chính", "Show compact ⚙ X0R quick pill"),
-                    MessengerI18n.t("Nút mở nhanh ở góc trên phải màn hình Đoạn chat.",
-                            "Compact 1-tap button on the top-right of the Chats screen."),
-                    MessengerSettings.isQuickPillEnabled(),
-                    checked -> MessengerSettings.setQuickPillEnabled(checked));
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.MESSAGE_LOG)
-                    || MessengerSettings.isApplied(MessengerPatchFeature.KEEP_UNSENT_MESSAGES)) {
-                addDivider(ctx, topCard);
-                Button logBtn = makeGradientAccentButton(ctx,
-                        MessengerI18n.t("📜 Mở Nhật ký tin nhắn & Tin thu hồi (", "📜 Open Message & Unsent Log (")
-                                + MessengerMessageLog.size() + ")",
-                        ACCENT_BLUE, ACCENT_CYAN);
-                logBtn.setOnClickListener(v -> {
-                    hapticTick(v);
-                    showMessageLogDialog(activity, onReload);
-                });
-                topCard.addView(logBtn);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.WRITE_LONGER_NOTES)) {
-                addDivider(ctx, topCard);
-                topCard.addView(makeDesc(ctx, MessengerI18n.t("Giới hạn ký tự Ghi chú:", "Notes character limit:")));
-                HorizontalScrollView hsv = new HorizontalScrollView(ctx);
-                hsv.setHorizontalScrollBarEnabled(false);
-                LinearLayout row = new LinearLayout(ctx);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                int curLimit = MessengerSettings.getNoteCharLimit();
-                for (final int opt : new int[]{60, 120, 250, 500}) {
-                    addChoiceChip(ctx, row, opt + " " + MessengerI18n.t("ký tự", "chars"), opt == curLimit, () -> {
-                        MessengerSettings.setNoteCharLimit(opt);
-                        onReload.run();
-                    });
-                }
-                hsv.addView(row);
-                topCard.addView(hsv);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.SAVE_QUICKSNAP_VIEWONCE)) {
-                addDivider(ctx, topCard);
-                addSwitchRow(ctx, tracker, topCard,
-                        MessengerI18n.t("Tự động lưu Quicksnap khi mở xem", "Auto-save Quicksnap on view"),
-                        MessengerI18n.t("Tự động lưu ảnh/video Quicksnap mới mở vào thư viện MessengerX0R/Quicksnap (chống lưu trùng).",
-                                "Automatically saves each newly viewed Quicksnap to MessengerX0R/Quicksnap (deduplicated)."),
-                        MessengerSettings.isQuicksnapAutoSaveEnabled(),
-                        checked -> MessengerSettings.setQuicksnapAutoSaveEnabled(checked));
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.ENABLE_CHAT_HEADS_SPLIT)) {
-                addDivider(ctx, topCard);
-                topCard.addView(makeDesc(ctx, MessengerI18n.t("Chế độ Bong bóng nổi:", "Floating chat mode:")));
-                HorizontalScrollView hsvBub = new HorizontalScrollView(ctx);
-                hsvBub.setHorizontalScrollBarEnabled(false);
-                LinearLayout bubRow = new LinearLayout(ctx);
-                bubRow.setOrientation(LinearLayout.HORIZONTAL);
-                String curMode = MessengerSettings.getBubblesMode();
-                String[][] modes = {
-                        {"chat_heads", MessengerI18n.t("Bong bóng chat", "Chat Heads")},
-                        {"bubbles", MessengerI18n.t("Bong bóng Android", "Android Bubbles")},
-                        {"stock", MessengerI18n.t("Mặc định gốc", "Stock")}
-                };
-                for (final String[] m : modes) {
-                    addChoiceChip(ctx, bubRow, m[1], m[0].equals(curMode), () -> {
-                        MessengerSettings.setBubblesMode(m[0]);
-                        onReload.run();
-                    });
-                }
-                hsvBub.addView(bubRow);
-                topCard.addView(hsvBub);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.SCREEN_REFRESH_RATE)) {
-                addDivider(ctx, topCard);
-                topCard.addView(makeDesc(ctx, MessengerI18n.t("Tần số quét màn hình:", "Display refresh rate:")));
-                HorizontalScrollView hsvHz = new HorizontalScrollView(ctx);
-                hsvHz.setHorizontalScrollBarEnabled(false);
-                LinearLayout hzRow = new LinearLayout(ctx);
-                hzRow.setOrientation(LinearLayout.HORIZONTAL);
-                int curHz = MessengerSettings.getRefreshRateHz();
-                for (final int hz : new int[]{-1, 120, 90, 60, 0}) {
-                    String lbl = hz < 0 ? MessengerI18n.t("Tối đa", "Max")
-                            : hz == 0 ? MessengerI18n.t("Mặc định", "System") : hz + "Hz";
-                    addChoiceChip(ctx, hzRow, lbl, hz == curHz, () -> {
-                        MessengerSettings.setRefreshRateHz(hz);
-                        onReload.run();
-                    });
-                }
-                hsvHz.addView(hzRow);
-                topCard.addView(hsvHz);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.THIN_STORY_RINGS)) {
-                addDivider(ctx, topCard);
-                topCard.addView(makeDesc(ctx, MessengerI18n.t("Độ mảnh vòng viền Tin:", "Story ring thickness:")));
-                HorizontalScrollView hsvRing = new HorizontalScrollView(ctx);
-                hsvRing.setHorizontalScrollBarEnabled(false);
-                LinearLayout ringRow = new LinearLayout(ctx);
-                ringRow.setOrientation(LinearLayout.HORIZONTAL);
-                int curPct = MessengerSettings.getStoryRingPct();
-                for (final int pct : new int[]{40, 55, 75}) {
-                    addChoiceChip(ctx, ringRow, pct + "%", pct == curPct, () -> {
-                        MessengerSettings.setStoryRingPct(pct);
-                        onReload.run();
-                    });
-                }
-                hsvRing.addView(ringRow);
-                topCard.addView(hsvRing);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.QUIET_MODE)) {
-                addDivider(ctx, topCard);
-                topCard.addView(makeDesc(ctx, MessengerI18n.t("Hẹn giờ Chế độ Yên lặng:", "Quiet Mode timer:")));
-                HorizontalScrollView hsvQ = new HorizontalScrollView(ctx);
-                hsvQ.setHorizontalScrollBarEnabled(false);
-                LinearLayout qRow = new LinearLayout(ctx);
-                qRow.setOrientation(LinearLayout.HORIZONTAL);
-                boolean quietNow = MessengerSystemAndCallsHelpers.isQuietModeSilencingNow();
-                addChoiceChip(ctx, qRow, MessengerI18n.t("Tắt", "Off"),
-                        !quietNow && !MessengerSettings.isQuietModeDaily(), () -> {
-                    MessengerSettings.setQuietModeUntilMs(0L);
-                    MessengerSettings.setQuietModeDaily(false);
-                    onReload.run();
-                });
-                int[][] durations = {{15, 0}, {60, 1}, {120, 2}, {480, 3}};
-                for (final int[] d : durations) {
-                    String lbl = d[0] < 60
-                            ? d[0] + MessengerI18n.t(" phút", "m")
-                            : (d[0] / 60) + MessengerI18n.t(" giờ", "h");
-                    addChoiceChip(ctx, qRow, lbl, false, () -> {
-                        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.QUIET_MODE, true);
-                        MessengerSettings.setQuietModeUntilMs(System.currentTimeMillis() + d[0] * 60_000L);
-                        Toast.makeText(ctx, MessengerI18n.t("Đã bật Yên lặng " + lbl + "!", "Quiet Mode on for " + lbl + "!"), Toast.LENGTH_SHORT).show();
-                        onReload.run();
-                    });
-                }
-                addChoiceChip(ctx, qRow, MessengerI18n.t("Đêm 23h-7h", "Night 23-7"),
-                        MessengerSettings.isQuietModeDaily(), () -> {
-                            boolean next = !MessengerSettings.isQuietModeDaily();
-                            MessengerSettings.setFeatureEnabled(MessengerPatchFeature.QUIET_MODE, true);
-                            MessengerSettings.setQuietModeDaily(next);
-                            onReload.run();
-                        });
-                hsvQ.addView(qRow);
-                topCard.addView(hsvQ);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.SEE_THROUGH_TAB_BAR)
-                    || MessengerSettings.isApplied(MessengerPatchFeature.SMALLER_STORIES_ROW)
-                    || MessengerSettings.isApplied(MessengerPatchFeature.SQUARE_PROFILE_PICTURES)) {
-                addDivider(ctx, topCard);
-                topCard.addView(makeDesc(ctx, MessengerI18n.t("Độ mờ thanh điều hướng & Bo góc ảnh đại diện:", "Tab bar opacity & avatar corners:")));
-                HorizontalScrollView hsvA = new HorizontalScrollView(ctx);
-                hsvA.setHorizontalScrollBarEnabled(false);
-                LinearLayout aRow = new LinearLayout(ctx);
-                aRow.setOrientation(LinearLayout.HORIZONTAL);
-                int curOp = MessengerSettings.getTabBarOpacityPct();
-                for (final int op : new int[]{30, 50, 70, 85}) {
-                    addChoiceChip(ctx, aRow, op + "%", op == curOp, () -> {
-                        MessengerSettings.setTabBarOpacityPct(op);
-                        onReload.run();
-                    });
-                }
-                addChoiceChip(ctx, aRow, MessengerI18n.t("Bo góc ảnh", "Rounded avatars"),
-                        MessengerSettings.isAvatarRoundedSquare(), () -> {
-                            MessengerSettings.setAvatarRoundedSquare(!MessengerSettings.isAvatarRoundedSquare());
-                            onReload.run();
-                        });
-                hsvA.addView(aRow);
-                topCard.addView(hsvA);
-
-                if (MessengerSettings.isApplied(MessengerPatchFeature.SMALLER_STORIES_ROW)) {
-                    topCard.addView(makeDesc(ctx, MessengerI18n.t("Tỷ lệ hàng Tin (Stories):", "Stories row scale:")));
-                    HorizontalScrollView hsvS = new HorizontalScrollView(ctx);
-                    hsvS.setHorizontalScrollBarEnabled(false);
-                    LinearLayout sRow = new LinearLayout(ctx);
-                    sRow.setOrientation(LinearLayout.HORIZONTAL);
-                    int curScale = MessengerSettings.getStoryRowScalePct();
-                    for (final int sc : new int[]{75, 85, 100}) {
-                        addChoiceChip(ctx, sRow, sc + "%", sc == curScale, () -> {
-                            MessengerSettings.setStoryRowScalePct(sc);
-                            onReload.run();
-                        });
-                    }
-                    hsvS.addView(sRow);
-                    topCard.addView(hsvS);
-                }
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.HIDE_KEYWORD_MESSAGES)) {
-                addDivider(ctx, topCard);
-                Button kwBtn = makeAccentButton(ctx,
-                        MessengerI18n.t("🔇 Cài đặt từ khóa ẩn tin nhắn", "🔇 Configure Hidden Words"), BG_CHIP);
-                kwBtn.setOnClickListener(v -> { hapticTick(v); showHiddenWordsDialog(activity); });
-                topCard.addView(kwBtn);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.AUTO_REPLY)) {
-                addDivider(ctx, topCard);
-                Button arBtn = makeAccentButton(ctx,
-                        MessengerI18n.t("💬 Cài đặt Tự động trả lời", "💬 Configure Auto Reply"), BG_CHIP);
-                arBtn.setOnClickListener(v -> { hapticTick(v); showAutoReplyDialog(activity); });
-                topCard.addView(arBtn);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.CUSTOM_HOME_HEADER)) {
-                addDivider(ctx, topCard);
-                Button hdrBtn = makeAccentButton(ctx,
-                        MessengerI18n.t("✏ Tùy chỉnh chữ Tiêu đề Trang chủ", "✏ Configure Custom Home Header"), BG_CHIP);
-                hdrBtn.setOnClickListener(v -> { hapticTick(v); showHomeHeaderDialog(activity); });
-                topCard.addView(hdrBtn);
-            }
-
-            if (MessengerSettings.isApplied(MessengerPatchFeature.HIDE_CHOSEN_CHATS)
-                    || MessengerSettings.isApplied(MessengerPatchFeature.SPECIAL_CONTACTS)
-                    || MessengerSettings.isApplied(MessengerPatchFeature.SCHEDULED_MESSAGES)) {
-                addDivider(ctx, topCard);
-                Button mgrBtn = makeAccentButton(ctx,
-                        MessengerI18n.t("🗂 Quản lý Đoạn chat ẩn, Liên hệ & Hẹn giờ", "🗂 Manage Hidden Chats, Contacts & Schedule"), BG_CHIP);
-                mgrBtn.setOnClickListener(v -> { hapticTick(v); showWave3VaultDialog(activity); });
-                topCard.addView(mgrBtn);
-            }
-
-            container.addView(topCard);
-        }
-
-        // ── Categorized Collapsible Animated Accordion Sections ─────────────
-        int rendered = 0;
-        int sectionIdx = 0;
-        for (final MessengerPatchFeature.Section section : MessengerPatchFeature.Section.values()) {
-            if (!"ALL".equals(activeFilter) && !"ON".equals(activeFilter) && !section.name().equals(activeFilter)) {
-                continue;
-            }
-            List<MessengerPatchFeature> items = new ArrayList<>();
-            int activeInSec = 0;
-            for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
-                if (f.section != section) continue;
-                if (!MessengerSettings.isApplied(f)) continue;
-                boolean isOn = MessengerSettings.isActive(f);
-                if ("ON".equals(activeFilter) && !isOn) continue;
-                if (!needle.isEmpty()) {
-                    String hay = MessengerI18n.fold(f.titleVi + " " + f.titleEn + " " + f.descVi + " " + f.descEn + " " + f.id);
-                    if (!hay.contains(needle)) continue;
-                }
-                if (isOn) activeInSec++;
-                items.add(f);
-            }
-            if (items.isEmpty()) continue;
-
-            final boolean isCollapsed = needle.isEmpty() && collapsedSections.contains(section);
-
-            // Clickable animated accordion header
-            LinearLayout secHeader = new LinearLayout(ctx);
-            secHeader.setOrientation(LinearLayout.HORIZONTAL);
-            secHeader.setGravity(Gravity.CENTER_VERTICAL);
-            secHeader.setPadding(dp(ctx, 4), dp(ctx, 10), dp(ctx, 4), dp(ctx, 6));
-            LinearLayout.LayoutParams shLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            shLp.topMargin = dp(ctx, 4);
-            secHeader.setLayoutParams(shLp);
-
-            View dot = new View(ctx);
-            GradientDrawable dotBg = new GradientDrawable();
-            dotBg.setShape(GradientDrawable.OVAL);
-            dotBg.setColor(sectionAccentColor(section));
-            dot.setBackground(dotBg);
-            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(ctx, 8), dp(ctx, 8));
-            dotLp.rightMargin = dp(ctx, 8);
-            dot.setLayoutParams(dotLp);
-            secHeader.addView(dot);
-
-            TextView secTv = new TextView(ctx);
-            Locale uiLocale = MessengerI18n.isVietnamese() ? new Locale("vi", "VN") : Locale.US;
-            secTv.setText(MessengerI18n.t(section.titleVi, section.titleEn).toUpperCase(uiLocale));
-            secTv.setTextColor(0xFF7DD3FC);
-            secTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-            secTv.setTypeface(Typeface.DEFAULT_BOLD);
-            secTv.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            secHeader.addView(secTv);
-
-            final TextView cntTv = new TextView(ctx);
-            cntTv.setText(activeInSec + "/" + items.size());
-            cntTv.setTextColor(TEXT_SECONDARY);
-            cntTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-            cntTv.setPadding(dp(ctx, 7), dp(ctx, 2), dp(ctx, 7), dp(ctx, 2));
-            cntTv.setBackground(makeGlassCardDrawable(ctx, BG_CHIP, BORDER_GLASS, 10));
-            LinearLayout.LayoutParams cntLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cntLp.rightMargin = dp(ctx, 6);
-            cntTv.setLayoutParams(cntLp);
-            secHeader.addView(cntTv);
-
-            final TextView chevron = new TextView(ctx);
-            chevron.setText("▾");
-            chevron.setTextColor(TEXT_SECONDARY);
-            chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            chevron.setRotation(isCollapsed ? -90f : 0f);
-            secHeader.addView(chevron);
-            container.addView(secHeader);
-
-            final LinearLayout secCard = makeCard(ctx, BG_CARD, BORDER_GLASS);
-            secCard.setVisibility(isCollapsed ? View.GONE : View.VISIBLE);
-            final List<MessengerPatchFeature> secItems = items;
-            for (int i = 0; i < items.size(); i++) {
-                final MessengerPatchFeature f = items.get(i);
-                if (i > 0) addDivider(ctx, secCard);
-                String title = MessengerI18n.t(f.titleVi, f.titleEn)
-                        + (f.restartRequired ? "  [" + MessengerI18n.t("Khởi động lại", "Restart") + "]" : "");
-                String desc = MessengerI18n.t(f.descVi, f.descEn);
-                if (f.isToggleable()) {
-                    addSwitchRow(ctx, tracker, secCard, title, desc, MessengerSettings.getFeatureEnabled(f), checked -> {
-                        boolean conflictDisabledOther =
-                                (checked && f == MessengerPatchFeature.SECURE_CHAT
-                                        && MessengerSettings.isApplied(MessengerPatchFeature.ALLOW_SCREENSHOTS)
-                                        && MessengerSettings.getFeatureEnabled(MessengerPatchFeature.ALLOW_SCREENSHOTS))
-                                || (checked && f == MessengerPatchFeature.ALLOW_SCREENSHOTS
-                                        && MessengerSettings.isApplied(MessengerPatchFeature.SECURE_CHAT)
-                                        && MessengerSettings.getFeatureEnabled(MessengerPatchFeature.SECURE_CHAT));
-                        MessengerSettings.setFeatureEnabled(f, checked);
-                        int curActive = 0;
-                        for (MessengerPatchFeature item : secItems) {
-                            if (MessengerSettings.isActive(item)) curActive++;
-                        }
-                        cntTv.setText(curActive + "/" + secItems.size());
-                        onCounterUpdate.run();
-                        if (conflictDisabledOther) {
-                            String msg = (f == MessengerPatchFeature.SECURE_CHAT)
-                                    ? MessengerI18n.t(
-                                            "Đã tự tắt 'Cho phép chụp màn hình' để tránh xung đột với 'Khóa riêng tư'.",
-                                            "Auto-disabled 'Allow screenshots' because it conflicts with 'Secure chat'.")
-                                    : MessengerI18n.t(
-                                            "Đã tự tắt 'Khóa riêng tư' để tránh xung đột với 'Cho phép chụp màn hình'.",
-                                            "Auto-disabled 'Secure chat' because it conflicts with 'Allow screenshots'.");
-                            Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show();
-                        }
-                        if (f == MessengerPatchFeature.ALLOW_SCREENSHOTS || f == MessengerPatchFeature.SECURE_CHAT) {
-                            onReload.run();
-                        }
-                    });
-                } else {
-                    addBadgeRow(ctx, secCard, title, desc, MessengerI18n.t("ĐÃ BẬT", "ACTIVE"));
-                }
-                rendered++;
-            }
-            container.addView(secCard);
-
-            final boolean[] cardCollapsed = new boolean[]{isCollapsed};
-            final Animator[] cardAnim = new Animator[]{null};
-            secHeader.setClickable(true);
-            secHeader.setOnClickListener(v -> {
-                hapticTick(v);
-                if (cardAnim[0] != null) {
-                    try { cardAnim[0].cancel(); } catch (Throwable ignored) {}
-                    cardAnim[0] = null;
-                }
-                if (cardCollapsed[0]) {
-                    cardCollapsed[0] = false;
-                    collapsedSections.remove(section);
-                    animateChevron(tracker, chevron, chevron.getRotation(), 0f);
-                    secCard.setVisibility(View.VISIBLE);
-                    secCard.setAlpha(0f);
-                    secCard.setTranslationY(-dp(ctx, 8));
-                    AnimatorSet exp = new AnimatorSet();
-                    exp.playTogether(
-                            ObjectAnimator.ofFloat(secCard, View.ALPHA, 0f, 1f),
-                            ObjectAnimator.ofFloat(secCard, View.TRANSLATION_Y, -dp(ctx, 8), 0f)
-                    );
-                    exp.setDuration(200L);
-                    exp.setInterpolator(EASE_OUT_EXPO);
-                    cardAnim[0] = exp;
-                    tracker.start(exp, true);
-                } else {
-                    cardCollapsed[0] = true;
-                    collapsedSections.add(section);
-                    animateChevron(tracker, chevron, chevron.getRotation(), -90f);
-                    ObjectAnimator fadeOut = ObjectAnimator.ofFloat(secCard, View.ALPHA, secCard.getAlpha(), 0f);
-                    fadeOut.setDuration(140L);
-                    fadeOut.setInterpolator(EASE_OUT_EXPO);
-                    fadeOut.addListener(new AnimatorListenerAdapter() {
-                        @Override public void onAnimationEnd(Animator animation) {
-                            if (cardCollapsed[0]) {
-                                secCard.setVisibility(View.GONE);
-                                secCard.setAlpha(1f);
-                            }
-                        }
-                    });
-                    cardAnim[0] = fadeOut;
-                    tracker.start(fadeOut, true);
-                }
-            });
-
-            if (needle.isEmpty() && sectionIdx < 3 && !isCollapsed) {
-                secCard.setAlpha(0f);
-                secCard.setTranslationY(dp(ctx, 10));
-                AnimatorSet cardIn = new AnimatorSet();
-                cardIn.playTogether(
-                        ObjectAnimator.ofFloat(secCard, View.ALPHA, 0f, 1f),
-                        ObjectAnimator.ofFloat(secCard, View.TRANSLATION_Y, dp(ctx, 10), 0f)
-                );
-                cardIn.setStartDelay(sectionIdx * 30L);
-                cardIn.setDuration(210L);
-                cardIn.setInterpolator(EASE_OUT_EXPO);
-                tracker.start(cardIn, true);
-            }
-            sectionIdx++;
+            swLp.topMargin = ui.dp(1);
+            row.addView(sw, swLp);
+            row.setOnClickListener(v -> sw.toggle());
+        } else {
+            TextView pill = ui.text("\u2713 " + MessengerI18n.t("Đang bật", "Active"), 11f, ui.accent, true);
+            pill.setSingleLine(true);
+            pill.setMinHeight(ui.dp(26));
+            pill.setBackground(ui.shape(
+                    ui.accentTintSurface,
+                    MessengerSettingsUi.withAlpha(ui.accent, ui.light ? 0x44 : 0x55),
+                    13, 1, false));
+            pill.setPadding(ui.dp(10), ui.dp(4), ui.dp(10), ui.dp(4));
+            pill.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            pLp.topMargin = ui.dp(2);
+            row.addView(pill, pLp);
         }
 
-        if (rendered == 0 && (!needle.isEmpty() || !"ALL".equals(activeFilter))) {
-            TextView empty = makeDesc(ctx, MessengerI18n.t(
-                    "Không tìm thấy tính năng phù hợp.", "No matching features found."));
-            empty.setPadding(dp(ctx, 8), dp(ctx, 18), dp(ctx, 8), dp(ctx, 18));
-            container.addView(empty);
-        }
+        LinearLayout extras = buildInlineExtrasForFeature(activity, ui, f, onFullRebuild);
+        if (extras == null) return row;
 
-        // Bottom Backup, Diagnostic Logs & Reset Card
-        if (showAllView) {
-            TextView toolsHdr = new TextView(ctx);
-            toolsHdr.setText(MessengerI18n.t("SAO LƯU, NHẬT KÝ & ĐẶT LẠI", "BACKUP, DIAGNOSTICS & RESET"));
-            toolsHdr.setTextColor(0xFF7DD3FC);
-            toolsHdr.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-            toolsHdr.setTypeface(Typeface.DEFAULT_BOLD);
-            LinearLayout.LayoutParams hdrLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            hdrLp.topMargin = dp(ctx, 14);
-            hdrLp.bottomMargin = dp(ctx, 6);
-            toolsHdr.setLayoutParams(hdrLp);
-            container.addView(toolsHdr);
-
-            LinearLayout toolsCard = makeCard(ctx, BG_CARD, BORDER_GLASS);
-            Button exportBtn = makeAccentButton(ctx, MessengerI18n.t("Sao chép bản sao lưu JSON", "Copy Settings JSON"), BG_CHIP);
-            exportBtn.setOnClickListener(v -> {
-                hapticTick(v);
-                copyText(ctx, MessengerI18n.t("Sao lưu Messenger X0R", "Messenger X0R Backup"), MessengerSettings.exportJson());
-                Toast.makeText(ctx, MessengerI18n.t("Đã sao chép bản sao lưu JSON!", "Copied settings JSON!"), Toast.LENGTH_SHORT).show();
-            });
-            toolsCard.addView(exportBtn);
-
-            Button importBtn = makeAccentButton(ctx, MessengerI18n.t("Khôi phục cấu hình từ JSON", "Import Settings JSON"), BG_CHIP);
-            importBtn.setOnClickListener(v -> { hapticTick(v); showImportDialog(activity, onReload); });
-            toolsCard.addView(importBtn);
-
-            Button diagBtn = makeAccentButton(ctx, MessengerI18n.t("Xem nhật ký chẩn đoán", "View Diagnostic Logs"), BG_CHIP);
-            diagBtn.setOnClickListener(v -> { hapticTick(v); showDiagnosticLogsDialog(activity); });
-            toolsCard.addView(diagBtn);
-
-            Button resetBtn = makeAccentButton(ctx, MessengerI18n.t("Đặt lại toàn bộ mặc định", "Reset All to Defaults"), ACCENT_DANGER);
-            resetBtn.setOnClickListener(v -> { hapticTick(v); showResetConfirmDialog(activity, onReload); });
-            toolsCard.addView(resetBtn);
-            container.addView(toolsCard);
-        }
+        LinearLayout wrapper = ui.column();
+        ui.add(wrapper, row, 0);
+        extras.setPadding(ui.dp(14), 0, ui.dp(14), ui.dp(14));
+        ui.add(wrapper, extras, 0);
+        return wrapper;
     }
 
-    // ── Child Modals (100% Pure VI & EN) ────────────────────────────────────
+    private static LinearLayout buildInlineExtrasForFeature(
+            final Activity activity,
+            final MessengerSettingsUi ui,
+            final MessengerPatchFeature f,
+            final Runnable onFullRebuild
+    ) {
+        if (f == MessengerPatchFeature.MESSAGE_LOG || f == MessengerPatchFeature.KEEP_UNSENT_MESSAGES) {
+            if (f == MessengerPatchFeature.KEEP_UNSENT_MESSAGES
+                    && MessengerSettings.isApplied(MessengerPatchFeature.MESSAGE_LOG)) {
+                return null;
+            }
+            LinearLayout box = ui.column();
+            Button btn = ui.tonalButton(MessengerI18n.t("Mở Nhật ký tin nhắn & Tin thu hồi (", "Open Message & Unsent Log (")
+                    + MessengerMessageLog.size() + ")");
+            btn.setOnClickListener(v -> { hapticTick(v); showMessageLogDialog(activity, ui, onFullRebuild); });
+            ui.add(box, btn, 2);
+            return box;
+        }
 
-    private static void showResetConfirmDialog(final Activity activity, final Runnable onReload) {
-        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Xác nhận đặt lại mặc định", "Confirm Reset"))
-                .setMessage(MessengerI18n.t(
-                        "Toàn bộ tùy chỉnh Messenger X0R sẽ trở về mặc định ban đầu. Bạn có chắc muốn tiếp tục?",
-                        "All Messenger X0R preferences will be restored to defaults. Continue?"))
-                .setPositiveButton(MessengerI18n.t("Đặt lại", "Reset"), (d, w) -> {
-                    MessengerSettings.resetAllToDefaults();
+        if (f == MessengerPatchFeature.WRITE_LONGER_NOTES) {
+            LinearLayout box = ui.column();
+            ui.add(box, ui.text(MessengerI18n.t("Giới hạn ký tự Ghi chú", "Notes character limit"), 12f, ui.muted, true), 0);
+            MessengerSettingsUi.WrapFlowLayout flow = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6));
+            int cur = MessengerSettings.getNoteCharLimit();
+            for (final int opt : new int[]{60, 120, 250, 500}) {
+                Button chip = ui.pillChip(opt + " " + MessengerI18n.t("ký tự", "chars"), opt == cur);
+                chip.setOnClickListener(v -> { hapticTick(v); MessengerSettings.setNoteCharLimit(opt); onFullRebuild.run(); });
+                flow.addView(chip);
+            }
+            ui.add(box, flow, 6);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.SAVE_QUICKSNAP_VIEWONCE) {
+            LinearLayout box = ui.column();
+            ui.add(box, buildNestedSubSwitch(ui,
+                    MessengerI18n.t("Tự động lưu Quicksnap khi mở xem", "Auto-save Quicksnap on view"),
+                    MessengerI18n.t("Tự lưu vào thư viện MessengerX0R/Quicksnap (chống trùng).",
+                            "Automatically saves to MessengerX0R/Quicksnap (deduplicated)."),
+                    MessengerSettings.isQuicksnapAutoSaveEnabled(),
+                    MessengerSettings::setQuicksnapAutoSaveEnabled), 0);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.ENABLE_CHAT_HEADS_SPLIT) {
+            LinearLayout box = ui.column();
+            ui.add(box, ui.text(MessengerI18n.t("Chế độ Bong bóng nổi", "Floating chat mode"), 12f, ui.muted, true), 0);
+            MessengerSettingsUi.WrapFlowLayout flow = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6));
+            String curMode = MessengerSettings.getBubblesMode();
+            String[][] modes = {
+                    {"chat_heads", MessengerI18n.t("Bong bóng chat", "Chat Heads")},
+                    {"bubbles", MessengerI18n.t("Bong bóng Android", "Android Bubbles")},
+                    {"stock", MessengerI18n.t("Mặc định gốc", "Stock")}
+            };
+            for (final String[] m : modes) {
+                Button chip = ui.pillChip(m[1], m[0].equals(curMode));
+                chip.setOnClickListener(v -> { hapticTick(v); MessengerSettings.setBubblesMode(m[0]); onFullRebuild.run(); });
+                flow.addView(chip);
+            }
+            ui.add(box, flow, 6);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.SCREEN_REFRESH_RATE) {
+            LinearLayout box = ui.column();
+            ui.add(box, ui.text(MessengerI18n.t("Tần số quét màn hình", "Display refresh rate"), 12f, ui.muted, true), 0);
+            MessengerSettingsUi.WrapFlowLayout flow = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6));
+            int curHz = MessengerSettings.getRefreshRateHz();
+            for (final int hz : new int[]{-1, 120, 90, 60, 0}) {
+                String lbl = hz < 0 ? MessengerI18n.t("Tối đa", "Max")
+                        : hz == 0 ? MessengerI18n.t("Hệ thống", "System") : hz + "Hz";
+                Button chip = ui.pillChip(lbl, hz == curHz);
+                chip.setOnClickListener(v -> { hapticTick(v); MessengerSettings.setRefreshRateHz(hz); onFullRebuild.run(); });
+                flow.addView(chip);
+            }
+            ui.add(box, flow, 6);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.THIN_STORY_RINGS) {
+            LinearLayout box = ui.column();
+            ui.add(box, ui.text(MessengerI18n.t("Độ mảnh vòng viền Tin", "Story ring thickness"), 12f, ui.muted, true), 0);
+            MessengerSettingsUi.WrapFlowLayout flow = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6));
+            int curPct = MessengerSettings.getStoryRingPct();
+            for (final int pct : new int[]{40, 55, 75}) {
+                Button chip = ui.pillChip(pct + "%", pct == curPct);
+                chip.setOnClickListener(v -> { hapticTick(v); MessengerSettings.setStoryRingPct(pct); onFullRebuild.run(); });
+                flow.addView(chip);
+            }
+            ui.add(box, flow, 6);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.QUIET_MODE) {
+            LinearLayout box = ui.column();
+            ui.add(box, ui.text(MessengerI18n.t("Hẹn giờ Chế độ Yên lặng", "Quiet Mode timer"), 12f, ui.muted, true), 0);
+            MessengerSettingsUi.WrapFlowLayout flow = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6));
+            boolean quietNow = MessengerSystemAndCallsHelpers.isQuietModeSilencingNow();
+            Button offChip = ui.pillChip(MessengerI18n.t("Tắt", "Off"), !quietNow && !MessengerSettings.isQuietModeDaily());
+            offChip.setOnClickListener(v -> {
+                hapticTick(v);
+                MessengerSettings.setQuietModeUntilMs(0L);
+                MessengerSettings.setQuietModeDaily(false);
+                onFullRebuild.run();
+            });
+            flow.addView(offChip);
+
+            for (final int mins : new int[]{15, 60, 120, 480}) {
+                final String lbl = mins < 60
+                        ? mins + MessengerI18n.t(" phút", "m")
+                        : (mins / 60) + MessengerI18n.t(" giờ", "h");
+                Button chip = ui.pillChip(lbl, false);
+                chip.setOnClickListener(v -> {
+                    hapticTick(v);
+                    MessengerSettings.setFeatureEnabled(MessengerPatchFeature.QUIET_MODE, true);
+                    MessengerSettings.setQuietModeUntilMs(System.currentTimeMillis() + mins * 60_000L);
+                    Toast.makeText(activity, MessengerI18n.t("Đã bật Yên lặng " + lbl + "!", "Quiet Mode on for " + lbl + "!"),
+                            Toast.LENGTH_SHORT).show();
+                    onFullRebuild.run();
+                });
+                flow.addView(chip);
+            }
+            Button nightChip = ui.pillChip(MessengerI18n.t("Đêm 23h-7h", "Night 23-7"), MessengerSettings.isQuietModeDaily());
+            nightChip.setOnClickListener(v -> {
+                hapticTick(v);
+                MessengerSettings.setFeatureEnabled(MessengerPatchFeature.QUIET_MODE, true);
+                MessengerSettings.setQuietModeDaily(!MessengerSettings.isQuietModeDaily());
+                onFullRebuild.run();
+            });
+            flow.addView(nightChip);
+            ui.add(box, flow, 6);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.SEE_THROUGH_TAB_BAR) {
+            LinearLayout box = ui.column();
+            ui.add(box, ui.text(MessengerI18n.t("Độ mờ thanh điều hướng", "Tab bar opacity"), 12f, ui.muted, true), 0);
+            MessengerSettingsUi.WrapFlowLayout flow = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6));
+            int curOp = MessengerSettings.getTabBarOpacityPct();
+            for (final int op : new int[]{30, 50, 70, 85}) {
+                Button chip = ui.pillChip(op + "%", op == curOp);
+                chip.setOnClickListener(v -> { hapticTick(v); MessengerSettings.setTabBarOpacityPct(op); onFullRebuild.run(); });
+                flow.addView(chip);
+            }
+            ui.add(box, flow, 6);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.SQUARE_PROFILE_PICTURES) {
+            LinearLayout box = ui.column();
+            ui.add(box, buildNestedSubSwitch(ui,
+                    MessengerI18n.t("Bo góc ảnh đại diện", "Rounded square corners"),
+                    MessengerI18n.t("Bo tròn nhẹ 4 góc thay vì vuông sắc cạnh.", "Uses soft rounded corners."),
+                    MessengerSettings.isAvatarRoundedSquare(),
+                    MessengerSettings::setAvatarRoundedSquare), 0);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.SMALLER_STORIES_ROW) {
+            LinearLayout box = ui.column();
+            ui.add(box, ui.text(MessengerI18n.t("Tỷ lệ hàng Tin (Stories)", "Stories row scale"), 12f, ui.muted, true), 0);
+            MessengerSettingsUi.WrapFlowLayout flow = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6));
+            int curSc = MessengerSettings.getStoryRowScalePct();
+            for (final int sc : new int[]{75, 85, 100}) {
+                Button chip = ui.pillChip(sc + "%", sc == curSc);
+                chip.setOnClickListener(v -> { hapticTick(v); MessengerSettings.setStoryRowScalePct(sc); onFullRebuild.run(); });
+                flow.addView(chip);
+            }
+            ui.add(box, flow, 6);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.HIDE_KEYWORD_MESSAGES) {
+            LinearLayout box = ui.column();
+            Button btn = ui.tonalButton(MessengerI18n.t("Cài đặt từ khóa ẩn tin nhắn", "Configure Hidden Words"));
+            btn.setOnClickListener(v -> { hapticTick(v); showHiddenWordsDialog(activity, ui); });
+            ui.add(box, btn, 2);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.AUTO_REPLY) {
+            LinearLayout box = ui.column();
+            Button btn = ui.tonalButton(MessengerI18n.t("Cài đặt Tự động trả lời", "Configure Auto Reply"));
+            btn.setOnClickListener(v -> { hapticTick(v); showAutoReplyDialog(activity, ui); });
+            ui.add(box, btn, 2);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.CUSTOM_HOME_HEADER) {
+            LinearLayout box = ui.column();
+            Button btn = ui.tonalButton(MessengerI18n.t("Tùy chỉnh chữ Tiêu đề Trang chủ", "Configure Custom Home Header"));
+            btn.setOnClickListener(v -> { hapticTick(v); showHomeHeaderDialog(activity, ui); });
+            ui.add(box, btn, 2);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.HIDE_CHOSEN_CHATS
+                || f == MessengerPatchFeature.SPECIAL_CONTACTS
+                || f == MessengerPatchFeature.SCHEDULED_MESSAGES) {
+            LinearLayout box = ui.column();
+            Button btn = ui.tonalButton(MessengerI18n.t("Quản lý Đoạn chat ẩn, Liên hệ & Hẹn giờ", "Manage Hidden Chats, Contacts & Schedule"));
+            btn.setOnClickListener(v -> { hapticTick(v); showWave3VaultDialog(activity, ui); });
+            ui.add(box, btn, 2);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.SEARCH_SAVED_MESSAGES) {
+            LinearLayout box = ui.column();
+            Button btn = ui.tonalButton(MessengerI18n.t("Mở tìm kiếm tin nhắn đã lưu cục bộ", "Open Offline Saved Message Search"));
+            btn.setOnClickListener(v -> {
+                hapticTick(v);
+                try { activity.startActivity(new Intent(activity, MessengerLocalSearchActivity.class)); } catch (Throwable ignored) {}
+            });
+            ui.add(box, btn, 2);
+            return box;
+        }
+
+        return null;
+    }
+
+    // ── TAB 3: SYSTEM (Theme, Language, Vault, Backup, About) ───────────────
+
+    private static void populateSystemPage(
+            final Activity activity,
+            final MessengerSettingsUi ui,
+            final HubState state,
+            final LinearLayout parent,
+            final Runnable onClose,
+            final Runnable onFullRebuild
+    ) {
+        parent.removeAllViews();
+
+        // Editorial Header
+        LinearLayout hdr = ui.row();
+        hdr.setPadding(ui.dp(4), ui.dp(4), ui.dp(2), ui.dp(8));
+        LinearLayout titleCol = ui.column();
+        ui.add(titleCol, ui.text(MessengerI18n.t("Cài đặt hệ thống", "System settings"), 22f, ui.text, true), 0);
+        ui.add(titleCol, ui.text(MessengerI18n.t("Giao diện, ngôn ngữ, sao lưu và chẩn đoán", "Appearance, language, backup & diagnostics"), 12.5f, ui.muted, false), 2);
+        hdr.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        FrameLayout closeCircle = ui.circleIconButton(
+                MessengerVectorIcons.CLOSE, ui.muted,
+                MessengerI18n.t("Đóng", "Close"),
+                v -> { hapticTick(v); onClose.run(); });
+        hdr.addView(closeCircle, new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40)));
+        ui.add(parent, hdr, 0);
+
+        // 1. Appearance & Language Card
+        ui.add(parent, ui.sectionLabel(MessengerI18n.t("Giao diện & Ngôn ngữ", "Appearance & Language")), 0);
+        LinearLayout appearCard = ui.card();
+        appearCard.setPadding(0, ui.dp(6), 0, ui.dp(6));
+
+        boolean followPhone = MessengerSettings.isUiFollowPhoneTheme();
+        ui.add(appearCard, buildSystemSwitchRow(
+                ui, MessengerVectorIcons.SUN, ui.light ? 0xFFD97706 : 0xFFFBBF24,
+                MessengerI18n.t("Giao diện sáng", "Light theme"),
+                followPhone
+                        ? MessengerI18n.t("Đang tự động theo chế độ tối của điện thoại.", "Following your phone's dark mode.")
+                        : MessengerI18n.t("Chuyển bảng điều khiển sang nền sứ sáng.", "Switches settings to Porcelain Silk light mode."),
+                MessengerSettings.isUiLightTheme(), !followPhone,
+                checked -> { MessengerSettings.setUiLightTheme(checked); onFullRebuild.run(); }), 0);
+
+        ui.insetRule(appearCard, 66);
+        ui.add(appearCard, buildSystemSwitchRow(
+                ui, MessengerVectorIcons.DEVICE, ui.light ? 0xFF4F46E5 : 0xFF818CF8,
+                MessengerI18n.t("Theo chế độ tối của điện thoại", "Follow phone dark mode"),
+                MessengerI18n.t("Tự động đồng bộ Sáng / Tối theo hệ thống Android.", "Automatically matches Android system dark mode."),
+                followPhone, true,
+                checked -> { MessengerSettings.setUiFollowPhoneTheme(checked); onFullRebuild.run(); }), 0);
+
+        ui.insetRule(appearCard, 66);
+        ui.add(appearCard, buildSystemSwitchRow(
+                ui, MessengerVectorIcons.SLIDERS, ui.light ? 0xFF059669 : 0xFF34D399,
+                MessengerI18n.t("Hiện nút nổi X0R trên màn hình chính", "Show floating X0R quick pill"),
+                MessengerI18n.t("Nút mở nhanh ở góc trên phải màn hình Đoạn chat.", "Compact shortcut pill on the top-right of Chats."),
+                MessengerSettings.isQuickPillEnabled(), true,
+                MessengerSettings::setQuickPillEnabled), 0);
+
+        ui.insetRule(appearCard, 66);
+        // Inline Language Selector Row
+        LinearLayout langRow = ui.column();
+        langRow.setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(14));
+        LinearLayout langTop = ui.row();
+        FrameLayout globeMed = ui.iconMedallion(MessengerVectorIcons.GLOBE, ui.light ? 0xFF0891B2 : 0xFF22D3EE, 36, 18);
+        LinearLayout.LayoutParams gmLp = (LinearLayout.LayoutParams) globeMed.getLayoutParams();
+        gmLp.setMarginEnd(ui.dp(14));
+        langTop.addView(globeMed, gmLp);
+        langTop.addView(ui.text(MessengerI18n.t("Ngôn ngữ hiển thị", "Display language"), 15f, ui.text, true));
+        ui.add(langRow, langTop, 0);
+
+        MessengerSettingsUi.WrapFlowLayout langFlow = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(8), ui.dp(8));
+        String curLang = MessengerSettings.getLanguage();
+        String[][] langs = {
+                {"auto", MessengerI18n.t("Tự động", "Auto")},
+                {"vi", "Tiếng Việt"},
+                {"en", "English"}
+        };
+        for (final String[] l : langs) {
+            Button b = ui.pillChip(l[1], l[0].equals(curLang));
+            b.setOnClickListener(v -> {
+                hapticTick(v);
+                if (!l[0].equals(MessengerSettings.getLanguage())) {
+                    MessengerSettings.setLanguage(l[0]);
                     MessengerRuntime.refreshLocalizedUi(activity);
-                    Toast.makeText(activity, MessengerI18n.t("Đã đặt lại toàn bộ mặc định!", "Reset to defaults!"), Toast.LENGTH_SHORT).show();
-                    onReload.run();
-                })
-                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
-                .create());
+                    onFullRebuild.run();
+                }
+            });
+            langFlow.addView(b);
+        }
+        LinearLayout.LayoutParams lfLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lfLp.topMargin = ui.dp(10);
+        lfLp.setMarginStart(ui.dp(50));
+        langRow.addView(langFlow, lfLp);
+        ui.add(appearCard, langRow, 0);
+        ui.add(parent, appearCard, 0);
+
+        // 2. Vault & Offline Tools Card (only rendered when at least one vault patch is applied)
+        LinearLayout vaultCard = ui.card();
+        vaultCard.setPadding(0, ui.dp(6), 0, ui.dp(6));
+        boolean firstV = true;
+
+        if (MessengerSettings.isApplied(MessengerPatchFeature.MESSAGE_LOG)
+                || MessengerSettings.isApplied(MessengerPatchFeature.KEEP_UNSENT_MESSAGES)) {
+            firstV = false;
+            ui.add(vaultCard, buildSystemActionRow(
+                    activity, ui, MessengerVectorIcons.HISTORY, ui.light ? 0xFFE11D48 : 0xFFFB7185,
+                    MessengerI18n.t("Nhật ký tin nhắn & Tin thu hồi (", "Message & Unsent Log (") + MessengerMessageLog.size() + ")",
+                    MessengerI18n.t("Đọc lại tin nhắn đã bị thu hồi và lịch sử đến.", "Read captured incoming and unsent messages."),
+                    false, () -> showMessageLogDialog(activity, ui, onFullRebuild)), 0);
+        }
+        if (MessengerSettings.isApplied(MessengerPatchFeature.HIDE_CHOSEN_CHATS)
+                || MessengerSettings.isApplied(MessengerPatchFeature.SPECIAL_CONTACTS)
+                || MessengerSettings.isApplied(MessengerPatchFeature.SCHEDULED_MESSAGES)) {
+            if (!firstV) ui.insetRule(vaultCard, 66);
+            firstV = false;
+            ui.add(vaultCard, buildSystemActionRow(
+                    activity, ui, MessengerVectorIcons.VAULT, ui.light ? 0xFF7C3AED : 0xFFA78BFA,
+                    MessengerI18n.t("Đoạn chat ẩn, Liên hệ & Hẹn giờ", "Hidden Chats, Contacts & Schedule"),
+                    MessengerI18n.t("Quản lý danh sách ẩn, liên hệ đặc biệt và lịch gửi tin.", "Manage hidden chats, special contacts and queue."),
+                    false, () -> showWave3VaultDialog(activity, ui)), 0);
+        }
+        if (MessengerSettings.isApplied(MessengerPatchFeature.SEARCH_SAVED_MESSAGES)) {
+            if (!firstV) ui.insetRule(vaultCard, 66);
+            firstV = false;
+            ui.add(vaultCard, buildSystemActionRow(
+                    activity, ui, MessengerVectorIcons.SEARCH, ui.accent,
+                    MessengerI18n.t("Tìm kiếm tin nhắn đã lưu cục bộ", "Offline Saved Message Search"),
+                    MessengerI18n.t("Tra cứu nhanh kho tin nhắn ngay khi không có mạng.", "Instant full-text search across saved messages."),
+                    false, () -> {
+                        try { activity.startActivity(new Intent(activity, MessengerLocalSearchActivity.class)); } catch (Throwable ignored) {}
+                    }), 0);
+        }
+        if (!firstV) {
+            ui.add(parent, ui.sectionLabel(MessengerI18n.t("Kho quản lý & Tìm kiếm", "Vault & Local Tools")), 0);
+            ui.add(parent, vaultCard, 0);
+        }
+
+        // 3. Backup, Diagnostics & Reset Card
+        ui.add(parent, ui.sectionLabel(MessengerI18n.t("Sao lưu & Chẩn đoán", "Backup & Diagnostics")), 0);
+        LinearLayout backupCard = ui.card();
+        backupCard.setPadding(0, ui.dp(6), 0, ui.dp(6));
+
+        ui.add(backupCard, buildSystemActionRow(
+                activity, ui, MessengerVectorIcons.DOWNLOAD, ui.accent,
+                MessengerI18n.t("Sao chép bản sao lưu JSON", "Copy settings JSON"),
+                MessengerI18n.t("Lưu toàn bộ công tắc và tùy chỉnh vào khay nhớ tạm.", "Copies all allowlisted settings to clipboard."),
+                false, () -> {
+                    if (copyText(activity, MessengerI18n.t("Sao lưu Messenger X0R", "Messenger X0R Backup"), MessengerSettings.exportJson(), true)) {
+                        Toast.makeText(activity, MessengerI18n.t("Đã sao chép bản sao lưu JSON!", "Copied settings JSON!"), Toast.LENGTH_SHORT).show();
+                    }
+                }), 0);
+
+        ui.insetRule(backupCard, 66);
+        ui.add(backupCard, buildSystemActionRow(
+                activity, ui, MessengerVectorIcons.UPLOAD, ui.light ? 0xFF059669 : 0xFF34D399,
+                MessengerI18n.t("Khôi phục cấu hình từ JSON", "Import settings JSON"),
+                MessengerI18n.t("Dán mã sao lưu để áp dụng lại trên máy này.", "Paste a JSON backup to restore your setup."),
+                false, () -> showImportDialog(activity, ui, onFullRebuild)), 0);
+
+        ui.insetRule(backupCard, 66);
+        ui.add(backupCard, buildSystemActionRow(
+                activity, ui, MessengerVectorIcons.INFO, ui.light ? 0xFF475569 : 0xFF94A3B8,
+                MessengerI18n.t("Xem nhật ký chẩn đoán", "View diagnostic logs"),
+                MessengerI18n.t("Kiểm tra nhật ký hoạt động của các bản vá.", "Inspect runtime patch status and hook logs."),
+                false, () -> showDiagnosticLogsDialog(activity, ui)), 0);
+
+        ui.insetRule(backupCard, 66);
+        ui.add(backupCard, buildSystemActionRow(
+                activity, ui, MessengerVectorIcons.TRASH, ui.error,
+                MessengerI18n.t("Đặt lại toàn bộ mặc định", "Reset all to defaults"),
+                MessengerI18n.t("Xóa tùy chỉnh hiện tại và khôi phục cấu hình gốc.", "Clears all tweaks and restores initial defaults."),
+                true, () -> showResetConfirmDialog(activity, ui, onFullRebuild)), 0);
+        ui.add(parent, backupCard, 0);
+
+        // 4. About Info Card
+        ui.add(parent, ui.sectionLabel(MessengerI18n.t("Thông tin ứng dụng", "About")), 0);
+        LinearLayout aboutCard = ui.card();
+        aboutCard.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
+        addInfoRow(ui, aboutCard, MessengerI18n.t("Phiên bản Messenger X0R", "Messenger X0R version"), BuildConfig.BUNDLE_VERSION);
+        String hostVer = getHostVersionName(activity);
+        if (hostVer != null && !hostVer.isEmpty()) {
+            ui.fullRule(aboutCard, 8);
+            addInfoRow(ui, aboutCard, MessengerI18n.t("Phiên bản Messenger", "Messenger version"), hostVer);
+        }
+        ui.fullRule(aboutCard, 8);
+        int applied = MessengerSettings.getAppliedCount();
+        int active = MessengerSettings.getActiveFeatureCount();
+        addInfoRow(ui, aboutCard, MessengerI18n.t("Bản vá đang bật", "Active patches"), active + " / " + applied);
+        ui.fullRule(aboutCard, 8);
+        addInfoRow(ui, aboutCard, MessengerI18n.t("Tương thích", "Compatibility"), MessengerI18n.t("100% không cần root", "100% Non-Root"));
+        ui.add(parent, aboutCard, 0);
     }
 
-    private static void showMessageLogDialog(final Activity activity, final Runnable onReload) {
+    private static LinearLayout buildSystemSwitchRow(
+            MessengerSettingsUi ui,
+            int iconKind,
+            int jewelColor,
+            String title,
+            String subtitle,
+            boolean checked,
+            boolean enabled,
+            final OnToggle onToggle
+    ) {
+        LinearLayout row = ui.row();
+        row.setMinimumHeight(ui.dp(62));
+        row.setEnabled(enabled);
+        row.setBackground(ui.interactive(0, 0, 14, ui.accent, 0));
+        row.setPadding(ui.dp(16), ui.dp(10), ui.dp(14), ui.dp(10));
+
+        FrameLayout med = ui.iconMedallion(iconKind, jewelColor, 36, 18);
+        if (!enabled) med.setAlpha(0.45f);
+        LinearLayout.LayoutParams mLp = (LinearLayout.LayoutParams) med.getLayoutParams();
+        mLp.setMarginEnd(ui.dp(14));
+        row.addView(med, mLp);
+
+        LinearLayout col = ui.column();
+        TextView tTv = ui.text(title, 15f, ui.text, true);
+        if (!enabled) tTv.setAlpha(0.45f);
+        ui.add(col, tTv, 0);
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView sTv = ui.text(subtitle, 12.5f, ui.muted, false);
+            if (!enabled) sTv.setAlpha(0.75f);
+            ui.add(col, sTv, 2);
+        }
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cLp.setMarginEnd(ui.dp(10));
+        row.addView(col, cLp);
+
+        final Switch sw = ui.stadiumToggle(title, subtitle, checked);
+        sw.setEnabled(enabled);
+        sw.setOnCheckedChangeListener((b, isChecked) -> {
+            hapticTick(b);
+            onToggle.onToggle(isChecked);
+        });
+        row.addView(sw);
+        row.setOnClickListener(v -> { if (sw.isEnabled()) sw.toggle(); });
+        return row;
+    }
+
+    private static LinearLayout buildSystemActionRow(
+            Context ctx,
+            MessengerSettingsUi ui,
+            int iconKind,
+            int jewelColor,
+            String title,
+            String subtitle,
+            boolean destructive,
+            final Runnable onClick
+    ) {
+        LinearLayout row = ui.row();
+        row.setMinimumHeight(ui.dp(62));
+        row.setBackground(ui.interactive(0, 0, 14, destructive ? ui.error : ui.accent, 0));
+        row.setPadding(ui.dp(16), ui.dp(12), ui.dp(14), ui.dp(12));
+        row.setClickable(true);
+        row.setFocusable(true);
+
+        FrameLayout med = ui.iconMedallion(iconKind, jewelColor, 36, 18);
+        LinearLayout.LayoutParams mLp = (LinearLayout.LayoutParams) med.getLayoutParams();
+        mLp.setMarginEnd(ui.dp(14));
+        row.addView(med, mLp);
+
+        LinearLayout col = ui.column();
+        ui.add(col, ui.text(title, 15f, destructive ? ui.error : ui.text, true), 0);
+        if (subtitle != null && !subtitle.isEmpty()) {
+            ui.add(col, ui.text(subtitle, 12.5f, ui.muted, false), 2);
+        }
+        row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        ImageView chev = new ImageView(ctx);
+        chev.setImageDrawable(MessengerVectorIcons.chevron(destructive ? ui.error : ui.subtle, ui.dp(2), 0));
+        chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(chev, new LinearLayout.LayoutParams(ui.dp(18), ui.dp(18)));
+
+        row.setOnClickListener(v -> {
+            hapticTick(v);
+            onClick.run();
+        });
+        return row;
+    }
+
+    private static LinearLayout buildNestedSubSwitch(
+            MessengerSettingsUi ui,
+            String title,
+            String desc,
+            boolean checked,
+            final OnToggle onToggle
+    ) {
+        LinearLayout row = ui.row();
+        row.setPadding(ui.dp(12), ui.dp(8), ui.dp(8), ui.dp(8));
+        row.setBackground(ui.shape(ui.surfaceElevated, ui.rimBorder, 14, 1, true));
+
+        LinearLayout labels = ui.column();
+        ui.add(labels, ui.text(title, 13.5f, ui.text, true), 0);
+        if (desc != null && !desc.isEmpty()) {
+            ui.add(labels, ui.text(desc, 12f, ui.muted, false), 2);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginEnd(ui.dp(8));
+        row.addView(labels, lp);
+
+        final Switch sw = ui.stadiumToggle(title, desc, checked);
+        sw.setOnCheckedChangeListener((b, isChecked) -> {
+            hapticTick(b);
+            onToggle.onToggle(isChecked);
+        });
+        row.addView(sw);
+        row.setOnClickListener(v -> sw.toggle());
+        return row;
+    }
+
+    private static void addInfoRow(MessengerSettingsUi ui, LinearLayout parent, String label, String value) {
+        LinearLayout row = ui.row();
+        row.setPadding(0, ui.dp(8), 0, ui.dp(4));
+        row.addView(ui.text(label, 14f, ui.muted, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView valTv = ui.text(value, 14f, ui.text, true);
+        valTv.setGravity(Gravity.END);
+        row.addView(valTv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        ui.add(parent, row, 0);
+    }
+
+    // ── Studio Sculpted Child Modals (100% Pure VI & EN, Adaptive Dark/Light) ─
+
+    private static void showResetConfirmDialog(final Activity activity, final MessengerSettingsUi ui, final Runnable onReload) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        LinearLayout layout = new LinearLayout(activity);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setBackgroundColor(BG_VOID_MID);
-        layout.setPadding(dp(activity, 14), dp(activity, 14), dp(activity, 14), dp(activity, 14));
+        TextView msg = ui.text(MessengerI18n.t(
+                "Toàn bộ tùy chỉnh Messenger X0R sẽ trở về mặc định ban đầu. Bạn có chắc muốn tiếp tục?",
+                "All Messenger X0R preferences will be restored to defaults. Continue?"), 14f, ui.muted, false);
+
+        final Dialog[] dlgRef = new Dialog[1];
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(8), ui.dp(8), true);
+        Button cancel = ui.tonalButton(MessengerI18n.t("Hủy", "Cancel"));
+        cancel.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        Button reset = ui.destructiveButton(MessengerI18n.t("Đặt lại", "Reset"));
+        reset.setOnClickListener(v -> {
+            hapticTick(v);
+            MessengerAppLock.confirmSensitiveChange(activity, () -> {
+                MessengerSettings.resetAllToDefaults();
+                MessengerRuntime.refreshLocalizedUi(activity);
+                Toast.makeText(activity, MessengerI18n.t("Đã đặt lại toàn bộ mặc định!", "Reset to defaults!"), Toast.LENGTH_SHORT).show();
+                if (dlgRef[0] != null) dlgRef[0].dismiss();
+                onReload.run();
+            }, () -> Toast.makeText(activity, MessengerI18n.t(
+                    "Đã hủy đặt lại — cần xác thực khóa ứng dụng.",
+                    "Reset cancelled — App Lock verification required."), Toast.LENGTH_SHORT).show());
+        });
+        actions.addView(cancel);
+        actions.addView(reset);
+
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Xác nhận đặt lại mặc định", "Confirm Reset"), msg, actions);
+        showTrackedChildDialog(dlgRef[0]);
+    }
+
+    private static void showMessageLogDialog(final Activity activity, final MessengerSettingsUi ui, final Runnable onReload) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        LinearLayout body = ui.column();
+
+        // Studio v5 soft pill search bar with leading vector icon (matches Features Explorer!)
+        LinearLayout filterPill = ui.row();
+        filterPill.setBackground(ui.shape(ui.surfaceElevated, ui.rimBorder, 22, 1, true));
+        filterPill.setPadding(ui.dp(14), ui.dp(2), ui.dp(12), ui.dp(2));
+
+        ImageView searchIv = new ImageView(activity);
+        searchIv.setImageDrawable(MessengerVectorIcons.icon(activity, MessengerVectorIcons.SEARCH, ui.muted));
+        searchIv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams sIvLp = new LinearLayout.LayoutParams(ui.dp(16), ui.dp(16));
+        sIvLp.setMarginEnd(ui.dp(10));
+        filterPill.addView(searchIv, sIvLp);
 
         final EditText filterEt = new EditText(activity);
-        filterEt.setHint(MessengerI18n.t("Lọc tin nhắn hoặc gõ 'thu hoi'...", "Filter messages or 'unsent'..."));
-        filterEt.setHintTextColor(TEXT_SECONDARY);
-        filterEt.setTextColor(TEXT_PRIMARY);
+        filterEt.setId(View.generateViewId());
+        filterEt.setHint(MessengerI18n.t("Tìm tin nhắn hoặc gõ \"thu hồi\"...", "Search messages or \"unsent\"..."));
+        filterEt.setHintTextColor(ui.hint);
+        filterEt.setTextColor(ui.text);
+        filterEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         filterEt.setSingleLine(true);
-        filterEt.setBackground(makeGlassCardDrawable(activity, BG_CARD, BORDER_GLASS, 10));
-        filterEt.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
-        layout.addView(filterEt);
+        filterEt.setBackground(null);
+        filterEt.setMinHeight(ui.dp(42));
+        filterPill.addView(filterEt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ui.add(body, filterPill, 0);
 
-        ScrollView sv = new ScrollView(activity);
-        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 360));
-        svLp.topMargin = dp(activity, 10);
-        sv.setLayoutParams(svLp);
+        // Vault container holding either scrollable log entries OR a sculpted centered empty state
+        FrameLayout vaultBox = new FrameLayout(activity);
+        LinearLayout.LayoutParams vbLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ui.modalScrollMaxHeight(activity));
+        vbLp.topMargin = ui.dp(12);
+        vaultBox.setLayoutParams(vbLp);
+        vaultBox.setBackground(ui.shape(ui.surfaceElevated, ui.rimBorder, 18, 1, true));
 
-        final TextView body = new TextView(activity);
-        body.setTextColor(TEXT_PRIMARY);
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        body.setTextIsSelectable(true);
-        sv.addView(body);
-        layout.addView(sv);
+        final ScrollView sv = new ScrollView(activity);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12));
+        final TextView logTv = ui.text("", 12.5f, ui.text, false);
+        logTv.setTextIsSelectable(true);
+        sv.addView(logTv);
+        vaultBox.addView(sv, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        final LinearLayout emptyState = ui.column();
+        emptyState.setGravity(Gravity.CENTER);
+        emptyState.setPadding(ui.dp(24), ui.dp(20), ui.dp(24), ui.dp(20));
+        int roseJewel = ui.light ? 0xFFE11D48 : 0xFFFB7185;
+        FrameLayout emptyHalo = new FrameLayout(activity);
+        emptyHalo.setBackground(ui.shape(MessengerSettingsUi.withAlpha(roseJewel, ui.light ? 0x18 : 0x22), 0, 23));
+        ImageView emptyIv = new ImageView(activity);
+        emptyIv.setImageDrawable(MessengerVectorIcons.icon(activity, MessengerVectorIcons.HISTORY, roseJewel));
+        emptyIv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams eIvLp = new FrameLayout.LayoutParams(ui.dp(22), ui.dp(22));
+        eIvLp.gravity = Gravity.CENTER;
+        emptyHalo.addView(emptyIv, eIvLp);
+        emptyState.addView(emptyHalo, new LinearLayout.LayoutParams(ui.dp(46), ui.dp(46)));
+
+        TextView emptyTitle = ui.text(
+                MessengerI18n.t("Chưa có tin nhắn nào", "No logged messages yet"),
+                14.5f, ui.text, true);
+        emptyTitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        etLp.topMargin = ui.dp(10);
+        emptyState.addView(emptyTitle, etLp);
+
+        TextView emptySub = ui.text(
+                MessengerI18n.t("Tin nhắn đến và tin bị thu hồi sẽ tự động lưu tại đây.",
+                        "Incoming and unsent messages are saved here automatically."),
+                12.5f, ui.muted, false);
+        emptySub.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams esLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        esLp.topMargin = ui.dp(4);
+        emptyState.addView(emptySub, esLp);
+        vaultBox.addView(emptyState, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        body.addView(vaultBox);
+
+        final Dialog[] dlgRef = new Dialog[1];
+        // Responsive wrapping footer so 4 buttons ([Clear], [JSON], [TXT], [Close]) never clip on compact 320-360dp screens
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6), true);
+        final Button clearBtn = ui.destructiveButton(MessengerI18n.t("Xóa sạch", "Clear"));
+        final boolean canExport = MessengerSettings.isActive(MessengerPatchFeature.MESSAGE_LOG_EXPORT);
+        final Button jsonBtn = canExport ? ui.tonalButton("JSON") : null;
+        final Button copyBtn = ui.tonalButton(canExport ? "TXT" : MessengerI18n.t("Sao chép", "Copy"));
+        final Button closeBtn = ui.primaryButton(MessengerI18n.t("Đóng", "Close"));
 
         final Runnable refresh = () -> {
             List<MessengerMessageLog.Entry> entries = MessengerMessageLog.snapshotNewestFirst(filterEt.getText().toString());
-            if (entries.isEmpty()) {
-                body.setText(MessengerI18n.t("Chưa có tin nhắn nào được ghi nhận.", "No logged messages yet."));
+            boolean empty = entries.isEmpty();
+            emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+            sv.setVisibility(empty ? View.GONE : View.VISIBLE);
+            clearBtn.setEnabled(!empty);
+            clearBtn.setAlpha(empty ? 0.38f : 1f);
+            copyBtn.setEnabled(!empty);
+            copyBtn.setAlpha(empty ? 0.38f : 1f);
+            if (jsonBtn != null) {
+                jsonBtn.setEnabled(!empty);
+                jsonBtn.setAlpha(empty ? 0.38f : 1f);
+            }
+            if (empty) {
+                logTv.setText("");
                 return;
             }
             StringBuilder sb = new StringBuilder();
@@ -1066,49 +2202,70 @@ public final class MessengerSettingsDialog {
             for (int i = 0; i < limit; i++) {
                 sb.append(MessengerMessageLog.formatEntry(entries.get(i))).append("\n──────────────\n");
             }
-            body.setText(sb.toString());
+            logTv.setText(sb.toString());
         };
         filterEt.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) { refresh.run(); }
         });
+
+        clearBtn.setOnClickListener(v -> {
+            hapticTick(v);
+            MessengerMessageLog.clear();
+            Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký tin nhắn!", "Cleared!"), Toast.LENGTH_SHORT).show();
+            refresh.run();
+            if (onReload != null) onReload.run();
+        });
+        if (jsonBtn != null) {
+            jsonBtn.setOnClickListener(v -> {
+                hapticTick(v);
+                String payload = MessengerMessageLog.exportAsJson(filterEt.getText().toString());
+                if (copyText(activity, MessengerI18n.t("Nhật ký Messenger X0R (JSON)", "Messenger X0R Log (JSON)"), payload, true)) {
+                    Toast.makeText(activity, MessengerI18n.t("Đã xuất nhật ký JSON vào khay nhớ tạm!", "Exported JSON log to clipboard!"), Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(activity, MessengerI18n.t("Không thể sao chép nhật ký!", "Could not copy log!"), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+        copyBtn.setOnClickListener(v -> {
+            hapticTick(v);
+            String payload = canExport
+                    ? MessengerMessageLog.exportAsText(filterEt.getText().toString())
+                    : logTv.getText().toString();
+            if (copyText(activity, MessengerI18n.t("Nhật ký Messenger X0R (TXT)", "Messenger X0R Log (TXT)"), payload, true)) {
+                Toast.makeText(activity, MessengerI18n.t("Đã sao chép nhật ký!", "Copied!"), Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(activity, MessengerI18n.t("Không thể sao chép nhật ký!", "Could not copy log!"), Toast.LENGTH_SHORT).show();
+            }
+        });
+        closeBtn.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+
+        actions.addView(clearBtn);
+        if (jsonBtn != null) {
+            actions.addView(jsonBtn);
+        }
+        actions.addView(copyBtn);
+        actions.addView(closeBtn);
+
         refresh.run();
 
-        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Nhật ký tin nhắn & Tin thu hồi", "Message & Unsent Log"))
-                .setView(layout)
-                .setPositiveButton(MessengerI18n.t("Sao chép", "Copy"), (d, w) -> {
-                    copyText(activity, MessengerI18n.t("Nhật ký Messenger X0R", "Messenger X0R Log"), body.getText().toString());
-                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép nhật ký!", "Copied!"), Toast.LENGTH_SHORT).show();
-                })
-                .setNeutralButton(MessengerI18n.t("Xóa sạch", "Clear"), (d, w) -> {
-                    MessengerMessageLog.clear();
-                    Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký tin nhắn!", "Cleared!"), Toast.LENGTH_SHORT).show();
-                    if (onReload != null) onReload.run();
-                })
-                .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
-                .create());
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Nhật ký tin nhắn & Tin thu hồi", "Message & Unsent Log"), body, actions);
+        showTrackedChildDialog(dlgRef[0]);
     }
 
-    private static void showImportDialog(final Activity activity, final Runnable onReload) {
+    private static void showImportDialog(final Activity activity, final MessengerSettingsUi ui, final Runnable onReload) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        LinearLayout wrap = new LinearLayout(activity);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setBackgroundColor(BG_VOID_MID);
-        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
-
-        final EditText input = new EditText(activity);
-        input.setHint(MessengerI18n.t("Dán chuỗi JSON sao lưu vào đây...", "{\"schema\":\"zaxor-messenger-settings\",...}"));
-        input.setTextColor(TEXT_PRIMARY);
-        input.setHintTextColor(TEXT_SECONDARY);
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        LinearLayout body = ui.column();
+        final EditText input = ui.pillField(
+                MessengerI18n.t("Dán chuỗi JSON sao lưu vào đây...", "{\"schema\":\"zaxor-messenger-settings\",...}"),
+                65_536, false);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         input.setMinLines(4);
-        input.setMaxLines(12);
+        input.setMaxLines(10);
         input.setVerticalScrollBarEnabled(true);
-        input.setBackground(makeGlassCardDrawable(activity, BG_CARD, BORDER_GLASS, 10));
-        input.setPadding(dp(activity, 10), dp(activity, 10), dp(activity, 10), dp(activity, 10));
-        wrap.addView(input);
+        ui.add(body, input, 0);
 
         try {
             ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -1121,24 +2278,34 @@ public final class MessengerSettingsDialog {
             }
         } catch (Throwable ignored) {}
 
-        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Khôi phục cấu hình JSON", "Import Settings JSON"))
-                .setView(wrap)
-                .setPositiveButton(MessengerI18n.t("Áp dụng", "Apply"), (d, w) -> {
-                    int n = MessengerSettings.importJson(input.getText().toString());
-                    if (n >= 0) {
-                        MessengerRuntime.refreshLocalizedUi(activity);
-                        Toast.makeText(activity, MessengerI18n.t("Đã khôi phục " + n + " mục cấu hình!", "Imported " + n + " settings!"), Toast.LENGTH_SHORT).show();
-                        onReload.run();
-                    } else {
-                        Toast.makeText(activity, MessengerI18n.t("Dữ liệu JSON không hợp lệ hoặc sai định dạng!", "Invalid JSON schema!"), Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
-                .create());
+        final Dialog[] dlgRef = new Dialog[1];
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(8), ui.dp(8), true);
+        Button cancel = ui.tonalButton(MessengerI18n.t("Hủy", "Cancel"));
+        cancel.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        Button apply = ui.primaryButton(MessengerI18n.t("Áp dụng", "Apply"));
+        apply.setOnClickListener(v -> {
+            hapticTick(v);
+            int n = MessengerSettings.importJson(input.getText().toString());
+            if (n >= 0) {
+                MessengerRuntime.refreshLocalizedUi(activity);
+                Toast.makeText(activity, MessengerI18n.t(
+                        "Đã khôi phục " + n + " mục cấu hình!", "Imported " + n + " settings!"), Toast.LENGTH_SHORT).show();
+                if (dlgRef[0] != null) dlgRef[0].dismiss();
+                onReload.run();
+            } else {
+                Toast.makeText(activity, MessengerI18n.t(
+                        "Dữ liệu JSON không hợp lệ hoặc sai định dạng!", "Invalid JSON schema!"), Toast.LENGTH_SHORT).show();
+            }
+        });
+        actions.addView(cancel);
+        actions.addView(apply);
+
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Khôi phục cấu hình JSON", "Import Settings JSON"), body, actions);
+        showTrackedChildDialog(dlgRef[0]);
     }
 
-    private static void showDiagnosticLogsDialog(final Activity activity) {
+    private static void showDiagnosticLogsDialog(final Activity activity, final MessengerSettingsUi ui) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         String logs = MessengerLogger.dump();
         if (logs.isEmpty()) {
@@ -1146,698 +2313,423 @@ public final class MessengerSettingsDialog {
         }
         final String finalLogs = logs;
 
-        LinearLayout wrap = new LinearLayout(activity);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setBackgroundColor(BG_VOID_MID);
-        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
-
         ScrollView sv = new ScrollView(activity);
-        sv.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 340)));
-        TextView body = new TextView(activity);
-        body.setText(finalLogs);
-        body.setTextColor(TEXT_PRIMARY);
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-        body.setTypeface(Typeface.MONOSPACE);
-        body.setTextIsSelectable(true);
-        sv.addView(body);
-        wrap.addView(sv);
+        sv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.modalScrollMaxHeight(activity)));
+        sv.setBackground(ui.shape(ui.surfaceElevated, ui.rimBorder, 16, 1, true));
+        sv.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12));
+        TextView tv = ui.text(finalLogs, 11.5f, ui.text, false);
+        tv.setTypeface(android.graphics.Typeface.MONOSPACE);
+        tv.setTextIsSelectable(true);
+        sv.addView(tv);
 
-        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Nhật ký chẩn đoán Messenger X0R", "Messenger X0R Diagnostics"))
-                .setView(wrap)
-                .setPositiveButton(MessengerI18n.t("Sao chép", "Copy"), (d, w) -> {
-                    copyText(activity, MessengerI18n.t("Nhật ký chẩn đoán Messenger X0R", "Messenger X0R Diagnostics"), finalLogs);
-                    Toast.makeText(activity, MessengerI18n.t("Đã sao chép nhật ký chẩn đoán!", "Copied diagnostic logs!"), Toast.LENGTH_SHORT).show();
-                })
-                .setNeutralButton(MessengerI18n.t("Xóa sạch", "Clear"), (d, w) -> {
-                    MessengerLogger.clear();
-                    Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký chẩn đoán!", "Diagnostic logs cleared!"), Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
-                .create());
+        final Dialog[] dlgRef = new Dialog[1];
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(8), ui.dp(8), true);
+        Button clearBtn = ui.destructiveButton(MessengerI18n.t("Xóa sạch", "Clear"));
+        clearBtn.setOnClickListener(v -> {
+            hapticTick(v);
+            MessengerLogger.clear();
+            tv.setText(MessengerI18n.t("(Trống — chưa có nhật ký chẩn đoán)", "(Empty — no diagnostic logs yet)"));
+            Toast.makeText(activity, MessengerI18n.t("Đã xóa nhật ký chẩn đoán!", "Diagnostic logs cleared!"), Toast.LENGTH_SHORT).show();
+        });
+        Button copyBtn = ui.tonalButton(MessengerI18n.t("Sao chép", "Copy"));
+        copyBtn.setOnClickListener(v -> {
+            hapticTick(v);
+            copyText(activity, MessengerI18n.t("Nhật ký chẩn đoán Messenger X0R", "Messenger X0R Diagnostics"), finalLogs);
+            Toast.makeText(activity, MessengerI18n.t("Đã sao chép nhật ký chẩn đoán!", "Copied diagnostic logs!"), Toast.LENGTH_SHORT).show();
+        });
+        Button closeBtn = ui.primaryButton(MessengerI18n.t("Đóng", "Close"));
+        closeBtn.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+
+        actions.addView(clearBtn);
+        actions.addView(copyBtn);
+        actions.addView(closeBtn);
+
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Nhật ký chẩn đoán Messenger X0R", "Messenger X0R Diagnostics"), sv, actions);
+        showTrackedChildDialog(dlgRef[0]);
     }
 
-    private static void showHiddenWordsDialog(final Activity activity) {
+    private static void showHiddenWordsDialog(final Activity activity, final MessengerSettingsUi ui) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        LinearLayout wrap = new LinearLayout(activity);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setBackgroundColor(BG_VOID_MID);
-        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
-
-        wrap.addView(makeDesc(activity, MessengerI18n.t(
+        LinearLayout body = ui.column();
+        ui.add(body, ui.text(MessengerI18n.t(
                 "Nhập các từ khóa cách nhau bằng dấu phẩy (ví dụ: quảng cáo, vay vốn). Tin nhắn chứa từ khóa này sẽ bị che thành [đã ẩn] và tắt thông báo.",
-                "Enter comma-separated keywords. Matching messages are masked as [hidden] locally and their notifications are muted.")));
+                "Enter comma-separated keywords. Matching messages are masked as [hidden] locally and their notifications are muted."),
+                13f, ui.muted, false), 0);
 
-        final EditText input = new EditText(activity);
+        final EditText input = ui.pillField(MessengerI18n.t("từ khóa 1, từ khóa 2...", "word1, word2..."), 4096, false);
         input.setText(MessengerSettings.getHiddenWordsCsv());
-        input.setHint(MessengerI18n.t("từ khóa 1, từ khóa 2...", "word1, word2..."));
-        input.setTextColor(TEXT_PRIMARY);
-        input.setHintTextColor(TEXT_SECONDARY);
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         input.setMinLines(2);
-        input.setBackground(makeGlassCardDrawable(activity, BG_CARD, BORDER_GLASS, 10));
-        input.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(activity, 8);
-        input.setLayoutParams(lp);
-        wrap.addView(input);
+        ui.add(body, input, 10);
 
-        ScrollView sv = new ScrollView(activity);
-        sv.addView(wrap);
-        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Từ khóa ẩn tin nhắn", "Hidden Message Keywords"))
-                .setView(sv)
-                .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
-                    MessengerSettings.setHiddenWordsCsv(input.getText().toString());
-                    Toast.makeText(activity, MessengerI18n.t("Đã lưu danh sách từ khóa ẩn!", "Saved hidden keywords!"), Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
-                .create());
+        final Dialog[] dlgRef = new Dialog[1];
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(8), ui.dp(8), true);
+        Button cancel = ui.tonalButton(MessengerI18n.t("Hủy", "Cancel"));
+        cancel.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        Button save = ui.primaryButton(MessengerI18n.t("Lưu lại", "Save"));
+        save.setOnClickListener(v -> {
+            hapticTick(v);
+            MessengerSettings.setHiddenWordsCsv(input.getText().toString());
+            Toast.makeText(activity, MessengerI18n.t("Đã lưu danh sách từ khóa ẩn!", "Saved hidden keywords!"), Toast.LENGTH_SHORT).show();
+            if (dlgRef[0] != null) dlgRef[0].dismiss();
+        });
+        actions.addView(cancel);
+        actions.addView(save);
+
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Từ khóa ẩn tin nhắn", "Hidden Message Keywords"), body, actions);
+        showTrackedChildDialog(dlgRef[0]);
     }
 
-    private static void showAutoReplyDialog(final Activity activity) {
+    private static void showAutoReplyDialog(final Activity activity, final MessengerSettingsUi ui) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        LinearLayout wrap = new LinearLayout(activity);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setBackgroundColor(BG_VOID_MID);
-        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
+        ScrollView sv = new ScrollView(activity);
+        LinearLayout body = ui.column();
+        sv.addView(body);
 
-        wrap.addView(makeDesc(activity, MessengerI18n.t(
+        ui.add(body, ui.text(MessengerI18n.t(
                 "Từ khóa kích hoạt (để trống = trả lời mọi tin nhắn):",
-                "Trigger keywords (leave blank to match all messages):")));
-        final EditText kwInput = new EditText(activity);
+                "Trigger keywords (leave blank to match all messages):"), 13f, ui.muted, false), 0);
+        final EditText kwInput = ui.pillField(MessengerI18n.t("đang đâu, ngủ chưa, alo...", "busy, hello, urgent..."), 1024, true);
         kwInput.setText(MessengerSettings.getAutoReplyKeywordsCsv());
-        kwInput.setHint(MessengerI18n.t("đang đâu, ngủ chưa, alo...", "busy, hello, urgent..."));
-        kwInput.setTextColor(TEXT_PRIMARY);
-        kwInput.setHintTextColor(TEXT_SECONDARY);
-        kwInput.setSingleLine(true);
-        kwInput.setBackground(makeGlassCardDrawable(activity, BG_CARD, BORDER_GLASS, 10));
-        kwInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
-        wrap.addView(kwInput);
+        ui.add(body, kwInput, 6);
 
-        TextView replyLbl = makeDesc(activity, MessengerI18n.t("Nội dung tự động trả lời:", "Auto-reply message text:"));
-        replyLbl.setPadding(0, dp(activity, 10), 0, 0);
-        wrap.addView(replyLbl);
-        final EditText msgInput = new EditText(activity);
+        ui.add(body, ui.text(MessengerI18n.t("Nội dung tự động trả lời:", "Auto-reply message text:"), 13f, ui.muted, false), 12);
+        final EditText msgInput = ui.pillField(MessengerI18n.t("Mình đang bận chút, lát nhắn lại nhé!", "Busy right now, will reply soon!"), 1024, false);
         msgInput.setText(MessengerSettings.getAutoReplyText());
-        msgInput.setHint(MessengerI18n.t("Mình đang bận chút, lát nhắn lại nhé!", "Busy right now, will reply soon!"));
-        msgInput.setTextColor(TEXT_PRIMARY);
-        msgInput.setHintTextColor(TEXT_SECONDARY);
         msgInput.setMinLines(2);
-        msgInput.setBackground(makeGlassCardDrawable(activity, BG_CARD, BORDER_GLASS, 10));
-        msgInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
-        wrap.addView(msgInput);
+        ui.add(body, msgInput, 6);
 
-        TextView cdLbl = makeDesc(activity, MessengerI18n.t(
+        ui.add(body, ui.text(MessengerI18n.t(
                 "Thời gian giãn cách mỗi đoạn chat (giây, mặc định 300):",
-                "Per-chat cooldown (seconds, default 300):"));
-        cdLbl.setPadding(0, dp(activity, 10), 0, 0);
-        wrap.addView(cdLbl);
-        final EditText cdInput = new EditText(activity);
+                "Per-chat cooldown (seconds, default 300):"), 13f, ui.muted, false), 12);
+        final EditText cdInput = ui.pillField("300", 8, true);
+        cdInput.setInputType(InputType.TYPE_CLASS_NUMBER);
         cdInput.setText(String.valueOf(MessengerSettings.getAutoReplyCooldownSec()));
-        cdInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        cdInput.setTextColor(TEXT_PRIMARY);
-        cdInput.setSingleLine(true);
-        cdInput.setBackground(makeGlassCardDrawable(activity, BG_CARD, BORDER_GLASS, 10));
-        cdInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
-        wrap.addView(cdInput);
+        ui.add(body, cdInput, 6);
 
-        ScrollView sv = new ScrollView(activity);
-        sv.addView(wrap);
-        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Cài đặt Tự động trả lời", "Auto Reply Rules"))
-                .setView(sv)
-                .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
-                    MessengerSettings.setAutoReplyKeywordsCsv(kwInput.getText().toString());
-                    MessengerSettings.setAutoReplyText(msgInput.getText().toString());
-                    try {
-                        MessengerSettings.setAutoReplyCooldownSec(Integer.parseInt(cdInput.getText().toString().trim()));
-                    } catch (Throwable ignored) {}
-                    Toast.makeText(activity, MessengerI18n.t("Đã lưu quy tắc Tự động trả lời!", "Saved Auto Reply rules!"), Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
-                .create());
+        final Dialog[] dlgRef = new Dialog[1];
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(8), ui.dp(8), true);
+        Button cancel = ui.tonalButton(MessengerI18n.t("Hủy", "Cancel"));
+        cancel.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        Button save = ui.primaryButton(MessengerI18n.t("Lưu lại", "Save"));
+        save.setOnClickListener(v -> {
+            hapticTick(v);
+            MessengerSettings.setAutoReplyKeywordsCsv(kwInput.getText().toString());
+            MessengerSettings.setAutoReplyText(msgInput.getText().toString());
+            try { MessengerSettings.setAutoReplyCooldownSec(Integer.parseInt(cdInput.getText().toString().trim())); } catch (Throwable ignored) {}
+            Toast.makeText(activity, MessengerI18n.t("Đã lưu quy tắc Tự động trả lời!", "Saved Auto Reply rules!"), Toast.LENGTH_SHORT).show();
+            if (dlgRef[0] != null) dlgRef[0].dismiss();
+        });
+        actions.addView(cancel);
+        actions.addView(save);
+
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Cài đặt Tự động trả lời", "Auto Reply Rules"), sv, actions);
+        showTrackedChildDialog(dlgRef[0]);
     }
 
-    private static void showHomeHeaderDialog(final Activity activity) {
+    private static void showHomeHeaderDialog(final Activity activity, final MessengerSettingsUi ui) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        LinearLayout wrap = new LinearLayout(activity);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setBackgroundColor(BG_VOID_MID);
-        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
-
-        wrap.addView(makeDesc(activity, MessengerI18n.t(
+        LinearLayout body = ui.column();
+        ui.add(body, ui.text(MessengerI18n.t(
                 "Nhập chữ hiển thị thay cho biểu trưng Messenger (để trống = giữ nguyên gốc):",
-                "Enter custom header text replacing the Messenger wordmark (blank = keep stock):")));
-        final EditText txtInput = new EditText(activity);
+                "Enter custom header text replacing the Messenger wordmark (blank = keep stock):"), 13f, ui.muted, false), 0);
+
+        final EditText txtInput = ui.pillField(MessengerI18n.t("Ví dụ: Messenger X0R", "e.g., Messenger X0R"), 64, true);
         txtInput.setText(MessengerSettings.getHomeHeaderText());
-        txtInput.setHint(MessengerI18n.t("Ví dụ: Messenger X0R", "e.g., Messenger X0R"));
-        txtInput.setTextColor(TEXT_PRIMARY);
-        txtInput.setHintTextColor(TEXT_SECONDARY);
-        txtInput.setSingleLine(true);
-        txtInput.setBackground(makeGlassCardDrawable(activity, BG_CARD, BORDER_GLASS, 10));
-        txtInput.setPadding(dp(activity, 10), dp(activity, 8), dp(activity, 10), dp(activity, 8));
-        wrap.addView(txtInput);
+        ui.add(body, txtInput, 8);
 
         final boolean[] centered = new boolean[]{MessengerSettings.isHomeHeaderCentered()};
-        addSwitchRow(activity, null, wrap,
+        ui.add(body, buildNestedSubSwitch(ui,
                 MessengerI18n.t("Căn giữa tiêu đề", "Center header text"),
                 MessengerI18n.t("Đưa dòng tiêu đề ra chính giữa thanh trên cùng.", "Centers the title horizontally."),
                 centered[0],
-                v -> centered[0] = v);
+                v -> centered[0] = v), 10);
 
-        ScrollView sv = new ScrollView(activity);
-        sv.addView(wrap);
-        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Tiêu đề Trang chủ tùy chỉnh", "Custom Home Header"))
-                .setView(sv)
-                .setPositiveButton(MessengerI18n.t("Lưu lại", "Save"), (d, w) -> {
-                    MessengerSettings.setHomeHeaderText(txtInput.getText().toString());
-                    MessengerSettings.setHomeHeaderCentered(centered[0]);
-                    Toast.makeText(activity, MessengerI18n.t("Đã lưu tiêu đề Trang chủ!", "Saved custom home header!"), Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
-                .create());
+        final Dialog[] dlgRef = new Dialog[1];
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(8), ui.dp(8), true);
+        Button cancel = ui.tonalButton(MessengerI18n.t("Hủy", "Cancel"));
+        cancel.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        Button save = ui.primaryButton(MessengerI18n.t("Lưu lại", "Save"));
+        save.setOnClickListener(v -> {
+            hapticTick(v);
+            MessengerSettings.setHomeHeaderText(txtInput.getText().toString());
+            MessengerSettings.setHomeHeaderCentered(centered[0]);
+            Toast.makeText(activity, MessengerI18n.t("Đã lưu tiêu đề Trang chủ!", "Saved custom home header!"), Toast.LENGTH_SHORT).show();
+            if (dlgRef[0] != null) dlgRef[0].dismiss();
+        });
+        actions.addView(cancel);
+        actions.addView(save);
+
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Tiêu đề Trang chủ tùy chỉnh", "Custom Home Header"), body, actions);
+        showTrackedChildDialog(dlgRef[0]);
     }
 
-    private static void showWave3VaultDialog(final Activity activity) {
+    private static void showWave3VaultDialog(final Activity activity, final MessengerSettingsUi ui) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        LinearLayout wrap = new LinearLayout(activity);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setBackgroundColor(BG_VOID_MID);
-        wrap.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10));
-
-        final LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
         ScrollView sv = new ScrollView(activity);
-        sv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 340)));
+        sv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.modalScrollMaxHeight(activity)));
+        final LinearLayout content = ui.column();
         sv.addView(content);
-        wrap.addView(sv);
 
         final Runnable[] refreshVault = new Runnable[1];
         refreshVault[0] = () -> {
             content.removeAllViews();
             SimpleDateFormat fmt = new SimpleDateFormat("HH:mm dd/MM", Locale.US);
 
-            // 1. Hidden chats
             Map<String, String> hidden = MessengerInboxAndChatHelpers.snapshotHiddenChats();
-            content.addView(makeTitle(activity, MessengerI18n.t("Đoạn chat đang ẩn (", "Hidden chats (") + hidden.size() + ")"));
+            ui.add(content, ui.text(MessengerI18n.t("Đoạn chat đang ẩn (", "Hidden chats (") + hidden.size() + ")", 13.5f, ui.accent, true), 2);
             if (hidden.isEmpty()) {
-                content.addView(makeDesc(activity, MessengerI18n.t("Chưa có đoạn chat nào đang bị ẩn.", "No hidden chats.")));
+                ui.add(content, ui.text(MessengerI18n.t("Chưa có đoạn chat nào đang bị ẩn.", "No hidden chats."), 13f, ui.muted, false), 6);
             } else {
                 for (final Map.Entry<String, String> e : hidden.entrySet()) {
-                    LinearLayout row = makeVaultItemRow(activity, e.getValue(),
+                    ui.add(content, makeVaultItemRow(ui, e.getValue(),
                             MessengerI18n.t("Hiện lại", "Unhide"), () -> {
                                 MessengerInboxAndChatHelpers.unhideChat(e.getKey());
                                 refreshVault[0].run();
-                            });
-                    content.addView(row);
+                            }), 6);
                 }
             }
 
-            addDivider(activity, content);
+            ui.fullRule(content, 12);
 
-            // 2. Special contacts & activity events
             Map<String, String> special = MessengerPrivacyAndContactsHelpers.snapshotSpecialContacts();
-            content.addView(makeTitle(activity, MessengerI18n.t("Liên hệ đặc biệt (", "Special Contacts (") + special.size() + ")"));
+            ui.add(content, ui.text(MessengerI18n.t("Liên hệ đặc biệt (", "Special Contacts (") + special.size() + ")", 13.5f, ui.accent, true), 10);
             if (special.isEmpty()) {
-                content.addView(makeDesc(activity, MessengerI18n.t("Chưa theo dõi liên hệ đặc biệt nào.", "No tracked contacts.")));
+                ui.add(content, ui.text(MessengerI18n.t("Chưa theo dõi liên hệ đặc biệt nào.", "No tracked contacts."), 13f, ui.muted, false), 6);
             } else {
                 for (final Map.Entry<String, String> e : special.entrySet()) {
-                    LinearLayout row = makeVaultItemRow(activity, e.getValue(),
+                    ui.add(content, makeVaultItemRow(ui, e.getValue(),
                             MessengerI18n.t("Bỏ theo dõi", "Untrack"), () -> {
                                 MessengerPrivacyAndContactsHelpers.toggleSpecialContact(e.getKey(), e.getValue());
                                 refreshVault[0].run();
-                            });
-                    content.addView(row);
+                            }), 6);
                 }
             }
             List<String> events = MessengerPrivacyAndContactsHelpers.snapshotSpecialEvents();
             if (!events.isEmpty()) {
-                StringBuilder evSb = new StringBuilder();
+                StringBuilder sb = new StringBuilder();
                 int cap = Math.min(events.size(), 25);
                 for (int i = 0; i < cap; i++) {
-                    if (i > 0) evSb.append("\n");
-                    evSb.append(events.get(i));
+                    if (i > 0) sb.append('\n');
+                    sb.append(events.get(i));
                 }
-                TextView evTv = makeDesc(activity, evSb.toString());
+                TextView evTv = ui.text(sb.toString(), 12.5f, ui.muted, false);
                 evTv.setTextIsSelectable(true);
-                evTv.setPadding(0, dp(activity, 6), 0, dp(activity, 4));
-                content.addView(evTv);
-
-                Button clearEvBtn = makeAccentButton(activity,
-                        MessengerI18n.t("Xóa nhật ký hoạt động liên hệ", "Clear Contact Activity Log"), BG_CHIP);
-                clearEvBtn.setOnClickListener(v -> {
+                ui.add(content, evTv, 6);
+                Button clrEv = ui.tonalButton(MessengerI18n.t("Xóa nhật ký hoạt động liên hệ", "Clear Contact Activity Log"));
+                clrEv.setOnClickListener(v -> {
                     hapticTick(v);
                     MessengerPrivacyAndContactsHelpers.clearSpecialEvents();
                     refreshVault[0].run();
                 });
-                content.addView(clearEvBtn);
+                ui.add(content, clrEv, 8);
             }
 
-            addDivider(activity, content);
+            ui.fullRule(content, 12);
 
-            // 3. Scheduled messages
             List<JSONObject> sched = MessengerInboxAndChatHelpers.listScheduledMessages();
-            content.addView(makeTitle(activity, MessengerI18n.t("Tin nhắn hẹn giờ (", "Scheduled Messages (") + sched.size() + ")"));
+            ui.add(content, ui.text(MessengerI18n.t("Tin nhắn hẹn giờ (", "Scheduled Messages (") + sched.size() + ")", 13.5f, ui.accent, true), 10);
             if (sched.isEmpty()) {
-                content.addView(makeDesc(activity, MessengerI18n.t("Không có tin nhắn hẹn giờ nào đang chờ.", "No pending scheduled messages.")));
+                ui.add(content, ui.text(MessengerI18n.t("Không có tin nhắn hẹn giờ nào đang chờ.", "No pending scheduled messages."), 13f, ui.muted, false), 6);
             } else {
                 for (final JSONObject o : sched) {
                     final String sid = o.optString("id", "");
                     String line = "[" + fmt.format(new Date(o.optLong("sendAt"))) + "] "
                             + o.optString("chatName") + ": " + o.optString("text");
-                    LinearLayout row = makeVaultItemRow(activity, line,
+                    ui.add(content, makeVaultItemRow(ui, line,
                             MessengerI18n.t("Hủy", "Cancel"), () -> {
                                 MessengerInboxAndChatHelpers.cancelScheduledMessage(activity, sid);
                                 refreshVault[0].run();
-                            });
-                    content.addView(row);
+                            }), 6);
                 }
             }
+
             if (MessengerSettings.isApplied(MessengerPatchFeature.SEARCH_SAVED_MESSAGES)) {
-                addDivider(activity, content);
-                Button localSearchBtn = makeAccentButton(activity,
-                        MessengerI18n.t("🔍 Mở tìm kiếm tin nhắn đã lưu cục bộ", "🔍 Open Offline Saved Message Search"), BG_CHIP);
+                ui.fullRule(content, 12);
+                Button localSearchBtn = ui.tonalButton(MessengerI18n.t(
+                        "Mở tìm kiếm tin nhắn đã lưu cục bộ", "Open Offline Saved Message Search"));
                 localSearchBtn.setOnClickListener(v -> {
                     hapticTick(v);
-                    try {
-                        activity.startActivity(new android.content.Intent(activity, MessengerLocalSearchActivity.class));
-                    } catch (Throwable ignored) {}
+                    try { activity.startActivity(new Intent(activity, MessengerLocalSearchActivity.class)); } catch (Throwable ignored) {}
                 });
-                content.addView(localSearchBtn);
+                ui.add(content, localSearchBtn, 10);
             }
         };
         refreshVault[0].run();
 
-        showTrackedChildDialog(new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog)
-                .setTitle(MessengerI18n.t("Kho quản lý Đoạn chat & Liên hệ", "Chats, Contacts & Schedule Vault"))
-                .setView(wrap)
-                .setNegativeButton(MessengerI18n.t("Đóng", "Close"), null)
-                .create());
+        final Dialog[] dlgRef = new Dialog[1];
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(8), ui.dp(8), true);
+        Button closeBtn = ui.primaryButton(MessengerI18n.t("Đóng", "Close"));
+        closeBtn.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        actions.addView(closeBtn);
+
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Kho quản lý Đoạn chat & Liên hệ", "Chats, Contacts & Schedule Vault"), sv, actions);
+        showTrackedChildDialog(dlgRef[0]);
     }
 
-    private static LinearLayout makeVaultItemRow(Context ctx, String label, String actionText, final Runnable onAction) {
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(ctx, 5), 0, dp(ctx, 5));
-
-        TextView tv = makeDesc(ctx, label);
-        tv.setTextColor(TEXT_PRIMARY);
-        tv.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(tv);
-
-        Button btn = makeChipButton(ctx, actionText);
+    private static LinearLayout makeVaultItemRow(MessengerSettingsUi ui, String label, String actionText, final Runnable onAction) {
+        LinearLayout row = ui.row();
+        row.setPadding(ui.dp(12), ui.dp(8), ui.dp(10), ui.dp(8));
+        row.setBackground(ui.shape(ui.surfaceElevated, ui.rimBorder, 14, 1, true));
+        row.addView(ui.text(label, 13.5f, ui.text, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button btn = ui.pillChip(actionText, false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = dp(ctx, 8);
-        btn.setLayoutParams(lp);
-        attachSpringTouch(btn);
+        lp.setMarginStart(ui.dp(8));
         btn.setOnClickListener(v -> {
             hapticTick(v);
             onAction.run();
         });
-        row.addView(btn);
+        row.addView(btn, lp);
         return row;
     }
 
-    // ── Tactile Animation & Styling Helpers ─────────────────────────────────
+    // ── Motion, Restart & System Utilities ──────────────────────────────────
 
-    private static void addPresetChip(Context ctx, LinearLayout row, String label, final String preset, final Runnable onReload) {
-        Button b = makeChipButton(ctx, label);
-        b.setBackground(makeGlassCardDrawable(ctx, 0xFF1A2542, BORDER_ACCENT, 16));
-        b.setPadding(dp(ctx, 11), dp(ctx, 7), dp(ctx, 11), dp(ctx, 7));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(ctx, 8);
-        lp.topMargin = dp(ctx, 6);
-        b.setLayoutParams(lp);
-        attachSpringTouch(b);
-        b.setOnClickListener(v -> {
-            hapticTick(v);
-            MessengerSettings.applyQuickPreset(preset);
-            Toast.makeText(ctx, MessengerI18n.t("Đã áp dụng cấu hình: " + label, "Applied preset: " + label), Toast.LENGTH_SHORT).show();
-            onReload.run();
-        });
-        row.addView(b);
+    private static void animateFadeReveal(AnimTracker tracker, View v) {
+        v.setAlpha(0f);
+        ObjectAnimator fade = ObjectAnimator.ofFloat(v, View.ALPHA, 0f, 1f);
+        fade.setDuration(170L);
+        fade.setInterpolator(EASE_OUT_CUBIC);
+        tracker.start(fade);
     }
 
-    private static void addChoiceChip(Context ctx, LinearLayout row, String label, boolean selected, final Runnable onClick) {
-        Button chip = makeChipButton(ctx, label);
-        if (selected) {
-            chip.setBackground(makeAccentGradient(ctx, ACCENT_BLUE, ACCENT_CYAN, 10));
-            chip.setTextColor(Color.WHITE);
-        }
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(ctx, 8);
-        lp.topMargin = dp(ctx, 6);
-        chip.setLayoutParams(lp);
-        attachSpringTouch(chip);
-        chip.setOnClickListener(v -> {
-            hapticTick(v);
-            onClick.run();
-        });
-        row.addView(chip);
-    }
-
-    private static void attachSpringTouch(final View v) {
-        v.setOnTouchListener((view, ev) -> {
-            if (ev == null) return false;
-            int action = ev.getActionMasked();
-            if (action == MotionEvent.ACTION_DOWN) {
-                view.animate().scaleX(0.95f).scaleY(0.95f).setDuration(90L).setInterpolator(EASE_OUT_EXPO).start();
-            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                view.animate().scaleX(1f).scaleY(1f).setDuration(150L).setInterpolator(EASE_SPRING).start();
-            }
-            return false;
-        });
-    }
-
-    private static void pulseView(DialogAnimTracker tracker, View v, float peakScale) {
-        if (v == null) return;
-        AnimatorSet set = new AnimatorSet();
-        set.playSequentially(
-                ObjectAnimator.ofFloat(v, View.SCALE_X, 1f, peakScale).setDuration(95L),
-                ObjectAnimator.ofFloat(v, View.SCALE_X, peakScale, 1f).setDuration(140L)
-        );
-        AnimatorSet setY = new AnimatorSet();
-        setY.playSequentially(
-                ObjectAnimator.ofFloat(v, View.SCALE_Y, 1f, peakScale).setDuration(95L),
-                ObjectAnimator.ofFloat(v, View.SCALE_Y, peakScale, 1f).setDuration(140L)
-        );
-        AnimatorSet both = new AnimatorSet();
-        both.playTogether(set, setY);
-        both.setInterpolator(EASE_OUT_EXPO);
-        if (tracker != null) tracker.start(both, false); else both.start();
-    }
-
-    private static void animateChevron(DialogAnimTracker tracker, View chevron, float fromDeg, float toDeg) {
-        ObjectAnimator rot = ObjectAnimator.ofFloat(chevron, View.ROTATION, fromDeg, toDeg);
-        rot.setDuration(200L);
-        rot.setInterpolator(EASE_OUT_EXPO);
-        if (tracker != null) tracker.start(rot, true); else rot.start();
-    }
-
-    private static void animateCrossfade(DialogAnimTracker tracker, View target) {
-        target.setAlpha(0f);
-        target.setTranslationY(dp(target.getContext(), 8));
+    private static void animateSlideReveal(AnimTracker tracker, View v, float fromX) {
+        v.setAlpha(0f);
+        v.setTranslationX(fromX);
         AnimatorSet set = new AnimatorSet();
         set.playTogether(
-                ObjectAnimator.ofFloat(target, View.ALPHA, 0f, 1f),
-                ObjectAnimator.ofFloat(target, View.TRANSLATION_Y, dp(target.getContext(), 8), 0f)
-        );
-        set.setDuration(170L);
-        set.setInterpolator(EASE_OUT_EXPO);
-        if (tracker != null) tracker.start(set, true); else set.start();
+                ObjectAnimator.ofFloat(v, View.ALPHA, 0f, 1f),
+                ObjectAnimator.ofFloat(v, View.TRANSLATION_X, fromX, 0f));
+        set.setDuration(210L);
+        set.setInterpolator(EASE_OUT_CUBIC);
+        tracker.start(set);
     }
 
-    private static void flashRowHighlight(DialogAnimTracker tracker, final View row, boolean turnedOn) {
-        if (row == null) return;
-        final int peak = turnedOn ? 0x260A66FF : 0x1694A3B8;
-        ValueAnimator va = ValueAnimator.ofFloat(1f, 0f);
-        va.setDuration(260L);
-        va.setInterpolator(EASE_OUT_EXPO);
-        va.addUpdateListener(a -> {
-            float f = (Float) a.getAnimatedValue();
-            int alpha = Math.round(((peak >>> 24) & 0xFF) * f);
-            row.setBackgroundColor((alpha << 24) | (peak & 0x00FFFFFF));
-        });
-        if (tracker != null) tracker.start(va, true); else va.start();
+    private static void restartMessenger(final Activity activity) {
+        try {
+            final Intent restartIntent = findMessengerLauncherIntent(activity);
+            if (restartIntent == null) {
+                Toast.makeText(activity, MessengerI18n.t(
+                        "Không thể tự khởi động lại — vui lòng đóng và mở lại Messenger.",
+                        "Unable to restart automatically — please reopen Messenger."), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            MessengerSettings.commitForRestart();
+            Intent taskIntent = Intent.makeRestartActivityTask(restartIntent.getComponent())
+                    .setPackage(activity.getPackageName());
+            activity.startActivity(taskIntent);
+            if (activity instanceof MessengerSettingsActivity) {
+                try {
+                    ActivityManager am = activity.getSystemService(ActivityManager.class);
+                    if (am != null) {
+                        for (ActivityManager.AppTask task : am.getAppTasks()) {
+                            ActivityManager.RecentTaskInfo info = task.getTaskInfo();
+                            @SuppressWarnings("deprecation")
+                            int id = Build.VERSION.SDK_INT >= 29 ? info.taskId : info.persistentId;
+                            if (id == activity.getTaskId()) {
+                                task.finishAndRemoveTask();
+                                break;
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            }
+            activity.finish();
+            System.exit(0);
+        } catch (Throwable t) {
+            MessengerLogger.e("restartMessenger failed", t);
+            Toast.makeText(activity, MessengerI18n.t(
+                    "Không thể khởi động lại tự động.", "Could not restart automatically."), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static Intent findMessengerLauncherIntent(Context ctx) {
+        try {
+            String pkg = ctx.getPackageName();
+            PackageManager pm = ctx.getPackageManager();
+            Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(pkg);
+            List<ResolveInfo> list = pm.queryIntentActivities(q, 0);
+            if (list != null) {
+                for (ResolveInfo ri : list) {
+                    ActivityInfo ai = ri.activityInfo;
+                    if (ai == null || !pkg.equals(ai.packageName) || ai.name == null) continue;
+                    if (ai.name.startsWith("app.zaxor.extension.")) continue;
+                    return new Intent(Intent.ACTION_MAIN)
+                            .addCategory(Intent.CATEGORY_LAUNCHER)
+                            .setComponent(new ComponentName(pkg, ai.name))
+                            .setPackage(pkg);
+                }
+            }
+            return pm.getLaunchIntentForPackage(pkg);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static String getHostVersionName(Context ctx) {
+        try {
+            PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
+            return pi != null ? pi.versionName : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static void showKeyboard(Context ctx, View focusView) {
+        try {
+            InputMethodManager imm = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null && focusView != null) {
+                imm.showSoftInput(focusView, InputMethodManager.SHOW_IMPLICIT);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void hideKeyboard(Context ctx, View tokenView) {
+        try {
+            InputMethodManager imm = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null && tokenView != null) {
+                imm.hideSoftInputFromWindow(tokenView.getWindowToken(), 0);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private static void hapticTick(View v) {
-        if (v == null) return;
-        try {
-            v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-        } catch (Throwable ignored) {}
-    }
-
-    private static int sectionAccentColor(MessengerPatchFeature.Section s) {
-        switch (s) {
-            case SETUP: return 0xFF38BDF8;
-            case PRIVACY: return 0xFF10B981;
-            case ADS_AI: return 0xFFF43F5E;
-            case DECLUTTER: return 0xFFF59E0B;
-            case MEDIA: return 0xFFA855F7;
-            case CONVERSATIONS: return 0xFF0A66FF;
-            case APPEARANCE: return 0xFFEC4899;
-            case TRACKING: return 0xFF14B8A6;
-            default: return ACCENT_BLUE;
+        if (v != null) {
+            try { v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); } catch (Throwable ignored) {}
         }
     }
 
-    private static void copyText(Context ctx, String label, String text) {
+    private static boolean copyText(Context ctx, String label, String text) {
+        return copyText(ctx, label, text, true);
+    }
+
+    private static boolean copyText(Context ctx, String label, String text, boolean sensitive) {
+        if (ctx == null || text == null) return false;
+        // Cap payload well under Android's 1 MB Binder transaction limit
+        String safe = text.length() > 262_144 ? text.substring(0, 262_144) : text;
         try {
             ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText(label, text));
-        } catch (Throwable ignored) {}
-    }
-
-    private static void addSwitchRow(
-            Context ctx,
-            final DialogAnimTracker tracker,
-            LinearLayout parent,
-            String title,
-            String desc,
-            boolean checked,
-            final OnToggle onToggle
-    ) {
-        final LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(ctx, 4), dp(ctx, 7), dp(ctx, 4), dp(ctx, 7));
-
-        LinearLayout textCol = new LinearLayout(ctx);
-        textCol.setOrientation(LinearLayout.VERTICAL);
-        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        textCol.addView(makeTitle(ctx, title));
-        textCol.addView(makeDesc(ctx, desc));
-        row.addView(textCol);
-
-        final Switch sw = new Switch(ctx);
-        sw.setShowText(false);
-        sw.setTextOn("");
-        sw.setTextOff("");
-        sw.setContentDescription(title);
-        sw.setThumbDrawable(makePremiumSwitchThumb(ctx));
-        sw.setTrackDrawable(makePremiumSwitchTrack(ctx));
-        sw.setSwitchMinWidth(dp(ctx, 50));
-        sw.setMinWidth(dp(ctx, 50));
-        sw.setMinHeight(dp(ctx, 28));
-        sw.setChecked(checked);
-        sw.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            hapticTick(buttonView);
-            flashRowHighlight(tracker, row, isChecked);
-            onToggle.onChanged(isChecked);
-        });
-        LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        swLp.leftMargin = dp(ctx, 12);
-        sw.setLayoutParams(swLp);
-        row.addView(sw);
-        row.setClickable(true);
-        row.setOnTouchListener((view, ev) -> {
-            if (ev == null) return false;
-            int a = ev.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN) {
-                view.animate().scaleX(0.985f).scaleY(0.985f).setDuration(80L).start();
-            } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
-                view.animate().scaleX(1f).scaleY(1f).setDuration(140L).setInterpolator(EASE_SPRING).start();
+            if (cm == null) return false;
+            ClipData clip = ClipData.newPlainText(label, safe);
+            if (sensitive && android.os.Build.VERSION.SDK_INT >= 24) {
+                android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                clip.getDescription().setExtras(extras);
             }
+            cm.setPrimaryClip(clip);
+            return true;
+        } catch (Throwable ignored) {
             return false;
-        });
-        row.setOnClickListener(v -> sw.toggle());
-        parent.addView(row);
-    }
-
-    private static Drawable makePremiumSwitchThumb(Context ctx) {
-        int size = dp(ctx, 22);
-        GradientDrawable shadow = new GradientDrawable();
-        shadow.setShape(GradientDrawable.OVAL);
-        shadow.setColor(0x44000000);
-        shadow.setSize(size + dp(ctx, 2), size + dp(ctx, 2));
-
-        GradientDrawable thumb = new GradientDrawable();
-        thumb.setShape(GradientDrawable.OVAL);
-        thumb.setColor(0xFFFFFFFF);
-        thumb.setSize(size, size);
-        thumb.setStroke(dp(ctx, 2), Color.TRANSPARENT);
-
-        LayerDrawable ld = new LayerDrawable(new Drawable[]{shadow, thumb});
-        ld.setLayerInset(1, dp(ctx, 1), 0, dp(ctx, 1), dp(ctx, 2));
-        return ld;
-    }
-
-    private static StateListDrawable makePremiumSwitchTrack(Context ctx) {
-        int w = dp(ctx, 50);
-        int h = dp(ctx, 28);
-        int r = dp(ctx, 14);
-
-        GradientDrawable on = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT, new int[]{ACCENT_BLUE, ACCENT_CYAN});
-        on.setShape(GradientDrawable.RECTANGLE);
-        on.setCornerRadius(r);
-        on.setStroke(dp(ctx, 1), 0x667DD3FC);
-        on.setSize(w, h);
-
-        GradientDrawable off = new GradientDrawable();
-        off.setShape(GradientDrawable.RECTANGLE);
-        off.setCornerRadius(r);
-        off.setColor(0xFF283349);
-        off.setStroke(dp(ctx, 1), 0x26FFFFFF);
-        off.setSize(w, h);
-
-        StateListDrawable track = new StateListDrawable();
-        track.addState(new int[]{android.R.attr.state_checked}, on);
-        track.addState(new int[]{}, off);
-        return track;
-    }
-
-    private static void addBadgeRow(Context ctx, LinearLayout parent, String title, String desc, String badgeText) {
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(ctx, 4), dp(ctx, 7), dp(ctx, 4), dp(ctx, 7));
-
-        LinearLayout textCol = new LinearLayout(ctx);
-        textCol.setOrientation(LinearLayout.VERTICAL);
-        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        textCol.addView(makeTitle(ctx, title));
-        textCol.addView(makeDesc(ctx, desc));
-        row.addView(textCol);
-
-        TextView badge = new TextView(ctx);
-        badge.setText(badgeText);
-        badge.setTextColor(Color.WHITE);
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setBackground(makeAccentGradient(ctx, ACCENT_BLUE, ACCENT_EMERALD, 8));
-        badge.setPadding(dp(ctx, 9), dp(ctx, 4), dp(ctx, 9), dp(ctx, 4));
-        row.addView(badge);
-        parent.addView(row);
+        }
     }
 
     private interface OnToggle {
-        void onChanged(boolean checked);
-    }
-
-    private static LinearLayout makeCard(Context ctx, int bgColor, int strokeColor) {
-        LinearLayout card = new LinearLayout(ctx);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(makeGlassCardDrawable(ctx, bgColor, strokeColor, 16));
-        if (Build.VERSION.SDK_INT >= 21) card.setElevation(dp(ctx, 3));
-        int p = dp(ctx, 12);
-        card.setPadding(p, p, p, p);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(ctx, 10);
-        card.setLayoutParams(lp);
-        return card;
-    }
-
-    private static void addDivider(Context ctx, LinearLayout parent) {
-        View v = new View(ctx);
-        v.setBackgroundColor(0x18FFFFFF);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
-        lp.topMargin = dp(ctx, 5);
-        lp.bottomMargin = dp(ctx, 5);
-        v.setLayoutParams(lp);
-        parent.addView(v);
-    }
-
-    private static TextView makeTitle(Context ctx, String text) {
-        TextView tv = new TextView(ctx);
-        tv.setText(text);
-        tv.setTextColor(TEXT_PRIMARY);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.8f);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        return tv;
-    }
-
-    private static TextView makeDesc(Context ctx, String text) {
-        TextView tv = new TextView(ctx);
-        tv.setText(text);
-        tv.setTextColor(TEXT_SECONDARY);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.8f);
-        return tv;
-    }
-
-    private static Button makeChipButton(Context ctx, String text) {
-        Button b = new Button(ctx);
-        b.setText(text);
-        b.setTextColor(TEXT_PRIMARY);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        b.setAllCaps(false);
-        b.setMinHeight(0);
-        b.setMinimumHeight(0);
-        b.setMinWidth(0);
-        b.setMinimumWidth(0);
-        b.setPadding(dp(ctx, 10), dp(ctx, 6), dp(ctx, 10), dp(ctx, 6));
-        b.setBackground(makeGlassCardDrawable(ctx, BG_CHIP, BORDER_GLASS, 10));
-        return b;
-    }
-
-    private static Button makeAccentButton(Context ctx, String text, int color) {
-        Button b = makeChipButton(ctx, text);
-        b.setBackground(makeGlassCardDrawable(ctx, color, color == ACCENT_DANGER ? 0x66FCA5A5 : BORDER_GLASS, 12));
-        b.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(ctx, 6);
-        b.setLayoutParams(lp);
-        attachSpringTouch(b);
-        return b;
-    }
-
-    private static Button makeGradientAccentButton(Context ctx, String text, int cStart, int cEnd) {
-        Button b = makeChipButton(ctx, text);
-        b.setBackground(makeAccentGradient(ctx, cStart, cEnd, 12));
-        b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setPadding(dp(ctx, 12), dp(ctx, 11), dp(ctx, 12), dp(ctx, 11));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(ctx, 6);
-        b.setLayoutParams(lp);
-        attachSpringTouch(b);
-        return b;
-    }
-
-    private static GradientDrawable makeAuroraBackdrop(Context ctx) {
-        GradientDrawable d = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{BG_VOID_TOP, BG_VOID_MID, BG_VOID_BOT});
-        d.setCornerRadius(dp(ctx, 18));
-        d.setStroke(dp(ctx, 1), BORDER_ACCENT);
-        return d;
-    }
-
-    private static GradientDrawable makeGlassCardDrawable(Context ctx, int fill, int stroke, int radiusDp) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(fill);
-        d.setCornerRadius(dp(ctx, radiusDp));
-        d.setStroke(dp(ctx, 1), stroke);
-        return d;
-    }
-
-    private static GradientDrawable makeAccentGradient(Context ctx, int cStart, int cEnd, int radiusDp) {
-        GradientDrawable d = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT, new int[]{cStart, cEnd});
-        d.setCornerRadius(dp(ctx, radiusDp));
-        return d;
-    }
-
-    private static String langLabel() {
-        String l = MessengerSettings.getLanguage();
-        if ("vi".equalsIgnoreCase(l)) return "Tiếng Việt";
-        if ("en".equalsIgnoreCase(l)) return "English";
-        return MessengerI18n.t("Tự động", "Auto");
-    }
-
-    private static int dp(Context ctx, int dp) {
-        return Math.round(dp * ctx.getResources().getDisplayMetrics().density);
+        void onToggle(boolean checked);
     }
 }

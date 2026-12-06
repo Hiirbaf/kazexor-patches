@@ -636,6 +636,61 @@ public enum SoundCloudPatchFeature {
             "Thẻ thông tin chất lượng phát & DSP",
             "Shows a clear bilingual status badge inside Streaming Quality settings summarizing local Go+ HQ toggle, server delivery, and active DSP",
             "Hiển thị thẻ thông tin song ngữ trong mục Chất lượng phát giúp nắm rõ trạng thái Go+ HQ cục bộ và bộ xử lý DSP đang chạy"
+    ),
+    MIX_RESUME_POSITION(
+            "mix_resume_position",
+            "sc_mix_resume_position",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Resume long mixes & podcasts",
+            "Nhớ vị trí phát DJ mix & podcast dài",
+            "Automatically remembers playback position on long DJ sets and podcasts (>= 15 min) locally on-device and resumes right where you left off",
+            "Tự động lưu mốc phát của các bản DJ mix, live set và podcast dài (>= 15 phút) hoàn toàn cục bộ và phát tiếp đúng vị trí cũ"
+    ),
+    OUTPUT_DEVICE_AUDIO_PROFILE(
+            "output_device_audio_profile",
+            "sc_output_device_eq",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Auto-switch EQ per audio output",
+            "Tự đổi preset EQ theo thiết bị đầu ra",
+            "Detects Bluetooth, Wired/USB-C DAC, and Phone Speaker route changes via Android AudioDeviceCallback and switches your 10-band EQ preset automatically",
+            "Tự nhận diện khi chuyển giữa Bluetooth, Tai nghe dây/USB-C DAC và Loa ngoài để tự áp dụng preset EQ 10 dải tần riêng"
+    ),
+    PLAYER_QUICK_DOCK(
+            "player_quick_dock",
+            "sc_player_quick_dock",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "In-player X0R Quick Studio Dock",
+            "Nút nổi Phòng thu nhanh X0R trong trình phát",
+            "Adds a compact X0R quick-action pill inside the full-screen player for 1-tap Speed, EQ Preset, A-B Loop, Sleep Timer, Lyrics & Play Mode",
+            "Thêm nút nổi X0R gọn gàng ngay trong màn hình phát nhạc để chỉnh nhanh Tốc độ, EQ, Lặp A-B, Hẹn giờ, Lời bài hát và Chế độ phát"
+    ),
+    ARTWORK_DOUBLE_TAP_SEEK(
+            "artwork_double_tap_seek",
+            "sc_artwork_double_tap_seek",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Double-tap artwork to seek",
+            "Chạm đúp hai bên ảnh bìa để tua nhanh",
+            "Double-tap the left or right side of full-screen player artwork to seek backward/forward by 10s, 15s, or 30s with a subtle HUD badge",
+            "Chạm đúp nửa trái/phải ảnh bìa trong trình phát để tua lùi/tiến 10s, 15s hoặc 30s kèm hiệu ứng hiển thị mượt mà"
+    ),
+    APP_LOCK(
+            "app_lock",
+            "sc_app_lock",
+            false,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Biometric & PIN app lock",
+            "Khóa ứng dụng bằng Sinh trắc học / PIN",
+            "Protects SoundCloud behind Android BiometricPrompt (fingerprint, face, or device PIN) with configurable lock timeout (100% non-root)",
+            "Bảo vệ SoundCloud bằng vân tay, khuôn mặt hoặc mã PIN thiết bị qua Android BiometricPrompt với thời gian tự khóa tùy chỉnh (100% không cần Root)"
     );
 
     public enum Section {

@@ -163,23 +163,69 @@ public final class ConversationMenuRegistry {
         return false;
     }
 
+    /** Baked to {@code true} by {@code ContactNotesPatch} when applied. */
+    public static boolean isContactNotesPatchApplied() {
+        return false;
+    }
+
+    /** Baked to {@code true} by {@code OfflineChatExporterPatch} when applied. */
+    public static boolean isChatExporterPatchApplied() {
+        return false;
+    }
+
+    /** Baked to {@code true} by {@code ConfirmSendGuardPatch} when applied. */
+    public static boolean isSendGuardPatchApplied() {
+        return false;
+    }
+
+    /** Baked to {@code true} by {@code PerContactSoundPatch} when applied. */
+    public static boolean isPerContactSoundPatchApplied() {
+        return false;
+    }
+
     private static volatile boolean defaultsRegistered;
+
+    /** Best-effort display title extractor from a Zalo conversation row model, falling back to convId. */
+    public static String extractConversationTitle(Object row, String fallback) {
+        if (row != null) {
+            for (String field : new String[] { "displayName", "name", "title", "d", "c", "e" }) {
+                try {
+                    Field f = findField(row.getClass(), field);
+                    Object v = f.get(row);
+                    if (v instanceof String) {
+                        String s = ((String) v).trim();
+                        if (!s.isEmpty() && !s.equals(fallback) && !s.startsWith("http") && s.length() <= 80) {
+                            return s;
+                        }
+                    }
+                } catch (Throwable ignored) { }
+            }
+        }
+        return fallback == null ? "" : fallback;
+    }
 
     private static void ensureDefaultsRegistered() {
         if (defaultsRegistered) return;
         synchronized (ConversationMenuRegistry.class) {
             if (defaultsRegistered) return;
-            defaultsRegistered = true;
-            if (isReadOnlyPatchApplied()) tryRegister("app.zaxor.extension.zalo.chat.ReadOnlyChats");
-            if (isCleanChatListPatchApplied()) tryRegister("app.zaxor.extension.zalo.messages.CleanChatList");
-            if (isBiometricPatchApplied()) tryRegister("app.zaxor.extension.zalo.passcode.BiometricLock");
+            try {
+                if (isReadOnlyPatchApplied()) tryRegister("app.zaxor.extension.zalo.chat.ReadOnlyChats", "registerMenuContributor");
+                if (isCleanChatListPatchApplied()) tryRegister("app.zaxor.extension.zalo.messages.CleanChatList", "registerMenuContributor");
+                if (isBiometricPatchApplied()) tryRegister("app.zaxor.extension.zalo.passcode.BiometricLock", "registerMenuContributor");
+                if (isContactNotesPatchApplied()) tryRegister("app.zaxor.extension.zalo.chat.ContactNotes", "registerConversationMenu");
+                if (isChatExporterPatchApplied()) tryRegister("app.zaxor.extension.zalo.chat.ChatExporter", "registerConversationMenu");
+                if (isSendGuardPatchApplied()) tryRegister("app.zaxor.extension.zalo.chat.ConfirmSendGuard", "registerConversationMenu");
+                if (isPerContactSoundPatchApplied()) tryRegister("app.zaxor.extension.zalo.sound.PerContactSounds", "registerConversationMenu");
+            } finally {
+                defaultsRegistered = true;
+            }
         }
     }
 
-    private static void tryRegister(String className) {
+    private static void tryRegister(String className, String methodName) {
         try {
             Class<?> cls = Class.forName(className, true, ConversationMenuRegistry.class.getClassLoader());
-            Method m = cls.getDeclaredMethod("registerMenuContributor");
+            Method m = cls.getDeclaredMethod(methodName);
             m.invoke(null);
         } catch (Throwable ignored) {
             // Patch not applied or contributor absent in this build.

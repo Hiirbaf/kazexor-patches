@@ -81,6 +81,14 @@ public final class ZaxorMapsPrefs {
     public static final String KEY_TRIP_UNIT_PRICE = "trip_unit_price";
     public static final String KEY_TRIP_CURRENCY = "trip_currency";
     public static final String KEY_VIETMAP_PROVIDER = "vietmap_provider";
+    public static final String KEY_SPEED_ALERT_KMH = "speed_alert_kmh";
+    public static final String KEY_SPEED_ALERT_SOUND = "speed_alert_sound";
+    public static final String KEY_DRIVING_BREAK_MIN = "driving_break_min";
+    public static final String KEY_THERMAL_SHIELD_ENABLED = "thermal_shield_enabled";
+    public static final String KEY_THERMAL_THRESHOLD_C = "thermal_threshold_c";
+    public static final String KEY_THERMAL_AUTO_DIM = "thermal_auto_dim";
+    public static final String KEY_NIGHT_TINT_MODE = "night_tint_mode";
+    public static final String KEY_TUNNEL_AUTO_DIM = "tunnel_auto_dim";
 
     // Patch presence markers (rewritten to return true at patch time when the patch is included)
     public static boolean pipPatched() { return false; }
@@ -134,6 +142,15 @@ public final class ZaxorMapsPrefs {
     public static boolean tripComputerPatched() { return false; }
     public static boolean autoNightDimmerPatched() { return false; }
     public static boolean vietMapAlertsPatched() { return false; }
+    public static boolean speedLimitAlertPatched() { return false; }
+    public static boolean drivingGuardPatched() { return false; }
+    public static boolean thermalShieldPatched() { return false; }
+    public static boolean emergencySosPatched() { return false; }
+    public static boolean quickNotesPatched() { return false; }
+    public static boolean compassRadarPatched() { return false; }
+    public static boolean cockpitNightVisionPatched() { return false; }
+    public static boolean gpxWaypointImporterPatched() { return false; }
+    public static boolean drivingProfilesPatched() { return false; }
 
     // Default dp injected by ElevateRightNavButtonsPatch option
     public static int defaultElevateNavDp() { return 165; }
@@ -199,6 +216,14 @@ public final class ZaxorMapsPrefs {
     public static volatile int TRIP_UNIT_PRICE = 22000;
     public static volatile String TRIP_CURRENCY = "VND";
     public static volatile String VIETMAP_PROVIDER = "";
+    public static volatile int SPEED_ALERT_KMH = 0;
+    public static volatile boolean SPEED_ALERT_SOUND = true;
+    public static volatile int DRIVING_BREAK_MIN = 0;
+    public static volatile boolean THERMAL_SHIELD_ENABLED = false;
+    public static volatile int THERMAL_THRESHOLD_C = MapsThermalShield.DEFAULT_THRESHOLD_C;
+    public static volatile boolean THERMAL_AUTO_DIM = true;
+    public static volatile int NIGHT_TINT_MODE = 0;
+    public static volatile boolean TUNNEL_AUTO_DIM = false;
 
     private static final ConcurrentHashMap<String, AtomicInteger> HOOK_HITS = new ConcurrentHashMap<>();
     private static volatile Context appContext;
@@ -293,9 +318,17 @@ public final class ZaxorMapsPrefs {
         m.put(KEY_TRIP_UNIT_PRICE, PrefType.INT);
         m.put(KEY_TRIP_CURRENCY, PrefType.STRING);
         m.put(KEY_VIETMAP_PROVIDER, PrefType.STRING);
+        m.put(KEY_SPEED_ALERT_KMH, PrefType.INT);
+        m.put(KEY_SPEED_ALERT_SOUND, PrefType.BOOL);
+        m.put(KEY_DRIVING_BREAK_MIN, PrefType.INT);
+        m.put(KEY_THERMAL_SHIELD_ENABLED, PrefType.BOOL);
+        m.put(KEY_THERMAL_THRESHOLD_C, PrefType.INT);
+        m.put(KEY_THERMAL_AUTO_DIM, PrefType.BOOL);
+        m.put(KEY_NIGHT_TINT_MODE, PrefType.INT);
+        m.put(KEY_TUNNEL_AUTO_DIM, PrefType.BOOL);
         // Deliberately exclude security/privacy-boundary keys (KEY_MASTER_PAUSE, KEY_APP_LOCK_ENABLED,
         // KEY_APP_LOCK_TIMEOUT_SEC, KEY_PRIVACY_SHIELD_MODE, KEY_VIRTUAL_LOC_MODE, KEY_VIRTUAL_LOC_COORDS,
-        // and parking_* saved car location PII) from JSON export/import.
+        // quick_notes_* private waypoints, and parking_* saved car location PII) from JSON export/import.
         return Collections.unmodifiableMap(m);
     }
 
@@ -445,6 +478,20 @@ public final class ZaxorMapsPrefs {
             TRIP_CURRENCY = MapsTripComputer.normalizeCurrency(safeString(p, KEY_TRIP_CURRENCY, "VND"));
             String rawVm = safeString(p, KEY_VIETMAP_PROVIDER, "");
             VIETMAP_PROVIDER = MapsVietnamAlerts.isSupportedPackage(rawVm) ? rawVm : "";
+            SPEED_ALERT_KMH = speedLimitAlertPatched()
+                    ? MapsSpeedLimitAlert.clampLimitKmh(safeInt(p, KEY_SPEED_ALERT_KMH, 0))
+                    : 0;
+            SPEED_ALERT_SOUND = safeBool(p, KEY_SPEED_ALERT_SOUND, true);
+            DRIVING_BREAK_MIN = drivingGuardPatched()
+                    ? MapsDrivingGuard.clampBreakMinutes(safeInt(p, KEY_DRIVING_BREAK_MIN, 0))
+                    : 0;
+            THERMAL_SHIELD_ENABLED = thermalShieldPatched() && safeBool(p, KEY_THERMAL_SHIELD_ENABLED, false);
+            THERMAL_THRESHOLD_C = MapsThermalShield.clampThresholdC(safeInt(p, KEY_THERMAL_THRESHOLD_C, MapsThermalShield.DEFAULT_THRESHOLD_C));
+            THERMAL_AUTO_DIM = safeBool(p, KEY_THERMAL_AUTO_DIM, true);
+            NIGHT_TINT_MODE = cockpitNightVisionPatched()
+                    ? MapsScreenComfort.clampTintMode(safeInt(p, KEY_NIGHT_TINT_MODE, MapsScreenComfort.TINT_BLACK))
+                    : MapsScreenComfort.TINT_BLACK;
+            TUNNEL_AUTO_DIM = cockpitNightVisionPatched() && safeBool(p, KEY_TUNNEL_AUTO_DIM, false);
         } catch (Throwable ignored) {}
     }
 
@@ -612,6 +659,9 @@ public final class ZaxorMapsPrefs {
             else if (KEY_AUTO_NIGHT_START_HR.equals(k) || KEY_AUTO_NIGHT_END_HR.equals(k)) iv = MapsScreenComfort.clampHour(iv);
             else if (KEY_TRIP_CONSUMPTION_X10.equals(k)) iv = MapsTripComputer.clampConsumptionX10(iv);
             else if (KEY_TRIP_UNIT_PRICE.equals(k)) iv = MapsTripComputer.clampUnitPrice(iv);
+            else if (KEY_SPEED_ALERT_KMH.equals(k)) iv = MapsSpeedLimitAlert.clampLimitKmh(iv);
+            else if (KEY_DRIVING_BREAK_MIN.equals(k)) iv = MapsDrivingGuard.clampBreakMinutes(iv);
+            else if (KEY_THERMAL_THRESHOLD_C.equals(k)) iv = MapsThermalShield.clampThresholdC(iv);
             else if ("nav_tile_left".equals(k) || "nav_tile_bottom".equals(k)) iv = clampTilePos(iv);
             else if (Shapes.KEY_SPEEDING_CHIME.equals(k) && (iv < 0 || iv > 3)) return null;
             return iv;
@@ -655,6 +705,10 @@ public final class ZaxorMapsPrefs {
         if (ctx == null) return;
         MapsTripComputer.stop();
         MapsTripComputer.reset();
+        MapsSpeedLimitAlert.resetState();
+        MapsDrivingGuard.resetSession();
+        MapsThermalShield.resetState();
+        MapsQuickNotes.clearAll(ctx);
         SharedPreferences zp = prefs(ctx);
         boolean keepLock = safeBool(zp, KEY_APP_LOCK_ENABLED, false);
         int keepTimeout = safeInt(zp, KEY_APP_LOCK_TIMEOUT_SEC, 60);
@@ -683,6 +737,7 @@ public final class ZaxorMapsPrefs {
                 || low.contains("proxy") || low.contains("cred") || low.contains("cookie")
                 || low.contains("email") || low.contains("account") || low.contains("notice_accepted")
                 || low.startsWith("prev_") || low.contains("pulled_at") || low.startsWith("parking_")
+                || low.startsWith("quick_notes_")
                 || low.contains("app_lock") || low.equals("master_pause") || low.contains("privacy_shield")
                 || low.equals("virtual_loc_mode") || low.equals("virtual_loc_coords");
     }
@@ -804,6 +859,11 @@ public final class ZaxorMapsPrefs {
         appendFlag(sb, "Scheduled Auto Night Dimmer (" + AUTO_NIGHT_START_HR + "h-" + AUTO_NIGHT_END_HR + "h)", autoNightDimmerPatched(), AUTO_NIGHT_DIMMER);
         appendFlag(sb, "VietMap / WYN / Waze Mod Companion Setup", vietMapAlertsPatched(),
                 !VIETMAP_PROVIDER.isEmpty() && MapsVietnamAlerts.isProviderInstalled(ctx, VIETMAP_PROVIDER));
+        appendFlag(sb, "Personal Speed Limit Alert (" + SPEED_ALERT_KMH + " km/h)", speedLimitAlertPatched(), SPEED_ALERT_KMH > 0);
+        appendFlag(sb, "Driving Fatigue & Break Guard (" + DRIVING_BREAK_MIN + "m)", drivingGuardPatched(), DRIVING_BREAK_MIN > 0);
+        appendFlag(sb, "Battery Thermal Shield (" + THERMAL_THRESHOLD_C + "°C)", thermalShieldPatched(), THERMAL_SHIELD_ENABLED);
+        appendFlag(sb, "Emergency SOS Location Card", emergencySosPatched(), !MASTER_PAUSED);
+        appendFlag(sb, "Offline Quick Waypoint Notes (" + MapsQuickNotes.count(ctx) + ")", quickNotesPatched(), !MASTER_PAUSED);
         appendFlag(sb, "Location Provider Toggle", Shapes.locationSourcePatched(), true);
         appendFlag(sb, "HTTP Proxy", Shapes.proxyPatched(), ctx != null && !Shapes.proxy(ctx).isEmpty());
         appendFlag(sb, "MicroG-RE Mode", Shapes.microgPatched(), Shapes.microgPatched());

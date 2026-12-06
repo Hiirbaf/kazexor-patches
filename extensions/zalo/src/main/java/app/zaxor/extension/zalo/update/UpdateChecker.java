@@ -105,6 +105,7 @@ public final class UpdateChecker {
             if (installed || !(context instanceof Application)) return;
             installed = true;
             if (!isMainProcess(context)) return;
+            ZaloEnv.ensureActivityTracking(context);
             ((Application) context).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 @Override public void onActivityCreated(Activity activity, Bundle state) { }
                 @Override public void onActivityStarted(Activity activity) { }

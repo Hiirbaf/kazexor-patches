@@ -361,11 +361,13 @@ public final class MessengerMediaAndMenusHelpers {
     public static boolean tryPlayVideoLinkInChat(final Context ctx, final Uri uri) {
         if (ctx == null || uri == null) return false;
         if (!MessengerSettings.isActive(MessengerPatchFeature.PLAY_VIDEO_LINKS_IN_CHAT)) return false;
-        final String embedUrl = resolveVideoEmbedUrl(uri.toString());
+        final Uri effectiveUri = MessengerLinkCleaner.cleanUri(uri);
+        final String embedUrl = resolveVideoEmbedUrl((effectiveUri != null ? effectiveUri : uri).toString());
         if (embedUrl == null) return false;
         Activity host = ctx instanceof Activity ? (Activity) ctx : MessengerRuntime.getCurrentActivity();
         if (host == null || host.isFinishing() || host.isDestroyed()) return false;
-        MAIN.post(() -> showInChatVideoDialog(host, embedUrl, uri));
+        final Uri targetUri = effectiveUri != null ? effectiveUri : uri;
+        MAIN.post(() -> showInChatVideoDialog(host, embedUrl, targetUri));
         return true;
     }
 

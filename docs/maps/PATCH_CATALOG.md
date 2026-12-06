@@ -1,11 +1,11 @@
-# Google Maps (`com.google.android.apps.maps`) — Complete 92-Patch Catalog
+# Google Maps (`com.google.android.apps.maps`) — Complete 97-Patch Catalog
 
 > **Verified Target Versions:**
 > - `26.47.00.1022347503` (`versionCode: 1068892333`, `minSdk: 29`, `arm64-v8a`)
 > - `26.44.06.1006895251` (`versionCode: 1068856906`, `minSdk: 29`, `arm64-v8a`)
-> **Total Public Patches:** **92** (**80 default-enabled**, **12 opt-in**)  
-> **Non-Root Compatibility:** **92 / 92 (100% Non-Root; zero `su`/Magisk/Xposed/LSPosed required)**  
-> **Strict Bytecode Validation:** Passed `morphe-desktop --validate --verify-with-sdk` across all 4 release profiles (`26.47.00` Default 80, `26.47.00` Full Opt-In 91, `26.44.06` Default 80, `26.44.06` Full Opt-In 91).
+> **Total Public Patches:** **97** (**85 default-enabled**, **12 opt-in**)  
+> **Non-Root Compatibility:** **97 / 97 (100% Non-Root; zero `su`/Magisk/Xposed/LSPosed required)**  
+> **Strict Bytecode Validation:** Passed `morphe-desktop --validate`, `dexdump -c` (`14/14` DEX), and `apksigner verify` across both `26.47.00` Default (`85/85`) and `26.44.06` Default (`85/85`), plus `91/91` Full Opt-In compatibility verified across Wave 4 & Wave 5.
 
 ---
 
@@ -147,3 +147,26 @@
 | 90 | **Pokémon GO auto-catcher stats** | Opt-in | Yes (Notification Access) | Dan1el — draggable compact card showing catches, spins, and runaways from Pokémon GO auto-catchers. |
 | 91 | **BYD dead-reckoning motion sensors** | Opt-in | Yes (+ Master Pause) | Fangkampanat — bridges BYD DiLink 3's fixed `smi230` car IMU into Maps' inertial dead-reckoning stage with automatic quarter-turn axis calibration (auto-inactive on phones). |
 | 92 | **EV arrival battery icon** | Opt-in | Yes (+ Master Pause) | Fangkampanat — draws EV arrival battery estimates (`BatteryOnArrivalInfo`) as a color-coded horizontal battery pill with the percentage inside (green ≥50%, amber 20–49%, red <20%). |
+
+---
+
+## 8. Wave 5 Driver Safety, Thermal Shield & Emergency Offline Suite (5 Patches)
+
+| # | Patch Name | Default | Runtime Toggle | Primary Source / Notes |
+|---|---|---|---|---|
+| 93 | **Personal speed limit alert** | Yes | Yes (`Off / 40–120 km/h` + chime toggle + Master Pause) | **Zaxor Wave 5** — 100% offline personal max-speed ceiling (`30–160 km/h` clamped) with `4 km/h` hysteresis, `15 s` audible beep cooldown (`ToneGenerator` with safe release), `>85 m/s` GPS glitch rejection, imperial/metric HUD badge (`!>80` / `!>50mph`) + red border flash, standalone GPS fallback when Live HUD is OFF, and `MapsAppLock` fail-closed containment. |
+| 94 | **Driving fatigue & break guard** | Yes | Yes (`Off / 45 / 60 / 90 / 120 min` + Master Pause) | **Zaxor Wave 5** — 100% offline continuous driving timer (`>=10 km/h`) with automatic `>=10 min` stationary/pause-gap reset (`minDistance = 0f`), non-blocking `DecorView` rest-break banner (strictly below `MapsAppLock.TAG_SHIELD`, zero `SYSTEM_ALERT_WINDOW`) featuring live minutes refresh, `+15m` Snooze, and `Rested` reset. |
+| 95 | **Battery thermal & overheat shield** | Yes | Yes (ON/OFF + `40/42/44/46 °C` threshold + 65% auto-dim + Master Pause) | **Zaxor Wave 5** — foreground-only `ACTION_BATTERY_CHANGED` monitor (`ApplicationContext` receiver, `RECEIVER_NOT_EXPORTED` on API 33+, zero permissions, sub-zero `-40..120 °C` range), live `°C / %⚡` HUD badge with `2.0 °C` cool-down hysteresis, and unified brightness reconciliation via `MapsScreenComfort.reconcileBrightness()` (65% overheat cap with zero flicker or boost clobber). |
+| 96 | **Emergency SOS location card** | Yes | Yes (HUD + Hub + Master Pause) | **Zaxor Wave 5** — 100% offline high-contrast Emergency SOS Coordinate Card showing large-print Lat/Lng, DMS, Google Plus Code, Altitude, GPS Accuracy, live sticky Battery %, and explicit Virtual GPS active warning, with 1-tap `EXTRA_IS_SENSITIVE` Copy and safe SMS/App Share, protected by `FLAG_SECURE` dialog hardening & `MapsAppLock` auto-dismiss. |
+| 97 | **Offline quick waypoint & place notes** | Yes | Yes (HUD + Hub + 5 Tags + Clear All + Master Pause) | **Zaxor Wave 5** — 100% offline private waypoint vault (up to `100` entries tagged `Pin`/`Fuel`/`Parking`/`Hazard`/`Favorite`) stored in dedicated `MODE_PRIVATE` prefs (`zaxor_maps_quick_notes`), excluded from portable JSON backups via triple isolation (separate file + allowlist omission + `quick_notes_*` denylist), sanitized against ISO control/Unicode `FORMAT`/Bidi/parentheses/dangling surrogates, `128 KB` JSON cap, monotonic IDs, 1-tap pinned `geo:` navigation, `EXTRA_IS_SENSITIVE` copy, and `MapsAppLock` + `FLAG_SECURE` dialog enforcement. |
+
+---
+
+## 9. Wave 6 Cockpit Vision, Stationary Radar, GPX Importer & 1-Tap Driving Profiles (4 Patches -> 101 Total)
+
+| # | Patch Name | Default | Runtime Toggle | Primary Source / Notes |
+|---|---|---|---|---|
+| 98 | **Stationary digital compass & parked-car radar** | Yes | Yes (HUD + Hub + Master Pause) | **Zaxor Wave 6** — 100% offline `Sensor.TYPE_ROTATION_VECTOR` stationary digital compass + straight-line Parked-Car Radar (`MapsCompassRadar.java`) reading `MapsParkingSpot.getSpotCoords()`, zero GPS motion or network calls, with `MapsAppLock` fail-closed guard & `MapsWindowSecurity.secureDialog()` auto-dismiss. |
+| 99 | **Cockpit night vision & tunnel auto-dimmer** | Yes | Yes (`Neutral / Warm Amber / Cockpit Red` + Tunnel Auto-Dimmer + Master Pause) | **Zaxor Wave 6** — extends `MapsScreenComfort.java` with Warm Amber (`#3A1D00`) & Cockpit Red (`#3D0402`) night-vision scrim tints plus `Sensor.TYPE_LIGHT` tunnel auto-dimmer (`< 15 lux` enter / `>= 45 lux` exit hysteresis) while preserving Wave 5's unified `reconcileBrightness()` thermal reconciler. |
+| 100 | **Offline GPX waypoint importer** | Yes | Yes (HUD + Hub + Master Pause) | **Zaxor Wave 6** — 100% offline XXE-free bounded regex `<wpt>`/`<trkpt>` parser (`MapsGpxImporter.java`, max 100 waypoints / 512 KB, strips parens/ISO/BiDi/surrogates) with clipboard auto-detect and 1-tap `geo:` map launcher, guarded by `MapsAppLock` & `MapsWindowSecurity.secureDialog()`. |
+| 101 | **1-tap driving profiles** | Yes | Yes (Hub Hero Strip: `Daily Commute / Night Driver / Privacy Shield / Pure Stock`) | **Zaxor Wave 6** — 1-tap curated driving presets directly inside `CustomizationActivity` toggling coordinated HUD, brightness, dimmer, privacy, and stock-parity configurations without manual multi-page hunting. |

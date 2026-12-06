@@ -223,8 +223,8 @@ public final class ZaxorDiagnosticsDialog {
         new AlertDialog.Builder(activity)
                 .setTitle(MapsI18n.t(activity, "Đặt lại mặc định?", "Reset to defaults?"))
                 .setMessage(MapsI18n.t(activity,
-                        "Khôi phục toàn bộ công tắc Zaxor & Customization về giá trị mặc định an toàn? (Giữ nguyên Khóa ứng dụng nếu đang bật)",
-                        "Restore all Zaxor & Customization switches to safe defaults? (App Lock stays preserved if enabled)"))
+                        "Khôi phục toàn bộ công tắc Zaxor & Customization về giá trị mặc định an toàn? (Giữ nguyên Khóa ứng dụng nếu đang bật; xóa dữ liệu tạm đỗ xe & điểm đánh dấu nhanh)",
+                        "Restore all Zaxor & Customization switches to safe defaults? (App Lock stays preserved if enabled; clears temporary parking & quick notes)"))
                 .setPositiveButton(MapsI18n.t(activity, "Đặt lại", "Reset"), (d, w) ->
                         MapsAppLock.confirmSensitiveChange(activity, () -> {
                             ZaxorMapsPrefs.resetAllDefaults(activity);

@@ -101,6 +101,31 @@ projects under GPL-3.0:
 - C10udburst/MessengerEx (MIT: Analytics2 upload service entrypoint research)
 - YMGPwcca/FacebookGoodies (Apache-2.0: independent public reference for Messenger 589
   inbox ad filtering concepts; no source code copied)
+- ImNoammm/Noams-Morphe-Patches, hyzor/hyzor-morphe-patches, PrathxmOp/Prathxm-Patches,
+  quwi26/Quwis-Patches, salmanbappi/Quwis-Patches, and VenusIsJaded/Prathxm-Patches
+  (GPL-3.0: Chess.com 4.10.33 core Morphe architecture, local Stockfish 19 post-game
+  analysis & Game Review, per-ABI Stockfish bundling, Lichess Puzzles, Arrows in games
+  & reviews, Great & Brilliant moves heuristics, LAN sf-bridge PC offloading & subnet
+  discovery, Lichess Cloud Eval & Syzygy Tablebase, Blindfold, All-square coordinates,
+  Move speech TTS, Arcade animations, Time controls under a minute, AMOLED/Accent/Board
+  colors, Home & Bottom bar customization, Global Crash Handler, App Logs, EMUI adaptive
+  launcher icon fix, opt-in Discord Rich Presence, and strict online-game fair-play gate)
+- Official Stockfish 19 (GPL-3.0, https://github.com/official-stockfish/Stockfish) and
+  Lichess CC0 Puzzle Database (https://database.lichess.org/)
+- SysAdminDoc/HushThreads, SysAdminDoc/Hushfacebook, and SysAdminDoc/HushGram (GPL-3.0:
+  Threads 457.0.0.57.74 core patch suite, WCAG 2.2 AA settings framework, Master Pause &
+  CrashGuard safe mode, JSON settings backup/restore, feed/comment filtering, analytics
+  & screenshot detection blocking, media/carousel saving, pure black & floating tab bar,
+  custom fonts, and re-signed build screen restoration)
+- durgesh0505/chiggi_morphe_patches, MrxSiN/ThreadsHideAds, and kareemlukitomo/morphe-patches
+  (GPL-3.0: Threads ad removal, AD_ID stripping, and packaging parity cross-verification)
+- Material Design Icons / Pictogrammers (Apache-2.0: vector icon paths in Threads X0R UI)
+- Instagram X0R upstream open-source research attributions (GPL-3.0 / MIT; clean-room
+  structural re-implementation for Instagram 457.0.0.55.73, zero tainted/unlicensed code):
+  SysAdminDoc/HushGram, MorpheApp/morphe-patches, ReVanced/revanced-patches,
+  anddea/revanced-patches, inotia00/revanced-patches, crimera/piko,
+  ReSo7200/Instafel, AAK1767/SaveInstants, and the open-source Morphe Instagram ecosystem
+  (see docs/instagram/THIRD_PARTY_NOTICES.md for the complete audited repository list).
 - spicetify/morphe-patches (GPL-3.0: Spotify Cosmos/Esperanto/Wire PlayerBridge,
   Shuffle+, Trash Bin, Keep Repeat One, Random Song, Hide Podcasts, ShareResult &
   ShareLink URL sanitization, and XML/Compose theme patching concepts)

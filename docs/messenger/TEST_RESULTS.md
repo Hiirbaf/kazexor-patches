@@ -1,8 +1,20 @@
-# Messenger X0R — Automated & Real-Device Verification Results (`161` Modular Patches • Wave 3 Ultimate)
+# Messenger X0R — Automated & Real-Device Verification Results (`164` Modular Patches • Wave 4 & Studio v5)
 
-All test results below are bound strictly to the final verified **161-patch Messenger X0R Wave 3 Ultimate** suite + **Ultra-Premium Animated Control Hub v3** (after all **44 dual-adversarial-review fixes** were applied and verified across 5 signed APKs and 2 real devices).
+All test results below are bound strictly to the final verified **164-patch Messenger X0R Wave 4** suite + **Studio v5 Bento & Liquid Glass Hub** (building on Wave 3's 44 dual-adversarial-review fixes and 2-device torture E2E).
 
-## 1. Verified Final Build Artifacts & Checksums
+## 0. Wave 4 Verified Build & Non-Root E2E (`164` Patches • `9F3C971B...`)
+
+| Metric | Verified Value |
+| :--- | :--- |
+| **Patched APK (`messenger-589.0.0.118.98-x0r-all162-vi.apk`)** | `120,289,822` bytes — SHA-256 `9F3C971BA3B7BABEBBF03D227658A5CC1483F604ED7523C2470BA36C53B05948` |
+| **Independent Final Audits (Post-Remediation)** | `code-reviewer`: **APPROVE** (9/9 fixed) · `security-auditor`: **PASS** (`0C / 0H / 0M / 0L`, Cleared for release) |
+| **Patches Applied (`589.0.0.118.98`)** | **`162 / 162`** stock-package patches applied (`164` total incl. opt-in `Clone install` & `GmsCore support`, `0` errors) |
+| **Static & Bytecode Gates** | `apksigner verify`: **PASS (`RC=0`)** · `dexdump -c`: **`21 / 21` PASS** · `:extensions:messenger:test` + `:patches:test` + `:patches:checkAndroidApi`: **100% PASS** |
+| **Genuine Non-Root Android 12 (`127.0.0.1:16544`, `SU=NO_SU`, Dual-FIFO)** | **`7 / 7` PASS (`MESSENGER_WAVED_PASS=True`)**: install `6.83s`, `art_verify=True`, `studio_v5_hub_rendered=True` (cold-start deep link), `reversible_quick_profile_undo=True` (`Tàng hình → Hoàn tác`), `undo_cleared_snapshot=True`, `wave4_url_cleaner_visible=True` (`fbclid` search), `zero_fatals=True`, **`TOTAL PSS: 347,667 KB`**, cleanly uninstalled & both FIFO locks released. |
+
+---
+
+## 1. Verified Final Build Artifacts & Checksums (Wave 3 & Wave 4)
 
 | Artifact | Size (bytes) | SHA-256 | Signature & Bytecode Verification |
 | :--- | ---: | :--- | :--- |

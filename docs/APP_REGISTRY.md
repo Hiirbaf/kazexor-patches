@@ -1,22 +1,33 @@
-# KazeXor Patches — Master Multi-App Engineering Registry
+# KazeXor Patches — Master Application Registry (`APP_REGISTRY.md`)
 
-> **Repository:** [`k4z3x0r/kazexor-patches`](https://github.com/K4Z3X0R/kazexor-patches) · **License:** GPL-3.0 · **Bundle Format:** Morphe `.mpp` (`v1.28.0`) · **Non-Root Guarantee:** 100% of production features across all 7 apps run on ordinary non-rooted Android devices.
+> **Repository:** https://github.com/k4z3x0r/kazexor-patches  
+> **Last Updated:** `2026-12-07 (UTC+7)`  
+> **Total Scale:** **`827` Non-Root Morphe Patches** (`686` Default-ON / `141` Opt-In) across **9 Android Applications** & **10 Extension Modules** (`:extensions:messenger`, `:extensions:zalo`, `:extensions:locket`, `:extensions:maps`, `:extensions:maps-car`, `:extensions:instagram`, `:extensions:soundcloud`, `:extensions:netflix`, `:extensions:threads`, `:extensions:chess`).
 
-## Portfolio Overview (7 Applications · 636 Patches)
+---
 
-| # | Application | Package Name | In-App Control Hub | Patch Count | Target Verified Versions | Extension Module | Documentation Suite | Status |
-|---:|---|---|---|---:|---|---|---|---|
-| 1 | **Spotify** | `com.spotify.music` | `Spotify X0R` (`zaxor-spotify://settings`) | **41** (1 base + 40 features) | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | `extensions/spotify` | [`docs/spotify/`](spotify/PATCH_CATALOG.md) | **SHIPPED / VERIFIED** (Multi-version + Non-Root Android 12 + Physical ARM64 Android 15 + Visual & Adversarial Audit PASS) |
-| 2 | **Messenger** | `com.facebook.orca` | `Messenger X0R` (`zaxor-messenger://settings`) | **161** | `589.0.0.118.98`, `588.1.0.66.98` | `extensions/messenger` | [`docs/messenger/`](messenger/PATCH_CATALOG.md) | **SHIPPED / VERIFIED** |
-| 3 | **Zalo** | `com.zing.zalo` | `Zalo X0R` | **116** | `26.12.01` (`261201901`) | `extensions/zalo` | [`docs/zalo/`](zalo/RESEARCH_AND_CATALOG.md) | **SHIPPED / VERIFIED** |
-| 4 | **Locket Widget** | `com.locket.Locket` | `Locket X0R` | **113** | `1.247.3` (`636`), `1.247.1` | `extensions/locket` | [`docs/LOCKET_ENGINEERING_REPORT.md`](LOCKET_ENGINEERING_REPORT.md) | **SHIPPED / VERIFIED** |
-| 5 | **Google Maps** | `com.google.android.apps.maps` | `Zaxor Maps` | **92** | `26.47.00.1022347503`, `26.44.06.1006895251` | `extensions/maps`, `extensions/maps-car` | [`docs/maps/`](maps/PATCH_CATALOG.md) | **SHIPPED / VERIFIED** |
-| 6 | **SoundCloud** | `com.soundcloud.android` | `SoundCloud X0R` (`zaxor-soundcloud://settings`) | **57** | `2026.12.03-release` – `2026.08.26-release` | `extensions/soundcloud` | [`docs/soundcloud/`](soundcloud/TEST_MATRIX.md) | **SHIPPED / VERIFIED** |
-| 7 | **Netflix** | `com.netflix.mediaclient` | `Netflix X0R` (`zaxor-netflix://settings`) | **56** | `9.95.0` (`74918`), `9.88.0–9.96.0` | `extensions/netflix` | See [`README.md`](../README.md#netflix-56-bản-vá) | **SHIPPED / VERIFIED** |
+## 1. Authoritative Multi-App Inventory
 
-## Shared Governance & Quality Bar Across All 7 Apps
+| # | Application | Package Name | Extension Module(s) | In-App Hub & Deep Link | Total Patches (Default / Opt-In) | Non-Root Production Status | Per-App Documentation Root |
+| :---: | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| 1 | **Messenger** | `com.facebook.orca` | `:extensions:messenger` (`messenger.mpe`) | `Messenger X0R` (`zaxor-messenger://settings`) | **164** (`127` / `37`) | **VERIFIED 100% NON-ROOT** | [`docs/messenger/`](messenger/PATCH_CATALOG.md) |
+| 2 | **Zalo** | `com.zing.zalo` | `:extensions:zalo` (`zalo.mpe`) | `Zalo X0R` (Settings > `Zalo X0R`) | **127** (`118` / `9`) | **VERIFIED 100% NON-ROOT** | [`docs/zalo/`](zalo/RESEARCH_AND_CATALOG.md) |
+| 3 | **Locket Widget** | `com.locket.Locket` | `:extensions:locket` (`locket.mpe`) | `Locket X0R` (22 Interactive Studios) | **126** (`122` / `4`) | **VERIFIED 100% NON-ROOT** | [`docs/LOCKET_ENGINEERING_REPORT.md`](LOCKET_ENGINEERING_REPORT.md) |
+| 4 | **Google Maps** | `com.google.android.apps.maps` | `:extensions:maps` + `:extensions:maps-car` | `Zaxor Maps` (Account > Customization) | **101** (`89` / `12`) | **VERIFIED 100% NON-ROOT** | [`docs/maps/`](maps/PATCH_CATALOG.md) |
+| 5 | **Instagram** | `com.instagram.android` | `:extensions:instagram` (`instagram.mpe`) | `Instagram X0R` (`zaxor-instagram://settings`) | **80** (`76` / `4`) | **VERIFIED 100% NON-ROOT** | [`docs/instagram/`](instagram/PATCH_CATALOG.md) |
+| 6 | **SoundCloud** | `com.soundcloud.android` | `:extensions:soundcloud` (`soundcloud.mpe`) | `SoundCloud X0R` (`zaxor-soundcloud://settings`) | **62** (`50` / `12`) | **VERIFIED 100% NON-ROOT** | [`docs/soundcloud/`](soundcloud/TEST_RESULTS.md) |
+| 7 | **Netflix** | `com.netflix.mediaclient` | `:extensions:netflix` (`netflix.mpe`) | `Netflix X0R` (`zaxor-netflix://settings`) | **60** (`8` / `52`) | **VERIFIED 100% NON-ROOT** | [`docs/netflix/`](netflix/TEST_RESULTS.md) |
+| 8 | **Threads** | `com.instagram.barcelona` | `:extensions:threads` (`threads.mpe`) | `Threads X0R` (`zaxor-threads://settings`) | **58** (`51` / `7`) | **VERIFIED 100% NON-ROOT** | [`docs/threads/`](threads/PATCH_CATALOG.md) |
+| 9 | **Chess.com** | `com.chess` | `:extensions:chess` (`chess.mpe`) | `Chess X0R` (`zaxor-chess://settings`) | **49** (`45` / `4`) | **VERIFIED 100% NON-ROOT (Fair-Play)** | [`docs/chess/`](chess/PATCH_CATALOG.md) |
 
-1. **Bilingual In-App Settings Hub (`Tiếng Việt` / `English`)**: Every app ships with live toggles, diacritic-insensitive search, global **Master Pause**, **CrashGuard Safe Mode**, and allowlisted JSON backup/restore (redacting sensitive secrets/PINs).
-2. **Android API 26 Minimum Enforcement**: `:patches:checkAndroidApi` (`AnimalSniffer`) validates all 636 patches and bundled dependencies after D8 desugaring.
-3. **Zero Regressions Across Portfolio**: Full `:patches:test` and all 7 `:extensions:*:test` unit suites run together before release.
-4. **Dual Host-Wide Shared-Device FIFO Coordination**: All physical & emulator device testing uses both `scripts/device_coordinator.py` and `tools/device-coordinator/zaxor_device_coordinator.py` with heartbeat renewal, timestamp-scoped logcat (never `logcat -c`), and guaranteed lock release.
+---
+
+## 2. Universal Non-Root, Legal & Policy Invariants
+
+1. **100% Non-Root Production Runtime:** Zero `su`, Magisk, KernelSU, LSPosed, Xposed, `Runtime.exec`, `ProcessBuilder("su")`, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, `QUERY_ALL_PACKAGES`, or `MANAGE_EXTERNAL_STORAGE` in any default build.
+2. **Zero DRM / Auth / Payment / Fair-Play Bypasses:**
+   - **Netflix:** Widevine L1 & official playback licensing remain 100% intact; zero DRM decryption or paid-tier spoofing.
+   - **Chess.com:** Zero Diamond paywall bypasses; Stockfish 19 / Lichess Cloud Eval / Syzygy are hard-locked fail-closed to post-game / archived / standalone analysis screens only.
+   - **All Apps:** Biometric/PIN App Locks exclude security keys from portable JSON backups and remain immune to `Master Pause`.
+3. **Bilingual Parity & Portability:** Every app provides instant Vietnamese / English localization, diacritic-insensitive live search, `Master Pause`, and allowlisted secret-redacted JSON settings backup/restore.
+4. **License & Upstream Hygiene:** All community Morphe repositories integrated across all 8 apps are GPL-3.0 compatible and credited in root [`NOTICE`](../NOTICE) and per-app `THIRD_PARTY_NOTICES.md`.

@@ -52,6 +52,10 @@ object SoundCloudConstants {
     const val SQUARE_WIDGET_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudSquareWidget;"
     const val SQUARE_WIDGET_NAME = "app.zaxor.extension.soundcloud.ui.SoundCloudSquareWidget"
     const val STREAMING_QUALITY_INFO_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudStreamingQualityInfo;"
+    const val MIX_RESUME_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudMixResume;"
+    const val AUDIO_DEVICE_PROFILE_CLASS = "${EXTENSION_PREFIX}audio/SoundCloudDeviceAudioProfile;"
+    const val PLAYER_EXTRAS_CLASS = "${EXTENSION_PREFIX}ui/SoundCloudPlayerExtras;"
+    const val APP_LOCK_CLASS = "${EXTENSION_PREFIX}SoundCloudAppLock;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.soundcloud.SoundCloudSettingsActivity"
 
     /** Verified SoundCloud publisher SHA-256 certificate across 2026.08.26 – 2026.12.03 releases. */
@@ -143,4 +147,9 @@ internal object SoundCloudFeatureId {
     const val MULTI_ACCOUNT_SWITCHER = "multi_account_switcher"
     const val CURATED_THEME_PALETTE = "curated_theme_palette"
     const val STREAMING_QUALITY_INFO = "streaming_quality_info"
+    const val MIX_RESUME_POSITION = "mix_resume_position"
+    const val OUTPUT_DEVICE_AUDIO_PROFILE = "output_device_audio_profile"
+    const val PLAYER_QUICK_DOCK = "player_quick_dock"
+    const val ARTWORK_DOUBLE_TAP_SEEK = "artwork_double_tap_seek"
+    const val APP_LOCK = "app_lock"
 }

@@ -14,7 +14,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -47,8 +49,11 @@ public final class LocketVideoHelper {
     private static final int COPY_BUFFER_BYTES = 64 * 1024;
     private static final long VIDEO_EFFECT_SESSION_TTL_MS = 45_000L;
 
+    private static final long MEDIA3_TIME_UNSET = Long.MIN_VALUE + 1L;
+
     private static final ThreadLocal<Integer> PENDING_BITRATE_BPS = new ThreadLocal<>();
     private static final ThreadLocal<int[]> PENDING_TARGET_DIMS = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> PENDING_VIDEO_TRANSCODE_ACTIVE = new ThreadLocal<>();
 
     // Shared across JS thread -> Media3 Effect:GlThread during active VideoTransformer.cropVideo transcodes.
     private static volatile float[] activeVideoRgbMatrix;
@@ -59,6 +64,11 @@ public final class LocketVideoHelper {
     private static volatile String media3OverlayEffectClassName;
     private static volatile String media3BitmapOverlayClassName;
     private static volatile String media3BitmapOverlayFactoryName;
+
+    // Dynamically discovered Media3 SpeedProvider interface & method names (zero hardcoded R8 names).
+    private static volatile String media3SpeedProviderInterfaceName;
+    private static volatile String media3SpeedProviderGetSpeedMethod;
+    private static volatile String media3SpeedProviderNextChangeMethod;
 
     private static volatile Method createMapMethod;
     private static volatile Method putStringMethod;
@@ -91,8 +101,143 @@ public final class LocketVideoHelper {
         }
     }
 
-    /** Returns {@code true} when any Wave 7 Media3 GPU video effect requires transcoding rather than raw passthrough. */
+    /** Single-register bridge taking {@code "speedProviderIface|getSpeedMethod|nextChangeMethod"}. */
+    public static void registerMedia3SpeedProviderSpec(String spec) {
+        if (spec == null || spec.isEmpty()) {
+            return;
+        }
+        String[] parts = spec.split("\\|");
+        if (parts.length == 3 && !parts[0].isEmpty() && !parts[1].isEmpty() && !parts[2].isEmpty()) {
+            media3SpeedProviderInterfaceName = parts[0];
+            media3SpeedProviderGetSpeedMethod = parts[1];
+            media3SpeedProviderNextChangeMethod = parts[2];
+            LocketPatchesLogger.debug("Video", "Registered Media3 SpeedProvider: " + parts[0] + " (" + parts[1] + "/" + parts[2] + ")");
+        }
+    }
+
+    /** Parses a speed preset string ({@code 0.5}, {@code 0.75}, {@code 1.0}, {@code 1.5}, {@code 2.0}). */
+    public static float parseVideoSpeedMultiplier(String rawPreset) {
+        if (rawPreset == null || rawPreset.isEmpty()) {
+            return 1.0f;
+        }
+        try {
+            float v = Float.parseFloat(rawPreset.trim());
+            if (Float.isNaN(v) || Float.isInfinite(v)) {
+                return 1.0f;
+            }
+            if (v < 0.25f) return 0.25f;
+            if (v > 4.0f) return 4.0f;
+            return v;
+        } catch (NumberFormatException ignored) {
+            return 1.0f;
+        }
+    }
+
+    static boolean isVideoSpeedFeatureActive() {
+        return !LocketPatchesSettings.isPaused()
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_SPEED_AND_MUTE)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_SPEED_AND_MUTE);
+    }
+
+    static float getActiveVideoSpeedMultiplier() {
+        if (!isVideoSpeedFeatureActive()) {
+            return 1.0f;
+        }
+        return parseVideoSpeedMultiplier(
+                LocketPatchesSettings.getOptionString(LocketPatchOption.VIDEO_PLAYBACK_SPEED));
+    }
+
+    static boolean isVideoMuteExportAudioActive() {
+        return isVideoSpeedFeatureActive()
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_MUTE_EXPORT_AUDIO);
+    }
+
+    /**
+     * Hooked right before {@code iput-boolean EditedMediaItem.removeAudio}.
+     * Strips the audio track cleanly during {@code VideoTransformer.cropVideo} when requested.
+     */
+    public static boolean resolveRemoveAudio(boolean stockRemoveAudio) {
+        if (Boolean.TRUE.equals(PENDING_VIDEO_TRANSCODE_ACTIVE.get()) && isVideoMuteExportAudioActive()) {
+            LocketPatchesLogger.info("Video", "Applied Media3 EditedMediaItem.removeAudio=true (silent video export)");
+            return true;
+        }
+        return stockRemoveAudio;
+    }
+
+    /**
+     * Hooked right before {@code iput-object EditedMediaItem.speedProvider}.
+     * Returns a lightweight dynamic {@link Proxy} implementing Media3's obfuscated {@code SpeedProvider}
+     * interface so Media3 scales both video timestamps and pitch-corrected audio cleanly.
+     */
+    public static Object resolveSpeedProvider(Object stockSpeedProvider) {
+        if (!Boolean.TRUE.equals(PENDING_VIDEO_TRANSCODE_ACTIVE.get())) {
+            return stockSpeedProvider;
+        }
+        final float speed = getActiveVideoSpeedMultiplier();
+        if (Math.abs(speed - 1.0f) < 0.01f) {
+            return stockSpeedProvider;
+        }
+        if (stockSpeedProvider != null && Proxy.isProxyClass(stockSpeedProvider.getClass())) {
+            return stockSpeedProvider;
+        }
+        String ifaceName = media3SpeedProviderInterfaceName;
+        final String getSpeedName = media3SpeedProviderGetSpeedMethod;
+        final String nextChangeName = media3SpeedProviderNextChangeMethod;
+        if (ifaceName == null || getSpeedName == null || nextChangeName == null) {
+            return stockSpeedProvider;
+        }
+        try {
+            ClassLoader cl = stockSpeedProvider != null
+                    ? stockSpeedProvider.getClass().getClassLoader()
+                    : LocketVideoHelper.class.getClassLoader();
+            Class<?> iface = Class.forName(ifaceName, false, cl);
+            Object proxy = createSpeedProviderProxy(iface, getSpeedName, nextChangeName, speed);
+            LocketPatchesLogger.info("Video", "Applied Media3 EditedMediaItem.speedProvider (" + speed + "x)");
+            return proxy;
+        } catch (Throwable t) {
+            LocketPatchesLogger.warn("Video", "Video speed hook skipped: " + t.getMessage());
+            return stockSpeedProvider;
+        }
+    }
+
+    /** Pure-JVM testable factory building a dynamic {@code SpeedProvider} proxy for any 2-method interface. */
+    static Object createSpeedProviderProxy(
+            Class<?> speedProviderIface,
+            final String getSpeedMethodName,
+            final String nextChangeMethodName,
+            final float speedMultiplier
+    ) {
+        InvocationHandler handler = (proxy, method, args) -> {
+            String name = method.getName();
+            if (getSpeedMethodName.equals(name)) {
+                return Float.valueOf(speedMultiplier);
+            }
+            if (nextChangeMethodName.equals(name)) {
+                return Long.valueOf(MEDIA3_TIME_UNSET);
+            }
+            if ("equals".equals(name) && args != null && args.length == 1) {
+                return Boolean.valueOf(proxy == args[0]);
+            }
+            if ("hashCode".equals(name)) {
+                return Integer.valueOf(System.identityHashCode(proxy));
+            }
+            if ("toString".equals(name)) {
+                return "LocketSpeedProvider(" + speedMultiplier + "x)";
+            }
+            return null;
+        };
+        return Proxy.newProxyInstance(
+                speedProviderIface.getClassLoader(),
+                new Class<?>[]{speedProviderIface},
+                handler
+        );
+    }
+
+    /** Returns {@code true} when any Wave 7/12 Media3 video effect, speed, or audio mute requires transcoding rather than raw passthrough. */
     static boolean hasActiveVideoEffects() {
+        if (isVideoMuteExportAudioActive() || Math.abs(getActiveVideoSpeedMultiplier() - 1.0f) >= 0.01f) {
+            return true;
+        }
         if (!LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
                 || !LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)) {
             return false;
@@ -354,6 +499,7 @@ public final class LocketVideoHelper {
             Object promise
     ) {
         clearTargetVideoBitrate();
+        PENDING_VIDEO_TRANSCODE_ACTIVE.set(Boolean.TRUE);
         PENDING_TARGET_DIMS.set(new int[]{targetW, targetH});
         stageActiveVideoRgbMatrixIfEnabled();
 
@@ -421,6 +567,7 @@ public final class LocketVideoHelper {
                 if (resolveReactPromise(promise, outputFile.getPath(), Math.max(0L, durationMs))) {
                     LocketPatchesLogger.info("Video", "Lossless passthrough " + displayedW + "x" + displayedH
                             + " (" + (sourceBytes / 1024L) + " KB, " + durationMs + " ms)");
+                    clearTargetVideoBitrate();
                     return true;
                 }
                 deleteQuietly(outputFile);
@@ -440,6 +587,10 @@ public final class LocketVideoHelper {
             LocketPatchesLogger.debug("Video", "Skipped lossless passthrough (" + reason + "); using Media3");
         }
 
+        float activeSpeed = getActiveVideoSpeedMultiplier();
+        long outputDurationMs = durationMs > 0L
+                ? Math.max(1L, Math.round(durationMs / (double) activeSpeed))
+                : 0L;
         int customKbps = adaptiveActive
                 ? LocketPatchesSettings.getOptionInt(LocketPatchOption.HQ_VIDEO_BITRATE_KBPS)
                 : 0;
@@ -447,13 +598,13 @@ public final class LocketVideoHelper {
         if (customBps > 0) {
             PENDING_BITRATE_BPS.set(customBps);
             LocketPatchesLogger.info("Video", "Staged user custom bitrate " + (customBps / 1000) + " kbps for "
-                    + durationMs + " ms clip (" + (sourceBytes / 1024L) + " KB source)");
-        } else if (adaptiveActive && (durationMs > SHORT_CLIP_MAX_MS || sourceBytes > PASSTHROUGH_MAX_BYTES)) {
-            long effectiveDurationMs = durationMs > 0L ? durationMs : 30_000L;
+                    + outputDurationMs + " ms output clip (" + (sourceBytes / 1024L) + " KB source, speed=" + activeSpeed + "x)");
+        } else if (adaptiveActive && (outputDurationMs > SHORT_CLIP_MAX_MS || sourceBytes > PASSTHROUGH_MAX_BYTES)) {
+            long effectiveDurationMs = outputDurationMs > 0L ? outputDurationMs : 30_000L;
             int targetBps = computeAdaptiveBitrateBps(effectiveDurationMs);
             PENDING_BITRATE_BPS.set(targetBps);
             LocketPatchesLogger.info("Video", "Staged adaptive bitrate " + (targetBps / 1000) + " kbps for "
-                    + effectiveDurationMs + " ms clip (" + (sourceBytes / 1024L) + " KB source)");
+                    + effectiveDurationMs + " ms output clip (" + (sourceBytes / 1024L) + " KB source, speed=" + activeSpeed + "x)");
         } else {
             PENDING_BITRATE_BPS.remove();
         }
@@ -499,10 +650,11 @@ public final class LocketVideoHelper {
         return bps;
     }
 
-    /** Clears any staged adaptive bitrate on exit from {@code VideoTransformer.cropVideo}. */
+    /** Clears any staged adaptive bitrate and transcode markers on exit from {@code VideoTransformer.cropVideo}. */
     public static void clearTargetVideoBitrate() {
         PENDING_BITRATE_BPS.remove();
         PENDING_TARGET_DIMS.remove();
+        PENDING_VIDEO_TRANSCODE_ACTIVE.remove();
     }
 
     private static File resolveReadableLocalFile(String uriString) {

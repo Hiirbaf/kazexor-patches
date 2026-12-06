@@ -125,4 +125,8 @@ internal object NetflixFeatureId {
     const val BLOCK_PROMO_NOTIFICATIONS = "block_promo_notifications"
     const val HIDE_RATING_PROMPT = "hide_rating_prompt"
     const val NETWORK_PROXY = "network_proxy"
+    const val HORIZONTAL_SWIPE_SEEK = "horizontal_swipe_seek"
+    const val PLAYER_TOUCH_LOCK = "player_touch_lock"
+    const val WATCH_TIME_GUARD = "watch_time_guard"
+    const val APP_LOCK = "app_lock"
 }

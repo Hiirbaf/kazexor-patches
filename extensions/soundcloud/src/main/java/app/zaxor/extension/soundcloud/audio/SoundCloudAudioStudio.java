@@ -87,9 +87,8 @@ public final class SoundCloudAudioStudio {
     /** Injection point in DefaultAudioSink$DefaultAudioProcessorChain.<init>. */
     public static AudioProcessor[] withProcessor(AudioProcessor[] chain) {
         try {
-            if (!SoundCloudSettings.isActive("software_equalizer")) {
-                return chain;
-            }
+            // Always attach our zero-overhead pass-through ZaxorAudioProcessor so live EQ toggles
+            // and SilenceSkipper take effect immediately without restarting the app.
             publish();
             AudioProcessor[] extended = new AudioProcessor[chain.length + 1];
             extended[0] = new ZaxorAudioProcessor();

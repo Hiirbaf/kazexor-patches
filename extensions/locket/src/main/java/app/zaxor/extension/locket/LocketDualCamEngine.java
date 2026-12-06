@@ -50,7 +50,7 @@ public final class LocketDualCamEngine {
     public static final String BORDER_DARK = "dark";
 
     private static final long STAGE_ONE_TTL_MS = 60_000L;
-    private static final Object LOCK = new Object();
+    private static final Object LOCK = LocketPhotoProcessor.CAMERA_MODE_LOCK;
 
     private static volatile boolean armed;
     private static Bitmap stageOneBitmap;
@@ -71,11 +71,20 @@ public final class LocketDualCamEngine {
     public static void setArmed(boolean enable) {
         synchronized (LOCK) {
             armed = enable;
-            if (!enable) {
+            if (enable) {
+                LocketHalfFrameEngine.disarmLocked();
+                LocketBurstPhotoboothEngine.disarmLocked();
+            } else {
                 clearStageOneLocked();
             }
         }
         LocketGridDrawable.refreshAll();
+    }
+
+    /** Caller must hold {@link LocketPhotoProcessor#CAMERA_MODE_LOCK}. */
+    static void disarmLocked() {
+        armed = false;
+        clearStageOneLocked();
     }
 
     public static boolean toggleArmed() {

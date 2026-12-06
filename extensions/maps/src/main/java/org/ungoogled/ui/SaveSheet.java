@@ -87,9 +87,9 @@ final class SaveSheet {
         onBadge = dark ? 0xFFB3ECF5 : 0xFF081F24;
         closeFill = dark ? 0xFF303134 : 0xFFF2F2F2;
         onClose = dark ? 0xFFE3E3E3 : 0xFF1F1F1F;
-        sansMedium = font(SANS_MEDIUM, Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        text = font(TEXT, Typeface.SANS_SERIF);
-        textMedium = font(TEXT_MEDIUM, Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        sansMedium = font(Res.resolve(a, "GoogleSansMedium", "font", SANS_MEDIUM), Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        text = font(Res.resolve(a, "GoogleSansTextRegular", "font", TEXT), Typeface.SANS_SERIF);
+        textMedium = font(Res.resolve(a, "GoogleSansTextMedium", "font", TEXT_MEDIUM), Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
         dialog = new Dialog(a);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -137,9 +137,9 @@ final class SaveSheet {
         tl.gravity = Gravity.TOP;
         tl.topMargin = dp(4);
         head.addView(label("Place saved", 22, title, sansMedium), tl);
-        head.addView(roundIcon(drawable(BOOKMARK_CHECK), new PathIcon(PathIcon.BOOKMARK, onBadge), 20, badge, onBadge, "Saved"),
+        head.addView(roundIcon(drawable(Res.resolve(a, "gs_bookmark_check_fill1_vd_theme_24", "drawable", BOOKMARK_CHECK)), new PathIcon(PathIcon.BOOKMARK, onBadge), 20, badge, onBadge, "Saved"),
                 new LinearLayout.LayoutParams(dp(32), dp(32)));
-        View close = roundIcon(drawable(CLOSE), a.getDrawable(android.R.drawable.ic_menu_close_clear_cancel), 24,
+        View close = roundIcon(drawable(Res.resolve(a, "gs_close_vd_theme_24", "drawable", CLOSE)), a.getDrawable(android.R.drawable.ic_menu_close_clear_cancel), 24,
                 closeFill, onClose, "Close");
         close.setOnClickListener(v -> dialog.dismiss());
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(dp(32), dp(32));
@@ -447,7 +447,7 @@ final class SaveSheet {
             case SavedStore.WANT_TO_GO: return new PathIcon(PathIcon.FLAG, dark ? 0xFF81C995 : 0xFF458C47);
             case SavedStore.TRAVEL: {
                 Drawable d;
-                try { d = c.getDrawable(SUITCASE); } catch (Throwable t) { d = null; }
+                try { d = c.getDrawable(Res.resolve(c, "ic_suitcase", "drawable", SUITCASE)); } catch (Throwable t) { d = null; }
                 int tint = dark ? 0xFF78D9EC : 0xFF357989;
                 if (d == null) return new PathIcon(PathIcon.WORK, tint);
                 d = d.mutate();

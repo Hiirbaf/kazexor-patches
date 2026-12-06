@@ -87,6 +87,16 @@ public final class SoundCloudSettings {
     public static final String KEY_SHAKE_ACTION = "sc_shake_action"; // "next" | "play_pause"
     public static final String KEY_SHAKE_SENSITIVITY = "sc_shake_sensitivity"; // 0=Low, 1=Med, 2=High
 
+    // Wave B Additions: Lyrics Offset, Mix Resume, Per-Output EQ, Double-Tap Seek & App Lock
+    public static final String KEY_LYRICS_OFFSET_MS = "sc_lyrics_offset_ms"; // -5000..+5000 (step 250)
+    public static final String KEY_MIX_RESUME_MIN_MINUTES = "sc_mix_resume_min_min"; // 5, 15, 30
+    public static final String KEY_MIX_RESUME_STORE = "sc_mix_resume_store"; // JSON map
+    public static final String KEY_EQ_PROFILE_BT = "sc_eq_profile_bt";
+    public static final String KEY_EQ_PROFILE_WIRED = "sc_eq_profile_wired";
+    public static final String KEY_EQ_PROFILE_SPEAKER = "sc_eq_profile_speaker";
+    public static final String KEY_DOUBLE_TAP_SEEK_SEC = "sc_double_tap_seek_sec"; // 5..60 (default 15)
+    public static final String KEY_APP_LOCK_TIMEOUT_SEC = "sc_app_lock_timeout_sec"; // 0, 30, 60, 300
+
     private static final Set<String> APPLIED_FEATURES = Collections.synchronizedSet(new HashSet<>());
     private static final Map<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
     private static final Map<String, Object> MEMORY_PREFS = new ConcurrentHashMap<>();
@@ -394,6 +404,31 @@ public final class SoundCloudSettings {
 
     public static int getShakeSensitivity() { return Math.max(0, Math.min(2, getInt(KEY_SHAKE_SENSITIVITY, 1))); }
     public static void setShakeSensitivity(int level) { putInt(KEY_SHAKE_SENSITIVITY, Math.max(0, Math.min(2, level))); }
+
+    public static int getLyricsOffsetMs() { return Math.max(-5000, Math.min(5000, getInt(KEY_LYRICS_OFFSET_MS, 0))); }
+    public static void setLyricsOffsetMs(int ms) { putInt(KEY_LYRICS_OFFSET_MS, Math.max(-5000, Math.min(5000, ms))); }
+
+    public static int getMixResumeMinMinutes() { return Math.max(3, Math.min(60, getInt(KEY_MIX_RESUME_MIN_MINUTES, 15))); }
+    public static void setMixResumeMinMinutes(int mins) { putInt(KEY_MIX_RESUME_MIN_MINUTES, Math.max(3, Math.min(60, mins))); }
+
+    public static String getOutputRoutePreset(String route) {
+        if ("bluetooth".equals(route)) return getString(KEY_EQ_PROFILE_BT, "none");
+        if ("wired".equals(route)) return getString(KEY_EQ_PROFILE_WIRED, "none");
+        return getString(KEY_EQ_PROFILE_SPEAKER, "none");
+    }
+
+    public static void setOutputRoutePreset(String route, String presetId) {
+        String safe = (presetId == null || presetId.isEmpty()) ? "none" : presetId;
+        if ("bluetooth".equals(route)) putString(KEY_EQ_PROFILE_BT, safe);
+        else if ("wired".equals(route)) putString(KEY_EQ_PROFILE_WIRED, safe);
+        else putString(KEY_EQ_PROFILE_SPEAKER, safe);
+    }
+
+    public static int getDoubleTapSeekSeconds() { return Math.max(5, Math.min(60, getInt(KEY_DOUBLE_TAP_SEEK_SEC, 15))); }
+    public static void setDoubleTapSeekSeconds(int sec) { putInt(KEY_DOUBLE_TAP_SEEK_SEC, Math.max(5, Math.min(60, sec))); }
+
+    public static int getAppLockTimeoutSeconds() { return Math.max(0, Math.min(3600, getInt(KEY_APP_LOCK_TIMEOUT_SEC, 30))); }
+    public static void setAppLockTimeoutSeconds(int sec) { putInt(KEY_APP_LOCK_TIMEOUT_SEC, Math.max(0, Math.min(3600, sec))); }
 
     // ---- JSON Backup / Restore (non-sensitive sc_* settings only) ----
 

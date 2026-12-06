@@ -611,6 +611,50 @@ public enum NetflixPatchFeature {
             "Per-app SOCKS5 / HTTP proxy",
             "Định tuyến kết nối Java/OkHttp của riêng Netflix qua máy chủ SOCKS5 hoặc HTTP Proxy tùy chỉnh (hỗ trợ user/pass).",
             "Routes Netflix's OkHttp & HttpURLConnection traffic through a custom SOCKS5 or HTTP proxy (with optional auth)."
+    ),
+    HORIZONTAL_SWIPE_SEEK(
+            "horizontal_swipe_seek",
+            "nf_horizontal_swipe_seek",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Vuốt ngang để tua phim (MX Player)",
+            "Horizontal swipe-to-seek gesture",
+            "Kéo ngang trên màn hình trình phát để tua tiến/lùi kèm bảng hiển thị thời gian trực tiếp.",
+            "Drag horizontally on PlayerActivity to scrub forward/backward with a live timestamp delta HUD."
+    ),
+    PLAYER_TOUCH_LOCK(
+            "player_touch_lock",
+            "nf_player_touch_lock",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Khóa cảm ứng trình phát (Chống chạm nhầm)",
+            "Player screen touch lock",
+            "Thêm nút khóa màn hình cảm ứng 1 chạm trong Hộp công cụ X0R (chạm đúp để mở khóa).",
+            "Adds a 1-tap Touch Lock overlay in the X0R Quick Toolbox to prevent accidental taps until double-tapped."
+    ),
+    WATCH_TIME_GUARD(
+            "watch_time_guard",
+            "nf_watch_guard",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Nhắc nghỉ mắt khi xem phim liên tục",
+            "Local watch-time binge guard",
+            "Nhắc nhẹ hoàn toàn cục bộ sau số phút xem liên tục (30–120 phút), không thu thập dữ liệu.",
+            "Shows a gentle 100% on-device break reminder after configurable continuous watch minutes (30–120m)."
+    ),
+    APP_LOCK(
+            "app_lock",
+            "nf_app_lock",
+            false,
+            Section.PRIVACY,
+            false,
+            "Khóa ứng dụng bằng Sinh trắc học / PIN",
+            "Biometric & PIN app lock",
+            "Yêu cầu vân tay, khuôn mặt hoặc mã PIN thiết bị khi mở lại Netflix sau thời gian rời ứng dụng.",
+            "Requires Android BiometricPrompt or Device PIN authentication when returning to Netflix."
     );
 
     public enum Section {

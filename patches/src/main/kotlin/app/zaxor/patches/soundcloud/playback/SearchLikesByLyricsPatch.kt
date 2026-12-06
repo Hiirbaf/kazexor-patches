@@ -27,7 +27,7 @@ val searchLikesByLyricsPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_SOUNDCLOUD)
     category(CATEGORY_PLAYBACK)
-    dependsOn(soundCloudSettingsMenuPatch)
+    dependsOn(soundCloudSettingsMenuPatch, syncedLyricsPatch)
 
     execute {
         markSoundCloudFeatureApplied(SoundCloudFeatureId.SEARCH_LIKES_BY_LYRICS)

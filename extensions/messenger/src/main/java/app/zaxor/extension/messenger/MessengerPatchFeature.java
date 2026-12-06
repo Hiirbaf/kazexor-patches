@@ -251,6 +251,18 @@ public enum MessengerPatchFeature {
             "Hiển thị ký hiệu nhỏ gọn cạnh bong bóng tin nhắn đến khi bạn chưa gửi báo Đã xem lên máy chủ hoặc tin bị thu hồi.",
             "Draws a subtle status marker beside incoming bubbles whose Seen receipt is still held back or that were deleted."
     ),
+    CLEAN_TRACKING_URLS(
+            "clean_tracking_urls", "msg_clean_tracking_urls", true, Section.PRIVACY, false,
+            "Làm sạch mã theo dõi liên kết (fbclid / utm)", "Clean tracking URLs",
+            "Tự giải nén liên kết chuyển hướng l.facebook.com và xóa sạch fbclid, utm_*, igsh, si trước khi mở trình duyệt.",
+            "Unwraps l.facebook.com link shims and strips fbclid, utm_*, igsh, si, and referral parameters before opening links."
+    ),
+    MESSENGER_APP_LOCK(
+            "messenger_app_lock", "msg_app_lock", false, Section.PRIVACY, false,
+            "Khóa ứng dụng Sinh trắc học & Mã PIN", "Biometric & PIN app lock",
+            "Bảo vệ Messenger bằng vân tay, khuôn mặt hoặc mã PIN thiết bị kèm lá chắn chống chụp màn hình tự khóa khi rời ứng dụng (không bị tắt bởi Tạm dừng tổng).",
+            "Protects Messenger with BiometricPrompt or device PIN behind a fail-closed FLAG_SECURE shield on resume (immune to Master Pause)."
+    ),
 
     // ── Ads & Meta AI (11) ──────────────────────────────────────────────────
     HIDE_INBOX_ADS(
@@ -750,6 +762,12 @@ public enum MessengerPatchFeature {
             "Ẩn mục tùy chọn khi chạm ảnh đại diện trong chat", "Hide profile menu items",
             "Cho phép ẩn các mục thừa trong hộp thoại khi bấm vào ảnh đại diện của ai đó trong khung chat.",
             "Lets you hide chosen entries from the popup menu shown when tapping someone's avatar in a chat."
+    ),
+    MESSAGE_LOG_EXPORT(
+            "message_log_export", "msg_message_log_export", true, Section.CONVERSATIONS, false,
+            "Xuất Nhật ký tin nhắn & Tin thu hồi (TXT / JSON)", "Export message log (TXT & JSON)",
+            "Thêm nút xuất nhanh toàn bộ hoặc kết quả lọc Nhật ký tin nhắn ra định dạng văn bản TXT và lưu trữ JSON ngoại tuyến.",
+            "Adds 1-tap TXT and JSON archive export buttons inside the local Message & Unsent Log modal."
     ),
 
     // ── Appearance, Navigation & Themes (31) ────────────────────────────────

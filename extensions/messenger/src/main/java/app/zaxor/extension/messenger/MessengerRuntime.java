@@ -155,12 +155,14 @@ public final class MessengerRuntime {
             @Override
             public void onActivityStarted(Activity activity) {
                 currentActivity = new WeakReference<>(activity);
+                MessengerAppLock.onActivityStarted(activity);
             }
 
             @Override
             public void onActivityResumed(Activity activity) {
                 currentActivity = new WeakReference<>(activity);
                 applyActivityPolicies(activity);
+                MessengerAppLock.onActivityResumed(activity);
                 MessengerSystemAndCallsHelpers.onActivityResumedForCalls(activity);
                 MessengerMediaAndMenusHelpers.attachInstantGalleryPillOnActivity(activity);
                 MessengerAppearanceWave3Helpers.applySmallerStoriesRowOnActivity(activity);
@@ -174,10 +176,20 @@ public final class MessengerRuntime {
                 }
             }
 
-            @Override public void onActivityPaused(Activity activity) {}
-            @Override public void onActivityStopped(Activity activity) {}
+            @Override
+            public void onActivityPaused(Activity activity) {
+                MessengerAppLock.onActivityPaused(activity);
+            }
+
+            @Override
+            public void onActivityStopped(Activity activity) {
+                MessengerAppLock.onActivityStopped(activity);
+            }
+
             @Override public void onActivitySaveInstanceState(Activity activity, Bundle outState) {}
-            @Override public void onActivityDestroyed(Activity activity) {
+            @Override
+            public void onActivityDestroyed(Activity activity) {
+                MessengerAppLock.onActivityDestroyed(activity);
                 MessengerMediaAndMenusHelpers.dismissVideoDialogsForActivity(activity);
                 MessengerSettingsDialog.dismissForActivity(activity);
             }
@@ -237,10 +249,13 @@ public final class MessengerRuntime {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             }
 
-            // Secure chat vs Allow screenshots (tracks our own FLAG_SECURE so toggling OFF restores live)
-            if (MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT)) {
+            // Secure chat vs Allow screenshots (never clears FLAG_SECURE while MessengerAppLock holds a lock)
+            if (MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT)
+                    || MessengerAppLock.requiresWindowSecure(window)) {
                 window.addFlags(FLAG_SECURE);
-                APPLIED_SECURE_FLAG.put(activity, Boolean.TRUE);
+                if (MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT)) {
+                    APPLIED_SECURE_FLAG.put(activity, Boolean.TRUE);
+                }
             } else if (MessengerSettings.isActive(MessengerPatchFeature.ALLOW_SCREENSHOTS)
                     || Boolean.TRUE.equals(APPLIED_SECURE_FLAG.remove(activity))) {
                 window.clearFlags(FLAG_SECURE);
@@ -350,16 +365,16 @@ public final class MessengerRuntime {
                 bar.setPadding(padH, padV, padH, padV);
 
                 GradientDrawable bg = new GradientDrawable();
-                bg.setColor(0xFF0A66FF);
-                bg.setCornerRadius(14 * d);
+                bg.setColor(0xFF0866FF);
+                bg.setCornerRadius(12 * d);
                 bar.setBackground(bg);
-                bar.setElevation(8 * d);
+                bar.setElevation(6 * d);
 
                 TextView label = new TextView(activity);
                 label.setText(bannerText);
                 label.setTextColor(Color.WHITE);
                 label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-                label.setTypeface(Typeface.DEFAULT_BOLD);
+                label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 bar.addView(label);
 
                 bar.setOnClickListener(v -> MessengerSettingsDialog.show(activity));
@@ -411,16 +426,18 @@ public final class MessengerRuntime {
                 float d = activity.getResources().getDisplayMetrics().density;
                 TextView pill = new TextView(activity);
                 pill.setTag(TAG_QUICK_PILL);
-                pill.setText("⚙ X0R");
+                pill.setText("X0R");
                 pill.setTextColor(Color.WHITE);
-                pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-                pill.setTypeface(Typeface.DEFAULT_BOLD);
-                pill.setPadding((int) (10 * d), (int) (5 * d), (int) (10 * d), (int) (5 * d));
+                pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                pill.setLetterSpacing(0.06f);
+                pill.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                pill.setPadding((int) (11 * d), (int) (5 * d), (int) (11 * d), (int) (5 * d));
 
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(0xCC0A66FF);
+                GradientDrawable bg = new GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{0xE83B82F6, 0xE84F46E5});
                 bg.setCornerRadius(16 * d);
-                bg.setStroke(Math.max(1, (int) d), 0x55FFFFFF);
+                bg.setStroke(Math.max(1, (int) d), 0x38FFFFFF);
                 pill.setBackground(bg);
                 pill.setElevation(8 * d);
                 pill.setOnClickListener(v -> MessengerSettingsDialog.show(activity));
@@ -539,6 +556,9 @@ public final class MessengerRuntime {
     }
 
     public static int filterWindowFlags(int flags) {
+        if (MessengerAppLock.isLocked()) {
+            return flags;
+        }
         if (shouldAllowScreenshots()) {
             return flags & ~FLAG_SECURE;
         }
