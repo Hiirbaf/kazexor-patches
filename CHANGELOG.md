@@ -1,3 +1,9 @@
+## [1.40.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.39.0...v1.40.0) (2026-12-06)
+
+### ✨ New Features
+
+* **messenger,locket,maps:** Wave D — Messenger 164 patches, Locket backup & Maps GPX/Radar hardening + 9-app Global Master Registries (827 total) ([3b0858f](https://github.com/k4z3x0r/kazexor-patches/commit/3b0858fbe55ba92db4f4ffcdd4b7ef547faa61cb))
+
 ## [1.39.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.38.0...v1.39.0) (2026-12-06)
 
 ### ✨ New Features
