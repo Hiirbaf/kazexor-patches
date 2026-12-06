@@ -1,3 +1,9 @@
+## [1.23.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.22.1...v1.23.0) (2026-12-06)
+
+### ✨ New Features
+
+* **zalo:** add Batch 8 ecosystem wave (9 new patches + 5 upgrades, 116 total) ([c9c28a0](https://github.com/k4z3x0r/kazexor-patches/commit/c9c28a0cd6c3535c5ae464174634c98ab98c3cdb))
+
 ## [1.22.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.22.0...v1.22.1) (2026-12-06)
 
 ### 🐛 Bug Fixes
