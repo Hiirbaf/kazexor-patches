@@ -15,6 +15,7 @@ object HbcOpcodes {
     const val OP_MOV_LONG: Byte = 0x09
     const val OP_TYPEOF: Byte = 0x0d
     const val OP_STRICT_EQ: Byte = 0x0f
+    const val OP_LESS: Byte = 0x12
     const val OP_ADD: Byte = 0x16
     const val OP_MUL: Byte = 0x18
     const val OP_SUB: Byte = 0x1d

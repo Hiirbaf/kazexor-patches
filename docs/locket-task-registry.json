@@ -13,21 +13,21 @@
     "nonRootCompatible": true
   },
   "finalArtifactBinding": {
-    "apkName": "locket-1.247.3-wave7-polish.apk",
-    "sha256": "0c84bddbd0cf19cca3ba84d22d454b575afd33a361d32d1693075b0d03450ee6",
-    "installedDeviceSha256": "0c84bddbd0cf19cca3ba84d22d454b575afd33a361d32d1693075b0d03450ee6",
+    "apkName": "locket-1.247.3-wave9.apk",
+    "sha256": "B8D37222530A04F1E6DBDD8F5B4081A90A063B8632E802039A3B8CDA1B695A0C",
+    "installedDeviceSha256": "B8D37222530A04F1E6DBDD8F5B4081A90A063B8632E802039A3B8CDA1B695A0C",
     "patchTotals": {
-      "patches": 88,
-      "defaultEnabledPatches": 85,
-      "optInPatches": 3,
-      "features": 87,
-      "options": 76,
+      "patches": 103,
+      "defaultEnabledPatches": 99,
+      "optInPatches": 4,
+      "features": 102,
+      "options": 95,
       "wireKeys": 27
     },
     "device": "Xiaomi 12T Pro (22081212G, Android 15 / API 35, arm64-v8a)",
     "sandboxProof": "uid=u0_a296 (NO_SU)",
     "localEmulatorAvdAvailable": false,
-    "verifiedAt": "2026-12-06T17:02:07+07:00"
+    "verifiedAt": "2026-12-06T19:58:51+07:00"
   },
   "tasks": [
     {
@@ -352,6 +352,31 @@
         "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketAppIconDialog.java",
         "patches/src/main/kotlin/app/zaxor/patches/locket/camera/WeatherLocationSpooferPatch.kt",
         "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave7FeaturesTest.java",
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-FEAT-W8-W9",
+      "priority": "P0",
+      "category": "feature-expansion",
+      "title": "Wave 8 + Wave 9 expansion (+15 non-root patches -> 103 total): 3D LUT Studio, EXIF/Signature, Drafts Vault, Doodle/Mosaic Editor, Memories Calendar/Favorites/Streak, VIP Widget Studio, Bluetooth/Shake Gestures & Morphe Ecosystem Essence (Play Integrity Username Bypass, Keep Deleted Moments, Email Login, Global Font Studio, Gold Accent Studio, Privacy EXIF Scrubber, Always Show Zoom Button, Disable Play Store Auto-Updates)",
+      "dependencies": [
+        "LCK-BUG-004"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "All 103 Locket patches (99 default + 4 opt-in), 102 features, and 95 options maintain 1:1 parity in ExtensionSyncTest and 100% VI/EN i18n coverage",
+        "Zero broken DEX invokes (VerifyAllDexLinks broken=0), valid HBC v96 SHA-1, apksigner v2 pass, and rootHits=0 across DEFAULT-99 and ALL-103",
+        "All 11/11 Wave 8+9 live captures, real 1080x1080 doodle/mosaic export, Hot Pink VIP glow tint, and cold-restart Global Monospace React Native font pass independent visual QA on Xiaomi 12T Pro"
+      ],
+      "testResults": "100% PASS on APK B8D37222530A04F1E6DBDD8F5B4081A90A063B8632E802039A3B8CDA1B695A0C: DEFAULT-99 (6.0s, 8220 invokes broken=0), ALL-103 (6.9s, 8273 invokes broken=0, versionCode=2147483647), HBC96 sha1Match=true, rootHits=0, 11/11 visual QA PASS, 0 crashes.",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave9HermesRewriter.kt",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave8FeaturesTest.java",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketWave9FeaturesTest.java",
         "docs/LOCKET_ENGINEERING_REPORT.md"
       ],
       "blockers": [],

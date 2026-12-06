@@ -74,39 +74,40 @@ public final class LocketCleanWidget {
             return;
         }
         LocketPatchesSettings.init(context);
-        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.CLEAN_MINIMAL_WIDGET)
-                || !LocketPatchesSettings.isActive(LocketPatchFeature.CLEAN_MINIMAL_WIDGET)) {
-            return;
+        boolean cleanActive = LocketPatchesSettings.isApplied(LocketPatchFeature.CLEAN_MINIMAL_WIDGET)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.CLEAN_MINIMAL_WIDGET);
+        if (cleanActive) {
+            try {
+                Resources res = context.getResources();
+                String pkg = context.getPackageName();
+                if (res != null && pkg != null) {
+                    ensureResolvedIds(res, pkg);
+                    int hiddenCount = 0;
+                    if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.WIDGET_HIDE_CAPTIONS)) {
+                        hiddenCount += hideViewIds(views, cachedCaptionIds);
+                    }
+                    if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.WIDGET_HIDE_SENDER_AVATAR)) {
+                        hiddenCount += hideViewIds(views, cachedSenderAvatarIds);
+                    }
+                    if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.WIDGET_HIDE_BADGES)) {
+                        hiddenCount += hideViewIds(views, cachedBadgeIds);
+                    }
+                    if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.WIDGET_HIDE_FRAME)) {
+                        hiddenCount += hideViewIds(views, cachedFrameIds);
+                    }
+                    LocketPatchesLogger.debug("CleanWidget", "Applied minimalist widget mask (hiddenViews=" + hiddenCount + ")");
+                }
+            } catch (Throwable ex) {
+                LocketPatchesLogger.warn("CleanWidget", "Failed applying widget mask: " + ex.getMessage());
+            }
         }
-        try {
-            Resources res = context.getResources();
-            String pkg = context.getPackageName();
-            if (res == null || pkg == null) {
-                return;
-            }
-            ensureResolvedIds(res, pkg);
-            int hiddenCount = 0;
-            if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.WIDGET_HIDE_CAPTIONS)) {
-                hiddenCount += hideViewIds(views, cachedCaptionIds);
-            }
-            if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.WIDGET_HIDE_SENDER_AVATAR)) {
-                hiddenCount += hideViewIds(views, cachedSenderAvatarIds);
-            }
-            if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.WIDGET_HIDE_BADGES)) {
-                hiddenCount += hideViewIds(views, cachedBadgeIds);
-            }
-            if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.WIDGET_HIDE_FRAME)) {
-                hiddenCount += hideViewIds(views, cachedFrameIds);
-            }
-            LocketPatchesLogger.debug("CleanWidget", "Applied minimalist widget mask (hiddenViews=" + hiddenCount + ")");
-        } catch (Throwable ex) {
-            LocketPatchesLogger.warn("CleanWidget", "Failed applying widget mask: " + ex.getMessage());
-        }
+        LocketVipWidgetEngine.applyToWidget(context, views);
     }
 
     /** Broadcasts an immediate widget update so live toggle changes appear on the home screen right away. */
     public static void requestWidgetRefresh(Context context) {
-        if (context == null || !LocketPatchesSettings.isApplied(LocketPatchFeature.CLEAN_MINIMAL_WIDGET)) {
+        if (context == null || (!LocketPatchesSettings.isApplied(LocketPatchFeature.CLEAN_MINIMAL_WIDGET)
+                && !LocketPatchesSettings.isApplied(LocketPatchFeature.VIP_WIDGET_STUDIO))) {
             return;
         }
         try {

@@ -75,6 +75,7 @@ public final class LocketPatchesSettings {
         LocketRemoteConfigStore.init(appContext);
         LocketPatchesLogger.init(appContext);
         LocketUnsentStore.init(appContext);
+        LocketCustomFontManager.init(appContext);
         LocketLifecycle.ensureRegistered(appContext);
     }
 
@@ -385,8 +386,11 @@ public final class LocketPatchesSettings {
                 || feature == LocketPatchFeature.HIGH_REFRESH_RATE
                 || feature == LocketPatchFeature.RECENTS_PRIVACY_SHIELD) {
             LocketPatchesEntry.applyWindowPreferences(LocketPatchesEntry.getCurrentActivity());
-        } else if (feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET) {
+        } else if (feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET
+                || feature == LocketPatchFeature.VIP_WIDGET_STUDIO) {
             LocketCleanWidget.requestWidgetRefresh(appContext);
+        } else if (feature == LocketPatchFeature.CAMERA_GESTURES_REMOTE) {
+            LocketCameraGestures.refreshRegistration();
         } else if (feature == LocketPatchFeature.CAMERA_BRIGHTNESS_BOOST) {
             LocketPatchesEntry.applyWindowPreferences(LocketPatchesEntry.getCurrentActivity());
             LocketGridDrawable.refreshAll();
@@ -719,8 +723,11 @@ public final class LocketPatchesSettings {
             LocketOverlayFallback.clearWeatherCache();
         } else if (option == LocketPatchOption.DISPLAY_REFRESH_MODE) {
             LocketPatchesEntry.applyWindowPreferences(LocketPatchesEntry.getCurrentActivity());
-        } else if (option.feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET) {
+        } else if (option.feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET
+                || option.feature == LocketPatchFeature.VIP_WIDGET_STUDIO) {
             LocketCleanWidget.requestWidgetRefresh(appContext);
+        } else if (option.feature == LocketPatchFeature.CAMERA_GESTURES_REMOTE) {
+            LocketCameraGestures.refreshRegistration();
         } else if (option == LocketPatchOption.APP_LOCK_SCOPE || option == LocketPatchOption.APP_LOCK_TIMEOUT_SEC) {
             LocketAppLock.onSettingsChanged();
         } else if (option == LocketPatchOption.SELFIE_FLASH_PEAK_BRIGHTNESS) {

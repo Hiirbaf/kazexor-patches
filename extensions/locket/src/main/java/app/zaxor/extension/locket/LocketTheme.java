@@ -44,9 +44,12 @@ final class LocketTheme {
 
     LocketTheme(Context context) {
         this.context = context;
-        this.fontBold = loadAssetFont("fonts/ProximaSoftBold.otf", Typeface.DEFAULT_BOLD);
-        this.fontSemibold = loadAssetFont("fonts/ProximaSoftSemibold.otf", Typeface.DEFAULT_BOLD);
-        this.fontMedium = loadAssetFont("fonts/ProximaSoftMedium.otf", Typeface.DEFAULT);
+        LocketCustomFontManager.init(context);
+        Typeface customBold = LocketCustomFontManager.resolveOverride(Typeface.BOLD);
+        Typeface customNorm = LocketCustomFontManager.resolveOverride(Typeface.NORMAL);
+        this.fontBold = customBold != null ? customBold : loadAssetFont("fonts/ProximaSoftBold.otf", Typeface.DEFAULT_BOLD);
+        this.fontSemibold = customBold != null ? customBold : loadAssetFont("fonts/ProximaSoftSemibold.otf", Typeface.DEFAULT_BOLD);
+        this.fontMedium = customNorm != null ? customNorm : loadAssetFont("fonts/ProximaSoftMedium.otf", Typeface.DEFAULT);
     }
 
     int dp(int value) {

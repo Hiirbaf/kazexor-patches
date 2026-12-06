@@ -670,7 +670,24 @@ public final class LocketPhotoProcessor {
         // captured snapshots match the viewfinder 1:1 instead of double-filtering, while still
         // baking optional analog film grain/vignette and retro date stamp.
         boolean skipColorMatrix = isLiveLayerPaintAppliedForActiveFilter();
-        return applyActiveEffects(src, "camera", true, !skipColorMatrix);
+        LocketExifMetadata.captureFromFile(outputPath);
+        Bitmap result = applyActiveEffects(src, "camera", true, !skipColorMatrix);
+        if (result != null && !result.isRecycled()) {
+            String tag = buildDraftSummaryTag();
+            LocketDraftsManager.archiveCaptureAsync(result, tag);
+        }
+        return result;
+    }
+
+    private static String buildDraftSummaryTag() {
+        String lut = LocketLutEngine.isActive()
+                ? LocketPatchesSettings.getOptionString(LocketPatchOption.LUT_3D_PRESET)
+                : "";
+        if (lut != null && !lut.isEmpty() && !LocketLutEngine.LUT_OFF.equals(lut)) {
+            return "LUT:" + lut;
+        }
+        String f = getActiveFilterPreset();
+        return (f != null && !FILTER_NONE.equals(f)) ? f : "original";
     }
 
     private static boolean isLiveLayerPaintAppliedForActiveFilter() {
@@ -875,8 +892,15 @@ public final class LocketPhotoProcessor {
         boolean stampActive = allowDateStamp
                 && LocketPatchesSettings.isApplied(LocketPatchFeature.RETRO_DATE_STAMP)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.RETRO_DATE_STAMP);
+        boolean lutActive = LocketLutEngine.isActive();
+        boolean signatureActive = allowDateStamp
+                && !"photobooth".equals(sourceTag)
+                && LocketExifMetadata.isFeatureActive()
+                && !LocketExifMetadata.STYLE_OFF.equals(
+                        LocketPatchesSettings.getOptionString(LocketPatchOption.PHOTO_SIGNATURE_STYLE));
 
-        if (filterMatrix == null && !hasFilmEffect && !hasProMist && !hasArchivalFrame && !stampActive) {
+        if (filterMatrix == null && !lutActive && !hasFilmEffect && !hasProMist
+                && !hasArchivalFrame && !stampActive && !signatureActive) {
             return src;
         }
         Bitmap readable = ensureSoftwareReadable(src);
@@ -895,6 +919,15 @@ public final class LocketPhotoProcessor {
             }
             canvas.drawBitmap(readable, 0f, 0f, paint);
 
+            if (lutActive) {
+                Bitmap graded = LocketLutEngine.applyActiveLutIfEnabled(out);
+                if (graded != null && graded != out) {
+                    out.recycle();
+                    out = graded;
+                    canvas = new Canvas(out);
+                }
+            }
+
             if (hasProMist) {
                 applyProMistBloom(out, canvas, proMistMode);
             }
@@ -910,6 +943,10 @@ public final class LocketPhotoProcessor {
                 drawRetroDateStamp(canvas, w, h, stampStyle, stampPos, stampColor, System.currentTimeMillis());
             }
 
+            if (signatureActive && !hasArchivalFrame) {
+                LocketExifMetadata.drawSignatureOverlayIfEnabled(canvas, w, h);
+            }
+
             if (hasArchivalFrame) {
                 Bitmap framed = applyArchivalCameraFrame(out, archivalFrame);
                 if (framed != null && framed != out) {
@@ -920,8 +957,10 @@ public final class LocketPhotoProcessor {
 
             LocketPatchesLogger.debug("PhotoProcessor",
                     "Processed " + sourceTag + " " + w + "x" + h
-                            + " (filter=" + filterId + "@" + intensity + "%, film=" + filmEffect
-                            + ", mist=" + proMistMode + ", frame=" + archivalFrame + ", stamp=" + stampActive + ")");
+                            + " (filter=" + filterId + "@" + intensity + "%, lut=" + (lutActive ? LocketPatchesSettings.getOptionString(LocketPatchOption.LUT_3D_PRESET) : "off")
+                            + ", film=" + filmEffect
+                            + ", mist=" + proMistMode + ", frame=" + archivalFrame
+                            + ", stamp=" + stampActive + ", sig=" + signatureActive + ")");
             return out;
         } catch (Throwable t) {
             if (out != null && !out.isRecycled()) {
@@ -1079,17 +1118,18 @@ public final class LocketPhotoProcessor {
         Paint brandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         brandPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         brandPaint.setColor(dark ? 0xF2FFFFFF : 0xF2141416);
-        brandPaint.setTextSize(Math.max(14f, size * 0.024f));
-        brandPaint.setLetterSpacing(0.08f);
-        c.drawText("LEICA  •  LOCKET", dotCx + dotR * 2.0f, headerCy + size * 0.008f, brandPaint);
+        brandPaint.setTextSize(Math.max(14f, size * 0.022f));
+        brandPaint.setLetterSpacing(0.06f);
+        String dateStr = formatRetroDate(System.currentTimeMillis(), STAMP_MINIMAL_WHITE, TimeZone.getDefault());
+        LocketExifMetadata.CameraTelemetry telemetry = LocketExifMetadata.resolveArchivalTelemetry(dateStr);
+        c.drawText(telemetry.brandLine, dotCx + dotR * 2.0f, headerCy + size * 0.008f, brandPaint);
 
         Paint metaPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         metaPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL));
         metaPaint.setColor(dark ? 0x99FFFFFF : 0x99333338);
-        metaPaint.setTextSize(Math.max(11f, size * 0.017f));
+        metaPaint.setTextSize(Math.max(11f, size * 0.016f));
         metaPaint.setTextAlign(Paint.Align.RIGHT);
-        String dateStr = formatRetroDate(System.currentTimeMillis(), STAMP_MINIMAL_WHITE, TimeZone.getDefault());
-        c.drawText("24mm  f/1.8  •  " + dateStr, size - padSide, headerCy + size * 0.006f, metaPaint);
+        c.drawText(telemetry.opticalSpecLine, size - padSide, headerCy + size * 0.006f, metaPaint);
         return framed;
     }
 

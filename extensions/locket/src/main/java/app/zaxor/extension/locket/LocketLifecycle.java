@@ -77,10 +77,15 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
             return;
         }
         LocketFriendMuteStore.init(activity);
+        LocketLutEngine.init(activity);
+        LocketDraftsManager.init(activity);
+        LocketFavoritesStore.init(activity);
         if (LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_PLAYBACK_CONTROL)) {
             LocketNetworkMonitor.init(activity);
         }
         LocketAppLock.onActivityResumed(activity);
+        LocketCameraGestures.onActivityResumed(activity);
+        LocketStreakGuard.checkAndNotifyIfDue(activity);
     }
 
     @Override
@@ -88,6 +93,7 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
         if (!isHostMainActivity(activity)) {
             return;
         }
+        LocketCameraGestures.onActivityPaused();
         LocketScreenFlash.onActivityPaused(activity);
         LocketDisplayRefresh.onActivityPaused(activity);
         LocketAppLock.onActivityPaused(activity);

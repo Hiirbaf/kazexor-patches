@@ -1740,6 +1740,12 @@ public final class LocketGridDrawable extends Drawable {
         showCustomHud(view, drawable, LocketPhotoProcessor.filterDisplayName(presetId, LocketI18n.isVietnamese()));
     }
 
+    public static void showCustomHud(String label) {
+        filterHudText = label;
+        filterHudUntilMs = SystemClock.uptimeMillis() + FILTER_HUD_DURATION_MS;
+        refreshAll();
+    }
+
     private static void showCustomHud(final View view, final LocketGridDrawable drawable, String label) {
         filterHudText = label;
         filterHudUntilMs = SystemClock.uptimeMillis() + FILTER_HUD_DURATION_MS;

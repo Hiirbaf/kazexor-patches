@@ -67,6 +67,14 @@ internal const val LOCKET_APP_ICON_MANAGER_CLASS =
     "Lapp/zaxor/extension/locket/LocketAppIconManager;"
 internal const val LOCKET_CAMERA_PRO_CONTROLLER_CLASS =
     "Lapp/zaxor/extension/locket/LocketCameraProController;"
+internal const val LOCKET_USERNAME_LOOKUP_CLASS =
+    "Lapp/zaxor/extension/locket/LocketUsernameLookup;"
+internal const val LOCKET_CUSTOM_FONT_MANAGER_CLASS =
+    "Lapp/zaxor/extension/locket/LocketCustomFontManager;"
+internal const val LOCKET_EXIF_SCRUBBER_CLASS =
+    "Lapp/zaxor/extension/locket/LocketExifScrubber;"
+internal const val LOCKET_VERSION_SPOOF_CLASS =
+    "Lapp/zaxor/extension/locket/LocketVersionSpoof;"
 internal const val VOLUME_BUTTON_MODULE_CLASS =
     "Lcom/locket/Locket/Volume/VolumeButtonModule;"
 internal const val PREVIEW_VIEW_MANAGER_CLASS =
@@ -165,6 +173,21 @@ internal object PatchFeatureId {
     const val PRO_CAMERA_STUDIO = "pro_camera_studio"
     const val AUTO_SAVE_VIP_MOMENTS = "auto_save_vip_moments"
     const val LOCKET_WRAPPED_STATS = "locket_wrapped_stats"
+    const val CUSTOM_LUT_3D_STUDIO = "custom_lut_3d_studio"
+    const val EXIF_WATERMARK_SIGNATURE = "exif_watermark_signature"
+    const val LOCAL_DRAFTS_VAULT = "local_drafts_vault"
+    const val DOODLE_BLUR_EDITOR = "doodle_blur_editor"
+    const val MEMORIES_CALENDAR_FAVORITES = "memories_calendar_favorites"
+    const val VIP_WIDGET_STUDIO = "vip_widget_studio"
+    const val CAMERA_GESTURES_REMOTE = "camera_gestures_remote"
+    const val USERNAME_LOOKUP_BYPASS = "username_lookup_bypass"
+    const val KEEP_DELETED_MOMENTS = "keep_deleted_moments"
+    const val SHOW_EMAIL_LOGIN = "show_email_login"
+    const val CUSTOM_APP_FONT = "custom_app_font"
+    const val CUSTOM_GOLD_COLOR = "custom_gold_color"
+    const val PRIVACY_EXIF_SCRUBBER = "privacy_exif_scrubber"
+    const val ALWAYS_SHOW_ZOOM_BUTTON = "always_show_zoom_button"
+    const val DISABLE_PLAY_STORE_UPDATES = "disable_play_store_updates"
 }
 
 /** Option IDs matching `LocketPatchOption.id` in the Java extension (verified 1:1 by `ExtensionSyncTest`). */
@@ -245,6 +268,25 @@ internal object PatchOptionId {
     const val PRO_MIST_BLOOM = "pro_mist_bloom"
     const val ARCHIVAL_CAMERA_FRAME = "archival_camera_frame"
     const val VIP_AUTO_SAVE_SUBFOLDER = "vip_auto_save_subfolder"
+    const val LUT_3D_PRESET = "lut_3d_preset"
+    const val LUT_3D_INTENSITY_PCT = "lut_3d_intensity_pct"
+    const val EXIF_REAL_DEVICE_META = "exif_real_device_meta"
+    const val PHOTO_SIGNATURE_STYLE = "photo_signature_style"
+    const val PHOTO_SIGNATURE_POSITION = "photo_signature_position"
+    const val DRAFTS_AUTO_ARCHIVE = "drafts_auto_archive"
+    const val DRAFTS_MAX_ITEMS = "drafts_max_items"
+    const val EDITOR_MOSAIC_BLOCK_PX = "editor_mosaic_block_px"
+    const val STREAK_GUARD_ENABLED = "streak_guard_enabled"
+    const val STREAK_GUARD_HOUR = "streak_guard_hour"
+    const val VIP_WIDGET_MODE = "vip_widget_mode"
+    const val VIP_WIDGET_FRAME = "vip_widget_frame"
+    const val HEADSET_REMOTE_SHUTTER = "headset_remote_shutter"
+    const val SHAKE_GESTURE_ACTION = "shake_gesture_action"
+    const val SHAKE_SENSITIVITY = "shake_sensitivity"
+    const val CUSTOM_FONT_PRESET = "custom_font_preset"
+    const val CUSTOM_FONT_WEIGHT_BOLD = "custom_font_weight_bold"
+    const val GOLD_ACCENT_COLOR = "gold_accent_color"
+    const val SCRUB_EXIF_CAMERA_MODEL = "scrub_exif_camera_model"
 }
 
 internal val mainApplicationOnCreateFingerprint = Fingerprint(

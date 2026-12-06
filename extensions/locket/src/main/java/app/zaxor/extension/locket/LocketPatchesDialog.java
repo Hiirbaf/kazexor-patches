@@ -123,6 +123,10 @@ final class LocketPatchesDialog extends Dialog {
     private TextView appIconStudioSubtitle;
     private TextView spooferStudioSubtitle;
     private TextView vipAutoSaveSubtitle;
+    private TextView lutStudioSubtitle;
+    private TextView signatureStudioSubtitle;
+    private TextView draftsVaultSubtitle;
+    private TextView vipWidgetStudioSubtitle;
     private TextView cacheManagerSubtitle;
     private TextView exportLogSubtitle;
     private View exportLogRow;
@@ -794,6 +798,212 @@ final class LocketPatchesDialog extends Dialog {
                             "",
                             () -> LocketPatchesSettings.isApplied(LocketPatchFeature.LOCKET_WRAPPED_STATS)
                                     && LocketPatchesSettings.isActive(LocketPatchFeature.LOCKET_WRAPPED_STATS)
+                    );
+                }
+                if (feature == LocketPatchFeature.CUSTOM_LUT_3D_STUDIO) {
+                    LocketLutEngine.init(hostActivity);
+                    lutStudioSubtitle = ui.addActionRow(
+                            card,
+                            "ic_sparkle",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Màu Điện Ảnh 3D LUT (.cube)", "Open Cinema 3D LUT (.cube) Studio"),
+                            buildLutStudioSubtitle(),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketLutStudioDialog(hostActivity, theme, () -> {
+                                if (lutStudioSubtitle != null) {
+                                    lutStudioSubtitle.setText(buildLutStudioSubtitle());
+                                }
+                                updateFeatureOptionRowStates(LocketPatchFeature.CUSTOM_LUT_3D_STUDIO);
+                            }).show()
+                    );
+                    View lutRow = (View) lutStudioSubtitle.getParent().getParent();
+                    registerSearchEntry(
+                            lutRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " lut 3d cube kodak 2383 fuji eterna tokyo neon pastel nhap file mau dien anh",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.CUSTOM_LUT_3D_STUDIO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.CUSTOM_LUT_3D_STUDIO)
+                    );
+                }
+                if (feature == LocketPatchFeature.EXIF_WATERMARK_SIGNATURE) {
+                    signatureStudioSubtitle = ui.addActionRow(
+                            card,
+                            "ic_text",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Tùy chỉnh EXIF & Chữ ký nhiếp ảnh", "Customize EXIF & Photography Signature"),
+                            buildSignatureStudioSubtitle(),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketSignatureDialog(hostActivity, theme, () -> {
+                                if (signatureStudioSubtitle != null) {
+                                    signatureStudioSubtitle.setText(buildSignatureStudioSubtitle());
+                                }
+                                updateFeatureOptionRowStates(LocketPatchFeature.EXIF_WATERMARK_SIGNATURE);
+                            }).show()
+                    );
+                    View sigRow = (View) signatureStudioSubtitle.getParent().getParent();
+                    registerSearchEntry(
+                            sigRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " exif watermark signature chu ky nhiep anh leica fujifilm hasselblad thong so",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.EXIF_WATERMARK_SIGNATURE)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.EXIF_WATERMARK_SIGNATURE)
+                    );
+                }
+                if (feature == LocketPatchFeature.LOCAL_DRAFTS_VAULT) {
+                    LocketDraftsManager.init(hostActivity);
+                    draftsVaultSubtitle = ui.addActionRow(
+                            card,
+                            "ic_save",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Kho Nháp Cục Bộ (Drafts Vault)", "Open Local Drafts Vault"),
+                            buildDraftsVaultSubtitle(),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketDraftsDialog(hostActivity, theme, () -> {
+                                if (draftsVaultSubtitle != null) {
+                                    draftsVaultSubtitle.setText(buildDraftsVaultSubtitle());
+                                }
+                            }).show()
+                    );
+                    View draftRow = (View) draftsVaultSubtitle.getParent().getParent();
+                    registerSearchEntry(
+                            draftRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " kho nhap drafts vault luu anh chup khong mat anh khi huy",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.LOCAL_DRAFTS_VAULT)
+                    );
+                }
+                if (feature == LocketPatchFeature.DOODLE_BLUR_EDITOR) {
+                    TextView editorSub = ui.addActionRow(
+                            card,
+                            "ic_photo_library",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Xưởng Vẽ Tay & Làm Mờ Riêng Tư", "Open Doodle & Privacy Blur Studio"),
+                            LocketI18n.tr(
+                                    "Vẽ tay 8 màu, cọ làm mờ Mosaic che mặt/biển số xe, đóng chữ & xuất DCIM/Locket",
+                                    "8-color freehand draw, mosaic privacy blur brush, text stamps & DCIM/Locket export"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketPhotoEditorDialog(hostActivity, theme, null).show()
+                    );
+                    View edRow = (View) editorSub.getParent().getParent();
+                    registerSearchEntry(
+                            edRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " doodle ve tay lam mo mosaic privacy blur editor chinh anh che mat bien so",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.DOODLE_BLUR_EDITOR)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.DOODLE_BLUR_EDITOR)
+                    );
+                }
+                if (feature == LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES) {
+                    LocketFavoritesStore.init(hostActivity);
+                    TextView memSub = ui.addActionRow(
+                            card,
+                            "ic_sparkle",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Lịch Ký Ức, Yêu Thích ★ & Giữ Chuỗi", "Open Memories Calendar, Favorites ★ & Streak"),
+                            LocketI18n.tr(
+                                    "Lịch nhiệt từng ngày, " + LocketFavoritesStore.getCount(hostActivity) + " ảnh Yêu thích ★ & nhắc giữ chuỗi lửa",
+                                    "Daily heatmap calendar, " + LocketFavoritesStore.getCount(hostActivity) + " pinned ★ Favorites & Streak Guard"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketMemoriesDialog(hostActivity, theme).show()
+                    );
+                    View memRow = (View) memSub.getParent().getParent();
+                    registerSearchEntry(
+                            memRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " lich ky uc memories calendar heatmap favorites yeu thich ghim streak guard giu chuoi",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                    );
+                }
+                if (feature == LocketPatchFeature.VIP_WIDGET_STUDIO) {
+                    vipWidgetStudioSubtitle = ui.addActionRow(
+                            card,
+                            "ic_gold_heart",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Widget VIP & Khung Viền", "Open VIP Home Widget & Frame Studio"),
+                            buildVipWidgetStudioSubtitle(),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketVipWidgetDialog(hostActivity, theme, () -> {
+                                if (vipWidgetStudioSubtitle != null) {
+                                    vipWidgetStudioSubtitle.setText(buildVipWidgetStudioSubtitle());
+                                }
+                                updateFeatureOptionRowStates(LocketPatchFeature.VIP_WIDGET_STUDIO);
+                            }).show()
+                    );
+                    View vwRow = (View) vipWidgetStudioSubtitle.getParent().getParent();
+                    registerSearchEntry(
+                            vwRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " vip widget slideshow khung vien gold glow neon cyber polaroid man hinh chinh",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.VIP_WIDGET_STUDIO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.VIP_WIDGET_STUDIO)
+                    );
+                }
+                if (feature == LocketPatchFeature.CUSTOM_APP_FONT) {
+                    TextView fontSub = ui.addActionRow(
+                            card,
+                            "ic_text",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Studio Phông Chữ & Nạp .TTF/.OTF", "Open Global Font & .TTF/.OTF Studio"),
+                            LocketI18n.tr(
+                                    "Xem trước trực tiếp 6 kiểu chữ hệ thống hoặc nhập file .ttf / .otf riêng",
+                                    "Live preview 6 curated typefaces or import your own .ttf / .otf font file"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketFontStudioDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.CUSTOM_APP_FONT);
+                                showRestartBanner();
+                            }).show()
+                    );
+                    View fontRow = (View) fontSub.getParent().getParent();
+                    registerSearchEntry(
+                            fontRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " font phong chu ttf otf serif monospace typeface studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.CUSTOM_APP_FONT)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.CUSTOM_APP_FONT)
+                    );
+                }
+                if (feature == LocketPatchFeature.CUSTOM_GOLD_COLOR) {
+                    TextView accentSub = ui.addActionRow(
+                            card,
+                            "ic_sparkle",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("Mở Bảng Màu Gold & Điểm Nhấn", "Open Gold Theme & Accent Studio"),
+                            LocketI18n.tr(
+                                    "Chọn 1 trong 8 màu chuẩn Locket (Vàng, Hồng Neon, Cyber Cyan, Lavender...) có xem trước",
+                                    "Pick from 8 curated Locket palette colors (Gold, Hot Pink, Cyber Cyan, Lavender...) with live preview"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketAccentColorStudioDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.CUSTOM_GOLD_COLOR);
+                            }).show()
+                    );
+                    View accRow = (View) accentSub.getParent().getParent();
+                    registerSearchEntry(
+                            accRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " gold color mau sac diem nhan accent pink cyan lavender palette",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.CUSTOM_GOLD_COLOR)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.CUSTOM_GOLD_COLOR)
                     );
                 }
             }
@@ -1525,6 +1735,44 @@ final class LocketPatchesDialog extends Dialog {
         return LocketI18n.tr(
                 vips + " bạn VIP  •  Đã tự lưu " + saved + " khoảnh khắc",
                 vips + " VIP friend(s)  •  " + saved + " moments archived"
+        );
+    }
+
+    private String buildLutStudioSubtitle() {
+        String p = LocketPatchesSettings.getOptionString(LocketPatchOption.LUT_3D_PRESET);
+        int pct = LocketPatchesSettings.getOptionInt(LocketPatchOption.LUT_3D_INTENSITY_PCT);
+        if (p == null || p.isEmpty() || LocketLutEngine.LUT_OFF.equals(p)) {
+            return LocketI18n.tr("Đang tắt — chạm để xem trước 4 LUT điện ảnh hoặc nhập file .cube",
+                    "Off — tap to preview 4 cinema LUTs or import a .cube file");
+        }
+        String label = LocketLutEngine.LUT_CUSTOM_CUBE.equals(p) && !LocketLutEngine.getCustomLutName().isEmpty()
+                ? LocketLutEngine.getCustomLutName() : p;
+        return LocketI18n.tr("Đang dùng: " + label + " (" + pct + "%)", "Active: " + label + " (" + pct + "%)");
+    }
+
+    private String buildSignatureStudioSubtitle() {
+        String style = LocketPatchesSettings.getOptionString(LocketPatchOption.PHOTO_SIGNATURE_STYLE);
+        String text = LocketExifMetadata.resolveSignatureDisplayText();
+        return LocketI18n.tr(
+                "Kiểu chữ ký: " + style + "  •  " + text,
+                "Signature: " + style + "  •  " + text
+        );
+    }
+
+    private String buildDraftsVaultSubtitle() {
+        int count = LocketDraftsManager.getDraftCount(hostActivity);
+        return LocketI18n.tr(
+                count + " bản nháp cục bộ — chạm để xem, chỉnh vẽ hoặc xuất sang Thư viện",
+                count + " local draft(s) — tap to browse, edit or export to Gallery"
+        );
+    }
+
+    private String buildVipWidgetStudioSubtitle() {
+        String mode = LocketPatchesSettings.getOptionString(LocketPatchOption.VIP_WIDGET_MODE);
+        String frame = LocketPatchesSettings.getOptionString(LocketPatchOption.VIP_WIDGET_FRAME);
+        return LocketI18n.tr(
+                "Chế độ: " + mode + "  •  Khung: " + frame,
+                "Mode: " + mode + "  •  Frame: " + frame
         );
     }
 

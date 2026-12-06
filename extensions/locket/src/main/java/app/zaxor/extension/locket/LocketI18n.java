@@ -389,6 +389,36 @@ public final class LocketI18n {
                 return "Tự động lưu ảnh/video đến từ bạn bè VIP";
             case LOCKET_WRAPPED_STATS:
                 return "Locket Wrapped & bảng thống kê tương tác";
+            case CUSTOM_LUT_3D_STUDIO:
+                return "Bộ lọc màu điện ảnh 3D LUT (.cube)";
+            case EXIF_WATERMARK_SIGNATURE:
+                return "Thông số EXIF thật & Chữ ký nhiếp ảnh";
+            case LOCAL_DRAFTS_VAULT:
+                return "Kho lưu nháp cục bộ (Không mất ảnh khi hủy)";
+            case DOODLE_BLUR_EDITOR:
+                return "Xưởng Vẽ tay, Làm mờ nhạy cảm & Đóng dấu";
+            case MEMORIES_CALENDAR_FAVORITES:
+                return "Lịch Ký Ức, Album Yêu Thích ★ & Nhắc Giữ Chuỗi";
+            case VIP_WIDGET_STUDIO:
+                return "Widget VIP độc quyền, Slideshow & Khung viền";
+            case CAMERA_GESTURES_REMOTE:
+                return "Chụp từ xa tai nghe Bluetooth & Lắc máy thông minh";
+            case USERNAME_LOOKUP_BYPASS:
+                return "Vượt lỗi Play Integrity khi tìm @username";
+            case KEEP_DELETED_MOMENTS:
+                return "Giữ lại Locket đã bị xóa (Anti-Delete)";
+            case SHOW_EMAIL_LOGIN:
+                return "Luôn hiện đăng nhập bằng Email";
+            case CUSTOM_APP_FONT:
+                return "Đổi phông chữ toàn ứng dụng & Nạp .TTF/.OTF";
+            case CUSTOM_GOLD_COLOR:
+                return "Tùy biến màu chủ đề Gold & Điểm nhấn";
+            case PRIVACY_EXIF_SCRUBBER:
+                return "Tự xóa GPS & dữ liệu EXIF nhạy cảm khi gửi ảnh";
+            case ALWAYS_SHOW_ZOOM_BUTTON:
+                return "Luôn hiện nút Zoom trên mọi thiết bị";
+            case DISABLE_PLAY_STORE_UPDATES:
+                return "Chặn Google Play tự cập nhật đè bản vá";
             default:
                 return feature.title;
         }
@@ -576,6 +606,36 @@ public final class LocketI18n {
                 return "Tự động tải ngầm toàn bộ ảnh & video mới từ các bạn bè được gắn sao VIP vào thư mục DCIM/Locket/VIP không trùng lặp";
             case LOCKET_WRAPPED_STATS:
                 return "Bảng thống kê ngoại tuyến 100% (Top bạn thân, chuỗi ngày, khung giờ đỉnh) kèm nút xuất thẻ Wrapped 1080×1080 để đăng Locket";
+            case CUSTOM_LUT_3D_STUDIO:
+                return "4 bộ lọc 3D LUT điện ảnh tích hợp sẵn (Kodak 2383, Fuji Eterna, Tokyo Neon, Pastel) & hỗ trợ nhập file .cube ngoài của riêng bạn";
+            case EXIF_WATERMARK_SIGNATURE:
+                return "Tự động đọc tên máy, tiêu cự, khẩu độ & ISO thật in lên khung Leica/35mm, kèm chữ ký góc ảnh cá nhân né bo góc";
+            case LOCAL_DRAFTS_VAULT:
+                return "Tự lưu bản sao cục bộ mọi ảnh chụp/chỉnh màu vào kho riêng — bấm hủy (X) trên màn review vẫn còn nguyên ảnh trong Kho Nháp";
+            case DOODLE_BLUR_EDITOR:
+                return "Trình sửa ảnh cảm ứng tích hợp: bút vẽ 8 màu, cọ làm mờ Mosaic che mặt/biển số xe, đóng chữ nhãn & xuất thẳng DCIM/Locket";
+            case MEMORIES_CALENDAR_FAVORITES:
+                return "Xem lịch nhiệt ảnh từng ngày trong tháng, ghim Album Yêu Thích offline (chống mất khi bị xóa) & nhắc giữ chuỗi lửa hằng ngày";
+            case VIP_WIDGET_STUDIO:
+                return "Chỉ hiển thị ảnh từ bạn bè VIP / Yêu thích ngoài Widget màn hình chính, hỗ trợ xoay vòng Slideshow & 4 khung viền Gold/Neon/Polaroid";
+            case CAMERA_GESTURES_REMOTE:
+                return "Bấm nút tai nghe Bluetooth/gậy tự sướng để chụp từ xa không chạm máy và lắc nhẹ cổ tay để chụp, đổi filter hoặc bật đèn sáng";
+            case USERNAME_LOOKUP_BYPASS:
+                return "Khi bản vá không có App Check/Play Integrity, tự động tra cứu @username qua locket.cam & fetchUserV2 để tìm bạn bè không bị lỗi 401";
+            case KEEP_DELETED_MOMENTS:
+                return "Ngăn bộ đệm Lịch sử xóa mất khoảnh khắc khi bạn bè xóa bài — ảnh đã tải vẫn xem lại bình thường";
+            case SHOW_EMAIL_LOGIN:
+                return "Ghim cấu hình đăng nhập ưu tiên Email để Remote Config không thể ép màn hình chỉ còn đăng nhập SĐT";
+            case CUSTOM_APP_FONT:
+                return "Thay toàn bộ kiểu chữ React Native & X0R bằng 6 phông dựng sẵn hoặc nạp file phông .ttf/.otf yêu thích của bạn";
+            case CUSTOM_GOLD_COLOR:
+                return "Đổi màu vàng Gold mặc định sang Hồng Neon, Cyber Cyan, Lavender, Chanh Neon... (áp tức thì cho VIP Glow & tùy chọn khi vá)";
+            case PRIVACY_EXIF_SCRUBBER:
+                return "Tự động xóa sạch tọa độ GPS nhà riêng, số serial & ghi chú ẩn trong ảnh JPEG trước khi tải lên máy chủ (giữ nguyên hướng ảnh)";
+            case ALWAYS_SHOW_ZOOM_BUTTON:
+                return "Mở khóa nút chuyển mức Zoom trên khung ngắm cho cả máy không có camera góc siêu rộng (minZoom == neutralZoom)";
+            case DISABLE_PLAY_STORE_UPDATES:
+                return "Đặt versionCode tối đa trong Manifest để Google Play không tự cập nhật đè bản vá, nhưng vẫn trả về versionCode gốc cho Locket";
             default:
                 return feature.subtitle;
         }
@@ -741,6 +801,44 @@ public final class LocketI18n {
                 return "Khung viền Leica / Phim 35mm";
             case VIP_AUTO_SAVE_SUBFOLDER:
                 return "Lưu riêng vào thư mục DCIM/Locket/VIP";
+            case LUT_3D_PRESET:
+                return "Hồ sơ màu 3D LUT đang bật";
+            case LUT_3D_INTENSITY_PCT:
+                return "Cường độ hòa trộn 3D LUT";
+            case EXIF_REAL_DEVICE_META:
+                return "In thông số máy & ống kính EXIF thật";
+            case PHOTO_SIGNATURE_STYLE:
+                return "Kiểu chữ ký đóng dấu góc ảnh";
+            case PHOTO_SIGNATURE_POSITION:
+                return "Vị trí góc đặt chữ ký";
+            case DRAFTS_AUTO_ARCHIVE:
+                return "Tự động lưu nháp khi chụp ảnh";
+            case DRAFTS_MAX_ITEMS:
+                return "Số bản nháp tối đa lưu giữ";
+            case EDITOR_MOSAIC_BLOCK_PX:
+                return "Cỡ ô vuông làm mờ riêng tư";
+            case STREAK_GUARD_ENABLED:
+                return "Bật nhắc nhở giữ chuỗi lửa hằng ngày";
+            case STREAK_GUARD_HOUR:
+                return "Khung giờ nhắc giữ chuỗi";
+            case VIP_WIDGET_MODE:
+                return "Nguồn ảnh hiển thị trên Widget VIP";
+            case VIP_WIDGET_FRAME:
+                return "Khung viền trang trí Widget VIP";
+            case HEADSET_REMOTE_SHUTTER:
+                return "Chụp bằng nút tai nghe Bluetooth / điều khiển";
+            case SHAKE_GESTURE_ACTION:
+                return "Hành động khi lắc cổ tay ở màn hình chụp";
+            case SHAKE_SENSITIVITY:
+                return "Độ nhạy cảm biến lắc máy";
+            case CUSTOM_FONT_PRESET:
+                return "Kiểu phông chữ đang chọn";
+            case CUSTOM_FONT_WEIGHT_BOLD:
+                return "Chữ đậm sắc nét hơn";
+            case GOLD_ACCENT_COLOR:
+                return "Bảng màu Gold & Điểm nhấn";
+            case SCRUB_EXIF_CAMERA_MODEL:
+                return "Xóa luôn tên hãng & đời máy trong EXIF";
             default:
                 return option.title;
         }
@@ -906,6 +1004,44 @@ public final class LocketI18n {
                 return "Đóng khung ảnh kèm dải thông số Leica chấm đỏ hoặc viền đục lỗ cuộn phim 35mm Kodak Portra 400";
             case VIP_AUTO_SAVE_SUBFOLDER:
                 return "Tách riêng ảnh/video tự động lưu của bạn bè VIP vào album VIP riêng trong Thư viện";
+            case LUT_3D_PRESET:
+                return "Chọn 1 trong 4 LUT điện ảnh dựng sẵn hoặc file .cube bạn tự nạp để áp lên ảnh chụp, thư viện & Photobooth";
+            case LUT_3D_INTENSITY_PCT:
+                return "Chỉnh độ đậm nhạt hòa trộn của bộ lọc 3D LUT (10–100%)";
+            case EXIF_REAL_DEVICE_META:
+                return "Thay chữ mặc định trên khung Leica/35mm bằng tên điện thoại, tiêu cự, khẩu độ & ISO thật của máy";
+            case PHOTO_SIGNATURE_STYLE:
+                return "Đóng chữ ký tác giả/máy ảnh tinh tế ngay góc ảnh kể cả khi không bật khung viền";
+            case PHOTO_SIGNATURE_POSITION:
+                return "Chọn góc đặt chữ ký (mặc định góc trên trái để không bao giờ đụng khung nhập tin nhắn hoặc dấu ngày tháng)";
+            case DRAFTS_AUTO_ARCHIVE:
+                return "Tự lưu ngầm ảnh vừa chụp vào kho riêng filesDir/zaxor_drafts để không bao giờ mất ảnh khi bấm hủy";
+            case DRAFTS_MAX_ITEMS:
+                return "Tự động dọn bản nháp cũ nhất khi vượt quá giới hạn để tiết kiệm dung lượng máy (10–80 ảnh)";
+            case EDITOR_MOSAIC_BLOCK_PX:
+                return "Kích thước ô pixel làm mờ khi dùng cọ Mosaic che mặt người lạ hoặc biển số xe (12–48 px)";
+            case STREAK_GUARD_ENABLED:
+                return "Kiểm tra hôm nay đã đăng Locket chưa và bắn thông báo cục bộ nhắc nhẹ trước nửa đêm";
+            case STREAK_GUARD_HOUR:
+                return "Giờ buổi tối (18:00–23:00) kiểm tra và gửi thông báo nhắc giữ chuỗi lửa";
+            case VIP_WIDGET_MODE:
+                return "Ghim ảnh mới nhất của bạn VIP hoặc chạy Slideshow ảnh VIP/Yêu thích ngay ngoài Widget màn hình chính";
+            case VIP_WIDGET_FRAME:
+                return "Vẽ thêm viền Gold phát sáng, Neon Cyber hoặc khung Polaroid VIP quanh ảnh Widget";
+            case HEADSET_REMOTE_SHUTTER:
+                return "Nhấn nút Play/Pause, nút nghe gọi tai nghe Bluetooth hoặc phím chụp cứng để chụp ảnh tức thì";
+            case SHAKE_GESTURE_ACTION:
+                return "Chỉ bật cảm biến gia tốc khi đang mở Locket (0% tốn pin nền) để lắc tay chụp, đổi màu hoặc tăng sáng";
+            case SHAKE_SENSITIVITY:
+                return "Điều chỉnh lực lắc cổ tay cần thiết để tránh kích hoạt nhầm khi di chuyển";
+            case CUSTOM_FONT_PRESET:
+                return "Thay phông chữ mặc định của Locket trên toàn ứng dụng (khởi động lại để áp toàn bộ giao diện React Native)";
+            case CUSTOM_FONT_WEIGHT_BOLD:
+                return "Tăng độ đậm nét cho phông tùy chỉnh giúp đọc rõ ràng hơn ngoài trời";
+            case GOLD_ACCENT_COLOR:
+                return "Chọn tông màu điểm nhấn cho viền VIP Widget Glow & bảng điều khiển Locket X0R (và màu Gold khi vá APK)";
+            case SCRUB_EXIF_CAMERA_MODEL:
+                return "Ngoài việc luôn xóa tọa độ GPS, tùy chọn này xóa thêm tên điện thoại, hãng sản xuất & phần mềm chụp trong EXIF";
             default:
                 return option.subtitle;
         }
@@ -1209,6 +1345,88 @@ public final class LocketI18n {
                 if ("leica_white".equals(v)) return "Khung Leica Trắng cổ điển";
                 if ("leica_black".equals(v)) return "Khung Leica Đen phòng tối";
                 if ("film_35mm".equals(v)) return "Cuộn phim 35mm Kodak Portra";
+                return preset.label;
+            case LUT_3D_PRESET:
+                if ("off".equals(v)) return "Tắt (Mặc định)";
+                if ("kodak_2383".equals(v)) return "Kodak 2383 Điện ảnh (Teal-Orange)";
+                if ("fuji_eterna".equals(v)) return "Fuji Eterna Phim nhựa";
+                if ("tokyo_neon".equals(v)) return "Tokyo Đêm Neon";
+                if ("pastel_dream".equals(v)) return "Pastel Mơ Màng";
+                if ("custom_cube".equals(v)) return "File .cube tùy chỉnh đã nhập";
+                return preset.label;
+            case LUT_3D_INTENSITY_PCT:
+                if ("25".equals(v)) return "25% (Nhẹ nhàng)";
+                if ("50".equals(v)) return "50% (Cân bằng)";
+                if ("75".equals(v)) return "75% (Đậm đà)";
+                if ("85".equals(v)) return "85% (Điện ảnh — Mặc định)";
+                if ("100".equals(v)) return "100% (Toàn phần LUT)";
+                return preset.label;
+            case PHOTO_SIGNATURE_STYLE:
+                if ("off".equals(v)) return "Tắt (Mặc định)";
+                if ("minimal_mono".equals(v)) return "Tối giản chữ mảnh (Minimal Mono)";
+                if ("leica_pill".equals(v)) return "Nhãn chấm đỏ Leica Pill";
+                if ("film_script".equals(v)) return "Chữ ký nghiêng nghệ thuật";
+                return preset.label;
+            case PHOTO_SIGNATURE_POSITION:
+                if ("top_left".equals(v)) return "Góc trên bên trái (Mặc định)";
+                if ("top_right".equals(v)) return "Góc trên bên phải";
+                if ("bottom_left".equals(v)) return "Góc dưới bên trái (Trên tin nhắn)";
+                return preset.label;
+            case DRAFTS_MAX_ITEMS:
+                if ("15".equals(v)) return "15 bản nháp";
+                if ("30".equals(v)) return "30 bản nháp (Mặc định)";
+                if ("50".equals(v)) return "50 bản nháp";
+                if ("80".equals(v)) return "80 bản nháp";
+                return preset.label;
+            case EDITOR_MOSAIC_BLOCK_PX:
+                if ("16".equals(v)) return "16 px (Mịn)";
+                if ("24".equals(v)) return "24 px (Mặc định)";
+                if ("36".equals(v)) return "36 px (Che kín mạnh)";
+                return preset.label;
+            case STREAK_GUARD_HOUR:
+                if ("22".equals(v)) return "22:00 (Mặc định)";
+                return preset.label;
+            case VIP_WIDGET_MODE:
+                if ("off".equals(v)) return "Tắt (Hiển thị bảng tin gốc)";
+                if ("vip_latest".equals(v)) return "Chỉ hiện ảnh VIP mới nhất";
+                if ("vip_slideshow".equals(v)) return "Slideshow xoay vòng ảnh VIP";
+                if ("favorites_slideshow".equals(v)) return "Slideshow Album Yêu Thích ★";
+                return preset.label;
+            case VIP_WIDGET_FRAME:
+                if ("none".equals(v)) return "Không khung (Sạch tinh)";
+                if ("gold_glow".equals(v)) return "Viền Vàng Gold phát sáng";
+                if ("neon_cyber".equals(v)) return "Viền Neon Cyber";
+                if ("polaroid".equals(v)) return "Khung Polaroid VIP cổ điển";
+                return preset.label;
+            case SHAKE_GESTURE_ACTION:
+                if ("off".equals(v)) return "Tắt (Mặc định)";
+                if ("shutter".equals(v)) return "Chụp ảnh ngay lập tức";
+                if ("next_filter".equals(v)) return "Chuyển bộ lọc màu kế tiếp";
+                if ("brightness_boost".equals(v)) return "Bật/tắt đèn tăng sáng selfie";
+                return preset.label;
+            case SHAKE_SENSITIVITY:
+                if ("light".equals(v)) return "Nhẹ (Dễ kích hoạt)";
+                if ("medium".equals(v)) return "Vừa (Mặc định)";
+                if ("strong".equals(v)) return "Mạnh (Chống chạm nhầm)";
+                return preset.label;
+            case CUSTOM_FONT_PRESET:
+                if ("system".equals(v)) return "Mặc định gốc Locket (Tắt)";
+                if ("serif".equals(v)) return "Chữ có chân thanh lịch (Serif)";
+                if ("monospace".equals(v)) return "Chữ lập trình (Monospace)";
+                if ("sans_condensed".equals(v)) return "Chữ thanh mảnh gọn (Condensed)";
+                if ("casual".equals(v)) return "Chữ bo tròn thân thiện (Casual)";
+                if ("sans_thin".equals(v)) return "Chữ mảnh tạp chí (Editorial)";
+                if ("custom_file".equals(v)) return "File phông .TTF/.OTF tự nạp";
+                return preset.label;
+            case GOLD_ACCENT_COLOR:
+                if ("#FFD871".equals(v)) return "Vàng Locket chuẩn (#FFD871)";
+                if ("#FF2D65".equals(v)) return "Hồng Neon (#FF2D65)";
+                if ("#19F1FF".equals(v)) return "Xanh Cyber (#19F1FF)";
+                if ("#88FF6A".equals(v)) return "Xanh Chanh Neon (#88FF6A)";
+                if ("#EAAAFF".equals(v)) return "Tím Lavender (#EAAAFF)";
+                if ("#FFB800".equals(v)) return "Vàng Hổ Phách (#FFB800)";
+                if ("#FFFFFF".equals(v)) return "Trắng Ngọc (#FFFFFF)";
+                if ("#000000".equals(v)) return "Đen Obsidian (#000000)";
                 return preset.label;
             default:
                 return preset.label;

@@ -88,6 +88,73 @@
       "options": []
     },
     {
+      "name": "3D LUT (.cube) cinema color grading",
+      "description": "Applies built-in cinema 3D LUTs (Kodak 2383, Fuji Eterna, Tokyo Neon, Pastel Film) or user-imported .cube LUT files with live intensity control. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "lutPreset",
+          "title": "Default 3D LUT profile",
+          "description": "Initial 3D LUT applied to captured and uploaded photos.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Default)": "off",
+            "Kodak 2383 Teal-Orange": "kodak_2383",
+            "Fuji Eterna Cinema": "fuji_eterna",
+            "Tokyo Cyber Night": "tokyo_neon",
+            "Pastel Film Soft": "pastel_dream",
+            "Custom Imported .cube LUT": "custom_cube"
+          }
+        },
+        {
+          "key": "lutIntensityPct",
+          "title": "Default 3D LUT intensity (%)",
+          "description": "Initial blend intensity (10..100%) for 3D LUT grading.",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 85,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "A-B Loop",
       "description": "Loops a chosen A-to-B segment on the current track from the Zaxor Settings panel.",
       "default": true,
@@ -671,6 +738,88 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Always show camera zoom button",
+      "description": "Shows Locket's camera zoom button on every Android device, even without an ultra-wide lens (pairs with Extended zoom tap stops). [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Always show email sign-in",
+      "description": "Keeps email sign-in and sign-up visible even when Remote Config switches login to phone-only. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
               "description": null
             }
           ]
@@ -1896,6 +2045,84 @@
       "options": []
     },
     {
+      "name": "Bluetooth headset shutter & shake gestures",
+      "description": "Triggers hands-free camera capture via Bluetooth headset / remote buttons and adds foreground-only wrist-shake gestures (shutter, filter cycle, brightness boost). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "headsetRemoteShutter",
+          "title": "Enable Bluetooth headset / remote shutter",
+          "description": "Triggers camera capture when pressing headset hook, play/pause, or camera keys.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "shakeAction",
+          "title": "Default wrist-shake gesture action",
+          "description": "Action executed when shaking the device while Locket is in the foreground.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Default)": "off",
+            "Capture photo (Shutter)": "shutter",
+            "Cycle next live filter": "next_filter",
+            "Toggle selfie brightness boost": "brightness_boost"
+          }
+        },
+        {
+          "key": "shakeSensitivity",
+          "title": "Default shake gesture sensitivity",
+          "description": "Acceleration threshold required to trigger a wrist-shake gesture.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "medium",
+          "values": {
+            "Light": "light",
+            "Medium (Default)": "medium",
+            "Strong": "strong"
+          }
+        }
+      ]
+    },
+    {
       "name": "Boost call volume",
       "description": "Opt-in toggle in Zaxor Settings to unlock Zalo's native in-call volume boost control during voice and video calls.",
       "default": true,
@@ -2020,6 +2247,47 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Bypass Play Integrity for username search",
+      "description": "Fixes @username friend search on non-root patched APKs without Play Integrity by resolving via locket.cam & fetchUserV2 when App Check is unavailable. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
               "description": null
             }
           ]
@@ -3326,6 +3594,66 @@
       "options": []
     },
     {
+      "name": "Custom Gold theme & accent color",
+      "description": "Replaces Locket's Gold theme accent color (patch-time) and unlocks a live 8-color Accent Palette Studio for VIP Widget Glow & native studios. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Gold & Appearance",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "goldColor",
+          "title": "Gold theme accent color",
+          "description": "Palette color from Locket's built-in theme table applied to the Gold theme and default Studio accent.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "#FFD871",
+          "values": {
+            "Locket Gold (#FFD871)": "#FFD871",
+            "Hot Pink (#FF2D65)": "#FF2D65",
+            "Cyber Cyan (#19F1FF)": "#19F1FF",
+            "Neon Lime (#88FF6A)": "#88FF6A",
+            "Royal Lavender (#EAAAFF)": "#EAAAFF",
+            "Pure Amber (#FFB800)": "#FFB800",
+            "Pearl White (#FFFFFF)": "#FFFFFF",
+            "Obsidian Black (#000000)": "#000000"
+          }
+        }
+      ]
+    },
+    {
       "name": "Custom accent color",
       "description": "Choose Zalo's accent color and light header gradient in Zaxor Settings (Android 11+). Buttons, links, tabs, checkmarks and the header follow it, with white or black text picked for contrast. Applied after restarting Zalo.",
       "default": false,
@@ -4489,6 +4817,47 @@
       "options": []
     },
     {
+      "name": "Disable Play Store auto-updates",
+      "description": "Sets manifest versionCode to Int.MAX_VALUE so Google Play never overwrites patched Locket, while returning the genuine versionCode inside the app. [Patch-time opt-in]",
+      "default": false,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable Post-Play credit shrink",
       "description": "Automatically expands end credits back to full screen when Netflix shrinks the video into a Post-Play promo box. [Toggle in Settings: Live]",
       "default": false,
@@ -5142,6 +5511,57 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Doodle & privacy mosaic blur studio",
+      "description": "Built-in touch photo editor to freehand draw, mosaic-blur sensitive faces or license plates, add text stamps & save straight to DCIM/Locket. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "mosaicBlockPx",
+          "title": "Default privacy mosaic block size (px)",
+          "description": "Pixelation block size for the privacy blur brush (12..48 px).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 24,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Drive backup via microG",
@@ -6775,6 +7195,73 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Global custom app font",
+      "description": "Replaces Locket's typography globally with 6 curated styles or your own imported .ttf / .otf font file via Font Studio. [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Gold & Appearance",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultFont",
+          "title": "Default app font",
+          "description": "Initial custom font family (also live-previewable and customizable with .ttf/.otf files in Locket X0R Font Studio).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "system",
+          "values": {
+            "Locket Default (Off)": "system",
+            "Elegant Serif": "serif",
+            "Tech Monospace": "monospace",
+            "Condensed Sans": "sans_condensed",
+            "Casual Rounded": "casual",
+            "Thin Editorial": "sans_thin"
+          }
+        },
+        {
+          "key": "boldWeight",
+          "title": "Crisp bold weight",
+          "description": "Applies bolder weight to the custom font for higher contrast legibility.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Hidden categories & Surprise Me",
@@ -9489,6 +9976,47 @@
       "options": []
     },
     {
+      "name": "Keep deleted Lockets",
+      "description": "Prevents History from removing cached Moments when senders delete them (Anti-Delete Moments). [Toggle in Settings: Restart]",
+      "default": true,
+      "category": "Feed & Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Keep disappearing messages",
       "description": "Opt-in toggle in Zaxor Settings to stop Zalo's local TTL expiry worker and message-expiry check from deleting disappearing messages on your device.",
       "default": true,
@@ -10386,6 +10914,66 @@
       "options": []
     },
     {
+      "name": "Local drafts vault",
+      "description": "Privately archives captured & graded camera shots into a bounded local drafts vault so cancelling review never loses a great photo. [Toggle in Settings: Live, default OFF]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "autoArchive",
+          "title": "Auto-archive camera captures when enabled",
+          "description": "Saves a bounded local draft whenever a photo is captured.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "maxDrafts",
+          "title": "Max local drafts retained",
+          "description": "Oldest drafts are pruned automatically above this count (10..80).",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 30,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Local friend feed mute",
       "description": "Hides chosen friends' moments from your History feed and Catch Up deck locally without unadding or notifying them, while keeping recipient pickers intact. [Toggle in Settings: Restart]",
       "default": true,
@@ -10897,6 +11485,66 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Memories calendar, Favorites & Streak Guard",
+      "description": "Adds a monthly photo heatmap calendar, offline pinned Favorites album (immune to remote deletes) and local evening Streak Guard reminders. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "streakGuardEnabled",
+          "title": "Enable local daily Streak Guard reminder",
+          "description": "Sends a local evening notification if no Locket has been posted today.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "streakGuardHour",
+          "title": "Streak Guard reminder hour (24h)",
+          "description": "Evening hour (18..23) to check and notify if today's streak is still open.",
+          "required": false,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 22,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Message input lines",
@@ -12138,6 +12786,57 @@
       "options": []
     },
     {
+      "name": "Privacy EXIF & GPS scrubber",
+      "description": "Losslessly strips GPS location coordinates, serial numbers & private EXIF comments from JPEG uploads before sending while keeping orientation. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "stripCameraModel",
+          "title": "Also strip phone make & model",
+          "description": "Removes camera brand, phone model & software EXIF tags in addition to always scrubbing GPS coordinates.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Pro exposure (EV), focus ring & dual-lens filters",
       "description": "Adds live hardware EV exposure compensation (-2.0..+2.0 EV), a viewfinder EV button, an animated golden Tap-to-Focus reticle, and separate Front vs Back camera filter presets. [Toggle in Settings: Live]",
       "default": true,
@@ -12355,6 +13054,84 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Real EXIF camera metadata & signature",
+      "description": "Replaces static Leica/35mm header text with real device model & EXIF lens specs (focal length, aperture, ISO) plus optional corner photography signature. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "realExifMeta",
+          "title": "Use real EXIF & device metadata on archival frames",
+          "description": "Prints real device model, focal length, aperture and ISO on Leica/35mm borders.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "signatureStyle",
+          "title": "Default corner signature style",
+          "description": "Optional corner-safe signature overlay rendered even without a frame.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Default)": "off",
+            "Minimal Mono": "minimal_mono",
+            "Leica Red-Dot Pill": "leica_pill",
+            "Film Signature Script": "film_script"
+          }
+        },
+        {
+          "key": "signaturePosition",
+          "title": "Default signature corner position",
+          "description": "Corner placement for photo signature (top-left avoids caption bar and date stamp).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "top_left",
+          "values": {
+            "Top Left (Default)": "top_left",
+            "Top Right": "top_right",
+            "Bottom Left (Above Caption)": "bottom_left"
+          }
+        }
+      ]
     },
     {
       "name": "Receive alerts from a third-party application",
@@ -15636,6 +16413,76 @@
           "type": "boolean (Kotlin reflection is not available)",
           "default": true,
           "values": null
+        }
+      ]
+    },
+    {
+      "name": "VIP home widget, slideshow & frames",
+      "description": "Pin VIP or Favorite photos onto the home-screen widget with rotating slideshow and Gold Glow, Neon Cyber or Polaroid frames. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "vipWidgetMode",
+          "title": "Default VIP Widget photo mode",
+          "description": "Controls whether the home widget stays stock or displays VIP/Favorite photos.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Stock feed)": "off",
+            "Latest VIP Photo Only": "vip_latest",
+            "VIP Photo Slideshow": "vip_slideshow",
+            "Pinned Favorites Slideshow": "favorites_slideshow"
+          }
+        },
+        {
+          "key": "vipWidgetFrame",
+          "title": "Default VIP Widget frame style",
+          "description": "Decorative frame painted around the widget photo.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "none",
+          "values": {
+            "None (Clean)": "none",
+            "Gold Glow Border": "gold_glow",
+            "Neon Cyber Glow": "neon_cyber",
+            "Classic Polaroid VIP": "polaroid"
+          }
         }
       ]
     },

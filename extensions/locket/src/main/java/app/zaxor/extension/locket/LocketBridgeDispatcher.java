@@ -228,6 +228,9 @@ public final class LocketBridgeDispatcher {
         if (event == null) {
             return KEY_RESULT_STOCK;
         }
+        if (LocketCameraGestures.handleRemoteShutterKeyEvent(volumeModule, event, shouldConsume)) {
+            return KEY_RESULT_CONSUMED_CUSTOM;
+        }
         int keyCode = event.getKeyCode();
         if (keyCode != KeyEvent.KEYCODE_VOLUME_UP && keyCode != KeyEvent.KEYCODE_VOLUME_DOWN) {
             return KEY_RESULT_STOCK;

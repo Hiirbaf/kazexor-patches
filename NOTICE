@@ -42,8 +42,12 @@ projects under GPL-3.0:
 - toidicakhia/morphe-app-patches (Locket Firebase X-Android-Cert spoofing,
   microphone toggle & RECORD_AUDIO permission bridge, friend-list username display,
   extra decorative caption presets, VisionCamera FHD_4_3 photo resolution cap &
-  speed-first JPEG fallback, SSL pinning bypass, upload size debug, and public
-  locket.cam celebrity lookup)
+  speed-first JPEG fallback, SSL pinning bypass, upload size debug, public
+  locket.cam celebrity lookup, Play Integrity username search fallback, Keep deleted
+  Lockets, Global custom app font, Gold theme accent color palette, Always show email
+  sign-in, and universal camera zoom overlay button visibility)
+- MorpheApp/morphe-patches (GPL-3.0: universal Disable Play Store auto-updates
+  manifest versionCode + in-app PackageInfo spoofing pattern)
 - semicoloncolonel/mobile-morphe-patches (Netflix non-root patch research, libnfkill.so
   native tamper bypass, hidden_genres.tsv secret category catalog, player controls,
   rotation lock, still-watching, pause-timeout, and background/PiP hook research)
