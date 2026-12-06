@@ -1,3 +1,9 @@
+## [1.11.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.11.0...v1.11.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **locket:** publish Wave 7 Morphe release bundle (88 patches) ([c1a8b43](https://github.com/k4z3x0r/kazexor-patches/commit/c1a8b4350e4cf466ef5958e910b5a7de9d8c1018))
+
 ## [1.11.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.10.0...v1.11.0) (2026-12-06)
 
 ### ✨ New Features
