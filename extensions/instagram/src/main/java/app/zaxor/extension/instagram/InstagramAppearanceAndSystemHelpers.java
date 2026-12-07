@@ -2211,4 +2211,63 @@ public final class InstagramAppearanceAndSystemHelpers {
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
     }
+
+    // ── Wave 4 Parity Superset: Translated Start (x86+arm), Video TextureView & Bottom Space ──
+
+    /**
+     * Returns 0 to skip RuntimeInternals.mprotectExecCode() when running ARM code translated on an x86 host,
+     * or 1 to run it normally on native ARM phones and native x86 builds. Never throws.
+     */
+    public static int shouldProtectCode() {
+        try {
+            Context ctx = InstagramRuntime.getAppContext();
+            String appAbi = null;
+            if (ctx != null && ctx.getApplicationInfo() != null && ctx.getApplicationInfo().nativeLibraryDir != null) {
+                appAbi = new java.io.File(ctx.getApplicationInfo().nativeLibraryDir).getName();
+            }
+            return isTranslatedArmOnX86(appAbi, Build.SUPPORTED_ABIS) ? 0 : 1;
+        } catch (Throwable ignored) {
+            return 1;
+        }
+    }
+
+    public static boolean isTranslatedArmOnX86(String appAbiFolder, String[] supportedAbis) {
+        if (supportedAbis == null || supportedAbis.length == 0
+                || supportedAbis[0] == null || !supportedAbis[0].startsWith("x86")) {
+            return false;
+        }
+        // Fail closed when app ABI folder is unknown or native x86 so native x86 builds never skip mprotectExecCode
+        if (appAbiFolder == null || appAbiFolder.isEmpty() || appAbiFolder.startsWith("x86")) {
+            return false;
+        }
+        if (appAbiFolder.startsWith("arm")) {
+            for (String abi : supportedAbis) {
+                if (abi != null && abi.startsWith("arm")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Returns true when VIDEO_TEXTURE_GLASS is active so video uses TextureView instead of SurfaceView. */
+    public static boolean shouldForceVideoTextureView() {
+        try {
+            return InstagramSettings.isActive(InstagramPatchFeature.VIDEO_TEXTURE_GLASS);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** Drops Instagram's guessed navigation_bar_height padding when REMOVE_BOTTOM_SPACE is active. */
+    public static int filterGuessedNavBarHeight(int height) {
+        try {
+            if (height <= 0 || !InstagramSettings.isActive(InstagramPatchFeature.REMOVE_BOTTOM_SPACE)) {
+                return height;
+            }
+            return 0;
+        } catch (Throwable ignored) {
+            return height;
+        }
+    }
 }

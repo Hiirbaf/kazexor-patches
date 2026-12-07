@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll99Features() {
-        assertEquals(99, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll107Features() {
+        assertEquals(107, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -672,5 +672,125 @@ public class InstagramExtensionTest {
         assertTrue(InstagramAppearanceAndSystemHelpers.isSettingsScreenHidingTabBar(fakeAct));
         InstagramAppearanceAndSystemHelpers.onSettingsScreenDestroyed(settingsFrag);
         assertFalse(InstagramAppearanceAndSystemHelpers.isSettingsScreenHidingTabBar(fakeAct));
+    }
+
+    @Test
+    public void wave4ParitySupersetHelpersWorkAndRespectMasterPauseAndSafeMode() {
+        // 1) Start on x86 devices (fail-closed when appAbiFolder is null/x86; true only for arm-on-x86+arm)
+        assertFalse(InstagramAppearanceAndSystemHelpers.isTranslatedArmOnX86("arm64", new String[]{"arm64-v8a", "armeabi-v7a"}));
+        assertTrue(InstagramAppearanceAndSystemHelpers.isTranslatedArmOnX86("arm64", new String[]{"x86_64", "x86", "arm64-v8a"}));
+        assertFalse(InstagramAppearanceAndSystemHelpers.isTranslatedArmOnX86("x86_64", new String[]{"x86_64", "x86", "arm64-v8a"}));
+        assertFalse(InstagramAppearanceAndSystemHelpers.isTranslatedArmOnX86(null, new String[]{"x86_64", "arm64-v8a"}));
+        assertFalse(InstagramAppearanceAndSystemHelpers.isTranslatedArmOnX86("arm64", new String[]{"x86_64", "x86"}));
+        assertFalse(InstagramAppearanceAndSystemHelpers.isTranslatedArmOnX86(null, null));
+        assertFalse(InstagramAppearanceAndSystemHelpers.isTranslatedArmOnX86("arm64", new String[0]));
+
+        // 2) Glass over videos (TextureView) toggle
+        assertFalse(InstagramAppearanceAndSystemHelpers.shouldForceVideoTextureView());
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.VIDEO_TEXTURE_GLASS, true);
+        assertTrue(InstagramAppearanceAndSystemHelpers.shouldForceVideoTextureView());
+
+        // 3) Ask for VP9 instead of AV1 preserves runtime value types and null
+        assertEquals(Boolean.TRUE, InstagramMediaAndCreationHelpers.filterHardwareAv1Support(Boolean.TRUE));
+        assertNull(InstagramMediaAndCreationHelpers.filterHardwareAv1Support(null));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.PREFER_VP9_OVER_AV1, true);
+        assertEquals(Boolean.FALSE, InstagramMediaAndCreationHelpers.filterHardwareAv1Support(Boolean.TRUE));
+        assertEquals("false", InstagramMediaAndCreationHelpers.filterHardwareAv1Support("true"));
+        assertEquals("0", InstagramMediaAndCreationHelpers.filterHardwareAv1Support("1"));
+        assertEquals(Integer.valueOf(0), InstagramMediaAndCreationHelpers.filterHardwareAv1Support(Integer.valueOf(1)));
+        assertEquals(Long.valueOf(0L), InstagramMediaAndCreationHelpers.filterHardwareAv1Support(Long.valueOf(1L)));
+        assertEquals("unknown", InstagramMediaAndCreationHelpers.filterHardwareAv1Support("unknown"));
+        assertNull(InstagramMediaAndCreationHelpers.filterHardwareAv1Support(null));
+
+        // 4) Keep photo locations from Instagram + ghost counter increments
+        long ghostBefore = InstagramSettings.getGhostBlockedCount();
+        assertNull(InstagramPrivacyAndDmHelpers.filterMediaStoreRequireOriginal(null));
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldHideGalleryItemLocation());
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldHideExifLocation());
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_GALLERY_LOCATIONS, true);
+        assertTrue(InstagramPrivacyAndDmHelpers.shouldHideGalleryItemLocation());
+        assertTrue(InstagramPrivacyAndDmHelpers.shouldHideExifLocation());
+        assertEquals(ghostBefore + 2L, InstagramSettings.getGhostBlockedCount());
+
+        // 5) Don't report Blend visits (preserves originalFlag=1 when disabled; only counts when flipped)
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldHideBlendVisitFlag(0));
+        assertTrue(InstagramPrivacyAndDmHelpers.shouldHideBlendVisitFlag(1));
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldSkipBlendVisitTime());
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.GHOST_BLEND_VISITS, true);
+        long ghostBlendBefore = InstagramSettings.getGhostBlockedCount();
+        assertTrue(InstagramPrivacyAndDmHelpers.shouldHideBlendVisitFlag(1));
+        assertEquals("Already-quiet flag must not double-count", ghostBlendBefore, InstagramSettings.getGhostBlockedCount());
+        assertTrue(InstagramPrivacyAndDmHelpers.shouldHideBlendVisitFlag(0));
+        assertTrue(InstagramPrivacyAndDmHelpers.shouldSkipBlendVisitTime());
+        assertEquals(ghostBlendBefore + 2L, InstagramSettings.getGhostBlockedCount());
+
+        // 6) Remove empty space under bottom bar (incl. 0 and negative heights)
+        assertEquals(126, InstagramAppearanceAndSystemHelpers.filterGuessedNavBarHeight(126));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.REMOVE_BOTTOM_SPACE, true);
+        assertEquals(0, InstagramAppearanceAndSystemHelpers.filterGuessedNavBarHeight(126));
+        assertEquals(0, InstagramAppearanceAndSystemHelpers.filterGuessedNavBarHeight(0));
+        assertEquals(-1, InstagramAppearanceAndSystemHelpers.filterGuessedNavBarHeight(-1));
+
+        // 7) Skip collections tray on Save
+        assertFalse(InstagramNetworkAndFeedHelpers.shouldSkipCollectionsTray());
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SKIP_COLLECTIONS_TRAY, true);
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldSkipCollectionsTray());
+
+        // 8) Keep your place in Home (incl. null & same-reference boundaries)
+        Integer reload = Integer.valueOf(2);
+        Integer none = Integer.valueOf(0);
+        assertEquals(45_000L, InstagramNetworkAndFeedHelpers.filterHomeTimeAway(45_000L));
+        assertSame(reload, InstagramNetworkAndFeedHelpers.filterHomeReloadDecision(reload, none));
+        assertSame(none, InstagramNetworkAndFeedHelpers.filterHomeReloadDecision(none, none));
+        assertFalse(InstagramNetworkAndFeedHelpers.shouldSkipHomeBackgroundReload());
+        assertFalse(InstagramNetworkAndFeedHelpers.shouldSkipHomeAppReset());
+        assertEquals("PLAN", InstagramNetworkAndFeedHelpers.filterHomeAppResetPlan("PLAN"));
+        assertNull(InstagramNetworkAndFeedHelpers.filterHomeAppResetPlan(null));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE, true);
+        assertEquals(0L, InstagramNetworkAndFeedHelpers.filterHomeTimeAway(45_000L));
+        assertSame(none, InstagramNetworkAndFeedHelpers.filterHomeReloadDecision(reload, none));
+        assertSame(none, InstagramNetworkAndFeedHelpers.filterHomeReloadDecision(none, none));
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldSkipHomeBackgroundReload());
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldSkipHomeAppReset());
+        assertNull(InstagramNetworkAndFeedHelpers.filterHomeAppResetPlan("PLAN"));
+
+        // 9) Master Pause cleanly pauses ALL 14 toggleable Wave 4 entry points
+        assertTrue(InstagramSettings.setMasterPaused(true));
+        assertFalse(InstagramAppearanceAndSystemHelpers.shouldForceVideoTextureView());
+        assertEquals(Boolean.TRUE, InstagramMediaAndCreationHelpers.filterHardwareAv1Support(Boolean.TRUE));
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldHideGalleryItemLocation());
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldHideExifLocation());
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldHideBlendVisitFlag(0));
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldSkipBlendVisitTime());
+        assertEquals(126, InstagramAppearanceAndSystemHelpers.filterGuessedNavBarHeight(126));
+        assertFalse(InstagramNetworkAndFeedHelpers.shouldSkipCollectionsTray());
+        assertEquals(45_000L, InstagramNetworkAndFeedHelpers.filterHomeTimeAway(45_000L));
+        assertSame(reload, InstagramNetworkAndFeedHelpers.filterHomeReloadDecision(reload, none));
+        assertFalse(InstagramNetworkAndFeedHelpers.shouldSkipHomeBackgroundReload());
+        assertFalse(InstagramNetworkAndFeedHelpers.shouldSkipHomeAppReset());
+        assertEquals("PLAN", InstagramNetworkAndFeedHelpers.filterHomeAppResetPlan("PLAN"));
+        assertTrue(InstagramSettings.setMasterPaused(false));
+
+        // 10) CrashGuard Safe Mode cleanly pauses Wave 4 toggleable helpers
+        InstagramLogger.setSafeModeForTest(true);
+        assertFalse(InstagramAppearanceAndSystemHelpers.shouldForceVideoTextureView());
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldHideGalleryItemLocation());
+        assertFalse(InstagramPrivacyAndDmHelpers.shouldSkipBlendVisitTime());
+        assertEquals(45_000L, InstagramNetworkAndFeedHelpers.filterHomeTimeAway(45_000L));
+        InstagramLogger.clearSafeMode();
+        assertTrue(InstagramAppearanceAndSystemHelpers.shouldForceVideoTextureView());
+
+        // 11) Presets ("ghost" & "clean") enable their Wave 4 features
+        InstagramSettings.resetForTests();
+        for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
+            InstagramSettings.markApplied(f.id);
+        }
+        InstagramSettings.applyPreset("ghost");
+        assertTrue(InstagramSettings.isFeatureEnabled(InstagramPatchFeature.HIDE_GALLERY_LOCATIONS));
+        assertTrue(InstagramSettings.isFeatureEnabled(InstagramPatchFeature.GHOST_BLEND_VISITS));
+        InstagramSettings.applyPreset("clean");
+        assertTrue(InstagramSettings.isFeatureEnabled(InstagramPatchFeature.SKIP_COLLECTIONS_TRAY));
+        assertTrue(InstagramSettings.isFeatureEnabled(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE));
     }
 }

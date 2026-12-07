@@ -651,6 +651,8 @@ public final class InstagramSettings {
                 setFeatureEnabled(InstagramPatchFeature.BLOCK_SCREENSHOT_DETECTION, true);
                 setFeatureEnabled(InstagramPatchFeature.SANITIZE_SHARE_LINKS, true);
                 setFeatureEnabled(InstagramPatchFeature.DONT_SAVE_RECENT_SEARCHES, true);
+                setFeatureEnabled(InstagramPatchFeature.HIDE_GALLERY_LOCATIONS, true);
+                setFeatureEnabled(InstagramPatchFeature.GHOST_BLEND_VISITS, true);
                 break;
             case "clean":
                 setFeatureEnabled(InstagramPatchFeature.HIDE_FEED_ADS, true);
@@ -664,6 +666,8 @@ public final class InstagramSettings {
                 setFeatureEnabled(InstagramPatchFeature.HIDE_DM_SUGGESTED_ACCOUNTS, true);
                 setFeatureEnabled(InstagramPatchFeature.BLOCK_TELEMETRY_TRACKERS, true);
                 setFeatureEnabled(InstagramPatchFeature.BLOCK_CRASH_DIAGNOSTICS, true);
+                setFeatureEnabled(InstagramPatchFeature.SKIP_COLLECTIONS_TRAY, true);
+                setFeatureEnabled(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE, true);
                 break;
             case "creator":
                 setFeatureEnabled(InstagramPatchFeature.DOWNLOAD_MEDIA_HD, true);

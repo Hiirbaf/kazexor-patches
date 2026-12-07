@@ -67,6 +67,7 @@ public final class InstagramRuntime {
     private static final int LOCK_PENDING_CB_TAG = 0x5A584C43; // "ZXLC"
 
     private static volatile Application application;
+    private static volatile Context baseContext;
     private static volatile boolean initialized = false;
     private static volatile WeakReference<Activity> currentResumedRef = new WeakReference<>(null);
     private static volatile ProxySelector systemDefaultProxySelector = null;
@@ -89,8 +90,19 @@ public final class InstagramRuntime {
     private InstagramRuntime() {
     }
 
+    /**
+     * Hooked at entry of InstagramAppShell.attachBaseContext(Context) so getAppContext() is non-null
+     * before DexStore / RuntimeInternals.mprotectExecCode() runs during cold start.
+     */
+    public static void onAttachBaseContext(Context ctx) {
+        if (ctx != null && baseContext == null) {
+            baseContext = ctx;
+        }
+    }
+
     public static Context getAppContext() {
-        return application;
+        Application app = application;
+        return app != null ? app : baseContext;
     }
 
     public static Activity getCurrentResumedActivity() {

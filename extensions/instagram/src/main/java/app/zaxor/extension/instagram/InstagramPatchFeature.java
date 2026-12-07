@@ -61,6 +61,13 @@ public enum InstagramPatchFeature {
             "Đặt tên hiển thị tùy chỉnh cho ứng dụng trên màn hình chính khi vá.",
             "Applies a custom launcher display label in resources during patching."
     ),
+    TRANSLATED_START_X86(
+            "translated_start_x86", null, true, Section.SETUP, false,
+            "Khởi chạy ổn định trên thiết bị x86",
+            "Start cleanly on x86 devices",
+            "Tự động bỏ qua bước bảo vệ trang mã ARM khi chạy qua trình dịch trên Chromebook hoặc giả lập x86, giữ nguyên trên điện thoại ARM.",
+            "Skips ARM code-page mprotect on x86 binary-translated hosts while leaving native ARM phones untouched."
+    ),
 
     // ── 2. Power Tools & Diagnostics (4) ───────────────────────────────────────
     UNLOCK_DEVELOPER_OPTIONS(
@@ -219,6 +226,20 @@ public enum InstagramPatchFeature {
             "Ngăn ứng dụng lưu từ khóa và tài khoản vừa tìm vào bộ nhớ đệm cục bộ cũng như máy chủ.",
             "Stops Instagram from saving searched queries and profiles locally or registering them remotely."
     ),
+    HIDE_GALLERY_LOCATIONS(
+            "hide_gallery_locations", "ig_hide_gallery_locations", false, Section.PRIVACY, false,
+            "Giấu vị trí ảnh và video thư viện",
+            "Keep photo locations from Instagram",
+            "Ngăn Instagram đọc tọa độ GPS từ ảnh và video trong thư viện qua MediaStore và siêu dữ liệu EXIF.",
+            "Blocks Instagram from reading gallery GPS locations via MediaStore setRequireOriginal, gallery items, and EXIF tags."
+    ),
+    GHOST_BLEND_VISITS(
+            "ghost_blend_visits", "ig_ghost_blend_visits", false, Section.PRIVACY, false,
+            "Ẩn lượt ghé thăm Blend trong đoạn chat",
+            "Do not report Blend visits",
+            "Ngăn gửi thông báo bạn vừa mở Blend và chặn cập nhật thời gian ghé thăm Blend gần nhất.",
+            "Omits Blend visit chat notices and skips UpdateBlendLastVisitedTime beacons when opening a Blend."
+    ),
 
     // ── 4. Ads, Sponsorships & Meta AI (10) ────────────────────────────────────
     HIDE_FEED_ADS(
@@ -376,6 +397,20 @@ public enum InstagramPatchFeature {
             "Hide suggested accounts on profiles",
             "Loại bỏ dãy gợi ý tài khoản tương tự trên trang cá nhân người khác mà không ảnh hưởng mục Khám phá.",
             "Hides the Suggested for you account chaining carousel on user profiles without disabling Explore."
+    ),
+    SKIP_COLLECTIONS_TRAY(
+            "skip_collections_tray", "ig_skip_collections_tray", false, Section.FEED, false,
+            "Bỏ qua khay bộ sưu tập khi lưu bài",
+            "Skip collections tray on Save",
+            "Lưu bài viết và thước phim trực tiếp với thông báo Đã lưu thay vì bật khay gợi ý tạo bộ sưu tập.",
+            "Saves posts and Reels directly with the Saved toast instead of popping up the collections creation tray."
+    ),
+    KEEP_HOME_SCROLL_PLACE(
+            "keep_home_scroll_place", "ig_keep_home_scroll_place", false, Section.FEED, false,
+            "Giữ nguyên vị trí cuộn trên Trang chủ",
+            "Keep your place in Home",
+            "Ngăn Instagram tự tải lại bảng tin và nhảy về đầu trang sau khi chuyển ứng dụng hoặc quay lại từ nền.",
+            "Prevents background alarms, warm-start timers, and app resets from reloading Home and jumping back to the top."
     ),
 
     // ── 6. Reels Controls (4) ──────────────────────────────────────────────────
@@ -581,6 +616,13 @@ public enum InstagramPatchFeature {
             "Tự động gỡ toàn bộ thông tin máy ảnh, thời gian và tọa độ vị trí khỏi ảnh JPEG trước khi đăng.",
             "Losslessly scrubs camera EXIF, GPS coordinates, IPTC, and comments from uploaded JPEG photos."
     ),
+    PREFER_VP9_OVER_AV1(
+            "prefer_vp9_over_av1", "ig_prefer_vp9_over_av1", false, Section.MEDIA, true,
+            "Ưu tiên luồng video VP9 thay cho AV1",
+            "Ask for VP9 instead of AV1",
+            "Báo không hỗ trợ giải mã phần cứng AV1 trong trạng thái thiết bị để máy chủ ưu tiên cấp luồng VP9 dễ tương thích hơn.",
+            "Reports no hardware AV1 decoder in device status so video requests prefer widely compatible VP9 streams."
+    ),
 
     // ── 10. Navigation, Appearance & Display (9) ───────────────────────────────
     AMOLED_PURE_BLACK(
@@ -666,6 +708,20 @@ public enum InstagramPatchFeature {
             "Show if a profile follows you",
             "Hiển thị trực tiếp trạng thái Theo dõi bạn, Theo dõi lẫn nhau hoặc Không theo dõi bạn ngay cạnh tên hồ sơ.",
             "Displays Follows you, Mutual, or Doesn't follow you directly beside the profile header name."
+    ),
+    VIDEO_TEXTURE_GLASS(
+            "video_texture_glass", "ig_video_texture_glass", false, Section.APPEARANCE, false,
+            "Kính mờ trong suốt trên video (TextureView)",
+            "Glass over videos via TextureView",
+            "Phát video bằng TextureView thay cho SurfaceView để thanh kính mờ khúc xạ video mượt mà và giảm chói HDR.",
+            "Plays video on TextureView instead of SurfaceView so Liquid Glass bars refract live video cleanly."
+    ),
+    REMOVE_BOTTOM_SPACE(
+            "remove_bottom_space", "ig_remove_bottom_space", false, Section.APPEARANCE, true,
+            "Xóa khoảng trống thừa dưới thanh điều hướng",
+            "Remove empty space under bottom bar",
+            "Loại bỏ khoảng đệm đoán chiều cao thanh điều hướng bị thừa trên máy ẩn thanh cử chỉ hoặc cửa sổ nổi.",
+            "Removes the guessed navigation bar gap under the tab bar when the gesture hint is hidden or in pop-up view."
     ),
 
     // ── 11. Telemetry, Notifications & System (5) ──────────────────────────────

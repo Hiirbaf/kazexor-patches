@@ -9,6 +9,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.resourcePatch
@@ -31,6 +32,7 @@ import app.zaxor.patches.instagram.shared.igBranchesToEntry
 import app.zaxor.patches.instagram.shared.igEnsureStyleOverlay
 import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igIndexInTryBlock
+import app.zaxor.patches.instagram.shared.igJumpTargets
 import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
 import app.zaxor.patches.instagram.shared.igMakeClassPublic
@@ -1299,5 +1301,180 @@ val showFollowsYouBadgePatch = bytecodePatch(
                 """,
             )
         }
+    }
+}
+
+// ── 13. Glass Over Videos via TextureView (Wave 4) ───────────────────────────
+
+@Suppress("unused")
+val videoTextureGlassPatch = bytecodePatch(
+    name = "Glass over videos (TextureView)",
+    description = "Forces video playback onto TextureView instead of SurfaceView when enabled so Liquid Glass bars refract live videos cleanly. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_APPEARANCE)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.VIDEO_TEXTURE_GLASS)
+        val markedMatches = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        val modelSdkMatches = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (!AccessFlags.STATIC.isSet(m.accessFlags) || m.returnType != "Z" || m.implementation == null) continue
+                if (m.parameterTypes.map(Any::toString) != listOf(USER_SESSION, "Ljava/lang/String;")) continue
+                if (m.igLoadsString("Pixel 10")) {
+                    markedMatches += m
+                }
+                var readsModel = false
+                var readsSdk = false
+                for (ins in m.implementation!!.instructions) {
+                    if (ins.opcode != Opcode.SGET && ins.opcode != Opcode.SGET_OBJECT) continue
+                    val f = ins.igFieldRef() ?: continue
+                    if (f.definingClass == "Landroid/os/Build;" && f.name == "MODEL") readsModel = true
+                    if (f.definingClass == "Landroid/os/Build\$VERSION;" && f.name == "SDK_INT") readsSdk = true
+                }
+                if (readsModel && readsSdk) modelSdkMatches += m
+            }
+        }
+        val candidates = if (markedMatches.isNotEmpty()) markedMatches else modelSdkMatches
+        val stock = candidates.singleOrNull()
+            ?: throw PatchException("Glass over videos (TextureView): Expected 1 surface choice method (Pixel 10 or Build.MODEL+SDK_INT), found ${candidates.size}.")
+        val sig = stock.parameterTypes.map(Any::toString)
+        val mut = mutableClassDefBy(stock.definingClass).methods.single {
+            it.name == stock.name && it.returnType == stock.returnType && it.parameterTypes.map(Any::toString) == sig
+        }
+        if (mut.igLocalCount() < 1 || mut.igBranchesToEntry()) {
+            throw PatchException("Glass over videos (TextureView): ${mut.definingClass}->${mut.name} unsafe for entry guard.")
+        }
+        mut.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static { }, $APPEARANCE_CLASS->shouldForceVideoTextureView()Z
+                move-result v0
+                if-eqz v0, :ig_orig_video_surface
+                const/4 v0, 0x0
+                return v0
+            """.trimIndent(),
+            ExternalLabel("ig_orig_video_surface", mut.getInstruction(0)),
+        )
+    }
+}
+
+// ── 14. Remove Empty Space Under Bottom Bar (Wave 4) ─────────────────────────
+
+private const val IG_SHOW_NAV_BAR = "config_showNavigationBar"
+private const val IG_NAV_BAR_NOT_FOUND = "_hasNavigationBar_notFound"
+private const val IG_NAV_BAR_DIMEN = "navigation_bar_height"
+private const val IG_CONTEXT_DESC = "Landroid/content/Context;"
+
+@Suppress("unused")
+val removeBottomSpacePatch = bytecodePatch(
+    name = "Remove empty space under bottom bar",
+    description = "Removes the guessed navigation-bar gap Instagram reserves beneath its bottom tab bar when gesture hints are hidden or in pop-up view. [Toggle in Settings: Restart]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_APPEARANCE)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.REMOVE_BOTTOM_SPACE)
+
+        fun readsNavDimen(ref: com.android.tools.smali.dexlib2.iface.reference.MethodReference): Boolean {
+            val helper = classDefByOrNull(ref.definingClass)?.methods?.firstOrNull {
+                it.name == ref.name && AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.returnType == ref.returnType &&
+                    it.parameterTypes.map(Any::toString) == ref.parameterTypes.map(Any::toString)
+            } ?: return false
+            return helper.igLoadsString(IG_NAV_BAR_DIMEN)
+        }
+
+        fun methodRefMatches(
+            ref: com.android.tools.smali.dexlib2.iface.reference.MethodReference,
+            target: com.android.tools.smali.dexlib2.iface.Method,
+        ): Boolean =
+            ref.definingClass == target.definingClass &&
+                ref.name == target.name &&
+                ref.returnType == target.returnType &&
+                ref.parameterTypes.map(Any::toString) == target.parameterTypes.map(Any::toString)
+
+        fun guessesIn(
+            m: com.android.tools.smali.dexlib2.iface.Method,
+            skipping: com.android.tools.smali.dexlib2.iface.Method? = null,
+        ): List<Int> {
+            val code = m.implementation?.instructions?.toList().orEmpty()
+            return code.indices.filter { idx ->
+                val ins = code[idx]
+                if (ins.opcode != Opcode.INVOKE_STATIC && ins.opcode != Opcode.INVOKE_STATIC_RANGE) return@filter false
+                val ref = ins.igMethodRef() ?: return@filter false
+                ref.returnType == "I" &&
+                    ref.parameterTypes.map(Any::toString) == listOf(IG_CONTEXT_DESC) &&
+                    (skipping == null || !methodRefMatches(ref, skipping)) &&
+                    readsNavDimen(ref)
+            }
+        }
+
+        val holders = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (m.implementation != null && m.igLoadsString(IG_SHOW_NAV_BAR) && m.igLoadsString(IG_NAV_BAR_NOT_FOUND)) {
+                    holders += m
+                }
+            }
+        }
+        val holder = holders.singleOrNull()
+            ?: throw PatchException("Remove empty space under bottom bar: Expected 1 method loading $IG_SHOW_NAV_BAR & $IG_NAV_BAR_NOT_FOUND, found ${holders.size}.")
+
+        val movedCheck = AccessFlags.STATIC.isSet(holder.accessFlags) &&
+            guessesIn(holder).isEmpty() &&
+            holder.returnType != "I" &&
+            !holder.igLoadsString(IG_NAV_BAR_DIMEN)
+
+        val listener = if (movedCheck) {
+            val callers = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+            classDefForEach { cls ->
+                if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+                for (m in cls.methods) {
+                    val callsHolder = m.implementation?.instructions?.any { ins ->
+                        (ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+                            ins.igMethodRef()?.let { methodRefMatches(it, holder) } == true
+                    } == true
+                    if (callsHolder) callers += m
+                }
+            }
+            callers.singleOrNull()
+                ?: throw PatchException("Remove empty space under bottom bar: Expected 1 caller of moved nav-bar check, found ${callers.size}.")
+        } else {
+            holder
+        }
+
+        val sig = listener.parameterTypes.map(Any::toString)
+        val mut = mutableClassDefBy(listener.definingClass).methods.single {
+            it.name == listener.name && it.returnType == listener.returnType && it.parameterTypes.map(Any::toString) == sig
+        }
+        val code = mut.instructions.toList()
+        val guessIdx = guessesIn(mut, skipping = holder.takeIf { movedCheck }).singleOrNull()
+            ?: throw PatchException("Remove empty space under bottom bar: Expected 1 navigation_bar_height guess call in ${mut.definingClass}->${mut.name}.")
+        val moveRes = code.getOrNull(guessIdx + 1)
+        if (moveRes?.opcode != Opcode.MOVE_RESULT) {
+            throw PatchException("Remove empty space under bottom bar: Expected move-result right after guess call.")
+        }
+        val reg = (moveRes as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
+        if (guessIdx + 2 in mut.igJumpTargets()) {
+            throw PatchException("Remove empty space under bottom bar: Branch targets instruction immediately after guess move-result.")
+        }
+        mut.addInstructions(
+            guessIdx + 2,
+            """
+                invoke-static/range { v$reg .. v$reg }, $APPEARANCE_CLASS->filterGuessedNavBarHeight(I)I
+                move-result v$reg
+            """.trimIndent(),
+        )
     }
 }

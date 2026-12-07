@@ -2374,6 +2374,40 @@ public final class InstagramMediaAndCreationHelpers {
         return new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
     }
 
+    /**
+     * Wave 4: Tells Instagram's device_status map that this device has no hardware AV1 decoder
+     * while PREFER_VP9_OVER_AV1 is active, preserving the exact runtime value type to prevent ClassCastException.
+     */
+    public static Object filterHardwareAv1Support(Object reported) {
+        try {
+            if (!InstagramSettings.isActive(InstagramPatchFeature.PREFER_VP9_OVER_AV1)) {
+                return reported;
+            }
+            if (reported instanceof Boolean) {
+                return Boolean.FALSE;
+            }
+            if (reported instanceof String) {
+                String text = (String) reported;
+                if ("true".equalsIgnoreCase(text) || "false".equalsIgnoreCase(text)) {
+                    return "false";
+                }
+                if ("1".equals(text) || "0".equals(text)) {
+                    return "0";
+                }
+                return reported;
+            }
+            if (reported instanceof Integer) {
+                return Integer.valueOf(0);
+            }
+            if (reported instanceof Long) {
+                return Long.valueOf(0L);
+            }
+            return reported;
+        } catch (Throwable ignored) {
+            return reported;
+        }
+    }
+
     private static void toast(final Context ctx, final String text) {
         if (ctx == null || text == null) {
             return;

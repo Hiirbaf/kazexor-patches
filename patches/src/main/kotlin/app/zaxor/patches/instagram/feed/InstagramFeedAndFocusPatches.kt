@@ -21,6 +21,7 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
 import app.zaxor.patches.instagram.shared.InstagramConstants.INTERACTION_GUARDS_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.MEDIA_CLASS_IG
 import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
+import app.zaxor.patches.instagram.shared.InstagramConstants.USER_SESSION
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.shared.ensureFeedItemJsonFilterHook
 import app.zaxor.patches.instagram.shared.ensurePandoBooleanHook
@@ -31,6 +32,7 @@ import app.zaxor.patches.instagram.shared.igArgRegs
 import app.zaxor.patches.instagram.shared.igBranchTarget
 import app.zaxor.patches.instagram.shared.igBranchesToEntry
 import app.zaxor.patches.instagram.shared.igFieldRef
+import app.zaxor.patches.instagram.shared.igFindFreeLocalsAt
 import app.zaxor.patches.instagram.shared.igIndexInTryBlock
 import app.zaxor.patches.instagram.shared.igJumpTargets
 import app.zaxor.patches.instagram.shared.igLoadsString
@@ -48,6 +50,7 @@ import app.zaxor.patches.instagram.shared.igStringLoadedAt
 import app.zaxor.patches.instagram.shared.igStringRef
 import app.zaxor.patches.instagram.shared.igWrittenRegs
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
+import app.zaxor.patches.threads.util.ControlFlow
 import app.zaxor.patches.threads.util.RegisterLiveness
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -996,5 +999,321 @@ val hideProfileSuggestedAccountsPatch = bytecodePatch(
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_PROFILE_SUGGESTED_ACCOUNTS)
         ensureTigonNetworkBlockedHook()
         igSkipProfileHeaderItemType("ITEM_TYPE_CHAINING", "shouldKeepProfileSuggestedAccounts")
+    }
+}
+
+// ── 53. Skip Collections Tray on Save (Wave 4) ───────────────────────────────
+
+private const val IG_SAVE_TRAY_COUNT = "direct_collab_collection_feed_creation_nux_impression_count"
+
+@Suppress("unused")
+val skipCollectionsTrayPatch = bytecodePatch(
+    name = "Skip collections tray on Save",
+    description = "Saves posts and Reels directly with the Saved toast instead of popping up the collections creation tray. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_FEED)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.SKIP_COLLECTIONS_TRAY)
+        val matches = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (!AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.returnType == "Z" &&
+                    m.parameterTypes.map(Any::toString) == listOf(USER_SESSION) &&
+                    m.igLoadsString(IG_SAVE_TRAY_COUNT)
+                ) {
+                    matches += m
+                }
+            }
+        }
+        val stock = matches.singleOrNull()
+            ?: throw PatchException("Skip collections tray: Expected 1 instance (UserSession)Z loading $IG_SAVE_TRAY_COUNT, found ${matches.size}.")
+        val sig = stock.parameterTypes.map(Any::toString)
+        val mut = mutableClassDefBy(stock.definingClass).methods.single {
+            it.name == stock.name && it.returnType == stock.returnType && it.parameterTypes.map(Any::toString) == sig
+        }
+        if (mut.igLocalCount() < 1 || mut.igBranchesToEntry()) {
+            throw PatchException("Skip collections tray: ${mut.definingClass}->${mut.name} unsafe for entry guard.")
+        }
+        mut.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static { }, $NETWORK_FEED_CLASS->shouldSkipCollectionsTray()Z
+                move-result v0
+                if-eqz v0, :ig_orig_save_tray
+                const/4 v0, 0x0
+                return v0
+            """.trimIndent(),
+            ExternalLabel("ig_orig_save_tray", mut.getInstruction(0)),
+        )
+    }
+}
+
+// ── 13. Keep Your Place in Home (Wave 4 — Warm Start + Alarm + App Reset) ────
+
+private const val IG_BACKSTACK_MGR = "Lcom/instagram/mainactivity/appentry/appreset/ActivityBackstackManager;"
+private const val IG_HOT_START_TRACE = "MainFeedFragment.onHotStart"
+private const val IG_MIN_TIME_AWAY = "MinTimeAway"
+private const val IG_BG_REFRESH_FIRED = "bg_refresh_fired"
+private const val IG_MS_SINCE_BG = "ms_since_backgrounded"
+private val IG_OBJ_MOVE_OPS = setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
+
+@Suppress("unused")
+val keepHomeScrollPlacePatch = bytecodePatch(
+    name = "Keep your place in Home",
+    description = "Prevents warm-start timers, background refresh alarms, and ActivityBackstackManager app resets from reloading Home and jumping back to the top when returning from background. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_FEED)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.KEEP_HOME_SCROLL_PLACE)
+
+        fun toMutable(stock: com.android.tools.smali.dexlib2.iface.Method): app.morphe.patcher.util.proxy.mutableTypes.MutableMethod {
+            val sig = stock.parameterTypes.map(Any::toString)
+            return mutableClassDefBy(stock.definingClass).methods.single {
+                it.name == stock.name && it.returnType == stock.returnType && it.parameterTypes.map(Any::toString) == sig
+            }
+        }
+
+        // 1) MainFeedFragment.onHotStart warm-start check (timeAway + settled reload decision)
+        val intDesc = "Ljava/lang/Integer;"
+        val longDesc = "Ljava/lang/Long;"
+        val hotStarts = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (!AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    (m.returnType == "Z" || m.returnType == "V") &&
+                    m.parameterTypes.map(Any::toString) == listOf(intDesc) &&
+                    m.implementation != null &&
+                    m.igLoadsString(IG_HOT_START_TRACE) &&
+                    m.igLoadsString(IG_MIN_TIME_AWAY)
+                ) {
+                    hotStarts += m
+                }
+            }
+        }
+        val hotCheck = toMutable(
+            hotStarts.singleOrNull()
+                ?: throw PatchException("Keep your place in Home: Expected 1 warm-start check loading $IG_HOT_START_TRACE & $IG_MIN_TIME_AWAY, found ${hotStarts.size}."),
+        )
+        val hCode = hotCheck.instructions.toList()
+        val minTimeCallIdx = hCode.indices.filter { at ->
+            val ref = hCode[at].igMethodRef()
+            ref != null && ref.returnType == "Z" &&
+                ref.parameterTypes.map(Any::toString) == listOf(USER_SESSION, "J")
+        }.singleOrNull()
+            ?: throw PatchException("Keep your place in Home: Expected 1 (UserSession, J)Z call in ${hotCheck.definingClass}->${hotCheck.name}.")
+        val minCallInsn = hCode[minTimeCallIdx]
+        if (minCallInsn.opcode != Opcode.INVOKE_VIRTUAL && minCallInsn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) {
+            throw PatchException("Keep your place in Home: Minimum time-away call is not invoke-virtual.")
+        }
+        val minArgs = minCallInsn.igArgRegs()
+        if (minArgs.size != 4 || minArgs[3] != minArgs[2] + 1) {
+            throw PatchException("Keep your place in Home: Time-away long is not a register pair.")
+        }
+        val hotJumps = hotCheck.igJumpTargets()
+        if (minTimeCallIdx in hotJumps) {
+            throw PatchException("Keep your place in Home: Branch jumps onto minimum time-away call.")
+        }
+
+        val logIdx = hCode.indices.filter { at ->
+            val ref = hCode[at].igMethodRef()
+            val pt = ref?.parameterTypes?.map(Any::toString)
+            val isStaticInvoke = hCode[at].opcode == Opcode.INVOKE_STATIC || hCode[at].opcode == Opcode.INVOKE_STATIC_RANGE
+            ref != null && ref.returnType == "V" && (
+                (!isStaticInvoke && ref.definingClass == hotCheck.definingClass && pt == listOf(intDesc, longDesc) &&
+                    hCode[at].igArgRegs().size == 3) ||
+                    (isStaticInvoke && pt == listOf(ref.definingClass, intDesc, longDesc))
+                )
+        }.singleOrNull()
+            ?: throw PatchException("Keep your place in Home: Expected 1 (Integer, Long)V decision log call in ${hotCheck.definingClass}->${hotCheck.name}.")
+        if (logIdx < minTimeCallIdx || (logIdx + 1) in hotJumps) {
+            throw PatchException("Keep your place in Home: Decision log position unsafe in ${hotCheck.definingClass}->${hotCheck.name}.")
+        }
+        val answerReg = hCode[logIdx].igArgRegs().getOrNull(1)
+            ?: throw PatchException("Keep your place in Home: Missing answer register at log call.")
+        val cmpIdx = (logIdx + 1 until hCode.size).firstOrNull { at ->
+            hCode[at].opcode == Opcode.IF_NE &&
+                (hCode[at] as com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction).let {
+                    it.registerA == answerReg || it.registerB == answerReg
+                }
+        } ?: throw PatchException("Keep your place in Home: Missing if-ne answer comparison after log call.")
+        val cmpInsn = hCode[cmpIdx] as com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+        val otherReg = if (cmpInsn.registerA == answerReg) cmpInsn.registerB else cmpInsn.registerA
+        val copyBeforeCmp = hCode.getOrNull(cmpIdx - 1)?.takeIf {
+            it.opcode in IG_OBJ_MOVE_OPS &&
+                (it as com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction).registerA == otherReg &&
+                cmpIdx !in hotJumps
+        } as? com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+        val noneReg = copyBeforeCmp?.registerB ?: otherReg
+        if ((logIdx + 1 until cmpIdx).any { answerReg in hCode[it].igWrittenRegs() }) {
+            throw PatchException("Keep your place in Home: Answer register mutated between log and compare.")
+        }
+        val noneWriteIdx = hCode.indices.filter { noneReg in hCode[it].igWrittenRegs() }.singleOrNull()
+            ?.takeIf { hCode[it].opcode == Opcode.SGET_OBJECT && hCode[it].igFieldRef()?.type == intDesc }
+            ?: throw PatchException("Keep your place in Home: Could not verify single Integer sget-object for nothing-to-do register.")
+        val noneField = hCode[noneWriteIdx].igFieldRef()!!
+        val timeReg = minArgs[2]
+        if (timeReg > 255) {
+            throw PatchException("Keep your place in Home: Time-away register v$timeReg exceeds 8-bit move-result-wide limit.")
+        }
+
+        // Reload noneField directly via sget-object into a dead low local (immune to CFG non-dominance!) and guard check-cast against try handlers
+        val hotLiveness = RegisterLiveness.of(hotCheck)
+        val hotFlow = ControlFlow.of(hotCheck)
+        val answerLiveInExc = hotFlow.exceptional[logIdx + 1].any { answerReg in hotLiveness.liveInto(it) }
+        val needAnswerCopy = answerReg > 15 || answerLiveInExc
+        val neededSpares = if (needAnswerCopy) 2 else 1
+        val spares = igFindFreeLocalsAt(hotCheck, logIdx + 1, neededSpares, except = listOf(answerReg))
+            ?: throw PatchException("Keep your place in Home: Not enough low free locals at logIdx+1 for reload hook.")
+        val noneLocal = spares[0]
+        val ansLocal = if (needAnswerCopy) spares[1] else answerReg
+
+        // Inject later site (logIdx + 1) first so minTimeCallIdx stays valid
+        val reloadSmali = buildString {
+            append("sget-object v$noneLocal, ${noneField.definingClass}->${noneField.name}:${noneField.type}\n")
+            if (needAnswerCopy) {
+                append("move-object/from16 v$ansLocal, v$answerReg\n")
+            }
+            append("invoke-static { v$ansLocal, v$noneLocal }, $NETWORK_FEED_CLASS->filterHomeReloadDecision(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;\n")
+            if (answerLiveInExc) {
+                // Route throwing check-cast through dead scratch register so catch handler never sees Object type in v$answerReg!
+                append("move-result-object v$noneLocal\n")
+                append("check-cast v$noneLocal, $intDesc\n")
+                append("move-object/from16 v$answerReg, v$noneLocal")
+            } else {
+                append("move-result-object v$answerReg\n")
+                append("check-cast v$answerReg, $intDesc")
+            }
+        }
+        hotCheck.addInstructions(logIdx + 1, reloadSmali)
+        val timeCall = if (timeReg + 1 <= 15) {
+            "invoke-static { v$timeReg, v${timeReg + 1} }"
+        } else {
+            "invoke-static/range { v$timeReg .. v${timeReg + 1} }"
+        }
+        hotCheck.addInstructions(
+            minTimeCallIdx,
+            """
+                $timeCall, $NETWORK_FEED_CLASS->filterHomeTimeAway(J)J
+                move-result-wide v$timeReg
+            """.trimIndent(),
+        )
+
+        // 2) Background reload alarm onAlarm()V ("bg_refresh_fired" & "ms_since_backgrounded")
+        val alarms = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (!AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.name == "onAlarm" &&
+                    m.returnType == "V" &&
+                    m.parameterTypes.isEmpty() &&
+                    m.implementation != null &&
+                    m.igLoadsString(IG_BG_REFRESH_FIRED) &&
+                    m.igLoadsString(IG_MS_SINCE_BG)
+                ) {
+                    alarms += m
+                }
+            }
+        }
+        val alarmMut = toMutable(
+            alarms.singleOrNull()
+                ?: throw PatchException("Keep your place in Home: Expected 1 background reload onAlarm()V, found ${alarms.size}."),
+        )
+        if (alarmMut.igLocalCount() < 1 || alarmMut.igBranchesToEntry()) {
+            throw PatchException("Keep your place in Home: Background alarm unsafe for entry guard.")
+        }
+        alarmMut.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static { }, $NETWORK_FEED_CLASS->shouldSkipHomeBackgroundReload()Z
+                move-result v0
+                if-eqz v0, :ig_orig_home_alarm
+                return-void
+            """.trimIndent(),
+            ExternalLabel("ig_orig_home_alarm", alarmMut.getInstruction(0)),
+        )
+
+        // 3) ActivityBackstackManager background reset timer & onAppForegrounded()V return reset
+        val backstackCls = classDefByOrNull(IG_BACKSTACK_MGR)
+            ?: throw PatchException("Keep your place in Home: $IG_BACKSTACK_MGR not found.")
+        val timerStock = backstackCls.methods.filter { m ->
+            val pt = m.parameterTypes.map(Any::toString)
+            AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" && m.implementation != null &&
+                pt.size == 3 && pt[0] == IG_BACKSTACK_MGR && pt[1].startsWith("L") && pt[2] == "J"
+        }.singleOrNull()
+            ?: throw PatchException("Keep your place in Home: Expected 1 static reset timer on $IG_BACKSTACK_MGR.")
+        val timerMut = toMutable(timerStock)
+        if (timerMut.igLocalCount() < 1 || timerMut.igBranchesToEntry()) {
+            throw PatchException("Keep your place in Home: App reset timer unsafe for entry guard.")
+        }
+        val planType = timerMut.parameterTypes[1].toString()
+
+        val fgStock = backstackCls.methods.singleOrNull { m ->
+            !AccessFlags.STATIC.isSet(m.accessFlags) && m.name == "onAppForegrounded" &&
+                m.returnType == "V" && m.parameterTypes.isEmpty() && m.implementation != null
+        } ?: throw PatchException("Keep your place in Home: onAppForegrounded()V not found on $IG_BACKSTACK_MGR.")
+        val fgMut = toMutable(fgStock)
+        val fgCode = fgMut.instructions.toList()
+        val pickIdx = fgCode.indices.filter { at ->
+            val ref = fgCode[at].igMethodRef()
+            ref != null && ref.returnType == planType && ref.parameterTypes.map(Any::toString) == listOf("D")
+        }.singleOrNull()
+            ?: throw PatchException("Keep your place in Home: Expected 1 (D)$planType reset-picker call in onAppForegrounded.")
+        val pickRes = fgCode.getOrNull(pickIdx + 1)
+        if (pickRes?.opcode != Opcode.MOVE_RESULT_OBJECT || (pickIdx + 2) in fgMut.igJumpTargets()) {
+            throw PatchException("Keep your place in Home: Unsafe reset-picker result flow in onAppForegrounded.")
+        }
+        val planReg = (pickRes as OneRegisterInstruction).registerA
+        val hasNullGuard = (pickIdx + 2 until fgCode.size).any { at ->
+            (fgCode[at].opcode == Opcode.IF_EQZ || fgCode[at].opcode == Opcode.IF_NEZ) &&
+                (fgCode[at] as OneRegisterInstruction).registerA == planReg
+        }
+        if (!hasNullGuard) {
+            throw PatchException("Keep your place in Home: onAppForegrounded() does not null-check reset plan v$planReg.")
+        }
+        val fgFlow = ControlFlow.of(fgMut)
+        val fgLiveness = RegisterLiveness.of(fgMut)
+        val planLiveInExc = fgFlow.exceptional[pickIdx + 2].any { planReg in fgLiveness.liveInto(it) }
+        val fgSmali = if (planLiveInExc) {
+            val tmp = igFindFreeLocalsAt(fgMut, pickIdx + 2, 1, except = listOf(planReg), highest = 255)?.single()
+                ?: throw PatchException("Keep your place in Home: No dead scratch register for try-safe plan check-cast.")
+            """
+                invoke-static/range { v$planReg .. v$planReg }, $NETWORK_FEED_CLASS->filterHomeAppResetPlan(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object v$tmp
+                check-cast v$tmp, $planType
+                move-object/from16 v$planReg, v$tmp
+            """.trimIndent()
+        } else {
+            """
+                invoke-static/range { v$planReg .. v$planReg }, $NETWORK_FEED_CLASS->filterHomeAppResetPlan(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object v$planReg
+                check-cast v$planReg, $planType
+            """.trimIndent()
+        }
+
+        timerMut.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static { }, $NETWORK_FEED_CLASS->shouldSkipHomeAppReset()Z
+                move-result v0
+                if-eqz v0, :ig_orig_app_reset_timer
+                return-void
+            """.trimIndent(),
+            ExternalLabel("ig_orig_app_reset_timer", timerMut.getInstruction(0)),
+        )
+        fgMut.addInstructions(pickIdx + 2, fgSmali)
     }
 }

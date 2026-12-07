@@ -823,4 +823,60 @@ public final class InstagramNetworkAndFeedHelpers {
     public static boolean shouldHideComments() {
         return InstagramSettings.isActive(InstagramPatchFeature.HIDE_COMMENTS_EVERYWHERE);
     }
+
+    // ── 10. Wave 4: Skip Collections Tray & Keep Place in Home ─────────────────
+
+    public static boolean shouldSkipCollectionsTray() {
+        try {
+            return InstagramSettings.isActive(InstagramPatchFeature.SKIP_COLLECTIONS_TRAY);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static long filterHomeTimeAway(long awayMs) {
+        try {
+            return InstagramSettings.isActive(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE) ? 0L : awayMs;
+        } catch (Throwable ignored) {
+            return awayMs;
+        }
+    }
+
+    public static Object filterHomeReloadDecision(Object decision, Object nothingToDo) {
+        try {
+            if (decision == nothingToDo || !InstagramSettings.isActive(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE)) {
+                return decision;
+            }
+            return nothingToDo;
+        } catch (Throwable ignored) {
+            return decision;
+        }
+    }
+
+    public static boolean shouldSkipHomeBackgroundReload() {
+        try {
+            return InstagramSettings.isActive(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean shouldSkipHomeAppReset() {
+        try {
+            return InstagramSettings.isActive(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static Object filterHomeAppResetPlan(Object plan) {
+        try {
+            if (plan == null || !InstagramSettings.isActive(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE)) {
+                return plan;
+            }
+            return null;
+        } catch (Throwable ignored) {
+            return plan;
+        }
+    }
 }

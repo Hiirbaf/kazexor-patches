@@ -1266,4 +1266,95 @@ public final class InstagramPrivacyAndDmHelpers {
             return sections;
         }
     }
+
+    // ── Wave 4: Gallery Photo Locations & Blend Visit Privacy ──────────────────
+
+    private static void recordGhostBlockedSafe() {
+        try {
+            InstagramSettings.recordGhostBlocked();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * APK-wide 1-for-1 bridge replacing MediaStore.setRequireOriginal(Uri): returns the original Uri
+     * untouched (keeping Android Scoped Storage GPS redaction intact) while HIDE_GALLERY_LOCATIONS is active.
+     */
+    public static Uri filterMediaStoreRequireOriginal(Uri uri) {
+        if (uri == null) {
+            return null;
+        }
+        boolean hide = false;
+        try {
+            hide = InstagramSettings.isActive(InstagramPatchFeature.HIDE_GALLERY_LOCATIONS);
+        } catch (Throwable ignored) {
+        }
+        if (hide) {
+            recordGhostBlockedSafe();
+            return uri;
+        }
+        if (Build.VERSION.SDK_INT >= 29) {
+            return android.provider.MediaStore.setRequireOriginal(uri);
+        }
+        return uri;
+    }
+
+    /** Returns true to make gallery item location extraction answer null when HIDE_GALLERY_LOCATIONS is active. */
+    public static boolean shouldHideGalleryItemLocation() {
+        boolean hide = false;
+        try {
+            hide = InstagramSettings.isActive(InstagramPatchFeature.HIDE_GALLERY_LOCATIONS);
+        } catch (Throwable ignored) {
+        }
+        if (hide) {
+            recordGhostBlockedSafe();
+            return true;
+        }
+        return false;
+    }
+
+    /** Returns true to make EXIF GPS tag reader answer null when HIDE_GALLERY_LOCATIONS is active. */
+    public static boolean shouldHideExifLocation() {
+        boolean hide = false;
+        try {
+            hide = InstagramSettings.isActive(InstagramPatchFeature.HIDE_GALLERY_LOCATIONS);
+        } catch (Throwable ignored) {
+        }
+        if (hide) {
+            recordGhostBlockedSafe();
+            return true;
+        }
+        return false;
+    }
+
+    /** Forces force_disable_visitation_xma=true on clips/get_blend_medias/ while GHOST_BLEND_VISITS is active. */
+    public static boolean shouldHideBlendVisitFlag(int originalFlag) {
+        boolean orig = originalFlag != 0;
+        boolean hide = false;
+        try {
+            hide = InstagramSettings.isActive(InstagramPatchFeature.GHOST_BLEND_VISITS);
+        } catch (Throwable ignored) {
+        }
+        if (hide) {
+            if (!orig) {
+                recordGhostBlockedSafe();
+            }
+            return true;
+        }
+        return orig;
+    }
+
+    /** Returns true to skip sending UpdateBlendLastVisitedTime while GHOST_BLEND_VISITS is active. */
+    public static boolean shouldSkipBlendVisitTime() {
+        boolean hide = false;
+        try {
+            hide = InstagramSettings.isActive(InstagramPatchFeature.GHOST_BLEND_VISITS);
+        } catch (Throwable ignored) {
+        }
+        if (hide) {
+            recordGhostBlockedSafe();
+            return true;
+        }
+        return false;
+    }
 }

@@ -1388,6 +1388,40 @@ internal fun ensureInstagramLifecycleHooked(): MutableMethod {
     val appClass = mutableClassDefByOrNull(APP_CLASS)
         ?: throw PatchException("Instagram: $APP_CLASS not found in APK DEX.")
 
+    // Hook attachBaseContext(Context) BEFORE DexStore/mprotectExecCode runs so getAppContext() is non-null on cold start
+    val attachBase = appClass.methods.firstOrNull {
+        it.name == "attachBaseContext" &&
+            it.parameterTypes.map(Any::toString) == listOf("Landroid/content/Context;") &&
+            it.returnType == "V"
+    }
+    if (attachBase != null) {
+        attachBase.addInstructions(
+            0,
+            "invoke-static/range { p1 .. p1 }, $RUNTIME_CLASS->onAttachBaseContext(Landroid/content/Context;)V",
+        )
+    } else {
+        val superType = appClass.superclass ?: "Landroid/app/Application;"
+        val synthAttach = ImmutableMethod(
+            appClass.type,
+            "attachBaseContext",
+            listOf(com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter("Landroid/content/Context;", null, null)),
+            "V",
+            AccessFlags.PROTECTED.value,
+            null,
+            null,
+            MutableMethodImplementation(2),
+        ).toMutable()
+        synthAttach.addInstructions(
+            0,
+            """
+                invoke-static { p1 }, $RUNTIME_CLASS->onAttachBaseContext(Landroid/content/Context;)V
+                invoke-super { p0, p1 }, $superType->attachBaseContext(Landroid/content/Context;)V
+                return-void
+            """.trimIndent(),
+        )
+        appClass.methods.add(synthAttach)
+    }
+
     var onCreate = appClass.methods.firstOrNull {
         it.name == "onCreate" && it.parameterTypes.isEmpty() && it.returnType == "V"
     }

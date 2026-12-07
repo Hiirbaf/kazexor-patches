@@ -17,6 +17,7 @@ import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.zaxor.patches.instagram.shared.InstagramConstants.APPEARANCE_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.CATEGORY_SETUP
 import app.zaxor.patches.instagram.shared.InstagramConstants.COMPATIBILITY_INSTAGRAM
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_FILE
@@ -27,6 +28,7 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.PACKAGE_NAME
 import app.zaxor.patches.instagram.shared.InstagramConstants.SIGNATURE_CLASS
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.shared.ensureInstagramLifecycleHooked
+import app.zaxor.patches.instagram.shared.igAddInstructionsAtControlFlowLabel
 import app.zaxor.patches.instagram.shared.igEnsureMetaData
 import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igLoadsString
@@ -38,6 +40,7 @@ import app.zaxor.patches.instagram.shared.igParamVReg
 import app.zaxor.patches.instagram.shared.igReturnVoidIf
 import app.zaxor.patches.instagram.shared.igStringRef
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
+import app.zaxor.patches.threads.util.RegisterLiveness
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -635,5 +638,94 @@ val customAppNamePatch = bytecodePatch(
 
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.CUSTOM_APP_NAME)
+    }
+}
+
+// ── 8. Start on x86 Devices (Wave 4 — Translated ARM-on-x86 mprotectExecCode Guard) ──
+
+private const val IG_MPROTECT_EXEC_CODE = "Lcom/facebook/common/dextricks/RuntimeInternals;->mprotectExecCode()V"
+
+@Suppress("unused")
+val translatedStartX86Patch = bytecodePatch(
+    name = "Start on x86 devices",
+    description = "Skips RuntimeInternals.mprotectExecCode() when ARM64 Instagram runs translated on x86 hosts (Chromebooks, emulators) while leaving native ARM phones and native x86 builds untouched.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_SETUP)
+    dependsOn(restoreTrustPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.TRANSLATED_START_X86)
+        val targets = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                val hasCall = m.implementation?.instructions?.any { ins ->
+                    (ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+                        ins.igMethodRef()?.toString() == IG_MPROTECT_EXEC_CODE
+                } == true
+                if (hasCall) targets += m
+            }
+        }
+        if (targets.isEmpty()) {
+            throw PatchException("Start on x86 devices: No callers of $IG_MPROTECT_EXEC_CODE found.")
+        }
+
+        var totalSites = 0
+        var guarded = 0
+        for (stock in targets) {
+            val sig = stock.parameterTypes.map(Any::toString)
+            val mut = mutableClassDefBy(stock.definingClass).methods.single {
+                it.name == stock.name && it.returnType == stock.returnType && it.parameterTypes.map(Any::toString) == sig
+            }
+            val code = mut.instructions.toList()
+            val callSites = code.indices.filter { idx ->
+                val ins = code[idx]
+                (ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+                    ins.igMethodRef()?.toString() == IG_MPROTECT_EXEC_CODE
+            }.reversed()
+            totalSites += callSites.size
+            for (callIdx in callSites) {
+                val afterIdx = callIdx + 1
+                if (afterIdx >= mut.instructions.size) {
+                    throw PatchException("Start on x86 devices: ${mut.definingClass}->${mut.name} ends directly on mprotectExecCode.")
+                }
+                val liveness = try {
+                    RegisterLiveness.of(mut)
+                } catch (t: Throwable) {
+                    throw PatchException("Start on x86 devices: RegisterLiveness failed on ${mut.definingClass}->${mut.name}: ${t.message}")
+                }
+                val live = liveness.liveInto(callIdx) + liveness.liveInto(afterIdx)
+                val freeLocal = (0 until minOf(256, mut.igLocalCount())).firstOrNull { it !in live }
+                val answerReg = freeLocal ?: run {
+                    if (mut.name == "<init>") return@run null
+                    var reg = mut.igLocalCount()
+                    val narrowParams = mutableListOf<Int>()
+                    if (!AccessFlags.STATIC.isSet(mut.accessFlags)) narrowParams += reg++
+                    for (t in mut.parameterTypes.map(Any::toString)) {
+                        val wide = t == "J" || t == "D"
+                        if (!wide) narrowParams += reg
+                        reg += if (wide) 2 else 1
+                    }
+                    narrowParams.firstOrNull { it !in live && it <= 255 }
+                } ?: throw PatchException("Start on x86 devices: No free register at ${mut.definingClass}->${mut.name}@$callIdx.")
+
+                mut.igAddInstructionsAtControlFlowLabel(
+                    callIdx,
+                    """
+                        invoke-static { }, $APPEARANCE_CLASS->shouldProtectCode()I
+                        move-result v$answerReg
+                        if-eqz v$answerReg, :ig_x86_skip_mprotect
+                    """.trimIndent(),
+                    ExternalLabel("ig_x86_skip_mprotect", mut.getInstruction(afterIdx)),
+                )
+                guarded++
+            }
+        }
+        if (totalSites == 0 || guarded != totalSites) {
+            throw PatchException("Start on x86 devices: Guarded $guarded/$totalSites mprotectExecCode site(s).")
+        }
     }
 }

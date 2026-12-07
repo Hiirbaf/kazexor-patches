@@ -9,6 +9,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -37,6 +38,7 @@ import app.zaxor.patches.instagram.shared.igBranchesToEntry
 import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igFindFreeLocalsAt
 import app.zaxor.patches.instagram.shared.igHookReturnedObject
+import app.zaxor.patches.instagram.shared.igJumpTargets
 import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
 import app.zaxor.patches.instagram.shared.igMakeClassPublic
@@ -1765,6 +1767,169 @@ val stripUploadExifGpsPatch = bytecodePatch(
                         "invoke-static${if (isRange) "/range" else ""} { ${ins.igRegisterList()} }, $MEDIA_CLASS->setPlatformExifAttribute(Landroid/media/ExifInterface;Ljava/lang/String;Ljava/lang/String;)V",
                     )
                 }
+            }
+        }
+    }
+}
+
+// ── 75. Ask for VP9 Instead of AV1 (Wave 4) ──────────────────────────────────
+
+private val IG_AV1_STATUS_KEYS = listOf("hw_av1_dec", "10bit_hw_av1_dec")
+private val IG_JDK_MAP_TYPES = setOf(
+    "Ljava/util/Map;",
+    "Ljava/util/AbstractMap;",
+    "Ljava/util/HashMap;",
+    "Ljava/util/LinkedHashMap;",
+    "Ljava/util/TreeMap;",
+    "Ljava/util/SortedMap;",
+    "Ljava/util/NavigableMap;",
+    "Ljava/util/concurrent/ConcurrentMap;",
+)
+private val IG_MAP_PUT_OPCODES = setOf(
+    Opcode.INVOKE_VIRTUAL,
+    Opcode.INVOKE_VIRTUAL_RANGE,
+    Opcode.INVOKE_INTERFACE,
+    Opcode.INVOKE_INTERFACE_RANGE,
+)
+
+@Suppress("unused")
+val preferVp9OverAv1Patch = bytecodePatch(
+    name = "Ask for VP9 instead of AV1",
+    description = "Reports no hardware AV1 decoder in Instagram's device_status map when enabled so video streams prefer widely compatible VP9. [Toggle in Settings: Restart]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_MEDIA)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.PREFER_VP9_OVER_AV1)
+
+        fun isMapType(type: String): Boolean {
+            val seen = hashSetOf<String>()
+            val queue = ArrayDeque<String>()
+            queue.add(type)
+            while (queue.isNotEmpty()) {
+                val cur = queue.removeFirst()
+                if (cur in IG_JDK_MAP_TYPES) return true
+                if (!seen.add(cur) || seen.size > 32) continue
+                val cd = classDefByOrNull(cur) ?: continue
+                cd.superclass?.let(queue::add)
+                queue.addAll(cd.interfaces)
+            }
+            return false
+        }
+
+        val builders = mutableListOf<com.android.tools.smali.dexlib2.iface.Method>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (m.implementation != null && IG_AV1_STATUS_KEYS.all { m.igLoadsString(it) }) {
+                    builders += m
+                }
+            }
+        }
+        val found = builders.singleOrNull()
+            ?: throw PatchException("Ask for VP9 instead of AV1: Expected 1 device_status builder loading $IG_AV1_STATUS_KEYS, found ${builders.size}.")
+        val sig = found.parameterTypes.map(Any::toString)
+        val mut = mutableClassDefBy(found.definingClass).methods.single {
+            it.name == found.name && it.returnType == found.returnType && it.parameterTypes.map(Any::toString) == sig
+        }
+        if (!isMapType(mut.returnType)) {
+            throw PatchException("Ask for VP9 instead of AV1: ${mut.definingClass}->${mut.name} returns ${mut.returnType}, not a Map.")
+        }
+
+        val code = mut.instructions.toList()
+        val jumpTargets = mut.igJumpTargets()
+        val liveness = RegisterLiveness.of(mut)
+        val flow = ControlFlow.of(mut)
+        val objType = "Ljava/lang/Object;"
+        data class Av1PutSite(
+            val putAt: Int,
+            val mapReg: Int,
+            val keyReg: Int,
+            val valReg: Int,
+            val isFiveReg: Boolean,
+            val opcodeName: String,
+            val callSig: String,
+            val tempReg: Int?,
+        )
+        val puts = IG_AV1_STATUS_KEYS.map { key ->
+            val loads = code.indices.filter { igStringLoadedAt(code, it) == key }
+            val load = loads.singleOrNull()
+                ?: throw PatchException("Ask for VP9 instead of AV1: Expected 1 load of \"$key\", found ${loads.size}.")
+            val pooled = code[load].opcode != Opcode.CONST_STRING && code[load].opcode != Opcode.CONST_STRING_JUMBO
+            val keyAt = if (pooled) load + 1 else load
+            val keyLoad = code.getOrNull(keyAt)
+            if (pooled && keyLoad?.opcode != Opcode.MOVE_RESULT_OBJECT) {
+                throw PatchException("Ask for VP9 instead of AV1: Pooled \"$key\" not followed by move-result-object.")
+            }
+            val keyReg = (keyLoad as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
+            val putAt = keyAt + 1
+            val putInsn = code.getOrNull(putAt)
+            val call = putInsn?.igMethodRef()
+            val regs = putInsn?.igArgRegs().orEmpty()
+            if (putInsn == null || putInsn.opcode !in IG_MAP_PUT_OPCODES || call == null ||
+                call.name != "put" || call.returnType != objType ||
+                call.parameterTypes.map(Any::toString) != listOf(objType, objType) ||
+                !isMapType(call.definingClass) ||
+                regs.size != 3 || regs[1] != keyReg
+            ) {
+                throw PatchException("Ask for VP9 instead of AV1: \"$key\" not handed straight to Map.put(Object, Object).")
+            }
+            val mapReg = regs[0]
+            val valReg = regs[2]
+            if (valReg == keyReg || valReg == mapReg) {
+                throw PatchException("Ask for VP9 instead of AV1: Value register aliases key or map for \"$key\".")
+            }
+            if (putAt in jumpTargets) {
+                throw PatchException("Ask for VP9 instead of AV1: Branch jumps directly onto Map.put of \"$key\".")
+            }
+            val isFiveReg = putInsn is FiveRegisterInstruction
+            val liveAtPut = liveness.liveInto(putAt)
+            val liveAfterPut = if (putAt + 1 < code.size) liveness.liveInto(putAt + 1) else emptySet()
+            val liveInExc = flow.exceptional[putAt].any { valReg in liveness.liveInto(it) }
+            val tempReg = if (isFiveReg) {
+                (0 until minOf(16, mut.igLocalCount())).firstOrNull { r ->
+                    r != mapReg && r != keyReg && r != valReg && r !in liveAtPut && r !in liveAfterPut &&
+                        flow.exceptional[putAt].none { r in liveness.liveInto(it) }
+                }
+            } else null
+            if (tempReg == null && (valReg > 255 || valReg in liveAfterPut || liveInExc)) {
+                throw PatchException("Ask for VP9 instead of AV1: Cannot safely filter value register v$valReg for \"$key\" (liveAfter=${valReg in liveAfterPut}, liveExc=$liveInExc).")
+            }
+            val opName = when (putInsn.opcode) {
+                Opcode.INVOKE_INTERFACE -> "invoke-interface"
+                Opcode.INVOKE_VIRTUAL -> "invoke-virtual"
+                Opcode.INVOKE_INTERFACE_RANGE -> "invoke-interface/range"
+                else -> "invoke-virtual/range"
+            }
+            Av1PutSite(putAt, mapReg, keyReg, valReg, isFiveReg, opName, call.toString(), tempReg)
+        }
+
+        for (site in puts.sortedByDescending { it.putAt }) {
+            if (site.tempReg != null && site.isFiveReg) {
+                // Non-destructive: store filtered Object in dead temp register and pass temp to Map.put (zero valReg mutation/widening!)
+                mut.replaceInstruction(
+                    site.putAt,
+                    "${site.opcodeName} { v${site.mapReg}, v${site.keyReg}, v${site.tempReg} }, ${site.callSig}",
+                )
+                mut.addInstructions(
+                    site.putAt,
+                    """
+                        invoke-static/range { v${site.valReg} .. v${site.valReg} }, $MEDIA_CLASS->filterHardwareAv1Support(Ljava/lang/Object;)Ljava/lang/Object;
+                        move-result-object v${site.tempReg}
+                    """.trimIndent(),
+                )
+            } else {
+                mut.addInstructions(
+                    site.putAt,
+                    """
+                        invoke-static/range { v${site.valReg} .. v${site.valReg} }, $MEDIA_CLASS->filterHardwareAv1Support(Ljava/lang/Object;)Ljava/lang/Object;
+                        move-result-object v${site.valReg}
+                    """.trimIndent(),
+                )
             }
         }
     }
