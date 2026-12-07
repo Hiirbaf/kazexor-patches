@@ -257,7 +257,7 @@ class ExtensionBridgeVerificationTest {
         val sharedConstStems = setOf(
             "Constants", "ExtensionClasses", "MessengerConstants", "SpotifyConstants",
             "ThreadsConstants", "SoundCloudConstants", "NetflixConstants", "InstagramConstants",
-            "LocketConstants",
+            "LocketConstants", "TinderConstants",
         )
         val dollarSentinel = "\u0001"
 

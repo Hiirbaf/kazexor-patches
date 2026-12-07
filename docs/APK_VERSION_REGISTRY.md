@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Verified Stock Baseline & Final Patched APK Checksums (All 10 Apps)
+## 1. Verified Stock Baseline & Final Patched APK Checksums (All 11 Apps)
 
 | App | Package Name | Primary Verified Version (`versionCode`) | Stock APK / Bundle SHA-256 | Final Verified Patched APK & Applied Count | Patched APK Size (B) | Patched APK SHA-256 | Bytecode & Signature Gate |
 | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
@@ -18,6 +18,7 @@
 | **Threads** | `com.instagram.barcelona` | `457.0.0.57.74` (`512708498` / `512708510`) | ARM64: `2FC68972...F8DF9464`<br>x86_64: `D801002D...DB368334` | `threads-waveG.apk` (`60/60` default, `67` total; Wave 4 + Wave G experimental wildcard target, `USE_BIOMETRIC` manifest patch, monotonic lockout, `moveTaskToBack` Back trap, pre-`show()` `FLAG_SECURE`, Predictive Back Proxy) | `169,450,392` | `372E818DE47A96029D27C16E22767A1384839127CC4ACCA7C424C312082D14CE` | `apksigner RC=0` · `dexdump 22/22 PASS` · `USE_BIOMETRIC=True` |
 | **Chess.com** | `com.chess` | `4.10.33-googleplay` (`280151`) | `9429FB19BE003C2A6BEF07ABA3E49A7E5E792929330577EA1BC843E027CB103B` | `chess-waveG.apk` (`48/48` default+opt-in, `51` total; Wave F+3 + Wave G `USE_BIOMETRIC` manifest patch, strict typed `BackupManager` w/ zero untyped prefix fallback, `onStart`/`onPause` Recents guard, Predictive Back Proxy) | `234,047,619` | `BEFEA9F5F034BBBB1B06AE9B45280766DE7A565C1EEEB943CD1B399B488C706B` | `apksigner RC=0` · `dexdump 10/10 PASS` · `USE_BIOMETRIC=True` |
 | **Spotify** | `com.spotify.music` (+ clone `com.spotify.music.x0r`) | `9.2.6.2785` (`149179431`) · `9.2.4.2659` (`148916405`) | `9.2.6.2785`: `C046380C5CF0C069CD6AC13E645B99BD808CA59996C07BA3559762B217E465DE`<br>`9.2.4.2659` base: `D7B7140EDA172D68FF8C6AC5212A8647FD099B15F3CA6BE96DEBAF58E9AF636D` | `spotify-waveG.apk` (`53/53` stock-pkg, `54` total; Wave 4+F + Wave G `NON_EXPORTABLE_KEYS` hardening, `onStart`/`onPause` Recents guard, grace-timeout & monotonic guards, Predictive Back Proxy) | `163,812,526` | `4CB4C218FC39BFF600A43B7A847D12951C03B6141CC057CBF17A1C40ACB45C61` | `apksigner RC=0` · `dexdump 16/16 PASS` · `USE_BIOMETRIC=True` |
+| **Tinder** | `com.tinder` (+ clone `com.tinder.x0r`) | `17.45.0` (`17450019`, `arm64-v8a`) | `8AFBA4BF4A7C40D3ED78C56729D9D1E4497B8CBF3D036BE15E88CC02F2CA7364` (4-split `.apks`, `O=Tinder` cert `8ab14fd7...4da1b`) | `Config A` (`25/25` default `2d082309...`, `108,340,560 B`) · `Config B` (`35/35` stock-pkg `6bab5135...`, `108,471,632 B`) · `Config C` (`36/36` Clone `com.tinder.x0r` `d37bc41d...`) | `108,471,632` | `d37bc41d3525fd88035eeeb41e59baeca5c5e50264a6af87004768c07aed8a9e` | `apksigner RC=0` · `dexdump 13/13 PASS` · `--validate PASS` |
 
 ---
 
