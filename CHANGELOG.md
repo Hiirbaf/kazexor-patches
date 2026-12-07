@@ -1,3 +1,9 @@
+## [1.59.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.58.0...v1.59.0) (2026-12-07)
+
+### ✨ New Features
+
+* **ui:** launch Aurora X0R futuristic design system & 120Hz motion engine across all 11 apps ([9bc3235](https://github.com/k4z3x0r/kazexor-patches/commit/9bc3235e80f5ee98cc9299a43d109d3b0a47dcf9))
+
 ## [1.58.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.57.0...v1.58.0) (2026-12-07)
 
 ### ✨ New Features
