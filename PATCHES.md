@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.47.2** (`main`) · **885 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.48.0** (`main`) · **894 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -808,6 +808,8 @@
 | **Change app name** | Changes the name under the app's icon, so a copy you install beside Threads with Change package name is easy to tell apart. It isn't selected by default. Works as soon as you patch it in, with no switch.<br><sub>Options: App name</sub> |
 | **Change package name** | Gives the patched Threads its own package name, so it installs beside the Threads you already have instead of over it. It's a separate app with its own sign-in. It isn't selected by default. Works as soon as you patch it in, with no switch.<br><sub>Options: Package name</sub> |
 | **Change version code** | Raises the version number as high as Android allows, so Google Play won't offer Meta's updates over it. Going back to stock Threads means uninstalling, which deletes its data. It isn't selected by default. Works as soon as you patch it in, with no switch. |
+| **Confirm before Like &amp; Repost** | Asks for confirmation before liking or reposting a post so accidental taps while scrolling never trigger likes or reposts. Each action has its own instant toggle in Threads X0R settings &gt; Posts. |
+| **Conscious usage gate &amp; daily timer** | Tracks your daily active time in Threads locally (zero background battery drain) and shows a mindful break prompt with a 15-minute snooze when your configured daily limit (15-120 min) is reached. Starts off in Threads X0R settings &gt; Display. |
 | **Custom UI font scale** | Applies an independent UI font scale (80% to 135%) inside Threads without altering Android system font size. Starts off in Threads X0R settings &gt; Appearance. |
 | **Custom accent color** | Lets you choose from 8 curated accent colors or Android 12+ Material You dynamic color for the Floating tab bar active highlight and Threads X0R accents. Starts off in Threads X0R settings &gt; Appearance. |
 | **Custom font** | Shows Threads' text in a font file you pick, a .ttf or .otf. Icons keep their own font. Starts off. Turn it on and pick the file in Threads X0R settings &gt; Appearance, then restart Threads. |
@@ -816,6 +818,8 @@
 | **DM ghost mode — Hide read receipts** | Suppresses Slide DM read receipts, active-in-thread presence beacons, and Direct mark-thread-seen requests so messages remain unread to senders. Starts off. Turn it on in Threads X0R settings &gt; Privacy. |
 | **DM ghost mode — Hide typing indicator** | Suppresses outgoing DM typing indicator mutations so contacts never see when you are typing. Starts off. Turn it on in Threads X0R settings &gt; Privacy. |
 | **Dark theme palettes** | Extends Pure black dark mode with 6 curated dark surface palettes: AMOLED Pure Black, Catppuccin Mocha, Nord Polar Night, Tokyo Night, Midnight Ocean, and Dracula. Choose your palette in Threads X0R settings &gt; Appearance. |
+| **Default home feed** | Lets you launch Threads straight to the Following, For you, or Ghost posts feed by hooking YourFeedsRepository default tab resolution. Starts off in Threads X0R settings &gt; Feed. |
+| **Default video audio mode** | Controls default video audio state across HeroServicePlayer and MediaPlayer: Start unmuted (tap still mutes), Always unmuted, Always muted, or Default. Starts off in Threads X0R settings &gt; Feed. |
 | **Disable HDR brightness boost** | Forces Threads windows and media surfaces to SDR by intercepting Window.setColorMode, Window/SurfaceView.setDesiredHdrHeadroom, and SurfaceControl.Transaction HDR APIs (Android 14+) so bright HDR photos and videos stop blinding your eyes. Starts off in Threads X0R settings &gt; Display. |
 | **Disable analytics** | Stops Threads from sending most of its usage reports to Meta. A few may still get through. Good if you'd rather share less about how you use the app. On by default. Turn it off in HushThreads settings &gt; Privacy. |
 | **Disable haptic feedback** | Silences both View.performHapticFeedback and Vibrator.vibrate pulses across Compose, Views, likes, reactions, and long-press actions in Threads. Starts off in Threads X0R settings &gt; Appearance. |
@@ -830,9 +834,11 @@
 | **Full size profile pictures** | Opens a profile picture full size when you tap it on a profile, so you can zoom in and save it, instead of Threads' small circle. Starts off. Turn it on in Threads X0R settings &gt; Appearance. |
 | **Hide Meta AI prompts** | Suppresses Ask Meta AI post upsells and Meta AI feed units. Starts off. Turn it on in Threads X0R settings &gt; Feed. |
 | **Hide ads** | Removes sponsored posts from your feed and from under the posts you open before Threads shows them, so they leave no gap. On by default. Turn it off in Threads X0R settings &gt; Feed. |
+| **Hide engagement counts (Zen mode)** | Hides like, reply, repost, and share numbers under posts (Zen mode) while keeping every action button visible and tappable. Starts off in Threads X0R settings &gt; Posts. |
 | **Hide feed trends &amp; promo cards** | Adds 4 independent Feed switches to hide trending topic cards &amp; ticker, communities/channels promos, surveys/upsells/welcome cards, and cross-app Reels &amp; shopping units. All start off in Threads X0R settings &gt; Feed. |
 | **Hide ghost post bubbles** | Takes the ghost post bubbles off profile pictures, on profiles and in the row at the top of your feed. The pictures and the ghost posts themselves stay. Good for a calmer look. Starts off. Turn it on in Threads X0R settings &gt; Appearance. |
 | **Hide interest prompts** | Takes away the "Interested in this post?" card under posts, and "Is this relevant to your search?" in search. Nothing is answered for you. On by default. Turn it off in Threads X0R settings &gt; Feed. |
+| **Hide navigation tabs** | Hides Search, Create (+), Activity (heart), or Messages tabs from Threads' bottom navigation bar individually while always keeping Home and Profile visible. Works with both stock and floating tab bar. Starts off in Threads X0R settings &gt; Appearance. |
 | **Hide post buttons** | Takes the like, reply, repost, share and save buttons off posts and replies, each on its own switch. A hidden button's count goes with it. Good if you keep tapping one by mistake. Every button starts out showing. Pick the ones to hide in Threads X0R settings &gt; Posts. |
 | **Hide suggested users** | Removes the cards that suggest accounts to follow, in your feed and on profiles, the Follow suggestions row in Search and the suggested threads under a post you open. Normal posts and reposts stay, and so do a post's replies and the rest of a profile or Search. Good if you only want posts in your feed. On by default. Its three switches are in Threads X0R settings &gt; Feed. |
 | **Hide the Activity badge** | Takes the red dot or number off the Activity (heart) tab, so new replies and likes don't show a badge every time you open Threads. Messages keep theirs. Starts off. Turn it on in Threads X0R settings &gt; Appearance. |
@@ -840,6 +846,7 @@
 | **Hide the Instagram button** | Takes the Instagram button off the top of profiles, yours and other people's. The other buttons stay. Good for a tidier profile. Starts off. Turn it on in Threads X0R settings &gt; Appearance. |
 | **Hide verified badges** | Hides verified checkmark badges next to usernames in feeds and posts (UI-only, leaves feed filters intact). Starts off. Turn it on in Threads X0R settings &gt; Appearance. |
 | **High refresh rate (120Hz / 90Hz)** | Locks Threads windows to your chosen display refresh rate (Max / 120Hz / 90Hz / 60Hz) for buttery scrolling. Starts off in Threads X0R settings &gt; Display. |
+| **High-quality photo uploads** | Forces Threads' high_quality_media_upload preference and boosts JPEG Bitmap.compress quality to 100% when posting photos. Starts off in Threads X0R settings &gt; Posts. |
 | **Keep screen awake** | Keeps the display awake while Threads is in the foreground. Starts off in Threads X0R settings &gt; Display. |
 | **Max image quality** | Loads photos at the largest size Threads has, instead of one picked for your screen. Photos look sharper but use more data. Starts off. Turn it on in Threads X0R settings &gt; Feed. |
 | **OLED night dimmer &amp; warm filter** | Adds a touch-transparent dimming (0-75%) and warm amber filter (0-65%) overlay across Threads for comfortable late-night OLED reading. Starts off in Threads X0R settings &gt; Display. |
@@ -856,8 +863,10 @@
 | **Settings menu** | Adds a HushThreads page to Threads where you turn features on or off, pause HushThreads, back up your settings and read the licenses. Open it from Threads' own settings, or long-press the Threads logo at the top of your feed. Works as soon as you patch it in. Each way in has its own switch under Pause, backup and diagnostics, and the last one that's on stays on. |
 | **Show exact post times** | Posts and replies show the date and time they went up instead of 3h or 2d, in your phone's 12 or 24-hour format. Good if you want to know exactly when something was posted. Starts off. Turn it on in Threads X0R settings &gt; Posts. |
 | **Spoof SIM region** | Threads sees a SIM and network from a country you pick, with one of that country's real carriers, instead of your own. Meta can still go by your connection and your account. Starts off. Turn it on in Threads X0R settings &gt; Privacy. |
+| **Strip photo EXIF &amp; GPS on upload** | Losslessly strips GPS coordinates, camera make/model, timestamps, XMP/IPTC metadata, embedded thumbnails, and Motion Photo tails from uploaded JPEGs (ITU-T T.81 allowlist preserving JFIF, ICC color profiles, and orientation) and filters ExifInterface metadata reads. Starts off in Threads X0R settings &gt; Privacy. |
 | **Threads X0R header logo** | Shows the HushThreads logo at the top of your feed instead of the Threads logo. It stays still while the feed refreshes, where Threads' logo spins. Starts off. Turn it on in Threads X0R settings &gt; Appearance. |
 | **Trust user-added certificates** | Lets Threads accept security certificates you installed yourself, such as for a work network or a debugging proxy. Meta's own checks stay, so a proxy can't read most traffic. It isn't selected by default. Works as soon as you patch it in, with no switch. |
+| **Video playback speed** | Plays videos in Threads at your preferred speed (0.5x to 2.0x) by hooking HeroServicePlayer setPlaybackSpeedInternal, playInternal, and HeroManager.setPlaybackSpeed. Starts off in Threads X0R settings &gt; Feed. |
 
 ---
 

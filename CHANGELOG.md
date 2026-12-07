@@ -1,3 +1,9 @@
+## [1.48.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.47.2...v1.48.0) (2026-12-07)
+
+### ✨ New Features
+
+* **threads:** add Wave 4 (+9 non-root patches -> 67 total) and 1-tap Quick Profiles ([53c5320](https://github.com/k4z3x0r/kazexor-patches/commit/53c532029ff9a1bd78ca42d732560319a426e7e2))
+
 ## [1.47.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.47.1...v1.47.2) (2026-12-07)
 
 ### 🐛 Bug Fixes
