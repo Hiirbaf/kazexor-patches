@@ -35,6 +35,7 @@ public final class LocketCameraHardwarePro {
 
     private static volatile boolean aeAfLocked;
     private static volatile boolean torchTestActive;
+    private static final ThreadLocal<Boolean> TORCH_INTERCEPT_REENTRANT = new ThreadLocal<>();
     private static volatile double cachedMinZoom = 0.5d;
     private static volatile double cachedMaxZoom = 10.0d;
     private static volatile double cachedCurrentZoom = 1.0d;
@@ -162,6 +163,21 @@ public final class LocketCameraHardwarePro {
             LocketPatchesLogger.info("CameraHardwarePro",
                     "Applied CameraControllerConfiguration (lowLight=" + lowLight
                             + ", smoothAF=" + smoothAf + ", distortion=" + distortion + ")");
+            if (!active) {
+                if (aeAfLocked) {
+                    try {
+                        invokeZeroArg(controller, "resetFocus");
+                    } catch (Throwable ignored) {
+                    }
+                    aeAfLocked = false;
+                }
+                if (torchTestActive) {
+                    setTorchStrengthLive(100, false);
+                }
+            } else if (torchTestActive) {
+                int pct = LocketPatchesSettings.getOptionInt(LocketPatchOption.OPTICAL_TORCH_STRENGTH_PCT);
+                setTorchStrengthLive(pct, true);
+            }
             return true;
         } catch (Throwable t) {
             LocketPatchesLogger.debug("CameraHardwarePro", "configure() skipped: " + t.getMessage());
@@ -294,13 +310,62 @@ public final class LocketCameraHardwarePro {
         }
     }
 
+    /**
+     * DEX entry hook on VisionCamera 5's {@code setTorchMode(TorchMode)}.
+     * When LED torch is turned ON while Night Boost &amp; Optical Pro is active on Android 13+
+     * dimmable hardware, applies {@link LocketPatchOption#OPTICAL_TORCH_STRENGTH_PCT} via
+     * {@code enableTorchWithStrength(double)} and returns its Promise (or {@link Boolean#TRUE}
+     * if void); otherwise returns {@code null} to run stock {@code setTorchMode}.
+     */
+    public static Object interceptTorchMode(Object controller, Object torchModeEnum) {
+        if (controller == null || torchModeEnum == null) {
+            return null;
+        }
+        if (Boolean.TRUE.equals(TORCH_INTERCEPT_REENTRANT.get())) {
+            return null;
+        }
+        String modeName = String.valueOf(torchModeEnum);
+        if ("OFF".equalsIgnoreCase(modeName)) {
+            torchTestActive = false;
+            return null;
+        }
+        if (!"ON".equalsIgnoreCase(modeName)) {
+            return null;
+        }
+        torchTestActive = true;
+        if (!isNightBoostOpticalActive() || !cachedSupportsTorchStrength) {
+            return null;
+        }
+        int pct = LocketPatchesSettings.getOptionInt(LocketPatchOption.OPTICAL_TORCH_STRENGTH_PCT);
+        int clampedPct = Math.max(10, Math.min(100, pct));
+        TORCH_INTERCEPT_REENTRANT.set(Boolean.TRUE);
+        try {
+            Method m = controller.getClass().getMethod("enableTorchWithStrength", double.class);
+            Object res = m.invoke(controller, clampedPct / 100.0d);
+            LocketPatchesLogger.info("CameraHardwarePro",
+                    "Intercepted setTorchMode(ON) -> enableTorchWithStrength(" + clampedPct + "%)");
+            return res != null ? res : Boolean.TRUE;
+        } catch (Throwable t) {
+            LocketPatchesLogger.debug("CameraHardwarePro",
+                    "interceptTorchMode fallback to stock: " + t.getMessage());
+            return null;
+        } finally {
+            TORCH_INTERCEPT_REENTRANT.remove();
+        }
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void setTorchEnum(Object controller, String enumName) throws Exception {
-        ClassLoader cl = controller.getClass().getClassLoader();
-        Class<?> enumCls = Class.forName(TORCH_MODE_CLASS, false, cl);
-        Object val = Enum.valueOf((Class<Enum>) enumCls, enumName);
-        Method m = controller.getClass().getMethod("setTorchMode", enumCls);
-        m.invoke(controller, val);
+        TORCH_INTERCEPT_REENTRANT.set(Boolean.TRUE);
+        try {
+            ClassLoader cl = controller.getClass().getClassLoader();
+            Class<?> enumCls = Class.forName(TORCH_MODE_CLASS, false, cl);
+            Object val = Enum.valueOf((Class<Enum>) enumCls, enumName);
+            Method m = controller.getClass().getMethod("setTorchMode", enumCls);
+            m.invoke(controller, val);
+        } finally {
+            TORCH_INTERCEPT_REENTRANT.remove();
+        }
     }
 
     /** Locks or unlocks current sensor Exposure (AE) and Focus (AF) live on the active camera. */
@@ -518,7 +583,7 @@ public final class LocketCameraHardwarePro {
             sb.append(formatZoomFactor(t.zoom));
         }
         if (t.iso <= 0d && t.exposureDurationSec <= 0d && sb.length() > 0) {
-            sb.append(" \u2022 AUTO");
+            sb.append(LocketI18n.tr(" \u2022 TỰ ĐỘNG", " \u2022 AUTO"));
         }
         if (t.lowLightEnabled) {
             if (sb.length() > 0) sb.append(" \u2022 ");
@@ -529,7 +594,7 @@ public final class LocketCameraHardwarePro {
             sb.append("AE/AF");
         }
         if (sb.length() == 0) {
-            return formatZoomFactor(t.zoom) + " \u2022 AUTO";
+            return formatZoomFactor(t.zoom) + LocketI18n.tr(" \u2022 TỰ ĐỘNG", " \u2022 AUTO");
         }
         return sb.toString();
     }

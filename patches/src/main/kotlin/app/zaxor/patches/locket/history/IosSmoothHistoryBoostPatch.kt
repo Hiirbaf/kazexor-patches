@@ -156,7 +156,11 @@ val iosSmoothHistoryBoostPatch = patch(
         )
 
         // 3. Silence doomed Play Integrity / App Check auto-refresh loop on re-signed APKs.
-        appCheckRefreshEnabledFingerprint.method.addInstructionsWithLabels(
+        val acRefreshMethod = appCheckRefreshEnabledFingerprint.method
+        if (acRefreshMethod.localRegisterCount() < 1) {
+            throw PatchException("isAppCheckTokenRefreshEnabled requires >= 1 local register.")
+        }
+        acRefreshMethod.addInstructionsWithLabels(
             0,
             """
                 invoke-static {}, $PERF_BOOST_CLASS->shouldSilenceAppCheckAutoRefresh()Z
@@ -167,19 +171,21 @@ val iosSmoothHistoryBoostPatch = patch(
                 :zaxor_stock_ac_refresh
             """.trimIndent(),
         )
-        appCheckSetAutoRefreshFingerprint.method.addInstructionsWithLabels(
+        val acSetRefreshMethod = appCheckSetAutoRefreshFingerprint.method
+        acSetRefreshMethod.addInstructions(
             0,
             """
-                invoke-static {}, $PERF_BOOST_CLASS->shouldSilenceAppCheckAutoRefresh()Z
-                move-result v0
-                if-eqz v0, :zaxor_stock_ac_set
-                const/4 p2, 0x0
-                :zaxor_stock_ac_set
+                invoke-static/range { p2 .. p2 }, $PERF_BOOST_CLASS->filterAppCheckAutoRefresh(Z)Z
+                move-result p2
             """.trimIndent(),
         )
         // Fast-fail Play Integrity provider token fetches in <0.1ms so Firestore/Functions
         // never stall 600-900ms waiting on doomed Play Services attestation 403s.
-        appCheckProviderGetTokenFingerprint.method.addInstructionsWithLabels(
+        val acProviderMethod = appCheckProviderGetTokenFingerprint.method
+        if (acProviderMethod.localRegisterCount() < 2) {
+            throw PatchException("AppCheck provider getToken requires >= 2 local registers.")
+        }
+        acProviderMethod.addInstructionsWithLabels(
             0,
             """
                 invoke-static {}, $PERF_BOOST_CLASS->shouldSilenceAppCheckAutoRefresh()Z
@@ -270,17 +276,6 @@ val iosSmoothHistoryBoostPatch = patch(
                 functionName = "androidFriendsCacheThresholdMs",
                 configKey = "android_history_manager_max_window_size",
                 doubleValue = 604_800_000.0, // 7 days
-            ),
-            HermesMutation.GuardIntWithRNFBConfig(
-                functionName = "androidJournalingCachedMonths",
-                configKey = "android_history_manager_max_window_size",
-                intValue = 12,
-                valueKey = "android_journaling_cached_months",
-            ),
-            HermesMutation.GuardWithRNFBConfig(
-                functionName = "androidHistoryCacheIgnoreReachedEnd",
-                configKey = "android_history_manager_max_window_size",
-                stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_TRUE,
             ),
             HermesMutation.GuardIntWithRNFBConfig(
                 functionName = "androidFetchUsersBatchSize",

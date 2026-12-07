@@ -234,25 +234,14 @@ class LocketWave11FeaturesTest {
             ),
         )
 
-        // Run BOTH IosSmoothHistoryBoost's overlapping mutations AND Wave 11 UnlockHistoryCacheAndEvents together!
+        // Run Wave 11 UnlockHistoryCacheAndEvents cleanly as sole canonical owner of all 4 RC getters.
         val result = HermesPatcher.patch(
             bundle,
             listOf(
-                HermesMutation.GuardIntWithRNFBConfig(
-                    functionName = "androidJournalingCachedMonths",
-                    configKey = "android_history_manager_max_window_size",
-                    intValue = 12,
-                    valueKey = "android_journaling_cached_months",
-                ),
-                HermesMutation.GuardWithRNFBConfig(
-                    functionName = "androidHistoryCacheIgnoreReachedEnd",
-                    configKey = "android_history_manager_max_window_size",
-                    stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_TRUE,
-                ),
                 HermesMutation.UnlockHistoryCacheAndEvents(defaultCachedMonths = 48, defaultMaxFriendsCap = 80),
             ),
         )
-        assertEquals(6, result.appliedSites.size)
+        assertEquals(4, result.appliedSites.size)
         HbcTestFixtures.assertValidSha1Footer(result.bytes)
     }
 }

@@ -178,8 +178,8 @@ public final class LocketDisplayRefresh {
             invokeSetRecentsScreenshotEnabled(activity, !active);
             return;
         }
-        // API 26-32: clear pause-time FLAG_SECURE on resume if we added it and AppLock isn't holding it.
-        if (addedPauseFlagSecure && !LocketAppLock.isLocked()) {
+        // API 26-32: clear pause-time FLAG_SECURE on resume if we added it and neither AppLock nor PanicShield holds it.
+        if (addedPauseFlagSecure && !LocketAppLock.isLocked() && !LocketPanicShield.isShieldActive()) {
             addedPauseFlagSecure = false;
             try {
                 Window window = activity.getWindow();

@@ -23,6 +23,7 @@ import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -93,7 +94,7 @@ val disablePlayStoreUpdatesPatch = patch(
                             val f = (ins as? ReferenceInstruction)?.reference as? FieldReference
                             f != null && f.definingClass == PACKAGE_INFO_TYPE && f.name == "versionCode" && f.type == "I"
                         }
-                        Opcode.INVOKE_VIRTUAL -> {
+                        Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE -> {
                             val mr = (ins as? ReferenceInstruction)?.reference as? MethodReference
                             mr != null && mr.definingClass == PACKAGE_INFO_TYPE &&
                                 mr.name == "getLongVersionCode" && mr.parameterTypes.isEmpty() && mr.returnType == "J"
@@ -121,16 +122,19 @@ val disablePlayStoreUpdatesPatch = patch(
                             val twoReg = ins as? TwoRegisterInstruction ?: continue
                             val dstReg = twoReg.registerA
                             val objReg = twoReg.registerB
-                            if (dstReg <= 255) {
-                                method.addInstruction(idx + 1, "move-result v$dstReg")
-                                method.replaceInstruction(
-                                    idx,
-                                    "invoke-static/range { v$objReg .. v$objReg }, " +
-                                        "$LOCKET_VERSION_SPOOF_CLASS->getVersionCode($PACKAGE_INFO_TYPE)I",
+                            if (dstReg > 255) {
+                                throw PatchException(
+                                    "Cannot spoof PackageInfo.versionCode into high register v$dstReg in ${mutCls.type}->${method.name}.",
                                 )
                             }
+                            method.addInstruction(idx + 1, "move-result v$dstReg")
+                            method.replaceInstruction(
+                                idx,
+                                "invoke-static/range { v$objReg .. v$objReg }, " +
+                                    "$LOCKET_VERSION_SPOOF_CLASS->getVersionCode($PACKAGE_INFO_TYPE)I",
+                            )
                         }
-                    } else if (ins.opcode == Opcode.INVOKE_VIRTUAL) {
+                    } else if (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) {
                         val mr = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
                         if (mr.definingClass == PACKAGE_INFO_TYPE &&
                             mr.name == "getLongVersionCode" &&
@@ -138,8 +142,11 @@ val disablePlayStoreUpdatesPatch = patch(
                             mr.returnType == "J"
                         ) {
                             if (idx + 1 < insns.size && insns[idx + 1].opcode == Opcode.MOVE_RESULT_WIDE) {
-                                val fiveReg = ins as? FiveRegisterInstruction ?: continue
-                                val objReg = fiveReg.registerC
+                                val objReg = when (ins) {
+                                    is FiveRegisterInstruction -> ins.registerC
+                                    is RegisterRangeInstruction -> ins.startRegister
+                                    else -> continue
+                                }
                                 method.replaceInstruction(
                                     idx,
                                     "invoke-static/range { v$objReg .. v$objReg }, " +

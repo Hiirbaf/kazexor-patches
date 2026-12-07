@@ -32,9 +32,10 @@ public final class LocketPatchesRuntime {
         StringBuilder detailBuf = detailed ? new StringBuilder(384) : null;
 
         for (LocketPatchFeature feature : LocketPatchFeature.values()) {
+            boolean applied = LocketPatchesSettings.isApplied(feature);
             boolean active = feature.isToggleable()
-                    ? (!paused && LocketPatchesSettings.isEnabled(feature))
-                    : true;
+                    ? (!paused && applied && LocketPatchesSettings.isEnabled(feature))
+                    : applied;
 
             if (feature.runtimeConfigKey != null) {
                 values.put(feature.runtimeConfigKey, active);
@@ -118,6 +119,10 @@ public final class LocketPatchesRuntime {
                     boolean filterFeatureActive = !paused
                             && LocketPatchesSettings.isApplied(LocketPatchFeature.GRANULAR_CAPTION_FILTERS)
                             && LocketPatchesSettings.isEnabled(LocketPatchFeature.GRANULAR_CAPTION_FILTERS);
+                    if (!vnActive && !pollFeatureActive && !filterFeatureActive) {
+                        values.put("overlay_items", Boolean.FALSE);
+                        continue;
+                    }
                     boolean includeExtra = LocketPatchesSettings.isApplied(LocketPatchFeature.EXTRA_CAPTION_PRESETS);
                     String mergedCustom = vnActive
                             ? LocketCaptionPresets.resolveEffectiveCustomPresets(

@@ -295,7 +295,14 @@ public final class LocketPatchesSettings {
             LocketDualCamEngine.setArmed(false);
             LocketHalfFrameEngine.setArmed(false);
             LocketBurstPhotoboothEngine.setArmed(false);
+            LocketVideoHelper.clearVideoRgbMatrix();
+            LocketHorizonSensor.unregister();
+            LocketPanicShield.dismissPanicShield(LocketPatchesEntry.getCurrentActivity());
         }
+        LocketCameraProController.applyCurrentExposureBiasLive();
+        LocketCameraHardwarePro.applyLiveOpticalConfig();
+        LocketCameraGestures.refreshRegistration();
+        LocketPanicShield.refreshRegistration();
         LocketAppLock.onSettingsChanged();
         LocketWidgetController.rescheduleNow(appContext);
         LocketCleanWidget.requestWidgetRefresh(appContext);
@@ -443,7 +450,8 @@ public final class LocketPatchesSettings {
                 LocketPanicShield.dismissPanicShield(LocketPatchesEntry.getCurrentActivity());
             }
         } else if (feature == LocketPatchFeature.QUICK_TILE_SHORTCUTS) {
-            LocketPatchesEntry.refreshLauncherShortcuts(LocketPatchesEntry.getCurrentActivity());
+            Context scCtx = appContext != null ? appContext : LocketPatchesEntry.getCurrentActivity();
+            LocketPatchesEntry.refreshLauncherShortcuts(scCtx);
         } else if (feature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER) {
             LocketOverlayFallback.clearWeatherCache();
         } else if (feature == LocketPatchFeature.APP_CHAT_LOCK) {
@@ -1166,6 +1174,14 @@ public final class LocketPatchesSettings {
         LocketDualCamEngine.setArmed(false);
         LocketHalfFrameEngine.setArmed(false);
         LocketBurstPhotoboothEngine.setArmed(false);
+        LocketVideoHelper.clearVideoRgbMatrix();
+        LocketCameraProController.applyCurrentExposureBiasLive();
+        LocketCameraHardwarePro.applyLiveOpticalConfig();
+        LocketCameraGestures.refreshRegistration();
+        LocketPanicShield.refreshRegistration();
+        LocketPanicShield.dismissPanicShield(LocketPatchesEntry.getCurrentActivity());
+        LocketHorizonSensor.unregister();
+        LocketPatchesEntry.refreshLauncherShortcuts(appContext != null ? appContext : LocketPatchesEntry.getCurrentActivity());
         markPendingRestart();
         LocketPatchesLogger.info("Settings", "Reset all toggles to defaults");
     }

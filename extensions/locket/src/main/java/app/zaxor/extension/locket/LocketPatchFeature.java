@@ -420,7 +420,7 @@ public enum LocketPatchFeature {
             "screenshot_privacy",
             "screenshot_privacy",
             "lp_screenshot_privacy",
-            null,
+            "captureScreenshot",
             true,
             Section.FEED_PRIVACY,
             ToggleMode.LIVE,

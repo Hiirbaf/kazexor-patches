@@ -12,6 +12,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -21,13 +22,15 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -65,6 +68,8 @@ public final class LocketPanicShield {
     private static WeakReference<Activity> resumedActivityRef = new WeakReference<>(null);
     private static WeakReference<Activity> shieldedActivityRef = new WeakReference<>(null);
     private static WeakReference<View> shieldViewRef = new WeakReference<>(null);
+    private static Object activeBackInvokedCallback;
+    private static WeakReference<Activity> backCallbackActivityRef = new WeakReference<>(null);
 
     private static volatile boolean shieldActive;
     private static volatile boolean addedFlagSecure;
@@ -149,6 +154,7 @@ public final class LocketPanicShield {
     }
 
     public static void onActivityPaused() {
+        resumedActivityRef = new WeakReference<>(null);
         unregisterSensor();
     }
 
@@ -285,6 +291,9 @@ public final class LocketPanicShield {
         }
         ViewGroup root = (ViewGroup) decor;
 
+        // Dismiss any open Settings or Studio dialogs so nothing floats above the Panic Shield.
+        LocketPatchesEntry.dismissIfShowing();
+
         // Remove any prior instance first.
         View existing = root.findViewById(SHIELD_VIEW_ID);
         if (existing != null && existing.getParent() instanceof ViewGroup) {
@@ -310,6 +319,7 @@ public final class LocketPanicShield {
         root.addView(shieldView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         shieldView.requestFocus();
+        registerPredictiveBackGuard(activity);
 
         shieldedActivityRef = new WeakReference<>(activity);
         shieldViewRef = new WeakReference<>(shieldView);
@@ -319,6 +329,7 @@ public final class LocketPanicShield {
 
     private static void removeShieldOnUi(Activity activity) {
         shieldActive = false;
+        unregisterPredictiveBackGuard();
         View shield = shieldViewRef.get();
         if (shield != null && shield.getParent() instanceof ViewGroup) {
             ((ViewGroup) shield.getParent()).removeView(shield);
@@ -334,9 +345,11 @@ public final class LocketPanicShield {
                     }
                 }
                 if (addedFlagSecure) {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
                     addedFlagSecure = false;
-                    LocketDisplayRefresh.applyRecentsPrivacy(activity);
+                    if (!LocketAppLock.isLocked()) {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                        LocketDisplayRefresh.applyRecentsPrivacy(activity);
+                    }
                 }
             }
         }
@@ -345,10 +358,55 @@ public final class LocketPanicShield {
         LocketPatchesLogger.info("PanicShield", "Dismissed Panic Privacy Shield");
     }
 
+    private static void registerPredictiveBackGuard(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) {
+            return;
+        }
+        unregisterPredictiveBackGuard();
+        try {
+            Class<?> cbClass = Class.forName("android.window.OnBackInvokedCallback");
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(activity);
+            if (dispatcher == null) {
+                return;
+            }
+            Object callback = Proxy.newProxyInstance(
+                    cbClass.getClassLoader(),
+                    new Class<?>[]{cbClass},
+                    (proxy, method, args) -> null
+            );
+            Method reg = dispatcher.getClass().getMethod("registerOnBackInvokedCallback", int.class, cbClass);
+            // PRIORITY_OVERLAY (1000000) keeps predictive back from dismissing the veil on API 33-35.
+            reg.invoke(dispatcher, 1000000, callback);
+            activeBackInvokedCallback = callback;
+            backCallbackActivityRef = new WeakReference<>(activity);
+        } catch (Throwable ignored) {
+            // Fall back to OnKeyListener on older/custom ROMs.
+        }
+    }
+
+    private static void unregisterPredictiveBackGuard() {
+        Object cb = activeBackInvokedCallback;
+        Activity act = backCallbackActivityRef.get();
+        activeBackInvokedCallback = null;
+        backCallbackActivityRef = new WeakReference<>(null);
+        if (cb == null || act == null || Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        try {
+            Class<?> cbClass = Class.forName("android.window.OnBackInvokedCallback");
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(act);
+            if (dispatcher != null) {
+                Method unreg = dispatcher.getClass().getMethod("unregisterOnBackInvokedCallback", cbClass);
+                unreg.invoke(dispatcher, cb);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void requestUnlock(Activity activity) {
         boolean needBio = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.PANIC_REQUIRE_BIOMETRIC);
         if (needBio) {
-            LocketAppLock.authenticateAction(
+            LocketAppLock.authenticateUser(
                     activity,
                     LocketI18n.tr("Mở khóa Khiên Ẩn Nhanh", "Unlock Panic Shield"),
                     LocketI18n.tr("Xác thực để quay lại Locket", "Verify identity to return to Locket"),
@@ -427,25 +485,36 @@ public final class LocketPanicShield {
         return root;
     }
 
-    /** Interactive Decoy Calculator veil: long-press '=' or tap 'AC' 3x quickly to unlock cleanly. */
+    /** Interactive Decoy Calculator veil: behaves like a real calculator; silently unlocks via long-press '=' or triple-tap 'AC'. */
     private static View buildDecoyCalculatorView(Activity activity) {
         LocketTheme theme = new LocketTheme(activity);
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(0xFF000000);
-        root.setPadding(theme.dp(16), theme.dp(56), theme.dp(16), theme.dp(36));
+        final int padH = theme.dp(16);
+        final int baseTop = theme.dp(24);
+        final int baseBottom = theme.dp(24);
+        root.setPadding(padH, baseTop, padH, baseBottom);
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int top = baseTop;
+            int bottom = baseBottom;
+            if (Build.VERSION.SDK_INT >= 30) {
+                top += insets.getInsets(WindowInsets.Type.systemBars()).top;
+                bottom += insets.getInsets(WindowInsets.Type.systemBars()).bottom;
+            } else {
+                top += insets.getSystemWindowInsetTop();
+                bottom += insets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(padH, top, padH, bottom);
+            return insets;
+        });
 
         final StringBuilder expr = new StringBuilder("0");
+        final double[] accumulator = {0d};
+        final String[] pendingOp = {null};
+        final boolean[] resetOnDigit = {false};
         final int[] acTapCount = {0};
         final long[] lastAcTapMs = {0L};
-
-        TextView hintTop = new TextView(activity);
-        hintTop.setText(LocketI18n.tr("Giữ phím '=' để mở khóa", "Long-press '=' to unlock"));
-        hintTop.setTextColor(0x33FFFFFF);
-        hintTop.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        hintTop.setGravity(Gravity.END);
-        root.addView(hintTop, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         View spacer = new View(activity);
         root.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -502,30 +571,83 @@ public final class LocketPanicShield {
                         lastAcTapMs[0] = now;
                         expr.setLength(0);
                         expr.append("0");
+                        accumulator[0] = 0d;
+                        pendingOp[0] = null;
+                        resetOnDigit[0] = false;
                         display.setText("0");
                         if (acTapCount[0] >= 3) {
                             acTapCount[0] = 0;
                             requestUnlock(activity);
                         }
                     } else if ("⌫".equals(key)) {
-                        if (expr.length() > 1) {
+                        if (resetOnDigit[0]) {
+                            expr.setLength(0);
+                            expr.append("0");
+                            resetOnDigit[0] = false;
+                        } else if (expr.length() > 1) {
                             expr.setLength(expr.length() - 1);
+                            if ("-".contentEquals(expr)) {
+                                expr.setLength(0);
+                                expr.append("0");
+                            }
                         } else {
                             expr.setLength(0);
                             expr.append("0");
                         }
                         display.setText(expr.toString());
-                    } else if ("=".equals(key)) {
-                        Toast.makeText(activity,
-                                LocketI18n.tr("Giữ phím '=' để mở khóa Locket", "Hold '=' to unlock Locket"),
-                                Toast.LENGTH_SHORT).show();
-                    } else if (Character.isDigit(key.charAt(0)) || ".".equals(key)) {
-                        if ("0".equals(expr.toString()) && !".".equals(key)) {
+                    } else if ("±".equals(key)) {
+                        double val = parseDecoyNumber(expr.toString());
+                        String formatted = formatDecoyNumber(-val);
+                        expr.setLength(0);
+                        expr.append(formatted);
+                        display.setText(formatted);
+                    } else if ("%".equals(key)) {
+                        double val = parseDecoyNumber(expr.toString());
+                        String formatted = formatDecoyNumber(val / 100.0d);
+                        expr.setLength(0);
+                        expr.append(formatted);
+                        display.setText(formatted);
+                    } else if ("+".equals(key) || "−".equals(key) || "×".equals(key) || "÷".equals(key)) {
+                        double cur = parseDecoyNumber(expr.toString());
+                        if (pendingOp[0] != null && !resetOnDigit[0]) {
+                            accumulator[0] = evalDecoyOp(accumulator[0], cur, pendingOp[0]);
+                            String formatted = formatDecoyNumber(accumulator[0]);
                             expr.setLength(0);
+                            expr.append(formatted);
+                            display.setText(formatted);
+                        } else {
+                            accumulator[0] = cur;
                         }
-                        if (expr.length() < 12) {
-                            expr.append(key);
+                        pendingOp[0] = key;
+                        resetOnDigit[0] = true;
+                    } else if ("=".equals(key)) {
+                        if (pendingOp[0] != null) {
+                            double cur = parseDecoyNumber(expr.toString());
+                            double res = evalDecoyOp(accumulator[0], cur, pendingOp[0]);
+                            String formatted = formatDecoyNumber(res);
+                            expr.setLength(0);
+                            expr.append(formatted);
+                            display.setText(formatted);
+                            accumulator[0] = res;
+                            pendingOp[0] = null;
+                            resetOnDigit[0] = true;
+                        }
+                    } else if (Character.isDigit(key.charAt(0)) || ".".equals(key)) {
+                        if (resetOnDigit[0]) {
+                            expr.setLength(0);
+                            expr.append(".".equals(key) ? "0." : key);
+                            resetOnDigit[0] = false;
                             display.setText(expr.toString());
+                        } else if (".".equals(key) && expr.indexOf(".") >= 0) {
+                            return;
+                        } else {
+                            if ("0".equals(expr.toString()) && !".".equals(key)) {
+                                expr.setLength(0);
+                            }
+                            if (expr.length() < 12) {
+                                expr.append(key);
+                                display.setText(expr.toString());
+                            }
                         }
                     }
                 });
@@ -543,5 +665,36 @@ public final class LocketPanicShield {
             root.addView(rowLayout, rlp);
         }
         return root;
+    }
+
+    private static double parseDecoyNumber(String s) {
+        try {
+            return Double.parseDouble(s);
+        } catch (RuntimeException ignored) {
+            return 0d;
+        }
+    }
+
+    private static double evalDecoyOp(double a, double b, String op) {
+        if ("+".equals(op)) return a + b;
+        if ("−".equals(op)) return a - b;
+        if ("×".equals(op)) return a * b;
+        if ("÷".equals(op)) return Math.abs(b) < 1e-12d ? 0d : (a / b);
+        return b;
+    }
+
+    private static String formatDecoyNumber(double v) {
+        if (Double.isNaN(v) || Double.isInfinite(v) || Math.abs(v) < 1e-12d) {
+            return "0";
+        }
+        long asLong = Math.round(v);
+        if (Math.abs(v - asLong) < 1e-9d) {
+            return Long.toString(asLong);
+        }
+        String s = String.format(Locale.US, "%.6f", v);
+        while (s.contains(".") && (s.endsWith("0") || s.endsWith("."))) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return s.isEmpty() ? "0" : s;
     }
 }

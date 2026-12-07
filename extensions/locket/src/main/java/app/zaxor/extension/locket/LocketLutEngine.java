@@ -299,11 +299,21 @@ public final class LocketLutEngine {
         Bitmap working = src;
         if (Build.VERSION.SDK_INT >= 26 && src.getConfig() == Bitmap.Config.HARDWARE) {
             working = src.copy(Bitmap.Config.ARGB_8888, false);
+            if (working == null) {
+                return src;
+            }
         }
-        int[] pixels = new int[w * h];
-        working.getPixels(pixels, 0, w, 0, 0, w, h);
-        if (working != src) {
-            working.recycle();
+        int[] pixels;
+        try {
+            pixels = new int[w * h];
+            working.getPixels(pixels, 0, w, 0, 0, w, h);
+        } catch (Throwable t) {
+            LocketPatchesLogger.warn("LutEngine", "Pixel read failed: " + t.getMessage());
+            return src;
+        } finally {
+            if (working != src && !working.isRecycled()) {
+                working.recycle();
+            }
         }
 
         applyTableToPixels(pixels, table, alpha);

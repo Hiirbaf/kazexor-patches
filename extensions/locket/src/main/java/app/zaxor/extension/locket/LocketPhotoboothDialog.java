@@ -121,28 +121,7 @@ final class LocketPhotoboothDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                WindowManager.LayoutParams lp = window.getAttributes();
-                lp.layoutInDisplayCutoutMode =
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                window.setAttributes(lp);
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController controller = window.getInsetsController();
-                if (controller != null) {
-                    controller.setSystemBarsAppearance(
-                            0,
-                            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                    );
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
     }
 
     @Override
@@ -150,11 +129,12 @@ final class LocketPhotoboothDialog extends Dialog {
         dismissed = true;
         previewGeneration.incrementAndGet();
         mainHandler.removeCallbacksAndMessages(null);
+        LocketPatchesEntry.unregisterDialog(this);
+        super.dismiss();
         if (previewImageView != null) {
             previewImageView.setImageDrawable(null);
         }
         previewBitmap = null;
-        super.dismiss();
         if (activeExports.get() == 0) {
             clearStagedFiles();
         }
@@ -463,7 +443,8 @@ final class LocketPhotoboothDialog extends Dialog {
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         LocketResultActivity.launch(hostActivity, intent, (resultCode, data) -> {
-            if (resultCode != Activity.RESULT_OK || data == null) {
+            if (resultCode != Activity.RESULT_OK || data == null
+                    || dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
                 return;
             }
             pickedUris.clear();
@@ -828,10 +809,19 @@ final class LocketPhotoboothDialog extends Dialog {
             cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/Locket");
             cv.put(MediaStore.Images.Media.IS_PENDING, 1);
             Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) {
+                cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Locket");
+                uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            }
             if (uri == null) return false;
             try (OutputStream out = cr.openOutputStream(uri)) {
-                if (out == null) return false;
-                bmp.compress(Bitmap.CompressFormat.JPEG, 94, out);
+                if (out == null || !bmp.compress(Bitmap.CompressFormat.JPEG, 94, out)) {
+                    cr.delete(uri, null, null);
+                    return false;
+                }
+            } catch (IOException | RuntimeException ex) {
+                cr.delete(uri, null, null);
+                throw ex;
             }
             ContentValues done = new ContentValues();
             done.put(MediaStore.Images.Media.IS_PENDING, 0);

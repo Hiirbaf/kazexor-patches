@@ -5,6 +5,7 @@ package app.zaxor.patches.locket.camera
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.zaxor.patches.locket.network.spoofFirebaseCertPatch
 import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
@@ -13,6 +14,7 @@ import app.zaxor.patches.locket.shared.Constants.COMPATIBILITY_LOCKET
 import app.zaxor.patches.locket.shared.PatchFeatureId
 import app.zaxor.patches.locket.shared.hermes.HbcOpcodes
 import app.zaxor.patches.locket.shared.hermes.HermesMutation
+import app.zaxor.patches.locket.shared.localRegisterCount
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import app.zaxor.patches.locket.shared.queueBundleMutations
 
@@ -82,8 +84,15 @@ val fixWeatherLocationOverlaysPatch = patch(
             :zaxor_stock_callable
         """.trimIndent()
 
-        httpsCallableFingerprint.method.addInstructionsWithLabels(0, interceptSmali)
-        httpsCallableFromUrlFingerprint.method.addInstructionsWithLabels(0, interceptSmali)
+        val callableMethod = httpsCallableFingerprint.method
+        val callableFromUrlMethod = httpsCallableFromUrlFingerprint.method
+        if (callableMethod.localRegisterCount() < 3 || callableFromUrlMethod.localRegisterCount() < 3) {
+            throw PatchException(
+                "$RNFB_FUNCTIONS_MODULE_CLASS httpsCallable methods require >= 3 local registers.",
+            )
+        }
+        callableMethod.addInstructionsWithLabels(0, interceptSmali)
+        callableFromUrlMethod.addInstructionsWithLabels(0, interceptSmali)
 
         queueBundleMutations(
             "Fix Weather & Location overlays",

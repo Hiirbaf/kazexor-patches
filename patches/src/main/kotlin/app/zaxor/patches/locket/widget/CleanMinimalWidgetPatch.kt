@@ -140,14 +140,27 @@ val cleanMinimalWidgetPatch = patch(
             throw PatchException("Widget registers exceed 4-bit invoke limit (rv=$rvReg, renderer=$rendererReg).")
         }
 
-        // Dynamically choose a verified-dead local register (0..15) not referenced by updateAppWidget or anything after it.
+        // Dynamically choose a verified-dead local register (0..15) not referenced by updateAppWidget,
+        // any tail instruction, or any backward-branch target reachable from the tail.
         val liveRegs = mutableSetOf(
             updateInsn.registerC,
             updateInsn.registerD,
             updateInsn.registerE,
             rendererReg,
         )
-        for (tailInsn in insns.subList(updateIdx, insns.size)) {
+        var scanStart = updateIdx
+        var hasBackwardBranch = false
+        for (i in updateIdx until insns.size) {
+            val ins = insns[i]
+            if (ins is com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction && ins.codeOffset < 0) {
+                hasBackwardBranch = true
+                break
+            }
+        }
+        if (hasBackwardBranch) {
+            scanStart = 0
+        }
+        for (tailInsn in insns.subList(scanStart, insns.size)) {
             collectReferencedRegisters(tailInsn, liveRegs)
         }
         val maxLocal = minOf(16, mutableMethod.localRegisterCount())
@@ -170,6 +183,13 @@ val cleanMinimalWidgetPatch = patch(
 }
 
 private fun collectReferencedRegisters(insn: Instruction, out: MutableSet<Int>) {
+    val opName = insn.opcode.name
+    val isWide = opName.contains("_WIDE") || opName.contains("_LONG") || opName.contains("_DOUBLE") ||
+        opName.contains("LONG_") || opName.contains("DOUBLE_")
+    fun mark(reg: Int) {
+        out.add(reg)
+        if (isWide) out.add(reg + 1)
+    }
     when (insn) {
         is FiveRegisterInstruction -> {
             val count = insn.registerCount
@@ -185,16 +205,16 @@ private fun collectReferencedRegisters(insn: Instruction, out: MutableSet<Int>) 
             }
         }
         is ThreeRegisterInstruction -> {
-            out.add(insn.registerA)
-            out.add(insn.registerB)
-            out.add(insn.registerC)
+            mark(insn.registerA)
+            mark(insn.registerB)
+            mark(insn.registerC)
         }
         is TwoRegisterInstruction -> {
-            out.add(insn.registerA)
-            out.add(insn.registerB)
+            mark(insn.registerA)
+            mark(insn.registerB)
         }
         is OneRegisterInstruction -> {
-            out.add(insn.registerA)
+            mark(insn.registerA)
         }
     }
 }

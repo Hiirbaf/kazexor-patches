@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -166,8 +167,15 @@ public final class LocketChatExportDialog extends Dialog {
         this.sheetContainer = sheet;
 
         backdrop.setOnApplyWindowInsetsListener((v, insets) -> {
-            int topInset = legacyTopInset(insets);
-            int bottomInset = legacyBottomInset(insets);
+            int topInset;
+            int bottomInset;
+            if (Build.VERSION.SDK_INT >= 30) {
+                topInset = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()).top;
+                bottomInset = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime()).bottom;
+            } else {
+                topInset = legacyTopInset(insets);
+                bottomInset = legacyBottomInset(insets);
+            }
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) sheet.getLayoutParams();
             lp.topMargin = topInset + theme.dp(28);
             sheet.setLayoutParams(lp);
@@ -236,6 +244,7 @@ public final class LocketChatExportDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, true);
         if (sheetContainer != null) {
             sheetContainer.setTranslationY(theme.dp(56));
             sheetContainer.setAlpha(0f);
@@ -247,6 +256,12 @@ public final class LocketChatExportDialog extends Dialog {
                     .start();
         }
         reloadThreadsAsync(true);
+    }
+
+    @Override
+    protected void onStop() {
+        LocketPatchesEntry.unregisterDialog(this);
+        super.onStop();
     }
 
     private View buildHeader() {
@@ -808,18 +823,35 @@ public final class LocketChatExportDialog extends Dialog {
                 return;
             }
             final Uri targetUri = data.getData();
+            // Open OutputStream synchronously BEFORE LocketResultActivity finishes (Android 15 SAF grant).
+            final OutputStream openedOs;
+            try {
+                openedOs = openOutputStreamCompat(targetUri);
+            } catch (IOException | RuntimeException ex) {
+                LocketPatchesLogger.warn("ChatExport", "Failed opening SAF destination: " + ex.getMessage());
+                runOnUiSafe(() -> Toast.makeText(
+                        hostActivity,
+                        LocketI18n.tr("Lưu thất bại: ", "Save failed: ") + ex.getMessage(),
+                        Toast.LENGTH_SHORT
+                ).show());
+                return;
+            }
+            if (openedOs == null) {
+                runOnUiSafe(() -> Toast.makeText(
+                        hostActivity,
+                        LocketI18n.tr("Không thể mở tệp đích", "Could not open destination document"),
+                        Toast.LENGTH_SHORT
+                ).show());
+                return;
+            }
             runOnUiSafe(() -> {
                 exporting = true;
                 refreshActionButtonsUi();
             });
             IO_EXECUTOR.execute(() -> {
-                try {
+                try (OutputStream os = openedOs) {
                     File staged = LocketChatExporter.exportThreadsToFile(hostActivity, chosen, fmt);
-                    try (FileInputStream fis = new FileInputStream(staged);
-                         OutputStream os = openOutputStreamCompat(targetUri)) {
-                        if (os == null) {
-                            throw new IOException("Could not open destination document");
-                        }
+                    try (FileInputStream fis = new FileInputStream(staged)) {
                         byte[] buf = new byte[8192];
                         int n;
                         while ((n = fis.read(buf)) >= 0) {

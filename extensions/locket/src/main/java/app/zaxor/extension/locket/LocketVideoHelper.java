@@ -365,12 +365,24 @@ public final class LocketVideoHelper {
         return stockLayout;
     }
 
+    /** Clears any staged GPU color matrix immediately (called on Master Pause / Reset / Toggle OFF). */
+    public static void clearVideoRgbMatrix() {
+        activeVideoRgbMatrix = null;
+        activeVideoRgbMatrixUntilMs = 0L;
+        loggedActiveVideoRgbApply = false;
+    }
+
     /**
      * Hooked right before {@code GlProgram.setFloatsUniform("uRgbMatrix", float[16])} inside Media3's
      * {@code DefaultShaderProgram}. Applies the active GPU film filter 4x4 RGBA color matrix at native
      * OpenGL ES speed with zero extra render pass.
      */
     public static float[] resolveVideoRgbMatrix(float[] stockMatrix) {
+        if (LocketPatchesSettings.isPaused()
+                || !LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                || !LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)) {
+            return stockMatrix;
+        }
         float[] override = activeVideoRgbMatrix;
         if (override == null || override.length != 16) {
             return stockMatrix;
@@ -421,8 +433,18 @@ public final class LocketVideoHelper {
         int[] dims = PENDING_TARGET_DIMS.get();
         int targetW = (dims != null && dims.length >= 2 && dims[0] > 0) ? dims[0] : 1080;
         int targetH = (dims != null && dims.length >= 2 && dims[1] > 0) ? dims[1] : 1080;
+        Bitmap stampBmp = null;
         try {
-            Bitmap stampBmp = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888);
+            // Resolve Media3 reflection handles BEFORE allocating the 4.5 MB ARGB stamp bitmap.
+            ClassLoader cl = stockVideoEffects.isEmpty()
+                    ? LocketVideoHelper.class.getClassLoader()
+                    : stockVideoEffects.get(0).getClass().getClassLoader();
+            Class<?> bmpOverlayCls = Class.forName(bmpOverlayClsName, false, cl);
+            Method createStatic = bmpOverlayCls.getMethod(factoryMethod, Bitmap.class);
+            Class<?> overlayEffectCls = Class.forName(overlayClsName, false, cl);
+            Constructor<?> ctor = overlayEffectCls.getConstructor(List.class);
+
+            stampBmp = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(stampBmp);
             String stampStyle = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_STYLE);
             String stampPos = LocketPatchesSettings.getOptionString(LocketPatchOption.DATE_STAMP_POSITION);
@@ -431,15 +453,7 @@ public final class LocketVideoHelper {
                     canvas, targetW, targetH, stampStyle, stampPos, stampColor, System.currentTimeMillis()
             );
 
-            ClassLoader cl = stockVideoEffects.isEmpty()
-                    ? LocketVideoHelper.class.getClassLoader()
-                    : stockVideoEffects.get(0).getClass().getClassLoader();
-            Class<?> bmpOverlayCls = Class.forName(bmpOverlayClsName, false, cl);
-            Method createStatic = bmpOverlayCls.getMethod(factoryMethod, Bitmap.class);
             Object bitmapOverlay = createStatic.invoke(null, stampBmp);
-
-            Class<?> overlayEffectCls = Class.forName(overlayClsName, false, cl);
-            Constructor<?> ctor = overlayEffectCls.getConstructor(List.class);
             Object overlayEffect = ctor.newInstance(Collections.singletonList(bitmapOverlay));
 
             List enhanced = new ArrayList(stockVideoEffects);
@@ -447,6 +461,9 @@ public final class LocketVideoHelper {
             LocketPatchesLogger.info("Video", "Attached GPU Retro Date Stamp OverlayEffect (" + targetW + "x" + targetH + ")");
             return enhanced;
         } catch (Throwable t) {
+            if (stampBmp != null && !stampBmp.isRecycled()) {
+                stampBmp.recycle();
+            }
             LocketPatchesLogger.warn("Video", "Video date-stamp overlay skipped: " + t.getMessage());
             return stockVideoEffects;
         }
@@ -514,11 +531,16 @@ public final class LocketVideoHelper {
         }
 
         File sourceFile = resolveReadableLocalFile(uriString);
-        if (sourceFile == null) {
+        android.content.Context appCtx = LocketPatchesSettings.getAppContext();
+        Uri contentUri = (sourceFile == null && uriString != null && uriString.trim().startsWith("content://"))
+                ? Uri.parse(uriString.trim())
+                : null;
+        if (sourceFile == null && (contentUri == null || appCtx == null)) {
+            stageCustomBitrateOnlyIfSet(adaptiveActive);
             return false;
         }
 
-        long sourceBytes = sourceFile.length();
+        long sourceBytes = sourceFile != null ? sourceFile.length() : queryContentUriBytes(appCtx, contentUri);
         int displayedW = 0;
         int displayedH = 0;
         long durationMs = 0L;
@@ -526,7 +548,11 @@ public final class LocketVideoHelper {
         MediaMetadataRetriever retriever = null;
         try {
             retriever = new MediaMetadataRetriever();
-            retriever.setDataSource(sourceFile.getAbsolutePath());
+            if (sourceFile != null) {
+                retriever.setDataSource(sourceFile.getAbsolutePath());
+            } else {
+                retriever.setDataSource(appCtx, contentUri);
+            }
             int rawW = parseIntSafe(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
             int rawH = parseIntSafe(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
             int rotation = parseIntSafe(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION));
@@ -539,7 +565,8 @@ public final class LocketVideoHelper {
                 displayedH = rawH;
             }
             if (LocketPatchesLogger.isDetailed()) {
-                LocketPatchesLogger.debug("Video", "Probed " + sourceFile.getName()
+                String label = sourceFile != null ? sourceFile.getName() : String.valueOf(contentUri);
+                LocketPatchesLogger.debug("Video", "Probed " + label
                         + ": raw=" + rawW + "x" + rawH + " rot=" + rotation
                         + " displayed=" + displayedW + "x" + displayedH
                         + " target=" + targetW + "x" + targetH
@@ -547,13 +574,16 @@ public final class LocketVideoHelper {
                         + " passthrough=" + passthroughActive + " adaptive=" + adaptiveActive);
             }
         } catch (RuntimeException ex) {
-            LocketPatchesLogger.warn("Video", "Metadata probe failed for " + sourceFile.getName() + ": " + ex.getMessage());
+            String label = sourceFile != null ? sourceFile.getName() : String.valueOf(contentUri);
+            LocketPatchesLogger.warn("Video", "Metadata probe failed for " + label + ": " + ex.getMessage());
+            stageCustomBitrateOnlyIfSet(adaptiveActive);
             return false;
         } finally {
             releaseQuietly(retriever);
         }
 
-        if (passthroughActive
+        if (sourceFile != null
+                && passthroughActive
                 && outputFile != null
                 && promise != null
                 && targetW > 0
@@ -609,6 +639,31 @@ public final class LocketVideoHelper {
             PENDING_BITRATE_BPS.remove();
         }
         return false;
+    }
+
+    private static void stageCustomBitrateOnlyIfSet(boolean adaptiveActive) {
+        if (!adaptiveActive) {
+            return;
+        }
+        int customKbps = LocketPatchesSettings.getOptionInt(LocketPatchOption.HQ_VIDEO_BITRATE_KBPS);
+        int customBps = resolveCustomBitrateBps(customKbps);
+        if (customBps > 0) {
+            PENDING_BITRATE_BPS.set(customBps);
+            LocketPatchesLogger.info("Video", "Staged custom bitrate " + (customBps / 1000) + " kbps (URI fallback)");
+        }
+    }
+
+    private static long queryContentUriBytes(android.content.Context ctx, Uri uri) {
+        if (ctx == null || uri == null) {
+            return 0L;
+        }
+        try (android.content.res.AssetFileDescriptor afd = ctx.getContentResolver().openAssetFileDescriptor(uri, "r")) {
+            if (afd != null && afd.getLength() > 0L) {
+                return afd.getLength();
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0L;
     }
 
     /** Converts a live user kbps preset (`0` = Auto adaptive, `> 0` = clamped bps) into encoder bps. */

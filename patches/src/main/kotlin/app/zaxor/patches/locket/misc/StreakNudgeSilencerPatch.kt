@@ -137,8 +137,11 @@ val streakNudgeSilencerPatch = patch(
                 method.parameterTypes[2].toString() == REACT_PROMISE_TYPE &&
                 method.implementation != null
         } ?: throw PatchException("Could not locate scheduleReminders(String, Z, Promise)V on $DAILY_REMINDER_MODULE_CLASS.")
-        if (scheduleMethod.localRegisterCount() < 1) {
-            throw PatchException("$DAILY_REMINDER_MODULE_CLASS->scheduleReminders needs >= 1 local register.")
+        val scheduleLocals = scheduleMethod.localRegisterCount()
+        if (scheduleLocals < 1 || scheduleLocals + 3 > 15) {
+            throw PatchException(
+                "$DAILY_REMINDER_MODULE_CLASS->scheduleReminders locals=$scheduleLocals incompatible with 4-bit invoke/iget.",
+            )
         }
         scheduleMethod.addInstructions(
             0,
@@ -209,7 +212,8 @@ val streakNudgeSilencerPatch = patch(
                 method.parameterTypes.size == 1 &&
                 method.implementation != null
         } ?: throw PatchException("Could not locate onMessageReceived(RemoteMessage)V on $NOTIFICATION_HANDLER_CLASS.")
-        if (onMessageReceived.localRegisterCount() < 1) {
+        val onMsgLocals = onMessageReceived.localRegisterCount()
+        if (onMsgLocals < 1) {
             throw PatchException("$NOTIFICATION_HANDLER_CLASS->onMessageReceived needs >= 1 local register.")
         }
 
@@ -245,9 +249,9 @@ val streakNudgeSilencerPatch = patch(
             onMessageReceived.addInstructions(
                 0,
                 """
-                    invoke-virtual {p1}, ${getDataRef.definingClass}->${getDataRef.name}()$MAP_TYPE
+                    invoke-virtual/range { p1 .. p1 }, ${getDataRef.definingClass}->${getDataRef.name}()$MAP_TYPE
                     move-result-object v0
-                    invoke-virtual {p1}, $remoteMessageType->${getNotifMethod.name}()${getNotifMethod.returnType}
+                    invoke-virtual/range { p1 .. p1 }, $remoteMessageType->${getNotifMethod.name}()${getNotifMethod.returnType}
                     move-result-object v1
                     if-eqz v1, :cond_fcm_no_notif
                     const/4 v1, 0x1
@@ -266,7 +270,7 @@ val streakNudgeSilencerPatch = patch(
             onMessageReceived.addInstructions(
                 0,
                 """
-                    invoke-virtual {p1}, ${getDataRef.definingClass}->${getDataRef.name}()$MAP_TYPE
+                    invoke-virtual/range { p1 .. p1 }, ${getDataRef.definingClass}->${getDataRef.name}()$MAP_TYPE
                     move-result-object v0
                     invoke-static {v0}, $LOCKET_NUDGE_SILENCER_CLASS->shouldSuppressRemoteMessage($MAP_TYPE)Z
                     move-result v0

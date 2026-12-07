@@ -675,6 +675,7 @@ public final class LocketPhotoProcessor {
         // Play optional procedural mechanical camera shutter (respects Force-Silent Shutter).
         LocketMechanicalShutter.playShutterIfEnabled(null);
         boolean skipColorMatrix = isLiveLayerPaintAppliedForActiveFilter();
+        LocketExifMetadata.captureFromLiveSensor();
         LocketExifMetadata.captureFromFile(outputPath);
         Bitmap result = applyActiveEffects(src, "camera", true, !skipColorMatrix);
         if (result != null && !result.isRecycled()) {
@@ -766,6 +767,9 @@ public final class LocketPhotoProcessor {
         }
         lastManipulatorIsProcessedCamera = matched;
         lastManipulatorRecordedMs = SystemClock.uptimeMillis();
+        if (!matched && uri != null) {
+            LocketExifMetadata.captureFromUri(LocketPatchesSettings.getAppContext(), uri);
+        }
     }
 
     private static boolean isRecentProcessedCameraSource() {

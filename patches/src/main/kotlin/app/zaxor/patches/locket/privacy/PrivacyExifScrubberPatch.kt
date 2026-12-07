@@ -4,7 +4,7 @@
 package app.zaxor.patches.locket.privacy
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.patch
 import app.zaxor.patches.locket.network.spoofFirebaseCertPatch
@@ -66,9 +66,12 @@ val privacyExifScrubberPatch = patch(
         )
 
         // putFile(p1=appName, p2=remotePath, p3=localFilePath, p4=metadata, p5=taskId, p6=promise)
-        storagePutFileForScrubFingerprint.method.addInstruction(
+        storagePutFileForScrubFingerprint.method.addInstructions(
             0,
-            "invoke-static {p3}, $LOCKET_EXIF_SCRUBBER_CLASS->scrubBeforeUpload(Ljava/lang/String;)V",
+            """
+                invoke-static/range { p3 .. p3 }, $LOCKET_EXIF_SCRUBBER_CLASS->resolveScrubbedUploadPath(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object p3
+            """.trimIndent(),
         )
     }
 }

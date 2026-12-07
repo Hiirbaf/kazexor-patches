@@ -1324,11 +1324,16 @@ public final class LocketGridDrawable extends Drawable {
                 if (bar.length < 4) {
                     continue;
                 }
+                Rect visible = new Rect();
+                if (!v.getGlobalVisibleRect(visible) || visible.width() < 20 || visible.height() < 20) {
+                    continue;
+                }
                 int[] loc = new int[2];
                 v.getLocationOnScreen(loc);
                 float pad = 8f * att.drawable.density;
                 if (rawX >= loc[0] + bar[0] - pad && rawX <= loc[0] + bar[2] + pad
-                        && rawY >= loc[1] + bar[1] - pad && rawY <= loc[1] + bar[3] + pad) {
+                        && rawY >= loc[1] + bar[1] - pad && rawY <= loc[1] + bar[3] + pad
+                        && !isCoveredByHigherSibling(v, rawX, rawY)) {
                     float rel = (rawX - (loc[0] + bar[0])) / Math.max(1f, (bar[2] - bar[0]));
                     int idx = Math.max(0, Math.min(stops.length - 1, (int) (rel * stops.length)));
                     double target = stops[idx];
@@ -1565,8 +1570,13 @@ public final class LocketGridDrawable extends Drawable {
         boolean showTelemetry = LocketHorizonSensor.isTelemetryHudActive();
         boolean showZoomBar = zoomPickerBarOpen && LocketCameraHardwarePro.isZoomPickerActive();
         boolean showDualBanner = LocketDualCamEngine.hasPendingStageOne();
+        boolean showHalfFrameBanner = !showDualBanner && LocketHalfFrameEngine.hasPendingStageOne();
+        int burstCount = (!showDualBanner && !showHalfFrameBanner && LocketBurstPhotoboothEngine.isArmed())
+                ? LocketBurstPhotoboothEngine.getBufferedCount() : 0;
+        boolean showBurstBanner = burstCount > 0;
         if (!gridEnabled && !showDrawer && !showCountdown && fallbackTint == 0
-                && !showFilterPill && !showFocus && !showHorizon && !showTelemetry && !showZoomBar && !showDualBanner) {
+                && !showFilterPill && !showFocus && !showHorizon && !showTelemetry && !showZoomBar
+                && !showDualBanner && !showHalfFrameBanner && !showBurstBanner) {
             return;
         }
 
@@ -1622,6 +1632,18 @@ public final class LocketGridDrawable extends Drawable {
         } else if (showDualBanner) {
             drawFilterHudPill(canvas, (float) w,
                     LocketI18n.tr("📸 Dual-Cam 1/2 — Chụp góc 2 để ghép PiP!", "📸 Dual-Cam 1/2 — Snap 2nd lens for PiP!"),
+                    FILTER_HUD_DURATION_MS);
+        } else if (showHalfFrameBanner) {
+            drawFilterHudPill(canvas, (float) w,
+                    LocketI18n.tr("🎞️ Half-Frame 1/2 (17A) — Chụp khung 18A!", "🎞️ Half-Frame 1/2 (17A) — Snap frame 18A!"),
+                    FILTER_HUD_DURATION_MS);
+        } else if (showBurstBanner) {
+            int targetShots = LocketBurstPhotoboothEngine.getActiveTargetShots();
+            drawFilterHudPill(canvas, (float) w,
+                    LocketI18n.tr(
+                            "📸 Photobooth " + burstCount + "/" + targetShots + " — Chụp tấm kế!",
+                            "📸 Photobooth " + burstCount + "/" + targetShots + " — Snap next shot!"
+                    ),
                     FILTER_HUD_DURATION_MS);
         } else if (showTelemetry) {
             if (nowMs - lastTelemetryReadMs >= 350L) {
@@ -1965,10 +1987,44 @@ public final class LocketGridDrawable extends Drawable {
         showCustomHud(view, drawable, LocketPhotoProcessor.filterDisplayName(presetId, LocketI18n.isVietnamese()));
     }
 
+    /** Returns {@code true} iff at least one attached PreviewView is visibly on-screen and unobstructed. */
+    public static boolean hasVisibleCameraViewfinder() {
+        synchronized (LOCK) {
+            Rect visible = new Rect();
+            for (View v : ATTACHED.keySet()) {
+                if (v == null || !isViewLive(v)) {
+                    continue;
+                }
+                if (v.getGlobalVisibleRect(visible) && visible.width() >= 40 && visible.height() >= 40) {
+                    int[] loc = new int[2];
+                    v.getLocationOnScreen(loc);
+                    float cx = loc[0] + v.getWidth() * 0.5f;
+                    float cy = loc[1] + v.getHeight() * 0.5f;
+                    if (!isCoveredByHigherSibling(v, cx, cy)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     public static void showCustomHud(String label) {
         filterHudText = label;
         filterHudUntilMs = SystemClock.uptimeMillis() + FILTER_HUD_DURATION_MS;
         refreshAll();
+        synchronized (LOCK) {
+            for (WeakHashMap.Entry<View, Attachment> entry : ATTACHED.entrySet()) {
+                final View v = entry.getKey();
+                final Attachment att = entry.getValue();
+                if (v != null && att != null && isViewLive(v)) {
+                    v.postDelayed(() -> {
+                        att.drawable.invalidateSelf();
+                        v.invalidate();
+                    }, FILTER_HUD_DURATION_MS + 40L);
+                }
+            }
+        }
     }
 
     private static void showCustomHud(final View view, final LocketGridDrawable drawable, String label) {

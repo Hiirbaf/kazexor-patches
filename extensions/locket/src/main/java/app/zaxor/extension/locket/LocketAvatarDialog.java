@@ -86,10 +86,13 @@ public final class LocketAvatarDialog extends Dialog {
         activeDialog = new WeakReference<>(dialog);
         dialog.setOnDismissListener(ignored -> {
             dialog.cancelled = true;
+            dialog.mainHandler.removeCallbacksAndMessages(null);
+            LocketPatchesEntry.unregisterDialog(dialog);
             if (activeDialog.get() == dialog) {
                 activeDialog.clear();
             }
         });
+        LocketPatchesEntry.registerDialog(dialog);
         try {
             dialog.show();
         } catch (RuntimeException ex) {
@@ -399,20 +402,25 @@ public final class LocketAvatarDialog extends Dialog {
                 if (uri == null) {
                     return false;
                 }
-                out = resolver.openOutputStream(uri);
-                if (out == null) {
-                    resolver.delete(uri, null, null);
-                    return false;
-                }
-                out.write(data);
-                out.flush();
-                out.close();
-                out = null;
+                try {
+                    out = resolver.openOutputStream(uri);
+                    if (out == null) {
+                        resolver.delete(uri, null, null);
+                        return false;
+                    }
+                    out.write(data);
+                    out.flush();
+                    out.close();
+                    out = null;
 
-                ContentValues done = new ContentValues();
-                done.put(MediaStore.Images.Media.IS_PENDING, 0);
-                resolver.update(uri, done, null, null);
-                return true;
+                    ContentValues done = new ContentValues();
+                    done.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    resolver.update(uri, done, null, null);
+                    return true;
+                } catch (Exception writeEx) {
+                    resolver.delete(uri, null, null);
+                    throw writeEx;
+                }
             }
             File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Locket");
             if (!dir.exists() && !dir.mkdirs()) {

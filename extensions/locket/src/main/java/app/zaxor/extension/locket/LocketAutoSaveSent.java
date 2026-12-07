@@ -145,11 +145,6 @@ public final class LocketAutoSaveSent {
                 if (SAVED_KEYS.contains(dedupKey)) {
                     return;
                 }
-                if (SAVED_KEYS.size() >= MAX_DEDUP_KEYS) {
-                    String oldest = SAVED_KEYS.iterator().next();
-                    SAVED_KEYS.remove(oldest);
-                }
-                SAVED_KEYS.add(dedupKey);
             }
 
             String ext = inferExtension(storageUrl, localPath, video);
@@ -174,6 +169,10 @@ public final class LocketAutoSaveSent {
             }
 
             Uri destUri = resolver.insert(collection, values);
+            if (destUri == null && Build.VERSION.SDK_INT >= 29) {
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Locket");
+                destUri = resolver.insert(collection, values);
+            }
             if (destUri == null) {
                 LocketPatchesLogger.warn("AutoSave", "MediaStore insert returned null for " + displayName);
                 return;
@@ -206,6 +205,13 @@ public final class LocketAutoSaveSent {
             }
 
             if (copied) {
+                synchronized (DEDUP_LOCK) {
+                    if (SAVED_KEYS.size() >= MAX_DEDUP_KEYS) {
+                        String oldest = SAVED_KEYS.iterator().next();
+                        SAVED_KEYS.remove(oldest);
+                    }
+                    SAVED_KEYS.add(dedupKey);
+                }
                 LocketPatchesLogger.info("AutoSave", "Saved sent moment -> DCIM/Locket/" + displayName);
             }
         } catch (Exception ex) {

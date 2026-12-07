@@ -140,19 +140,28 @@ public final class LocketUsernameLookup {
     private static Map<String, Object> resolveBlocking(URL callUrl, String username, String authToken) throws Exception {
         String uid = fetchPublicUid(username);
         if (uid == null) {
-            return buildError("No Locket user named @" + username + ".", 404);
+            return buildError(LocketI18n.tr(
+                    "Không tìm thấy người dùng Locket @" + username + ".",
+                    "No Locket user named @" + username + "."
+            ), 404);
         }
         URL fetchUrl = new URL(callUrl, "fetchUserV2");
         String payload = "{\"data\":{\"user_uid\":\"" + uid + "\"}}";
         JSONObject response = postJson(fetchUrl, authToken, payload);
         JSONObject result = response.optJSONObject("result");
         if (result == null) {
-            return buildError("Invalid fetchUserV2 response.", 502);
+            return buildError(LocketI18n.tr(
+                    "Phản hồi máy chủ fetchUserV2 không hợp lệ.",
+                    "Invalid fetchUserV2 response."
+            ), 502);
         }
         int status = result.optInt("status", 0);
         JSONObject user = result.optJSONObject("data");
         if (status != 200 || user == null) {
-            return buildError(extractErrorText(result, "Could not load @" + username + "."),
+            return buildError(extractErrorText(result, LocketI18n.tr(
+                            "Không thể tải hồ sơ @" + username + ".",
+                            "Could not load @" + username + "."
+                    )),
                     status == 0 ? 502 : status);
         }
         Map<String, Object> out = new HashMap<>();

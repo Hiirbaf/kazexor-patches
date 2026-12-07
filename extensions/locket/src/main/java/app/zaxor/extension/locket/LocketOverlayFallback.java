@@ -170,6 +170,9 @@ public final class LocketOverlayFallback {
         final String requestType = asString(payload.get("request_type"));
         LocketPatchesLogger.debug("OverlayFallback", "Callable intercepted: type=" + requestType);
         if ("weather".equals(requestType)) {
+            if (!fallbackOn && !isWeatherSpoofActive()) {
+                return false;
+            }
             final Double lat = extractNestedDouble(payload, "user_location", "latitude");
             final Double lon = extractNestedDouble(payload, "user_location", "longitude");
             if ((lat == null || lon == null) && !isWeatherSpoofActive()) {
@@ -181,6 +184,9 @@ public final class LocketOverlayFallback {
             return true;
         }
         if ("search_locations".equals(requestType)) {
+            if (!fallbackOn && !isLocationSpoofActive()) {
+                return false;
+            }
             final String query = asString(payload.get("query"));
             if (query == null || query.trim().isEmpty()) {
                 return false;
@@ -192,6 +198,9 @@ public final class LocketOverlayFallback {
             return true;
         }
         if ("location_by_id".equals(requestType)) {
+            if (!fallbackOn && !isLocationSpoofActive()) {
+                return false;
+            }
             final String id = asString(payload.get("id"));
             if (id == null || id.isEmpty()) {
                 return false;

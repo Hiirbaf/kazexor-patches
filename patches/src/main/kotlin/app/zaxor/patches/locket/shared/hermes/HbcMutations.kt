@@ -805,6 +805,20 @@ object HermesPatcher {
             }
         }
         val appliedSites = ArrayList<AppliedSite>(orderedEntries.size)
+        val guardedFunctionOwners = HashMap<Int, String>()
+        fun claimGuardedSites(sites: List<AppliedSite>, entry: TaggedMutation): List<AppliedSite> {
+            for (site in sites) {
+                val prevOwner = guardedFunctionOwners.putIfAbsent(
+                    site.functionIndex,
+                    "${entry.ownerPatch} (${entry.mutation.label})",
+                )
+                require(prevOwner == null) {
+                    "Hermes Guard collision on fn#${site.functionIndex}: already guarded by '$prevOwner', " +
+                        "cannot also guard via '${entry.ownerPatch} (${entry.mutation.label})'."
+                }
+            }
+            return sites
+        }
         for (entry in orderedEntries) {
             try {
                 when (val m = entry.mutation) {
@@ -821,11 +835,17 @@ object HermesPatcher {
                     is HermesMutation.EnableCameraRollVideoUpload ->
                         appliedSites.addAll(VideoUploadRewriter.applyEnableCameraRollVideoUpload(doc, stringIds, m).sites)
                     is HermesMutation.GuardWithRNFBConfig ->
-                        appliedSites.addAll(RNFBConfigGuardRewriter.applyGuardWithRNFBConfig(doc, stringIds, m).sites)
+                        appliedSites.addAll(
+                            claimGuardedSites(RNFBConfigGuardRewriter.applyGuardWithRNFBConfig(doc, stringIds, m).sites, entry),
+                        )
                     is HermesMutation.GuardIntWithRNFBConfig ->
-                        appliedSites.addAll(RNFBConfigGuardRewriter.applyGuardIntWithRNFBConfig(doc, stringIds, m).sites)
+                        appliedSites.addAll(
+                            claimGuardedSites(RNFBConfigGuardRewriter.applyGuardIntWithRNFBConfig(doc, stringIds, m).sites, entry),
+                        )
                     is HermesMutation.GuardDoubleWithRNFBConfig ->
-                        appliedSites.addAll(RNFBConfigGuardRewriter.applyGuardDoubleWithRNFBConfig(doc, stringIds, m).sites)
+                        appliedSites.addAll(
+                            claimGuardedSites(RNFBConfigGuardRewriter.applyGuardDoubleWithRNFBConfig(doc, stringIds, m).sites, entry),
+                        )
                     is HermesMutation.UpgradeCameraQualityAndVideoConfig ->
                         appliedSites.addAll(MediaQualityRewriter.applyUpgradeCameraQualityAndVideoConfig(doc, stringIds, m).sites)
                     is HermesMutation.UnlockAllCaptionOverlays ->
@@ -929,7 +949,9 @@ object HermesPatcher {
                     is HermesMutation.UnlockCameraDebugOverlay ->
                         appliedSites.addAll(Wave10HermesRewriter.applyUnlockCameraDebugOverlay(doc, stringIds, m).sites)
                     is HermesMutation.UnlockGroupsAndRollcall ->
-                        appliedSites.addAll(Wave10HermesRewriter.applyUnlockGroupsAndRollcall(doc, stringIds, m).sites)
+                        appliedSites.addAll(
+                            claimGuardedSites(Wave10HermesRewriter.applyUnlockGroupsAndRollcall(doc, stringIds, m).sites, entry),
+                        )
                     is HermesMutation.SpoofMusicCaption ->
                         appliedSites.addAll(Wave11HermesRewriter.applySpoofMusicCaption(doc, stringIds, m).sites)
                     is HermesMutation.SpoofStarSignSeason ->
@@ -937,7 +959,9 @@ object HermesPatcher {
                     is HermesMutation.ForceSelfCelebrityBadge ->
                         appliedSites.addAll(Wave11HermesRewriter.applyForceSelfCelebrityBadge(doc, stringIds, m).sites)
                     is HermesMutation.UnlockHistoryCacheAndEvents ->
-                        appliedSites.addAll(Wave11HermesRewriter.applyUnlockHistoryCacheAndEvents(doc, stringIds, m).sites)
+                        appliedSites.addAll(
+                            claimGuardedSites(Wave11HermesRewriter.applyUnlockHistoryCacheAndEvents(doc, stringIds, m).sites, entry),
+                        )
                 }
             } catch (ex: RuntimeException) {
                 // Keep going so one patch run reports every incompatible patch at once; the partially

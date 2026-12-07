@@ -92,6 +92,7 @@ internal object GoldCosmeticsRewriter {
             insertOff = insertOff,
             insertedBlock = jumpStub,
             label = "getDynamicStyles",
+            redirectTargetsAtInsertOff = true,
         )
         val bodyWithStub = insertion.code
         val stubOff = insertion.insertedAtPc

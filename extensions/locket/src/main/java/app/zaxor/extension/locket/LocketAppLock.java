@@ -172,8 +172,36 @@ public final class LocketAppLock {
         if (onAuthorized == null) {
             return;
         }
-        if (activity == null || activity.isFinishing() || activity.isDestroyed()
-                || !isFeatureActive() || !isDeviceSecure(activity)) {
+        if (!isFeatureActive()) {
+            onAuthorized.run();
+            return;
+        }
+        authenticateUser(activity, title, subtitle, onAuthorized, onDenied);
+    }
+
+    /**
+     * Prompts biometric / device-credential authentication unconditionally (independent of whether
+     * {@link LocketPatchFeature#APP_CHAT_LOCK} is enabled — e.g. for Panic Shield biometric unlock).
+     * Fails CLOSED (invokes {@code onDenied}, never {@code onAuthorized}) if {@code activity} is
+     * null, finishing, or destroyed. Passes through only when the device has no screen lock enrolled.
+     */
+    public static void authenticateUser(
+            Activity activity,
+            String title,
+            String subtitle,
+            Runnable onAuthorized,
+            Runnable onDenied
+    ) {
+        if (onAuthorized == null) {
+            return;
+        }
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            if (onDenied != null) {
+                onDenied.run();
+            }
+            return;
+        }
+        if (!isDeviceSecure(activity)) {
             onAuthorized.run();
             return;
         }
@@ -184,6 +212,12 @@ public final class LocketAppLock {
                 ? subtitle
                 : LocketI18n.tr("Xác nhận danh tính để tiếp tục", "Authenticate to continue");
         postMain(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                if (onDenied != null) {
+                    onDenied.run();
+                }
+                return;
+            }
             if (Build.VERSION.SDK_INT >= 28
                     && BiometricApi28.showActionPrompt(activity, safeTitle, safeSubtitle, onAuthorized, onDenied)) {
                 return;
@@ -320,7 +354,10 @@ public final class LocketAppLock {
 
     /** Called by {@link LocketLifecycle} when {@code MainActivity} is destroyed. */
     public static void onActivityDestroyed(Activity activity) {
+        cancelActivePrompt();
+        clearPendingCancelShieldDropOnUi();
         synchronized (LOCK) {
+            promptInFlight = false;
             if (shieldedActivityRef.get() == activity) {
                 shieldedActivityRef.clear();
                 shieldViewRef.clear();
@@ -960,7 +997,7 @@ public final class LocketAppLock {
                     builder.setDeviceCredentialAllowed(true);
                 } else {
                     builder.setNegativeButton(
-                            "Use device PIN",
+                            LocketI18n.tr("Dùng mã PIN thiết bị", "Use device PIN"),
                             activity.getMainExecutor(),
                             (dialog, which) -> postMain(() -> {
                                 synchronized (LOCK) {

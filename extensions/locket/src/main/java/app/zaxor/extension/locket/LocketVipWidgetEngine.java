@@ -3,7 +3,9 @@
 
 package app.zaxor.extension.locket;
 
+import android.content.ContentUris;
 import android.content.Context;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -15,11 +17,15 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
+import android.provider.MediaStore;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import java.io.File;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -47,7 +53,8 @@ public final class LocketVipWidgetEngine {
     public static final String FRAME_POLAROID = "polaroid";
 
     private static final String PREF_SLIDESHOW_IDX = "lp_vip_widget_slide_idx";
-    private static final int WIDGET_RENDER_PX = 640;
+    // 384x384 ARGB_8888 = 576 KB (strictly under Android's 1 MB Binder RemoteViews transaction limit).
+    private static final int WIDGET_RENDER_PX = 384;
 
     private LocketVipWidgetEngine() {
     }
@@ -66,19 +73,19 @@ public final class LocketVipWidgetEngine {
 
     /** Called immediately before `AppWidgetManager.updateAppWidget(int, RemoteViews)`. */
     public static void applyToWidget(Context context, RemoteViews views) {
-        if (context == null || views == null || !isActive()) {
+        if (context == null || views == null) {
+            return;
+        }
+        LocketPatchesSettings.init(context);
+        if (!isActive()) {
             return;
         }
         String mode = LocketPatchesSettings.getOptionString(LocketPatchOption.VIP_WIDGET_MODE);
         String frame = LocketPatchesSettings.getOptionString(LocketPatchOption.VIP_WIDGET_FRAME);
         try {
-            File chosen = selectWidgetPhotoFile(context, mode, true);
-            if (chosen == null || !chosen.isFile()) {
-                LocketPatchesLogger.debug("VipWidget", "No VIP/Favorite local photo available yet for mode=" + mode);
-                return;
-            }
-            Bitmap decoded = decodeSquareThumbnail(chosen, WIDGET_RENDER_PX);
+            Bitmap decoded = decodeSelectedWidgetPhoto(context, mode, WIDGET_RENDER_PX, true);
             if (decoded == null) {
+                LocketPatchesLogger.debug("VipWidget", "No VIP/Favorite local photo available yet for mode=" + mode);
                 return;
             }
             Bitmap styled = applyWidgetFrame(decoded, frame);
@@ -94,7 +101,7 @@ public final class LocketVipWidgetEngine {
                 hideIfPresent(context, views, "locket_profile_view");
                 hideIfPresent(context, views, "locket_missed_moments_badge");
                 hideIfPresent(context, views, "locket_missed_moments_badge_max");
-                LocketPatchesLogger.info("VipWidget", "Applied VIP widget photo=" + chosen.getName() + " mode=" + mode + " frame=" + frame);
+                LocketPatchesLogger.info("VipWidget", "Applied VIP widget mode=" + mode + " frame=" + frame);
             }
         } catch (Throwable t) {
             LocketPatchesLogger.warn("VipWidget", "Widget render skipped: " + t.getMessage());
@@ -103,11 +110,7 @@ public final class LocketVipWidgetEngine {
 
     /** Renders a live Studio preview bitmap using either a real VIP/Favorite photo or a rich fallback card. */
     public static Bitmap renderPreviewBitmap(Context context, String mode, String frame, int sizePx) {
-        Bitmap base = null;
-        File sample = context != null ? selectWidgetPhotoFile(context, mode, false) : null;
-        if (sample != null && sample.isFile()) {
-            base = decodeSquareThumbnail(sample, sizePx);
-        }
+        Bitmap base = context != null ? decodeSelectedWidgetPhoto(context, mode, sizePx, false) : null;
         if (base == null) {
             base = LocketLutEngine.createPreviewSampleCard(sizePx, sizePx);
         }
@@ -120,7 +123,119 @@ public final class LocketVipWidgetEngine {
 
     /** Counts available local VIP / Favorite photos ready to populate the widget. */
     public static int countAvailablePhotos(Context context, String mode) {
-        return collectCandidatePhotos(context, mode).size();
+        int fileCount = collectCandidatePhotos(context, mode).size();
+        if (fileCount > 0 || context == null || Build.VERSION.SDK_INT < 29 || MODE_FAV_SLIDESHOW.equals(mode)) {
+            return fileCount;
+        }
+        return queryScopedVipMediaUris(context).size();
+    }
+
+    private static Bitmap decodeSelectedWidgetPhoto(Context context, String mode, int targetPx, boolean advanceCursor) {
+        File sample = selectWidgetPhotoFile(context, mode, advanceCursor);
+        if (sample != null && sample.isFile()) {
+            return decodeSquareThumbnail(sample, targetPx);
+        }
+        if (context != null && Build.VERSION.SDK_INT >= 29 && !MODE_FAV_SLIDESHOW.equals(mode)) {
+            List<Uri> uris = queryScopedVipMediaUris(context);
+            if (!uris.isEmpty()) {
+                Uri chosen = selectWidgetPhotoItem(context, uris, mode, advanceCursor);
+                if (chosen != null) {
+                    return decodeSquareThumbnailUri(context, chosen, targetPx);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static <T> T selectWidgetPhotoItem(Context context, List<T> items, String mode, boolean advanceCursor) {
+        if (items == null || items.isEmpty()) {
+            return null;
+        }
+        if (MODE_VIP_LATEST.equals(mode) || items.size() == 1) {
+            return items.get(0);
+        }
+        int idx = 0;
+        try {
+            idx = Integer.parseInt(LocketPatchesSettings.getExtraString(PREF_SLIDESHOW_IDX, "0"));
+        } catch (NumberFormatException ignored) {
+        }
+        int safeIdx = Math.abs(idx) % items.size();
+        if (advanceCursor) {
+            LocketPatchesSettings.setExtraString(context, PREF_SLIDESHOW_IDX, String.valueOf((safeIdx + 1) % items.size()));
+        }
+        return items.get(safeIdx);
+    }
+
+    /** Android 10+ Scoped Storage MediaStore query for DCIM/Locket/VIP and Pictures/Locket/VIP. */
+    private static List<Uri> queryScopedVipMediaUris(Context context) {
+        List<Uri> out = new ArrayList<>();
+        if (context == null || Build.VERSION.SDK_INT < 29) {
+            return out;
+        }
+        String[] proj = {MediaStore.Images.Media._ID};
+        String sel = MediaStore.Images.Media.RELATIVE_PATH + " LIKE ? OR "
+                + MediaStore.Images.Media.RELATIVE_PATH + " LIKE ?";
+        String[] args = {"%DCIM/Locket/VIP%", "%Pictures/Locket/VIP%"};
+        try (Cursor c = context.getContentResolver().query(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                proj,
+                sel,
+                args,
+                MediaStore.Images.Media.DATE_ADDED + " DESC"
+        )) {
+            if (c != null) {
+                int idCol = c.getColumnIndex(MediaStore.Images.Media._ID);
+                while (idCol >= 0 && c.moveToNext() && out.size() < 60) {
+                    long id = c.getLong(idCol);
+                    out.add(ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id));
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    private static Bitmap decodeSquareThumbnailUri(Context context, Uri uri, int targetPx) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+                if (is == null) return null;
+                BitmapFactory.decodeStream(is, null, bounds);
+            }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                return null;
+            }
+            int sample = 1;
+            int minDim = Math.min(bounds.outWidth, bounds.outHeight);
+            while (minDim / (sample * 2) >= targetPx) {
+                sample *= 2;
+            }
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            Bitmap raw;
+            try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+                if (is == null) return null;
+                raw = BitmapFactory.decodeStream(is, null, opts);
+            }
+            if (raw == null) {
+                return null;
+            }
+            int w = raw.getWidth();
+            int h = raw.getHeight();
+            int sq = Math.min(w, h);
+            int left = (w - sq) / 2;
+            int top = (h - sq) / 2;
+            Bitmap out = Bitmap.createBitmap(targetPx, targetPx, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(out);
+            c.drawBitmap(raw, new Rect(left, top, left + sq, top + sq), new Rect(0, 0, targetPx, targetPx),
+                    new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+            raw.recycle();
+            return out;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     static File selectWidgetPhotoFile(Context context, String mode, boolean advanceCursor) {

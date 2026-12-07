@@ -124,8 +124,12 @@ val usernameLookupBypassPatch = patch(
         )
 
         // 3. Hook callable dispatcher: when App Check token is empty, delegate /getUserByUsername to fallback.
-        callMethod.addInstructions(
-            0,
+        val locals = callMethod.localRegisterCount()
+        if (locals < 1) {
+            throw PatchException("FirebaseFunctions callable dispatcher requires >= 1 local register.")
+        }
+        val p3Raw = locals + 3
+        val hookSmali = if (p3Raw <= 15) {
             """
                 invoke-virtual {p3}, $contextClassType->$appCheckGetter()Ljava/lang/String;
                 move-result-object v0
@@ -140,8 +144,30 @@ val usernameLookupBypassPatch = patch(
                 check-cast v0, Lcom/google/android/gms/tasks/Task;
                 return-object v0
                 :cond_zaxor_username_stock
-            """.trimIndent(),
-        )
+            """.trimIndent()
+        } else {
+            if (locals < 3) {
+                throw PatchException("FirebaseFunctions callable dispatcher requires >= 3 local registers when p3=$p3Raw > 15.")
+            }
+            """
+                invoke-virtual/range { p3 .. p3 }, $contextClassType->$appCheckGetter()Ljava/lang/String;
+                move-result-object v0
+                invoke-static {v0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+                move-result v0
+                if-eqz v0, :cond_zaxor_username_stock
+                invoke-virtual/range { p3 .. p3 }, $contextClassType->$authGetter()Ljava/lang/String;
+                move-result-object v0
+                move-object/from16 v1, p1
+                move-object/from16 v2, p2
+                invoke-static {v1, v2, v0}, $LOCKET_USERNAME_LOOKUP_CLASS->lookup(Ljava/net/URL;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
+                move-result-object v0
+                if-eqz v0, :cond_zaxor_username_stock
+                check-cast v0, Lcom/google/android/gms/tasks/Task;
+                return-object v0
+                :cond_zaxor_username_stock
+            """.trimIndent()
+        }
+        callMethod.addInstructions(0, hookSmali)
     }
 }
 

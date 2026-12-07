@@ -54,6 +54,9 @@ internal object HbcRelocator {
         val insns = ArrayList<Insn>()
         var pos = 0
         while (pos < origCode.size) {
+            require((origCode[pos].toInt() and 0xff) != 0x85) {
+                "Cannot relocate bytecode containing SwitchImm (0x85) at +$pos in $label."
+            }
             val len = HbcOpcodes.stepInstruction(origCode, pos, origCode.size)
             val jmp = HbcDecoder.decodeJump(origCode, pos, origCode.size)
             insns.add(Insn(pos, origCode.copyOfRange(pos, pos + len), jmp))
@@ -151,6 +154,32 @@ internal object HbcRelocator {
             insertedAtPc = actualInsertedAtPc,
             origToNewPc = origToNew,
         )
+    }
+
+    /**
+     * Composes one or more sequential [InsertionOutcome.origToNewPc] maps into a single
+     * `origPc -> finalPc` map, optionally shifting every mapped PC by a prepended [delta] (e.g.
+     * prologue length) so relocated exception handler tables stay exact across multi-insertion rewrites.
+     */
+    fun composePcMap(vararg maps: Map<Int, Int>, delta: Int = 0): Map<Int, Int> {
+        if (maps.isEmpty()) return emptyMap()
+        val result = HashMap<Int, Int>(maps[0].size)
+        for ((origPc, firstMapped) in maps[0]) {
+            var cur = firstMapped
+            var valid = true
+            for (i in 1 until maps.size) {
+                val next = maps[i][cur]
+                if (next == null) {
+                    valid = false
+                    break
+                }
+                cur = next
+            }
+            if (valid) {
+                result[origPc] = cur + delta
+            }
+        }
+        return result
     }
 
     /** Reads `(start, end, target)` exception-handler triples for [orig], or empty if none exist. */

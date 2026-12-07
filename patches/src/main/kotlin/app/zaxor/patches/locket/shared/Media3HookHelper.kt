@@ -308,7 +308,7 @@ internal fun ensurePlayerViewTextureModeHooked() {
             if (spInsns[i].opcode == Opcode.RETURN_VOID) {
                 setPlayerMethod.addInstructions(
                     i,
-                    "invoke-static {p0, p1}, $LOCKET_VIDEO_HELPER_CLASS->onPlayerViewSetPlayer(Landroid/view/View;Ljava/lang/Object;)V",
+                    "invoke-static/range { p0 .. p1 }, $LOCKET_VIDEO_HELPER_CLASS->onPlayerViewSetPlayer(Landroid/view/View;Ljava/lang/Object;)V",
                 )
             }
         }
@@ -512,8 +512,31 @@ private fun hookVideoTransformerCropVideo(cropMethod: MutableMethod) {
 
     val uriRawReg = locals + 1 // p1: String uri
     val promiseRawReg = locals + 6 // p6: Promise promise
-    val liveLocalRegs = setOf(outputFileRawReg, targetWRawReg, targetHRawReg)
+    val liveLocalRegs = mutableSetOf(outputFileRawReg, targetWRawReg, targetHRawReg)
+    for (tailInsn in insns.subList(insertIndex, insns.size)) {
+        if (tailInsn is com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction) {
+            val cnt = tailInsn.registerCount
+            if (cnt >= 1) liveLocalRegs.add(tailInsn.registerC)
+            if (cnt >= 2) liveLocalRegs.add(tailInsn.registerD)
+            if (cnt >= 3) liveLocalRegs.add(tailInsn.registerE)
+            if (cnt >= 4) liveLocalRegs.add(tailInsn.registerF)
+            if (cnt >= 5) liveLocalRegs.add(tailInsn.registerG)
+        } else if (tailInsn is com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction) {
+            for (r in tailInsn.startRegister until tailInsn.startRegister + tailInsn.registerCount) {
+                liveLocalRegs.add(r)
+            }
+        } else if (tailInsn is com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction) {
+            liveLocalRegs.add(tailInsn.registerB)
+            liveLocalRegs.add(tailInsn.registerC)
+        } else if (tailInsn is com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction) {
+            liveLocalRegs.add(tailInsn.registerB)
+            if (!tailInsn.opcode.setsRegister()) liveLocalRegs.add(tailInsn.registerA)
+        } else if (tailInsn is com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction) {
+            if (!tailInsn.opcode.setsRegister()) liveLocalRegs.add(tailInsn.registerA)
+        }
+    }
     val scratchRawReg = (0 until locals).firstOrNull { it !in liveLocalRegs }
+        ?: (0 until locals).firstOrNull { it != outputFileRawReg && it != targetWRawReg && it != targetHRawReg }
         ?: throw PatchException(
             "No spare local scratch register in VideoTransformer.cropVideo (locals=$locals, live=$liveLocalRegs).",
         )
@@ -543,8 +566,8 @@ private fun hookVideoTransformerCropVideo(cropMethod: MutableMethod) {
     }
 
     // 2. Insert passthrough / adaptive-bitrate staging right after the two DOUBLE_TO_INT ops,
-    //    accounting for any original `return-void` instructions that preceded `insertIndex`.
-    val adjustedInsertIndex = insertIndex + returnIndices.count { it <= insertIndex }
+    //    accounting for any original `return-void` instructions strictly before `insertIndex`.
+    val adjustedInsertIndex = insertIndex + returnIndices.count { it < insertIndex }
     cropMethod.addInstructions(
         adjustedInsertIndex,
         """

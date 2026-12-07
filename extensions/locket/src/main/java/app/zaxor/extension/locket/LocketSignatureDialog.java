@@ -67,32 +67,17 @@ final class LocketSignatureDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
-            window.getDecorView();
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController ctrl = window.getInsetsController();
-                if (ctrl != null) {
-                    ctrl.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, true);
     }
 
     @Override
     public void dismiss() {
-        if (previewBmp != null && !previewBmp.isRecycled()) {
-            previewBmp.recycle();
+        LocketPatchesEntry.unregisterDialog(this);
+        super.dismiss();
+        if (previewView != null) {
+            previewView.setImageDrawable(null);
         }
         previewBmp = null;
-        super.dismiss();
     }
 
     private void buildUi() {
@@ -110,6 +95,7 @@ final class LocketSignatureDialog extends Dialog {
         sheet.setOnClickListener(v -> {});
         backdrop.addView(sheet, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        LocketSheetComponents.applyBottomInsets(backdrop, sheet, 0, 0, 0, theme.dp(8), true);
 
         View handle = new View(hostActivity);
         GradientDrawable hBg = new GradientDrawable();
@@ -149,15 +135,17 @@ final class LocketSignatureDialog extends Dialog {
         content.setPadding(theme.dp(18), theme.dp(4), theme.dp(18), theme.dp(28));
         scroll.addView(content);
 
-        // Preview canvas
+        // Preview canvas (exact 2:1 aspect ratio matching 520x260 preview bitmap)
         previewView = new ImageView(hostActivity);
-        previewView.setScaleType(ImageView.ScaleType.FIT_XY);
+        previewView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        previewView.setAdjustViewBounds(true);
         GradientDrawable pvBg = new GradientDrawable();
         pvBg.setColor(0xFF141418);
         pvBg.setCornerRadius(theme.dp(16));
         previewView.setBackground(pvBg);
         previewView.setClipToOutline(true);
-        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, theme.dp(168));
+        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         pvLp.bottomMargin = theme.dp(12);
         content.addView(previewView, pvLp);
 
@@ -318,9 +306,6 @@ final class LocketSignatureDialog extends Dialog {
             c.translate(0, 50);
             LocketExifMetadata.drawSignatureOverlay(c, 520, 210, selectedStyle, pos, sig);
             c.restore();
-        }
-        if (previewBmp != null && !previewBmp.isRecycled()) {
-            previewBmp.recycle();
         }
         previewBmp = bmp;
         previewView.setImageBitmap(bmp);

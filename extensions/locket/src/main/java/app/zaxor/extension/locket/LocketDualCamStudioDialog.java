@@ -88,8 +88,8 @@ final class LocketDualCamStudioDialog extends Dialog {
         this.scalePct = Math.max(22, Math.min(40,
                 LocketPatchesSettings.getOptionInt(LocketPatchOption.DUAL_CAM_PIP_SCALE_PCT)));
         this.swapMainPip = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.DUAL_CAM_SWAP_MAIN_PIP);
-        this.sampleMain = buildSampleBackdrop(512, 0xFF1D3557, 0xFF457B9D, "BACK CAM • 1×");
-        this.samplePip = buildSampleBackdrop(360, 0xFFE76F51, 0xFFF4A261, "SELFIE");
+        this.sampleMain = buildSampleBackdrop(512, 0xFF1D3557, 0xFF457B9D, LocketI18n.tr("CAM SAU • 1×", "BACK CAM • 1×"));
+        this.samplePip = buildSampleBackdrop(360, 0xFFE76F51, 0xFFF4A261, LocketI18n.tr("CAM TRƯỚC", "SELFIE"));
         buildUi();
         renderPreview();
     }
@@ -97,33 +97,18 @@ final class LocketDualCamStudioDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
-            window.getDecorView();
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController ctrl = window.getInsetsController();
-                if (ctrl != null) {
-                    ctrl.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
     }
 
     @Override
     protected void onStop() {
+        LocketPatchesEntry.unregisterDialog(this);
         super.onStop();
-        recycleSafely(previewComposite);
+        if (previewView != null) {
+            previewView.setImageDrawable(null);
+        }
         previewComposite = null;
-        recycleSafely(sampleMain);
         sampleMain = null;
-        recycleSafely(samplePip);
         samplePip = null;
     }
 
@@ -225,7 +210,7 @@ final class LocketDualCamStudioDialog extends Dialog {
         body.addView(topRow);
 
         // 3. Corner Selector
-        body.addView(buildSectionLabel(LocketI18n.tr("VỊ TRÍ KHUNG ẢNH PHỤ (PiP CORNER)", "PiP CORNER PLACEMENT")));
+        body.addView(buildSectionLabel(LocketI18n.tr("VỊ TRÍ KHUNG ẢNH PHỤ (GÓC PiP)", "PiP CORNER PLACEMENT")));
         LinearLayout cornerRow = new LinearLayout(hostActivity);
         cornerRow.setOrientation(LinearLayout.HORIZONTAL);
         String[] cornerLabels = {
@@ -347,6 +332,7 @@ final class LocketDualCamStudioDialog extends Dialog {
         scroll.addView(body);
         sheet.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LocketSheetComponents.applyBottomInsets(backdrop, sheet, 0, 0, 0, theme.dp(8), false);
         setContentView(backdrop);
         refreshArmAndSwapLabels(accent);
     }
@@ -356,7 +342,8 @@ final class LocketDualCamStudioDialog extends Dialog {
         pick.addCategory(Intent.CATEGORY_OPENABLE);
         pick.setType("image/*");
         LocketResultActivity.launch(hostActivity, pick, (resultCode, data) -> {
-            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null
+                    || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
                 return;
             }
             Bitmap decoded = decodeScaledUri(data.getData(), 1080);
@@ -365,10 +352,8 @@ final class LocketDualCamStudioDialog extends Dialog {
                 return;
             }
             if (isMain) {
-                recycleSafely(sampleMain);
                 sampleMain = decoded;
             } else {
-                recycleSafely(samplePip);
                 samplePip = decoded;
             }
             renderPreview();
@@ -430,9 +415,8 @@ final class LocketDualCamStudioDialog extends Dialog {
         }
         Bitmap next = LocketDualCamEngine.composeDualCam(sampleMain, samplePip, corner, borderStyle, scalePct, swapMainPip);
         if (next != null) {
-            previewView.setImageBitmap(next);
-            recycleSafely(previewComposite);
             previewComposite = next;
+            previewView.setImageBitmap(next);
         }
     }
 

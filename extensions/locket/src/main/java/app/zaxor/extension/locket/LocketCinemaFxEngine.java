@@ -57,29 +57,38 @@ public final class LocketCinemaFxEngine {
             return src;
         }
         float strength = clampIntensity(intensityPct) / 100.0f;
-        Bitmap out = src.isMutable() ? src : src.copy(Bitmap.Config.ARGB_8888, true);
+        boolean hardwareSrc = android.os.Build.VERSION.SDK_INT >= 26 && src.getConfig() == Bitmap.Config.HARDWARE;
+        Bitmap out = (!hardwareSrc && src.isMutable()) ? src : src.copy(Bitmap.Config.ARGB_8888, true);
         if (out == null) {
             return src;
         }
-        int[] px = new int[w * h];
-        out.getPixels(px, 0, w, 0, 0, w, h);
+        try {
+            int[] px = new int[w * h];
+            out.getPixels(px, 0, w, 0, 0, w, h);
 
-        boolean doHalation = FX_HALATION_800T.equals(preset) || FX_CINESTILL_PACK.equals(preset);
-        boolean doLeak = FX_LIGHT_LEAK_WARM.equals(preset) || FX_CINESTILL_PACK.equals(preset);
-        boolean doPrism = FX_RGB_PRISM.equals(preset) || FX_CINESTILL_PACK.equals(preset);
+            boolean doHalation = FX_HALATION_800T.equals(preset) || FX_CINESTILL_PACK.equals(preset);
+            boolean doLeak = FX_LIGHT_LEAK_WARM.equals(preset) || FX_CINESTILL_PACK.equals(preset);
+            boolean doPrism = FX_RGB_PRISM.equals(preset) || FX_CINESTILL_PACK.equals(preset);
 
-        if (doPrism) {
-            applyChromaticAberration(px, w, h, strength * (FX_CINESTILL_PACK.equals(preset) ? 0.55f : 1.0f));
-        }
-        if (doHalation) {
-            applyRedHalation(px, w, h, strength);
-        }
-        if (doLeak) {
-            applyWarmLightLeak(px, w, h, strength * (FX_CINESTILL_PACK.equals(preset) ? 0.65f : 1.0f));
-        }
+            if (doPrism) {
+                applyChromaticAberration(px, w, h, strength * (FX_CINESTILL_PACK.equals(preset) ? 0.55f : 1.0f));
+            }
+            if (doHalation) {
+                applyRedHalation(px, w, h, strength);
+            }
+            if (doLeak) {
+                applyWarmLightLeak(px, w, h, strength * (FX_CINESTILL_PACK.equals(preset) ? 0.65f : 1.0f));
+            }
 
-        out.setPixels(px, 0, w, 0, 0, w, h);
-        return out;
+            out.setPixels(px, 0, w, 0, 0, w, h);
+            return out;
+        } catch (Throwable t) {
+            if (out != src && !out.isRecycled()) {
+                out.recycle();
+            }
+            LocketPatchesLogger.warn("CinemaFx", "Effect skipped on memory/pixel error: " + t.getMessage());
+            return src;
+        }
     }
 
     private static void applyRedHalation(int[] px, int w, int h, float strength) {

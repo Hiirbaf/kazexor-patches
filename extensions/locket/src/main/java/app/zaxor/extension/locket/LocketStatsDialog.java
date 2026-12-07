@@ -135,28 +135,13 @@ final class LocketStatsDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                WindowManager.LayoutParams lp = window.getAttributes();
-                lp.layoutInDisplayCutoutMode =
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                window.setAttributes(lp);
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController controller = window.getInsetsController();
-                if (controller != null) {
-                    controller.setSystemBarsAppearance(
-                            0,
-                            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                    );
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
+    }
+
+    @Override
+    protected void onStop() {
+        LocketPatchesEntry.unregisterDialog(this);
+        super.onStop();
     }
 
     private void buildUi() {
@@ -631,10 +616,19 @@ final class LocketStatsDialog extends Dialog {
             cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/Locket");
             cv.put(MediaStore.Images.Media.IS_PENDING, 1);
             Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) {
+                cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Locket");
+                uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            }
             if (uri == null) return false;
             try (OutputStream out = cr.openOutputStream(uri)) {
-                if (out == null) return false;
-                bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+                if (out == null || !bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                    cr.delete(uri, null, null);
+                    return false;
+                }
+            } catch (IOException | RuntimeException ex) {
+                cr.delete(uri, null, null);
+                throw ex;
             }
             ContentValues done = new ContentValues();
             done.put(MediaStore.Images.Media.IS_PENDING, 0);

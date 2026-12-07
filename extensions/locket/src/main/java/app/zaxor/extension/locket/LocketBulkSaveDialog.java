@@ -115,11 +115,8 @@ public final class LocketBulkSaveDialog extends Dialog {
         sheet.setLayoutParams(sheetLp);
         this.sheetContainer = sheet;
 
-        backdrop.setOnApplyWindowInsetsListener((v, insets) -> {
-            int bottomInset = legacyBottomInset(insets);
-            sheet.setPadding(0, 0, 0, bottomInset);
-            return insets;
-        });
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
+        LocketSheetComponents.applyBottomInsets(backdrop, sheet, 0, 0, 0, 0, false);
 
         LinearLayout dragRegion = new LinearLayout(hostActivity);
         dragRegion.setOrientation(LinearLayout.VERTICAL);
@@ -441,7 +438,7 @@ public final class LocketBulkSaveDialog extends Dialog {
     }
 
     private void confirmClearSavedLedger(int savedCount) {
-        new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(LocketI18n.tr("Đặt lại danh sách đã lưu?", "Reset saved moments ledger?"))
                 .setMessage(LocketI18n.tr(
                         "Xóa " + savedCount + " mã khoảnh khắc đã ghi nhận để tải lại từ đầu? Ảnh và video hiện có trong DCIM/Locket sẽ không bị xóa.",
@@ -537,7 +534,7 @@ public final class LocketBulkSaveDialog extends Dialog {
             String unit = LocketI18n.tr(" ảnh/video", n == 1 ? " moment" : " moments");
             items[i] = formatFriendDisplayLabel(uid) + " (" + n + unit + ")";
         }
-        new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(LocketI18n.tr("Chọn bạn bè", "Choose friend"))
                 .setSingleChoiceItems(items, checkedIndex, (dialog, which) -> {
                     if (which >= 0 && which < uids.size()) {
