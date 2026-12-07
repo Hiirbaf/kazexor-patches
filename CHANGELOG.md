@@ -1,3 +1,12 @@
+## [1.63.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.62.0...v1.63.0) (2026-12-07)
+
+### ✨ New Features
+
+* **discord:** add Discord X0R (48 non-root patches, dynamic HBC98 runtime, Aurora X0R v2, 356.11 - Stable) ([bbc9816](https://github.com/k4z3x0r/kazexor-patches/commit/bbc98166e7de6f0574178c42d4c0b1d9024116ff))
+* **facebook:** add Facebook X0R (24 zero-stub non-root patches, Meta coexistence, Aurora X0R v2, 589.0.0.103.55) ([fa496a7](https://github.com/k4z3x0r/kazexor-patches/commit/fa496a751e026609f61519ad7ed4d82e3b45bdb3))
+* **instagram:** Wave 4 parity superset (+8 verified non-root patches on 457.0.0.55.73) ([8019ba6](https://github.com/k4z3x0r/kazexor-patches/commit/8019ba643a4cbf61d1e5535ff96ce722b78851da))
+* **photos:** add Google Photos X0R (30 non-root patches, Aurora X0R v2, 8.3.0.1035852144) ([fe1e8c9](https://github.com/k4z3x0r/kazexor-patches/commit/fe1e8c9120b77e232c5a140b52d9c6778938f364))
+
 ## [1.62.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
 
 ### ✨ New Features
