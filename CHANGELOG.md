@@ -1,3 +1,9 @@
+## [1.41.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.40.0...v1.41.0) (2026-12-07)
+
+### ✨ New Features
+
+* **spotify,chess,maps,zalo:** Wave E — integrate & harden Spotify X0R (41 patches -> 10 apps / 868 total), Chess WebView isolation, Issue [#5](https://github.com/k4z3x0r/kazexor-patches/issues/5) MicroG visibility fix & portfolio clipboard hardening ([7003399](https://github.com/k4z3x0r/kazexor-patches/commit/7003399d2e0e0cae5e490796c09026addfc87963)), closes [#10](https://github.com/k4z3x0r/kazexor-patches/issues/10)
+
 ## [1.40.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.39.0...v1.40.0) (2026-12-06)
 
 ### ✨ New Features
