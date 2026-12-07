@@ -1,3 +1,9 @@
+## [1.54.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.53.1...v1.54.0) (2026-12-07)
+
+### ✨ New Features
+
+* **universal:** Wave G — 10-app security, predictive-back, Recents, backup & parity hardening ([2cbded9](https://github.com/k4z3x0r/kazexor-patches/commit/2cbded9539604f19c0bf42b2b1a490556588f39d))
+
 ## [1.53.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.53.0...v1.53.1) (2026-12-07)
 
 ### 🐛 Bug Fixes
