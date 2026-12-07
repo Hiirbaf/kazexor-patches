@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-07T13:57:04",
-  "description": "## [1.54.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.53.1...v1.54.0) (2026-12-07)\n\n### ✨ New Features\n\n* **universal:** Wave G — 10-app security, predictive-back, Recents, backup & parity hardening ([2cbded9](https://github.com/k4z3x0r/kazexor-patches/commit/2cbded9539604f19c0bf42b2b1a490556588f39d))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.54.0/patches-1.54.0.mpp",
+  "created_at": "2026-12-07T14:23:14",
+  "description": "## [1.56.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.55.0...v1.56.0) (2026-12-07)\n\n### ✨ New Features\n\n* **tinder:** add Tinder X0R suite (36 non-root patches for 17.45.0) & update 11-app registries (962 total) ([5feb17d](https://github.com/k4z3x0r/kazexor-patches/commit/5feb17d099693aa5ea406e311fc6ed25af9e18f4))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.56.0/patches-1.56.0.mpp",
   "signature_download_url": "",
-  "version": "1.54.0"
+  "version": "1.56.0"
 }

@@ -1,13 +1,13 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T20:50:00+07:00",
+  "updated_at": "2026-12-07T21:30:00+07:00",
   "totals": {
-    "apps": 10,
-    "extension_modules": 11,
-    "total_patches": 916,
-    "default_patches": 747,
-    "opt_in_patches": 169,
+    "apps": 11,
+    "extension_modules": 12,
+    "total_patches": 967,
+    "default_patches": 784,
+    "opt_in_patches": 183,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
   },
@@ -19,7 +19,7 @@
       "abi": "arm64-v8a",
       "fifo_coordinators": [
         "scripts/device_coordinator.py",
-        "tools/device-coordinator/zaxor_device_coordinator.py"
+        "tools/device-coordinator/device_coordinator.py"
       ]
     },
     "genuine_non_root_android12": {
@@ -29,7 +29,7 @@
       "su_status": "NO_SU (100% unrooted)",
       "fifo_coordinators": [
         "scripts/device_coordinator.py",
-        "tools/device-coordinator/zaxor_device_coordinator.py"
+        "tools/device-coordinator/device_coordinator.py"
       ]
     }
   },
@@ -68,14 +68,14 @@
       "app": "Locket Widget",
       "package": "com.locket.Locket",
       "brand": "Locket X0R",
-      "target_version": "1.247.3",
-      "patches": { "total": 126, "default": 122, "opt_in": 4 },
+      "target_version": "1.247.3, 1.247.2, 1.247.1",
+      "patches": { "total": 136, "default": 132, "opt_in": 4 },
       "stock_sha256": "229432CD9F76F7387D19C9FC6DA8D89B5756D26F893469EFC088EE0D561532BA",
-      "patched_sha256": "7ED77A055F656144EF71748AC2E483C852A927449590B3DC3E880DC05388BA7B",
-      "applied_verified": "122/122 default (Wave G pre-pause TAG_LOCK, onActivityStarted shield, 2 MB backup cap, LocketPanicShield Predictive Back Proxy + Wave F)",
-      "dexdump": "7/7 PASS (DEX + HBC v96)",
-      "non_root_e2e": "PASS (Wave G ART=True, pid=16029, USE_BIOMETRIC=True, 0 fatals + Wave F 310,844 KB PSS)",
-      "rooted_dev_e2e": "PASS (Waves 5-12 GPU/LUT/Camera E2E)",
+      "patched_sha256": "01C83089C61F975EB6D61AB86EE4F5B7D8FD5916B8956B03F52F06EBA4E5D099",
+      "applied_verified": "132/136 default (01C83089...) & 136/136 all (6EBE914E...): Wave 13 (+10 non-root innovations, 29 Studios, .zaxor AES-256-GCM 310k PBKDF2, upstream hardening) cleanly unified atop Wave H Issue #12 & Wave G security hardening",
+      "dexdump": "7/7 PASS (14,133/14,186 invokes broken=0, HBC v96 sha1Match=true, 9/9 manifest services/receivers, rootHits=0)",
+      "non_root_e2e": "PASS (Wave 13+H 2EB26D2F... ART=Success, SU=NO_SU, u0_a183, pid=30851, Single-GitHub, 11/11 Studios, Master Pause ON/OFF, 14/14 Visual QA PASS, 0 fatals + Wave G 7ED77A05... pid=16029)",
+      "rooted_dev_e2e": "PASS (Wave 13+H 2EB26D2F... Physical ARM64 Android 15 49d8c506 u0_a296, pid=23025, ART=Success, 11/11 Studios, live 1.80 MB viewfinder, 16/16 Visual QA PASS, prefs restored, 0 fatals)",
       "registry": "docs/locket-task-registry.json",
       "status": "VERIFIED"
     },
@@ -129,13 +129,13 @@
       "package": "com.netflix.mediaclient",
       "brand": "Netflix X0R",
       "target_version": "9.95.0 build 3 74918",
-      "patches": { "total": 60, "default": 8, "opt_in": 52 },
+      "patches": { "total": 65, "default": 10, "opt_in": 55 },
       "stock_sha256": "CFF08A3063AE3D018F3E393B7EE6A8D44F0BA38B5960C6BFCE6B8FFA9023B362",
-      "patched_sha256": "538F825B0B9BBD5E1CDFA535F23E0A70C98B4C4F8EFAF2A79D493E0061971C37",
-      "applied_verified": "60/60 all (Wave G USE_BIOMETRIC manifest patch, subtitle 's' backup round-trip, rotation-safe AppLock, onActivityPaused Recents guard, Predictive Back Proxy + Wave F)",
-      "dexdump": "8/8 PASS",
-      "non_root_e2e": "PASS (Wave G ART=True, pid=13583, Hub=True, 0 fatals + Wave F 264,709 KB PSS)",
-      "rooted_dev_e2e": "PASS (Wave G Android 15 ARM64 ART=True, pid=9986, Hub=True, 0 fatals + Wave E5.1 229,588 KB PSS)",
+      "patched_sha256": "6F3108CD9EE30EC084BFEDB6D7647E819A8FAC4A099A5E74D076B71AFF59217A",
+      "applied_verified": "65/65 all (6F3108CD..., 66,012,937 B) & 10/10 default (33B7510C..., 64,980,745 B): Wave B (+5 Widevine/DRM-safe non-root patches: DoubleBackExit, EarHealthGuard, PerDeviceAudioProfiles, AutoPauseNoisy, VolumeKeySeek, secureAndTrackDialog, strict typed/clamped backup) unified atop Wave G (USE_BIOMETRIC, subtitle 's', rotation-safe AppLock, onActivityPaused Recents guard, Predictive Back Proxy)",
+      "dexdump": "8/8 PASS (apksigner RC=0, USE_BIOMETRIC=True, 0 warnings)",
+      "non_root_e2e": "PASS (Wave G+B All-65 6F3108CD... on SU=NO_SU Android 12 127.0.0.1:16544: 5.36s install, ART verify 5.22s, pid=8415, 225,771 KB PSS, HUB_OPEN=True, APPLIED_64=True, 2/2 modals, 5/5 Wave B rows, 0 fatals)",
+      "rooted_dev_e2e": "PASS (Wave G+B All-65 6F3108CD... on Xiaomi 12T Pro Android 15 49d8c506: 12.45s install, ART verify 1.64s, pid=30903, 226,331 KB PSS, HUB_OPEN=True, APPLIED_64=True, Visual QA PASS, 0 fatals, user Spotify untouched)",
       "registry": "docs/netflix/TASK_REGISTRY.json",
       "status": "VERIFIED"
     },
@@ -183,13 +183,28 @@
       "rooted_dev_e2e": "PASS (Wave 4+F Config C 54/54 clone com.spotify.music.x0r 4A995BFD: 12.29s install, ART verify 2.56s, pid=4361/5571, applied=53, Cosmos cx51, exported=false, 13/13 modals, 0 VI/EN leaks, 265,108 KB PSS, 0 fatals, user stock Spotify untouched)",
       "registry": "docs/spotify/TASK_REGISTRY.json",
       "status": "VERIFIED"
+    },
+    {
+      "app": "Tinder",
+      "package": "com.tinder",
+      "brand": "Tinder X0R",
+      "target_version": "17.45.0",
+      "patches": { "total": 36, "default": 25, "opt_in": 11 },
+      "stock_sha256": "8AFBA4BF4A7C40D3ED78C56729D9D1E4497B8CBF3D036BE15E88CC02F2CA7364",
+      "patched_sha256": "d37bc41d3525fd88035eeeb41e59baeca5c5e50264a6af87004768c07aed8a9e",
+      "applied_verified": "25/25 Config A (2d082309...) & 35/35 Config B (6bab5135...) & 36/36 Config C Clone com.tinder.x0r (d37bc41d...): WaggBR 13 + Kirby1997 15 + AWTMODS + 19 original non-root innovations, 0 hardcoded R8 descriptors, 0 hardcoded 0x7f hex IDs",
+      "dexdump": "13/13 PASS (0 errors across Config A/B/C)",
+      "non_root_e2e": "PASS (Config B 6bab5135... & Config A 2d082309... on SU=NO_SU Android 12 127.0.0.1:16544: ART=Success, Floating X0R pill, shortcut, 8/8 Studios, 0 VI/EN leaks, 9 search hits, live hook hits block_trackers=1 spoof_signature=1 floating_settings_pill=3 high_refresh_rate=8 disable_play_auto_updates=3, 0 fatals/VerifyErrors)",
+      "rooted_dev_e2e": "PASS (Config C Clone com.tinder.x0r d37bc41d... on Xiaomi 12T Pro Android 15 49d8c506: unprivileged adb install -r, ART=Success, pid=26258, applied=35, Hub 27/35 VI, 0 fatals/VerifyErrors, user stock com.tinder 17.45.0 100% untouched)",
+      "registry": "docs/tinder/TASK_REGISTRY.json",
+      "status": "VERIFIED"
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE (Wave G 10-App APPROVE 0C/0R + SoundCloud Wave C Round 2 APPROVE 0C/0R + Spotify Wave 4 57/57 APPROVE + Wave F Pass 2 0B/0H/0M/0L + Instagram Wave 3 21/21 + Chess Wave 3)",
-    "security_auditor": "PASS (Wave G 10-App SECURITY AUDIT PASS 0C/0H/0M/0L + SoundCloud Wave C Round 2 SECURITY AUDIT PASS 0C/0H/0M/0L + Spotify Wave 4 SECURITY AUDIT PASS 0C/0H/0M/0L Policy PASS + Wave F Pass 2 0C/0H/0M/0L + Instagram Wave 3 11/11)",
-    "visual_qa_auditor": "PASS (SoundCloud Wave C v2 5/5 PASS + Spotify Wave 4 4/4 PASS across Xiaomi 12T Pro Android 15 + Android 12 Non-Root VI/EN)",
-    "cross_app_dex_bridge_guard": "PASS (Post-rebase 11-module Gradle 569 tasks + ExtensionBridgeVerificationTest + all JUnit suites across 10 apps & 916 patches, 0 AnimalSniffer API 26 violations)"
+    "code_reviewer": "APPROVE (Netflix Wave B Round 2 APPROVE 0C/0R + Tinder X0R Pass 2B APPROVE 0C/0H/0M/0L + Locket Wave 13 + Wave G 10-App APPROVE 0C/0R + Wave H + SoundCloud Wave C + Spotify Wave 4 + Wave F)",
+    "security_auditor": "PASS (Netflix Wave B Round 2 SECURITY AUDIT PASS 0C/0H/0M/0L Widevine/Non-Root PASS + Tinder X0R Pass 2 PASS 0C/0H/0M/0 Non-Root + Locket Wave 13 + Wave G 10-App SECURITY AUDIT PASS 0C/0H/0M/0L + Wave H + SoundCloud Wave C + Spotify Wave 4 + Wave F)",
+    "visual_qa_auditor": "PASS (Netflix Wave B PASS + Tinder X0R 8/8 Studios VI/EN + Locket Wave 13+H 30/30 + SoundCloud Wave C v2 5/5 + Spotify Wave 4 4/4 across Xiaomi 12T Pro Android 15 + Android 12 Non-Root)",
+    "cross_app_dex_bridge_guard": "PASS (11-app / 12-extension Gradle suite + NetflixExtensionTest + NetflixExtensionSyncTest 65/64 + TinderExtensionLogicTest 14/14 + TinderExtensionSyncTest + ExtensionBridgeVerificationTest across 967 patches, 0 AnimalSniffer API 26 violations)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },
@@ -215,6 +230,10 @@
     { "tag": "v1.50.0", "scope": "Instagram Wave 3 Deep Remediation (+2 patches -> 97 total, 896 suite)", "status": "GREEN" },
     { "tag": "v1.51.0", "scope": "Chess Wave 3 (+2 patches -> 51 total, 898 suite) + Repo Security Policy", "status": "GREEN" },
     { "tag": "v1.52.0", "scope": "Spotify Wave 3+4+F (54 patches) + Zalo Wave 11 (130 patches) + Robolectric CI Cache (911 suite)", "ci_run_id": 47819572441, "status": "GREEN" },
-    { "tag": "v1.53.0", "scope": "SoundCloud Wave C (+5 -> 67 patches) + Zalo Wave 11 (130 patches) unified (916 suite)", "ci_run_id": 47828716627, "status": "GREEN" }
+    { "tag": "v1.53.0", "scope": "SoundCloud Wave C (+5 -> 67 patches) + Zalo Wave 11 (130 patches) unified (916 suite)", "ci_run_id": 47828716627, "status": "GREEN" },
+    { "tag": "v1.53.1", "scope": "Wave H — GitHub Issues #12 & #9 (Locket Captions + Live YouTube Music, Maps/Zalo MicroG-RE 7.5)", "ci_run_id": 47833951390, "status": "GREEN" },
+    { "tag": "v1.54.0", "scope": "Wave G — 10-App Security, Predictive Back, Recents, Backup & Parity Hardening (916 suite)", "ci_run_id": 47836062244, "status": "GREEN" },
+    { "tag": "v1.55.0", "scope": "Locket Widget Wave 13 (+10 non-root innovations -> 136 patches, 29 Studios, 926 suite)", "ci_run_id": 47838411795, "status": "GREEN" },
+    { "tag": "v1.56.0", "scope": "App #11 Tinder X0R Suite (36 non-root patches for 17.45.0, 11 apps / 12 extensions, 962 suite)", "ci_run_id": 47841109962, "status": "GREEN" }
   ]
 }

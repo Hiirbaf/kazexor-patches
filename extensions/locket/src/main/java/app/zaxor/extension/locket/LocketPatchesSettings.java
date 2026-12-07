@@ -77,6 +77,8 @@ public final class LocketPatchesSettings {
         LocketUnsentStore.init(appContext);
         LocketCustomFontManager.init(appContext);
         LocketScreenFlash.getCustomHex(appContext);
+        LocketNowPlayingSync.init(appContext);
+        LocketScheduleStore.rescheduleAllPending(appContext);
         LocketLifecycle.ensureRegistered(appContext);
     }
 
@@ -412,8 +414,14 @@ public final class LocketPatchesSettings {
                 || feature == LocketPatchFeature.RECENTS_PRIVACY_SHIELD) {
             LocketPatchesEntry.applyWindowPreferences(LocketPatchesEntry.getCurrentActivity());
         } else if (feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET
-                || feature == LocketPatchFeature.VIP_WIDGET_STUDIO) {
+                || feature == LocketPatchFeature.VIP_WIDGET_STUDIO
+                || feature == LocketPatchFeature.WIDGET_PRO_ENCRYPTED_BACKUP) {
             LocketCleanWidget.requestWidgetRefresh(appContext);
+        } else if (feature == LocketPatchFeature.PRO_COLOR_TONE_STUDIO) {
+            LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.LIVE_NOW_PLAYING_SYNC
+                || feature == LocketPatchFeature.MUSIC_CAPTION_SPOOFER) {
+            LocketNowPlayingSync.pushEffectiveMusicToJs();
         } else if (feature == LocketPatchFeature.CUSTOM_GOLD_COLOR) {
             LocketCleanWidget.requestWidgetRefresh(appContext);
             LocketGridDrawable.refreshAll();
@@ -802,8 +810,15 @@ public final class LocketPatchesSettings {
         } else if (option == LocketPatchOption.DISPLAY_REFRESH_MODE) {
             LocketPatchesEntry.applyWindowPreferences(LocketPatchesEntry.getCurrentActivity());
         } else if (option.feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET
-                || option.feature == LocketPatchFeature.VIP_WIDGET_STUDIO) {
+                || option.feature == LocketPatchFeature.VIP_WIDGET_STUDIO
+                || option.feature == LocketPatchFeature.WIDGET_PRO_ENCRYPTED_BACKUP) {
             LocketCleanWidget.requestWidgetRefresh(appContext);
+        } else if (option.feature == LocketPatchFeature.PRO_COLOR_TONE_STUDIO
+                || option.feature == LocketPatchFeature.CUSTOM_LUT_3D_STUDIO) {
+            LocketGridDrawable.refreshAll();
+        } else if (option.feature == LocketPatchFeature.LIVE_NOW_PLAYING_SYNC
+                || option.feature == LocketPatchFeature.MUSIC_CAPTION_SPOOFER) {
+            LocketNowPlayingSync.pushEffectiveMusicToJs();
         } else if (option == LocketPatchOption.GOLD_ACCENT_COLOR) {
             LocketCleanWidget.requestWidgetRefresh(appContext);
             LocketGridDrawable.refreshAll();

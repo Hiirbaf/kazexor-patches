@@ -126,3 +126,35 @@ internal fun XmlElement.ensureReceiver(receiverName: String, exported: Boolean =
         setAttribute("android:exported", exported.toString())
     }
 }
+
+/** Ensures a `<receiver>` with an intent-filter `<action>` exists under `<application>` (idempotent). */
+internal fun XmlElement.ensureReceiverWithAction(
+    receiverName: String,
+    actionName: String,
+    exported: Boolean = false,
+) {
+    val existing = children("receiver").firstOrNull { it.attribute("android:name") == receiverName }
+    if (existing != null) {
+        existing.setAttribute("android:exported", exported.toString())
+        val hasAction = existing.children("intent-filter").any { filter ->
+            filter.children("action").any { it.attribute("android:name") == actionName }
+        }
+        if (!hasAction) {
+            existing.appendChild("intent-filter") {
+                appendChild("action") {
+                    setAttribute("android:name", actionName)
+                }
+            }
+        }
+        return
+    }
+    appendChild("receiver") {
+        setAttribute("android:name", receiverName)
+        setAttribute("android:exported", exported.toString())
+        appendChild("intent-filter") {
+            appendChild("action") {
+                setAttribute("android:name", actionName)
+            }
+        }
+    }
+}

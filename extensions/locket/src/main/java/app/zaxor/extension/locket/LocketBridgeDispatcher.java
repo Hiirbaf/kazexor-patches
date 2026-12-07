@@ -97,6 +97,7 @@ public final class LocketBridgeDispatcher {
             LocketJsChannel.attachModule(volumeModule);
             if ("VolumeKeyEvent".equals(eventName)) {
                 LocketNetworkMonitor.pushCurrentStateToJs();
+                LocketNowPlayingSync.pushEffectiveMusicToJs();
             }
         }
         dispatch(eventName);
@@ -245,7 +246,8 @@ public final class LocketBridgeDispatcher {
                 LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES,
                 LocketPatchFeature.LOCKET_WRAPPED_STATS,
                 LocketPatchFeature.GHOST_FRIENDS_RADAR,
-                LocketPatchFeature.VIP_WIDGET_STUDIO
+                LocketPatchFeature.VIP_WIDGET_STUDIO,
+                LocketPatchFeature.MOMENT_SEARCH_VAULT
         };
         for (LocketPatchFeature f : consumers) {
             if (LocketPatchesSettings.isApplied(f) && LocketPatchesSettings.isActive(f)) {
@@ -726,6 +728,15 @@ public final class LocketBridgeDispatcher {
             }
         }
         return obj.toString();
+    }
+
+    /** Pushes live Now-Playing / Spoofed music JSON into Hermes {@code globalThis["song_title"]} immediately. */
+    public static void pushLiveMusicTrackJson(String musicJson) {
+        Object mod = volumeModuleRef.get();
+        if (mod == null) {
+            return;
+        }
+        emitVolumeKeyEvent(mod, "song_title", musicJson != null ? musicJson : "", 0d);
     }
 
     private static Context resolveAppContext() {

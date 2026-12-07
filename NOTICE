@@ -145,6 +145,15 @@ projects under GPL-3.0:
   pattern refactored into opt-in live AudioOnlyModePatch and BlockCoverImagesPatch)
 - miercolesv/miercolesv-patches (GPL-3.0: Spotify android-zephyr RemoteConfig speed menu
   flag discovery; pure DEX only, no native binary shims)
+- WaggBR/Wagg13Patch_Morphe (GPL-3.0: Tinder Unlimited Rewind, Distance First on swipe
+  cards, Block User Button, Google Ads/AdRec/Nimbus removal, Sponsored chat messages,
+  Offer Pill, Plan Banners, Upsell Dialogs, Google Ads WebView Profile.preconnect crash
+  fix, Version Badge, and official certificate signature spoofing for FCM push)
+- Kirby1997/morphe-patches (GPL-3.0: Tinder 17.41.0 Likes You Gold upsell modal,
+  Watch-an-Ad Bouncer/Rewind rewarded-video sheets, LaunchPaywallFlow & PaywallDialogFragment
+  opt-in paywall suppression, and manual-safe CMP/TCF consent prompt suppression)
+- AWTMODS/AWT-Patches (GPL-3.0: early community Tinder ad, banner, and paywall surface
+  discovery references)
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

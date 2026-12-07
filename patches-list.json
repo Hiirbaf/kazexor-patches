@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.54.0",
+  "version": "1.56.0",
   "patches": [
     {
       "name": "1-tap driving profiles",
@@ -66,6 +66,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -323,6 +330,44 @@
       "options": []
     },
     {
+      "name": "120Hz high refresh rate",
+      "description": "Requests the highest supported display refresh rate mode (90Hz/120Hz/144Hz) on every Tinder Activity window.",
+      "default": true,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "35mm Half-Frame Diptych camera",
       "description": "Adds an Olympus Pen F 35mm Half-Frame 2-shot split camera pipeline (17A | 18A) with Kodak sprockets, Classic Black & Minimal White frames, plus an interactive 2-photo Gallery Studio. [Toggle in Settings: Live]",
       "default": true,
@@ -339,6 +384,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -403,6 +455,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -631,6 +690,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -948,6 +1014,44 @@
       "options": []
     },
     {
+      "name": "AMOLED pure black theme",
+      "description": "Applies pure #000000 OLED window, status bar, and navigation bar backgrounds across Tinder when dark mode is enabled.",
+      "default": true,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "AMOLED true black dark theme",
       "description": "Turns dark theme surfaces, bottom navigation bar, and mini-player footer pure black (#000000) for OLED displays while preserving orange accents and yielding automatically to Liquid Glass.",
       "default": true,
@@ -1071,6 +1175,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -1791,6 +1902,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -1826,6 +1944,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -1914,6 +2039,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -2224,6 +2356,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -2351,6 +2490,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -2415,6 +2561,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -3364,6 +3517,162 @@
       "options": []
     },
     {
+      "name": "Auto-pause on headphone disconnect",
+      "description": "Automatically pauses active playback whenever wired headphones are unplugged or Bluetooth audio disconnects (ACTION_AUDIO_BECOMING_NOISY). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Playback & Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.96.0 build 10 74962",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.96.0 build 7 74946",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74917",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74836",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74898",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74889",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 7 74878",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74833",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74752",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.1 build 12 74736",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74793",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74712",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.89.0 build 14 74684",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Auto-pause on headset disconnect",
       "description": "Registers an ACTION_AUDIO_BECOMING_NOISY safeguard so unplugging wired headphones or disconnecting Bluetooth earbuds pauses playback immediately without speaker blasts.",
       "default": true,
@@ -3542,6 +3851,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -4864,6 +5180,44 @@
       "options": []
     },
     {
+      "name": "Biometric / PIN app lock",
+      "description": "Locks Tinder on background resume using BiometricPrompt (BIOMETRIC_STRONG) and/or salted PBKDF2-HMAC-SHA256 PIN with exponential lockout (immune to Master Pause).",
+      "default": false,
+      "category": "Privacy & Stealth",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Biometric / PIN app lock & Recents shield",
       "description": "Protects Chess.com with Biometric/PIN authentication, configurable relock grace delay, and FLAG_SECURE Recents privacy.",
       "default": true,
@@ -5409,6 +5763,44 @@
       "options": []
     },
     {
+      "name": "Block ad & attribution trackers",
+      "description": "Strips AD_ID, AdServices, and Install Referrer permissions from AndroidManifest.xml and short-circuits AppsFlyer & Meta Audience Network initialization.",
+      "default": true,
+      "category": "Privacy & Stealth",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Block background trackers",
       "description": "Opt-in toggle in Zaxor Settings to disable startup/gallery passive GPS location, CPU/RAM telemetry trackers, and social data sharing.",
       "default": true,
@@ -5737,6 +6129,44 @@
       "options": []
     },
     {
+      "name": "Block screenshot & screen-recording detection",
+      "description": "Prevents Tinder from registering Android 14+ ScreenCaptureCallback and Android 15+ ScreenRecordingCallback while keeping live ON/OFF toggling crash-free.",
+      "default": true,
+      "category": "Privacy & Stealth",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Block screenshot and recording detection",
       "description": "Disables both content-observer and folder-observer screenshot detectors so senders are never notified. [Toggle in Settings: Live]",
       "default": true,
@@ -5976,6 +6406,44 @@
       "options": []
     },
     {
+      "name": "Block user button on swipe deck",
+      "description": "Repurposes the First Impression button on the swipe deck to open Tinder's native block-user flow. Toggleable live in Tinder X0R.",
+      "default": true,
+      "category": "Swipe & Discovery",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Blue pin",
       "description": "Chromium-coloured flat map pin on every in-app product logo and the search bar's leading icon.",
       "default": true,
@@ -6039,6 +6507,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -6225,6 +6700,69 @@
       "options": []
     },
     {
+      "name": "Boomerang & Photo-to-Video Reel Studio",
+      "description": "Adds Studio #26 with pure Android hardware H.264 encoding for 2–5 photo Ken Burns/Crossfade MP4 Reels and smooth Forward-Reverse Video Boomerang loops saved to Movies/Locket. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultMotionStyle",
+          "title": "Default Photo Reel animation",
+          "description": "Transition animation preselected in the Boomerang & Photo Reel Studio.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "ken_burns",
+          "values": {
+            "Ken Burns Zoom (Default)": "ken_burns",
+            "Smooth Crossfade": "crossfade",
+            "Polaroid Flip": "polaroid_flip",
+            "Vintage Film Flash": "film_flash"
+          }
+        }
+      ]
+    },
+    {
       "name": "Boost call volume",
       "description": "Opt-in toggle in Zaxor Settings to unlock Zalo's native in-call volume boost control during voice and video calls.",
       "default": true,
@@ -6358,6 +6896,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -6420,6 +6965,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -6508,6 +7060,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -6894,6 +7453,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -6976,6 +7542,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -7206,6 +7779,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -7241,6 +7821,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -7321,6 +7908,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -7362,6 +7956,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -7397,6 +7998,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -7476,6 +8084,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -7511,6 +8126,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -8072,6 +8694,67 @@
       ]
     },
     {
+      "name": "Change package name (Side-by-side install)",
+      "description": "Renames Tinder's package ID, custom permissions (e.g. MAPS_RECEIVE), and ContentProvider authorities (e.g. FileProvider) so Tinder X0R coexists cleanly alongside stock Tinder.",
+      "default": false,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "packageName",
+          "title": "Package name",
+          "description": "Target Android package ID so Tinder X0R installs cleanly side-by-side next to stock Tinder.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "com.tinder.x0r",
+          "values": {
+            "Tinder X0R (Default)": "com.tinder.x0r"
+          }
+        },
+        {
+          "key": "appName",
+          "title": "App name",
+          "description": "Launcher display label for the side-by-side Tinder clone.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Tinder X0R",
+          "values": {
+            "Tinder X0R (Default)": "Tinder X0R"
+          }
+        }
+      ]
+    },
+    {
       "name": "Change version code",
       "description": "Raises android:versionCode in AndroidManifest.xml (default 2147483647) to prevent Google Play Store or Aurora Store from overwriting your patched Maps build. [Opt-in]",
       "default": false,
@@ -8286,6 +8969,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -8361,6 +9051,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -8519,6 +9216,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -9354,6 +10058,44 @@
       "options": []
     },
     {
+      "name": "Confirm before Super Like",
+      "description": "Displays a quick confirmation prompt when tapping the Super Like button to prevent accidental taps.",
+      "default": false,
+      "category": "Swipe & Discovery",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Confirm before call",
       "description": "Shows a native confirmation dialog before placing voice, video, or group calls from the chat header, toggleable in Zaxor Settings.",
       "default": true,
@@ -9981,6 +10723,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -10550,6 +11299,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -11518,6 +12274,56 @@
       ]
     },
     {
+      "name": "Custom launcher app name",
+      "description": "Renames Tinder's launcher display label (e.g. 'Tinder X0R').",
+      "default": false,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "appName",
+          "title": "Launcher app name",
+          "description": "Custom display label shown in Android launcher.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Tinder X0R",
+          "values": {
+            "Tinder X0R (Default)": "Tinder X0R"
+          }
+        }
+      ]
+    },
+    {
       "name": "Custom launcher icon",
       "description": "Restyles Messenger's adaptive launcher icon to minimal monochrome white-on-black or black-on-white at patch time (keeps Android 13 themed icon intact). [Toggle in Settings: Restart]",
       "default": false,
@@ -12054,6 +12860,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -13167,6 +13980,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -13418,6 +14238,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -13646,6 +14473,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -13890,6 +14724,44 @@
       "options": []
     },
     {
+      "name": "Disable Likes You Gold upsell modal",
+      "description": "Suppresses the recurring Likes You Gold upsell bottom sheet while keeping tab navigation crash-free.",
+      "default": true,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable Live Update notification",
       "description": "Adds a live Customization toggle to stop Google Maps from requesting Android 15/16 promoted Live Update notifications, keeping a standard ongoing navigation notification (off by default).",
       "default": true,
@@ -14097,6 +14969,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -14338,6 +15217,44 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Play Store auto-updates",
+      "description": "Sets manifest versionCode to Int.MAX_VALUE so Google Play never overwrites patched Tinder, while restoring the real versionCode on in-app PackageInfo queries.",
+      "default": false,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -14924,6 +15841,44 @@
       "options": []
     },
     {
+      "name": "Disable Watch-an-Ad rewarded video sheets",
+      "description": "Automatically dismisses Bouncer and Rewind rewarded-video ad bottom sheets.",
+      "default": true,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable analytics",
       "description": "Stops Threads from sending most of its usage reports to Meta. A few may still get through. Good if you'd rather share less about how you use the app. On by default. Turn it off in HushThreads settings > Privacy.",
       "default": true,
@@ -15281,6 +16236,44 @@
       "options": []
     },
     {
+      "name": "Disable consent (CMP) prompt",
+      "description": "Suppresses automatic TCF/CMP ad-consent popups while preserving manual Privacy Preferences access from Settings.",
+      "default": false,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable disappearing messages swipe-up",
       "description": "Prevents accidental upward overscroll gestures inside a chat from toggling disappearing messages mode. [Toggle in Settings: Live]",
       "default": true,
@@ -15362,6 +16355,44 @@
       "options": []
     },
     {
+      "name": "Disable dynamic paywall sheet",
+      "description": "Dismisses PaywallDialogFragment popups immediately when triggered. Opt-in OFF by default; toggleable live in Tinder X0R.",
+      "default": false,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable haptic feedback",
       "description": "Disables vibration and haptic feedback across camera, tabs, and buttons. [Toggle in Settings: Restart (defaults OFF)]",
       "default": true,
@@ -15378,6 +16409,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -15650,6 +16688,44 @@
       "options": []
     },
     {
+      "name": "Disable haptic feedback",
+      "description": "Suppresses View haptic feedback and Vibrator pulses during Tinder swipes and UI interactions. Toggleable live in Tinder X0R.",
+      "default": false,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Disable in-app haptic feedback",
       "description": "Routes View.performHapticFeedback calls across Instagram so in-app vibration feedback can be silenced live without affecting system haptics. [Toggle in Settings: Live]",
       "default": true,
@@ -15871,6 +16947,44 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable paywall flow",
+      "description": "Short-circuits LaunchPaywallFlow screens. Opt-in OFF by default so manual upgrade clicks remain usable; toggleable live in Tinder X0R.",
+      "default": false,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -16147,6 +17261,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -16360,6 +17481,44 @@
       "options": []
     },
     {
+      "name": "Distance first on swipe cards",
+      "description": "Promotes the Tappy slide showing distance to position 0 on Main & Curated swipe decks. Toggleable live in Tinder X0R.",
+      "default": true,
+      "category": "Swipe & Discovery",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Ditto 3D navigation vehicle",
       "description": "Optional: adds an animated Ditto to the 3D vehicles picker during navigation (offers a one-time download of the Pokémon X/Y Ditto model archive on first launch).",
       "default": false,
@@ -16466,6 +17625,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -16493,6 +17659,162 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Double-Back to exit",
+      "description": "Prevents accidental app exits from Netflix's root screen by requiring a second Back press within 2 seconds, without interfering with fragment/player Back or Android 13+ Predictive Back. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Categories",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.96.0 build 10 74962",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.96.0 build 7 74946",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74917",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74836",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74898",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74889",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 7 74878",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74833",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74752",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.1 build 12 74736",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74793",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74712",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.89.0 build 14 74684",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Double-back exit guard",
@@ -16698,6 +18020,44 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Double-back to exit",
+      "description": "Requires pressing Back twice within 2 seconds at the root of Tinder's MainActivity to prevent accidental exits without interfering with child screens.",
+      "default": true,
+      "category": "Privacy & Stealth",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -17018,6 +18378,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -17271,6 +18638,188 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Ear health & safe listening guard",
+      "description": "Locally tracks continuous high-volume (>= 80%) headphone/Bluetooth playback and alerts you or gently lowers volume by 15% to protect hearing (100% on-device). [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Playback & Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.96.0 build 10 74962",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.96.0 build 7 74946",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74917",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74836",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74898",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74889",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 7 74878",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74833",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74752",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.1 build 12 74736",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74793",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74712",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.89.0 build 14 74684",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "earHealthThresholdMin",
+          "title": "High-volume exposure threshold (minutes)",
+          "description": "Continuous headphone/Bluetooth playback minutes at >= 80% volume before alerting.",
+          "required": true,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 45,
+          "values": {
+            "15 min": 15,
+            "30 min": 30,
+            "45 min": 45,
+            "60 min": 60,
+            "90 min": 90,
+            "120 min": 120
+          }
+        },
+        {
+          "key": "earHealthAutoStepDown",
+          "title": "Auto gentle volume step-down (-15%)",
+          "description": "When threshold is reached, gently reduce STREAM_MUSIC by 15% if the output volume is adjustable.",
+          "required": true,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Ear health & safe listening guard",
@@ -17943,6 +19492,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -18295,6 +19851,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -18389,6 +19952,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -18457,6 +20027,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -18492,6 +20069,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -19051,6 +20635,44 @@
       "options": []
     },
     {
+      "name": "Fix Google Ads WebView preconnect crash",
+      "description": "Prevents startup IllegalStateException inside Google Mobile Ads SDK WebView Profile.preconnect.",
+      "default": true,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Fix Photos picker button not opening",
       "description": "Bypasses Meta's SecureContextHelper IntentScope filter on both xapp and legacy media pickers so tapping Photos/Gallery always launches cleanly.",
       "default": true,
@@ -19111,6 +20733,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -19223,6 +20852,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -19439,6 +21075,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -19504,6 +21147,44 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Floating X0R quick-access pill",
+      "description": "Shows a draggable Obsidian-Flame 'X0R' quick-access pill inside MainActivity with persisted coordinates (zero overlay permission).",
+      "default": true,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -19776,6 +21457,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -19871,6 +21559,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -19906,6 +21601,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -19984,6 +21686,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -20168,6 +21877,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -20219,6 +21935,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -20230,6 +21953,44 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Ghost typing indicator",
+      "description": "Blocks outgoing typing and room-typing indicator frames over Tinder's Scarlet WebSocket so matches never see 'typing…'.",
+      "default": true,
+      "category": "Privacy & Stealth",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -20274,6 +22035,44 @@
       "options": []
     },
     {
+      "name": "Global crash handler & redacted logs",
+      "description": "Installs CrashGuard UncaughtExceptionHandler capturing secret-redacted crash traces and enabling Safe Mode after repeated startup crashes.",
+      "default": true,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Global custom app font",
       "description": "Replaces Locket's typography globally with 6 curated styles or your own imported .ttf / .otf font file via Font Studio. [Toggle in Settings: Restart]",
       "default": true,
@@ -20290,6 +22089,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -20411,6 +22217,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -21728,6 +23541,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -21891,6 +23711,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -22829,6 +24656,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -23389,6 +25223,44 @@
               "version": "26.12.01",
               "versionCodes": null,
               "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide app in Recents (FLAG_SECURE)",
+      "description": "Applies per-window tracked FLAG_SECURE across Tinder activities to hide thumbnails in Recents and prevent screenshots.",
+      "default": false,
+      "category": "Privacy & Stealth",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
               "minSdk": 32,
               "description": null
             }
@@ -27137,6 +29009,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -27333,6 +29212,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -27419,6 +29305,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -28202,6 +30095,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -28367,6 +30267,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -28412,6 +30319,54 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Interactive Sticker & Transparent PNG Editor",
+      "description": "Upgrades Photo Editor with 12 Film/VN stickers plus SAF transparent PNG cutout import supporting drag, 2-finger pinch scale, and rotation before saving to DCIM/Locket. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Invisible / dimmed buttons",
@@ -28747,6 +30702,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -29063,6 +31025,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -29627,6 +31596,44 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Keep screen on",
+      "description": "Keeps the screen awake while browsing Tinder profiles and chats using per-window tracked FLAG_KEEP_SCREEN_ON.",
+      "default": false,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -30281,6 +32288,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -30375,6 +32389,54 @@
       "options": []
     },
     {
+      "name": "Live Now-Playing Auto-Sync (YT Music / Spotify)",
+      "description": "Automatically reads real playing songs from YouTube Music, ReVanced YT Music, Spotify, SoundCloud & Zing MP3 via non-root MediaSession/Broadcasts and populates Locket's Now Playing decoration live (<1 ms). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Live camera filters (iOS & Film)",
       "description": "Adds 15 real-time GPU viewfinder & capture filters (iOS Vivid, CPM35, D Classic, GRD R, Fuji Classic, Kodak 90s, B&W Noir, Soft Pink, CineTeal...) switchable live from the camera drawer and Settings. [Toggle in Settings: Live]",
       "default": true,
@@ -30391,6 +32453,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -30593,6 +32662,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -30654,6 +32730,54 @@
       ]
     },
     {
+      "name": "Live viewfinder Pro Color Tone & LUT preview",
+      "description": "Adds Studio #23 for live Temperature, Contrast, Saturation & Matte Film Fade grading on the camera viewfinder (Vulkan-safe), captured photos & videos, plus live 3D LUT viewfinder preview. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Local cosmetic title flair",
       "description": "100% offline local-only cosmetic title badge (GM, IM, FM, X0R...) next to your own username. Zero external server calls.",
       "default": true,
@@ -30706,6 +32830,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -30766,6 +32897,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -31176,6 +33314,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -31217,6 +33362,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -31252,6 +33404,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -31472,6 +33631,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -31964,6 +34130,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -32134,6 +34307,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -32325,6 +34505,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -32447,6 +34634,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -32519,6 +34713,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -32814,6 +35015,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -33202,6 +35410,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -33382,6 +35597,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -33570,6 +35792,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -33729,6 +35958,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -33988,6 +36224,54 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Offline Moment Search & Biometric Secret Vault",
+      "description": "Adds Studio #29 for offline search across cached Locket history by caption, friend & Photo/Video filter, plus a private .nomedia Secret Photo Vault locked behind biometric/PIN authentication. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
               "description": null
             }
           ]
@@ -34690,6 +36974,71 @@
       "options": []
     },
     {
+      "name": "Optical Lens FX (0.5× Fisheye, Bokeh & Auto-HDR)",
+      "description": "Adds pure-pixel 0.5× Fisheye barrel lens distortion, Portrait radial bokeh, Tilt-Shift miniature, Disposable lens & Backlight Auto-HDR rescue with interactive preview Studio #25. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultLensMode",
+          "title": "Default Optical Lens FX mode",
+          "description": "Lens shader preselected on fresh install (defaults to Off so snapshots stay stock until chosen).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Default)": "off",
+            "0.5× Fisheye Barrel Lens": "fisheye",
+            "Portrait Radial Bokeh": "portrait_bokeh",
+            "Tilt-Shift Miniature": "tilt_shift",
+            "Disposable Plastic Lens": "disposable_lens",
+            "Auto-HDR Backlight Rescue": "backlight_hdr"
+          }
+        }
+      ]
+    },
+    {
       "name": "Orientation lock & car landscape mode",
       "description": "Intercepts programmatic Activity.setRequestedOrientation(int) locks and manifest portrait locks so phones, tablets, and car head units respect Auto / Portrait / Landscape / Full-Sensor mode live.",
       "default": false,
@@ -34880,6 +37229,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -35434,6 +37790,162 @@
       "options": []
     },
     {
+      "name": "Per-device audio profiles",
+      "description": "Automatically switches your saved Volume Boost (dB) and Cinema Audio DSP presets (Off / Night DRC / Dialogue / Bass) whenever audio routes change between Bluetooth, Wired/USB headphones, and Speaker. [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Playback & Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.96.0 build 10 74962",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.96.0 build 7 74946",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74917",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74836",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74898",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74889",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 7 74878",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74833",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74752",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.1 build 12 74736",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74793",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74712",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.89.0 build 14 74684",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Per-friend notification mute",
       "description": "Silences push notifications (moments, Group Chats, reactions, and Rollcalls) from chosen friends live while optionally still delivering their 1-on-1 direct messages. [Toggle in Settings: Live]",
       "default": true,
@@ -35450,6 +37962,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -36628,6 +39147,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -36713,6 +39239,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -36758,6 +39291,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -36845,6 +39385,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -37147,6 +39694,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -37182,6 +39736,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -37436,6 +39997,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -37779,6 +40347,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -37966,6 +40541,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -38450,6 +41032,44 @@
       "options": []
     },
     {
+      "name": "Remove offer notification pill",
+      "description": "Prevents floating promo discount pills (OfferNotificationPill) from appearing on the swipe deck and match list.",
+      "default": true,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Remove permissions",
       "description": "Removes permissions that only serve Google-account features or Google's data collection: background location, physical activity, contacts, microphone (voice search stops working), camera (Lens and Live View stop working), car speed, advertising ID, push messages and Google services settings. Left out with Add microG-RE support, whose account features need them.",
       "default": true,
@@ -38489,6 +41109,44 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove plan banners & upgrade cards",
+      "description": "Removes Gold/Platinum/Plus promo banners and cards across Profile, Settings, Discovery Preferences, and the Likes tab CTA.",
+      "default": true,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -38556,6 +41214,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -38614,6 +41279,82 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove sponsored chat messages",
+      "description": "Suppresses sponsored ad messages (/7214/mat.tinder) in the chat tab without disrupting unrelated merged observers.",
+      "default": true,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove swipe-stack ads",
+      "description": "Blocks Google Ads and AdRec card injectors on both Main and Curated swipe decks. Toggleable live in Tinder X0R.",
+      "default": true,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -38698,6 +41439,44 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove upsell dialogs",
+      "description": "Dismisses MyLikes Platinum, Boost, Primetime Boost, Headless Purchase, and Secret Admirer upsell popups automatically.",
+      "default": true,
+      "category": "Ads & Upsells",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -39252,6 +42031,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -39516,6 +42302,44 @@
       "options": []
     },
     {
+      "name": "Sanitize sharing & copied links",
+      "description": "Strips utm_*, fbclid, gclid, af_*, and referral tracking parameters from shared and copied Tinder URLs.",
+      "default": true,
+      "category": "Privacy & Stealth",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Sanitize sharing links",
       "description": "Strips tracking parameters (igsh, igshid, utm_*, fbclid, si) from copied and shared Instagram links while preserving img_index and comment_id. [Toggle in Settings: Live]",
       "default": true,
@@ -39772,6 +42596,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -40101,6 +42932,54 @@
       "options": []
     },
     {
+      "name": "Scheduled Locket Queue & 1-Tap Reminders",
+      "description": "Schedule photos & captions for exact times (00:00, 23:00, or daily streak guard) with BigPicture notifications that auto-copy captions and stage the photo in 1 tap (Studio #28). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Scheduled auto night dimmer",
       "description": "Automatically activates the AMOLED night dimmer overlay only during your configured evening/night schedule (e.g. 19:00–06:00) and disables it during daytime (off by default).",
       "default": true,
@@ -40246,6 +43125,44 @@
       "options": []
     },
     {
+      "name": "Screen comfort & OLED night dimmer",
+      "description": "Adds an adjustable (0-65%) warm-amber or pure dim touch-passthrough screen filter across Tinder activities and dialogs.",
+      "default": true,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Screen refresh rate",
       "description": "Requests your chosen display refresh rate (60Hz, 90Hz, 120Hz, or Max) for Messenger windows with zero extra DEX hooks. [Toggle in Settings: Live]",
       "default": true,
@@ -40306,6 +43223,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -40698,6 +43622,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -41004,6 +43935,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -41459,6 +44397,58 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Settings menu",
+      "description": "Adds the bilingual (Vietnamese/English) 'Tinder X0R' Obsidian-Flame control hub accessible via Settings > Legal > Tinder X0R, floating X0R pill, launcher shortcut, and zaxor-tinder://settings deep link with live ON/OFF switches, search, Quick Profiles, Swipe Stats, Diagnostics, Cache Cleaner, and JSON Backup.",
+      "default": true,
+      "category": "Settings",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultLanguage",
+          "title": "Default settings language",
+          "description": "Initial language for the Tinder X0R in-app control hub (switchable live anytime).",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "auto",
+          "values": {
+            "Auto (Follow System)": "auto",
+            "Tiếng Việt": "vi",
+            "English": "en"
+          }
+        }
+      ]
     },
     {
       "name": "Shake phone to skip or pause",
@@ -42014,6 +45004,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -43119,6 +46116,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -43618,6 +46622,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -43837,6 +46848,44 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Spoof signature (Fix push notifications)",
+      "description": "Answers Tinder's verified official signing certificate on in-app own-package PackageInfo & SigningInfo reads so Firebase Cloud Messaging push notifications work on non-root builds without hidden API hacks.",
+      "default": true,
+      "category": "Interface & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Square profile pictures",
@@ -44564,6 +47613,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -45181,6 +48237,44 @@
       "options": []
     },
     {
+      "name": "Swipe session stats & counter",
+      "description": "Tracks local offline Likes, Passes, Super Likes, Rewinds, right-swipe rate, and blocked ads/upsells inside Tinder X0R.",
+      "default": true,
+      "category": "Swipe & Discovery",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Synced Lyrics (LRCLIB) & real track metadata",
       "description": "Adds a 1-tap Lyrics button directly on the full-screen player, fetches synced LRC and plain lyrics from open LRCLIB with live line highlight & tap-to-seek, and feeds real track titles into Listening Stats.",
       "default": true,
@@ -45250,6 +48344,73 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Text-Only Aesthetic Locket Status Studio",
+      "description": "Compose square 1080×1080 text-only mood & quote Lockets across 8 themes without covering your camera, save to DCIM/Locket, or stage directly onto your next snap. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultTheme",
+          "title": "Default Text Status theme",
+          "description": "Visual theme preselected when opening Text-Only Locket Status Studio.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "midnight_gold",
+          "values": {
+            "Midnight Gold (Default)": "midnight_gold",
+            "iOS Paper Note": "ios_note",
+            "Aurora Gradient": "aurora",
+            "Frosted Obsidian": "frosted_obsidian",
+            "Sunset Peach": "sunset_peach",
+            "Matcha Cream": "matcha_cream",
+            "Cyber Neon": "cyber_neon",
+            "Minimal Snow": "minimal_snow"
+          }
+        }
+      ]
     },
     {
       "name": "Thin story rings",
@@ -45798,6 +48959,44 @@
       "options": []
     },
     {
+      "name": "Unlimited Rewind",
+      "description": "Allows rewinding the last swipe on free accounts without paywall or rewarded-video gates. Toggleable live in Tinder X0R.",
+      "default": true,
+      "category": "Swipe & Discovery",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Unlimited captions",
       "description": "Raises Moment caption line/character caps and displays full multi-line captions in History without 4-line truncation. [Toggle in Settings: Restart]",
       "default": true,
@@ -45814,6 +49013,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -46226,6 +49432,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46277,6 +49490,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46312,6 +49532,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -46396,6 +49623,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46431,6 +49665,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -46811,6 +50052,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46846,6 +50094,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -46947,6 +50202,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46982,6 +50244,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -47267,6 +50536,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -47312,6 +50588,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -47366,6 +50649,44 @@
       ]
     },
     {
+      "name": "Version badge watermark",
+      "description": "Appends a subtle '· Tinder X0R' badge to the App Info version line in Tinder Settings.",
+      "default": true,
+      "category": "Swipe & Discovery",
+      "compatiblePackages": [
+        {
+          "packageName": "com.tinder",
+          "name": "Tinder",
+          "description": "Customize Tinder with Tinder X0R: Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#FE3C72",
+          "signatures": [
+            "8ab14fd750b820574d20c35441ea14a9b5d1959a31040cec12b46bb290f4da1b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "17.45.0",
+              "versionCodes": {
+                "ARM64_V8A": 17450019
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Video GPU filters, date stamp & no-crop",
       "description": "Applies your active GPU film color filters, Retro Date Stamp, or No-Crop letterbox fit directly onto recorded and uploaded videos inside Media3 OpenGL. [Toggle in Settings: Live]",
       "default": true,
@@ -47382,6 +50703,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -47457,6 +50785,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -47501,6 +50836,70 @@
       ]
     },
     {
+      "name": "Video Voice FX & Custom MP3/M4A BGM Mixer",
+      "description": "Modulate recorded & uploaded video voice pitch (Chipmunk, Deep Bass, Helium, Nightcore) via Media3 and mux local MP3/M4A background music into MP4 exports in Studio #27. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultVoiceFx",
+          "title": "Default Video Voice FX",
+          "description": "Voice pitch preset applied on fresh install (defaults to Off).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off — Natural Voice (Default)": "off",
+            "Chipmunk (1.45× Pitch)": "chipmunk",
+            "Deep Bass (0.70× Pitch)": "deep_bass",
+            "Helium (1.72× Pitch)": "helium",
+            "Nightcore (1.24× Pitch)": "nightcore"
+          }
+        }
+      ]
+    },
+    {
       "name": "Video autoplay & data saver",
       "description": "Controls video moment autoplay (Always, Wi-Fi / unmetered only, or Tap to play), gates cellular video prefetching until tapped, and optionally starts videos muted with tap-to-unmute. [Toggle in Settings: Restart]",
       "default": true,
@@ -47517,6 +50916,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -47736,6 +51142,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -48096,6 +51509,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -48201,6 +51621,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -48260,6 +51687,176 @@
       ]
     },
     {
+      "name": "Volume-key long-press seek",
+      "description": "Long-press Volume Up/Down inside PlayerActivity to seek forward/backward by your configured seek step (works hands-free even during Player Touch Lock or OLED Blackout; short tap adjusts volume normally). [Toggle in Settings: Live]",
+      "default": false,
+      "category": "Playback & Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.netflix.mediaclient",
+          "name": "Netflix",
+          "description": "Stream TV shows, movies, and documentaries with Zaxor non-root playback, declutter, privacy, and customization enhancements.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E50914",
+          "signatures": [
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.96.0 build 10 74962",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.96.0 build 7 74946",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74918",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74917",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.95.0 build 3 74836",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74898",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.94.0 build 2 74816",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74889",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 8 74808",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.93.0 build 7 74878",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.92.0 build 9 74772",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74833",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.91.0 build 10 74752",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.1 build 12 74736",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74793",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.90.0 build 10 74712",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.89.0 build 14 74684",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": "9.88.0 build 7 74729",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "volumeKeyHoldMs",
+          "title": "Long-press hold duration (ms)",
+          "description": "How long to hold Volume Up/Down before triggering a relative seek.",
+          "required": true,
+          "type": "int (Kotlin reflection is not available)",
+          "default": 450,
+          "values": {
+            "350 ms (Fast)": 350,
+            "450 ms (Balanced)": 450,
+            "600 ms (Relaxed)": 600
+          }
+        }
+      ]
+    },
+    {
       "name": "Weather & location overlay spoofer",
       "description": "Spoof custom temperature, weather condition icons, day/night state, and custom city names inside Locket's live Weather & Location overlays. [Toggle in Settings: Live, default OFF]",
       "default": true,
@@ -48276,6 +51873,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -48428,6 +52032,54 @@
       "options": []
     },
     {
+      "name": "Widget Shuffle, Privacy Blur Tile & .zaxor Backup",
+      "description": "Adds 1-tap Home Widget memory shuffle, a Quick Settings 'Blur Widget' privacy tile, and passphrase-encrypted AES-256-GCM .zaxor All-in-One archive backup bundling Settings, custom LUTs & Fonts. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Widget refresh control",
       "description": "Customize the home-screen widget background refresh interval (0 = Manual only, 1-14 min AlarmManager, 15-720 min WorkManager) with live rescheduling. [Toggle in Settings: Live]",
       "default": true,
@@ -48444,6 +52096,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -48641,6 +52300,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,

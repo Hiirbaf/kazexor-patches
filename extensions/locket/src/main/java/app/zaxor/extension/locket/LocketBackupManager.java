@@ -45,6 +45,10 @@ public final class LocketBackupManager {
             LocketOverlaySpooferDialog.PREF_SPOOF_LOC_SUBTITLE,
             "lp_selfie_flash_custom_hex",
             LocketStoryCardRenderer.PREF_STORY_HANDLE,
+            LocketTextStatusRenderer.PREF_TEXT_BODY,
+            LocketTextStatusRenderer.PREF_TEXT_EMOJI,
+            LocketTextStatusRenderer.PREF_TEXT_SIZE,
+            LocketTextStatusRenderer.PREF_TEXT_ALIGN,
     };
 
     private LocketBackupManager() {

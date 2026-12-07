@@ -92,15 +92,44 @@ public final class LocketMusicSpoofer {
         LocketPatchesSettings.setExtraString(context, PREF_COVER, c);
         LocketPatchesLogger.info("MusicSpoofer",
                 "Saved custom track (titleLen=" + t.length() + ", artistLen=" + a.length() + ")");
+        LocketNowPlayingSync.pushEffectiveMusicToJs();
     }
 
     public static void saveTrack(Context context, String title, String artist, String coverUrl, String provider) {
         saveTrack(context, title, artist, coverUrl);
         LocketPatchesSettings.setOptionString(context, LocketPatchOption.MUSIC_SPOOF_PROVIDER, normalizeProvider(provider));
+        LocketNowPlayingSync.pushEffectiveMusicToJs();
+    }
+
+    public static String getEffectiveTitle() {
+        if (LocketNowPlayingSync.isBadgeSyncEnabled()) {
+            LocketNowPlayingSync.LiveTrack live = LocketNowPlayingSync.getActiveLiveTrack();
+            if (live != null && live.isValid()) {
+                return live.title;
+            }
+        }
+        return getTitle();
+    }
+
+    public static String getEffectiveArtist() {
+        if (LocketNowPlayingSync.isBadgeSyncEnabled()) {
+            LocketNowPlayingSync.LiveTrack live = LocketNowPlayingSync.getActiveLiveTrack();
+            if (live != null && live.isValid()) {
+                return live.artist;
+            }
+        }
+        return getArtist();
     }
 
     public static String buildActiveJson() {
-        return buildMusicCaptionJson(getTitle(), getArtist(), getCoverUrl(), getProvider());
+        String liveJson = LocketNowPlayingSync.buildLiveTrackJsonOrNull();
+        if (liveJson != null && !liveJson.isEmpty()) {
+            return liveJson;
+        }
+        if (isFeatureActive()) {
+            return buildMusicCaptionJson(getTitle(), getArtist(), getCoverUrl(), getProvider());
+        }
+        return "";
     }
 
     // =========================================================================
@@ -112,6 +141,14 @@ public final class LocketMusicSpoofer {
             return raw;
         }
         return PROVIDER_SPOTIFY;
+    }
+
+    public static String sanitizeField(String raw, int maxLen) {
+        return sanitizeField(raw, "", maxLen);
+    }
+
+    public static String sanitizeUrl(String raw) {
+        return sanitizeUrl(raw, "");
     }
 
     public static String sanitizeField(String raw, String fallback, int maxLen) {

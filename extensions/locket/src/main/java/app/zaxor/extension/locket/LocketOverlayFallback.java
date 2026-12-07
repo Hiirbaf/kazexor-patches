@@ -48,12 +48,15 @@ public final class LocketOverlayFallback {
 
     private static final String FUNCTION_NAME = "getMomentOverlayData";
     private static final String USER_AGENT = "KazeXorLocket/1.0 (https://github.com/K4Z3X0R/kazexor-patches)";
-    private static final int CONNECT_TIMEOUT_MS = 6_000;
-    private static final int READ_TIMEOUT_MS = 8_000;
+    private static final int CONNECT_TIMEOUT_MS = 3_500;
+    private static final int READ_TIMEOUT_MS = 4_500;
+    private static final int MAX_HTTP_BODY_BYTES = 512 * 1024;
     private static final long WEATHER_CACHE_TTL_MS = 10L * 60L * 1000L;
+    private static final long WEATHER_STALE_TTL_MS = 60L * 60L * 1000L;
+    private static final int MAX_WEATHER_CACHE = 128;
     private static final int MAX_LOCATION_CACHE = 256;
 
-    private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool(new ThreadFactory() {
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(4, new ThreadFactory() {
         @Override
         public Thread newThread(Runnable r) {
             Thread t = new Thread(r, "ZaxorOverlayFallback");
@@ -63,6 +66,7 @@ public final class LocketOverlayFallback {
     });
 
     private static final ConcurrentHashMap<String, CachedWeather> WEATHER_CACHE = new ConcurrentHashMap<>();
+    private static final java.util.Set<String> IN_FLIGHT_WEATHER = ConcurrentHashMap.newKeySet();
     private static final ConcurrentHashMap<String, PlaceRecord> PLACE_CACHE = new ConcurrentHashMap<>();
 
     // Cached React Native bridge reflection handles.
@@ -469,13 +473,28 @@ public final class LocketOverlayFallback {
                 CachedWeather cached = WEATHER_CACHE.get(cacheKey);
                 if (cached != null && (now - cached.fetchedAtMs) < WEATHER_CACHE_TTL_MS) {
                     snapshot = cached.snapshot;
+                } else if (cached != null && (now - cached.fetchedAtMs) < WEATHER_STALE_TTL_MS) {
+                    // Instant stale-while-revalidate response (<1 ms) with per-key in-flight deduplication.
+                    snapshot = cached.snapshot;
+                    if (IN_FLIGHT_WEATHER.add(cacheKey)) {
+                        EXECUTOR.execute(() -> {
+                            try {
+                                WeatherSnapshot fresh = fetchWeatherWithFailover(lat, lon);
+                                if (fresh != null) {
+                                    putWeatherCacheBounded(cacheKey, new CachedWeather(fresh, System.currentTimeMillis()));
+                                }
+                            } finally {
+                                IN_FLIGHT_WEATHER.remove(cacheKey);
+                            }
+                        });
+                    }
                 } else {
                     snapshot = fetchWeatherWithFailover(lat, lon);
                     if (snapshot == null) {
                         rejectPromise(promiseObj, "UNAVAILABLE", "All weather fallback providers failed");
                         return;
                     }
-                    WEATHER_CACHE.put(cacheKey, new CachedWeather(snapshot, now));
+                    putWeatherCacheBounded(cacheKey, new CachedWeather(snapshot, now));
                 }
             }
             Object rnResponse = buildWeatherResponse(snapshot);
@@ -499,15 +518,16 @@ public final class LocketOverlayFallback {
     }
 
     private static WeatherSnapshot fetchWeatherWithFailover(double lat, double lon) {
-        WeatherSnapshot snap = tryFetchMetNorway(lat, lon);
+        // Open-Meteo has lowest SEA/global latency; failover cleanly to MET Norway then wttr.in.
+        WeatherSnapshot snap = tryFetchOpenMeteo(lat, lon);
         if (snap != null) {
             return snap;
         }
-        snap = tryFetchWttrIn(lat, lon);
+        snap = tryFetchMetNorway(lat, lon);
         if (snap != null) {
             return snap;
         }
-        return tryFetchOpenMeteo(lat, lon);
+        return tryFetchWttrIn(lat, lon);
     }
 
     private static WeatherSnapshot tryFetchMetNorway(double lat, double lon) {
@@ -1202,11 +1222,22 @@ public final class LocketOverlayFallback {
     // HTTP, reflection & parsing utilities
     // -------------------------------------------------------------------------
 
+    private static void putWeatherCacheBounded(String key, CachedWeather value) {
+        if (WEATHER_CACHE.size() >= MAX_WEATHER_CACHE) {
+            WEATHER_CACHE.clear();
+        }
+        WEATHER_CACHE.put(key, value);
+    }
+
     private static String httpGet(String urlStr) throws Exception {
+        if (urlStr == null || !urlStr.startsWith("https://")) {
+            return null;
+        }
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(urlStr).openConnection();
             conn.setRequestMethod("GET");
+            conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setRequestProperty("User-Agent", USER_AGENT);
@@ -1219,13 +1250,19 @@ public final class LocketOverlayFallback {
             if (stream == null) {
                 return null;
             }
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-                StringBuilder sb = new StringBuilder(2048);
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line);
+            try (InputStream in = stream) {
+                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream(2048);
+                byte[] buf = new byte[8192];
+                int total = 0;
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    total += n;
+                    if (total > MAX_HTTP_BODY_BYTES) {
+                        return null;
+                    }
+                    baos.write(buf, 0, n);
                 }
-                return sb.toString();
+                return new String(baos.toByteArray(), StandardCharsets.UTF_8);
             }
         } finally {
             if (conn != null) {

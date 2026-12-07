@@ -465,6 +465,26 @@ public final class LocketI18n {
                 return "Chụp liên tiếp 4 ảnh Photobooth trực tiếp";
             case NATIVE_UX_POLISH_PACK:
                 return "Tinh chỉnh giao diện gốc & Tiện ích ẩn";
+            case PRO_COLOR_TONE_STUDIO:
+                return "Chỉnh màu Camera trực tiếp & Xem trước 3D LUT";
+            case TEXT_STATUS_STUDIO:
+                return "Studio Locket Chữ & Tâm Trạng (Không cần cam)";
+            case OPTICAL_LENS_FX:
+                return "Ống kính Fisheye 0.5×, Xóa phông & Cứu ngược sáng";
+            case STICKER_OVERLAY_EDITOR:
+                return "Chèn Sticker Phim/VN & Ảnh PNG xoay 2 ngón";
+            case BOOMERANG_SLIDESHOW:
+                return "Studio Boomerang & Ghép ảnh thành Video Reel";
+            case VIDEO_BGM_VOICE_FX:
+                return "Đổi giọng Video (Media3) & Ghép nhạc MP3/M4A";
+            case LIVE_NOW_PLAYING_SYNC:
+                return "Tự bắt nhạc đang nghe (YouTube Music / Spotify)";
+            case SCHEDULED_LOCKET_QUEUE:
+                return "Hẹn giờ đăng Locket & Nhắc gửi 1 chạm";
+            case MOMENT_SEARCH_VAULT:
+                return "Tìm kiếm lịch sử Locket & Két ảnh bí mật";
+            case WIDGET_PRO_ENCRYPTED_BACKUP:
+                return "Widget Lật ảnh / Làm mờ nhanh & Gói sao lưu .zaxor";
             default:
                 return feature.title;
         }
@@ -728,6 +748,26 @@ public final class LocketI18n {
                 return "Bật chế độ chụp liên tiếp 2 hoặc 4 tấm ngay trên camera — tự ghép Photobooth 1440×1440 thẳng vào màn hình đăng";
             case NATIVE_UX_POLISH_PACK:
                 return "Tắt khung chờ Catch Up mượt hơn, bật gợi ý @username thông minh, mở icon Năm Ngọ & ẩn bớt bong bóng nhắc mã QR";
+            case PRO_COLOR_TONE_STUDIO:
+                return "Chỉnh Nhiệt độ màu, Tương phản, Bão hòa & Matte Fade tức thì ngay trên khung ngắm Camera + xem trước 3D LUT mượt";
+            case TEXT_STATUS_STUDIO:
+                return "Tạo thẻ Locket chỉ có chữ 1080×1080 với 8 giao diện đẹp mắt và nạp thẳng lên màn hình chụp chỉ với 1 chạm";
+            case OPTICAL_LENS_FX:
+                return "Hiệu ứng ống kính mắt cá 0.5× Fisheye, Xóa phông chân dung Bokeh, Tilt-Shift, Máy phim 1 lần & Cứu ngược sáng HDR";
+            case STICKER_OVERLAY_EDITOR:
+                return "Thêm bộ 12 nhãn dán Phim/VN & nhập ảnh PNG trong suốt kéo-xoay-phóng 2 ngón trực tiếp trong Studio Vẽ & Làm mờ";
+            case BOOMERANG_SLIDESHOW:
+                return "Mã hóa H.264 phần cứng biến 2–5 ảnh thành Video Slideshow Ken Burns hoặc biến video ngắn thành Boomerang xuôi-ngược";
+            case VIDEO_BGM_VOICE_FX:
+                return "Đổi giọng Sóc chuột / Giọng trầm / Heli / Nightcore qua Media3 và ghép file nhạc nền MP3/M4A vào video xuất Movies/Locket";
+            case LIVE_NOW_PLAYING_SYNC:
+                return "Tự động đọc bài hát thật đang phát trên YouTube Music, ReVanced YT Music, Spotify & SoundCloud đẩy sống (<1ms) vào Now Playing";
+            case SCHEDULED_LOCKET_QUEUE:
+                return "Lên lịch ảnh & chú thích cho mốc 00:00, 23:00 hoặc lặp hằng ngày; bắn thông báo kèm ảnh thu nhỏ & mở nạp sẵn 1 chạm";
+            case MOMENT_SEARCH_VAULT:
+                return "Tìm kiếm ngoại tuyến theo chú thích, bạn bè, lọc Ảnh/Video kèm Két Ảnh Bí Mật ẩn khỏi Thư viện và khóa bằng vân tay";
+            case WIDGET_PRO_ENCRYPTED_BACKUP:
+                return "Chạm Widget lật kỷ niệm, ô Quick Settings làm mờ Widget tức thì & sao lưu gói mã hóa AES-256-GCM .zaxor (Cài đặt+LUT+Font)";
             default:
                 return feature.subtitle;
         }
@@ -1035,6 +1075,42 @@ public final class LocketI18n {
                 return "Bật gợi ý @username thông minh";
             case UX_FESTIVE_HORSE_ICON:
                 return "Bật icon lễ hội Năm Ngọ (Year of the Horse)";
+            case TONE_TEMP_SHIFT:
+                return "Nhiệt độ màu (Lạnh ↔ Ấm)";
+            case TONE_CONTRAST_SHIFT:
+                return "Độ tương phản (Contrast)";
+            case TONE_SATURATION_SHIFT:
+                return "Độ bão hòa màu (Saturation)";
+            case TONE_FADE_PCT:
+                return "Độ mờ đen phim (Matte Fade)";
+            case TONE_LIVE_LUT_PREVIEW:
+                return "Xem trước 3D LUT ngay trên khung ngắm Camera";
+            case TEXT_STATUS_THEME:
+                return "Chủ đề nền Locket Chữ mặc định";
+            case TEXT_STATUS_STAMP_CLOCK:
+                return "Gắn thẻ đồng hồ trực tiếp trên Locket Chữ";
+            case LENS_FX_MODE:
+                return "Hiệu ứng ống kính quang học";
+            case LENS_FX_STRENGTH_PCT:
+                return "Cường độ hiệu ứng ống kính";
+            case REEL_MOTION_STYLE:
+                return "Kiểu chuyển cảnh Video Slideshow";
+            case REEL_CLIP_DURATION_SEC:
+                return "Thời lượng Video Reel";
+            case VIDEO_VOICE_FX_PRESET:
+                return "Hiệu ứng đổi giọng Video (Media3)";
+            case NOW_PLAYING_AUTO_SYNC:
+                return "Tự đồng bộ nhạc YouTube Music / Spotify";
+            case NOW_PLAYING_SYNC_BADGE:
+                return "Đồng bộ nhạc thật lên Nhãn Nhạc Mini";
+            case SCHEDULE_AUTO_COPY_CAPTION:
+                return "Tự sao chép chú thích khi mở lịch hẹn";
+            case WIDGET_TAP_SHUFFLE:
+                return "Chạm Widget để lật kỷ niệm ngẫu nhiên";
+            case WIDGET_PRIVACY_BLUR:
+                return "Làm mờ ảnh trên Widget màn hình chính";
+            case WIDGET_BLUR_STRENGTH:
+                return "Mức độ làm mờ riêng tư Widget";
             default:
                 return option.title;
         }
@@ -1342,6 +1418,42 @@ public final class LocketI18n {
                 return "Kích hoạt bộ gợi ý tên người dùng @username gốc của Locket trong phần hồ sơ";
             case UX_FESTIVE_HORSE_ICON:
                 return "Mở khóa cờ biểu tượng lễ hội Năm Ngọ (Year of the Horse) trong bộ icon ứng dụng gốc";
+            case TONE_TEMP_SHIFT:
+                return "Tinh chỉnh cân bằng trắng lạnh (-50) sang ấm vàng (+50) trực tiếp trên khung ngắm, ảnh chụp & video";
+            case TONE_CONTRAST_SHIFT:
+                return "Chỉnh độ tương phản từ dịu mềm (-30) tới sắc nét đậm đà (+50) áp dụng trực tiếp";
+            case TONE_SATURATION_SHIFT:
+                return "Chỉnh độ tươi màu từ đen trắng (-100) đến rực rỡ (+50) áp dụng trực tiếp";
+            case TONE_FADE_PCT:
+                return "Nâng nhẹ vùng tối tạo chất ảnh phim nhựa mờ cổ điển (0–40%)";
+            case TONE_LIVE_LUT_PREVIEW:
+                return "Hiển thị trước tông màu 3D LUT .cube ngay trên khung ngắm camera (an toàn GPU Vulkan)";
+            case TEXT_STATUS_THEME:
+                return "Màu nền mặc định khi mở Studio tạo Locket chỉ có chữ";
+            case TEXT_STATUS_STAMP_CLOCK:
+                return "Hiển thị thêm khung giờ HH:mm gọn gàng ở góc trên thẻ Locket Chữ";
+            case LENS_FX_MODE:
+                return "Chọn hiệu ứng Fisheye 0.5×, Xóa phông Bokeh, Tilt-Shift, Máy phim 1 lần hoặc Cứu ngược sáng HDR";
+            case LENS_FX_STRENGTH_PCT:
+                return "Điều chỉnh mức độ cong mắt cá, bán kính xóa phông hoặc lực cứu sáng HDR (20–100%)";
+            case REEL_MOTION_STYLE:
+                return "Hiệu ứng chuyển động giữa các tấm ảnh khi xuất Video Slideshow MP4";
+            case REEL_CLIP_DURATION_SEC:
+                return "Tổng thời lượng tính bằng giây của video Slideshow xuất ra (3–8 giây)";
+            case VIDEO_VOICE_FX_PRESET:
+                return "Thay đổi cao độ giọng nói trong video quay/tải lên qua Media3 SonicAudioProcessor";
+            case NOW_PLAYING_AUTO_SYNC:
+                return "Tự động cập nhật tên bài hát & ca sĩ đang phát thật từ YouTube Music / Spotify vào thẻ Now Playing";
+            case NOW_PLAYING_SYNC_BADGE:
+                return "Tự động lấy bài hát thật đang phát hiển thị lên Nhãn Nhạc Mini in trên ảnh";
+            case SCHEDULE_AUTO_COPY_CAPTION:
+                return "Tự chép sẵn chú thích vào bộ nhớ tạm khi bấm vào thông báo lịch hẹn để dán ngay";
+            case WIDGET_TAP_SHUFFLE:
+                return "Bấm trực tiếp vào ảnh trên Widget màn hình chính để đổi sang kỷ niệm VIP/Yêu thích khác";
+            case WIDGET_PRIVACY_BLUR:
+                return "Làm mờ ảnh trên Widget để bảo mật khi đưa máy cho người khác (có thể bật nhanh từ ô Quick Settings)";
+            case WIDGET_BLUR_STRENGTH:
+                return "Độ mờ kính khi bật chế độ Làm mờ riêng tư cho Widget màn hình chính (20–100%)";
             default:
                 return option.subtitle;
         }
@@ -1876,6 +1988,75 @@ public final class LocketI18n {
                 if ("black".equals(v)) return "Đen Phòng tối";
                 if ("cream".equals(v)) return "Kem Phim nhựa";
                 if ("pink".equals(v)) return "Hồng Pastel";
+                return preset.label;
+            case TONE_TEMP_SHIFT:
+                if ("-25".equals(v)) return "-25 (Lạnh xanh)";
+                if ("0".equals(v)) return "0 (Trung tính — Mặc định)";
+                if ("20".equals(v)) return "+20 (Ấm nắng)";
+                if ("40".equals(v)) return "+40 (Hoàng hôn)";
+                return preset.label;
+            case TONE_CONTRAST_SHIFT:
+                if ("-15".equals(v)) return "-15 (Dịu nhẹ)";
+                if ("0".equals(v)) return "0 (Trung tính — Mặc định)";
+                if ("15".equals(v)) return "+15 (Sắc nét)";
+                if ("30".equals(v)) return "+30 (Kịch tính)";
+                return preset.label;
+            case TONE_SATURATION_SHIFT:
+                if ("-100".equals(v)) return "-100 (Đen trắng)";
+                if ("-20".equals(v)) return "-20 (Phim trầm)";
+                if ("0".equals(v)) return "0 (Trung tính — Mặc định)";
+                if ("25".equals(v)) return "+25 (Rực rỡ)";
+                return preset.label;
+            case TONE_FADE_PCT:
+                if ("0".equals(v)) return "0% (Tắt — Mặc định)";
+                if ("15".equals(v)) return "15% (Mờ phim nhẹ)";
+                if ("30".equals(v)) return "30% (Phim cổ điển)";
+                return preset.label;
+            case TEXT_STATUS_THEME:
+                if ("midnight_gold".equals(v)) return "Đêm Vàng Gold (Mặc định)";
+                if ("ios_note".equals(v)) return "Giấy Ghi Chú iOS";
+                if ("aurora".equals(v)) return "Cực Quang Aurora";
+                if ("frosted_obsidian".equals(v)) return "Kính Mờ Obsidian";
+                if ("sunset_peach".equals(v)) return "Hoàng Hôn Đào";
+                if ("matcha_cream".equals(v)) return "Kem Matcha";
+                if ("cyber_neon".equals(v)) return "Đêm Cyber Neon";
+                if ("minimal_snow".equals(v)) return "Tuyết Tối Giản";
+                return preset.label;
+            case LENS_FX_MODE:
+                if ("off".equals(v)) return "Tắt (Mặc định)";
+                if ("fisheye".equals(v)) return "Ống kính Mắt cá 0.5× Fisheye";
+                if ("portrait_bokeh".equals(v)) return "Xóa phông Chân dung Bokeh";
+                if ("tilt_shift".equals(v)) return "Thu nhỏ Mô hình Tilt-Shift";
+                if ("disposable_lens".equals(v)) return "Ống kính Máy phim 1 lần";
+                if ("backlight_hdr".equals(v)) return "Cứu ngược sáng Auto-HDR";
+                return preset.label;
+            case LENS_FX_STRENGTH_PCT:
+                if ("40".equals(v)) return "40% (Nhẹ nhàng)";
+                if ("75".equals(v)) return "75% (Cân bằng — Mặc định)";
+                if ("100".equals(v)) return "100% (Tối đa)";
+                return preset.label;
+            case REEL_MOTION_STYLE:
+                if ("ken_burns".equals(v)) return "Zoom Ken Burns (Mặc định)";
+                if ("crossfade".equals(v)) return "Chuyển mờ êm ái";
+                if ("polaroid_flip".equals(v)) return "Lật khung Polaroid";
+                if ("film_flash".equals(v)) return "Chớp sáng phim nhựa";
+                return preset.label;
+            case REEL_CLIP_DURATION_SEC:
+                if ("3".equals(v)) return "3 giây (Nhanh gọn)";
+                if ("5".equals(v)) return "5 giây (Mặc định)";
+                if ("8".equals(v)) return "8 giây (Điện ảnh)";
+                return preset.label;
+            case VIDEO_VOICE_FX_PRESET:
+                if ("off".equals(v)) return "Tắt — Giọng gốc (Mặc định)";
+                if ("chipmunk".equals(v)) return "Giọng Sóc chuột (1.45×)";
+                if ("deep_bass".equals(v)) return "Giọng Trầm ấm (0.70×)";
+                if ("helium".equals(v)) return "Giọng Khí Heli (1.72×)";
+                if ("nightcore".equals(v)) return "Giọng Nightcore (1.24×)";
+                return preset.label;
+            case WIDGET_BLUR_STRENGTH:
+                if ("40".equals(v)) return "40% (Kính mờ nhẹ)";
+                if ("70".equals(v)) return "70% (Cân bằng — Mặc định)";
+                if ("100".equals(v)) return "100% (Che kín tối đa)";
                 return preset.label;
             default:
                 return preset.label;
