@@ -24,8 +24,8 @@ import java.util.WeakHashMap;
  * Interruptible physics-based spring motion engine, high-refresh-rate window optimizer (60–144 Hz),
  * edge-to-edge system bar controller, and contextual haptic feedback system for Aurora X0R.
  *
- * <p>100% pure Android SDK API 26–37 (reflective API 30+ window/display enhancements), zero external
- * libraries, and strictly honors Android's system reduced-motion setting.
+ * <p>100% pure Android SDK API 24–38 (outlined API 28+ cutout & reflective API 29/30+ window/display
+ * enhancements), zero external libraries, and strictly honors Android's system reduced-motion setting.
  */
 public final class AuroraMotion {
     private AuroraMotion() { }
@@ -413,23 +413,84 @@ public final class AuroraMotion {
                     @SuppressWarnings("deprecation")
                     int sb = insets.getSystemWindowInsetBottom();
                     l = sl; t = st; r = sr; b = sb;
+                    if (Build.VERSION.SDK_INT >= 28) {
+                        int[] safe = Api28Cutout.mergeSafeInsets(insets, l, t, r, b);
+                        l = safe[0]; t = safe[1]; r = safe[2]; b = safe[3];
+                    }
                 }
             } catch (Throwable ignored) { }
             int gutter = computeSideGutterPx(v.getContext(), baseH + Math.max(l, r), maxW);
             v.setPadding(l + baseH + gutter, t + baseTop, r + baseH + gutter, b + baseBot);
             return insets;
         });
-        target.requestApplyInsets();
+        if (target.isAttachedToWindow()) {
+            target.requestApplyInsets();
+        } else {
+            target.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {
+                    v.removeOnAttachStateChangeListener(this);
+                    v.requestApplyInsets();
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View v) { }
+            });
+        }
+    }
+
+    /** Resolves current window width across API 24–38 (WindowMetrics on API 30+ for foldables/multi-window/desktop). */
+    public static int resolveWindowWidthPx(Context ctx) {
+        if (ctx == null) return 0;
+        if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                WindowManager wm = (WindowManager) ctx.getSystemService(Context.WINDOW_SERVICE);
+                if (wm != null) {
+                    Object wmMetrics = WindowManager.class.getMethod("getCurrentWindowMetrics").invoke(wm);
+                    if (wmMetrics != null) {
+                        Object bounds = wmMetrics.getClass().getMethod("getBounds").invoke(wmMetrics);
+                        if (bounds instanceof android.graphics.Rect) {
+                            int w = ((android.graphics.Rect) bounds).width();
+                            if (w > 0) return w;
+                        }
+                    }
+                }
+            } catch (Throwable ignored) { }
+        }
+        return ctx.getResources() != null ? ctx.getResources().getDisplayMetrics().widthPixels : 0;
     }
 
     public static int computeSideGutterPx(Context ctx, int existingSidePx, int maxContentWidthPx) {
-        if (ctx == null || maxContentWidthPx <= 0 || ctx.getResources() == null) return 0;
-        int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
+        if (ctx == null || maxContentWidthPx <= 0) return 0;
+        int screenW = resolveWindowWidthPx(ctx);
         int usable = screenW - existingSidePx * 2;
         return usable > maxContentWidthPx ? (usable - maxContentWidthPx) / 2 : 0;
     }
 
-    /** Applies polished edge-to-edge system bar styling matching {@code palette} across API 26–37. */
+    /**
+     * Resolves a readable navigation bar color across API 24–38.
+     * On API 24–25 (Android 7.0–7.1), light navigation bar icon tinting does not exist, so light
+     * themes use a dark high-contrast navigation bar to prevent invisible white-on-white buttons.
+     */
+    public static int resolveCompatNavBarColor(int paletteBgBottom, boolean darkPalette, int sdkInt) {
+        if (!darkPalette && sdkInt > 0 && sdkInt < 26) {
+            return 0xFF0A0D16;
+        }
+        return paletteBgBottom;
+    }
+
+    /**
+     * Resolves a safe {@code layoutInDisplayCutoutMode} value across API 24–38.
+     * Android 15–18 (API 35–38) enforced edge-to-edge rejects {@code SHORT_EDGES} (1) on non-floating
+     * windows with {@link IllegalArgumentException}; {@code ALWAYS} (3) is required on API 30+.
+     */
+    public static int resolveCutoutMode(int sdkInt) {
+        if (sdkInt >= 30) return 3; // LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        if (sdkInt >= 28) return 1; // LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        return 0; // LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+    }
+
+    /** Applies polished edge-to-edge system bar styling matching {@code palette} across API 24–38. */
     public static void applyWindowChrome(Window window, AuroraTokens.AuroraPalette palette, AuroraConfig config) {
         if (window == null || palette == null) return;
         try {
@@ -437,11 +498,17 @@ public final class AuroraMotion {
             window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
                 | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
             window.setStatusBarColor(palette.bgTop);
-            window.setNavigationBarColor(palette.bgBottom);
+            window.setNavigationBarColor(resolveCompatNavBarColor(palette.bgBottom, palette.dark, Build.VERSION.SDK_INT));
+            if (Build.VERSION.SDK_INT >= 29) {
+                try {
+                    Window.class.getMethod("setNavigationBarContrastEnforced", boolean.class)
+                        .invoke(window, Boolean.FALSE);
+                } catch (Throwable ignored) { }
+            }
             if (Build.VERSION.SDK_INT >= 28) {
-                WindowManager.LayoutParams lp = window.getAttributes();
-                lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                window.setAttributes(lp);
+                try {
+                    Api28Cutout.applyCutoutMode(window, resolveCutoutMode(Build.VERSION.SDK_INT));
+                } catch (Throwable ignored) { }
             }
             View decor = window.getDecorView();
             if (decor != null) {
@@ -450,16 +517,42 @@ public final class AuroraMotion {
                 } else {
                     @SuppressWarnings("deprecation")
                     int flags = decor.getSystemUiVisibility();
+                    // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR (0x10) was added in API 26.
+                    int lightNavFlag = Build.VERSION.SDK_INT >= 26 ? 0x00000010 : 0;
                     if (!palette.dark) {
-                        flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | lightNavFlag;
                     } else {
-                        flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                        flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | lightNavFlag);
                     }
                     decor.setSystemUiVisibility(flags);
                 }
             }
             applyHighRefreshRate(window, config);
         } catch (Throwable ignored) { }
+    }
+
+    /** Outlined API 28+ display cutout helpers to keep API 24–27 class verification clean. */
+    private static final class Api28Cutout {
+        private Api28Cutout() { }
+
+        static void applyCutoutMode(Window window, int mode) {
+            WindowManager.LayoutParams lp = window.getAttributes();
+            if (lp != null) {
+                lp.layoutInDisplayCutoutMode = mode;
+                window.setAttributes(lp);
+            }
+        }
+
+        static int[] mergeSafeInsets(android.view.WindowInsets insets, int l, int t, int r, int b) {
+            android.view.DisplayCutout cutout = insets.getDisplayCutout();
+            if (cutout != null) {
+                l = Math.max(l, cutout.getSafeInsetLeft());
+                t = Math.max(t, cutout.getSafeInsetTop());
+                r = Math.max(r, cutout.getSafeInsetRight());
+                b = Math.max(b, cutout.getSafeInsetBottom());
+            }
+            return new int[] { l, t, r, b };
+        }
     }
 
     private static void applyLightBarsApi30(Window window, boolean lightIcons) {

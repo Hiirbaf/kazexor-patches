@@ -1,7 +1,9 @@
 package app.zaxor.aurora;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -237,10 +239,55 @@ public final class AuroraConfig {
         return perfMode == PERF_ULTRA || (perfMode == PERF_CUSTOM && ambientEffects && effectiveGlassPct() >= 50);
     }
 
+    /**
+     * Picks the default visual performance profile when the user has not explicitly saved one:
+     * automatically prefers {@link #PERF_PERFORMANCE} on Android 7.x (API 24–25) or low-RAM devices
+     * so legacy hardware stays smooth while modern devices enjoy {@link #PERF_BALANCED}.
+     */
+    public static int defaultPerfModeForDevice(int sdkInt, boolean isLowRamDevice) {
+        if (isLowRamDevice || (sdkInt > 0 && sdkInt < 26)) {
+            return PERF_PERFORMANCE;
+        }
+        return PERF_BALANCED;
+    }
+
+    /** Human-readable Android platform release name covering Android 7.0 (API 24) through Android 18 (API 38). */
+    public static String androidReleaseLabel(int sdkInt) {
+        switch (sdkInt) {
+            case 24: return "Android 7.0";
+            case 25: return "Android 7.1";
+            case 26: return "Android 8.0";
+            case 27: return "Android 8.1";
+            case 28: return "Android 9";
+            case 29: return "Android 10";
+            case 30: return "Android 11";
+            case 31: return "Android 12";
+            case 32: return "Android 12L";
+            case 33: return "Android 13";
+            case 34: return "Android 14";
+            case 35: return "Android 15";
+            case 36: return "Android 16";
+            case 37: return "Android 17";
+            case 38: return "Android 18";
+            default: return sdkInt > 38 ? ("Android " + (sdkInt - 20)) : ("API " + sdkInt);
+        }
+    }
+
+    private static boolean isLowRamDevice(Context context) {
+        if (context == null) return false;
+        try {
+            ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            return am != null && am.isLowRamDevice();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     public static AuroraConfig load(Context context) {
         ensureHydrated(context);
+        int defaultPerf = defaultPerfModeForDevice(Build.VERSION.SDK_INT, isLowRamDevice(context));
         AuroraConfig c = new AuroraConfig();
-        c.perfMode = clamp(getInt(KEY_PERF_MODE, PERF_BALANCED), PERF_ULTRA, PERF_CUSTOM);
+        c.perfMode = clamp(getInt(KEY_PERF_MODE, defaultPerf), PERF_ULTRA, PERF_CUSTOM);
         c.themePreset = clamp(getInt(KEY_THEME_PRESET, THEME_APP_SIGNATURE), 0, THEME_COUNT - 1);
         c.surfaceMode = clamp(getInt(KEY_SURFACE_MODE, SURFACE_AUTO), SURFACE_AUTO, SURFACE_AMOLED);
         c.materialYou = getBool(KEY_MATERIAL_YOU, false);
@@ -316,6 +363,7 @@ public final class AuroraConfig {
 
     public static void resetAppearance(Context context) {
         AuroraConfig fresh = new AuroraConfig();
+        fresh.perfMode = defaultPerfModeForDevice(Build.VERSION.SDK_INT, isLowRamDevice(context));
         fresh.save(context);
     }
 

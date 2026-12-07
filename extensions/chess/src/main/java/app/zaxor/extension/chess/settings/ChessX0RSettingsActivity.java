@@ -1092,6 +1092,16 @@ public final class ChessX0RSettingsActivity extends Activity {
                     );
                     return;
                 }
+                if (Features.BIOMETRIC_LOCK.equals(feature.id) && checked
+                        && BiometricAppLock.requiresBackupPinOnApi(android.os.Build.VERSION.SDK_INT)
+                        && !BiometricAppLock.hasPin()) {
+                    if (toggleHolder[0] != null) toggleHolder[0].setChecked(false);
+                    Utils.toast(ChessI18n.t(
+                        "Android 9 yêu cầu đặt mã PIN dự phòng trước khi bật Khóa ứng dụng",
+                        "Android 9 requires setting a backup PIN before enabling App Lock"
+                    ));
+                    return;
+                }
                 Features.setEnabled(feature.id, checked);
                 StudioThemeEngine.recordRecent(feature.id);
                 if (Features.BLINDFOLD.equals(feature.id)) Blindfold.setEnabled(checked);

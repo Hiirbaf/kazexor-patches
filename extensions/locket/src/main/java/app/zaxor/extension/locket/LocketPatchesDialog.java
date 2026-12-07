@@ -172,11 +172,16 @@ final class LocketPatchesDialog extends Dialog {
             window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
             window.setNavigationBarColor(theme.aurora.bgBottom);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                WindowManager.LayoutParams lp = window.getAttributes();
-                if (lp != null) {
-                    lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                    window.setAttributes(lp);
-                }
+                try {
+                    WindowManager.LayoutParams lp = window.getAttributes();
+                    if (lp != null) {
+                        // Android 15-18 (API 35-38) enforced edge-to-edge rejects SHORT_EDGES on non-floating windows.
+                        lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                        window.setAttributes(lp);
+                    }
+                } catch (Throwable ignored) { }
             }
             window.getDecorView();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

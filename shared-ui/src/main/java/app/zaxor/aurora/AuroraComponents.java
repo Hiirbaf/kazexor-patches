@@ -897,7 +897,8 @@ public final class AuroraComponents {
         Window w = dialog.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            int screenW = activity.getResources().getDisplayMetrics().widthPixels;
+            int screenW = AuroraMotion.resolveWindowWidthPx(activity);
+            if (screenW <= 0) screenW = activity.getResources().getDisplayMetrics().widthPixels;
             int maxW = Math.min(AuroraMotion.dp(activity, 440), Math.round(screenW * 0.92f));
             w.setLayout(maxW, ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);

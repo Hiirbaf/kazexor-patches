@@ -1342,12 +1342,14 @@ public final class LiquidGlassTabBar {
                 syncTabState(false);
                 locateAndStyleMiniPlayer();
 
-                if (Build.VERSION.SDK_INT < 29) return true;
+                // All glass draw sites require API 33+ RuntimeShader; avoid wasted per-frame
+                // RenderNode backdrop recording on Android 10-12L (API 29-32) or when shaders failed.
+                if (Build.VERSION.SDK_INT < 33 || (barShader == null && miniLensShader == null)) return true;
                 buildAncestorSet();
-                if (bar.getWidth() > 0 && bar.getHeight() > 0 && bar.isShown()) {
+                if (barShader != null && bar.getWidth() > 0 && bar.getHeight() > 0 && bar.isShown()) {
                     captureBarBackdrop();
                 }
-                if (isMiniPlayerCollapsedAndVisible()) {
+                if (miniLensShader != null && isMiniPlayerCollapsedAndVisible()) {
                     captureMiniPages();
                 }
             } catch (Throwable t) {

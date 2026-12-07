@@ -107,30 +107,39 @@ public final class LocketNowPlayingSync {
                 BroadcastReceiver receiver = new BroadcastReceiver() {
                     @Override
                     public void onReceive(Context ctx, Intent intent) {
-                        handleMediaBroadcast(intent);
+                        try {
+                            handleMediaBroadcast(intent);
+                        } catch (Throwable t) {
+                            LocketPatchesLogger.warn("NowPlaying", "Ignored malformed media broadcast: " + t.getMessage());
+                        }
                     }
                 };
                 if (Build.VERSION.SDK_INT >= 33) {
                     // API 33+ RECEIVER_EXPORTED = 0x2 (invoked via reflection to preserve API 26 check)
-                    registerReceiverCompat(target, receiver, filter);
+                    receiverRegistered = registerReceiverCompat(target, receiver, filter);
                 } else {
                     target.registerReceiver(receiver, filter);
+                    receiverRegistered = true;
                 }
-                receiverRegistered = true;
-                LocketPatchesLogger.debug("NowPlaying", "Registered media broadcast listener");
+                if (receiverRegistered) {
+                    LocketPatchesLogger.debug("NowPlaying", "Registered media broadcast listener");
+                }
             } catch (Throwable t) {
                 LocketPatchesLogger.warn("NowPlaying", "Media broadcast registration skipped: " + t.getMessage());
             }
         }
     }
 
-    private static void registerReceiverCompat(Context target, BroadcastReceiver receiver, IntentFilter filter) {
+    private static boolean registerReceiverCompat(Context target, BroadcastReceiver receiver, IntentFilter filter) {
         try {
             java.lang.reflect.Method m = Context.class.getMethod(
                     "registerReceiver", BroadcastReceiver.class, IntentFilter.class, int.class);
             m.invoke(target, receiver, filter, 0x2); // Context.RECEIVER_EXPORTED
-        } catch (Throwable ignored) {
-            target.registerReceiver(receiver, filter);
+            return true;
+        } catch (Throwable t) {
+            // Never fall back to unflagged 2-arg registerReceiver on API 33+ (throws SecurityException on API 34+).
+            LocketPatchesLogger.warn("NowPlaying", "API 33+ registerReceiverCompat skipped: " + t.getMessage());
+            return false;
         }
     }
 

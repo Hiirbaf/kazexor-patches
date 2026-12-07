@@ -1,7 +1,7 @@
 # Aurora X0R — Next-Generation Android UI/UX Design System & Motion Engine
 
-> **Scope:** All **11 Android Applications** (**12 Extension Modules**, **`972` Non-Root Patches**) in [`K4Z3X0R/kazexor-patches`](https://github.com/K4Z3X0R/kazexor-patches)  
-> **Runtime Compatibility:** Android API 26–37 (Android 8.0 Oreo through Android 17) · **0 AnimalSniffer API 26 Violations** · **0 External Dependencies** · **0 Root Dependencies in Production**  
+> **Scope:** All **11 Android Applications** (**12 Extension Modules**, **`994` Non-Root Patches**) in [`K4Z3X0R/kazexor-patches`](https://github.com/K4Z3X0R/kazexor-patches)  
+> **Runtime Compatibility:** Android API 24–38 (Android 7.0 Nougat through Android 18 Beta 1; `shared-ui` 100% API 24 clean, outlined `Api28Cutout`, API 30–38 `LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS`, API 30+ `WindowMetrics`, adaptive API 24–25 / low-RAM `PERF_PERFORMANCE` default, Android 7–18 release labels) · **0 AnimalSniffer API 26 Violations** · **0 External Dependencies** · **0 Root Dependencies in Production**  
 > **Independent Sign-Off:** Visual QA **`SHIP / APPROVED`** (`9.24 / 10` across `16/16` v1 screenshots + **`9.6 / 10` v2 live re-verification across Netflix, Messenger, Chess & Studio**, `0` P0/P1/P2 UI defects) · Code Reviewer **`APPROVE` (`0C/0H/0M`)** · Security Auditor **`PASS` (`0C/0H/0M`)**
 
 ---

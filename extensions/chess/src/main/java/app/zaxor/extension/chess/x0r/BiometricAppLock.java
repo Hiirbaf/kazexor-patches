@@ -214,6 +214,15 @@ public final class BiometricAppLock {
     }
 
     /**
+     * Pure-JVM helper: Android 9 (API 28) and below lack BiometricPrompt.setDeviceCredentialAllowed,
+     * so enabling App Lock on API <= 28 requires configuring a local PBKDF2 backup PIN first to
+     * guarantee unlockability on PIN-only devices without ever failing open at runtime.
+     */
+    public static boolean requiresBackupPinOnApi(int sdkInt) {
+        return sdkInt > 0 && sdkInt <= 28;
+    }
+
+    /**
      * Requires PIN or BiometricPrompt/device-credential verification before disabling App Lock or
      * changing sensitive lock settings. Fails closed on error or cancellation.
      */
@@ -666,6 +675,9 @@ public final class BiometricAppLock {
                         android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
                             | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
                     );
+                } else if (Build.VERSION.SDK_INT == 29 && !hasPin()) {
+                    //noinspection deprecation
+                    builder.setDeviceCredentialAllowed(true);
                 } else {
                     builder.setNegativeButton(
                         hasPin() ? ChessI18n.t("Dùng mã PIN", "Use PIN") : ChessI18n.t("Thoát", "Exit"),

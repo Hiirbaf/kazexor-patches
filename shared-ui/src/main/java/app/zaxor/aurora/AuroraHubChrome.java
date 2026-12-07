@@ -23,7 +23,7 @@ import java.util.Set;
 /**
  * Reusable futuristic Dashboard Control Center chrome (Living Aurora Hero Banner, real active/applied
  * progress gauge, 1-tap Aurora Studio / Surface Cycle / About actions, Bento quick-metrics strip,
- * and Smart Filter chips for All / Active / Inactive / Favorites / Recents) shared across all 10 apps.
+ * and Smart Filter chips for All / Active / Inactive / Favorites / Recents) shared across all 11 apps.
  */
 public final class AuroraHubChrome {
     private AuroraHubChrome() { }

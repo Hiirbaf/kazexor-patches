@@ -285,4 +285,50 @@ public class AuroraDesignSystemTest {
         AuroraTokens.AuroraPalette perfP = AuroraTokens.resolvePure(true, 0, 0, perfCfg, TEST_BRAND);
         assertTrue(AuroraMotion.durationMs(null, perfP, 240L) < 200L);
     }
+
+    @Test
+    public void android7To18WindowChromeCutoutAndNavBarCompatibility() {
+        // Android 7.0-7.1 (API 24-25) lacks light nav bar icons: force dark nav bar on light themes.
+        assertEquals(0xFF0A0D16, AuroraMotion.resolveCompatNavBarColor(0xFFF5F8FC, false, 24));
+        assertEquals(0xFF0A0D16, AuroraMotion.resolveCompatNavBarColor(0xFFF5F8FC, false, 25));
+        // Dark themes on API 24-25 keep the palette's dark bottom bar.
+        assertEquals(0xFF060812, AuroraMotion.resolveCompatNavBarColor(0xFF060812, true, 24));
+        // Android 8.0+ (API 26-38) supports light navigation bar tinting.
+        assertEquals(0xFFF5F8FC, AuroraMotion.resolveCompatNavBarColor(0xFFF5F8FC, false, 26));
+        assertEquals(0xFFF5F8FC, AuroraMotion.resolveCompatNavBarColor(0xFFF5F8FC, false, 35));
+        assertEquals(0xFFF5F8FC, AuroraMotion.resolveCompatNavBarColor(0xFFF5F8FC, false, 38));
+
+        // Display cutout modes: DEFAULT on API 24-27, SHORT_EDGES on API 28-29, ALWAYS on API 30-38
+        // (prevents Android 15-18 targetSdk>=35 IllegalArgumentException on SHORT_EDGES).
+        assertEquals(0, AuroraMotion.resolveCutoutMode(24));
+        assertEquals(0, AuroraMotion.resolveCutoutMode(27));
+        assertEquals(1, AuroraMotion.resolveCutoutMode(28));
+        assertEquals(1, AuroraMotion.resolveCutoutMode(29));
+        assertEquals(3, AuroraMotion.resolveCutoutMode(30));
+        assertEquals(3, AuroraMotion.resolveCutoutMode(35));
+        assertEquals(3, AuroraMotion.resolveCutoutMode(37));
+        assertEquals(3, AuroraMotion.resolveCutoutMode(38));
+    }
+
+    @Test
+    public void android7To18AdaptivePerfDefaultAndReleaseLabels() {
+        // Legacy Android 7.x and low-RAM devices default to PERF_PERFORMANCE.
+        assertEquals(AuroraConfig.PERF_PERFORMANCE, AuroraConfig.defaultPerfModeForDevice(24, false));
+        assertEquals(AuroraConfig.PERF_PERFORMANCE, AuroraConfig.defaultPerfModeForDevice(25, false));
+        assertEquals(AuroraConfig.PERF_PERFORMANCE, AuroraConfig.defaultPerfModeForDevice(35, true));
+        // Modern non-low-RAM devices default to PERF_BALANCED.
+        assertEquals(AuroraConfig.PERF_BALANCED, AuroraConfig.defaultPerfModeForDevice(26, false));
+        assertEquals(AuroraConfig.PERF_BALANCED, AuroraConfig.defaultPerfModeForDevice(35, false));
+        assertEquals(AuroraConfig.PERF_BALANCED, AuroraConfig.defaultPerfModeForDevice(38, false));
+
+        // Release labels across the entire Android 7.0 (API 24) -> Android 18 (API 38) span.
+        assertEquals("Android 7.0", AuroraConfig.androidReleaseLabel(24));
+        assertEquals("Android 7.1", AuroraConfig.androidReleaseLabel(25));
+        assertEquals("Android 8.0", AuroraConfig.androidReleaseLabel(26));
+        assertEquals("Android 12L", AuroraConfig.androidReleaseLabel(32));
+        assertEquals("Android 15", AuroraConfig.androidReleaseLabel(35));
+        assertEquals("Android 16", AuroraConfig.androidReleaseLabel(36));
+        assertEquals("Android 17", AuroraConfig.androidReleaseLabel(37));
+        assertEquals("Android 18", AuroraConfig.androidReleaseLabel(38));
+    }
 }

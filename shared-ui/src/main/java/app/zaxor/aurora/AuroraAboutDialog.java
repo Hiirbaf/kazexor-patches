@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /**
  * Premium futuristic About, Real Build/Patch Telemetry, Integrated Changelog & Open-Source
- * Attribution modal shared across all 10 patched applications.
+ * Attribution modal shared across all 11 patched applications.
  *
  * <p>Displays strictly authentic project metadata passed via {@link AuroraTokens.BrandSpec} and
  * real runtime counts — never fabricated statistics.
@@ -90,8 +90,9 @@ public final class AuroraAboutDialog {
             appliedCount > 0 ? (activeCount + " / " + appliedCount) : String.valueOf(activeCount),
             "LIVE", null);
         LinearLayout t2 = AuroraComponents.makeBentoTile(activity, p, AuroraGraphics.Icon.BOLT, p.accentSecondary,
-            vi ? "Màn hình & API" : "Display & Android",
-            String.format(Locale.US, "%.0fHz • API %d", hz, Build.VERSION.SDK_INT),
+            vi ? "Màn hình & Android" : "Display & Android",
+            String.format(Locale.US, "%.0fHz • %s (API %d)",
+                hz, AuroraConfig.androidReleaseLabel(Build.VERSION.SDK_INT), Build.VERSION.SDK_INT),
             AuroraConfig.perfModeLabel(cfg.perfMode, false), null);
         LinearLayout.LayoutParams c1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         c1.rightMargin = gap;
