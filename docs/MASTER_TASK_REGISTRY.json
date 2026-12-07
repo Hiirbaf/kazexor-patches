@@ -1,12 +1,12 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T19:18:00+07:00",
+  "updated_at": "2026-12-07T19:22:00+07:00",
   "totals": {
     "apps": 10,
     "extension_modules": 11,
-    "total_patches": 908,
-    "default_patches": 741,
+    "total_patches": 911,
+    "default_patches": 744,
     "opt_in_patches": 167,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
@@ -54,12 +54,12 @@
       "package": "com.zing.zalo",
       "brand": "Zalo X0R",
       "target_version": "26.12.01",
-      "patches": { "total": 127, "default": 118, "opt_in": 9 },
+      "patches": { "total": 130, "default": 121, "opt_in": 9 },
       "stock_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
-      "patched_sha256": "9EBA49DB928C6D697788536B961EC9C87B5CC2F271AAC5CE207BA22218C6AAD9",
-      "applied_verified": "118/118 default (Wave F 3-arg Lmyu CID privacy shield + SmartAutoReply registerCount + OWNED_RECENTS_GUARD)",
+      "patched_sha256": "022DCCD91DEEFFFFCB9928CE1CD031E858A254D50326BAB1B7A4D542EF7B2B7C",
+      "applied_verified": "121/121 default main & 122/122 clone (Wave 11 v103 + Wave F hardening)",
       "dexdump": "8/8 PASS",
-      "non_root_e2e": "PASS (Wave F 21.72s install, ART=True, pid=20015, 258,587 KB PSS, 0 fatals + Samsung S23+ Android 17)",
+      "non_root_e2e": "PASS (Wave 11 Android 12 Non-Root SU=NO_SU, ART verify=Success, pid=21449 untrusted_app, 252,152 KB PSS, 0 fatals + S23+ Android 17)",
       "rooted_dev_e2e": "PASS (Clone 125/125, 0 fatals, 269,758 KB PSS)",
       "registry": "docs/zalo/task_registry.json",
       "status": "VERIFIED"

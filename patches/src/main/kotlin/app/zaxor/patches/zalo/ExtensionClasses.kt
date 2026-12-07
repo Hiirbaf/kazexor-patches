@@ -99,6 +99,10 @@ internal const val SMART_AUTO_REPLY = "$EXTENSION/messages/SmartAutoReply;"
 internal const val CHAT_EXPORTER = "$EXTENSION/chat/ChatExporter;"
 internal const val CONFIRM_SEND_GUARD = "$EXTENSION/chat/ConfirmSendGuard;"
 internal const val PER_CONTACT_SOUNDS = "$EXTENSION/sound/PerContactSounds;"
+internal const val MESSAGE_REMINDERS = "$EXTENSION/chat/MessageReminders;"
+internal const val REMINDER_RECEIVER_CLASS = "app.zaxor.extension.zalo.chat.ReminderReceiver"
+internal const val MEDIA_INFO_INSPECTOR = "$EXTENSION/media/MediaInfoInspector;"
+internal const val CHAT_FOCUS_READER = "$EXTENSION/ui/ChatFocusReader;"
 
 /** Descriptor prefix of every extension class; methods under it are Zaxor code, not Zalo code. */
 internal const val EXTENSION_DESCRIPTOR_PREFIX = "$EXTENSION/"

@@ -188,6 +188,41 @@ public final class BiometricLock {
         return locked != null && locked.contains(convId);
     }
 
+    /**
+     * Pure account-aware chat-lock check over a SharedPreferences snapshot (unit-tested).
+     * Checks {@code accountSuffix}, {@code activeAccount}, and fails closed across every
+     * {@code BIOMETRIC_LOCK_CHAT_IDS*} bucket whenever either account is unknown/cold-start.
+     */
+    public static boolean isConvLockedInPrefsMap(Map<String, ?> allPrefs, String accountSuffix,
+            String activeAccount, String convId) {
+        if (allPrefs == null || convId == null || convId.isEmpty()) return false;
+        if (accountSuffix != null && !accountSuffix.isEmpty() && !"default".equals(accountSuffix)) {
+            Object v = allPrefs.get(ZaxorPrefs.BIOMETRIC_LOCK_CHAT_IDS + accountSuffix);
+            if (v instanceof Set && ((Set<?>) v).contains(convId)) return true;
+        }
+        String effActive = (activeAccount == null || activeAccount.isEmpty()) ? "default" : activeAccount;
+        Object activeVal = allPrefs.get(ZaxorPrefs.BIOMETRIC_LOCK_CHAT_IDS + effActive);
+        if (activeVal instanceof Set && ((Set<?>) activeVal).contains(convId)) return true;
+        if (activeAccount == null || activeAccount.isEmpty()
+                || accountSuffix == null || accountSuffix.isEmpty() || "default".equals(accountSuffix)) {
+            for (Map.Entry<String, ?> e : allPrefs.entrySet()) {
+                if (e.getKey() != null && e.getKey().startsWith(ZaxorPrefs.BIOMETRIC_LOCK_CHAT_IDS)
+                        && e.getValue() instanceof Set && ((Set<?>) e.getValue()).contains(convId)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Account-aware fail-closed lookup for cold-start alarms & cross-account checks. */
+    public static boolean isChatLockedForAccount(Context context, String accountSuffix, String convId) {
+        if (context == null || convId == null || convId.isEmpty()) return false;
+        SharedPreferences prefs = ZaxorPrefs.of(context);
+        String active = ZaloEnv.currentAccount(Patch.BIOMETRIC_APP_LOCK);
+        return isConvLockedInPrefsMap(prefs.getAll(), accountSuffix, active, convId);
+    }
+
     public static boolean toggleChatLock(Context context, String convId) {
         if (context == null || convId == null || convId.isEmpty()) return false;
         SharedPreferences prefs = ZaxorPrefs.of(context);
@@ -259,8 +294,47 @@ public final class BiometricLock {
 
     /** True when notifications for {@code convId} must be auto-redacted because this chat is locked. */
     public static boolean shouldRedactNotificationForChat(Context context, String convId) {
+        return shouldRedactNotificationForChat(context, null, convId);
+    }
+
+    /** Account-aware notification redaction check that fails closed on cold-start alarms. */
+    public static boolean shouldRedactNotificationForChat(Context context, String accountSuffix, String convId) {
         if (context == null || convId == null || convId.isEmpty()) return false;
-        return locksChats(context) && isChatLocked(context, convId);
+        return locksChats(context) && isChatLockedForAccount(context, accountSuffix, convId);
+    }
+
+    /** True while an app-lock or chat-lock overlay/prompt is actively guarding the foreground. */
+    public static boolean isLockOverlayShowing() {
+        if (promptActive || credentialFallbackInFlight) return true;
+        Dialog appDlg = appLockDialogRef.get();
+        if (appDlg != null && appDlg.isShowing()) return true;
+        Dialog chatDlg = chatLockDialogRef.get();
+        return chatDlg != null && chatDlg.isShowing();
+    }
+
+    /**
+     * Fail-closed runtime check used by secondary overlays/pre-fillers (e.g. MessageReminders) to
+     * verify neither the app nor {@code convId} is currently locked awaiting authentication.
+     */
+    public static boolean isChatCurrentlyLocked(Context context, String convId) {
+        return isChatCurrentlyLocked(context, null, convId);
+    }
+
+    /** Account-aware fail-closed runtime check for locked app or locked chat state. */
+    public static boolean isChatCurrentlyLocked(Context context, String accountSuffix, String convId) {
+        if (isLockOverlayShowing()) return true;
+        if (context == null || !isEnabled(context) || !isDeviceSecure(context)) return false;
+        long now = SystemClock.elapsedRealtime();
+        int timeout = timeoutSec(context);
+        if (locksApp(context) && shouldRequireAppUnlock(appUnlockedThisSession, lastBackgroundedMs, now, timeout)) {
+            return true;
+        }
+        if (convId != null && !convId.isEmpty() && locksChats(context)
+                && isChatLockedForAccount(context, accountSuffix, convId)) {
+            Long unlockedAt = CHAT_UNLOCKED_AT.get(convId);
+            return unlockedAt == null || needsAuthentication(unlockedAt, now, timeout);
+        }
+        return false;
     }
 
     /** Registers a Chat Info toggle row so users can also lock/unlock chats from inside Chat Info. */

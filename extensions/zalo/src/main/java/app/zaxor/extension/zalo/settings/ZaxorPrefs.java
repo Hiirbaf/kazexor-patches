@@ -398,6 +398,20 @@ public final class ZaxorPrefs {
     public static final String MESSAGE_SHIELD_BLUR_DP = "message_shield_blur_dp";
     /** Automatically re-engage Message Shield blur whenever returning to Zalo from background; default off. */
     public static final String MESSAGE_SHIELD_AUTO_RESUME = "message_shield_auto_resume";
+    /** Confirm Send Guard child: also prompt before sending photos, videos, files, and voice notes; default on. */
+    public static final String SEND_GUARD_MEDIA_VOICE = "send_guard_media_voice";
+    /** Enable local per-account scheduled message reminders with composer auto-prefill; default on. */
+    public static final String LOCAL_MESSAGE_REMINDERS = "local_message_reminders";
+    /** Enable Media Size & Resolution Info in message menu & viewer; default on. */
+    public static final String MEDIA_INFO_ENABLED = "media_info_enabled";
+    /** Child of {@link #MEDIA_INFO_ENABLED}: show live resolution/size badge in full-screen media viewer; default on. */
+    public static final String MEDIA_INFO_VIEWER_BADGE = "media_info_viewer_badge";
+    /** Opt-in floating Focus Reader & Quick-Jump pill inside ChatView; default off. */
+    public static final String CHAT_FOCUS_READER = "chat_focus_reader";
+    /** Child of {@link #CHAT_FOCUS_READER}: also hide top chat header while Focus Reader is active; default off. */
+    public static final String CHAT_FOCUS_HIDE_HEADER = "chat_focus_hide_header";
+    /** Child of {@link #CHAT_FOCUS_READER}: show quick jump up/down buttons alongside Focus Reader; default on. */
+    public static final String CHAT_QUICK_JUMP = "chat_quick_jump";
     public static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {
