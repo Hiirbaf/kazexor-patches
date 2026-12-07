@@ -1,3 +1,9 @@
+## [1.62.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
+
+### ✨ New Features
+
+* **compat:** Android 7-18 (API 24-38) universal hardening, Aurora X0R v2 compat, sync tests, quality gate & audit registries ([ec70682](https://github.com/k4z3x0r/kazexor-patches/commit/ec7068252f105037cd7ab251670c3ca3fa0166ee))
+
 ## [1.61.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.60.0...v1.61.0) (2026-12-07)
 
 ### ✨ New Features
