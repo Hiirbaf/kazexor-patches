@@ -1,5 +1,5 @@
 // extensions/spotify/src/main/java/app/zaxor/extension/spotify/SpotifyPatchFeature.java
-// Java / Android API 26+ / Single-source-of-truth declarative registry for all 40 Spotify X0R features
+// Java / Android API 26+ / Single-source-of-truth declarative registry for all 43 Spotify X0R features
 
 package app.zaxor.extension.spotify;
 
@@ -181,7 +181,7 @@ public enum SpotifyPatchFeature {
             "Cảm biến lắc khi mở màn hình để chuyển bài hoặc phát/tạm dừng, tùy chỉnh độ nhạy và không hao pin khi chạy nền"
     ),
 
-    // ---- Section 2: Interface, Navigation & Themes (13) ----
+    // ---- Section 2: Interface, Navigation & Themes (16) ----
 
     RESTORE_HOME_SCROLL(
             "restore_home_scroll",
@@ -325,6 +325,39 @@ public enum SpotifyPatchFeature {
             "Nút nổi X0R truy cập nhanh",
             "Draggable translucent emerald pill to open Spotify X0R anytime (long-press opens Sleep Timer directly)",
             "Nút nổi màu ngọc kéo thả để mở trung tâm cài đặt Spotify X0R mọi lúc (nhấn giữ mở nhanh Hẹn giờ ngủ)"
+    ),
+    HIDE_CREATE_BUTTON(
+            "hide_create_button",
+            "sp_hide_create_button",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.RESTART,
+            "Hide '+ Create' navbar button",
+            "Ẩn nút '+ Tạo' trên thanh điều hướng",
+            "Hides the bottom navigation '+ Create' button and AI Create entry point via native RemoteConfig flags for a cleaner Home/Search/Library bar",
+            "Ẩn nút '+ Tạo' trên thanh điều hướng dưới cùng và lối vào tạo danh sách AI bằng cờ cấu hình gốc giúp thanh điều hướng gọn gàng"
+    ),
+    LYRICS_STUDIO_COMFORT(
+            "lyrics_studio_comfort",
+            "sp_lyrics_studio_comfort",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Fullscreen Lyrics Comfort & Track Swipe",
+            "Tối ưu Lời bài hát toàn màn hình & Vuốt đổi bài",
+            "Keeps the screen awake automatically on Fullscreen Lyrics and enables Spotify's native fullscreen lyrics track switching",
+            "Tự động giữ sáng màn hình khi xem Lời bài hát toàn màn hình và bật tính năng chuyển bài trực tiếp ngay trong màn hình lời"
+    ),
+    HIDE_CONCERTS_PROMOS(
+            "hide_concerts_promos",
+            "sp_hide_concerts_promos",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.RESTART,
+            "Hide Concerts & Live Events cards",
+            "Ẩn thẻ Sự kiện & Buổi hòa nhạc",
+            "Declutters concert carousels, event-day banners, and concert share-card nudges via native RemoteConfig flags for a focused music UI",
+            "Thu gọn kệ gợi ý buổi hòa nhạc, biểu ngữ ngày diễn và thẻ nhắc sự kiện bằng cờ gốc cho giao diện nghe nhạc tập trung"
     ),
 
     // ---- Section 3: Privacy, Navigation & Input (6) ----

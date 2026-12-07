@@ -482,7 +482,6 @@ public final class SpotifyAppLock {
         input.setEnabled(remMs <= 0L);
         input.setTextColor(0xFFF2F7F4);
         input.setHintTextColor(0xFF9CB0A5);
-
         final boolean[] handled = {false};
         try {
             AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)

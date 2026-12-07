@@ -39,10 +39,13 @@ import app.zaxor.patches.spotify.ui.customFontStudioPatch
 import app.zaxor.patches.spotify.ui.customThemePalettePatch
 import app.zaxor.patches.spotify.ui.darkAmoledPlayerPatch
 import app.zaxor.patches.spotify.ui.floatingSettingsPillPatch
+import app.zaxor.patches.spotify.ui.hideConcertsPromosPatch
+import app.zaxor.patches.spotify.ui.hideCreateButtonPatch
 import app.zaxor.patches.spotify.ui.hidePodcastsFilterPatch
 import app.zaxor.patches.spotify.ui.hideVideoShelvesPatch
 import app.zaxor.patches.spotify.ui.highRefreshRatePatch
 import app.zaxor.patches.spotify.ui.homePullToRefreshPatch
+import app.zaxor.patches.spotify.ui.lyricsStudioComfortPatch
 import app.zaxor.patches.spotify.ui.nowPlayingScrollLockPatch
 import app.zaxor.patches.spotify.ui.restoreHomeScrollPatch
 import app.zaxor.patches.spotify.ui.screenComfortDimmerPatch
@@ -74,7 +77,7 @@ class SpotifyExtensionSyncTest {
         playAlongWithOtherAppsPatch,
         autoPauseNoisyPatch,
         shakeControlsPatch,
-        // Interface & Themes (13)
+        // Interface & Themes (16)
         restoreHomeScrollPatch,
         homePullToRefreshPatch,
         nowPlayingScrollLockPatch,
@@ -88,6 +91,9 @@ class SpotifyExtensionSyncTest {
         blockCoverImagesPatch,
         screenComfortDimmerPatch,
         floatingSettingsPillPatch,
+        hideCreateButtonPatch,
+        lyricsStudioComfortPatch,
+        hideConcertsPromosPatch,
         // Privacy & Input (6)
         sanitizeSharingLinksPatch,
         localListeningStatsPatch,
@@ -116,6 +122,8 @@ class SpotifyExtensionSyncTest {
         hideVideoShelvesPatch,
         audioOnlyModePatch,
         blockCoverImagesPatch,
+        hideCreateButtonPatch,
+        hideConcertsPromosPatch,
         biometricAppLockPatch,
         disableHapticsPatch,
         volumeKeyTrackSkipPatch,
@@ -135,9 +143,9 @@ class SpotifyExtensionSyncTest {
             SpotifyConstants.CATEGORY_PRIVACY,
             SpotifyConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(41, allPatches.size, "Expected 41 Spotify patches (1 base + 40 features).")
+        assertEquals(44, allPatches.size, "Expected 44 Spotify patches (1 base + 43 features).")
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(41, names.toSet().size, "All Spotify patch names must be unique.")
+        assertEquals(44, names.toSet().size, "All Spotify patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -176,14 +184,14 @@ class SpotifyExtensionSyncTest {
             }
             .map { it.name to it.readText() }
             .toList()
-        assertEquals(41, patchSources.size, "Expected 41 Kotlin Spotify patch files.")
+        assertEquals(44, patchSources.size, "Expected 44 Kotlin Spotify patch files.")
 
         val enumEntryRegex = Regex(
             """[A-Z0-9_]+\(\s*"([^"]+)",\s*"([^"]+)",\s*(true|false),\s*Section\.""",
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(40, javaFeatureIds.size, "Expected 40 enum entries in SpotifyPatchFeature.java.")
+        assertEquals(43, javaFeatureIds.size, "Expected 43 enum entries in SpotifyPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             SpotifyFeatureId.SHUFFLE_PLUS,
@@ -214,6 +222,9 @@ class SpotifyExtensionSyncTest {
             SpotifyFeatureId.BLOCK_COVER_IMAGES,
             SpotifyFeatureId.SCREEN_COMFORT_DIMMER,
             SpotifyFeatureId.FLOATING_SETTINGS_PILL,
+            SpotifyFeatureId.HIDE_CREATE_BUTTON,
+            SpotifyFeatureId.LYRICS_STUDIO_COMFORT,
+            SpotifyFeatureId.HIDE_CONCERTS_PROMOS,
             SpotifyFeatureId.SANITIZE_SHARING_LINKS,
             SpotifyFeatureId.LOCAL_LISTENING_STATS,
             SpotifyFeatureId.BIOMETRIC_APP_LOCK,
@@ -232,7 +243,7 @@ class SpotifyExtensionSyncTest {
         val combinedKotlin = patchSources.joinToString("\n") { it.second }
         val markRegex = Regex("""markSpotifyFeatureApplied\(SpotifyFeatureId\.([A-Z0-9_]+)\)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(40, markedConsts.size, "All 40 feature patches must call markSpotifyFeatureApplied(...).")
+        assertEquals(43, markedConsts.size, "All 43 feature patches must call markSpotifyFeatureApplied(...).")
     }
 
     @Test
@@ -277,7 +288,7 @@ class SpotifyExtensionSyncTest {
         val javaFiles = extRoot.walkTopDown().filter { it.isFile && it.extension == "java" }.toList()
         val ktFiles = patchesRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
         assertTrue(javaFiles.size >= 18, "Expected >= 18 Spotify Java extension files.")
-        assertEquals(43, ktFiles.size, "Expected 43 Spotify Kotlin files (2 shared + 41 patches).")
+        assertEquals(46, ktFiles.size, "Expected 46 Spotify Kotlin files (2 shared + 44 patches).")
 
         for (file in javaFiles + ktFiles) {
             val content = file.readText()
@@ -327,6 +338,11 @@ class SpotifyExtensionSyncTest {
                 "shouldAllowSmartShuffleDefault(boolean",
                 "shouldEnableHomePullToRefresh(boolean",
                 "shouldEnableZephyrSpeed(boolean",
+                "setRequestedOrientation(Activity",
+                "shouldAllowCanvasVideo(boolean",
+                "shouldShowCreateButton(boolean",
+                "shouldEnableLyricsTrackSwipe(boolean",
+                "shouldShowConcertsPromos(boolean",
                 "shouldAllowThirdPartyWidgets(boolean",
                 "overrideBindWidgetPermissionResult(int",
                 "getSpoofedVersionCode(PackageInfo",
@@ -350,8 +366,12 @@ class SpotifyExtensionSyncTest {
             ),
             "ui/SpotifyUrlCleaner.java" to listOf(
                 "onShareUrl(String",
-                "onShareText(String",
                 "newPlainText(CharSequence",
+                "putExtra(android.content.Intent",
+            ),
+            "ui/SpotifyFontManager.java" to listOf(
+                "createFromAsset(AssetManager",
+                "getFont(Resources",
             ),
             "ui/SpotifyHomeListBridge.java" to listOf(
                 "childPosition(View",

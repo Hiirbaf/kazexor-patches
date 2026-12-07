@@ -15,11 +15,13 @@ import app.zaxor.patches.spotify.settings.spotifySettingsMenuPatch
 import app.zaxor.patches.spotify.shared.SpotifyConstants.CATEGORY_PRIVACY
 import app.zaxor.patches.spotify.shared.SpotifyConstants.COMPATIBILITY_SPOTIFY
 import app.zaxor.patches.spotify.shared.SpotifyConstants.EXTENSION_FILE
+import app.zaxor.patches.spotify.shared.SpotifyConstants.EXTENSION_PREFIX
 import app.zaxor.patches.spotify.shared.SpotifyConstants.URL_CLEANER_CLASS
 import app.zaxor.patches.spotify.shared.SpotifyFeatureId
 import app.zaxor.patches.spotify.shared.fieldRefOrNull
 import app.zaxor.patches.spotify.shared.markSpotifyFeatureApplied
 import app.zaxor.patches.spotify.shared.methodRefOrNull
+import app.zaxor.patches.spotify.shared.stringRefOrNull
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -242,7 +244,58 @@ val sanitizeSharingLinksPatch = bytecodePatch(
             }
         }
 
-        // Layer 4 (Pablobaro): Android Share Sheet URL formatter (strict singleOrNull match only)
+        // Layer 4: Android Share Sheet Intent.putExtra("android.intent.extra.TEXT", ...) 1-instruction sanitizer
+        // Works cleanly across every Spotify version without relying on obfuscated Share Sheet class names.
+        val extraTextClasses = mutableListOf<String>()
+        for (cls in allClasses) {
+            if (cls.type.startsWith(EXTENSION_PREFIX)) continue
+            val hasExtraText = cls.methods.any { m ->
+                m.implementation?.instructions?.any { insn ->
+                    (insn.opcode == Opcode.CONST_STRING || insn.opcode == Opcode.CONST_STRING_JUMBO) &&
+                        insn.stringRefOrNull() == "android.intent.extra.TEXT"
+                } == true
+            }
+            if (hasExtraText) extraTextClasses += cls.type
+        }
+        var shareIntentHooks = 0
+        for (type in extraTextClasses) {
+            for (m in mutableClassDefBy(type).methods) {
+                val insns = m.implementation?.instructions?.toList() ?: continue
+                for (idx in insns.indices.reversed()) {
+                    val insn = insns[idx]
+                    if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                    val ref = insn.methodRefOrNull() ?: continue
+                    if (ref.definingClass != "Landroid/content/Intent;" || ref.name != "putExtra" ||
+                        ref.returnType != "Landroid/content/Intent;"
+                    ) continue
+                    val params = ref.parameterTypes.map(CharSequence::toString)
+                    val targetSig = when (params) {
+                        listOf(STRING_DESC, STRING_DESC) -> "(Landroid/content/Intent;Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;"
+                        listOf(STRING_DESC, "Ljava/lang/CharSequence;") -> "(Landroid/content/Intent;Ljava/lang/String;Ljava/lang/CharSequence;)Landroid/content/Intent;"
+                        else -> null
+                    } ?: continue
+                    val rep = when (insn) {
+                        is FiveRegisterInstruction ->
+                            "invoke-static { v${insn.registerC}, v${insn.registerD}, v${insn.registerE} }, $URL_CLEANER_CLASS->putExtra$targetSig"
+                        is RegisterRangeInstruction -> {
+                            val last = insn.startRegister + 2
+                            "invoke-static/range { v${insn.startRegister} .. v$last }, $URL_CLEANER_CLASS->putExtra$targetSig"
+                        }
+                        else -> null
+                    }
+                    if (rep != null) {
+                        m.replaceInstruction(idx, rep)
+                        shareIntentHooks++
+                    }
+                }
+            }
+        }
+        if (shareIntentHooks > 0) {
+            hookedLayers++
+            log.info("SanitizeSharingLinks: hooked $shareIntentHooks Share Sheet Intent.putExtra(EXTRA_TEXT) sites")
+        }
+
+        // Legacy Share Sheet URL formatter fallback (strict singleOrNull match only)
         val sheetMethod = SpFormatShareSheetCharFp.matchAllOrNull()?.singleOrNull()?.method
             ?: SpFormatShareSheetStringFp.matchAllOrNull()?.singleOrNull()?.method
             ?: SpOldFormatShareSheetFp.matchAllOrNull()?.singleOrNull()?.method

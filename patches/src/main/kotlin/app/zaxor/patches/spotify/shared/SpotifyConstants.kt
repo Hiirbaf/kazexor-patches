@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/spotify/shared/SpotifyConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Spotify X0R compatibility metadata & 40 feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Spotify X0R compatibility metadata & 43 feature IDs
 
 package app.zaxor.patches.spotify.shared
 
@@ -32,6 +32,7 @@ object SpotifyConstants {
     const val SCROLL_LOCK_CLASS = "${EXTENSION_PREFIX}ui/SpotifyNowPlayingScrollLock;"
     const val MEDIA_FILTER_CLASS = "${EXTENSION_PREFIX}ui/SpotifyMediaFilter;"
     const val PLAYER_THEME_CLASS = "${EXTENSION_PREFIX}ui/SpotifyPlayerTheme;"
+    const val FONT_MANAGER_CLASS = "${EXTENSION_PREFIX}ui/SpotifyFontManager;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.spotify.SpotifySettingsActivity"
 
     /** Verified official Spotify AB publisher signing certificate SHA-256 (verified on 9.2.6.2785 & 9.2.4.2659). */
@@ -91,7 +92,7 @@ internal object SpotifyFeatureId {
     const val AUTO_PAUSE_NOISY = "auto_pause_noisy"
     const val SHAKE_CONTROLS = "shake_controls"
 
-    // Section 2: Interface, Navigation & Themes (13)
+    // Section 2: Interface, Navigation & Themes (16)
     const val RESTORE_HOME_SCROLL = "restore_home_scroll"
     const val HOME_PULL_TO_REFRESH = "home_pull_to_refresh"
     const val NOW_PLAYING_SCROLL_LOCK = "now_playing_scroll_lock"
@@ -105,6 +106,9 @@ internal object SpotifyFeatureId {
     const val BLOCK_COVER_IMAGES = "block_cover_images"
     const val SCREEN_COMFORT_DIMMER = "screen_comfort_dimmer"
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
+    const val HIDE_CREATE_BUTTON = "hide_create_button"
+    const val LYRICS_STUDIO_COMFORT = "lyrics_studio_comfort"
+    const val HIDE_CONCERTS_PROMOS = "hide_concerts_promos"
 
     // Section 3: Privacy, Navigation & Input (6)
     const val SANITIZE_SHARING_LINKS = "sanitize_sharing_links"

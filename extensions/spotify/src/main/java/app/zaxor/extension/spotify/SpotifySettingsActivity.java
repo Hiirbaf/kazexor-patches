@@ -41,17 +41,16 @@ public final class SpotifySettingsActivity extends Activity {
 
     private void showSettingsDialogIfNeeded() {
         if (isFinishing() || isDestroyed()) return;
-        if (dialog != null) {
-            SpotifyAppLock.secureDialog(dialog);
-            dialog.show();
-            return;
+        if (dialog == null) {
+            dialog = new SpotifySettingsDialog(this);
+            dialog.setOnDismissListener(d -> {
+                if (!isFinishing()) finish();
+            });
         }
-        dialog = new SpotifySettingsDialog(this);
-        dialog.setOnDismissListener(d -> {
-            if (!isFinishing()) finish();
-        });
         SpotifyAppLock.secureDialog(dialog);
-        dialog.show();
+        if (!dialog.isShowing()) {
+            dialog.show();
+        }
     }
 
     @Override

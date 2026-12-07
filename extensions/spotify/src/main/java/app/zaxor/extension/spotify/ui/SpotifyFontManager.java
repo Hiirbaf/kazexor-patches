@@ -5,7 +5,9 @@ package app.zaxor.extension.spotify.ui;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.AssetManager;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.view.View;
@@ -88,6 +90,42 @@ public final class SpotifyFontManager {
             default:
                 return null;
         }
+    }
+
+    /** Excludes icon/symbol/glyph/emoji fonts so vector icons never render as tofu boxes. */
+    public static boolean isIconOrSymbolFontName(String name) {
+        if (name == null || name.isEmpty()) return false;
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("spoticon")
+                || lower.contains("icon")
+                || lower.contains("glyph")
+                || lower.contains("symbol")
+                || lower.contains("emoji");
+    }
+
+    /** Direct 1-instruction replacement for Typeface.createFromAsset(AssetManager, String). */
+    public static Typeface createFromAsset(AssetManager mgr, String path) {
+        if (!isIconOrSymbolFontName(path)) {
+            Typeface custom = resolveTypeface(SpotifySettings.getAppContext());
+            if (custom != null) return custom;
+        }
+        return Typeface.createFromAsset(mgr, path);
+    }
+
+    /** Direct 1-instruction replacement for Resources.getFont(int) (API 26+). */
+    public static Typeface getFont(Resources res, int id) {
+        String entryName = null;
+        if (res != null) {
+            try {
+                entryName = res.getResourceEntryName(id);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (!isIconOrSymbolFontName(entryName)) {
+            Typeface custom = resolveTypeface(SpotifySettings.getAppContext());
+            if (custom != null) return custom;
+        }
+        return res.getFont(id);
     }
 
     public static boolean hasImportedCustomFont(Context context) {
@@ -217,16 +255,20 @@ public final class SpotifyFontManager {
     }
 
     private static Typeface loadCustomTypeface(Context context) {
-        if (cachedCustomTypeface != null) return cachedCustomTypeface;
+        Typeface cached = cachedCustomTypeface;
+        if (cached != null) return cached;
         if (context == null) return null;
-        try {
-            File f = new File(context.getApplicationContext().getFilesDir(), CUSTOM_FONT_FILE);
-            if (f.isFile() && f.length() > 100L) {
-                cachedCustomTypeface = Typeface.createFromFile(f);
-                return cachedCustomTypeface;
+        synchronized (SpotifyFontManager.class) {
+            if (cachedCustomTypeface != null) return cachedCustomTypeface;
+            try {
+                File f = new File(context.getApplicationContext().getFilesDir(), CUSTOM_FONT_FILE);
+                if (f.isFile() && f.length() > 100L) {
+                    cachedCustomTypeface = Typeface.createFromFile(f);
+                    return cachedCustomTypeface;
+                }
+            } catch (Throwable ignored) {
             }
-        } catch (Throwable ignored) {
+            return null;
         }
-        return null;
     }
 }

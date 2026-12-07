@@ -2,7 +2,7 @@
 
 ## 1. Non-Root Production Guarantee
 
-Every single one of the **41 Spotify X0R patches** is engineered from the ground up to install and run normally on **stock, locked-bootloader, non-rooted Android devices (Android 8.0 API 26 through Android 17 API 37)** with:
+Every single one of the **44 Spotify X0R patches** is engineered from the ground up to install and run normally on **stock, locked-bootloader, non-rooted Android devices (Android 8.0 API 26 through Android 17 API 37)** with:
 
 - **Zero** root (`su`, Magisk, KernelSU, APatch) requirement
 - **Zero** external hooking frameworks (LSPosed, Xposed, Frida, Zygisk)
@@ -32,7 +32,7 @@ In addition, `:patches:checkAndroidApi` (`AnimalSniffer` against Android API 26 
 ## 4. Genuine Non-Root Verification Summary
 
 - **Genuine Non-Root Android 12 Environment (`127.0.0.1:16544`, `ASUS_AI2205_A`, `ro.build.tags=release-keys`, `ro.debuggable=0`, `su` absent)**:
-  - Verified clean sideload installation, `cmd package compile -m verify -f` ART DEX verification, cold launch, Cosmos `PlayerBridge` runtime attachment (`cx51`), localized `ShortcutManager` dynamic shortcut registration, cold-start deep link `zaxor-spotify://settings`, pure VI/EN Control Hub & 3-way language switching, diacritic-free search, interactive sub-modals, atomic toggle persistence across `am force-stop`, lifecycle torture, and 0 fatal/VerifyError/ANR/WindowLeaked logcat audit across **Config B (All-40 on `com.spotify.music`)** and **Config A (Default-22 on `com.spotify.music`)**.
+  - Verified clean sideload installation, `cmd package compile -m verify -f` ART DEX verification, cold launch, Cosmos `PlayerBridge` runtime attachment (`cx51`), localized `ShortcutManager` dynamic shortcut registration, cold-start deep link `zaxor-spotify://settings`, pure VI/EN Control Hub & 3-way language switching, diacritic-free search, **10/10** interactive sub-modals, atomic toggle persistence across `am force-stop`, lifecycle torture, and 0 fatal/VerifyError/ANR/WindowLeaked logcat audit across **Config B (All-43 on `com.spotify.music`)** and **Config A (Default-23 on `com.spotify.music`)**.
 - **Physical ARM64 Hardware Verification (`49d8c506`, Xiaomi 12T Pro `22081212G`, Android 15 SDK 35, 120Hz AMOLED)**:
-  - Verified side-by-side clone installation of **Config C (All-41, `com.spotify.music.x0r`)** alongside pre-existing `com.spotify.music` (`9.2.4.2659`, verified 100% untouched before & after), ARM64 ART verification, floating `X0R` pill rendering on `SpotifyMainActivity`, all interactive Studio modals, Cosmos `PlayerBridge` attachment, and disk-verified `SharedPreferences` persistence (root-assisted diagnostic only; runtime uses zero root).
+  - Verified side-by-side clone installation of **Config C (All-44, `com.spotify.music.x0r`)** alongside pre-existing `com.spotify.music` (`9.2.4.2659`, verified 100% untouched before & after), ARM64 ART verification, floating `X0R` pill rendering on `SpotifyMainActivity`, all **10/10** interactive Studio modals, Cosmos `PlayerBridge` attachment, and disk-verified `SharedPreferences` persistence (root-assisted diagnostic only; runtime uses zero root).
 - **Exact APK SHA-256 bindings and pass/fail evidence**: see [`TEST_RESULTS.md`](TEST_RESULTS.md).

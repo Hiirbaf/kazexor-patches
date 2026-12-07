@@ -1,13 +1,13 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T08:27:00+07:00",
+  "updated_at": "2026-12-07T10:55:00+07:00",
   "totals": {
     "apps": 10,
     "extension_modules": 11,
-    "total_patches": 882,
-    "default_patches": 722,
-    "opt_in_patches": 160,
+    "total_patches": 885,
+    "default_patches": 723,
+    "opt_in_patches": 162,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
   },
@@ -174,20 +174,21 @@
       "package": "com.spotify.music",
       "brand": "Spotify X0R",
       "target_version": "9.2.6.2785 & 9.2.4.2659",
-      "patches": { "total": 41, "default": 22, "opt_in": 19 },
-      "stock_sha256": "D7B7140EDA172D68FF8C6AC5212A8647FD099B15F3CA6BE96DEBAF58E9AF636D",
-      "patched_sha256": "B131B2F7C5A68F0F5C311208F07745F47D99DDDFF7C6420580213D9AF7F7BFAD",
-      "applied_verified": "22/22 default & 41/41 true all-opt-in clone (applied=40)",
+      "patches": { "total": 44, "default": 23, "opt_in": 21 },
+      "stock_sha256": "C046380C5CF0C069CD6AC13E645B99BD808CA59996C07BA3559762B217E465DE",
+      "patched_sha256": "B64D9F67243B99EDB3031F66BD1F0815078281891D649DC5E7DCE2C573BF9004",
+      "applied_verified": "23/23 default (Config A), 43/43 stock-pkg (Config B), 44/44 clone (Config C) & 44/44 on 9.2.4.2659 (Config D) + Wave E5.1 AppLock/SAF/AA hardening",
       "dexdump": "16/16 PASS",
-      "non_root_e2e": "PASS (ASUS_AI2205_A SU=NO_SU, ART verify=Success, 1444ms cold launch, 221,243 KB PSS, 0 fatals, 0 exported components)",
-      "rooted_dev_e2e": "PASS (Xiaomi 12T Pro Android 15 FIFO, applied=40, Cosmos PlayerBridge attached, 806ms cold launch, 291,877 KB PSS, 0 fatals, stock Spotify untouched)",
+      "non_root_e2e": "PASS (Config B 43/43: 13.28s install, ART verify 8.57s, applied=42, Cosmos cx51, 10/10 modals, 0 VI/EN leaks, 247,775 KB PSS, 0 fatals + Wave E5.1 0 exported components)",
+      "rooted_dev_e2e": "PASS (Config C 44/44 clone com.spotify.music.x0r: 14.07s install, ART verify 2.68s, applied=43, Cosmos cx51, 10/10 modals, 0 VI/EN leaks, 267,378 KB PSS, 0 fatals, stock Spotify untouched)",
       "registry": "docs/spotify/TASK_REGISTRY.json",
       "status": "VERIFIED"
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE — NO BLOCKERS (Wave E5.1 — 0B / 0W / 0N across all audited apps + Wave E Round 4 0C/0H/0M/0L)",
-    "security_auditor": "SECURITY AUDIT PASS (Wave E5.1 — 0C / 0H / 0M + residual Low defense-in-depth note resolved across all apps)"
+    "code_reviewer": "APPROVE — NO BLOCKERS (Wave E5.1 0B/0W/0N + Wave E Round 4 0C/0H/0M/0L + Spotify Wave 2 14/14 all fixed & verified)",
+    "security_auditor": "SECURITY AUDIT PASS (Wave E5.1 — 0C / 0H / 0M + residual Low defense-in-depth note resolved across all 10 apps)",
+    "visual_qa_auditor": "PASS (Spotify Wave 2 4/4 screenshots verified on Android 15 ARM64 + Android 12 Non-Root)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },

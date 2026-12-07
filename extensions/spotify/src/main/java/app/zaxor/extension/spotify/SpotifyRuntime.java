@@ -303,7 +303,9 @@ public final class SpotifyRuntime {
         if (w == null) return;
         try {
             boolean active = SpotifySettings.isActive("screen_comfort_dimmer");
-            if (active && SpotifySettings.isKeepScreenOnEnabled()) {
+            boolean lyricsAwake = SpotifySettings.isActive("lyrics_studio_comfort")
+                    && activity.getClass().getName().contains("Lyrics");
+            if ((active && SpotifySettings.isKeepScreenOnEnabled()) || lyricsAwake) {
                 w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 synchronized (KEEP_SCREEN_ON_BY_US) {
                     KEEP_SCREEN_ON_BY_US.put(activity, Boolean.TRUE);
@@ -410,13 +412,18 @@ public final class SpotifyRuntime {
             if (existing != null) container.removeView(existing);
             return;
         }
-        if (existing != null) return;
+        if (existing != null) {
+            if (existing instanceof TextView) {
+                ((TextView) existing).setText(buildPillBadgeText());
+            }
+            return;
+        }
 
         float d = activity.getResources().getDisplayMetrics().density;
         DisplayMetrics dm = activity.getResources().getDisplayMetrics();
         TextView pill = new TextView(activity);
         pill.setTag(PILL_TAG);
-        pill.setText("X0R");
+        pill.setText(buildPillBadgeText());
         pill.setTextColor(Color.WHITE);
         pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         pill.setTypeface(Typeface.DEFAULT_BOLD);
@@ -475,6 +482,39 @@ public final class SpotifyRuntime {
                     return false;
             }
         });
+    }
+
+    /** Live-updates the floating X0R pill badge when Sleep Timer or A-B Loop state changes. */
+    public static void updateFloatingPillBadge() {
+        MAIN.post(() -> {
+            Activity a = getCurrentActivity();
+            if (a == null || a.isFinishing() || a.isDestroyed()) return;
+            Window w = a.getWindow();
+            if (w == null) return;
+            View content = w.findViewById(android.R.id.content);
+            if (!(content instanceof FrameLayout)) return;
+            View existing = content.findViewWithTag(PILL_TAG);
+            if (existing instanceof TextView) {
+                ((TextView) existing).setText(buildPillBadgeText());
+            }
+        });
+    }
+
+    private static String buildPillBadgeText() {
+        if (SpotifySleepTimer.isRunning()) {
+            long remMs = SpotifySleepTimer.remainingMillis();
+            if (remMs > 0L) {
+                long mins = Math.max(1L, (remMs + 59_999L) / 60_000L);
+                return "X0R · " + mins + "m";
+            }
+            if (SpotifySleepTimer.isEndOfTrackArmed()) {
+                return "X0R · ⏰";
+            }
+        }
+        if (SpotifyPlaybackExtras.isAbLoopActive()) {
+            return "X0R · A⇄B";
+        }
+        return "X0R";
     }
 
     public static void openSettings(Context context) {
@@ -564,6 +604,56 @@ public final class SpotifyRuntime {
     /** Hooked on android-zephyr native song speed flag getters. */
     public static boolean shouldEnableZephyrSpeed(boolean original) {
         if (SpotifySettings.isActive("playback_speed_zephyr")) return true;
+        return original;
+    }
+
+    /** Direct 1-instruction replacement for Activity.setRequestedOrientation(int) so Car/Landscape Mode wins cleanly. */
+    @SuppressLint("SourceLockedOrientationActivity")
+    public static void setRequestedOrientation(Activity activity, int requestedOrientation) {
+        if (activity == null) return;
+        int effective = requestedOrientation;
+        if (!(activity instanceof SpotifySettingsActivity) && SpotifySettings.isActive("orientation_car_mode")) {
+            int mode = SpotifySettings.getOrientationMode();
+            switch (mode) {
+                case 1: effective = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT; break;
+                case 2: effective = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE; break;
+                case 3: effective = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR; break;
+                default: effective = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; break;
+            }
+            synchronized (ORIGINAL_ORIENTATIONS) {
+                if (!ORIGINAL_ORIENTATIONS.containsKey(activity)) {
+                    ORIGINAL_ORIENTATIONS.put(activity, requestedOrientation);
+                }
+            }
+        }
+        try {
+            activity.setRequestedOrientation(effective);
+        } catch (IllegalStateException ignored) {
+            // Android API 26 throws IllegalStateException when setting orientation on translucent Activities.
+        }
+    }
+
+    /** Hooked on apps-music-libs-canvas / video-first RemoteConfig getters when Audio-Only Mode is active. */
+    public static boolean shouldAllowCanvasVideo(boolean original) {
+        if (SpotifySettings.isActive("audio_only_mode")) return false;
+        return original;
+    }
+
+    /** Hooked on create_button_enabled / create_menu_entry_point_enabled RemoteConfig getters. */
+    public static boolean shouldShowCreateButton(boolean original) {
+        if (SpotifySettings.isActive("hide_create_button")) return false;
+        return original;
+    }
+
+    /** Hooked on android-libs-lyrics enable_fullscreen_track_change RemoteConfig getter. */
+    public static boolean shouldEnableLyricsTrackSwipe(boolean original) {
+        if (SpotifySettings.isActive("lyrics_studio_comfort")) return true;
+        return original;
+    }
+
+    /** Hooked on android-libs-concerts-properties promo/nudge RemoteConfig getters. */
+    public static boolean shouldShowConcertsPromos(boolean original) {
+        if (SpotifySettings.isActive("hide_concerts_promos")) return false;
         return original;
     }
 
