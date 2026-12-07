@@ -1037,12 +1037,7 @@ public final class InstagramPrivacyAndDmHelpers {
         }
     }
 
-    // ── 5. Keep DM Scroll Position & Notes Tray ────────────────────────────────
-
-    /** Rewritten at patch time by hideNotesTrayPatch with exact instance-of check for Notes tray row model. */
-    public static boolean isNotesRow(Object row) {
-        return false;
-    }
+    // ── 5. Keep DM Scroll Position ─────────────────────────────────────────────
 
     public static boolean shouldKeepDmScrollPosition(Object replyTarget, boolean atLatest) {
         if (!InstagramSettings.isActive(InstagramPatchFeature.KEEP_DM_SCROLL_POSITION)) {

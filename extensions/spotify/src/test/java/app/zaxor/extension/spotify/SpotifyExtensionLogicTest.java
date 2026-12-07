@@ -468,4 +468,35 @@ public class SpotifyExtensionLogicTest {
         assertFalse(SpotifyRuntime.consumePendingOpenSettings(30_001L));
         assertFalse(SpotifyRuntime.consumePendingOpenSettings(25_000L));
     }
+
+    @Test
+    public void waveF_pillPersistenceCarRootGateAndSafeModeBiometricImmunity() {
+        // Floating pill X/Y persistence clamps and round-trips through backup JSON
+        SpotifySettings.setPillXPct(88);
+        SpotifySettings.setPillYPct(35);
+        assertEquals(88, SpotifySettings.getPillXPct());
+        assertEquals(35, SpotifySettings.getPillYPct());
+        String exported = SpotifySettings.exportJson();
+        SpotifySettings.setPillXPct(10);
+        SpotifySettings.setPillYPct(10);
+        assertTrue(SpotifySettings.importJson(exported) > 0);
+        assertEquals(88, SpotifySettings.getPillXPct());
+        assertEquals(35, SpotifySettings.getPillYPct());
+
+        // Android Auto root gate respects runtime toggle
+        SpotifySettings.markApplied("android_auto_support");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.ANDROID_AUTO_SUPPORT, true);
+        assertTrue(SpotifyRuntime.filterCarMediaBrowserRootAllowed(false));
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.ANDROID_AUTO_SUPPORT, false);
+        assertFalse(SpotifyRuntime.filterCarMediaBrowserRootAllowed(false));
+        assertTrue(SpotifyRuntime.filterCarMediaBrowserRootAllowed(true));
+
+        // Biometric App Lock remains immune to Safe Mode
+        SpotifySettings.markApplied("biometric_app_lock");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK, true);
+        SpotifySettings.setSafeModeActive(true);
+        assertTrue("Biometric App Lock must stay enforced in Safe Mode",
+                SpotifySettings.isSecurityFeatureActive("biometric_app_lock"));
+        SpotifySettings.setSafeModeActive(false);
+    }
 }

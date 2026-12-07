@@ -161,28 +161,63 @@ val betterOfflineMapsPatch = bytecodePatch(
                 val model = window.registerC
                 val rect = window.registerD
                 val state = local.registerC
+                val localRect = local.registerD
                 if (state != (instructions[localWrite - 1] as OneRegisterInstruction).registerA) {
                     throw PatchException("local selection write uses another state")
                 }
                 if (!(test < localWrite && localWrite < windowWrite)) throw PatchException("picker callback changed order")
-                val used = setOf(flag, model, rect, state)
-                val first = (0..15).firstOrNull { it !in used } ?: throw PatchException("no scratch register")
-                val second = (0..15).firstOrNull { it !in used && it != first } ?: throw PatchException("no second scratch register")
+                if (listOf(state, localRect, model, rect).any { it > 15 }) {
+                    throw PatchException("picker registers out of range for invoke-static")
+                }
+                val paramRegs = 1 + parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 }
+                val localCount = (implementation!!.registerCount - paramRegs).coerceAtLeast(0)
+                if (windowWrite + 1 < instructions.size && instructions[windowWrite + 1].location.labels.isNotEmpty()) {
+                    throw PatchException("window selection write follower is a branch target")
+                }
+                val liveAfterWindow = mutableSetOf<Int>()
+                for (tail in instructions.drop(windowWrite + 1)) {
+                    when (tail) {
+                        is com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction -> {
+                            listOf(tail.registerC, tail.registerD, tail.registerE, tail.registerF, tail.registerG)
+                                .take(tail.registerCount)
+                                .forEach(liveAfterWindow::add)
+                        }
+                        is com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction -> {
+                            for (r in tail.startRegister until tail.startRegister + tail.registerCount) {
+                                liveAfterWindow.add(r)
+                            }
+                        }
+                        is ThreeRegisterInstruction -> {
+                            liveAfterWindow.add(tail.registerA)
+                            liveAfterWindow.add(tail.registerB)
+                            liveAfterWindow.add(tail.registerC)
+                        }
+                        is TwoRegisterInstruction -> {
+                            liveAfterWindow.add(tail.registerA)
+                            liveAfterWindow.add(tail.registerB)
+                        }
+                        is OneRegisterInstruction -> liveAfterWindow.add(tail.registerA)
+                    }
+                }
+                val used = setOf(flag, model, rect, state, localRect) + liveAfterWindow
+                val scratch = (0 until minOf(16, localCount)).firstOrNull { it !in used }
+                    ?: throw PatchException("no dead scratch register in 0..${minOf(15, localCount - 1)}")
 
+                // Bottom-up so earlier indices stay valid.
+                // On 26.47, window selection is written via model.f(RectF) rather than a Compose state field,
+                // so pass `model` as windowState; OfflinePicker.pickerSet dispatches to model.f(RectF).
                 addInstructions(
                     windowWrite + 1,
                     """
-                        move-object/from16 v$first, p0
-                        iget-object v$first, v$first, $definingClass->c:Ljava/lang/Object;
-                        iget-object v$second, v$model, $modelType->a:Landroid/app/Activity;
-                        invoke-static { v$second, v$first, v$rect, v$model }, $PICKER->pickerOverlay(Landroid/app/Activity;Ljava/lang/Object;Landroid/graphics/RectF;Ljava/lang/Object;)V
+                        iget-object v$scratch, v$model, $modelType->a:Landroid/app/Activity;
+                        invoke-static { v$scratch, v$model, v$rect, v$model }, $PICKER->pickerOverlay(Landroid/app/Activity;Ljava/lang/Object;Landroid/graphics/RectF;Ljava/lang/Object;)V
                     """,
                 )
                 addInstructions(
                     localWrite,
                     """
-                        invoke-static { v$state, v$rect }, $PICKER->pickerRect(Ljava/lang/Object;Landroid/graphics/RectF;)Landroid/graphics/RectF;
-                        move-result-object v$rect
+                        invoke-static { v$state, v$localRect }, $PICKER->pickerRect(Ljava/lang/Object;Landroid/graphics/RectF;)Landroid/graphics/RectF;
+                        move-result-object v$localRect
                     """,
                 )
                 addInstructionsWithLabels(

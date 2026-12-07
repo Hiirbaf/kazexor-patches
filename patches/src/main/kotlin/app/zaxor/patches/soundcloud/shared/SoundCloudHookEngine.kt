@@ -267,6 +267,9 @@ internal fun MutableMethod.insertGuard(
     index: Int = 0,
     labelName: String = "zaxor_original",
 ) {
+    if (localRegisterCount() < 1) {
+        throw PatchException("insertGuard requires >=1 local register in $definingClass->$name")
+    }
     addInstructionsWithLabels(
         index,
         listOf(prelude, call, "${exit.readAnswer} v0", fires.skip("v0", labelName), exit.smali)
@@ -531,6 +534,9 @@ internal fun ensureProgressChangedHooked() {
         returnType = "V",
         parameters = listOf(progressEvent),
     )
+    if (method.localRegisterCount() < 5) {
+        throw PatchException("ensureProgressChangedHooked requires >=5 locals in ${method.definingClass}->${method.name}")
+    }
     method.addInstructions(
         0,
         """
@@ -1196,11 +1202,18 @@ internal fun ensureMediaSessionPlaybackStateHooked() {
             else -> -1 to -1
         }
         if (sessionReg >= 0 && stateReg >= 0) {
-            if (sessionReg <= 15 && stateReg <= 15) {
+            if (raw is RegisterRangeInstruction) {
+                method.replaceInstruction(
+                    setIdx,
+                    "invoke-static/range { v$sessionReg .. v$stateReg }, $PLAY_MODE_CLASS->setPlaybackState(Ljava/lang/Object;Ljava/lang/Object;)V",
+                )
+            } else if (sessionReg <= 15 && stateReg <= 15) {
                 method.replaceInstruction(
                     setIdx,
                     "invoke-static { v$sessionReg, v$stateReg }, $PLAY_MODE_CLASS->setPlaybackState(Ljava/lang/Object;Ljava/lang/Object;)V",
                 )
+            } else {
+                throw PatchException("Cannot replace setPlaybackState with non-contiguous high registers v$sessionReg, v$stateReg")
             }
             method.addInstruction(
                 setIdx + 1,

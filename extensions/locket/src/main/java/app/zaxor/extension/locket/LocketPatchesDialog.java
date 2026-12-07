@@ -2252,18 +2252,24 @@ final class LocketPatchesDialog extends Dialog {
                         "This erases all locally saved 1-on-1 DM unsent messages and vault cache from disk. Group chat history is unaffected."
                 ))
                 .setNegativeButton(LocketI18n.tr("Hủy", "Cancel"), null)
-                .setPositiveButton(LocketI18n.tr("Xóa", "Clear"), (d, which) -> {
-                    LocketUnsentStore.clearAll();
-                    if (clearUnsentSubtitle != null) {
-                        clearUnsentSubtitle.setText(buildClearUnsentSubtitle());
-                    }
-                    showRestartBanner();
-                    Toast.makeText(
-                            hostActivity,
-                            LocketI18n.tr("Đã xóa tin nhắn thu hồi đã lưu", "Cleared saved unsent messages"),
-                            Toast.LENGTH_SHORT
-                    ).show();
-                })
+                .setPositiveButton(LocketI18n.tr("Xóa", "Clear"), (d, which) -> LocketAppLock.authenticateAction(
+                        hostActivity,
+                        LocketI18n.tr("Xác thực để xóa kho tin thu hồi", "Authenticate to clear unsent vault"),
+                        LocketI18n.tr("Xác nhận chủ thiết bị trước khi xóa vĩnh viễn", "Confirm identity before permanent deletion"),
+                        () -> {
+                            LocketUnsentStore.clearAll();
+                            if (clearUnsentSubtitle != null) {
+                                clearUnsentSubtitle.setText(buildClearUnsentSubtitle());
+                            }
+                            showRestartBanner();
+                            Toast.makeText(
+                                    hostActivity,
+                                    LocketI18n.tr("Đã xóa tin nhắn thu hồi đã lưu", "Cleared saved unsent messages"),
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        },
+                        null
+                ))
                 .show();
     }
 

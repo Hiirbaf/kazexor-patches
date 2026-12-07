@@ -430,5 +430,10 @@ public class InstagramExtensionTest {
         assertFalse(InstagramSettings.isCurrentlyUnlocked());
         assertTrue(InstagramSettings.verifyPin("1234"));
         assertTrue(InstagramSettings.isCurrentlyUnlocked());
+
+        // Wave F: exportJson must NOT serialize ig_app_lock_grace_sec
+        String exported = InstagramSettings.exportJson();
+        assertFalse("exportJson must not include ig_app_lock_grace_sec",
+                exported.contains("ig_app_lock_grace_sec"));
     }
 }

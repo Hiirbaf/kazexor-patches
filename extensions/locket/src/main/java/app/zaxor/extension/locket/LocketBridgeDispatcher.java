@@ -232,6 +232,23 @@ public final class LocketBridgeDispatcher {
         return true;
     }
 
+    private static boolean isAnyMomentsConsumerActive() {
+        LocketPatchFeature[] consumers = {
+                LocketPatchFeature.BULK_SAVE_MOMENTS,
+                LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS,
+                LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES,
+                LocketPatchFeature.LOCKET_WRAPPED_STATS,
+                LocketPatchFeature.GHOST_FRIENDS_RADAR,
+                LocketPatchFeature.VIP_WIDGET_STUDIO
+        };
+        for (LocketPatchFeature f : consumers) {
+            if (LocketPatchesSettings.isApplied(f) && LocketPatchesSettings.isActive(f)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Hooked at index 0 of {@code VolumeButtonModule.handleKeyEvent(KeyEvent)Z}.
      *
@@ -650,14 +667,6 @@ public final class LocketBridgeDispatcher {
 
     private static void emitVolumeKeyEvent(Object volumeModule, String type, String key, double value) {
         LocketJsChannel.emit(volumeModule, type, key, value);
-    }
-
-    private static boolean isAnyMomentsConsumerActive() {
-        return isFeatureReady(LocketPatchFeature.BULK_SAVE_MOMENTS)
-                || isFeatureReady(LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS)
-                || isFeatureReady(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
-                || isFeatureReady(LocketPatchFeature.GHOST_FRIENDS_RADAR)
-                || isFeatureReady(LocketPatchFeature.LOCKET_WRAPPED_STATS);
     }
 
     private static boolean isFeatureReady(LocketPatchFeature feature) {

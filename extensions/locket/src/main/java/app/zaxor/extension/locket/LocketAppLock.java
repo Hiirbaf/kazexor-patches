@@ -839,7 +839,13 @@ public final class LocketAppLock {
         }
         Intent intent = km.createConfirmDeviceCredentialIntent(title, subtitle);
         if (intent == null) {
-            onUnlockSucceededOnUi(activity, chatOnly);
+            // Fail closed when device is secured but OEM/profile returned null credential intent.
+            synchronized (LOCK) {
+                promptInFlight = false;
+            }
+            if (chatOnly) {
+                onChatLockCancelledOnUi(activity);
+            }
             return;
         }
         LocketResultActivity.launch(activity, intent, (resultCode, data) -> postMain(() -> {
@@ -869,7 +875,10 @@ public final class LocketAppLock {
         }
         Intent intent = km.createConfirmDeviceCredentialIntent(title, subtitle);
         if (intent == null) {
-            onAuthorized.run();
+            // Fail closed when device is secured but OEM/profile returned null credential intent.
+            if (onDenied != null) {
+                onDenied.run();
+            }
             return;
         }
         LocketResultActivity.launch(activity, intent, (resultCode, data) -> postMain(() -> {

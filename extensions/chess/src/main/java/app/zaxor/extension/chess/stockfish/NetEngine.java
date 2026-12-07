@@ -83,8 +83,17 @@ public final class NetEngine extends Engine {
         }
         try {
             InetAddress addr = InetAddress.getByName(host);
-            if (!addr.isSiteLocalAddress() && !addr.isLoopbackAddress() && !addr.isLinkLocalAddress()) {
+            if (!isLanAddress(addr)) {
                 Utils.log("Computer Stockfish: refusing non-LAN host " + host);
+                return false;
+            }
+            if (port < 1 || port > 65535) {
+                Utils.log("Computer Stockfish: refusing invalid port " + port);
+                return false;
+            }
+            String token = BridgeSettings.token();
+            if (token.indexOf('\n') >= 0 || token.indexOf('\r') >= 0) {
+                Utils.log("Computer Stockfish: refusing malformed bridge token");
                 return false;
             }
             Socket opened = new Socket();
@@ -102,7 +111,7 @@ public final class NetEngine extends Engine {
             if (greeting == null) throw new IOException("the bridge said nothing");
             int cores = coresIn(greeting);
             if (cores > 0) hostCores = cores;
-            writer.println("auth " + BridgeSettings.token());
+            writer.println("auth " + token);
             String answer = reader.readLine();
             if (!"auth ok".equals(answer)) {
                 throw new IOException(answer == null ? "the bridge hung up" : "the bridge refused the token");
@@ -169,6 +178,14 @@ public final class NetEngine extends Engine {
         return 0;
     }
 
+    /** Returns true only for RFC1918 site-local, loopback, or link-local LAN addresses (blocks SSRF). */
+    public static boolean isLanAddress(InetAddress addr) {
+        return addr != null
+            && !addr.isAnyLocalAddress()
+            && !addr.isMulticastAddress()
+            && (addr.isSiteLocalAddress() || addr.isLoopbackAddress() || addr.isLinkLocalAddress());
+    }
+
     /**
      * Asks the computer whether it is there: connects, sends the token and waits for Stockfish's
      * uciok. Null when all is well, otherwise what is wrong, in words the settings screen can show.
@@ -178,11 +195,18 @@ public final class NetEngine extends Engine {
         String host = BridgeSettings.host();
         int port = BridgeSettings.port();
         if (host.isEmpty()) return "Set your computer's address first";
-        if (BridgeSettings.token().isEmpty()) return "Set the bridge token first";
+        if (port < 1 || port > 65535) return "Invalid bridge port: " + port;
+        String token = BridgeSettings.token();
+        if (token.isEmpty()) return "Set the bridge token first";
+        if (token.indexOf('\n') >= 0 || token.indexOf('\r') >= 0) return "Invalid bridge token";
 
         Socket opened = new Socket();
         try {
-            opened.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MS);
+            InetAddress addr = InetAddress.getByName(host);
+            if (!isLanAddress(addr)) {
+                return "Refused non-LAN host: " + host;
+            }
+            opened.connect(new InetSocketAddress(addr, port), CONNECT_TIMEOUT_MS);
             opened.setSoTimeout(AUTH_TIMEOUT_MS);
             BufferedReader reader = new BufferedReader(
                 new InputStreamReader(opened.getInputStream(), StandardCharsets.UTF_8), 1 << 16);
@@ -191,7 +215,7 @@ public final class NetEngine extends Engine {
 
             String greeting = reader.readLine();
             if (greeting == null) return "The bridge said nothing at " + host + ":" + port;
-            writer.println("auth " + BridgeSettings.token());
+            writer.println("auth " + token);
             String answer = reader.readLine();
             if (!"auth ok".equals(answer)) {
                 return answer == null ? "The bridge hung up" : "The bridge refused the token";

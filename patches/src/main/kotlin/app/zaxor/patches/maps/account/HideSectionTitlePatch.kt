@@ -7,11 +7,13 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import app.zaxor.patches.maps.shared.Constants.COMPATIBILITY_MAPS
+import app.zaxor.patches.maps.ui.sharedExtensionPatch
 
 internal val hideSectionTitlePatch = bytecodePatch(
     description = "Removes the \"More from this app\" label from the account sheet.",
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
+    dependsOn(sharedExtensionPatch)
 
     execute {
         // Several account-sheet layouts bind the same section-title model through
@@ -43,15 +45,14 @@ internal val hideSectionTitlePatch = bytecodePatch(
                     val setText = original[index] as? ReferenceInstruction ?: continue
                     val ref = setText.reference as? MethodReference ?: continue
                     if (ref.definingClass != "Landroid/widget/TextView;" || ref.name != "setText") continue
-                    val call = setText as? FiveRegisterInstruction ?: continue
-                    val textView = call.registerC
-                    val scratch = call.registerD
+                    val textView = when (setText) {
+                        is FiveRegisterInstruction -> setText.registerC
+                        is com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction -> setText.startRegister
+                        else -> continue
+                    }
                     mutable.addInstructions(
                         index + 1,
-                        """
-                            const/16 v$scratch, 0x8
-                            invoke-virtual { v$textView, v$scratch }, Landroid/view/View;->setVisibility(I)V
-                        """,
+                        "invoke-static/range { v$textView .. v$textView }, Lorg/ungoogled/ui/Shapes;->hideView(Landroid/view/View;)V",
                     )
                     changed = true
                 }

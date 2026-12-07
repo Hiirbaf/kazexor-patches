@@ -164,7 +164,13 @@ public final class NetflixSettings {
         }
         appContext = app;
         if (prefs == null) {
-            prefs = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            try {
+                if (!android.os.Process.isIsolated()) {
+                    prefs = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                }
+            } catch (Throwable ignored) {
+                // Isolated / Direct-Boot child processes cannot access credential-encrypted SharedPreferences.
+            }
         }
     }
 
@@ -1195,15 +1201,47 @@ public final class NetflixSettings {
     private static final int MAX_BACKUP_JSON_CHARS = 65_536;
     private static final int MAX_BACKUP_KEYS = 256;
 
+    /** Explicit positive allowlist of portable, non-sensitive Netflix X0R keys (excludes proxy, App Lock, PII, stats, ephemeral state). */
+    private static final Set<String> EXPORTABLE_KEYS = buildExportableKeys();
+
+    private static Set<String> buildExportableKeys() {
+        Set<String> s = new HashSet<>();
+        for (NetflixPatchFeature f : NetflixPatchFeature.values()) {
+            if (f != NetflixPatchFeature.APP_LOCK && f != NetflixPatchFeature.NETWORK_PROXY
+                    && f.prefKey != null && !f.prefKey.isEmpty()) {
+                s.add(f.prefKey);
+            }
+        }
+        Collections.addAll(s,
+                KEY_LANGUAGE,
+                KEY_SKIP_INTROS, KEY_SKIP_RECAPS, KEY_SKIP_CUSTOM, KEY_AUTO_NEXT_EPISODE,
+                KEY_DISABLE_PREVIEWS, KEY_DISABLE_NEXT_EPISODE,
+                KEY_HOLD_SPEED_X10, KEY_SEEK_STEP_SECONDS,
+                KEY_HIDE_TAB_CLIPS, KEY_HIDE_TAB_UPNEXT, KEY_HIDE_TAB_SEARCH, KEY_HIDE_TAB_MY_NETFLIX, KEY_HIDE_TAB_GAMES,
+                KEY_FAVORITE_GENRES, KEY_WATCH_GUARD_MINUTES,
+                KEY_AMOLED_ELEVATED,
+                KEY_SPOOF_ANDROID_ID, KEY_SPOOF_WIFI, KEY_HIDE_VPN, KEY_ZERO_AD_ID, KEY_MINIMIZE_NET_FP, KEY_HIDE_CARRIER,
+                KEY_FORCE_AV1, KEY_FORCE_HDR10, KEY_FORCE_DOLBY_VISION, KEY_FORCE_AV1_HDR10PLUS, KEY_FORCE_SDR,
+                KEY_HIDE_BILLBOARD, KEY_HIDE_COMING_SOON, KEY_HIDE_TOP_TEN, KEY_HIDE_TRENDING_CLIPS,
+                KEY_OFFLINE_MULTICHANNEL, KEY_OFFLINE_FORCE_ENABLE,
+                KEY_SWIPE_BRIGHTNESS, KEY_SWIPE_VOLUME,
+                KEY_CATALOG_LOCALE, KEY_CATALOG_MERGE_TRACKS,
+                KEY_AUTO_PROFILE_COLD_ONLY,
+                KEY_SUB_COLOR, KEY_SUB_SIZE_PCT, KEY_SUB_BG_OPACITY, KEY_SUB_EDGE,
+                KEY_PERSISTENT_SPEED_X100, KEY_SPEED_SLIDER_MAX_X10,
+                KEY_BLOCK_HARD_UMA,
+                KEY_STRIP_SHARE_LOCALE, KEY_AUDIO_BOOST_DB, KEY_AUDIO_DSP_PRESET,
+                KEY_HIDE_BTN_MOMENTS, KEY_HIDE_BTN_CAST, KEY_HIDE_BTN_LOCK, KEY_HIDE_BTN_REPORT, KEY_HIDE_BTN_NEXT, KEY_HIDE_BTN_KEYPLAYS,
+                KEY_PREF_AUDIO_LANG, KEY_PREF_SUB_LANG,
+                KEY_SUB_BOTTOM_MARGIN_PCT, KEY_SUB_FONT_FAMILY,
+                KEY_CUSTOM_CARRIER_NAME, KEY_CONTROLS_TIMEOUT_MS, KEY_PLAYER_ORIENTATION_MODE,
+                KEY_NIGHT_DIM_PCT, KEY_NIGHT_TINT_MODE, KEY_SHOW_TOOLBOX_PILL, KEY_REFRESH_RATE_MODE
+        );
+        return Collections.unmodifiableSet(s);
+    }
+
     static boolean isExportableKey(String k) {
-        return k != null
-                && k.startsWith("nf_")
-                && !KEY_SLEEP_TIMER_END_MS.equals(k)
-                && !KEY_PROXY_USER.equals(k)
-                && !KEY_PROXY_PASS.equals(k)
-                && !KEY_PAUSED.equals(k)
-                && !KEY_APP_LOCK_TIMEOUT_SEC.equals(k)
-                && !NetflixPatchFeature.APP_LOCK.prefKey.equals(k);
+        return k != null && EXPORTABLE_KEYS.contains(k);
     }
 
     public static String exportJson() {
@@ -1259,8 +1297,11 @@ public final class NetflixSettings {
                     putInt(k, ((Number) val).intValue());
                     count++;
                 } else if (val instanceof String) {
-                    putString(k, (String) val);
-                    count++;
+                    String s = (String) val;
+                    if (s.length() <= 2048) {
+                        putString(k, s);
+                        count++;
+                    }
                 }
             }
             return count;

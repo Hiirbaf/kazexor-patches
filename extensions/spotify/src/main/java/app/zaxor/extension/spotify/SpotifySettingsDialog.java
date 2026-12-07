@@ -346,12 +346,14 @@ public final class SpotifySettingsDialog extends Dialog {
                     sw.setChecked(true);
                     programmatic[0] = false;
                     SpotifySettings.setMasterPaused(true);
+                    SpotifySleepTimer.cancelIfDisabled();
                     SpotifyRuntime.refreshCurrentActivity();
                     if (counterPill != null) counterPill.setText(counterText());
                 });
                 return;
             }
             SpotifySettings.setMasterPaused(checked);
+            SpotifySleepTimer.cancelIfDisabled();
             SpotifyRuntime.refreshCurrentActivity();
             if (counterPill != null) counterPill.setText(counterText());
         });
@@ -540,6 +542,9 @@ public final class SpotifySettingsDialog extends Dialog {
                     return;
                 }
                 SpotifySettings.setFeatureEnabled(f, checked);
+                if (f == SpotifyPatchFeature.SLEEP_TIMER_STUDIO && !checked) {
+                    SpotifySleepTimer.cancelIfDisabled();
+                }
                 SpotifyRuntime.refreshCurrentActivity();
                 if (counterPill != null) counterPill.setText(counterText());
             });
@@ -717,6 +722,22 @@ public final class SpotifySettingsDialog extends Dialog {
         addSlider(body, SpotifyI18n.t("UI Font Scale", "Tỉ lệ cỡ chữ giao diện"), 50, SpotifySettings.getFontScalePercent() - 85,
                 v -> (v + 85) + "%", val -> { SpotifySettings.setFontScalePercent(val + 85); SpotifyRuntime.refreshCurrentActivity(); });
 
+        String[] accentNames = SpotifyI18n.isVietnamese()
+                ? new String[]{"Xanh Spotify (#1ED760)", "Xanh Ngọc (#2EE59D)", "Xanh Dương (#38BDF8)", "Tím Lavender (#A78BFA)", "Hồng San hô (#FB7185)", "Vàng Hổ phách (#FBBF24)"}
+                : new String[]{"Spotify Emerald (#1ED760)", "Mint (#2EE59D)", "Sky Blue (#38BDF8)", "Lavender (#A78BFA)", "Coral Rose (#FB7185)", "Amber Gold (#FBBF24)"};
+        int[] accentColors = {0xFF1ED760, 0xFF2EE59D, 0xFF38BDF8, 0xFFA78BFA, 0xFFFB7185, 0xFFFBBF24};
+        TextView accentBtn = pillButton(SpotifyI18n.t("Floating Pill Accent: ", "Màu viền nút X0R: ")
+                + String.format(Locale.ROOT, "#%06X", SpotifySettings.getAccentColor() & 0xFFFFFF),
+                CHIP_SURFACE, TEXT_PRIMARY, null);
+        accentBtn.setOnClickListener(v -> darkDialog()
+                .setItems(accentNames, (d, which) -> {
+                    SpotifySettings.setAccentColor(accentColors[which]);
+                    accentBtn.setText(SpotifyI18n.t("Floating Pill Accent: ", "Màu viền nút X0R: ")
+                            + String.format(Locale.ROOT, "#%06X", accentColors[which] & 0xFFFFFF));
+                    SpotifyRuntime.refreshCurrentActivity();
+                }).show());
+        body.addView(marginTop(accentBtn, 8));
+
         darkDialog()
                 .setTitle(SpotifyI18n.t("Theme & Typography Studio", "Xưởng Màu sắc & Phông chữ"))
                 .setView(body)
@@ -750,6 +771,34 @@ public final class SpotifySettingsDialog extends Dialog {
                     SpotifyRuntime.refreshCurrentActivity();
                 }).show());
         body.addView(marginTop(oriBtn, 8));
+
+        String[] shakeActions = SpotifyI18n.isVietnamese()
+                ? new String[]{"Chuyển bài tiếp theo (Next)", "Phát / Tạm dừng (Play/Pause)"}
+                : new String[]{"Skip to Next Track", "Play / Pause"};
+        int curActionIdx = "play_pause".equals(SpotifySettings.getShakeAction()) ? 1 : 0;
+        TextView shakeActBtn = pillButton(SpotifyI18n.t("Shake action: ", "Hành động lắc máy: ") + shakeActions[curActionIdx],
+                CHIP_SURFACE, TEXT_PRIMARY, null);
+        shakeActBtn.setOnClickListener(v -> darkDialog()
+                .setItems(shakeActions, (d, which) -> {
+                    SpotifySettings.setShakeAction(which == 1 ? "play_pause" : "next");
+                    shakeActBtn.setText(SpotifyI18n.t("Shake action: ", "Hành động lắc máy: ") + shakeActions[which]);
+                }).show());
+        body.addView(marginTop(shakeActBtn, 8));
+
+        String[] shakeSens = SpotifyI18n.isVietnamese()
+                ? new String[]{"Thấp (Lắc mạnh)", "Trung bình", "Cao (Nhạy)"}
+                : new String[]{"Low", "Medium", "High"};
+        TextView shakeSensBtn = pillButton(SpotifyI18n.t("Shake sensitivity: ", "Độ nhạy lắc máy: ") + shakeSens[SpotifySettings.getShakeSensitivity()],
+                CHIP_SURFACE, TEXT_PRIMARY, null);
+        shakeSensBtn.setOnClickListener(v -> darkDialog()
+                .setItems(shakeSens, (d, which) -> {
+                    SpotifySettings.setShakeSensitivity(which);
+                    shakeSensBtn.setText(SpotifyI18n.t("Shake sensitivity: ", "Độ nhạy lắc máy: ") + shakeSens[which]);
+                }).show());
+        body.addView(marginTop(shakeSensBtn, 8));
+
+        body.addView(marginTop(pillButton(SpotifyI18n.t("🔀 Shuffle+ Now Playing", "🔀 Chạy Shuffle+ bài đang phát"),
+                0xFF143122, ACCENT_GREEN, v -> app.zaxor.extension.spotify.playback.SpotifyShufflePlus.shuffleWhatsPlaying(host)), 10));
 
         darkDialog()
                 .setTitle(SpotifyI18n.t("Shuffle+, Comfort & Orientation", "Shuffle+, Bảo vệ mắt & Hướng xoay"))

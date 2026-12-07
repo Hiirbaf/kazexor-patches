@@ -60,7 +60,7 @@ val vietMapAlertsPatch = bytecodePatch(
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
-    dependsOn(sharedExtensionPatch, applicationStartHookPatch, activityContextHookPatch, vietMapAlertsQueriesPatch)
+    dependsOn(sharedExtensionPatch, applicationStartHookPatch, activityContextHookPatch, vietMapAlertsQueriesPatch, app.zaxor.patches.maps.ui.customization.customizationScreenPatch)
 
     execute {
         markZaxorPatched("vietMapAlertsPatched")

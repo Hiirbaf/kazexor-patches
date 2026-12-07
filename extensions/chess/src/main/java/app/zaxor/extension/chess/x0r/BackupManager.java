@@ -50,7 +50,8 @@ public final class BackupManager {
         "x0r_immersive_fullscreen", "x0r_target_hz", "x0r_local_title_username", "x0r_local_title_badge",
         "x0r_night_dim_percent", "x0r_night_warm_filter", "x0r_night_scheduled", "x0r_night_start_hour",
         "x0r_night_end_hour", "x0r_tilt_guard_minutes", "x0r_font_scale_pct", "x0r_high_contrast_coords",
-        "x0r_zen_hide_ratings", "x0r_zen_hide_chat", "x0r_zen_hide_league", "lichess_review_method"
+        "x0r_zen_hide_ratings", "x0r_zen_hide_chat", "x0r_zen_hide_league",
+        "lichess_puzzle_target", "lichess_review_method", "bridge_threads", "bridge_hash"
     ));
 
     private static final String[] ALLOWED_PREFIXES = {
@@ -176,9 +177,11 @@ public final class BackupManager {
             else if (v instanceof Double) { ed.putFloat(k, ((Double) v).floatValue()); count++; }
             else if (v instanceof String) { ed.putString(k, (String) v); count++; }
             else if (v instanceof Set<?>) {
-                @SuppressWarnings("unchecked")
-                Set<String> s = (Set<String>) v;
-                ed.putStringSet(k, s);
+                Set<String> strSet = new HashSet<>();
+                for (Object item : (Set<?>) v) {
+                    if (item instanceof String) strSet.add((String) item);
+                }
+                ed.putStringSet(k, strSet);
                 count++;
             }
         }
@@ -191,7 +194,7 @@ public final class BackupManager {
         if (prefs == null) return;
         SharedPreferences.Editor ed = prefs.edit();
         for (String key : prefs.getAll().keySet()) {
-            if (!isSensitiveKey(key)) ed.remove(key);
+            if (isAllowedBackupKey(key)) ed.remove(key);
         }
         ed.apply();
     }

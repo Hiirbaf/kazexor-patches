@@ -91,9 +91,14 @@ public final class QuickMenuDialog {
                 Features.isRawEnabled(Features.KEEP_SCREEN_ON), KeepScreenOn::setEnabled);
         }
         if (Features.audioControlPatched()) {
-            boolean muted = AudioHapticsControl.soundVolumePercent() == 0;
+            boolean muted = AudioHapticsControl.audioControlEnabled() && AudioHapticsControl.soundVolumePercent() == 0;
             addToggle(activity, root, ChessI18n.t("Tắt tiếng quân cờ (Học tập yên tĩnh)", "Quiet Study Mute (0%)"),
-                muted, checked -> AudioHapticsControl.setSoundVolumePercent(checked ? 0 : 100));
+                muted, checked -> {
+                    if (checked) {
+                        Features.setEnabled(Features.AUDIO_CONTROL, true);
+                    }
+                    AudioHapticsControl.setSoundVolumePercent(checked ? 0 : 100);
+                });
         }
 
         if (Features.pgnExportPatched() && PgnExport.isAllowedPostGameScreen(activity.getClass().getName())) {

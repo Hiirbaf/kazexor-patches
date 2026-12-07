@@ -223,37 +223,42 @@ public final class SoundCloudPlayerExtras {
                 box.setOrientation(LinearLayout.VERTICAL);
                 box.setPadding(Math.round(16 * d), Math.round(12 * d), Math.round(16 * d), Math.round(8 * d));
 
-                // 1-tap Speed pills
-                TextView spdTitle = new TextView(act);
-                spdTitle.setText(SoundCloudI18n.t("Playback Speed: ", "Tốc độ phát: ") + SoundCloudSettings.getSpeedPercent() + "%");
-                spdTitle.setTextColor(fg);
-                spdTitle.setTypeface(Typeface.DEFAULT_BOLD);
-                box.addView(spdTitle);
+                boolean allUnregistered = SoundCloudSettings.getAppliedFeatureCount() == 0;
 
-                LinearLayout spdRow = new LinearLayout(act);
-                spdRow.setOrientation(LinearLayout.HORIZONTAL);
-                spdRow.setPadding(0, Math.round(6 * d), 0, Math.round(10 * d));
-                int[] speeds = {75, 100, 115, 125, 150};
-                for (int s : speeds) {
-                    TextView b = quickPill(act, String.format(Locale.ROOT, "%.2fx", s / 100f),
-                            SoundCloudSettings.getSpeedPercent() == s ? ACCENT : chipBg,
-                            SoundCloudSettings.getSpeedPercent() == s ? Color.WHITE : fg, d);
-                    b.setOnClickListener(v -> {
-                        SoundCloudSettings.setSpeedPercent(s);
-                        SoundCloudPlaybackSpeed.onSettingChanged();
-                        spdTitle.setText(SoundCloudI18n.t("Playback Speed: ", "Tốc độ phát: ") + s + "%");
-                    });
-                    LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                    blp.rightMargin = Math.round(4 * d);
-                    spdRow.addView(b, blp);
+                // 1-tap Speed pills (gated to applied playback_speed_pitch patch)
+                if (allUnregistered || SoundCloudSettings.isApplied(
+                        app.zaxor.extension.soundcloud.SoundCloudPatchFeature.PLAYBACK_SPEED_PITCH.id)) {
+                    TextView spdTitle = new TextView(act);
+                    spdTitle.setText(SoundCloudI18n.t("Playback Speed: ", "Tốc độ phát: ") + SoundCloudSettings.getSpeedPercent() + "%");
+                    spdTitle.setTextColor(fg);
+                    spdTitle.setTypeface(Typeface.DEFAULT_BOLD);
+                    box.addView(spdTitle);
+
+                    LinearLayout spdRow = new LinearLayout(act);
+                    spdRow.setOrientation(LinearLayout.HORIZONTAL);
+                    spdRow.setPadding(0, Math.round(6 * d), 0, Math.round(10 * d));
+                    int[] speeds = {75, 100, 115, 125, 150};
+                    for (int s : speeds) {
+                        TextView b = quickPill(act, String.format(Locale.ROOT, "%.2fx", s / 100f),
+                                SoundCloudSettings.getSpeedPercent() == s ? ACCENT : chipBg,
+                                SoundCloudSettings.getSpeedPercent() == s ? Color.WHITE : fg, d);
+                        b.setOnClickListener(v -> {
+                            SoundCloudSettings.setSpeedPercent(s);
+                            SoundCloudPlaybackSpeed.onSettingChanged();
+                            spdTitle.setText(SoundCloudI18n.t("Playback Speed: ", "Tốc độ phát: ") + s + "%");
+                        });
+                        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                        blp.rightMargin = Math.round(4 * d);
+                        spdRow.addView(b, blp);
+                    }
+                    box.addView(spdRow);
                 }
-                box.addView(spdRow);
 
                 // Action list filtered to applied patches
                 java.util.List<String> labels = new java.util.ArrayList<>();
                 java.util.List<Runnable> runners = new java.util.ArrayList<>();
-                boolean allUnregistered = SoundCloudSettings.getAppliedFeatureCount() == 0;
-                if (allUnregistered || SoundCloudSettings.isApplied("audio_studio")) {
+                if (allUnregistered || SoundCloudSettings.isApplied(
+                        app.zaxor.extension.soundcloud.SoundCloudPatchFeature.SOFTWARE_EQUALIZER.id)) {
                     labels.add(SoundCloudI18n.t("EQ Preset: ", "Preset EQ: ") + (SoundCloudSettings.isEqEnabled() ? SoundCloudSettings.getEqPreset() : SoundCloudI18n.t("Off", "Tắt")));
                     runners.add(() -> pickEqPreset(act));
                 }

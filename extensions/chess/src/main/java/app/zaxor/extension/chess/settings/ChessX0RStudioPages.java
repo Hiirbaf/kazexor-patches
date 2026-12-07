@@ -394,42 +394,67 @@ final class ChessX0RStudioPages {
             BiometricAppLock.hasPin() ? ChessI18n.t("Đã thiết lập (PBKDF2-SHA256)", "Configured (PBKDF2-SHA256)") : ChessI18n.t("Dùng sinh trắc học hệ thống", "System Biometric / Device Credential"));
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Đặt hoặc đổi mã PIN dự phòng", "Set / Change Fallback PIN"), v -> {
-            boolean hadPin = BiometricAppLock.hasPin();
-            LinearLayout pinBox = new LinearLayout(h.activity());
-            pinBox.setOrientation(LinearLayout.VERTICAL);
-            EditText oldPinIn = hadPin ? new EditText(h.activity()) : null;
-            if (oldPinIn != null) {
-                oldPinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-                oldPinIn.setHint(ChessI18n.t("Mã PIN hiện tại", "Current PIN"));
-                pinBox.addView(oldPinIn);
+            Runnable openPinDialog = () -> {
+                boolean hadPin = BiometricAppLock.hasPin();
+                LinearLayout pinBox = new LinearLayout(h.activity());
+                pinBox.setOrientation(LinearLayout.VERTICAL);
+                EditText oldPinIn = hadPin ? new EditText(h.activity()) : null;
+                if (oldPinIn != null) {
+                    oldPinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                    oldPinIn.setHint(ChessI18n.t("Mã PIN hiện tại", "Current PIN"));
+                    pinBox.addView(oldPinIn);
+                }
+                EditText pinIn = new EditText(h.activity());
+                pinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                pinIn.setHint(ChessI18n.t("Mã PIN mới (để trống để xóa PIN)", "New PIN (leave blank to clear)"));
+                pinBox.addView(pinIn);
+                AlertDialog pinDlg = new AlertDialog.Builder(h.activity())
+                    .setTitle(ChessI18n.t("Mã PIN Chess X0R", "Chess X0R PIN"))
+                    .setView(pinBox)
+                    .setPositiveButton(ChessI18n.t("Lưu", "Save"), (d, w) -> {
+                        if (hadPin && !BiometricAppLock.verifyPin(oldPinIn.getText().toString())) {
+                            Utils.toast(ChessI18n.t("Sai mã PIN hiện tại", "Incorrect current PIN"));
+                            return;
+                        }
+                        BiometricAppLock.setPin(pinIn.getText().toString());
+                        Utils.toast(ChessI18n.t("Đã cập nhật PIN", "PIN updated"));
+                        h.refresh();
+                    })
+                    .setNegativeButton(ChessI18n.t("Hủy", "Cancel"), null)
+                    .create();
+                BiometricAppLock.secureSensitiveDialog(pinDlg);
+                pinDlg.show();
+            };
+            if (BiometricAppLock.enabled() && !BiometricAppLock.hasPin()) {
+                BiometricAppLock.confirmSensitiveChange(h.activity(), openPinDialog, null);
+            } else {
+                openPinDialog.run();
             }
-            EditText pinIn = new EditText(h.activity());
-            pinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-            pinIn.setHint(ChessI18n.t("Mã PIN mới (để trống để xóa PIN)", "New PIN (leave blank to clear)"));
-            pinBox.addView(pinIn);
-            AlertDialog pinDialog = new AlertDialog.Builder(h.activity())
-                .setTitle(ChessI18n.t("Mã PIN Chess X0R", "Chess X0R PIN"))
-                .setView(pinBox)
-                .setPositiveButton(ChessI18n.t("Lưu", "Save"), (d, w) -> {
-                    if (hadPin && !BiometricAppLock.verifyPin(oldPinIn.getText().toString())) {
-                        Utils.toast(ChessI18n.t("Sai mã PIN hiện tại", "Incorrect current PIN"));
-                        return;
-                    }
-                    BiometricAppLock.setPin(pinIn.getText().toString());
-                    Utils.toast(ChessI18n.t("Đã cập nhật PIN", "PIN updated"));
-                    h.refresh();
-                })
-                .setNegativeButton(ChessI18n.t("Hủy", "Cancel"), null)
-                .create();
-            BiometricAppLock.secureSensitiveDialog(pinDialog);
-            pinDialog.show();
         });
         addDivider(h, card);
         addSliderRow(h, card, ChessI18n.t("Thời gian chờ khóa lại", "Relock Grace Delay"), 0, 300, BiometricAppLock.graceSeconds(), "s",
-            BiometricAppLock::setGraceSeconds);
+            sec -> {
+                if (BiometricAppLock.enabled() && sec > BiometricAppLock.graceSeconds()) {
+                    BiometricAppLock.confirmSensitiveChange(h.activity(), () -> {
+                        BiometricAppLock.setGraceSeconds(sec);
+                        h.refresh();
+                    }, h::refresh);
+                } else {
+                    BiometricAppLock.setGraceSeconds(sec);
+                }
+            });
         addDivider(h, card);
         addSwitchRow(h, card, ChessI18n.t("Khiên Đa nhiệm & Chống chụp màn hình (FLAG_SECURE)", "Recents & Screenshot Shield (FLAG_SECURE)"),
-            BiometricAppLock.recentsShieldEnabled(), BiometricAppLock::setRecentsShieldEnabled);
+            BiometricAppLock.recentsShieldEnabled(), on -> {
+                if (!on && BiometricAppLock.enabled()) {
+                    BiometricAppLock.confirmSensitiveChange(h.activity(), () -> {
+                        BiometricAppLock.setRecentsShieldEnabled(false);
+                        h.refresh();
+                    }, h::refresh);
+                } else {
+                    BiometricAppLock.setRecentsShieldEnabled(on);
+                }
+            });
     }
 
     private static void renderStats(Host h) {

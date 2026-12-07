@@ -453,4 +453,30 @@ class SoundCloudExtensionSyncTest {
         }
         return null
     }
+
+    @Test
+    fun `all feature ID string literals checked in SoundCloud extension match canonical feature IDs`() {
+        val repoRoot = locateRepoRoot() ?: return
+        val extSrc = File(repoRoot, "extensions/soundcloud/src/main/java")
+        assertTrue(extSrc.isDirectory)
+        val validIds = SoundCloudFeatureId::class.java.declaredFields
+            .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == String::class.java }
+            .mapNotNull { it.get(null) as? String }
+            .toSet()
+        val callRe = Regex("""is(?:Any)?(?:Applied|Active)\s*\(([^)]*)\)""")
+        val strRe = Regex(""""([a-z0-9_]+)"""")
+        val bad = mutableListOf<String>()
+        extSrc.walkTopDown().filter { it.isFile && it.extension == "java" }.forEach { f ->
+            val txt = f.readText()
+            callRe.findAll(txt).forEach { m ->
+                strRe.findAll(m.groupValues[1]).forEach { s ->
+                    val id = s.groupValues[1]
+                    if (id !in validIds) {
+                        bad.add("${f.name}: unknown feature id '$id'")
+                    }
+                }
+            }
+        }
+        assertTrue(bad.isEmpty(), "Found invalid SoundCloud feature IDs:\n${bad.joinToString("\n")}")
+    }
 }

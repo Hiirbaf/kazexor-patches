@@ -14,6 +14,7 @@ import app.zaxor.extension.chess.gamereview.GameReview;
 import app.zaxor.extension.chess.gamereview.LichessSecurity;
 import app.zaxor.extension.chess.stockfish.Analysis;
 import app.zaxor.extension.chess.stockfish.ApiEngine;
+import app.zaxor.extension.chess.stockfish.NetEngine;
 import app.zaxor.extension.chess.x0r.AudioHapticsControl;
 import app.zaxor.extension.chess.x0r.BackupManager;
 import app.zaxor.extension.chess.x0r.BiometricAppLock;
@@ -377,5 +378,37 @@ public class ChessX0RExtensionTest {
         } finally {
             ArrowsBar.resetForTest();
         }
+    }
+
+    @Test
+    public void waveF_netEngineLanGuardAndBackupStringSetRoundTrip() throws Exception {
+        // SSRF guard: LAN/loopback/link-local allowed; public internet & 0.0.0.0 rejected
+        assertTrue(NetEngine.isLanAddress(java.net.InetAddress.getByName("127.0.0.1")));
+        assertTrue(NetEngine.isLanAddress(java.net.InetAddress.getByName("192.168.1.42")));
+        assertTrue(NetEngine.isLanAddress(java.net.InetAddress.getByName("10.0.0.8")));
+        assertTrue(NetEngine.isLanAddress(java.net.InetAddress.getByName("169.254.1.2")));
+        assertFalse(NetEngine.isLanAddress(java.net.InetAddress.getByName("8.8.8.8")));
+        assertFalse(NetEngine.isLanAddress(java.net.InetAddress.getByName("1.1.1.1")));
+        assertFalse(NetEngine.isLanAddress(java.net.InetAddress.getByName("0.0.0.0")));
+        assertFalse(NetEngine.isLanAddress(null));
+
+        // BackupManager: real Set<String> key (home_hidden_tiles_v2) + newly allowlisted keys round-trip cleanly
+        Map<String, Object> sample = new HashMap<>();
+        java.util.Set<String> hiddenTiles = new java.util.HashSet<>(java.util.Arrays.asList("news", "watch"));
+        sample.put("home_hidden_tiles_v2", hiddenTiles);
+        sample.put("lichess_puzzle_target", 1800);
+        sample.put("bridge_threads", 4);
+        sample.put("bridge_token", "MUST_NEVER_EXPORT");
+        sample.put("welcome_shown", true);
+        String exported = BackupManager.exportMapToJson(sample);
+        assertFalse(exported.contains("MUST_NEVER_EXPORT"));
+        assertFalse(exported.contains("welcome_shown"));
+        assertTrue(exported.contains("lichess_puzzle_target"));
+        assertTrue(exported.contains("bridge_threads"));
+        Map<String, Object> parsed = BackupManager.parseBackupJson(exported);
+        assertEquals(1800, ((Number) parsed.get("lichess_puzzle_target")).intValue());
+        assertEquals(4, ((Number) parsed.get("bridge_threads")).intValue());
+        assertTrue(parsed.get("home_hidden_tiles_v2") instanceof java.util.Set);
+        assertEquals(hiddenTiles, parsed.get("home_hidden_tiles_v2"));
     }
 }

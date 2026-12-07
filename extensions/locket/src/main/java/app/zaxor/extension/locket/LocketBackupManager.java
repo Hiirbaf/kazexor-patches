@@ -909,6 +909,7 @@ public final class LocketBackupManager {
         LocketCleanWidget.requestWidgetRefresh(safeCtx);
         LocketBridgeDispatcher.pushTimerConfigFromSettings();
         LocketAppLock.onSettingsChanged();
+        LocketScreenFlash.resetCustomHexCache();
         LocketScreenFlash.restoreImmediate();
         LocketVideoHelper.clearVideoRgbMatrix();
         LocketCameraProController.applyCurrentExposureBiasLive();

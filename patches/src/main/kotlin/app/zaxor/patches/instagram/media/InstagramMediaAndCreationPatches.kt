@@ -942,15 +942,18 @@ val downloadDmVoiceAndMediaPatch = bytecodePatch(
                         } else -1
 
                         var step1Smali: String? = null
+                        var step1MethodRef: MethodReference? = null
                         val treeIns = code[treeAt]
                         if (treeIns.opcode == Opcode.INVOKE_STATIC && !treeIns.isTreeHelper(mediaHeld)) {
-                            step1Smali = "invoke-static { v0 }, ${treeIns.igMethodRef()}\nmove-result-object v0"
+                            step1MethodRef = treeIns.igMethodRef()
+                            step1Smali = "invoke-static { v0 }, $step1MethodRef\nmove-result-object v0"
                         } else if (treeIns.isTreeVirtual(mediaHeld)) {
                             val args = treeIns.igArgRegs()
                             val schemaStr = (code.lastWriteReg(mediaAt, treeAt, args[1])?.igStringRef())
                             val typeIdLit = (code.lastWriteReg(mediaAt, treeAt, args[2]) as? NarrowLiteralInstruction)?.narrowLiteral
                             if (schemaStr != null && typeIdLit != null) {
-                                step1Smali = "const-string v1, \"$schemaStr\"\nconst v2, $typeIdLit\ninvoke-virtual { v0, v1, v2 }, ${treeIns.igMethodRef()}\nmove-result-object v0"
+                                step1MethodRef = treeIns.igMethodRef()
+                                step1Smali = "const-string v1, \"$schemaStr\"\nconst v2, $typeIdLit\ninvoke-virtual { v0, v1, v2 }, $step1MethodRef\nmove-result-object v0"
                             }
                         } else if (treeIns.isTreeHelper(mediaHeld)) {
                             val hRef = treeIns.igMethodRef()!!
@@ -966,7 +969,8 @@ val downloadDmVoiceAndMediaPatch = bytecodePatch(
                                     val schemaStr = hBody.lastWriteReg(-1, rIdx, hBody[rIdx].igArgRegs()[1])?.igStringRef()
                                     val typeIdLit = (code.lastWriteReg(mediaAt, treeAt, treeIns.igArgRegs()[1]) as? NarrowLiteralInstruction)?.narrowLiteral
                                     if (schemaStr != null && typeIdLit != null) {
-                                        step1Smali = "const-string v1, \"$schemaStr\"\nconst v2, $typeIdLit\ninvoke-virtual { v0, v1, v2 }, ${hBody[rIdx].igMethodRef()}\nmove-result-object v0"
+                                        step1MethodRef = hBody[rIdx].igMethodRef()
+                                        step1Smali = "const-string v1, \"$schemaStr\"\nconst v2, $typeIdLit\ninvoke-virtual { v0, v1, v2 }, $step1MethodRef\nmove-result-object v0"
                                     }
                                 }
                             }
@@ -981,7 +985,7 @@ val downloadDmVoiceAndMediaPatch = bytecodePatch(
                             igMakeMethodPublic(audioRef)
                             igMakeFieldPublic(srcField)
                             igMakeMethodPublic(addrRef)
-                            treeIns.igMethodRef()?.let(::igMakeMethodPublic)
+                            step1MethodRef?.let(::igMakeMethodPublic)
                             igRewriteStaticStub(
                                 MEDIA_CLASS, "extractVoiceAudioUrl", listOf("Ljava/lang/Object;"), "Ljava/lang/String;", 3,
                                 """

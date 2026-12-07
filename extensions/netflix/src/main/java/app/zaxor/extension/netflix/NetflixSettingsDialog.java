@@ -404,6 +404,14 @@ public final class NetflixSettingsDialog {
             sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    if (isAppLockFeature && isChecked && !NetflixAppLock.canAuthenticate(activity)) {
+                        Toast.makeText(activity, NetflixI18n.t(
+                                "Thiết bị cần có Vân tay (Android 9) hoặc Khóa màn hình PIN/Sinh trắc học (Android 10+) trước khi bật Khóa ứng dụng.",
+                                "Enroll fingerprint (Android 9) or device screen lock (Android 10+) before enabling App Lock."),
+                                Toast.LENGTH_LONG).show();
+                        rebuild.run();
+                        return;
+                    }
                     if (isAppLockFeature && !isChecked && NetflixSettings.isAppLockEnabledIgnorePause()) {
                         NetflixAppLock.confirmSensitiveChange(activity, new Runnable() {
                             @Override
@@ -1372,22 +1380,27 @@ public final class NetflixSettingsDialog {
                 new Runnable() {
                     @Override
                     public void run() {
-                        ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-                        if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
-                            CharSequence cs = cm.getPrimaryClip().getItemAt(0).coerceToText(activity);
-                            int n = NetflixSettings.importJson(cs == null ? "" : cs.toString());
-                            if (n >= 0) {
-                                NetflixProxyRouter.applyFromSettings();
-                                NetflixRuntime.refreshAudioVolumeBoost();
-                                NetflixRuntime.refreshActiveKeepScreenAwake();
-                                NetflixPlayerToolbox.refreshActivePlayerUi();
-                                NetflixLifecycleController.applyRefreshRate(activity);
-                                Toast.makeText(activity, NetflixI18n.t("Đã nhập " + n + " mục.", "Imported " + n + " keys."), Toast.LENGTH_SHORT).show();
-                                rebuild.run();
-                            } else {
-                                Toast.makeText(activity, NetflixI18n.t("JSON không hợp lệ.", "Invalid JSON."), Toast.LENGTH_SHORT).show();
+                        Runnable doImport = new Runnable() {
+                            @Override
+                            public void run() {
+                                ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                                if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
+                                    CharSequence cs = cm.getPrimaryClip().getItemAt(0).coerceToText(activity);
+                                    int n = NetflixSettings.importJson(cs == null ? "" : cs.toString());
+                                    if (n >= 0) {
+                                        NetflixRuntime.refreshAudioVolumeBoost();
+                                        NetflixRuntime.refreshActiveKeepScreenAwake();
+                                        NetflixPlayerToolbox.refreshActivePlayerUi();
+                                        NetflixLifecycleController.applyRefreshRate(activity);
+                                        Toast.makeText(activity, NetflixI18n.t("Đã nhập " + n + " mục.", "Imported " + n + " keys."), Toast.LENGTH_SHORT).show();
+                                        rebuild.run();
+                                    } else {
+                                        Toast.makeText(activity, NetflixI18n.t("JSON không hợp lệ.", "Invalid JSON."), Toast.LENGTH_SHORT).show();
+                                    }
+                                }
                             }
-                        }
+                        };
+                        NetflixAppLock.confirmSensitiveChange(activity, doImport, null);
                     }
                 },
                 new Runnable() {

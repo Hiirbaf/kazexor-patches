@@ -150,8 +150,9 @@ val restoreHomeScrollPatch = bytecodePatch(
     extendWith(EXTENSION_FILE)
 
     execute {
-        markSpotifyFeatureApplied(SpotifyFeatureId.RESTORE_HOME_SCROLL)
         val log = Logger.getLogger("SpotifyHomeScroll")
+        var restoreHooked = false
+        var serializeHooked = false
 
         // 1. Hook restore + emission
         val restoreMatch = SpViewDataHoldersRestoreFp.matchOrNull()
@@ -217,6 +218,7 @@ val restoreHomeScrollPatch = bytecodePatch(
                 for ((idx, smali) in insertions.sortedByDescending { it.first }) {
                     method.addInstructions(idx, smali)
                 }
+                if (insertions.isNotEmpty()) restoreHooked = true
                 log.info("Hooked Home restore & emission in ${method.definingClass}->${method.name} (${insertions.size} sites)")
             }
         }
@@ -227,7 +229,8 @@ val restoreHomeScrollPatch = bytecodePatch(
             val idx = insns.indexOfFirst { it.opcode == Opcode.IGET_OBJECT && it.fieldRefOrNull()?.type == RECYCLER_VIEW }
             if (idx >= 0) {
                 val reg = (insns[idx] as OneRegisterInstruction).registerA
-                ser.addInstructions(idx + 1, "invoke-static { v$reg }, $HOME_SCROLL_CLASS->onSave(Landroid/view/View;)V")
+                ser.addInstructions(idx + 1, "invoke-static/range { v$reg .. v$reg }, $HOME_SCROLL_CLASS->onSave(Landroid/view/View;)V")
+                serializeHooked = true
             }
         }
 
@@ -289,17 +292,23 @@ val restoreHomeScrollPatch = bytecodePatch(
         }
 
         // 5. Wire HomeListBridge + RecyclerView touch cancel
-        wireListBridges()
+        val bridgesWired = wireListBridges()
+        if (!restoreHooked || !serializeHooked || !bridgesWired) {
+            throw app.morphe.patcher.patch.PatchException(
+                "Restore Home scroll position incomplete (restore=$restoreHooked, serialize=$serializeHooked, bridges=$bridgesWired)",
+            )
+        }
+        markSpotifyFeatureApplied(SpotifyFeatureId.RESTORE_HOME_SCROLL)
     }
 }
 
-private fun BytecodePatchContext.wireListBridges() {
-    val touchMatch = SpRvInterceptTouchFp.matchOrNull() ?: return
-    val findFirst = SpFindFirstVisibleFp.matchOrNull()?.method ?: return
-    val getPos = findGetPositionCall(findFirst) ?: return
+private fun BytecodePatchContext.wireListBridges(): Boolean {
+    val touchMatch = SpRvInterceptTouchFp.matchOrNull() ?: return false
+    val findFirst = SpFindFirstVisibleFp.matchOrNull()?.method ?: return false
+    val getPos = findGetPositionCall(findFirst) ?: return false
     val rvClass = touchMatch.classDef
-    val lmField = rvClass.instanceFields.singleOrNull { it.type == getPos.definingClass } ?: return
-    val scrollMethod = SpScrollToPosOffsetFp.matchOrNull()?.method ?: return
+    val lmField = rvClass.instanceFields.singleOrNull { it.type == getPos.definingClass } ?: return false
+    val scrollMethod = SpScrollToPosOffsetFp.matchOrNull()?.method ?: return false
 
     val bridgeCls = mutableClassDefBy(HOME_LIST_BRIDGE_CLASS)
     val childPosMethod = bridgeCls.methods.single { it.name == "childPosition" }
@@ -334,6 +343,7 @@ private fun BytecodePatchContext.wireListBridges() {
         0,
         "invoke-static/range { p0 .. p1 }, $HOME_SCROLL_CLASS->onListTouch(Landroid/view/View;Landroid/view/MotionEvent;)V",
     )
+    return true
 }
 
 private fun replaceBody(method: MutableMethod, smali: String) {

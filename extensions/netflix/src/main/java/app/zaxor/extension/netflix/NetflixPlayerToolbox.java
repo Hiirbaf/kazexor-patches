@@ -858,7 +858,26 @@ public final class NetflixPlayerToolbox {
                 .setNegativeButton(NetflixI18n.t("Đóng", "Close"), null)
                 .create();
         holder[0] = dialog;
+        activeToolboxDialog = new java.lang.ref.WeakReference<>(dialog);
+        if (NetflixAppLock.isLockEnabled() && dialog.getWindow() != null) {
+            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        }
         dialog.show();
+    }
+
+    private static volatile java.lang.ref.WeakReference<AlertDialog> activeToolboxDialog;
+
+    /** Dismisses any open player toolbox dialog (invoked when App Lock engages). */
+    public static void dismissActiveDialog() {
+        java.lang.ref.WeakReference<AlertDialog> ref = activeToolboxDialog;
+        activeToolboxDialog = null;
+        AlertDialog d = ref != null ? ref.get() : null;
+        if (d != null && d.isShowing()) {
+            try {
+                d.dismiss();
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     public static void flushWatchSeconds() {

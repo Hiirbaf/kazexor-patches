@@ -377,4 +377,13 @@ public final class SoundCloudRuntime {
             } catch (Throwable ignored) {}
         }
     }
+
+    /** Zero-scratch hook for {@code DefaultCastButtonInstaller.b}: hides Cast MediaRouteButton safely when active. */
+    public static void maybeHideCastView(android.view.View view) {
+        if (view != null && SoundCloudSettings.isActive("hide_cast_icon")) {
+            try {
+                view.setVisibility(android.view.View.GONE);
+            } catch (Throwable ignored) {}
+        }
+    }
 }

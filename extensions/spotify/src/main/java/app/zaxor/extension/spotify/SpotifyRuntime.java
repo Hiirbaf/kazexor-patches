@@ -457,6 +457,11 @@ public final class SpotifyRuntime {
             if (existing instanceof TextView) {
                 ((TextView) existing).setText(buildPillBadgeText());
             }
+            if (existing.getBackground() instanceof GradientDrawable) {
+                float d = activity.getResources().getDisplayMetrics().density;
+                ((GradientDrawable) existing.getBackground()).setStroke(
+                        Math.round(1.2f * d), SpotifySettings.getAccentColor());
+            }
             return;
         }
 
@@ -482,9 +487,19 @@ public final class SpotifyRuntime {
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.gravity = Gravity.TOP | Gravity.END;
-        lp.topMargin = Math.round(dm.heightPixels * 0.14f);
-        lp.rightMargin = Math.round(12 * d);
+        int savedX = SpotifySettings.getPillXPct();
+        int savedY = SpotifySettings.getPillYPct();
+        if (savedX >= 0 && savedY >= 0 && dm.widthPixels > 0 && dm.heightPixels > 0) {
+            lp.gravity = Gravity.TOP | Gravity.LEFT;
+            lp.leftMargin = Math.max(0, Math.min(dm.widthPixels - Math.round(72 * d),
+                    Math.round((savedX / 100f) * dm.widthPixels)));
+            lp.topMargin = Math.max(0, Math.min(dm.heightPixels - Math.round(48 * d),
+                    Math.round((savedY / 100f) * dm.heightPixels)));
+        } else {
+            lp.gravity = Gravity.TOP | Gravity.END;
+            lp.topMargin = Math.round(dm.heightPixels * 0.14f);
+            lp.rightMargin = Math.round(12 * d);
+        }
         container.addView(pill, lp);
 
         int touchSlop = ViewConfiguration.get(activity).getScaledTouchSlop();
@@ -512,11 +527,19 @@ public final class SpotifyRuntime {
                     return true;
                 case MotionEvent.ACTION_UP:
                     if (!dragged[0]) {
-                        if (SystemClock.uptimeMillis() - downTime[0] >= 550L) {
+                        if (SystemClock.uptimeMillis() - downTime[0] >= 550L
+                                && SpotifySettings.isActive("sleep_timer_studio")) {
                             SpotifySleepTimer.showDialog(activity);
                         } else {
                             openSettings(activity);
                         }
+                    } else if (dm.widthPixels > 0 && dm.heightPixels > 0) {
+                        float finalX = v.getX();
+                        float finalY = v.getY();
+                        int pctX = Math.max(0, Math.min(100, Math.round((finalX / dm.widthPixels) * 100f)));
+                        int pctY = Math.max(0, Math.min(100, Math.round((finalY / dm.heightPixels) * 100f)));
+                        SpotifySettings.setPillXPct(pctX);
+                        SpotifySettings.setPillYPct(pctY);
                     }
                     return true;
                 default:
@@ -672,6 +695,12 @@ public final class SpotifyRuntime {
         } catch (IllegalStateException ignored) {
             // Android API 26 throws IllegalStateException when setting orientation on translucent Activities.
         }
+    }
+
+    /** Hooked on Android Auto MediaBrowser roots filter (respects ToggleMode.LIVE & Master Pause). */
+    public static boolean filterCarMediaBrowserRootAllowed(boolean original) {
+        if (isAndroidAutoSupportActive()) return true;
+        return original;
     }
 
     /** Hooked on apps-music-libs-canvas / video-first RemoteConfig getters when Audio-Only Mode is active. */

@@ -117,12 +117,22 @@ public final class ZenMode {
         }
     }
 
+    private static final int TAG_ZEN_HIDDEN = 0x7A580E01;
+
     private static void toggleChildById(View root, String idName, boolean hide) {
         int id = Utils.resourceId(idName, "id");
         if (id == 0) return;
         View child = root.findViewById(id);
         if (child != null) {
-            child.setVisibility(hide ? View.GONE : View.VISIBLE);
+            if (hide) {
+                if (child.getVisibility() != View.GONE) {
+                    child.setTag(TAG_ZEN_HIDDEN, Boolean.TRUE);
+                    child.setVisibility(View.GONE);
+                }
+            } else if (Boolean.TRUE.equals(child.getTag(TAG_ZEN_HIDDEN))) {
+                child.setTag(TAG_ZEN_HIDDEN, null);
+                child.setVisibility(View.VISIBLE);
+            }
         }
     }
 }

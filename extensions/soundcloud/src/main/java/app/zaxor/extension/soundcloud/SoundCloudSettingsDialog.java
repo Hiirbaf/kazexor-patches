@@ -424,7 +424,10 @@ public final class SoundCloudSettingsDialog extends Dialog {
         card.addView(label(SoundCloudI18n.t("Studio & Tuning Panels", "Bảng điều khiển chuyên sâu"), 13, ACCENT, true));
         int added = 0;
 
-        if (isAnyApplied("audio_studio", "playback_speed", "crossfade_playback")) {
+        if (isAnyApplied(
+                SoundCloudPatchFeature.SOFTWARE_EQUALIZER.id,
+                SoundCloudPatchFeature.PLAYBACK_SPEED_PITCH.id,
+                SoundCloudPatchFeature.SMOOTH_CROSSFADE.id)) {
             addToolRow(card,
                     SoundCloudI18n.t("Audio Studio (EQ · Balance · Mono · Speed · Crossfade)",
                             "Phòng thu (EQ · Cân bằng · Mono · Tốc độ · Chuyển bài)"),
@@ -455,7 +458,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
             added++;
         }
 
-        if (isAnyApplied("liquid_glass_nav")) {
+        if (isAnyApplied(SoundCloudPatchFeature.LIQUID_GLASS_TAB_BAR.id)) {
             if (added > 0) card.addView(divider());
             addToolRow(card,
                     SoundCloudI18n.t("Liquid Glass tuner", "Tinh chỉnh Kính lỏng"),
@@ -464,7 +467,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
             added++;
         }
 
-        if (isAnyApplied("stream_cache_manager")) {
+        if (isAnyApplied(SoundCloudPatchFeature.STREAM_CACHE_CONTROL.id)) {
             if (added > 0) card.addView(divider());
             addToolRow(card,
                     SoundCloudI18n.t("Stream cache & retention", "Bộ nhớ đệm nhạc"),
@@ -473,7 +476,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
             added++;
         }
 
-        if (isAnyApplied("custom_bottom_tabs")) {
+        if (isAnyApplied(SoundCloudPatchFeature.CUSTOMIZE_BOTTOM_BAR.id)) {
             if (added > 0) card.addView(divider());
             addToolRow(card,
                     SoundCloudI18n.t("Bottom bar tabs & start tab", "Thanh điều hướng & Tab mặc định"),
@@ -509,7 +512,10 @@ public final class SoundCloudSettingsDialog extends Dialog {
             added++;
         }
 
-        if (isAnyApplied("soundcloud_go_plus", "hide_promoted_tracks", "block_in_app_promos")) {
+        if (isAnyApplied(
+                SoundCloudPatchFeature.SOUNDCLOUD_GO.id,
+                SoundCloudPatchFeature.HIDE_FEED_PROMOTED.id,
+                SoundCloudPatchFeature.BLOCK_IN_APP_PROMOS.id)) {
             if (added > 0) card.addView(divider());
             addToolRow(card,
                     SoundCloudI18n.t("SoundCloud Go+ & Ad/Upsell Controls", "Điều khiển Go+, Quảng cáo & Chào bán"),
@@ -571,7 +577,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
             added++;
         }
 
-        if (isAnyApplied("per_device_eq_profiles")) {
+        if (isAnyApplied(SoundCloudPatchFeature.OUTPUT_DEVICE_AUDIO_PROFILE.id)) {
             if (added > 0) card.addView(divider());
             addToolRow(card,
                     SoundCloudI18n.t("Output Device EQ Profiles", "Tự đổi EQ theo thiết bị đầu ra"),
@@ -580,7 +586,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
             added++;
         }
 
-        if (isAnyApplied("mix_playback_resume")) {
+        if (isAnyApplied(SoundCloudPatchFeature.MIX_RESUME_POSITION.id)) {
             if (added > 0) card.addView(divider());
             addToolRow(card,
                     SoundCloudI18n.t("Long Mix Auto-Resume", "Nhớ vị trí phát DJ Mix / Podcast"),

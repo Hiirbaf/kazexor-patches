@@ -54,7 +54,7 @@ public final class NetflixAppLock {
     }
 
     /** App Lock remains strictly immune to Master Pause so security cannot be bypassed via pause. */
-    private static boolean isLockEnabled() {
+    public static boolean isLockEnabled() {
         return NetflixSettings.isAppLockEnabledIgnorePause();
     }
 
@@ -88,7 +88,7 @@ public final class NetflixAppLock {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
-        if (!isLockEnabled() || !isDeviceSecure(activity)) {
+        if (!isLockEnabled() || !canAuthenticate(activity)) {
             unlockedSession = true;
             if (onUnlocked != null) {
                 onUnlocked.run();
@@ -130,7 +130,7 @@ public final class NetflixAppLock {
             }
             return;
         }
-        if (!isLockEnabled() || !isDeviceSecure(activity) || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        if (!isLockEnabled() || !canAuthenticate(activity)) {
             if (onVerified != null) {
                 onVerified.run();
             }
@@ -144,10 +144,16 @@ public final class NetflixAppLock {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 builder.setAllowedAuthenticators(
                         BiometricManager.Authenticators.BIOMETRIC_STRONG
-                                | BiometricManager.Authenticators.BIOMETRIC_WEAK
                                 | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
-            } else {
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 builder.setDeviceCredentialAllowed(true);
+            } else {
+                builder.setNegativeButton(NetflixI18n.t("Hủy", "Cancel"), activity.getMainExecutor(),
+                        (dialog, which) -> {
+                            if (onDenied != null) {
+                                onDenied.run();
+                            }
+                        });
             }
             CancellationSignal cancel = new CancellationSignal();
             builder.build().authenticate(cancel, activity.getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
@@ -183,7 +189,7 @@ public final class NetflixAppLock {
         startedActivities = prev + 1;
         if (prev == 0 && isLockEnabled()) {
             if (isSessionExpired()) {
-                if (isDeviceSecure(activity)) {
+                if (canAuthenticate(activity)) {
                     unlockedSession = false;
                 }
             }
@@ -204,7 +210,7 @@ public final class NetflixAppLock {
             removeVeil(activity);
             return;
         }
-        if (!isDeviceSecure(activity)) {
+        if (!canAuthenticate(activity)) {
             unlockedSession = true;
             removeAllVeils();
             removeVeil(activity);
@@ -266,17 +272,33 @@ public final class NetflixAppLock {
         }
     }
 
+    /**
+     * Returns true when this device can actually complete {@link BiometricPrompt} authentication:
+     * API 29+ supports biometrics or device PIN/pattern/password ({@link #isDeviceSecure});
+     * API 28 requires enrolled fingerprint hardware (prevents permanent lockout on PIN-only API 28 devices).
+     */
     @SuppressWarnings("deprecation")
-    private static void triggerAuth(final Activity activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            // API 28 fallback: BiometricPrompt without device credential can still run on enrolled biometrics,
-            // otherwise auto-unlock so we never trap API 28 users without biometrics.
-            unlockedSession = true;
-            removeVeil(activity);
-            return;
+    public static boolean canAuthenticate(Context ctx) {
+        if (ctx == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return isDeviceSecure(ctx);
         }
         try {
+            android.hardware.fingerprint.FingerprintManager fm =
+                    (android.hardware.fingerprint.FingerprintManager) ctx.getSystemService(Context.FINGERPRINT_SERVICE);
+            return fm != null && fm.isHardwareDetected() && fm.hasEnrolledFingerprints();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void triggerAuth(final Activity activity) {
+        try {
             promptInFlight = true;
+            final CancellationSignal cancel = new CancellationSignal();
             BiometricPrompt.Builder builder = new BiometricPrompt.Builder(activity)
                     .setTitle(NetflixI18n.t("Mở khóa Netflix X0R", "Unlock Netflix X0R"))
                     .setSubtitle(NetflixI18n.t("Xác thực sinh trắc học hoặc mã PIN thiết bị",
@@ -284,13 +306,21 @@ public final class NetflixAppLock {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 builder.setAllowedAuthenticators(
                         BiometricManager.Authenticators.BIOMETRIC_STRONG
-                                | BiometricManager.Authenticators.BIOMETRIC_WEAK
                                 | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
-            } else {
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 builder.setDeviceCredentialAllowed(true);
+            } else {
+                builder.setNegativeButton(NetflixI18n.t("Đóng", "Cancel"), activity.getMainExecutor(),
+                        (dialog, which) -> {
+                            // Fail closed: keep lock veil up, but clear in-flight flag so manual Unlock retry works.
+                            if (activeCancelSignal == cancel) {
+                                activeCancelSignal = null;
+                                promptHost = null;
+                                promptInFlight = false;
+                            }
+                        });
             }
             BiometricPrompt prompt = builder.build();
-            final CancellationSignal cancel = new CancellationSignal();
             activeCancelSignal = cancel;
             promptHost = new WeakReference<>(activity);
             prompt.authenticate(cancel, activity.getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
@@ -335,7 +365,7 @@ public final class NetflixAppLock {
             promptHost = null;
             promptInFlight = false;
             NetflixLogger.warn("BiometricPrompt unavailable: " + t.getMessage());
-            if (!isDeviceSecure(activity)) {
+            if (!canAuthenticate(activity)) {
                 unlockedSession = true;
                 removeAllVeils();
                 removeVeil(activity);
@@ -346,6 +376,7 @@ public final class NetflixAppLock {
     private static void showVeil(final Activity activity) {
         try {
             NetflixSettingsDialog.dismissActive();
+            NetflixPlayerToolbox.dismissActiveDialog();
             View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
             if (!(decor instanceof ViewGroup)) {
                 return;
@@ -358,7 +389,26 @@ public final class NetflixAppLock {
                 return;
             }
             float d = activity.getResources().getDisplayMetrics().density;
-            LinearLayout veil = new LinearLayout(activity);
+            View contentView = root.findViewById(android.R.id.content);
+            if (contentView != null) {
+                contentView.setVisibility(View.INVISIBLE);
+                contentView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            }
+            LinearLayout veil = new LinearLayout(activity) {
+                @Override
+                public boolean dispatchKeyEvent(KeyEvent event) {
+                    if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                        if (event.getAction() == KeyEvent.ACTION_UP) {
+                            try {
+                                activity.moveTaskToBack(true);
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                        return true;
+                    }
+                    return super.dispatchKeyEvent(event);
+                }
+            };
             veil.setTag(TAG_LOCK_VEIL);
             veil.setOrientation(LinearLayout.VERTICAL);
             veil.setGravity(Gravity.CENTER);
@@ -367,21 +417,6 @@ public final class NetflixAppLock {
             veil.setFocusable(true);
             veil.setFocusableInTouchMode(true);
             veil.setElevation(1000f);
-            veil.setOnKeyListener(new View.OnKeyListener() {
-                @Override
-                public boolean onKey(View v, int keyCode, KeyEvent event) {
-                    if (keyCode == KeyEvent.KEYCODE_BACK) {
-                        if (event != null && event.getAction() == KeyEvent.ACTION_UP) {
-                            try {
-                                activity.moveTaskToBack(true);
-                            } catch (Throwable ignored) {
-                            }
-                        }
-                        return true;
-                    }
-                    return false;
-                }
-            });
             Window win = activity.getWindow();
             if (win != null && (win.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
                 win.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -459,6 +494,11 @@ public final class NetflixAppLock {
                         View existing = decor.findViewWithTag(TAG_LOCK_VEIL);
                         if (existing != null) {
                             ((ViewGroup) decor).removeView(existing);
+                        }
+                        View contentView = decor.findViewById(android.R.id.content);
+                        if (contentView != null) {
+                            contentView.setVisibility(View.VISIBLE);
+                            contentView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
                         }
                     }
                     boolean addedSecure;

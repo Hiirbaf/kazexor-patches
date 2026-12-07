@@ -1197,6 +1197,7 @@ public final class LocketPatchesSettings {
         LocketCleanWidget.requestWidgetRefresh(appContext);
         LocketBridgeDispatcher.pushTimerConfigFromSettings();
         LocketAppLock.onSettingsChanged();
+        LocketScreenFlash.resetCustomHexCache();
         LocketScreenFlash.restoreImmediate();
         LocketDualCamEngine.setArmed(false);
         LocketHalfFrameEngine.setArmed(false);

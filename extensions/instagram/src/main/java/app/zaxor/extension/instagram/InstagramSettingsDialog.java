@@ -856,9 +856,12 @@ public final class InstagramSettingsDialog {
                 InstagramSettings.getProxyPort() > 0 ? String.valueOf(InstagramSettings.getProxyPort()) : "",
                 InputType.TYPE_CLASS_NUMBER);
 
+        ScrollView scrollWrap = new ScrollView(activity);
+        scrollWrap.addView(box);
+
         AlertDialog.Builder b = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Khóa PIN & Proxy riêng", "PIN App Lock & Proxy"))
-                .setView(box)
+                .setView(scrollWrap)
                 .setPositiveButton(InstagramI18n.t("Lưu", "Save"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {

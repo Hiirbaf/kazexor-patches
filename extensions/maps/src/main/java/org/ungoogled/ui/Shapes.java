@@ -312,6 +312,13 @@ public final class Shapes {
 
     public static final String KEY_HIDE_SCREENSHOT_SHARE = "hide_screenshot_share";
 
+    /** Zero-scratch View hiding helper called by HideSectionTitlePatch. */
+    public static void hideView(android.view.View view) {
+        if (view != null) {
+            view.setVisibility(android.view.View.GONE);
+        }
+    }
+
     public static boolean hideScreenshotShareEnabled(Context c) {
         return screenshotSharePatched() && prefs(c).getBoolean(KEY_HIDE_SCREENSHOT_SHARE, true);
     }

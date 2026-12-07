@@ -467,14 +467,33 @@ public final class BiometricLock {
         }
     }
 
+    private static WeakReference<View> activeChatRootRef = new WeakReference<>(null);
+    private static final java.util.WeakHashMap<Activity, Boolean> OWNED_RECENTS_GUARD = new java.util.WeakHashMap<>();
+
     private static void applyRecentsGuard(Activity activity) {
         if (activity == null || Build.VERSION.SDK_INT < 33) return;
         if (isExemptActivityClass(activity.getClass().getName())) return;
         try {
-            if (locksApp(activity) && isDeviceSecure(activity)) {
+            boolean protect = isDeviceSecure(activity) && (locksApp(activity) || isShowingLockedChatOn(activity));
+            if (protect) {
                 activity.setRecentsScreenshotEnabled(false);
+                OWNED_RECENTS_GUARD.put(activity, Boolean.TRUE);
+            } else if (Boolean.TRUE.equals(OWNED_RECENTS_GUARD.remove(activity))
+                    && !app.zaxor.extension.zalo.ui.RecentsPrivacy.isEnabled(activity)) {
+                activity.setRecentsScreenshotEnabled(true);
             }
         } catch (Throwable ignored) { }
+    }
+
+    private static boolean isShowingLockedChatOn(Activity activity) {
+        if (activity == null || !locksChats(activity)) return false;
+        if (activeChatActivityRef.get() != activity) return false;
+        View root = activeChatRootRef.get();
+        if (root == null || !root.isAttachedToWindow() || !root.isShown()) return false;
+        Object chatView = activeChatViewRef.get();
+        if (chatView == null) return false;
+        String convId = extractChatConvId(chatView);
+        return convId != null && !convId.isEmpty() && isChatLocked(activity, convId);
     }
 
     /** Returns {@code true} while App Lock is actively blocking the Activity. */
@@ -538,10 +557,25 @@ public final class BiometricLock {
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
             activeChatViewRef = new WeakReference<>(chatView);
             activeChatActivityRef = new WeakReference<>(activity);
+            activeChatRootRef = new WeakReference<>(rootView);
+            rootView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) { applyRecentsGuard(activity); }
+                @Override public void onViewDetachedFromWindow(View v) {
+                    if (activeChatRootRef.get() == v) {
+                        activeChatRootRef.clear();
+                        activeChatViewRef.clear();
+                        applyRecentsGuard(activity);
+                    }
+                }
+            });
+            applyRecentsGuard(activity);
             if (!locksChats(context) || !isDeviceSecure(context)) return;
-            // If App Lock is currently showing, wait until App Lock completes (promptAppUnlock re-calls us).
+            // If App Lock is currently showing or required on this cold start, wait until App Lock completes.
             Dialog appDlg = appLockDialogRef.get();
-            if (appDlg != null && appDlg.isShowing()) return;
+            if ((appDlg != null && appDlg.isShowing())
+                    || (locksApp(context) && shouldRequireAppUnlock(appUnlockedThisSession, lastBackgroundedMs, SystemClock.elapsedRealtime(), timeoutSec(context)))) {
+                return;
+            }
             String convId = extractChatConvId(chatView);
             if (convId != null && !convId.isEmpty()) {
                 guardChatIfLocked(activity, chatView, rootView);
@@ -563,14 +597,21 @@ public final class BiometricLock {
     private static void recheckActiveChatLock(Activity activity) {
         if (activity == null || !locksChats(activity) || !isDeviceSecure(activity)) return;
         if (activeChatActivityRef.get() != activity) return;
+        View root = activeChatRootRef.get();
+        if (root == null || !root.isAttachedToWindow() || !root.isShown()) {
+            activeChatViewRef.clear();
+            activeChatRootRef.clear();
+            return;
+        }
         Object chatView = activeChatViewRef.get();
         if (chatView == null) return;
-        guardChatIfLocked(activity, chatView, null);
+        guardChatIfLocked(activity, chatView, root);
     }
 
     private static void guardChatIfLocked(Activity activity, Object chatView, View rootView) {
         String convId = extractChatConvId(chatView);
         if (convId == null || convId.isEmpty() || !isChatLocked(activity, convId)) return;
+        applyRecentsGuard(activity);
         Long unlockedAt = CHAT_UNLOCKED_AT.get(convId);
         long now = SystemClock.elapsedRealtime();
         if (unlockedAt != null && !needsAuthentication(unlockedAt, now, timeoutSec(activity))) return;
@@ -594,6 +635,7 @@ public final class BiometricLock {
                     activeCancelSignal = null;
                     CHAT_UNLOCKED_AT.put(convId, SystemClock.elapsedRealtime());
                     dismissDialog(chatLockDialogRef);
+                    applyRecentsGuard(activity);
                 },
                 () -> {
                     promptActive = false;

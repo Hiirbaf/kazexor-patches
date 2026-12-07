@@ -663,7 +663,10 @@ public final class ZaxorSettingsPage {
                 ZaloUi.setRowNote(historyLabel, historyTitle, note, ZaloUi.secondaryText(darkMode));
             };
             updateHistoryNote.run();
-            historyRow.setOnClickListener(view -> RecallHistoryPage.show(context, darkMode, vietnamese, updateHistoryNote));
+            historyRow.setOnClickListener(view ->
+                app.zaxor.extension.zalo.passcode.BiometricLock.guardSensitiveAction(
+                    context, historyTitle,
+                    () -> RecallHistoryPage.show(context, darkMode, vietnamese, updateHistoryNote)));
             recallGroup.addView(historyRow);
         }
         if ((features & FEATURE_CLEAN_TRACKING_URLS) != 0) {

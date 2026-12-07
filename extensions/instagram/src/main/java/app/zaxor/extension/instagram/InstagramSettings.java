@@ -910,7 +910,6 @@ public final class InstagramSettings {
             settings.put(KEY_CONSCIOUS_LIMIT_MIN, getConsciousLimitMinutes());
             settings.put(KEY_NIGHT_DIMMER_ALPHA, getNightDimmerAlpha());
             settings.put(KEY_NOTIF_GROUP_MODE, getNotificationGroupMode());
-            settings.put(KEY_APP_LOCK_GRACE_SEC, getAppLockGraceSeconds());
 
             for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
                 if (f.prefKey != null && f != InstagramPatchFeature.APP_BIOMETRIC_LOCK) {
@@ -1007,8 +1006,6 @@ public final class InstagramSettings {
                     setConsciousLimitMinutes(v);
                 } else if (KEY_NIGHT_DIMMER_ALPHA.equals(k)) {
                     setNightDimmerAlpha(v);
-                } else if (KEY_APP_LOCK_GRACE_SEC.equals(k)) {
-                    setAppLockGraceSeconds(v);
                 }
             }
             for (Map.Entry<String, String> e : stagedStrings.entrySet()) {
@@ -1206,6 +1203,7 @@ public final class InstagramSettings {
         prefs = null;
         cacheHydrated = false;
         lastUnlockedElapsedMs = -1L;
+        backgroundedAtElapsedMs = -1L;
         failedPinAttempts = 0;
         pinLockoutUntilElapsedMs = 0L;
         STAT_ADS_BLOCKED.set(0L);

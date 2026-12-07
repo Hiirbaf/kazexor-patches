@@ -102,7 +102,9 @@ public final class SpotifySettings {
             KEY_ORIENTATION_MODE,
             KEY_RECENTS_SHIELD,
             KEY_SHAKE_ACTION,
-            KEY_SHAKE_SENSITIVITY
+            KEY_SHAKE_SENSITIVITY,
+            KEY_PILL_X_PCT,
+            KEY_PILL_Y_PCT
     ));
 
     private static final Set<String> APPLIED_FEATURES = Collections.synchronizedSet(new HashSet<>());
@@ -228,9 +230,9 @@ public final class SpotifySettings {
         return isSecurityFeatureActive(featureId);
     }
 
-    /** Security-critical features (e.g. Biometric/PIN App Lock) remain immune to Master Pause across all KazeXor apps. */
+    /** Security-critical features (e.g. Biometric/PIN App Lock) remain immune to Master Pause & Safe Mode across all KazeXor apps. */
     public static boolean isSecurityFeatureActive(String featureId) {
-        if (isSafeModeActive()) return false;
+        if (isSafeModeActive() && !"biometric_app_lock".equals(featureId)) return false;
         SpotifyPatchFeature feature = SpotifyPatchFeature.byId(featureId);
         if (feature == null) return false;
         if (!APPLIED_FEATURES.isEmpty() && !APPLIED_FEATURES.contains(featureId)) {
@@ -415,6 +417,26 @@ public final class SpotifySettings {
         putInt(KEY_SHAKE_SENSITIVITY, clamp(level, 0, 2));
     }
 
+    /** Saved floating pill horizontal position in percent (0..100), or -1 for default top-right margin. */
+    public static int getPillXPct() {
+        int raw = getInt(KEY_PILL_X_PCT, -1);
+        return raw < 0 ? -1 : clamp(raw, 0, 100);
+    }
+
+    public static void setPillXPct(int pct) {
+        putIntAsync(KEY_PILL_X_PCT, pct < 0 ? -1 : clamp(pct, 0, 100));
+    }
+
+    /** Saved floating pill vertical position in percent (0..100), or -1 for default top-right margin. */
+    public static int getPillYPct() {
+        int raw = getInt(KEY_PILL_Y_PCT, -1);
+        return raw < 0 ? -1 : clamp(raw, 0, 100);
+    }
+
+    public static void setPillYPct(int pct) {
+        putIntAsync(KEY_PILL_Y_PCT, pct < 0 ? -1 : clamp(pct, 0, 100));
+    }
+
     public static int getRealVersionCode() {
         return parseIntSafe(PATCH_DEFAULTS.get(KEY_SPOOFED_REAL_VC), 0);
     }
@@ -554,6 +576,8 @@ public final class SpotifySettings {
             data.put(KEY_RECENTS_SHIELD, isRecentsShieldEnabled());
             data.put(KEY_SHAKE_ACTION, getShakeAction());
             data.put(KEY_SHAKE_SENSITIVITY, getShakeSensitivity());
+            data.put(KEY_PILL_X_PCT, getPillXPct());
+            data.put(KEY_PILL_Y_PCT, getPillYPct());
             root.put("settings", data);
             return root.toString(2);
         } catch (Throwable e) {
@@ -669,6 +693,7 @@ public final class SpotifySettings {
         if (KEY_FONT_SCALE_PCT.equals(key)) return clamp(n, 85, 135);
         if (KEY_ORIENTATION_MODE.equals(key)) return clamp(n, 0, 3);
         if (KEY_SHAKE_SENSITIVITY.equals(key)) return clamp(n, 0, 2);
+        if (KEY_PILL_X_PCT.equals(key) || KEY_PILL_Y_PCT.equals(key)) return n < 0 ? -1 : clamp(n, 0, 100);
         return null;
     }
 

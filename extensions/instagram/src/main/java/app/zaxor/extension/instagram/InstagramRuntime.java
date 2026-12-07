@@ -327,14 +327,40 @@ public final class InstagramRuntime {
         applySecureFlagPolicy(win);
         hideUnderlyingA11y(root);
         if (existing != null) {
+            if (onUnlocked != null) {
+                Object holder = existing.getTag(0x7A494701);
+                if (holder instanceof java.util.concurrent.atomic.AtomicReference) {
+                    @SuppressWarnings("unchecked")
+                    java.util.concurrent.atomic.AtomicReference<Runnable> ref =
+                            (java.util.concurrent.atomic.AtomicReference<Runnable>) holder;
+                    ref.set(onUnlocked);
+                }
+            }
             existing.bringToFront();
             existing.requestFocus();
             return;
         }
 
+        final java.util.concurrent.atomic.AtomicReference<Runnable> pendingUnlockRef =
+                new java.util.concurrent.atomic.AtomicReference<>(onUnlocked);
         float dp = activity.getResources().getDisplayMetrics().density;
-        final LinearLayout veil = new LinearLayout(activity);
+        final LinearLayout veil = new LinearLayout(activity) {
+            @Override
+            public boolean dispatchKeyEvent(KeyEvent event) {
+                if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                    if (event.getAction() == KeyEvent.ACTION_UP) {
+                        try {
+                            activity.moveTaskToBack(true);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    return true;
+                }
+                return super.dispatchKeyEvent(event);
+            }
+        };
         veil.setTag(LOCK_OVERLAY_TAG);
+        veil.setTag(0x7A494701, pendingUnlockRef);
         veil.setOrientation(LinearLayout.VERTICAL);
         veil.setGravity(Gravity.CENTER);
         veil.setBackgroundColor(0xFF060914);
@@ -343,21 +369,6 @@ public final class InstagramRuntime {
         veil.setFocusable(true);
         veil.setFocusableInTouchMode(true);
         veil.setElevation(24 * dp);
-        veil.setOnKeyListener(new View.OnKeyListener() {
-            @Override
-            public boolean onKey(View v, int keyCode, KeyEvent event) {
-                if (keyCode == KeyEvent.KEYCODE_BACK) {
-                    if (event != null && event.getAction() == KeyEvent.ACTION_UP) {
-                        try {
-                            activity.moveTaskToBack(true);
-                        } catch (Throwable ignored) {
-                        }
-                    }
-                    return true;
-                }
-                return false;
-            }
-        });
 
         TextView title = new TextView(activity);
         title.setText(InstagramI18n.t("Instagram X0R đang khóa", "Instagram X0R Locked"));
@@ -427,8 +438,9 @@ public final class InstagramRuntime {
                     root.removeView(veil);
                     restoreUnderlyingA11y(root);
                     applySecureFlagPolicy(win);
-                    if (onUnlocked != null) {
-                        onUnlocked.run();
+                    Runnable cb = pendingUnlockRef.getAndSet(null);
+                    if (cb != null) {
+                        cb.run();
                     }
                 } else {
                     pinInput.setText("");

@@ -51,6 +51,8 @@ public final class BiometricAppLock {
     public static final String PREF_PIN_SALT = "x0r_lock_pin_salt";
     public static final String PREF_RECENTS_SHIELD = "x0r_recents_shield";
     public static final String PREF_GRACE_SEC = "x0r_lock_grace_sec";
+    private static final String PREF_FAILED_ATTEMPTS = "x0r_lock_failed_attempts";
+    private static final String PREF_LOCKOUT_UNTIL_WALL = "x0r_lock_lockout_until_wall_ms";
 
     private static final int PBKDF2_ITERATIONS = 100_000;
     private static final int PBKDF2_KEY_BITS = 256;
@@ -153,13 +155,21 @@ public final class BiometricAppLock {
     }
 
     public static long getPinLockoutRemainingSeconds() {
-        long rem = lockoutUntilElapsedMs - nowElapsedMs();
+        long now = nowElapsedMs();
+        long rem = lockoutUntilElapsedMs - now;
+        SharedPreferences p = Features.preferences();
+        if (p != null) {
+            long wallUntil = p.getLong(PREF_LOCKOUT_UNTIL_WALL, 0L);
+            long wallRem = wallUntil - System.currentTimeMillis();
+            if (wallRem > LOCKOUT_MS) wallRem = LOCKOUT_MS;
+            if (wallRem > rem) rem = wallRem;
+        }
         return rem > 0L ? Math.max(1L, (rem + 999L) / 1000L) : 0L;
     }
 
     public static synchronized boolean verifyPin(String candidate) {
+        if (getPinLockoutRemainingSeconds() > 0L) return false;
         long now = nowElapsedMs();
-        if (now < lockoutUntilElapsedMs) return false;
         SharedPreferences p = Features.preferences();
         if (p == null || candidate == null) return false;
         String salt = p.getString(PREF_PIN_SALT, "");
@@ -169,11 +179,19 @@ public final class BiometricAppLock {
         if (ok) {
             failedAttempts = 0;
             lockoutUntilElapsedMs = 0L;
+            p.edit().remove(PREF_FAILED_ATTEMPTS).remove(PREF_LOCKOUT_UNTIL_WALL).apply();
         } else {
-            failedAttempts++;
-            if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+            int persistedFails = Math.max(failedAttempts, p.getInt(PREF_FAILED_ATTEMPTS, 0)) + 1;
+            if (persistedFails >= MAX_FAILED_ATTEMPTS) {
                 lockoutUntilElapsedMs = now + LOCKOUT_MS;
                 failedAttempts = 0;
+                p.edit()
+                    .putInt(PREF_FAILED_ATTEMPTS, 0)
+                    .putLong(PREF_LOCKOUT_UNTIL_WALL, System.currentTimeMillis() + LOCKOUT_MS)
+                    .commit();
+            } else {
+                failedAttempts = persistedFails;
+                p.edit().putInt(PREF_FAILED_ATTEMPTS, persistedFails).commit();
             }
         }
         return ok;
@@ -203,7 +221,7 @@ public final class BiometricAppLock {
             pinCheck.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
             pinCheck.setHint(ChessI18n.t("Nhập mã PIN hiện tại", "Enter current PIN"));
             AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(ChessI18n.t("Xác nhận tắt Khóa ứng dụng", "Confirm disabling App Lock"))
+                .setTitle(ChessI18n.t("Xác nhận thay đổi bảo mật", "Confirm Security Change"))
                 .setView(pinCheck)
                 .setCancelable(false)
                 .setPositiveButton(ChessI18n.t("Xác nhận", "Confirm"), (d, w) -> {
@@ -243,7 +261,6 @@ public final class BiometricAppLock {
                 if (Build.VERSION.SDK_INT >= 30) {
                     builder.setAllowedAuthenticators(
                         android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
-                            | android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
                             | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
                     );
                 } else if (Build.VERSION.SDK_INT >= 29) {
@@ -380,6 +397,11 @@ public final class BiometricAppLock {
                 VEILED_ACTIVITIES.put(activity, Boolean.TRUE);
             }
             // Isolate underlying views from Accessibility Services & TalkBack while locked.
+            View content = w.findViewById(android.R.id.content);
+            if (content != null) {
+                content.setVisibility(View.INVISIBLE);
+                content.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            }
             synchronized (SAVED_A11Y) {
                 for (int i = 0; i < decor.getChildCount(); i++) {
                     View child = decor.getChildAt(i);
@@ -396,7 +418,18 @@ public final class BiometricAppLock {
                 return;
             }
             float d = activity.getResources().getDisplayMetrics().density;
-            LinearLayout veil = new LinearLayout(activity);
+            LinearLayout veil = new LinearLayout(activity) {
+                @Override
+                public boolean dispatchKeyEvent(KeyEvent event) {
+                    if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                        if (event.getAction() == KeyEvent.ACTION_UP) {
+                            activity.moveTaskToBack(true);
+                        }
+                        return true;
+                    }
+                    return super.dispatchKeyEvent(event);
+                }
+            };
             veil.setTag(TAG_LOCK_VEIL);
             veil.setOrientation(LinearLayout.VERTICAL);
             veil.setGravity(Gravity.CENTER);
@@ -405,13 +438,6 @@ public final class BiometricAppLock {
             veil.setFocusable(true);
             veil.setFocusableInTouchMode(true);
             veil.setElevation(32f * d);
-            veil.setOnKeyListener((v, keyCode, event) -> {
-                if (keyCode == KeyEvent.KEYCODE_BACK && event != null && event.getAction() == KeyEvent.ACTION_UP) {
-                    activity.moveTaskToBack(true);
-                    return true;
-                }
-                return keyCode == KeyEvent.KEYCODE_BACK;
-            });
 
             TextView title = new TextView(activity);
             title.setText(ChessI18n.t("Chess X0R đang khóa", "Chess X0R Locked"));
@@ -452,6 +478,11 @@ public final class BiometricAppLock {
         try {
             Window w = activity.getWindow();
             if (w == null) return;
+            View content = w.findViewById(android.R.id.content);
+            if (content != null) {
+                content.setVisibility(View.VISIBLE);
+                content.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            }
             View rawDecor = w.getDecorView();
             if (rawDecor instanceof ViewGroup) {
                 ViewGroup decor = (ViewGroup) rawDecor;
@@ -531,7 +562,6 @@ public final class BiometricAppLock {
                 if (Build.VERSION.SDK_INT >= 30 && !hasPin()) {
                     builder.setAllowedAuthenticators(
                         android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
-                            | android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
                             | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
                     );
                 } else {

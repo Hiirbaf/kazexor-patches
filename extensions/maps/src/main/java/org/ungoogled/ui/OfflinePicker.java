@@ -103,14 +103,65 @@ public final class OfflinePicker {
         PICKER_USER = null;
     }
 
-    /** Write a RectF into one of the picker's two Compose states. */
+    /** Write a RectF into one of the picker's two Compose states, or call model.f(RectF) on 26.47+. */
     static void pickerSet(Object state, Object value) {
         try {
             if (state == null) return;
+            if (value instanceof RectF) {
+                try {
+                    Method f = state.getClass().getMethod("f", RectF.class);
+                    f.setAccessible(true);
+                    f.invoke(state, value);
+                    return;
+                } catch (NoSuchMethodException ignored) { }
+            }
             Method m = state.getClass().getMethod("b", Object.class);
             m.setAccessible(true);
             m.invoke(state, value);
         } catch (Throwable ignored) {}
+    }
+
+    /**
+     * Resolves the estimate Compose-state field on the picker model across Maps versions.
+     * On 26.43/26.44 it is field {@code d}; on 26.47 ({@code aptd}) field {@code d} shifted to a
+     * primitive {@code long} size cap, so scan non-primitive fields whose {@code a()} holds an estimate
+     * object declaring a {@code long b} field.
+     */
+    private static Field findEstimateStateField(Object model) {
+        if (model == null) return null;
+        try {
+            Field fd = model.getClass().getDeclaredField("d");
+            if (!fd.getType().isPrimitive()) {
+                fd.setAccessible(true);
+                return fd;
+            }
+        } catch (Throwable ignored) {}
+        Field fallbackState = null;
+        for (Field f : model.getClass().getDeclaredFields()) {
+            if (f.getType().isPrimitive()) continue;
+            try {
+                f.setAccessible(true);
+                Object state = f.get(model);
+                if (state == null) continue;
+                Method getter = state.getClass().getMethod("a");
+                Object val = getter.invoke(state);
+                if (val != null) {
+                    try {
+                        Field b = val.getClass().getDeclaredField("b");
+                        if (b.getType() == long.class) {
+                            return f;
+                        }
+                    } catch (NoSuchFieldException ignored) {}
+                } else if (fallbackState == null) {
+                    // Remember first Compose-state-like field with no-arg a() + b(Object) if value is currently null
+                    try {
+                        state.getClass().getMethod("b", Object.class);
+                        fallbackState = f;
+                    } catch (NoSuchMethodException ignored) {}
+                }
+            } catch (Throwable ignored) {}
+        }
+        return fallbackState;
     }
 
     // The picker's presenter is reachable from the model: its Download
@@ -242,9 +293,10 @@ public final class OfflinePicker {
      */
     static long pickerEstimateMb(Object model) {
         try {
-            Field fd = model.getClass().getDeclaredField("d");
-            fd.setAccessible(true);
+            Field fd = findEstimateStateField(model);
+            if (fd == null) return -1L;
             Object state = fd.get(model);
+            if (state == null) return -1L;
             Object value = state.getClass().getMethod("a").invoke(state);
             if (value == null) return -1L;
             Field b = value.getClass().getDeclaredField("b");
@@ -404,9 +456,10 @@ public final class OfflinePicker {
     /** The estimate object currently on the model (an apbr), or null. */
     static Object pickerCurrentEstimate(Object model) {
         try {
-            Field fd = model.getClass().getDeclaredField("d");
-            fd.setAccessible(true);
+            Field fd = findEstimateStateField(model);
+            if (fd == null) return null;
             Object state = fd.get(model);
+            if (state == null) return null;
             return state.getClass().getMethod("a").invoke(state);
         } catch (Throwable t) {
             return null;
@@ -430,8 +483,8 @@ public final class OfflinePicker {
             if (cur == null) return null;
             Object mine = cur.getClass().getDeclaredConstructor(boolean.class, long.class)
                     .newInstance(true, mb);
-            Field fd = model.getClass().getDeclaredField("d");
-            fd.setAccessible(true);
+            Field fd = findEstimateStateField(model);
+            if (fd == null) return null;
             pickerSet(fd.get(model), mine);
             return mine;
         } catch (Throwable t) {

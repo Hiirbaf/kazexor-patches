@@ -128,6 +128,12 @@ public final class NetflixRuntime {
     }
 
     public static void onApplicationCreate(Context context) {
+        try {
+            if (android.os.Process.isIsolated()) {
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
         NetflixSettings.init(context);
         NetflixLifecycleController.register(context);
         NetflixProxyRouter.applyFromSettings();

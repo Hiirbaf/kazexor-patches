@@ -407,6 +407,7 @@ public final class MessengerAppLock {
             locked = false;
             removeShield(activity);
             MessengerRuntime.applyActivityPolicies(activity);
+            MessengerSettingsActivity.onAppLockUnlocked(activity);
             Toast.makeText(activity, MessengerI18n.t(
                     "Thiết bị chưa đặt mật khẩu màn hình — đã mở khóa.",
                     "No device screen lock set — unlocked."), Toast.LENGTH_SHORT).show();
@@ -438,6 +439,7 @@ public final class MessengerAppLock {
                         locked = false;
                         removeShield(activity);
                         MessengerRuntime.applyActivityPolicies(activity);
+                        MessengerSettingsActivity.onAppLockUnlocked(activity);
                     }
 
                     @Override

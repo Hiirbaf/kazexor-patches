@@ -9,6 +9,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.instagram.settings.instagramSettingsMenuPatch
@@ -65,7 +66,7 @@ val limitFeedToFollowingPatch = bytecodePatch(
     extendWith(EXTENSION_FILE)
 
     execute {
-        markInstagramFeatureApplied(InstagramFeatureId.LIMIT_FEED_TO_FOLLOWING)
+        var hooked = false
 
         val headerFinder = Fingerprint(strings = listOf("pagination_source", "FEED_REQUEST_SENT")).methodOrNull
         if (headerFinder != null) {
@@ -101,10 +102,15 @@ val limitFeedToFollowingPatch = bytecodePatch(
                             store.location.index,
                             "invoke-static/range { v$reg .. v$reg }, $NETWORK_FEED_CLASS->setFollowingHeader(Ljava/util/Map;)V",
                         )
+                        hooked = true
                     }
                 }
             }
         }
+        if (!hooked) {
+            throw PatchException("Instagram limitFeedToFollowingPatch: pagination header map store not found")
+        }
+        markInstagramFeatureApplied(InstagramFeatureId.LIMIT_FEED_TO_FOLLOWING)
     }
 }
 

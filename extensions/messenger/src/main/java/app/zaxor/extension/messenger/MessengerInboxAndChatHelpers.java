@@ -179,7 +179,6 @@ public final class MessengerInboxAndChatHelpers {
     private static void bindOverlayDetachCleanup(final View chatRoot, final FrameLayout overlayHost, final View overlayView) {
         if (chatRoot == null || overlayHost == null || overlayView == null) return;
         OVERLAY_OWNERS.put(overlayView, new java.lang.ref.WeakReference<>(chatRoot));
-        if (chatRoot == overlayHost) return;
         chatRoot.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {}
@@ -190,17 +189,36 @@ public final class MessengerInboxAndChatHelpers {
                 java.lang.ref.WeakReference<View> ownerRef = OVERLAY_OWNERS.get(overlayView);
                 if (ownerRef != null && ownerRef.get() == chatRoot) {
                     OVERLAY_OWNERS.remove(overlayView);
-                    if (overlayView.getParent() == overlayHost) {
+                    if (chatRoot != overlayHost && overlayView.getParent() == overlayHost) {
                         overlayHost.removeView(overlayView);
                     }
                     PENDING_UNSEND_QUEUE.clear();
                     View unsendBar = overlayHost.findViewWithTag(TAG_BATCH_UNSEND_BAR);
-                    if (unsendBar != null && unsendBar.getParent() == overlayHost) {
-                        overlayHost.removeView(unsendBar);
+                    if (unsendBar != null && unsendBar.getParent() instanceof ViewGroup) {
+                        ((ViewGroup) unsendBar.getParent()).removeView(unsendBar);
+                    }
+                    Activity act = unwrapActivity(chatRoot.getContext());
+                    if (act != null) {
+                        View content = act.findViewById(android.R.id.content);
+                        if (content instanceof ViewGroup) {
+                            View contentBar = content.findViewWithTag(TAG_BATCH_UNSEND_BAR);
+                            if (contentBar != null && contentBar.getParent() == content) {
+                                ((ViewGroup) content).removeView(contentBar);
+                            }
+                        }
                     }
                 }
             }
         });
+    }
+
+    private static Activity unwrapActivity(Context ctx) {
+        Context c = ctx;
+        while (c instanceof android.content.ContextWrapper) {
+            if (c instanceof Activity) return (Activity) c;
+            c = ((android.content.ContextWrapper) c).getBaseContext();
+        }
+        return MessengerRuntime.getCurrentActivity();
     }
 
     private static void attachMarkAsReadButton(final Object fragment, View root) {
@@ -210,8 +228,14 @@ public final class MessengerInboxAndChatHelpers {
             final Context ctx = vg.getContext();
             View.OnClickListener listener = v -> {
                 String tk = extractThreadKeyString(fragment);
-                boolean sent = MessengerPrivacyAndContactsHelpers.triggerManualMarkAsRead(tk != null ? tk : "active");
-                MessengerPrivacyAndContactsHelpers.onConfirmedReadWatermark(tk != null ? tk : "active", System.currentTimeMillis());
+                String key = tk != null ? tk : "active";
+                long now = System.currentTimeMillis();
+                boolean sent = MessengerPrivacyAndContactsHelpers.triggerManualMarkAsRead(key);
+                if (sent) {
+                    MessengerPrivacyAndContactsHelpers.onConfirmedReadWatermark(key, now);
+                } else {
+                    MessengerPrivacyAndContactsHelpers.markThreadReadLocally(key, now);
+                }
                 Toast.makeText(ctx, sent
                         ? MessengerI18n.t("Đã gửi trạng thái Đã xem cho đoạn chat này!", "Sent Seen receipt for this chat!")
                         : MessengerI18n.t("Đã đánh dấu đọc cục bộ!", "Marked as read locally!"), Toast.LENGTH_SHORT).show();
@@ -770,14 +794,13 @@ public final class MessengerInboxAndChatHelpers {
     }
 
     private static void showJumpDatePicker(Context ctx, final ViewGroup root) {
-        if (!(ctx instanceof Activity)) return;
-        Activity a = (Activity) ctx;
-        if (a.isFinishing() || a.isDestroyed()) return;
+        Activity a = unwrapActivity(ctx);
+        if (a == null || a.isFinishing() || a.isDestroyed()) return;
         Calendar cal = Calendar.getInstance();
         new DatePickerDialog(a, (picker, year, month, day) -> {
             List<String> tokens = buildDateMatchTokens(year, month + 1, day);
             String label = day + "/" + (month + 1) + "/" + year;
-            Toast.makeText(ctx, MessengerI18n.t(
+            Toast.makeText(a, MessengerI18n.t(
                     "Đang cuộn ngược tìm ngày " + label + " (chạm ↑ để dừng)...",
                     "Scrolling back to " + year + "-" + (month + 1) + "-" + day + " (tap ↑ to stop)..."),
                     Toast.LENGTH_SHORT).show();
@@ -952,6 +975,7 @@ public final class MessengerInboxAndChatHelpers {
                     Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             lp.bottomMargin = dp(ctx, 24);
             vg.addView(btn, lp);
+            bindOverlayDetachCleanup(root, vg, btn);
         } catch (Throwable ignored) {}
     }
 
@@ -1382,15 +1406,46 @@ public final class MessengerInboxAndChatHelpers {
     // ── Shared Utilities ────────────────────────────────────────────────────
 
     static String extractThreadKeyString(Object summary) {
-        if (summary == null) return null;
+        return extractThreadKeyString(summary, 0);
+    }
+
+    private static String extractThreadKeyString(Object summary, int depth) {
+        if (summary == null || depth > 2) return null;
         try {
-            for (Field f : summary.getClass().getDeclaredFields()) {
-                if (f.getType().getName().endsWith("ThreadKey")) {
-                    f.setAccessible(true);
-                    Object tk = f.get(summary);
-                    if (tk != null) return tk.toString();
+            if (summary.getClass().getName().endsWith("ThreadKey")) {
+                return summary.toString();
+            }
+            for (Class<?> c = summary.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field f : c.getDeclaredFields()) {
+                    String tname = f.getType().getName();
+                    if (tname.endsWith("ThreadKey")) {
+                        f.setAccessible(true);
+                        Object tk = f.get(summary);
+                        if (tk != null) return tk.toString();
+                    } else if (tname.endsWith("ThreadSummary")) {
+                        f.setAccessible(true);
+                        Object ts = f.get(summary);
+                        if (ts != null && ts != summary) {
+                            String nested = extractThreadKeyString(ts, depth + 1);
+                            if (nested != null) return nested;
+                        }
+                    }
                 }
             }
+            // Fragment getArguments() fallback
+            try {
+                Method getArgs = summary.getClass().getMethod("getArguments");
+                Object args = getArgs.invoke(summary);
+                if (args instanceof android.os.Bundle) {
+                    android.os.Bundle b = (android.os.Bundle) args;
+                    for (String k : b.keySet()) {
+                        Object val = b.get(k);
+                        if (val != null && val.getClass().getName().endsWith("ThreadKey")) {
+                            return val.toString();
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
         } catch (Throwable ignored) {}
         return null;
     }

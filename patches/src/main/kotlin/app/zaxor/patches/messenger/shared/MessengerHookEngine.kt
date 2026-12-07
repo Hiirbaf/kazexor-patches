@@ -1140,7 +1140,11 @@ internal fun ensureChatLongPressMenuHooked(): Boolean {
 internal fun ensureCallAudioPipelineHooked(): Boolean {
     val state = messengerRunState()
     if (state.callAudioPipelineHooked) return true
-    var hooked = 0
+    var holderOk = false
+    var startOk = false
+    var stopOk = false
+    var farOk = false
+    var nearOk = false
 
     // 1) OverlayConfigManagerHolder.<init>(ArrayList)V -> appendJavaAudioOverlayLayer(ArrayList)V
     val holderCls = mutableClassDefByOrNull("Lcom/facebook/rsys/overlayconfigmanager/OverlayConfigManagerHolder;")
@@ -1155,7 +1159,7 @@ internal fun ensureCallAudioPipelineHooked(): Boolean {
             afterSuper,
             "invoke-static/range {p1 .. p1}, $SYSTEM_CALLS_CLASS->appendJavaAudioOverlayLayer(Ljava/util/ArrayList;)V",
         )
-        hooked++
+        holderOk = true
     }
 
     // 2) WebRtcAudioTrack.startPlayout()Z & stopPlayout()Z
@@ -1176,7 +1180,7 @@ internal fun ensureCallAudioPipelineHooked(): Boolean {
                 """.trimIndent(),
                 ExternalLabel("zaxor_skip_playout_start", startPlayout.getInstruction(retIdx)),
             )
-            hooked++
+            startOk = true
         }
     }
     val stopPlayout = trackCls?.methods?.firstOrNull {
@@ -1184,7 +1188,7 @@ internal fun ensureCallAudioPipelineHooked(): Boolean {
     }
     if (stopPlayout != null) {
         stopPlayout.addInstruction(0, "invoke-static {}, $SYSTEM_CALLS_CLASS->onCallPlayoutStopped()V")
-        hooked++
+        stopOk = true
     }
 
     // 3) Far-end PCM (WebRtcAudioTrack thread calling nativeGetPlayoutData + AudioTrack.write(ByteBuffer, I, I)I)
@@ -1241,13 +1245,13 @@ internal fun ensureCallAudioPipelineHooked(): Boolean {
                         idx,
                         "invoke-static {v$bufReg, v$sizeReg}, $SYSTEM_CALLS_CLASS->onFarEndPcm(Ljava/nio/ByteBuffer;I)V",
                     )
-                    hooked++
+                    farOk = true
                 } else if (sizeReg == bufReg + 1) {
                     m.addInstruction(
                         idx,
                         "invoke-static/range {v$bufReg .. v$sizeReg}, $SYSTEM_CALLS_CLASS->onFarEndPcm(Ljava/nio/ByteBuffer;I)V",
                     )
-                    hooked++
+                    farOk = true
                 }
             }
         }
@@ -1272,18 +1276,18 @@ internal fun ensureCallAudioPipelineHooked(): Boolean {
                     idx + 2,
                     "invoke-static {v$bufReg, v$bytesReg}, $SYSTEM_CALLS_CLASS->onNearEndPcm(Ljava/nio/ByteBuffer;I)V",
                 )
-                hooked++
+                nearOk = true
             } else if (bytesReg == bufReg + 1) {
                 m.addInstruction(
                     idx + 2,
                     "invoke-static/range {v$bufReg .. v$bytesReg}, $SYSTEM_CALLS_CLASS->onNearEndPcm(Ljava/nio/ByteBuffer;I)V",
                 )
-                hooked++
+                nearOk = true
             }
         }
     }
 
-    if (hooked >= 4) {
+    if (holderOk && startOk && stopOk && farOk && nearOk) {
         state.callAudioPipelineHooked = true
         return true
     }
@@ -1546,7 +1550,8 @@ internal fun ensureExternalMediaLauncherHooked(): Boolean {
 internal fun ensureLocalReadAndBadgeHooked(): Boolean {
     val state = messengerRunState()
     if (state.localReadAndBadgeHooked) return true
-    var hooked = 0
+    var unreadHooked = false
+    var markHooked = false
 
     // 1) Unread predicate: static (ThreadSummary)Z called by UnreadCountSnippetImpl
     var unreadPredRef: MethodReference? = null
@@ -1595,7 +1600,7 @@ internal fun ensureLocalReadAndBadgeHooked(): Boolean {
                             return v$retReg
                         """.trimIndent(),
                     )
-                    hooked++
+                    unreadHooked = true
                 }
             }
         }
@@ -1741,7 +1746,7 @@ internal fun ensureLocalReadAndBadgeHooked(): Boolean {
 
             for ((idx, smali) in replacements.sortedByDescending { it.first }) {
                 m.replaceInstruction(idx, smali)
-                hooked++
+                markHooked = true
             }
         }
     }
@@ -1773,10 +1778,9 @@ internal fun ensureLocalReadAndBadgeHooked(): Boolean {
             """.trimIndent(),
         )
         badgeHooked = true
-        hooked++
     }
 
-    if (hooked > 0 && badgeHooked) {
+    if (unreadHooked && markHooked && badgeHooked) {
         state.localReadAndBadgeHooked = true
         return true
     }
