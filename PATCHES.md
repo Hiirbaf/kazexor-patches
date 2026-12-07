@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.49.0** (`main`) · **894 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.50.0** (`main`) · **896 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -236,14 +236,14 @@
 | **Hide paid partnership posts** | Filters branded content and paid-partnership sponsored units from feeds at media parse time. [Toggle in Settings: Live] |
 | **Hide profile Story Highlights** | Suppresses Story Highlights trays on user profiles at the network layer. [Toggle in Settings: Live] |
 | **Hide shopping tags and promos** | Hides shopping recommendation units, product overlays, and promotional megaphones. [Toggle in Settings: Live] |
-| **Hide suggested accounts in DMs** | Filters suggested contacts and non-follower recommendations inside the Direct inbox via network gating. [Toggle in Settings: Live] |
+| **Hide suggested accounts in DMs** | Removes Accounts to follow from Direct inbox and More suggestions from Messages search at both client model and network layers while keeping chats and follow requests intact. [Toggle in Settings: Live] |
 | **Hide suggested posts and netego units** | Filters suggested accounts, recommended posts, netego shelves, and inline Threads cards out of Home. [Toggle in Settings: Live] |
-| **Hide suggested stories in tray** | Filters recommended non-followed story tiles out of the Stories tray. [Toggle in Settings: Live] |
+| **Hide suggested stories in tray** | Filters recommended non-followed story tiles out of the Stories tray and cold-start tray cache. [Toggle in Settings: Live] |
 | **Hide turn-on-notifications prompts** | Suppresses notification opt-in nag promotions structurally across locales without affecting real notifications. [Toggle in Settings: Live] |
 | **Hide typing indicator** | Blocks outbound MQTT indicate_activity packets so typing status is never shown to recipients. [Toggle in Settings: Live] |
 | **High refresh rate display lock** | Locks Instagram windows to the highest supported refresh rate (120Hz/90Hz/60Hz) for ultra-smooth scrolling. [Toggle in Settings: Live] |
 | **High-quality photo and Story uploads** | Routes Bitmap.compress across all DEX classes (including Redex classes) to 100% JPEG quality and unlocks Instagram's high_quality_media_upload preference gate. [Toggle in Settings: Live] |
-| **Inspect hidden Story mentions** | Inspects active Story bound items at ReelViewerFragment.onCurrentActiveItemBound to log hidden @mentions locally. [Toggle in Settings: Live] |
+| **Inspect hidden Story mentions** | Extracts real @mentions from each Story's reel_mentions model at ReelViewerItemBinder.bindMedia, shows a clickable @N badge in the Story header, and logs @usernames locally. [Toggle in Settings: Live] |
 | **Install beside Meta apps** | Namespaces shared Meta signature permissions so patched Instagram installs cleanly alongside Messenger, Facebook, and Threads. [Build-time] |
 | **Keep DM scroll position on reply** | Prevents Instagram Direct from jumping to the bottom when replying to older messages. [Toggle in Settings: Live] |
 | **Keep screen on while playing video** | Routes View.setKeepScreenOn(boolean) through a register-safe static bridge to keep displays awake during active video playback. [Toggle in Settings: Live] |
@@ -251,7 +251,7 @@
 | **Media and ExoPlayer cache cleaner** | Measures and clears Instagram's temporary image and video caches right from Instagram X0R without touching login sessions. [Toggle in Settings: Live] |
 | **Offline usage insights** | Tracks local session time and launch metrics completely on-device inside Instagram X0R with zero external telemetry. [Toggle in Settings: Live] |
 | **Open links in external browser** | Bypasses Instagram's in-app browser, unwraps l.instagram.com redirectors with strict URI host parsing, and enforces http/https + CATEGORY_BROWSABLE. [Toggle in Settings: Live] |
-| **PIN app lock and recents shield** | Adds non-root PBKDF2-HMAC-SHA256 PIN app lock across Instagram and the X0R Hub, brute-force lockout, and Recents FLAG_SECURE privacy shielding. [Toggle in Settings: Live] |
+| **PIN app lock and recents shield** | Adds non-root PBKDF2-HMAC-SHA256 PIN app lock across Instagram and the X0R Hub, opt-in Strong Biometric unlock, brute-force lockout, and Recents FLAG_SECURE privacy shielding. [Toggle in Settings: Live] |
 | **Passive follower snapshot tracker** | Passively records scrolled Followers rows after FollowRowState check-cast to compute unfollowers locally with zero extra API requests. [Toggle in Settings: Live] |
 | **Per-app HTTP and SOCKS5 proxy** | Installs a non-root per-app HTTP/SOCKS5 JVM ProxySelector configurable inside Instagram X0R with automatic secret redaction in JSON backups. [Toggle in Settings: Live] |
 | **Preserve post caption draft fix** | Syncs Compose post caption edits directly to the draft model before music or story navigation can discard them. [Toggle in Settings: Live] |
@@ -263,10 +263,12 @@
 | **Sanitize sharing links** | Strips tracking parameters (igsh, igshid, utm_*, fbclid, si) from copied and shared Instagram links while preserving img_index and comment_id. [Toggle in Settings: Live] |
 | **Save Instants to gallery and vault** | Captures viewed QuickSnaps structurally and saves them to local storage inside Instagram X0R. [Toggle in Settings: Live] |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Instagram X0R' Obsidian Aurora Glass control hub with floating ⚙ X0R pill, in-app Settings banner, launcher shortcut, zaxor-instagram://settings deep link, diacritic-free search, 1-tap presets, Master Pause, CrashGuard safe mode, JSON backup/restore, and Licenses viewer.<br><sub>Options: Default settings language</sub> |
+| **Show if a profile follows you** | Displays Follows you, Mutual, or Doesn't follow you directly beside the name on other accounts' profiles using fresh profile-screen Pando &amp; RelationshipInfoDict state. [Toggle in Settings: Live] |
 | **Skip ad-data consent reminders** | Suppresses recurring ad-preferences and tracking personalization nag prompts. [Toggle in Settings: Live] |
 | **Start Reels and Stories with sound** | Automatically unmutes Reels and Stories when media volume is turned up and cleanly restores mute when you leave the viewer. [Toggle in Settings: Live] |
 | **Stop Story auto-advance** | Holds the current Story when its timer runs out instead of automatically advancing to the next slide. [Toggle in Settings: Live] |
 | **Stop endless Reels scrolling** | Disables vertical swiping to the next Reel so you can watch linked Reels without doomscrolling. [Toggle in Settings: Live] |
+| **Stop swipe to create** | Prevents accidental sideways swipes on Home from sliding open the camera while keeping the + button and swipe-back working normally. [Toggle in Settings: Live] |
 | **Stop video looping** | Intercepts IgVideoPlayerImpl looping flags so Reels and Feed videos stop cleanly after playing once instead of looping endlessly. [Toggle in Settings: Live] |
 | **Strip photo EXIF and GPS on upload** | Losslessly strips APP1 (EXIF, GPS coordinates, XMP), APP13 (IPTC), and COM segments from uploaded JPEG photos via the Bitmap.compress bridge. [Toggle in Settings: Live] |
 | **Suppress noisy refresh error toasts** | Intercepts Instagram's Toast subclass show() to silence repeated network-block error pills cleanly (toggleable live; disabled by default inside X0R). [Toggle in Settings: Live] |
@@ -275,7 +277,7 @@
 | **Unlock internal Developer Options** | Unlocks Instagram's hidden internal Developer Options and QuickExperiment flag inspector. [Toggle in Settings: Restart] |
 | **View Instants anonymously** | Blocks IGQuickSnapUpdateSeenStateMutation so watching a friend's Instant never marks it as seen. [Toggle in Settings: Live] |
 | **View and save HD profile pictures** | Long-press any profile avatar to download the full-resolution HD profile picture directly to gallery (zero MobileConfig IDs). [Toggle in Settings: Live] |
-| **View disappearing DM media anonymously** | Blocks visual-item seen and replay beacons for View Once / disappearing chat photos and videos. [Toggle in Settings: Live] |
+| **View disappearing DM media anonymously** | Completes visual-item seen mutations locally so Opened receipts are never sent or retried after restart for disappearing chat photos and videos. [Toggle in Settings: Live] |
 | **View live streams anonymously** | Blocks live viewer heartbeat and join beacons at the Tigon layer when watching broadcasts. [Toggle in Settings: Live] |
 | **View stories anonymously** | Blocks story seen-state requests and reels_tray view telemetry so you never appear in viewer lists. [Toggle in Settings: Live] |
 | **microG and GmsCore support** | Rewrites Google Play Services and cloud messaging namespaces to microG/GmsCore for de-Googled Android devices. [Opt-in] |

@@ -1,3 +1,9 @@
+## [1.50.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.49.0...v1.50.0) (2026-12-07)
+
+### ✨ New Features
+
+* **instagram:** Wave 3 deep functional remediation, 56/56 stubs, +2 patches (97 total) & security hardening ([28516c6](https://github.com/k4z3x0r/kazexor-patches/commit/28516c613608ff8e92d91911cee56025b613c597))
+
 ## [1.49.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.48.0...v1.49.0) (2026-12-07)
 
 ### ✨ New Features
