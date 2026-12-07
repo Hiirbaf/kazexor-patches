@@ -33,6 +33,10 @@ public final class NetflixAudioDsp {
     }
 
     public static int getBoostGainMb() {
+        if (NetflixSettings.isActive(NetflixPatchFeature.PER_DEVICE_AUDIO_PROFILES)) {
+            String route = NetflixDeviceAudioProfile.getActiveRoute();
+            return NetflixSettings.getDeviceProfileBoostDb(route) * 100;
+        }
         if (!NetflixSettings.isActive(NetflixPatchFeature.AUDIO_VOLUME_BOOST)) {
             return 0;
         }
@@ -40,10 +44,14 @@ public final class NetflixAudioDsp {
     }
 
     public static String getEffectiveDspPreset() {
-        if (!NetflixSettings.isActive(NetflixPatchFeature.AUDIO_VOLUME_BOOST)) {
+        String p;
+        if (NetflixSettings.isActive(NetflixPatchFeature.PER_DEVICE_AUDIO_PROFILES)) {
+            p = NetflixSettings.getDeviceProfileDspPreset(NetflixDeviceAudioProfile.getActiveRoute());
+        } else if (NetflixSettings.isActive(NetflixPatchFeature.AUDIO_VOLUME_BOOST)) {
+            p = NetflixSettings.getAudioDspPreset();
+        } else {
             return PRESET_OFF;
         }
-        String p = NetflixSettings.getAudioDspPreset();
         if (PRESET_NIGHT_DRC.equals(p) || PRESET_DIALOGUE.equals(p) || PRESET_CINEMA_BASS.equals(p)) {
             return p;
         }

@@ -33,6 +33,7 @@ import android.telephony.SubscriptionInfo;
 import android.telephony.TelephonyManager;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.SurfaceView;
 import android.view.View;
@@ -136,6 +137,8 @@ public final class NetflixRuntime {
         }
         NetflixSettings.init(context);
         NetflixLifecycleController.register(context);
+        NetflixDeviceAudioProfile.register(context);
+        NetflixNoisyGuard.register(context);
         NetflixProxyRouter.applyFromSettings();
         registerDynamicShortcuts(context);
     }
@@ -150,6 +153,14 @@ public final class NetflixRuntime {
 
     public static boolean isFeatureActive(String featureId) {
         return NetflixSettings.isActive(featureId);
+    }
+
+    public static boolean shouldBlockBackExit(Activity activity) {
+        return NetflixDoubleBackExit.shouldBlockBackExit(activity);
+    }
+
+    public static boolean onPlayerDispatchKeyEvent(Activity activity, KeyEvent event) {
+        return NetflixVolumeKeySeek.onDispatchKeyEvent(activity, event);
     }
 
     // ---------------------------------------------------------------- Playback & Player Hooks
@@ -2830,13 +2841,23 @@ public final class NetflixRuntime {
         NetflixSettings.init(activity);
     }
 
-    public static void openSettings(Context context) {
+    public static void openSettings(final Context context) {
         if (context == null) {
             return;
         }
         try {
             if (context instanceof Activity) {
-                NetflixSettingsDialog.show((Activity) context);
+                final Activity act = (Activity) context;
+                if (NetflixAppLock.isLockEnabled()) {
+                    NetflixAppLock.ensureUnlocked(act, new Runnable() {
+                        @Override
+                        public void run() {
+                            NetflixSettingsDialog.show(act);
+                        }
+                    });
+                } else {
+                    NetflixSettingsDialog.show(act);
+                }
             } else {
                 Intent i = new Intent(context, NetflixSettingsActivity.class);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

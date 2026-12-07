@@ -2,6 +2,7 @@
 package app.zaxor.extension.netflix;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.KeyguardManager;
 import android.content.Context;
 import android.graphics.Color;
@@ -41,6 +42,7 @@ public final class NetflixAppLock {
     private static final String TAG_LOCK_VEIL = "zaxor_netflix_app_lock_veil";
     private static final WeakHashMap<Activity, Boolean> LOCK_ADDED_SECURE = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Boolean> VEILED_ACTIVITIES = new WeakHashMap<>();
+    private static final WeakHashMap<Dialog, Boolean> TRACKED_DIALOGS = new WeakHashMap<>();
     private static volatile int startedActivities;
     private static volatile long backgroundedAtUptimeMs = -1L;
     private static volatile boolean unlockedSession = true;
@@ -60,6 +62,66 @@ public final class NetflixAppLock {
 
     public static boolean isLocked() {
         return isLockEnabled() && !unlockedSession;
+    }
+
+    /** Applies FLAG_SECURE when App Lock is enabled and tracks the dialog for auto-dismissal upon locking. */
+    public static void secureAndTrackDialog(Dialog dialog) {
+        if (dialog == null) {
+            return;
+        }
+        synchronized (TRACKED_DIALOGS) {
+            TRACKED_DIALOGS.put(dialog, Boolean.TRUE);
+        }
+        if (isLockEnabled()) {
+            try {
+                Window w = dialog.getWindow();
+                if (w != null) {
+                    w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** Retroactively applies FLAG_SECURE to all currently tracked dialogs when App Lock is toggled ON. */
+    public static void applySecureFlagToTrackedDialogs() {
+        if (!isLockEnabled()) {
+            return;
+        }
+        List<Dialog> copy;
+        synchronized (TRACKED_DIALOGS) {
+            copy = new ArrayList<>(TRACKED_DIALOGS.keySet());
+        }
+        for (Dialog d : copy) {
+            if (d != null) {
+                try {
+                    Window w = d.getWindow();
+                    if (w != null) {
+                        w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    /** Dismisses all extension-owned dialogs tracked via {@link #secureAndTrackDialog(Dialog)}. */
+    public static void dismissAllTrackedDialogs() {
+        List<Dialog> copy;
+        synchronized (TRACKED_DIALOGS) {
+            copy = new ArrayList<>(TRACKED_DIALOGS.keySet());
+            TRACKED_DIALOGS.clear();
+        }
+        for (Dialog d : copy) {
+            if (d != null) {
+                try {
+                    if (d.isShowing()) {
+                        d.dismiss();
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
     }
 
     private static boolean isSessionExpired() {
@@ -377,6 +439,7 @@ public final class NetflixAppLock {
         try {
             NetflixSettingsDialog.dismissActive();
             NetflixPlayerToolbox.dismissActiveDialog();
+            dismissAllTrackedDialogs();
             View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
             if (!(decor instanceof ViewGroup)) {
                 return;
@@ -527,6 +590,9 @@ public final class NetflixAppLock {
         }
         synchronized (LOCK_ADDED_SECURE) {
             LOCK_ADDED_SECURE.clear();
+        }
+        synchronized (TRACKED_DIALOGS) {
+            TRACKED_DIALOGS.clear();
         }
     }
 }

@@ -171,15 +171,20 @@ public final class NetflixLifecycleController implements Application.ActivityLif
         NetflixAppLock.onActivityResumed(activity);
         applyRefreshRate(activity);
         if (isPlayerActivity(activity)) {
-            NetflixRuntime.onPlayerResume(activity);
-            NetflixRotationLock.applyPreferredOrientationIfNeeded(activity);
-            NetflixPlayerToolbox.onPlayerResumed(activity);
+            NetflixNoisyGuard.setPlayerForeground(!NetflixAppLock.isLocked());
+            if (!NetflixAppLock.isLocked()) {
+                NetflixRuntime.onPlayerResume(activity);
+                NetflixRotationLock.applyPreferredOrientationIfNeeded(activity);
+                NetflixPlayerToolbox.onPlayerResumed(activity);
+            }
         }
     }
 
     @Override
     public void onActivityPaused(Activity activity) {
         if (isPlayerActivity(activity)) {
+            NetflixNoisyGuard.setPlayerForeground(false);
+            NetflixVolumeKeySeek.cancelPending();
             NetflixPlayerToolbox.onPlayerPaused(activity);
         }
     }
@@ -197,6 +202,8 @@ public final class NetflixLifecycleController implements Application.ActivityLif
     public void onActivityDestroyed(Activity activity) {
         NetflixAppLock.onActivityDestroyed(activity);
         if (isPlayerActivity(activity)) {
+            NetflixNoisyGuard.setPlayerForeground(false);
+            NetflixVolumeKeySeek.cancelPending();
             NetflixRuntime.onPlayerDestroy(activity);
             NetflixPlayerToolbox.onPlayerDestroyed(activity);
         }

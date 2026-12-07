@@ -56,8 +56,10 @@ public final class NetflixPlayerToolbox {
     private static volatile String seekMethodName = "";
     private static volatile Method cachedSeekMethod;
 
+    private static volatile Handler mainHandler;
     // A-B Loop runtime state (milliseconds, -1 = unset)
     private static volatile long currentPosMs = -1L;
+    private static volatile long lastPlayedPosMs = -1L;
     private static volatile long loopStartMs = -1L;
     private static volatile long loopEndMs = -1L;
     private static volatile long lastLoopSeekAtMs;
@@ -73,6 +75,15 @@ public final class NetflixPlayerToolbox {
     private static volatile int lastGuardMilestoneMinutes;
 
     private NetflixPlayerToolbox() {
+    }
+
+    private static Handler getMainHandler() {
+        Handler h = mainHandler;
+        if (h == null) {
+            h = new Handler(Looper.getMainLooper());
+            mainHandler = h;
+        }
+        return h;
     }
 
     public static void configureSeekMethodName(String name) {
@@ -109,11 +120,15 @@ public final class NetflixPlayerToolbox {
     public static void onPlayerPaused(Activity activity) {
         flushWatchSeconds();
         lastHeartbeatUptimeMs = 0L;
+        NetflixEarHealthGuard.onPlaybackPaused();
     }
 
     public static void onPlayerDestroyed(Activity activity) {
         flushWatchSeconds();
         lastHeartbeatUptimeMs = 0L;
+        currentPosMs = -1L;
+        lastPlayedPosMs = -1L;
+        NetflixEarHealthGuard.onPlaybackPaused();
         blackoutActive = false;
         touchLockActive = false;
         pillDragging = false;
@@ -147,13 +162,15 @@ public final class NetflixPlayerToolbox {
         if (posMs < 0) {
             return;
         }
+        long prevPos = lastPlayedPosMs;
         currentPosMs = posMs;
+        lastPlayedPosMs = posMs;
 
-        // Track local watch-time accurately (only counts realistic 0.5s..5s intervals while playing)
+        // Track local watch-time accurately (only counts realistic 0.4s..5s intervals while position advances)
         long now = SystemClock.elapsedRealtime();
         long prev = lastHeartbeatUptimeMs;
         lastHeartbeatUptimeMs = now;
-        if (prev > 0) {
+        if (prev > 0 && prevPos >= 0L && posMs != prevPos) {
             long deltaMs = now - prev;
             if (deltaMs >= 400 && deltaMs <= 5000) {
                 int sec = (int) Math.max(1L, Math.round(deltaMs / 1000.0));
@@ -163,6 +180,7 @@ public final class NetflixPlayerToolbox {
                     flushWatchSeconds();
                 }
                 checkWatchTimeGuard();
+                NetflixEarHealthGuard.onPlaybackTick(sec);
             }
         }
 
@@ -178,6 +196,50 @@ public final class NetflixPlayerToolbox {
                 seekActivePlayerTo(a);
             }
         }
+    }
+
+    public static boolean hasRecentPlaybackHeartbeat() {
+        long prev = lastHeartbeatUptimeMs;
+        if (prev <= 0L) {
+            return false;
+        }
+        long now = SystemClock.elapsedRealtime();
+        return now >= prev && (now - prev) <= 3_500L;
+    }
+
+    /** Seeks active player forward/backward by deltaSeconds with a brief localized toast. */
+    public static boolean seekRelativeSeconds(final Activity activity, final int deltaSeconds) {
+        if (deltaSeconds == 0 || currentPosMs < 0L || NetflixAppLock.isLocked()) {
+            return false;
+        }
+        long target = NetflixVolumeKeySeek.computeRelativeSeekTargetMs(currentPosMs, deltaSeconds);
+        if (target < 0L) {
+            return false;
+        }
+        boolean ok = seekActivePlayerTo(target);
+        if (ok) {
+            currentPosMs = target;
+            lastPlayedPosMs = target;
+            if (activity != null && !activity.isFinishing() && !activity.isDestroyed() && !NetflixAppLock.isLocked()) {
+                final Context appCtx = activity.getApplicationContext() != null
+                        ? activity.getApplicationContext() : activity;
+                final String sign = deltaSeconds > 0 ? "+" : "";
+                final String msg = sign + deltaSeconds + "s  →  " + formatMs(target);
+                getMainHandler().post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (NetflixAppLock.isLocked()) {
+                            return;
+                        }
+                        try {
+                            Toast.makeText(appCtx, msg, Toast.LENGTH_SHORT).show();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
+            }
+        }
+        return ok;
     }
 
     public static boolean seekActivePlayerTo(long targetMs) {
@@ -702,7 +764,7 @@ public final class NetflixPlayerToolbox {
     }
 
     public static void showQuickToolboxDialog(final Activity activity) {
-        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || NetflixAppLock.isLocked()) {
             return;
         }
         final AlertDialog[] holder = new AlertDialog[1];
@@ -835,6 +897,37 @@ public final class NetflixPlayerToolbox {
                         new Runnable() { @Override public void run() { NetflixRuntime.startSleepTimer(60); rebuildRef[0].run(); } },
                 });
 
+                // 4b. Wave B Studios (Per-Device Audio & Ear Health Guard)
+                if (NetflixSettings.isApplied(NetflixPatchFeature.PER_DEVICE_AUDIO_PROFILES)
+                        || NetflixSettings.isApplied(NetflixPatchFeature.EAR_HEALTH_GUARD)) {
+                    java.util.List<String> wLabels = new java.util.ArrayList<>();
+                    java.util.List<Runnable> wActions = new java.util.ArrayList<>();
+                    if (NetflixSettings.isApplied(NetflixPatchFeature.PER_DEVICE_AUDIO_PROFILES)) {
+                        wLabels.add(NetflixI18n.t("🎧 Hồ sơ Âm thanh", "🎧 Device Audio"));
+                        wActions.add(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (holder[0] != null) holder[0].dismiss();
+                                NetflixDeviceAudioProfile.showDialog(activity, null);
+                            }
+                        });
+                    }
+                    if (NetflixSettings.isApplied(NetflixPatchFeature.EAR_HEALTH_GUARD)) {
+                        wLabels.add(NetflixI18n.t("🛡 Bảo vệ thính giác", "🛡 Ear Health"));
+                        wActions.add(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (holder[0] != null) holder[0].dismiss();
+                                NetflixEarHealthGuard.showDialog(activity, null);
+                            }
+                        });
+                    }
+                    addSectionTitle(activity, container, NetflixI18n.t("Âm thanh & An toàn tai nghe", "Audio & Ear Safety"));
+                    addChipRow(activity, container,
+                            wLabels.toArray(new String[0]),
+                            wActions.toArray(new Runnable[0]));
+                }
+
                 // 5. Full Settings shortcut
                 addChipRow(activity, container, new String[]{
                         NetflixI18n.t("⚙ Mở toàn bộ Cài đặt Netflix X0R", "⚙ Open Full Netflix X0R Settings"),
@@ -859,9 +952,7 @@ public final class NetflixPlayerToolbox {
                 .create();
         holder[0] = dialog;
         activeToolboxDialog = new java.lang.ref.WeakReference<>(dialog);
-        if (NetflixAppLock.isLockEnabled() && dialog.getWindow() != null) {
-            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
-        }
+        NetflixAppLock.secureAndTrackDialog(dialog);
         dialog.show();
     }
 
@@ -957,6 +1048,7 @@ public final class NetflixPlayerToolbox {
 
     static void resetForTest() {
         currentPosMs = -1L;
+        lastPlayedPosMs = -1L;
         loopStartMs = -1L;
         loopEndMs = -1L;
         lastLoopSeekAtMs = 0L;
