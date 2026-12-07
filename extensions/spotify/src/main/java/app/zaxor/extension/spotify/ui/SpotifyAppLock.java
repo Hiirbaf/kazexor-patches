@@ -40,7 +40,7 @@ public final class SpotifyAppLock {
         Window w = activity.getWindow();
         if (w == null) return;
         try {
-            boolean shield = SpotifySettings.isActive("biometric_app_lock")
+            boolean shield = SpotifySettings.isSecurityFeatureActive("biometric_app_lock")
                     && SpotifySettings.isRecentsShieldEnabled();
             if (shield) {
                 w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -51,9 +51,24 @@ public final class SpotifyAppLock {
         }
     }
 
+    /** True when App Lock is active, outside the 45s grace window, and has an auth method configured. */
+    public static boolean isLockRequiredNow(Context context) {
+        if (context == null || !SpotifySettings.isSecurityFeatureActive("biometric_app_lock")) return false;
+        long now = SystemClock.uptimeMillis();
+        if (now - lastUnlockedUptimeMs < GRACE_PERIOD_MS) return false;
+        return (Build.VERSION.SDK_INT >= 28 && hasDeviceAuth(context)) || hasPinConfigured();
+    }
+
+    private static void notifyUnlocked(Activity activity) {
+        lastUnlockedUptimeMs = SystemClock.uptimeMillis();
+        if (activity instanceof SpotifySettingsActivity) {
+            ((SpotifySettingsActivity) activity).onUnlocked();
+        }
+    }
+
     public static void checkAndPromptIfLocked(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        if (!SpotifySettings.isActive("biometric_app_lock")) return;
+        if (!SpotifySettings.isSecurityFeatureActive("biometric_app_lock")) return;
         if (promptShowing) return;
         long now = SystemClock.uptimeMillis();
         if (now - lastUnlockedUptimeMs < GRACE_PERIOD_MS) return;
@@ -82,7 +97,7 @@ public final class SpotifyAppLock {
                         new BiometricPrompt.AuthenticationCallback() {
                             @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult res) {
                                 promptShowing = false;
-                                lastUnlockedUptimeMs = SystemClock.uptimeMillis();
+                                notifyUnlocked(activity);
                             }
                             @Override public void onAuthenticationError(int code, CharSequence err) {
                                 promptShowing = false;
@@ -154,7 +169,7 @@ public final class SpotifyAppLock {
                 .setPositiveButton(SpotifyI18n.t("Unlock", "Mở khóa"), (d, w) -> {
                     promptShowing = false;
                     if (expectedHash.equals(sha256(input.getText().toString().trim()))) {
-                        lastUnlockedUptimeMs = SystemClock.uptimeMillis();
+                        notifyUnlocked(activity);
                     } else {
                         Toast.makeText(activity, SpotifyI18n.t("Wrong PIN", "Sai mã PIN"), Toast.LENGTH_SHORT).show();
                         showPinPrompt(activity, expectedHash);

@@ -1,13 +1,13 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T05:17:00+07:00",
+  "updated_at": "2026-12-07T07:19:00+07:00",
   "totals": {
-    "apps": 9,
-    "extension_modules": 10,
-    "total_patches": 827,
-    "default_patches": 686,
-    "opt_in_patches": 141,
+    "apps": 10,
+    "extension_modules": 11,
+    "total_patches": 871,
+    "default_patches": 709,
+    "opt_in_patches": 162,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
   },
@@ -168,11 +168,27 @@
       "rooted_dev_e2e": "PASS (Stockfish 19 ARM64 UCI Elo + Fair-Play gate, 0 fatals)",
       "registry": "docs/chess/TASK_REGISTRY.json",
       "status": "VERIFIED"
+    },
+    {
+      "app": "Spotify",
+      "package": "com.spotify.music",
+      "brand": "Spotify X0R",
+      "target_version": "9.2.6.2785 (and 9.2.4.2659)",
+      "patches": { "total": 44, "default": 23, "opt_in": 21 },
+      "stock_sha256": "C046380C5CF0C069CD6AC13E645B99BD808CA59996C07BA3559762B217E465DE",
+      "patched_sha256": "B64D9F67243B99EDB3031F66BD1F0815078281891D649DC5E7DCE2C573BF9004",
+      "applied_verified": "23/23 default (Config A), 43/43 stock-pkg (Config B), 44/44 clone (Config C) & 44/44 on 9.2.4.2659 (Config D)",
+      "dexdump": "16/16 PASS",
+      "non_root_e2e": "PASS (Config B 43/43: 13.28s install, ART verify 8.57s, applied=42, Cosmos cx51, 10/10 modals, 0 VI/EN leaks, 247,775 KB PSS, 0 fatals/VerifyErrors + Config A 23/23 spot-check PASS)",
+      "rooted_dev_e2e": "PASS (Config C 44/44 clone com.spotify.music.x0r: 14.07s install, ART verify 2.68s, applied=43, Cosmos cx51, 10/10 modals, 0 VI/EN leaks, 267,378 KB PSS, 0 fatals/VerifyErrors, user com.spotify.music 9.2.4.2659 100% untouched)",
+      "registry": "docs/spotify/TASK_REGISTRY.json",
+      "status": "VERIFIED"
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE (9/9 findings fixed & verified)",
-    "security_auditor": "PASS (0 Critical / 0 High / 0 Medium / 0 Low — Cleared for release)"
+    "code_reviewer": "APPROVE (Wave D 9/9 + Spotify Wave 1 18/18 + Spotify Wave 2 14/14 all fixed & verified; 0 findings remaining)",
+    "security_auditor": "PASS (0 Critical / 0 High / 0 Medium / 0 Low — Cleared for release)",
+    "visual_qa_auditor": "PASS (Spotify Wave 2 4/4 screenshots verified on Android 15 ARM64 + Android 12 Non-Root)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },

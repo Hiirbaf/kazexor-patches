@@ -28,6 +28,7 @@ public final class SpotifyUrlCleaner {
     ));
 
     private static final Pattern URL_PATTERN = Pattern.compile("https?://[^\\s<>\"']+");
+    private static final Pattern SPOTIFY_ID_PATTERN = Pattern.compile("[A-Za-z0-9]+");
 
     private SpotifyUrlCleaner() {
     }
@@ -40,14 +41,6 @@ public final class SpotifyUrlCleaner {
         return sanitizeUrl(url);
     }
 
-    /** Hooked on ClipData.newPlainText & Android Share Sheet message formatter. */
-    public static String onShareText(String text) {
-        if (text == null || !SpotifySettings.isActive("sanitize_sharing_links")) {
-            return text;
-        }
-        return sanitizeText(text);
-    }
-
     /** Direct 1-instruction control-flow-safe replacement for ClipData.newPlainText(label, text). */
     public static android.content.ClipData newPlainText(CharSequence label, CharSequence text) {
         CharSequence cleaned = text;
@@ -55,6 +48,55 @@ public final class SpotifyUrlCleaner {
             cleaned = sanitizeText(text.toString());
         }
         return android.content.ClipData.newPlainText(label, cleaned);
+    }
+
+    /** Direct 1-instruction replacement for Intent.putExtra(String, String) on Android Share Sheet intents. */
+    public static android.content.Intent putExtra(android.content.Intent intent, String name, String value) {
+        if (intent == null) return null;
+        String cleaned = value;
+        if (value != null && android.content.Intent.EXTRA_TEXT.equals(name)
+                && SpotifySettings.isActive("sanitize_sharing_links")) {
+            cleaned = sanitizeText(value);
+        }
+        return intent.putExtra(name, cleaned);
+    }
+
+    /** Direct 1-instruction replacement for Intent.putExtra(String, CharSequence) on Android Share Sheet intents. */
+    public static android.content.Intent putExtra(android.content.Intent intent, String name, CharSequence value) {
+        if (intent == null) return null;
+        CharSequence cleaned = value;
+        if (value != null && android.content.Intent.EXTRA_TEXT.equals(name)
+                && SpotifySettings.isActive("sanitize_sharing_links")) {
+            String orig = value.toString();
+            String sanitized = sanitizeText(orig);
+            if (!orig.equals(sanitized)) {
+                cleaned = sanitized;
+            }
+        }
+        return intent.putExtra(name, cleaned);
+    }
+
+    /** Converts a Spotify URI (e.g. spotify:track:<id> or spotify:user:<uid>:playlist:<id>) into a canonical zero-tracking URL. */
+    public static String buildCanonicalSpotifyUrl(String spotifyUri) {
+        if (spotifyUri == null || !spotifyUri.startsWith("spotify:")) return null;
+        String[] parts = spotifyUri.split(":", -1);
+        final String kind;
+        final String id;
+        if (parts.length == 3) {
+            kind = parts[1];
+            id = parts[2];
+        } else if (parts.length == 5 && "user".equals(parts[1]) && "playlist".equals(parts[3])) {
+            kind = "playlist";
+            id = parts[4];
+        } else {
+            return null;
+        }
+        if (id.isEmpty() || !SPOTIFY_ID_PATTERN.matcher(id).matches()) return null;
+        if ("track".equals(kind) || "album".equals(kind) || "playlist".equals(kind)
+                || "artist".equals(kind) || "episode".equals(kind) || "show".equals(kind)) {
+            return "https://open.spotify.com/" + kind + "/" + id;
+        }
+        return null;
     }
 
     public static String sanitizeText(String text) {

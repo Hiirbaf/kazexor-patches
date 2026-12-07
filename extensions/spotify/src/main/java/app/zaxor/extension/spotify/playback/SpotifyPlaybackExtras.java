@@ -39,6 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import app.zaxor.extension.spotify.SpotifyI18n;
 import app.zaxor.extension.spotify.SpotifyLogger;
+import app.zaxor.extension.spotify.SpotifyRuntime;
 import app.zaxor.extension.spotify.SpotifySettings;
 
 @SuppressWarnings("unused")
@@ -461,6 +462,7 @@ public final class SpotifyPlaybackExtras {
         loopEndMs = positionMs;
         loopActive = true;
         startLoopPoller();
+        SpotifyRuntime.updateFloatingPillBadge();
         return true;
     }
 
@@ -487,6 +489,7 @@ public final class SpotifyPlaybackExtras {
                 MAIN.removeCallbacks(old);
             }
         }
+        SpotifyRuntime.updateFloatingPillBadge();
     }
 
     public static boolean isAbLoopActive() {

@@ -265,6 +265,8 @@ internal fun ensureCosmosBridgeHooked() {
         if (ctor != null) {
             val end = (ctor.implementation!!.instructions.count() - 1).coerceAtLeast(0)
             ctor.addInstruction(end, "invoke-static/range { p0 .. p0 }, $PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V")
+            val shutdownHooks = hookNativeRouterDestroyCallers()
+            logger.info("Cosmos PlayerBridge hooked on SharedCosmosRouterService (shutdownHooks=$shutdownHooks)")
             state.cosmosHooked = true
             return
         }
@@ -291,19 +293,8 @@ internal fun ensureCosmosBridgeHooked() {
         if (retIdx >= 0) {
             ctor.addInstruction(retIdx, "invoke-static/range { p0 .. p0 }, $PLAYER_BRIDGE_CLASS->onCosmos(Ljava/lang/Object;)V")
         }
-        val shutdownMethods = holder.methods.filter { m ->
-            m.implementation != null && (
-                ((m.name == "shutdown" || m.name == "destroy") && m.parameterTypes.isEmpty()) ||
-                    m.implementation!!.instructions.any { insn ->
-                        val ref = insn.methodRefOrNull()
-                        ref?.definingClass == NATIVE_ROUTER && ref.name == "destroy" && ref.parameterTypes.isEmpty()
-                    }
-                )
-        }
-        for (sm in shutdownMethods) {
-            sm.addInstruction(0, "invoke-static/range { p0 .. p0 }, $PLAYER_BRIDGE_CLASS->onShutdown(Ljava/lang/Object;)V")
-        }
-        logger.info("Cosmos PlayerBridge hooked on router holder $holderType (shutdownHooks=${shutdownMethods.size})")
+        val shutdownHooks = hookNativeRouterDestroyCallers()
+        logger.info("Cosmos PlayerBridge hooked on router holder $holderType (shutdownHooks=$shutdownHooks)")
         state.cosmosHooked = true
         return
     }
@@ -320,7 +311,55 @@ internal fun ensureCosmosBridgeHooked() {
         }
     }
     if (hooked == 0) throw PatchException("Spotify: Could not hook NativeRouter.<init>")
+    hookNativeRouterDestroyCallers()
     state.cosmosHooked = true
+}
+
+private fun hookNativeRouterDestroyCallers(): Int {
+    val callerTypes = mutableListOf<String>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        val callsDestroy = cls.methods.any { m ->
+            m.implementation?.instructions?.any { insn ->
+                val ref = insn.methodRefOrNull()
+                (insn.opcode == Opcode.INVOKE_VIRTUAL || insn.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                    ref?.definingClass == NATIVE_ROUTER && ref.name == "destroy" &&
+                    ref.parameterTypes.isEmpty() && ref.returnType == "V"
+            } == true
+        }
+        if (callsDestroy) callerTypes += cls.type
+    }
+    var count = 0
+    for (type in callerTypes) {
+        for (m in mutableClassDefBy(type).methods) {
+            val insns = m.implementation?.instructions?.toList() ?: continue
+            for (idx in insns.indices.reversed()) {
+                val insn = insns[idx]
+                if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+                val ref = insn.methodRefOrNull() ?: continue
+                if (ref.definingClass == NATIVE_ROUTER && ref.name == "destroy" &&
+                    ref.parameterTypes.isEmpty() && ref.returnType == "V"
+                ) {
+                    val routerReg = when (insn) {
+                        is FiveRegisterInstruction -> insn.registerC
+                        is RegisterRangeInstruction -> insn.startRegister
+                        else -> continue
+                    }
+                    // Replace idx so branch targets anchored at NativeRouter.destroy()V still run onShutdown first.
+                    m.replaceInstruction(
+                        idx,
+                        "invoke-static/range { v$routerReg .. v$routerReg }, $PLAYER_BRIDGE_CLASS->onShutdown(Ljava/lang/Object;)V",
+                    )
+                    m.addInstruction(
+                        idx + 1,
+                        "invoke-virtual/range { v$routerReg .. v$routerReg }, $NATIVE_ROUTER->destroy()V",
+                    )
+                    count++
+                }
+            }
+        }
+    }
+    return count
 }
 
 // ---- Generic Version-Resilient Remote Config Boolean Flag Hooker ----
@@ -344,23 +383,54 @@ internal fun hookRemoteConfigBooleanFlag(
             val insns = method.implementation?.instructions?.toList() ?: continue
             var hasScope = scopeHint == null
             if (!hasScope) {
-                hasScope = insns.any { it.opcode == Opcode.CONST_STRING && it.stringRefOrNull() == scopeHint }
+                hasScope = insns.any {
+                    (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+                        it.stringRefOrNull() == scopeHint
+                }
             }
             if (!hasScope) continue
 
             for (i in insns.indices) {
-                if (insns[i].opcode != Opcode.CONST_STRING) continue
+                if (insns[i].opcode != Opcode.CONST_STRING && insns[i].opcode != Opcode.CONST_STRING_JUMBO) continue
                 val str = insns[i].stringRefOrNull() ?: continue
                 if (str != flagName) continue
-                // Look ahead up to 6 instructions for the zero-arg boolean getter
+                // 1) Forward scan: multi-property RemoteConfig models() places const-string flagName before ()Z getter;
+                //    stop at <init> (INVOKE_DIRECT) or another flag const-string so we never cross into a neighbor property.
+                var matchedGetter = false
                 val end = minOf(insns.size, i + 7)
                 for (j in i + 1 until end) {
                     val op = insns[j].opcode
-                    if (op == Opcode.INVOKE_VIRTUAL || op == Opcode.INVOKE_VIRTUAL_RANGE) {
+                    if (op == Opcode.CONST_STRING || op == Opcode.CONST_STRING_JUMBO) {
+                        val s = insns[j].stringRefOrNull()
+                        if (s != null && s != scopeHint) break
+                    } else if (op == Opcode.INVOKE_DIRECT || op == Opcode.INVOKE_DIRECT_RANGE) {
+                        break
+                    } else if (op == Opcode.INVOKE_VIRTUAL || op == Opcode.INVOKE_VIRTUAL_RANGE) {
                         val ref = insns[j].methodRefOrNull() ?: continue
                         if (ref.parameterTypes.isEmpty() && ref.returnType == "Z" && !ref.definingClass.startsWith("Ljava/")) {
                             targets += ref.definingClass to ref.name
+                            matchedGetter = true
                             break
+                        }
+                    }
+                }
+                // 2) Backward scan: R8/D8 single-property models() (e.g. android-libs-lyrics) schedules
+                //    invoke-virtual {this}, ()Z immediately BEFORE const-string flagName + <init>(String, String, Z)V.
+                if (!matchedGetter) {
+                    val start = maxOf(0, i - 5)
+                    for (j in (i - 1) downTo start) {
+                        val op = insns[j].opcode
+                        if (op == Opcode.CONST_STRING || op == Opcode.CONST_STRING_JUMBO) {
+                            val s = insns[j].stringRefOrNull()
+                            if (s != null && s != scopeHint) break
+                        } else if (op == Opcode.INVOKE_DIRECT || op == Opcode.INVOKE_DIRECT_RANGE) {
+                            break
+                        } else if (op == Opcode.INVOKE_VIRTUAL || op == Opcode.INVOKE_VIRTUAL_RANGE) {
+                            val ref = insns[j].methodRefOrNull() ?: continue
+                            if (ref.definingClass == cls.type && ref.parameterTypes.isEmpty() && ref.returnType == "Z") {
+                                targets += ref.definingClass to ref.name
+                                break
+                            }
                         }
                     }
                 }
@@ -396,6 +466,109 @@ internal fun hookRemoteConfigBooleanFlag(
         logger.info("RemoteConfig flag '$flagName' hooked on $owner->$name()Z")
     }
     return patched > 0
+}
+
+/**
+ * Hooks reactive preference repository classes whose `<clinit>` registers [prefKeyName]
+ * (e.g. `"create_button_enabled"`) and whose `<init>` loads the initial boolean via
+ * `invoke-interface (<KeyType>, Z)Z` -> `move-result vR` -> `Boolean.valueOf(Z)`.
+ */
+internal fun hookBooleanPrefRepositoryInitialValue(
+    prefKeyName: String,
+    runtimeGateMethod: String,
+): Boolean {
+    val state = currentState()
+    val targets = mutableListOf<Pair<String, String?>>()
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        val clinit = cls.methods.firstOrNull { it.name == "<clinit>" } ?: return@classDefForEach
+        val clinitInsns = clinit.implementation?.instructions?.toList() ?: return@classDefForEach
+        val strIdx = clinitInsns.indexOfFirst {
+            (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+                it.stringRefOrNull() == prefKeyName
+        }
+        if (strIdx < 0) return@classDefForEach
+        // Resolve the static key field stored immediately after const-string prefKeyName in <clinit>
+        var keyFieldName: String? = null
+        val lookEnd = minOf(clinitInsns.size, strIdx + 8)
+        for (k in strIdx + 1 until lookEnd) {
+            if (clinitInsns[k].opcode == Opcode.SPUT_OBJECT) {
+                val f = clinitInsns[k].fieldRefOrNull()
+                if (f != null && f.definingClass == cls.type) {
+                    keyFieldName = f.name
+                    break
+                }
+            }
+        }
+        targets += cls.type to keyFieldName
+    }
+
+    var hooked = 0
+    for ((type, keyFieldName) in targets) {
+        val key = "$type::<init>::$prefKeyName::$runtimeGateMethod"
+        if (!state.hookedMethods.add(key)) {
+            hooked++
+            continue
+        }
+        val cls = mutableClassDefByOrNull(type) ?: continue
+        for (m in cls.methods) {
+            if (m.name != "<init>" || m.implementation == null) continue
+            val insns = m.instructions.toList()
+            val candidates = mutableListOf<Int>()
+            for (i in insns.indices) {
+                val op = insns[i].opcode
+                if (op != Opcode.INVOKE_INTERFACE && op != Opcode.INVOKE_INTERFACE_RANGE) continue
+                val ref = insns[i].methodRefOrNull() ?: continue
+                if (ref.returnType != "Z" || ref.parameterTypes.size != 2 || ref.parameterTypes[1] != "Z") continue
+                if (i + 1 >= insns.size || insns[i + 1].opcode != Opcode.MOVE_RESULT) continue
+                candidates += i
+            }
+            if (candidates.isEmpty()) continue
+            val matchedIdx = if (keyFieldName != null) {
+                candidates.firstOrNull { idx ->
+                    val arg1Reg = when (val call = insns[idx]) {
+                        is FiveRegisterInstruction -> call.registerD
+                        is RegisterRangeInstruction -> call.startRegister + 1
+                        else -> -1
+                    }
+                    if (arg1Reg < 0) {
+                        false
+                    } else {
+                        val scanStart = maxOf(0, idx - 24)
+                        var bound = false
+                        for (k in (idx - 1) downTo scanStart) {
+                            if (insns[k].opcode == Opcode.SGET_OBJECT) {
+                                val f = insns[k].fieldRefOrNull()
+                                val dst = (insns[k] as? OneRegisterInstruction)?.registerA
+                                if (dst == arg1Reg) {
+                                    bound = f != null && f.definingClass == type && f.name == keyFieldName
+                                    break
+                                }
+                            }
+                        }
+                        bound
+                    }
+                }
+            } else if (candidates.size == 1) {
+                candidates.first()
+            } else {
+                null
+            }
+            if (matchedIdx != null) {
+                val reg = (insns[matchedIdx + 1] as OneRegisterInstruction).registerA
+                m.addInstructions(
+                    matchedIdx + 2,
+                    """
+                        invoke-static/range { v$reg .. v$reg }, $RUNTIME_CLASS->$runtimeGateMethod(Z)Z
+                        move-result v$reg
+                    """.trimIndent(),
+                )
+                hooked++
+                logger.info("Pref repository '$prefKeyName' initial value hooked on $type-><init> (field=${keyFieldName ?: "single"})")
+            }
+        }
+    }
+    return hooked > 0
 }
 
 // ---- Audio Session Capture Hook (Standard Android AudioEffect DSP — Zero Audio Capture!) ----

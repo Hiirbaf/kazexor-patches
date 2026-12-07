@@ -11,12 +11,13 @@ import app.zaxor.patches.spotify.shared.SpotifyConstants.COMPATIBILITY_SPOTIFY
 import app.zaxor.patches.spotify.shared.SpotifyConstants.EXTENSION_FILE
 import app.zaxor.patches.spotify.shared.SpotifyFeatureId
 import app.zaxor.patches.spotify.shared.ensureMediaFilterHooked
+import app.zaxor.patches.spotify.shared.hookRemoteConfigBooleanFlag
 import app.zaxor.patches.spotify.shared.markSpotifyFeatureApplied
 
 @Suppress("unused")
 val audioOnlyModePatch = bytecodePatch(
     name = "Audio-only mode (Disable Canvas & video)",
-    description = "Disables video decoder usage for Canvas loops, music video clips, and video podcasts to save battery and mobile data while keeping audio untouched (live toggleable).",
+    description = "Natively disables Canvas RemoteConfig flags (preventing Canvas video downloads) and blocks video decoder usage for music videos & video podcasts to save battery and mobile data (live toggleable).",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_SPOTIFY)
@@ -27,5 +28,8 @@ val audioOnlyModePatch = bytecodePatch(
     execute {
         markSpotifyFeatureApplied(SpotifyFeatureId.AUDIO_ONLY_MODE)
         ensureMediaFilterHooked()
+        hookRemoteConfigBooleanFlag("canvas_enabled", "shouldAllowCanvasVideo", scopeHint = "apps-music-libs-canvas")
+        hookRemoteConfigBooleanFlag("explicit_canvas_enabled", "shouldAllowCanvasVideo", scopeHint = "apps-music-libs-canvas")
+        hookRemoteConfigBooleanFlag("enable_video_interceptor_overlay", "shouldAllowCanvasVideo", scopeHint = "android-libs-nowplaying-video-first-mode")
     }
 }

@@ -33,6 +33,7 @@ import java.util.Locale;
 
 import app.zaxor.extension.spotify.SpotifyI18n;
 import app.zaxor.extension.spotify.SpotifyLogger;
+import app.zaxor.extension.spotify.SpotifyRuntime;
 import app.zaxor.extension.spotify.SpotifySettings;
 
 @SuppressWarnings("unused")
@@ -82,6 +83,7 @@ public final class SpotifySleepTimer {
         long delayMs = minutes * 60_000L;
         endAtUptimeMs = SystemClock.uptimeMillis() + delayMs;
         schedule(app, delayMs);
+        SpotifyRuntime.updateFloatingPillBadge();
         String fmt = formatMinutes(minutes, SpotifyI18n.isVietnamese());
         Toast.makeText(app, SpotifyI18n.t("Sleep timer: pausing in " + fmt, "Hẹn giờ ngủ: dừng nhạc sau " + fmt),
                 Toast.LENGTH_SHORT).show();
@@ -95,6 +97,7 @@ public final class SpotifySleepTimer {
         endOfTrackArmed = true;
         SpotifyEsperanto.PlayerState st = SpotifyPlayerBridge.lastState();
         armedTrackUid = st != null ? st.trackUid : null;
+        SpotifyRuntime.updateFloatingPillBadge();
         Toast.makeText(app, SpotifyI18n.t("Will pause at the end of this track", "Sẽ tự dừng khi hết bài hiện tại"),
                 Toast.LENGTH_SHORT).show();
         SpotifyLogger.info("Sleep timer armed for end of current track");
@@ -108,6 +111,7 @@ public final class SpotifySleepTimer {
         long nextDelay = left + minutes * 60_000L;
         endAtUptimeMs = SystemClock.uptimeMillis() + nextDelay;
         schedule(app, nextDelay);
+        SpotifyRuntime.updateFloatingPillBadge();
         Toast.makeText(app, SpotifyI18n.t("Sleep timer extended +" + minutes + " min", "Đã gia hạn thêm +" + minutes + " phút"),
                 Toast.LENGTH_SHORT).show();
     }
@@ -116,6 +120,7 @@ public final class SpotifySleepTimer {
         Context app = context != null ? context.getApplicationContext() : SpotifySettings.getAppContext();
         boolean wasRunning = isRunning();
         cancelInternal(app);
+        SpotifyRuntime.updateFloatingPillBadge();
         if (app != null) {
             Toast.makeText(app, wasRunning
                     ? SpotifyI18n.t("Sleep timer stopped", "Đã tắt hẹn giờ ngủ")
@@ -134,6 +139,7 @@ public final class SpotifySleepTimer {
             armedTrackUid = null;
             Context app = SpotifySettings.getAppContext();
             MAIN.post(() -> {
+                SpotifyRuntime.updateFloatingPillBadge();
                 SpotifyPlaybackExtras.pausePlayback(app);
                 if (app != null) {
                     Toast.makeText(app, SpotifyI18n.t("Sleep timer: paused at end of track",
@@ -151,6 +157,7 @@ public final class SpotifySleepTimer {
                 fadeTask = null;
             }
             SpotifyPlaybackExtras.pausePlayback(app);
+            SpotifyRuntime.updateFloatingPillBadge();
             MAIN.postDelayed(() -> restoreVolume(app), 1000L);
             SpotifyLogger.info("Sleep timer expired and paused playback");
         };
@@ -160,12 +167,13 @@ public final class SpotifySleepTimer {
             @Override public void run() {
                 if (finishTask == null) return;
                 long left = remainingMillis();
+                SpotifyRuntime.updateFloatingPillBadge();
                 if (left <= 0L) return;
                 if (SpotifySettings.isSleepFadeOutEnabled() && left <= FADE_WINDOW_MS) {
                     applyFadeVolume(app, Math.max(0.05f, left / (float) FADE_WINDOW_MS));
                     MAIN.postDelayed(this, 1000L);
                 } else {
-                    MAIN.postDelayed(this, Math.min(5000L, Math.max(1000L, left - FADE_WINDOW_MS)));
+                    MAIN.postDelayed(this, Math.min(15_000L, Math.max(1000L, left - FADE_WINDOW_MS)));
                 }
             }
         };

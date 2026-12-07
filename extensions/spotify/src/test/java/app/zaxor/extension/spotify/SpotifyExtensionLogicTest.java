@@ -18,6 +18,7 @@ import java.util.Set;
 import app.zaxor.extension.spotify.playback.SpotifyAudioStudio;
 import app.zaxor.extension.spotify.playback.SpotifyEsperanto;
 import app.zaxor.extension.spotify.playback.SpotifyPlaybackExtras;
+import app.zaxor.extension.spotify.playback.SpotifyPlayerBridge;
 import app.zaxor.extension.spotify.playback.SpotifyShufflePlus;
 import app.zaxor.extension.spotify.playback.SpotifySleepTimer;
 import app.zaxor.extension.spotify.playback.SpotifyWire;
@@ -38,9 +39,9 @@ public class SpotifyExtensionLogicTest {
     }
 
     @Test
-    public void featureRegistry_has40UniqueBilingualFeatures() {
+    public void featureRegistry_has43UniqueBilingualFeatures() {
         SpotifyPatchFeature[] all = SpotifyPatchFeature.values();
-        assertEquals(40, all.length);
+        assertEquals(43, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         for (SpotifyPatchFeature f : all) {
@@ -69,6 +70,10 @@ public class SpotifyExtensionLogicTest {
         assertTrue(SpotifySettings.isActive("shuffle_plus"));
         SpotifySettings.setMasterPaused(true);
         assertFalse(SpotifySettings.isActive("shuffle_plus"));
+        SpotifySettings.markApplied("biometric_app_lock");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK, true);
+        assertTrue("Biometric App Lock must remain immune to Master Pause",
+                SpotifySettings.isSecurityFeatureActive("biometric_app_lock"));
         SpotifySettings.setMasterPaused(false);
         SpotifySettings.setSafeModeActive(true);
         assertFalse(SpotifySettings.isActive("shuffle_plus"));
@@ -303,5 +308,82 @@ public class SpotifyExtensionLogicTest {
         normal.packageName = "com.google.android.gms";
         normal.versionCode = 240012345;
         assertEquals(240012345, SpotifyRuntime.getSpoofedVersionCode(normal));
+    }
+
+    @Test
+    public void wave2_canonicalCleanLink_and_nativeRemoteConfigGates() {
+        assertEquals("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+                SpotifyUrlCleaner.buildCanonicalSpotifyUrl("spotify:track:4cOdK2wGLETKBW3PvgPWqT"));
+        assertEquals("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+                SpotifyUrlCleaner.buildCanonicalSpotifyUrl("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M"));
+        assertEquals("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+                SpotifyUrlCleaner.buildCanonicalSpotifyUrl("spotify:user:spotify:playlist:37i9dQZF1DXcBWIGoYBM5M"));
+        assertNull(SpotifyUrlCleaner.buildCanonicalSpotifyUrl("spotify:local:foo"));
+        assertNull(SpotifyUrlCleaner.buildCanonicalSpotifyUrl("spotify:track:abc?si=evil"));
+        assertNull(SpotifyUrlCleaner.buildCanonicalSpotifyUrl("spotify:track:abc:extra"));
+
+        // Icon/symbol font exclusion prevents glyph/tofu corruption in Custom Font Studio
+        assertTrue(app.zaxor.extension.spotify.ui.SpotifyFontManager.isIconOrSymbolFontName("fonts/spoticon.ttf"));
+        assertTrue(app.zaxor.extension.spotify.ui.SpotifyFontManager.isIconOrSymbolFontName("encore_icons_24"));
+        assertTrue(app.zaxor.extension.spotify.ui.SpotifyFontManager.isIconOrSymbolFontName("material_symbols_outlined"));
+        assertTrue(app.zaxor.extension.spotify.ui.SpotifyFontManager.isIconOrSymbolFontName("NotoColorEmoji"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyFontManager.isIconOrSymbolFontName("fonts/CircularSp-Bold.otf"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyFontManager.isIconOrSymbolFontName(null));
+
+        // Master Pause keeps biometric_app_lock active and accurately reflected in badge count
+        SpotifySettings.markApplied("biometric_app_lock");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK, true);
+        SpotifySettings.setMasterPaused(true);
+        assertEquals(1, SpotifySettings.getEnabledAppliedFeatureCount());
+        SpotifySettings.setMasterPaused(false);
+
+        SpotifySettings.markApplied("audio_only_mode");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.AUDIO_ONLY_MODE, true);
+        assertFalse(SpotifyRuntime.shouldAllowCanvasVideo(true));
+
+        SpotifySettings.markApplied("hide_create_button");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CREATE_BUTTON, true);
+        assertFalse(SpotifyRuntime.shouldShowCreateButton(true));
+
+        SpotifySettings.markApplied("lyrics_studio_comfort");
+        assertTrue(SpotifyRuntime.shouldEnableLyricsTrackSwipe(false));
+
+        SpotifySettings.markApplied("hide_concerts_promos");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CONCERTS_PROMOS, true);
+        assertFalse(SpotifyRuntime.shouldShowConcertsPromos(true));
+    }
+
+    @Test
+    public void wave2_shareIntentPutExtra_sanitizesOnlyExtraText() {
+        SpotifySettings.markApplied("sanitize_sharing_links");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.SANITIZE_SHARING_LINKS, true);
+        final java.util.Map<String, Object> captured = new java.util.HashMap<>();
+        android.content.Intent intent = new android.content.Intent() {
+            @Override public android.content.Intent putExtra(String name, String value) {
+                captured.put(name, value);
+                return this;
+            }
+            @Override public android.content.Intent putExtra(String name, CharSequence value) {
+                captured.put(name, value);
+                return this;
+            }
+        };
+        String dirty = "Listen now https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=deadbeef&utm_source=copy";
+        SpotifyUrlCleaner.putExtra(intent, android.content.Intent.EXTRA_TEXT, dirty);
+        SpotifyUrlCleaner.putExtra(intent, android.content.Intent.EXTRA_SUBJECT, dirty);
+        assertEquals("Listen now https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+                captured.get(android.content.Intent.EXTRA_TEXT));
+        assertEquals(dirty, captured.get(android.content.Intent.EXTRA_SUBJECT));
+
+        // CharSequence overload preserves non-String CharSequence when no tracking params were present
+        StringBuilder cleanCs = new StringBuilder("No tracking https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT");
+        SpotifyUrlCleaner.putExtra(intent, android.content.Intent.EXTRA_TEXT, (CharSequence) cleanCs);
+        assertSame(cleanCs, captured.get(android.content.Intent.EXTRA_TEXT));
+
+        // CharSequence overload cleans tracking params when present
+        StringBuilder dirtyCs = new StringBuilder(dirty);
+        SpotifyUrlCleaner.putExtra(intent, android.content.Intent.EXTRA_TEXT, (CharSequence) dirtyCs);
+        assertEquals("Listen now https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+                captured.get(android.content.Intent.EXTRA_TEXT));
     }
 }

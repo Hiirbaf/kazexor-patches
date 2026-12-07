@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Locale;
 
 import app.zaxor.extension.spotify.playback.SpotifyAudioStudio;
+import app.zaxor.extension.spotify.playback.SpotifyEsperanto;
 import app.zaxor.extension.spotify.playback.SpotifyPlaybackExtras;
 import app.zaxor.extension.spotify.playback.SpotifyPlayerBridge;
 import app.zaxor.extension.spotify.playback.SpotifyShufflePlus;
@@ -47,6 +48,7 @@ import app.zaxor.extension.spotify.playback.SpotifySleepTimer;
 import app.zaxor.extension.spotify.ui.SpotifyAppLock;
 import app.zaxor.extension.spotify.ui.SpotifyFontManager;
 import app.zaxor.extension.spotify.ui.SpotifyPlayerTheme;
+import app.zaxor.extension.spotify.ui.SpotifyUrlCleaner;
 
 public final class SpotifySettingsDialog extends Dialog {
 
@@ -735,6 +737,17 @@ public final class SpotifySettingsDialog extends Dialog {
                 .setTitle(SpotifyI18n.t("Offline Listening Statistics", "Thống kê nghe nhạc ngoại tuyến"))
                 .setMessage(text)
                 .setPositiveButton(SpotifyI18n.t("Close", "Đóng"), null)
+                .setNeutralButton(SpotifyI18n.t("Copy Clean Track Link", "Chép link bài sạch"), (d, w) -> {
+                    SpotifyEsperanto.PlayerState st = SpotifyPlayerBridge.lastState();
+                    String cleanUrl = st != null ? SpotifyUrlCleaner.buildCanonicalSpotifyUrl(st.trackUri) : null;
+                    if (cleanUrl != null) {
+                        copyToClipboard("spotify_clean_link", cleanUrl);
+                        toast(SpotifyI18n.t("Copied clean link (zero tracking): " + cleanUrl,
+                                "Đã chép link sạch (0 mã theo dõi): " + cleanUrl));
+                    } else {
+                        toast(SpotifyI18n.t("No active track playing", "Chưa có bài hát đang phát"));
+                    }
+                })
                 .setNegativeButton(SpotifyI18n.t("Clear", "Xóa thống kê"), (d, w) -> {
                     SpotifyPlaybackExtras.clearStats(host);
                     toast(SpotifyI18n.t("Listening stats cleared", "Đã xóa dữ liệu thống kê"));

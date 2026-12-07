@@ -171,7 +171,10 @@ public final class SpotifySettings {
     }
 
     public static int getEnabledAppliedFeatureCount() {
-        if (isMasterPaused() || isSafeModeActive()) return 0;
+        if (isSafeModeActive()) return 0;
+        if (isMasterPaused()) {
+            return isApplied("biometric_app_lock") && isSecurityFeatureActive("biometric_app_lock") ? 1 : 0;
+        }
         int count = 0;
         for (SpotifyPatchFeature f : SpotifyPatchFeature.values()) {
             if (isApplied(f) && isFeatureEnabled(f)) {
@@ -217,6 +220,12 @@ public final class SpotifySettings {
     /** True iff patch is not paused/safe-mode AND user switch is ON (and applied if runtime checks require it). */
     public static boolean isActive(String featureId) {
         if (isMasterPaused() || isSafeModeActive()) return false;
+        return isSecurityFeatureActive(featureId);
+    }
+
+    /** Security-critical features (e.g. Biometric/PIN App Lock) remain immune to Master Pause across all KazeXor apps. */
+    public static boolean isSecurityFeatureActive(String featureId) {
+        if (isSafeModeActive()) return false;
         SpotifyPatchFeature feature = SpotifyPatchFeature.byId(featureId);
         if (feature == null) return false;
         if (!APPLIED_FEATURES.isEmpty() && !APPLIED_FEATURES.contains(featureId)) {

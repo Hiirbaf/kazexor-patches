@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.40.0** (`main`) · **827 patches** across **9 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.40.0** (`main`) · **871 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -720,6 +720,61 @@
 | **Synced Lyrics (LRCLIB) &amp; real track metadata** | Adds a 1-tap Lyrics button directly on the full-screen player, fetches synced LRC and plain lyrics from open LRCLIB with live line highlight &amp; tap-to-seek, and feeds real track titles into Listening Stats. |
 | **Vietnamese language &amp; UI labels** | Adds full Vietnamese UI resources (strings, plurals, arrays, locale config) and live translation for server-driven Home/Search section headers and system playlists while preserving track and artist titles. |
 | **Whole square cover in player** | Displays the complete rounded-square album cover centered on a soft blurred backdrop instead of a zoomed, side-cropped strip. |
+
+---
+
+## Spotify (com.spotify.music)
+
+<img src="https://publicmetadata.co.uk/com.spotify.music" width="48" height="48" alt="">
+
+**Supported versions:** `9.2.6.2785` `9.2.4.2659` `9.2.4.2644`
+
+| Patch | Details |
+|---|---|
+| **120Hz / 90Hz high refresh rate** | Requests the highest supported display refresh rate mode (90/120/144Hz) for silky-smooth library and Home scrolling (live toggleable). |
+| **A-B section loop** | Loops playback continuously between user-selected A and B timestamps for music practice or language study. |
+| **Android Auto support (All car hosts)** | Opt-in: allows third-party Android Auto hosts and DHU head units to connect to Spotify's native Car App Library &amp; MediaBrowser (relaxes caller host allow-list; does not alter account entitlements). |
+| **Audio Studio DSP (EQ, Bass &amp; Loudness)** | Attaches standard Android AudioEffect EQ (12 studio presets), Bass Boost, Loudness Enhancer (+0..+15 dB), and Safe Volume Ceiling cleanly to Spotify's audio session. |
+| **Audio-only mode (Disable Canvas &amp; video)** | Natively disables Canvas RemoteConfig flags (preventing Canvas video downloads) and blocks video decoder usage for music videos &amp; video podcasts to save battery and mobile data (live toggleable). |
+| **Auto-pause on headset disconnect** | Immediately pauses playback when wired headphones are unplugged or Bluetooth audio disconnects (API 33+ RECEIVER_NOT_EXPORTED safe). |
+| **Auto-skip explicit tracks** | Automatically skips tracks marked Explicit via Spotify's player bridge (opt-in, live toggleable, respects account rules). |
+| **Auto-skip music videos** | Automatically skips non-ad music video items for uninterrupted audio-only playback (opt-in, live toggleable). |
+| **Biometric / PIN lock &amp; Recents shield** | Protects opening Spotify and Spotify X0R Settings with Android BiometricPrompt / custom PIN and optional FLAG_SECURE recents privacy blanking (live toggleable). |
+| **Change package name (Side-by-side install)** | Renames the Spotify package ID, custom permissions, and ContentProvider authorities (including @string/ and non-prefixed authorities) so patched Spotify installs cleanly alongside stock Spotify.<br><sub>Options: Package name, App name</sub> |
+| **Custom AMOLED &amp; curated dark palettes** | Applies pure-black AMOLED (#000000) or 6 curated dark studio palettes (Catppuccin, Nord, Dracula, Tokyo Night, Midnight Ocean, AURA Olive) across resources and Compose UI (opt-in).<br><sub>Options: Dark theme palette, Custom accent hex (optional)</sub> |
+| **Custom app font &amp; UI scale studio** | Hooks Spotify's Typeface.createFromAsset &amp; Resources.getFont loaders plus Activity view trees to apply 6 built-in styles or SAF .ttf/.otf fonts (zero storage permissions) and 85%–135% UI font scale (opt-in). |
+| **Custom launcher app name** | Sets a custom launcher display label for Spotify without changing the package ID (default: Spotify X0R).<br><sub>Options: Custom app name</sub> |
+| **Dark &amp; AMOLED Now Playing player** | Replaces dynamic cover-art gradients on the full-screen and mini player with clean AMOLED black or your selected dark palette (live toggleable in Spotify X0R). |
+| **Disable Play Store auto-updates** | Sets manifest versionCode to Int.MAX_VALUE so Google Play never auto-updates over patched Spotify, while restoring the real stock versionCode on in-app PackageInfo lookups. |
+| **Disable Smart Shuffle default** | Prevents Smart Shuffle from activating as the default shuffle mode on playlists and Liked Songs, keeping your queue order clean. |
+| **Disable haptic feedback** | Suppresses haptic vibration feedback on taps and gestures across Spotify to reduce distraction and save battery (live toggleable). |
+| **Double-back to exit** | Prevents accidental exits by requiring two Back button presses within 2 seconds on the root Spotify screen (live toggleable). |
+| **Fix third-party launchers widgets** | Allows Spotify home-screen widgets to bind cleanly on Nova, Lawnchair, Niagara, Smart Launcher, and other third-party launchers (live toggleable). |
+| **Floating X0R quick-access button** | Adds a draggable translucent emerald X0R pill to open Spotify X0R Control Hub anytime (long-press opens Sleep Timer directly; live toggleable). |
+| **Fullscreen Lyrics Comfort &amp; Track Swipe** | Keeps the screen awake automatically on Fullscreen Lyrics and enables Spotify's native fullscreen lyrics track switching (live toggleable). |
+| **Hide '+ Create' navbar button** | Hides the bottom navigation '+ Create' button and AI Create entry point via native RemoteConfig flags and preference repository hooks for a cleaner Home/Search/Library navigation bar (opt-in, restart-toggleable). |
+| **Hide Concerts &amp; Live Events cards** | Declutters concert carousels, event-day banners, and concert share-card nudges via native RemoteConfig flags for a pure music listening UI (opt-in, restart-toggleable). |
+| **Hide music video shelves on Home** | Hides Watch Feed and music-video carousel shelves on Home while keeping normal audio sections intact (live toggleable; never alters ad placements). |
+| **Hide podcasts &amp; audiobooks shelves** | Filters podcast and audiobook shelves out of Home recommendations for a pure music-focused feed (live toggleable; never alters ad placements). |
+| **Home pull-to-refresh** | Enables Spotify's built-in SwipeRefreshLayout pull-to-refresh gesture on the Home feed (toggleable in Spotify X0R). |
+| **Keep Repeat One across track changes** | Preserves Repeat One mode automatically when switching tracks manually. |
+| **Long-press volume keys to skip tracks** | Long-press Volume Up for Next Track and Volume Down for Previous Track while Spotify is open (live toggleable). |
+| **Minimal data saver (Block cover images)** | Optionally skips decoding downloaded cover art and banners for ultra-low-bandwidth or distraction-free listening (live toggleable). |
+| **Native song speed menu (Zephyr)** | Enables Spotify's built-in android-zephyr song playback speed menu flags cleanly in bytecode (no native binary modifications). |
+| **Now Playing scroll lock button** | Adds a draggable padlock button on the Now Playing screen to lock accidental vertical scrolling while keeping horizontal song swipes working (live toggleable).<br><sub>Options: Now Playing scroll view class</sub> |
+| **Offline local listening statistics** | Tracks total plays, listening minutes, peak listening hour, and Top 10 songs/artists 100% locally on your device with zero network telemetry (live toggleable). |
+| **Orientation lock &amp; car landscape mode** | Intercepts programmatic Activity.setRequestedOrientation(int) locks and manifest portrait locks so phones, tablets, and car head units respect Auto / Portrait / Landscape / Full-Sensor mode live. |
+| **Play a random song from Library** | Adds a one-tap Random Song action in Spotify X0R Quick Tools that picks and plays a truly random song from your Liked Songs or Library playlists. |
+| **Play along with other apps** | Allows Spotify to continue playing alongside videos, games, or navigation while still pausing automatically for phone and VoIP calls (opt-in, live toggleable). |
+| **Restore Home scroll position** | Fixes the blank Home feed after pressing Back from an album and restores vertical and carousel scroll positions (live toggleable). |
+| **Sanitize sharing &amp; copied links** | Strips tracking parameters (si, pi, utm_*, fbclid) from shared and copied Spotify links across ShareResult, link builder, clipboard, and Android Share Sheet while preserving timestamps (live toggleable). |
+| **Screen comfort &amp; OLED night dimmer** | Adds foreground Keep Screen Awake, ultra-low OLED night brightness dimmer (1%-60%), and warm night blue-light tint overlay (live toggleable). |
+| **Settings menu** | Adds the bilingual (Vietnamese/English) 'Spotify X0R' control hub accessible via zaxor-spotify://settings, launcher shortcut, and floating X0R pill with live ON/OFF switches, search, presets, Audio Studio EQ, Sleep Timer, Trash Bin, Stats, Diagnostics, and JSON Backup.<br><sub>Options: Default settings language</sub> |
+| **Shake phone to skip or pause** | Foreground-only accelerometer gesture to skip to Next Track or toggle Play/Pause with configurable sensitivity (opt-in, zero background drain). |
+| **Shuffle+ (True random shuffle)** | Long-press (or optionally tap) Now Playing's shuffle button to play the current playlist, album, or Liked Songs in cryptographic Fisher-Yates order with recently-played cooldown.<br><sub>Options: Tap shuffles by default, Played-song cooldown window (hours)</sub> |
+| **Shuffle+ from car &amp; external controls** | Routes shuffle toggles from Android Auto, Bluetooth head units, and external controls through Shuffle+ (opt-in, live toggleable). |
+| **Sleep timer dial &amp; fade-out** | Adds a bilingual circular Sleep Timer dial (5–180 min) with quick presets, end-of-current-track mode, +5 min extend, and smooth 30s fade-out. |
+| **Trash Bin (Auto-skip songs &amp; artists)** | Maintains a local blocklist of disliked songs and artists that are automatically skipped when played, with Spicetify Desktop JSON import/export. |
 
 ---
 

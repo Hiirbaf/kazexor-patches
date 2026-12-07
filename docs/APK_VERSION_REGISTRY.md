@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Verified Stock Baseline & Final Patched APK Checksums (All 9 Apps)
+## 1. Verified Stock Baseline & Final Patched APK Checksums (All 10 Apps)
 
 | App | Package Name | Primary Verified Version (`versionCode`) | Stock APK / Bundle SHA-256 | Final Verified Patched APK & Applied Count | Patched APK Size (B) | Patched APK SHA-256 | Bytecode & Signature Gate |
 | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
@@ -17,9 +17,11 @@
 | **Netflix** | `com.netflix.mediaclient` | `9.95.0 build 3 74918` (`74918`) | `CFF08A3063AE3D018F3E393B7EE6A8D44F0BA38B5960C6BFCE6B8FFA9023B362` | `netflix-9.95.0-74918-x0r-all60.apk` (`60/60` all patches) | `65,980,169` | `4178A092005B3551A9CA7591532AFF830BC63B0CE7D7B73172F57793FC1CCBEE` | `apksigner RC=0` · `dexdump 8/8 PASS` |
 | **Threads** | `com.instagram.barcelona` | `457.0.0.57.74` (`512708498` / `512708510`) | ARM64: `2FC68972...F8DF9464`<br>x86_64: `D801002D...DB368334` | `51/51` Stock `71D82FF4...` · `54/54` ARM64 Clone `E3130D6F...` · `58/58` All-58 `A0663316...` | `181,836,568` (`182,004,504` all-58) | `A0663316AEC63ABE6287D99585104A353FF149A8F175833B6D68C77F93F69D2E` | `apksigner RC=0` · `dexdump 22/22 PASS` |
 | **Chess.com** | `com.chess` | `4.10.33-googleplay` (`280151`) | `9429FB19BE003C2A6BEF07ABA3E49A7E5E792929330577EA1BC843E027CB103B` | `chess-x0r-4.10.33-patched.apk` (`45/45` default; `49/49` opt-in validated) | Verified | `37E115F6D2B725D072D143C98D1F75D293BF88D0AAD34A439C0F3124EA3C810A` | `apksigner RC=0` · `--validate PASS` |
+| **Spotify** | `com.spotify.music` (+ clone `com.spotify.music.x0r`) | `9.2.6.2785` (`149179431`) · `9.2.4.2659` (`148916405`) | `9.2.6.2785`: `C046380C5CF0C069CD6AC13E645B99BD808CA59996C07BA3559762B217E465DE`<br>`9.2.4.2659` (`.xapk`): `CA4A8DBFCD39BFA00DB755E5EAA60A563B0F625D43D9128347A273FFE8B4322F` | `Config A` (`23/23` `37CC7E4E...`) · `Config B` (`43/43` `B9659A2C...`) · `Config C` Clone (`44/44` `B64D9F67...`) · `Config D` `9.2.4.2659` (`44/44` `BC4386E2...`) | `163,706,030` (`Config B/C`) | `B64D9F67243B99EDB3031F66BD1F0815078281891D649DC5E7DCE2C573BF9004` (`Config C`) | `apksigner RC=0` · `dexdump 16/16 PASS` · `--validate PASS` |
 
 ---
 
 ## 2. Forward-Compatibility Probes (Honest Non-Claimed Targets)
 
 - **Google Maps `26.49.00.1032234246`** (stock SHA-256 `E36B7A731FD804A60E282AE5946BAE6517A5C1F468784205A4C9D2F454008133`): Probed via Morphe CLI `--continue-on-error` -> **`62 / 89`** default patches already apply cleanly; remaining Android Auto projection (`maps-car`) & voice contract classes require upstream remapping, so `26.49` is **intentionally omitted** from `COMPATIBILITY_MAPS` until 100% green.
+- **Spotify `9.2.8.2978`** (observed on Uptodown 2026-12-06, Universal 4-ABI, `153.83 MB`, Uptodown SHA-256 `85959e0a05faf7d814f6ede4865840ae3204665896363d0372eb7ab20a7033a8`): Not locally acquired because automated download is gated by browser `.apk` download blocking + Cloudflare Turnstile (zero bypass attempted). Spotify X0R uses zero hardcoded `Lp/*` descriptors and ships an experimental wildcard fallback alongside locally verified `9.2.6.2785` and `9.2.4.2659`, and will add explicit `9.2.8.2978` target certification once manually provided and locally `--validate`-tested.

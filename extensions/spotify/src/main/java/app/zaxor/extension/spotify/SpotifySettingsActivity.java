@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
+import app.zaxor.extension.spotify.ui.SpotifyAppLock;
 import app.zaxor.extension.spotify.ui.SpotifyFontManager;
 
 public final class SpotifySettingsActivity extends Activity {
@@ -29,11 +30,34 @@ public final class SpotifySettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         SpotifySettings.init(this);
-        dialog = new SpotifySettingsDialog(this);
-        dialog.setOnDismissListener(d -> {
-            if (!isFinishing()) finish();
-        });
-        dialog.show();
+        if (!SpotifyAppLock.isLockRequiredNow(this)) {
+            ensureDialogShown();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!SpotifyAppLock.isLockRequiredNow(this)) {
+            ensureDialogShown();
+        }
+    }
+
+    public void onUnlocked() {
+        runOnUiThread(this::ensureDialogShown);
+    }
+
+    private void ensureDialogShown() {
+        if (isFinishing() || isDestroyed()) return;
+        if (dialog == null) {
+            dialog = new SpotifySettingsDialog(this);
+            dialog.setOnDismissListener(d -> {
+                if (!isFinishing()) finish();
+            });
+        }
+        if (!dialog.isShowing()) {
+            dialog.show();
+        }
     }
 
     public void launchSafExportJson() {

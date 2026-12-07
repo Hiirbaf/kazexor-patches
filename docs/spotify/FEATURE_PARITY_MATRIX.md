@@ -1,6 +1,6 @@
 # Spotify X0R — Cross-Repository Feature Parity & Compliance Matrix
 
-**Total Spotify X0R Suite:** **41 patches** (**1** bilingual Control Hub + **40** independently toggleable feature patches; **23** default ON, **18** opt-in OFF).
+**Total Spotify X0R Suite:** **44 patches** (**1** bilingual Control Hub + **43** independently toggleable feature patches; **23** default ON, **21** opt-in OFF).
 
 ## 1. Feature Parity Matrix (Implemented & Upgraded)
 
@@ -27,26 +27,29 @@
 | 19 | `Now Playing scroll lock button` | Interface & Themes | ON | Live | `sujaan13` (**IMPROVED**) | Draggable padlock on `PeekScrollView` locking accidental vertical scrolling while keeping horizontal swipes smooth |
 | 20 | `Custom AMOLED & curated dark palettes` | Interface & Themes | OFF | Patch-time | `spicetify` + `pablobaro` (**IMPROVED**) | 7 curated themes (AMOLED `#000000`, Catppuccin Mocha, Nord, Dracula, Tokyo Night, Midnight Ocean, AURA Olive) + custom hex override across XML & Compose |
 | 21 | `Dark & AMOLED Now Playing player` | Interface & Themes | ON | Live | `pablobaro` (**IMPROVED**) | Upgraded from static patch-time to live 7-palette switcher for full-screen & mini player |
-| 22 | `Custom app font & UI scale studio` | Interface & Themes | OFF | Restart | Original (Zaxor Studio) | 6 built-in styles + zero-permission SAF `.ttf`/`.otf` font import + 85%–135% UI scale |
+| 22 | `Custom app font & UI scale studio` | Interface & Themes | OFF | Restart | Original (Zaxor Studio) | Native `Typeface.createFromAsset` & `Resources.getFont` interception (icon/glyph font excluded) + 6 built-in styles + SAF `.ttf`/`.otf` import + Accessibility-safe 85%–135% UI scale |
 | 23 | `120Hz / 90Hz high refresh rate` | Interface & Themes | ON | Live | Original (Zaxor Studio) | Requests highest supported display refresh rate mode (90/120/144Hz) |
 | 24 | `Hide podcasts & audiobooks shelves` | Interface & Themes | OFF | Live | `spicetify` (**IMPROVED**) | Non-ad `HomeStructure.sections_` `ProtobufList`-safe live filter + Cosmos bridge |
 | 25 | `Hide music video shelves on Home` | Interface & Themes | OFF | Live | `johninnld` (**IMPROVED**) | Zero-hardcode `HomeStructure.sections_` `ProtobufList`-safe live filter (explicitly skips ad sections) |
-| 26 | `Audio-only mode (Disable Canvas & video)` | Interface & Themes | OFF | Live | `menipdf-svg` (**IMPROVED**) | Split out from cover blocker as independent live `MediaCodec` video filter (Canvas/video clips/video podcasts) |
+| 26 | `Audio-only mode (Disable Canvas & video)` | Interface & Themes | OFF | Live | `menipdf-svg` (**IMPROVED**) | Dual-layer: native Canvas/video-first RemoteConfig flags (`canvas_enabled`, `explicit_canvas_enabled`, `enable_video_interceptor_overlay`) + live `MediaCodec` video filter |
 | 27 | `Minimal data saver (Block cover images)` | Interface & Themes | OFF | Live | `menipdf-svg` (**IMPROVED**) | Independent opt-in live `BitmapFactory`/`ImageDecoder`/`Drawable` data saver |
 | 28 | `Screen comfort & OLED night dimmer` | Interface & Themes | ON | Live | Original (Zaxor Studio) | Foreground Keep Screen On + 1%–60% OLED night brightness dimmer + warm blue-light tint overlay |
-| 29 | `Floating X0R quick-access button` | Interface & Themes | ON | Live | Original (Zaxor Studio) | Draggable translucent emerald `X0R` pill (tap: Control Hub; long-press: Sleep Timer) |
-| 30 | `Sanitize sharing & copied links` | Privacy & Input | ON | Live | `spicetify` + `pablobaro` (**IMPROVED**) | 4-layer protection (`ShareResult.<init>`, local share URL builder, 1-instruction `ClipData.newPlainText`, Share Sheet formatter) stripping `si`/`pi`/`utm_*`/`fbclid` while preserving timestamps |
-| 31 | `Offline local listening statistics` | Privacy & Input | ON | Live | Original (Zaxor Studio) | 100% offline plays, listening minutes, peak hour & Top 10 tracks/artists |
-| 32 | `Biometric / PIN lock & Recents shield` | Privacy & Input | OFF | Live | Original (Zaxor Studio) | `BiometricPrompt` / custom PIN (redacted from JSON backup) + `FLAG_SECURE` Recents privacy shield |
-| 33 | `Double-back to exit` | Privacy & Input | ON | Live | Original (Zaxor Studio) | 2-second double-Back confirmation on root `SpotifyMainActivity` |
-| 34 | `Disable haptic feedback` | Privacy & Input | OFF | Live | Original (Zaxor Studio) | 1-instruction replacement across all 33 `View.performHapticFeedback` call sites + decor toggle |
-| 35 | `Long-press volume keys to skip tracks` | Privacy & Input | OFF | Live | Original (Zaxor Studio) | Foreground Volume Up (Next) / Volume Down (Previous) long-press skipping |
-| 36 | `Fix third-party launchers widgets` | Car, Widgets & System | ON | Live | `pablobaro` (**IMPROVED**) | Supports BOTH legacy boolean helper AND R8-inlined `MediaProvider.openFile` `BIND_APPWIDGET` on Spotify 9.2.4+/9.2.6+ |
-| 37 | `Android Auto support (All car hosts)` | Car, Widgets & System | ON | Patch-time | `johninnld` (**ADOPTED**) | CarAppBinder `HostValidator`, MediaBrowser admission, 6 root checks, AA root provider + manifest host visibility |
-| 38 | `Orientation lock & car landscape mode` | Car, Widgets & System | OFF | Live | Original (inspired by `zeekr-adapt`) | Unlocks `SpotifyMainActivity` landscape rotation + live Auto/Portrait/Landscape/Full-Sensor selector |
-| 39 | `Custom launcher app name` | Car, Widgets & System | OFF | Patch-time | Original (Zaxor System) | Customizes `<application>` and inheriting component labels without changing package ID |
-| 40 | `Change package name (Side-by-side install)` | Car, Widgets & System | OFF | Patch-time | `pablobaro` (**ADOPTED**) | Rewrites package ID (`com.spotify.music.x0r`), custom permissions, non-prefixed & `@string/` provider authorities, and launcher label in `finalize` |
-| 41 | `Disable Play Store auto-updates` | Car, Widgets & System | OFF | Patch-time | Original (Morphe pattern) | Sets manifest `versionCode=2147483647` while restoring real stock `versionCode` across all 47 `PackageInfo` read sites |
+| 29 | `Floating X0R quick-access button` | Interface & Themes | ON | Live | Original (Zaxor Studio) | Draggable translucent emerald `X0R` pill with live Sleep Timer countdown (`X0R · 14m`) & A-B loop (`X0R · A⇄B`) badge (tap: Hub; long-press: Sleep Timer) |
+| 30 | `Hide '+ Create' navbar button` | Interface & Themes | OFF | Restart | Original (Zaxor Studio) | Field-bound `create_button_enabled` preference repository hook + native RemoteConfig flags (`create_menu_entry_point_enabled`, `luc_create_menu_enabled`) |
+| 31 | `Fullscreen Lyrics Comfort & Track Swipe` | Interface & Themes | ON | Live | Original (Zaxor Studio) | Auto `FLAG_KEEP_SCREEN_ON` on `LyricsFullscreenPageActivity` + single-property `enable_fullscreen_track_change` RemoteConfig hook |
+| 32 | `Hide Concerts & Live Events cards` | Interface & Themes | OFF | Restart | Original (Zaxor Studio) | Declutters concert carousels, event-day banners & share-card nudges via 3 `android-libs-concerts-properties` RemoteConfig flags (zero audio ad interference) |
+| 33 | `Sanitize sharing & copied links` | Privacy & Input | ON | Live | `spicetify` + `pablobaro` (**IMPROVED**) | 4-layer protection (`ShareResult.<init>`, local share URL builder, `ClipData.newPlainText`, 29-site Share Sheet `Intent.putExtra(EXTRA_TEXT)`) + one-tap Copy Clean Track Link |
+| 34 | `Offline local listening statistics` | Privacy & Input | ON | Live | Original (Zaxor Studio) | 100% offline plays, listening minutes, peak hour, Top 10 tracks/artists & Copy Clean Track Link |
+| 35 | `Biometric / PIN lock & Recents shield` | Privacy & Input | OFF | Live | Original (Zaxor Studio) | `BiometricPrompt` / custom PIN (**immune to Master Pause**, zero-flash `SpotifySettingsActivity`, redacted from JSON backup) + `FLAG_SECURE` Recents privacy shield |
+| 36 | `Double-back to exit` | Privacy & Input | ON | Live | Original (Zaxor Studio) | 2-second double-Back confirmation on root `SpotifyMainActivity` |
+| 37 | `Disable haptic feedback` | Privacy & Input | OFF | Live | Original (Zaxor Studio) | 1-instruction replacement across all 33 `View.performHapticFeedback` call sites + decor toggle |
+| 38 | `Long-press volume keys to skip tracks` | Privacy & Input | OFF | Live | Original (Zaxor Studio) | Foreground Volume Up (Next) / Volume Down (Previous) long-press skipping |
+| 39 | `Fix third-party launchers widgets` | Car, Widgets & System | ON | Live | `pablobaro` (**IMPROVED**) | Supports BOTH legacy boolean helper AND R8-inlined `MediaProvider.openFile` `BIND_APPWIDGET` on Spotify 9.2.4+/9.2.6+ |
+| 40 | `Android Auto support (All car hosts)` | Car, Widgets & System | OFF | Patch-time | `johninnld` (**IMPROVED**) | Opt-in CarAppBinder `HostValidator`, MediaBrowser admission, 6 root checks, AA root provider + targeted `<queries>` (zero `QUERY_ALL_PACKAGES`) |
+| 41 | `Orientation lock & car landscape mode` | Car, Widgets & System | OFF | Live | Original (inspired by `zeekr-adapt`) | Manifest portrait unlock + Activity-verified programmatic `setRequestedOrientation(int)` interception + non-clobbering live Auto/Portrait/Landscape/Full-Sensor selector |
+| 42 | `Custom launcher app name` | Car, Widgets & System | OFF | Patch-time | Original (Zaxor System) | Customizes `<application>` and inheriting component labels without changing package ID |
+| 43 | `Change package name (Side-by-side install)` | Car, Widgets & System | OFF | Patch-time | `pablobaro` (**ADOPTED**) | Rewrites package ID (`com.spotify.music.x0r`), custom permissions, non-prefixed & `@string/` provider authorities, and launcher label in `finalize` |
+| 44 | `Disable Play Store auto-updates` | Car, Widgets & System | OFF | Patch-time | Original (Morphe pattern) | Sets manifest `versionCode=2147483647` while restoring real stock `versionCode` across all 47 `PackageInfo` read sites |
 
 ---
 
