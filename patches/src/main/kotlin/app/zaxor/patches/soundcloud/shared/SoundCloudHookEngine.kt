@@ -738,12 +738,13 @@ internal fun ensurePlayQueueManagerCaptured() {
 internal fun ensureMediaMetadataHooked() {
     val state = currentState()
     if (state.mediaMetadataHooked) return
-    exactMethodOrNull(
+    val method = exactMethodOrNull(
         "${SC_ROOT}playback/players/MediaService;",
         name = "o",
         returnType = "V",
         parameters = listOf("Landroid/support/v4/media/MediaMetadataCompat;"),
-    )?.addInstruction(
+    ) ?: throw PatchException("SoundCloud MediaService.o(MediaMetadataCompat) not found")
+    method.addInstruction(
         0,
         "invoke-static/range { p1 .. p1 }, $LYRICS_CLASS->onMediaMetadata(Ljava/lang/Object;)V",
     )
@@ -754,7 +755,7 @@ internal fun ensureMediaMetadataHooked() {
 internal fun ensureSectionsFilterHooked() {
     val state = currentState()
     if (state.sectionsFilterHooked) return
-    exactMethodOrNull(
+    val method = exactMethodOrNull(
         "${SC_ROOT}sections/ui/models/SectionsViewStateKt;",
         name = "e",
         returnType = "Ljava/util/ArrayList;",
@@ -763,7 +764,8 @@ internal fun ensureSectionsFilterHooked() {
             "${SC_ROOT}sections/ui/models/SearchQueryViewState;",
             "${SC_ROOT}sections/domain/TrackingLevel;",
         ),
-    )?.addInstructions(
+    ) ?: return
+    method.addInstructions(
         0,
         """
             invoke-static/range { p0 .. p0 }, $DUPLICATE_FILTER_CLASS->filterSections(Ljava/util/List;)Ljava/util/List;

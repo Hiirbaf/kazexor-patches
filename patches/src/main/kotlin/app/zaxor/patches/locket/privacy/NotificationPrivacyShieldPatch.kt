@@ -166,7 +166,10 @@ val notificationPrivacyShieldPatch = patch(
 
         // 3. Hook Firebase Messaging's background/killed notification display path dynamically.
         val fcmMethod = fcmDisplayNotificationFingerprint.methodOrNull
-        if (fcmMethod != null) {
+        if (fcmMethod == null) {
+            java.util.logging.Logger.getLogger("LocketNotificationPrivacy")
+                .warning("fcmDisplayNotificationFingerprint did not match; background FCM notifications rely on foreground handler only.")
+        } else {
             val fcmCallSites = fcmMethod.instructions.withIndex()
                 .mapNotNull { (idx, insn) -> extractNotifRegFromNotifyCall(insn)?.let { idx to it } }
                 .asReversed()

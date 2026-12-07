@@ -57,7 +57,7 @@ val skipStartupSplashPatch = bytecodePatch(
                     it.returnType == "V" &&
                     it.paramTypeStrings() == listOf(LAUNCH_ACTIVITY_DESC) &&
                     it.implementation != null &&
-                    it.implementation!!.registerCount > 1
+                    it.implementation!!.registerCount > 2
             }
             if (showMethod != null) {
                 showMethod.addInstructionsWithLabels(

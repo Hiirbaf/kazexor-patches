@@ -133,15 +133,17 @@ public final class MessengerVoiceAndStoryHelpers {
     // ── Save Voice Messages on Play (Non-Root MediaStore) ───────────────────
 
     public static void onVoicePlayed(Uri uri) {
-        if (uri == null || !MessengerSettings.isActive(MessengerPatchFeature.SAVE_VOICE_MESSAGES)) {
+        if (uri == null) return;
+        final String scheme = uri.getScheme();
+        if (!"file".equalsIgnoreCase(scheme) && !"content".equalsIgnoreCase(scheme)) return;
+        MessengerMediaAndMenusHelpers.onVoiceUriResolved(uri);
+        if (!MessengerSettings.isActive(MessengerPatchFeature.SAVE_VOICE_MESSAGES)) {
             return;
         }
         if (Build.VERSION.SDK_INT < 29) {
             MessengerLogger.w("Voice auto-save requires Android 10+ (MediaStore RELATIVE_PATH)");
             return;
         }
-        final String scheme = uri.getScheme();
-        if (!"file".equalsIgnoreCase(scheme) && !"content".equalsIgnoreCase(scheme)) return;
         final Context ctx = MessengerSettings.getAppContext();
         if (ctx == null) return;
         final Uri target = uri;

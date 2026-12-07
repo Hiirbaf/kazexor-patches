@@ -96,6 +96,10 @@ val dittoNavatarPatch = bytecodePatch(
             .first { it.definingClass == SETTABLE_FUTURE && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;") }
         val wrap = download.insList.filter { it.opcode == Opcode.INVOKE_STATIC }.mapNotNull { it.dittoRef() as? MethodReference }
             .last { it.returnType == download.returnType }
+        val downloadLocals = (download.implementation?.registerCount ?: 0) - 4
+        if (downloadLocals < 2) {
+            throw PatchException("navatar download $download has only $downloadLocals local registers; requires >= 2")
+        }
         download.addInstructionsWithLabels(
             0,
             """

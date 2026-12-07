@@ -4,8 +4,10 @@
 
 package app.zaxor.patches.soundcloud.ui
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.soundcloud.settings.soundCloudSettingsMenuPatch
@@ -20,6 +22,7 @@ import app.zaxor.patches.soundcloud.shared.exactMethodOrNull
 import app.zaxor.patches.soundcloud.shared.indexOfFirstOrThrow
 import app.zaxor.patches.soundcloud.shared.indexOfLastOrThrow
 import app.zaxor.patches.soundcloud.shared.insertGuard
+import app.zaxor.patches.soundcloud.shared.localRegisterCount
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 import app.zaxor.patches.soundcloud.shared.methodRefOrNull
 import com.android.tools.smali.dexlib2.Opcode
@@ -52,18 +55,16 @@ val hideMessageIconPatch = patch(
                     it.definingClass == "Landroid/view/MenuItem;" && it.name == "setVisible"
                 } == true
             }
-            addInstructionsWithLabels(
+            val visCall = getInstruction(idx)
+            val visBoolReg = (visCall as? com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction)?.registerD
+                ?: (visCall as? com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction)?.let { it.startRegister + 1 }
+                ?: throw PatchException("Cannot determine MenuItem.setVisible(Z) boolean register in TitleBarInboxController.a")
+            addInstructions(
                 idx,
                 """
-                    const-string v0, "${SoundCloudFeatureId.HIDE_MESSAGE_ICON}"
-                    invoke-static { v0 }, $RUNTIME_CLASS->isFeatureActive(Ljava/lang/String;)Z
-                    move-result v0
-                    if-eqz v0, :zaxor_keep_inbox_menu
-                    const/4 v0, 0x0
-                    invoke-interface { p2, v0 }, Landroid/view/MenuItem;->setVisible(Z)Landroid/view/MenuItem;
-                    return-void
+                    invoke-static/range { v$visBoolReg .. v$visBoolReg }, $RUNTIME_CLASS->filterInboxMenuVisible(Z)Z
+                    move-result v$visBoolReg
                 """.trimIndent(),
-                ExternalLabel("zaxor_keep_inbox_menu", getInstruction(idx)),
             )
         }
 
@@ -120,17 +121,19 @@ val hideMessageIconPatch = patch(
                 "${SC_ROOT}creatorcommerce/merchant/api/MerchantResult;",
             ),
         )?.apply {
-            addInstructionsWithLabels(
-                0,
-                """
-                    const-string v0, "${SoundCloudFeatureId.HIDE_MESSAGE_ICON}"
-                    invoke-static { v0 }, $RUNTIME_CLASS->isFeatureActive(Ljava/lang/String;)Z
-                    move-result v0
-                    if-eqz v0, :zaxor_keep_profile_msg
-                    const/4 p8, 0x0
-                """.trimIndent(),
-                ExternalLabel("zaxor_keep_profile_msg", getInstruction(0)),
-            )
+            if (localRegisterCount() >= 1) {
+                addInstructionsWithLabels(
+                    0,
+                    """
+                        const-string v0, "${SoundCloudFeatureId.HIDE_MESSAGE_ICON}"
+                        invoke-static { v0 }, $RUNTIME_CLASS->isFeatureActive(Ljava/lang/String;)Z
+                        move-result v0
+                        if-eqz v0, :zaxor_keep_profile_msg
+                        const/16 p8, 0x0
+                    """.trimIndent(),
+                    ExternalLabel("zaxor_keep_profile_msg", getInstruction(0)),
+                )
+            }
         }
     }
 }

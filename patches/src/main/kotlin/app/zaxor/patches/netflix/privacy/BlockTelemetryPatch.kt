@@ -150,19 +150,17 @@ val blockTelemetryPatch = patch(
                             ((ins as? ReferenceInstruction)?.reference as? MethodReference)?.parameterTypes?.size == 1
                     })
                 if (!isFlushOrLog) continue
-                val returnVoidIdx = impl.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-                if (returnVoidIdx <= 0) continue
+                // Return early at index 0 before any MONITOR_ENTER executes (jumping to return-void past MONITOR_ENTER would corrupt monitor balance).
                 method.addInstructionsWithLabels(
                     0,
                     """
                         invoke-static {}, $RUNTIME_CLASS->shouldBlockTelemetry()Z
                         move-result v0
                         if-eqz v0, :zaxor_allow_cl
-                        goto :zaxor_skip_cl
+                        return-void
                         :zaxor_allow_cl
                         nop
                     """.trimIndent(),
-                    ExternalLabel("zaxor_skip_cl", method.getInstruction(returnVoidIdx)),
                 )
                 hooked++
             }

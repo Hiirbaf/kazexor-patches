@@ -198,6 +198,14 @@ public final class SoundCloudSettings {
         return isFeatureEnabled(feature);
     }
 
+    /** Security-critical check for App Lock that cannot be bypassed by Master Pause. */
+    public static boolean isAppLockActiveIgnorePause() {
+        SoundCloudPatchFeature feature = SoundCloudPatchFeature.byId("app_lock");
+        if (feature == null) return false;
+        if (!APPLIED_FEATURES.isEmpty() && !APPLIED_FEATURES.contains("app_lock")) return false;
+        return isFeatureEnabled(feature);
+    }
+
     /** Resets all user-modified sc_* preferences back to defaults (preserves applied patch list). */
     public static void resetAllToDefaults() {
         MEMORY_PREFS.clear();
@@ -432,6 +440,18 @@ public final class SoundCloudSettings {
 
     // ---- JSON Backup / Restore (non-sensitive sc_* settings only) ----
 
+    private static final int MAX_BACKUP_JSON_CHARS = 65_536;
+    private static final int MAX_BACKUP_KEYS = 256;
+
+    static boolean isPortableBackupKey(String k) {
+        return k != null
+                && k.startsWith("sc_")
+                && !k.startsWith("sc_stats_")
+                && !KEY_PAUSED.equals(k)
+                && !KEY_APP_LOCK_TIMEOUT_SEC.equals(k)
+                && !SoundCloudPatchFeature.APP_LOCK.prefKey.equals(k);
+    }
+
     public static String exportBackupJson() {
         try {
             JSONObject root = new JSONObject();
@@ -442,7 +462,7 @@ public final class SoundCloudSettings {
             Map<String, ?> all = p != null ? p.getAll() : MEMORY_PREFS;
             for (Map.Entry<String, ?> e : all.entrySet()) {
                 String k = e.getKey();
-                if (k != null && k.startsWith("sc_") && !k.startsWith("sc_stats_")) {
+                if (isPortableBackupKey(k)) {
                     values.put(k, e.getValue());
                 }
             }
@@ -455,7 +475,7 @@ public final class SoundCloudSettings {
     }
 
     public static int importBackupJson(String json) {
-        if (json == null || json.trim().isEmpty()) return -1;
+        if (json == null || json.length() > MAX_BACKUP_JSON_CHARS || json.trim().isEmpty()) return -1;
         try {
             JSONObject root = new JSONObject(json);
             if (!"zaxor-soundcloud-settings".equals(root.optString("format"))) return -1;
@@ -465,9 +485,9 @@ public final class SoundCloudSettings {
             SharedPreferences.Editor ed = p != null ? p.edit() : null;
             int count = 0;
             Iterator<String> keys = values.keys();
-            while (keys.hasNext()) {
+            while (keys.hasNext() && count < MAX_BACKUP_KEYS) {
                 String k = keys.next();
-                if (!k.startsWith("sc_") || k.startsWith("sc_stats_")) continue;
+                if (!isPortableBackupKey(k)) continue;
                 Object v = values.get(k);
                 if (v instanceof Boolean) {
                     MEMORY_PREFS.put(k, v);

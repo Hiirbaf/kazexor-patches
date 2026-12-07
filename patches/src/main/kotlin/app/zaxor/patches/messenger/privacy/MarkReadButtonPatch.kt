@@ -10,6 +10,7 @@ import app.zaxor.patches.messenger.shared.MessengerConstants.CATEGORY_PRIVACY
 import app.zaxor.patches.messenger.shared.MessengerConstants.COMPATIBILITY_MESSENGER
 import app.zaxor.patches.messenger.shared.MessengerConstants.EXTENSION_FILE
 import app.zaxor.patches.messenger.shared.MessengerFeatureId
+import app.zaxor.patches.messenger.shared.ensureMsysChatViewCreatedHooked
 import app.zaxor.patches.messenger.shared.ensureTitleBarButtonsHooked
 import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 
@@ -28,6 +29,9 @@ val markReadButtonPatch = bytecodePatch(
         markMessengerFeatureApplied(MessengerFeatureId.MARK_READ_BUTTON)
         if (!ensureTitleBarButtonsHooked()) {
             throw PatchException("Messenger markReadButton: Could not hook chat title bar builders")
+        }
+        if (!ensureMsysChatViewCreatedHooked()) {
+            throw PatchException("Messenger markReadButton: Could not hook MsysThreadViewFragment.onViewCreated")
         }
     }
 }

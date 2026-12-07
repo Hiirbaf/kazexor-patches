@@ -72,7 +72,7 @@ public final class MapsGpxRecorder {
         if (!MapsWindowSecurity.isMainMapsActivity(activity)) return;
         try {
             ZaxorMapsPrefs.refresh(activity);
-            if (!isRecording() || ZaxorMapsPrefs.LIVE_HUD) {
+            if (MapsAppLock.isLockedOrUnauthenticated(activity) || !isRecording() || ZaxorMapsPrefs.LIVE_HUD) {
                 stopStandaloneListener();
                 return;
             }

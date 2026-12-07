@@ -25,6 +25,7 @@ public final class MapsWindowSecurity {
 
     private static final Object MASK_LOCK = new Object();
     private static final Map<Window, Integer> SECURE_MASKS = new WeakHashMap<>();
+    private static final Map<Window, Boolean> HOST_HAD_SECURE = new WeakHashMap<>();
     private static final AtomicBoolean INSTALLED = new AtomicBoolean(false);
 
     private static final Object LIFECYCLE_LOCK = new Object();
@@ -43,16 +44,27 @@ public final class MapsWindowSecurity {
         if (window == null) return;
         boolean applyAdd = false;
         boolean applyClear = false;
+        boolean hostHadSecureNow = false;
+        if (active) {
+            try {
+                WindowManager.LayoutParams attrs = window.getAttributes();
+                hostHadSecureNow = attrs != null && (attrs.flags & WindowManager.LayoutParams.FLAG_SECURE) != 0;
+            } catch (Throwable ignored) {}
+        }
         synchronized (MASK_LOCK) {
             Integer prevObj = SECURE_MASKS.get(window);
             int prev = prevObj != null ? prevObj : 0;
             int next = active ? (prev | ownerBit) : (prev & ~ownerBit);
             if (next != 0) {
+                if (prev == 0) {
+                    HOST_HAD_SECURE.put(window, hostHadSecureNow);
+                }
                 SECURE_MASKS.put(window, next);
                 applyAdd = true;
             } else {
                 SECURE_MASKS.remove(window);
-                if (prev != 0) {
+                Boolean hadHostSecure = HOST_HAD_SECURE.remove(window);
+                if (prev != 0 && !Boolean.TRUE.equals(hadHostSecure)) {
                     applyClear = true;
                 }
             }
@@ -69,8 +81,7 @@ public final class MapsWindowSecurity {
     /** Returns true if any security owner currently requires FLAG_SECURE on [window] (or globally). */
     public static boolean isWindowSecure(Window window) {
         if (MapsAppLock.isLocked()) return true;
-        if (!ZaxorMapsPrefs.isMasterPaused()
-                && ZaxorMapsPrefs.privacyShieldPatched()
+        if (ZaxorMapsPrefs.privacyShieldPatched()
                 && ZaxorMapsPrefs.PRIVACY_SHIELD_MODE == MapsPrivacyShield.MODE_FULL_SHIELD) {
             return true;
         }
@@ -163,6 +174,7 @@ public final class MapsWindowSecurity {
     static void resetMasksForTest() {
         synchronized (MASK_LOCK) {
             SECURE_MASKS.clear();
+            HOST_HAD_SECURE.clear();
         }
     }
 }

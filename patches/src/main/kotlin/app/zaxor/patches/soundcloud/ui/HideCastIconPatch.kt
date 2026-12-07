@@ -4,8 +4,10 @@
 
 package app.zaxor.patches.soundcloud.ui
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.soundcloud.settings.soundCloudSettingsMenuPatch
@@ -18,6 +20,7 @@ import app.zaxor.patches.soundcloud.shared.exactMethod
 import app.zaxor.patches.soundcloud.shared.indexOfFirstOrThrow
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 import app.zaxor.patches.soundcloud.shared.methodRefOrNull
+import com.android.tools.smali.dexlib2.Opcode
 
 @Suppress("unused")
 val hideCastIconPatch = patch(
@@ -40,19 +43,16 @@ val hideCastIconPatch = patch(
             parameters = listOf("Landroidx/fragment/app/FragmentActivity;", "Landroid/view/Menu;", "I"),
         ).apply {
             val idx = indexOfFirstOrThrow(what = "Cast menu installer Optional.g") { insn ->
-                insn.methodRefOrNull()?.let { it.definingClass == optional && it.name == "g" } == true
+                (insn.opcode == Opcode.INVOKE_STATIC || insn.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+                    insn.methodRefOrNull()?.let { it.definingClass == optional && it.name == "g" } == true
             }
-            addInstructionsWithLabels(
+            val optCall = getInstruction(idx)
+            val itemReg = (optCall as? com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction)?.registerC
+                ?: (optCall as? com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction)?.startRegister
+                ?: throw PatchException("Cannot determine Cast MenuItem register at Optional.g")
+            addInstruction(
                 idx,
-                """
-                    const-string p2, "${SoundCloudFeatureId.HIDE_CAST_ICON}"
-                    invoke-static { p2 }, $RUNTIME_CLASS->isFeatureActive(Ljava/lang/String;)Z
-                    move-result p2
-                    if-eqz p2, :zaxor_keep_cast_menu
-                    const/4 p2, 0x0
-                    invoke-interface { p1, p2 }, Landroid/view/MenuItem;->setVisible(Z)Landroid/view/MenuItem;
-                """.trimIndent(),
-                ExternalLabel("zaxor_keep_cast_menu", getInstruction(idx)),
+                "invoke-static/range { v$itemReg .. v$itemReg }, $RUNTIME_CLASS->maybeHideCastMenuItem(Ljava/lang/Object;)V",
             )
         }
 

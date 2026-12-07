@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -35,6 +36,7 @@ import java.net.SocketAddress;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
+import java.util.WeakHashMap;
 
 /**
  * Unified single-dispatcher lifecycle runtime for Instagram X0R.
@@ -59,6 +61,8 @@ public final class InstagramRuntime {
     private static volatile boolean initialized = false;
     private static volatile WeakReference<Activity> currentResumedRef = new WeakReference<>(null);
     private static volatile ProxySelector systemDefaultProxySelector = null;
+    private static final WeakHashMap<Window, Boolean> LOCK_ADDED_SECURE = new WeakHashMap<>();
+    private static final WeakHashMap<View, Integer> SAVED_A11Y = new WeakHashMap<>();
 
     private InstagramRuntime() {
     }
@@ -202,11 +206,54 @@ public final class InstagramRuntime {
         if (win == null) {
             return;
         }
-        if (InstagramSettings.isActive(InstagramPatchFeature.APP_BIOMETRIC_LOCK)
-                && InstagramSettings.isAppLockSecureShieldEnabled()) {
+        boolean lockedNow = InstagramSettings.isAppLockEnforced() && !InstagramSettings.isCurrentlyUnlocked();
+        boolean shieldOn = InstagramSettings.isActive(InstagramPatchFeature.APP_BIOMETRIC_LOCK)
+                && InstagramSettings.isAppLockSecureShieldEnabled();
+        if (lockedNow || shieldOn) {
+            if (lockedNow && !shieldOn && (win.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
+                synchronized (LOCK_ADDED_SECURE) {
+                    LOCK_ADDED_SECURE.put(win, Boolean.TRUE);
+                }
+            }
             win.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        } else if (InstagramPrivacyAndDmHelpers.shouldLiftScreenshotBlock()) {
-            win.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        } else {
+            boolean wasLockAdded;
+            synchronized (LOCK_ADDED_SECURE) {
+                wasLockAdded = Boolean.TRUE.equals(LOCK_ADDED_SECURE.remove(win));
+            }
+            if (wasLockAdded || InstagramPrivacyAndDmHelpers.shouldLiftScreenshotBlock()) {
+                win.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        }
+    }
+
+    private static void hideUnderlyingA11y(ViewGroup root) {
+        synchronized (SAVED_A11Y) {
+            for (int i = 0; i < root.getChildCount(); i++) {
+                View child = root.getChildAt(i);
+                if (child == null || Integer.valueOf(LOCK_OVERLAY_TAG).equals(child.getTag())) {
+                    continue;
+                }
+                if (!SAVED_A11Y.containsKey(child)) {
+                    SAVED_A11Y.put(child, child.getImportantForAccessibility());
+                }
+                child.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            }
+        }
+    }
+
+    private static void restoreUnderlyingA11y(ViewGroup root) {
+        synchronized (SAVED_A11Y) {
+            for (int i = 0; i < root.getChildCount(); i++) {
+                View child = root.getChildAt(i);
+                if (child == null) {
+                    continue;
+                }
+                Integer orig = SAVED_A11Y.remove(child);
+                if (orig != null) {
+                    child.setImportantForAccessibility(orig);
+                }
+            }
         }
     }
 
@@ -241,10 +288,17 @@ public final class InstagramRuntime {
         }
     }
 
+    private static volatile int startedActivitiesCount;
+
+    public static void enforceAppLockOverlay(final Activity activity) {
+        enforceAppLockOverlay(activity, null);
+    }
+
     /**
      * Enforces an opaque PIN unlock screen over ANY Instagram or Extension activity when App Lock is enabled.
+     * Optional {@code onUnlocked} callback runs strictly AFTER valid PIN verification so dialogs never float over the lock veil.
      */
-    public static void enforceAppLockOverlay(final Activity activity) {
+    public static void enforceAppLockOverlay(final Activity activity, final Runnable onUnlocked) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
@@ -262,10 +316,19 @@ public final class InstagramRuntime {
             if (existing != null) {
                 root.removeView(existing);
             }
+            restoreUnderlyingA11y(root);
+            applySecureFlagPolicy(win);
+            if (onUnlocked != null) {
+                onUnlocked.run();
+            }
             return;
         }
+        InstagramSettingsDialog.dismissForActivity(activity);
+        applySecureFlagPolicy(win);
+        hideUnderlyingA11y(root);
         if (existing != null) {
             existing.bringToFront();
+            existing.requestFocus();
             return;
         }
 
@@ -278,7 +341,23 @@ public final class InstagramRuntime {
         veil.setPadding((int) (32 * dp), (int) (32 * dp), (int) (32 * dp), (int) (32 * dp));
         veil.setClickable(true);
         veil.setFocusable(true);
+        veil.setFocusableInTouchMode(true);
         veil.setElevation(24 * dp);
+        veil.setOnKeyListener(new View.OnKeyListener() {
+            @Override
+            public boolean onKey(View v, int keyCode, KeyEvent event) {
+                if (keyCode == KeyEvent.KEYCODE_BACK) {
+                    if (event != null && event.getAction() == KeyEvent.ACTION_UP) {
+                        try {
+                            activity.moveTaskToBack(true);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    return true;
+                }
+                return false;
+            }
+        });
 
         TextView title = new TextView(activity);
         title.setText(InstagramI18n.t("Instagram X0R đang khóa", "Instagram X0R Locked"));
@@ -346,6 +425,11 @@ public final class InstagramRuntime {
                 }
                 if (InstagramSettings.verifyPin(pinInput.getText().toString())) {
                     root.removeView(veil);
+                    restoreUnderlyingA11y(root);
+                    applySecureFlagPolicy(win);
+                    if (onUnlocked != null) {
+                        onUnlocked.run();
+                    }
                 } else {
                     pinInput.setText("");
                     long newLock = InstagramSettings.getPinLockoutRemainingSeconds();
@@ -362,6 +446,7 @@ public final class InstagramRuntime {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
+        veil.requestFocus();
     }
 
     private static boolean isSettingsHostActivity(String className) {
@@ -487,7 +572,16 @@ public final class InstagramRuntime {
         banner.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                InstagramSettingsDialog.show(activity, null);
+                if (InstagramSettings.isAppLockEnforced() && !InstagramSettings.isCurrentlyUnlocked()) {
+                    enforceAppLockOverlay(activity, new Runnable() {
+                        @Override
+                        public void run() {
+                            InstagramSettingsDialog.show(activity, null);
+                        }
+                    });
+                } else {
+                    InstagramSettingsDialog.show(activity, null);
+                }
             }
         });
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
@@ -512,6 +606,11 @@ public final class InstagramRuntime {
 
         @Override
         public void onActivityStarted(Activity activity) {
+            int prev = startedActivitiesCount;
+            startedActivitiesCount = prev + 1;
+            if (prev == 0) {
+                InstagramSettings.onAppForegrounded();
+            }
         }
 
         @Override
@@ -533,6 +632,11 @@ public final class InstagramRuntime {
 
         @Override
         public void onActivityStopped(Activity activity) {
+            int next = Math.max(0, startedActivitiesCount - 1);
+            startedActivitiesCount = next;
+            if (next == 0) {
+                InstagramSettings.onAppBackgrounded();
+            }
         }
 
         @Override

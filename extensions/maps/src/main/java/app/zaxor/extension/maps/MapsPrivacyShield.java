@@ -53,7 +53,8 @@ public final class MapsPrivacyShield {
         if (activity == null) return;
         Window window = activity.getWindow();
         if (window == null) return;
-        int mode = ZaxorMapsPrefs.isMasterPaused() ? MODE_OFF : clampMode(ZaxorMapsPrefs.PRIVACY_SHIELD_MODE);
+        // Security boundary: Recents Privacy Shield remains immune to Master Pause.
+        int mode = clampMode(ZaxorMapsPrefs.PRIVACY_SHIELD_MODE);
 
         if (Build.VERSION.SDK_INT >= 33) {
             boolean disableRecents = (mode == MODE_RECENTS_ONLY || mode == MODE_FULL_SHIELD);

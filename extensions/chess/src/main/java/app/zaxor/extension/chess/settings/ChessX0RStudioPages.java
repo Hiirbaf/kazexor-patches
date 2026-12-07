@@ -322,13 +322,27 @@ final class ChessX0RStudioPages {
             BiometricAppLock.hasPin() ? ChessI18n.t("Đã thiết lập (PBKDF2-SHA256)", "Configured (PBKDF2-SHA256)") : ChessI18n.t("Dùng sinh trắc học hệ thống", "System Biometric / Device Credential"));
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Đặt hoặc đổi mã PIN dự phòng", "Set / Change Fallback PIN"), v -> {
+            boolean hadPin = BiometricAppLock.hasPin();
+            LinearLayout pinBox = new LinearLayout(h.activity());
+            pinBox.setOrientation(LinearLayout.VERTICAL);
+            EditText oldPinIn = hadPin ? new EditText(h.activity()) : null;
+            if (oldPinIn != null) {
+                oldPinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                oldPinIn.setHint(ChessI18n.t("Mã PIN hiện tại", "Current PIN"));
+                pinBox.addView(oldPinIn);
+            }
             EditText pinIn = new EditText(h.activity());
             pinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-            pinIn.setHint(ChessI18n.t("Để trống để xóa PIN", "Leave blank to clear PIN"));
+            pinIn.setHint(ChessI18n.t("Mã PIN mới (để trống để xóa PIN)", "New PIN (leave blank to clear)"));
+            pinBox.addView(pinIn);
             new AlertDialog.Builder(h.activity())
                 .setTitle(ChessI18n.t("Mã PIN Chess X0R", "Chess X0R PIN"))
-                .setView(pinIn)
+                .setView(pinBox)
                 .setPositiveButton(ChessI18n.t("Lưu", "Save"), (d, w) -> {
+                    if (hadPin && !BiometricAppLock.verifyPin(oldPinIn.getText().toString())) {
+                        Utils.toast(ChessI18n.t("Sai mã PIN hiện tại", "Incorrect current PIN"));
+                        return;
+                    }
                     BiometricAppLock.setPin(pinIn.getText().toString());
                     Utils.toast(ChessI18n.t("Đã cập nhật PIN", "PIN updated"));
                     h.refresh();

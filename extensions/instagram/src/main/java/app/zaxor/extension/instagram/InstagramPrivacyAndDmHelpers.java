@@ -975,10 +975,20 @@ public final class InstagramPrivacyAndDmHelpers {
      * Unwraps l.instagram.com redirectors and routes external ACTION_VIEW links to a non-Instagram browser.
      */
     public static void startActivityChecked(Context ctx, Intent intent) {
-        if (ctx == null) {
+        if (ctx == null || intent == null) {
             return;
         }
-        ctx.startActivity(rewriteExternalBrowserIntent(ctx, intent));
+        Intent rewritten = rewriteExternalBrowserIntent(ctx, intent);
+        try {
+            ctx.startActivity(rewritten);
+        } catch (android.content.ActivityNotFoundException ex) {
+            if (rewritten != intent) {
+                try {
+                    ctx.startActivity(intent);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
     }
 
     public static Intent rewriteExternalBrowserIntent(Intent intent) {
@@ -1028,6 +1038,11 @@ public final class InstagramPrivacyAndDmHelpers {
     }
 
     // ── 5. Keep DM Scroll Position & Notes Tray ────────────────────────────────
+
+    /** Rewritten at patch time by hideNotesTrayPatch with exact instance-of check for Notes tray row model. */
+    public static boolean isNotesRow(Object row) {
+        return false;
+    }
 
     public static boolean shouldKeepDmScrollPosition(Object replyTarget, boolean atLatest) {
         if (!InstagramSettings.isActive(InstagramPatchFeature.KEEP_DM_SCROLL_POSITION)) {

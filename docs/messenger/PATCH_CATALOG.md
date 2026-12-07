@@ -1,11 +1,11 @@
-# Messenger X0R — Complete Patch Catalog (`164` Modular Patches • Wave 4 & Studio v5)
+# Messenger X0R — Complete Patch Catalog (`163` Modular Patches • Wave E5.1 & Studio v5)
 
 > 🇻🇳 Xem bản hướng dẫn 100% Tiếng Việt tại [`HUONG_DAN_VI.md`](HUONG_DAN_VI.md).
 
 Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.118.98` (`versionCode 347826165`, `minSdk 28`, `arm64-v8a`) with forward-compatible structural bytecode matching (`0` hardcoded `LX/*` class names, `0` hardcoded MobileConfig/FRSC IDs, forward-compatible with `588.1.0.66.98` and newer builds).
 
-- **Total Modular Patches**: `164` (`127` Default-ON + `37` Opt-In — surpassing all 145+ patches across HushMessenger, De-Vanced, Prophet1218, rushiforai, quang-patches, and FacebookGoodies combined)
-- **Extension Module**: `extensions/messenger` (`extensions/messenger.mpe`, pure Java, 30 classes, `163` `MessengerPatchFeature` entries synced 1:1 with Kotlin `MessengerFeatureId`, AnimalSniffer API 26 clean, `0` root dependencies)
+- **Total Modular Patches**: `163` (`126` Default-ON + `37` Opt-In — zero stubs; unviable log-only `ShowRemoveContactPatch` cleanly removed under Section 27 integrity rules)
+- **Extension Module**: `extensions/messenger` (`extensions/messenger.mpe`, pure Java, 30 classes, `162` `MessengerPatchFeature` entries synced 1:1 with Kotlin `MessengerFeatureId`, AnimalSniffer API 26 clean, `0` root dependencies)
 - **Messenger X0R Studio v5 Control Hub**: Bento & Liquid Glass `MessengerSettingsDialog` with reversible 1-tap Quick Profiles (`Ghost / 120Hz / Clean` + 1-tap `Undo` snapshot), live active-count pill, category drill-down & search explorer, TXT/JSON Message Log archive export, Biometric & PIN App Lock, URL Tracking Cleaner, and 100% pure Vietnamese / English (`-OdefaultLanguage=vi`) with `0.0%` idle CPU and `0` `WindowLeaked`.
 
 ---
@@ -200,7 +200,7 @@ Target: **Facebook Messenger (`com.facebook.orca`)** — Verified on `589.0.0.11
 | 148 | **Secure chat & hide in Recents** | Opt-In | Applies FLAG_SECURE to Messenger activities to blank chat previews in Android Recents and block unauthorized screen capture. Conflict-aware with Allow screenshots. [Toggle in Settings: Live] |
 | 149 | **Seen & deleted message markers** | ON | Draws subtle vector indicators beside incoming message bubbles whose Seen receipt is still held back (blue eye) or messages unsent by the sender (orange bubble) on 589 grouped Litho rows. [Toggle in Settings: Live] |
 | 150 | **Show 40-character recovery code** | ON | Restores the 40-character recovery code row inside end-to-end encrypted Message Storage settings (resolved dynamically from FRSC strings). [Toggle in Settings: Live] |
-| 151 | **Show Remove contact** | ON | Restores Messenger's Remove Contact action for non-friend entries in People/Contacts menus using Messenger's intact DeleteContactParams backend. [Toggle in Settings: Live] |
+| — | *(Removed — Section 27)* **Show Remove contact** | Removed | Unviable log-only stub removed during Wave E4 forensic audit (`164 → 163`) because Messenger `589` lacks a clean non-root menu backend for non-friend contact removal. |
 | 152 | **Special contacts tracker** | ON | Passively tracks online/offline status and typing events for your chosen VIP contacts (0 extra network requests) and lets them break through Quiet Mode. [Toggle in Settings: Live] |
 | 153 | **Stop nearby Wi-Fi & Bluetooth scans** | ON | Stops Messenger's background Wi-Fi, Bluetooth, and location scan timers and masks SSID/BSSID reads outside WebRTC calls. [Toggle in Settings: Live] |
 | 154 | **View stories anonymously** | ON | Prevents Messenger from reporting Story views back to Meta servers. [Toggle in Settings: Live] |

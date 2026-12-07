@@ -314,7 +314,7 @@ public final class ChessX0RSettingsActivity extends Activity {
             render();
         }));
         pills.addView(heroPill("💾 " + ChessI18n.t("Sao lưu", "Backup"), v -> open(Features.PAGE_BACKUP)));
-        if (Features.cacheManagerPatched()) {
+        if (Features.cacheManagerPatched() && Features.isEnabled(Features.CACHE_MANAGER)) {
             pills.addView(heroPill("🧹 " + ChessI18n.t("Bộ nhớ", "Cache"), v -> open(Features.PAGE_CACHE)));
         }
         hero.addView(pills);
@@ -1200,7 +1200,21 @@ public final class ChessX0RSettingsActivity extends Activity {
         }
         row.addView(main, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        Switch[] toggleHolder = new Switch[1];
         Switch toggle = toggle(Features.isRawEnabled(feature.id), checked -> {
+            if (Features.BIOMETRIC_LOCK.equals(feature.id) && !checked) {
+                BiometricAppLock.confirmSensitiveChange(
+                    this,
+                    () -> {
+                        Features.setEnabled(feature.id, false);
+                        BiometricAppLock.applyRecentsShield(this);
+                    },
+                    () -> {
+                        if (toggleHolder[0] != null) toggleHolder[0].setChecked(true);
+                    }
+                );
+                return;
+            }
             Features.setEnabled(feature.id, checked);
             if (Features.BLINDFOLD.equals(feature.id)) Blindfold.setEnabled(checked);
             else if (Features.COORDINATES.equals(feature.id)) Coordinates.setEnabled(checked);
@@ -1210,8 +1224,10 @@ public final class ChessX0RSettingsActivity extends Activity {
             else if (Features.DISPLAY_CONTROLS.equals(feature.id)) DisplayControls.apply(this);
             else if (Features.BIOMETRIC_LOCK.equals(feature.id)) BiometricAppLock.applyRecentsShield(this);
             else if (Features.ZEN_MODE.equals(feature.id)) ZenMode.applyToActivity(this);
+            else if (Features.CACHE_MANAGER.equals(feature.id)) render();
             if (NEED_RESTART.contains(feature.id)) restartNeeded();
         });
+        toggleHolder[0] = toggle;
         if (feature.page != null) {
             View separator = new View(this);
             separator.setBackgroundColor(lineColor);

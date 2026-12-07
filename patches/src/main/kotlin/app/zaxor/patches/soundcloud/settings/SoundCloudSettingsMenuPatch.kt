@@ -106,19 +106,17 @@ val soundCloudSettingsMenuPatch = patch(
                 "Landroidx/compose/runtime/Composer;",
                 "I",
             ),
-        )
-        if (settingsScreen != null) {
-            val anchorIdx = settingsScreen.indexOfFirstOrThrow(what = "settings_transfer_your_library_title") { insn ->
-                insn.opcode == Opcode.SGET && insn.fieldRefOrNull()?.name == "settings_transfer_your_library_title"
-            }
-            val stringResIdx = settingsScreen.indexOfFirstOrThrow(anchorIdx, "stringResource") { insn ->
-                insn.opcode == Opcode.INVOKE_STATIC && insn.methodRefOrNull()?.name == "stringResource"
-            }
-            val composerReg = (settingsScreen.getInstruction(stringResIdx) as FiveRegisterInstruction).registerD
-            settingsScreen.addInstruction(
-                stringResIdx + 2,
-                "invoke-static/range { v$composerReg .. v$composerReg }, $RUNTIME_CLASS->addSettingsEntry(Landroidx/compose/runtime/Composer;)V",
-            )
+        ) ?: throw PatchException("SoundCloud SettingsScreenKt Compose entry method not found")
+        val anchorIdx = settingsScreen.indexOfFirstOrThrow(what = "settings_transfer_your_library_title") { insn ->
+            insn.opcode == Opcode.SGET && insn.fieldRefOrNull()?.name == "settings_transfer_your_library_title"
         }
+        val stringResIdx = settingsScreen.indexOfFirstOrThrow(anchorIdx, "stringResource") { insn ->
+            insn.opcode == Opcode.INVOKE_STATIC && insn.methodRefOrNull()?.name == "stringResource"
+        }
+        val composerReg = (settingsScreen.getInstruction(stringResIdx) as FiveRegisterInstruction).registerD
+        settingsScreen.addInstruction(
+            stringResIdx + 2,
+            "invoke-static/range { v$composerReg .. v$composerReg }, $RUNTIME_CLASS->addSettingsEntry(Landroidx/compose/runtime/Composer;)V",
+        )
     }
 }

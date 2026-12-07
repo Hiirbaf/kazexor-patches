@@ -29,6 +29,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +46,23 @@ public final class NetflixSettingsDialog {
     private static final int TEXT_PRIMARY = 0xFFFFFFFF;
     private static final int TEXT_SECONDARY = 0xFFB3B3B3;
 
+    private static volatile WeakReference<AlertDialog> activeDialog;
+
     private NetflixSettingsDialog() {
+    }
+
+    public static void dismissActive() {
+        WeakReference<AlertDialog> ref = activeDialog;
+        activeDialog = null;
+        AlertDialog d = ref != null ? ref.get() : null;
+        if (d != null) {
+            try {
+                if (d.isShowing()) {
+                    d.dismiss();
+                }
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     public static void show(final Activity activity) {
@@ -192,9 +209,14 @@ public final class NetflixSettingsDialog {
         final AlertDialog dialog = new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
                 .setView(root)
                 .create();
+        activeDialog = new WeakReference<>(dialog);
         dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             @Override
             public void onDismiss(DialogInterface d) {
+                WeakReference<AlertDialog> cur = activeDialog;
+                if (cur != null && cur.get() == dialog) {
+                    activeDialog = null;
+                }
                 if (onDismissCallback != null) {
                     onDismissCallback.run();
                 }
@@ -376,11 +398,22 @@ public final class NetflixSettingsDialog {
 
         if (f.isToggleable()) {
             Switch sw = makeStyledSwitch(activity);
-            sw.setChecked(NetflixSettings.isActive(f));
-            sw.setEnabled(!NetflixSettings.isPaused());
+            final boolean isAppLockFeature = (f == NetflixPatchFeature.APP_LOCK);
+            sw.setChecked(isAppLockFeature ? NetflixSettings.isAppLockEnabledIgnorePause() : NetflixSettings.isActive(f));
+            sw.setEnabled(isAppLockFeature || !NetflixSettings.isPaused());
             sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    if (isAppLockFeature && !isChecked && NetflixSettings.isAppLockEnabledIgnorePause()) {
+                        NetflixAppLock.confirmSensitiveChange(activity, new Runnable() {
+                            @Override
+                            public void run() {
+                                NetflixSettings.setFeatureEnabled(f, false);
+                                rebuild.run();
+                            }
+                        }, rebuild);
+                        return;
+                    }
                     NetflixSettings.setFeatureEnabled(f, isChecked);
                     if (f == NetflixPatchFeature.AUDIO_VOLUME_BOOST) {
                         NetflixRuntime.refreshAudioVolumeBoost();
@@ -418,7 +451,10 @@ public final class NetflixSettingsDialog {
         card.addView(row);
 
         // Sub-options when feature is enabled
-        if (NetflixSettings.isActive(f)) {
+        boolean showSub = (f == NetflixPatchFeature.APP_LOCK)
+                ? NetflixSettings.isAppLockEnabledIgnorePause()
+                : NetflixSettings.isActive(f);
+        if (showSub) {
             View sub = buildSubOptions(activity, f, rebuild);
             if (sub != null) {
                 card.addView(sub);
@@ -556,17 +592,34 @@ public final class NetflixSettingsDialog {
         }
         if (f == NetflixPatchFeature.APP_LOCK) {
             final int curSec = NetflixSettings.getAppLockTimeoutSec();
+            final int[] targets = {0, 60, 300, 900};
+            Runnable[] actions = new Runnable[targets.length];
+            for (int i = 0; i < targets.length; i++) {
+                final int nextSec = targets[i];
+                actions[i] = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (nextSec > curSec && NetflixSettings.isAppLockEnabledIgnorePause()) {
+                            NetflixAppLock.confirmSensitiveChange(activity, new Runnable() {
+                                @Override
+                                public void run() {
+                                    NetflixSettings.setAppLockTimeoutSec(nextSec);
+                                    rebuild.run();
+                                }
+                            }, rebuild);
+                        } else {
+                            NetflixSettings.setAppLockTimeoutSec(nextSec);
+                            rebuild.run();
+                        }
+                    }
+                };
+            }
             return makeChipRow(activity, new String[]{
                     (curSec == 0 ? "● " : "") + NetflixI18n.t("Ngay lập tức", "Immediate"),
                     (curSec == 60 ? "● " : "") + "1m",
                     (curSec == 300 ? "● " : "") + "5m",
                     (curSec == 900 ? "● " : "") + "15m",
-            }, new Runnable[]{
-                    new Runnable() { @Override public void run() { NetflixSettings.setAppLockTimeoutSec(0); rebuild.run(); } },
-                    new Runnable() { @Override public void run() { NetflixSettings.setAppLockTimeoutSec(60); rebuild.run(); } },
-                    new Runnable() { @Override public void run() { NetflixSettings.setAppLockTimeoutSec(300); rebuild.run(); } },
-                    new Runnable() { @Override public void run() { NetflixSettings.setAppLockTimeoutSec(900); rebuild.run(); } },
-            });
+            }, actions);
         }
         if (f == NetflixPatchFeature.HIDE_DEVICE_IDS) {
             LinearLayout box = new LinearLayout(activity);
@@ -1324,6 +1377,11 @@ public final class NetflixSettingsDialog {
                             CharSequence cs = cm.getPrimaryClip().getItemAt(0).coerceToText(activity);
                             int n = NetflixSettings.importJson(cs == null ? "" : cs.toString());
                             if (n >= 0) {
+                                NetflixProxyRouter.applyFromSettings();
+                                NetflixRuntime.refreshAudioVolumeBoost();
+                                NetflixRuntime.refreshActiveKeepScreenAwake();
+                                NetflixPlayerToolbox.refreshActivePlayerUi();
+                                NetflixLifecycleController.applyRefreshRate(activity);
                                 Toast.makeText(activity, NetflixI18n.t("Đã nhập " + n + " mục.", "Imported " + n + " keys."), Toast.LENGTH_SHORT).show();
                                 rebuild.run();
                             } else {
@@ -1370,12 +1428,24 @@ public final class NetflixSettingsDialog {
                                 .setPositiveButton(NetflixI18n.t("Đặt lại", "Reset"), new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface d, int w) {
-                                        NetflixSettings.resetAllToDefaults();
-                                        NetflixProxyRouter.applyFromSettings();
-                                        NetflixRuntime.refreshAudioVolumeBoost();
-                                        NetflixPlayerToolbox.refreshActivePlayerUi();
-                                        rebuild.run();
-                                        Toast.makeText(activity, NetflixI18n.t("Đã đặt lại mặc định.", "Reset to defaults."), Toast.LENGTH_SHORT).show();
+                                        final Runnable doReset = new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                NetflixSettings.resetAllToDefaults();
+                                                NetflixProxyRouter.applyFromSettings();
+                                                NetflixRuntime.refreshAudioVolumeBoost();
+                                                NetflixRuntime.refreshActiveKeepScreenAwake();
+                                                NetflixPlayerToolbox.refreshActivePlayerUi();
+                                                NetflixLifecycleController.applyRefreshRate(activity);
+                                                rebuild.run();
+                                                Toast.makeText(activity, NetflixI18n.t("Đã đặt lại mặc định.", "Reset to defaults."), Toast.LENGTH_SHORT).show();
+                                            }
+                                        };
+                                        if (NetflixSettings.isAppLockEnabledIgnorePause()) {
+                                            NetflixAppLock.confirmSensitiveChange(activity, doReset, rebuild);
+                                        } else {
+                                            doReset.run();
+                                        }
                                     }
                                 })
                                 .setNegativeButton(NetflixI18n.t("Hủy", "Cancel"), null)

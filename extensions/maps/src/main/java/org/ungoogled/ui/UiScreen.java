@@ -56,6 +56,22 @@ abstract class UiScreen extends Activity {
         super.onCreate(state);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        app.zaxor.extension.maps.MapsPrivacyShield.onResume(this);
+        app.zaxor.extension.maps.MapsAppLock.onResume(this);
+    }
+
+    @Override protected void onPause() {
+        app.zaxor.extension.maps.MapsPrivacyShield.onPause(this);
+        super.onPause();
+    }
+
+    @Override protected void onStop() {
+        app.zaxor.extension.maps.MapsAppLock.onStop(this);
+        super.onStop();
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         app.zaxor.extension.maps.MapsAppLock.onActivityResult(this, requestCode, resultCode);

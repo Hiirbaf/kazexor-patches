@@ -45,7 +45,6 @@ import java.util.concurrent.TimeUnit;
  */
 @SuppressWarnings("unused")
 public final class MessengerPrivacyAndContactsHelpers {
-    public static final int ROW_ID_REMOVE_CONTACT = 0x48750253;
     public static final int ROW_ID_SPECIAL_CONTACT = 0x48550002;
     private static final int MAX_HELD_READS = 32;
     private static final int MAX_SPECIAL_CONTACTS = 50;
@@ -61,6 +60,10 @@ public final class MessengerPrivacyAndContactsHelpers {
 
     // ── Mark as Read Button (Held Read Jobs + Replay Guard) ─────────────────
     private static final ThreadLocal<Boolean> REPLAYING_SEEN = new ThreadLocal<>();
+    private static final ConcurrentHashMap<String, String> CHAT_SEEN_METHOD_NAMES = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Method> CHAT_SEEN_METHODS = new ConcurrentHashMap<>();
+    private static volatile int heldReadEpoch = 0;
+    private static volatile boolean e2eeHeldSeenMarker = false;
     private static final Map<String, HeldRead> HELD_READS = Collections.synchronizedMap(
             new LinkedHashMap<String, HeldRead>(40, 0.75f, true) {
                 @Override
@@ -120,7 +123,21 @@ public final class MessengerPrivacyAndContactsHelpers {
 
     // ── Unread & Deleted Message Status Markers (589 Litho) ─────────────────
     private static final ConcurrentHashMap<String, Long> CONFIRMED_WATERMARKS = new ConcurrentHashMap<>();
-    private static final Map<View, Integer> VIEW_MARKER_STYLE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final class CachedViewMarker {
+        final String desc;
+        final int heldEpoch;
+        final int logSize;
+        final int style;
+
+        CachedViewMarker(String desc, int heldEpoch, int logSize, int style) {
+            this.desc = desc;
+            this.heldEpoch = heldEpoch;
+            this.logSize = logSize;
+            this.style = style;
+        }
+    }
+    private static final Map<View, CachedViewMarker> VIEW_MARKER_CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<View, Integer> EXPLICIT_VIEW_MARKER = Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile boolean hasAnyMarkers = false;
     private static final Paint MARKER_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -147,22 +164,132 @@ public final class MessengerPrivacyAndContactsHelpers {
         return Boolean.TRUE.equals(REPLAYING_SEEN.get());
     }
 
+    public static void registerChatSeenMethod(String classAndMethod) {
+        if (classAndMethod == null) return;
+        int sep = classAndMethod.indexOf('|');
+        if (sep <= 0 || sep >= classAndMethod.length() - 1) return;
+        String cls = classAndMethod.substring(0, sep);
+        String mName = classAndMethod.substring(sep + 1);
+        CHAT_SEEN_METHOD_NAMES.put(cls, mName);
+        CHAT_SEEN_METHODS.remove(cls);
+    }
+
+    public static void recordHeldChatSeen(final Object fbUserSession, final Object owner, final String threadId) {
+        if (threadId == null || threadId.isEmpty()) return;
+        recordHeldRead(threadId, () -> replayStandardChatSeen(fbUserSession, owner, threadId));
+    }
+
+    public static void recordHeldE2eeMarker() {
+        e2eeHeldSeenMarker = true;
+        heldReadEpoch++;
+    }
+
+    private static void replayStandardChatSeen(Object session, Object owner, String threadId) {
+        if (session == null || owner == null || threadId == null) return;
+        if (CHAT_SEEN_METHOD_NAMES.isEmpty()) return;
+        try {
+            String resolvedClsName = null;
+            String mName = null;
+            for (Class<?> c = owner.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                String cand = CHAT_SEEN_METHOD_NAMES.get(c.getName());
+                if (cand != null) {
+                    resolvedClsName = c.getName();
+                    mName = cand;
+                    break;
+                }
+            }
+            if (resolvedClsName == null && CHAT_SEEN_METHOD_NAMES.size() == 1) {
+                Map.Entry<String, String> only = CHAT_SEEN_METHOD_NAMES.entrySet().iterator().next();
+                resolvedClsName = only.getKey();
+                mName = only.getValue();
+            }
+            if (resolvedClsName == null || mName == null) return;
+            Method m = CHAT_SEEN_METHODS.get(resolvedClsName);
+            if (m == null) {
+                Class<?> cls = owner.getClass();
+                if (!cls.getName().equals(resolvedClsName)) {
+                    cls = Class.forName(resolvedClsName, false, owner.getClass().getClassLoader());
+                }
+                for (Method cand : cls.getDeclaredMethods()) {
+                    if (cand.getName().equals(mName)
+                            && java.lang.reflect.Modifier.isStatic(cand.getModifiers())
+                            && cand.getParameterTypes().length == 3) {
+                        cand.setAccessible(true);
+                        m = cand;
+                        break;
+                    }
+                }
+                if (m != null) {
+                    CHAT_SEEN_METHODS.put(resolvedClsName, m);
+                }
+            }
+            if (m != null) {
+                m.invoke(null, session, owner, threadId);
+            }
+        } catch (Throwable t) {
+            MessengerLogger.w("replayStandardChatSeen failed: " + t.getMessage());
+        }
+    }
+
     public static void recordHeldRead(String threadKeyStr, Runnable replay) {
         if (threadKeyStr == null || threadKeyStr.isEmpty() || replay == null) return;
         HELD_READS.put(threadKeyStr, new HeldRead(replay));
+        heldReadEpoch++;
         if (MessengerSettings.isActive(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY)) {
             markThreadReadLocally(threadKeyStr, System.currentTimeMillis());
         }
     }
 
+    private static String canonicalThreadId(String key) {
+        if (key == null) return "";
+        String trimmed = key.trim();
+        if (trimmed.isEmpty()) return "";
+        int colon = trimmed.indexOf(':');
+        if (colon >= 0) {
+            int nextColon = trimmed.indexOf(':', colon + 1);
+            String seg = nextColon >= 0 ? trimmed.substring(colon + 1, nextColon) : trimmed.substring(colon + 1);
+            return seg.trim();
+        }
+        return trimmed;
+    }
+
+    static boolean threadIdTokenMatches(String threadKeyA, String threadKeyB) {
+        if (threadKeyA == null || threadKeyB == null || threadKeyA.isEmpty() || threadKeyB.isEmpty()) return false;
+        if (threadKeyA.equals(threadKeyB)) return true;
+        String idA = canonicalThreadId(threadKeyA);
+        String idB = canonicalThreadId(threadKeyB);
+        return !idA.isEmpty() && idA.equals(idB);
+    }
+
     public static boolean triggerManualMarkAsRead(String threadKeyStr) {
         if (threadKeyStr == null) return false;
         HeldRead held = HELD_READS.remove(threadKeyStr);
+        String resolvedKey = threadKeyStr;
+        if (held == null) {
+            // Match exact ":"-delimited ThreadKey segment (e.g., "ONE_TO_ONE:12345:67890" vs "12345") or latest active entry
+            synchronized (HELD_READS) {
+                String matchedKey = null;
+                for (String k : HELD_READS.keySet()) {
+                    if (threadIdTokenMatches(threadKeyStr, k)) {
+                        matchedKey = k;
+                        break;
+                    }
+                }
+                if (matchedKey == null && "active".equals(threadKeyStr) && !HELD_READS.isEmpty()) {
+                    for (String k : HELD_READS.keySet()) matchedKey = k;
+                }
+                if (matchedKey != null) {
+                    held = HELD_READS.remove(matchedKey);
+                    resolvedKey = matchedKey;
+                }
+            }
+        }
         if (held == null) return false;
+        heldReadEpoch++;
         REPLAYING_SEEN.set(Boolean.TRUE);
         try {
             held.replayAction.run();
-            CONFIRMED_WATERMARKS.put(threadKeyStr, System.currentTimeMillis());
+            CONFIRMED_WATERMARKS.put(resolvedKey, System.currentTimeMillis());
             return true;
         } catch (Throwable t) {
             MessengerLogger.w("triggerManualMarkAsRead failed: " + t.getMessage());
@@ -523,60 +650,12 @@ public final class MessengerPrivacyAndContactsHelpers {
         }
     }
 
-    // ── Show Remove Contact ─────────────────────────────────────────────────
-
-    public static boolean isShowRemoveContactEnabled() {
-        return MessengerSettings.isActive(MessengerPatchFeature.SHOW_REMOVE_CONTACT);
-    }
-
-    public static void onContactMenuRowsBuilt(java.util.ArrayList<?> rows) {
-        if (rows == null || !isShowRemoveContactEnabled()) return;
-        try {
-            // Inspect existing rows so Remove Contact row id is not duplicated
-            for (Object row : rows) {
-                if (row == null) continue;
-                for (Field f : row.getClass().getDeclaredFields()) {
-                    if (f.getType() == int.class) {
-                        f.setAccessible(true);
-                        if (f.getInt(row) == ROW_ID_REMOVE_CONTACT) return;
-                    }
-                }
-            }
-            if (!rows.isEmpty()) {
-                Object template = rows.get(rows.size() - 1);
-                if (template != null) {
-                    MessengerLogger.i("RemoveContact menu hook active (rows=" + rows.size() + ")");
-                }
-            }
-        } catch (Throwable ignored) {}
-    }
-
-    public static void runRemoveContactFuture(final Context ctx, final Future<?> step1, final Future<?> step2) {
-        if (step1 == null) return;
-        WORKER.execute(() -> {
-            boolean ok = false;
-            try {
-                step1.get(60, TimeUnit.SECONDS);
-                if (step2 != null) step2.get(60, TimeUnit.SECONDS);
-                ok = true;
-            } catch (Throwable t) {
-                MessengerLogger.w("RemoveContact future failed: " + t.getMessage());
-            }
-            final boolean success = ok;
-            if (ctx != null) {
-                MAIN.post(() -> Toast.makeText(ctx, success
-                        ? MessengerI18n.t("Đã xóa khỏi danh bạ Messenger!", "Removed from Messenger contacts!")
-                        : MessengerI18n.t("Không thể xóa liên hệ này lúc này.", "Could not remove contact right now."),
-                        Toast.LENGTH_SHORT).show());
-            }
-        });
-    }
-
     // ── Unread & Deleted Message Status Badges (589 Litho Clean-Room Port) ──
 
     public static void onConfirmedReadWatermark(String threadKey, long watermarkMs) {
         if (threadKey == null || watermarkMs <= 0) return;
         CONFIRMED_WATERMARKS.compute(threadKey, (k, prev) -> prev == null ? watermarkMs : Math.max(prev, watermarkMs));
+        heldReadEpoch++;
     }
 
     public static int computeMessageMarkerStyle(String threadKey, boolean incoming, long msgTimeMs, boolean deleted) {
@@ -597,10 +676,11 @@ public final class MessengerPrivacyAndContactsHelpers {
     public static void bindViewMarkerStyle(View view, int style) {
         if (view == null) return;
         if (style == 0) {
-            VIEW_MARKER_STYLE.remove(view);
-            hasAnyMarkers = !VIEW_MARKER_STYLE.isEmpty();
+            EXPLICIT_VIEW_MARKER.remove(view);
+            VIEW_MARKER_CACHE.remove(view);
+            hasAnyMarkers = !EXPLICIT_VIEW_MARKER.isEmpty();
         } else {
-            VIEW_MARKER_STYLE.put(view, style);
+            EXPLICIT_VIEW_MARKER.put(view, style);
             hasAnyMarkers = true;
             view.invalidate();
         }
@@ -609,30 +689,39 @@ public final class MessengerPrivacyAndContactsHelpers {
     public static void onComponentHostDispatchDraw(View host, Canvas canvas) {
         if (host == null || canvas == null) return;
         if (!MessengerSettings.isActive(MessengerPatchFeature.SEEN_MESSAGE_BORDERS)) return;
-        Integer styleObj = VIEW_MARKER_STYLE.get(host);
-        if (styleObj == null) {
-            int autoStyle = 0;
-            boolean checkHeld = MessengerSettings.isActive(MessengerPatchFeature.HIDE_READ_RECEIPTS) && !HELD_READS.isEmpty();
-            boolean checkUnsent = MessengerMessageLog.size() > 0;
-            if (checkHeld || checkUnsent) {
-                CharSequence desc = host.getContentDescription();
-                if (desc != null && desc.length() > 0) {
-                    String s = desc.toString();
-                    if (checkUnsent && (s.contains("unsent a message") || s.contains("đã thu hồi"))) {
+        Integer explicit = EXPLICIT_VIEW_MARKER.get(host);
+        int style;
+        if (explicit != null) {
+            style = explicit;
+        } else {
+            CharSequence descCs = host.getContentDescription();
+            String descStr = (descCs != null && descCs.length() > 0) ? descCs.toString() : "";
+            int epoch = heldReadEpoch;
+            int logSz = MessengerMessageLog.size();
+            CachedViewMarker cached = VIEW_MARKER_CACHE.get(host);
+            if (cached != null && cached.heldEpoch == epoch && cached.logSize == logSz && cached.desc.equals(descStr)) {
+                style = cached.style;
+            } else {
+                int autoStyle = 0;
+                boolean checkHeld = MessengerSettings.isActive(MessengerPatchFeature.HIDE_READ_RECEIPTS)
+                        && (!HELD_READS.isEmpty() || e2eeHeldSeenMarker);
+                boolean checkUnsent = logSz > 0;
+                if ((checkHeld || checkUnsent) && !descStr.isEmpty()) {
+                    String lower = descStr.toLowerCase(Locale.ROOT);
+                    if (checkUnsent && (lower.contains("unsent a message") || lower.contains("đã thu hồi"))) {
                         autoStyle |= 2;
                     }
                     if (checkHeld && host.getWidth() > 0 && host.getHeight() > 0 && host.getHeight() < 420
-                            && (s.contains("sent") || s.contains("đã gửi"))) {
+                            && (lower.contains("sent") || lower.contains("đã gửi"))) {
                         autoStyle |= 1;
                     }
                 }
+                VIEW_MARKER_CACHE.put(host, new CachedViewMarker(descStr, epoch, logSz, autoStyle));
+                if (autoStyle != 0) hasAnyMarkers = true;
+                style = autoStyle;
             }
-            VIEW_MARKER_STYLE.put(host, autoStyle);
-            if (autoStyle != 0) hasAnyMarkers = true;
-            styleObj = autoStyle;
         }
-        if (styleObj == 0) return;
-        int style = styleObj;
+        if (style == 0) return;
         try {
             float d = host.getResources().getDisplayMetrics().density;
             float r = 5f * d;
@@ -698,7 +787,12 @@ public final class MessengerPrivacyAndContactsHelpers {
         LAST_TYPING_TS.clear();
         SPECIAL_EVENTS.clear();
         CONFIRMED_WATERMARKS.clear();
-        VIEW_MARKER_STYLE.clear();
+        VIEW_MARKER_CACHE.clear();
+        EXPLICIT_VIEW_MARKER.clear();
+        CHAT_SEEN_METHOD_NAMES.clear();
+        CHAT_SEEN_METHODS.clear();
+        heldReadEpoch = 0;
+        e2eeHeldSeenMarker = false;
         hasAnyMarkers = false;
         localReadsLoaded = false;
         specialContactsLoaded = false;

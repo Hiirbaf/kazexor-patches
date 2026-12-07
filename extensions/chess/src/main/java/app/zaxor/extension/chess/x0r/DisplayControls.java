@@ -62,6 +62,8 @@ public final class DisplayControls {
         apply(Utils.topActivity());
     }
 
+    private static final java.util.WeakHashMap<Activity, Boolean> ORIENTATION_OVERRIDDEN = new java.util.WeakHashMap<>();
+
     @SuppressWarnings("deprecation")
     public static void apply(Activity activity) {
         if (activity == null || !Features.displayControlsPatched()) return;
@@ -70,6 +72,9 @@ public final class DisplayControls {
             return;
         }
         if (!enabled()) {
+            if (Boolean.TRUE.equals(ORIENTATION_OVERRIDDEN.remove(activity))) {
+                try { activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); } catch (Throwable ignored) {}
+            }
             applyImmersive(activity.getWindow(), false);
             return;
         }
@@ -78,9 +83,16 @@ public final class DisplayControls {
         if (mode == ORIENT_PORTRAIT) desired = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
         else if (mode == ORIENT_LANDSCAPE) desired = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
         else if (mode == ORIENT_SENSOR_LANDSCAPE) desired = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
-        if (desired != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED && activity.getRequestedOrientation() != desired) {
+        if (desired != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+            ORIENTATION_OVERRIDDEN.put(activity, Boolean.TRUE);
+            if (activity.getRequestedOrientation() != desired) {
+                try {
+                    activity.setRequestedOrientation(desired);
+                } catch (Throwable ignored) {}
+            }
+        } else if (Boolean.TRUE.equals(ORIENTATION_OVERRIDDEN.remove(activity))) {
             try {
-                activity.setRequestedOrientation(desired);
+                activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
             } catch (Throwable ignored) {}
         }
         applyImmersive(activity.getWindow(), immersiveEnabled());

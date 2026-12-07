@@ -539,11 +539,16 @@ public final class ThreadsAppLock {
             prompt.authenticate(signal, activity.getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
                 @Override
                 public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    if (biometricCancel != signal) return;
+                    biometricCancel = null;
                     if (onSucceeded != null) onSucceeded.run();
                 }
 
                 @Override
                 public void onAuthenticationError(int errorCode, CharSequence errString) {
+                    if (biometricCancel == signal) {
+                        biometricCancel = null;
+                    }
                     // User cancelled or no strong biometrics enrolled — PIN field remains ready.
                 }
 
@@ -591,6 +596,7 @@ public final class ThreadsAppLock {
                     .setPositiveButton(L10n.t(activity, "Unlock"), null)
                     .setNegativeButton(L10n.t(activity, "Cancel"), null)
                     .create();
+            dialog.setOnDismissListener(dlg -> cancelBiometric());
             dialog.show();
             Window w = dialog.getWindow();
             if (w != null) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);

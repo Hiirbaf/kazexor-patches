@@ -83,6 +83,14 @@ public final class MessengerMediaAndMenusHelpers {
     private static final java.util.Map<Activity, Dialog> ACTIVE_VIDEO_DIALOGS =
             Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static volatile boolean menuPrefsLoaded;
+    private static final String TAG_SAVE_VOICE_PILL = "zaxor_save_voice_pill";
+    private static final java.util.concurrent.ExecutorService VOICE_SAVE_EXEC =
+            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "zaxor-voice-btn");
+                t.setDaemon(true);
+                return t;
+            });
+    private static volatile Uri lastPlayedVoiceUri;
     private static volatile Uri lastCapturedCameraUri;
     private static volatile java.lang.ref.SoftReference<Bitmap> pendingInstantBitmap =
             new java.lang.ref.SoftReference<>(null);
@@ -532,6 +540,71 @@ public final class MessengerMediaAndMenusHelpers {
         return MessengerI18n.t("Lưu tin nhắn thoại", "Save voice message");
     }
 
+    /** Called by SaveVoiceMessages hook whenever Messenger resolves a voice message audio URI. */
+    public static void onVoiceUriResolved(final Uri uri) {
+        if (uri == null) return;
+        lastPlayedVoiceUri = uri;
+        if (isSaveVoiceButtonEnabled()) {
+            MAIN.post(() -> showSaveVoicePill(uri));
+        }
+    }
+
+    public static Uri getLastPlayedVoiceUri() {
+        return lastPlayedVoiceUri;
+    }
+
+    private static void showSaveVoicePill(final Uri uri) {
+        if (uri == null || !isSaveVoiceButtonEnabled()) return;
+        final Activity act = MessengerRuntime.getCurrentActivity();
+        if (act == null || act.isFinishing() || act.isDestroyed()) return;
+        if (act instanceof MessengerSettingsActivity) return;
+        try {
+            View content = act.findViewById(android.R.id.content);
+            if (!(content instanceof FrameLayout)) return;
+            final FrameLayout root = (FrameLayout) content;
+            View prev = root.findViewWithTag(TAG_SAVE_VOICE_PILL);
+            if (prev != null) root.removeView(prev);
+
+            final TextView pill = new TextView(act);
+            pill.setTag(TAG_SAVE_VOICE_PILL);
+            pill.setText("⬇ " + saveVoiceButtonLabel());
+            pill.setTextColor(Color.WHITE);
+            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            pill.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            pill.setPadding(dp(act, 14), dp(act, 8), dp(act, 14), dp(act, 8));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xEE0A66FF);
+            bg.setCornerRadius(dp(act, 20));
+            bg.setStroke(dp(act, 1), 0x667DD3FC);
+            pill.setBackground(bg);
+            pill.setElevation(dp(act, 8));
+            pill.setOnClickListener(v -> {
+                root.removeView(pill);
+                final Context appCtx = act.getApplicationContext();
+                VOICE_SAVE_EXEC.execute(() -> {
+                    final boolean ok = saveVoiceUriNonRoot(appCtx, uri);
+                    MAIN.post(() -> Toast.makeText(appCtx, ok
+                            ? MessengerI18n.t("Đã lưu tin nhắn thoại vào thư mục Recordings/Music Messenger!",
+                                    "Saved voice message to Recordings/Music Messenger!")
+                            : MessengerI18n.t("Không thể lưu tin nhắn thoại này.",
+                                    "Could not save this voice message."), Toast.LENGTH_SHORT).show());
+                });
+            });
+
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            lp.bottomMargin = dp(act, 148);
+            root.addView(pill, lp);
+
+            MAIN.postDelayed(() -> {
+                try {
+                    if (pill.getParent() == root) root.removeView(pill);
+                } catch (Throwable ignored) {}
+            }, 12_000L);
+        } catch (Throwable ignored) {}
+    }
+
     @SuppressLint("InlinedApi")
     public static boolean saveVoiceUriNonRoot(Context ctx, Uri sourceUri) {
         if (ctx == null || sourceUri == null) return false;
@@ -681,6 +754,18 @@ public final class MessengerMediaAndMenusHelpers {
         menuPrefsLoaded = true;
     }
 
+    public static String getHiddenChatMenuCsv() {
+        return MessengerSettings.getString(MessengerSettings.KEY_CHAT_MENU_HIDDEN, "");
+    }
+
+    public static String getHiddenProfileMenuCsv() {
+        return MessengerSettings.getString(MessengerSettings.KEY_PROFILE_MENU_HIDDEN, "");
+    }
+
+    public static String getHiddenMessageActionsCsv() {
+        return MessengerSettings.getString(MessengerSettings.KEY_MSG_ACTIONS_HIDDEN, "");
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static Object injectSaveVoiceAction(Object listObj) {
         Object filtered = filterMessageActions(listObj);
@@ -700,7 +785,20 @@ public final class MessengerMediaAndMenusHelpers {
                 }
             }
             if (hasVoiceHint) {
-                MessengerLogger.i("SaveVoiceButton active on audio message menu (items=" + src.size() + ")");
+                final Uri recent = lastPlayedVoiceUri;
+                MAIN.post(() -> {
+                    if (recent != null) {
+                        showSaveVoicePill(recent);
+                    } else {
+                        Context ctx = MessengerSettings.getAppContext();
+                        if (ctx != null) {
+                            Toast.makeText(ctx, MessengerI18n.t(
+                                    "Chạm phát tin nhắn thoại 1 giây để hiện nút Lưu thoại!",
+                                    "Play the voice message briefly to surface the Save voice button!"),
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
             }
         } catch (Throwable ignored) {}
         return filtered;
@@ -827,6 +925,7 @@ public final class MessengerMediaAndMenusHelpers {
         HIDDEN_MSG_ACTIONS.clear();
         menuPrefsLoaded = false;
         lastCapturedCameraUri = null;
+        lastPlayedVoiceUri = null;
         pendingInstantBitmap = new java.lang.ref.SoftReference<>(null);
         CAPTION_SENT_AHEAD.remove();
     }

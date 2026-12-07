@@ -95,6 +95,7 @@ public final class SoundCloudRuntime {
                     if (currentActivity.get() == a) {
                         currentActivity = new WeakReference<>(null);
                     }
+                    SoundCloudAppLock.onActivityDestroyed(a);
                 }
             });
             lifecycleRegistered = true;
@@ -121,7 +122,7 @@ public final class SoundCloudRuntime {
             } else {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             }
-            int dimmerPct = SoundCloudSettings.isMasterPaused() ? 0 : SoundCloudSettings.getNightDimmerPercent();
+            int dimmerPct = comfort ? SoundCloudSettings.getNightDimmerPercent() : 0;
             WindowManager.LayoutParams lp = window.getAttributes();
             float desired = dimmerPct > 0 ? Math.max(0.01f, dimmerPct / 100f) : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
             if (Math.abs(lp.screenBrightness - desired) > 0.005f) {
@@ -358,5 +359,22 @@ public final class SoundCloudRuntime {
             return false;
         }
         return stockNeedsConsent;
+    }
+
+    /** Zero-scratch hook for {@code TitleBarInboxController.a}: forces MenuItem.setVisible(false) when active. */
+    public static boolean filterInboxMenuVisible(boolean stockVisible) {
+        if (SoundCloudSettings.isActive("hide_message_icon")) {
+            return false;
+        }
+        return stockVisible;
+    }
+
+    /** Zero-scratch hook for {@code DefaultCastButtonInstaller.a}: hides Cast MenuItem safely when active. */
+    public static void maybeHideCastMenuItem(Object item) {
+        if (item instanceof android.view.MenuItem && SoundCloudSettings.isActive("hide_cast_icon")) {
+            try {
+                ((android.view.MenuItem) item).setVisible(false);
+            } catch (Throwable ignored) {}
+        }
     }
 }

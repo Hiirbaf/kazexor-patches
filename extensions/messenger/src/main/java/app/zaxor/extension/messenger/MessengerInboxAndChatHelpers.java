@@ -62,13 +62,43 @@ public final class MessengerInboxAndChatHelpers {
     private static final String TAG_PINNED_BANNER = "zaxor_pinned_banner";
     private static final String TAG_MARK_READ_BTN = "zaxor_mark_read_btn";
     private static final String TAG_SELECT_ALL_CHATS_BTN = "zaxor_select_all_chats_btn";
+    private static final String TAG_BATCH_UNSEND_BAR = "zaxor_batch_unsend_bar";
     private static final int MAX_LOCAL_PINS = 20;
     private static final int MAX_SCHEDULED_MSGS = 50;
+    private static final int MAX_BATCH_UNSEND = 25;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Object SCHEDULED_LOCK = new Object();
     private static final Map<String, String> HIDDEN_CHATS = Collections.synchronizedMap(new LinkedHashMap<>());
     private static final Set<String> LOCAL_PINS = Collections.synchronizedSet(new LinkedHashSet<>());
+    private static final Map<View, java.lang.ref.WeakReference<View>> OVERLAY_OWNERS =
+            Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.concurrent.atomic.AtomicInteger SCROLL_SESSION_ID =
+            new java.util.concurrent.atomic.AtomicInteger(0);
+    private static volatile boolean scrollInProgress = false;
+    private static volatile String pinnedSheetShowMethod = "";
+    private static volatile String unsendExecutorMeta = "";
+
+    static final class PendingUnsendJob {
+        final Object controller;
+        final Object session;
+        final Object message;
+        final boolean isCutover;
+        final boolean extraFlag;
+        final String dedupKey;
+
+        PendingUnsendJob(Object controller, Object session, Object message, boolean isCutover, boolean extraFlag, String dedupKey) {
+            this.controller = controller;
+            this.session = session;
+            this.message = message;
+            this.isCutover = isCutover;
+            this.extraFlag = extraFlag;
+            this.dedupKey = dedupKey;
+        }
+    }
+
+    private static final List<PendingUnsendJob> PENDING_UNSEND_QUEUE =
+            Collections.synchronizedList(new ArrayList<>());
     private static volatile boolean hiddenLoaded;
     private static volatile boolean pinsLoaded;
     private static volatile String lastSearchThreadKey = "";
@@ -146,11 +176,52 @@ public final class MessengerInboxAndChatHelpers {
         }
     }
 
+    private static void bindOverlayDetachCleanup(final View chatRoot, final FrameLayout overlayHost, final View overlayView) {
+        if (chatRoot == null || overlayHost == null || overlayView == null) return;
+        OVERLAY_OWNERS.put(overlayView, new java.lang.ref.WeakReference<>(chatRoot));
+        if (chatRoot == overlayHost) return;
+        chatRoot.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {}
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                v.removeOnAttachStateChangeListener(this);
+                java.lang.ref.WeakReference<View> ownerRef = OVERLAY_OWNERS.get(overlayView);
+                if (ownerRef != null && ownerRef.get() == chatRoot) {
+                    OVERLAY_OWNERS.remove(overlayView);
+                    if (overlayView.getParent() == overlayHost) {
+                        overlayHost.removeView(overlayView);
+                    }
+                    PENDING_UNSEND_QUEUE.clear();
+                    View unsendBar = overlayHost.findViewWithTag(TAG_BATCH_UNSEND_BAR);
+                    if (unsendBar != null && unsendBar.getParent() == overlayHost) {
+                        overlayHost.removeView(unsendBar);
+                    }
+                }
+            }
+        });
+    }
+
     private static void attachMarkAsReadButton(final Object fragment, View root) {
         final FrameLayout vg = resolveOverlayFrame(root);
-        if (vg == null || vg.findViewWithTag(TAG_MARK_READ_BTN) != null) return;
+        if (vg == null) return;
         try {
             final Context ctx = vg.getContext();
+            View.OnClickListener listener = v -> {
+                String tk = extractThreadKeyString(fragment);
+                boolean sent = MessengerPrivacyAndContactsHelpers.triggerManualMarkAsRead(tk != null ? tk : "active");
+                MessengerPrivacyAndContactsHelpers.onConfirmedReadWatermark(tk != null ? tk : "active", System.currentTimeMillis());
+                Toast.makeText(ctx, sent
+                        ? MessengerI18n.t("Đã gửi trạng thái Đã xem cho đoạn chat này!", "Sent Seen receipt for this chat!")
+                        : MessengerI18n.t("Đã đánh dấu đọc cục bộ!", "Marked as read locally!"), Toast.LENGTH_SHORT).show();
+            };
+            View existing = vg.findViewWithTag(TAG_MARK_READ_BTN);
+            if (existing != null) {
+                existing.setOnClickListener(listener);
+                bindOverlayDetachCleanup(root, vg, existing);
+                return;
+            }
             TextView btn = new TextView(ctx);
             btn.setTag(TAG_MARK_READ_BTN);
             btn.setText("✓");
@@ -168,40 +239,161 @@ public final class MessengerInboxAndChatHelpers {
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(sz, sz, Gravity.BOTTOM | Gravity.START);
             lp.leftMargin = dp(ctx, 12);
             lp.bottomMargin = dp(ctx, 128);
-            btn.setOnClickListener(v -> {
-                String tk = extractThreadKeyString(fragment);
-                boolean sent = MessengerPrivacyAndContactsHelpers.triggerManualMarkAsRead(tk != null ? tk : "active");
-                MessengerPrivacyAndContactsHelpers.onConfirmedReadWatermark(tk != null ? tk : "active", System.currentTimeMillis());
-                Toast.makeText(ctx, sent
-                        ? MessengerI18n.t("Đã gửi trạng thái Đã xem cho đoạn chat này!", "Sent Seen receipt for this chat!")
-                        : MessengerI18n.t("Đã đánh dấu đọc cục bộ!", "Marked as read locally!"), Toast.LENGTH_SHORT).show();
-            });
+            btn.setOnClickListener(listener);
             vg.addView(btn, lp);
+            bindOverlayDetachCleanup(root, vg, btn);
         } catch (Throwable ignored) {}
+    }
+
+    public static void setPinnedSheetShowMethod(String methodName) {
+        if (methodName != null && !methodName.isEmpty()) {
+            pinnedSheetShowMethod = methodName;
+        }
+    }
+
+    public static void setUnsendExecutorMeta(String meta) {
+        if (meta != null && !meta.isEmpty()) {
+            unsendExecutorMeta = meta;
+        }
     }
 
     private static void attachPinnedMessagesBarIfNeeded(final Object fragment, View root) {
         if (fragment == null) return;
         try {
-            for (Field f : fragment.getClass().getDeclaredFields()) {
-                if (f.getType().getName().endsWith("ThreadSummary")) {
-                    f.setAccessible(true);
-                    Object summary = f.get(fragment);
-                    if (summary != null) {
-                        String s = summary.toString();
-                        if (s != null && s.contains("pinned")) {
-                            renderPinnedBanner(root,
-                                    MessengerI18n.t("Tin nhắn đã ghim — chạm để mở", "Pinned messages — tap to view"),
-                                    () -> Toast.makeText(root.getContext(),
-                                            MessengerI18n.t("Mở danh sách tin nhắn đã ghim trong thông tin đoạn chat.",
-                                                    "Open pinned messages in conversation details."),
-                                            Toast.LENGTH_SHORT).show());
+            final android.os.Parcelable threadKey = extractThreadKeyParcelable(fragment);
+            if (threadKey == null) return;
+            renderPinnedBanner(root,
+                    MessengerI18n.t("Tin nhắn đã ghim", "Pinned messages"),
+                    () -> openNativePinnedMessagesSheet(fragment, root.getContext(), threadKey));
+        } catch (Throwable ignored) {}
+    }
+
+    private static void openNativePinnedMessagesSheet(Object hostFragment, Context ctx, android.os.Parcelable threadKey) {
+        try {
+            ClassLoader cl = hostFragment.getClass().getClassLoader();
+            if (cl == null) cl = MessengerInboxAndChatHelpers.class.getClassLoader();
+            Class<?> sheetCls = Class.forName(
+                    "com.facebook.messaging.pinnedmessages.bottomsheet.MsysPinnedMessagesListBottomSheet", false, cl);
+            Class<?> opaqueCls = Class.forName(
+                    "com.facebook.base.activity.parcel.OpaqueParcelable", false, cl);
+            Object opaque = opaqueCls.getConstructor(android.os.Parcelable.class).newInstance(threadKey);
+            android.os.Bundle args = new android.os.Bundle();
+            args.putParcelable("thread_key", (android.os.Parcelable) opaque);
+            Object sheet = sheetCls.getDeclaredConstructor().newInstance();
+            Method setArgs = findMethodInHierarchy(sheetCls, "setArguments", android.os.Bundle.class);
+            if (setArgs != null) setArgs.invoke(sheet, args);
+
+            Object fm = resolveFragmentManager(hostFragment);
+            if (fm == null) {
+                Toast.makeText(ctx, MessengerI18n.t("Không tìm thấy trình quản lý đoạn chat.", "Fragment manager unavailable."), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Method showM = findShowMethod(sheetCls, fm.getClass());
+            if (showM != null) {
+                showM.invoke(sheet, fm, "MsysPinnedMessagesListBottomSheet");
+                return;
+            }
+            Toast.makeText(ctx, MessengerI18n.t("Không thể mở danh sách tin nhắn đã ghim.", "Could not open pinned messages sheet."), Toast.LENGTH_SHORT).show();
+        } catch (Throwable t) {
+            MessengerLogger.w("openNativePinnedMessagesSheet failed: " + t.getMessage());
+            if (ctx != null) {
+                Toast.makeText(ctx, MessengerI18n.t("Không thể mở tin nhắn đã ghim lúc này.", "Could not open pinned messages right now."), Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private static Object resolveFragmentManager(Object fragment) {
+        for (String name : new String[]{"getParentFragmentManager", "getChildFragmentManager", "getFragmentManager"}) {
+            try {
+                Method m = findMethodInHierarchy(fragment.getClass(), name);
+                if (m != null) {
+                    Object fm = m.invoke(fragment);
+                    if (fm != null) return fm;
+                }
+            } catch (Throwable ignored) {}
+        }
+        for (Class<?> c = fragment.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                String n = f.getName();
+                if ("mFragmentManager".equals(n) || "mChildFragmentManager".equals(n)) {
+                    try {
+                        f.setAccessible(true);
+                        Object fm = f.get(fragment);
+                        if (fm != null) return fm;
+                    } catch (Throwable ignored) {}
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Method findShowMethod(Class<?> sheetCls, Class<?> fmCls) {
+        String preferred = pinnedSheetShowMethod;
+        for (Class<?> c = sheetCls; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Method m : c.getDeclaredMethods()) {
+                Class<?>[] pts = m.getParameterTypes();
+                if (pts.length == 2 && pts[1] == String.class && pts[0].isAssignableFrom(fmCls)
+                        && m.getReturnType() == Void.TYPE) {
+                    if (preferred != null && !preferred.isEmpty() && preferred.equals(m.getName())) {
+                        m.setAccessible(true);
+                        return m;
+                    }
+                }
+            }
+        }
+        for (Class<?> c = sheetCls; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Method m : c.getDeclaredMethods()) {
+                Class<?>[] pts = m.getParameterTypes();
+                if (pts.length == 2 && pts[1] == String.class && pts[0].isAssignableFrom(fmCls)
+                        && m.getReturnType() == Void.TYPE && "show".equals(m.getName())) {
+                    m.setAccessible(true);
+                    return m;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Method findMethodInHierarchy(Class<?> cls, String name, Class<?>... params) {
+        for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                Method m = c.getDeclaredMethod(name, params);
+                m.setAccessible(true);
+                return m;
+            } catch (NoSuchMethodException ignored) {}
+        }
+        return null;
+    }
+
+    private static android.os.Parcelable extractThreadKeyParcelable(Object obj) {
+        if (obj == null) return null;
+        try {
+            for (Class<?> c = obj.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field f : c.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                    String tn = f.getType().getName();
+                    if (tn.endsWith("ThreadKey")) {
+                        f.setAccessible(true);
+                        Object v = f.get(obj);
+                        if (v instanceof android.os.Parcelable) return (android.os.Parcelable) v;
+                    }
+                }
+            }
+            for (Class<?> c = obj.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field f : c.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                    if (f.getType().getName().endsWith("ThreadSummary")) {
+                        f.setAccessible(true);
+                        Object summary = f.get(obj);
+                        if (summary != null) {
+                            android.os.Parcelable nested = extractThreadKeyParcelable(summary);
+                            if (nested != null) return nested;
                         }
                     }
-                    break;
                 }
             }
         } catch (Throwable ignored) {}
+        return null;
     }
 
     // ── Hide Chosen Chats ───────────────────────────────────────────────────
@@ -392,6 +584,13 @@ public final class MessengerInboxAndChatHelpers {
         return LOCAL_PINS.contains(threadKey);
     }
 
+    public static List<String> snapshotLocalPins() {
+        ensureLocalPinsLoaded();
+        synchronized (LOCAL_PINS) {
+            return new ArrayList<>(LOCAL_PINS);
+        }
+    }
+
     // ── Show Pinned Messages Bar (E2EE) ─────────────────────────────────────
 
     public static boolean isShowPinnedMessagesEnabled() {
@@ -408,6 +607,10 @@ public final class MessengerInboxAndChatHelpers {
                 View existing = vg.findViewWithTag(TAG_PINNED_BANNER);
                 if (existing instanceof TextView) {
                     ((TextView) existing).setText("📌 " + previewText.trim());
+                    existing.setOnClickListener(v -> {
+                        if (onTap != null) onTap.run();
+                    });
+                    bindOverlayDetachCleanup(root, vg, existing);
                     return;
                 }
                 Context ctx = vg.getContext();
@@ -427,11 +630,12 @@ public final class MessengerInboxAndChatHelpers {
                     if (onTap != null) onTap.run();
                 });
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                        Gravity.TOP | Gravity.END);
                 lp.topMargin = dp(ctx, 56);
-                lp.leftMargin = dp(ctx, 12);
                 lp.rightMargin = dp(ctx, 12);
                 vg.addView(bar, lp);
+                bindOverlayDetachCleanup(root, vg, bar);
             } catch (Throwable ignored) {}
         });
     }
@@ -510,9 +714,18 @@ public final class MessengerInboxAndChatHelpers {
     private static void attachJumpToTopButton(final View root) {
         final FrameLayout vg = resolveOverlayFrame(root);
         if (vg == null) return;
-        if (vg.findViewWithTag(TAG_JUMP_TOP_BTN) != null) return;
         try {
             Context ctx = vg.getContext();
+            View existing = vg.findViewWithTag(TAG_JUMP_TOP_BTN);
+            if (existing != null) {
+                existing.setOnClickListener(v -> scrollChatListUp(vg));
+                existing.setOnLongClickListener(v -> {
+                    showJumpDatePicker(ctx, vg);
+                    return true;
+                });
+                bindOverlayDetachCleanup(root, vg, existing);
+                return;
+            }
             TextView btn = new TextView(ctx);
             btn.setTag(TAG_JUMP_TOP_BTN);
             btn.setText("↑");
@@ -539,15 +752,21 @@ public final class MessengerInboxAndChatHelpers {
                 return true;
             });
             vg.addView(btn, lp);
+            bindOverlayDetachCleanup(root, vg, btn);
         } catch (Throwable ignored) {}
     }
 
     private static void scrollChatListUp(ViewGroup root) {
-        View rv = findRecyclerView(root);
-        if (rv == null) return;
-        try {
-            rv.scrollBy(0, -rv.getHeight() * 6);
-        } catch (Throwable ignored) {}
+        if (scrollInProgress) {
+            SCROLL_SESSION_ID.incrementAndGet();
+            scrollInProgress = false;
+            Context ctx = root != null ? root.getContext() : MessengerSettings.getAppContext();
+            if (ctx != null) {
+                Toast.makeText(ctx, MessengerI18n.t("Đã dừng cuộn ngược.", "Stopped scrolling."), Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+        startIterativeScroll(root, null, null);
     }
 
     private static void showJumpDatePicker(Context ctx, final ViewGroup root) {
@@ -556,12 +775,133 @@ public final class MessengerInboxAndChatHelpers {
         if (a.isFinishing() || a.isDestroyed()) return;
         Calendar cal = Calendar.getInstance();
         new DatePickerDialog(a, (picker, year, month, day) -> {
+            List<String> tokens = buildDateMatchTokens(year, month + 1, day);
+            String label = day + "/" + (month + 1) + "/" + year;
             Toast.makeText(ctx, MessengerI18n.t(
-                    "Đang cuộn ngược tới ngày " + day + "/" + (month + 1) + "/" + year + "...",
-                    "Scrolling back to " + year + "-" + (month + 1) + "-" + day + "..."),
+                    "Đang cuộn ngược tìm ngày " + label + " (chạm ↑ để dừng)...",
+                    "Scrolling back to " + year + "-" + (month + 1) + "-" + day + " (tap ↑ to stop)..."),
                     Toast.LENGTH_SHORT).show();
-            scrollChatListUp(root);
+            startIterativeScroll(root, tokens, label);
         }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    static List<String> buildDateMatchTokens(int year, int monthOneBased, int day) {
+        List<String> out = new ArrayList<>();
+        out.add(String.format(Locale.US, "%d/%d/%d", day, monthOneBased, year));
+        out.add(String.format(Locale.US, "%02d/%02d/%d", day, monthOneBased, year));
+        out.add(String.format(Locale.US, "%d thg %d", day, monthOneBased));
+        out.add(String.format(Locale.US, "%d tháng %d", day, monthOneBased));
+        String[] enMonths = {"", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"};
+        if (monthOneBased >= 1 && monthOneBased <= 12) {
+            out.add(enMonths[monthOneBased] + " " + day);
+            out.add(day + " " + enMonths[monthOneBased]);
+        }
+        out.add(String.format(Locale.US, "%d-%02d-%02d", year, monthOneBased, day));
+        return out;
+    }
+
+    static boolean matchesAnyDateToken(String text, List<String> tokens) {
+        if (text == null || text.isEmpty() || tokens == null || tokens.isEmpty()) return false;
+        String lower = text.toLowerCase(Locale.ROOT);
+        for (String t : tokens) {
+            if (t != null && !t.isEmpty() && containsTokenWithBoundary(lower, t.toLowerCase(Locale.ROOT))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean containsTokenWithBoundary(String haystack, String needle) {
+        int nLen = needle.length();
+        int hLen = haystack.length();
+        int from = 0;
+        while (from <= hLen - nLen) {
+            int idx = haystack.indexOf(needle, from);
+            if (idx < 0) return false;
+            boolean leftOk = (idx == 0) || !Character.isLetterOrDigit(haystack.charAt(idx - 1));
+            int end = idx + nLen;
+            boolean rightOk = (end == hLen) || !Character.isLetterOrDigit(haystack.charAt(end));
+            if (leftOk && rightOk) return true;
+            from = idx + 1;
+        }
+        return false;
+    }
+
+    private static boolean viewTreeContainsDateToken(View v, List<String> tokens, int depth) {
+        if (v == null || depth > 8) return false;
+        if (v instanceof TextView) {
+            CharSequence cs = ((TextView) v).getText();
+            if (cs != null && matchesAnyDateToken(cs.toString(), tokens)) return true;
+        }
+        CharSequence cd = v.getContentDescription();
+        if (cd != null && matchesAnyDateToken(cd.toString(), tokens)) return true;
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                if (viewTreeContainsDateToken(vg.getChildAt(i), tokens, depth + 1)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static void startIterativeScroll(final ViewGroup root, final List<String> dateTokens, final String dateLabel) {
+        if (root == null) return;
+        final View rv = findRecyclerView(root);
+        if (rv == null) return;
+        final int sessionId = SCROLL_SESSION_ID.incrementAndGet();
+        scrollInProgress = true;
+        final int[] steps = new int[]{0};
+        final int[] topStalls = new int[]{0};
+        final int maxSteps = 45;
+        final Runnable step = new Runnable() {
+            @Override
+            public void run() {
+                if (SCROLL_SESSION_ID.get() != sessionId) {
+                    return;
+                }
+                if (!rv.isAttachedToWindow()) {
+                    scrollInProgress = false;
+                    return;
+                }
+                if (dateTokens != null && viewTreeContainsDateToken(rv, dateTokens, 0)) {
+                    scrollInProgress = false;
+                    Toast.makeText(rv.getContext(), MessengerI18n.t(
+                            "Đã tìm thấy mốc ngày " + dateLabel + "!",
+                            "Reached date " + dateLabel + "!"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (steps[0] >= maxSteps) {
+                    scrollInProgress = false;
+                    Toast.makeText(rv.getContext(), MessengerI18n.t(
+                            "Đã cuộn xong loạt " + maxSteps + " trang — chạm ↑ để cuộn tiếp.",
+                            "Scrolled " + maxSteps + " pages — tap ↑ to continue."), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    int delta = -Math.max(600, rv.getHeight() * 3);
+                    boolean canUp = rv.canScrollVertically(-1);
+                    rv.scrollBy(0, delta);
+                    if (!canUp) {
+                        topStalls[0]++;
+                        if (topStalls[0] >= 3) {
+                            scrollInProgress = false;
+                            Toast.makeText(rv.getContext(), MessengerI18n.t(
+                                    "Đã cuộn tới đầu đoạn chat!",
+                                    "Reached the top of this conversation!"), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                    } else {
+                        topStalls[0] = 0;
+                    }
+                } catch (Throwable ignored) {
+                    scrollInProgress = false;
+                    return;
+                }
+                steps[0]++;
+                MAIN.postDelayed(this, 140L);
+            }
+        };
+        MAIN.post(step);
     }
 
     @TargetApi(28)
@@ -803,14 +1143,191 @@ public final class MessengerInboxAndChatHelpers {
         if (dialogFragment == null || !isUnsendSeveralEnabled()) return;
         if (!dialogFragment.getClass().getName().endsWith("UnsendMessageDialogFragment")) return;
         try {
-            Context ctx = MessengerSettings.getAppContext();
-            if (ctx != null) {
-                MAIN.post(() -> Toast.makeText(ctx, MessengerI18n.t(
-                        "Chế độ chọn nhiều tin nhắn để thu hồi đã kích hoạt — chạm giữ tin nhắn kế tiếp để chọn thêm.",
-                        "Batch unsend selection active — long-press additional messages to queue them."), Toast.LENGTH_SHORT).show());
+            String meta = unsendExecutorMeta;
+            String[] parts = meta != null ? meta.split("\\|") : new String[0];
+            if (parts.length < 6) {
+                MessengerLogger.w("UnsendSeveralMessages: missing dynamic executor metadata");
+                return;
             }
-            MessengerLogger.i("UnsendSeveralMessages: Pick-more neutral action triggered");
+            Class<?> dlgCls = dialogFragment.getClass();
+            Object cbObj = readField(dlgCls, dialogFragment, parts[0]);
+            Object controller = cbObj != null ? readField(cbObj.getClass(), cbObj, parts[1]) : null;
+            Object session = readField(dlgCls, dialogFragment, parts[2]);
+            Object message = readField(dlgCls, dialogFragment, parts[3]);
+            Object boolObj = readField(dlgCls, dialogFragment, parts[4]);
+            boolean extraFlag = Boolean.TRUE.equals(boolObj);
+            boolean isCutover = false;
+            try {
+                Method getArgs = findMethodInHierarchy(dlgCls, "getArguments");
+                Object b = getArgs != null ? getArgs.invoke(dialogFragment) : null;
+                if (b instanceof android.os.Bundle) {
+                    isCutover = ((android.os.Bundle) b).getBoolean("isCutoverThread", false);
+                }
+            } catch (Throwable ignored) {}
+
+            if (controller == null || session == null || message == null) {
+                MessengerLogger.w("UnsendSeveralMessages: incomplete dialog state for queueing");
+                return;
+            }
+            String dedupKey = String.valueOf(System.identityHashCode(message));
+            try {
+                for (Field f : message.getClass().getDeclaredFields()) {
+                    if (f.getType() == String.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                        f.setAccessible(true);
+                        Object sv = f.get(message);
+                        if (sv instanceof String && ((String) sv).startsWith("mid.")) {
+                            dedupKey = (String) sv;
+                            break;
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
+
+            int total = enqueueBatchUnsendJob(new PendingUnsendJob(controller, session, message, isCutover, extraFlag, dedupKey));
+            MAIN.post(() -> showOrUpdateBatchUnsendBar(total));
+            MessengerLogger.i("UnsendSeveralMessages: queued message (total=" + total + ")");
+        } catch (Throwable t) {
+            MessengerLogger.w("onConfirmActionNeutralClicked error: " + t.getMessage());
+        }
+    }
+
+    static int enqueueBatchUnsendJob(PendingUnsendJob job) {
+        if (job == null) return PENDING_UNSEND_QUEUE.size();
+        synchronized (PENDING_UNSEND_QUEUE) {
+            for (PendingUnsendJob existing : PENDING_UNSEND_QUEUE) {
+                if (existing.dedupKey.equals(job.dedupKey)) {
+                    return PENDING_UNSEND_QUEUE.size();
+                }
+            }
+            if (PENDING_UNSEND_QUEUE.size() < MAX_BATCH_UNSEND) {
+                PENDING_UNSEND_QUEUE.add(job);
+            }
+            return PENDING_UNSEND_QUEUE.size();
+        }
+    }
+
+    static int getPendingBatchUnsendCount() {
+        return PENDING_UNSEND_QUEUE.size();
+    }
+
+    private static void showOrUpdateBatchUnsendBar(int count) {
+        final Activity act = MessengerRuntime.getCurrentActivity();
+        if (act == null || act.isFinishing() || act.isDestroyed() || count <= 0) return;
+        try {
+            View content = act.findViewById(android.R.id.content);
+            if (!(content instanceof FrameLayout)) return;
+            final FrameLayout root = (FrameLayout) content;
+            View prev = root.findViewWithTag(TAG_BATCH_UNSEND_BAR);
+            if (prev != null) root.removeView(prev);
+
+            LinearLayout bar = new LinearLayout(act);
+            bar.setTag(TAG_BATCH_UNSEND_BAR);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            bar.setPadding(dp(act, 14), dp(act, 8), dp(act, 10), dp(act, 8));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xEEB91C1C);
+            bg.setCornerRadius(dp(act, 22));
+            bg.setStroke(dp(act, 1), 0x66FCA5A5);
+            bar.setBackground(bg);
+            bar.setElevation(dp(act, 10));
+
+            TextView runBtn = new TextView(act);
+            runBtn.setText(MessengerI18n.t("🗑 Thu hồi " + count + " tin", "🗑 Unsend " + count));
+            runBtn.setTextColor(Color.WHITE);
+            runBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            runBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            runBtn.setPadding(dp(act, 4), dp(act, 4), dp(act, 10), dp(act, 4));
+            runBtn.setOnClickListener(v -> {
+                root.removeView(bar);
+                executeQueuedBatchUnsend(act);
+            });
+            bar.addView(runBtn);
+
+            TextView cancelBtn = new TextView(act);
+            cancelBtn.setText("✕");
+            cancelBtn.setTextColor(0xFFFECACA);
+            cancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            cancelBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            cancelBtn.setPadding(dp(act, 8), dp(act, 4), dp(act, 6), dp(act, 4));
+            cancelBtn.setOnClickListener(v -> {
+                PENDING_UNSEND_QUEUE.clear();
+                root.removeView(bar);
+                Toast.makeText(act, MessengerI18n.t("Đã hủy hàng đợi thu hồi.", "Cleared batch unsend queue."), Toast.LENGTH_SHORT).show();
+            });
+            bar.addView(cancelBtn);
+
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            lp.bottomMargin = dp(act, 92);
+            root.addView(bar, lp);
         } catch (Throwable ignored) {}
+    }
+
+    private static void executeQueuedBatchUnsend(final Activity act) {
+        final List<PendingUnsendJob> batch;
+        synchronized (PENDING_UNSEND_QUEUE) {
+            batch = new ArrayList<>(PENDING_UNSEND_QUEUE);
+            PENDING_UNSEND_QUEUE.clear();
+        }
+        if (batch.isEmpty()) return;
+        String meta = unsendExecutorMeta;
+        String[] parts = meta != null ? meta.split("\\|") : new String[0];
+        if (parts.length < 6) return;
+        final String methodName = parts[5];
+        final int[] okCount = new int[]{0};
+        for (int i = 0; i < batch.size(); i++) {
+            final PendingUnsendJob job = batch.get(i);
+            final boolean isLast = (i == batch.size() - 1);
+            MAIN.postDelayed(() -> {
+                try {
+                    Context ctx = (act != null && !act.isFinishing() && !act.isDestroyed())
+                            ? act : MessengerSettings.getAppContext();
+                    if (ctx == null) return;
+                    Method target = null;
+                    for (Class<?> c = job.controller.getClass(); c != null && c != Object.class && target == null; c = c.getSuperclass()) {
+                        for (Method m : c.getDeclaredMethods()) {
+                            Class<?>[] pts = m.getParameterTypes();
+                            if (m.getName().equals(methodName) && pts.length == 5
+                                    && pts[0] == Context.class && pts[3] == boolean.class && pts[4] == boolean.class) {
+                                m.setAccessible(true);
+                                target = m;
+                                break;
+                            }
+                        }
+                    }
+                    if (target != null) {
+                        target.invoke(job.controller, ctx, job.session, job.message, job.isCutover, job.extraFlag);
+                        okCount[0]++;
+                    }
+                } catch (Throwable t) {
+                    MessengerLogger.w("Batch unsend item failed: " + t.getMessage());
+                }
+                if (isLast) {
+                    Context c = MessengerSettings.getAppContext();
+                    if (c != null) {
+                        Toast.makeText(c, MessengerI18n.t(
+                                "Đã thu hồi hàng loạt " + okCount[0] + "/" + batch.size() + " tin nhắn!",
+                                "Batch unsent " + okCount[0] + "/" + batch.size() + " messages!"), Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }, i * 250L);
+        }
+    }
+
+    private static Object readField(Class<?> cls, Object instance, String fieldName) {
+        for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField(fieldName);
+                f.setAccessible(true);
+                return f.get(instance);
+            } catch (NoSuchFieldException ignored) {
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return null;
     }
 
     @TargetApi(31)
@@ -898,6 +1415,11 @@ public final class MessengerInboxAndChatHelpers {
     static void clearTestState() {
         HIDDEN_CHATS.clear();
         LOCAL_PINS.clear();
+        PENDING_UNSEND_QUEUE.clear();
+        SCROLL_SESSION_ID.incrementAndGet();
+        scrollInProgress = false;
+        pinnedSheetShowMethod = "";
+        unsendExecutorMeta = "";
         hiddenLoaded = false;
         pinsLoaded = false;
         lastSearchThreadKey = "";

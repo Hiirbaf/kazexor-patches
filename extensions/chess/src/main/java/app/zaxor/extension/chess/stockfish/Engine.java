@@ -234,7 +234,12 @@ public class Engine {
         }
         Process current = process;
         process = null;
-        if (current != null) current.destroy();
+        if (current != null) {
+            current.destroy();
+            if (current.isAlive()) {
+                current.destroyForcibly();
+            }
+        }
         closeTransport();
     }
 

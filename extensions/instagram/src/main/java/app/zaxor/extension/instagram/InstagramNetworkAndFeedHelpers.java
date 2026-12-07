@@ -428,10 +428,6 @@ public final class InstagramNetworkAndFeedHelpers {
 
     // ── 6. Meta AI & QuickPromotion Filters ────────────────────────────────────
 
-    public static boolean isMetaAiBlocked() {
-        return InstagramSettings.isActive(InstagramPatchFeature.HIDE_META_AI);
-    }
-
     public static boolean filterMetaAiShareTarget(boolean matchedHatch) {
         if (matchedHatch && InstagramSettings.isActive(InstagramPatchFeature.HIDE_META_AI)) {
             return false;

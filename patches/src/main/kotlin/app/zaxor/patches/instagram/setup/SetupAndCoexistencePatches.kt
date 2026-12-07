@@ -594,7 +594,29 @@ private val customAppNameResourcePatch = resourcePatch {
     finalize {
         val label = customAppNameOption.value ?: "Instagram X0R"
         document("AndroidManifest.xml").use { doc ->
-            doc.igManifestApplication().setAttribute("android:label", label)
+            val app = doc.igManifestApplication()
+            app.setAttribute("android:label", label)
+            for (tag in listOf("activity", "activity-alias")) {
+                val nodes = app.getElementsByTagName(tag)
+                for (i in 0 until nodes.length) {
+                    val el = nodes.item(i) as? org.w3c.dom.Element ?: continue
+                    val filters = el.getElementsByTagName("intent-filter")
+                    var isLauncher = false
+                    for (j in 0 until filters.length) {
+                        val f = filters.item(j) as? org.w3c.dom.Element ?: continue
+                        val cats = f.getElementsByTagName("category")
+                        for (k in 0 until cats.length) {
+                            val c = cats.item(k) as? org.w3c.dom.Element ?: continue
+                            if (c.getAttribute("android:name") == "android.intent.category.LAUNCHER") {
+                                isLauncher = true
+                            }
+                        }
+                    }
+                    if (isLauncher && el.hasAttribute("android:label")) {
+                        el.setAttribute("android:label", label)
+                    }
+                }
+            }
         }
     }
 }

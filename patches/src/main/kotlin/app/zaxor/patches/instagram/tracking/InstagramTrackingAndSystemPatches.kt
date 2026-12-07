@@ -168,6 +168,7 @@ val blockCrashDiagnosticsPatch = bytecodePatch(
 
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.BLOCK_CRASH_DIAGNOSTICS)
+        ensureTigonNetworkBlockedHook()
     }
 }
 
@@ -204,11 +205,8 @@ val forceNotificationGroupingPatch = bytecodePatch(
                 m.implementation?.instructions?.any { ins ->
                     if (ins.opcode != Opcode.INVOKE_VIRTUAL && ins.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@any false
                     val ref = ins.igMethodRef() ?: return@any false
-                    (ref.name == "build" && ref.returnType == "Landroid/app/Notification;" && ref.parameterTypes.isEmpty() &&
-                        (ref.definingClass == "Landroid/app/Notification\$Builder;" || ref.definingClass in COMPAT_NOTIF_BUILDERS)) ||
-                        (ref.definingClass == "Landroid/app/NotificationManager;" && ref.returnType == "V" &&
-                            ref.name in setOf("notify", "notifyAsPackage", "notifyAsUser") &&
-                            "Landroid/app/Notification;" in ref.parameterTypes.map(Any::toString))
+                    ref.name == "build" && ref.returnType == "Landroid/app/Notification;" && ref.parameterTypes.isEmpty() &&
+                        (ref.definingClass == "Landroid/app/Notification\$Builder;" || ref.definingClass in COMPAT_NOTIF_BUILDERS)
                 } == true
             }
             if (!hasHit) return@classDefForEach
@@ -224,14 +222,6 @@ val forceNotificationGroupingPatch = bytecodePatch(
                             hooks += idx to "invoke-static/range { v$bReg .. v$bReg }, $APPEARANCE_CLASS->applyNotificationBuilder(Landroid/app/Notification${'$'}Builder;)V"
                         } else if (ref.definingClass in COMPAT_NOTIF_BUILDERS) {
                             hooks += idx to "invoke-static/range { v$bReg .. v$bReg }, $APPEARANCE_CLASS->applyCompatNotificationBuilder(Ljava/lang/Object;)V"
-                        }
-                    } else if (ref.definingClass == "Landroid/app/NotificationManager;" && ref.returnType == "V" &&
-                        ref.name in setOf("notify", "notifyAsPackage", "notifyAsUser")
-                    ) {
-                        val nIdx = ref.parameterTypes.indexOfFirst { it.toString() == "Landroid/app/Notification;" }
-                        if (nIdx >= 0) {
-                            val nReg = ins.invokeRegList(ref.parameterTypes.size + 1).getOrNull(nIdx + 1) ?: return@forEachIndexed
-                            hooks += idx to "invoke-static/range { v$nReg .. v$nReg }, $APPEARANCE_CLASS->beforeNotify(Landroid/app/Notification;)V"
                         }
                     }
                 }

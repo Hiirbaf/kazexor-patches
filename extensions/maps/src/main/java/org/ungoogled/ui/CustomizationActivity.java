@@ -226,7 +226,8 @@ public final class CustomizationActivity extends Activity {
         body.addView(searchBox, slp);
 
         // Master Pause switch
-        Switch masterPause = new Switch(this);
+        final boolean[] syncingMasterPause = {false};
+        final Switch masterPause = new Switch(this);
         masterPause.setChecked(app.zaxor.extension.maps.ZaxorMapsPrefs.isMasterPaused());
         body.addView(toggleRow(
                 t("Tạm dừng toàn bộ (Master Pause)", "Master Pause"),
@@ -234,6 +235,7 @@ public final class CustomizationActivity extends Activity {
                         "Temporarily pause all optional runtime overrides for troubleshooting"),
                 masterPause));
         masterPause.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
+            if (syncingMasterPause[0]) return;
             app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, on);
             restartSoon(b);
         });
@@ -254,6 +256,7 @@ public final class CustomizationActivity extends Activity {
             Runnable[] pActions = {
                     () -> {
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
+                        syncingMasterPause[0] = true; masterPause.setChecked(false); syncingMasterPause[0] = false;
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_LIVE_HUD, true);
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_KEEP_AWAKE, true);
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_CLEAN_SHARE, true);
@@ -261,6 +264,7 @@ public final class CustomizationActivity extends Activity {
                     },
                     () -> {
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
+                        syncingMasterPause[0] = true; masterPause.setChecked(false); syncingMasterPause[0] = false;
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_AUTO_NIGHT_DIMMER, true);
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NIGHT_TINT_MODE, app.zaxor.extension.maps.MapsScreenComfort.TINT_AMBER);
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_TUNNEL_AUTO_DIM, true);
@@ -269,13 +273,16 @@ public final class CustomizationActivity extends Activity {
                     },
                     () -> {
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
+                        syncingMasterPause[0] = true; masterPause.setChecked(false); syncingMasterPause[0] = false;
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_CLEAN_SHARE, true);
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_PRIVACY_SHIELD_MODE, 1);
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_DISABLE_SURVEYS, true);
+                        app.zaxor.extension.maps.MapsPrivacyShield.onResume(this);
                         Toast.makeText(this, t("Đã bật hồ sơ Bảo mật tối đa", "Applied Privacy Shield profile"), Toast.LENGTH_SHORT).show();
                     },
                     () -> {
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, true);
+                        syncingMasterPause[0] = true; masterPause.setChecked(true); syncingMasterPause[0] = false;
                         Toast.makeText(this, t("Đã bật Master Pause (Chế độ gốc)", "Master Pause ON (Pure Stock)"), Toast.LENGTH_SHORT).show();
                         restartSoon(row);
                     },
@@ -350,6 +357,9 @@ public final class CustomizationActivity extends Activity {
                 app.zaxor.extension.maps.ZaxorMapsPrefs.thermalShieldPatched(), t("Theo dõi nhiệt độ pin & chống quá nhiệt", "Battery thermal & overheat shield"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.emergencySosPatched(), t("Thẻ tọa độ khẩn cấp SOS ngoại tuyến", "Emergency SOS location card"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.quickNotesPatched(), t("Sổ điểm đánh dấu & ghi chú ngoại tuyến", "Offline quick waypoint notes"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.cockpitNightVisionPatched(), t("Lọc đêm buồng lái & tự tối vào hầm", "Cockpit night-vision & tunnel auto-dimmer"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.compassRadarPatched(), t("La bàn số & radar tìm xe đỗ", "Digital compass & parked-car radar"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.gpxWaypointImporterPatched(), t("Nhập tọa độ GPX ngoại tuyến", "Offline GPX waypoint importer"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.gpxRecorderPatched(), t("Ghi hành trình GPX & tọa độ", "GPX trip recorder"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.showNavIconsPatched(), t("Hiện đủ biểu tượng khi dẫn đường", "Show all map icons"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.navatarAllModesPatched(), t("Xe 3D mọi chế độ", "3D vehicle all modes"),
@@ -367,7 +377,7 @@ public final class CustomizationActivity extends Activity {
                 Shapes.speedingChimePatched(), t("Chuông quá tốc độ", "Speeding chime"),
                 Shapes.speedCamerasPatched(), t("Camera tốc độ OSM", "OSM Speed cameras"),
                 app.zaxor.extension.maps.ZaxorMapsPrefs.blitzerMobilePatched(), t("Bẫy tốc độ lưu động Blitzer.de", "Blitzer mobile traps"),
-                app.zaxor.extension.maps.ZaxorMapsPrefs.vietMapAlertsPatched(), t("Cầu nối cảnh báo VIETMAP / WYN / Waze Mod", "VIETMAP / WYN / Waze Mod bridge"),
+                app.zaxor.extension.maps.ZaxorMapsPrefs.vietMapAlertsPatched(), t("Cài đặt nhanh app đồng hành VIETMAP / WYN / Waze Mod", "VIETMAP / WYN / Waze Mod companion setup"),
                 Shapes.flockCamerasPatched(), t("Camera Flock ALPR", "Flock cameras"),
                 Shapes.wazeAlertsPatched(), t("Cảnh báo Waze/Flitsmeister", "Third-party alerts")));
         section(sectionsContainer, PAGE_POWER, names(
@@ -1897,7 +1907,8 @@ public final class CustomizationActivity extends Activity {
     private void buildPowerPage(LinearLayout body) {
         Switch power = new Switch(this);
         power.setChecked(PowerSaving.allPhones(this));
-        body.addView(toggleRow("Power saving mode", "Enables the power saving mode from pixels for all devices", power));
+        body.addView(toggleRow(t("Chế độ siêu tiết kiệm pin", "Power saving mode"),
+                t("Mở chế độ tiết kiệm pin độc quyền Pixel cho mọi thiết bị", "Enables the power saving mode from pixels for all devices"), power));
         power.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
             PowerSaving.setAllPhones(this, on);
             // Maps asks whether to offer the feature when it starts
@@ -1906,18 +1917,19 @@ public final class CustomizationActivity extends Activity {
 
         Switch unlocked = new Switch(this);
         unlocked.setChecked(PowerSaving.unlocked(this));
-        body.addView(toggleRow("Open without locking", "A button in navigation opens the power saving screen", unlocked));
+        body.addView(toggleRow(t("Mở không cần khóa màn hình", "Open without locking"),
+                t("Thêm nút mở màn hình tiết kiệm pin ngay trong dẫn đường", "A button in navigation opens the power saving screen"), unlocked));
         // no restart: the navigation ticker adds and removes the button live
         unlocked.setOnCheckedChangeListener((CompoundButton b, boolean on) -> PowerSaving.setUnlocked(this, on));
 
-        LinearLayout idleRow = rowBase("Auto-switch when idle", idleSummary(PowerSaving.idleSeconds(this)));
+        LinearLayout idleRow = rowBase(t("Tự chuyển khi rảnh", "Auto-switch when idle"), idleSummary(PowerSaving.idleSeconds(this)));
         TextView idleSub = (TextView) ((LinearLayout) idleRow.getChildAt(0)).getChildAt(1);
         idleRow.setOnClickListener(v -> {
             int current = 0;
             for (int i = 0; i < PowerSaving.IDLE_CHOICES.length; i++) {
                 if (PowerSaving.IDLE_CHOICES[i] == PowerSaving.idleSeconds(this)) current = i;
             }
-            choose("Auto-switch when idle", IDLE_LABELS, current, which -> {
+            choose(t("Tự chuyển khi rảnh", "Auto-switch when idle"), IDLE_LABELS, current, which -> {
                 // read on every navigation tick, so no restart
                 PowerSaving.setIdleSeconds(this, PowerSaving.IDLE_CHOICES[which]);
                 idleSub.setText(IDLE_LABELS[which]);
@@ -1927,12 +1939,13 @@ public final class CustomizationActivity extends Activity {
 
         Switch speedo = new Switch(this);
         speedo.setChecked(PowerSaving.speedometer(this));
-        body.addView(toggleRow("Speedometer", "Your speed and the speed limit on the power saving screen", speedo));
+        body.addView(toggleRow(t("Đồng hồ tốc độ", "Speedometer"),
+                t("Hiển thị tốc độ và giới hạn tốc độ trên màn hình tiết kiệm pin", "Your speed and the speed limit on the power saving screen"), speedo));
         // read each time the power saving screen opens, so no restart
         speedo.setOnCheckedChangeListener((CompoundButton b, boolean on) -> PowerSaving.setSpeedometer(this, on));
 
-        LinearLayout fpsRow = rowBase("Lower frame rate", lowFpsSummary(PowerSaving.lowFps(this)));
-        fpsRow.setOnClickListener(v -> choose("Lower frame rate", LOW_FPS_LABELS, PowerSaving.lowFps(this), which -> {
+        LinearLayout fpsRow = rowBase(t("Hạ tần số khung hình", "Lower frame rate"), lowFpsSummary(PowerSaving.lowFps(this)));
+        fpsRow.setOnClickListener(v -> choose(t("Hạ tần số khung hình", "Lower frame rate"), LOW_FPS_LABELS, PowerSaving.lowFps(this), which -> {
             if (which == PowerSaving.lowFps(this)) return;
             PowerSaving.setLowFps(this, which);
             // the window's rate is set when Maps starts
@@ -1940,8 +1953,8 @@ public final class CustomizationActivity extends Activity {
         }));
         body.addView(fpsRow);
 
-        LinearLayout themeRow = rowBase("Power saving theme", themeSummary(PowerSaving.theme(this)));
-        themeRow.setOnClickListener(v -> choose("Power saving theme", THEME_LABELS, PowerSaving.theme(this), which -> {
+        LinearLayout themeRow = rowBase(t("Giao diện tiết kiệm pin", "Power saving theme"), themeSummary(PowerSaving.theme(this)));
+        themeRow.setOnClickListener(v -> choose(t("Giao diện tiết kiệm pin", "Power saving theme"), THEME_LABELS, PowerSaving.theme(this), which -> {
             if (which == PowerSaving.theme(this)) return;
             PowerSaving.setTheme(this, which);
             // the map picks its style when it is built
@@ -1968,7 +1981,7 @@ public final class CustomizationActivity extends Activity {
                     d.dismiss();
                     then.chosen(which);
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(t("Hủy", "Cancel"), null)
                 .show();
     }
 
@@ -1981,12 +1994,12 @@ public final class CustomizationActivity extends Activity {
         new AlertDialog.Builder(this, dark ? android.R.style.Theme_DeviceDefault_Dialog_Alert : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
                 .setTitle(title)
                 .setMultiChoiceItems(labels, checked, (d, which, on) -> checked[which] = on)
-                .setPositiveButton("OK", (d, w) -> {
+                .setPositiveButton(t("Lưu", "OK"), (d, w) -> {
                     int out = 0;
                     for (int i = 0; i < checked.length; i++) if (checked[i]) out |= 1 << i;
                     then.chosen(out);
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(t("Hủy", "Cancel"), null)
                 .show();
     }
 

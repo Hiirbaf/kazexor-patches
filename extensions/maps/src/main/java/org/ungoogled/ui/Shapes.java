@@ -153,11 +153,26 @@ public final class Shapes {
      *  goes away, the menu comes back. */
     public static volatile Object MENU;
     public static volatile boolean REOPEN_MENU;
-    private static final String[] SETTINGS_FRAGMENTS = {"avrz", "avrw"};   // Maps 26.36.04: new / legacy Settings page
+    private static final String[] SETTINGS_FRAGMENTS = {"avrz", "avrw"};   // Legacy 26.36 fallback
+
+    /** Rewritten at patch time by KeepAccountSheetOpenPatch with exact comma-separated Settings fragment class names. */
+    private static String dynamicSettingsFragmentClasses() {
+        return "";
+    }
 
     public static void fragmentDestroyed(Object fragment) {
         if (!REOPEN_MENU || fragment == null) return;
         String n = fragment.getClass().getName();
+        String dyn = dynamicSettingsFragmentClasses();
+        if (dyn != null && !dyn.isEmpty()) {
+            for (String f : dyn.split(",")) {
+                if (!f.isEmpty() && n.equals(f)) {
+                    REOPEN_MENU = false;
+                    reopenAccountMenu();
+                    return;
+                }
+            }
+        }
         for (String f : SETTINGS_FRAGMENTS) {
             if (n.equals(f)) { REOPEN_MENU = false; reopenAccountMenu(); return; }
         }

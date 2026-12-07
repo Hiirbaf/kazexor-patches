@@ -412,4 +412,23 @@ public class InstagramExtensionTest {
         assertFalse(InstagramInteractionGuards.holdCall(null, null, null, null, true));
         assertFalse(InstagramInteractionGuards.holdReelLike(null, null, null, null, null, null, null, null, null, null, true, false));
     }
+
+    @Test
+    public void appLockGraceIsExcludedFromBackupAndEnforcedFailClosed() {
+        InstagramSettings.markApplied(InstagramPatchFeature.APP_BIOMETRIC_LOCK.id);
+        assertTrue(InstagramSettings.setPin("1234"));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.APP_BIOMETRIC_LOCK, true);
+        InstagramSettings.setAppLockGraceSeconds(15);
+
+        String poison = "{\"schema\":\"zaxor-instagram-settings\",\"version\":1,\"settings\":{"
+                + "\"ig_app_lock_grace_sec\":3600,\"ig_app_biometric_lock\":false}}";
+        InstagramSettings.importJson(poison);
+        assertEquals("App Lock grace must NOT be overwritten by backup JSON", 15, InstagramSettings.getAppLockGraceSeconds());
+        assertTrue(InstagramSettings.isAppLockEnforced());
+
+        InstagramSettings.lockNow();
+        assertFalse(InstagramSettings.isCurrentlyUnlocked());
+        assertTrue(InstagramSettings.verifyPin("1234"));
+        assertTrue(InstagramSettings.isCurrentlyUnlocked());
+    }
 }

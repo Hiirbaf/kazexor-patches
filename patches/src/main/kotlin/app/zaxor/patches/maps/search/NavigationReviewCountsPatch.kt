@@ -43,7 +43,7 @@ val navigationReviewCountsPatch = bytecodePatch(
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
-    dependsOn(sharedExtensionPatch)
+    dependsOn(sharedExtensionPatch, app.zaxor.patches.maps.ui.activityContextHookPatch)
 
     execute {
         markZaxorPatched("reviewCountsPatched")

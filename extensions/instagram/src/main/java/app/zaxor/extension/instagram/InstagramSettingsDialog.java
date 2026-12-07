@@ -624,6 +624,37 @@ public final class InstagramSettingsDialog {
                         showSecurityAndProxyModal(activity, root, dialog, state);
                         return;
                     }
+                    if (feature == InstagramPatchFeature.APP_BIOMETRIC_LOCK && !isChecked && InstagramSettings.hasPinConfigured()) {
+                        btn.setOnCheckedChangeListener(null);
+                        btn.setChecked(true);
+                        btn.setOnCheckedChangeListener(this);
+                        final CompoundButton.OnCheckedChangeListener selfListener = this;
+                        EditText curPinIn = new EditText(activity);
+                        curPinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                        curPinIn.setHint(InstagramI18n.t("Nhập mã PIN hiện tại", "Enter current PIN"));
+                        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                                .setTitle(InstagramI18n.t("Xác nhận tắt Khóa PIN", "Confirm Disabling PIN Lock"))
+                                .setView(curPinIn)
+                                .setPositiveButton(InstagramI18n.t("Xác nhận", "Confirm"), new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface d, int w) {
+                                        if (InstagramSettings.verifyPin(curPinIn.getText().toString().trim())) {
+                                            InstagramSettings.setFeatureEnabled(feature, false);
+                                            btn.setOnCheckedChangeListener(null);
+                                            btn.setChecked(false);
+                                            btn.setOnCheckedChangeListener(selfListener);
+                                            updateHeaderCounter(subtitle);
+                                            updateSectionCounter(sectionBadge, sectionItems);
+                                            InstagramRuntime.refreshLocalizedUi(false);
+                                        } else {
+                                            toast(activity, InstagramI18n.t("Mã PIN không đúng.", "Incorrect PIN."));
+                                        }
+                                    }
+                                })
+                                .setNegativeButton(InstagramI18n.t("Hủy", "Cancel"), null)
+                                .create());
+                        return;
+                    }
                     boolean ok = InstagramSettings.setFeatureEnabled(feature, isChecked);
                     if (!ok) {
                         btn.setOnCheckedChangeListener(null);
@@ -795,6 +826,10 @@ public final class InstagramSettingsDialog {
             final Activity activity, final LinearLayout root, final AlertDialog parentDlg, final HubState state
     ) {
         LinearLayout box = makeModalBody(activity);
+        final boolean hasPin = InstagramSettings.hasPinConfigured();
+        final EditText curPinIn = hasPin ? addModalField(activity, box,
+                InstagramI18n.t("Mã PIN hiện tại (bắt buộc khi đổi PIN / giảm bảo mật)", "Current PIN (required to change PIN / weaken lock)"),
+                "", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD) : null;
         final EditText pinIn = addModalField(activity, box,
                 InstagramI18n.t("Đặt / Đổi mã PIN (4–16 chữ số, để trống nếu giữ nguyên)", "Set / Change PIN (4–16 digits, blank to keep)"),
                 "", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
@@ -825,6 +860,22 @@ public final class InstagramSettingsDialog {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         String newPin = pinIn.getText().toString().trim();
+                        int curGrace = InstagramSettings.getAppLockGraceSeconds();
+                        int nextGrace = curGrace;
+                        try {
+                            nextGrace = Integer.parseInt(graceIn.getText().toString().trim());
+                        } catch (Throwable ignored) {
+                        }
+                        boolean needsPinVerify = hasPin && (!newPin.isEmpty()
+                                || nextGrace > curGrace
+                                || (InstagramSettings.isAppLockSecureShieldEnabled() && !shieldSw.isChecked()));
+                        if (needsPinVerify) {
+                            String curPin = curPinIn != null ? curPinIn.getText().toString().trim() : "";
+                            if (!InstagramSettings.verifyPin(curPin)) {
+                                toast(activity, InstagramI18n.t("Cần nhập đúng mã PIN hiện tại để thay đổi bảo mật.", "Current PIN is required to modify lock settings."));
+                                return;
+                            }
+                        }
                         if (!newPin.isEmpty()) {
                             if (!InstagramSettings.setPin(newPin)) {
                                 toast(activity, InstagramI18n.t("Mã PIN phải dài 4–16 chữ số.", "PIN must be 4–16 digits."));
@@ -832,10 +883,7 @@ public final class InstagramSettingsDialog {
                             }
                             InstagramSettings.setFeatureEnabled(InstagramPatchFeature.APP_BIOMETRIC_LOCK, true);
                         }
-                        try {
-                            InstagramSettings.setAppLockGraceSeconds(Integer.parseInt(graceIn.getText().toString().trim()));
-                        } catch (Throwable ignored) {
-                        }
+                        InstagramSettings.setAppLockGraceSeconds(nextGrace);
                         InstagramSettings.setAppLockSecureShieldEnabled(shieldSw.isChecked());
 
                         String host = proxyHostIn.getText().toString().trim();
@@ -865,10 +913,27 @@ public final class InstagramSettingsDialog {
             b.setNeutralButton(InstagramI18n.t("Xóa PIN", "Clear PIN"), new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface d, int w) {
-                    InstagramSettings.clearPin();
-                    InstagramRuntime.refreshLocalizedUi(false);
-                    renderHub(activity, root, parentDlg, state);
-                    toast(activity, InstagramI18n.t("Đã gỡ mã PIN.", "PIN removed."));
+                    EditText curPinIn = new EditText(activity);
+                    curPinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                    curPinIn.setHint(InstagramI18n.t("Nhập mã PIN hiện tại để xóa", "Enter current PIN to clear"));
+                    showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                            .setTitle(InstagramI18n.t("Xác nhận xóa PIN", "Confirm Clear PIN"))
+                            .setView(curPinIn)
+                            .setPositiveButton(InstagramI18n.t("Xóa PIN", "Clear PIN"), new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface d2, int w2) {
+                                    if (InstagramSettings.verifyPin(curPinIn.getText().toString().trim())) {
+                                        InstagramSettings.clearPin();
+                                        InstagramRuntime.refreshLocalizedUi(false);
+                                        renderHub(activity, root, parentDlg, state);
+                                        toast(activity, InstagramI18n.t("Đã gỡ mã PIN.", "PIN removed."));
+                                    } else {
+                                        toast(activity, InstagramI18n.t("Mã PIN không đúng.", "Incorrect PIN."));
+                                    }
+                                }
+                            })
+                            .setNegativeButton(InstagramI18n.t("Hủy", "Cancel"), null)
+                            .create());
                 }
             });
         }

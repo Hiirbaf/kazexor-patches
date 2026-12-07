@@ -18,6 +18,7 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SQUARE_WIDGET_NAM
 import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
 import app.zaxor.patches.soundcloud.shared.el
 import app.zaxor.patches.soundcloud.shared.ensureMediaMetadataHooked
+import app.zaxor.patches.soundcloud.shared.ensureMediaSessionPlaybackStateHooked
 import app.zaxor.patches.soundcloud.shared.exactMethodOrNull
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 import org.w3c.dom.Element
@@ -167,6 +168,7 @@ val squarePlayerWidgetPatch = patch(
     execute {
         markSoundCloudFeatureApplied(SoundCloudFeatureId.SQUARE_PLAYER_WIDGET)
         ensureMediaMetadataHooked()
+        ensureMediaSessionPlaybackStateHooked()
 
         val files = mapOf(
             "res/drawable/zaxor_sc_widget_bg.xml" to WIDGET_BG_XML,

@@ -557,7 +557,7 @@ public class MessengerExtensionTest {
 
     @Test
     public void wave3Suite160FeaturesPureViEnAndHelpersWorkCorrectly() {
-        assertEquals(163, MessengerPatchFeature.values().length);
+        assertEquals(162, MessengerPatchFeature.values().length);
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
             assertFalse("Blank titleVi for " + f.id, f.titleVi == null || f.titleVi.trim().isEmpty());
             assertFalse("Blank titleEn for " + f.id, f.titleEn == null || f.titleEn.trim().isEmpty());
@@ -713,5 +713,74 @@ public class MessengerExtensionTest {
         assertTrue(MessengerAppLock.shouldRequireUnlock(true, true, 0L, 1000L, 60_000L));
         assertFalse(MessengerAppLock.shouldRequireUnlock(true, false, 10_000L, 40_000L, 60_000L));
         assertTrue(MessengerAppLock.shouldRequireUnlock(true, false, 10_000L, 75_000L, 60_000L));
+    }
+
+    @Test
+    public void waveE4ImportPausedSyncHeldSeenReplayBatchUnsendAndSafGuardsWork() {
+        // 1. importJson syncs cachedPaused via setPaused
+        MessengerSettings.setPaused(true);
+        String pausedJson = MessengerSettings.exportJson();
+        MessengerSettings.setPaused(false);
+        assertFalse(MessengerSettings.isPaused());
+        assertTrue(MessengerSettings.importJson(pausedJson) > 10);
+        assertTrue(MessengerSettings.isPaused());
+        MessengerSettings.setPaused(false);
+
+        // 2. Held read receipt capture + replay guard
+        final boolean[] replayed = new boolean[]{false};
+        MessengerPrivacyAndContactsHelpers.recordHeldRead("424242", () -> {
+            assertTrue(MessengerPrivacyAndContactsHelpers.isReplayingManualSeen());
+            replayed[0] = true;
+        });
+        assertFalse(MessengerPrivacyAndContactsHelpers.isReplayingManualSeen());
+        assertTrue(MessengerPrivacyAndContactsHelpers.triggerManualMarkAsRead("ONE_TO_ONE:424242:999"));
+        assertTrue(replayed[0]);
+        assertFalse(MessengerPrivacyAndContactsHelpers.isReplayingManualSeen());
+
+        // 3. Batch unsend job deduplication & date token matcher
+        MessengerInboxAndChatHelpers.PendingUnsendJob j1 =
+                new MessengerInboxAndChatHelpers.PendingUnsendJob(new Object(), new Object(), new Object(), false, false, "mid.1");
+        MessengerInboxAndChatHelpers.PendingUnsendJob j1Dup =
+                new MessengerInboxAndChatHelpers.PendingUnsendJob(new Object(), new Object(), new Object(), false, false, "mid.1");
+        MessengerInboxAndChatHelpers.PendingUnsendJob j2 =
+                new MessengerInboxAndChatHelpers.PendingUnsendJob(new Object(), new Object(), new Object(), true, false, "mid.2");
+        assertEquals(1, MessengerInboxAndChatHelpers.enqueueBatchUnsendJob(j1));
+        assertEquals(1, MessengerInboxAndChatHelpers.enqueueBatchUnsendJob(j1Dup));
+        assertEquals(2, MessengerInboxAndChatHelpers.enqueueBatchUnsendJob(j2));
+        assertEquals(2, MessengerInboxAndChatHelpers.getPendingBatchUnsendCount());
+
+        List<String> tokens = MessengerInboxAndChatHelpers.buildDateMatchTokens(2026, 12, 7);
+        assertTrue(MessengerInboxAndChatHelpers.matchesAnyDateToken("7 thg 12, 10:30", tokens));
+        assertTrue(MessengerInboxAndChatHelpers.matchesAnyDateToken("Dec 7, 2026", tokens));
+        assertFalse(MessengerInboxAndChatHelpers.matchesAnyDateToken("Yesterday 08:00", tokens));
+
+        // 4. Hidden menu CSV getters/setters
+        MessengerMediaAndMenusHelpers.setHiddenChatMenuCsv("mute, archive");
+        assertEquals("mute, archive", MessengerMediaAndMenusHelpers.getHiddenChatMenuCsv());
+        MessengerMediaAndMenusHelpers.setHiddenProfileMenuCsv("block, report");
+        assertEquals("block, report", MessengerMediaAndMenusHelpers.getHiddenProfileMenuCsv());
+        MessengerMediaAndMenusHelpers.setHiddenMessageActionsCsv("FORWARD, BUMP");
+        assertEquals("FORWARD, BUMP", MessengerMediaAndMenusHelpers.getHiddenMessageActionsCsv());
+
+        // 5. Non-root SAF strict allowlist & date/thread boundary guards (Wave E5)
+        assertTrue(MessengerSettingsActivity.isSafeDestFileName("zaxor-custom-font.ttf"));
+        assertTrue(MessengerSettingsActivity.isSafeDestFileName("zaxor-tab-chats.png"));
+        assertTrue(MessengerSettingsActivity.isSafeDestFileName("zaxor-sound-send"));
+        assertFalse(MessengerSettingsActivity.isSafeDestFileName("../evil.ttf"));
+        assertFalse(MessengerSettingsActivity.isSafeDestFileName("zaxor/bad.png"));
+        assertFalse(MessengerSettingsActivity.isSafeDestFileName("zaxor-arbitrary-overwrite.bin"));
+        assertFalse(MessengerSettingsActivity.isSafeDestFileName("other.ttf"));
+
+        List<String> dec1Tokens = MessengerInboxAndChatHelpers.buildDateMatchTokens(2026, 12, 1);
+        assertTrue(MessengerInboxAndChatHelpers.matchesAnyDateToken("Dec 1, 2026", dec1Tokens));
+        assertFalse("Dec 1 must NOT match Dec 10", MessengerInboxAndChatHelpers.matchesAnyDateToken("Dec 10, 2026", dec1Tokens));
+        assertFalse("1/12 must NOT match 11/12", MessengerInboxAndChatHelpers.matchesAnyDateToken("11/12/2026", dec1Tokens));
+
+        assertTrue(MessengerPrivacyAndContactsHelpers.threadIdTokenMatches("ONE_TO_ONE:12345:999", "12345"));
+        assertFalse("123 must NOT match 12345", MessengerPrivacyAndContactsHelpers.threadIdTokenMatches("ONE_TO_ONE:12345:999", "123"));
+        assertFalse("Distinct ONE_TO_ONE threads sharing myUserId must NOT match",
+                MessengerPrivacyAndContactsHelpers.threadIdTokenMatches("ONE_TO_ONE:11111:99999", "ONE_TO_ONE:22222:99999"));
+        assertFalse("Distinct GROUP threads must NOT match on prefix",
+                MessengerPrivacyAndContactsHelpers.threadIdTokenMatches("GROUP:111", "GROUP:222"));
     }
 }

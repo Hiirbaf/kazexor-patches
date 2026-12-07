@@ -14,12 +14,21 @@ public final class NetflixSettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        NetflixSettingsDialog.show(this, new Runnable() {
+        NetflixSettings.init(this);
+        NetflixAppLock.ensureUnlocked(this, new Runnable() {
             @Override
             public void run() {
-                if (!isFinishing()) {
-                    finish();
+                if (isFinishing() || isDestroyed()) {
+                    return;
                 }
+                NetflixSettingsDialog.show(NetflixSettingsActivity.this, new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing()) {
+                            finish();
+                        }
+                    }
+                });
             }
         });
     }

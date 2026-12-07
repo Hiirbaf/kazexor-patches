@@ -164,6 +164,7 @@ val ghostDmSeenPatch = bytecodePatch(
 
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.GHOST_DM_SEEN)
+        ensureTigonNetworkBlockedHook()
         val state = igRunState()
         if (!state.dmSeenHooked) {
             state.dmSeenHooked = true
@@ -323,6 +324,7 @@ val ghostTypingPatch = bytecodePatch(
 
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.GHOST_TYPING)
+        ensureTigonNetworkBlockedHook()
         Fingerprint(
             returnType = "V",
             strings = listOf("indicate_activity"),
@@ -453,6 +455,7 @@ val blockScreenshotDetectionPatch = bytecodePatch(
 
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.BLOCK_SCREENSHOT_DETECTION)
+        ensureTigonNetworkBlockedHook()
         val state = igRunState()
         if (state.screenshotDetectorsHooked) return@execute
         state.screenshotDetectorsHooked = true

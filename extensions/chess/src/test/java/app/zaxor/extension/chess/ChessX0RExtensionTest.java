@@ -115,12 +115,13 @@ public class ChessX0RExtensionTest {
         assertFalse(json.contains("x0r_master_pause"));
 
         Map<String, Object> parsed = BackupManager.parseBackupJson(
-            "{\"settings\":{\"zen_mode\":true,\"bridge_host\":\"evil.example\",\"biometric_lock\":false,\"x0r_master_pause\":true}}"
+            "{\"settings\":{\"zen_mode\":true,\"bridge_host\":\"evil.example\",\"biometric_lock\":false,\"x0r_master_pause\":true,\"unknown_injected_pref\":\"pwned\"}}"
         );
         assertEquals(Boolean.TRUE, parsed.get("zen_mode"));
         assertNull(parsed.get("bridge_host"));
         assertNull(parsed.get("biometric_lock"));
         assertNull(parsed.get("x0r_master_pause"));
+        assertNull("Unknown keys must be rejected by positive allowlist", parsed.get("unknown_injected_pref"));
     }
 
     @Test

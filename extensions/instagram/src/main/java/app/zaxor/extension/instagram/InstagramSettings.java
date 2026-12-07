@@ -114,7 +114,6 @@ public final class InstagramSettings {
 
         ALLOWED_IMPORT_INTS.add(KEY_CONSCIOUS_LIMIT_MIN);
         ALLOWED_IMPORT_INTS.add(KEY_NIGHT_DIMMER_ALPHA);
-        ALLOWED_IMPORT_INTS.add(KEY_APP_LOCK_GRACE_SEC);
 
         ALLOWED_IMPORT_BOOLS.add(KEY_SHOW_FLOATING_PILL);
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -269,12 +268,18 @@ public final class InstagramSettings {
         if (!feature.isToggleable()) {
             return isApplied(feature);
         }
-        // App Lock and Focus-Locked distraction guards cannot be disabled by Master Pause (Safe Mode still overrides)
+        if (getAppliedCount() > 0 && !isApplied(feature)) {
+            return false;
+        }
+        // Security-critical App Lock remains enforced even in Safe Mode / Master Pause
+        if (feature == InstagramPatchFeature.APP_BIOMETRIC_LOCK && hasPinConfigured()) {
+            return isFeatureEnabled(feature);
+        }
+        // Safe Mode pauses non-security features
         if (InstagramLogger.isSafeMode()) {
             return false;
         }
-        boolean exemptFromPause = (feature == InstagramPatchFeature.APP_BIOMETRIC_LOCK && hasPinConfigured())
-                || (isFocusLockActive() && isDistractionGuard(feature));
+        boolean exemptFromPause = isFocusLockActive() && isDistractionGuard(feature);
         if (!exemptFromPause && getBool(KEY_MASTER_PAUSE, false)) {
             return false;
         }
@@ -306,6 +311,7 @@ public final class InstagramSettings {
         if (feature == InstagramPatchFeature.APP_BIOMETRIC_LOCK && enabled && isAppLockSecureShieldEnabled()) {
             putBool(InstagramPatchFeature.ALLOW_SCREENSHOTS.prefKey, false);
         } else if (feature == InstagramPatchFeature.ALLOW_SCREENSHOTS && enabled
+                && !hasPinConfigured()
                 && isFeatureEnabled(InstagramPatchFeature.APP_BIOMETRIC_LOCK)
                 && isAppLockSecureShieldEnabled()) {
             putBool(KEY_APP_LOCK_SECURE_SHIELD, false);
@@ -354,20 +360,49 @@ public final class InstagramSettings {
                 && hasPinConfigured();
     }
 
+    private static volatile long backgroundedAtElapsedMs = -1L;
+
+    public static void onAppBackgrounded() {
+        backgroundedAtElapsedMs = nowElapsedMs();
+    }
+
+    public static void onAppForegrounded() {
+        if (!isAppLockEnforced()) {
+            backgroundedAtElapsedMs = -1L;
+            return;
+        }
+        long bg = backgroundedAtElapsedMs;
+        backgroundedAtElapsedMs = -1L;
+        if (bg > 0L) {
+            long graceMs = getAppLockGraceSeconds() * 1000L;
+            if ((nowElapsedMs() - bg) > graceMs) {
+                lockNow();
+            }
+        }
+    }
+
     public static boolean isCurrentlyUnlocked() {
         if (!isAppLockEnforced()) {
             return true;
         }
-        long last = lastUnlockedElapsedMs;
-        if (last < 0L) {
+        if (lastUnlockedElapsedMs < 0L) {
             return false;
         }
-        long graceMs = getAppLockGraceSeconds() * 1000L;
-        return (nowElapsedMs() - last) <= graceMs;
+        long bg = backgroundedAtElapsedMs;
+        if (bg > 0L) {
+            long elapsed = nowElapsedMs() - bg;
+            long graceMs = getAppLockGraceSeconds() * 1000L;
+            if (elapsed < 0L || elapsed > graceMs) {
+                lockNow();
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void markUnlockedNow() {
         lastUnlockedElapsedMs = nowElapsedMs();
+        backgroundedAtElapsedMs = -1L;
         failedPinAttempts = 0;
         pinLockoutUntilElapsedMs = 0L;
         putInt(KEY_PIN_FAIL_COUNT, 0);

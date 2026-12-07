@@ -26,6 +26,10 @@ public final class LocketPatchesRuntime {
         }
         boolean paused = LocketPatchesSettings.isPaused();
         boolean detailed = LocketPatchesLogger.isDetailed();
+        String oneShotTab = LocketPatchesSettings.consumeOneShotShortcutTab();
+        boolean hasOneShotTab = "camera".equals(oneShotTab)
+                || "history".equals(oneShotTab)
+                || "chat".equals(oneShotTab);
         int initialStockKeys = values.size();
         StringBuilder snapshot = new StringBuilder(256);
         snapshot.append("paused=").append(paused);
@@ -56,7 +60,7 @@ public final class LocketPatchesRuntime {
                 }
             }
             if (feature == LocketPatchFeature.DEFAULT_START_TAB) {
-                boolean coldLauncher = LocketPatchesSettings.isPlainColdLauncherStart();
+                boolean coldLauncher = hasOneShotTab || LocketPatchesSettings.isPlainColdLauncherStart();
                 values.put("coldStart", Boolean.valueOf(coldLauncher));
                 if (detailBuf != null) {
                     if (detailBuf.length() > 0) {
@@ -182,6 +186,17 @@ public final class LocketPatchesRuntime {
                     }
                 }
             }
+        }
+
+        if (hasOneShotTab) {
+            if (LocketPatchFeature.DEFAULT_START_TAB.runtimeConfigKey != null) {
+                values.put(LocketPatchFeature.DEFAULT_START_TAB.runtimeConfigKey, Boolean.TRUE);
+            }
+            values.put("coldStart", Boolean.TRUE);
+            if (LocketPatchOption.DEFAULT_START_TAB_TARGET.valueKey != null) {
+                values.put(LocketPatchOption.DEFAULT_START_TAB_TARGET.valueKey, oneShotTab);
+            }
+            snapshot.append(", oneShotShortcutTab=").append(oneShotTab);
         }
 
         String summary = snapshot.toString();

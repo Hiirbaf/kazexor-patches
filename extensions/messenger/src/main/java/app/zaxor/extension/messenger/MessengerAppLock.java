@@ -106,8 +106,10 @@ public final class MessengerAppLock {
         try {
             Window w = activity.getWindow();
             if (w != null) {
+                if ((w.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
+                    APPLOCK_SECURE_WINDOWS.put(w, Boolean.TRUE);
+                }
                 w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-                APPLOCK_SECURE_WINDOWS.put(w, Boolean.TRUE);
             }
             if (Build.VERSION.SDK_INT >= 33) {
                 activity.setRecentsScreenshotEnabled(false);
@@ -142,8 +144,9 @@ public final class MessengerAppLock {
             MessengerSettingsDialog.dismissForActivity(activity);
             attachShield(activity);
             boolean stale = promptInFlight && (SystemClock.elapsedRealtime() - promptStartedElapsedMs) > PROMPT_STALE_MS;
-            if (!promptInFlight || stale) {
-                if (stale) cancelPendingPrompt();
+            boolean wrongHost = promptInFlight && promptHost.get() != activity;
+            if (!promptInFlight || stale || wrongHost) {
+                if (stale || wrongHost) cancelPendingPrompt();
                 triggerBiometricPrompt(activity);
             }
         } else {
@@ -228,8 +231,10 @@ public final class MessengerAppLock {
         try {
             Window w = activity.getWindow();
             if (w == null) return;
+            if ((w.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
+                APPLOCK_SECURE_WINDOWS.put(w, Boolean.TRUE);
+            }
             w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            APPLOCK_SECURE_WINDOWS.put(w, Boolean.TRUE);
             View decor = w.getDecorView();
             if (!(decor instanceof ViewGroup)) return;
             ViewGroup root = (ViewGroup) decor;
@@ -366,7 +371,7 @@ public final class MessengerAppLock {
         }
         if (Build.VERSION.SDK_INT >= 29) {
             try {
-                CancellationSignal cs = new CancellationSignal();
+                final CancellationSignal cs = new CancellationSignal();
                 synchronized (MessengerAppLock.class) {
                     promptInFlight = true;
                     promptStartedElapsedMs = SystemClock.elapsedRealtime();
@@ -381,6 +386,7 @@ public final class MessengerAppLock {
                     @Override
                     public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
                         synchronized (MessengerAppLock.class) {
+                            if (activeCancellation != cs) return;
                             promptInFlight = false;
                             promptStartedElapsedMs = 0L;
                             activeCancellation = null;
@@ -394,9 +400,11 @@ public final class MessengerAppLock {
                     @Override
                     public void onAuthenticationError(int errorCode, CharSequence errString) {
                         synchronized (MessengerAppLock.class) {
+                            if (activeCancellation != cs) return;
                             promptInFlight = false;
                             promptStartedElapsedMs = 0L;
                             activeCancellation = null;
+                            promptHost = new WeakReference<>(null);
                         }
                     }
 
