@@ -80,7 +80,7 @@ public final class TinderSettingsDialog extends Dialog {
                 ACCENT_GOLD,
                 "https://github.com/K4Z3X0R/kazexor-patches",
                 new String[]{
-                        "Aurora X0R Next-Gen UI Engine (12 Themes, Adaptive 120Hz Performance, Smart Filters)",
+                        "Aurora X0R Next-Gen UI Engine (14 Themes, 0.25× AGSL, Bento Ring Gauge & Adaptive 120Hz)",
                         "36 non-root patches for Tinder 17.45.0 with Swipe Stats, Quick Profiles & App Lock",
                         "Honest Client-Side Boundary: server-validated Gold/Platinum & blurred Likes You remain server-side",
                         "GPL-3.0 credits: WaggBR, Kirby1997, AWTMODS, MorpheApp & SysAdminDoc"

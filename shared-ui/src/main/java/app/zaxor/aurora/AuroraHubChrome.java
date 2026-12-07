@@ -103,8 +103,13 @@ public final class AuroraHubChrome {
             subSb.append("v").append(brand.bundleVersion.replace("v", ""));
         }
         if (!brand.hostVersion.isEmpty()) {
+            String compactHost = brand.hostVersion;
+            int buildIdx = compactHost.indexOf(" build ");
+            if (buildIdx > 0) compactHost = compactHost.substring(0, buildIdx).trim();
+            int dashIdx = compactHost.indexOf("-googleplay");
+            if (dashIdx > 0) compactHost = compactHost.substring(0, dashIdx).trim();
             if (subSb.length() > 0) subSb.append(" • ");
-            subSb.append(brand.hostVersion);
+            subSb.append(compactHost);
         }
         if (subSb.length() > 0) subSb.append(" • ");
         subSb.append(String.format(Locale.US, "%.0fHz", hz));
@@ -120,7 +125,17 @@ public final class AuroraHubChrome {
         tLp.rightMargin = AuroraMotion.dp(activity, 8);
         topRow.addView(titleCol, tLp);
 
+        int denom = Math.max(appliedCount, activeCount);
+        float ratio = denom > 0 ? ((float) activeCount / (float) denom) : 0f;
         int btnSz = AuroraMotion.dp(activity, 44);
+        if (denom > 0) {
+            AuroraComponents.AuroraRingGauge ring = new AuroraComponents.AuroraRingGauge(activity, p, ratio);
+            LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(btnSz, btnSz);
+            if (showTopActions && onOptionalClose != null) {
+                rLp.rightMargin = AuroraMotion.dp(activity, 6);
+            }
+            topRow.addView(ring, rLp);
+        }
         if (showTopActions && onOptionalClose != null) {
             FrameLayout closeBtn = AuroraComponents.makeIconButton(activity, p,
                 AuroraGraphics.Icon.CLOSE, p.textSecondary, vi ? "Đóng" : "Close", v -> onOptionalClose.run());
@@ -138,7 +153,6 @@ public final class AuroraHubChrome {
         stLp.bottomMargin = AuroraMotion.dp(activity, 6);
 
         TextView statText = new TextView(activity);
-        int denom = Math.max(appliedCount, activeCount);
         statText.setText(denom > 0
             ? (vi ? activeCount + " / " + denom + " tính năng đang bật" : activeCount + " / " + denom + " features active")
             : (vi ? activeCount + " tính năng đang bật" : activeCount + " active features"));
@@ -163,7 +177,6 @@ public final class AuroraHubChrome {
         statsRow.addView(perfPill);
         col.addView(statsRow, stLp);
 
-        float ratio = denom > 0 ? ((float) activeCount / (float) denom) : 0f;
         col.addView(AuroraComponents.makeProgressMeter(activity, p, ratio));
 
         // Clean Bento spotlight / interactive action dock row (zero raw emojis, spacious title above)

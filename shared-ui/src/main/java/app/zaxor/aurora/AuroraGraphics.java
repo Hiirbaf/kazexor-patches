@@ -1,5 +1,7 @@
 package app.zaxor.aurora;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -40,6 +42,11 @@ import java.lang.reflect.Method;
  */
 public final class AuroraGraphics {
     private AuroraGraphics() { }
+
+    /** Quarter-resolution AGSL shader scale (1/16th GPU fragment evaluations with bilinear upscale). */
+    public static final float AGSL_SCALE = 0.25f;
+    private static final float AGSL_INV_SCALE = 4.0f;
+    private static final long BALANCED_SETTLE_DURATION_MS = 6000L;
 
     // Real AGSL fragment shader (Skia SkSL) rendered via android.graphics.RuntimeShader on API 33+.
     // Uses layout(color) (required by RuntimeShader.setColorUniform) and integer harmonics for seamless 2*PI wrap.
@@ -355,8 +362,9 @@ public final class AuroraGraphics {
 
         private void applyBackdropBlur() {
             if (Build.VERSION.SDK_INT >= 31) {
-                // Keep default PERF_BALANCED zero-FBO single-pass (~5ms @ 120Hz); engage GPU RenderEffect blur in ULTRA & CUSTOM.
-                boolean enableGpuBlur = palette.blurDp > 0
+                // Analytical AGSL Gaussians are already smooth: skip redundant FBO RenderEffect blur when AGSL is active.
+                // Keep default PERF_BALANCED zero-FBO single-pass (~5ms @ 120Hz); engage GPU blur only for non-AGSL ULTRA/CUSTOM.
+                boolean enableGpuBlur = !agslActive && palette.blurDp > 0
                     && (palette.perfMode == AuroraConfig.PERF_ULTRA || palette.perfMode == AuroraConfig.PERF_CUSTOM);
                 float blurPx = enableGpuBlur ? AuroraMotion.dp(getContext(), Math.min(14, palette.blurDp)) * 0.45f : 0f;
                 applyGpuBlur(gpuBlurBackdrop, blurPx);
@@ -414,7 +422,9 @@ public final class AuroraGraphics {
 
             if (agslActive && agslShader != null) {
                 try {
-                    setFloatUniform2.invoke(agslShader, "iResolution", (float) w, (float) h);
+                    float sw = Math.max(1f, w * AGSL_SCALE);
+                    float sh = Math.max(1f, h * AGSL_SCALE);
+                    setFloatUniform2.invoke(agslShader, "iResolution", sw, sh);
                 } catch (Throwable ignored) {
                     agslActive = false;
                 }
@@ -459,7 +469,10 @@ public final class AuroraGraphics {
             if (agslActive && agslShader != null) {
                 try {
                     setFloatUniform1.invoke(agslShader, "iTime", phase);
-                    canvas.drawRect(0f, 0f, w, h, bgPaint);
+                    int save = canvas.save();
+                    canvas.scale(AGSL_INV_SCALE, AGSL_INV_SCALE);
+                    canvas.drawRect(0f, 0f, Math.max(1f, w * AGSL_SCALE), Math.max(1f, h * AGSL_SCALE), bgPaint);
+                    canvas.restoreToCount(save);
                 } catch (Throwable ignored) {
                     agslActive = false;
                     rebuildStaticShaders(w, h);
@@ -496,13 +509,38 @@ public final class AuroraGraphics {
         }
 
         private void startAmbientLoopIfEnabled() {
-            if (!palette.ambientEffects || AuroraMotion.isReducedMotion(getContext(), palette)) return;
+            if (!palette.ambientEffects || AuroraMotion.isReducedMotion(getContext(), palette)) {
+                gpuBlurBackdrop.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+                return;
+            }
             if (phaseAnimator != null && phaseAnimator.isRunning()) return;
-            final long minIntervalNs = palette.perfMode == AuroraConfig.PERF_ULTRA ? 0L : 33_000_000L; // ~30fps in BALANCED
-            phaseAnimator = ValueAnimator.ofFloat(0f, (float) (Math.PI * 2.0));
-            phaseAnimator.setDuration(palette.perfMode == AuroraConfig.PERF_ULTRA ? 9000L : 14000L);
-            phaseAnimator.setRepeatCount(ValueAnimator.INFINITE);
-            phaseAnimator.setRepeatMode(ValueAnimator.RESTART);
+            gpuBlurBackdrop.setLayerType(View.LAYER_TYPE_NONE, null);
+            final boolean balancedSettle = palette.perfMode == AuroraConfig.PERF_BALANCED;
+            final long minIntervalNs = palette.perfMode == AuroraConfig.PERF_ULTRA ? 0L : 33_000_000L;
+            if (balancedSettle) {
+                // Smooth 6s entrance settle in BALANCED mode, then lock into a hardware layer (0% idle GPU draw).
+                final float startPhase = phase;
+                final float endPhase = startPhase + (float) (Math.PI * 0.65);
+                phaseAnimator = ValueAnimator.ofFloat(startPhase, endPhase);
+                phaseAnimator.setDuration(BALANCED_SETTLE_DURATION_MS);
+                phaseAnimator.setRepeatCount(0);
+                final boolean[] cancelled = { false };
+                phaseAnimator.addListener(new AnimatorListenerAdapter() {
+                    @Override public void onAnimationCancel(Animator animation) {
+                        cancelled[0] = true;
+                    }
+                    @Override public void onAnimationEnd(Animator animation) {
+                        if (!cancelled[0] && isAttachedToWindow()) {
+                            gpuBlurBackdrop.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+                        }
+                    }
+                });
+            } else {
+                phaseAnimator = ValueAnimator.ofFloat(0f, (float) (Math.PI * 2.0));
+                phaseAnimator.setDuration(palette.perfMode == AuroraConfig.PERF_ULTRA ? 9000L : 14000L);
+                phaseAnimator.setRepeatCount(ValueAnimator.INFINITE);
+                phaseAnimator.setRepeatMode(ValueAnimator.RESTART);
+            }
             phaseAnimator.setInterpolator(new LinearInterpolator());
             phaseAnimator.addUpdateListener(a -> {
                 long now = System.nanoTime();
@@ -519,6 +557,7 @@ public final class AuroraGraphics {
                 phaseAnimator.cancel();
                 phaseAnimator = null;
             }
+            gpuBlurBackdrop.setLayerType(View.LAYER_TYPE_NONE, null);
         }
 
         @Override

@@ -72,13 +72,13 @@ public final class CustomizationActivity extends Activity {
         String hostVer = AuroraHubChrome.resolveHostVersion(this);
         String[] changelog = vi
                 ? new String[]{
-                        "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora Hero, Studio tùy biến & 5 chế độ hiệu năng",
+                        "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                         "Tìm kiếm nhanh không dấu & Hồ sơ lái xe 1 chạm",
                         "Tối ưu màn hình 120Hz/144Hz, tương phản WCAG 2.1 AA & kính mờ Glassmorphism",
                         "Đầy đủ tính năng Google Maps X0R: HUD tốc độ, Camera tốc độ, Waze/Flitsmeister, Android Auto & BYD EV"
                 }
                 : new String[]{
-                        "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                        "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                         "Live accent-insensitive Search + 1-tap Curated Driving Profiles",
                         "120Hz/144Hz refresh tuning, WCAG 2.1 AA contrast guard & frosted Glassmorphism",
                         "Complete Google Maps X0R suite: Live HUD, Speed Cameras, Waze/Flitsmeister, Android Auto & BYD EV"

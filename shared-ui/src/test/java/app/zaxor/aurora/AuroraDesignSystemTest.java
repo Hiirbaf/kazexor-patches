@@ -11,9 +11,9 @@ import static org.junit.Assert.*;
 
 /**
  * Exhaustive unit test suite for the shared Aurora X0R futuristic UI engine:
- * verifies WCAG 2.1 AA contrast across all 12 themes + extreme custom colors,
- * all 5 adaptive visual performance profiles, JSON export/import clamping,
- * Favorites/Recents persistence invariants, and analytical spring physics.
+ * verifies WCAG 2.1 AA contrast across all 14 themes (112 surface/OS combinations) + extreme
+ * custom colors, all 5 adaptive visual performance profiles, 0.25x AGSL shader scale,
+ * JSON export/import clamping, Favorites/Recents persistence invariants, and spring physics.
  */
 public class AuroraDesignSystemTest {
     private static final AuroraTokens.BrandSpec TEST_BRAND = new AuroraTokens.BrandSpec(
@@ -33,9 +33,13 @@ public class AuroraDesignSystemTest {
     }
 
     @Test
-    public void allTwelveThemesAcrossAllFourSurfaceModesMeetWcagAaContrast() {
+    public void allFourteenThemesAcrossAllFourSurfaceModesMeetWcagAaContrast() {
+        assertEquals(14, AuroraConfig.THEME_COUNT);
+        assertEquals(0.25f, AuroraGraphics.AGSL_SCALE, 1e-6f);
         int[] brandAccents = { 0xFF38BDF8, 0xFFE50914, 0xFF0084FF, 0xFF1ED760, 0xFFFFB800, 0xFF81B64C };
         for (int preset = 0; preset < AuroraConfig.THEME_COUNT; preset++) {
+            assertFalse("EN name empty for " + preset, AuroraConfig.themePresetName(preset, false).isEmpty());
+            assertFalse("VI name empty for " + preset, AuroraConfig.themePresetName(preset, true).isEmpty());
             for (int surface = AuroraConfig.SURFACE_AUTO; surface <= AuroraConfig.SURFACE_AMOLED; surface++) {
                 for (boolean osDark : new boolean[] { true, false }) {
                     AuroraConfig cfg = new AuroraConfig();

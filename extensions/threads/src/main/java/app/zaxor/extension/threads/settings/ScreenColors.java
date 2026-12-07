@@ -182,13 +182,13 @@ final class ScreenColors {
         String hostVer = ctx != null ? AuroraHubChrome.resolveHostVersion(ctx) : "";
         String[] changelog = vi
                 ? new String[]{
-                        "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora Hero, Studio tùy biến & 5 chế độ hiệu năng",
+                        "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                         "Kiểm chuẩn tương phản WCAG 2.1 AA cho cả nền Tối, AMOLED và Sáng",
                         "Tôn trọng Reduced Motion cho tiêu đề Shimmer & tối ưu 120Hz/144Hz",
                         "Hệ sinh thái Threads X0R: Chặn quảng cáo, Tải Video/DASH, Lọc bình luận & Chế độ ẩn danh DM"
                 }
                 : new String[]{
-                        "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                        "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                         "Automatic WCAG 2.1 AA contrast across Dark, AMOLED Obsidian and Light surfaces",
                         "Reduced-motion aware ShimmerTitle & 120Hz/144Hz adaptive refresh tuning",
                         "Full Threads X0R suite: Ad Blocker, DASH Media Downloader, Comment Filters & DM Ghost Mode"

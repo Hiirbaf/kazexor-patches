@@ -35,7 +35,7 @@ public final class AuroraConfig {
     public static final int PERF_MINIMAL = 3;
     public static final int PERF_CUSTOM = 4;
 
-    // 12 built-in futuristic theme presets (§5).
+    // 14 built-in futuristic theme presets (§5).
     public static final int THEME_SYSTEM_AURORA = 0;
     public static final int THEME_APP_SIGNATURE = 1;
     public static final int THEME_AURORA_COSMOS = 2;
@@ -48,7 +48,9 @@ public final class AuroraConfig {
     public static final int THEME_VIBRANT_SPECTRUM = 9;
     public static final int THEME_PASTEL_LIGHT = 10;
     public static final int THEME_MINIMAL_MONO = 11;
-    public static final int THEME_COUNT = 12;
+    public static final int THEME_SOLAR_LIGHT_GLASS = 12;
+    public static final int THEME_NORDIC_FROST = 13;
+    public static final int THEME_COUNT = 14;
 
     // Surface override modes.
     public static final int SURFACE_AUTO = 0;
@@ -510,6 +512,8 @@ public final class AuroraConfig {
             case THEME_VIBRANT_SPECTRUM: return vi ? "Đa sắc Rực rỡ" : "Vibrant Spectrum";
             case THEME_PASTEL_LIGHT: return vi ? "Pastel Nhẹ nhàng" : "Soft Pastel Light";
             case THEME_MINIMAL_MONO: return vi ? "Đơn sắc Tối giản" : "Minimal Monochrome";
+            case THEME_SOLAR_LIGHT_GLASS: return vi ? "Kính Nắng Hoàng Kim" : "Solar Light Glass";
+            case THEME_NORDIC_FROST: return vi ? "Băng Tinh Bắc Âu" : "Nordic Frost";
             default: return "Aurora";
         }
     }

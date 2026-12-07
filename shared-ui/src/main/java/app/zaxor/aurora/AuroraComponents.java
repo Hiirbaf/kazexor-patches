@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.SweepGradient;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -686,6 +687,114 @@ public final class AuroraComponents {
         };
         track.addView(fill, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h));
         return track;
+    }
+
+    /**
+     * Compact spring-animated radial Bento completion ring gauge with SweepGradient arc and
+     * WCAG-verified center percentage label (zero per-frame allocations in {@code onDraw}).
+     */
+    public static final class AuroraRingGauge extends View {
+        private final AuroraTokens.AuroraPalette palette;
+        private final float targetRatio;
+        private final String pctLabel;
+        private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF arcRect = new RectF();
+        private float displayedRatio;
+        private ValueAnimator anim;
+
+        public AuroraRingGauge(Context ctx, AuroraTokens.AuroraPalette p, float ratio) {
+            super(ctx);
+            this.palette = p;
+            this.targetRatio = Math.max(0f, Math.min(1f, ratio));
+            this.pctLabel = Math.round(this.targetRatio * 100f) + "%";
+            float stroke = AuroraMotion.dp(ctx, 3.6f);
+
+            trackPaint.setStyle(Paint.Style.STROKE);
+            trackPaint.setStrokeWidth(stroke);
+            trackPaint.setColor(AuroraTokens.withAlpha(p.dark ? 0xFFFFFFFF : 0xFF0F172A, p.dark ? 36 : 26));
+
+            arcPaint.setStyle(Paint.Style.STROKE);
+            arcPaint.setStrokeWidth(stroke);
+            arcPaint.setStrokeCap(Paint.Cap.ROUND);
+            arcPaint.setColor(p.accent);
+
+            textPaint.setColor(p.heroTextPrimary);
+            textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            textPaint.setTextSize(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, 10.5f, ctx.getResources().getDisplayMetrics()));
+
+            this.displayedRatio = AuroraMotion.isReducedMotion(ctx, p) ? this.targetRatio : 0f;
+            setContentDescription(this.pctLabel);
+        }
+
+        @Override
+        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            super.onSizeChanged(w, h, oldw, oldh);
+            if (w <= 0 || h <= 0) return;
+            float pad = arcPaint.getStrokeWidth() * 0.5f + AuroraMotion.dp(getContext(), 1.5f);
+            float side = Math.min(w, h);
+            float left = (w - side) * 0.5f + pad;
+            float top = (h - side) * 0.5f + pad;
+            arcRect.set(left, top, left + side - 2f * pad, top + side - 2f * pad);
+            arcPaint.setShader(new SweepGradient(
+                arcRect.centerX(), arcRect.centerY(),
+                new int[] { palette.accent, palette.accentSecondary, palette.accentTertiary, palette.accent },
+                new float[] { 0f, 0.45f, 0.80f, 1f }));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (arcRect.width() <= 0f || arcRect.height() <= 0f) return;
+            float cx = arcRect.centerX();
+            float cy = arcRect.centerY();
+            canvas.drawOval(arcRect, trackPaint);
+            if (displayedRatio > 0.005f) {
+                int save = canvas.save();
+                canvas.rotate(-90f, cx, cy);
+                canvas.drawArc(arcRect, 0f, 360f * displayedRatio, false, arcPaint);
+                canvas.restoreToCount(save);
+            }
+            Paint.FontMetrics fm = textPaint.getFontMetrics();
+            float textY = cy - (fm.ascent + fm.descent) * 0.5f;
+            canvas.drawText(pctLabel, cx, textY, textPaint);
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            if (AuroraMotion.isReducedMotion(getContext(), palette)) {
+                displayedRatio = targetRatio;
+                invalidate();
+                return;
+            }
+            if (anim != null) anim.cancel();
+            long dur = AuroraMotion.durationMs(getContext(), palette, 520L);
+            if (dur <= 0L) {
+                displayedRatio = targetRatio;
+                invalidate();
+                return;
+            }
+            anim = ValueAnimator.ofFloat(0f, targetRatio);
+            anim.setDuration(dur);
+            anim.setInterpolator(new AuroraMotion.SpringInterpolator(360f, 0.82f));
+            anim.addUpdateListener(a -> {
+                displayedRatio = Math.max(0f, Math.min(1f, (Float) a.getAnimatedValue()));
+                invalidate();
+            });
+            anim.start();
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            if (anim != null) {
+                anim.cancel();
+                anim = null;
+            }
+            super.onDetachedFromWindow();
+        }
     }
 
     /** Frosted glass search bar with vector search icon, clear button, and live text listener. */

@@ -169,13 +169,13 @@ public final class ZaloUi {
         boolean vi = ZaloEnv.isVietnamese(Patch.CORE, context);
         String[] changelog = vi
             ? new String[] {
-                "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora, Studio tùy biến & 5 chế độ hiệu năng",
+                "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                 "Thanh lọc thông minh Tất cả / Đang bật / Đang tắt / ★ Yêu thích / ◷ Gần đây",
                 "Động cơ chuyển động lò xo 120Hz/144Hz, nút gạt phát sáng Aurora & kiểm chuẩn tương phản WCAG AA",
                 "130 bản vá Zalo toàn diện: Ẩn danh 1 chạm, Chống thu hồi, Khóa sinh trắc học, Đổi icon & Tùy biến sâu"
             }
             : new String[] {
-                "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                 "Smart Filter bar: All / Active / Inactive / ★ Favorites / ◷ Recent with live counts",
                 "120Hz/144Hz spring motion engine, luminous Aurora switches & WCAG 2.1 AA contrast guard",
                 "130 Zalo patches: 1-tap Ghost Mode, Anti-Recall, Biometric Lock, Icon Changer & deep customization"

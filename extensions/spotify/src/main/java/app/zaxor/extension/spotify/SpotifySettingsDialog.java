@@ -99,13 +99,13 @@ public final class SpotifySettingsDialog extends Dialog {
         String hostVer = AuroraHubChrome.resolveHostVersion(host);
         String[] changelog = vi
                 ? new String[]{
-                        "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora Hero, Studio tùy biến & 5 chế độ hiệu năng",
+                        "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                         "Nút gạt lò xo phát sáng Aurora, bộ lọc thông minh Đang bật / Đang tắt / ★ Yêu thích / ◷ Gần đây",
                         "Tối ưu 120Hz/144Hz, sửa lỗi bàn phím IME & giữ nguyên bảo vệ FLAG_SECURE / App Lock",
                         "Hệ sinh thái Spotify X0R: Phòng thu EQ DSP, Bảo vệ tai, Lặp A-B, Ảnh bìa HD & Đổi chủ đề"
                 }
                 : new String[]{
-                        "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                        "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                         "Luminous spring Aurora switches + Smart Filters: Active / Inactive / ★ Favorites / ◷ Recent",
                         "120Hz/144Hz refresh tuning, IME adjustResize fix & preserved FLAG_SECURE / App Lock",
                         "Full Spotify X0R suite: Audio EQ Studio, Ear Health Guard, A-B Loop, HD Cover Art & Custom Fonts"

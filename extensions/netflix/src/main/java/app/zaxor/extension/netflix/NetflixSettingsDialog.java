@@ -80,13 +80,13 @@ public final class NetflixSettingsDialog {
         String hostVer = AuroraHubChrome.resolveHostVersion(ctx);
         String[] changelog = vi
                 ? new String[]{
-                        "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora Hero, Studio tùy biến & 5 chế độ hiệu năng",
+                        "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                         "Ghim thanh tìm kiếm & bộ lọc thông minh Tất cả / Đang bật / Đang tắt / ★ Yêu thích / ◷ Gần đây",
                         "Thêm nút đóng ✕, nút gạt lò xo phát sáng Aurora & kiểm chuẩn tương phản WCAG 2.1 AA",
                         "Hệ sinh thái Netflix X0R: Tự động bỏ qua Intro/Recap, Chặn QC, HDR/Codec, Hẹn giờ ngủ & Khóa ứng dụng"
                 }
                 : new String[]{
-                        "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                        "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                         "Pinned frosted Search + Smart Filter strip: All / Active / Inactive / ★ Favorites / ◷ Recent",
                         "Added close ✕ button, luminous spring Aurora switches & automatic WCAG 2.1 AA contrast",
                         "Full Netflix X0R suite: Auto-Skip, Ad Blocker, HDR/Codecs, Sleep Timer, Watch Stats & App Lock"

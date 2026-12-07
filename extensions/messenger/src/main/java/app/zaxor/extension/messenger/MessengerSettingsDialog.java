@@ -841,6 +841,15 @@ public final class MessengerSettingsDialog {
 
         heroTop.addView(metricCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        if (applied > 0) {
+            float heroRatio = (float) (paused ? 0 : active) / (float) applied;
+            AuroraComponents.AuroraRingGauge ring = new AuroraComponents.AuroraRingGauge(activity, ui.aurora, heroRatio);
+            int rSz = ui.dp(44);
+            LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(rSz, rSz);
+            rLp.setMarginEnd(ui.dp(10));
+            heroTop.addView(ring, rLp);
+        }
+
         // Tactile Pause Status Capsule (crisp 34dp pill button instead of a floating stacked toggle)
         final boolean isMasterPaused = MessengerSettings.isMasterPausedFlag();
         LinearLayout pauseCapsule = ui.row();

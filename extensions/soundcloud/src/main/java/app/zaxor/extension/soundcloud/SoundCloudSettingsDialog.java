@@ -111,13 +111,13 @@ public final class SoundCloudSettingsDialog extends Dialog {
         String hostVer = AuroraHubChrome.resolveHostVersion(host);
         String[] changelog = vi
                 ? new String[]{
-                        "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora Hero, Studio tùy biến & 5 chế độ hiệu năng",
+                        "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                         "Nút gạt lò xo phát sáng Aurora, bộ lọc thông minh Đang tắt / ★ Yêu thích / ◷ Gần đây",
                         "Tối ưu 120Hz/144Hz, tương phản WCAG 2.1 AA tự động & toàn màn hình Edge-to-Edge",
                         "Hệ sinh thái SoundCloud X0R: Phòng thu EQ DSP, Kính lỏng, Lời bài hát đồng bộ LRCLIB & Go+"
                 }
                 : new String[]{
-                        "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                        "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                         "Luminous spring Aurora switches + Smart Filters: Inactive / ★ Favorites / ◷ Recent",
                         "120Hz/144Hz adaptive refresh, automatic WCAG 2.1 AA contrast & Edge-to-Edge fullscreen layout",
                         "Full SoundCloud X0R suite: Audio DSP Studio, Liquid Glass, LRCLIB Synced Lyrics & Go+ Controls"

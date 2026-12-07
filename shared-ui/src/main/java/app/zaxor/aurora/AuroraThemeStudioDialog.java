@@ -133,9 +133,10 @@ public final class AuroraThemeStudioDialog {
                 vi ? "1. Chế độ hiệu năng đồ họa thích ứng" : "1. Adaptive Visual Performance Mode"));
             content.addView(buildPerfModeSelector(activity, draft, p, vi, () -> render[0].run()));
 
-            // 2. 12 Futuristic Theme Presets (§5)
+            // 2. Futuristic Theme Presets (§5)
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
-                vi ? "2. Bộ giao diện tương lai (12 chủ đề)" : "2. Futuristic Theme Gallery (12 Presets)"));
+                vi ? ("2. Bộ giao diện tương lai (" + AuroraConfig.THEME_COUNT + " chủ đề)")
+                   : ("2. Futuristic Theme Gallery (" + AuroraConfig.THEME_COUNT + " Presets)")));
             content.addView(buildThemeGallery(activity, draft, p, brand, vi, () -> render[0].run()));
 
             // 3. Surface Mode + Material You

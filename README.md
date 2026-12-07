@@ -56,6 +56,13 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | **Spotify** | `Spotify X0R` | `com.spotify.music` | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | Universal `.apk` / `arm64-v8a` `.apks` |
 | **Tinder** | `Tinder X0R` | `com.tinder` | `17.45.0` (`17450019`) | `arm64-v8a` split `.apks` / `.apkm` |
 
+### Hệ Giao Diện Tương Lai `Aurora X0R` & Theme Studio (Đồng bộ cả 11 ứng dụng)
+
+Xem đặc tả kiến trúc, kiểm chuẩn tương phản và benchmark máy thật 120Hz tại [`docs/AURORA_DESIGN_SYSTEM.md`](docs/AURORA_DESIGN_SYSTEM.md):
+- **Trung tâm điều khiển Bento & Cực quang AGSL (`0.25×` GPU Shader):** Nền cực quang **AGSL `RuntimeShader`** chạy ở độ phân giải `0.25×` (giảm `16×` tải fragment GPU trên Android 13–17, tự rơi về dải màu `RadialGradient` không cấp phát trên Android 8–12), **vòng tiến độ Bento (`AuroraRingGauge`)** hiển thị đúng tỷ lệ tính năng thật đang bật, thẻ **Yêu thích (`★`) & Dùng gần đây (`◷`)**, đồng hồ Hz màn hình thật và **tự lắng sau 6 giây với `LAYER_TYPE_HARDWARE`** ở chế độ *Cân bằng* (`0%` tải GPU khi đứng yên).
+- **Aurora Theme Studio trực tiếp (14 Chủ đề · 4 Chế độ bề mặt · 112 tổ hợp đạt chuẩn WCAG 2.1 AA):** Hỗ trợ **Đồng bộ hệ thống (Material You Android 12+)**, **Bản sắc X0R**, **Cực quang Vũ trụ**, **AMOLED Đen Tuyền (`#000000`)**, **Kính mờ Đêm/Sáng**, **Cyber Neon**, **Lăng kính Holo**, **Carbon Vàng Sang**, **Đa sắc Rực rỡ**, **Pastel Nhẹ nhàng**, **Đơn sắc Tối giản**, **Kính Nắng Hoàng Kim (`Solar Light Glass`)** và **Băng Tinh Bắc Âu (`Nordic Frost`)**; tùy chỉnh 4 ô màu Hex, độ trong suốt, kính mờ, phát sáng, đổ bóng, bo góc, mật độ giao diện, 4 kiểu biểu tượng, tốc độ chuyển động lò xo Material 3 Expressive (`60–144Hz`), 5 hồ sơ hiệu năng thích ứng (*Ultra / Balanced / Performance / Minimal / Custom*) và xuất/nhập JSON cấu hình giao diện an toàn.
+- **Bảo mật & Cách ly toàn diện:** Kế thừa tự động `FLAG_SECURE` sang mọi hộp thoại Studio/Giới thiệu, tự động đóng sạch mọi lớp phủ UI khi Khóa sinh trắc học/PIN kích hoạt trên toàn bộ 10 ứng dụng có App Lock và tôn trọng `ANIMATOR_DURATION_SCALE == 0` của hệ thống.
+
 ### Locket Widget (126 bản vá)
 
 Xem báo cáo kỹ thuật đầy đủ tại [`docs/LOCKET_ENGINEERING_REPORT.md`](docs/LOCKET_ENGINEERING_REPORT.md) (**22 Studio tương tác & 100% Tiếng Việt**):
@@ -180,6 +187,13 @@ https://github.com/K4Z3X0R/kazexor-patches
 | **Instagram** | `Instagram X0R` | `com.instagram.android` | `457.0.0.55.73` (`386314341`) | `arm64-v8a` split `.xapk` |
 | **Spotify** | `Spotify X0R` | `com.spotify.music` | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | Universal `.apk` / `arm64-v8a` `.apks` |
 | **Tinder** | `Tinder X0R` | `com.tinder` | `17.45.0` (`17450019`) | `arm64-v8a` split `.apks` / `.apkm` |
+
+### `Aurora X0R` Futuristic Design System & Live Theme Studio (All 11 Apps)
+
+See [`docs/AURORA_DESIGN_SYSTEM.md`](docs/AURORA_DESIGN_SYSTEM.md) for full architecture, WCAG 2.1 AA matrix, security invariants, and real-device 120Hz telemetry:
+- **Living Bento Control Center & `0.25×` AGSL GPU Engine:** Quarter-resolution **AGSL `RuntimeShader`** aurora canvas (**16× fewer fragment shader evaluations** on Android 13–17 with zero-allocation `RadialGradient` fallback on Android 8–12), spring-animated **Bento Ring Gauge (`AuroraRingGauge`)** displaying real active/applied patch telemetry, **★ Favorites & ◷ Recents** smart filters, live display refresh-rate readout, and **6-second `BALANCED` idle settle with `LAYER_TYPE_HARDWARE` caching** (`0%` idle GPU spin).
+- **Live Aurora Theme Studio (14 Themes · 4 Surface Modes · 112 WCAG 2.1 AA Combinations):** Includes **System Aurora (Android 12+ Material You)**, **App Signature**, **Aurora Cosmos**, **AMOLED Obsidian (`#000000`)**, **Frosted Glass Dark/Light**, **Cyber Neon**, **Holographic Prism**, **Luxury Carbon Gold**, **Vibrant Spectrum**, **Soft Pastel Light**, **Minimal Monochrome**, **Solar Light Glass**, and **Nordic Frost**; custom 4-slot Hex colors, live Glass / Transparency / Blur / Glow / Shadow / Corner Radius sliders, interface density, 4 vector medallion icon styles, Material 3 Expressive damped-spring physics (`60–144Hz`), 5 Adaptive Visual Performance profiles (*Ultra / Balanced / Performance / Minimal / Custom*), and fail-closed JSON v1 preset import/export.
+- **Hardened Security Invariants:** Automatic `FLAG_SECURE` propagation to child Studio/About dialogs, instant App Lock overlay sweep (`dismissAllForActivity`) across all 10 security-locked apps, pre-auth switch rollbacks, and full respect for system Reduced Motion (`ANIMATOR_DURATION_SCALE == 0`).
 
 ### Locket Widget (126 Patches)
 

@@ -231,7 +231,7 @@ public final class AuroraTokens {
     /**
      * Resolves palette honoring an app-specific {@code hostDarkMode} (e.g. Zalo/Messenger in-app
      * theme toggle) whenever {@link AuroraConfig#SURFACE_AUTO} is selected, while still obeying
-     * explicit Aurora Dark/AMOLED/Light overrides and all 12 themes.
+     * explicit Aurora Dark/AMOLED/Light overrides and all 14 themes.
      */
     public static AuroraPalette resolve(Context context, boolean hostDarkMode, AuroraConfig cfg, BrandSpec brand) {
         int sysAccent1 = 0;
@@ -245,7 +245,7 @@ public final class AuroraTokens {
         return resolvePure(hostDarkMode, sysAccent1, sysAccent2, cfg, brand);
     }
 
-    /** Pure deterministic token resolver (unit-tested across all 12 themes & WCAG AA contrast). */
+    /** Pure deterministic token resolver (unit-tested across all 14 themes & WCAG AA contrast). */
     public static AuroraPalette resolvePure(boolean osDark, int sysAccent1, int sysAccent2,
             AuroraConfig cfg, BrandSpec brand) {
         AuroraConfig c = cfg != null ? cfg : new AuroraConfig();
@@ -392,6 +392,31 @@ public final class AuroraTokens {
                 bgBottom = dark ? 0xFF0A0A0C : 0xFFF4F4F5;
                 cardBase = dark ? 0xFF16161A : 0xFFFFFFFF;
                 cardElevated = dark ? 0xFF1F1F24 : 0xFFFBFBFC;
+                break;
+
+            case AuroraConfig.THEME_SOLAR_LIGHT_GLASS:
+                dark = false;
+                accent = 0xFFB45309;
+                accent2 = 0xFFE11D48;
+                accent3 = 0xFF059669;
+                bgTop = 0xFFFFFBF2;
+                bgMid = 0xFFFFF6E5;
+                bgBottom = 0xFFFDF2F8;
+                cardBase = 0xFFFFFFFF;
+                cardElevated = 0xFFFFFCF7;
+                break;
+
+            case AuroraConfig.THEME_NORDIC_FROST:
+                dark = true;
+                holoRim = true;
+                accent = 0xFF38BDF8;
+                accent2 = 0xFF818CF8;
+                accent3 = 0xFF2DD4BF;
+                bgTop = 0xFF09111E;
+                bgMid = 0xFF0F1A2C;
+                bgBottom = 0xFF070E1A;
+                cardBase = 0xFF142238;
+                cardElevated = 0xFF1C2E4A;
                 break;
 
             case AuroraConfig.THEME_APP_SIGNATURE:

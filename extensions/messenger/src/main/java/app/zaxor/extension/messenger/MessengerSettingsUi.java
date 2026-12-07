@@ -102,13 +102,13 @@ final class MessengerSettingsUi {
         String hostVer = AuroraHubChrome.resolveHostVersion(context);
         String[] changelog = vi
                 ? new String[]{
-                        "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora Hero, Studio tùy biến & 5 chế độ hiệu năng",
+                        "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                         "Bộ lọc thông minh Đang tắt / ★ Yêu thích / ◷ Gần đây ngay trong tab Tính năng",
                         "Tối ưu màn hình 120Hz/144Hz, tương phản WCAG 2.1 AA tự động & kính mờ Glassmorphism",
                         "Hệ sinh thái Messenger X0R toàn diện: Ẩn đã xem, Lưu tin thu hồi, Khóa sinh trắc học & Quicksnap"
                 }
                 : new String[]{
-                        "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                        "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                         "Smart Filters: Inactive / ★ Favorites / ◷ Recent with 1-tap starring on every feature row",
                         "120Hz/144Hz refresh tuning, automatic WCAG 2.1 AA contrast guard & frosted Glassmorphism",
                         "Full Messenger X0R suite: Stealth Privacy, Unsent Message Log, Biometric Lock & Quicksnap"

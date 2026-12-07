@@ -205,22 +205,24 @@
     "docs": "docs/AURORA_DESIGN_SYSTEM.md",
     "shared_engine_path": "shared-ui/src/main/java/app/zaxor/aurora/",
     "apps_covered": 11,
-    "themes": 12,
+    "themes": 14,
     "surface_modes": 4,
     "adaptive_perf_modes": 5,
-    "wcag_aa_matrix_combos": 96,
+    "wcag_aa_matrix_combos": 112,
+    "agsl_resolution_scale": 0.25,
+    "balanced_idle_settle_ms": 6000,
     "morphe_validate_targets": "12/12 PASS (184/184 DEX dexdump -c, 12/12 apksigner verify, 12/12 Aurora bytecode symbols)",
-    "android15_120hz_e2e": "11/11 PASS on Xiaomi 12T Pro (49d8c506, API 35, 0 crashes): Maps 0.82%, Spotify 0.86%, SoundCloud 0.88%, Messenger 0.90%, Chess 0.98%, Tinder 1.06%, Instagram 2.05%, Netflix 2.55% jank; Messenger Light luma=236.1 & Netflix Light luma=234.3",
-    "non_root_android12_e2e": "7/7 PASS on ASUS_AI2205_A (127.0.0.1:16544, API 32, SU=NO_SU, ART=True, 0.0% jank, p50=5ms, exported=false enforced on Maps/Spotify/Tinder, 0 crashes)",
-    "visual_qa_signoff": "GO / APPROVED (9.24/10 avg across 16/16 real-device screenshots, 0 Critical blockers)",
+    "android15_120hz_e2e": "11/11 PASS on Xiaomi 12T Pro (49d8c506, API 35, 0 crashes): v1 Maps 0.82%, Spotify 0.86%, SoundCloud 0.88%, Messenger 0.90%, Chess 0.98%, Tinder 1.06%, Instagram 2.05%, Netflix 2.55% jank; v2 live check: Netflix p50=6ms & 0 idle GPU frames post-6s settle, Messenger 1.16% jank p50=6ms, Chess 3.49% jank p50=6ms",
+    "non_root_android12_e2e": "PASS on ASUS_AI2205_A (127.0.0.1:16544, API 32, SU=NO_SU, ART=True, 0.0% jank, p50=5ms, AuroraRingGauge verified on Netflix & Messenger, exported=false enforced on Maps/Spotify/Tinder, 0 crashes)",
+    "visual_qa_signoff": "SHIP / APPROVED (v1 9.24/10 across 16/16 screenshots + v2 9.6/10 live re-verification across Netflix, Messenger, Chess & 14-theme Studio, 0 P0/P1/P2 UI defects)",
     "code_reviewer_signoff": "APPROVE (Round 5 final delta across shared-ui + all 11 apps, 0C/0H/0M)",
     "security_auditor_signoff": "PASS (Delta audit across shared-ui + all 11 apps incl. FLAG_SECURE inheritance, ACTIVE_DIALOGS AppLock sweep, pre-auth rollback, fail-closed JSON schema, 0C/0H/0M)"
   },
   "independent_final_audits": {
     "code_reviewer": "APPROVE (Aurora X0R 11-App UI/UX Round 5 APPROVE 0C/0H/0M + Wave I Multi-App APPROVE 24/24 + Netflix Wave B + Tinder X0R + Locket Wave 13 + Wave G/H/F)",
     "security_auditor": "PASS (Aurora X0R 11-App UI/UX Delta PASS 0C/0H/0M + Wave I Multi-App PASS 0C/0H/0M/0L + Netflix Wave B + Tinder X0R + Locket Wave 13 + Wave G/H/F)",
-    "visual_qa_auditor": "GO / APPROVED (Aurora X0R 16/16 screenshots 9.24/10 avg across Xiaomi 12T Pro Android 15 120Hz + Non-Root Android 12 SU=NO_SU + Chess Studio v2 9.4/10 + Wave B/C/13)",
-    "cross_app_dex_bridge_guard": "PASS (11-app / 12-extension + shared-ui AuroraDesignSystemTest 96-combo WCAG matrix + ExtensionBridgeVerificationTest across 972 patches, 0 AnimalSniffer API 26 violations)"
+    "visual_qa_auditor": "SHIP / APPROVED (Aurora X0R v2 9.6/10 + v1 16/16 screenshots 9.24/10 avg across Xiaomi 12T Pro Android 15 120Hz + Non-Root Android 12 SU=NO_SU + Chess Studio v2 9.4/10 + Wave B/C/13)",
+    "cross_app_dex_bridge_guard": "PASS (11-app / 12-extension + shared-ui AuroraDesignSystemTest 112-combo WCAG matrix + ExtensionBridgeVerificationTest across 972 patches, 0 AnimalSniffer API 26 violations)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },
@@ -252,6 +254,7 @@
     { "tag": "v1.55.0", "scope": "Locket Widget Wave 13 (+10 non-root innovations -> 136 patches, 29 Studios, 926 suite)", "ci_run_id": 47838411795, "status": "GREEN" },
     { "tag": "v1.56.0", "scope": "App #11 Tinder X0R Suite (36 non-root patches for 17.45.0, 11 apps / 12 extensions, 962 suite)", "ci_run_id": 47841109962, "status": "GREEN" },
     { "tag": "v1.57.0", "scope": "Netflix Wave B (+5 -> 65 patches) + Chess Studio v2 Royal Atelier UI/UX Overhaul (967 suite)", "status": "GREEN" },
-    { "tag": "v1.58.0", "scope": "Wave I — SoundCloud 70, Netflix 66, Instagram 98, Maps Wave 7 Vietmap Widget & Zalo API 26 (972 suite)", "status": "GREEN" }
+    { "tag": "v1.58.0", "scope": "Wave I — SoundCloud 70, Netflix 66, Instagram 98, Maps Wave 7 Vietmap Widget & Zalo API 26 (972 suite)", "status": "GREEN" },
+    { "tag": "v1.59.0", "scope": "Aurora X0R Futuristic Design System & 120Hz Motion Engine across all 11 apps (972 suite)", "ci_run_id": 47853159267, "status": "GREEN" }
   ]
 }

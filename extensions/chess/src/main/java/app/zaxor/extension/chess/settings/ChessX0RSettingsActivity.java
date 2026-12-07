@@ -432,7 +432,8 @@ public final class ChessX0RSettingsActivity extends Activity {
                 if (cfg.themePreset == AuroraConfig.THEME_AMOLED_OBSIDIAN) {
                     StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_AMOLED);
                 } else if (cfg.themePreset == AuroraConfig.THEME_FROSTED_LIGHT
-                        || cfg.themePreset == AuroraConfig.THEME_PASTEL_LIGHT) {
+                        || cfg.themePreset == AuroraConfig.THEME_PASTEL_LIGHT
+                        || cfg.themePreset == AuroraConfig.THEME_SOLAR_LIGHT_GLASS) {
                     StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_LIGHT);
                 } else {
                     StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_SYSTEM);
@@ -454,12 +455,14 @@ public final class ChessX0RSettingsActivity extends Activity {
                     StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_TOKYO);
                     break;
                 case AuroraConfig.THEME_LUXURY_GOLD:
+                case AuroraConfig.THEME_SOLAR_LIGHT_GLASS:
                     StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_GOLD);
                     break;
                 case AuroraConfig.THEME_PASTEL_LIGHT:
                     StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_SAKURA);
                     break;
                 case AuroraConfig.THEME_FROSTED_LIGHT:
+                case AuroraConfig.THEME_NORDIC_FROST:
                     StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_NORD);
                     break;
                 case AuroraConfig.THEME_MINIMAL_MONO:

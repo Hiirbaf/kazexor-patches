@@ -161,13 +161,13 @@ public final class InstagramSettingsDialog {
         String hostVer = AuroraHubChrome.resolveHostVersion(activity);
         String[] changelog = vi
                 ? new String[]{
-                        "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora Hero, Studio tùy biến & 5 chế độ hiệu năng",
+                        "Hệ giao diện tương lai Aurora X0R: 14 chủ đề, 0.25× AGSL Aurora, Vòng Bento & 5 chế độ hiệu năng",
                         "Nút gạt lò xo phát sáng Aurora, bộ lọc thông minh Đang tắt / ★ Yêu thích / ◷ Gần đây",
                         "Kiểm chuẩn tương phản WCAG 2.1 AA cho nền Sáng/Tối/AMOLED & giữ nguyên bảo vệ FLAG_SECURE / PIN PBKDF2",
                         "Hệ sinh thái Instagram X0R: Ẩn danh Story/DM, Chặn quảng cáo, Tải Media HD & Khóa tập trung 24h"
                 }
                 : new String[]{
-                        "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                        "Aurora X0R futuristic UI: 14 themes, 0.25× AGSL Aurora, Bento Ring Gauge & 5 Adaptive Perf Modes",
                         "Luminous spring Aurora switches + Smart Filters: Inactive / ★ Favorites / ◷ Recent",
                         "WCAG 2.1 AA contrast across Dark/AMOLED/Light while preserving FLAG_SECURE & PBKDF2 PIN Lock",
                         "Full Instagram X0R suite: Ghost Mode, Ad Blocker, HD Media Downloader & 24h Focus Lock"
@@ -755,7 +755,7 @@ public final class InstagramSettingsDialog {
 
         addToolAction(activity, p, dp, card,
                 InstagramI18n.t("Aurora X0R Theme & Performance Studio", "Aurora X0R Theme & Performance Studio"),
-                InstagramI18n.t("12 chủ đề, AGSL Aurora, Kính mờ, Màu tùy biến & 5 chế độ hiệu năng", "12 themes, AGSL Aurora, Glass, Custom Colors & 5 Adaptive Perf Modes"),
+                InstagramI18n.t("14 chủ đề, 0.25× AGSL Aurora, Kính mờ, Màu tùy biến & 5 chế độ hiệu năng", "14 themes, 0.25× AGSL Aurora, Glass, Custom Colors & 5 Adaptive Perf Modes"),
                 () -> AuroraThemeStudioDialog.show(activity, brandSpec(activity), InstagramI18n.isVietnamese(),
                         () -> renderHub(activity, root, dialog, state)));
 
