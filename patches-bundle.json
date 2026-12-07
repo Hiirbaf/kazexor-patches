@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-07T18:56:55",
-  "description": "## [1.61.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.60.0...v1.61.0) (2026-12-07)\n\n### ✨ New Features\n\n* **portfolio:** Wave J Universal 11-App Superset (994 patches, Google Maps 26.49.00) ([5423cdd](https://github.com/k4z3x0r/kazexor-patches/commit/5423cddaf8f02e45cdff5ca306c9a9c1afb6daf1)), closes [#9](https://github.com/k4z3x0r/kazexor-patches/issues/9)",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.61.0/patches-1.61.0.mpp",
+  "created_at": "2026-12-07T19:06:05",
+  "description": "## [1.62.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.61.0...v1.62.0) (2026-12-07)\n\n### ✨ New Features\n\n* **compat:** Android 7-18 (API 24-38) universal hardening, Aurora X0R v2 compat, sync tests, quality gate & audit registries ([ec70682](https://github.com/k4z3x0r/kazexor-patches/commit/ec7068252f105037cd7ab251670c3ca3fa0166ee))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.62.0/patches-1.62.0.mpp",
   "signature_download_url": "",
-  "version": "1.61.0"
+  "version": "1.62.0"
 }
