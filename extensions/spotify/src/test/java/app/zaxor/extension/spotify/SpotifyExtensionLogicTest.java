@@ -37,13 +37,15 @@ public class SpotifyExtensionLogicTest {
         SpotifySettings.clearForTests();
         SpotifyAppLock.resetStateForTests();
         SpotifyPlaybackExtras.clearAbLoop();
+        app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.clearForTests();
+        app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.resetExposure();
         SpotifyLogger.clear();
     }
 
     @Test
-    public void featureRegistry_has43UniqueBilingualFeaturesAndNoKeyCollisions() {
+    public void featureRegistry_has53UniqueBilingualFeaturesAndNoKeyCollisions() {
         SpotifyPatchFeature[] all = SpotifyPatchFeature.values();
-        assertEquals(43, all.length);
+        assertEquals(53, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         Set<String> extraKeys = SpotifySettings.exportableExtraKeys();
@@ -498,5 +500,518 @@ public class SpotifyExtensionLogicTest {
         assertTrue("Biometric App Lock must stay enforced in Safe Mode",
                 SpotifySettings.isSecurityFeatureActive("biometric_app_lock"));
         SpotifySettings.setSafeModeActive(false);
+    }
+
+    // ---- Wave 3 R8-Immune Section Protobuf, Reactive Flow Proxy & Font Studio Tests ----
+
+    static final class PodcastHeroCarousel {}
+    static final class WatchFeed {}
+    static final class VideoCarousel {}
+    static final class VideoPromo {}
+    static final class ConcertCampaign {}
+    static final class LiveEvent {}
+    static final class ImageBrandAd {}
+    static final class VideoBrandAd {}
+    static final class SponsoredCarousel {}
+    static final class NativePromoAd {}
+    static final class DeepNode {
+        final Object child;
+        DeepNode(Object c) { this.child = c; }
+    }
+    static final class GenericCarousel {
+        final java.util.List<Object> items;
+        GenericCarousel(Object... items) { this.items = java.util.Arrays.asList(items); }
+    }
+    static final class FakeSectionInfo {
+        final String sectionId_;
+        FakeSectionInfo(String id) { this.sectionId_ = id; }
+    }
+    static final class FakeR8Section {
+        final Object featureType_;
+        final Object sectionInfo_;
+        FakeR8Section(Object ft, Object si) { this.featureType_ = ft; this.sectionInfo_ = si; }
+        @Override public String toString() { return "# com.spotify.casita.v1.resolved.Section@deadbeef"; }
+    }
+
+    interface FakeFlowCollector {
+        Object emit(Object value, Object cont);
+    }
+    interface FakeFlow {
+        Object collect(FakeFlowCollector collector, Object cont);
+    }
+    interface ExtraMarkerInterface {}
+    abstract static class AbstractFakeFlow implements FakeFlow {}
+    static final class InheritedOnlyFlow extends AbstractFakeFlow {
+        @Override public Object collect(FakeFlowCollector collector, Object cont) {
+            collector.emit(Boolean.TRUE, cont);
+            return "INHERITED";
+        }
+    }
+    static final class InheritedPlusMarkerFlow extends AbstractFakeFlow implements ExtraMarkerInterface {
+        @Override public Object collect(FakeFlowCollector collector, Object cont) {
+            collector.emit(Boolean.TRUE, cont);
+            return "MARKER";
+        }
+    }
+    interface ObfCont {}
+    interface ObfCollector {
+        Object b(Object value, ObfCont cont);
+    }
+    interface ObfFlow {
+        Object a(ObfCollector collector, ObfCont cont);
+    }
+
+    @Test
+    public void wave3_r8ImmuneHomeSectionFilter_and_strictAdGuard() {
+        SpotifySettings.markApplied("hide_podcasts_filter");
+        SpotifySettings.markApplied("hide_video_shelves");
+        SpotifySettings.markApplied("hide_concerts_promos");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_PODCASTS_FILTER, true);
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_VIDEO_SHELVES, true);
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CONCERTS_PROMOS, true);
+
+        // Even when R8 makes toString() completely opaque, concrete featureType_ classes filter accurately!
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new PodcastHeroCarousel(), new FakeSectionInfo("s1"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new WatchFeed(), new FakeSectionInfo("s2"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new VideoCarousel(), new FakeSectionInfo("s3"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new VideoPromo(), new FakeSectionInfo("s4"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new ConcertCampaign(), new FakeSectionInfo("s5"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new LiveEvent(), new FakeSectionInfo("s6"))));
+
+        // Pure podcast carousel is hidden, while mixed music+podcast shelf (even nested 5+ levels deep!) is preserved!
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:show:1", "spotify:episode:2"), new FakeSectionInfo("top_shows"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:track:1", "spotify:show:2"), new FakeSectionInfo("jump_back_in"))));
+        Object deepTrackLeaf = new DeepNode(new DeepNode(new DeepNode(new DeepNode(new DeepNode("spotify:track:deep5")))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:show:1", deepTrackLeaf), new FakeSectionInfo("podcast_and_music_mix"))));
+
+        // Strict ad guard: BrandAd, Sponsored*, *Ad, sponsored strings & spotify:ad: URIs are NEVER hidden!
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new ImageBrandAd(), new FakeSectionInfo("podcast_promo"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new VideoBrandAd(), new FakeSectionInfo("watch_feed"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new SponsoredCarousel(), new FakeSectionInfo("podcast_promo"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new NativePromoAd(), new FakeSectionInfo("podcast_promo"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:show:1", "spotify:ad:999"), new FakeSectionInfo("top_shows"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:show:1"), new FakeSectionInfo("sponsored_podcasts"))));
+    }
+
+    @Test
+    public void wave3_reactiveCreateButtonFlowProxy_liveGatesSuperclassesR8NullAndExceptions() {
+        SpotifySettings.markApplied("hide_create_button");
+        final java.util.List<Object> received = new java.util.ArrayList<>();
+        FakeFlow realFlow = (collector, cont) -> {
+            collector.emit(Boolean.TRUE, cont);
+            collector.emit(null, cont);
+            collector.emit("keep_me", cont);
+            return "DONE";
+        };
+        FakeFlow wrapped = (FakeFlow) SpotifyRuntime.wrapCreateButtonFlow(realFlow);
+        assertNotNull(wrapped);
+
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CREATE_BUTTON, true);
+        assertEquals("DONE", wrapped.collect((v, c) -> { received.add(v); return null; }, new Object()));
+        assertEquals(java.util.Arrays.asList(Boolean.FALSE, null, "keep_me"), received);
+
+        received.clear();
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CREATE_BUTTON, false);
+        wrapped.collect((v, c) -> { received.add(v); return null; }, new Object());
+        assertEquals(java.util.Arrays.asList(Boolean.TRUE, null, "keep_me"), received);
+
+        // Inherited superclass interface (0 direct interfaces) + inherited interface alongside extra direct interface
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CREATE_BUTTON, true);
+        FakeFlow inheritedWrapped = (FakeFlow) SpotifyRuntime.wrapCreateButtonFlow(new InheritedOnlyFlow());
+        received.clear();
+        assertEquals("INHERITED", inheritedWrapped.collect((v, c) -> { received.add(v); return null; }, new Object()));
+        assertEquals(java.util.Collections.singletonList(Boolean.FALSE), received);
+
+        Object markerWrappedObj = SpotifyRuntime.wrapCreateButtonFlow(new InheritedPlusMarkerFlow());
+        assertTrue(markerWrappedObj instanceof FakeFlow);
+        assertTrue(markerWrappedObj instanceof ExtraMarkerInterface);
+        received.clear();
+        assertEquals("MARKER", ((FakeFlow) markerWrappedObj).collect((v, c) -> { received.add(v); return null; }, new Object()));
+        assertEquals(java.util.Collections.singletonList(Boolean.FALSE), received);
+
+        // R8-obfuscated method names (a / b instead of collect / emit) matched structurally
+        ObfFlow obfFlow = (c, cont) -> {
+            c.b(Boolean.TRUE, cont);
+            return "OBF_OK";
+        };
+        ObfFlow obfWrapped = (ObfFlow) SpotifyRuntime.wrapCreateButtonFlow(obfFlow);
+        received.clear();
+        assertEquals("OBF_OK", obfWrapped.a((v, cont) -> { received.add(v); return null; }, new ObfCont() {}));
+        assertEquals(java.util.Collections.singletonList(Boolean.FALSE), received);
+
+        // InvocationTargetException unwrapping preserves exact underlying exception type
+        try {
+            wrapped.collect((v, c) -> { throw new IllegalStateException("expected_boom"); }, new Object());
+            fail("Expected IllegalStateException to be unwrapped cleanly");
+        } catch (IllegalStateException ex) {
+            assertEquals("expected_boom", ex.getMessage());
+        }
+    }
+
+    @Test
+    public void wave3_fontManagerIconTracking_handlesResNameFileAndStickyMultiFont() {
+        SpotifyFontManager.clearThreadIconFontFlag();
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+
+        // Non-icon font keeps flag false
+        SpotifyFontManager.onFontName("fonts/SpotifyMix-Regular.otf");
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+
+        // Icon font via name sets flag true, and subsequent non-icon fallback in same FontFamily keeps it sticky!
+        SpotifyFontManager.onFontName("fonts/spoticon.ttf");
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.onFontName("fonts/SpotifyMix-Bold.otf");
+        SpotifyFontManager.onFontFile(new java.io.File("/data/local/tmp/SpotifyMix-Medium.otf"));
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+
+        // Clear resets cleanly
+        SpotifyFontManager.clearThreadIconFontFlag();
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+
+        // Icon font via File path sets flag true
+        SpotifyFontManager.onFontFile(new java.io.File("/res/font/encore_icons_24.ttf"));
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.clearThreadIconFontFlag();
+
+        // Null Resources never crashes; icon @font resource entry name sets flag true
+        SpotifyFontManager.onFontResourceId(null, 0x7f090001);
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+        android.content.res.Resources fakeRes = new android.content.res.Resources(null, null, null) {
+            @Override public String getResourceEntryName(int resid) {
+                return resid == 1 ? "spoticon" : "spotify_mix_regular";
+            }
+        };
+        SpotifyFontManager.onFontResourceId(fakeRes, 2);
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.onFontResourceId(fakeRes, 1);
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.onFontResourceId(fakeRes, 2);
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.clearThreadIconFontFlag();
+    }
+
+    @Test
+    public void wave3_sleepTimerSwitchGate_respectsFeatureToggle() throws Exception {
+        SpotifySettings.markApplied("sleep_timer_studio");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.SLEEP_TIMER_STUDIO, false);
+        android.content.Context failIfReached = new android.content.ContextWrapper(null) {
+            @Override public android.content.Context getApplicationContext() {
+                throw new AssertionError("sleep_timer_studio gate failed to short-circuit!");
+            }
+        };
+        SpotifySleepTimer.start(failIfReached, 15);
+        SpotifySleepTimer.startEndOfTrack(failIfReached);
+        SpotifySleepTimer.extend(failIfReached, 5);
+        assertFalse(SpotifySleepTimer.isRunning());
+
+        // Verify onPlayerState also respects the sleep_timer_studio toggle even if endOfTrackArmed was armed
+        java.lang.reflect.Field armedField = SpotifySleepTimer.class.getDeclaredField("endOfTrackArmed");
+        java.lang.reflect.Field uidField = SpotifySleepTimer.class.getDeclaredField("armedTrackUid");
+        java.lang.reflect.Method onState = SpotifySleepTimer.class.getDeclaredMethod("onPlayerState", SpotifyEsperanto.PlayerState.class);
+        armedField.setAccessible(true);
+        uidField.setAccessible(true);
+        onState.setAccessible(true);
+        try {
+            armedField.setBoolean(null, true);
+            uidField.set(null, "track_1");
+            SpotifyEsperanto.PlayerState nextTrack = new SpotifyEsperanto.PlayerState();
+            nextTrack.trackUid = "track_2";
+            onState.invoke(null, nextTrack);
+            // Because feature is disabled, onPlayerState cleanly disarms via cancelIfDisabled() without pausing playback
+            assertFalse(SpotifySleepTimer.isEndOfTrackArmed());
+            assertNull(uidField.get(null));
+        } finally {
+            armedField.setBoolean(null, false);
+            uidField.set(null, null);
+        }
+    }
+
+    // ---- Wave 4 RemoteConfig Bridges, Per-Device EQ, Bookmarks, Cover Art HD & Ear Health Guard Tests ----
+
+    static final class MerchCarousel {}
+    static final class ClipsCarousel {}
+
+    @Test
+    public void wave4_remoteConfigGatesAndClipsMerchSectionFilter() {
+        SpotifySettings.markApplied("enable_lyrics_translation");
+        SpotifySettings.markApplied("enable_vocal_removal");
+        SpotifySettings.markApplied("queue_playlist_power_tools");
+        SpotifySettings.markApplied("hide_campfire_nudges");
+        SpotifySettings.markApplied("hide_npv_comments_polls");
+        SpotifySettings.markApplied("hide_clips_merch_minichat");
+
+        assertTrue(SpotifyRuntime.shouldEnableLyricsTranslation(false));
+        assertTrue(SpotifyRuntime.shouldEnableQueuePowerTools(false));
+        // Opt-in patches default OFF until enabled by user
+        assertFalse(SpotifyRuntime.shouldEnableVocalRemoval(false));
+        assertTrue(SpotifyRuntime.shouldShowCampfireOrNudge(true));
+        assertTrue(SpotifyRuntime.shouldShowNpvCommentsOrPolls(true));
+        assertTrue(SpotifyRuntime.shouldShowClipsMerchOrMiniChat(true));
+
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.ENABLE_VOCAL_REMOVAL, true);
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CAMPFIRE_NUDGES, true);
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_NPV_COMMENTS_POLLS, true);
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CLIPS_MERCH_MINICHAT, true);
+
+        assertTrue(SpotifyRuntime.shouldEnableVocalRemoval(false));
+        assertFalse(SpotifyRuntime.shouldShowCampfireOrNudge(true));
+        assertFalse(SpotifyRuntime.shouldShowNpvCommentsOrPolls(true));
+        assertFalse(SpotifyRuntime.shouldShowClipsMerchOrMiniChat(true));
+
+        // Clips/Merch Home section filter hides MerchCarousel & ClipsCarousel while sparing Sponsored* & *Ad
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new MerchCarousel(), new FakeSectionInfo("m1"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new ClipsCarousel(), new FakeSectionInfo("c1"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new SponsoredCarousel(), new FakeSectionInfo("merch"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new ImageBrandAd(), new FakeSectionInfo("clips"))));
+        assertFalse("MerchCarousel with sponsored marker in sectionInfo_ must never be hidden",
+                SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new MerchCarousel(), new FakeSectionInfo("sponsored_merch"))));
+        assertFalse("ClipsCarousel with spotify:ad: URI in sectionInfo_ must never be hidden",
+                SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new ClipsCarousel(), new FakeSectionInfo("spotify:ad:777"))));
+    }
+
+    @Test
+    public void wave4_perDeviceAudioProfiles_classifyRoutesAndRoundTripJson() {
+        assertEquals("wired", SpotifyAudioStudio.classifyOutputDeviceType(android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES));
+        assertEquals("bluetooth", SpotifyAudioStudio.classifyOutputDeviceType(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP));
+        assertEquals("usb_dac", SpotifyAudioStudio.classifyOutputDeviceType(android.media.AudioDeviceInfo.TYPE_USB_HEADSET));
+        assertEquals("car_hdmi", SpotifyAudioStudio.classifyOutputDeviceType(android.media.AudioDeviceInfo.TYPE_HDMI));
+        assertEquals("speaker", SpotifyAudioStudio.classifyOutputDeviceType(android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER));
+
+        // Saving per-device profiles must never contaminate global fallback keys
+        SpotifySettings.setEqPreset(0);
+        SpotifySettings.saveDeviceAudioProfile("bluetooth", 2, 700, 500);
+        SpotifySettings.saveDeviceAudioProfile("wired", 1, 200, 100);
+        SpotifySettings.saveDeviceAudioProfile("speaker", 3, 0, 900);
+        assertEquals("Global EQ preset must remain isolated from per-device writes", 0, SpotifySettings.getEqPreset());
+        assertEquals("Unconfigured usb_dac slot must inherit global fallback, not bluetooth", 0, SpotifySettings.getDeviceEqPreset("usb_dac"));
+
+        assertEquals(2, SpotifySettings.getDeviceEqPreset("bluetooth"));
+        assertEquals(700, SpotifySettings.getDeviceBassStrength("bluetooth"));
+        assertEquals(500, SpotifySettings.getDeviceLoudnessMb("bluetooth"));
+        assertEquals(1, SpotifySettings.getDeviceEqPreset("wired"));
+        assertEquals(3, SpotifySettings.getDeviceEqPreset("speaker"));
+
+        String exported = SpotifySettings.exportJson();
+        SpotifySettings.clearForTests();
+        int imported = SpotifySettings.importJson(exported);
+        assertTrue("Expected Wave 4 keys imported", imported > 20);
+        assertEquals(2, SpotifySettings.getDeviceEqPreset("bluetooth"));
+        assertEquals(700, SpotifySettings.getDeviceBassStrength("bluetooth"));
+        assertEquals(1, SpotifySettings.getDeviceEqPreset("wired"));
+
+        // Hostile / out-of-range / overflow / fractional Wave 4 JSON import hardening
+        String hostileWave4 = "{\"schema\":\"zaxor-spotify-settings-v1\",\"settings\":{"
+                + "\"sp_dev_eq_evil\":5,"
+                + "\"sp_long_track_min\":999,"
+                + "\"sp_ear_health_limit_min\":1,"
+                + "\"sp_dev_loud_bluetooth\":99999,"
+                + "\"sp_dev_bass_wired\":2147483648,"
+                + "\"sp_dev_eq_speaker\":3.7}}";
+        int applied = SpotifySettings.importJson(hostileWave4);
+        assertEquals("Exactly 4 valid clamped integer keys should apply (evil slot & fractional double rejected)", 4, applied);
+        assertEquals(60, SpotifySettings.getLongTrackThresholdMinutes());
+        assertEquals(15, SpotifySettings.getEarHealthLimitMinutes());
+        assertEquals(1500, SpotifySettings.getDeviceLoudnessMb("bluetooth"));
+        assertEquals("Long > Integer.MAX_VALUE must saturate to max (1000), not wrap negative", 1000, SpotifySettings.getDeviceBassStrength("wired"));
+        assertEquals("Fractional double must be rejected leaving speaker preset intact", 3, SpotifySettings.getDeviceEqPreset("speaker"));
+    }
+
+    @Test
+    public void wave4_trackBookmarks_seekClampAndCoverArtMetadataParsing() throws Exception {
+        // ensureLoaded(null) must NEVER latch loaded = true (prevents wiping disk bookmarks later)
+        app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.ensureLoaded(null);
+        assertFalse("ensureLoaded(null) must not latch loaded flag",
+                app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.isLoadedForTests());
+
+        // Strict URI validator rejects malformed, oversized, and control-char URIs
+        assertTrue(app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.isValidSpotifyUri("spotify:track:4cOdK2wGLETKBW3PvgPWqT"));
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.isValidSpotifyUri(null));
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.isValidSpotifyUri("https://evil.example/track"));
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.isValidSpotifyUri("spotify:track:bad\nnewline"));
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.isValidSpotifyUri("spotify:track:bad space"));
+        char[] longUriChars = new char[260];
+        Arrays.fill(longUriChars, 'a');
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.isValidSpotifyUri("spotify:track:" + new String(longUriChars)));
+
+        // Seek clamping stays within [0, duration - 500ms]
+        assertEquals(0L, app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.computeClampedSeekTarget(5_000L, 600_000L, -30_000L));
+        assertEquals(35_000L, app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.computeClampedSeekTarget(5_000L, 600_000L, 30_000L));
+        assertEquals(599_500L, app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.computeClampedSeekTarget(590_000L, 600_000L, 30_000L));
+        assertEquals("1:05:09", app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.formatTime(3_909_000L));
+
+        // Verify SpotifyEsperanto parses image_xlarge_url cleanly from ContextPlayerState protobuf
+        SpotifyWire.Writer metaEntry = new SpotifyWire.Writer();
+        metaEntry.string(1, "image_xlarge_url");
+        metaEntry.string(2, "spotify:image:ab67616d0000b2731234567890abcdef");
+        SpotifyWire.Writer ctxTrack = new SpotifyWire.Writer();
+        ctxTrack.string(1, "spotify:track:4cOdK2wGLETKBW3PvgPWqT");
+        ctxTrack.string(2, "uid_cov_1");
+        ctxTrack.message(3, metaEntry);
+        SpotifyWire.Writer provided = new SpotifyWire.Writer();
+        provided.message(1, ctxTrack);
+        SpotifyWire.Writer root = new SpotifyWire.Writer();
+        root.message(7, provided);
+        root.varint(10, 45_000L);
+        root.varint(11, 900_000L);
+        SpotifyEsperanto.PlayerState parsed = SpotifyEsperanto.parseState(root.toByteArray());
+        assertEquals("spotify:image:ab67616d0000b2731234567890abcdef", parsed.coverArtUrl);
+
+        // Verify long-track bookmark saves on >=10m tracks, auto-resume deduplicates by trackUid, and clears near completion
+        SpotifySettings.markApplied("long_track_resume_seek");
+        java.lang.reflect.Method onState = app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.class
+                .getDeclaredMethod("onPlayerState", SpotifyEsperanto.PlayerState.class);
+        onState.setAccessible(true);
+        parsed.paused = true;
+        onState.invoke(null, parsed);
+        app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.Bookmark bm =
+                app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.getBookmark(null, parsed.trackUri);
+        assertNotNull(bm);
+        assertEquals(45_000L, bm.positionMs);
+
+        // Re-opening bookmarked track near start (<15s) records lastAutoResumedUid and preserves saved position
+        parsed.trackUid = "uid_resume_once";
+        parsed.positionMs = 2_000L;
+        onState.invoke(null, parsed);
+        java.lang.reflect.Field resumedUidField = app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.class
+                .getDeclaredField("lastAutoResumedUid");
+        resumedUidField.setAccessible(true);
+        assertEquals("uid_resume_once", resumedUidField.get(null));
+        assertEquals(45_000L, app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.getBookmark(null, parsed.trackUri).positionMs);
+
+        // Completing the track clears the bookmark automatically
+        parsed.positionMs = 895_000L;
+        onState.invoke(null, parsed);
+        assertNull(app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.getBookmark(null, parsed.trackUri));
+
+        // Bounded 60-entry LRU eviction
+        app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.clearForTests();
+        for (int i = 0; i < 65; i++) {
+            assertTrue(app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.putBookmarkForTests(
+                    String.format("spotify:track:lru_%02d", i), "Track " + i, "Artist", 30_000L, 900_000L));
+        }
+        assertEquals(60, app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.listBookmarks(null).size());
+        assertNull("Oldest entry lru_00 must be evicted",
+                app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.getBookmark(null, "spotify:track:lru_00"));
+        assertNull("Oldest entry lru_04 must be evicted",
+                app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.getBookmark(null, "spotify:track:lru_04"));
+        assertNotNull("Newest entry lru_64 must be retained",
+                app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.getBookmark(null, "spotify:track:lru_64"));
+
+        // seekToPosition refuses to seek when active playback is an advertisement
+        SpotifyEsperanto.PlayerState adState = new SpotifyEsperanto.PlayerState();
+        adState.advertisement = true;
+        adState.trackUri = "spotify:ad:999";
+        java.lang.reflect.Field lastStateField = SpotifyPlayerBridge.class.getDeclaredField("lastState");
+        lastStateField.setAccessible(true);
+        Object prevState = lastStateField.get(null);
+        try {
+            lastStateField.set(null, adState);
+            assertFalse("seekToPosition must never seek during an advertisement",
+                    app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.seekToPosition(30_000L));
+        } finally {
+            lastStateField.set(null, prevState);
+        }
+    }
+
+    @Test
+    public void wave4_coverArtStudio_strictCdnAllowlistAndMagicBytes() {
+        assertEquals("https://i.scdn.co/image/ab67616d0000b2731234567890abcdef",
+                app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.resolveCoverArtUrl("spotify:image:ab67616d0000b2731234567890abcdef"));
+        assertTrue(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co/image/ab67616d0000b273"));
+        assertTrue(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://mosaic.scdn.co/640/abc"));
+
+        // Reject non-HTTPS, evil hosts, userinfo, non-443 port, fragments, empty path, trailing colon, non-ASCII, path-injection
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("http://i.scdn.co/image/abc"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://evil.example.com/image/abc"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co.evil.com/image/abc"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://user@i.scdn.co/image/abc"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co:8443/image/abc"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co/image/abc#frag"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co/"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co:/image/abc"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co/image/caf\u00e9"));
+        assertFalse(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.isAllowedCoverArtUrl("https://i.scdn.co\\evil.com/image/a"));
+        assertNull(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.resolveCoverArtUrl("spotify:image:../../etc/passwd"));
+
+        // Filename & extension sanitization blocks traversal and unknown extensions
+        String safeBadExt = app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.sanitizeFilename("../My / Track!", "../../sh");
+        assertTrue(safeBadExt.startsWith("SpotifyX0R_"));
+        assertTrue(safeBadExt.endsWith(".jpg"));
+        assertFalse(safeBadExt.contains(".."));
+        assertFalse(safeBadExt.contains("/"));
+        assertTrue(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.sanitizeFilename("Album", "png").endsWith(".png"));
+        assertTrue(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.sanitizeFilename("Album", "webp").endsWith(".webp"));
+
+        // Magic-byte header validation
+        byte[] jpeg = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0, 0, 0, 0, 0, 0, 0};
+        byte[] png = new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
+        byte[] webp = new byte[]{'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P'};
+        byte[] html = "<html><body>x</body></html>".getBytes();
+        assertEquals("image/jpeg", app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.detectImageMimeType(jpeg));
+        assertEquals("image/png", app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.detectImageMimeType(png));
+        assertEquals("image/webp", app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.detectImageMimeType(webp));
+        assertNull(app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio.detectImageMimeType(html));
+    }
+
+    @Test
+    public void wave4_earHealthGuard_tracksHighVolResetsOnQuietBreakAndRespectsToggle() {
+        SpotifySettings.markApplied("ear_health_guard");
+        SpotifySettings.setEarHealthLimitMinutes(15);
+
+        // Disabled by default -> never accumulates or fires
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(true, true, 0.90f, 1_000L));
+        assertEquals(0, app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.getContinuousHighVolMinutes());
+
+        // Enable feature: speaker output (personalOutput=false) never accumulates, and rising-edge switch adds 0 min
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.EAR_HEALTH_GUARD, true);
+        long t = 10_000L;
+        app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(true, false, 0.95f, t);
+        app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(true, false, 0.95f, t + 600_000L);
+        assertEquals(0, app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.getContinuousHighVolMinutes());
+
+        // Rising edge from speaker -> loud headphone must NOT credit 2 min of speaker time
+        t += 720_000L;
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(true, true, 0.85f, t));
+        assertEquals(0, app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.getContinuousHighVolMinutes());
+
+        // Accumulate 14 minutes of loud playback, then take a 2-hour pause break with ZERO intermediate ticks
+        for (int m = 1; m <= 14; m++) {
+            t += 60_000L;
+            assertFalse(app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(true, true, 0.85f, t));
+        }
+        assertEquals(14, app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.getContinuousHighVolMinutes());
+        t += 5_000L;
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(false, true, 0.85f, t));
+        // Resume 2 hours later -> exposure MUST reset to 0 and NOT fire immediately!
+        t += 2 * 3_600_000L;
+        assertFalse("2-hour pause break must reset exposure instead of firing immediately",
+                app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(true, true, 0.85f, t));
+        assertEquals(0, app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.getContinuousHighVolMinutes());
+
+        // Now accumulate full 15 minutes of continuous >=80% personal headphone playback (in 1-minute steps)
+        boolean fired = false;
+        for (int m = 1; m <= 15; m++) {
+            t += 60_000L;
+            if (app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(true, true, 0.85f, t)) {
+                fired = true;
+            }
+        }
+        assertTrue("Expected Ear Health Guard alert at 15 min threshold", fired);
+        assertEquals(1, app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.getSessionWarnings());
+
+        // Cooldown prevents spamming within 10 minutes
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(true, true, 0.90f, t + 60_000L));
+
+        // 5-minute quiet break resets exposure timer cleanly to 0
+        t += 60_000L;
+        app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(false, true, 0.50f, t);
+        app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(false, true, 0.50f, t + 6 * 60_000L);
+        assertEquals(0, app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.getContinuousHighVolMinutes());
     }
 }

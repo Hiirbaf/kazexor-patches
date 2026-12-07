@@ -10177,7 +10177,7 @@
     },
     {
       "name": "Custom app font & UI scale studio",
-      "description": "Hooks Spotify's Typeface.createFromAsset & Resources.getFont loaders plus Activity view trees to apply 6 built-in styles or SAF .ttf/.otf fonts (zero storage permissions) and 85%–135% UI font scale (opt-in).",
+      "description": "Hooks Spotify's native Font.Builder, Typeface.CustomFallbackBuilder, Typeface.Builder, Typeface.createFromFile/Asset & Resources.getFont loaders (preserving icon fonts & bold weights) plus Activity view trees for 6 built-in styles or SAF .ttf/.otf fonts and 85%–135% UI font scale (opt-in).",
       "default": false,
       "category": "Interface & Themes",
       "compatiblePackages": [
@@ -16908,6 +16908,60 @@
       "options": []
     },
     {
+      "name": "Ear health & safe listening guard",
+      "description": "Monitors continuous high-volume headphone/Bluetooth/USB playback (>=80%) and alerts or gently steps down volume (-15%) after your configured safe listening limit (opt-in, live toggleable).",
+      "default": false,
+      "category": "Privacy & Input",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Elevate right navigation buttons",
       "description": "Elevates the right-side navigation buttons (Search, Sound, Report, Media) above the media player and bottom sheet during portrait turn-by-turn navigation. Toggleable and adjustable (dp) live in Customization.",
       "default": true,
@@ -17086,6 +17140,60 @@
       "options": []
     },
     {
+      "name": "Enable Sing-Along vocal removal",
+      "description": "Unlocks Spotify's native Sing-Along karaoke vocal removal & mask RemoteConfig flags where supported by your track and account (opt-in, restart-toggleable).",
+      "default": false,
+      "category": "Playback & Audio",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Enable chat heads & split screen",
       "description": "Unlocks Chat Heads and Android 11+ Native Bubbles (with Bubble keyboard inset fix) and enables full Android multi-window split-screen support in AndroidManifest. [Toggle in Settings: Restart]",
       "default": true,
@@ -17149,6 +17257,60 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Enable lyrics & transcript translation",
+      "description": "Unlocks Spotify's native lyrics translation, read-along transcript translation, and translated lyrics request sharing flags via version-resilient RemoteConfig hooks (restart-toggleable).",
+      "default": true,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -19972,6 +20134,60 @@
       "options": []
     },
     {
+      "name": "HD cover art viewer & saver",
+      "description": "Previews full-resolution public album artwork from official Spotify CDN allowlist and saves directly to Pictures/Spotify X0R via zero-permission MediaStore (live toggleable).",
+      "default": true,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hidden categories & Surprise Me",
       "description": "Bundles Netflix's 4,799+ secret genre codes with instant search, favorites, and a Surprise Me launcher activity accessible from Netflix X0R Settings.",
       "default": true,
@@ -20452,6 +20668,60 @@
       "options": []
     },
     {
+      "name": "Hide Campfire chat & UI nudges",
+      "description": "Hides Spotify's in-app Campfire chat sidebar rows, Jam education snackbars, sleep-timer nudges, and XR account-linking nudges via native RemoteConfig flags (opt-in, restart-toggleable).",
+      "default": false,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide Cast button",
       "description": "Hides SoundCloud's Chromecast button in toolbar menus and standalone media route views (live toggle in Settings).",
       "default": false,
@@ -20568,7 +20838,7 @@
     },
     {
       "name": "Hide Concerts & Live Events cards",
-      "description": "Declutters concert carousels, event-day banners, and concert share-card nudges via native RemoteConfig flags for a pure music listening UI (opt-in, restart-toggleable).",
+      "description": "Declutters concert carousels, event-day banners, ConcertCampaign/LiveEvent Home shelves, and concert share-card nudges via native RemoteConfig flags and HomeStructure filtering (opt-in).",
       "default": false,
       "category": "Interface & Themes",
       "compatiblePackages": [
@@ -21427,6 +21697,60 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Now Playing comments & polls",
+      "description": "Hides comment cards and interactive episode polls in Now Playing and episode pages via native RemoteConfig flags for a distraction-free player (opt-in, restart-toggleable).",
+      "default": false,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -25531,6 +25855,60 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide short clips, merch & MiniChat AI",
+      "description": "Hides short-form music/audiobook clips, clip notes, artist merch shelves, and floating MiniChat AI widgets via native RemoteConfig flags and R8-immune Home section filtering while never suppressing ads (opt-in, restart-toggleable).",
+      "default": false,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -30350,6 +30728,60 @@
       "options": []
     },
     {
+      "name": "Long-track resume & custom seek jump",
+      "description": "Automatically bookmarks and resumes long mixes, DJ sets, and live tracks (>=10 min configurable) with 60-entry LRU persistence and one-tap -30s / -10s / +10s / +30s seek jump controls (live toggleable).",
+      "default": true,
+      "category": "Playback & Audio",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Lossless square video passthrough",
       "description": "Skips Media3 video re-encoding and stream-copies directly when a video already matches target square dimensions and upload size limit. [Toggle in Settings: Live]",
       "default": true,
@@ -34219,6 +34651,60 @@
       "options": []
     },
     {
+      "name": "Per-device Audio Studio EQ profiles",
+      "description": "Automatically saves and switches Audio Studio EQ preset, Bass Boost, and Loudness independently for Phone Speaker, Wired Headset, Bluetooth Audio, USB DAC, and Car/HDMI outputs using standard Android AudioDeviceCallback (API 26+, live toggleable).",
+      "default": true,
+      "category": "Playback & Audio",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Per-friend notification mute",
       "description": "Silences push notifications (moments, Group Chats, reactions, and Rollcalls) from chosen friends live while optionally still delivering their 1-on-1 direct messages. [Toggle in Settings: Live]",
       "default": true,
@@ -35841,6 +36327,60 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Queue swipe, Automix & playlist history",
+      "description": "Unlocks Spotify's native Swipe-to-Play-Next in Queue, Swipe-to-Queue, Automix track order menu, Waveform minimap immediate snapping, Playlist editing history, and Sort by Recently Played (restart-toggleable).",
+      "default": true,
+      "category": "Playback & Audio",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]

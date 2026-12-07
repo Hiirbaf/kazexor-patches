@@ -40,12 +40,15 @@ import java.util.List;
 import java.util.Locale;
 
 import app.zaxor.extension.spotify.playback.SpotifyAudioStudio;
+import app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard;
 import app.zaxor.extension.spotify.playback.SpotifyEsperanto;
 import app.zaxor.extension.spotify.playback.SpotifyPlaybackExtras;
 import app.zaxor.extension.spotify.playback.SpotifyPlayerBridge;
 import app.zaxor.extension.spotify.playback.SpotifyShufflePlus;
 import app.zaxor.extension.spotify.playback.SpotifySleepTimer;
+import app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks;
 import app.zaxor.extension.spotify.ui.SpotifyAppLock;
+import app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio;
 import app.zaxor.extension.spotify.ui.SpotifyFontManager;
 import app.zaxor.extension.spotify.ui.SpotifyPlayerTheme;
 import app.zaxor.extension.spotify.ui.SpotifyUrlCleaner;
@@ -381,6 +384,11 @@ public final class SpotifySettingsDialog extends Dialog {
                 pillButton(SpotifyI18n.t("🔁 A-B Loop", "🔁 Lặp A-B"), CHIP_SURFACE, TEXT_PRIMARY, v -> showAbLoopModal())
         ));
         wrap.addView(marginTop(toolRow(
+                pillButton(SpotifyI18n.t("⏩ Seek & Resume", "⏩ Tua & Nhớ mốc"), CHIP_SURFACE, TEXT_PRIMARY, v -> SpotifyTrackBookmarks.showDialog(host)),
+                pillButton(SpotifyI18n.t("🖼 Cover Art HD", "🖼 Ảnh bìa HD"), CHIP_SURFACE, TEXT_PRIMARY, v -> SpotifyCoverArtStudio.showDialog(host)),
+                pillButton(SpotifyI18n.t("👂 Ear Health", "👂 Bảo vệ tai"), CHIP_SURFACE, TEXT_PRIMARY, v -> SpotifyEarHealthGuard.showDialog(host))
+        ), 8));
+        wrap.addView(marginTop(toolRow(
                 pillButton(SpotifyI18n.t("🎲 Random Song", "🎲 Ngẫu nhiên"), CHIP_SURFACE, TEXT_PRIMARY, v -> SpotifyPlaybackExtras.playRandomSong(host)),
                 pillButton(SpotifyI18n.t("🗑 Trash Bin", "🗑 Thùng rác"), CHIP_SURFACE, TEXT_PRIMARY, v -> showTrashBinModal()),
                 pillButton(SpotifyI18n.t("🎨 Theme & Font", "🎨 Màu & Phông"), CHIP_SURFACE, TEXT_PRIMARY, v -> showAppearanceModal())
@@ -561,25 +569,58 @@ public final class SpotifySettingsDialog extends Dialog {
     private void showAudioStudioModal() {
         LinearLayout body = modalContainer();
         int sid = SpotifyAudioStudio.getCurrentSessionId();
+        final boolean perDev = SpotifySettings.isActive("per_device_eq_profiles");
+        String devLabel = SpotifyAudioStudio.getCurrentDeviceLabel(host, SpotifyI18n.isVietnamese());
+        final String slot = SpotifyAudioStudio.getCurrentDeviceSlot();
+        int curPreset = perDev ? SpotifySettings.getDeviceEqPreset(slot) : SpotifySettings.getEqPreset();
+        int curBass = perDev ? SpotifySettings.getDeviceBassStrength(slot) : SpotifySettings.getBassStrength();
+        int curLoud = perDev ? SpotifySettings.getDeviceLoudnessMb(slot) : SpotifySettings.getLoudnessMb();
+
         body.addView(label(SpotifyI18n.t("Audio Session: " + (sid > 0 ? "#" + sid : "Waiting for playback"),
                 "Phiên âm thanh: " + (sid > 0 ? "#" + sid : "Đang chờ phát nhạc")), 12f, ACCENT_GREEN, true));
+        body.addView(marginTop(label(SpotifyI18n.t(
+                "Output: " + devLabel + (perDev ? " · Auto-profile active" : ""),
+                "Ngõ ra: " + devLabel + (perDev ? " · Tự lưu theo thiết bị" : "")),
+                11.6f, TEXT_SECONDARY, false), 4));
 
+        final int[] activeVals = {curPreset, curBass, curLoud};
         String[] names = SpotifyI18n.isVietnamese() ? SpotifyAudioStudio.PRESET_NAMES_VI : SpotifyAudioStudio.PRESET_NAMES_EN;
-        TextView presetBtn = pillButton(SpotifyI18n.t("EQ Preset: ", "Cấu hình EQ: ") + names[SpotifySettings.getEqPreset()],
+        TextView presetBtn = pillButton(SpotifyI18n.t("EQ Preset: ", "Cấu hình EQ: ") + names[curPreset],
                 CHIP_SURFACE, TEXT_PRIMARY, null);
         presetBtn.setOnClickListener(v -> darkDialog()
                 .setTitle(SpotifyI18n.t("Select EQ Preset", "Chọn cấu hình EQ"))
                 .setItems(names, (d, which) -> {
-                    SpotifySettings.setEqPreset(which);
+                    activeVals[0] = which;
+                    if (perDev) {
+                        SpotifySettings.saveDeviceAudioProfile(slot, activeVals[0], activeVals[1], activeVals[2]);
+                    } else {
+                        SpotifySettings.setEqPreset(which);
+                    }
                     SpotifyAudioStudio.refresh();
                     presetBtn.setText(SpotifyI18n.t("EQ Preset: ", "Cấu hình EQ: ") + names[which]);
                 }).show());
         body.addView(marginTop(presetBtn, 10));
 
-        addSlider(body, SpotifyI18n.t("Bass Boost", "Tăng âm trầm (Bass)"), 1000, SpotifySettings.getBassStrength(),
-                v -> (v / 10) + "%", val -> { SpotifySettings.setBassStrength(val); SpotifyAudioStudio.refresh(); });
-        addSlider(body, SpotifyI18n.t("Loudness Enhancer", "Khuếch đại âm lượng"), 1500, SpotifySettings.getLoudnessMb(),
-                v -> String.format(Locale.US, "+%.1f dB", v / 100f), val -> { SpotifySettings.setLoudnessMb(val); SpotifyAudioStudio.refresh(); });
+        addSlider(body, SpotifyI18n.t("Bass Boost", "Tăng âm trầm (Bass)"), 1000, curBass,
+                v -> (v / 10) + "%", val -> {
+                    activeVals[1] = val;
+                    if (perDev) {
+                        SpotifySettings.saveDeviceAudioProfile(slot, activeVals[0], activeVals[1], activeVals[2]);
+                    } else {
+                        SpotifySettings.setBassStrength(val);
+                    }
+                    SpotifyAudioStudio.refresh();
+                });
+        addSlider(body, SpotifyI18n.t("Loudness Enhancer", "Khuếch đại âm lượng"), 1500, curLoud,
+                v -> String.format(Locale.US, "+%.1f dB", v / 100f), val -> {
+                    activeVals[2] = val;
+                    if (perDev) {
+                        SpotifySettings.saveDeviceAudioProfile(slot, activeVals[0], activeVals[1], activeVals[2]);
+                    } else {
+                        SpotifySettings.setLoudnessMb(val);
+                    }
+                    SpotifyAudioStudio.refresh();
+                });
         addSlider(body, SpotifyI18n.t("Safe Volume Ceiling", "Giới hạn âm lượng bảo vệ tai"), 50, SpotifySettings.getSafeCeilingPct() - 50,
                 v -> (v + 50) + "%", val -> { SpotifySettings.setSafeCeilingPct(val + 50); SpotifyAudioStudio.refresh(); });
 

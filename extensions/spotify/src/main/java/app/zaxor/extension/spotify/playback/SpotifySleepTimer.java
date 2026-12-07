@@ -43,7 +43,7 @@ public final class SpotifySleepTimer {
     private static final long FADE_WINDOW_MS = 30_000L;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
-    private static Runnable finishTask;
+    private static volatile Runnable finishTask;
     private static Runnable fadeTask;
     private static long endAtUptimeMs;
     private static volatile boolean endOfTrackArmed;
@@ -76,13 +76,8 @@ public final class SpotifySleepTimer {
     }
 
     public static void start(Context context, int minutes) {
-        if (context == null || minutes <= 0) return;
+        if (context == null || minutes <= 0 || !SpotifySettings.isActive("sleep_timer_studio")) return;
         Context app = context.getApplicationContext();
-        if (!SpotifySettings.isActive("sleep_timer_studio")) {
-            cancelInternal(app);
-            SpotifyRuntime.updateFloatingPillBadge();
-            return;
-        }
         cancelInternal(app);
         SpotifySettings.setSleepLastMinutes(minutes);
         long delayMs = minutes * 60_000L;
@@ -96,13 +91,8 @@ public final class SpotifySleepTimer {
     }
 
     public static void startEndOfTrack(Context context) {
-        if (context == null) return;
+        if (context == null || !SpotifySettings.isActive("sleep_timer_studio")) return;
         Context app = context.getApplicationContext();
-        if (!SpotifySettings.isActive("sleep_timer_studio")) {
-            cancelInternal(app);
-            SpotifyRuntime.updateFloatingPillBadge();
-            return;
-        }
         cancelInternal(app);
         endOfTrackArmed = true;
         SpotifyEsperanto.PlayerState st = SpotifyPlayerBridge.lastState();
@@ -114,7 +104,7 @@ public final class SpotifySleepTimer {
     }
 
     public static void extend(Context context, int minutes) {
-        if (context == null || minutes <= 0 || finishTask == null) return;
+        if (context == null || minutes <= 0 || finishTask == null || !SpotifySettings.isActive("sleep_timer_studio")) return;
         Context app = context.getApplicationContext();
         long left = remainingMillis();
         cancelInternal(app);
@@ -124,6 +114,12 @@ public final class SpotifySleepTimer {
         SpotifyRuntime.updateFloatingPillBadge();
         Toast.makeText(app, SpotifyI18n.t("Sleep timer extended +" + minutes + " min", "Đã gia hạn thêm +" + minutes + " phút"),
                 Toast.LENGTH_SHORT).show();
+    }
+
+    public static void cancelSilently(Context context) {
+        Context app = context != null ? context.getApplicationContext() : SpotifySettings.getAppContext();
+        cancelInternal(app);
+        SpotifyRuntime.updateFloatingPillBadge();
     }
 
     public static void stop(Context context) {
@@ -194,8 +190,7 @@ public final class SpotifySleepTimer {
     private static void schedule(Context app, long delayMs) {
         finishTask = () -> {
             if (!SpotifySettings.isActive("sleep_timer_studio")) {
-                cancelInternal(app);
-                SpotifyRuntime.updateFloatingPillBadge();
+                cancelSilently(app);
                 return;
             }
             finishTask = null;
@@ -214,8 +209,7 @@ public final class SpotifySleepTimer {
             @Override public void run() {
                 if (finishTask == null) return;
                 if (!SpotifySettings.isActive("sleep_timer_studio")) {
-                    cancelInternal(app);
-                    SpotifyRuntime.updateFloatingPillBadge();
+                    cancelSilently(app);
                     return;
                 }
                 long left = remainingMillis();

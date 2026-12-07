@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/spotify/shared/SpotifyConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Spotify X0R compatibility metadata & 43 feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Spotify X0R compatibility metadata & 53 feature IDs
 
 package app.zaxor.patches.spotify.shared
 
@@ -75,7 +75,7 @@ object SpotifyConstants {
  * Feature IDs synced 1:1 with `SpotifyPatchFeature.java` (enforced by `SpotifyExtensionSyncTest`).
  */
 internal object SpotifyFeatureId {
-    // Section 1: Playback, Queue & Audio Studio (15)
+    // Section 1: Playback, Queue & Audio Studio (19)
     const val SHUFFLE_PLUS = "shuffle_plus"
     const val SHUFFLE_FROM_CAR_CONTROLS = "shuffle_from_car_controls"
     const val DISABLE_SMART_SHUFFLE_DEFAULT = "disable_smart_shuffle_default"
@@ -91,8 +91,12 @@ internal object SpotifyFeatureId {
     const val PLAY_ALONG_WITH_OTHER_APPS = "play_along_with_other_apps"
     const val AUTO_PAUSE_NOISY = "auto_pause_noisy"
     const val SHAKE_CONTROLS = "shake_controls"
+    const val ENABLE_VOCAL_REMOVAL = "enable_vocal_removal"
+    const val QUEUE_PLAYLIST_POWER_TOOLS = "queue_playlist_power_tools"
+    const val PER_DEVICE_EQ_PROFILES = "per_device_eq_profiles"
+    const val LONG_TRACK_RESUME_SEEK = "long_track_resume_seek"
 
-    // Section 2: Interface, Navigation & Themes (16)
+    // Section 2: Interface, Navigation & Themes (21)
     const val RESTORE_HOME_SCROLL = "restore_home_scroll"
     const val HOME_PULL_TO_REFRESH = "home_pull_to_refresh"
     const val NOW_PLAYING_SCROLL_LOCK = "now_playing_scroll_lock"
@@ -109,14 +113,20 @@ internal object SpotifyFeatureId {
     const val HIDE_CREATE_BUTTON = "hide_create_button"
     const val LYRICS_STUDIO_COMFORT = "lyrics_studio_comfort"
     const val HIDE_CONCERTS_PROMOS = "hide_concerts_promos"
+    const val ENABLE_LYRICS_TRANSLATION = "enable_lyrics_translation"
+    const val HIDE_CAMPFIRE_NUDGES = "hide_campfire_nudges"
+    const val HIDE_NPV_COMMENTS_POLLS = "hide_npv_comments_polls"
+    const val HIDE_CLIPS_MERCH_MINICHAT = "hide_clips_merch_minichat"
+    const val HD_COVER_ART_SAVER = "hd_cover_art_saver"
 
-    // Section 3: Privacy, Navigation & Input (6)
+    // Section 3: Privacy, Navigation & Input (7)
     const val SANITIZE_SHARING_LINKS = "sanitize_sharing_links"
     const val LOCAL_LISTENING_STATS = "local_listening_stats"
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
     const val CONFIRM_BEFORE_EXIT = "confirm_before_exit"
     const val DISABLE_HAPTICS = "disable_haptics"
     const val VOLUME_KEY_TRACK_SKIP = "volume_key_track_skip"
+    const val EAR_HEALTH_GUARD = "ear_health_guard"
 
     // Section 4: Car, Widgets & System (6)
     const val FIX_THIRD_PARTY_WIDGETS = "fix_third_party_widgets"

@@ -1,13 +1,13 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T18:55:00+07:00",
+  "updated_at": "2026-12-07T19:18:00+07:00",
   "totals": {
     "apps": 10,
     "extension_modules": 11,
-    "total_patches": 896,
-    "default_patches": 734,
-    "opt_in_patches": 162,
+    "total_patches": 908,
+    "default_patches": 741,
+    "opt_in_patches": 167,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
   },
@@ -99,12 +99,12 @@
       "package": "com.instagram.android",
       "brand": "Instagram X0R",
       "target_version": "457.0.0.55.73",
-      "patches": { "total": 95, "default": 91, "opt_in": 4 },
+      "patches": { "total": 97, "default": 93, "opt_in": 4 },
       "stock_sha256": "2B6654E7D42779742A5A203F477A5790F5B2ED40B0C49474685000E8F9DC5BD1",
       "patched_sha256": "306F63B4D4E6BE708CF42534CFBBEFD4B6B5BC50A9FC99DE0862A47C9210458E",
-      "applied_verified": "91/91 default (Wave F CLEAR_MEDIA_CACHE gate, dispatchKeyEvent veil, grace backup exclusion, DM tree-helper fix)",
+      "applied_verified": "93/93 Wave 3 DEFAULT93_VI (A3509ECC...0AB42) / ALL97_CLONE (BD25923A...18A0): 56/56 stubs, Stop Swipe to Create, Follows You, opt-in BIOMETRIC_STRONG + Wave F CLEAR_MEDIA_CACHE/veil/grace",
       "dexdump": "36/36 PASS",
-      "non_root_e2e": "PASS (Wave F 26.71s install, ART=True, pid=21350, 252,345 KB PSS, 0 fatals + Wave 2 Clone)",
+      "non_root_e2e": "PASS (Wave 3 DEFAULT93_VI ART=True, AppliedPatches=92, 29/96 active, 210 MB PSS, 0 fatals + ALL97_CLONE side-by-side + Wave F 26.71s)",
       "rooted_dev_e2e": "PASS (Wave 2 3922ms cold Hub, ALL95_CLONE coexisting, 0 fatals)",
       "registry": "docs/instagram/TASK_REGISTRY.json",
       "status": "VERIFIED"
@@ -174,22 +174,22 @@
       "package": "com.spotify.music",
       "brand": "Spotify X0R",
       "target_version": "9.2.6.2785 & 9.2.4.2659",
-      "patches": { "total": 44, "default": 23, "opt_in": 21 },
+      "patches": { "total": 54, "default": 28, "opt_in": 26 },
       "stock_sha256": "C046380C5CF0C069CD6AC13E645B99BD808CA59996C07BA3559762B217E465DE",
-      "patched_sha256": "309549654F177129175F1E68043FC35A6A591CFBED4C531632A3D508EF5902FD",
-      "applied_verified": "43/43 stock-pkg (Wave F live pill accent/pos persistence + SleepTimer gate + AA root toggle + Biometric Safe Mode immunity)",
+      "patched_sha256": "4A995BFD2ADA1382334D723174A31B21727CF6B7EA89EEC3076191D6E3549830",
+      "applied_verified": "54/54 Wave 4+F Unified: Config A 28/28 (E32B2745...), Config B 53/53 (7C5E0F19...), Config C Clone 54/54 (4A995BFD...), Config D 9.2.4.2659 54/54 (E4586B1D...); 51/54 live stock bridges + 15-tile Hub + Wave F pill/SleepTimer/AA/SafeMode",
       "dexdump": "16/16 PASS",
-      "non_root_e2e": "PASS (Wave F 19.33s install, ART=True, pid=18905, 206,518 KB PSS, 0 fatals + Wave 2 Config B 10/10 modals)",
-      "rooted_dev_e2e": "PASS (Config C 44/44 clone com.spotify.music.x0r: 14.07s install, ART verify 2.68s, applied=43, Cosmos cx51, 10/10 modals, 0 VI/EN leaks, 267,378 KB PSS, 0 fatals, stock Spotify untouched)",
+      "non_root_e2e": "PASS (Wave 4+F Config B 53/53 7C5E0F19: 10.3s install, ART verify 7.05s, pid=18157/19954, 245,929 KB PSS, applied=52, Cosmos cx51, exported=false, 13/13 modals, 0 VI/EN leaks, 0 fatals + Config A 28/28 & Config C Clone 54/54)",
+      "rooted_dev_e2e": "PASS (Wave 4+F Config C 54/54 clone com.spotify.music.x0r 4A995BFD: 12.29s install, ART verify 2.56s, pid=4361/5571, applied=53, Cosmos cx51, exported=false, 13/13 modals, 0 VI/EN leaks, 265,108 KB PSS, 0 fatals, user stock Spotify untouched)",
       "registry": "docs/spotify/TASK_REGISTRY.json",
       "status": "VERIFIED"
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE (Wave F Pass 2 — 0B / 0H / 0M / 0L across all 10 apps & 885 patches; 16/16 Pass 1 findings verified fixed + v1.47.1 Issues #6/#7/#8/#9)",
-    "security_auditor": "PASS (Wave F Pass 2 — 0C / 0H / 0M / 0L across all 10 apps; 10/10 Pass 1 findings verified fixed + v1.47.1)",
-    "visual_qa_auditor": "PASS (Spotify Wave 2 4/4 screenshots verified + Wave F SoundCloud EQ/Netflix/Messenger Hubs live-verified on Android 12 Non-Root)",
-    "cross_app_dex_bridge_guard": "PASS (ExtensionBridgeVerificationTest: 1,183+ invokes & 29 fields verified per-.mpe with visibility/polarity/inner-class checks across all 10 apps)"
+    "code_reviewer": "APPROVE (Wave F Pass 2 0B/0H/0M/0L + Spotify Wave 4 57/57 resolved APPROVE + Instagram Wave 3 21/21 + Chess Wave 3)",
+    "security_auditor": "PASS (Wave F Pass 2 0C/0H/0M/0L + Spotify Wave 4 SECURITY AUDIT PASS 0C/0H/0M/0L Policy PASS + Instagram Wave 3 11/11)",
+    "visual_qa_auditor": "PASS (Spotify Wave 4 4/4 screenshots across Xiaomi 12T Pro Android 15 + Android 12 Non-Root VI/EN + Wave F SoundCloud/Netflix/Messenger Hubs)",
+    "cross_app_dex_bridge_guard": "PASS (ExtensionBridgeVerificationTest + 987/987 combined JUnit tests across 10 apps & 908 patches, 0 AnimalSniffer API 26 violations)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },
@@ -210,6 +210,8 @@
     { "tag": "v1.47.0", "scope": "Chess Wave 2 Standalone boardPositionHook & UI Completion", "status": "GREEN" },
     { "tag": "v1.47.1", "scope": "Issues #6/#7/#8/#9 + Cross-App ExtensionBridgeVerificationTest", "status": "GREEN" },
     { "tag": "v1.47.2", "scope": "Locket LCK-FUNC-126 Exhaustive Remediation", "status": "GREEN" },
-    { "tag": "v1.48.0", "scope": "Threads Wave 4 Flagship Expansion (+9 patches -> 67 total, 894 suite)", "status": "GREEN" }
+    { "tag": "v1.48.0", "scope": "Threads Wave 4 Flagship Expansion (+9 patches -> 67 total, 894 suite)", "ci_run_id": 47781960120, "status": "GREEN" },
+    { "tag": "v1.49.0", "scope": "Wave F 10-App Forensic Completeness & Security Hardening (894 suite)", "status": "GREEN" },
+    { "tag": "v1.50.0", "scope": "Instagram Wave 3 Deep Remediation (+2 patches -> 97 total, 896 suite) + Chess Wave 3 (51 total)", "status": "GREEN" }
   ]
 }

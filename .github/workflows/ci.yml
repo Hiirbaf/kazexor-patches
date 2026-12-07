@@ -45,10 +45,24 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Cache Robolectric Android SDK jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-robolectric-${{ hashFiles('extensions/maps/build.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-robolectric-
+
       - name: Run unit tests, build Android bundle & check API 26
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList --no-daemon --console=plain
+        run: |
+          GRADLE_ARGS="test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList --no-daemon --console=plain -Drobolectric.dependency.repo.url=https://repo1.maven.org/maven2"
+          if ! ./gradlew $GRADLE_ARGS; then
+            echo "::warning::First Gradle pass failed (retrying once for transient Robolectric/Maven Central network blips)..."
+            sleep 5
+            ./gradlew $GRADLE_ARGS
+          fi
 
       - name: Verify patch metadata & write summary
         run: |
