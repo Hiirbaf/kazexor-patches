@@ -440,7 +440,7 @@ public final class LocketI18n {
             case GRANULAR_CAPTION_FILTERS:
                 return "Bộ lọc bật/tắt từng loại nhãn chú thích";
             case MUSIC_CAPTION_SPOOFER:
-                return "Fake nhạc Đang phát (Spotify / Apple Music)";
+                return "Nhạc Đang Phát (YouTube Music / Live & Fake)";
             case ZODIAC_SEASON_SPOOFER:
                 return "Fake 12 Cung Hoàng Đạo quanh năm";
             case CELEBRITY_STAR_BADGE:
@@ -703,7 +703,7 @@ public final class LocketI18n {
             case GRANULAR_CAPTION_FILTERS:
                 return "Tự do ẩn/hiện riêng từng thẻ Nhạc (Now Playing), Thời tiết, Vị trí, Đánh giá, Đồng hồ & Thẻ lễ hội cho gọn bảng chọn";
             case MUSIC_CAPTION_SPOOFER:
-                return "Tự chèn bài hát, ca sĩ, ảnh bìa & logo Spotify/Apple/YouTube Music bất kỳ khi chạm nút 'Đang phát' gốc của Locket";
+                return "Tự động đọc bài hát đang phát từ YouTube Music, Spotify, SoundCloud, Zing MP3 (kèm ảnh bìa & 30s nghe thử) hoặc Fake bài tùy chọn — áp dụng ngay không cần khởi động lại";
             case ZODIAC_SEASON_SPOOFER:
                 return "Đổi thẻ Cung Hoàng Đạo gốc của Locket sang bất kỳ cung nào trong 12 cung suốt cả năm thay vì bị khóa theo tháng hiện tại";
             case CELEBRITY_STAR_BADGE:

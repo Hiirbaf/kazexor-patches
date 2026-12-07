@@ -129,6 +129,9 @@ public final class LocketPatchesEntry {
         }
         enforceScreenshotPrivacy(activity);
         applyWindowPreferences(activity);
+        if (!LocketPatchesSettings.isPaused() && LocketMusicSpoofer.isFeatureActive()) {
+            LocketLiveMusicReader.ensureBroadcastReceiverRegistered(activity);
+        }
         LocketMicrophone.requestIfNeeded(activity);
         LocketGridDrawable.refreshAll();
         registerLauncherShortcut(activity);

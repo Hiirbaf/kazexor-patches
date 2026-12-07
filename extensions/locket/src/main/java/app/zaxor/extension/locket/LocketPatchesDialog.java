@@ -1126,10 +1126,10 @@ final class LocketPatchesDialog extends Dialog {
                             "ic_music_note",
                             LocketTheme.COLOR_GOLD,
                             LocketTheme.COLOR_GOLD_TINT,
-                            LocketI18n.tr("Mở Studio Fake Nhạc Đang Phát", "Open Now Playing Music Studio"),
+                            LocketI18n.tr("Mở Studio Nhạc Đang Phát (Live & Fake)", "Open Now Playing Music Studio (Live & Custom)"),
                             LocketI18n.tr(
-                                    "Chọn 8 bài hit VN/US hoặc tự nhập tên bài hát, ca sĩ, ảnh bìa & Spotify/Apple Music",
-                                    "Pick from 8 hit presets or type custom song title, artist, cover & Spotify/Apple Music badge"
+                                    "Bật quyền đọc nhạc YouTube Music / Spotify / Zing MP3 trực tiếp hoặc chọn 8 bài hit & tự nhập bài hát",
+                                    "Enable live YouTube Music / Spotify / SoundCloud detection or pick from 8 hit presets & custom tracks"
                             ),
                             LocketTheme.COLOR_WHITE,
                             () -> new LocketMusicSpooferDialog(hostActivity, theme, () -> {
@@ -1140,7 +1140,7 @@ final class LocketPatchesDialog extends Dialog {
                     registerSearchEntry(
                             musRow,
                             null,
-                            LocketI18n.sectionHeader(section) + " " + featTitle + " music spotify apple nhac fake song title spoofer studio",
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " music youtube spotify apple soundcloud zing nhac live fake song title spoofer studio",
                             "",
                             () -> LocketPatchesSettings.isApplied(LocketPatchFeature.MUSIC_CAPTION_SPOOFER)
                                     && LocketPatchesSettings.isActive(LocketPatchFeature.MUSIC_CAPTION_SPOOFER)

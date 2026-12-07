@@ -880,6 +880,28 @@ final class LocketSheetComponents {
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        // Mirror FLAG_SECURE from owner Activity (or Recents Privacy Shield on API < 33) onto Dialog windows.
+        boolean shouldSecure = LocketAppLock.isLocked() || LocketPanicShield.isShieldActive();
+        if (!shouldSecure
+                && android.os.Build.VERSION.SDK_INT < 33
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.RECENTS_PRIVACY_SHIELD)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.RECENTS_PRIVACY_SHIELD)) {
+            shouldSecure = true;
+        }
+        if (!shouldSecure) {
+            android.app.Activity owner = dialog.getOwnerActivity();
+            if (owner == null) {
+                owner = LocketPatchesEntry.getCurrentActivity();
+            }
+            if (owner != null && owner.getWindow() != null
+                    && (owner.getWindow().getAttributes().flags
+                            & android.view.WindowManager.LayoutParams.FLAG_SECURE) != 0) {
+                shouldSecure = true;
+            }
+        }
+        if (shouldSecure) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        }
         window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
         window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
         if (hasTextInput) {

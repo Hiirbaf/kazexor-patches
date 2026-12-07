@@ -39,6 +39,7 @@ public final class LocketBackupManager {
             LocketMusicSpoofer.PREF_TITLE,
             LocketMusicSpoofer.PREF_ARTIST,
             LocketMusicSpoofer.PREF_COVER,
+            LocketMusicSpoofer.PREF_CUSTOM_OVERRIDE,
             LocketOverlaySpooferDialog.PREF_SPOOF_LOC_NAME,
             LocketOverlaySpooferDialog.PREF_SPOOF_LOC_SUBTITLE,
             "lp_selfie_flash_custom_hex",
