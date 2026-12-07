@@ -1,3 +1,9 @@
+## [1.53.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.52.0...v1.53.0) (2026-12-07)
+
+### ✨ New Features
+
+* **soundcloud:** Wave C — Ear Health Guard, HD Cover Art Studio, Double-Back Exit, Volume-Key Skip & Blocklist (67 total) ([e14ab14](https://github.com/k4z3x0r/kazexor-patches/commit/e14ab14f6995a4e62e034824b3174545463289eb))
+
 ## [1.52.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.51.0...v1.52.0) (2026-12-07)
 
 ### ✨ New Features
