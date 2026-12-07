@@ -1,3 +1,9 @@
+## [1.43.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.42.0...v1.43.0) (2026-12-07)
+
+### ✨ New Features
+
+* **instagram:** Wave 2 — fix all 15 silent/shallow hooks & expand Instagram X0R to 95 verified non-root patches ([53a9993](https://github.com/k4z3x0r/kazexor-patches/commit/53a99932d41de1798db6bcc072c669a50005bd7a))
+
 ## [1.42.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.41.1...v1.42.0) (2026-12-07)
 
 ### ✨ New Features

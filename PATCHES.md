@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.42.0** (`main`) · **868 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.43.0** (`main`) · **883 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -185,14 +185,18 @@
 | Patch | Details |
 |---|---|
 | **AMOLED night dimmer and blue filter** | Adds a touch-transparent sub-1% night dimming overlay and optional warm amber filter for dark rooms. [Toggle in Settings: Live] |
+| **Allow landscape and split-screen** | Enables multi-window resizing in AndroidManifest and routes Activity.setRequestedOrientation(int) so forced portrait locks relax when enabled. [Toggle in Settings: Live] |
 | **Allow screenshots everywhere** | Routes Window.setFlags/addFlags and Instagram's secure-window helper to strip FLAG_SECURE on disappearing media (auto-yields to App Lock Recents shield). [Toggle in Settings: Live] |
 | **Auto-mark DM read after reply** | Automatically flushes the held read state once you send a reply inside a thread while Ghost DM Seen is enabled. [Toggle in Settings: Live] |
 | **Block Analytics2 and AD_ID trackers** | Strips 6 AD_ID/AdServices permissions, disables 22 analytics/FDID/PhoneId manifest components, blocks telemetry Tigon endpoints, and structurally hooks Analytics2 uploaders (zero hardcoded obfuscated method names). [Toggle in Settings: Live] |
 | **Block feed and Reels watch history** | Drops feed and Reels watch-duration impression beacons at the Tigon layer. [Toggle in Settings: Live] |
 | **Block screenshot and recording detection** | Disables both content-observer and folder-observer screenshot detectors so senders are never notified. [Toggle in Settings: Live] |
 | **Clone Instagram side-by-side** | Renames package, all provider authorities, permissions, and safe package literals so Instagram X0R installs independently alongside stock Instagram. [Opt-in]<br><sub>Options: Clone package name, Clone app label</sub> |
+| **Confirm before calling** | Prevents accidental voice or video calls in Direct chat threads by prompting with a confirmation dialog first. [Toggle in Settings: Live] |
+| **Confirm before following** | Shows a confirmation dialog before following a new account (letting unfollows pass straight through) and automatically skips Instagram's redundant 'Review before following' prompt. [Toggle in Settings: Live] |
+| **Confirm before liking** | Prompts for confirmation before liking or unliking Feed posts, Reels, and comments to prevent accidental mis-taps. [Toggle in Settings: Live] |
 | **Conscious Gate and Focus Lock** | Enforces a configurable daily scroll-time budget with a crisp gate overlay, 15-minute snooze, and optional 24-hour cooling-off Focus Lock. [Toggle in Settings: Live] |
-| **Custom Accent Color Studio** | Customizes accent highlight colors across Instagram X0R controls with custom hex presets. [Toggle in Settings: Live] |
+| **Custom Accent Color Studio** | Customizes accent highlight colors across both Instagram DSP ColorData tokens and Instagram X0R controls with custom hex presets. [Toggle in Settings: Live] |
 | **Custom Home header text** | Lets you personalize the Home feed header wordmark text inside Instagram X0R. [Toggle in Settings: Live] |
 | **Custom app name** | Sets a custom launcher display label for Instagram during patching. [Opt-in]<br><sub>Options: Custom app name</sub> |
 | **Custom sharing domain** | Rewrites copied and shared instagram.com URLs to a validated custom embed domain such as kkinstagram.com or ddinstagram.com. [Toggle in Settings: Live] |
@@ -203,6 +207,12 @@
 | **Disable Story swipe-up reply** | Blocks the accidental swipe-up reply gesture on Stories while keeping the reply composer clickable. [Toggle in Settings: Live] |
 | **Disable Vanish Mode swipe-up** | Prevents accidental upward drag gestures in Direct threads from activating disappearing messages / Vanish Mode. [Toggle in Settings: Live] |
 | **Disable background diagnostics bloat** | Disables Lacrima boot/lockscreen receivers, DumperUploadService, Flipper diagnostics, and Facebook Oxygen carrier preload components to save battery and RAM. [Build-time] |
+| **Disable double-tap to like** | Blocks accidental double-tap likes across Feed posts, Reels, comments, and Direct chat messages without breaking other gestures. [Toggle in Settings: Live] |
+| **Disable in-app haptic feedback** | Routes View.performHapticFeedback calls across Instagram so in-app vibration feedback can be silenced live without affecting system haptics. [Toggle in Settings: Live] |
+| **Disable video autoplay** | Prevents videos from autoplaying as you scroll via VideoAutoplayChecker and IgVideoPlayerImpl tap-window gating so videos start only when you tap. [Toggle in Settings: Live] |
+| **Do not save recent searches** | Prevents Instagram from registering search clicks on the server or writing them into the local RecentSearchCache. [Toggle in Settings: Live] |
+| **Double-back press to exit** | Requires pressing Back twice within two seconds on Instagram's main activity before exiting, preventing accidental closes. [Toggle in Settings: Live] |
+| **Download DM voice notes and media** | Enables the native Save action on Direct chat voice messages and plain photos/videos, saving voice notes to Music/Instagram X0R via Scoped Storage MediaStore. [Toggle in Settings: Live] |
 | **Download Posts, Reels, and Stories HD** | Adds native watermark-free Download actions across posts, carousels, Reels, and Stories backed by non-root MediaStore saving to Pictures/Instagram X0R &amp; Movies/Instagram X0R. [Toggle in Settings: Live] |
 | **External downloader handoff** | Routes Download actions across Posts, Reels, and Stories directly to installed external downloaders like Seal or yt-dlp. [Toggle in Settings: Live] |
 | **Following-only Home feed** | Rewrites Home timeline pagination headers dynamically so your feed displays only followed accounts. [Toggle in Settings: Live] |
@@ -219,6 +229,7 @@
 | **Hide Reels, Stories, and Explore ads** | Stops Instagram's ad-pod injection engine across Reels, Stories, Explore, and contextual feeds. [Toggle in Settings: Live] |
 | **Hide Repost and clutter action buttons** | Hides Repost/Reshare and clutter action bar icons cleanly at the Pando LiveTreeJNI model layer without leaving empty gaps. [Toggle in Settings: Live] |
 | **Hide Stories tray on Home** | Suppresses the top Stories row on Home for minimalist browsing. [Toggle in Settings: Live] |
+| **Hide Threads button on profiles** | Removes the Threads shortcut from the profile top action bar (resolved dynamically by resource entry name, zero hardcoded IDs) and hides the Threads bio badge. [Toggle in Settings: Live] |
 | **Hide active online status** | Suppresses presence heartbeat endpoints so your active green dot stays hidden. [Toggle in Settings: Live] |
 | **Hide comments everywhere** | Hides comment buttons on Feed and Reels and blocks opening the comment bottom sheet. [Toggle in Settings: Live] |
 | **Hide like counts** | Hides public like counters across posts using Pando LiveTreeJNI model interception. [Toggle in Settings: Live] |
@@ -231,7 +242,7 @@
 | **Hide turn-on-notifications prompts** | Suppresses notification opt-in nag promotions structurally across locales without affecting real notifications. [Toggle in Settings: Live] |
 | **Hide typing indicator** | Blocks outbound MQTT indicate_activity packets so typing status is never shown to recipients. [Toggle in Settings: Live] |
 | **High refresh rate display lock** | Locks Instagram windows to the highest supported refresh rate (120Hz/90Hz/60Hz) for ultra-smooth scrolling. [Toggle in Settings: Live] |
-| **High-quality photo and Story uploads** | Routes Bitmap.compress calls across Instagram through a register-safe bridge boosting JPEG quality to 100% when enabled. [Toggle in Settings: Live] |
+| **High-quality photo and Story uploads** | Routes Bitmap.compress across all DEX classes (including Redex classes) to 100% JPEG quality and unlocks Instagram's high_quality_media_upload preference gate. [Toggle in Settings: Live] |
 | **Inspect hidden Story mentions** | Inspects active Story bound items at ReelViewerFragment.onCurrentActiveItemBound to log hidden @mentions locally. [Toggle in Settings: Live] |
 | **Install beside Meta apps** | Namespaces shared Meta signature permissions so patched Instagram installs cleanly alongside Messenger, Facebook, and Threads. [Build-time] |
 | **Keep DM scroll position on reply** | Prevents Instagram Direct from jumping to the bottom when replying to older messages. [Toggle in Settings: Live] |
@@ -253,7 +264,11 @@
 | **Save Instants to gallery and vault** | Captures viewed QuickSnaps structurally and saves them to local storage inside Instagram X0R. [Toggle in Settings: Live] |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Instagram X0R' Obsidian Aurora Glass control hub with floating ⚙ X0R pill, in-app Settings banner, launcher shortcut, zaxor-instagram://settings deep link, diacritic-free search, 1-tap presets, Master Pause, CrashGuard safe mode, JSON backup/restore, and Licenses viewer.<br><sub>Options: Default settings language</sub> |
 | **Skip ad-data consent reminders** | Suppresses recurring ad-preferences and tracking personalization nag prompts. [Toggle in Settings: Live] |
+| **Start Reels and Stories with sound** | Automatically unmutes Reels and Stories when media volume is turned up and cleanly restores mute when you leave the viewer. [Toggle in Settings: Live] |
+| **Stop Story auto-advance** | Holds the current Story when its timer runs out instead of automatically advancing to the next slide. [Toggle in Settings: Live] |
 | **Stop endless Reels scrolling** | Disables vertical swiping to the next Reel so you can watch linked Reels without doomscrolling. [Toggle in Settings: Live] |
+| **Stop video looping** | Intercepts IgVideoPlayerImpl looping flags so Reels and Feed videos stop cleanly after playing once instead of looping endlessly. [Toggle in Settings: Live] |
+| **Strip photo EXIF and GPS on upload** | Losslessly strips APP1 (EXIF, GPS coordinates, XMP), APP13 (IPTC), and COM segments from uploaded JPEG photos via the Bitmap.compress bridge. [Toggle in Settings: Live] |
 | **Suppress noisy refresh error toasts** | Intercepts Instagram's Toast subclass show() to silence repeated network-block error pills cleanly (toggleable live; disabled by default inside X0R). [Toggle in Settings: Live] |
 | **True AMOLED pure-black theme** | Applies a reversible #000000 pure-black overlay across both View styles (X0rAmoledOverlay) and Compose BasePrismColors/BasePrismColorsV2 without mutating stock colors. [Toggle in Settings: Restart] |
 | **Unlimited replay for View Once media** | Allows replaying View Once / disappearing DM photos and videos locally. [Toggle in Settings: Live] |
