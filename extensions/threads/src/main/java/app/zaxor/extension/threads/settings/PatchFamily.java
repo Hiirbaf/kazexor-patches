@@ -90,6 +90,21 @@ public enum PatchFamily {
             Settings.ALLOW_LANDSCAPE_SPLIT_SCREEN),
     DOUBLE_BACK_TO_EXIT(FamilyNames.DOUBLE_BACK_TO_EXIT, "doubleBackToExit", null, Settings.DOUBLE_BACK_TO_EXIT),
 
+    // Threads X0R Wave 4 (9 runtime-switchable families)
+    VIDEO_PLAYBACK_SPEED(FamilyNames.VIDEO_PLAYBACK_SPEED, "videoPlaybackSpeed", null, Settings.VIDEO_PLAYBACK_SPEED),
+    DEFAULT_VIDEO_AUDIO(FamilyNames.DEFAULT_VIDEO_AUDIO, "defaultVideoAudio", null, Settings.DEFAULT_VIDEO_AUDIO),
+    DEFAULT_HOME_FEED(FamilyNames.DEFAULT_HOME_FEED, "defaultHomeFeed", null, Settings.DEFAULT_HOME_FEED),
+    HIGH_QUALITY_UPLOADS(FamilyNames.HIGH_QUALITY_UPLOADS, "highQualityUploads", null, Settings.HIGH_QUALITY_UPLOADS),
+    STRIP_UPLOAD_EXIF_GPS(FamilyNames.STRIP_UPLOAD_EXIF_GPS, "stripUploadExifGps", null, Settings.STRIP_UPLOAD_EXIF_GPS),
+    HIDE_NAVIGATION_TABS(FamilyNames.HIDE_NAVIGATION_TABS, "hideNavigationTabs", null,
+            Settings.HIDE_TAB_SEARCH, Settings.HIDE_TAB_CREATE, Settings.HIDE_TAB_ACTIVITY, Settings.HIDE_TAB_INBOX),
+    HIDE_ENGAGEMENT_COUNTS(FamilyNames.HIDE_ENGAGEMENT_COUNTS, "hideEngagementCounts", null,
+            Settings.HIDE_ENGAGEMENT_COUNTS),
+    CONFIRM_POST_ACTIONS(FamilyNames.CONFIRM_POST_ACTIONS, "confirmPostActions", null,
+            Settings.CONFIRM_LIKE, Settings.CONFIRM_REPOST),
+    CONSCIOUS_USAGE_GATE(FamilyNames.CONSCIOUS_USAGE_GATE, "consciousUsageGate", null,
+            Settings.CONSCIOUS_USAGE_GATE),
+
     // Patch-time manifest / resource families
     REMOVE_AD_ID(FamilyNames.REMOVE_AD_ID, "removeAdId", "the removed advertising ID permission"),
     REMOVE_INVASIVE_PERMISSIONS(FamilyNames.REMOVE_INVASIVE_PERMISSIONS, "removeInvasivePermissions",

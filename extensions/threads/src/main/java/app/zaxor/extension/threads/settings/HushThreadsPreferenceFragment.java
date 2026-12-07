@@ -356,8 +356,11 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 || build.contains(PatchFamily.HIDE_FEED_TRENDS_PROMO)
                 || build.contains(PatchFamily.FILTER_FEED_POSTS)
                 || build.contains(PatchFamily.HIDE_META_AI_PROMPTS)
+                || build.contains(PatchFamily.DEFAULT_HOME_FEED)
                 || build.contains(PatchFamily.RETURN_REFRESH) || build.contains(PatchFamily.VIDEO_AUTOPLAY)
                 || build.contains(PatchFamily.DISABLE_VIDEO_LOOPING)
+                || build.contains(PatchFamily.VIDEO_PLAYBACK_SPEED)
+                || build.contains(PatchFamily.DEFAULT_VIDEO_AUDIO)
                 || build.contains(PatchFamily.MAX_IMAGE_QUALITY) || build.contains(PatchFamily.SWIPE_TO_SEARCH)) {
             PreferenceCategory feed = category(screen, L10n.t("Feed"));
             if (build.contains(PatchFamily.HIDE_ADS)) feed.addPreference(toggle(context, Settings.HIDE_ADS, L10n.t("Hide ads"),
@@ -435,6 +438,14 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 feed.addPreference(noLimit);
                 noLimit.setDependency(Settings.BLOCK_RETURN_REFRESH.key);
             }
+            if (build.contains(PatchFamily.DEFAULT_HOME_FEED)) {
+                feed.addPreference(toggle(context, Settings.DEFAULT_HOME_FEED,
+                        L10n.t("Default home feed"),
+                        L10n.t("Opens Threads straight to Following, For you, or Ghost posts instead of resetting to Meta's default. Restart Threads to see the change.")));
+                ListPreference feedTab = ThreadsX0rRows.defaultFeedTabRow(context);
+                feed.addPreference(feedTab);
+                feedTab.setDependency(Settings.DEFAULT_HOME_FEED.key);
+            }
             if (build.contains(PatchFamily.VIDEO_AUTOPLAY)) {
                 feed.addPreference(toggle(context, Settings.DISABLE_VIDEO_AUTOPLAY, L10n.t("Tap to play videos"),
                         L10n.t("Videos in your feed wait for a tap instead of playing as you scroll.")));
@@ -442,6 +453,22 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             if (build.contains(PatchFamily.DISABLE_VIDEO_LOOPING)) {
                 feed.addPreference(toggle(context, Settings.DISABLE_VIDEO_LOOPING, L10n.t("Disable video looping"),
                         L10n.t("Stops videos from repeating endlessly after playback finishes.")));
+            }
+            if (build.contains(PatchFamily.VIDEO_PLAYBACK_SPEED)) {
+                feed.addPreference(toggle(context, Settings.VIDEO_PLAYBACK_SPEED,
+                        L10n.t("Video playback speed"),
+                        L10n.t("Plays videos in Threads at your preferred speed from 0.5x to 2.0x.")));
+                ListPreference speedRow = ThreadsX0rRows.videoSpeedRow(context);
+                feed.addPreference(speedRow);
+                speedRow.setDependency(Settings.VIDEO_PLAYBACK_SPEED.key);
+            }
+            if (build.contains(PatchFamily.DEFAULT_VIDEO_AUDIO)) {
+                feed.addPreference(toggle(context, Settings.DEFAULT_VIDEO_AUDIO,
+                        L10n.t("Default video audio mode"),
+                        L10n.t("Starts videos unmuted while keeping tap-to-mute working, or enforces always muted/unmuted playback.")));
+                ListPreference audioRow = ThreadsX0rRows.videoAudioModeRow(context);
+                feed.addPreference(audioRow);
+                audioRow.setDependency(Settings.DEFAULT_VIDEO_AUDIO.key);
             }
             if (build.contains(PatchFamily.MAX_IMAGE_QUALITY)) {
                 feed.addPreference(toggle(context, Settings.MAX_IMAGE_QUALITY, L10n.t("Full size photos"),
@@ -457,8 +484,14 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         if (build.contains(PatchFamily.SANITIZE_SHARING_LINKS) || build.contains(PatchFamily.CUSTOM_SHARE_DOMAIN)
                 || build.contains(PatchFamily.EXTERNAL_BROWSER) || build.contains(PatchFamily.DISABLE_ANALYTICS)
                 || build.contains(PatchFamily.SCREENSHOT_DETECTION) || build.contains(PatchFamily.SPOOF_SIM_REGION)
-                || build.contains(PatchFamily.DM_HIDE_TYPING) || build.contains(PatchFamily.DM_HIDE_READ_RECEIPTS)) {
+                || build.contains(PatchFamily.DM_HIDE_TYPING) || build.contains(PatchFamily.DM_HIDE_READ_RECEIPTS)
+                || build.contains(PatchFamily.STRIP_UPLOAD_EXIF_GPS)) {
             PreferenceCategory privacy = category(screen, L10n.t("Privacy"));
+            if (build.contains(PatchFamily.STRIP_UPLOAD_EXIF_GPS)) {
+                privacy.addPreference(toggle(context, Settings.STRIP_UPLOAD_EXIF_GPS,
+                        L10n.t("Strip photo EXIF & GPS on upload"),
+                        L10n.t("Removes GPS coordinates, camera model, timestamps, XMP/IPTC metadata, and Motion Photo tails before photos upload while keeping orientation and ICC colors.")));
+            }
             if (build.contains(PatchFamily.DM_HIDE_TYPING)) {
                 privacy.addPreference(toggle(context, Settings.DM_HIDE_TYPING,
                         L10n.t("DM Ghost: Hide typing indicator"),
@@ -637,6 +670,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 || build.contains(PatchFamily.HIDE_INSTAGRAM_BUTTON)
                 || build.contains(PatchFamily.HIDE_CREATE_GROUP_BUTTON)
                 || build.contains(PatchFamily.HIDE_ACTIVITY_BADGE)
+                || build.contains(PatchFamily.HIDE_NAVIGATION_TABS)
                 || build.contains(PatchFamily.FLOATING_TAB_BAR)
                 || build.contains(PatchFamily.HIDE_GHOST_POST_BUBBLES)
                 || build.contains(PatchFamily.HIDE_VERIFIED_BADGES)
@@ -708,6 +742,20 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                             + "you're on highlighted. It slides away as you scroll down and comes back when you "
                             + "scroll up. Restart Threads to see the change.")));
             }
+            if (build.contains(PatchFamily.HIDE_NAVIGATION_TABS)) {
+                appearance.addPreference(toggle(context, Settings.HIDE_TAB_SEARCH,
+                        L10n.t("Hide Search tab"),
+                        L10n.t("Removes the Search tab from the bottom navigation bar. Home and Profile always stay visible. Restart Threads to see the change.")));
+                appearance.addPreference(toggle(context, Settings.HIDE_TAB_CREATE,
+                        L10n.t("Hide Create (+) tab"),
+                        L10n.t("Removes the Create post button from the bottom navigation bar. Restart Threads to see the change.")));
+                appearance.addPreference(toggle(context, Settings.HIDE_TAB_ACTIVITY,
+                        L10n.t("Hide Activity (heart) tab"),
+                        L10n.t("Removes the Activity tab from the bottom navigation bar. Restart Threads to see the change.")));
+                appearance.addPreference(toggle(context, Settings.HIDE_TAB_INBOX,
+                        L10n.t("Hide Messages tab"),
+                        L10n.t("Removes the Messages tab from the bottom navigation bar. Restart Threads to see the change.")));
+            }
             if (build.contains(PatchFamily.HIDE_GHOST_POST_BUBBLES)) {
                 appearance.addPreference(toggle(context, Settings.HIDE_GHOST_POST_BUBBLES, L10n.t("Hide ghost post bubbles"),
                         L10n.t("Takes the ghost post bubbles off profile pictures, on profiles and in the row at the top "
@@ -733,7 +781,8 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
         if (build.contains(PatchFamily.HIGH_REFRESH_RATE) || build.contains(PatchFamily.DISABLE_HDR_BOOST)
                 || build.contains(PatchFamily.OLED_NIGHT_DIMMER) || build.contains(PatchFamily.KEEP_SCREEN_AWAKE)
-                || build.contains(PatchFamily.ALLOW_LANDSCAPE_SPLIT_SCREEN)) {
+                || build.contains(PatchFamily.ALLOW_LANDSCAPE_SPLIT_SCREEN)
+                || build.contains(PatchFamily.CONSCIOUS_USAGE_GATE)) {
             PreferenceCategory display = category(screen, L10n.t("Display"));
             if (build.contains(PatchFamily.HIGH_REFRESH_RATE)) {
                 display.addPreference(toggle(context, Settings.HIGH_REFRESH_RATE,
@@ -769,6 +818,16 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                         L10n.t("Allow landscape & split-screen"),
                         L10n.t("Unlocks full user rotation (landscape) and split-screen resizing across Threads.")));
             }
+            if (build.contains(PatchFamily.CONSCIOUS_USAGE_GATE)) {
+                display.addPreference(toggle(context, Settings.CONSCIOUS_USAGE_GATE,
+                        L10n.t("Conscious usage gate & daily timer"),
+                        L10n.t("Tracks your daily time in Threads locally and prompts a mindful break with a 15-minute snooze when your daily limit is reached.")));
+                ListPreference limitRow = ThreadsX0rRows.dailyUsageLimitRow(context);
+                Preference statusRow = ThreadsX0rRows.dailyUsageStatusRow(context);
+                display.addPreference(limitRow);
+                display.addPreference(statusRow);
+                limitRow.setDependency(Settings.CONSCIOUS_USAGE_GATE.key);
+            }
         }
 
         // In every build: the settings patch carries Copy text's hooks (#9).
@@ -784,6 +843,24 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         if (build.contains(PatchFamily.AUTO_REVEAL_SPOILERS)) {
             posts.addPreference(toggle(context, Settings.AUTO_REVEAL_SPOILERS, L10n.t("Auto-reveal spoiler text"),
                     L10n.t("Automatically reveals hidden spoiler text and blurred spoiler media without requiring a tap.")));
+        }
+        if (build.contains(PatchFamily.HIGH_QUALITY_UPLOADS)) {
+            posts.addPreference(toggle(context, Settings.HIGH_QUALITY_UPLOADS,
+                    L10n.t("High-quality photo uploads"),
+                    L10n.t("Forces Threads' high-quality upload mode and boosts JPEG compression quality to 100% when posting photos.")));
+        }
+        if (build.contains(PatchFamily.HIDE_ENGAGEMENT_COUNTS)) {
+            posts.addPreference(toggle(context, Settings.HIDE_ENGAGEMENT_COUNTS,
+                    L10n.t("Hide engagement counts (Zen mode)"),
+                    L10n.t("Hides like, reply, repost, and share numbers under posts while keeping every button visible and tappable.")));
+        }
+        if (build.contains(PatchFamily.CONFIRM_POST_ACTIONS)) {
+            posts.addPreference(toggle(context, Settings.CONFIRM_LIKE,
+                    L10n.t("Confirm before liking a post"),
+                    L10n.t("Asks for confirmation before liking a post so accidental taps while scrolling don't trigger likes.")));
+            posts.addPreference(toggle(context, Settings.CONFIRM_REPOST,
+                    L10n.t("Confirm before reposting"),
+                    L10n.t("Asks for confirmation before reposting a thread to prevent accidental reposts.")));
         }
 
         if (build.contains(PatchFamily.HIDE_POST_BUTTONS)) {
@@ -890,6 +967,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
 
         // Named for its rows: the screen's own title already says HushThreads.
         PreferenceCategory hushthreads = category(screen, L10n.t("Pause, backup and diagnostics"));
+        hushthreads.addPreference(ThreadsX0rRows.quickProfilesRow(context, this));
         hushthreads.addPreference(ThreadsX0rRows.languageRow(context, getActivity()));
         hushthreads.addPreference(ThreadsX0rRows.localStatsRow(context));
         hushthreads.addPreference(ThreadsX0rRows.clearCacheRow(context));

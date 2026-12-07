@@ -99,6 +99,21 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting ALLOW_LANDSCAPE_SPLIT_SCREEN = new BooleanSetting("zaxor_threads_allow_landscape_split_screen", FALSE);
     public static final BooleanSetting DOUBLE_BACK_TO_EXIT = new BooleanSetting("zaxor_threads_double_back_to_exit", FALSE);
 
+    // Threads X0R Wave 4: Media, Feed, Navigation Tabs, Interaction Guards & Wellbeing
+    public static final BooleanSetting VIDEO_PLAYBACK_SPEED = new BooleanSetting("zaxor_threads_video_playback_speed", FALSE);
+    public static final BooleanSetting DEFAULT_VIDEO_AUDIO = new BooleanSetting("zaxor_threads_default_video_audio", FALSE);
+    public static final BooleanSetting DEFAULT_HOME_FEED = new BooleanSetting("zaxor_threads_default_home_feed", FALSE, true);
+    public static final BooleanSetting HIGH_QUALITY_UPLOADS = new BooleanSetting("zaxor_threads_high_quality_uploads", FALSE);
+    public static final BooleanSetting STRIP_UPLOAD_EXIF_GPS = new BooleanSetting("zaxor_threads_strip_upload_exif_gps", FALSE);
+    public static final BooleanSetting HIDE_TAB_SEARCH = new BooleanSetting("zaxor_threads_hide_tab_search", FALSE, true);
+    public static final BooleanSetting HIDE_TAB_CREATE = new BooleanSetting("zaxor_threads_hide_tab_create", FALSE, true);
+    public static final BooleanSetting HIDE_TAB_ACTIVITY = new BooleanSetting("zaxor_threads_hide_tab_activity", FALSE, true);
+    public static final BooleanSetting HIDE_TAB_INBOX = new BooleanSetting("zaxor_threads_hide_tab_inbox", FALSE, true);
+    public static final BooleanSetting HIDE_ENGAGEMENT_COUNTS = new BooleanSetting("zaxor_threads_hide_engagement_counts", FALSE);
+    public static final BooleanSetting CONFIRM_LIKE = new BooleanSetting("zaxor_threads_confirm_like", FALSE);
+    public static final BooleanSetting CONFIRM_REPOST = new BooleanSetting("zaxor_threads_confirm_repost", FALSE);
+    public static final BooleanSetting CONSCIOUS_USAGE_GATE = new BooleanSetting("zaxor_threads_conscious_usage_gate", FALSE);
+
     static {
         // Security controls must stay active even under Master Pause, CrashGuard Safe Mode,
         // or the external hushthreads-safe-mode marker file so pause can never bypass App Lock.

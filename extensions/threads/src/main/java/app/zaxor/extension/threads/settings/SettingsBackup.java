@@ -139,7 +139,20 @@ public final class SettingsBackup {
             Settings.KEEP_SCREEN_AWAKE,
             Settings.DISABLE_HAPTIC_FEEDBACK,
             Settings.ALLOW_LANDSCAPE_SPLIT_SCREEN,
-            Settings.DOUBLE_BACK_TO_EXIT));
+            Settings.DOUBLE_BACK_TO_EXIT,
+            Settings.VIDEO_PLAYBACK_SPEED,
+            Settings.DEFAULT_VIDEO_AUDIO,
+            Settings.DEFAULT_HOME_FEED,
+            Settings.HIGH_QUALITY_UPLOADS,
+            Settings.STRIP_UPLOAD_EXIF_GPS,
+            Settings.HIDE_TAB_SEARCH,
+            Settings.HIDE_TAB_CREATE,
+            Settings.HIDE_TAB_ACTIVITY,
+            Settings.HIDE_TAB_INBOX,
+            Settings.HIDE_ENGAGEMENT_COUNTS,
+            Settings.CONFIRM_LIKE,
+            Settings.CONFIRM_REPOST,
+            Settings.CONSCIOUS_USAGE_GATE));
 
     /**
      * Hard security-boundary keys that must NEVER be exported or overwritten by an imported JSON

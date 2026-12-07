@@ -23,12 +23,16 @@ import android.widget.Toast;
 
 import java.util.function.Predicate;
 
+import app.zaxor.extension.threads.feed.DefaultFeedTab;
 import app.zaxor.extension.threads.feed.FeedFilterSettings;
+import app.zaxor.extension.threads.feed.VideoAudio;
+import app.zaxor.extension.threads.feed.VideoPlayback;
 import app.zaxor.extension.threads.misc.ShareDomainSettings;
 import app.zaxor.extension.threads.shared.L10n;
 import app.zaxor.extension.threads.shared.Utils;
 import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
 import app.zaxor.extension.threads.shared.settings.StringSetting;
+import app.zaxor.extension.threads.system.ConsciousUsageGate;
 import app.zaxor.extension.threads.system.MediaCacheCleaner;
 import app.zaxor.extension.threads.system.ThreadsAppLock;
 import app.zaxor.extension.threads.system.ThreadsProxy;
@@ -56,6 +60,143 @@ final class ThreadsX0rRows {
                 L10n.t("One rule per line or comma-separated: words, #hashtags, @username, or /regex/."),
                 L10n.t("Words, #hashtags, @username, or /regex/ — matched case-insensitively."),
                 false, false, false, null, null);
+    }
+
+    static ListPreference videoSpeedRow(Context context) {
+        String[] values = {"0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0"};
+        CharSequence[] entries = {
+                L10n.isolate("0.5x"),
+                L10n.isolate("0.75x"),
+                L10n.isolate("1.0x"),
+                L10n.isolate("1.25x"),
+                L10n.isolate("1.5x"),
+                L10n.isolate("1.75x"),
+                L10n.isolate("2.0x")
+        };
+        return listRow(context, VideoPlayback.SPEED_PRESET, SettingsIcons.PLAY,
+                L10n.t("Video speed preset"), entries, values, null);
+    }
+
+    static ListPreference videoAudioModeRow(Context context) {
+        String[] values = {
+                VideoAudio.MODE_DEFAULT,
+                VideoAudio.MODE_START_UNMUTED,
+                VideoAudio.MODE_ALWAYS_UNMUTED,
+                VideoAudio.MODE_ALWAYS_MUTED
+        };
+        CharSequence[] entries = {
+                L10n.t("Default (unchanged)"),
+                L10n.t("Start unmuted (tap still mutes)"),
+                L10n.t("Always unmuted"),
+                L10n.t("Always muted")
+        };
+        return listRow(context, VideoAudio.AUDIO_MODE, SettingsIcons.PLAY,
+                L10n.t("Video audio behavior"), entries, values, null);
+    }
+
+    static ListPreference defaultFeedTabRow(Context context) {
+        String[] values = {
+                DefaultFeedTab.TAB_FOLLOWING,
+                DefaultFeedTab.TAB_FOR_YOU,
+                DefaultFeedTab.TAB_GHOST_POSTS
+        };
+        CharSequence[] entries = {
+                L10n.t("Following"),
+                L10n.t("For you"),
+                L10n.t("Ghost posts")
+        };
+        return listRow(context, DefaultFeedTab.DEFAULT_FEED_TAB, SettingsIcons.FEED,
+                L10n.t("Default home feed tab"), entries, values, null);
+    }
+
+    static ListPreference dailyUsageLimitRow(Context context) {
+        String[] values = {"15", "30", "45", "60", "90", "120"};
+        CharSequence[] entries = {
+                L10n.t("15 minutes"),
+                L10n.t("30 minutes"),
+                L10n.t("45 minutes"),
+                L10n.t("60 minutes"),
+                L10n.t("90 minutes"),
+                L10n.t("120 minutes")
+        };
+        return listRow(context, ThreadsX0rSettings.USAGE_DAILY_LIMIT_MIN, SettingsIcons.CLOCK,
+                L10n.t("Daily usage limit"), entries, values, null);
+    }
+
+    static Preference dailyUsageStatusRow(Context context) {
+        ActionRow row = new ActionRow(context);
+        row.setKey("zaxor_threads_action_usage_status");
+        row.setIcon(SettingsIcons.icon(context, SettingsIcons.CLOCK, ScreenColors.DEFAULT.activeHeading()));
+        row.setTitle(L10n.t("Today's Threads usage"));
+        row.setSummary(formatUsageSummary());
+        row.setOnPreferenceClickListener(p -> {
+            ConsciousUsageGate.resetToday();
+            row.setSummary(formatUsageSummary());
+            Toast.makeText(context, L10n.t(context, "Today's usage timer was reset."), Toast.LENGTH_SHORT).show();
+            return true;
+        });
+        return row;
+    }
+
+    private static String formatUsageSummary() {
+        return L10n.f("Used %1$d min today (limit: %2$d min). Tap to reset today's timer.",
+                ConsciousUsageGate.todayMinutes(), ConsciousUsageGate.limitMinutes());
+    }
+
+    static Preference quickProfilesRow(Context context, HushThreadsPreferenceFragment page) {
+        ActionRow row = new ActionRow(context);
+        row.setKey("zaxor_threads_action_quick_profiles");
+        row.setIcon(SettingsIcons.icon(context, SettingsIcons.LAYOUT, ScreenColors.DEFAULT.activeHeading()));
+        row.setTitle(L10n.t("Quick profiles"));
+        row.setSummary(L10n.t("One-tap preset bundles (Night reading, Stealth privacy, Zen focus) with instant Undo."));
+        row.setOnPreferenceClickListener(p -> {
+            showQuickProfilesDialog(context, page);
+            return true;
+        });
+        return row;
+    }
+
+    private static void showQuickProfilesDialog(Context context, HushThreadsPreferenceFragment page) {
+        boolean canUndo = QuickProfiles.hasUndoSnapshot();
+        CharSequence[] items = canUndo
+                ? new CharSequence[]{
+                        L10n.t("Night reading (OLED)"),
+                        L10n.t("Stealth privacy"),
+                        L10n.t("Zen focus"),
+                        L10n.t("Undo last profile")
+                }
+                : new CharSequence[]{
+                        L10n.t("Night reading (OLED)"),
+                        L10n.t("Stealth privacy"),
+                        L10n.t("Zen focus")
+                };
+        AlertDialog dialog = new AlertDialog.Builder(context, ScreenColors.THEME)
+                .setTitle(L10n.t("Quick profiles"))
+                .setItems(items, (d, which) -> {
+                    int changed;
+                    String msg;
+                    if (which == 0) {
+                        changed = QuickProfiles.apply(QuickProfiles.PROFILE_NIGHT);
+                        msg = L10n.f("Applied Night reading (%1$d switches updated).", changed);
+                    } else if (which == 1) {
+                        changed = QuickProfiles.apply(QuickProfiles.PROFILE_STEALTH);
+                        msg = L10n.f("Applied Stealth privacy (%1$d switches updated).", changed);
+                    } else if (which == 2) {
+                        changed = QuickProfiles.apply(QuickProfiles.PROFILE_ZEN);
+                        msg = L10n.f("Applied Zen focus (%1$d switches updated).", changed);
+                    } else {
+                        changed = QuickProfiles.undo();
+                        msg = L10n.f("Restored previous switches (%1$d reverted).", changed);
+                    }
+                    page.refreshSwitches();
+                    Activity host = page.getActivity();
+                    if (host != null) ThreadsWindowController.applyAll(host);
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(L10n.t("Cancel"), null)
+                .create();
+        dialog.show();
+        ScreenColors.dialog(dialog);
     }
 
     static ListPreference shareDomainModeRow(Context context) {

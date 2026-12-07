@@ -579,3 +579,71 @@ Testing proxy connection...	Đang kiểm tra kết nối Proxy...
 Proxy reachable (%1$d ms).	Kết nối Proxy thành công (%1$d ms).
 Proxy unreachable (%1$s).	Không thể kết nối Proxy (%1$s).
 Automatically reveals hidden spoiler text and blurred spoiler media without requiring a tap.	Tự động mở che cả văn bản spoiler lẫn ảnh/video spoiler bị làm mờ mà không cần chạm.
+Video playback speed	Tốc độ phát video
+Plays videos in Threads at your preferred speed from 0.5x to 2.0x.	Phát video trong Threads theo tốc độ tùy chỉnh từ 0.5x đến 2.0x.
+Video speed preset	Mức tốc độ phát video
+Default video audio mode	Chế độ âm thanh video mặc định
+Starts videos unmuted while keeping tap-to-mute working, or enforces always muted/unmuted playback.	Tự bật tiếng video ngay khi phát (vẫn chạm để tắt tiếng được) hoặc ép luôn bật/tắt tiếng.
+Video audio behavior	Hành vi âm thanh video
+Default (unchanged)	Mặc định (không đổi)
+Start unmuted (tap still mutes)	Mở tiếng lúc đầu (chạm vẫn tắt được)
+Always unmuted	Luôn bật tiếng
+Always muted	Luôn tắt tiếng
+Default home feed	Bảng tin mặc định khi mở app
+Opens Threads straight to Following, For you, or Ghost posts instead of resetting to Meta's default. Restart Threads to see the change.	Mở thẳng Threads vào Đang theo dõi, Dành cho bạn hoặc Bài viết ẩn thay vì bị Meta reset về mặc định. Khởi động lại Threads để áp dụng.
+Default home feed tab	Tab bảng tin mặc định
+Following	Đang theo dõi
+For you	Dành cho bạn
+Ghost posts	Bài viết ẩn
+High-quality photo uploads	Tải ảnh lên chất lượng tối đa
+Forces Threads' high-quality upload mode and boosts JPEG compression quality to 100% when posting photos.	Ép bật chế độ tải lên chất lượng cao của Threads và đẩy chất lượng nén JPEG lên 100% khi đăng ảnh.
+Strip photo EXIF & GPS on upload	Xóa EXIF & tọa độ GPS khi đăng ảnh
+Removes GPS coordinates, camera model, timestamps, XMP/IPTC metadata, and Motion Photo tails before photos upload while keeping orientation and ICC colors.	Xóa sạch tọa độ GPS, tên máy ảnh, mốc thời gian, XMP/IPTC và đuôi Motion Photo trước khi tải ảnh lên mà vẫn giữ đúng xoay ảnh và hồ sơ màu ICC.
+Hide navigation tabs	Ẩn các tab thanh điều hướng
+Hide Search tab	Ẩn tab Tìm kiếm
+Removes the Search tab from the bottom navigation bar. Home and Profile always stay visible. Restart Threads to see the change.	Ẩn tab Tìm kiếm khỏi thanh điều hướng dưới cùng. Trang chủ và Hồ sơ luôn được giữ lại. Khởi động lại Threads để áp dụng.
+Hide Create (+) tab	Ẩn nút Đăng bài (+)
+Removes the Create post button from the bottom navigation bar. Restart Threads to see the change.	Ẩn nút tạo bài viết (+) khỏi thanh điều hướng dưới cùng. Khởi động lại Threads để áp dụng.
+Hide Activity (heart) tab	Ẩn tab Hoạt động (trái tim)
+Removes the Activity tab from the bottom navigation bar. Restart Threads to see the change.	Ẩn tab Hoạt động khỏi thanh điều hướng dưới cùng. Khởi động lại Threads để áp dụng.
+Hide Messages tab	Ẩn tab Tin nhắn
+Removes the Messages tab from the bottom navigation bar. Restart Threads to see the change.	Ẩn tab Tin nhắn khỏi thanh điều hướng dưới cùng. Khởi động lại Threads để áp dụng.
+Hide engagement counts (Zen mode)	Ẩn số lượt tương tác (Chế độ Zen)
+Hides like, reply, repost, and share numbers under posts while keeping every button visible and tappable.	Ẩn số lượt thích, bình luận, đăng lại và chia sẻ dưới bài viết nhưng vẫn giữ nguyên các nút bấm.
+Confirm before Like & Repost	Hỏi xác nhận trước khi Thích & Đăng lại
+Confirm before liking a post	Xác nhận trước khi thích bài viết
+Asks for confirmation before liking a post so accidental taps while scrolling don't trigger likes.	Hỏi xác nhận trước khi thích bài viết để tránh lỡ tay chạm nhầm khi đang lướt.
+Confirm before reposting	Xác nhận trước khi đăng lại
+Asks for confirmation before reposting a thread to prevent accidental reposts.	Hỏi xác nhận trước khi đăng lại bài viết để tránh đăng lại nhầm.
+Confirm like	Xác nhận thích
+Like this post?	Bạn có muốn thích bài viết này không?
+Like	Thích
+Confirm repost	Xác nhận đăng lại
+Repost this thread?	Bạn có muốn đăng lại bài viết này không?
+Repost	Đăng lại
+Conscious usage gate & daily timer	Hẹn giờ sử dụng & nhắc nghỉ ngơi
+Tracks your daily time in Threads locally and prompts a mindful break with a 15-minute snooze when your daily limit is reached.	Đếm thời gian lướt Threads mỗi ngày cục bộ trên máy và nhắc nghỉ ngơi (kèm tạm hoãn 15 phút) khi chạm hạn mức ngày.
+Daily usage limit	Giới hạn sử dụng mỗi ngày
+15 minutes	15 phút
+30 minutes	30 phút
+45 minutes	45 phút
+60 minutes	60 phút
+90 minutes	90 phút
+120 minutes	120 phút
+Today's Threads usage	Thời lượng dùng Threads hôm nay
+Used %1$d min today (limit: %2$d min). Tap to reset today's timer.	Đã dùng %1$d phút hôm nay (giới hạn: %2$d phút). Chạm để đặt lại bộ đếm hôm nay.
+Today's usage timer was reset.	Đã đặt lại bộ đếm thời gian hôm nay.
+Mindful break	Đến giờ nghỉ mắt
+You've spent %1$d min on Threads today (daily limit: %2$d min).	Bạn đã lướt Threads %1$d phút hôm nay (giới hạn ngày: %2$d phút).
+Close Threads	Đóng Threads
+Snooze 15 min	Thêm 15 phút
+Quick profiles	Hồ sơ nhanh (1 chạm)
+One-tap preset bundles (Night reading, Stealth privacy, Zen focus) with instant Undo.	Bật nhanh bộ cấu hình Đọc đêm OLED, Tàng hình bảo mật hoặc Tập trung thanh tịnh kèm nút Hoàn tác 1 chạm.
+Night reading (OLED)	Đọc đêm (OLED)
+Stealth privacy	Tàng hình bảo mật
+Zen focus	Tập trung thanh tịnh (Zen)
+Undo last profile	Hoàn tác hồ sơ gần nhất
+Applied Night reading (%1$d switches updated).	Đã bật hồ sơ Đọc đêm OLED (%1$d công tắc đã đổi).
+Applied Stealth privacy (%1$d switches updated).	Đã bật hồ sơ Tàng hình bảo mật (%1$d công tắc đã đổi).
+Applied Zen focus (%1$d switches updated).	Đã bật hồ sơ Tập trung Zen (%1$d công tắc đã đổi).
+Restored previous switches (%1$d reverted).	Đã hoàn tác cấu hình trước đó (%1$d công tắc được khôi phục).

@@ -70,6 +70,17 @@ public final class FamilyNames {
     public static final String DOUBLE_BACK_TO_EXIT = "Double-back to exit";
     public static final String REMOVE_INVASIVE_PERMISSIONS = "Remove invasive permissions";
 
+    // Threads X0R Wave 4 (9 patches)
+    public static final String VIDEO_PLAYBACK_SPEED = "Video playback speed";
+    public static final String DEFAULT_VIDEO_AUDIO = "Default video audio mode";
+    public static final String DEFAULT_HOME_FEED = "Default home feed";
+    public static final String HIGH_QUALITY_UPLOADS = "High-quality photo uploads";
+    public static final String STRIP_UPLOAD_EXIF_GPS = "Strip photo EXIF & GPS on upload";
+    public static final String HIDE_NAVIGATION_TABS = "Hide navigation tabs";
+    public static final String HIDE_ENGAGEMENT_COUNTS = "Hide engagement counts (Zen mode)";
+    public static final String CONFIRM_POST_ACTIONS = "Confirm before Like & Repost";
+    public static final String CONSCIOUS_USAGE_GATE = "Conscious usage gate & daily timer";
+
     private FamilyNames() {
     }
 }

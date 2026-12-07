@@ -72,6 +72,22 @@ public final class ThreadsX0rSettings {
     public static final StringSetting PROXY_PASS =
             new StringSetting("zaxor_threads_proxy_pass", "", false);
 
+    /** Daily foreground usage limit in minutes ("15", "30", "45", "60", "90", "120"). */
+    public static final StringSetting USAGE_DAILY_LIMIT_MIN =
+            new StringSetting("zaxor_threads_usage_limit_min", "45", false);
+
+    /** Local calendar date key ("yyyyMMdd") for the persisted daily usage counter. */
+    public static final StringSetting USAGE_TRACKED_DAY =
+            new StringSetting("zaxor_threads_usage_day", "", false);
+
+    /** Accumulated foreground usage seconds for {@link #USAGE_TRACKED_DAY}. */
+    public static final LongSetting USAGE_TRACKED_SECONDS =
+            new LongSetting("zaxor_threads_usage_seconds", 0L, false);
+
+    /** Wall-clock epoch ms until which the mindful break gate is snoozed. */
+    public static final LongSetting USAGE_SNOOZE_UNTIL_MS =
+            new LongSetting("zaxor_threads_usage_snooze_until", 0L, false);
+
     static {
         Setting.keepWhenPaused(
                 APP_LOCK_GRACE_SECONDS,

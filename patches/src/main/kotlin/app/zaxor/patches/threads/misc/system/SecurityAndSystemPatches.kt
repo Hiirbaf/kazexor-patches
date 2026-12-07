@@ -436,6 +436,25 @@ val removeInvasivePermissionsPatch = bytecodePatch(
     }
 }
 
+@Suppress("unused")
+val consciousUsageGatePatch = bytecodePatch(
+    name = "Conscious usage gate & daily timer",
+    description = "Tracks your daily active time in Threads locally (zero background battery drain) and shows a " +
+        "mindful break prompt with a 15-minute snooze when your configured daily limit (15-120 min) is reached. " +
+        "Starts off in Threads X0R settings > Display.",
+    default = true,
+) {
+    category("Display")
+    dependsOn(settingsPatch)
+    dependsOn(threadsExtensionPatch)
+    compatibleWith(*AppCompatibilities.threads())
+
+    execute {
+        requireStatusMethod("consciousUsageGate")
+        enableStatus("consciousUsageGate")
+    }
+}
+
 private val KNOWN_WINDOW_SUBCLASSES = setOf(
     "Landroid/view/Window;",
     "Lcom/android/internal/policy/PhoneWindow;",

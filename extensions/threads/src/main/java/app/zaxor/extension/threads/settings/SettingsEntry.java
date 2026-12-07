@@ -417,6 +417,9 @@ public final class SettingsEntry {
         @Override
         public void onActivityPaused(Activity activity) {
             if (resumed != null && resumed.get() == activity) resumed = null;
+            if (!(activity instanceof SettingsFilePicker)) {
+                ThreadsWindowController.onActivityPaused(activity);
+            }
         }
 
         @Override
@@ -518,7 +521,7 @@ public final class SettingsEntry {
         @Override public void onActivityCreated(Activity a, Bundle s) { ThreadsWindowController.onActivityCreated(a); }
         @Override public void onActivityStarted(Activity a) { ThreadsWindowController.onActivityStarted(a); }
         @Override public void onActivityResumed(Activity a) { ThreadsWindowController.onActivityResumed(a); }
-        @Override public void onActivityPaused(Activity a) { }
+        @Override public void onActivityPaused(Activity a) { ThreadsWindowController.onActivityPaused(a); }
         @Override public void onActivityStopped(Activity a) { ThreadsWindowController.onActivityStopped(a); }
         @Override public void onActivitySaveInstanceState(Activity a, Bundle s) { }
         @Override public void onActivityDestroyed(Activity a) { ThreadsWindowController.onActivityDestroyed(a); }

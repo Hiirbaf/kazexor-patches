@@ -24,12 +24,19 @@ import java.util.Map;
 import java.util.Set;
 
 import app.zaxor.extension.threads.ads.FeedAds;
+import app.zaxor.extension.threads.feed.ConfirmPostActions;
+import app.zaxor.extension.threads.feed.DefaultFeedTab;
+import app.zaxor.extension.threads.feed.EngagementCounts;
 import app.zaxor.extension.threads.feed.FeedPostFilter;
 import app.zaxor.extension.threads.feed.SpoilerReveal;
+import app.zaxor.extension.threads.feed.VideoAudio;
+import app.zaxor.extension.threads.feed.VideoPlayback;
+import app.zaxor.extension.threads.media.ThreadsMediaCreation;
 import app.zaxor.extension.threads.misc.LinkCleaner;
 import app.zaxor.extension.threads.misc.ShareDomainSettings;
 import app.zaxor.extension.threads.profile.VerifiedBadges;
 import app.zaxor.extension.threads.settings.PatchFamily;
+import app.zaxor.extension.threads.settings.QuickProfiles;
 import app.zaxor.extension.threads.settings.Settings;
 import app.zaxor.extension.threads.settings.SettingsBackup;
 import app.zaxor.extension.threads.settings.SettingsStatus;
@@ -38,6 +45,7 @@ import app.zaxor.extension.threads.shared.Utils;
 import app.zaxor.extension.threads.shared.diagnostics.DiagnosticRedactor;
 import app.zaxor.extension.threads.shared.settings.BooleanSetting;
 import app.zaxor.extension.threads.shared.settings.Setting;
+import app.zaxor.extension.threads.system.ConsciousUsageGate;
 import app.zaxor.extension.threads.system.FontScaleController;
 import app.zaxor.extension.threads.system.HdrClampHook;
 import app.zaxor.extension.threads.system.MediaCacheCleaner;
@@ -45,6 +53,7 @@ import app.zaxor.extension.threads.system.ThreadsAppLock;
 import app.zaxor.extension.threads.system.ThreadsProxy;
 import app.zaxor.extension.threads.system.ThreadsWindowController;
 import app.zaxor.extension.threads.system.ThreadsX0rSettings;
+import app.zaxor.extension.threads.tabs.HiddenTabs;
 import app.zaxor.extension.threads.theme.AccentColors;
 import app.zaxor.extension.threads.theme.ThemePalettes;
 
@@ -101,7 +110,7 @@ public class ThreadsX0rUnitTest {
 
     @Test
     public void patchFamilyStatusMethodsAndUniqueOwnership() throws Exception {
-        assertTrue("Expected at least 57 PatchFamily entries", PatchFamily.values().length >= 57);
+        assertTrue("Expected at least 66 PatchFamily entries", PatchFamily.values().length >= 66);
         Set<String> seenKeys = new HashSet<>();
         for (PatchFamily family : PatchFamily.values()) {
             Field f = PatchFamily.class.getDeclaredField("statusMethod");
@@ -467,5 +476,194 @@ public class ThreadsX0rUnitTest {
         assertEquals("Kiểm tra kết nối Proxy", vi.get("Test proxy connection"));
         assertNotNull(vi.get("Proxy reachable (%1$d ms)."));
         assertNotNull(vi.get("Automatically reveals hidden spoiler text and blurred spoiler media without requiring a tap."));
+    }
+
+    @Test
+    public void wave4VideoPlaybackAudioAndDefaultFeedTab() throws Exception {
+        // Video playback speed parsing, clamping, and toggle behavior
+        assertEquals(0.5f, VideoPlayback.parseSpeed("0.1"), 0.001f);
+        assertEquals(2.0f, VideoPlayback.parseSpeed("5.0"), 0.001f);
+        assertEquals(1.5f, VideoPlayback.parseSpeed("1.5"), 0.001f);
+        assertEquals(1.0f, VideoPlayback.parseSpeed("invalid"), 0.001f);
+
+        Settings.VIDEO_PLAYBACK_SPEED.save(false);
+        assertEquals(1.0f, VideoPlayback.resolveSpeed(1.0f), 0.001f);
+        Settings.VIDEO_PLAYBACK_SPEED.save(true);
+        VideoPlayback.SPEED_PRESET.save("1.75");
+        try {
+            assertEquals(1.75f, VideoPlayback.resolveSpeed(1.0f), 0.001f);
+            assertEquals(1.75f, VideoPlayback.targetSpeed(), 0.001f);
+        } finally {
+            Settings.VIDEO_PLAYBACK_SPEED.save(false);
+            VideoPlayback.SPEED_PRESET.save("1.5");
+        }
+
+        // Video audio mode: start_unmuted upgrades first muted call per player only; user mute sticks
+        Object playerA = new Object();
+        Object playerB = new Object();
+        Settings.DEFAULT_VIDEO_AUDIO.save(true);
+        VideoAudio.AUDIO_MODE.save(VideoAudio.MODE_START_UNMUTED);
+        try {
+            assertEquals(1.0f, VideoAudio.resolveVolume(playerA, 0.0f), 0.001f);
+            assertEquals("Subsequent user mute on same player must pass through",
+                    0.0f, VideoAudio.resolveVolume(playerA, 0.0f), 0.001f);
+            assertEquals("Fresh player must start unmuted",
+                    1.0f, VideoAudio.resolveVolume(playerB, 0.0f), 0.001f);
+
+            VideoAudio.AUDIO_MODE.save(VideoAudio.MODE_ALWAYS_MUTED);
+            assertEquals(0.0f, VideoAudio.resolveVolume(playerA, 1.0f), 0.001f);
+
+            VideoAudio.AUDIO_MODE.save(VideoAudio.MODE_ALWAYS_UNMUTED);
+            assertEquals(1.0f, VideoAudio.resolveVolume(playerA, 0.0f), 0.001f);
+        } finally {
+            Settings.DEFAULT_VIDEO_AUDIO.save(false);
+            VideoAudio.AUDIO_MODE.save(VideoAudio.MODE_START_UNMUTED);
+        }
+
+        // Default home feed tab resolution
+        assertEquals(DefaultFeedTab.TAB_FOLLOWING, DefaultFeedTab.normalizeTarget("unknown"));
+        assertEquals(DefaultFeedTab.TAB_GHOST_POSTS, DefaultFeedTab.normalizeTarget("ghost_posts"));
+        Settings.DEFAULT_HOME_FEED.save(false);
+        assertNull(DefaultFeedTab.overrideTabName(null));
+        assertNull(DefaultFeedTab.overrideTabId(null));
+        Settings.DEFAULT_HOME_FEED.save(true);
+        DefaultFeedTab.DEFAULT_FEED_TAB.save(DefaultFeedTab.TAB_FOLLOWING);
+        try {
+            assertEquals("following_feed", DefaultFeedTab.overrideTabName(null));
+            assertEquals("", DefaultFeedTab.overrideTabId(null));
+            assertEquals("existing_id", DefaultFeedTab.overrideTabId("existing_id"));
+        } finally {
+            Settings.DEFAULT_HOME_FEED.save(false);
+        }
+    }
+
+    @Test
+    public void wave4JpegExifScrubberAndSafeGeometricTagAllowlist() throws Exception {
+        // Build synthetic JPEG with JFIF (APP0), EXIF+GPS (APP1), ICC_PROFILE (APP2), non-ICC APP2,
+        // IPTC (APP13), COM comment, DQT, SOS scan, EOI, and appended Motion Photo MP4 trailer.
+        java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xD8}); // SOI
+        // APP0 JFIF (must keep)
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xE0, 0x00, 0x07, 'J', 'F', 'I', 'F', 0});
+        // APP1 EXIF/GPS (must strip)
+        byte[] exifPayload = "Exif\0\0GPS_LAT_37.422".getBytes(StandardCharsets.US_ASCII);
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xE1, 0x00, (byte) (exifPayload.length + 2)});
+        jpeg.write(exifPayload);
+        // APP2 ICC_PROFILE (must keep)
+        byte[] iccPayload = "ICC_PROFILE\0\u0001\u0001RGB".getBytes(StandardCharsets.US_ASCII);
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xE2, 0x00, (byte) (iccPayload.length + 2)});
+        jpeg.write(iccPayload);
+        // APP2 non-ICC MPF/HDR metadata (must strip)
+        byte[] mpfPayload = "MPF\0SECRET".getBytes(StandardCharsets.US_ASCII);
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xE2, 0x00, (byte) (mpfPayload.length + 2)});
+        jpeg.write(mpfPayload);
+        // APP13 IPTC (must strip)
+        byte[] iptcPayload = "Photoshop 3.0".getBytes(StandardCharsets.US_ASCII);
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xED, 0x00, (byte) (iptcPayload.length + 2)});
+        jpeg.write(iptcPayload);
+        // COM comment (must strip)
+        byte[] comPayload = "CAMERA_SERIAL_999".getBytes(StandardCharsets.US_ASCII);
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xFE, 0x00, (byte) (comPayload.length + 2)});
+        jpeg.write(comPayload);
+        // SOS + entropy bytes + EOI
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xDA, 0x00, 0x04, 0x01, 0x02, 0x11, (byte) 0xFF, 0x00, 0x22, (byte) 0xFF, (byte) 0xD9});
+        // Post-EOI Motion Photo MP4 trailer (must trim)
+        jpeg.write("ftypmp42_MOTION_PHOTO_TAIL".getBytes(StandardCharsets.US_ASCII));
+
+        byte[] clean = ThreadsMediaCreation.scrubJpegExifGps(jpeg.toByteArray());
+        String cleanAscii = new String(clean, StandardCharsets.ISO_8859_1);
+        assertTrue("JFIF APP0 must be preserved", cleanAscii.contains("JFIF"));
+        assertTrue("ICC_PROFILE APP2 must be preserved", cleanAscii.contains("ICC_PROFILE"));
+        assertFalse("APP1 EXIF/GPS must be stripped", cleanAscii.contains("GPS_LAT"));
+        assertFalse("Non-ICC APP2 must be stripped", cleanAscii.contains("MPF\0SECRET"));
+        assertFalse("APP13 IPTC must be stripped", cleanAscii.contains("Photoshop"));
+        assertFalse("COM comment must be stripped", cleanAscii.contains("CAMERA_SERIAL"));
+        assertFalse("Post-EOI Motion Photo tail must be trimmed", cleanAscii.contains("MOTION_PHOTO_TAIL"));
+        assertEquals((byte) 0xFF, clean[clean.length - 2]);
+        assertEquals((byte) 0xD9, clean[clean.length - 1]);
+
+        // Safe geometric ExifInterface allowlist
+        assertTrue(ThreadsMediaCreation.isSafeGeometricExifTag("Orientation"));
+        assertTrue(ThreadsMediaCreation.isSafeGeometricExifTag("ImageWidth"));
+        assertFalse(ThreadsMediaCreation.isSafeGeometricExifTag("GPSLatitude"));
+        assertFalse(ThreadsMediaCreation.isSafeGeometricExifTag("Model"));
+        assertFalse(ThreadsMediaCreation.isSafeGeometricExifTag("DateTimeOriginal"));
+    }
+
+    @Test
+    public void wave4HiddenTabsCountsConfirmUsageGateAndQuickProfiles() {
+        // HiddenTabs must NEVER hide home_tab or my_profile_tab even when all switches are ON
+        Settings.HIDE_TAB_SEARCH.save(true);
+        Settings.HIDE_TAB_CREATE.save(true);
+        Settings.HIDE_TAB_ACTIVITY.save(true);
+        Settings.HIDE_TAB_INBOX.save(true);
+        try {
+            assertFalse("Home tab must always stay visible", HiddenTabs.shouldHideTabName("home_tab"));
+            assertFalse("Profile tab must always stay visible", HiddenTabs.shouldHideTabName("my_profile_tab"));
+            assertTrue(HiddenTabs.shouldHideTabName("search_tab"));
+            assertTrue(HiddenTabs.shouldHideTabName("create?source=tab"));
+            assertTrue(HiddenTabs.shouldHideTabName("activity_feed_tab"));
+            assertTrue(HiddenTabs.shouldHideTabName("inbox_tab"));
+        } finally {
+            Settings.HIDE_TAB_SEARCH.save(false);
+            Settings.HIDE_TAB_CREATE.save(false);
+            Settings.HIDE_TAB_ACTIVITY.save(false);
+            Settings.HIDE_TAB_INBOX.save(false);
+        }
+
+        // EngagementCounts Zen mode
+        Settings.HIDE_ENGAGEMENT_COUNTS.save(false);
+        assertEquals(42, EngagementCounts.filterCount(42));
+        assertEquals("42", EngagementCounts.filterCountText("42"));
+        Settings.HIDE_ENGAGEMENT_COUNTS.save(true);
+        try {
+            assertEquals(0, EngagementCounts.filterCount(42));
+            assertNull(EngagementCounts.filterCountText("42"));
+        } finally {
+            Settings.HIDE_ENGAGEMENT_COUNTS.save(false);
+        }
+
+        // ConfirmPostActions stable WeakHashMap identity caching for Compose
+        Object rawLike = new Object();
+        Object w1 = ConfirmPostActions.wrapLike(rawLike);
+        Object w2 = ConfirmPostActions.wrapLike(rawLike);
+        assertSame("Wrapped Function0 must keep stable identity across recompositions", w1, w2);
+        assertSame("Wrapping an already-wrapped action must be idempotent", w1, ConfirmPostActions.wrapLike(w1));
+
+        // ConsciousUsageGate limit math & snooze
+        assertEquals(45, ConsciousUsageGate.parseLimitMinutes("45"));
+        assertEquals(5, ConsciousUsageGate.parseLimitMinutes("1"));
+        assertEquals(240, ConsciousUsageGate.parseLimitMinutes("999"));
+        assertTrue(ConsciousUsageGate.isLimitReached(2700L, 45, 1_000_000L, 0L));
+        assertFalse(ConsciousUsageGate.isLimitReached(2699L, 45, 1_000_000L, 0L));
+        assertFalse("Active snooze must suppress break gate",
+                ConsciousUsageGate.isLimitReached(3600L, 45, 1_000_000L, 1_900_000L));
+
+        // QuickProfiles apply + atomic undo must never touch security boundaries
+        Settings.PURE_BLACK.save(false);
+        Settings.OLED_NIGHT_DIMMER.save(false);
+        Settings.APP_LOCK.save(false);
+        Set<PatchFamily> allFamilies = java.util.EnumSet.allOf(PatchFamily.class);
+        int changed = QuickProfiles.apply(QuickProfiles.PROFILE_NIGHT, allFamilies);
+        assertTrue("Night reading profile must update switches", changed >= 2);
+        assertTrue(Settings.PURE_BLACK.savedValue());
+        assertTrue(Settings.OLED_NIGHT_DIMMER.savedValue());
+        assertFalse("QuickProfiles must never alter APP_LOCK", Settings.APP_LOCK.savedValue());
+        assertTrue(QuickProfiles.hasUndoSnapshot());
+        int undone = QuickProfiles.undo();
+        assertEquals("Undo must restore exact number of changed switches", changed, undone);
+        assertFalse(Settings.PURE_BLACK.savedValue());
+        assertFalse(Settings.OLED_NIGHT_DIMMER.savedValue());
+        assertFalse(QuickProfiles.hasUndoSnapshot());
+
+        // Vietnamese translations for Wave 4 entries
+        Map<String, String> vi = L10nTranslations.of("vi");
+        assertTrue("Expected >= 620 Vietnamese entries after Wave 4, got " + vi.size(), vi.size() >= 620);
+        assertEquals("Tốc độ phát video", vi.get("Video playback speed"));
+        assertEquals("Chế độ âm thanh video mặc định", vi.get("Default video audio mode"));
+        assertEquals("Bảng tin mặc định khi mở app", vi.get("Default home feed"));
+        assertEquals("Xóa EXIF & tọa độ GPS khi đăng ảnh", vi.get("Strip photo EXIF & GPS on upload"));
+        assertEquals("Ẩn số lượt tương tác (Chế độ Zen)", vi.get("Hide engagement counts (Zen mode)"));
+        assertEquals("Hồ sơ nhanh (1 chạm)", vi.get("Quick profiles"));
     }
 }

@@ -73,4 +73,15 @@ public final class SettingsStatus {
     public static boolean allowLandscapeSplitScreen() { return false; }
     public static boolean doubleBackToExit() { return false; }
     public static boolean removeInvasivePermissions() { return false; }
+
+    // Threads X0R Wave 4: Media, Feed, Navigation Tabs, Interaction Guards & Wellbeing
+    public static boolean videoPlaybackSpeed() { return false; }
+    public static boolean defaultVideoAudio() { return false; }
+    public static boolean defaultHomeFeed() { return false; }
+    public static boolean highQualityUploads() { return false; }
+    public static boolean stripUploadExifGps() { return false; }
+    public static boolean hideNavigationTabs() { return false; }
+    public static boolean hideEngagementCounts() { return false; }
+    public static boolean confirmPostActions() { return false; }
+    public static boolean consciousUsageGate() { return false; }
 }

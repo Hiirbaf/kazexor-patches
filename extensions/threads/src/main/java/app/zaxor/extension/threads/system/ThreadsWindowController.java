@@ -15,6 +15,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collections;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import app.zaxor.extension.threads.feed.ConfirmPostActions;
 import app.zaxor.extension.threads.settings.FamilyNames;
 import app.zaxor.extension.threads.settings.Settings;
 import app.zaxor.extension.threads.settings.SettingsStatus;
@@ -74,8 +76,15 @@ public final class ThreadsWindowController {
             Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Activity, Integer> ORIGINAL_ORIENTATION =
             Collections.synchronizedMap(new WeakHashMap<>());
+    private static volatile WeakReference<Activity> resumedActivity;
 
     private ThreadsWindowController() {
+    }
+
+    /** Returns the currently resumed Threads Activity, or null when backgrounded. */
+    public static Activity getResumedActivity() {
+        WeakReference<Activity> ref = resumedActivity;
+        return ref == null ? null : ref.get();
     }
 
     public static void onApplicationStart() {
@@ -98,8 +107,19 @@ public final class ThreadsWindowController {
 
     public static void onActivityResumed(Activity activity) {
         if (activity == null) return;
+        resumedActivity = new WeakReference<>(activity);
         applyAll(activity);
         if (SettingsStatus.appLock()) ThreadsAppLock.onActivityResumed(activity);
+        if (SettingsStatus.consciousUsageGate()) ConsciousUsageGate.onActivityResumed(activity);
+    }
+
+    public static void onActivityPaused(Activity activity) {
+        if (activity == null) return;
+        WeakReference<Activity> ref = resumedActivity;
+        if (ref != null && ref.get() == activity) {
+            resumedActivity = null;
+        }
+        if (SettingsStatus.consciousUsageGate()) ConsciousUsageGate.onActivityPaused(activity);
     }
 
     public static void onActivityStopped(Activity activity) {
@@ -109,6 +129,10 @@ public final class ThreadsWindowController {
 
     public static void onActivityDestroyed(Activity activity) {
         if (activity == null) return;
+        WeakReference<Activity> ref = resumedActivity;
+        if (ref != null && ref.get() == activity) {
+            resumedActivity = null;
+        }
         Window w = activity.getWindow();
         if (w != null) {
             OWNED_SECURE_SHIELD.remove(w);
@@ -119,6 +143,8 @@ public final class ThreadsWindowController {
         OWNED_RECENTS_DISABLED.remove(activity);
         ORIGINAL_ORIENTATION.remove(activity);
         DoubleBackExit.unregisterBackInvokedCallback(activity);
+        ConfirmPostActions.onActivityDestroyed(activity);
+        if (SettingsStatus.consciousUsageGate()) ConsciousUsageGate.onActivityDestroyed(activity);
         if (SettingsStatus.appLock()) ThreadsAppLock.onActivityDestroyed(activity);
     }
 
