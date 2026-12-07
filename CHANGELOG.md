@@ -1,3 +1,9 @@
+## [1.44.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.43.0...v1.44.0) (2026-12-07)
+
+### ✨ New Features
+
+* **multi-app:** Wave E1-E5.1 — exhaustive 10-app audit, Messenger zero-stub remediation (163 patches) & AppLock/SAF/bytecode security hardening ([93e1834](https://github.com/k4z3x0r/kazexor-patches/commit/93e18345174512b9b05d255793cba6240386a117))
+
 ## [1.43.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.42.0...v1.43.0) (2026-12-07)
 
 ### ✨ New Features
