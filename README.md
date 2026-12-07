@@ -9,11 +9,11 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.50.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.50.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**896 patches** across **10 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.51.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.51.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**898 patches** across **10 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 49 | `4.10.33-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
+| 1 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 51 | `4.10.33-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
 | 2 | <img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="24" height="24" align="absmiddle" alt=""> [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 101 | `26.47.00.1022347503`, `26.44.06.1006895251` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
 | 3 | <img src="https://publicmetadata.co.uk/com.instagram.android" width="24" height="24" align="absmiddle" alt=""> [**Instagram**](PATCHES.md#instagram-cominstagramandroid) | 97 | `457.0.0.55.73` | [`com.instagram.android`](https://play.google.com/store/apps/details?id=com.instagram.android) |
 | 4 | <img src="https://publicmetadata.co.uk/com.locket.Locket" width="24" height="24" align="absmiddle" alt=""> [**Locket Widget**](PATCHES.md#locket-widget-comlocketlocket) | 126 | `1.247.3`, `1.247.1` | [`com.locket.Locket`](https://play.google.com/store/apps/details?id=com.locket.Locket) |

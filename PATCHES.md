@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.50.0** (`main`) · **896 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.51.0** (`main`) · **898 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -30,6 +30,7 @@
 | **Curated dark theme palettes** | Extends AMOLED black with 6 hand-tuned dark palettes: Pitch Black, Catppuccin Mocha, Nord, Dracula, Tokyo Night &amp; Forest. |
 | **Custom UI font scale &amp; high-contrast coordinates** | Independent UI typography scaling (85%–135%) across both Compose and XML views plus high-contrast board coordinate labels. |
 | **Custom app name** | Changes Chess.com's launcher display name (default: Chess X0R).<br><sub>Options: App name</sub> |
+| **Custom board sound packs** | Live-switchable synthesized board audio packs (Wooden OTB, Lichess Crisp, Marble, Soft Felt, Retro 8-bit) mapped per chess event. |
 | **Customize Home screen** | Choose which tiles and sections the Home screen shows, and the order of the tiles. |
 | **Customize bottom bar** | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train) and their order, in Chess X0R → Bottom bar. |
 | **Disable Play Store auto-updates** | Bumps AndroidManifest versionCode to 2147483647 so Google Play Store never silently overwrites your patched Chess.com build. |
@@ -51,6 +52,7 @@
 | **Night dimmer &amp; blue-light filter** | Non-interactive OLED sub-1% night dimmer and warm amber blue-light filter with optional dusk-to-dawn schedule. |
 | **No ads** | Banner, full-screen and game-over ads are not loaded or shown, and neither are their Remove Ads links: the app's own "ads enabled" state and the account's show-ads flag, which are off for members, stay off. |
 | **No rating prompts** | The app doesn't ask you to rate it on Google Play. Switch it in Chess X0R. |
+| **Offline ECO opening identifier &amp; Masters Explorer** | Transposition-proof offline ECO opening book badge and live Lichess Masters Explorer on finished/archived/analysis screens only. |
 | **Orientation lock &amp; immersive fullscreen** | Adds Portrait/Landscape orientation locking and Immersive fullscreen mode toggle in Chess X0R settings. |
 | **Post-game FEN &amp; Lichess export** | One-tap FEN copy and Open-in-Lichess-Analysis pill on finished/archived/analysis screens only (never active in live games). |
 | **Sanitize shared links** | Automatically strips utm_*, ref, fbclid, and marketing tracking query parameters from shared Chess.com links. |

@@ -1,3 +1,9 @@
+## [1.51.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.50.0...v1.51.0) (2026-12-07)
+
+### ✨ New Features
+
+* **chess:** Wave 3 — Offline ECO Opening & Masters Explorer, 6 Custom Sound Packs, SAN PGN + HD Board Card, Zen Clocks/Identity, Tilt Cooldown & 100% VI/EN ([1d7550c](https://github.com/k4z3x0r/kazexor-patches/commit/1d7550c5ad92078518a774edf31577247d781d27))
+
 ## [1.50.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.49.0...v1.50.0) (2026-12-07)
 
 ### ✨ New Features
