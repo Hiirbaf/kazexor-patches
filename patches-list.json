@@ -72,6 +72,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -345,6 +352,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -403,6 +417,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -631,6 +652,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -1071,6 +1099,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -1791,6 +1826,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -1826,6 +1868,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -1914,6 +1963,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -2224,6 +2280,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -2351,6 +2414,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -2415,6 +2485,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -3542,6 +3619,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -6045,6 +6129,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -6225,6 +6316,69 @@
       "options": []
     },
     {
+      "name": "Boomerang & Photo-to-Video Reel Studio",
+      "description": "Adds Studio #26 with pure Android hardware H.264 encoding for 2–5 photo Ken Burns/Crossfade MP4 Reels and smooth Forward-Reverse Video Boomerang loops saved to Movies/Locket. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultMotionStyle",
+          "title": "Default Photo Reel animation",
+          "description": "Transition animation preselected in the Boomerang & Photo Reel Studio.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "ken_burns",
+          "values": {
+            "Ken Burns Zoom (Default)": "ken_burns",
+            "Smooth Crossfade": "crossfade",
+            "Polaroid Flip": "polaroid_flip",
+            "Vintage Film Flash": "film_flash"
+          }
+        }
+      ]
+    },
+    {
       "name": "Boost call volume",
       "description": "Opt-in toggle in Zaxor Settings to unlock Zalo's native in-call volume boost control during voice and video calls.",
       "default": true,
@@ -6358,6 +6512,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -6420,6 +6581,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -6508,6 +6676,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -6894,6 +7069,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -6976,6 +7158,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -7206,6 +7395,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -7241,6 +7437,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -7321,6 +7524,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -7362,6 +7572,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -7397,6 +7614,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -7476,6 +7700,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -7511,6 +7742,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -8286,6 +8524,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -8361,6 +8606,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -8519,6 +8771,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -9981,6 +10240,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -10550,6 +10816,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -12060,6 +12333,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -13167,6 +13447,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -13418,6 +13705,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -13646,6 +13940,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -14097,6 +14398,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -15384,6 +15692,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -16147,6 +16462,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -16460,6 +16782,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -17012,6 +17341,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -17943,6 +18279,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -18295,6 +18638,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -18389,6 +18739,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -18457,6 +18814,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -18492,6 +18856,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -19117,6 +19488,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -19223,6 +19601,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -19433,6 +19818,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -19776,6 +20168,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -19871,6 +20270,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -19906,6 +20312,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -19984,6 +20397,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -20168,6 +20588,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -20213,6 +20640,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -20290,6 +20724,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -20411,6 +20852,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -21728,6 +22176,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -21891,6 +22346,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -22823,6 +23285,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -27137,6 +27606,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -27333,6 +27809,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -27419,6 +27902,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -28202,6 +28692,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -28367,6 +28864,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -28412,6 +28916,54 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Interactive Sticker & Transparent PNG Editor",
+      "description": "Upgrades Photo Editor with 12 Film/VN stickers plus SAF transparent PNG cutout import supporting drag, 2-finger pinch scale, and rotation before saving to DCIM/Locket. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Invisible / dimmed buttons",
@@ -28747,6 +29299,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -29063,6 +29622,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -30281,6 +30847,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -30375,6 +30948,54 @@
       "options": []
     },
     {
+      "name": "Live Now-Playing Auto-Sync (YT Music / Spotify)",
+      "description": "Automatically reads real playing songs from YouTube Music, ReVanced YT Music, Spotify, SoundCloud & Zing MP3 via non-root MediaSession/Broadcasts and populates Locket's Now Playing decoration live (<1 ms). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Live camera filters (iOS & Film)",
       "description": "Adds 15 real-time GPU viewfinder & capture filters (iOS Vivid, CPM35, D Classic, GRD R, Fuji Classic, Kodak 90s, B&W Noir, Soft Pink, CineTeal...) switchable live from the camera drawer and Settings. [Toggle in Settings: Live]",
       "default": true,
@@ -30391,6 +31012,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -30593,6 +31221,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -30654,6 +31289,54 @@
       ]
     },
     {
+      "name": "Live viewfinder Pro Color Tone & LUT preview",
+      "description": "Adds Studio #23 for live Temperature, Contrast, Saturation & Matte Film Fade grading on the camera viewfinder (Vulkan-safe), captured photos & videos, plus live 3D LUT viewfinder preview. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Local cosmetic title flair",
       "description": "100% offline local-only cosmetic title badge (GM, IM, FM, X0R...) next to your own username. Zero external server calls.",
       "default": true,
@@ -30706,6 +31389,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -30766,6 +31456,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -31176,6 +31873,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -31217,6 +31921,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -31252,6 +31963,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -31472,6 +32190,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -31964,6 +32689,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -32134,6 +32866,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -32325,6 +33064,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -32447,6 +33193,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -32519,6 +33272,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -32814,6 +33574,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -33202,6 +33969,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -33382,6 +34156,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -33570,6 +34351,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -33729,6 +34517,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -33988,6 +34783,54 @@
               },
               "isExperimental": false,
               "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Offline Moment Search & Biometric Secret Vault",
+      "description": "Adds Studio #29 for offline search across cached Locket history by caption, friend & Photo/Video filter, plus a private .nomedia Secret Photo Vault locked behind biometric/PIN authentication. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Privacy",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
               "description": null
             }
           ]
@@ -34690,6 +35533,71 @@
       "options": []
     },
     {
+      "name": "Optical Lens FX (0.5× Fisheye, Bokeh & Auto-HDR)",
+      "description": "Adds pure-pixel 0.5× Fisheye barrel lens distortion, Portrait radial bokeh, Tilt-Shift miniature, Disposable lens & Backlight Auto-HDR rescue with interactive preview Studio #25. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultLensMode",
+          "title": "Default Optical Lens FX mode",
+          "description": "Lens shader preselected on fresh install (defaults to Off so snapshots stay stock until chosen).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off (Default)": "off",
+            "0.5× Fisheye Barrel Lens": "fisheye",
+            "Portrait Radial Bokeh": "portrait_bokeh",
+            "Tilt-Shift Miniature": "tilt_shift",
+            "Disposable Plastic Lens": "disposable_lens",
+            "Auto-HDR Backlight Rescue": "backlight_hdr"
+          }
+        }
+      ]
+    },
+    {
       "name": "Orientation lock & car landscape mode",
       "description": "Intercepts programmatic Activity.setRequestedOrientation(int) locks and manifest portrait locks so phones, tablets, and car head units respect Auto / Portrait / Landscape / Full-Sensor mode live.",
       "default": false,
@@ -34880,6 +35788,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -35450,6 +36365,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -36628,6 +37550,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -36713,6 +37642,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -36758,6 +37694,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -36845,6 +37788,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -37147,6 +38097,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -37182,6 +38139,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -37436,6 +38400,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -37779,6 +38750,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -37966,6 +38944,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -38550,6 +39535,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -39252,6 +40244,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -39778,6 +40777,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -40101,6 +41107,54 @@
       "options": []
     },
     {
+      "name": "Scheduled Locket Queue & 1-Tap Reminders",
+      "description": "Schedule photos & captions for exact times (00:00, 23:00, or daily streak guard) with BigPicture notifications that auto-copy captions and stage the photo in 1 tap (Studio #28). [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Scheduled auto night dimmer",
       "description": "Automatically activates the AMOLED night dimmer overlay only during your configured evening/night schedule (e.g. 19:00–06:00) and disables it during daytime (off by default).",
       "default": true,
@@ -40306,6 +41360,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -40698,6 +41759,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -41004,6 +42072,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -42014,6 +43089,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -43119,6 +44201,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -43612,6 +44701,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -44564,6 +45660,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -45252,6 +46355,73 @@
       "options": []
     },
     {
+      "name": "Text-Only Aesthetic Locket Status Studio",
+      "description": "Compose square 1080×1080 text-only mood & quote Lockets across 8 themes without covering your camera, save to DCIM/Locket, or stage directly onto your next snap. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultTheme",
+          "title": "Default Text Status theme",
+          "description": "Visual theme preselected when opening Text-Only Locket Status Studio.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "midnight_gold",
+          "values": {
+            "Midnight Gold (Default)": "midnight_gold",
+            "iOS Paper Note": "ios_note",
+            "Aurora Gradient": "aurora",
+            "Frosted Obsidian": "frosted_obsidian",
+            "Sunset Peach": "sunset_peach",
+            "Matcha Cream": "matcha_cream",
+            "Cyber Neon": "cyber_neon",
+            "Minimal Snow": "minimal_snow"
+          }
+        }
+      ]
+    },
+    {
       "name": "Thin story rings",
       "description": "Draws thinner colored story rings around profile pictures at your chosen thickness (and suppresses rings automatically when Stories tray is hidden). [Toggle in Settings: Live]",
       "default": true,
@@ -45820,6 +46990,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46226,6 +47403,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46277,6 +47461,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46312,6 +47503,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -46396,6 +47594,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46431,6 +47636,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -46811,6 +48023,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46846,6 +48065,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -46947,6 +48173,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -46982,6 +48215,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -47267,6 +48507,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -47312,6 +48559,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -47388,6 +48642,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -47457,6 +48718,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -47501,6 +48769,70 @@
       ]
     },
     {
+      "name": "Video Voice FX & Custom MP3/M4A BGM Mixer",
+      "description": "Modulate recorded & uploaded video voice pitch (Chipmunk, Deep Bass, Helium, Nightcore) via Media3 and mux local MP3/M4A background music into MP4 exports in Studio #27. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Camera & Media",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "defaultVoiceFx",
+          "title": "Default Video Voice FX",
+          "description": "Voice pitch preset applied on fresh install (defaults to Off).",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "off",
+          "values": {
+            "Off — Natural Voice (Default)": "off",
+            "Chipmunk (1.45× Pitch)": "chipmunk",
+            "Deep Bass (0.70× Pitch)": "deep_bass",
+            "Helium (1.72× Pitch)": "helium",
+            "Nightcore (1.24× Pitch)": "nightcore"
+          }
+        }
+      ]
+    },
+    {
       "name": "Video autoplay & data saver",
       "description": "Controls video moment autoplay (Always, Wi-Fi / unmetered only, or Tap to play), gates cellular video prefetching until tapped, and optionally starts videos muted with tap-to-unmute. [Toggle in Settings: Restart]",
       "default": true,
@@ -47517,6 +48849,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -47736,6 +49075,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -48096,6 +49442,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -48201,6 +49554,13 @@
               "description": null
             },
             {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
               "version": "1.247.1",
               "versionCodes": null,
               "isExperimental": false,
@@ -48276,6 +49636,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -48428,6 +49795,54 @@
       "options": []
     },
     {
+      "name": "Widget Shuffle, Privacy Blur Tile & .zaxor Backup",
+      "description": "Adds 1-tap Home Widget memory shuffle, a Quick Settings 'Blur Widget' privacy tile, and passphrase-encrypted AES-256-GCM .zaxor All-in-One archive backup bundling Settings, custom LUTs & Fonts. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Widgets & Tools",
+      "compatiblePackages": [
+        {
+          "packageName": "com.locket.Locket",
+          "name": "Locket Widget",
+          "description": "Share live photos from your best friends right to your home screen.",
+          "apkFileType": "APKM",
+          "appIconColor": "#FFB000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 27,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Widget refresh control",
       "description": "Customize the home-screen widget background refresh interval (0 = Manual only, 1-14 min AlarmManager, 15-720 min WorkManager) with live rescheduling. [Toggle in Settings: Live]",
       "default": true,
@@ -48444,6 +49859,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,
@@ -48641,6 +50063,13 @@
           "targets": [
             {
               "version": "1.247.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 27,
+              "description": null
+            },
+            {
+              "version": "1.247.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 27,

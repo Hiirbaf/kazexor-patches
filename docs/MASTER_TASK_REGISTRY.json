@@ -1,12 +1,12 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T20:50:00+07:00",
+  "updated_at": "2026-12-07T21:05:00+07:00",
   "totals": {
     "apps": 10,
     "extension_modules": 11,
-    "total_patches": 916,
-    "default_patches": 747,
+    "total_patches": 926,
+    "default_patches": 757,
     "opt_in_patches": 169,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
@@ -68,14 +68,14 @@
       "app": "Locket Widget",
       "package": "com.locket.Locket",
       "brand": "Locket X0R",
-      "target_version": "1.247.3",
-      "patches": { "total": 126, "default": 122, "opt_in": 4 },
+      "target_version": "1.247.3, 1.247.2, 1.247.1",
+      "patches": { "total": 136, "default": 132, "opt_in": 4 },
       "stock_sha256": "229432CD9F76F7387D19C9FC6DA8D89B5756D26F893469EFC088EE0D561532BA",
-      "patched_sha256": "7ED77A055F656144EF71748AC2E483C852A927449590B3DC3E880DC05388BA7B",
-      "applied_verified": "122/122 default (Wave G pre-pause TAG_LOCK, onActivityStarted shield, 2 MB backup cap, LocketPanicShield Predictive Back Proxy + Wave F)",
-      "dexdump": "7/7 PASS (DEX + HBC v96)",
-      "non_root_e2e": "PASS (Wave G ART=True, pid=16029, USE_BIOMETRIC=True, 0 fatals + Wave F 310,844 KB PSS)",
-      "rooted_dev_e2e": "PASS (Waves 5-12 GPU/LUT/Camera E2E)",
+      "patched_sha256": "01C83089C61F975EB6D61AB86EE4F5B7D8FD5916B8956B03F52F06EBA4E5D099",
+      "applied_verified": "132/136 default (01C83089...) & 136/136 all (6EBE914E...): Wave 13 (+10 non-root innovations, 29 Studios, .zaxor AES-256-GCM 310k PBKDF2, upstream hardening) cleanly unified atop Wave H Issue #12 & Wave G security hardening",
+      "dexdump": "7/7 PASS (14,133/14,186 invokes broken=0, HBC v96 sha1Match=true, 9/9 manifest services/receivers, rootHits=0)",
+      "non_root_e2e": "PASS (Wave 13+H 2EB26D2F... ART=Success, SU=NO_SU, u0_a183, pid=30851, Single-GitHub, 11/11 Studios, Master Pause ON/OFF, 14/14 Visual QA PASS, 0 fatals + Wave G 7ED77A05... pid=16029)",
+      "rooted_dev_e2e": "PASS (Wave 13+H 2EB26D2F... Physical ARM64 Android 15 49d8c506 u0_a296, pid=23025, ART=Success, 11/11 Studios, live 1.80 MB viewfinder, 16/16 Visual QA PASS, prefs restored, 0 fatals)",
       "registry": "docs/locket-task-registry.json",
       "status": "VERIFIED"
     },
@@ -186,10 +186,10 @@
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE (Wave G 10-App APPROVE 0C/0R + SoundCloud Wave C Round 2 APPROVE 0C/0R + Spotify Wave 4 57/57 APPROVE + Wave F Pass 2 0B/0H/0M/0L + Instagram Wave 3 21/21 + Chess Wave 3)",
-    "security_auditor": "PASS (Wave G 10-App SECURITY AUDIT PASS 0C/0H/0M/0L + SoundCloud Wave C Round 2 SECURITY AUDIT PASS 0C/0H/0M/0L + Spotify Wave 4 SECURITY AUDIT PASS 0C/0H/0M/0L Policy PASS + Wave F Pass 2 0C/0H/0M/0L + Instagram Wave 3 11/11)",
-    "visual_qa_auditor": "PASS (SoundCloud Wave C v2 5/5 PASS + Spotify Wave 4 4/4 PASS across Xiaomi 12T Pro Android 15 + Android 12 Non-Root VI/EN)",
-    "cross_app_dex_bridge_guard": "PASS (Post-rebase 11-module Gradle 569 tasks + ExtensionBridgeVerificationTest + all JUnit suites across 10 apps & 916 patches, 0 AnimalSniffer API 26 violations)"
+    "code_reviewer": "APPROVE (Locket Wave 13 5C/10H/6M/2L 100% fixed + Wave G 10-App APPROVE 0C/0R + Wave H APPROVE + SoundCloud Wave C Round 2 APPROVE 0C/0R + Spotify Wave 4 57/57 APPROVE + Wave F Pass 2 0B/0H/0M/0L)",
+    "security_auditor": "PASS (Locket Wave 13 1C/4H/6M/2L 100% fixed + Wave G 10-App SECURITY AUDIT PASS 0C/0H/0M/0L + Wave H PASS + SoundCloud Wave C Round 2 PASS + Spotify Wave 4 PASS Policy PASS + Wave F Pass 2 0C/0H/0M/0L)",
+    "visual_qa_auditor": "PASS (Locket Wave 13+H 30/30 PASS + SoundCloud Wave C v2 5/5 PASS + Spotify Wave 4 4/4 PASS across Xiaomi 12T Pro Android 15 + Android 12 Non-Root VI/EN)",
+    "cross_app_dex_bridge_guard": "PASS (Unified Wave G+H+13 230/230 Locket JUnit + 140/140 :patches:test + ExtensionBridgeVerificationTest across 10 apps & 926 patches, 0 AnimalSniffer API 26 violations)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },
@@ -215,6 +215,8 @@
     { "tag": "v1.50.0", "scope": "Instagram Wave 3 Deep Remediation (+2 patches -> 97 total, 896 suite)", "status": "GREEN" },
     { "tag": "v1.51.0", "scope": "Chess Wave 3 (+2 patches -> 51 total, 898 suite) + Repo Security Policy", "status": "GREEN" },
     { "tag": "v1.52.0", "scope": "Spotify Wave 3+4+F (54 patches) + Zalo Wave 11 (130 patches) + Robolectric CI Cache (911 suite)", "ci_run_id": 47819572441, "status": "GREEN" },
-    { "tag": "v1.53.0", "scope": "SoundCloud Wave C (+5 -> 67 patches) + Zalo Wave 11 (130 patches) unified (916 suite)", "ci_run_id": 47828716627, "status": "GREEN" }
+    { "tag": "v1.53.0", "scope": "SoundCloud Wave C (+5 -> 67 patches) + Zalo Wave 11 (130 patches) unified (916 suite)", "ci_run_id": 47828716627, "status": "GREEN" },
+    { "tag": "v1.53.1", "scope": "Wave H — GitHub Issues #12 & #9 (Locket Captions + Live YouTube Music, Maps/Zalo MicroG-RE 7.5)", "status": "GREEN" },
+    { "tag": "v1.54.0", "scope": "Wave G — 10-App Security, Predictive Back, Recents, Backup & Parity Hardening (916 suite)", "status": "GREEN" }
   ]
 }
