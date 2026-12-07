@@ -1,3 +1,9 @@
+## [1.45.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.44.0...v1.45.0) (2026-12-07)
+
+### ✨ New Features
+
+* **spotify:** merge Wave 2 deep-hook upgrades & 3 new patches (44 total) preserving Wave E1-E5.1 security hardening ([28a304a](https://github.com/k4z3x0r/kazexor-patches/commit/28a304a645fe5ba85f18f7c95365376d5c7705a6))
+
 ## [1.44.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.43.0...v1.44.0) (2026-12-07)
 
 ### ✨ New Features

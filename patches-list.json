@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.44.0",
+  "version": "1.45.0",
   "patches": [
     {
       "name": "1-tap driving profiles",
@@ -3182,7 +3182,7 @@
     },
     {
       "name": "Audio-only mode (Disable Canvas & video)",
-      "description": "Disables video decoder usage for Canvas loops, music video clips, and video podcasts to save battery and mobile data while keeping audio untouched (live toggleable).",
+      "description": "Natively disables Canvas RemoteConfig flags (preventing Canvas video downloads) and blocks video decoder usage for music videos & video podcasts to save battery and mobile data (live toggleable).",
       "default": false,
       "category": "Interface & Themes",
       "compatiblePackages": [
@@ -10117,7 +10117,7 @@
     },
     {
       "name": "Custom app font & UI scale studio",
-      "description": "Switch between 6 built-in font styles or import a custom .ttf/.otf font via SAF (zero storage permissions), plus adjustable UI font scaling 85%–135% (opt-in).",
+      "description": "Hooks Spotify's Typeface.createFromAsset & Resources.getFont loaders plus Activity view trees to apply 6 built-in styles or SAF .ttf/.otf fonts (zero storage permissions) and 85%–135% UI font scale (opt-in).",
       "default": false,
       "category": "Interface & Themes",
       "compatiblePackages": [
@@ -19298,6 +19298,60 @@
       "options": []
     },
     {
+      "name": "Fullscreen Lyrics Comfort & Track Swipe",
+      "description": "Keeps the screen awake automatically on Fullscreen Lyrics and enables Spotify's native fullscreen lyrics track switching (live toggleable).",
+      "default": true,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "GPX trip recorder & coordinate toolkit",
       "description": "Adds an offline GPX 1.1 trip recorder with SAF .gpx export plus Google Plus Codes, DMS coordinates, and 1-tap external map handoff (OsmAnd, Organic Maps, Waze) in the GPS HUD & Customization.",
       "default": true,
@@ -19918,6 +19972,60 @@
       "options": []
     },
     {
+      "name": "Hide '+ Create' navbar button",
+      "description": "Hides the bottom navigation '+ Create' button and AI Create entry point via native RemoteConfig flags and preference repository hooks for a cleaner Home/Search/Library navigation bar (opt-in, restart-toggleable).",
+      "default": false,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide AI sticker tools",
       "description": "Hides AI-generated sticker tabs and GenAI sticker suggestion rows in the sticker tray. [Toggle in Settings: Restart]",
       "default": true,
@@ -20295,6 +20403,60 @@
               "versionCodes": null,
               "isExperimental": true,
               "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Concerts & Live Events cards",
+      "description": "Declutters concert carousels, event-day banners, and concert share-card nudges via native RemoteConfig flags for a pure music listening UI (opt-in, restart-toggleable).",
+      "default": false,
+      "category": "Interface & Themes",
+      "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": "Customize Spotify with Spotify X0R: Shuffle+, Audio Studio DSP, circular Sleep Timer, A-B Loop, Trash Bin, Home scroll restore & pull-to-refresh, Now Playing scroll lock, AMOLED & curated themes, Custom Font Studio, link sanitization, 3rd-party launcher widgets, and Android Auto host support (100% non-root).",
+          "apkFileType": "APK",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.6.2785",
+              "versionCodes": {
+                "ARM64_V8A": 149179431
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2659",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": "9.2.4.2644",
+              "versionCodes": {
+                "ARM64_V8A": 148916300
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 26,
               "description": null
             }
           ]
@@ -33093,7 +33255,7 @@
     },
     {
       "name": "Orientation lock & car landscape mode",
-      "description": "Unlocks full landscape rotation on phones and car head units, with live Auto / Portrait / Landscape / Full-Sensor mode selector in Spotify X0R.",
+      "description": "Intercepts programmatic Activity.setRequestedOrientation(int) locks and manifest portrait locks so phones, tablets, and car head units respect Auto / Portrait / Landscape / Full-Sensor mode live.",
       "default": false,
       "category": "Car, Widgets & System",
       "compatiblePackages": [
