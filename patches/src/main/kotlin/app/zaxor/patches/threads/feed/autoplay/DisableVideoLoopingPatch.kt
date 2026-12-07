@@ -17,6 +17,7 @@ import app.zaxor.patches.threads.misc.extension.parameterRegisterNumber
 import app.zaxor.patches.threads.misc.extension.requireStatusMethod
 import app.zaxor.patches.threads.misc.extension.threadsExtensionPatch
 import app.zaxor.patches.threads.misc.settings.settingsPatch
+import app.zaxor.patches.threads.misc.system.rerouteVirtualCalls
 
 private const val PATCH = "Disable video looping"
 private const val LOOP_HOOK = "$EXTENSION_PACKAGE/feed/VideoLooping;"
@@ -56,6 +57,15 @@ val disableVideoLoopingPatch = bytecodePatch(
                 invoke-static/range { $flag .. $flag }, $LOOP_HOOK->shouldLoop(Z)Z
                 move-result $flag
             """,
+        )
+
+        // Also gate Android MediaPlayer.setLooping(Z)V fallback playback paths.
+        rerouteVirtualCalls(
+            targetClass = "Landroid/media/MediaPlayer;",
+            knownSubclasses = setOf("Landroid/media/MediaPlayer;"),
+            replacements = mapOf(
+                "setLooping(Z)V" to "$LOOP_HOOK->setMediaPlayerLooping(Landroid/media/MediaPlayer;Z)V",
+            ),
         )
 
         enableStatus("disableVideoLooping")

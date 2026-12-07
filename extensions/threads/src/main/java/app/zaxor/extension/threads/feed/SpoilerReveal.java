@@ -9,7 +9,10 @@ import app.zaxor.extension.threads.settings.Settings;
 import app.zaxor.extension.threads.shared.Utils;
 import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
 
-/** Automatically skips spoiler concealment annotations so spoiler text is immediately readable. */
+/**
+ * Automatically reveals both text spoiler annotations and blurred spoiler photos/videos
+ * in feeds, posts, and replies when enabled.
+ */
 public final class SpoilerReveal {
     private SpoilerReveal() {
     }
@@ -24,5 +27,17 @@ public final class SpoilerReveal {
             HookStatus.threw(FamilyNames.AUTO_REVEAL_SPOILERS, "spoiler annotation", t);
             return false;
         }
+    }
+
+    /** Gates primitive boolean media-spoiler reads ({@code is_spoiler_media}). */
+    public static boolean revealMediaFlag(boolean isSpoilerMedia) {
+        if (!isSpoilerMedia) return false;
+        return !shouldAutoReveal();
+    }
+
+    /** Gates boxed Boolean media-spoiler reads ({@code is_spoiler_media}). */
+    public static Boolean revealMediaFlagObj(Boolean isSpoilerMedia) {
+        if (!Boolean.TRUE.equals(isSpoilerMedia)) return isSpoilerMedia;
+        return shouldAutoReveal() ? Boolean.FALSE : isSpoilerMedia;
     }
 }

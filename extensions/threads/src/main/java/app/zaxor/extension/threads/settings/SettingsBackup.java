@@ -154,6 +154,7 @@ public final class SettingsBackup {
             "zaxor_threads_recents_privacy_shield",
             "zaxor_threads_allow_screenshots",
             "zaxor_threads_per_app_proxy",
+            "zaxor_threads_proxy_type",
             "zaxor_threads_proxy_host",
             "zaxor_threads_proxy_port",
             "zaxor_threads_proxy_user",

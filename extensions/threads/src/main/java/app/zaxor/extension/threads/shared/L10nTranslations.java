@@ -7385,7 +7385,7 @@ public final class L10nTranslations {
     }
 
     private static Map<String, String> buildVi() {
-        Map<String, String> table = new HashMap<>(1102);
+        Map<String, String> table = new HashMap<>(1126);
         fillVi0(table);
         fillVi1(table);
         fillVi2(table);
@@ -7512,17 +7512,19 @@ public final class L10nTranslations {
                 "Ki\u1ec3m tra b\u1ea3n ph\u00e1t h\u00e0nh m\u1edbi nh\u1ea5t tr\u00ean GitHub ngay l\u1eadp t\u1ee9c.");
         table.put("Auto-reveal spoiler text",
                 "T\u1ef1 \u0111\u1ed9ng hi\u1ec7n n\u1ed9i dung b\u1ecb che (Spoiler)");
+        table.put("Automatically reveals hidden spoiler text and blurred spoiler media without requiring a tap.",
+                "T\u1ef1 \u0111\u1ed9ng m\u1edf che c\u1ea3 v\u0103n b\u1ea3n spoiler l\u1eabn \u1ea3nh/video spoiler b\u1ecb l\u00e0m m\u1edd m\u00e0 kh\u00f4ng c\u1ea7n ch\u1ea1m.");
         table.put("Automatically reveals hidden spoiler text annotations without requiring a tap.",
                 "T\u1ef1 \u0111\u1ed9ng m\u1edf che n\u1ed9i dung spoiler trong b\u00e0i vi\u1ebft v\u00e0 b\u00ecnh lu\u1eadn m\u00e0 kh\u00f4ng c\u1ea7n ch\u1ea1m.");
         table.put("Back",
                 "Quay l\u1ea1i");
         table.put("Best",
                 "T\u1ed1t nh\u1ea5t");
-        table.put("Biometric not recognized. Use PIN or retry.",
-                "Kh\u00f4ng nh\u1eadn di\u1ec7n \u0111\u01b0\u1ee3c sinh tr\u1eafc h\u1ecdc. D\u00f9ng PIN ho\u1eb7c th\u1eed l\u1ea1i.");
     }
 
     private static void fillVi1(Map<String, String> table) {
+        table.put("Biometric not recognized. Use PIN or retry.",
+                "Kh\u00f4ng nh\u1eadn di\u1ec7n \u0111\u01b0\u1ee3c sinh tr\u1eafc h\u1ecdc. D\u00f9ng PIN ho\u1eb7c th\u1eed l\u1ea1i.");
         table.put("Blocked words and domains",
                 "T\u1eeb kh\u00f3a & t\u00ean mi\u1ec1n b\u1ecb ch\u1eb7n");
         table.put("Blocked: %1$s. Not found in this build: %2$s.",
@@ -7559,6 +7561,8 @@ public final class L10nTranslations {
                 "Ki\u1ec3m tra ngay");
         table.put("Checking GitHub now.",
                 "\u0110ang ki\u1ec3m tra GitHub.");
+        table.put("Checks TCP reachability of your configured proxy server.",
+                "Ki\u1ec3m tra kh\u1ea3 n\u0103ng k\u1ebft n\u1ed1i TCP t\u1edbi m\u00e1y ch\u1ee7 proxy b\u1ea1n \u0111\u00e3 c\u1ea5u h\u00ecnh.");
         table.put("Choose a folder name under Movies and Pictures. Invalid characters become underscores. Leave it blank to use the default folder, %1$s.",
                 "Ch\u1ecdn t\u00ean th\u01b0 m\u1ee5c n\u1eb1m trong Movies v\u00e0 Pictures. K\u00fd t\u1ef1 kh\u00f4ng h\u1ee3p l\u1ec7 th\u00e0nh g\u1ea1ch d\u01b0\u1edbi. \u0110\u1ec3 tr\u1ed1ng \u0111\u1ec3 d\u00f9ng m\u1eb7c \u0111\u1ecbnh: %1$s.");
         table.put("Choose a settings file. Before anything is imported, you'll see how many switches it changes.",
@@ -7639,13 +7643,13 @@ public final class L10nTranslations {
                 "B\u1ed9 \u0111\u1ec7m hi\u1ec7n t\u1ea1i: %1$s. Ch\u1ec9 x\u00f3a \u0111\u1ec7m t\u1ea1m (an to\u00e0n tuy\u1ec7t \u0111\u1ed1i cho \u0111\u0103ng nh\u1eadp).");
         table.put("Custom UI font scale",
                 "T\u1ef7 l\u1ec7 c\u1ee1 ch\u1eef giao di\u1ec7n \u0111\u1ed9c l\u1eadp");
+    }
+
+    private static void fillVi2(Map<String, String> table) {
         table.put("Custom accent color",
                 "M\u00e0u nh\u1ea5n t\u00f9y ch\u1ec9nh");
         table.put("Custom domain",
                 "T\u00ean mi\u1ec1n t\u00f9y ch\u1ec9nh");
-    }
-
-    private static void fillVi2(Map<String, String> table) {
         table.put("Custom font",
                 "Ph\u00f4ng ch\u1eef t\u00f9y ch\u1ec9nh");
         table.put("Custom share host",
@@ -7706,6 +7710,8 @@ public final class L10nTranslations {
                 "T\u00edm Electric Violet");
         table.put("Emerald Green",
                 "Xanh ng\u1ecdc Emerald");
+        table.put("Enter a valid Proxy host and port first.",
+                "Vui l\u00f2ng nh\u1eadp m\u00e1y ch\u1ee7 v\u00e0 c\u1ed5ng Proxy h\u1ee3p l\u1ec7 tr\u01b0\u1edbc.");
         table.put("Enter a valid domain name (e.g. vxthreads.net).",
                 "Nh\u1eadp t\u00ean mi\u1ec1n h\u1ee3p l\u1ec7 (v\u00ed d\u1ee5: vxthreads.net).");
         table.put("Enter a valid hostname or IP address.",
@@ -7760,15 +7766,17 @@ public final class L10nTranslations {
                 "GPL-3.0 c\u00f9ng th\u00f4ng b\u00e1o ghi c\u00f4ng c\u00e1c d\u1ef1 \u00e1n n\u1ec1n t\u1ea3ng");
         table.put("GitHub is turning away checks from this network for now. Try again later.",
                 "GitHub t\u1ea1m th\u1eddi gi\u1edbi h\u1ea1n ki\u1ec3m tra t\u1eeb m\u1ea1ng n\u00e0y. Th\u1eed l\u1ea1i sau.");
+    }
+
+    private static void fillVi3(Map<String, String> table) {
         table.put("GitHub sent back something HushThreads couldn't read. Try again later.",
                 "GitHub tr\u1ea3 v\u1ec1 d\u1eef li\u1ec7u kh\u00f4ng h\u1ee3p l\u1ec7. Th\u1eed l\u1ea1i sau.");
         table.put("Go straight to one group of settings. Back returns to where you were.",
                 "\u0110i th\u1eb3ng t\u1edbi m\u1ed9t nh\u00f3m c\u00e0i \u0111\u1eb7t. Nh\u1ea5n Quay l\u1ea1i \u0111\u1ec3 tr\u1edf v\u1ec1 v\u1ecb tr\u00ed tr\u01b0\u1edbc.");
         table.put("Got it",
                 "\u0110\u00e3 hi\u1ec3u");
-    }
-
-    private static void fillVi3(Map<String, String> table) {
+        table.put("HTTP / HTTPS (Tigon + JVM)",
+                "HTTP / HTTPS (Tigon + JVM)");
         table.put("Helps if WhatsApp, an editor like CapCut or InShot, or a gallery plays your saved video without sound. May lower quality.",
                 "\u01afu ti\u00ean lu\u1ed3ng H.264/AAC gi\u00fap Zalo, CapCut, InShot v\u00e0 th\u01b0 vi\u1ec7n \u1ea3nh ph\u00e1t \u1ed5n \u0111\u1ecbnh c\u00f3 \u00e2m thanh.");
         table.put("Hide AI-labeled posts",
@@ -7881,6 +7889,9 @@ public final class L10nTranslations {
                 "Nh\u1eadp t\u1ec7p c\u00e0i \u0111\u1eb7t");
         table.put("Importing settings",
                 "\u0110ang nh\u1eadp c\u00e0i \u0111\u1eb7t");
+    }
+
+    private static void fillVi4(Map<String, String> table) {
         table.put("Incorrect PIN. Try again.",
                 "M\u00e3 PIN kh\u00f4ng \u0111\u00fang. Vui l\u00f2ng th\u1eed l\u1ea1i.");
         table.put("Instagram won't open posts here",
@@ -7889,9 +7900,6 @@ public final class L10nTranslations {
                 "\u0110\u00e3 g\u1ee1 c\u00e1c quy\u1ec1n nh\u1ea1y c\u1ea3m");
         table.put("It may ask for a video selfie or a photo of your ID. That's Meta's normal check.",
                 "H\u1ec7 th\u1ed1ng c\u00f3 th\u1ec3 y\u00eau c\u1ea7u video selfie ho\u1eb7c \u1ea3nh gi\u1ea5y t\u1edd t\u00f9y th\u00e2n \u2014 \u0111\u00f3 l\u00e0 b\u01b0\u1edbc x\u00e1c minh th\u00f4ng th\u01b0\u1eddng c\u1ee7a Meta.");
-    }
-
-    private static void fillVi4(Map<String, String> table) {
         table.put("It targets Threads %1$s.",
                 "Nh\u1eafm m\u1ee5c ti\u00eau Threads %1$s.");
         table.put("Joining the picture and sound",
@@ -8004,6 +8012,9 @@ public final class L10nTranslations {
                 "M\u1eadt kh\u1ea9u x\u00e1c th\u1ef1c t\u00f9y ch\u1ecdn (kh\u00f4ng bao gi\u1edd hi\u1ec3n th\u1ecb hay xu\u1ea5t).");
         table.put("Optional authentication username (redacted from exports).",
                 "T\u00e0i kho\u1ea3n x\u00e1c th\u1ef1c t\u00f9y ch\u1ecdn (\u1ea9n kh\u1ecfi m\u1ecdi b\u1ea3n xu\u1ea5t).");
+    }
+
+    private static void fillVi5(Map<String, String> table) {
         table.put("Original (threads.com)",
                 "M\u1eb7c \u0111\u1ecbnh (threads.com)");
         table.put("Own app name",
@@ -8012,9 +8023,6 @@ public final class L10nTranslations {
                 "T\u00ean g\u00f3i \u1ee9ng d\u1ee5ng ri\u00eang");
         table.put("PIN (4-8 digits)",
                 "M\u00e3 PIN (4-8 ch\u1eef s\u1ed1)");
-    }
-
-    private static void fillVi5(Map<String, String> table) {
         table.put("PIN is configured (PBKDF2-SHA256). Tap to change.",
                 "\u0110\u00e3 c\u1ea5u h\u00ecnh m\u00e3 PIN (PBKDF2-SHA256). Ch\u1ea1m \u0111\u1ec3 thay \u0111\u1ed5i.");
         table.put("PIN is configured (salted SHA-256). Tap to change.",
@@ -8065,6 +8073,12 @@ public final class L10nTranslations {
                 "M\u1eadt kh\u1ea9u Proxy (t\u00f9y ch\u1ecdn)");
         table.put("Proxy port",
                 "C\u1ed5ng Proxy");
+        table.put("Proxy protocol",
+                "Giao th\u1ee9c Proxy");
+        table.put("Proxy reachable (%1$d ms).",
+                "K\u1ebft n\u1ed1i Proxy th\u00e0nh c\u00f4ng (%1$d ms).");
+        table.put("Proxy unreachable (%1$s).",
+                "Kh\u00f4ng th\u1ec3 k\u1ebft n\u1ed1i Proxy (%1$s).");
         table.put("Proxy username (optional)",
                 "T\u00e0i kho\u1ea3n Proxy (t\u00f9y ch\u1ecdn)");
         table.put("Pure black dark mode",
@@ -8121,23 +8135,27 @@ public final class L10nTranslations {
                 "Kh\u00f4i ph\u1ee5c d\u1eef li\u1ec7u ch\u1ea9n \u0111o\u00e1n");
         table.put("Resume",
                 "Ti\u1ebfp t\u1ee5c");
+    }
+
+    private static void fillVi6(Map<String, String> table) {
         table.put("Retry",
                 "Th\u1eed l\u1ea1i");
         table.put("Returning to Threads within ten minutes keeps your place. Pull to refresh still works.",
                 "Quay l\u1ea1i Threads trong v\u00f2ng 10 ph\u00fat s\u1ebd gi\u1eef nguy\u00ean v\u1ecb tr\u00ed \u0111\u1ecdc. K\u00e9o xu\u1ed1ng \u0111\u1ec3 l\u00e0m m\u1edbi v\u1eabn ho\u1ea1t \u0111\u1ed9ng.");
         table.put("Rewrite shared link domain",
                 "\u0110\u1ed5i t\u00ean mi\u1ec1n li\u00ean k\u1ebft chia s\u1ebb");
+        table.put("Routes Threads HTTP/HTTPS or SOCKS5 traffic through your configured proxy. Credentials are never exported or logged.",
+                "\u0110\u1ecbnh tuy\u1ebfn l\u01b0u l\u01b0\u1ee3ng HTTP/HTTPS ho\u1eb7c SOCKS5 c\u1ee7a Threads qua proxy c\u1ea5u h\u00ecnh b\u00ean d\u01b0\u1edbi. M\u1eadt kh\u1ea9u kh\u00f4ng bao gi\u1edd xu\u1ea5t ra sao l\u01b0u hay nh\u1eadt k\u00fd.");
         table.put("Routes Threads HTTP/HTTPS traffic through your configured proxy. Credentials are never exported or logged.",
                 "\u0110\u1ecbnh tuy\u1ebfn l\u01b0u l\u01b0\u1ee3ng HTTP/HTTPS c\u1ee7a Threads qua proxy c\u1ea5u h\u00ecnh b\u00ean d\u01b0\u1edbi. M\u1eadt kh\u1ea9u kh\u00f4ng bao gi\u1edd xu\u1ea5t ra sao l\u01b0u hay nh\u1eadt k\u00fd.");
         table.put("SIM region",
                 "Qu\u1ed1c gia SIM");
+        table.put("SOCKS5 (JVM / Media)",
+                "SOCKS5 (JVM / \u0110a ph\u01b0\u01a1ng ti\u1ec7n)");
         table.put("Safely clears temporary media caches without touching logins or settings.",
                 "X\u00f3a an to\u00e0n b\u1ed9 nh\u1edb \u0111\u1ec7m t\u1ea1m c\u1ee7a \u1ea3nh/video m\u00e0 kh\u00f4ng \u1ea3nh h\u01b0\u1edfng \u0111\u0103ng nh\u1eadp hay c\u00e0i \u0111\u1eb7t.");
         table.put("Save",
                 "L\u01b0u");
-    }
-
-    private static void fillVi6(Map<String, String> table) {
         table.put("Save all",
                 "L\u01b0u t\u1ea5t c\u1ea3");
         table.put("Save cancelled",
@@ -8240,6 +8258,9 @@ public final class L10nTranslations {
                 "Hi\u1ec3n th\u1ecb theo danh m\u1ee5c");
         table.put("Show the date and time",
                 "Hi\u1ec3n th\u1ecb ng\u00e0y gi\u1edd \u0111\u0103ng b\u00e0i ch\u00ednh x\u00e1c");
+    }
+
+    private static void fillVi7(Map<String, String> table) {
         table.put("Shows Threads' text in the font file you pick below. Icons keep their own font. Restart Threads to see the change.",
                 "Hi\u1ec3n th\u1ecb v\u0103n b\u1ea3n Threads b\u1eb1ng t\u1ec7p ph\u00f4ng .ttf/.otf b\u1ea1n ch\u1ecdn. Kh\u1edfi \u0111\u1ed9ng l\u1ea1i Threads \u0111\u1ec3 \u00e1p d\u1ee5ng.");
         table.put("Shows the HushThreads logo at the top of your feed in place of the Threads logo. It doesn't spin while the feed refreshes. Restart Threads to see the change.",
@@ -8258,9 +8279,6 @@ public final class L10nTranslations {
                 "L\u1ecdc b\u00ecnh lu\u1eadn r\u00e1c theo t\u1eeb kh\u00f3a ho\u1eb7c li\u00ean k\u1ebft");
         table.put("Sponsored posts come out of For you, Following and the posts you open before Threads shows them, so no gap is left.",
                 "Lo\u1ea1i b\u1ecf b\u00e0i \u0111\u01b0\u1ee3c t\u00e0i tr\u1ee3 kh\u1ecfi D\u00e0nh cho b\u1ea1n, \u0110ang theo d\u00f5i v\u00e0 b\u00e0i \u0111ang xem tr\u01b0\u1edbc khi hi\u1ec3n th\u1ecb, kh\u00f4ng \u0111\u1ec3 l\u1ea1i kho\u1ea3ng tr\u1ed1ng.");
-    }
-
-    private static void fillVi7(Map<String, String> table) {
         table.put("Sponsored posts in For you and Following",
                 "B\u00e0i vi\u1ebft \u0111\u01b0\u1ee3c t\u00e0i tr\u1ee3 trong D\u00e0nh cho b\u1ea1n v\u00e0 \u0110ang theo d\u00f5i");
         table.put("Spoof SIM region",
@@ -8319,10 +8337,16 @@ public final class L10nTranslations {
                 "Ch\u1ea1m \u0111\u1ec3 ph\u00e1t video (T\u1eaft t\u1ef1 ph\u00e1t)");
         table.put("Tap to see which.",
                 "Nh\u1ea5n \u0111\u1ec3 xem chi ti\u1ebft.");
+        table.put("Tap to test %1$s.",
+                "Ch\u1ea1m \u0111\u1ec3 ki\u1ec3m tra %1$s.");
         table.put("Tap to turn it back on.",
                 "Nh\u1ea5n \u0111\u1ec3 b\u1eadt l\u1ea1i.");
         table.put("Target refresh rate",
                 "T\u1ea7n s\u1ed1 qu\u00e9t m\u1ee5c ti\u00eau");
+        table.put("Test proxy connection",
+                "Ki\u1ec3m tra k\u1ebft n\u1ed1i Proxy");
+        table.put("Testing proxy connection...",
+                "\u0110ang ki\u1ec3m tra k\u1ebft n\u1ed1i Proxy...");
         table.put("That file is too large to be a font. Nothing was changed.",
                 "T\u1ec7p qu\u00e1 l\u1edbn \u0111\u1ec3 l\u00e0m ph\u00f4ng ch\u1eef. Ch\u01b0a c\u00f3 g\u00ec thay \u0111\u1ed5i.");
         table.put("That file is too large to be a settings file. Nothing was changed.",
@@ -8357,6 +8381,9 @@ public final class L10nTranslations {
                 "Kh\u00f4ng th\u1ec3 x\u00f3a t\u1ec7p %1$s. H\u00e3y x\u00f3a kh\u1ecfi %2$s \u0111\u1ec3 b\u1eadt l\u1ea1i Threads X0R.");
         table.put("The file %1$s couldn't be removed. Delete it from %2$s, then tap Resume again.",
                 "Kh\u00f4ng th\u1ec3 x\u00f3a t\u1ec7p %1$s. H\u00e3y x\u00f3a t\u1ec7p \u0111\u00f3 trong %2$s r\u1ed3i nh\u1ea5n Ti\u1ebfp t\u1ee5c.");
+    }
+
+    private static void fillVi8(Map<String, String> table) {
         table.put("The name under the app's icon.",
                 "T\u00ean hi\u1ec3n th\u1ecb b\u00ean d\u01b0\u1edbi bi\u1ec3u t\u01b0\u1ee3ng \u1ee9ng d\u1ee5ng.");
         table.put("The newest HushThreads release is %1$s.",
@@ -8381,9 +8408,6 @@ public final class L10nTranslations {
                 "B\u1ea3n build n\u00e0y ch\u01b0a ghi nh\u1eadn danh s\u00e1ch lo\u1ea1i b\u00e1o c\u00e1o ph\u00e2n t\u00edch. H\u00e3y v\u00e1 l\u1ea1i \u0111\u1ec3 xem.");
         table.put("This copy installs beside Threads as an app of its own, with its own sign-in.",
                 "B\u1ea3n n\u00e0y c\u00e0i \u0111\u1eb7t song song v\u1edbi Threads nh\u01b0 \u1ee9ng d\u1ee5ng \u0111\u1ed9c l\u1eadp, c\u00f3 \u0111\u0103ng nh\u1eadp ri\u00eang.");
-    }
-
-    private static void fillVi8(Map<String, String> table) {
         table.put("This page is already at its defaults.",
                 "Trang n\u00e0y \u0111ang \u1edf thi\u1ebft l\u1eadp m\u1eb7c \u0111\u1ecbnh.");
         table.put("This page is back to its defaults.",
@@ -8480,6 +8504,9 @@ public final class L10nTranslations {
                 "Video tr\u00ean b\u1ea3ng tin");
         table.put("Videos in your feed wait for a tap instead of playing as you scroll.",
                 "Video tr\u00ean b\u1ea3ng tin ch\u1ec9 ph\u00e1t khi b\u1ea1n ch\u1ea1m v\u00e0o thay v\u00ec t\u1ef1 ph\u00e1t khi l\u01b0\u1edbt.");
+    }
+
+    private static void fillVi9(Map<String, String> table) {
         table.put("View local counts of ads, suggestions, posts, replies, and trackers blocked this session.",
                 "Xem s\u1ed1 li\u1ec7u c\u1ee5c b\u1ed9 v\u1ec1 qu\u1ea3ng c\u00e1o, g\u1ee3i \u00fd, b\u00e0i l\u1ecdc v\u00e0 tr\u00ecnh theo d\u00f5i \u0111\u00e3 ch\u1eb7n trong phi\u00ean n\u00e0y.");
         table.put("Warm amber tint",
@@ -8504,9 +8531,6 @@ public final class L10nTranslations {
                 "T\u00f9y ch\u1ecdn c\u1ee7a b\u1ea1n \u0111\u00e3 \u0111\u01b0\u1ee3c l\u01b0u. Nh\u1ea5n Ti\u1ebfp t\u1ee5c r\u1ed3i kh\u1edfi \u0111\u1ed9ng l\u1ea1i Threads.");
         table.put("Your switches already match that file, so nothing will change.",
                 "C\u00e1c c\u00f4ng t\u1eafc hi\u1ec7n t\u1ea1i \u0111\u00e3 kh\u1edbp t\u1ec7p \u0111\u00f3 n\u00ean kh\u00f4ng c\u00f3 g\u00ec thay \u0111\u1ed5i.");
-    }
-
-    private static void fillVi9(Map<String, String> table) {
         table.put("none",
                 "kh\u00f4ng c\u00f3");
         table.put("the HushThreads icon",

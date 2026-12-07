@@ -145,7 +145,7 @@ val floatingTabBarPatch = bytecodePatch(
     name = FLOATING_PATCH,
     description = "Turns the tab bar at the bottom into a rounded, see-through bar that floats over your feed, with " +
         "the tab you're on highlighted. It slides away as you scroll down and comes back when you scroll up. " +
-        "Starts off. Turn it on in HushThreads settings > Appearance.",
+        "Starts off. Turn it on in Threads X0R settings > Appearance.",
 ) {
     category("Interface")
     dependsOn(settingsPatch)

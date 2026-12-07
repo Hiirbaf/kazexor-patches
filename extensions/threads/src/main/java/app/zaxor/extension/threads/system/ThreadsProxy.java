@@ -4,12 +4,17 @@
  */
 package app.zaxor.extension.threads.system;
 
+import android.content.Context;
+import android.os.SystemClock;
+import android.widget.Toast;
+
 import java.io.IOException;
 import java.net.Authenticator;
 import java.net.InetSocketAddress;
 import java.net.PasswordAuthentication;
 import java.net.Proxy;
 import java.net.ProxySelector;
+import java.net.Socket;
 import java.net.SocketAddress;
 import java.net.URI;
 import java.util.Arrays;
@@ -20,6 +25,7 @@ import java.util.Locale;
 import app.zaxor.extension.threads.settings.FamilyNames;
 import app.zaxor.extension.threads.settings.Settings;
 import app.zaxor.extension.threads.settings.SettingsStatus;
+import app.zaxor.extension.threads.shared.L10n;
 import app.zaxor.extension.threads.shared.Utils;
 import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
 
@@ -41,6 +47,10 @@ import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
  * </ul>
  */
 public final class ThreadsProxy {
+    public static final String TYPE_HTTP = "http";
+    public static final String TYPE_SOCKS5 = "socks5";
+    private static final int TEST_TIMEOUT_MS = 4000;
+
     private static final Object LOCK = new Object();
     private static volatile boolean appliedByUs;
     private static volatile boolean authenticatorOwned;
@@ -49,6 +59,8 @@ public final class ThreadsProxy {
     private static String origHttpPort;
     private static String origHttpsHost;
     private static String origHttpsPort;
+    private static String origSocksHost;
+    private static String origSocksPort;
     private static ProxySelector origSelector;
     private static char[] activePasswordChars;
 
@@ -59,7 +71,14 @@ public final class ThreadsProxy {
         try {
             if (!SettingsStatus.perAppProxy() || !Utils.settingsReady()) return;
             HookStatus.invoked(FamilyNames.PER_APP_PROXY);
-            synchronized (LOCK) {
+            applySettingsInternal();
+        } catch (Throwable t) {
+            HookStatus.threw(FamilyNames.PER_APP_PROXY, "proxy apply", t);
+        }
+    }
+
+    private static void applySettingsInternal() {
+        synchronized (LOCK) {
                 if (!Settings.PER_APP_PROXY.get()) {
                     if (appliedByUs) restoreOriginalsLocked();
                     return;
@@ -74,12 +93,25 @@ public final class ThreadsProxy {
 
                 String propHost = stripBrackets(host);
                 String portStr = String.valueOf(port);
-                System.setProperty("http.proxyHost", propHost);
-                System.setProperty("http.proxyPort", portStr);
-                System.setProperty("https.proxyHost", propHost);
-                System.setProperty("https.proxyPort", portStr);
+                boolean socks5 = TYPE_SOCKS5.equalsIgnoreCase(ThreadsX0rSettings.PROXY_TYPE.get());
+                if (socks5) {
+                    restoreProp("http.proxyHost", origHttpHost);
+                    restoreProp("http.proxyPort", origHttpPort);
+                    restoreProp("https.proxyHost", origHttpsHost);
+                    restoreProp("https.proxyPort", origHttpsPort);
+                    System.setProperty("socksProxyHost", propHost);
+                    System.setProperty("socksProxyPort", portStr);
+                } else {
+                    restoreProp("socksProxyHost", origSocksHost);
+                    restoreProp("socksProxyPort", origSocksPort);
+                    System.setProperty("http.proxyHost", propHost);
+                    System.setProperty("http.proxyPort", portStr);
+                    System.setProperty("https.proxyHost", propHost);
+                    System.setProperty("https.proxyPort", portStr);
+                }
 
-                final Proxy configuredProxy = new Proxy(Proxy.Type.HTTP,
+                final Proxy configuredProxy = new Proxy(
+                        socks5 ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
                         InetSocketAddress.createUnresolved(propHost, port));
                 ProxySelector.setDefault(new ProxySelector() {
                     @Override
@@ -132,9 +164,6 @@ public final class ThreadsProxy {
 
                 appliedByUs = true;
                 HookStatus.counted(FamilyNames.PER_APP_PROXY, "proxy configured");
-            }
-        } catch (Throwable t) {
-            HookStatus.threw(FamilyNames.PER_APP_PROXY, "proxy apply", t);
         }
     }
 
@@ -144,6 +173,8 @@ public final class ThreadsProxy {
         origHttpPort = System.getProperty("http.proxyPort");
         origHttpsHost = System.getProperty("https.proxyHost");
         origHttpsPort = System.getProperty("https.proxyPort");
+        origSocksHost = System.getProperty("socksProxyHost");
+        origSocksPort = System.getProperty("socksProxyPort");
         origSelector = ProxySelector.getDefault();
         snapshotTaken = true;
     }
@@ -153,6 +184,8 @@ public final class ThreadsProxy {
         restoreProp("http.proxyPort", origHttpPort);
         restoreProp("https.proxyHost", origHttpsHost);
         restoreProp("https.proxyPort", origHttpsPort);
+        restoreProp("socksProxyHost", origSocksHost);
+        restoreProp("socksProxyPort", origSocksPort);
         if (snapshotTaken) {
             ProxySelector.setDefault(origSelector);
         }
@@ -236,8 +269,40 @@ public final class ThreadsProxy {
         int port = parsePort(ThreadsX0rSettings.PROXY_PORT.savedValue());
         if (host == null || port <= 0) return "";
         String user = ThreadsX0rSettings.PROXY_USER.savedValue();
+        String proto = TYPE_SOCKS5.equalsIgnoreCase(ThreadsX0rSettings.PROXY_TYPE.savedValue()) ? "SOCKS5 " : "HTTP ";
         String displayHost = host.indexOf(':') >= 0 ? "[" + host + "]" : host;
-        return displayHost + ":" + port + (user != null && !user.isEmpty() ? " (auth)" : "");
+        return proto + displayHost + ":" + port + (user != null && !user.isEmpty() ? " (auth)" : "");
+    }
+
+    /**
+     * Runs a non-blocking TCP reachability probe against the configured proxy endpoint on a
+     * background thread and reports RTT (ms) or error via Toast. Never logs or transmits credentials.
+     */
+    public static void testConnectionAsync(Context context) {
+        if (context == null) return;
+        Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+        String host = sanitizeHost(ThreadsX0rSettings.PROXY_HOST.savedValue());
+        int port = parsePort(ThreadsX0rSettings.PROXY_PORT.savedValue());
+        if (host == null || port <= 0) {
+            Toast.makeText(app, L10n.t(app, "Enter a valid Proxy host and port first."), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String endpoint = stripBrackets(host);
+        Toast.makeText(app, L10n.t(app, "Testing proxy connection..."), Toast.LENGTH_SHORT).show();
+        Utils.runOnBackgroundThread(() -> {
+            long startMs = SystemClock.elapsedRealtime();
+            String msg;
+            try (Socket socket = new Socket(Proxy.NO_PROXY)) {
+                socket.connect(new InetSocketAddress(endpoint, port), TEST_TIMEOUT_MS);
+                long rtt = Math.max(1L, SystemClock.elapsedRealtime() - startMs);
+                msg = L10n.f(app, "Proxy reachable (%1$d ms).", rtt);
+            } catch (Throwable t) {
+                String reason = t.getClass().getSimpleName();
+                msg = L10n.f(app, "Proxy unreachable (%1$s).", reason);
+            }
+            String finalMsg = msg;
+            Utils.runOnMainThread(() -> Toast.makeText(app, finalMsg, Toast.LENGTH_LONG).show());
+        });
     }
 
     static boolean isAppliedByUsForTests() {
@@ -252,6 +317,8 @@ public final class ThreadsProxy {
             origHttpPort = null;
             origHttpsHost = null;
             origHttpsPort = null;
+            origSocksHost = null;
+            origSocksPort = null;
             origSelector = null;
         }
     }

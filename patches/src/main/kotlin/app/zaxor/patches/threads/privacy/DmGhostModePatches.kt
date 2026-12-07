@@ -54,6 +54,12 @@ internal object MarkThreadSeenLegacyFingerprint : Fingerprint(
     filters = listOf(string("mark_thread_seen-")),
 )
 
+internal object MarkThreadReadChatRepoFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;"),
+    filters = listOf(string("mark_thread_read-")),
+)
+
 internal object MarkUserActiveProcessorFingerprint : Fingerprint(
     returnType = "V",
     filters = listOf(string("BcnMarkUserActiveInThreadProcessor")),
@@ -102,12 +108,15 @@ val dmHideReadReceiptsPatch = bytecodePatch(
 
         // 1. Direct legacy mark-seen static void entry
         val legacySeen = MarkThreadSeenLegacyFingerprint.method
-        // 2. Slide active-in-thread processor void entry (completes SendMutation callback cleanly)
+        // 2. ChatRepository mark_thread_read- entry (stops read receipts before mutation enqueue)
+        val chatRepoMarkRead = MarkThreadReadChatRepoFingerprint.method
+        // 3. Slide active-in-thread processor void entry (completes SendMutation callback cleanly)
         val activeProc = MarkUserActiveProcessorFingerprint.method
-        // 3. Slide BcnMarkThreadReadMutationProcessor void entry (completes SendMutation callback cleanly)
+        // 4. Slide BcnMarkThreadReadMutationProcessor void entry (completes SendMutation callback cleanly)
         val slideReadProc = findSlideMarkReadProcessor()
 
         legacySeen.injectVoidGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
+        chatRepoMarkRead.injectVoidGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
         activeProc.injectSlideMutationGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
         slideReadProc.injectSlideMutationGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
 

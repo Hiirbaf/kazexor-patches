@@ -567,3 +567,15 @@ Enter a valid hostname or IP address.	Nhập tên máy chủ hoặc địa chỉ
 Port must be a number from 1 to 65535.	Cổng phải là số từ 1 đến 65535.
 Username cannot contain ':' or line breaks.	Tên người dùng không được chứa dấu ':' hoặc xuống dòng.
 Password cannot contain line breaks.	Mật khẩu không được chứa ký tự xuống dòng.
+Routes Threads HTTP/HTTPS or SOCKS5 traffic through your configured proxy. Credentials are never exported or logged.	Định tuyến lưu lượng HTTP/HTTPS hoặc SOCKS5 của Threads qua proxy cấu hình bên dưới. Mật khẩu không bao giờ xuất ra sao lưu hay nhật ký.
+Proxy protocol	Giao thức Proxy
+HTTP / HTTPS (Tigon + JVM)	HTTP / HTTPS (Tigon + JVM)
+SOCKS5 (JVM / Media)	SOCKS5 (JVM / Đa phương tiện)
+Test proxy connection	Kiểm tra kết nối Proxy
+Checks TCP reachability of your configured proxy server.	Kiểm tra khả năng kết nối TCP tới máy chủ proxy bạn đã cấu hình.
+Tap to test %1$s.	Chạm để kiểm tra %1$s.
+Enter a valid Proxy host and port first.	Vui lòng nhập máy chủ và cổng Proxy hợp lệ trước.
+Testing proxy connection...	Đang kiểm tra kết nối Proxy...
+Proxy reachable (%1$d ms).	Kết nối Proxy thành công (%1$d ms).
+Proxy unreachable (%1$s).	Không thể kết nối Proxy (%1$s).
+Automatically reveals hidden spoiler text and blurred spoiler media without requiring a tap.	Tự động mở che cả văn bản spoiler lẫn ảnh/video spoiler bị làm mờ mà không cần chạm.

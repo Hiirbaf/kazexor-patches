@@ -100,7 +100,7 @@ internal class LogoDrawing(val lambda: String, val invoke: Method)
 val headerLogoPatch = bytecodePatch(
     name = HEADER_LOGO_PATCH,
     description = "Shows the HushThreads logo at the top of your feed instead of the Threads logo. It stays still " +
-        "while the feed refreshes, where Threads' logo spins. Starts off. Turn it on in HushThreads settings > Appearance.",
+        "while the feed refreshes, where Threads' logo spins. Starts off. Turn it on in Threads X0R settings > Appearance.",
 ) {
     category("Interface")
     dependsOn(settingsPatch)

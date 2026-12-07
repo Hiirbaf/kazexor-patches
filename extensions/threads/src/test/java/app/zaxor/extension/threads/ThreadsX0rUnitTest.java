@@ -23,7 +23,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import app.zaxor.extension.threads.ads.FeedAds;
 import app.zaxor.extension.threads.feed.FeedPostFilter;
+import app.zaxor.extension.threads.feed.SpoilerReveal;
 import app.zaxor.extension.threads.misc.LinkCleaner;
 import app.zaxor.extension.threads.misc.ShareDomainSettings;
 import app.zaxor.extension.threads.profile.VerifiedBadges;
@@ -37,6 +39,7 @@ import app.zaxor.extension.threads.shared.diagnostics.DiagnosticRedactor;
 import app.zaxor.extension.threads.shared.settings.BooleanSetting;
 import app.zaxor.extension.threads.shared.settings.Setting;
 import app.zaxor.extension.threads.system.FontScaleController;
+import app.zaxor.extension.threads.system.HdrClampHook;
 import app.zaxor.extension.threads.system.MediaCacheCleaner;
 import app.zaxor.extension.threads.system.ThreadsAppLock;
 import app.zaxor.extension.threads.system.ThreadsProxy;
@@ -252,6 +255,7 @@ public class ThreadsX0rUnitTest {
                 "zaxor_threads_recents_privacy_shield",
                 "zaxor_threads_allow_screenshots",
                 "zaxor_threads_per_app_proxy",
+                "zaxor_threads_proxy_type",
                 "zaxor_threads_proxy_host",
                 "zaxor_threads_proxy_port",
                 "zaxor_threads_proxy_user",
@@ -358,5 +362,110 @@ public class ThreadsX0rUnitTest {
         assertEquals("100%", String.format(escaped, "100%"));
         String escapedDim = "35%".replace("%", "%%");
         assertEquals("35%", String.format(escapedDim, "35%"));
+    }
+
+    @Test
+    public void wave3Socks5ProxySnapshotRestoreAndSummary() throws Exception {
+        String prevHttpHost = System.getProperty("http.proxyHost");
+        String prevHttpPort = System.getProperty("http.proxyPort");
+        String prevSocksHost = System.getProperty("socksProxyHost");
+        String prevSocksPort = System.getProperty("socksProxyPort");
+        java.net.ProxySelector prevSelector = java.net.ProxySelector.getDefault();
+        Method reset = ThreadsProxy.class.getDeclaredMethod("resetForTests");
+        reset.setAccessible(true);
+        Method applyInternal = ThreadsProxy.class.getDeclaredMethod("applySettingsInternal");
+        applyInternal.setAccessible(true);
+        try {
+            reset.invoke(null);
+            System.setProperty("http.proxyHost", "wifi.corp.local");
+            System.setProperty("http.proxyPort", "3128");
+            System.clearProperty("socksProxyHost");
+            System.clearProperty("socksProxyPort");
+
+            Settings.PER_APP_PROXY.save(true);
+            ThreadsX0rSettings.PROXY_HOST.save("127.0.0.1");
+            ThreadsX0rSettings.PROXY_PORT.save("1080");
+            ThreadsX0rSettings.PROXY_TYPE.save(ThreadsProxy.TYPE_SOCKS5);
+            ThreadsX0rSettings.PROXY_USER.save("");
+            ThreadsX0rSettings.PROXY_PASS.save("");
+            assertEquals("SOCKS5 127.0.0.1:1080", ThreadsProxy.safeEndpointSummary());
+
+            applyInternal.invoke(null);
+            assertEquals("127.0.0.1", System.getProperty("socksProxyHost"));
+            assertEquals("1080", System.getProperty("socksProxyPort"));
+            assertEquals("SOCKS5 mode must preserve original HTTP proxy", "wifi.corp.local", System.getProperty("http.proxyHost"));
+            List<java.net.Proxy> proxies = java.net.ProxySelector.getDefault().select(new java.net.URI("https://www.threads.com"));
+            assertEquals(java.net.Proxy.Type.SOCKS, proxies.get(0).type());
+
+            ThreadsX0rSettings.PROXY_TYPE.save(ThreadsProxy.TYPE_HTTP);
+            assertEquals("HTTP 127.0.0.1:1080", ThreadsProxy.safeEndpointSummary());
+            applyInternal.invoke(null);
+            assertNull("HTTP mode must clear SOCKS5 host back to original", System.getProperty("socksProxyHost"));
+            assertEquals("127.0.0.1", System.getProperty("http.proxyHost"));
+            assertEquals(java.net.Proxy.Type.HTTP,
+                    java.net.ProxySelector.getDefault().select(new java.net.URI("https://www.threads.com")).get(0).type());
+
+            Settings.PER_APP_PROXY.save(false);
+            applyInternal.invoke(null);
+            assertEquals("Disabling proxy must restore original Wi-Fi HTTP host", "wifi.corp.local", System.getProperty("http.proxyHost"));
+            assertEquals("3128", System.getProperty("http.proxyPort"));
+            assertNull(System.getProperty("socksProxyHost"));
+        } finally {
+            Settings.PER_APP_PROXY.save(false);
+            ThreadsX0rSettings.PROXY_HOST.save("");
+            ThreadsX0rSettings.PROXY_TYPE.save(ThreadsProxy.TYPE_HTTP);
+            reset.invoke(null);
+            if (prevHttpHost == null) System.clearProperty("http.proxyHost"); else System.setProperty("http.proxyHost", prevHttpHost);
+            if (prevHttpPort == null) System.clearProperty("http.proxyPort"); else System.setProperty("http.proxyPort", prevHttpPort);
+            if (prevSocksHost == null) System.clearProperty("socksProxyHost"); else System.setProperty("socksProxyHost", prevSocksHost);
+            if (prevSocksPort == null) System.clearProperty("socksProxyPort"); else System.setProperty("socksProxyPort", prevSocksPort);
+            java.net.ProxySelector.setDefault(prevSelector);
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void wave3MediaSpoilerHdrDefaultAndFeedUnitCoverage() throws Exception {
+        // Media spoiler flags stay true when toggle is OFF, flip to false when ON
+        Settings.AUTO_REVEAL_SPOILERS.save(false);
+        assertTrue(SpoilerReveal.revealMediaFlag(true));
+        assertFalse(SpoilerReveal.revealMediaFlag(false));
+        assertEquals(Boolean.TRUE, SpoilerReveal.revealMediaFlagObj(Boolean.TRUE));
+        assertNull(SpoilerReveal.revealMediaFlagObj(null));
+        Settings.AUTO_REVEAL_SPOILERS.save(true);
+        try {
+            assertFalse(SpoilerReveal.revealMediaFlag(true));
+            assertEquals(Boolean.FALSE, SpoilerReveal.revealMediaFlagObj(Boolean.TRUE));
+            assertEquals(Boolean.FALSE, SpoilerReveal.revealMediaFlagObj(Boolean.FALSE));
+        } finally {
+            Settings.AUTO_REVEAL_SPOILERS.save(false);
+        }
+
+        // HdrClampHook defaults safely to false when unpatched/disabled
+        assertFalse(HdrClampHook.shouldClampHdr());
+
+        // FeedAds Wave 3 unit-type completeness across LX/3AH;
+        Field upsellsField = FeedAds.class.getDeclaredField("UPSELL_UNIT_TYPES");
+        upsellsField.setAccessible(true);
+        Set<String> upsells = (Set<String>) upsellsField.get(null);
+        assertTrue(upsells.contains("KICKSTART_FEED_UNIT"));
+        assertTrue(upsells.contains("TYA_SUGGESTIONS_IN_FEED_UNIT"));
+
+        Field crossAppField = FeedAds.class.getDeclaredField("CROSS_APP_UNIT_TYPES");
+        crossAppField.setAccessible(true);
+        Set<String> crossApp = (Set<String>) crossAppField.get(null);
+        for (String unit : new String[]{
+                "EXPLORE_STORY", "TIFU_IN_EXPLORE", "EOF_TIFU",
+                "THREADS_IN_FEED_UNIT", "IMMERSIVE_SEGUE_ITEM"
+        }) {
+            assertTrue("Missing Wave 3 cross-app unit " + unit, crossApp.contains(unit));
+        }
+
+        // Vietnamese translations for new Wave 3 proxy & spoiler rows must be present
+        Map<String, String> vi = L10nTranslations.of("vi");
+        assertEquals("Giao thức Proxy", vi.get("Proxy protocol"));
+        assertEquals("Kiểm tra kết nối Proxy", vi.get("Test proxy connection"));
+        assertNotNull(vi.get("Proxy reachable (%1$d ms)."));
+        assertNotNull(vi.get("Automatically reveals hidden spoiler text and blurred spoiler media without requiring a tap."));
     }
 }

@@ -52,7 +52,11 @@ public final class ThreadsX0rSettings {
     public static final LongSetting APP_LOCK_LOCKOUT_UNTIL_MS =
             new LongSetting("zaxor_threads_app_lock_lockout_until", 0L, false);
 
-    /** Per-app HTTP proxy host (e.g. 127.0.0.1 or proxy.example.com). Requires restart for Tigon. */
+    /** Per-app proxy protocol ("http" or "socks5"). Requires restart for Tigon/JVM. */
+    public static final StringSetting PROXY_TYPE =
+            new StringSetting("zaxor_threads_proxy_type", "http", true);
+
+    /** Per-app proxy host (e.g. 127.0.0.1 or proxy.example.com). Requires restart for Tigon. */
     public static final StringSetting PROXY_HOST =
             new StringSetting("zaxor_threads_proxy_host", "", true);
 

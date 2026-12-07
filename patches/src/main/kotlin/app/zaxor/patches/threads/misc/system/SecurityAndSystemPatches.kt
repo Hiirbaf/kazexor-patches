@@ -35,6 +35,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
 private const val WINDOW_SECURITY = "$EXTENSION_PACKAGE/system/WindowSecurityHook;"
+private const val HDR_CLAMP = "$EXTENSION_PACKAGE/system/HdrClampHook;"
 private const val HAPTIC_BLOCKER = "$EXTENSION_PACKAGE/system/HapticBlocker;"
 private const val FONT_SCALE = "$EXTENSION_PACKAGE/system/FontScaleController;"
 private const val DOUBLE_BACK = "$EXTENSION_PACKAGE/system/DoubleBackExit;"
@@ -114,8 +115,9 @@ val allowScreenshotsPatch = bytecodePatch(
 @Suppress("unused")
 val perAppProxyPatch = bytecodePatch(
     name = "Per-app HTTP proxy",
-    description = "Configures an app-scoped HTTP/HTTPS proxy (host, port, optional auth) strictly for Threads (honored by " +
-        "Meta's native Tigon stack and JVM ProxySelector). Credentials are never exported or logged. Starts off in Threads X0R settings > Security.",
+    description = "Configures an app-scoped HTTP/HTTPS or SOCKS5 proxy (host, port, optional auth, and live TCP connection test) " +
+        "strictly for Threads (honored by Meta's native Tigon stack and JVM ProxySelector). Credentials are never exported or logged. " +
+        "Starts off in Threads X0R settings > Security.",
     default = true,
 ) {
     category("Privacy")
@@ -150,8 +152,9 @@ val highRefreshRatePatch = bytecodePatch(
 @Suppress("unused")
 val disableHdrBoostPatch = bytecodePatch(
     name = "Disable HDR brightness boost",
-    description = "Forces Threads windows to SDR color mode and clamps Android 14+ HDR headroom to 1.0x so bright " +
-        "HDR photos and videos stop blinding your eyes. Starts off in Threads X0R settings > Display.",
+    description = "Forces Threads windows and media surfaces to SDR by intercepting Window.setColorMode, " +
+        "Window/SurfaceView.setDesiredHdrHeadroom, and SurfaceControl.Transaction HDR APIs (Android 14+) so bright HDR " +
+        "photos and videos stop blinding your eyes. Starts off in Threads X0R settings > Display.",
     default = true,
 ) {
     category("Display")
@@ -161,6 +164,34 @@ val disableHdrBoostPatch = bytecodePatch(
 
     execute {
         requireStatusMethod("disableHdrBoost")
+        val winHdr = rerouteVirtualCalls(
+            targetClass = "Landroid/view/Window;",
+            knownSubclasses = KNOWN_WINDOW_SUBCLASSES,
+            replacements = mapOf(
+                "setColorMode(I)V" to "$HDR_CLAMP->setColorMode(Landroid/view/Window;I)V",
+                "setDesiredHdrHeadroom(F)V" to "$HDR_CLAMP->setWindowDesiredHdrHeadroom(Landroid/view/Window;F)V",
+            ),
+        )
+        val surfHdr = rerouteVirtualCalls(
+            targetClass = "Landroid/view/SurfaceView;",
+            knownSubclasses = KNOWN_SURFACE_VIEW_SUBCLASSES,
+            replacements = mapOf(
+                "setDesiredHdrHeadroom(F)V" to "$HDR_CLAMP->setSurfaceDesiredHdrHeadroom(Landroid/view/SurfaceView;F)V",
+            ),
+        )
+        val txHdr = rerouteVirtualCalls(
+            targetClass = "Landroid/view/SurfaceControl\$Transaction;",
+            knownSubclasses = setOf("Landroid/view/SurfaceControl\$Transaction;"),
+            replacements = mapOf(
+                "setDesiredHdrHeadroom(Landroid/view/SurfaceControl;F)Landroid/view/SurfaceControl\$Transaction;" to
+                    "$HDR_CLAMP->setTransactionDesiredHdrHeadroom(Landroid/view/SurfaceControl\$Transaction;Landroid/view/SurfaceControl;F)Landroid/view/SurfaceControl\$Transaction;",
+                "setExtendedRangeBrightness(Landroid/view/SurfaceControl;FF)Landroid/view/SurfaceControl\$Transaction;" to
+                    "$HDR_CLAMP->setTransactionExtendedRangeBrightness(Landroid/view/SurfaceControl\$Transaction;Landroid/view/SurfaceControl;FF)Landroid/view/SurfaceControl\$Transaction;",
+            ),
+        )
+        if (winHdr + surfHdr + txHdr == 0) {
+            throw PatchException("Disable HDR brightness boost: no Window/SurfaceView/SurfaceControl HDR call sites found")
+        }
         enableStatus("disableHdrBoost")
     }
 }
@@ -233,8 +264,8 @@ val keepScreenAwakePatch = bytecodePatch(
 @Suppress("unused")
 val disableHapticFeedbackPatch = bytecodePatch(
     name = "Disable haptic feedback",
-    description = "Silences haptic vibration feedback across Compose, Views, and long-press actions in Threads. " +
-        "Starts off in Threads X0R settings > Appearance.",
+    description = "Silences both View.performHapticFeedback and Vibrator.vibrate pulses across Compose, Views, likes, " +
+        "reactions, and long-press actions in Threads. Starts off in Threads X0R settings > Appearance.",
     default = true,
 ) {
     category("Interface")
@@ -244,7 +275,7 @@ val disableHapticFeedbackPatch = bytecodePatch(
 
     execute {
         requireStatusMethod("disableHapticFeedback")
-        val rewritten = rerouteVirtualCalls(
+        val rewrittenViews = rerouteVirtualCalls(
             targetClass = "Landroid/view/View;",
             knownSubclasses = KNOWN_VIEW_SUBCLASSES,
             replacements = mapOf(
@@ -252,12 +283,44 @@ val disableHapticFeedbackPatch = bytecodePatch(
                 "performHapticFeedback(II)Z" to "$HAPTIC_BLOCKER->perform(Landroid/view/View;II)Z",
             ),
         )
-        if (rewritten == 0) {
-            throw PatchException("Disable haptic feedback: no View.performHapticFeedback call sites found")
+        val rewrittenVibrators = rerouteVirtualCalls(
+            targetClass = "Landroid/os/Vibrator;",
+            knownSubclasses = setOf("Landroid/os/Vibrator;", "Landroid/os/SystemVibrator;"),
+            replacements = mapOf(
+                "vibrate(J)V" to "$HAPTIC_BLOCKER->vibrate(Landroid/os/Vibrator;J)V",
+                "vibrate(JLandroid/media/AudioAttributes;)V" to "$HAPTIC_BLOCKER->vibrate(Landroid/os/Vibrator;JLandroid/media/AudioAttributes;)V",
+                "vibrate([JI)V" to "$HAPTIC_BLOCKER->vibrate(Landroid/os/Vibrator;[JI)V",
+                "vibrate([JILandroid/media/AudioAttributes;)V" to "$HAPTIC_BLOCKER->vibrate(Landroid/os/Vibrator;[JILandroid/media/AudioAttributes;)V",
+                "vibrate(Landroid/os/VibrationEffect;)V" to "$HAPTIC_BLOCKER->vibrate(Landroid/os/Vibrator;Landroid/os/VibrationEffect;)V",
+                "vibrate(Landroid/os/VibrationEffect;Landroid/media/AudioAttributes;)V" to "$HAPTIC_BLOCKER->vibrate(Landroid/os/Vibrator;Landroid/os/VibrationEffect;Landroid/media/AudioAttributes;)V",
+                "vibrate(Landroid/os/VibrationEffect;Landroid/os/VibrationAttributes;)V" to "$HAPTIC_BLOCKER->vibrate(Landroid/os/Vibrator;Landroid/os/VibrationEffect;Landroid/os/VibrationAttributes;)V",
+            ),
+        )
+        if (rewrittenViews + rewrittenVibrators == 0) {
+            throw PatchException("Disable haptic feedback: no View.performHapticFeedback or Vibrator.vibrate call sites found")
         }
         enableStatus("disableHapticFeedback")
     }
 }
+
+private val LANDSCAPE_RELAXED_ACTIVITIES = setOf(
+    MAIN_ACTIVITY_NAME,
+    "com.instagram.barcelona.url.BarcelonaUrlHandlerActivity",
+    "com.instagram.barcelona.handleractivity.BarcelonaShareHandlerActivity",
+    "com.instagram.modal.ModalActivity",
+    "com.instagram.simplewebview.SimpleWebViewActivity",
+    "com.instagram.settings.activity.NotificationSettingsHandlerActivity",
+    "com.instagram.nux.activity.SignedOutFragmentActivity",
+    "com.instagram.nux.activity.SessionlessNuxActivity",
+    "com.instagram.nux.activity.BloksSignedOutFragmentActivity",
+    "com.instagram.challenge.activity.ChallengeActivity",
+    "com.instagram.nux.cal.activity.CalActivity",
+    "com.instagram.hatch.IgHatchActivity",
+    "com.instagram.barcelona.hatch.BcnMuseActivity",
+    "com.instagram.barcelona.hatch.BcnMuseEntryActivity",
+    "com.instagram.barcelona.hatch.BcnMuseSetupActivity",
+    "com.instagram.barcelona.hatch.BcnMusePlacementActivity",
+)
 
 private val allowLandscapeManifestPatch = resourcePatch {
     execute {
@@ -267,10 +330,10 @@ private val allowLandscapeManifestPatch = resourcePatch {
             val activities = doc.getElementsByTagName("activity")
             for (i in 0 until activities.length) {
                 val el = activities.item(i) as Element
-                if (el.getAttribute("android:name") == MAIN_ACTIVITY_NAME) {
+                if (el.getAttribute("android:name") in LANDSCAPE_RELAXED_ACTIVITIES) {
                     el.setAttribute("android:resizeableActivity", "true")
-                    // Relax manifest portrait lock so Android 12L+/14+ tablets & split-screen don't letterbox;
-                    // ThreadsWindowController enforces portrait while the toggle is OFF and fullUser when ON.
+                    // Relax manifest portrait lock across browsing/modal/webview/handler activities so
+                    // tablets & split-screen don't letterbox; ThreadsWindowController preserves portrait while OFF.
                     el.setAttribute("android:screenOrientation", "unspecified")
                 }
             }
@@ -413,7 +476,7 @@ private val KNOWN_VIEW_SUBCLASSES = setOf(
  * DEX/framework subclass of it whose `name(params)ret` matches a key in [replacements] outside
  * the extension package.
  */
-private fun BytecodePatchContext.rerouteVirtualCalls(
+internal fun BytecodePatchContext.rerouteVirtualCalls(
     targetClass: String,
     knownSubclasses: Set<String>,
     replacements: Map<String, String>,

@@ -16,8 +16,11 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import app.zaxor.extension.threads.settings.FamilyNames;
@@ -39,6 +42,25 @@ import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
 public final class ThreadsWindowController {
     private static final String MAIN_ACTIVITY = "com.instagram.barcelona.mainactivity.BarcelonaActivity";
     private static final String DIMMER_TAG = "zaxor_threads_night_dimmer";
+    /** Activities whose manifest portrait lock is relaxed by allowLandscapeManifestPatch. */
+    private static final Set<String> RELAXED_PORTRAIT_ACTIVITIES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            MAIN_ACTIVITY,
+            "com.instagram.barcelona.url.BarcelonaUrlHandlerActivity",
+            "com.instagram.barcelona.handleractivity.BarcelonaShareHandlerActivity",
+            "com.instagram.modal.ModalActivity",
+            "com.instagram.simplewebview.SimpleWebViewActivity",
+            "com.instagram.settings.activity.NotificationSettingsHandlerActivity",
+            "com.instagram.nux.activity.SignedOutFragmentActivity",
+            "com.instagram.nux.activity.SessionlessNuxActivity",
+            "com.instagram.nux.activity.BloksSignedOutFragmentActivity",
+            "com.instagram.challenge.activity.ChallengeActivity",
+            "com.instagram.nux.cal.activity.CalActivity",
+            "com.instagram.hatch.IgHatchActivity",
+            "com.instagram.barcelona.hatch.BcnMuseActivity",
+            "com.instagram.barcelona.hatch.BcnMuseEntryActivity",
+            "com.instagram.barcelona.hatch.BcnMuseSetupActivity",
+            "com.instagram.barcelona.hatch.BcnMusePlacementActivity"
+    )));
 
     private static final Map<Window, Boolean> OWNED_SECURE_SHIELD =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -96,6 +118,7 @@ public final class ThreadsWindowController {
         }
         OWNED_RECENTS_DISABLED.remove(activity);
         ORIGINAL_ORIENTATION.remove(activity);
+        DoubleBackExit.unregisterBackInvokedCallback(activity);
         if (SettingsStatus.appLock()) ThreadsAppLock.onActivityDestroyed(activity);
     }
 
@@ -109,6 +132,7 @@ public final class ThreadsWindowController {
         applyHdrDisable(activity);
         applyNightDimmer(activity.getWindow(), activity);
         applyLandscapeOrientation(activity);
+        DoubleBackExit.syncBackInvokedCallback(activity);
     }
 
     /**
@@ -374,10 +398,10 @@ public final class ThreadsWindowController {
         try {
             HookStatus.invoked(FamilyNames.ALLOW_LANDSCAPE_SPLIT_SCREEN);
             boolean unlock = Settings.ALLOW_LANDSCAPE_SPLIT_SCREEN.get();
-            boolean isMain = MAIN_ACTIVITY.equals(activity.getClass().getName());
+            boolean wasManifestPortrait = RELAXED_PORTRAIT_ACTIVITIES.contains(activity.getClass().getName());
             if (unlock) {
                 if (!ORIGINAL_ORIENTATION.containsKey(activity)) {
-                    int original = isMain ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : activity.getRequestedOrientation();
+                    int original = wasManifestPortrait ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : activity.getRequestedOrientation();
                     ORIGINAL_ORIENTATION.put(activity, original);
                 }
                 if (activity.getRequestedOrientation() != ActivityInfo.SCREEN_ORIENTATION_FULL_USER) {
@@ -388,7 +412,7 @@ public final class ThreadsWindowController {
                 Integer saved = ORIGINAL_ORIENTATION.remove(activity);
                 if (saved != null) {
                     activity.setRequestedOrientation(saved);
-                } else if (isMain && activity.getRequestedOrientation() == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+                } else if (wasManifestPortrait && activity.getRequestedOrientation() == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
                     // Manifest portrait lock was relaxed by allowLandscapeManifestPatch so tablets/split-screen
                     // work when enabled; preserve stock portrait behavior while the toggle is off.
                     activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);

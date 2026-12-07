@@ -181,6 +181,36 @@ final class ThreadsX0rRows {
         return row;
     }
 
+    static ListPreference proxyTypeRow(Context context) {
+        String[] values = {ThreadsProxy.TYPE_HTTP, ThreadsProxy.TYPE_SOCKS5};
+        CharSequence[] entries = {
+                L10n.t("HTTP / HTTPS (Tigon + JVM)"),
+                L10n.t("SOCKS5 (JVM / Media)")
+        };
+        return listRow(context, ThreadsX0rSettings.PROXY_TYPE, SettingsIcons.LINKS,
+                L10n.t("Proxy protocol"), entries, values, ThreadsProxy::applyFromSettings);
+    }
+
+    static Preference proxyTestRow(Context context) {
+        ActionRow row = new ActionRow(context);
+        row.setKey("zaxor_threads_action_proxy_test");
+        row.setIcon(SettingsIcons.icon(context, SettingsIcons.LINKS, ScreenColors.DEFAULT.activeHeading()));
+        row.setTitle(L10n.t("Test proxy connection"));
+        String ep = ThreadsProxy.safeEndpointSummary();
+        row.setSummary(ep.isEmpty()
+                ? L10n.t("Checks TCP reachability of your configured proxy server.")
+                : L10n.f("Tap to test %1$s.", L10n.isolate(ep)));
+        row.setOnPreferenceClickListener(p -> {
+            String currentEp = ThreadsProxy.safeEndpointSummary();
+            row.setSummary(currentEp.isEmpty()
+                    ? L10n.t("Checks TCP reachability of your configured proxy server.")
+                    : L10n.f("Tap to test %1$s.", L10n.isolate(currentEp)));
+            ThreadsProxy.testConnectionAsync(context);
+            return true;
+        });
+        return row;
+    }
+
     static EditTextPreference proxyHostRow(Context context) {
         return textRow(context, ThreadsX0rSettings.PROXY_HOST, SettingsIcons.LINKS,
                 L10n.t("Proxy host"),

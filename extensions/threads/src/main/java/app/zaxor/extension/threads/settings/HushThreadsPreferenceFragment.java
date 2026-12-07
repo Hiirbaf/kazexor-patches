@@ -576,19 +576,25 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
             if (build.contains(PatchFamily.PER_APP_PROXY)) {
                 security.addPreference(toggle(context, Settings.PER_APP_PROXY,
                         L10n.t("Per-app HTTP proxy"),
-                        L10n.t("Routes Threads HTTP/HTTPS traffic through your configured proxy. Credentials are never exported or logged.")));
+                        L10n.t("Routes Threads HTTP/HTTPS or SOCKS5 traffic through your configured proxy. Credentials are never exported or logged.")));
+                ListPreference proto = ThreadsX0rRows.proxyTypeRow(context);
                 EditTextPreference host = ThreadsX0rRows.proxyHostRow(context);
                 EditTextPreference port = ThreadsX0rRows.proxyPortRow(context);
                 EditTextPreference user = ThreadsX0rRows.proxyUserRow(context);
                 EditTextPreference pass = ThreadsX0rRows.proxyPassRow(context);
+                Preference testProxy = ThreadsX0rRows.proxyTestRow(context);
+                security.addPreference(proto);
                 security.addPreference(host);
                 security.addPreference(port);
                 security.addPreference(user);
                 security.addPreference(pass);
+                security.addPreference(testProxy);
+                proto.setDependency(Settings.PER_APP_PROXY.key);
                 host.setDependency(Settings.PER_APP_PROXY.key);
                 port.setDependency(Settings.PER_APP_PROXY.key);
                 user.setDependency(Settings.PER_APP_PROXY.key);
                 pass.setDependency(Settings.PER_APP_PROXY.key);
+                testProxy.setDependency(Settings.PER_APP_PROXY.key);
             }
         }
 
@@ -777,7 +783,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         }
         if (build.contains(PatchFamily.AUTO_REVEAL_SPOILERS)) {
             posts.addPreference(toggle(context, Settings.AUTO_REVEAL_SPOILERS, L10n.t("Auto-reveal spoiler text"),
-                    L10n.t("Automatically reveals hidden spoiler text annotations without requiring a tap.")));
+                    L10n.t("Automatically reveals hidden spoiler text and blurred spoiler media without requiring a tap.")));
         }
 
         if (build.contains(PatchFamily.HIDE_POST_BUTTONS)) {
