@@ -1,3 +1,9 @@
+## [1.56.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.55.0...v1.56.0) (2026-12-07)
+
+### ✨ New Features
+
+* **tinder:** add Tinder X0R suite (36 non-root patches for 17.45.0) & update 11-app registries (962 total) ([5feb17d](https://github.com/k4z3x0r/kazexor-patches/commit/5feb17d099693aa5ea406e311fc6ed25af9e18f4))
+
 ## [1.55.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.54.0...v1.55.0) (2026-12-07)
 
 ### ✨ New Features
