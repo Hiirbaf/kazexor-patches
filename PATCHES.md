@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.51.0** (`main`) · **908 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.52.0** (`main`) · **916 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -694,13 +694,16 @@
 | **Customize bottom bar &amp; start tab** | Hide optional bottom navigation tabs (Home, Feed, Search), preserve selected tab across bar rebuilds, and choose your preferred default launch tab. |
 | **Disable OneTrust consent popup** | Routes SoundCloud to its built-in NoopPrivacyConsentController when enabled and collapses the OneTrust consent banner layout. |
 | **Disable screenshot share sheet** | Disables Android 14+ screenshot capture callbacks and the pop-up 'Share screenshot' sheet. |
+| **Double-back to exit SoundCloud** | Prevents accidental exits by requiring two Back presses within 2 seconds on the root MainActivity while preserving in-app back navigation and failing closed under Biometric App Lock. |
 | **Double-tap artwork to seek** | Adds smooth double-tap left/right seek gestures (+/-10s, +/-15s, or +/-30s) directly on the full-screen player artwork with a subtle translucent feedback indicator. |
 | **Dynamic cover-tinted widget heart** | Extracts a contrast-fitted accent color from the playing track's album cover and dynamically tints the home screen player widget heart icon. |
+| **Ear Health &amp; Safe Listening Guard** | Tracks continuous high-volume (&gt;= 80%) headphone and Bluetooth listening exposure, alerts after your configured safe limit (15-120 min), and optionally lowers volume gently by -15%. |
 | **Fix 'Play next' queue order** | Fixes SoundCloud's 'Play next' insertion order so consecutive taps play in natural FIFO order right after the current track without shifting the playing slot. |
 | **Fix 'Your likes' widget covers** | Prevents null or corrupt cached cover images from breaking SoundCloud's 'Your likes' home screen widget. |
 | **Fix Android 14+ background playback** | Guards MediaService's cached foreground flag against OS demotion on Android 14–17 by checking Service.getForegroundServiceType() and re-pinning mediaPlayback cleanly. |
 | **Fix Android 8–10 edge-to-edge overlap** | Prevents SoundCloud from forcing legacy edge-to-edge window flags on Android 8–10 (API &lt; 30) where bars otherwise overlap the player. Automatic no-op on Android 11+. |
 | **Fix notification cover artwork** | Fixes Android 13+ notification and lock-screen artwork placeholders by resolving the installed package's imageProvider authority dynamically. |
+| **HD Cover Art Viewer &amp; Saver** | Preview and save full-resolution track cover artwork directly to Pictures/SoundCloud X0R via zero-permission Android MediaStore, with strict official SoundCloud CDN validation and offline metadata fallback. |
 | **Hide Cast button** | Hides SoundCloud's Chromecast button in toolbar menus and standalone media route views (live toggle in Settings). |
 | **Hide Message / Inbox icon** | Hides the top toolbar Inbox icon and direct-message buttons on artist profiles (live toggle in Settings). |
 | **Hide Play Services missing dialog** | Suppresses Google Play Services availability error dialogs and notifications on Huawei and de-Googled devices. |
@@ -714,6 +717,7 @@
 | **Keep screen awake &amp; Night dimmer** | Provides live toggles for FLAG_KEEP_SCREEN_ON (car mounts / DJ desks) and an optional ultra-low night brightness dimmer (1%–50%) for pitch-black bedroom listening. |
 | **Liquid Glass tab bar &amp; mini-player** | Replaces SoundCloud's bottom navigation bar and mini-player with a floating Liquid Glass capsule featuring Android 13+ real-time AGSL backdrop blur, refraction, RGB dispersion, sliding spring lens, and live Zaxor Settings tuner. |
 | **Local listening statistics** | Counts tracks played, listening duration, and top recent plays 100% locally on your device inside SoundCloud X0R Settings with zero external uploads. |
+| **Long-press volume keys to skip tracks** | Long-press Volume Up for Next Track or Volume Down for Previous Track while SoundCloud is open; short taps adjust media volume normally. |
 | **Lower minimum Android version** | Experimental opt-in patch that lowers minSdkVersion in AndroidManifest.xml so newer SoundCloud releases can install on older Android versions.<br><sub>Options: Minimum Android API level</sub> |
 | **Material You dynamic theme** | Applies Android 12+ Material You dynamic wallpaper Monet accent colors to SoundCloud buttons, links, and waveform scrubber. |
 | **Multi-account switcher &amp; sign-in fix** | Fixes Android's hidden-account sign-in refusal and adds a quick multi-account switcher inside SoundCloud X0R that waits cleanly for user data purge before switching. |
@@ -730,6 +734,7 @@
 | **Smart telemetry blocker** | Drops UI, screen, ad, error, and performance analytics while keeping PlaybackSessionEvent intact so Play History and Top Fans leaderboard continue to work. |
 | **Smooth track crossfade** | Gently fades volume down at the end of a track and fades smoothly back in as the next track starts (configurable 2–8s, off by default in Settings). |
 | **Software EQ &amp; Audio Studio** | Injects a zero-clip software Media3 AudioProcessor providing 10-band EQ (14 presets), preamp, bass shelf, Schroeder reverb, -14 LUFS loudness normalizer, stereo balance, mono downmix, stereo width, and safe ear-protection volume ceiling. |
+| **Song &amp; Artist Blocklist (Auto-Skip)** | Maintains an on-device blocklist of disliked songs and artists that are automatically skipped when played, protected by a 5-skip infinite-loop guard and portable JSON backup. |
 | **SoundCloud Go+ &amp; Ad/Upsell Controls** | Controls local Go+ plan and /configuration feature flags (offline_sync, no_audio_ads, hq_audio), hides Go upsell and user plan conversion screens, and disables client ad requests and ad display placements. SoundCloud servers still govern stream URLs, downloads, and audio quality. |
 | **Stop idle Discover animations** | Eliminates endless 60/120fps Compose redraws in the Discover 'Tap to preview' speaker overlay and hidden card loading spinners to cut idle GPU and battery drain. |
 | **Stream cache control** | Configures SoundCloud's ExoPlayer stream cache capacity (250 MB – 20 GB with &gt;= 1 GiB free-space guard), adds unwritable OEM storage fallback, auto-prunes stale chunks, and provides one-tap clear on next launch. |
@@ -907,6 +912,7 @@
 | **Change app name** | Changes Zalo's launcher display name (for example 'Zalo X0R') without cloning the package.<br><sub>Options: Launcher app name</sub> |
 | **Chat File Keeper** | Experimental: this patch is still being tested and may not work correctly yet. Backs up chat photos, videos, voice messages and files, encrypted, to your own S3 server and shows them again in the chat after Zalo deletes them from its servers. Set up in Zaxor Settings. |
 | **Chat avatar comet** | Draws a customizable animated glowing comet border around avatars in chats and the conversation list. |
+| **Chat focus reader** | Opt-in compact floating pill inside ChatView to hide the composer (and optionally header) for distraction-free reading and jump quickly to the top or latest message. |
 | **Chat heads instead of Android bubbles** | Use Zalo's overlay chat heads rather than native Android bubbles on Android 11 and newer. |
 | **Chat reaction picker** | Allow the enabled chat reaction UI without a matching subscription package. |
 | **Chat screen glass** | Opt-in Liquid Glass &amp; Soft Blur styling for Chat screen header/composer and Global Search bar plus pulsing Unread Glow halo on dock tabs, while preserving all native buttons. |
@@ -916,7 +922,7 @@
 | **Configurable backup interval** | Lets you customize Zalo's automatic Drive backup interval (default 24h, or 1 / 3 / 6 / 12 hours) live in Zaxor Settings. |
 | **Confirm before call** | Shows a native confirmation dialog before placing voice, video, or group calls from the chat header, toggleable in Zaxor Settings. |
 | **Confirm before sending stickers** | Opt-in double-tap protection in Zaxor Settings to prevent accidentally sending stickers on a single tap. |
-| **Confirm send guard** | Mark sensitive chats or work groups in Chat Info or Conversation long-press menu to require a 1-tap confirmation dialog before sending messages (with optional 60-second temporary unlock). |
+| **Confirm send guard** | Mark sensitive chats or work groups in Chat Info or Conversation long-press menu to require a 1-tap confirmation dialog before sending text messages, photos, videos, files, or voice messages (with optional 60-second temporary unlock). |
 | **Contact notes** | Attach private offline notes (bank numbers, VIP details, reminders) to any contact or group via Chat Info and Conversation long-press menu, with a searchable Notes Vault in Zaxor Settings. |
 | **Conversation glass menu** | Applies the live Liquid Glass lens to the conversation long-press context menu when Liquid Glass is enabled. |
 | **Custom accent color** | Choose Zalo's accent color and light header gradient in Zaxor Settings (Android 11+). Buttons, links, tabs, checkmarks and the header follow it, with white or black text picked for contrast. Applied after restarting Zalo. |
@@ -982,7 +988,9 @@
 | **Keep recalled messages** | Keep received messages and locally available photos after another user recalls them, when enabled in Zaxor Settings. |
 | **Keep screen on in chat** | Opt-in toggle in Zaxor Settings to keep the display awake while viewing a chat conversation. |
 | **Liquid glass navigation bar** | Turn the main-screen tab bar into a floating glass pill that content scrolls behind. Can be switched off in Zaxor Settings. |
+| **Local message reminders** | Schedule per-conversation local message reminders with draft text via Chat Info, Conversation menu, or Zaxor Settings; tapping the reminder notification opens the chat and auto-fills the composer. |
 | **Mark as read from notifications** | Adds Mark as read to chat, reaction, message error and missed Zalo call notifications, and Mark all as read when two or more conversations have notifications. Read receipts follow the Hide read receipts setting. |
+| **Media info** | Inspect real file size, pixel dimensions (MP), video duration/bitrate, JPEG EXIF/GPS status, and Original/HD quality verdict from the message long-press menu and a live badge inside the full-screen media viewer. |
 | **Message bookmarks** | Adds unlimited private local message bookmarking from the message long-press menu with a searchable Bookmarks Vault in Zaxor Settings and Chat Info (no 3-pin limit, never synced to cloud). |
 | **Message input lines** | Adds a setting to change how many lines the chat message input shows before scrolling. |
 | **Message shield** | Opt-in anti-snooping privacy blur for the Messages list and chat conversations with a 1-tap floating toggle button. |

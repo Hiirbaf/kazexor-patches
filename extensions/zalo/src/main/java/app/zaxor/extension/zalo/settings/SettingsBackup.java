@@ -237,7 +237,14 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.SAVE_STICKER_GIF,
             ZaxorPrefs.AUTO_REPLY_GROUPS,
             ZaxorPrefs.OFFLINE_CHAT_EXPORTER,
-            ZaxorPrefs.MESSAGE_SHIELD_AUTO_RESUME
+            ZaxorPrefs.MESSAGE_SHIELD_AUTO_RESUME,
+            ZaxorPrefs.SEND_GUARD_MEDIA_VOICE,
+            ZaxorPrefs.LOCAL_MESSAGE_REMINDERS,
+            ZaxorPrefs.MEDIA_INFO_ENABLED,
+            ZaxorPrefs.MEDIA_INFO_VIEWER_BADGE,
+            ZaxorPrefs.CHAT_FOCUS_READER,
+            ZaxorPrefs.CHAT_FOCUS_HIDE_HEADER,
+            ZaxorPrefs.CHAT_QUICK_JUMP
         };
         for (String key : boolKeys) map.put(key, "b");
 
@@ -774,6 +781,7 @@ public final class SettingsBackup extends Fragment {
                             app.zaxor.extension.zalo.ui.MessageShield.refreshAll();
                             app.zaxor.extension.zalo.ui.RecentsPrivacy.refreshAll();
                             app.zaxor.extension.zalo.ui.HighRefreshRate.refreshAll();
+                            app.zaxor.extension.zalo.ui.ChatFocusReader.refreshAll();
                             app.zaxor.extension.zalo.appearance.ChatWallpaper.refreshAll();
                             app.zaxor.extension.zalo.messages.InboxFilter.resetSessionDefault();
                             app.zaxor.extension.zalo.chat.StickerSendGuard.reset();

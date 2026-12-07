@@ -160,6 +160,9 @@ internal object PatchId {
     const val OFFLINE_CHAT_EXPORTER = "offline-chat-exporter"
     const val CONFIRM_SEND_GUARD = "confirm-send-guard"
     const val PER_CONTACT_SOUNDS = "per-contact-sounds"
+    const val LOCAL_MESSAGE_REMINDERS = "local-message-reminders"
+    const val MEDIA_INFO = "media-info"
+    const val CHAT_FOCUS_READER = "chat-focus-reader"
 }
 
 private class BugLogRegistry {

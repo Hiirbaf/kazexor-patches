@@ -517,4 +517,16 @@ public final class Hits {
     public static void perContactSounds() {
         ZaxorLog.hit(Patch.PER_CONTACT_SOUNDS);
     }
+
+    public static void localMessageReminders() {
+        ZaxorLog.hit(Patch.LOCAL_MESSAGE_REMINDERS);
+    }
+
+    public static void mediaInfo() {
+        ZaxorLog.hit(Patch.MEDIA_INFO);
+    }
+
+    public static void chatFocusReader() {
+        ZaxorLog.hit(Patch.CHAT_FOCUS_READER);
+    }
 }

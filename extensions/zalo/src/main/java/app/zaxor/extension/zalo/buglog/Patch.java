@@ -249,7 +249,10 @@ public enum Patch {
     SMART_AUTO_REPLY("smart-auto-reply", "messages.SmartAutoReply"),
     OFFLINE_CHAT_EXPORTER("offline-chat-exporter", "chat.ChatExporter"),
     CONFIRM_SEND_GUARD("confirm-send-guard", "chat.ConfirmSendGuard"),
-    PER_CONTACT_SOUNDS("per-contact-sounds", "sound.PerContactSounds");
+    PER_CONTACT_SOUNDS("per-contact-sounds", "sound.PerContactSounds"),
+    LOCAL_MESSAGE_REMINDERS("local-message-reminders", "chat.MessageReminders", "chat.ReminderReceiver"),
+    MEDIA_INFO("media-info", "media.MediaInfoInspector"),
+    CHAT_FOCUS_READER("chat-focus-reader", "ui.ChatFocusReader");
 
     static final String EXTENSION_PACKAGE = "app.zaxor.extension.zalo.";
 

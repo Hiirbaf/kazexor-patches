@@ -307,6 +307,12 @@ public final class ZaxorSettingsPage {
 
     static final long FEATURE2_PER_CONTACT_SOUNDS = 1L << 51;
 
+    static final long FEATURE2_LOCAL_MESSAGE_REMINDERS = 1L << 52;
+
+    static final long FEATURE2_MEDIA_INFO = 1L << 53;
+
+    static final long FEATURE2_CHAT_FOCUS_READER = 1L << 54;
+
     static void attach(View root, View anchor, long feature) {
         attach(root, anchor, feature, 0L);
     }
@@ -382,7 +388,8 @@ public final class ZaxorSettingsPage {
                 | FEATURE2_INLINE_TRANSLATOR | FEATURE2_VOICE_NOTE_TOOLS
                 | FEATURE2_MESSAGE_BOOKMARKS | FEATURE2_CONTACT_NOTES
                 | FEATURE2_SAVE_STICKER_GIF | FEATURE2_OFFLINE_CHAT_EXPORTER
-                | FEATURE2_CONFIRM_SEND_GUARD)) != 0;
+                | FEATURE2_CONFIRM_SEND_GUARD | FEATURE2_LOCAL_MESSAGE_REMINDERS
+                | FEATURE2_MEDIA_INFO | FEATURE2_CHAT_FOCUS_READER)) != 0;
         String reactionLabel = vietnamese ? "Mở khóa biểu tượng cảm xúc" : "Unlock reaction icons";
         String typingLabel = vietnamese ? "Ẩn trạng thái đang nhập" : "Hide typing status";
         String readLabel = vietnamese ? "Ẩn trạng thái đã xem" : "Hide read receipts";
@@ -749,6 +756,7 @@ public final class ZaxorSettingsPage {
             SettingsSearch.tagKeywords(expRow, "export chat history html txt offline xuat lich su tro chuyen");
         }
         if ((features2 & FEATURE2_CONFIRM_SEND_GUARD) != 0) {
+            LinearLayout guardGroup = ZaloUi.linkedRows(list, context, darkMode);
             String guardLabel = vietnamese ? "Chốt chặn chống gửi nhầm nhóm" : "Confirm send guard (Protected chats)";
             String guardNote = vietnamese
                 ? "Vào Tùy chọn (⋮) hoặc nhấn giữ bất kỳ hội thoại nào để bật hỏi xác nhận trước khi gửi tin nhắn"
@@ -765,7 +773,112 @@ public final class ZaxorSettingsPage {
             guardRow.setOnClickListener(v -> app.zaxor.extension.zalo.chat.ConfirmSendGuard.showGuardedChatsDialog(
                 context, darkMode, vietnamese, refreshGuardSub));
             SettingsSearch.tagKeywords(guardRow, "confirm send guard protect group chong gui nham xac nhan");
-            list.addView(guardRow);
+            guardGroup.addView(guardRow);
+
+            String mediaGuardLabel = vietnamese ? "Bảo vệ cả Ảnh, Tệp & Tin nhắn thoại" : "Also guard photos, files & voice notes";
+            String mediaGuardNote = vietnamese
+                ? "Hỏi xác nhận luôn khi gửi ảnh, video, tệp đính kèm hoặc thả nút ghi âm vào hội thoại đã bật chốt"
+                : "Prompt confirmation before sending gallery/camera media, files, or voice messages in protected chats";
+            View mediaGuardRow = ZaloUi.toggleRow(guardGroup, context, mediaGuardLabel, "photo",
+                prefs.getBoolean(ZaxorPrefs.SEND_GUARD_MEDIA_VOICE, true), darkMode,
+                (b, checked) -> prefs.edit().putBoolean(ZaxorPrefs.SEND_GUARD_MEDIA_VOICE, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(mediaGuardRow), mediaGuardLabel, mediaGuardNote, darkMode);
+            SettingsSearch.tagKeywords(mediaGuardRow, "confirm media file voice guard chong gui nham anh tep ghi am");
+        }
+        if ((features2 & FEATURE2_LOCAL_MESSAGE_REMINDERS) != 0) {
+            LinearLayout remGroup = ZaloUi.linkedRows(list, context, darkMode);
+            boolean remOn = prefs.getBoolean(ZaxorPrefs.LOCAL_MESSAGE_REMINDERS, true);
+            String remLabel = vietnamese ? "Hẹn lịch nhắc gửi tin nhắn cục bộ" : "Local message reminders & pre-fill";
+            String remNote = vietnamese
+                ? "Đặt giờ nhắc theo từng hội thoại trong Tùy chọn (⋮) hoặc menu nhấn giữ — chạm thông báo để tự điền sẵn vào khung chat"
+                : "Schedule per-chat local reminders with draft text that auto-fills into the chat composer when tapped";
+            View[] remChild = new View[1];
+            View remMaster = ZaloUi.toggleRow(remGroup, context, remLabel, "calendar", remOn, darkMode,
+                (b, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.LOCAL_MESSAGE_REMINDERS, checked).apply();
+                    if (remChild[0] != null) ZaloUi.setChildRowVisible(list, remChild[0], checked, true);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(remMaster), remLabel, remNote, darkMode);
+            SettingsSearch.tagKeywords(remMaster, "reminder schedule draft message prefill hen gio nhac gui tin");
+
+            String remVaultLabel = vietnamese ? "Quản lý lịch nhắc gửi tin" : "Manage scheduled reminders";
+            View remVaultRow = ZaloUi.row(context, remVaultLabel, ZaloUi.zdsIcon(context, "calendar", darkMode), true, darkMode, null);
+            Runnable refreshRemSub = () -> {
+                int pending = app.zaxor.extension.zalo.chat.MessageReminders.totalPendingCount(context);
+                String sub = pending > 0
+                    ? (vietnamese ? "Đang chờ nhắc " + pending + " tin nhắn — chạm để xem" : pending + " pending reminder(s) — tap to manage")
+                    : (vietnamese ? "Xem, chép nhanh, hoãn +15 phút hoặc xóa lịch nhắc" : "View, copy, snooze +15m, or delete reminders");
+                ZaloUi.setRowNote(ZaloUi.rowTitle(remVaultRow), remVaultLabel, sub, darkMode);
+            };
+            refreshRemSub.run();
+            app.zaxor.extension.zalo.chat.MessageReminders.warmPendingCountAsync(context, refreshRemSub);
+            remVaultRow.setOnClickListener(v -> app.zaxor.extension.zalo.chat.MessageReminders.showVaultPage(
+                context, darkMode, vietnamese, refreshRemSub));
+            SettingsSearch.tagKeywords(remVaultRow, "reminder vault manage lich nhac gui tin");
+            remGroup.addView(remVaultRow);
+            remChild[0] = remVaultRow;
+            remVaultRow.setVisibility(remOn ? View.VISIBLE : View.GONE);
+        }
+        if ((features2 & FEATURE2_MEDIA_INFO) != 0) {
+            LinearLayout miGroup = ZaloUi.linkedRows(list, context, darkMode);
+            boolean miOn = prefs.getBoolean(ZaxorPrefs.MEDIA_INFO_ENABLED, true);
+            String miLabel = vietnamese ? "Thông tin dung lượng & độ phân giải Media" : "Media size & resolution info";
+            String miNote = vietnamese
+                ? "Xem dung lượng thật, độ phân giải (MP), bitrate, EXIF/GPS và kiểm tra ảnh Gốc/HD từ menu tin nhắn"
+                : "Inspect real file size, pixel dimensions, bitrate, EXIF/GPS, and Original/HD quality from message menu";
+            View[] miChild = new View[1];
+            View miMaster = ZaloUi.toggleRow(miGroup, context, miLabel, "info_circle", miOn, darkMode,
+                (b, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.MEDIA_INFO_ENABLED, checked).apply();
+                    if (miChild[0] != null) ZaloUi.setChildRowVisible(list, miChild[0], checked, true);
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(miMaster), miLabel, miNote, darkMode);
+            SettingsSearch.tagKeywords(miMaster, "media info size resolution megapixel exif original hd dung luong do phan giai");
+
+            String badgeLabel = vietnamese ? "Hiện huy hiệu thông số trong trình xem ảnh" : "Show live info badge in full-screen viewer";
+            View badgeRow = ZaloUi.toggleRow(miGroup, context, badgeLabel, "photo",
+                prefs.getBoolean(ZaxorPrefs.MEDIA_INFO_VIEWER_BADGE, true), darkMode,
+                (b, checked) -> prefs.edit().putBoolean(ZaxorPrefs.MEDIA_INFO_VIEWER_BADGE, checked).apply());
+            SettingsSearch.tagKeywords(badgeRow, "media info badge viewer huy hieu thong so trinh xem anh");
+            miChild[0] = badgeRow;
+            badgeRow.setVisibility(miOn ? View.VISIBLE : View.GONE);
+        }
+        if ((features2 & FEATURE2_CHAT_FOCUS_READER) != 0) {
+            LinearLayout frGroup = ZaloUi.linkedRows(list, context, darkMode);
+            boolean frOn = prefs.getBoolean(ZaxorPrefs.CHAT_FOCUS_READER, false);
+            String frLabel = vietnamese ? "Đọc tập trung & Nhảy nhanh trong chat" : "Chat focus reader & quick-jump";
+            String frNote = vietnamese
+                ? "Thêm cụm nút nổi gọn để ẩn khung nhập liệu khi đọc tin dài và nhảy nhanh lên đầu / xuống cuối đoạn chat"
+                : "Floating compact pill in Chat to hide the composer for distraction-free reading and jump top/bottom";
+            View[] frChildren = new View[2];
+            View frMaster = ZaloUi.toggleRow(frGroup, context, frLabel, "chat", frOn, darkMode,
+                (b, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.CHAT_FOCUS_READER, checked).apply();
+                    for (View c : frChildren) {
+                        if (c != null) ZaloUi.setChildRowVisible(list, c, checked, true);
+                    }
+                    app.zaxor.extension.zalo.ui.ChatFocusReader.refreshAll();
+                });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(frMaster), frLabel, frNote, darkMode);
+            SettingsSearch.tagKeywords(frMaster, "focus reader quick jump scroll top bottom doc tap trung nhay nhanh");
+
+            frChildren[0] = ZaloUi.toggleRow(frGroup, context,
+                vietnamese ? "Hiện nút nhảy nhanh Lên / Xuống (↑ ↓)" : "Show Quick-Jump Up / Down buttons (↑ ↓)", "arrow_up",
+                prefs.getBoolean(ZaxorPrefs.CHAT_QUICK_JUMP, true), darkMode,
+                (b, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.CHAT_QUICK_JUMP, checked).apply();
+                    app.zaxor.extension.zalo.ui.ChatFocusReader.refreshAll();
+                });
+            SettingsSearch.tagKeywords(frChildren[0], "quick jump scroll top bottom nhay nhanh len xuong");
+            frChildren[1] = ZaloUi.toggleRow(frGroup, context,
+                vietnamese ? "Ẩn luôn thanh tiêu đề trên cùng khi đọc tập trung" : "Also hide top chat header in Focus Reader", "eye_close",
+                prefs.getBoolean(ZaxorPrefs.CHAT_FOCUS_HIDE_HEADER, false), darkMode,
+                (b, checked) -> {
+                    prefs.edit().putBoolean(ZaxorPrefs.CHAT_FOCUS_HIDE_HEADER, checked).apply();
+                    app.zaxor.extension.zalo.ui.ChatFocusReader.refreshAll();
+                });
+            SettingsSearch.tagKeywords(frChildren[1], "focus reader hide header actionbar an thanh tieu de");
+            for (View c : frChildren) c.setVisibility(frOn ? View.VISIBLE : View.GONE);
         }
         if ((features2 & FEATURE2_SAVE_STICKER_GIF) != 0) {
             String stkLabel = vietnamese ? "Tải Sticker & GIF ra thư viện máy" : "Save stickers & GIFs to gallery";

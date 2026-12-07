@@ -1,13 +1,13 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T19:18:00+07:00",
+  "updated_at": "2026-12-07T20:15:00+07:00",
   "totals": {
     "apps": 10,
     "extension_modules": 11,
-    "total_patches": 908,
-    "default_patches": 741,
-    "opt_in_patches": 167,
+    "total_patches": 916,
+    "default_patches": 747,
+    "opt_in_patches": 169,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
   },
@@ -54,12 +54,12 @@
       "package": "com.zing.zalo",
       "brand": "Zalo X0R",
       "target_version": "26.12.01",
-      "patches": { "total": 127, "default": 118, "opt_in": 9 },
+      "patches": { "total": 130, "default": 121, "opt_in": 9 },
       "stock_sha256": "108086EF62E9BD4CB9D656E71358F67A4557D0D7CA58ECD132E3619E2B16EAE5",
-      "patched_sha256": "9EBA49DB928C6D697788536B961EC9C87B5CC2F271AAC5CE207BA22218C6AAD9",
-      "applied_verified": "118/118 default (Wave F 3-arg Lmyu CID privacy shield + SmartAutoReply registerCount + OWNED_RECENTS_GUARD)",
+      "patched_sha256": "022DCCD91DEEFFFFCB9928CE1CD031E858A254D50326BAB1B7A4D542EF7B2B7C",
+      "applied_verified": "121/121 default main & 122/122 clone (Wave 11 v103 + Wave F hardening)",
       "dexdump": "8/8 PASS",
-      "non_root_e2e": "PASS (Wave F 21.72s install, ART=True, pid=20015, 258,587 KB PSS, 0 fatals + Samsung S23+ Android 17)",
+      "non_root_e2e": "PASS (Wave 11 Android 12 Non-Root SU=NO_SU, ART verify=Success, pid=21449 untrusted_app, 252,152 KB PSS, 0 fatals + S23+ Android 17)",
       "rooted_dev_e2e": "PASS (Clone 125/125, 0 fatals, 269,758 KB PSS)",
       "registry": "docs/zalo/task_registry.json",
       "status": "VERIFIED"
@@ -114,13 +114,13 @@
       "package": "com.soundcloud.android",
       "brand": "SoundCloud X0R",
       "target_version": "2026.12.03-release",
-      "patches": { "total": 62, "default": 50, "opt_in": 12 },
+      "patches": { "total": 67, "default": 53, "opt_in": 14 },
       "stock_sha256": "CEFD78A60F5EF0191E0AC297AC8A99647FC49EDB2F9E1789DF434172ED85A4BC",
-      "patched_sha256": "8D68192D17F007240125C591C704AD81726CAEC65F93E4D1B6B0856FD5030F5C",
-      "applied_verified": "61/61 stock-pkg (Wave F 7 un-hidden panels + Keystore AES-256-GCM vault + 0-scratch HideMessage/HideCast)",
+      "patched_sha256": "91075ACFFF64DD142927DCDA1790AD6584035CDCA02F03F9558503DA30B21B67",
+      "applied_verified": "66/66 stock-pkg (91075ACF...) & 53/53 default (804C5579...): Wave C EarHealthGuard, HdCoverArtSaver, DoubleBackExit, VolumeKeyTrackSkip, ArtistTrackBlocklist + secureAndTrackDialog + positive backup allowlists",
       "dexdump": "10/10 PASS",
-      "non_root_e2e": "PASS (Wave F 16.82s install, ART=True, pid=17651, 299,426 KB PSS, UI hits=['EQ','SoundCloud X0R'], 0 fatals)",
-      "rooted_dev_e2e": "PASS (Wave E5.1 8.35s, 51/61 Hub + Profiles, 305,881 KB PSS, 0 fatals; HyperOS adb input text policy noted)",
+      "non_root_e2e": "PASS (Wave C v2 5.50s install, ART=True 7.33s, pid=31577, 255,112 KB PSS, 3/3 Wave C modals opened=True, FOOTER_VI_OK=True, Visual QA 5/5 PASS, 0 fatals)",
+      "rooted_dev_e2e": "PASS (Wave C v2 8.03s install, ART=True 2.13s, pid=25042, 349,466 KB PSS, Dark Mode Hub + fading edges, 0 fatals, stock Spotify 9.2.4.2659 untouched)",
       "registry": "docs/soundcloud/task-registry.json",
       "status": "VERIFIED"
     },
@@ -186,10 +186,10 @@
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE (Wave F Pass 2 0B/0H/0M/0L + Spotify Wave 4 57/57 resolved APPROVE + Instagram Wave 3 21/21 + Chess Wave 3)",
-    "security_auditor": "PASS (Wave F Pass 2 0C/0H/0M/0L + Spotify Wave 4 SECURITY AUDIT PASS 0C/0H/0M/0L Policy PASS + Instagram Wave 3 11/11)",
-    "visual_qa_auditor": "PASS (Spotify Wave 4 4/4 screenshots across Xiaomi 12T Pro Android 15 + Android 12 Non-Root VI/EN + Wave F SoundCloud/Netflix/Messenger Hubs)",
-    "cross_app_dex_bridge_guard": "PASS (ExtensionBridgeVerificationTest + 987/987 combined JUnit tests across 10 apps & 908 patches, 0 AnimalSniffer API 26 violations)"
+    "code_reviewer": "APPROVE (SoundCloud Wave C Round 2 APPROVE 0C/0R + Spotify Wave 4 57/57 APPROVE + Wave F Pass 2 0B/0H/0M/0L + Instagram Wave 3 21/21 + Chess Wave 3)",
+    "security_auditor": "PASS (SoundCloud Wave C Round 2 SECURITY AUDIT PASS 0C/0H/0M/0L + Spotify Wave 4 SECURITY AUDIT PASS 0C/0H/0M/0L Policy PASS + Wave F Pass 2 0C/0H/0M/0L + Instagram Wave 3 11/11)",
+    "visual_qa_auditor": "PASS (SoundCloud Wave C v2 5/5 PASS + Spotify Wave 4 4/4 PASS across Xiaomi 12T Pro Android 15 + Android 12 Non-Root VI/EN)",
+    "cross_app_dex_bridge_guard": "PASS (ExtensionBridgeVerificationTest + all Gradle JUnit suites across 10 apps & 916 patches, 0 AnimalSniffer API 26 violations)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },
@@ -213,6 +213,7 @@
     { "tag": "v1.48.0", "scope": "Threads Wave 4 Flagship Expansion (+9 patches -> 67 total, 894 suite)", "ci_run_id": 47781960120, "status": "GREEN" },
     { "tag": "v1.49.0", "scope": "Wave F 10-App Forensic Completeness & Security Hardening (894 suite)", "status": "GREEN" },
     { "tag": "v1.50.0", "scope": "Instagram Wave 3 Deep Remediation (+2 patches -> 97 total, 896 suite)", "status": "GREEN" },
-    { "tag": "v1.51.0", "scope": "Chess Wave 3 (+2 patches -> 51 total, 898 suite) + Repo Security Policy", "status": "GREEN" }
+    { "tag": "v1.51.0", "scope": "Chess Wave 3 (+2 patches -> 51 total, 898 suite) + Repo Security Policy", "status": "GREEN" },
+    { "tag": "v1.52.0", "scope": "Spotify Wave 3+4+F (54 patches) + Zalo Wave 11 (130 patches) + Robolectric CI Cache (911 suite)", "ci_run_id": 47819572441, "status": "GREEN" }
   ]
 }
