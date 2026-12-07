@@ -63,6 +63,7 @@ public final class InstagramSettings {
     public static final String KEY_MC_OVERRIDES_JSON = "ig_mc_overrides_json";
     public static final String KEY_APP_LOCK_GRACE_SEC = "ig_app_lock_grace_sec";
     public static final String KEY_APP_LOCK_SECURE_SHIELD = "ig_app_lock_secure_shield";
+    public static final String KEY_APP_LOCK_ALLOW_BIOMETRICS = "ig_app_lock_allow_biometrics";
     public static final String KEY_USAGE_DAY_KEY = "ig_usage_day_key";
     public static final String KEY_USAGE_DAY_MS = "ig_usage_day_ms";
     public static final String KEY_USAGE_SESSIONS = "ig_usage_sessions";
@@ -75,6 +76,11 @@ public final class InstagramSettings {
     private static final String KEY_PROXY_TYPE = "ig_sensitive_proxy_type";
     private static final String KEY_PROXY_HOST = "ig_sensitive_proxy_host";
     private static final String KEY_PROXY_PORT = "ig_sensitive_proxy_port";
+
+    // Local-only persisted vaults (never exported/imported as config)
+    private static final String KEY_FOLLOWER_BASELINE_JSON = "ig_local_follower_baseline";
+    private static final String KEY_FOLLOWER_UNFOLLOWERS_JSON = "ig_local_follower_unfollowers";
+    private static final int MAX_LOCAL_VAULT_CHARS = 262_144;
 
     // Build-time patched defaults & applied flags
     private static final Set<String> APPLIED_FEATURES = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
@@ -450,11 +456,20 @@ public final class InstagramSettings {
         putString(KEY_PIN_SALT_B64, "");
         putString(KEY_PIN_DERIVED_B64, "");
         putBool(InstagramPatchFeature.APP_BIOMETRIC_LOCK.prefKey, false);
+        putBool(KEY_APP_LOCK_ALLOW_BIOMETRICS, false);
         lastUnlockedElapsedMs = -1L;
         failedPinAttempts = 0;
         pinLockoutUntilElapsedMs = 0L;
         putInt(KEY_PIN_FAIL_COUNT, 0);
         putLong(KEY_PIN_LOCKOUT_WALL_MS, 0L);
+    }
+
+    public static boolean isAppLockBiometricsAllowed() {
+        return getBool(KEY_APP_LOCK_ALLOW_BIOMETRICS, false);
+    }
+
+    public static void setAppLockBiometricsAllowed(boolean allowed) {
+        putBool(KEY_APP_LOCK_ALLOW_BIOMETRICS, allowed);
     }
 
     public static boolean verifyPin(String candidate) {
@@ -669,6 +684,7 @@ public final class InstagramSettings {
                 setFeatureEnabled(InstagramPatchFeature.CONSCIOUS_SCROLL_GATE, true);
                 setFeatureEnabled(InstagramPatchFeature.STOP_VIDEO_LOOPING, true);
                 setFeatureEnabled(InstagramPatchFeature.STOP_STORY_AUTO_ADVANCE, true);
+                setFeatureEnabled(InstagramPatchFeature.STOP_SWIPE_TO_CREATE, true);
                 break;
             default:
                 break;
@@ -891,6 +907,30 @@ public final class InstagramSettings {
         return true;
     }
 
+    // ── Local Persisted Follower Snapshot Vault (Zero External Export) ────────
+
+    public static String getFollowerBaselineJson() {
+        return getString(KEY_FOLLOWER_BASELINE_JSON, "[]");
+    }
+
+    public static void setFollowerBaselineJson(String json) {
+        if (json == null || json.length() > MAX_LOCAL_VAULT_CHARS) {
+            return;
+        }
+        putString(KEY_FOLLOWER_BASELINE_JSON, json);
+    }
+
+    public static String getFollowerUnfollowersJson() {
+        return getString(KEY_FOLLOWER_UNFOLLOWERS_JSON, "[]");
+    }
+
+    public static void setFollowerUnfollowersJson(String json) {
+        if (json == null || json.length() > MAX_LOCAL_VAULT_CHARS) {
+            return;
+        }
+        putString(KEY_FOLLOWER_UNFOLLOWERS_JSON, json);
+    }
+
     // ── Allowlisted, Secret-Redacted, Atomic JSON Backup & Restore ─────────────
 
     public static String exportJson() {
@@ -958,9 +998,11 @@ public final class InstagramSettings {
             while (keys.hasNext()) {
                 String k = keys.next();
                 if (k == null || k.startsWith("ig_sensitive_")
+                        || k.startsWith("ig_local_")
                         || KEY_MASTER_PAUSE.equals(k)
                         || KEY_MC_OVERRIDES_JSON.equals(k)
                         || KEY_APP_LOCK_SECURE_SHIELD.equals(k)
+                        || KEY_APP_LOCK_ALLOW_BIOMETRICS.equals(k)
                         || InstagramPatchFeature.APP_BIOMETRIC_LOCK.prefKey.equals(k)) {
                     continue;
                 }

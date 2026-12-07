@@ -59,7 +59,9 @@ public final class InstagramPrivacyAndDmHelpers {
                 }
             });
 
+    private static final Object REPLY_WINDOW_LOCK = new Object();
     private static volatile long markReadAfterReplyUntilElapsedMs = 0L;
+    private static volatile long tigonReadPermitUntilElapsedMs = 0L;
     private static volatile long skipReplyLayoutScrollUntilMs = 0L;
     private static volatile Object cachedIdlePresenceStatus = null;
 
@@ -168,19 +170,65 @@ public final class InstagramPrivacyAndDmHelpers {
         return InstagramSettings.isActive(InstagramPatchFeature.GHOST_STORIES);
     }
 
+    /**
+     * Mutation-layer DM seen gate: consumes at most ONE reply-triggered permit within 1500ms
+     * and arms a single paired Tigon pass so unrelated threads never leak read receipts.
+     */
     public static boolean isDmSeenHidden() {
         if (!InstagramSettings.isActive(InstagramPatchFeature.GHOST_DM_SEEN)) {
             return false;
         }
         if (InstagramSettings.isActive(InstagramPatchFeature.MARK_READ_AFTER_REPLY)) {
-            long until = markReadAfterReplyUntilElapsedMs;
-            if (until > 0L && nowElapsed() <= until) {
-                // Consume one-shot reply window so subsequent threads remain protected
-                markReadAfterReplyUntilElapsedMs = 0L;
-                return false;
+            long now = nowElapsed();
+            synchronized (REPLY_WINDOW_LOCK) {
+                long until = markReadAfterReplyUntilElapsedMs;
+                if (until > 0L) {
+                    markReadAfterReplyUntilElapsedMs = 0L;
+                    if (now <= until) {
+                        tigonReadPermitUntilElapsedMs = now + REPLY_READ_WINDOW_MS;
+                        return false;
+                    }
+                }
             }
         }
         return true;
+    }
+
+    /**
+     * Network (Tigon)-layer DM seen gate: consumes at most ONE paired reply permit within 1500ms.
+     */
+    public static boolean isDmSeenHiddenForNetwork() {
+        if (!InstagramSettings.isActive(InstagramPatchFeature.GHOST_DM_SEEN)) {
+            return false;
+        }
+        if (InstagramSettings.isActive(InstagramPatchFeature.MARK_READ_AFTER_REPLY)) {
+            long now = nowElapsed();
+            synchronized (REPLY_WINDOW_LOCK) {
+                long tUntil = tigonReadPermitUntilElapsedMs;
+                if (tUntil > 0L) {
+                    tigonReadPermitUntilElapsedMs = 0L;
+                    if (now <= tUntil) {
+                        return false;
+                    }
+                }
+                long mUntil = markReadAfterReplyUntilElapsedMs;
+                if (mUntil > 0L) {
+                    markReadAfterReplyUntilElapsedMs = 0L;
+                    if (now <= mUntil) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    public static boolean isVisualSeenHidden() {
+        if (InstagramSettings.isActive(InstagramPatchFeature.GHOST_DM_VISUAL_MEDIA)) {
+            InstagramSettings.recordGhostBlocked();
+            return true;
+        }
+        return false;
     }
 
     public static boolean isTypingHidden() {
@@ -248,8 +296,7 @@ public final class InstagramPrivacyAndDmHelpers {
         if (viewMode == null || visualMedia == null) {
             return viewMode;
         }
-        boolean keep = InstagramSettings.isActive(InstagramPatchFeature.MAKE_EPHEMERAL_PERMANENT)
-                || InstagramSettings.isActive(InstagramPatchFeature.GHOST_DM_VISUAL_MEDIA);
+        boolean keep = InstagramSettings.isActive(InstagramPatchFeature.MAKE_EPHEMERAL_PERMANENT);
         if (!keep) {
             return viewMode;
         }
@@ -359,7 +406,10 @@ public final class InstagramPrivacyAndDmHelpers {
 
     public static void onDmReplySent() {
         if (InstagramSettings.isActive(InstagramPatchFeature.MARK_READ_AFTER_REPLY)) {
-            markReadAfterReplyUntilElapsedMs = nowElapsed() + REPLY_READ_WINDOW_MS;
+            synchronized (REPLY_WINDOW_LOCK) {
+                markReadAfterReplyUntilElapsedMs = nowElapsed() + REPLY_READ_WINDOW_MS;
+                tigonReadPermitUntilElapsedMs = 0L;
+            }
         }
         markReplySentForScroll();
     }
@@ -1037,7 +1087,45 @@ public final class InstagramPrivacyAndDmHelpers {
         }
     }
 
-    // ── 5. Keep DM Scroll Position ─────────────────────────────────────────────
+    // ── 5. Keep DM Scroll Position, Notes Tray & Inbox Suggestions ─────────────
+
+    @SuppressWarnings("unchecked")
+    public static List filterInboxSuggestedUnits(List units) {
+        if (units == null || units.isEmpty()
+                || !InstagramSettings.isActive(InstagramPatchFeature.HIDE_DM_SUGGESTED_ACCOUNTS)) {
+            return units;
+        }
+        InstagramSettings.recordAdBlocked();
+        return new ArrayList<>();
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List filterDmSearchSuggestions(List accounts) {
+        if (accounts == null || accounts.isEmpty()
+                || !InstagramSettings.isActive(InstagramPatchFeature.HIDE_DM_SUGGESTED_ACCOUNTS)) {
+            return accounts;
+        }
+        InstagramSettings.recordAdBlocked();
+        return new ArrayList<>();
+    }
+
+    public static void filterDmSearchSections(List<?> sections) {
+        if (sections == null || sections.isEmpty()
+                || !InstagramSettings.isActive(InstagramPatchFeature.HIDE_DM_SUGGESTED_ACCOUNTS)) {
+            return;
+        }
+        try {
+            java.util.Iterator<?> it = sections.iterator();
+            while (it.hasNext()) {
+                Object item = it.next();
+                if ("SUGGESTED".equals(item)
+                        || (item instanceof Enum && "SUGGESTED".equals(((Enum<?>) item).name()))) {
+                    it.remove();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
 
     public static boolean shouldKeepDmScrollPosition(Object replyTarget, boolean atLatest) {
         if (!InstagramSettings.isActive(InstagramPatchFeature.KEEP_DM_SCROLL_POSITION)) {

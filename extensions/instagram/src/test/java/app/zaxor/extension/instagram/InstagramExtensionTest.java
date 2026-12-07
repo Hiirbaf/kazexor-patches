@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll94Features() {
-        assertEquals(94, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll96Features() {
+        assertEquals(96, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -272,10 +272,12 @@ public class InstagramExtensionTest {
         assertEquals(Boolean.TRUE,
                 InstagramNetworkAndFeedHelpers.filterPandoBoolean("hide_like_and_view_counts".hashCode(), null));
         InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_PAID_PARTNERSHIPS, true);
-        assertEquals(Boolean.FALSE,
+        // Wave 3 fix: filterPandoBoolean MUST NOT flip is_paid_partnership or is_ai_generated to FALSE
+        // because FeedItem & Reels page filters read those exact Pando flags to drop the whole post!
+        assertEquals(Boolean.TRUE,
                 InstagramNetworkAndFeedHelpers.filterPandoBoolean("is_paid_partnership".hashCode(), Boolean.TRUE));
         InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_AI_LABELED_CONTENT, true);
-        assertEquals(Boolean.FALSE,
+        assertEquals(Boolean.TRUE,
                 InstagramNetworkAndFeedHelpers.filterPandoBoolean("is_ai_generated".hashCode(), Boolean.TRUE));
         InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_CLUTTER_UFI_BUTTONS, true);
         assertEquals(Boolean.FALSE,
@@ -435,5 +437,138 @@ public class InstagramExtensionTest {
         String exported = InstagramSettings.exportJson();
         assertFalse("exportJson must not include ig_app_lock_grace_sec",
                 exported.contains("ig_app_lock_grace_sec"));
+    }
+
+    @Test
+    public void wave3ForensicRemediationRegressionTests() {
+        // 1) Tap-to-play scroll-vs-tap discrimination: drag (>24px) & long press (>350ms) NEVER arm autoplay!
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.DISABLE_VIDEO_AUTOPLAY, true);
+        InstagramAppearanceAndSystemHelpers.resetTouchStateForTests();
+        long t0 = System.currentTimeMillis();
+        // Scroll / fling
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_DOWN, 100f, 500f, t0);
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_MOVE, 100f, 380f, t0 + 40L);
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_UP, 100f, 200f, t0 + 90L);
+        assertTrue("Scroll/fling must NOT arm tap-to-play",
+                InstagramAppearanceAndSystemHelpers.shouldHoldAutoplayStart("auto"));
+        // Long press (>350ms)
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_DOWN, 100f, 500f, t0 + 100L);
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_UP, 102f, 501f, t0 + 600L);
+        assertTrue("Long press must NOT arm tap-to-play",
+                InstagramAppearanceAndSystemHelpers.shouldHoldAutoplayStart("auto"));
+        // Stationary short tap (<24px, <350ms)
+        long tapNow = System.currentTimeMillis();
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_DOWN, 200f, 400f, tapNow);
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_UP, 204f, 403f, tapNow + 60L);
+        assertFalse("Crisp stationary tap MUST allow playback start",
+                InstagramAppearanceAndSystemHelpers.shouldHoldAutoplayStart("auto"));
+
+        // 2) Keep-screen-on: Master Pause restores stock passthrough, explicit OFF clears wake, ON preserves playback wake
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO, true);
+        assertTrue(InstagramAppearanceAndSystemHelpers.resolveKeepScreenOn(true));
+        assertFalse(InstagramAppearanceAndSystemHelpers.resolveKeepScreenOn(false));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO, false);
+        assertFalse(InstagramAppearanceAndSystemHelpers.resolveKeepScreenOn(true));
+        InstagramSettings.setMasterPaused(true);
+        assertTrue("Master Pause MUST pass through stock keepOn=true untouched",
+                InstagramAppearanceAndSystemHelpers.resolveKeepScreenOn(true));
+        InstagramSettings.setMasterPaused(false);
+
+        // 3) MARK_READ_AFTER_REPLY single-use mutation->Tigon permit blocks unrelated threads from leaking seen receipts!
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.GHOST_DM_SEEN, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.MARK_READ_AFTER_REPLY, true);
+        assertTrue(InstagramPrivacyAndDmHelpers.isDmSeenHidden());
+        assertTrue(InstagramPrivacyAndDmHelpers.isDmSeenHiddenForNetwork());
+        InstagramPrivacyAndDmHelpers.onDmReplySent();
+        assertFalse("Mutation layer consumes single reply permit",
+                InstagramPrivacyAndDmHelpers.isDmSeenHidden());
+        assertTrue("Second unrelated mutation inside 1500ms MUST be blocked",
+                InstagramPrivacyAndDmHelpers.isDmSeenHidden());
+        assertFalse("Paired Tigon request for the replied thread passes once",
+                InstagramPrivacyAndDmHelpers.isDmSeenHiddenForNetwork());
+        assertTrue("Second Tigon request for another thread MUST be blocked",
+                InstagramPrivacyAndDmHelpers.isDmSeenHiddenForNetwork());
+
+        // 4) GHOST_DM_VISUAL_MEDIA and MAKE_EPHEMERAL_PERMANENT are strictly decoupled across BOTH mutation & Tigon layers
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.GHOST_DM_VISUAL_MEDIA, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.MAKE_EPHEMERAL_PERMANENT, false);
+        assertTrue(InstagramPrivacyAndDmHelpers.isVisualSeenHidden());
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldBlockUriPath("/api/v1/direct_v2/visual_threads/123/item_seen/"));
+        assertEquals("GHOST_DM_VISUAL_MEDIA alone must NOT rewrite view_mode to permanent",
+                "once", InstagramPrivacyAndDmHelpers.rewriteVisualMediaViewMode("once", new Object()));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.GHOST_DM_VISUAL_MEDIA, false);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.MAKE_EPHEMERAL_PERMANENT, true);
+        assertFalse("MAKE_EPHEMERAL_PERMANENT alone must NOT block visual seen receipts",
+                InstagramPrivacyAndDmHelpers.isVisualSeenHidden());
+        assertFalse("MAKE_EPHEMERAL_PERMANENT alone must NOT block item_seen at Tigon",
+                InstagramNetworkAndFeedHelpers.shouldBlockUriPath("/api/v1/direct_v2/visual_threads/123/item_seen/"));
+        assertEquals("permanent", InstagramPrivacyAndDmHelpers.rewriteVisualMediaViewMode("once", new Object()));
+
+        // 4b) Story mention username sanitizer blocks path traversal & reserved Instagram routes
+        assertTrue(InstagramMediaAndCreationHelpers.isSafeInstagramUsername("kaze.lab_01"));
+        assertFalse(InstagramMediaAndCreationHelpers.isSafeInstagramUsername(".."));
+        assertFalse(InstagramMediaAndCreationHelpers.isSafeInstagramUsername("a..b"));
+        assertFalse(InstagramMediaAndCreationHelpers.isSafeInstagramUsername("accounts"));
+        assertFalse(InstagramMediaAndCreationHelpers.isSafeInstagramUsername("challenge"));
+        assertFalse(InstagramMediaAndCreationHelpers.isSafeInstagramUsername("user?next=evil"));
+
+        // 4c) Opt-in Strong Biometrics setting defaults OFF & is excluded from JSON backup import
+        assertFalse(InstagramSettings.isAppLockBiometricsAllowed());
+        InstagramSettings.importJson("{\"schema\":\"zaxor-instagram-settings\",\"version\":1,\"settings\":{\"ig_app_lock_allow_biometrics\":true}}");
+        assertFalse("Opt-in biometrics flag must NEVER be enabled by JSON import",
+                InstagramSettings.isAppLockBiometricsAllowed());
+
+        // 5) DM inbox & search suggestions filters
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_DM_SUGGESTED_ACCOUNTS, true);
+        assertTrue(InstagramPrivacyAndDmHelpers.filterInboxSuggestedUnits(
+                java.util.Arrays.asList("acct1", "acct2")).isEmpty());
+        assertTrue(InstagramPrivacyAndDmHelpers.filterDmSearchSuggestions(
+                java.util.Arrays.asList("s1", "s2")).isEmpty());
+        java.util.List<String> keptSections = new java.util.ArrayList<>(
+                java.util.Arrays.asList("SUGGESTED", "RECENT_QUERIES", "DIRECT_THREADS"));
+        InstagramPrivacyAndDmHelpers.filterDmSearchSections(keptSections);
+        assertEquals(2, keptSections.size());
+        assertFalse(keptSections.contains("SUGGESTED"));
+        assertTrue(keptSections.contains("RECENT_QUERIES"));
+        assertTrue(keptSections.contains("DIRECT_THREADS"));
+
+        // 6) Stop Swipe to Create logic (blocks finger swipe toward camera, allows + tap, swipe-back & NaN)
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.STOP_SWIPE_TO_CREATE, true);
+        assertEquals(1, InstagramAppearanceAndSystemHelpers.isSwipeToCreateBlocked());
+        assertEquals(1, InstagramAppearanceAndSystemHelpers.shouldHoldSwipeToCreate(-0.2f, 0f, "swipe"));
+        assertEquals(1, InstagramAppearanceAndSystemHelpers.shouldHoldSwipeToCreate(-1f, 0.1f, "swipe"));
+        assertEquals(0, InstagramAppearanceAndSystemHelpers.shouldHoldSwipeToCreate(-1f, 0f, "camera_button"));
+        assertEquals(0, InstagramAppearanceAndSystemHelpers.shouldHoldSwipeToCreate(-0.5f, -0.8f, "swipe"));
+        assertEquals(0, InstagramAppearanceAndSystemHelpers.shouldHoldSwipeToCreate(Float.NaN, 0f, "swipe"));
+        assertEquals(0, InstagramAppearanceAndSystemHelpers.shouldHoldSwipeToCreate(0.3f, 0f, "swipe"));
+
+        // 7) Show If a Profile Follows You localized labels
+        InstagramSettings.setLanguage("en");
+        assertEquals("Follows you", InstagramAppearanceAndSystemHelpers.computeFriendshipLabel(Boolean.TRUE, Boolean.FALSE));
+        assertEquals("Mutual", InstagramAppearanceAndSystemHelpers.computeFriendshipLabel(Boolean.TRUE, Boolean.TRUE));
+        assertEquals("Doesn't follow you", InstagramAppearanceAndSystemHelpers.computeFriendshipLabel(Boolean.FALSE, Boolean.TRUE));
+        assertNull(InstagramAppearanceAndSystemHelpers.computeFriendshipLabel(null, Boolean.TRUE));
+
+        // 8) Custom Home Header sanitizer (strips control chars & caps at 30 chars)
+        assertEquals("KazeLAB X0R", InstagramAppearanceAndSystemHelpers.cleanHomeHeaderText("  KazeLAB\n\t X0R \u200B "));
+        assertEquals(30, InstagramAppearanceAndSystemHelpers.cleanHomeHeaderText(
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789").length());
+
+        // 9) Passive Follower Tracker persisted snapshot stays out of JSON backup
+        InstagramMediaAndCreationHelpers.resetFollowersForTests();
+        InstagramSettings.setFollowerBaselineJson("[\"alice\",\"bob\"]");
+        InstagramSettings.setFollowerUnfollowersJson("[\"charlie\"]");
+        assertEquals("[\"alice\",\"bob\"]", InstagramSettings.getFollowerBaselineJson());
+        assertEquals("[\"charlie\"]", InstagramSettings.getFollowerUnfollowersJson());
+        String exported = InstagramSettings.exportJson();
+        assertFalse("Local follower snapshot must NOT leak into exported config JSON",
+                exported.contains("ig_local_follower"));
+
+        // 10) Reels page filter skips user-opened DM/profile modules & never empties a page
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_PAID_PARTNERSHIPS, true);
+        java.util.List<Object> dmReels = new java.util.ArrayList<>();
+        dmReels.add("r1");
+        assertSame(dmReels, InstagramNetworkAndFeedHelpers.filterReelsPage(dmReels, "direct_thread"));
+        assertSame(dmReels, InstagramNetworkAndFeedHelpers.filterReelsPage(dmReels, "clips_profile"));
     }
 }

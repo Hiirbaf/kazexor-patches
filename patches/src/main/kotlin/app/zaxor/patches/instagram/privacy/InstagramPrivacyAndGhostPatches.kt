@@ -10,6 +10,8 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.instagram.settings.instagramSettingsMenuPatch
 import app.zaxor.patches.instagram.shared.InstagramConstants.CATEGORY_PRIVACY
@@ -22,12 +24,12 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.PRIVACY_DM_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.USER_SESSION
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
-import app.zaxor.patches.instagram.shared.ensureKeepInChatHook
 import app.zaxor.patches.instagram.shared.ensureShareLinksHook
 import app.zaxor.patches.instagram.shared.ensureStorySwipeUpHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
 import app.zaxor.patches.instagram.shared.igArgRegs
 import app.zaxor.patches.instagram.shared.igBranchesToEntry
+import app.zaxor.patches.instagram.shared.igEl
 import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
@@ -406,7 +408,7 @@ val ghostInstantsPatch = bytecodePatch(
 @Suppress("unused")
 val ghostDmVisualMediaPatch = bytecodePatch(
     name = "View disappearing DM media anonymously",
-    description = "Blocks visual-item seen and replay beacons for View Once / disappearing chat photos and videos. [Toggle in Settings: Live]",
+    description = "Completes visual-item seen mutations locally so Opened receipts are never sent or retried after restart for disappearing chat photos and videos. [Toggle in Settings: Live]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
@@ -417,7 +419,66 @@ val ghostDmVisualMediaPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.GHOST_DM_VISUAL_MEDIA)
         ensureTigonNetworkBlockedHook()
-        ensureKeepInChatHook()
+
+        // Hook visual seen mutation handler ("direct_v2/visual_threads/%s/item_seen/" + "raven_media")
+        // and complete callback(null, null) locally so the persisted mutation queue doesn't retry after restart!
+        val visualHandler = Fingerprint(
+            returnType = "V",
+            strings = listOf("direct_v2/visual_threads/%s/item_seen/"),
+            custom = { m, _ ->
+                !AccessFlags.STATIC.isSet(m.accessFlags) && m.parameterTypes.size == 3 &&
+                    m.parameterTypes.all { it.toString().startsWith("L") } && m.igLoadsString("raven_media")
+            },
+        ).methodOrNull
+        if (visualHandler != null && visualHandler.igLocalCount() >= 2 && !visualHandler.igBranchesToEntry()) {
+            fun findVisualComplete(startType: String): Pair<com.android.tools.smali.dexlib2.iface.Method, Boolean>? {
+                val seen = HashSet<String>()
+                val q = ArrayDeque<String>()
+                q += startType
+                while (q.isNotEmpty()) {
+                    val cur = q.removeFirst()
+                    if (!seen.add(cur)) continue
+                    val cls = classDefByOrNull(cur) ?: continue
+                    val hit = cls.methods.singleOrNull { cm ->
+                        AccessFlags.PUBLIC.isSet(cm.accessFlags) &&
+                            !AccessFlags.STATIC.isSet(cm.accessFlags) &&
+                            !AccessFlags.CONSTRUCTOR.isSet(cm.accessFlags) &&
+                            !AccessFlags.SYNTHETIC.isSet(cm.accessFlags) &&
+                            !AccessFlags.BRIDGE.isSet(cm.accessFlags) &&
+                            cm.returnType == "V" && cm.parameterTypes.size == 2 &&
+                            cm.parameterTypes[0].toString().startsWith("L") && cm.parameterTypes[1].toString() == TEXT
+                    }
+                    if (hit != null) return hit to AccessFlags.INTERFACE.isSet(cls.accessFlags)
+                    cls.superclass?.let { if (it.startsWith("L")) q += it }
+                    cls.interfaces.forEach { q += it.toString() }
+                }
+                return null
+            }
+            val found = findVisualComplete(visualHandler.parameterTypes[1].toString())
+            if (found != null) {
+                val (complete, isIface) = found
+                val cbParamP = visualHandler.igParamPReg(1)
+                val invokeOp = if (isIface) "invoke-interface" else "invoke-virtual"
+                val completeDesc = "${complete.definingClass}->${complete.name}(${complete.parameterTypes.joinToString("")})V"
+                visualHandler.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static { }, $PRIVACY_DM_CLASS->isVisualSeenHidden()Z
+                        move-result v0
+                        if-eqz v0, :ig_orig_vis_seen
+                        move-object/from16 v1, p$cbParamP
+                        if-eqz v1, :ig_vis_done
+                        const/4 v0, 0x0
+                        $invokeOp { v1, v0, v0 }, $completeDesc
+                        :ig_vis_done
+                        return-void
+                    """.trimIndent(),
+                    ExternalLabel("ig_orig_vis_seen", visualHandler.getInstruction(0)),
+                )
+            } else {
+                visualHandler.igReturnVoidIf(PRIVACY_DM_CLASS, "isVisualSeenHidden")
+            }
+        }
     }
 }
 
@@ -766,15 +827,30 @@ val openLinksExternallyPatch = bytecodePatch(
 
 // ── 27. PIN App Lock & Recents Privacy Shield ────────────────────────────────
 
+private val biometricPermissionResourcePatch = resourcePatch {
+    execute {
+        document("AndroidManifest.xml").use { manifest ->
+            val root = manifest.documentElement ?: return@use
+            val perms = root.getElementsByTagName("uses-permission")
+            val hasBio = (0 until perms.length).any { i ->
+                (perms.item(i) as? org.w3c.dom.Element)?.getAttribute("android:name") == "android.permission.USE_BIOMETRIC"
+            }
+            if (!hasBio) {
+                root.appendChild(manifest.igEl("uses-permission", "android:name" to "android.permission.USE_BIOMETRIC"))
+            }
+        }
+    }
+}
+
 @Suppress("unused")
 val appBiometricLockPatch = bytecodePatch(
     name = "PIN app lock and recents shield",
-    description = "Adds non-root PBKDF2-HMAC-SHA256 PIN app lock across Instagram and the X0R Hub, brute-force lockout, and Recents FLAG_SECURE privacy shielding. [Toggle in Settings: Live]",
+    description = "Adds non-root PBKDF2-HMAC-SHA256 PIN app lock across Instagram and the X0R Hub, opt-in Strong Biometric unlock, brute-force lockout, and Recents FLAG_SECURE privacy shielding. [Toggle in Settings: Live]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
     category(CATEGORY_PRIVACY)
-    dependsOn(instagramSettingsMenuPatch)
+    dependsOn(instagramSettingsMenuPatch, biometricPermissionResourcePatch)
     extendWith(EXTENSION_FILE)
 
     execute {

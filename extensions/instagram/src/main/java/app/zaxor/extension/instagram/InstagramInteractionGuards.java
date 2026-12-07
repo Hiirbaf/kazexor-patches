@@ -131,10 +131,10 @@ public final class InstagramInteractionGuards {
             synchronized (ACTIVE_CONFIRM_DIALOGS) {
                 ACTIVE_CONFIRM_DIALOGS.put(activity, dlg);
             }
-            dlg.show();
             if (dlg.getWindow() != null) {
                 InstagramRuntime.applySecureFlagPolicy(dlg.getWindow());
             }
+            dlg.show();
             return true;
         } catch (Throwable t) {
             synchronized (ACTIVE_CONFIRM_DIALOGS) {

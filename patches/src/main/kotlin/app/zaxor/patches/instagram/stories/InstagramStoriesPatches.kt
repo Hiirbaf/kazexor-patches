@@ -16,18 +16,31 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.APPEARANCE_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.CATEGORY_STORIES
 import app.zaxor.patches.instagram.shared.InstagramConstants.COMPATIBILITY_INSTAGRAM
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_FILE
+import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
 import app.zaxor.patches.instagram.shared.InstagramConstants.MEDIA_CLASS
+import app.zaxor.patches.instagram.shared.InstagramConstants.MEDIA_CLASS_IG
 import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
+import app.zaxor.patches.instagram.shared.InstagramConstants.USER_CLASS_IG
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
+import app.zaxor.patches.instagram.shared.IG_REEL_ITEM
+import app.zaxor.patches.instagram.shared.ensureStoryItemMediaBridge
 import app.zaxor.patches.instagram.shared.ensureStorySwipeUpHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
+import app.zaxor.patches.instagram.shared.ensureUserBridges
 import app.zaxor.patches.instagram.shared.igArgRegs
 import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
+import app.zaxor.patches.instagram.shared.igMakeClassPublic
+import app.zaxor.patches.instagram.shared.igMakeFieldPublic
+import app.zaxor.patches.instagram.shared.igMakeMethodPublic
 import app.zaxor.patches.instagram.shared.igMethodRef
+import app.zaxor.patches.instagram.shared.igPandoGetter
 import app.zaxor.patches.instagram.shared.igReadRegs
 import app.zaxor.patches.instagram.shared.igReturnVoidIf
+import app.zaxor.patches.instagram.shared.igRewriteCheckedObjectBridge
+import app.zaxor.patches.instagram.shared.igRewriteStaticStub
+import app.zaxor.patches.instagram.shared.igStringLoadedAt
 import app.zaxor.patches.instagram.shared.igStringRef
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -61,7 +74,7 @@ val disableStorySwipeUpPatch = bytecodePatch(
 @Suppress("unused")
 val storyMentionIndicatorPatch = bytecodePatch(
     name = "Inspect hidden Story mentions",
-    description = "Inspects active Story bound items at ReelViewerFragment.onCurrentActiveItemBound to log hidden @mentions locally. [Toggle in Settings: Live]",
+    description = "Extracts real @mentions from each Story's reel_mentions model at ReelViewerItemBinder.bindMedia, shows a clickable @N badge in the Story header, and logs @usernames locally. [Toggle in Settings: Live]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
@@ -71,17 +84,90 @@ val storyMentionIndicatorPatch = bytecodePatch(
 
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.STORY_MENTION_INDICATOR)
-        Fingerprint(
-            strings = listOf("ReelViewerFragment.onCurrentActiveItemBound"),
-            custom = { m, _ ->
-                !com.android.tools.smali.dexlib2.AccessFlags.STATIC.isSet(m.accessFlags) &&
-                    m.parameterTypes.firstOrNull()?.toString()?.startsWith("L") == true
-            },
-        ).methodOrNull?.apply {
-            addInstructions(
-                0,
-                "invoke-static/range { p1 .. p1 }, $MEDIA_CLASS->onStoryBound(Ljava/lang/Object;)V",
+        ensureUserBridges()
+        ensureStoryItemMediaBridge()
+
+        val reelViewGroup = "Lcom/instagram/reels/viewer/common/ReelViewGroup;"
+        fun com.android.tools.smali.dexlib2.iface.Method.isStringPool(): Boolean =
+            AccessFlags.STATIC.isSet(accessFlags) && returnType == "Ljava/lang/String;" &&
+                parameterTypes.map(Any::toString) == listOf("I")
+
+        // 1) Wire Media -> reel_mentions and mention interface -> User bridges
+        val mentionsGetter = igPandoGetter(MEDIA_CLASS_IG, "reel_mentions", "Ljava/util/List;")
+        if (mentionsGetter != null && igMakeMethodPublic(mentionsGetter)) {
+            igRewriteCheckedObjectBridge(
+                MEDIA_CLASS, "mediaReelMentions", "Ljava/util/List;", MEDIA_CLASS_IG,
+                "invoke-virtual { p0 }, $MEDIA_CLASS_IG->${mentionsGetter.name}()Ljava/util/List;",
             )
+            val mentionTypes = mentionsGetter.implementation?.instructions?.toList().orEmpty()
+                .filter { it.opcode == Opcode.CONST_CLASS }
+                .mapNotNull { ((it as? ReferenceInstruction)?.reference as? TypeReference)?.type }
+                .distinct()
+            val mentionCls = mentionTypes.singleOrNull()?.let { classDefByOrNull(it) }
+            val userHolder = mentionCls?.interfaces?.mapNotNull { ifaceName ->
+                val iface = classDefByOrNull(ifaceName) ?: return@mapNotNull null
+                if (!AccessFlags.INTERFACE.isSet(iface.accessFlags)) return@mapNotNull null
+                val userGetter = iface.methods.filter { gm ->
+                    gm.parameterTypes.isEmpty() && gm.returnType == USER_CLASS_IG &&
+                        AccessFlags.ABSTRACT.isSet(gm.accessFlags) && !AccessFlags.STATIC.isSet(gm.accessFlags)
+                }.singleOrNull() ?: return@mapNotNull null
+                iface to userGetter
+            }?.singleOrNull()
+            if (userHolder != null) {
+                val (iface, userGetter) = userHolder
+                igRewriteCheckedObjectBridge(
+                    MEDIA_CLASS, "storyMentionUser", "Ljava/lang/Object;", iface.type,
+                    "invoke-interface { p0 }, ${iface.type}->${userGetter.name}()$USER_CLASS_IG",
+                )
+            }
+        }
+
+        // 2) Hook ReelViewerItemBinder.bindMedia binders (main & catch-up viewers)
+        data class StoryBindHit(val cls: String, val name: String, val params: List<String>, val putIdx: Int, val pageReg: Int, val itemReg: Int, val pageType: String)
+        val binds = ArrayList<StoryBindHit>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (m.isStringPool() || !m.igLoadsString("ReelViewerItemBinder.bindMedia")) continue
+                val code = m.implementation?.instructions?.toList() ?: continue
+                val namedAt = code.indices.firstOrNull { igStringLoadedAt(code, it) == "ReelViewerItemBinder.bindMedia" } ?: continue
+                val putIdx = (namedAt + 1 until code.size).singleOrNull { i ->
+                    code[i].opcode == Opcode.IPUT_OBJECT && code[i].igFieldRef()?.type == IG_REEL_ITEM
+                } ?: continue
+                val ins = code[putIdx] as TwoRegisterInstruction
+                val pageType = code[putIdx].igFieldRef()!!.definingClass
+                binds += StoryBindHit(cls.type, m.name, m.parameterTypes.map(Any::toString), putIdx, ins.registerB, ins.registerA, pageType)
+            }
+        }
+        val pageType = binds.map { it.pageType }.distinct().singleOrNull()
+        val viewField = pageType?.let { pt ->
+            classDefByOrNull(pt)?.fields?.singleOrNull { !AccessFlags.STATIC.isSet(it.accessFlags) && it.type == reelViewGroup }
+        }
+        if (pageType != null && viewField != null) {
+            igMakeClassPublic(pageType)
+            igMakeFieldPublic(viewField)
+            igRewriteStaticStub(
+                MEDIA_CLASS, "storyPageView", listOf("Ljava/lang/Object;"), "Landroid/view/View;", 1,
+                """
+                    instance-of v0, p0, $pageType
+                    if-eqz v0, :null_ret
+                    check-cast p0, $pageType
+                    iget-object v0, p0, $viewField
+                    return-object v0
+                    :null_ret
+                    const/4 v0, 0x0
+                    return-object v0
+                """,
+            )
+            for (b in binds) {
+                val mutM = mutableClassDefBy(b.cls).methods.single {
+                    it.name == b.name && it.parameterTypes.map(Any::toString) == b.params
+                }
+                mutM.addInstructions(
+                    b.putIdx + 1,
+                    "invoke-static { v${b.pageReg}, v${b.itemReg} }, $MEDIA_CLASS->onStoryPageBound(Ljava/lang/Object;Ljava/lang/Object;)V",
+                )
+            }
         }
     }
 }

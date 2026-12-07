@@ -156,21 +156,16 @@ val keepScreenOnVideoPatch = bytecodePatch(
             val mut = mutableClassDefBy(sh.definingClass).methods.single {
                 it.name == sh.name && it.parameterTypes == sh.parameterTypes && it.returnType == sh.returnType
             }
-            val code = mut.instructions.toList()
-            val getWinIdx = code.indexOfFirst {
-                it.igMethodRef()?.toString() == "Landroid/app/Activity;->getWindow()Landroid/view/Window;"
-            }
-            val moveIdx = if (getWinIdx >= 0 && code.getOrNull(getWinIdx + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT) getWinIdx + 1 else -1
-            if (moveIdx >= 0) {
-                val winReg = (code[moveIdx] as OneRegisterInstruction).registerA
-                val p1v = mut.igParamVReg(0)
-                val p1Overwritten = (0..moveIdx).any { j -> p1v in code[j].igWrittenRegs() }
-                if (winReg < 16 && p1v < 16 && winReg != p1v && !p1Overwritten) {
-                    mut.addInstructions(
-                        moveIdx + 1,
-                        "invoke-static { v$winReg, v$p1v }, $APPEARANCE_CLASS->onKeepScreenOnHelper(Landroid/view/Window;Z)V",
-                    )
-                }
+            val p1v = mut.igParamVReg(0)
+            if (!mut.igBranchesToEntry() && p1v < 256) {
+                // Rewrite the boolean keepAwake argument at entry BEFORE sleepHelper executes addFlags/clearFlags!
+                mut.addInstructions(
+                    0,
+                    """
+                        invoke-static/range { p1 .. p1 }, $APPEARANCE_CLASS->resolveKeepScreenOn(Z)Z
+                        move-result p1
+                    """.trimIndent(),
+                )
             }
         }
     }

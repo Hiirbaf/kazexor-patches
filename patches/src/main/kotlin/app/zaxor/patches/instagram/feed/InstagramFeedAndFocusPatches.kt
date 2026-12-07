@@ -24,24 +24,30 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.shared.ensureFeedItemJsonFilterHook
 import app.zaxor.patches.instagram.shared.ensurePandoBooleanHook
+import app.zaxor.patches.instagram.shared.ensureStoriesTrayCacheAndParserHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
 import app.zaxor.patches.instagram.shared.igAddInstructionsAtControlFlowLabel
+import app.zaxor.patches.instagram.shared.igArgRegs
 import app.zaxor.patches.instagram.shared.igBranchTarget
 import app.zaxor.patches.instagram.shared.igBranchesToEntry
 import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igIndexInTryBlock
+import app.zaxor.patches.instagram.shared.igJumpTargets
 import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
 import app.zaxor.patches.instagram.shared.igMakeClassPublic
 import app.zaxor.patches.instagram.shared.igMakeFieldPublic
 import app.zaxor.patches.instagram.shared.igMakeMethodPublic
 import app.zaxor.patches.instagram.shared.igMethodRef
+import app.zaxor.patches.instagram.shared.igParamVReg
 import app.zaxor.patches.instagram.shared.igReturnFalseIf
 import app.zaxor.patches.instagram.shared.igReturnVoidIf
 import app.zaxor.patches.instagram.shared.igRewriteStaticStub
 import app.zaxor.patches.instagram.shared.igStringLoadedAt
 import app.zaxor.patches.instagram.shared.igStringRef
+import app.zaxor.patches.instagram.shared.igWrittenRegs
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
+import app.zaxor.patches.threads.util.RegisterLiveness
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -344,6 +350,7 @@ val hideStoriesTrayPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_STORIES_TRAY)
         ensureTigonNetworkBlockedHook()
+        ensureStoriesTrayCacheAndParserHook()
     }
 }
 
@@ -352,7 +359,7 @@ val hideStoriesTrayPatch = bytecodePatch(
 @Suppress("unused")
 val hideSuggestedStoriesPatch = bytecodePatch(
     name = "Hide suggested stories in tray",
-    description = "Filters recommended non-followed story tiles out of the Stories tray. [Toggle in Settings: Live]",
+    description = "Filters recommended non-followed story tiles out of the Stories tray and cold-start tray cache. [Toggle in Settings: Live]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
@@ -363,6 +370,7 @@ val hideSuggestedStoriesPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_SUGGESTED_STORIES)
         ensureFeedItemJsonFilterHook()
+        ensureStoriesTrayCacheAndParserHook()
     }
 }
 
@@ -811,5 +819,161 @@ val confirmBeforeLikePatch = bytecodePatch(
                 )
             }
         }
+    }
+}
+
+// ── 51. Stop Swipe to Create (SwipeNavigationContainer.setInternalPosition) ──
+
+@Suppress("unused")
+val stopSwipeToCreatePatch = bytecodePatch(
+    name = "Stop swipe to create",
+    description = "Prevents accidental sideways swipes on Home from sliding open the camera while keeping the + button and swipe-back working normally. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_FEED)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.STOP_SWIPE_TO_CREATE)
+
+        val containerType = "Lcom/instagram/ui/swipenavigation/container/SwipeNavigationContainer;"
+        val configType = "Lcom/instagram/ui/swipenavigation/container/PositionConfig;"
+        val motionEventType = "Landroid/view/MotionEvent;"
+        val container = classDefByOrNull(containerType) ?: return@execute
+        val config = classDefByOrNull(configType) ?: return@execute
+
+        val setterRo = container.methods.singleOrNull {
+            !AccessFlags.STATIC.isSet(it.accessFlags) && it.name == "setInternalPosition" &&
+                it.returnType == "V" && it.parameterTypes.map(Any::toString) == listOf(configType)
+        } ?: return@execute
+        val clamped = container.methods.singleOrNull {
+            !AccessFlags.STATIC.isSet(it.accessFlags) && AccessFlags.PRIVATE.isSet(it.accessFlags) &&
+                it.name == "getClampedPosition" && it.returnType == "F" && it.parameterTypes.isEmpty()
+        } ?: return@execute
+
+        // Discover the reason String field on PositionConfig from onScroll loading "swipe"
+        val scroll = container.methods.singleOrNull {
+            it.name == "onScroll" &&
+                it.parameterTypes.map(Any::toString) == listOf(motionEventType, motionEventType, "F", "F")
+        } ?: return@execute
+        val scrollCode = scroll.implementation?.instructions?.toList().orEmpty()
+        val swipeLoadAt = scrollCode.indices.singleOrNull { igStringLoadedAt(scrollCode, it) == "swipe" } ?: return@execute
+        val swipeRegEnd = when (scrollCode[swipeLoadAt].opcode) {
+            Opcode.CONST_STRING, Opcode.CONST_STRING_JUMBO -> swipeLoadAt
+            else -> if (scrollCode.getOrNull(swipeLoadAt + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT) swipeLoadAt + 1 else return@execute
+        }
+        val swipeReg = (scrollCode[swipeRegEnd] as? OneRegisterInstruction)?.registerA ?: return@execute
+        val makeAt = scrollCode.indices.singleOrNull { idx ->
+            scrollCode[idx].igMethodRef()?.let { it.definingClass == configType && it.name == "<init>" } == true
+        } ?: return@execute
+        val scrollJumps = scroll.igJumpTargets()
+        val kept = swipeRegEnd < makeAt &&
+            (swipeRegEnd + 1..makeAt).none { it in scrollJumps } &&
+            (swipeRegEnd + 1 until makeAt).none { swipeReg in scrollCode[it].igWrittenRegs() }
+        if (!kept) return@execute
+        val makeRef = scrollCode[makeAt].igMethodRef() ?: return@execute
+        val passed = scrollCode[makeAt].igArgRegs().drop(1)
+        val ctorParams = makeRef.parameterTypes.map(Any::toString)
+        val slots = ArrayList<Int>(ctorParams.size + 4)
+        ctorParams.forEachIndexed { i, t ->
+            slots += i
+            if (t == "J" || t == "D") slots += -1
+        }
+        val reasonParamIdx = passed.indices.filter { passed[it] == swipeReg }
+            .map { slots.getOrElse(it) { -1 } }
+            .singleOrNull { it >= 0 } ?: return@execute
+        if (ctorParams[reasonParamIdx] != "Ljava/lang/String;") return@execute
+        val ctor = config.methods.singleOrNull {
+            it.name == "<init>" && it.parameterTypes.map(Any::toString) == ctorParams
+        } ?: return@execute
+        val heldReg = ctor.igParamVReg(reasonParamIdx)
+        val ctorCode = ctor.implementation?.instructions?.toList().orEmpty()
+        val storeAt = ctorCode.indices.singleOrNull { idx ->
+            val ins = ctorCode[idx]
+            val f = ins.igFieldRef()
+            ins.opcode == Opcode.IPUT_OBJECT && (ins as? TwoRegisterInstruction)?.registerA == heldReg &&
+                f?.definingClass == configType && f.type == "Ljava/lang/String;"
+        } ?: return@execute
+        if ((0 until storeAt).any { heldReg in ctorCode[it].igWrittenRegs() }) return@execute
+        val reasonField = ctorCode[storeAt].igFieldRef() ?: return@execute
+
+        // Locate target clamp + animate-flag read sequence inside setInternalPosition
+        val mutSetter = mutableClassDefBy(containerType).methods.single {
+            it.name == setterRo.name && it.parameterTypes == setterRo.parameterTypes && it.returnType == setterRo.returnType
+        }
+        val code = mutSetter.instructions.toList()
+        val selfReg = mutSetter.igLocalCount()
+        val configReg = mutSetter.igParamVReg(0)
+        val runIdx = code.indices.singleOrNull { at ->
+            val t = code[at]
+            val c = code.getOrNull(at + 1)
+            val r = code.getOrNull(at + 2)
+            val f = code.getOrNull(at + 3)
+            val tField = t.igFieldRef()
+            val cCall = c?.igMethodRef()
+            val fField = f?.igFieldRef()
+            t.opcode == Opcode.IGET && tField?.definingClass == configType && tField.type == "F" &&
+                (t as? TwoRegisterInstruction)?.registerB == configReg &&
+                c?.opcode == Opcode.INVOKE_DIRECT && cCall?.definingClass == containerType &&
+                cCall.parameterTypes.map(Any::toString) == listOf("F") && cCall.returnType == "F" &&
+                c.igArgRegs() == listOf(selfReg, t.registerA) &&
+                r?.opcode == Opcode.MOVE_RESULT &&
+                f?.opcode == Opcode.IGET_BOOLEAN && fField?.definingClass == configType &&
+                (f as? TwoRegisterInstruction)?.registerB == configReg
+        } ?: return@execute
+        val at = runIdx + 3
+        if (at + 1 !in code.indices) return@execute
+        val targets = mutSetter.igJumpTargets()
+        if ((runIdx + 1..at + 1).any { it in targets }) return@execute
+        val targetReg = (code[runIdx + 2] as OneRegisterInstruction).registerA
+        val flagReg = (code[at] as OneRegisterInstruction).registerA
+        if (targetReg > 15 || flagReg > 15) return@execute
+        if (flagReg == targetReg || flagReg == selfReg || flagReg == configReg) return@execute
+        if ((0 until at).any { selfReg in code[it].igWrittenRegs() || configReg in code[it].igWrittenRegs() }) return@execute
+
+        val liveness = try {
+            RegisterLiveness.of(mutSetter)
+        } catch (_: Throwable) {
+            return@execute
+        }
+        // flagReg is borrowed before readInsn; reject if flagReg is live in an enclosing try handler at `at`
+        if (mutSetter.igIndexInTryBlock(at) && flagReg in liveness.liveInto(at)) return@execute
+        val live = liveness.liveInto(at) + liveness.liveInto(at + 1)
+        val currentReg = (0 until minOf(16, mutSetter.igLocalCount())).firstOrNull {
+            it !in live && it != targetReg && it != flagReg
+        } ?: return@execute
+
+        igMakeClassPublic(configType)
+        igMakeFieldPublic(reasonField)
+
+        val readInsn = mutSetter.getInstruction(at)
+        val pastInsn = mutSetter.getInstruction(at + 1)
+        val clampInvoke = if (selfReg > 15) {
+            "invoke-direct/range { v$selfReg .. v$selfReg }"
+        } else {
+            "invoke-direct { v$selfReg }"
+        }
+        mutSetter.addInstructionsWithLabels(
+            at,
+            """
+                invoke-static { }, $APPEARANCE_CLASS->isSwipeToCreateBlocked()I
+                move-result v$currentReg
+                if-eqz v$currentReg, :ig_swipe_read
+                $clampInvoke, $containerType->${clamped.name}()F
+                move-result v$currentReg
+                move-object/from16 v$flagReg, v$configReg
+                iget-object v$flagReg, v$flagReg, $reasonField
+                invoke-static { v$targetReg, v$currentReg, v$flagReg }, $APPEARANCE_CLASS->shouldHoldSwipeToCreate(FFLjava/lang/String;)I
+                move-result v$currentReg
+                if-eqz v$currentReg, :ig_swipe_read
+                const/16 v$targetReg, 0x0
+                const/16 v$flagReg, 0x0
+                goto :ig_swipe_past
+            """.trimIndent(),
+            ExternalLabel("ig_swipe_read", readInsn),
+            ExternalLabel("ig_swipe_past", pastInsn),
+        )
     }
 }

@@ -117,12 +117,19 @@ public final class InstagramSettingsDialog {
         renderHub(activity, root, dialog, state);
         ACTIVE_DIALOGS.put(activity, dialog);
         try {
-            dialog.show();
+            if (InstagramSettings.isAppLockEnforced() && !InstagramSettings.isCurrentlyUnlocked()) {
+                ACTIVE_DIALOGS.remove(activity);
+                InstagramRuntime.enforceAppLockOverlay(activity);
+                return;
+            }
             Window w = dialog.getWindow();
+            if (w != null) {
+                InstagramRuntime.applySecureFlagPolicy(w);
+            }
+            dialog.show();
             if (w != null) {
                 w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
                 w.setBackgroundDrawable(makeVoidGradient());
-                InstagramRuntime.applySecureFlagPolicy(w);
             }
         } catch (Throwable t) {
             ACTIVE_DIALOGS.remove(activity);
@@ -646,6 +653,9 @@ public final class InstagramSettingsDialog {
                                             updateHeaderCounter(subtitle);
                                             updateSectionCounter(sectionBadge, sectionItems);
                                             InstagramRuntime.refreshLocalizedUi(false);
+                                            if (dialog.getWindow() != null) {
+                                                InstagramRuntime.applySecureFlagPolicy(dialog.getWindow());
+                                            }
                                         } else {
                                             toast(activity, InstagramI18n.t("Mã PIN không đúng.", "Incorrect PIN."));
                                         }
@@ -845,6 +855,11 @@ public final class InstagramSettingsDialog {
         shieldSw.setChecked(InstagramSettings.isAppLockSecureShieldEnabled());
         box.addView(shieldSw);
 
+        final Switch bioSw = new Switch(activity);
+        bioSw.setText(InstagramI18n.t("Cho phép mở bằng sinh trắc học mạnh (Biometric Strong)", "Allow Strong Biometric unlock (opt-in)"));
+        bioSw.setChecked(InstagramSettings.isAppLockBiometricsAllowed());
+        box.addView(bioSw);
+
         final EditText proxyTypeIn = addModalField(activity, box,
                 InstagramI18n.t("Loại Proxy (HTTP hoặc SOCKS5)", "Proxy type (HTTP or SOCKS5)"),
                 InstagramSettings.getProxyType(), InputType.TYPE_CLASS_TEXT);
@@ -874,7 +889,8 @@ public final class InstagramSettingsDialog {
                         }
                         boolean needsPinVerify = hasPin && (!newPin.isEmpty()
                                 || nextGrace > curGrace
-                                || (InstagramSettings.isAppLockSecureShieldEnabled() && !shieldSw.isChecked()));
+                                || (InstagramSettings.isAppLockSecureShieldEnabled() && !shieldSw.isChecked())
+                                || (InstagramSettings.isAppLockBiometricsAllowed() != bioSw.isChecked()));
                         if (needsPinVerify) {
                             String curPin = curPinIn != null ? curPinIn.getText().toString().trim() : "";
                             if (!InstagramSettings.verifyPin(curPin)) {
@@ -891,6 +907,7 @@ public final class InstagramSettingsDialog {
                         }
                         InstagramSettings.setAppLockGraceSeconds(nextGrace);
                         InstagramSettings.setAppLockSecureShieldEnabled(shieldSw.isChecked());
+                        InstagramSettings.setAppLockBiometricsAllowed(bioSw.isChecked());
 
                         String host = proxyHostIn.getText().toString().trim();
                         int port = 0;
@@ -931,6 +948,9 @@ public final class InstagramSettingsDialog {
                                     if (InstagramSettings.verifyPin(curPinIn.getText().toString().trim())) {
                                         InstagramSettings.clearPin();
                                         InstagramRuntime.refreshLocalizedUi(false);
+                                        if (parentDlg.getWindow() != null) {
+                                            InstagramRuntime.applySecureFlagPolicy(parentDlg.getWindow());
+                                        }
                                         renderHub(activity, root, parentDlg, state);
                                         toast(activity, InstagramI18n.t("Đã gỡ mã PIN.", "PIN removed."));
                                     } else {
@@ -1049,6 +1069,10 @@ public final class InstagramSettingsDialog {
         }
         sb.append('\n').append(InstagramI18n.t("• Theo dõi người hủy theo dõi:\n  ", "• Passive Follower Tracker:\n  "))
                 .append(InstagramMediaAndCreationHelpers.getFollowerStatusSummary());
+        List<String> unfollowers = InstagramMediaAndCreationHelpers.getLastUnfollowersSnapshot();
+        for (int i = 0; i < Math.min(20, unfollowers.size()); i++) {
+            sb.append("\n  - @").append(unfollowers.get(i));
+        }
 
         showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Kho lưu trữ cục bộ", "Local Vaults & Insights"))
@@ -1061,6 +1085,13 @@ public final class InstagramSettingsDialog {
                                 "Đã cập nhật mốc. Số tài khoản không còn theo dõi: " + diff.size(),
                                 "Baseline updated. Unfollowers detected: " + diff.size()
                         ));
+                    }
+                })
+                .setNegativeButton(InstagramI18n.t("Xóa kho cục bộ", "Clear Local Vaults"), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        InstagramMediaAndCreationHelpers.clearLocalVaults();
+                        toast(activity, InstagramI18n.t("Đã xóa kho lưu trữ cục bộ.", "Local vaults cleared."));
                     }
                 })
                 .setPositiveButton(InstagramI18n.t("Đóng", "Close"), null)
@@ -1217,10 +1248,10 @@ public final class InstagramSettingsDialog {
         });
         ACTIVE_CHILD_DIALOGS.put(activity, dlg);
         try {
-            dlg.show();
             if (dlg.getWindow() != null) {
                 InstagramRuntime.applySecureFlagPolicy(dlg.getWindow());
             }
+            dlg.show();
         } catch (Throwable t) {
             ACTIVE_CHILD_DIALOGS.remove(activity);
             InstagramLogger.error("Child dialog show failed", t);

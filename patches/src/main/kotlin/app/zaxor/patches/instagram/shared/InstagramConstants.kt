@@ -58,7 +58,7 @@ object InstagramConstants {
     val COMPATIBILITY_INSTAGRAM = Compatibility(
         name = "Instagram",
         packageName = PACKAGE_NAME,
-        description = "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+        description = "Instagram X0R — 97 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, Stop swipe to create, Profile Follows-You badge, PBKDF2 + Biometric App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xE1306C,
         formFactor = FormFactor.MOBILE,
@@ -71,7 +71,7 @@ object InstagramConstants {
 }
 
 /**
- * All 94 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
+ * All 96 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
  * (enforced strictly by {@code InstagramExtensionSyncTest}).
  */
 internal object InstagramFeatureId {
@@ -133,6 +133,7 @@ internal object InstagramFeatureId {
     const val HIDE_LIKE_COUNTS = "hide_like_counts"
     const val DISABLE_DOUBLE_TAP_LIKE = "disable_double_tap_like"
     const val CONFIRM_BEFORE_LIKE = "confirm_before_like"
+    const val STOP_SWIPE_TO_CREATE = "stop_swipe_to_create"
 
     // 6. Reels Controls (4)
     const val DISABLE_REELS_COMPLETELY = "disable_reels_completely"
@@ -181,6 +182,7 @@ internal object InstagramFeatureId {
     const val HIDE_INSTAGRAM_POPUPS = "hide_instagram_popups"
     const val HIDE_PROFILE_THREADS_BUTTON = "hide_profile_threads_button"
     const val ALLOW_LANDSCAPE_SPLIT_SCREEN = "allow_landscape_split_screen"
+    const val SHOW_FOLLOWS_YOU_BADGE = "show_follows_you_badge"
 
     // 11. Telemetry, Notifications & System (5)
     const val BLOCK_TELEMETRY_TRACKERS = "block_telemetry_trackers"

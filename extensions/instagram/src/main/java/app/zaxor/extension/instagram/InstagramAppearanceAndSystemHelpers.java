@@ -3,32 +3,50 @@ package app.zaxor.extension.instagram;
 import android.app.Activity;
 import android.app.Notification;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.pm.ActivityInfo;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.util.TypedValue;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -49,16 +67,34 @@ public final class InstagramAppearanceAndSystemHelpers {
     private static final int CONSCIOUS_GATE_TAG = 0x5A584347; // "ZXCG"
     private static final int TAB_BAR_ORIG_BG_TAG = 0x5A585442; // "ZXTB"
     private static final int TAB_BAR_ORIG_EL_TAG = 0x5A585445; // "ZXTE"
+    private static final int TAB_BAR_ORIG_MARGINS_TAG = 0x5A58544D; // "ZXTM"
+    private static final int TAB_SHADOW_ORIG_VIS_TAG = 0x5A585453; // "ZXTS"
     private static final int HEADER_ORIG_TXT_TAG = 0x5A584844; // "ZXHD"
+    private static final int LOGO_WATCHED_TAG = 0x5A584C47; // "ZXLG"
     private static final int AMOLED_ORIG_BARS_TAG = 0x5A58414D; // "ZXAM"
     private static final long CONSCIOUS_SNOOZE_MS = 15L * 60_000L;
     private static final long TAP_TO_PLAY_WINDOW_MS = 1500L;
+    private static final long TAP_MAX_DURATION_MS = 350L;
+    private static final float TAP_MAX_DRAG_PX_SQ = 24f * 24f;
     private static final long DOUBLE_BACK_EXIT_WINDOW_MS = 2000L;
+    private static final int HEADER_MAX_LENGTH = 30;
+    private static final int FOLLOWED_BY_HASH = "followed_by".hashCode();
+    private static final int FOLLOWING_HASH = "following".hashCode();
 
     private static volatile long foregroundSessionStartElapsedMs = 0L;
     private static volatile long consciousSnoozedUntilElapsedMs = 0L;
     private static volatile long lastUserTapElapsedMs = 0L;
+    private static volatile float touchDownX = 0f;
+    private static volatile float touchDownY = 0f;
+    private static volatile long touchDownElapsedMs = 0L;
+    private static volatile boolean touchDragged = true;
     private static volatile long lastBackPressElapsedMs = 0L;
+    private static volatile int profileFullNameId = -1;
+    private static volatile float cachedTapDragSlopSq = -1f;
+
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final Map<ImageView, HeaderKeeper> HEADER_KEEPERS =
+            Collections.synchronizedMap(new WeakHashMap<ImageView, HeaderKeeper>());
 
     // Tracks viewers that were automatically unmuted so onPause restores mute cleanly
     private static final Set<Object> AUTO_UNMUTED_VIEWERS =
@@ -285,7 +321,8 @@ public final class InstagramAppearanceAndSystemHelpers {
         if (decor == null) {
             return;
         }
-        int tabBarId = activity.getResources().getIdentifier("tab_bar", "id", activity.getPackageName());
+        String pkg = activity.getPackageName();
+        int tabBarId = activity.getResources().getIdentifier("tab_bar", "id", pkg);
         if (tabBarId == 0) {
             return;
         }
@@ -293,6 +330,9 @@ public final class InstagramAppearanceAndSystemHelpers {
         if (tabBar == null) {
             return;
         }
+        int shadowId = activity.getResources().getIdentifier("tab_bar_shadow", "id", pkg);
+        View shadow = shadowId != 0 ? decor.findViewById(shadowId) : null;
+
         if (!InstagramSettings.isActive(InstagramPatchFeature.LIQUID_GLASS_TAB_BAR)) {
             if (tabBar.getTag(TAB_BAR_ORIG_EL_TAG) instanceof Float) {
                 Object origBg = tabBar.getTag(TAB_BAR_ORIG_BG_TAG);
@@ -301,6 +341,29 @@ public final class InstagramAppearanceAndSystemHelpers {
                 tabBar.setTag(TAB_BAR_ORIG_BG_TAG, null);
                 tabBar.setTag(TAB_BAR_ORIG_EL_TAG, null);
             }
+            Object addedMargins = tabBar.getTag(TAB_BAR_ORIG_MARGINS_TAG);
+            if (addedMargins instanceof int[] && tabBar.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                int[] delta = (int[]) addedMargins;
+                if (delta.length == 2) {
+                    ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) tabBar.getLayoutParams();
+                    mlp.setMargins(
+                            Math.max(0, mlp.leftMargin - delta[0]),
+                            mlp.topMargin,
+                            Math.max(0, mlp.rightMargin - delta[0]),
+                            Math.max(0, mlp.bottomMargin - delta[1])
+                    );
+                    tabBar.setLayoutParams(mlp);
+                    tabBar.requestApplyInsets();
+                }
+                tabBar.setTag(TAB_BAR_ORIG_MARGINS_TAG, null);
+            }
+            if (shadow != null) {
+                Object origVis = shadow.getTag(TAB_SHADOW_ORIG_VIS_TAG);
+                if (origVis instanceof Integer) {
+                    shadow.setVisibility((Integer) origVis);
+                    shadow.setTag(TAB_SHADOW_ORIG_VIS_TAG, null);
+                }
+            }
             return;
         }
         if (!(tabBar.getTag(TAB_BAR_ORIG_EL_TAG) instanceof Float)) {
@@ -308,16 +371,472 @@ public final class InstagramAppearanceAndSystemHelpers {
             tabBar.setTag(TAB_BAR_ORIG_EL_TAG, tabBar.getElevation());
         }
         float dp = activity.getResources().getDisplayMetrics().density;
+        if (tabBar.getTag(TAB_BAR_ORIG_MARGINS_TAG) == null
+                && tabBar.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) tabBar.getLayoutParams();
+            int side = Math.round(10f * dp);
+            int bottom = Math.round(6f * dp);
+            tabBar.setTag(TAB_BAR_ORIG_MARGINS_TAG, new int[]{side, bottom});
+            mlp.setMargins(mlp.leftMargin + side, mlp.topMargin, mlp.rightMargin + side, mlp.bottomMargin + bottom);
+            tabBar.setLayoutParams(mlp);
+        }
+        if (shadow != null) {
+            if (shadow.getTag(TAB_SHADOW_ORIG_VIS_TAG) == null) {
+                shadow.setTag(TAB_SHADOW_ORIG_VIS_TAG, Integer.valueOf(shadow.getVisibility()));
+            }
+            shadow.setVisibility(View.GONE);
+        }
         GradientDrawable glass = new GradientDrawable();
         glass.setShape(GradientDrawable.RECTANGLE);
-        glass.setCornerRadius(24f * dp);
-        glass.setColor(0xCC0D1322);
-        glass.setStroke((int) Math.max(1f, dp), 0x33FFFFFF);
+        glass.setCornerRadius(26f * dp);
+        glass.setColor(0xD60C1220);
+        glass.setStroke((int) Math.max(1f, dp), 0x3DFFFFFF);
         tabBar.setBackground(glass);
-        tabBar.setElevation(8f * dp);
+        tabBar.setElevation(10f * dp);
     }
 
-    // ── 6. Reversible Custom Home Header Title ─────────────────────────────────
+    // ── 6. Reversible Custom Home Header Wordmark + Home Logo Long-Press ───────
+
+    private static Activity resolveActivityFromView(View view) {
+        if (view != null) {
+            Context ctx = view.getContext();
+            int guard = 0;
+            while (ctx instanceof ContextWrapper && guard++ < 16) {
+                if (ctx instanceof Activity) {
+                    return (Activity) ctx;
+                }
+                ctx = ((ContextWrapper) ctx).getBaseContext();
+            }
+        }
+        return InstagramRuntime.getCurrentResumedActivity();
+    }
+
+    private static void openX0rHubFromLogo(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        if (InstagramSettings.isAppLockEnforced() && !InstagramSettings.isCurrentlyUnlocked()) {
+            InstagramRuntime.enforceAppLockOverlay(activity, new Runnable() {
+                @Override
+                public void run() {
+                    InstagramSettingsDialog.show(activity, null);
+                }
+            });
+        } else {
+            InstagramSettingsDialog.show(activity, null);
+        }
+    }
+
+    /**
+     * Stand-in for MainFeedActionBar's setOnLongClickListener on ActionBarTitleViewSwitcher:
+     * opens Instagram X0R Hub on long-press and attaches the custom header TextMark keeper.
+     */
+    public static void setLogoLongClickListener(View view, final View.OnLongClickListener original) {
+        if (view == null) {
+            return;
+        }
+        dressHomeLogo(view);
+        view.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                Activity act = resolveActivityFromView(v);
+                if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+                    openX0rHubFromLogo(act);
+                    return true;
+                }
+                return original != null && original.onLongClick(v);
+            }
+        });
+    }
+
+    /**
+     * Hooked right after MergedFeedsActionBar stores its IgSimpleImageView wordmark logo:
+     * adds long-press to open Instagram X0R Hub and attaches the custom header TextMark keeper.
+     */
+    public static void watchLogo(View view) {
+        if (view == null) {
+            return;
+        }
+        dressHomeLogo(view);
+        if (Boolean.TRUE.equals(view.getTag(LOGO_WATCHED_TAG))) {
+            return;
+        }
+        view.setTag(LOGO_WATCHED_TAG, Boolean.TRUE);
+        view.setLongClickable(true);
+        view.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                Activity act = resolveActivityFromView(v);
+                if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+                    openX0rHubFromLogo(act);
+                    return true;
+                }
+                return false;
+            }
+        });
+    }
+
+    public static String cleanHomeHeaderText(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder();
+        boolean pendingSpace = false;
+        int count = 0;
+        for (int i = 0; i < raw.length() && count < HEADER_MAX_LENGTH; ) {
+            int cp = raw.codePointAt(i);
+            i += Character.charCount(cp);
+            int type = Character.getType(cp);
+            if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) {
+                pendingSpace = out.length() > 0;
+                continue;
+            }
+            if (type == Character.CONTROL || type == Character.FORMAT || type == Character.UNASSIGNED
+                    || type == Character.PRIVATE_USE || type == Character.SURROGATE) {
+                continue;
+            }
+            if (pendingSpace) {
+                if (count + 1 >= HEADER_MAX_LENGTH) {
+                    break;
+                }
+                out.append(' ');
+                count++;
+                pendingSpace = false;
+            }
+            out.appendCodePoint(cp);
+            count++;
+        }
+        return out.toString();
+    }
+
+    public static void dressHomeLogo(final View view) {
+        if (view == null) {
+            return;
+        }
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            MAIN_HANDLER.post(new Runnable() {
+                @Override
+                public void run() {
+                    dressHomeLogo(view);
+                }
+            });
+            return;
+        }
+        try {
+            final ImageView logo = findLogoImageView(view);
+            if (logo == null) {
+                return;
+            }
+            HeaderKeeper keeper;
+            synchronized (HEADER_KEEPERS) {
+                keeper = HEADER_KEEPERS.get(logo);
+                if (keeper != null) {
+                    keeper.refresh(logo);
+                    return;
+                }
+                keeper = new HeaderKeeper(logo);
+                HEADER_KEEPERS.put(logo, keeper);
+            }
+            keeper.attach(logo);
+            keeper.refresh(logo);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static ImageView findLogoImageView(View view) {
+        if (view instanceof ImageView) {
+            return (ImageView) view;
+        }
+        Context ctx = view.getContext();
+        if (ctx == null) {
+            return null;
+        }
+        String pkg = ctx.getPackageName();
+        int id = ctx.getResources().getIdentifier("title_logo", "id", pkg);
+        if (id != 0) {
+            View found = view.findViewById(id);
+            if (found instanceof ImageView) {
+                return (ImageView) found;
+            }
+        }
+        int wmId = ctx.getResources().getIdentifier("wordmark_logo", "id", pkg);
+        if (wmId != 0) {
+            View found = view.findViewById(wmId);
+            if (found instanceof ImageView) {
+                return (ImageView) found;
+            }
+        }
+        return null;
+    }
+
+    private static int resolveThemePrimaryTextColor(Context context) {
+        try {
+            TypedValue value = new TypedValue();
+            if (context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, value, true)) {
+                if (value.resourceId != 0) {
+                    ColorStateList colors = context.getColorStateList(value.resourceId);
+                    if (colors != null) {
+                        return colors.getDefaultColor() | 0xFF000000;
+                    }
+                }
+                if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+                    return value.data | 0xFF000000;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        int night = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return night == Configuration.UI_MODE_NIGHT_YES ? Color.WHITE : Color.BLACK;
+    }
+
+    private static final class HeaderKeeper implements ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+        private final WeakReference<ImageView> imageRef;
+        private WeakReference<ViewTreeObserver> observerRef;
+        private Drawable originalDrawable;
+        private ImageView.ScaleType originalScaleType;
+        private Drawable currentMark;
+        private String seenText;
+        private boolean seenActive;
+        private boolean skippedLastFrame;
+
+        HeaderKeeper(ImageView image) {
+            this.imageRef = new WeakReference<>(image);
+        }
+
+        void attach(ImageView image) {
+            image.addOnAttachStateChangeListener(this);
+            ViewTreeObserver vto = image.getViewTreeObserver();
+            if (vto != null && vto.isAlive()) {
+                vto.addOnPreDrawListener(this);
+                observerRef = new WeakReference<>(vto);
+            }
+        }
+
+        private void detachListener() {
+            ViewTreeObserver vto = observerRef != null ? observerRef.get() : null;
+            if (vto != null && vto.isAlive()) {
+                vto.removeOnPreDrawListener(this);
+            }
+            ImageView img = imageRef.get();
+            if (img != null) {
+                ViewTreeObserver cur = img.getViewTreeObserver();
+                if (cur != null && cur.isAlive()) {
+                    cur.removeOnPreDrawListener(this);
+                }
+            }
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View v) {
+            if (v instanceof ImageView) {
+                ViewTreeObserver vto = v.getViewTreeObserver();
+                if (vto != null && vto.isAlive()) {
+                    vto.removeOnPreDrawListener(this);
+                    vto.addOnPreDrawListener(this);
+                    observerRef = new WeakReference<>(vto);
+                }
+            }
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View v) {
+            detachListener();
+            originalDrawable = null;
+            currentMark = null;
+        }
+
+        @Override
+        public boolean onPreDraw() {
+            ImageView image = imageRef.get();
+            if (image == null || !image.isAttachedToWindow()) {
+                detachListener();
+                return true;
+            }
+            try {
+                boolean changed = refresh(image);
+                // Circuit breaker: never cancel two consecutive frames (prevents UI freeze/ANR)
+                if (changed && !skippedLastFrame) {
+                    skippedLastFrame = true;
+                    return false;
+                }
+                skippedLastFrame = false;
+                return true;
+            } catch (Throwable ignored) {
+                skippedLastFrame = false;
+                return true;
+            }
+        }
+
+        boolean refresh(ImageView image) {
+            boolean active = InstagramSettings.isActive(InstagramPatchFeature.CUSTOM_HOME_HEADER);
+            String desired = active ? cleanHomeHeaderText(InstagramSettings.getCustomHomeHeader()) : "";
+            Drawable cur = image.getDrawable();
+            boolean same = active == seenActive && desired.equals(seenText);
+            if (same && cur == currentMark) {
+                return false;
+            }
+            if (same && currentMark == null) {
+                return false;
+            }
+            int prevHeight = currentMark == null ? -1 : currentMark.getIntrinsicHeight();
+            if (cur != currentMark) {
+                originalDrawable = cur;
+                originalScaleType = image.getScaleType();
+            }
+            seenActive = active;
+            seenText = desired;
+            if (!active || desired.isEmpty()) {
+                if (currentMark == null) {
+                    return false;
+                }
+                currentMark = null;
+                image.setImageDrawable(originalDrawable);
+                if (originalScaleType != null) {
+                    image.setScaleType(originalScaleType);
+                }
+                return true;
+            }
+            int h = originalDrawable != null ? originalDrawable.getIntrinsicHeight() : -1;
+            if (h <= 0) {
+                h = prevHeight;
+            }
+            if (h <= 0) {
+                h = image.getMeasuredHeight() - image.getPaddingTop() - image.getPaddingBottom();
+            }
+            if (h <= 0) {
+                h = Math.round(24f * image.getResources().getDisplayMetrics().density);
+            }
+            int maxW = Math.round(image.getResources().getDisplayMetrics().widthPixels * 0.55f);
+            TextMark next = new TextMark(desired, h, maxW, resolveThemePrimaryTextColor(image.getContext()));
+            currentMark = next;
+            image.setImageDrawable(next);
+            image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            return true;
+        }
+    }
+
+    private static final class TextMark extends Drawable {
+        private final String text;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        private final Rect ink = new Rect();
+        private final int height;
+        private final int width;
+        private final float inkTop;
+        private final float inkBottom;
+        private final int themeColor;
+        private ColorStateList tint;
+        private int color;
+        private int alpha = 255;
+
+        TextMark(String text, int height, int maxWidth, int themeColor) {
+            this.text = text;
+            this.height = height;
+            this.themeColor = themeColor;
+            this.color = themeColor;
+            paint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+            paint.setColor(themeColor);
+            paint.setTextSize(100f);
+            Rect reach = computeReach();
+            float size = reach.height() > 0 ? 100f * height / reach.height() : height;
+            paint.setTextSize(size);
+            paint.getTextBounds(text, 0, text.length(), ink);
+            if (maxWidth > 0 && ink.width() > maxWidth) {
+                paint.setTextSize(size * maxWidth / ink.width());
+                paint.getTextBounds(text, 0, text.length(), ink);
+            }
+            Rect fitted = computeReach();
+            inkTop = fitted.top;
+            inkBottom = fitted.bottom;
+            width = Math.max(1, ink.width());
+        }
+
+        private Rect computeReach() {
+            Rect union = new Rect();
+            paint.getTextBounds(text, 0, text.length(), union);
+            Rect cap = new Rect();
+            paint.getTextBounds("H", 0, 1, cap);
+            union.union(cap);
+            return union;
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect bounds = getBounds();
+            float x = bounds.left + (bounds.width() - width) / 2f - ink.left;
+            float y = bounds.exactCenterY() - (inkTop + inkBottom) / 2f;
+            canvas.drawText(text, x, y, paint);
+        }
+
+        @Override
+        public int getIntrinsicWidth() {
+            return width;
+        }
+
+        @Override
+        public int getIntrinsicHeight() {
+            return height;
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            this.alpha = alpha;
+            applyPaint();
+        }
+
+        @Override
+        public int getAlpha() {
+            return alpha;
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter colorFilter) {
+            paint.setColorFilter(colorFilter);
+            invalidateSelf();
+        }
+
+        @Override
+        public ColorFilter getColorFilter() {
+            return paint.getColorFilter();
+        }
+
+        @Override
+        public void setTintList(ColorStateList tint) {
+            this.tint = tint;
+            applyTint(getState());
+        }
+
+        @Override
+        public boolean isStateful() {
+            return tint != null && tint.isStateful();
+        }
+
+        @Override
+        protected boolean onStateChange(int[] state) {
+            return applyTint(state);
+        }
+
+        private boolean applyTint(int[] state) {
+            int tinted = tint == null ? themeColor : tint.getColorForState(state, tint.getDefaultColor());
+            if (tinted == color) {
+                return false;
+            }
+            color = tinted;
+            applyPaint();
+            return true;
+        }
+
+        private void applyPaint() {
+            paint.setColor(color);
+            paint.setAlpha(Color.alpha(color) * alpha / 255);
+            invalidateSelf();
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
 
     public static void maybeReplaceHomeHeader(Activity activity) {
         if (activity == null) {
@@ -327,7 +846,22 @@ public final class InstagramAppearanceAndSystemHelpers {
         if (decor == null) {
             return;
         }
-        int titleId = activity.getResources().getIdentifier("action_bar_title", "id", activity.getPackageName());
+        String pkg = activity.getPackageName();
+        int logoId = activity.getResources().getIdentifier("title_logo", "id", pkg);
+        if (logoId != 0) {
+            View logo = decor.findViewById(logoId);
+            if (logo != null) {
+                dressHomeLogo(logo);
+            }
+        }
+        int wordmarkId = activity.getResources().getIdentifier("wordmark_logo", "id", pkg);
+        if (wordmarkId != 0) {
+            View wm = decor.findViewById(wordmarkId);
+            if (wm != null) {
+                dressHomeLogo(wm);
+            }
+        }
+        int titleId = activity.getResources().getIdentifier("action_bar_title", "id", pkg);
         if (titleId == 0) {
             return;
         }
@@ -344,8 +878,8 @@ public final class InstagramAppearanceAndSystemHelpers {
             }
             return;
         }
-        String custom = InstagramSettings.getCustomHomeHeader();
-        if (custom != null && !custom.isEmpty()) {
+        String custom = cleanHomeHeaderText(InstagramSettings.getCustomHomeHeader());
+        if (!custom.isEmpty()) {
             if (tv.getTag(HEADER_ORIG_TXT_TAG) == null) {
                 tv.setTag(HEADER_ORIG_TXT_TAG, tv.getText());
             }
@@ -462,28 +996,40 @@ public final class InstagramAppearanceAndSystemHelpers {
 
     /**
      * Static void replacement for View.setKeepScreenOn(boolean).
-     * When KEEP_SCREEN_ON_VIDEO is enabled, keeps playback surfaces awake; when disabled, allows screen sleep.
+     * Master Pause / unapplied restores 100% stock behavior; explicit toggle OFF allows the screen to sleep;
+     * explicit toggle ON preserves active playback wake requests without leaking wake on pause.
      */
     public static void setKeepScreenOnBridge(View view, boolean keepOn) {
         if (view == null) {
             return;
         }
-        boolean finalKeep = InstagramSettings.isActive(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO) && keepOn;
-        view.setKeepScreenOn(finalKeep);
+        view.setKeepScreenOn(resolveKeepScreenOn(keepOn));
+    }
+
+    public static boolean resolveKeepScreenOn(boolean requestedKeepOn) {
+        if (InstagramSettings.isMasterPaused()
+                || !InstagramSettings.isApplied(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO)) {
+            return requestedKeepOn;
+        }
+        if (!InstagramSettings.isFeatureEnabled(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO)) {
+            return false;
+        }
+        return requestedKeepOn;
     }
 
     public static void onKeepScreenOnHelper(Window window, boolean keepAwake) {
-        if (window == null) {
+        if (window == null || InstagramSettings.isMasterPaused()
+                || !InstagramSettings.isApplied(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO)) {
             return;
         }
-        if (!InstagramSettings.isActive(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO)) {
+        if (!InstagramSettings.isFeatureEnabled(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO)) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         } else if (keepAwake) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
     }
 
-    // ── 8b. Wave 2 Playback, Gesture, Sound, Profile & System Controls ────────
+    // ── 8b. Wave 2 & Wave 3 Playback, Gesture, Swipe, Profile & System Controls
 
     public static boolean shouldHoldStoryAdvance() {
         return InstagramSettings.isActive(InstagramPatchFeature.STOP_STORY_AUTO_ADVANCE);
@@ -507,10 +1053,69 @@ public final class InstagramAppearanceAndSystemHelpers {
         if (event == null) {
             return;
         }
-        int action = event.getActionMasked();
-        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP) {
-            lastUserTapElapsedMs = nowElapsed();
+        onTouchCoords(event.getActionMasked(), event.getRawX(), event.getRawY(), nowElapsed());
+    }
+
+    private static float getTapMaxDragPxSq() {
+        float cached = cachedTapDragSlopSq;
+        if (cached > 0f) {
+            return cached;
         }
+        float px = 24f;
+        try {
+            Context ctx = InstagramRuntime.getAppContext();
+            if (ctx != null) {
+                int slop = ViewConfiguration.get(ctx).getScaledTouchSlop();
+                if (slop > 0) {
+                    px = Math.max(24f, slop * 1.5f);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        float sq = px * px;
+        cachedTapDragSlopSq = sq;
+        return sq;
+    }
+
+    /**
+     * Pure tap-vs-drag discriminator: only a short, stationary tap (<= scaled touch slop, <= 350ms duration)
+     * arms the tap-to-play window on ACTION_UP. Scrolling and flinging NEVER arm autoplay!
+     */
+    static void onTouchCoords(int action, float x, float y, long elapsedMs) {
+        float maxSq = getTapMaxDragPxSq();
+        if (action == MotionEvent.ACTION_DOWN) {
+            touchDownX = x;
+            touchDownY = y;
+            touchDownElapsedMs = elapsedMs;
+            touchDragged = false;
+        } else if (action == MotionEvent.ACTION_MOVE) {
+            if (!touchDragged) {
+                float dx = x - touchDownX;
+                float dy = y - touchDownY;
+                if ((dx * dx + dy * dy) > maxSq) {
+                    touchDragged = true;
+                }
+            }
+        } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN) {
+            touchDragged = true;
+        } else if (action == MotionEvent.ACTION_UP) {
+            float dx = x - touchDownX;
+            float dy = y - touchDownY;
+            long dur = elapsedMs - touchDownElapsedMs;
+            if (!touchDragged && dur >= 0L && dur <= TAP_MAX_DURATION_MS
+                    && (dx * dx + dy * dy) <= maxSq) {
+                lastUserTapElapsedMs = elapsedMs;
+            }
+            touchDragged = true;
+        }
+    }
+
+    static void resetTouchStateForTests() {
+        lastUserTapElapsedMs = 0L;
+        touchDownX = 0f;
+        touchDownY = 0f;
+        touchDownElapsedMs = 0L;
+        touchDragged = true;
     }
 
     public static boolean shouldHoldAutoplayStart(String reason) {
@@ -524,7 +1129,237 @@ public final class InstagramAppearanceAndSystemHelpers {
                 return false;
             }
         }
-        return (nowElapsed() - lastUserTapElapsedMs) > TAP_TO_PLAY_WINDOW_MS;
+        return lastUserTapElapsedMs <= 0L || (nowElapsed() - lastUserTapElapsedMs) > TAP_TO_PLAY_WINDOW_MS;
+    }
+
+    // ── 8c. Stop Swipe to Create (SwipeNavigationContainer.setInternalPosition)
+
+    public static int isSwipeToCreateBlocked() {
+        return InstagramSettings.isActive(InstagramPatchFeature.STOP_SWIPE_TO_CREATE) ? 1 : 0;
+    }
+
+    public static int shouldHoldSwipeToCreate(float target, float current, String reason) {
+        if (!InstagramSettings.isActive(InstagramPatchFeature.STOP_SWIPE_TO_CREATE)) {
+            return 0;
+        }
+        if (!"swipe".equals(reason)) {
+            return 0;
+        }
+        // NaN fails both comparisons so corrupted positions fail open
+        if (!(target < 0f) || !(current >= 0f)) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // ── 8d. Show If a Profile Follows You (Profile Header Pronouns Slot) ───────
+
+    public static Object profileUser(Object header) {
+        return null;
+    }
+
+    public static Boolean friendshipFollowedBy(Object user) {
+        return null;
+    }
+
+    public static Boolean friendshipFollowing(Object user) {
+        return null;
+    }
+
+    public static Boolean userFollowedBy(Object user) {
+        return null;
+    }
+
+    public static String profileUserId(Object user) {
+        return null;
+    }
+
+    public static String profileViewerId(Object header) {
+        return null;
+    }
+
+    public static Object screenFriendship(Object header) {
+        return null;
+    }
+
+    public static Boolean screenStatusFlag(Object status, int key) {
+        return null;
+    }
+
+    public static View pronounsSlotView(Object slot) {
+        return null;
+    }
+
+    public static boolean setPronounsSlotVisibility(Object slot, int visibility) {
+        return false;
+    }
+
+    static String computeFriendshipLabel(Boolean followedBy, Boolean following) {
+        if (followedBy == null) {
+            return null;
+        }
+        if (!followedBy.booleanValue()) {
+            return InstagramI18n.t("Không theo dõi bạn", "Doesn't follow you");
+        }
+        if (Boolean.TRUE.equals(following)) {
+            return InstagramI18n.t("Theo dõi lẫn nhau", "Mutual");
+        }
+        return InstagramI18n.t("Theo dõi bạn", "Follows you");
+    }
+
+    private static String resolveProfileFriendshipLabel(Object header) {
+        if (header == null || !InstagramSettings.isActive(InstagramPatchFeature.SHOW_FOLLOWS_YOU_BADGE)) {
+            return null;
+        }
+        try {
+            Object user = profileUser(header);
+            if (user == null) {
+                return null;
+            }
+            String uid = profileUserId(user);
+            String viewer = profileViewerId(header);
+            if (uid != null && uid.equals(viewer)) {
+                return null;
+            }
+            Boolean followedBy = null;
+            Boolean following = null;
+            try {
+                Object screen = screenFriendship(header);
+                if (screen != null) {
+                    followedBy = screenStatusFlag(screen, FOLLOWED_BY_HASH);
+                    if (followedBy != null) {
+                        following = screenStatusFlag(screen, FOLLOWING_HASH);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            if (followedBy == null) {
+                followedBy = friendshipFollowedBy(user);
+            }
+            if (followedBy == null) {
+                followedBy = userFollowedBy(user);
+            }
+            if (followedBy == null) {
+                return null;
+            }
+            if (following == null) {
+                following = friendshipFollowing(user);
+            }
+            return computeFriendshipLabel(followedBy, following);
+        } catch (Throwable t) {
+            InstagramLogger.error("resolveProfileFriendshipLabel failed", t);
+            return null;
+        }
+    }
+
+    public static void besidePronouns(Object slot, Object header) {
+        if (slot == null || header == null) {
+            return;
+        }
+        try {
+            String label = resolveProfileFriendshipLabel(header);
+            if (label == null) {
+                return;
+            }
+            View view = pronounsSlotView(slot);
+            if (!(view instanceof TextView)) {
+                return;
+            }
+            TextView tv = (TextView) view;
+            CharSequence existing = tv.getText();
+            if (existing != null && existing.length() > 0) {
+                String cur = existing.toString();
+                if (cur.contains(label)) {
+                    return;
+                }
+                tv.setText(cur + " \u00B7 " + label);
+            } else {
+                tv.setText(label);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void inPlaceOfPronouns(Object slot, Object header) {
+        if (slot == null || header == null) {
+            return;
+        }
+        try {
+            String label = resolveProfileFriendshipLabel(header);
+            if (label == null) {
+                return;
+            }
+            View view = pronounsSlotView(slot);
+            if (!(view instanceof TextView)) {
+                return;
+            }
+            TextView tv = (TextView) view;
+            tv.setText(label);
+            keepProfileNameLine(tv, label);
+            setPronounsSlotVisibility(slot, View.VISIBLE);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void keepProfileNameLine(final TextView slotView, final String label) {
+        try {
+            Context ctx = slotView.getContext();
+            if (ctx == null) {
+                return;
+            }
+            if (profileFullNameId == -1) {
+                profileFullNameId = ctx.getResources().getIdentifier(
+                        "profile_header_full_name_above_vanity", "id", ctx.getPackageName());
+            }
+            if (profileFullNameId == 0) {
+                return;
+            }
+            View at = slotView;
+            View nameView = null;
+            for (int depth = 0; depth < 8; depth++) {
+                ViewParent p = at.getParent();
+                if (!(p instanceof ViewGroup)) {
+                    break;
+                }
+                ViewGroup g = (ViewGroup) p;
+                View cand = g.findViewById(profileFullNameId);
+                if (cand != null && cand != g) {
+                    nameView = cand;
+                    break;
+                }
+                at = g;
+            }
+            if (!(nameView instanceof TextView)) {
+                return;
+            }
+            final TextView nameTv = (TextView) nameView;
+            if (nameTv.getVisibility() != View.VISIBLE) {
+                nameTv.setText("");
+                nameTv.setVisibility(View.VISIBLE);
+            }
+            slotView.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    try {
+                        ViewTreeObserver vto = slotView.getViewTreeObserver();
+                        if (vto.isAlive()) {
+                            vto.removeOnPreDrawListener(this);
+                        }
+                        if (slotView.getVisibility() != View.VISIBLE || !label.contentEquals(slotView.getText())) {
+                            return true;
+                        }
+                        if (nameTv.getVisibility() != View.VISIBLE) {
+                            nameTv.setText("");
+                            nameTv.setVisibility(View.VISIBLE);
+                            return false;
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                    return true;
+                }
+            });
+        } catch (Throwable ignored) {
+        }
     }
 
     public static boolean shouldBlockDoubleTapLike() {

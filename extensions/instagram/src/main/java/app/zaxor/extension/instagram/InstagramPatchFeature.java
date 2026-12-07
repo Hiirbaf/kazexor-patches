@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Canonical 94-feature catalog for Instagram X0R, synced 1:1 with Kotlin {@code InstagramFeatureId}
+ * Canonical 96-feature catalog for Instagram X0R, synced 1:1 with Kotlin {@code InstagramFeatureId}
  * (strictly enforced by {@code InstagramExtensionSyncTest}).
  *
  * Every single feature listed here is backed by a verified bytecode hook or real runtime engine
@@ -363,6 +363,13 @@ public enum InstagramPatchFeature {
             "Hiện hộp thoại xác nhận trước khi thích bài viết, Thước phim hoặc bình luận để tránh bấm nhầm.",
             "Shows a quick confirmation dialog before liking posts, Reels, or comments to prevent mis-taps."
     ),
+    STOP_SWIPE_TO_CREATE(
+            "stop_swipe_to_create", "ig_stop_swipe_to_create", false, Section.FEED, false,
+            "Chặn vuốt ngang mở máy ảnh từ màn hình chính",
+            "Stop swipe to create",
+            "Ngăn thao tác vuốt sang phải ngoài ý muốn ở trang chủ mở máy ảnh trong khi nút đăng mới vẫn hoạt động bình thường.",
+            "Stops sideways swipes on Home from opening the camera while keeping the create button working."
+    ),
 
     // ── 6. Reels Controls (4) ──────────────────────────────────────────────────
     DISABLE_REELS_COMPLETELY(
@@ -638,6 +645,13 @@ public enum InstagramPatchFeature {
             "Allow landscape and split-screen",
             "Gỡ khóa hướng dọc cứng nhắc để dùng Instagram ở chế độ xoay ngang hoặc đa cửa sổ linh hoạt.",
             "Removes forced portrait orientation locks and enables multi-window split-screen resizing."
+    ),
+    SHOW_FOLLOWS_YOU_BADGE(
+            "show_follows_you_badge", "ig_show_follows_you_badge", true, Section.APPEARANCE, false,
+            "Hiện nhãn đang theo dõi bạn trên hồ sơ",
+            "Show if a profile follows you",
+            "Hiển thị trực tiếp trạng thái Theo dõi bạn, Theo dõi lẫn nhau hoặc Không theo dõi bạn ngay cạnh tên hồ sơ.",
+            "Displays Follows you, Mutual, or Doesn't follow you directly beside the profile header name."
     ),
 
     // ── 11. Telemetry, Notifications & System (5) ──────────────────────────────

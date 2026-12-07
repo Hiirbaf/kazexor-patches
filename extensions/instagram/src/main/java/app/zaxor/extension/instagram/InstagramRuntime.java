@@ -2,17 +2,24 @@ package app.zaxor.extension.instagram;
 
 import android.app.Activity;
 import android.app.Application;
+import android.app.KeyguardManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.hardware.fingerprint.FingerprintManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -56,6 +63,7 @@ public final class InstagramRuntime {
     private static final int PILL_TAG = 0x5A58504C;     // "ZXPL"
     private static final int BANNER_TAG = 0x5A58424E;   // "ZXBN"
     private static final int LOCK_OVERLAY_TAG = 0x5A584C4B; // "ZXLK"
+    private static final int LOCK_PENDING_CB_TAG = 0x5A584C43; // "ZXLC"
 
     private static volatile Application application;
     private static volatile boolean initialized = false;
@@ -210,7 +218,7 @@ public final class InstagramRuntime {
         boolean shieldOn = InstagramSettings.isActive(InstagramPatchFeature.APP_BIOMETRIC_LOCK)
                 && InstagramSettings.isAppLockSecureShieldEnabled();
         if (lockedNow || shieldOn) {
-            if (lockedNow && !shieldOn && (win.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
+            if ((win.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
                 synchronized (LOCK_ADDED_SECURE) {
                     LOCK_ADDED_SECURE.put(win, Boolean.TRUE);
                 }
@@ -262,6 +270,11 @@ public final class InstagramRuntime {
             return;
         }
         applySecureFlagPolicy(activity.getWindow());
+        if (InstagramSettings.isAppLockEnforced() && !InstagramSettings.isCurrentlyUnlocked()) {
+            // Enforce lock veil and return early so overlays/conscious-gate never attach over the veil
+            enforceAppLockOverlay(activity);
+            return;
+        }
         enforceAppLockOverlay(activity);
 
         String className = activity.getClass().getName();
@@ -324,16 +337,15 @@ public final class InstagramRuntime {
             return;
         }
         InstagramSettingsDialog.dismissForActivity(activity);
+        InstagramMediaAndCreationHelpers.dismissForActivity(activity);
+        InstagramInteractionGuards.dismissForActivity(activity);
         applySecureFlagPolicy(win);
         hideUnderlyingA11y(root);
         if (existing != null) {
             if (onUnlocked != null) {
-                Object holder = existing.getTag(0x7A494701);
-                if (holder instanceof java.util.concurrent.atomic.AtomicReference) {
-                    @SuppressWarnings("unchecked")
-                    java.util.concurrent.atomic.AtomicReference<Runnable> ref =
-                            (java.util.concurrent.atomic.AtomicReference<Runnable>) holder;
-                    ref.set(onUnlocked);
+                Object holder = existing.getTag(LOCK_PENDING_CB_TAG);
+                if (holder instanceof Runnable[]) {
+                    ((Runnable[]) holder)[0] = onUnlocked;
                 }
             }
             existing.bringToFront();
@@ -341,8 +353,7 @@ public final class InstagramRuntime {
             return;
         }
 
-        final java.util.concurrent.atomic.AtomicReference<Runnable> pendingUnlockRef =
-                new java.util.concurrent.atomic.AtomicReference<>(onUnlocked);
+        final Runnable[] pendingOnUnlocked = new Runnable[]{onUnlocked};
         float dp = activity.getResources().getDisplayMetrics().density;
         final LinearLayout veil = new LinearLayout(activity) {
             @Override
@@ -360,7 +371,7 @@ public final class InstagramRuntime {
             }
         };
         veil.setTag(LOCK_OVERLAY_TAG);
-        veil.setTag(0x7A494701, pendingUnlockRef);
+        veil.setTag(LOCK_PENDING_CB_TAG, pendingOnUnlocked);
         veil.setOrientation(LinearLayout.VERTICAL);
         veil.setGravity(Gravity.CENTER);
         veil.setBackgroundColor(0xFF060914);
@@ -422,6 +433,25 @@ public final class InstagramRuntime {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         btnLp.topMargin = (int) (16 * dp);
         unlockBtn.setLayoutParams(btnLp);
+        final CancellationSignal[] activeBioSignal = new CancellationSignal[1];
+        veil.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                CancellationSignal sig = activeBioSignal[0];
+                if (sig != null && !sig.isCanceled()) {
+                    try {
+                        sig.cancel();
+                    } catch (Throwable ignored) {
+                    }
+                }
+                activeBioSignal[0] = null;
+            }
+        });
+
         unlockBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -435,10 +465,20 @@ public final class InstagramRuntime {
                     return;
                 }
                 if (InstagramSettings.verifyPin(pinInput.getText().toString())) {
+                    CancellationSignal sig = activeBioSignal[0];
+                    if (sig != null && !sig.isCanceled()) {
+                        try {
+                            sig.cancel();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    activeBioSignal[0] = null;
                     root.removeView(veil);
                     restoreUnderlyingA11y(root);
                     applySecureFlagPolicy(win);
-                    Runnable cb = pendingUnlockRef.getAndSet(null);
+                    applyActivityPolicies(activity);
+                    Runnable cb = pendingOnUnlocked[0];
+                    pendingOnUnlocked[0] = null;
                     if (cb != null) {
                         cb.run();
                     }
@@ -454,11 +494,197 @@ public final class InstagramRuntime {
         });
         veil.addView(unlockBtn);
 
+        if (InstagramSettings.isAppLockBiometricsAllowed() && canOfferStrongBiometrics(activity)) {
+            TextView bioBtn = new TextView(activity);
+            bioBtn.setText(InstagramI18n.t("Mở bằng vân tay / sinh trắc mạnh", "Unlock with Strong Biometrics"));
+            bioBtn.setTextColor(0xFFE2E8F0);
+            bioBtn.setTextSize(13f);
+            bioBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            bioBtn.setGravity(Gravity.CENTER);
+            GradientDrawable bioBg = new GradientDrawable();
+            bioBg.setColor(0xFF151E35);
+            bioBg.setCornerRadius(14 * dp);
+            bioBg.setStroke((int) Math.max(1f, dp), 0x44FFFFFF);
+            bioBtn.setBackground(bioBg);
+            bioBtn.setPadding((int) (22 * dp), (int) (10 * dp), (int) (22 * dp), (int) (10 * dp));
+            LinearLayout.LayoutParams bioLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bioLp.topMargin = (int) (12 * dp);
+            bioBtn.setLayoutParams(bioLp);
+            bioBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    launchBiometricUnlock(activity, root, veil, win, status, activeBioSignal, pendingOnUnlocked);
+                }
+            });
+            veil.addView(bioBtn);
+        }
+
         root.addView(veil, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
         veil.requestFocus();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static boolean canOfferStrongBiometrics(Activity activity) {
+        if (activity == null || Build.VERSION.SDK_INT < 28) {
+            return false;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                return canOfferStrongBiometricsApi30(activity);
+            }
+            if (Build.VERSION.SDK_INT >= 29) {
+                return canOfferBiometricsApi29(activity);
+            }
+            PackageManager pm = activity.getPackageManager();
+            if (pm == null || !pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) {
+                return false;
+            }
+            FingerprintManager fm = (FingerprintManager) activity.getSystemService(Context.FINGERPRINT_SERVICE);
+            return fm != null && fm.isHardwareDetected() && fm.hasEnrolledFingerprints();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean canOfferBiometricsApi29(Activity activity) {
+        BiometricManager bm = activity.getSystemService(BiometricManager.class);
+        return bm != null && bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS;
+    }
+
+    private static boolean canOfferStrongBiometricsApi30(Activity activity) {
+        BiometricManager bm = activity.getSystemService(BiometricManager.class);
+        if (bm == null) {
+            return false;
+        }
+        return bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                == BiometricManager.BIOMETRIC_SUCCESS;
+    }
+
+    private static void launchBiometricUnlock(
+            final Activity activity,
+            final ViewGroup root,
+            final View veil,
+            final Window win,
+            final TextView status,
+            final CancellationSignal[] signalHolder,
+            final Runnable[] pendingOnUnlocked
+    ) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || Build.VERSION.SDK_INT < 28) {
+            return;
+        }
+        if (!InstagramSettings.isAppLockBiometricsAllowed()) {
+            return;
+        }
+        long lockSec = InstagramSettings.getPinLockoutRemainingSeconds();
+        if (lockSec > 0L) {
+            status.setTextColor(0xFFFCA5A5);
+            status.setText(InstagramI18n.t(
+                    "Thử sai quá nhiều lần. Đợi " + lockSec + " giây.",
+                    "Too many attempts. Wait " + lockSec + " seconds."
+            ));
+            return;
+        }
+        try {
+            CancellationSignal prev = signalHolder[0];
+            if (prev != null && !prev.isCanceled()) {
+                prev.cancel();
+            }
+            final CancellationSignal mySignal = new CancellationSignal();
+            signalHolder[0] = mySignal;
+
+            BiometricPrompt.Builder builder = new BiometricPrompt.Builder(activity)
+                    .setTitle(InstagramI18n.t("Mở khóa Instagram X0R", "Unlock Instagram X0R"))
+                    .setSubtitle(InstagramI18n.t("Xác thực sinh trắc học mạnh", "Verify with strong biometrics"))
+                    .setNegativeButton(
+                            InstagramI18n.t("Dùng mã PIN", "Use PIN"),
+                            activity.getMainExecutor(),
+                            new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                }
+                            }
+                    );
+            if (Build.VERSION.SDK_INT >= 30) {
+                configureBiometricBuilderApi30(builder);
+            }
+            BiometricPrompt prompt = builder.build();
+            prompt.authenticate(mySignal, activity.getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    if (signalHolder[0] != mySignal || mySignal.isCanceled()) {
+                        return;
+                    }
+                    signalHolder[0] = null;
+                    if (!InstagramSettings.isAppLockEnforced()
+                            || !InstagramSettings.isAppLockBiometricsAllowed()
+                            || InstagramSettings.getPinLockoutRemainingSeconds() > 0L
+                            || startedActivitiesCount <= 0
+                            || activity.isFinishing()
+                            || activity.isDestroyed()
+                            || veil.getParent() != root
+                            || !veil.isAttachedToWindow()) {
+                        return;
+                    }
+                    InstagramSettings.markUnlockedNow();
+                    root.removeView(veil);
+                    restoreUnderlyingA11y(root);
+                    applySecureFlagPolicy(win);
+                    applyActivityPolicies(activity);
+                    Runnable cb = pendingOnUnlocked[0];
+                    pendingOnUnlocked[0] = null;
+                    if (cb != null) {
+                        cb.run();
+                    }
+                }
+
+                @Override
+                public void onAuthenticationError(int errorCode, CharSequence errString) {
+                    if (signalHolder[0] != mySignal || mySignal.isCanceled()) {
+                        return;
+                    }
+                    signalHolder[0] = null;
+                    if (activity.isFinishing() || activity.isDestroyed()) {
+                        return;
+                    }
+                    // Ignore explicit cancel codes (BIOMETRIC_ERROR_CANCELED=5, USER_CANCELED=10, NEGATIVE=13)
+                    if (errorCode == 5 || errorCode == 10 || errorCode == 13) {
+                        return;
+                    }
+                    if (errString != null && errString.length() > 0) {
+                        status.setTextColor(0xFFFCA5A5);
+                        status.setText(errString.toString());
+                    }
+                }
+
+                @Override
+                public void onAuthenticationFailed() {
+                    if (signalHolder[0] != mySignal || mySignal.isCanceled()
+                            || activity.isFinishing() || activity.isDestroyed()) {
+                        return;
+                    }
+                    status.setTextColor(0xFFFCA5A5);
+                    status.setText(InstagramI18n.t(
+                            "Không khớp sinh trắc học, thử lại hoặc nhập mã PIN.",
+                            "Biometrics not recognized. Try again or enter PIN."
+                    ));
+                }
+            });
+        } catch (Throwable t) {
+            InstagramLogger.error("launchBiometricUnlock failed", t);
+            if (!activity.isFinishing() && !activity.isDestroyed()) {
+                status.setTextColor(0xFFFCA5A5);
+                status.setText(InstagramI18n.t("Hãy nhập mã PIN để mở khóa.", "Please enter your PIN to unlock."));
+            }
+        }
+    }
+
+    private static void configureBiometricBuilderApi30(BiometricPrompt.Builder builder) {
+        builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG);
+        builder.setConfirmationRequired(true);
     }
 
     private static boolean isSettingsHostActivity(String className) {
@@ -662,6 +888,7 @@ public final class InstagramRuntime {
                 currentResumedRef = new WeakReference<>(null);
             }
             InstagramSettingsDialog.dismissForActivity(activity);
+            InstagramMediaAndCreationHelpers.dismissForActivity(activity);
             InstagramInteractionGuards.dismissForActivity(activity);
         }
     }
