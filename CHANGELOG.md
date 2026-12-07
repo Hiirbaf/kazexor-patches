@@ -1,3 +1,9 @@
+## [1.47.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.47.0...v1.47.1) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **chess,zalo,maps,spotify,messenger,soundcloud,instagram:** resolve issues [#6](https://github.com/k4z3x0r/kazexor-patches/issues/6)/[#7](https://github.com/k4z3x0r/kazexor-patches/issues/7)/[#8](https://github.com/k4z3x0r/kazexor-patches/issues/8)/[#9](https://github.com/k4z3x0r/kazexor-patches/issues/9), harden AppLock, and add cross-app DEX bridge verification ([2ee42f6](https://github.com/k4z3x0r/kazexor-patches/commit/2ee42f6a225963e12bf70cfd02785e3a3ca3f425))
+
 ## [1.47.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.46.0...v1.47.0) (2026-12-07)
 
 ### ✨ New Features
