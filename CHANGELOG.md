@@ -1,3 +1,9 @@
+## [1.46.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.45.0...v1.46.0) (2026-12-07)
+
+### ✨ New Features
+
+* **threads:** Wave 3 deep 22-DEX feature-depth & bytecode completeness hardening ([ffe474f](https://github.com/k4z3x0r/kazexor-patches/commit/ffe474f064a020dca3267d448805b3d9e64f50ed))
+
 ## [1.45.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.44.0...v1.45.0) (2026-12-07)
 
 ### ✨ New Features
