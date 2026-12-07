@@ -60,6 +60,7 @@ public final class SpotifySettings {
     public static final String KEY_APP_LOCK_PIN = "sp_app_lock_pin"; // redacted from backup!
     public static final String KEY_APP_LOCK_FAILS = "sp_app_lock_fails"; // redacted from backup!
     public static final String KEY_APP_LOCK_LOCKOUT_UNTIL = "sp_app_lock_lockout_until"; // redacted from backup!
+    public static final String KEY_APP_LOCK_GRACE_SEC = "sp_app_lock_grace_sec"; // redacted from backup!
     private static final int MAX_IMPORT_JSON_CHARS = 512 * 1024;
 
     // Shake & Floating pill configuration
@@ -79,16 +80,18 @@ public final class SpotifySettings {
     public static final String KEY_SPOOFED_REAL_VC = "sp_real_version_code";
 
     private static final Set<String> NON_EXPORTABLE_KEYS = new HashSet<>(Arrays.asList(
+            SpotifyPatchFeature.BIOMETRIC_APP_LOCK.prefKey,
+            KEY_PAUSED,
             KEY_APP_LOCK_PIN,
             KEY_APP_LOCK_FAILS,
             KEY_APP_LOCK_LOCKOUT_UNTIL,
+            KEY_APP_LOCK_GRACE_SEC,
             KEY_SAFE_MODE,
             KEY_BOOT_STRIKES,
             KEY_SPOOFED_REAL_VC
     ));
 
     private static final Set<String> EXPORTABLE_EXTRA_KEYS = new HashSet<>(Arrays.asList(
-            KEY_PAUSED,
             KEY_LANGUAGE,
             KEY_SHUFFLE_TAP,
             KEY_SHUFFLE_COOLDOWN_HOURS,
@@ -596,6 +599,15 @@ public final class SpotifySettings {
         }
     }
 
+    public static int getAppLockGraceSec() {
+        int raw = getInt(KEY_APP_LOCK_GRACE_SEC, 0);
+        return Math.max(0, Math.min(3600, raw));
+    }
+
+    public static void setAppLockGraceSec(int sec) {
+        putInt(KEY_APP_LOCK_GRACE_SEC, Math.max(0, Math.min(3600, sec)));
+    }
+
     public static String getString(String key, String fallback) {
         SharedPreferences p = ensurePrefs();
         if (p != null) {
@@ -649,7 +661,6 @@ public final class SpotifySettings {
                     data.put(f.prefKey, isFeatureEnabled(f));
                 }
             }
-            data.put(KEY_PAUSED, isMasterPaused());
             data.put(KEY_LANGUAGE, getLanguage());
             data.put(KEY_SHUFFLE_TAP, isShuffleTapEnabled());
             data.put(KEY_SHUFFLE_COOLDOWN_HOURS, getShuffleCooldownHours());
@@ -719,15 +730,14 @@ public final class SpotifySettings {
             while (keys.hasNext()) {
                 String k = keys.next();
                 if (!allowed.contains(k) || NON_EXPORTABLE_KEYS.contains(k)) continue;
-                // Never allow portable JSON import to silently disable App Lock or engage Master Pause over an active lock.
-                if (lockProtected && (SpotifyPatchFeature.BIOMETRIC_APP_LOCK.prefKey.equals(k)
-                        || KEY_PAUSED.equals(k) || KEY_RECENTS_SHIELD.equals(k))) {
+                // Never allow portable JSON import to disable Recents Shield over an active lock.
+                if (lockProtected && KEY_RECENTS_SHIELD.equals(k)) {
                     continue;
                 }
                 Object val = data.opt(k);
                 if (val == null || val == JSONObject.NULL) continue;
 
-                if (featureBoolKeys.contains(k) || KEY_PAUSED.equals(k) || KEY_SHUFFLE_TAP.equals(k)
+                if (featureBoolKeys.contains(k) || KEY_SHUFFLE_TAP.equals(k)
                         || KEY_SLEEP_FADE_OUT.equals(k) || KEY_KEEP_SCREEN_ON.equals(k)
                         || KEY_WARM_TINT.equals(k) || KEY_RECENTS_SHIELD.equals(k)
                         || KEY_LONG_TRACK_AUTO_RESUME.equals(k) || KEY_EAR_HEALTH_AUTO_LOWER.equals(k)) {

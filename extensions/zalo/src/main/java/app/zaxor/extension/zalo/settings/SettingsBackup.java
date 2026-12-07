@@ -291,7 +291,8 @@ public final class SettingsBackup extends Fragment {
             ZaxorPrefs.DEFAULT_INBOX_FILTER,
             ZaxorPrefs.DEFAULT_PHOTO_QUALITY,
             ZaxorPrefs.INLINE_TRANSLATOR_LANG,
-            ZaxorPrefs.AUTO_REPLY_MESSAGE
+            ZaxorPrefs.AUTO_REPLY_MESSAGE,
+            ZaxorPrefs.LANGUAGE_OVERRIDE
         };
         for (String key : stringKeys) map.put(key, "s");
 
@@ -438,6 +439,9 @@ public final class SettingsBackup extends Fragment {
                 }
                 if (ZaxorPrefs.INLINE_TRANSLATOR_LANG.equals(key)) {
                     return app.zaxor.extension.zalo.chat.MessageTranslator.normalizeLang(s);
+                }
+                if (ZaxorPrefs.LANGUAGE_OVERRIDE.equals(key)) {
+                    return ZaxorPrefs.normalizeLanguageOverride(s);
                 }
                 String safeStr = stripUnsafeChars(s);
                 return safeStr.length() <= 512 ? safeStr : safeStr.substring(0, 512);

@@ -401,6 +401,34 @@ public final class InstagramSettingsDialog {
             addPresetBtn(activity, dp, presetRow, "creator", InstagramI18n.t("Sáng tạo", "Creator"), 0xFF2DD4BF, root, dialog, state);
             addPresetBtn(activity, dp, presetRow, "focus", InstagramI18n.t("Tập trung", "Focus"), 0xFF34D399, root, dialog, state);
             topCard.addView(presetRow);
+            if (lastPresetUndoJson != null && !lastPresetUndoJson.isEmpty()) {
+                TextView undoBtn = makePillButton(activity, dp,
+                        InstagramI18n.t("Hoàn tác bộ cấu hình vừa áp dụng", "Undo last preset"),
+                        BG_ELEVATED, 0xFFFBBF24);
+                GradientDrawable ubg = makeGlassCard(dp, BG_ELEVATED, 12);
+                ubg.setStroke(dp(dp, 1), 0xFFFBBF24);
+                undoBtn.setBackground(ubg);
+                undoBtn.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ulp.bottomMargin = dp(dp, 8);
+                undoBtn.setLayoutParams(ulp);
+                undoBtn.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        String snap = lastPresetUndoJson;
+                        if (snap != null && InstagramSettings.importJson(snap)) {
+                            lastPresetUndoJson = null;
+                            InstagramRuntime.refreshLocalizedUi(false);
+                            renderHub(activity, root, dialog, state);
+                            toast(activity, InstagramI18n.t("Đã hoàn tác về cấu hình trước đó.", "Reverted to previous configuration."));
+                        } else {
+                            lastPresetUndoJson = null;
+                            renderHub(activity, root, dialog, state);
+                        }
+                    }
+                });
+                topCard.addView(undoBtn);
+            }
 
             addDirectSwitchRow(
                     activity, dp, topCard,
@@ -1286,6 +1314,8 @@ public final class InstagramSettingsDialog {
         parent.addView(chip);
     }
 
+    private static volatile String lastPresetUndoJson;
+
     private static void addPresetBtn(
             final Activity activity,
             float dp,
@@ -1308,6 +1338,7 @@ public final class InstagramSettingsDialog {
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                lastPresetUndoJson = InstagramSettings.exportJson();
                 InstagramSettings.applyPreset(id);
                 InstagramRuntime.refreshLocalizedUi(false);
                 renderHub(activity, root, dialog, state);

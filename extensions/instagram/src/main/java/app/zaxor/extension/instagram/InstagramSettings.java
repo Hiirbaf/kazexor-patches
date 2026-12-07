@@ -380,8 +380,9 @@ public final class InstagramSettings {
         long bg = backgroundedAtElapsedMs;
         backgroundedAtElapsedMs = -1L;
         if (bg > 0L) {
+            long elapsed = nowElapsedMs() - bg;
             long graceMs = getAppLockGraceSeconds() * 1000L;
-            if ((nowElapsedMs() - bg) > graceMs) {
+            if (graceMs == 0L || elapsed < 0L || elapsed >= graceMs) {
                 lockNow();
             }
         }
@@ -398,7 +399,7 @@ public final class InstagramSettings {
         if (bg > 0L) {
             long elapsed = nowElapsedMs() - bg;
             long graceMs = getAppLockGraceSeconds() * 1000L;
-            if (elapsed < 0L || elapsed > graceMs) {
+            if (graceMs == 0L || elapsed < 0L || elapsed >= graceMs) {
                 lockNow();
                 return false;
             }

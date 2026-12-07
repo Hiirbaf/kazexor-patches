@@ -865,6 +865,10 @@ public final class ZaxorMapsPrefs {
         appendFlag(sb, "Battery Thermal Shield (" + THERMAL_THRESHOLD_C + "°C)", thermalShieldPatched(), THERMAL_SHIELD_ENABLED);
         appendFlag(sb, "Emergency SOS Location Card", emergencySosPatched(), !MASTER_PAUSED);
         appendFlag(sb, "Offline Quick Waypoint Notes (" + MapsQuickNotes.count(ctx) + ")", quickNotesPatched(), !MASTER_PAUSED);
+        appendFlag(sb, "Digital Compass & Parked-Car Radar", compassRadarPatched(), !MASTER_PAUSED);
+        appendFlag(sb, "Cockpit Night-Vision & Tunnel Dimmer (tint=" + NIGHT_TINT_MODE + ")", cockpitNightVisionPatched(), !MASTER_PAUSED && (NIGHT_TINT_MODE != 0 || TUNNEL_AUTO_DIM));
+        appendFlag(sb, "Offline GPX Waypoint Importer", gpxWaypointImporterPatched(), !MASTER_PAUSED);
+        appendFlag(sb, "1-Tap Driving Profiles", drivingProfilesPatched(), !MASTER_PAUSED);
         appendFlag(sb, "Location Provider Toggle", Shapes.locationSourcePatched(), true);
         appendFlag(sb, "HTTP Proxy", Shapes.proxyPatched(), ctx != null && !Shapes.proxy(ctx).isEmpty());
         appendFlag(sb, "MicroG-RE Mode", Shapes.microgPatched(), Shapes.microgPatched());

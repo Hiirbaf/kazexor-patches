@@ -1286,10 +1286,20 @@ public final class NetflixSettings {
     }
 
     public static void resetAllToDefaults() {
-        MEMORY_PREFS.clear();
+        String lockKey = NetflixPatchFeature.APP_LOCK.prefKey;
         SharedPreferences p = ensurePrefs();
+        boolean hadLock = MEMORY_PREFS.containsKey(lockKey) || (p != null && p.contains(lockKey));
+        boolean keepLock = getBoolean(lockKey, false);
+        boolean hadTimeout = MEMORY_PREFS.containsKey(KEY_APP_LOCK_TIMEOUT_SEC) || (p != null && p.contains(KEY_APP_LOCK_TIMEOUT_SEC));
+        int keepTimeout = getAppLockTimeoutSec();
+        MEMORY_PREFS.clear();
+        if (hadLock) MEMORY_PREFS.put(lockKey, keepLock);
+        if (hadTimeout) MEMORY_PREFS.put(KEY_APP_LOCK_TIMEOUT_SEC, keepTimeout);
         if (p != null) {
-            p.edit().clear().apply();
+            SharedPreferences.Editor ed = p.edit().clear();
+            if (hadLock) ed.putBoolean(lockKey, keepLock);
+            if (hadTimeout) ed.putInt(KEY_APP_LOCK_TIMEOUT_SEC, keepTimeout);
+            ed.commit();
         }
     }
 
@@ -1402,6 +1412,7 @@ public final class NetflixSettings {
                 NetflixRotationLock.ORIENT_DEFAULT,
                 NetflixRotationLock.ORIENT_LANDSCAPE,
                 NetflixRotationLock.ORIENT_REVERSE_LANDSCAPE,
+                NetflixRotationLock.ORIENT_SENSOR_LANDSCAPE,
                 NetflixRotationLock.ORIENT_PORTRAIT,
                 NetflixRotationLock.ORIENT_AUTO_SENSOR
         ));
@@ -1473,6 +1484,15 @@ public final class NetflixSettings {
         return root.toString();
     }
 
+    /** Returns expected value type ('b' boolean, 'i' int, 's' string, or 0 if not exportable). */
+    static char expectedExportType(String k) {
+        if (k == null) return 0;
+        if (STRING_EXPORT_KEYS.contains(k)) return 's';
+        if (INT_EXPORT_RANGES.containsKey(k)) return 'i';
+        if (BOOLEAN_EXPORT_KEYS.contains(k)) return 'b';
+        return 0;
+    }
+
     public static int importJson(String json) {
         if (json == null || json.length() > MAX_BACKUP_JSON_CHARS || json.trim().isEmpty()) {
             return -1;
@@ -1492,11 +1512,12 @@ public final class NetflixSettings {
             while (keys.hasNext() && count < MAX_BACKUP_KEYS && inspected < maxInspect) {
                 inspected++;
                 String k = keys.next();
-                if (!isExportableKey(k)) {
+                char expected = expectedExportType(k);
+                if (expected == 0) {
                     continue;
                 }
                 Object val = settings.get(k);
-                if (BOOLEAN_EXPORT_KEYS.contains(k)) {
+                if (expected == 'b') {
                     if (val instanceof Boolean) {
                         boolean bv = (Boolean) val;
                         MEMORY_PREFS.put(k, bv);
@@ -1505,7 +1526,7 @@ public final class NetflixSettings {
                         }
                         count++;
                     }
-                } else if (INT_EXPORT_RANGES.containsKey(k)) {
+                } else if (expected == 'i') {
                     if (val instanceof Integer || val instanceof Long) {
                         long lv = ((Number) val).longValue();
                         int[] range = INT_EXPORT_RANGES.get(k);
@@ -1518,7 +1539,7 @@ public final class NetflixSettings {
                         }
                         count++;
                     }
-                } else if (STRING_EXPORT_KEYS.contains(k)) {
+                } else if (expected == 's') {
                     if (val instanceof String) {
                         String clean = sanitizeImportedString(k, (String) val);
                         if (clean != null) {
@@ -1532,7 +1553,7 @@ public final class NetflixSettings {
                 }
             }
             if (batch != null && count > 0) {
-                batch.apply();
+                batch.commit();
             }
             return count;
         } catch (Throwable t) {

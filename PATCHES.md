@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.52.0** (`main`) · **916 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.54.0** (`main`) · **916 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -377,7 +377,7 @@
 | **Night Low-Light Boost &amp; optical pro controls** | Unlocks VisionCamera 5 hardware Night Low-Light Boost, Smooth Auto-Focus, Lens Distortion Correction, adjustable LED Torch strength (10–100%), and live AE/AF Lock in Camera Hardware Pro Studio. [Toggle in Settings: Live]<br><sub>Options: Enable Night Low-Light Boost, Enable smooth cinematic auto-focus, Enable optical distortion correction, +1 more</sub> |
 | **No-Crop gallery blur fit &amp; Polaroid** | Keeps full portrait/landscape gallery photos uncropped inside a 1:1 Gaussian-blurred background or white/black Polaroid frame instead of slicing them square. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default No-Crop frame style</sub> |
 | **Notification privacy shield** | Masks sender names, DM text, captions, and preview thumbnails on incoming push notifications (Lockscreen-only or Always Stealth mode) while keeping notification taps working. [Toggle in Settings: Live, default OFF]<br><sub>Options: Default privacy masking mode, Default masked text</sub> |
-| **Now Playing Music spoofer** | Spoofs Locket's native Now Playing caption card with any custom song title, artist, album art URL, and Spotify / Apple Music / YouTube Music badge (includes 8 one-tap hit presets in Settings Studio). [Toggle in Settings: Restart]<br><sub>Options: Spoofed music platform</sub> |
+| **Now Playing Music spoofer** | Auto-detects live Now Playing tracks from YouTube Music, Spotify, SoundCloud, Zing MP3 &amp; more (with HD album art &amp; 30s audio preview) plus instant custom song spoofing in Settings Studio. [Toggle in Settings: Live]<br><sub>Options: Spoofed music platform</sub> |
 | **Panic privacy blur &amp; shake-to-lock shield** | Double-shake while Locket is open (0% background drain) to throw an instant FLAG_SECURE Obsidian Lock or interactive Decoy Calculator curtain over photos &amp; chats; defaults OFF. [Toggle in Settings: Live]<br><sub>Options: Panic curtain appearance, Foreground double-shake trigger, Require biometric / PIN to unlock</sub> |
 | **Per-friend notification mute** | Silences push notifications (moments, Group Chats, reactions, and Rollcalls) from chosen friends live while optionally still delivering their 1-on-1 direct messages. [Toggle in Settings: Live]<br><sub>Options: Allow 1-on-1 direct messages</sub> |
 | **Prevent double shutter firing** | Prevents duplicate full-photo shutter fallback on snapshot errors unless the camera preview truly had no frame ready. [Toggle in Settings: Restart] |

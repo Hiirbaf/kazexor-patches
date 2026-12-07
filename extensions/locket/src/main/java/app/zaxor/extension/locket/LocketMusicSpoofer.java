@@ -16,6 +16,7 @@ public final class LocketMusicSpoofer {
     public static final String PREF_TITLE = "lp_music_spoof_title";
     public static final String PREF_ARTIST = "lp_music_spoof_artist";
     public static final String PREF_COVER = "lp_music_spoof_cover";
+    public static final String PREF_CUSTOM_OVERRIDE = "lp_music_spoof_override";
 
     public static final String PROVIDER_SPOTIFY = "spotify";
     public static final String PROVIDER_APPLE_MUSIC = "apple_music";
@@ -46,6 +47,23 @@ public final class LocketMusicSpoofer {
                 && LocketPatchesSettings.isActive(LocketPatchFeature.MUSIC_CAPTION_SPOOFER);
     }
 
+    /**
+     * Returns {@code true} when the user explicitly chose Custom Fake Song override mode in Studio;
+     * defaults to {@code false} so live Now Playing detection (YouTube Music, Spotify, SoundCloud,
+     * Zing MP3, etc.) works automatically out of the box.
+     */
+    public static boolean isCustomOverrideEnabled() {
+        return "1".equals(LocketPatchesSettings.getExtraString(PREF_CUSTOM_OVERRIDE, "0"));
+    }
+
+    public static void setCustomOverrideEnabled(Context context, boolean enabled) {
+        LocketPatchesSettings.setExtraString(context, PREF_CUSTOM_OVERRIDE, enabled ? "1" : "0");
+    }
+
+    public static String buildActivePlatformUrl() {
+        return LocketLiveMusicReader.buildPlatformSearchUrl(getProvider(), getTitle(), getArtist());
+    }
+
     public static String getTitle() {
         String s = LocketPatchesSettings.getExtraString(PREF_TITLE, DEFAULT_TITLE);
         return sanitizeField(s, DEFAULT_TITLE, 72);
@@ -72,7 +90,8 @@ public final class LocketMusicSpoofer {
         LocketPatchesSettings.setExtraString(context, PREF_TITLE, t);
         LocketPatchesSettings.setExtraString(context, PREF_ARTIST, a);
         LocketPatchesSettings.setExtraString(context, PREF_COVER, c);
-        LocketPatchesLogger.info("MusicSpoofer", "Saved spoofed track: " + t + " - " + a);
+        LocketPatchesLogger.info("MusicSpoofer",
+                "Saved custom track (titleLen=" + t.length() + ", artistLen=" + a.length() + ")");
     }
 
     public static void saveTrack(Context context, String title, String artist, String coverUrl, String provider) {
@@ -114,7 +133,7 @@ public final class LocketMusicSpoofer {
             return fallback;
         }
         String t = raw.trim();
-        if (t.startsWith("https://") || t.startsWith("http://")) {
+        if (LocketLiveMusicReader.isSafeHttpsUrl(t)) {
             return t.length() > 300 ? t.substring(0, 300) : t;
         }
         return fallback;
@@ -132,6 +151,7 @@ public final class LocketMusicSpoofer {
         sb.append(",\"artist\":\"").append(escapeJson(a)).append('"');
         sb.append(",\"icon_url\":\"").append(escapeJson(c)).append('"');
         if (PROVIDER_APPLE_MUSIC.equals(p)) {
+            sb.append(",\"spotify_url\":\"https://music.apple.com\"");
             sb.append(",\"apple_music_url\":\"https://music.apple.com\"");
         } else if (PROVIDER_YOUTUBE_MUSIC.equals(p)) {
             sb.append(",\"spotify_url\":\"https://music.youtube.com\"");

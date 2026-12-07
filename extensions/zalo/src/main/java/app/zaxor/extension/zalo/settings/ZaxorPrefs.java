@@ -412,15 +412,77 @@ public final class ZaxorPrefs {
     public static final String CHAT_FOCUS_HIDE_HEADER = "chat_focus_hide_header";
     /** Child of {@link #CHAT_FOCUS_READER}: show quick jump up/down buttons alongside Focus Reader; default on. */
     public static final String CHAT_QUICK_JUMP = "chat_quick_jump";
+    /** Global Master Pause: temporarily pauses non-security Zalo X0R tweaks (Biometric Lock stays immune). */
+    public static final String MASTER_PAUSE = "zaxor_master_pause";
+    /** In-app UI language override for Zalo X0R: "" (Auto), "vi" (Tiếng Việt), or "en" (English). */
+    public static final String LANGUAGE_OVERRIDE = "zaxor_language_override";
     public static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {
         return context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
     }
 
+    /** Security-boundary & diagnostic keys immune to Global Master Pause. */
+    public static boolean isPauseImmuneKey(String key) {
+        if (key == null) return false;
+        return MASTER_PAUSE.equals(key)
+            || HIDE_IN_RECENTS.equals(key)
+            || BUG_LOG_DETAILED.equals(key)
+            || BUG_LOG_OFF.equals(key)
+            || BUG_LOG_EXIT_SEEN.equals(key)
+            || key.startsWith("biometric_lock_");
+    }
+
+    public static boolean isMasterPaused(Context context) {
+        if (context == null) return false;
+        try {
+            return of(context).getBoolean(MASTER_PAUSE, false);
+        } catch (ClassCastException wrongType) {
+            return false;
+        }
+    }
+
+    public static void setMasterPaused(Context context, boolean paused) {
+        if (context == null) return;
+        of(context).edit().putBoolean(MASTER_PAUSE, paused).commit();
+        try {
+            app.zaxor.extension.zalo.messages.FastNotifications.invalidateCache();
+        } catch (Throwable ignored) { }
+        try {
+            app.zaxor.extension.zalo.messages.CleanChatList.invalidateCache();
+        } catch (Throwable ignored) { }
+    }
+
+    public static String normalizeLanguageOverride(String raw) {
+        if (raw == null) return "";
+        String norm = raw.trim().toLowerCase(java.util.Locale.US);
+        if ("vi".equals(norm) || "en".equals(norm)) return norm;
+        return "";
+    }
+
+    public static String languageOverride(Context context) {
+        if (context == null) return "";
+        try {
+            return normalizeLanguageOverride(of(context).getString(LANGUAGE_OVERRIDE, ""));
+        } catch (ClassCastException wrongType) {
+            return "";
+        }
+    }
+
+    /** Reads the raw persisted boolean option bypassing Master Pause (for Settings UI, snapshots, and reset). */
+    public static boolean rawBool(Context context, String key, boolean fallback) {
+        if (context == null) return fallback;
+        try {
+            return of(context).getBoolean(key, fallback);
+        } catch (ClassCastException wrongType) {
+            return fallback;
+        }
+    }
+
     /** Reads a boolean option; a missing context means off, and a mismatched stored type returns {@code fallback}. */
     public static boolean bool(Context context, String key, boolean fallback) {
         if (context == null) return false;
+        if (!isPauseImmuneKey(key) && isMasterPaused(context)) return false;
         try {
             return of(context).getBoolean(key, fallback);
         } catch (ClassCastException wrongType) {

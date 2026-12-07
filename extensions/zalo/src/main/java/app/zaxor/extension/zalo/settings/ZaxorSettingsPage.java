@@ -484,12 +484,12 @@ public final class ZaxorSettingsPage {
             try {
                 for (int i = 0; i < stealthSwitches.length; i++) {
                     if (stealthSwitches[i] != null) {
-                        boolean val = ZaxorPrefs.bool(context, GhostMode.STEALTH_KEYS[i], GhostMode.STEALTH_DEFAULTS[i]);
+                        boolean val = ZaxorPrefs.rawBool(context, GhostMode.STEALTH_KEYS[i], GhostMode.STEALTH_DEFAULTS[i]);
                         if (stealthSwitches[i].isChecked() != val) stealthSwitches[i].setChecked(val);
                     }
                 }
                 if (ghostMarkAsReadRef[0] != null) {
-                    boolean readHidden = ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_READ_RECEIPTS, false);
+                    boolean readHidden = ZaxorPrefs.rawBool(context, ZaxorPrefs.HIDE_READ_RECEIPTS, false);
                     ZaloUi.setChildRowVisible(list, ghostMarkAsReadRef[0], readHidden, true);
                 }
             } finally {
@@ -1249,7 +1249,7 @@ public final class ZaxorSettingsPage {
                     ? "Tỏa hào quang mềm sau biểu tượng tab đang có thông báo chưa đọc (tự tắt khi máy tắt hiệu ứng)"
                     : "Draws a subtle pulsing halo behind tabs with unread badges (respects system animator scale)";
                 screenGlassChildren[2] = ZaloUi.toggleRow(glassGroup, context, glowLabel, "notif",
-                    UnreadGlow.isEnabled(context), darkMode,
+                    ZaxorPrefs.rawBool(context, ZaxorPrefs.LIQUID_GLASS_UNREAD_GLOW, false), darkMode,
                     (button, checked) -> {
                         prefs.edit().putBoolean(ZaxorPrefs.LIQUID_GLASS_UNREAD_GLOW, checked).apply();
                         liquidGlassChanged[0] = true;
@@ -2000,6 +2000,46 @@ public final class ZaxorSettingsPage {
     private static void addGeneralRows(LinearLayout list, Dialog page, EntryState state, boolean[] restartPrompted,
             Context context, boolean darkMode, boolean vietnamese) {
         ZaloUi.addGroup(list, context, vietnamese ? "Chung" : "General", darkMode);
+
+        // Global Master Pause (Biometric App Lock & Recents Privacy stay strictly immune)
+        String pauseTitle = vietnamese ? "Tạm dừng toàn bộ tinh chỉnh (Master Pause)" : "Master Pause (pause all tweaks)";
+        String pauseNote = vietnamese
+            ? "Tạm thời quay về Zalo gốc mà không mất cấu hình (Khóa sinh trắc học vẫn luôn hoạt động)"
+            : "Temporarily pause Zalo X0R tweaks without losing settings (Biometric App Lock remains immune)";
+        View pauseRow = ZaloUi.toggleRow(list, context, pauseTitle, "pause",
+            ZaxorPrefs.isMasterPaused(context), darkMode, (btn, checked) -> {
+                ZaxorPrefs.setMasterPaused(context, checked);
+                Toast.makeText(context,
+                    checked
+                        ? (vietnamese ? "Đã tạm dừng tinh chỉnh Zalo X0R (Khóa sinh trắc học vẫn bảo vệ)" : "Zalo X0R tweaks paused (Biometric Lock remains active)")
+                        : (vietnamese ? "Đã bật lại tinh chỉnh Zalo X0R" : "Zalo X0R tweaks resumed"),
+                    Toast.LENGTH_SHORT).show();
+            });
+        ZaloUi.setRowNote(ZaloUi.rowTitle(pauseRow), pauseTitle, pauseNote, darkMode);
+        SettingsSearch.tagKeywords(pauseRow, "master pause tam dung tat ca goc stock");
+
+        // In-app language switcher (Auto / Tiếng Việt / English)
+        String langTitle = vietnamese ? "Ngôn ngữ giao diện Zalo X0R" : "Zalo X0R UI language";
+        View langRow = ZaloUi.row(context, langTitle, ZaloUi.zdsIcon(context, "globe", darkMode),
+            true, darkMode, null);
+        Runnable refreshLang = () -> {
+            String cur = ZaxorPrefs.languageOverride(context);
+            String val = "vi".equals(cur) ? "Tiếng Việt"
+                : ("en".equals(cur) ? "English" : (vietnamese ? "Tự động theo Zalo / hệ thống" : "Auto (follow Zalo / system)"));
+            ZaloUi.setRowNote(ZaloUi.rowTitle(langRow), langTitle, val, ZaloUi.secondaryText(darkMode));
+        };
+        refreshLang.run();
+        langRow.setOnClickListener(view -> {
+            String cur = ZaxorPrefs.languageOverride(context);
+            String next = cur.isEmpty() ? "vi" : ("vi".equals(cur) ? "en" : "");
+            ZaxorPrefs.of(context).edit().putString(ZaxorPrefs.LANGUAGE_OVERRIDE, next).commit();
+            refreshLang.run();
+            page.dismiss();
+            show(context, darkMode, state);
+        });
+        SettingsSearch.tagKeywords(langRow, "language ngon ngu tieng viet english auto vi en");
+        list.addView(langRow);
+
         String title = vietnamese ? "Đổi tên mục cài đặt" : "Rename settings entry";
         Drawable icon = ZaloUi.zdsIcon(context, "edit", darkMode);
         if (icon == null) icon = ZaloUi.zdsIcon(context, "edit_text", darkMode);
@@ -2067,7 +2107,7 @@ public final class ZaxorSettingsPage {
                     update.run();
                     if (OnlineStatus.isOnlinePatchAvailable()) {
                         try {
-                            boolean hideOnline = ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_ONLINE_STATUS, false);
+                            boolean hideOnline = ZaxorPrefs.rawBool(context, ZaxorPrefs.HIDE_ONLINE_STATUS, false);
                             if (hideOnline) {
                                 if (!ZaxorPrefs.of(context).contains(ZaxorPrefs.SAVED_ONLINE_SHARING)) {
                                     ZaxorPrefs.of(context).edit()
@@ -3105,7 +3145,7 @@ public final class ZaxorSettingsPage {
     private static void addNotificationRulesRows(LinearLayout list, Context context, SharedPreferences prefs,
             boolean darkMode, boolean vietnamese) {
         LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
-        boolean enabled = NotificationRules.isEnabled(context);
+        boolean enabled = ZaxorPrefs.rawBool(context, ZaxorPrefs.NOTIFICATION_RULES_ENABLED, false);
         View[] manageRowRef = { null };
         String toggleLabel = vietnamese ? "Bộ lọc thông báo theo từ khóa & người gửi" : "Custom notification filter rules";
         String toggleNote = vietnamese
@@ -3139,7 +3179,7 @@ public final class ZaxorSettingsPage {
     private static void addFastNotificationsRows(LinearLayout list, Context context,
             boolean darkMode, boolean vietnamese) {
         LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
-        boolean enabled = FastNotifications.isEnabled(context);
+        boolean enabled = ZaxorPrefs.rawBool(context, ZaxorPrefs.FAST_NOTIFICATIONS_ENABLED, false);
         boolean keepAlive = FastNotifications.isKeepAlivePreferenceEnabled(context);
 
         String masterLabel = vietnamese ? "Thông báo nhanh & chống trễ nền" : "Fast notifications & anti-delay";
@@ -3239,7 +3279,7 @@ public final class ZaxorSettingsPage {
             ? "Mẹo: Nhấn giữ bất kỳ hội thoại nào để ẩn xem trước, ẩn avatar, đổi tên cục bộ hoặc tắt tô đậm chưa đọc"
             : "Tip: Long-press any chat in Messages to hide preview/avatar, set local name, or mute unread highlight";
         View hideTimeRow = ZaloUi.toggleRow(group, context, hideTimeLabel, "hide",
-            CleanChatList.isHideTimeEnabled(context), darkMode, (button, checked) -> {
+            ZaxorPrefs.rawBool(context, ZaxorPrefs.CLEAN_CHAT_HIDE_TIME, false), darkMode, (button, checked) -> {
                 prefs.edit().putBoolean(ZaxorPrefs.CLEAN_CHAT_HIDE_TIME, checked).apply();
                 CleanChatList.invalidateCache();
                 MessagesTab.refreshList(Patch.CLEAN_CHAT_LIST);
@@ -3249,7 +3289,7 @@ public final class ZaxorSettingsPage {
 
         String hideDraftLabel = vietnamese ? "Ẩn nhãn \"Bản nháp\" trong danh sách chat" : "Hide \"Draft\" label in Messages list";
         View hideDraftRow = ZaloUi.toggleRow(group, context, hideDraftLabel, "edit_text",
-            CleanChatList.isHideDraftEnabled(context), darkMode, (button, checked) -> {
+            ZaxorPrefs.rawBool(context, ZaxorPrefs.CLEAN_CHAT_HIDE_DRAFT, false), darkMode, (button, checked) -> {
                 prefs.edit().putBoolean(ZaxorPrefs.CLEAN_CHAT_HIDE_DRAFT, checked).apply();
                 CleanChatList.invalidateCache();
                 MessagesTab.refreshList(Patch.CLEAN_CHAT_LIST);
@@ -3258,7 +3298,7 @@ public final class ZaxorSettingsPage {
 
         String stripEmojiLabel = vietnamese ? "Lược bỏ emoji trong xem trước tin nhắn" : "Strip emojis from chat list previews";
         View stripEmojiRow = ZaloUi.toggleRow(group, context, stripEmojiLabel, "face_smile",
-            CleanChatList.isStripEmojisEnabled(context), darkMode, (button, checked) -> {
+            ZaxorPrefs.rawBool(context, ZaxorPrefs.CLEAN_CHAT_STRIP_EMOJIS, false), darkMode, (button, checked) -> {
                 prefs.edit().putBoolean(ZaxorPrefs.CLEAN_CHAT_STRIP_EMOJIS, checked).apply();
                 CleanChatList.invalidateCache();
                 MessagesTab.refreshList(Patch.CLEAN_CHAT_LIST);
@@ -3270,7 +3310,7 @@ public final class ZaxorSettingsPage {
             ? "Tự động bỏ tô đậm & số chưa đọc cho các hội thoại đang khóa chỉ đọc"
             : "Automatically hides bold text and unread badge on locked Read-only conversations";
         View roUnreadRow = ZaloUi.toggleRow(group, context, roUnreadLabel, "lock",
-            CleanChatList.isReadOnlyNoUnreadEnabled(context), darkMode, (button, checked) -> {
+            ZaxorPrefs.rawBool(context, ZaxorPrefs.CLEAN_CHAT_READONLY_NO_UNREAD, false), darkMode, (button, checked) -> {
                 prefs.edit().putBoolean(ZaxorPrefs.CLEAN_CHAT_READONLY_NO_UNREAD, checked).apply();
                 CleanChatList.invalidateCache();
                 MessagesTab.refreshList(Patch.CLEAN_CHAT_LIST);
@@ -3606,7 +3646,7 @@ public final class ZaxorSettingsPage {
     private static void addSmartAutoReplyRows(LinearLayout list, Context context, SharedPreferences prefs,
             boolean darkMode, boolean vietnamese) {
         LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
-        boolean enabled = app.zaxor.extension.zalo.messages.SmartAutoReply.isEnabled(context);
+        boolean enabled = ZaxorPrefs.rawBool(context, ZaxorPrefs.AUTO_REPLY_ENABLED, false);
         View[] children = new View[3];
         String masterLabel = vietnamese ? "Tự động trả lời khi bận / lái xe (Away)" : "Smart auto-reply (Away / Driving)";
         String masterNote = vietnamese

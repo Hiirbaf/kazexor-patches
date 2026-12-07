@@ -500,6 +500,35 @@ public class SpotifyExtensionLogicTest {
         assertTrue("Biometric App Lock must stay enforced in Safe Mode",
                 SpotifySettings.isSecurityFeatureActive("biometric_app_lock"));
         SpotifySettings.setSafeModeActive(false);
+
+        // Wave G: App Lock grace timeout evaluation, unconditional backup exclusion & wall-clock rollback clamp
+        assertTrue(SpotifyAppLock.shouldRequireUnlock(false, 0L, 1000L, 60));
+        assertFalse(SpotifyAppLock.shouldRequireUnlock(true, 10_000L, 35_000L, 60));
+        assertTrue(SpotifyAppLock.shouldRequireUnlock(true, 10_000L, 70_000L, 60));
+        assertTrue(SpotifyAppLock.shouldRequireUnlock(true, 10_000L, 10_001L, 0));
+        SpotifySettings.setAppLockGraceSec(120);
+        assertEquals(120, SpotifySettings.getAppLockGraceSec());
+        String exportedSec = SpotifySettings.exportJson();
+        assertFalse("Grace timeout must NEVER export in JSON backup", exportedSec.contains(SpotifySettings.KEY_APP_LOCK_GRACE_SEC));
+        assertFalse("App Lock toggle must NEVER export in JSON backup", exportedSec.contains(SpotifyPatchFeature.BIOMETRIC_APP_LOCK.prefKey));
+        assertFalse("Master Pause must NEVER export in JSON backup", exportedSec.contains(SpotifySettings.KEY_PAUSED));
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK, false);
+        SpotifySettings.setMasterPaused(false);
+        assertEquals("Unconditional exclusion must reject sp_biometric_lock and sp_master_paused even when lock is OFF",
+                0, SpotifySettings.importJson("{\"schema\":\"zaxor-spotify-settings-v1\",\"settings\":{\"sp_biometric_lock\":true,\"sp_master_paused\":true}}"));
+        assertFalse(SpotifySettings.isMasterPaused());
+        SpotifySettings.putString(SpotifySettings.KEY_APP_LOCK_LOCKOUT_UNTIL, String.valueOf(1_000_000L + 99_999_999L));
+        assertTrue("Extreme wall-clock rollback must be clamped to MAX_LOCKOUT_MS",
+                SpotifyAppLock.remainingLockoutMs(1_000_000L) <= 15 * 60_000L);
+        SpotifyAppLock.resetFailedAttempts();
+        // Verify JVM zero-elapsedRealtime does NOT freeze lockout after wall-clock expiry
+        long nowWall = 2_000_000L;
+        for (int i = 0; i < 5; i++) {
+            SpotifyAppLock.recordFailedAttempt(nowWall);
+        }
+        assertEquals("Lockout must decay cleanly once wall clock advances past cooldown",
+                0L, SpotifyAppLock.remainingLockoutMs(nowWall + 60_000L));
+        SpotifyAppLock.resetFailedAttempts();
     }
 
     // ---- Wave 3 R8-Immune Section Protobuf, Reactive Flow Proxy & Font Studio Tests ----

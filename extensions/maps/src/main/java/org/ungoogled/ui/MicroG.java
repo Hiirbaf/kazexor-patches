@@ -415,6 +415,20 @@ public final class MicroG {
         return NoticeKind.NONE;
     }
 
+    static String hiddenAccountGuidance(boolean vi) {
+        return vi
+                ? "MicroG-RE đã được cài đặt nhưng Maps không thấy tài khoản Google nào. "
+                        + "Nếu khi đăng nhập gặp lỗi 'Tài khoản này đã tồn tại trên thiết bị', hãy mở "
+                        + "MicroG-RE → Tài khoản → Quyền riêng tư → BẬT 'Cho phép ứng dụng tìm tài khoản' "
+                        + "(trên bản GmsCore cũ hơn: TẮT 'Ẩn tài khoản với ứng dụng'), "
+                        + "sau đó mở lại Maps."
+                : "MicroG-RE is installed, but Maps cannot see any Google account from it. "
+                        + "If sign-in fails with 'This account already exists on your device', open "
+                        + "MicroG-RE → Accounts → Privacy → turn ON 'Allow apps to find accounts' "
+                        + "(on older GmsCore builds: turn OFF 'Hide accounts from apps'), "
+                        + "then reopen Maps.";
+    }
+
     /** Number of microG accounts visible to this app, or -1 if lookup failed. */
     static int visibleAccountCount(Context c) {
         if (c == null) return -1;
@@ -519,14 +533,8 @@ public final class MicroG {
                                     "Tài khoản microG chưa hiển thị với Maps",
                                     "microG account not visible to Maps");
                             String message = MapsI18n.t(cur,
-                                    "MicroG-RE đã được cài đặt nhưng Maps không thấy tài khoản Google nào. "
-                                            + "Nếu khi đăng nhập gặp lỗi 'Tài khoản này đã tồn tại trên thiết bị', hãy mở "
-                                            + "MicroG-RE → Tài khoản Google → TẮT 'Ẩn tài khoản với ứng dụng' (hoặc cấp quyền tài khoản cho Maps), "
-                                            + "sau đó mở lại Maps.",
-                                    "MicroG-RE is installed, but Maps cannot see any Google account from it. "
-                                            + "If sign-in fails with 'This account already exists on your device', open "
-                                            + "MicroG-RE → Google Accounts → turn OFF 'Hide accounts from apps' (or grant account access to this app), "
-                                            + "then reopen Maps.");
+                                    hiddenAccountGuidance(true),
+                                    hiddenAccountGuidance(false));
                             String actionLabel = MapsI18n.t(cur, "Mở MicroG-RE", "Open MicroG-RE");
                             show(cur, prefs, key, title, message, actionLabel, () -> openMicroGApp(cur));
                         }

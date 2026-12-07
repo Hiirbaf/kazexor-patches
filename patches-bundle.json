@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-07T12:24:06",
-  "description": "## [1.52.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.51.0...v1.52.0) (2026-12-07)\n\n### ✨ New Features\n\n* **spotify:** add Spotify X0R 41-patch non-root suite, Java extension & tests ([c2e4d1c](https://github.com/k4z3x0r/kazexor-patches/commit/c2e4d1c21dbe5166b1b43e352b921c49cbf9a45e))\n* **spotify:** ship Wave 2 deep-hook upgrades, 3 new patches (44 total) & 10-app portfolio sync ([e469ae2](https://github.com/k4z3x0r/kazexor-patches/commit/e469ae2447131a55ec650c12c42e62a75f4cef3a))\n* **spotify:** Unify Wave 3+4+F (54 patches, 908 total) and harden Robolectric CI cache ([42af501](https://github.com/k4z3x0r/kazexor-patches/commit/42af50122e67c14ef86a0f79e24d3490d20eed68))\n* **spotify:** Wave 3 deep-completeness, R8-resilient hooks & adversarial hardening ([f90f0f0](https://github.com/k4z3x0r/kazexor-patches/commit/f90f0f0f14d41385017aeb023b98548634a0c581))\n* **spotify:** Wave 4 expansion (44 -> 54 patches) & triple-audited hardening ([137273f](https://github.com/k4z3x0r/kazexor-patches/commit/137273f4ed76f9400166feded7fda841b3f7de86))\n* **zalo:** Wave 11 — Confirm Media/File/Voice Send, Local Message Reminders, Media Info & Chat Focus Reader (130 total) ([3de004e](https://github.com/k4z3x0r/kazexor-patches/commit/3de004e285d74596f953d5c0bc79886e1f741e3e))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.52.0/patches-1.52.0.mpp",
+  "created_at": "2026-12-07T13:57:04",
+  "description": "## [1.54.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.53.1...v1.54.0) (2026-12-07)\n\n### ✨ New Features\n\n* **universal:** Wave G — 10-app security, predictive-back, Recents, backup & parity hardening ([2cbded9](https://github.com/k4z3x0r/kazexor-patches/commit/2cbded9539604f19c0bf42b2b1a490556588f39d))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.54.0/patches-1.54.0.mpp",
   "signature_download_url": "",
-  "version": "1.52.0"
+  "version": "1.54.0"
 }

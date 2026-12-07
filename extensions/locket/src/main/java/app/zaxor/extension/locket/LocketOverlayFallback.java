@@ -3,6 +3,12 @@
 
 package app.zaxor.extension.locket;
 
+import android.app.Activity;
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -141,13 +147,6 @@ public final class LocketOverlayFallback {
         if (!isTargetCallable(nameOrUrl) || wrapperObj == null || promiseObj == null) {
             return false;
         }
-        boolean fallbackOn = LocketPatchesSettings.isApplied(LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS)
-                && LocketPatchesSettings.isActive(LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS);
-        boolean spooferOn = LocketPatchesSettings.isApplied(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
-                && LocketPatchesSettings.isActive(LocketPatchFeature.WEATHER_LOCATION_SPOOFER);
-        if (LocketPatchesSettings.isPaused() || (!fallbackOn && !spooferOn)) {
-            return false;
-        }
         if (!ensureReflection()) {
             return false;
         }
@@ -169,6 +168,26 @@ public final class LocketOverlayFallback {
 
         final String requestType = asString(payload.get("request_type"));
         LocketPatchesLogger.debug("OverlayFallback", "Callable intercepted: type=" + requestType);
+        if ("music".equals(requestType)) {
+            if (LocketPatchesSettings.isPaused()
+                    || !LocketPatchesSettings.isApplied(LocketPatchFeature.MUSIC_CAPTION_SPOOFER)
+                    || !LocketPatchesSettings.isActive(LocketPatchFeature.MUSIC_CAPTION_SPOOFER)) {
+                rejectPromise(promiseObj, "STOCK_FALLBACK", "Now Playing integration inactive");
+                return true;
+            }
+            final String existingProvider = asString(payload.get("provider"));
+            final String source = asString(payload.get("source"));
+            EXECUTOR.execute(() -> handleMusicRequest(existingProvider, source, promiseObj));
+            return true;
+        }
+
+        boolean fallbackOn = LocketPatchesSettings.isApplied(LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS);
+        boolean spooferOn = LocketPatchesSettings.isApplied(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.WEATHER_LOCATION_SPOOFER);
+        if (LocketPatchesSettings.isPaused() || (!fallbackOn && !spooferOn)) {
+            return false;
+        }
         if ("weather".equals(requestType)) {
             if (!fallbackOn && !isWeatherSpoofActive()) {
                 return false;
@@ -293,6 +312,142 @@ public final class LocketOverlayFallback {
             reverseGeocodeReflectionFailed = true;
             LocketPatchesLogger.debug("OverlayFallback", "ReverseGeocode spoof skipped: " + t.getMessage());
             return false;
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Live Now Playing Music (YouTube Music / Universal MediaSession + Custom Studio)
+    // -------------------------------------------------------------------------
+
+    private static void handleMusicRequest(String existingProvider, String source, Object promiseObj) {
+        final boolean isRefresh = !"tap".equals(source);
+        final boolean hasStockProvider = existingProvider != null && !existingProvider.trim().isEmpty();
+        try {
+            if (LocketMusicSpoofer.isCustomOverrideEnabled()) {
+                resolveCustomSpoofedTrack(promiseObj);
+                return;
+            }
+
+            Activity act = LocketPatchesEntry.getCurrentActivity();
+            Context ctx = act != null ? act : LocketJsChannel.resolveAppContext();
+            LocketLiveMusicReader.LiveTrack live = LocketLiveMusicReader.detectAndEnrichLiveTrack(ctx);
+            if (live != null) {
+                Object map = buildMusicCaptionMap(
+                        live.title,
+                        live.artist,
+                        live.coverUrl,
+                        live.openUrl,
+                        live.isAppleMusic,
+                        live.previewUrl
+                );
+                mResolve.invoke(promiseObj, map);
+                LocketPatchesLogger.info("OverlayFallback",
+                        "Resolved live Now Playing [platform=" + live.platform
+                                + ", titleLen=" + live.title.length()
+                                + ", preview=" + (live.previewUrl != null) + "]");
+                return;
+            }
+
+            // If user already connected Spotify/Apple inside stock Locket, fall back seamlessly to stock provider.
+            if (hasStockProvider) {
+                rejectPromise(promiseObj, "STOCK_PROVIDER", "No live session; fall back to connected provider");
+                return;
+            }
+
+            // Permission not granted yet -> offer 1-tap Notification Access vs Stock Spotify vs Custom Studio.
+            if (ctx != null && !LocketMediaListenerService.isPermissionGranted(ctx) && act != null) {
+                LocketLiveMusicReader.showPermissionOrChoiceSheet(
+                        act,
+                        () -> rejectPromise(promiseObj, "STOCK_PICKER", "User chose stock music provider"),
+                        () -> EXECUTOR.execute(() -> {
+                            try {
+                                resolveCustomSpoofedTrack(promiseObj);
+                            } catch (Throwable ex) {
+                                settleNoChange(promiseObj, isRefresh);
+                            }
+                        }),
+                        () -> settleNoChange(promiseObj, isRefresh)
+                );
+                return;
+            }
+
+            // Permission granted (or unavailable) and no music is currently playing.
+            if (ctx != null && !LocketAppLock.isLocked() && !LocketPanicShield.isShieldActive()) {
+                final Context toastCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    try {
+                        Toast.makeText(
+                                toastCtx,
+                                LocketI18n.tr(
+                                        "🎵 Chưa có nhạc đang phát — mở YouTube Music / Spotify phát bài rồi chạm lại",
+                                        "🎵 No music playing — start a song in YouTube Music / Spotify and tap again"
+                                ),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    } catch (Throwable ignored) {
+                    }
+                });
+            }
+            settleNoChange(promiseObj, isRefresh);
+        } catch (Throwable t) {
+            LocketPatchesLogger.warn("OverlayFallback", "Music request failed: " + t.getMessage());
+            rejectPromise(promiseObj, "MUSIC_ERROR", String.valueOf(t.getMessage()));
+        }
+    }
+
+    private static void resolveCustomSpoofedTrack(Object promiseObj) throws Exception {
+        String title = LocketMusicSpoofer.getTitle();
+        String artist = LocketMusicSpoofer.getArtist();
+        String cover = LocketMusicSpoofer.getCoverUrl();
+        String provider = LocketMusicSpoofer.getProvider();
+        boolean isApple = LocketMusicSpoofer.PROVIDER_APPLE_MUSIC.equals(provider);
+        String openUrl = LocketLiveMusicReader.buildPlatformSearchUrl(provider, title, artist);
+        Object map = buildMusicCaptionMap(title, artist, cover, openUrl, isApple, null);
+        mResolve.invoke(promiseObj, map);
+        LocketPatchesLogger.info("OverlayFallback",
+                "Resolved custom spoofed music [provider=" + provider + ", titleLen=" + title.length() + "]");
+    }
+
+    private static void settleNoChange(Object promiseObj, boolean isRefresh) {
+        if (isRefresh) {
+            // t4 (MusicInfo.onPress) rejects into a safe no-op (global.Object) so existing music card is preserved.
+            rejectPromise(promiseObj, "NO_CHANGE", "Keep existing music card");
+        } else {
+            // t5 (NowPlayingButton.onPress) resolves null cleanly (keeps NowPlayingButton ready without opening stock sheet).
+            resolveNullPromise(promiseObj);
+        }
+    }
+
+    private static Object buildMusicCaptionMap(
+            String title,
+            String artist,
+            String coverUrl,
+            String openUrl,
+            boolean isAppleMusic,
+            String previewUrl
+    ) throws Exception {
+        Object map = mCreateMap.invoke(null);
+        mPutString.invoke(map, "song_title", title);
+        mPutString.invoke(map, "artist", artist);
+        mPutString.invoke(map, "icon_url", coverUrl);
+        // Locket's getLocalOverlayProps requires musicCaptionData.spotify_url to be truthy on Moment upload;
+        // PreviewSongSheet validates spotify_url first via isValidMusicUrl (which trusts music.apple.com too).
+        mPutString.invoke(map, "spotify_url", openUrl);
+        if (isAppleMusic) {
+            mPutString.invoke(map, "apple_music_url", openUrl);
+        }
+        if (previewUrl != null && !previewUrl.isEmpty()) {
+            mPutString.invoke(map, "preview_url", previewUrl);
+        }
+        return map;
+    }
+
+    private static void resolveNullPromise(Object promiseObj) {
+        try {
+            if (mResolve != null) {
+                mResolve.invoke(promiseObj, new Object[]{null});
+            }
+        } catch (Throwable ignored) {
         }
     }
 

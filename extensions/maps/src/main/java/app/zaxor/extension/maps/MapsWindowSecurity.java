@@ -130,6 +130,7 @@ public final class MapsWindowSecurity {
                 synchronized (LIFECYCLE_LOCK) {
                     startedCount++;
                 }
+                MapsAppLock.onStart(activity);
             }
 
             @Override public void onActivityResumed(Activity activity) {
@@ -139,6 +140,7 @@ public final class MapsWindowSecurity {
 
             @Override public void onActivityPaused(Activity activity) {
                 MapsPrivacyShield.onPause(activity);
+                MapsAppLock.onPause(activity);
                 if (MapsAppLock.isFeatureEnabled(activity) || isWindowSecure(activity != null ? activity.getWindow() : null)) {
                     dismissAllSensitiveDialogs();
                 }

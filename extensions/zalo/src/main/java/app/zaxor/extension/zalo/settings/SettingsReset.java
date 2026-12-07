@@ -37,9 +37,9 @@ public final class SettingsReset {
     public static int resetAll(Context context) {
         if (context == null) return 0;
         SharedPreferences prefs = ZaxorPrefs.of(context);
-        boolean wasHidingOnline = ZaxorPrefs.bool(context, ZaxorPrefs.HIDE_ONLINE_STATUS, false);
+        boolean wasHidingOnline = ZaxorPrefs.rawBool(context, ZaxorPrefs.HIDE_ONLINE_STATUS, false);
         boolean hasSavedSharing = prefs.contains(ZaxorPrefs.SAVED_ONLINE_SHARING);
-        boolean savedSharing = hasSavedSharing ? ZaxorPrefs.bool(context, ZaxorPrefs.SAVED_ONLINE_SHARING, true) : true;
+        boolean savedSharing = hasSavedSharing ? ZaxorPrefs.rawBool(context, ZaxorPrefs.SAVED_ONLINE_SHARING, true) : true;
 
         List<String> keys = keysToReset(prefs.getAll());
         boolean hasGhostSnapshot = prefs.contains(ZaxorPrefs.GHOST_MODE_SNAPSHOT);

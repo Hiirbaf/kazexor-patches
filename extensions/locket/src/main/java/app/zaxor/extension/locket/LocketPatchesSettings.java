@@ -1186,8 +1186,42 @@ public final class LocketPatchesSettings {
     public static void resetToDefaults(Context context) {
         init(context);
         SharedPreferences prefs = preferences();
-        if (prefs != null && !prefs.edit().clear().commit()) {
-            LocketPatchesLogger.warn("Settings", "Failed to persist reset to defaults");
+        if (prefs != null) {
+            boolean hasLock = prefs.contains(LocketPatchFeature.APP_CHAT_LOCK.prefKey);
+            boolean keepLock = prefs.getBoolean(LocketPatchFeature.APP_CHAT_LOCK.prefKey, false);
+            boolean hasPanic = prefs.contains(LocketPatchFeature.PANIC_PRIVACY_SHIELD.prefKey);
+            boolean keepPanic = prefs.getBoolean(LocketPatchFeature.PANIC_PRIVACY_SHIELD.prefKey, false);
+            Map<String, Object> preservedSecurityOptions = new java.util.LinkedHashMap<>();
+            Map<String, ?> currentAll = prefs.getAll();
+            for (LocketPatchOption opt : LocketPatchOption.values()) {
+                if (LocketBackupManager.isSecurityExcludedOption(opt)
+                        && currentAll != null && currentAll.containsKey(opt.prefKey)) {
+                    Object existingOpt = currentAll.get(opt.prefKey);
+                    if (existingOpt != null) {
+                        preservedSecurityOptions.put(opt.prefKey, existingOpt);
+                    }
+                }
+            }
+            SharedPreferences.Editor ed = prefs.edit().clear();
+            if (hasLock) {
+                ed.putBoolean(LocketPatchFeature.APP_CHAT_LOCK.prefKey, keepLock);
+            }
+            if (hasPanic) {
+                ed.putBoolean(LocketPatchFeature.PANIC_PRIVACY_SHIELD.prefKey, keepPanic);
+            }
+            for (Map.Entry<String, Object> entry : preservedSecurityOptions.entrySet()) {
+                Object val = entry.getValue();
+                if (val instanceof Boolean) {
+                    ed.putBoolean(entry.getKey(), (Boolean) val);
+                } else if (val instanceof Integer) {
+                    ed.putInt(entry.getKey(), (Integer) val);
+                } else if (val instanceof String) {
+                    ed.putString(entry.getKey(), (String) val);
+                }
+            }
+            if (!ed.commit()) {
+                LocketPatchesLogger.warn("Settings", "Failed to persist reset to defaults");
+            }
         }
         LocketPatchesLogger.applyMode(getLogMode());
         LocketPatchesEntry.applyWindowPreferences(LocketPatchesEntry.getCurrentActivity());

@@ -386,13 +386,34 @@ public final class InstagramAppearanceAndSystemHelpers {
             }
             shadow.setVisibility(View.GONE);
         }
+        int[] colors = resolveLiquidGlassColors(isDarkThemeForGlass(activity));
         GradientDrawable glass = new GradientDrawable();
         glass.setShape(GradientDrawable.RECTANGLE);
         glass.setCornerRadius(26f * dp);
-        glass.setColor(0xD60C1220);
-        glass.setStroke((int) Math.max(1f, dp), 0x3DFFFFFF);
+        glass.setColor(colors[0]);
+        glass.setStroke((int) Math.max(1f, dp), colors[1]);
         tabBar.setBackground(glass);
         tabBar.setElevation(10f * dp);
+    }
+
+    private static boolean isDarkThemeForGlass(Activity activity) {
+        if (InstagramSettings.isActive(InstagramPatchFeature.AMOLED_PURE_BLACK)) {
+            return true;
+        }
+        try {
+            int uiMode = activity.getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+            return uiMode == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    /** Returns {fillColor, strokeColor} adapting Liquid Glass pill cleanly to Dark/AMOLED vs Light theme. */
+    static int[] resolveLiquidGlassColors(boolean darkTheme) {
+        return darkTheme
+                ? new int[]{0xD60C1220, 0x3DFFFFFF}
+                : new int[]{0xDCF5F7FC, 0x2E0F172A};
     }
 
     // ── 6. Reversible Custom Home Header Wordmark + Home Logo Long-Press ───────

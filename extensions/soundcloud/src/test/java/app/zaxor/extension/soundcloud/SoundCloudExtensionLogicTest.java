@@ -576,6 +576,13 @@ public class SoundCloudExtensionLogicTest {
         for (int i = 0; i < 66_000; i++) huge.append('x');
         huge.append("\"}}");
         assertEquals(-1, SoundCloudSettings.importBackupJson(huge.toString()));
+
+        // Wave G: mismatched JSON types must be rejected, and resetAllToDefaults preserves App Lock
+        String badTypes = "{\"format\":\"zaxor-soundcloud-settings\",\"version\":2,\"values\":{\"sc_speed_percent\":\"evil\",\"sc_eq_preset\":123,\"sc_eq_enabled\":\"yes\",\"sc_speed_percent_unknown\":1}}";
+        assertEquals(0, SoundCloudSettings.importBackupJson(badTypes));
+        SoundCloudSettings.resetAllToDefaults();
+        assertTrue("resetAllToDefaults must preserve App Lock", SoundCloudSettings.isAppLockActiveIgnorePause());
+        assertEquals(30, SoundCloudSettings.getAppLockTimeoutSeconds());
     }
 
     @Test

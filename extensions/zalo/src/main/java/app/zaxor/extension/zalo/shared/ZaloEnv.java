@@ -144,6 +144,13 @@ public final class ZaloEnv {
     }
 
     public static boolean isVietnamese(Patch caller, Context context) {
+        if (context != null) {
+            try {
+                String override = app.zaxor.extension.zalo.settings.ZaxorPrefs.languageOverride(context);
+                if ("vi".equals(override)) return true;
+                if ("en".equals(override)) return false;
+            } catch (RuntimeException ignored) { }
+        }
         try {
             Object language = Class.forName("x8s").getField("b").get(null);
             if ("vi".equals(language)) return true;

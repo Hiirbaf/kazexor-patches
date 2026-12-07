@@ -672,6 +672,26 @@ public class NetflixExtensionTest {
         for (int i = 0; i < 66_000; i++) huge.append('a');
         huge.append("\"}}");
         assertEquals(-1, NetflixSettings.importJson(huge.toString()));
+
+        // Wave G: subtitle string keys must export & re-import with exact 's' type; mismatched JSON types rejected; reset preserves App Lock
+        assertEquals('s', NetflixSettings.expectedExportType(NetflixSettings.KEY_SUB_COLOR));
+        assertEquals('s', NetflixSettings.expectedExportType(NetflixSettings.KEY_SUB_BG_OPACITY));
+        assertEquals('s', NetflixSettings.expectedExportType(NetflixSettings.KEY_SUB_EDGE));
+        NetflixSettings.setSubtitleColor("yellow");
+        NetflixSettings.setSubtitleBgOpacity("SEMI_TRANSPARENT");
+        NetflixSettings.setSubtitleEdgeStyle("RAISED");
+        String subExport = NetflixSettings.exportJson();
+        NetflixSettings.resetAllToDefaults();
+        assertTrue("resetAllToDefaults must preserve App Lock", NetflixSettings.isAppLockEnabledIgnorePause());
+        assertEquals(30, NetflixSettings.getAppLockTimeoutSec());
+        assertEquals("white", NetflixSettings.getSubtitleColor());
+        assertTrue(NetflixSettings.importJson(subExport) >= 3);
+        assertEquals("yellow", NetflixSettings.getSubtitleColor());
+        assertEquals("SEMI_TRANSPARENT", NetflixSettings.getSubtitleBgOpacity());
+        assertEquals("RAISED", NetflixSettings.getSubtitleEdgeStyle());
+
+        String badTypes = "{\"settings\":{\"nf_skip_intros\":999,\"nf_hold_speed_x10\":\"fast\",\"nf_catalog_locale\":true,\"nf_sub_color\":123,\"nf_sub_bg_opacity\":456,\"nf_sub_edge\":789}}";
+        assertEquals(0, NetflixSettings.importJson(badTypes));
     }
 
     @Test

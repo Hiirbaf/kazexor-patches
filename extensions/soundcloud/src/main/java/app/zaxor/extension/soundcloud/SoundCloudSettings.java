@@ -212,12 +212,22 @@ public final class SoundCloudSettings {
         return isFeatureEnabled(feature);
     }
 
-    /** Resets all user-modified sc_* preferences back to defaults (preserves applied patch list). */
+    /** Resets all user-modified sc_* preferences back to defaults (preserves applied patch list and App Lock). */
     public static void resetAllToDefaults() {
-        MEMORY_PREFS.clear();
+        String lockKey = SoundCloudPatchFeature.APP_LOCK.prefKey;
         SharedPreferences p = ensurePrefs();
+        boolean hadLock = MEMORY_PREFS.containsKey(lockKey) || (p != null && p.contains(lockKey));
+        boolean keepLock = getBoolean(lockKey, false);
+        boolean hadTimeout = MEMORY_PREFS.containsKey(KEY_APP_LOCK_TIMEOUT_SEC) || (p != null && p.contains(KEY_APP_LOCK_TIMEOUT_SEC));
+        int keepTimeout = getAppLockTimeoutSeconds();
+        MEMORY_PREFS.clear();
+        if (hadLock) MEMORY_PREFS.put(lockKey, keepLock);
+        if (hadTimeout) MEMORY_PREFS.put(KEY_APP_LOCK_TIMEOUT_SEC, keepTimeout);
         if (p != null) {
-            p.edit().clear().apply();
+            SharedPreferences.Editor ed = p.edit().clear();
+            if (hadLock) ed.putBoolean(lockKey, keepLock);
+            if (hadTimeout) ed.putInt(KEY_APP_LOCK_TIMEOUT_SEC, keepTimeout);
+            ed.commit();
         }
         app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist.invalidateCache();
     }
@@ -637,7 +647,7 @@ public final class SoundCloudSettings {
                     count++;
                 }
             }
-            if (ed != null) ed.apply();
+            if (ed != null) ed.commit();
             if (blocklistTouched) {
                 app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist.invalidateCache();
             }

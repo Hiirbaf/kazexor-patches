@@ -14,10 +14,10 @@
     "nonRootCompatible": true
   },
   "finalArtifactBinding": {
-    "apkName": "locket-1.247.3-audit126.apk",
-    "sha256": "2A998EFB8BE573D88262A90F1DE540A2EF2E7078C0C11626E230DDA179529395",
-    "installedDeviceSha256": "2A998EFB8BE573D88262A90F1DE540A2EF2E7078C0C11626E230DDA179529395",
-    "all126Sha256": "0DC3D2C481292DDA6F6FEFEB020A9DC6E522406345D1B74DFADEAA1446CDAD06",
+    "apkName": "locket-1.247.3-waveH-default122.apk",
+    "sha256": "90F147A0FBAF3D958AB001A549734C9BB95CEA7445BDD6D894D09ED1F67BBE61",
+    "installedDeviceSha256": "90F147A0FBAF3D958AB001A549734C9BB95CEA7445BDD6D894D09ED1F67BBE61",
+    "all126Sha256": "B261C9B6C0444F32D4FC17F508D97093F060779ED2D5929E9219ADADD265AD2E",
     "patchTotals": {
       "patches": 126,
       "defaultEnabledPatches": 122,
@@ -27,10 +27,10 @@
       "wireKeys": 35,
       "studios": 22
     },
-    "device": "Android 12 Non-Root Sandbox (127.0.0.1:16544, u0_a118, NO_SU) [Xiaomi 12T Pro 49d8c506 disconnected during LCK-FUNC-126]",
-    "sandboxProof": "uid=u0_a118 (NO_SU)",
+    "device": "Dual-Device FIFO: Xiaomi 12T Pro ARM64 Android 15 (49d8c506) + Non-Root Android 12 Sandbox (127.0.0.1:16544, uid=2000, SU=NO_SU)",
+    "sandboxProof": "uid=2000 (SU=NO_SU) & Physical ARM64 Android 15",
     "localEmulatorAvdAvailable": true,
-    "verifiedAt": "2026-12-07T13:14:00+07:00"
+    "verifiedAt": "2026-12-07T20:34:00+07:00"
   },
   "tasks": [
     {
@@ -537,6 +537,38 @@
         "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketFuncAudit126Test.java",
         "patches/src/test/kotlin/app/zaxor/patches/locket/LocketFuncAudit126KotlinTest.kt",
         "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-WAVE-H-12",
+      "priority": "P0",
+      "category": "bugfix-and-feature",
+      "title": "GitHub Issue #12 Remediation — Fix Camera Captions Picker Touch Lag & Add 100% Non-Root Live Universal YouTube Music Now Playing",
+      "dependencies": [
+        "LCK-FUNC-126"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Relocate CopyTextPatch off DynamicAnimatedText onto BasicCaptionOverlayWrapperForSentOverlayItem (PutByVal) so Camera Captions picker buttons have 0ms native touch response",
+        "Add 100% non-root LocketMediaListenerService (API 31+ disabled_filter_types) + LocketLiveMusicReader supporting YouTube Music, Spotify, Apple Music, SoundCloud, Zing MP3 with bounded LRU iTunes artwork/30s preview enrichment and strict HTTPS/CDN allowlists",
+        "Hook NowPlayingButton.onPress (t5), MusicInfo.onPress (t4 no-wipe), and isValidMusicUrl (with explicitExceptionHandlers inside stock try/catch) plus Apple Music spotify_url upload parity",
+        "Pass independent code-reviewer APPROVE, security-auditor PASS, real 1.247.3 LOCKET_BUNDLE_PATH tests, 4-layer APK verification (DEFAULT-122 & ALL-126), and dual-device FIFO E2E (49d8c506 + 127.0.0.1:16544)"
+      ],
+      "testResults": "100% PASS on DEFAULT-122 (90F147A0FBAF3D958AB001A549734C9BB95CEA7445BDD6D894D09ED1F67BBE61) & ALL-126 (B261C9B6C0444F32D4FC17F508D97093F060779ED2D5929E9219ADADD265AD2E): code-reviewer Round 2 APPROVE (8/8 fixed), security-auditor Round 2 PASS (9/9 fixed, 100% non-root), Gradle + real LOCKET_BUNDLE_PATH PASS, 7/7 DEX + HBC SHA-1 + manifest disabled_filter_types PASS, Dual-FIFO E2E PASS on 49d8c506 (10.32s, ART=Success, LocketMediaListenerService=True, 684.2 MB PSS, 0 fatals) and 127.0.0.1:16544 (13.52s, SU=NO_SU, Music Studio + Enable Music Access live, 346.6 MB PSS, 0 fatals).",
+      "evidence": [
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketMediaListenerService.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketLiveMusicReader.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketOverlayFallback.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketMusicSpooferDialog.java",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave4Phase2Rewriter.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave11HermesRewriter.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/ManifestExtensions.kt",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketLiveMusicReaderTest.java",
+        "patches/src/test/kotlin/app/zaxor/patches/locket/ui/CopyTextPatchTest.kt",
+        "patches/src/test/kotlin/app/zaxor/patches/locket/LocketWave11FeaturesTest.kt"
       ],
       "blockers": [],
       "nextAction": "None"

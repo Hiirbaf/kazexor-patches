@@ -350,7 +350,13 @@ public final class LocketAvatarDialog extends Dialog {
         try {
             ClipboardManager cm = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Avatar URL", avatarUrl));
+                ClipData clip = ClipData.newPlainText("Avatar URL", avatarUrl);
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                }
+                cm.setPrimaryClip(clip);
                 Toast.makeText(getContext(), LocketI18n.tr("Đã sao chép liên kết ảnh", "Copied avatar URL"), Toast.LENGTH_SHORT).show();
             }
         } catch (RuntimeException ex) {

@@ -1476,11 +1476,11 @@ public enum LocketPatchFeature {
             "musicCaptionData",
             true,
             Section.CAMERA_MEDIA,
-            ToggleMode.RESTART,
+            ToggleMode.LIVE,
             "ic_music_note",
             true,
-            "Now Playing Music spoofer",
-            "Inject any custom song title, artist, album cover & Spotify/Apple/YouTube Music badge when tapping Locket's Now Playing caption"
+            "Live Now Playing (YouTube Music & Studio)",
+            "Auto-detects live YouTube Music, Spotify, SoundCloud, Zing MP3 & more via Now Playing (plus instant custom song studio — no restart)"
     ),
     ZODIAC_SEASON_SPOOFER(
             "zodiac_season_spoofer",
