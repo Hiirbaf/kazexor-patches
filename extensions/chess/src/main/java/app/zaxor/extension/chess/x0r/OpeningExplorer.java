@@ -1,16 +1,15 @@
 package app.zaxor.extension.chess.x0r;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -31,8 +30,8 @@ import app.zaxor.extension.chess.ChessI18n;
 import app.zaxor.extension.chess.Features;
 import app.zaxor.extension.chess.Utils;
 import app.zaxor.extension.chess.gamereview.LichessSecurity;
-import app.zaxor.extension.chess.theme.Accent;
-import app.zaxor.extension.chess.theme.Amoled;
+import app.zaxor.extension.chess.settings.StudioComponents;
+import app.zaxor.extension.chess.settings.StudioThemeEngine;
 
 /**
  * Offline ECO Opening Identifier (transposition-proof FEN placement lookup) +
@@ -187,74 +186,54 @@ public final class OpeningExplorer {
             return;
         }
 
-        int bgColor = (Amoled.enabled() && Features.curatedPalettesPatched() && Features.isEnabled(Features.CURATED_PALETTES))
-            ? CuratedPalettes.current().card
-            : (Amoled.enabled() ? 0xFF101010 : 0xFF1B1D20);
-        int accentColor = Accent.current() | 0xFF000000;
-
-        ScrollView scroll = new ScrollView(activity);
-        LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        int pad = Utils.dp(18);
-        root.setPadding(pad, pad, pad, pad);
-        root.setBackgroundColor(bgColor);
-        scroll.addView(root);
-
-        TextView title = makeText(activity,
-            ChessI18n.t("Tra cứu Khai cuộc & Đại Kiện Tướng", "Opening Book & Masters Explorer"),
-            17f, accentColor, true);
-        root.addView(title);
+        StudioThemeEngine.Tokens t = StudioThemeEngine.resolve(activity);
+        LinearLayout body = new LinearLayout(activity);
+        body.setOrientation(LinearLayout.VERTICAL);
 
         Opening offline = identify(fen);
-        TextView ecoView = makeText(activity,
+        LinearLayout ecoCard = StudioComponents.card(activity, t);
+        ecoCard.setPadding(Utils.dp(14), Utils.dp(12), Utils.dp(14), Utils.dp(12));
+        TextView ecoView = StudioComponents.text(activity,
             offline != null
                 ? ("ECO " + offline.eco + " · " + offline.name)
                 : ChessI18n.t("Đang tra cứu cơ sở dữ liệu Đại Kiện Tướng Lichess...", "Querying Lichess Masters database..."),
-            14.5f, Color.WHITE, true);
-        ecoView.setPadding(0, Utils.dp(8), 0, Utils.dp(6));
-        root.addView(ecoView);
+            15f, t.accent, true);
+        ecoCard.addView(ecoView);
 
-        TextView summaryView = makeText(activity,
+        TextView summaryView = StudioComponents.text(activity,
             ChessI18n.t("Đang tải thống kê ván đấu GM...", "Loading Master game statistics..."),
-            13f, 0xFFB0BEC5, false);
-        root.addView(summaryView);
+            12.5f, t.textSecondary, false);
+        summaryView.setPadding(0, Utils.dp(4), 0, 0);
+        ecoCard.addView(summaryView);
+        body.addView(ecoCard);
 
         LinearLayout movesBox = new LinearLayout(activity);
         movesBox.setOrientation(LinearLayout.VERTICAL);
-        movesBox.setPadding(0, Utils.dp(10), 0, Utils.dp(8));
-        root.addView(movesBox);
-
-        TextView lichessBtn = new TextView(activity);
-        lichessBtn.setText(ChessI18n.t("Mở phân tích trên Lichess ↗", "Open on Lichess Analysis ↗"));
-        lichessBtn.setTextColor(contrast(accentColor));
-        lichessBtn.setTextSize(14f);
-        lichessBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        lichessBtn.setGravity(Gravity.CENTER);
-        lichessBtn.setPadding(Utils.dp(12), Utils.dp(11), Utils.dp(12), Utils.dp(11));
-        GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setColor(accentColor);
-        btnBg.setCornerRadius(Utils.dp(10));
-        lichessBtn.setBackground(btnBg);
-        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        btnLp.topMargin = Utils.dp(8);
-        root.addView(lichessBtn, btnLp);
+        mLp.topMargin = Utils.dp(10);
+        body.addView(movesBox, mLp);
 
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-            .setView(scroll)
-            .setNegativeButton(ChessI18n.t("Đóng", "Close"), null)
-            .create();
+        Dialog[] holder = new Dialog[1];
+        TextView lichessBtn = StudioComponents.primaryButton(activity, t,
+            ChessI18n.t("Mở phân tích trên Lichess ↗", "Open on Lichess Analysis ↗"), v -> {
+                String url = PgnExport.lichessAnalysisUrl(fen);
+                if (LichessSecurity.isSafeExternalBrowserUrl(url)) {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                        activity.startActivity(intent);
+                    } catch (Throwable ignored) {}
+                }
+                if (holder[0] != null) holder[0].dismiss();
+            });
 
-        lichessBtn.setOnClickListener(v -> {
-            String url = PgnExport.lichessAnalysisUrl(fen);
-            if (LichessSecurity.isSafeExternalBrowserUrl(url)) {
-                try {
-                    activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Throwable ignored) {}
-            }
-            dialog.dismiss();
-        });
-
+        Dialog dialog = StudioComponents.createBottomSheet(activity, t,
+            ChessI18n.t("Tra cứu Khai cuộc & Đại Kiện Tướng", "Opening Book & Masters Explorer"),
+            ChessI18n.t("Dữ liệu ECO ngoại tuyến + Thống kê Lichess Masters", "Offline ECO book + Live Lichess Masters statistics"),
+            body, lichessBtn);
+        if (dialog == null) return;
+        holder[0] = dialog;
         dialog.show();
 
         new Thread(() -> {
@@ -289,20 +268,62 @@ public final class OpeningExplorer {
                     ), total, wPct, dPct, bPct));
 
                 movesBox.removeAllViews();
+                LinearLayout movesCard = StudioComponents.card(activity, t);
+                movesCard.setPadding(Utils.dp(14), Utils.dp(8), Utils.dp(14), Utils.dp(8));
+                int added = 0;
                 for (MoveStat mv : res.moves) {
                     long mt = mv.white + mv.draws + mv.black;
                     if (mt <= 0) continue;
+                    if (added > 0) movesCard.addView(StudioComponents.divider(activity, t, 0));
                     int mw = (int) Math.round(mv.white * 100.0 / mt);
                     int md = (int) Math.round(mv.draws * 100.0 / mt);
                     int mb = Math.max(0, 100 - mw - md);
-                    TextView row = makeText(activity,
-                        String.format(Locale.US, "%-6s  %,6d   W %2d%% · D %2d%% · B %2d%%",
-                            mv.san, mt, mw, md, mb),
-                        13.5f, 0xFFEAEAEA, false);
-                    row.setTypeface(Typeface.MONOSPACE);
-                    row.setPadding(0, Utils.dp(4), 0, Utils.dp(4));
-                    movesBox.addView(row);
+
+                    LinearLayout mvCol = new LinearLayout(activity);
+                    mvCol.setOrientation(LinearLayout.VERTICAL);
+                    mvCol.setPadding(0, Utils.dp(6), 0, Utils.dp(6));
+
+                    LinearLayout topLine = new LinearLayout(activity);
+                    topLine.setOrientation(LinearLayout.HORIZONTAL);
+                    topLine.setGravity(Gravity.CENTER_VERTICAL);
+                    TextView sanTv = StudioComponents.text(activity, mv.san, 14.5f, t.textPrimary, true);
+                    sanTv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+                    topLine.addView(sanTv, new LinearLayout.LayoutParams(Utils.dp(64), ViewGroup.LayoutParams.WRAP_CONTENT));
+                    topLine.addView(StudioComponents.text(activity, String.format(Locale.US, "%,d", mt), 12f, t.textSecondary, false),
+                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                    topLine.addView(StudioComponents.text(activity,
+                        String.format(Locale.US, "%d%% · %d%% · %d%%", mw, md, mb), 11.5f, t.textSecondary, true));
+                    mvCol.addView(topLine);
+
+                    // Proportional W / D / B bar (visible White segment on both Light and Dark surfaces)
+                    LinearLayout bar = new LinearLayout(activity);
+                    bar.setOrientation(LinearLayout.HORIZONTAL);
+                    bar.setBackground(StudioComponents.roundedRect(t.cardElevated, Utils.dp(4), Math.max(1, Utils.dp(1)), t.border));
+                    bar.setClipToOutline(true);
+                    int barH = Utils.dp(7);
+                    if (mw > 0) {
+                        View wv = new View(activity);
+                        wv.setBackgroundColor(t.isLight ? 0xFFCBD5E1 : 0xFFF1F5F9);
+                        bar.addView(wv, new LinearLayout.LayoutParams(0, barH, mw));
+                    }
+                    if (md > 0) {
+                        View dv = new View(activity);
+                        dv.setBackgroundColor(t.isLight ? 0xFF64748B : 0xFF94A3B8);
+                        bar.addView(dv, new LinearLayout.LayoutParams(0, barH, md));
+                    }
+                    if (mb > 0) {
+                        View bv = new View(activity);
+                        bv.setBackgroundColor(t.isLight ? 0xFF1E293B : 0xFF334155);
+                        bar.addView(bv, new LinearLayout.LayoutParams(0, barH, mb));
+                    }
+                    LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barH);
+                    bLp.topMargin = Utils.dp(5);
+                    mvCol.addView(bar, bLp);
+
+                    movesCard.addView(mvCol);
+                    added++;
                 }
+                if (added > 0) movesBox.addView(movesCard);
             });
         }, "X0RMastersExplorer").start();
     }
@@ -368,20 +389,6 @@ public final class OpeningExplorer {
         } finally {
             if (conn != null) conn.disconnect();
         }
-    }
-
-    private static int contrast(int color) {
-        double luminance = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0;
-        return luminance > 0.62 ? 0xFF141619 : Color.WHITE;
-    }
-
-    private static TextView makeText(Activity act, String txt, float sp, int color, boolean bold) {
-        TextView tv = new TextView(act);
-        tv.setText(txt);
-        tv.setTextSize(sp);
-        tv.setTextColor(color);
-        if (bold) tv.setTypeface(Typeface.DEFAULT_BOLD);
-        return tv;
     }
 
     private static final class MastersResult {

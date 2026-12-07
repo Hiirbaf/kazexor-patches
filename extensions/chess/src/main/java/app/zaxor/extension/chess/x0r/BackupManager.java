@@ -39,7 +39,7 @@ public final class BackupManager {
     ));
 
     private static final Set<String> STRING_SET_KEYS = new HashSet<>(Arrays.asList(
-        "home_hidden_tiles_v2", "home_hidden_sections_v2"
+        "home_hidden_tiles_v2", "home_hidden_sections_v2", "studio_favorites"
     ));
 
     private static final Set<String> INT_KEYS = new HashSet<>(Arrays.asList(
@@ -50,7 +50,8 @@ public final class BackupManager {
         "bridge_threads", "bridge_hash",
         "board_dark", "board_light", "accent_color",
         "review_depth", "review_depth_laptop", "review_engines",
-        "stockfish_depth", "stockfish_lines", "stockfish_elo"
+        "stockfish_depth", "stockfish_lines", "stockfish_elo",
+        "studio_custom_accent", "studio_corner_dp"
     ));
 
     private static final Set<String> STRING_KEYS = new HashSet<>(Arrays.asList(
@@ -58,7 +59,9 @@ public final class BackupManager {
         "x0r_local_title_username", "x0r_local_title_badge",
         "lichess_review_method", "lichess_puzzle_history",
         "review_mode", "home_tile_order_v2", "tabs_order", "tabs_shown",
-        "stockfish_api_provider"
+        "stockfish_api_provider",
+        "studio_theme_mode", "studio_preset", "studio_density",
+        "studio_icon_style", "studio_surface_style", "studio_anim_mode", "studio_recent"
     ));
 
     private static final Set<String> BOOL_KEYS = new HashSet<>(Arrays.asList(
@@ -78,7 +81,8 @@ public final class BackupManager {
         "x0r_zen_hide_league", "x0r_zen_hide_clocks", "x0r_zen_hide_identity",
         "board_app_theme", "speak_coordinates", "speak_notation", "review_great",
         "stockfish_arrows", "stockfish_bar", "stockfish_hide_opponent_arrows",
-        "stockfish_threat_arrow", "stockfish_mate_announcement"
+        "stockfish_threat_arrow", "stockfish_mate_announcement",
+        "studio_use_custom_accent", "studio_header_gradient", "studio_haptics"
     ));
 
     private BackupManager() {}

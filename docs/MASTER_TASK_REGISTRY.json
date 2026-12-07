@@ -161,10 +161,10 @@
       "target_version": "4.10.33-googleplay",
       "patches": { "total": 51, "default": 47, "opt_in": 4 },
       "stock_sha256": "9429FB19BE003C2A6BEF07ABA3E49A7E5E792929330577EA1BC843E027CB103B",
-      "patched_sha256": "BEFEA9F5F034BBBB1B06AE9B45280766DE7A565C1EEEB943CD1B399B488C706B",
-      "applied_verified": "48/48 default+opt-in (Wave F+3 + Wave G USE_BIOMETRIC manifest patch, strict typed BackupManager w/ zero untyped prefix fallback, onStart/onPause Recents guard, Predictive Back Proxy)",
+      "patched_sha256": "5548F0F8B6EBD19892DCD6D10FD8E15B62A37DEC3AEB325039A8EEB53BE4757F",
+      "applied_verified": "47/47 default (5548F0F8...) & 51/51 opt-in (093E0FD4...) (Studio v2 Royal Atelier UI/UX Overhaul + Wave G USE_BIOMETRIC, strict typed BackupManager, onStart/onPause Recents guard, Predictive Back Proxy + Wave 3/F ECO, 6 Sound Packs, SAN PGN, Zen Clocks/Identity, Tilt Cooldown, 100% VI/EN; 9.4/10 Visual QA, Code Reviewer APPROVE)",
       "dexdump": "10/10 PASS (classes9: SoundPacks=1+1+2, ZenMode=5+1, Typography=1, Blindfold=3, ArrowsBar=2+2, Analysis=1+2, DoubleBackExit=1+1, AudioHaptics=2+1, LocalTitle=5, LinkSanitizer=2, Telemetry=8)",
-      "non_root_e2e": "PASS (Wave G ART=True, pid=14289, USE_BIOMETRIC=True, 0 fatals + Wave F+3 10/10 Guest E2E 420,008 KB PSS)",
+      "non_root_e2e": "PASS (Studio v2 Pass-2 Visual E2E 68447EA3: 11/12 checks PASS + 12 screenshots verified 9.4/10 PASS, ART verify, DoubleBackExit, Smart Filters, Live Light/Aurora + Dark/Gold/Gradient + Reset, About Dashboard, Stockfish v2, Quick Menu 2-col + sticky CTA, PID 4351, 413,280 KB PSS, 0 fatals/0 VerifyError, SU=NO_SU + Wave G USE_BIOMETRIC=True ART=True)",
       "rooted_dev_e2e": "PASS (Wave 1 baseline A5E56337: Stockfish 19 ARM64 UCI Elo + Android 15 ART verify, Guest Home, live DoubleBackExit, More->Chess X0R Studio, 0 fatals; USB detached during Wave 2/3)",
       "registry": "docs/chess/TASK_REGISTRY.json",
       "status": "VERIFIED"

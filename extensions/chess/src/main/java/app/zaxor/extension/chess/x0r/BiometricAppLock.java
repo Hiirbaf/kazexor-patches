@@ -2,6 +2,7 @@ package app.zaxor.extension.chess.x0r;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -98,7 +99,7 @@ public final class BiometricAppLock {
     }
 
     /** Protects any PIN / credential dialog's separate Window against screenshot & MediaProjection capture. */
-    public static void secureSensitiveDialog(AlertDialog dialog) {
+    public static void secureSensitiveDialog(Dialog dialog) {
         if (dialog == null) return;
         try {
             Window w = dialog.getWindow();

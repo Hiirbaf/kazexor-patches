@@ -12,6 +12,7 @@ import app.zaxor.extension.chess.arrows.ArrowsBar;
 import app.zaxor.extension.chess.board.Speech;
 import app.zaxor.extension.chess.gamereview.GameReview;
 import app.zaxor.extension.chess.gamereview.LichessSecurity;
+import app.zaxor.extension.chess.settings.StudioThemeEngine;
 import app.zaxor.extension.chess.stockfish.Analysis;
 import app.zaxor.extension.chess.stockfish.ApiEngine;
 import app.zaxor.extension.chess.stockfish.NetEngine;
@@ -539,5 +540,99 @@ public class ChessX0RExtensionTest {
         assertTrue(SessionStats.cooldownRemainingMs() > 14 * 60_000L);
         SessionStats.clearCooldown();
         assertEquals(0L, SessionStats.cooldownRemainingMs());
+    }
+
+    @Test
+    public void studioThemeEngineProvides10PresetsAccessibleContrastAndBackupKeys() throws Exception {
+        assertEquals(10, StudioThemeEngine.PRESETS.length);
+        Set<String> seenIds = new HashSet<>();
+        for (StudioThemeEngine.Preset p : StudioThemeEngine.PRESETS) {
+            assertNotNull(p.id);
+            assertTrue("Duplicate Studio preset id: " + p.id, seenIds.add(p.id));
+            assertFalse(p.nameEn.isEmpty());
+            assertFalse(p.nameVi.isEmpty());
+            assertFalse(p.tagEn.isEmpty());
+            assertFalse(p.tagVi.isEmpty());
+            assertSame(p, StudioThemeEngine.findPreset(p.id));
+
+            // WCAG AA contrast check (>= 4.5:1) for contrastInk on both primary and secondary accents
+            int inkPrimary = StudioThemeEngine.contrastInk(p.accentPrimary);
+            double crPrimary = StudioThemeEngine.contrastRatio(inkPrimary, p.accentPrimary);
+            assertTrue("Low contrast on primary accent for " + p.id + ": " + crPrimary, crPrimary >= 4.5);
+
+            int inkSecondary = StudioThemeEngine.contrastInk(p.accentSecondary);
+            double crSecondary = StudioThemeEngine.contrastRatio(inkSecondary, p.accentSecondary);
+            assertTrue("Low contrast on secondary accent for " + p.id + ": " + crSecondary, crSecondary >= 4.5);
+
+            // WCAG AA (>= 4.5:1) dual-stop gradient check across BOTH ends for every preset
+            int[] grad = StudioThemeEngine.harmonizeGradientWithInk(p.accentPrimary, p.accentSecondary);
+            double g1 = StudioThemeEngine.contrastRatio(grad[2], grad[0]);
+            double g2 = StudioThemeEngine.contrastRatio(grad[2], grad[1]);
+            assertTrue("Gradient start contrast < 4.5 for " + p.id + ": " + g1, g1 >= 4.5);
+            assertTrue("Gradient end contrast < 4.5 for " + p.id + ": " + g2, g2 >= 4.5);
+        }
+
+        // Light Mode category hues must achieve WCAG AA (>= 4.5:1) on pure white cards
+        for (String sec : Features.SECTIONS) {
+            int[] lightCols = StudioThemeEngine.semanticCategoryColors(sec, true, false, false, 0xFF047857, 0xFF0E7490);
+            double cr = StudioThemeEngine.contrastRatio(lightCols[0], 0xFFFFFFFF);
+            assertTrue("Light mode category color < 4.5:1 for " + sec + ": " + cr, cr >= 4.5);
+        }
+
+        // Pure color helpers (pure Java bit-math, zero Android Color stub dependency)
+        assertEquals(0x8010B981, StudioThemeEngine.withAlpha(0xFF10B981, 0x80));
+        assertEquals(0xFF808080, StudioThemeEngine.blend(0xFF000000, 0xFFFFFFFF, 0.5f));
+        assertTrue(StudioThemeEngine.contrastRatio(0xFFFFFFFF, 0xFF000000) > 20.9);
+        assertTrue(Features.isNewFeature(Features.OPENING_EXPLORER));
+        assertTrue(Features.isNewFeature(Features.SOUND_PACKS));
+        assertFalse(Features.isNewFeature(Features.CURATED_PALETTES));
+        assertFalse(Features.isNewFeature(Features.NO_ADS));
+
+        // BackupManager round-trip + strict type checking for ALL 13 Studio v2 keys
+        Map<String, Object> studioPrefs = new HashMap<>();
+        studioPrefs.put(StudioThemeEngine.PREF_THEME_MODE, StudioThemeEngine.MODE_LIGHT);
+        studioPrefs.put(StudioThemeEngine.PREF_PRESET, StudioThemeEngine.PRESET_AURORA);
+        studioPrefs.put(StudioThemeEngine.PREF_CUSTOM_ACCENT, 0xFFEC4899);
+        studioPrefs.put(StudioThemeEngine.PREF_USE_CUSTOM_ACCENT, true);
+        studioPrefs.put(StudioThemeEngine.PREF_CORNER_DP, 22);
+        studioPrefs.put(StudioThemeEngine.PREF_DENSITY, StudioThemeEngine.DENSITY_SPACIOUS);
+        studioPrefs.put(StudioThemeEngine.PREF_ICON_STYLE, StudioThemeEngine.ICON_GRADIENT);
+        studioPrefs.put(StudioThemeEngine.PREF_SURFACE_STYLE, StudioThemeEngine.SURFACE_GLASS);
+        studioPrefs.put(StudioThemeEngine.PREF_HEADER_GRADIENT, true);
+        studioPrefs.put(StudioThemeEngine.PREF_ANIM_MODE, StudioThemeEngine.ANIM_SMOOTH);
+        studioPrefs.put(StudioThemeEngine.PREF_HAPTICS, true);
+        studioPrefs.put(StudioThemeEngine.PREF_FAVORITES, new HashSet<>(Arrays.asList("stockfish", "zen_mode")));
+        studioPrefs.put(StudioThemeEngine.PREF_RECENT, "stockfish,opening_explorer");
+
+        String exported = BackupManager.exportMapToJson(studioPrefs);
+        assertTrue(exported.contains("aurora_neon"));
+        assertTrue(exported.contains("studio_favorites"));
+        assertTrue(exported.contains("studio_custom_accent"));
+        Map<String, Object> restored = BackupManager.parseBackupJson(exported);
+        assertEquals(StudioThemeEngine.MODE_LIGHT, restored.get(StudioThemeEngine.PREF_THEME_MODE));
+        assertEquals(StudioThemeEngine.PRESET_AURORA, restored.get(StudioThemeEngine.PREF_PRESET));
+        assertEquals(0xFFEC4899, ((Number) restored.get(StudioThemeEngine.PREF_CUSTOM_ACCENT)).intValue());
+        assertEquals(Boolean.TRUE, restored.get(StudioThemeEngine.PREF_USE_CUSTOM_ACCENT));
+        assertEquals(22, ((Number) restored.get(StudioThemeEngine.PREF_CORNER_DP)).intValue());
+        assertEquals(Boolean.TRUE, restored.get(StudioThemeEngine.PREF_HEADER_GRADIENT));
+        assertEquals("stockfish,opening_explorer", restored.get(StudioThemeEngine.PREF_RECENT));
+        assertTrue(restored.get(StudioThemeEngine.PREF_FAVORITES) instanceof Set);
+        @SuppressWarnings("unchecked")
+        Set<String> favs = (Set<String>) restored.get(StudioThemeEngine.PREF_FAVORITES);
+        assertTrue(favs.contains("stockfish"));
+        assertTrue(favs.contains("zen_mode"));
+
+        // Poisoned types on studio keys must be rejected cleanly
+        Map<String, Object> bad = BackupManager.parseBackupJson(
+            "{\"settings\":{\"studio_corner_dp\":\"22\",\"studio_theme_mode\":123,"
+                + "\"studio_haptics\":\"yes\",\"studio_custom_accent\":\"#FF00FF\","
+                + "\"studio_use_custom_accent\":1,\"studio_recent\":42,\"studio_favorites\":\"not_an_array\"}}");
+        assertNull(bad.get(StudioThemeEngine.PREF_CORNER_DP));
+        assertNull(bad.get(StudioThemeEngine.PREF_THEME_MODE));
+        assertNull(bad.get(StudioThemeEngine.PREF_HAPTICS));
+        assertNull(bad.get(StudioThemeEngine.PREF_CUSTOM_ACCENT));
+        assertNull(bad.get(StudioThemeEngine.PREF_USE_CUSTOM_ACCENT));
+        assertNull(bad.get(StudioThemeEngine.PREF_RECENT));
+        assertNull(bad.get(StudioThemeEngine.PREF_FAVORITES));
     }
 }

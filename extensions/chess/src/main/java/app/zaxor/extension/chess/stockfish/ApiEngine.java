@@ -27,6 +27,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import app.zaxor.extension.chess.ChessI18n;
 import app.zaxor.extension.chess.Features;
 import app.zaxor.extension.chess.Utils;
 import app.zaxor.extension.chess.gamereview.GameReview;
@@ -137,11 +138,12 @@ public class ApiEngine extends Engine {
         if (PROVIDER_AUTO.equalsIgnoreCase(setting)) {
             String winner = autoWinnerProvider;
             if (winner == null) {
-                return "Auto: will ping on first request";
+                return ChessI18n.t("Tự động: sẽ đo ping ngay ở yêu cầu đầu tiên", "Auto: will ping on first request");
             }
             Long ping = pingTimes.get(winner);
             String name = getProviderDisplayName(winner);
-            return ping != null ? "Active: " + name + " (" + ping + "ms)" : "Active: " + name;
+            String prefix = ChessI18n.t("Đang hoạt động: ", "Active: ");
+            return ping != null ? prefix + name + " (" + ping + "ms)" : prefix + name;
         } else {
             Long ping = pingTimes.get(setting);
             String name = getProviderDisplayName(setting);
@@ -155,9 +157,10 @@ public class ApiEngine extends Engine {
             String summary;
             if (winner != null) {
                 Long ping = pingTimes.get(winner);
-                summary = "Fastest: " + getProviderDisplayName(winner) + (ping != null ? " (" + ping + "ms)" : "");
+                summary = ChessI18n.t("Nhanh nhất: ", "Fastest: ")
+                    + getProviderDisplayName(winner) + (ping != null ? " (" + ping + "ms)" : "");
             } else {
-                summary = "Ping test completed";
+                summary = ChessI18n.t("Đã hoàn tất kiểm tra ping", "Ping test completed");
             }
             if (callback != null) {
                 callback.onComplete(summary);

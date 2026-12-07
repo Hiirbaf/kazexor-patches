@@ -99,6 +99,8 @@ public final class Features {
     public static final String PAGE_CACHE = "cache";
     public static final String PAGE_BACKUP = "backup";
     public static final String PAGE_WELCOME = "welcome";
+    public static final String PAGE_STUDIO_THEME = "studio_theme";
+    public static final String PAGE_ABOUT = "about";
 
     public static final String SEC_ANALYSIS = "analysis";
     public static final String SEC_BOARD = "board";
@@ -442,6 +444,27 @@ public final class Features {
     public static void setMasterPaused(boolean paused) {
         SharedPreferences prefs = preferences();
         if (prefs != null) prefs.edit().putBoolean(MASTER_PAUSE, paused).apply();
+    }
+
+    /** Features recently added or substantially upgraded in Waves 2 & 3 (for the "New" filter chip). */
+    private static final Set<String> NEW_FEATURES;
+    static {
+        Set<String> n = new HashSet<>();
+        n.add(OPENING_EXPLORER);
+        n.add(SOUND_PACKS);
+        n.add(PGN_EXPORT);
+        n.add(CLOUD_EVAL);
+        n.add(ZEN_MODE);
+        n.add(SESSION_STATS);
+        n.add(NIGHT_DIMMER);
+        n.add(TYPOGRAPHY);
+        n.add(BIOMETRIC_LOCK);
+        n.add(LOCAL_CUSTOM_TITLE);
+        NEW_FEATURES = Collections.unmodifiableSet(n);
+    }
+
+    public static boolean isNewFeature(String id) {
+        return id != null && NEW_FEATURES.contains(id);
     }
 
     public static boolean defaultEnabled(String id) {
