@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -49,12 +50,23 @@ public final class LocketDualCamEngine {
     public static final String BORDER_POLAROID = "polaroid";
     public static final String BORDER_DARK = "dark";
 
+    static final int STATE_NONE = 0;
+    static final int STATE_BUFFERED = 1;
+    static final int STATE_COMPOSITED = 2;
+
     private static final long STAGE_ONE_TTL_MS = 60_000L;
     private static final Object LOCK = LocketPhotoProcessor.CAMERA_MODE_LOCK;
+    private static final ThreadLocal<Integer> LAST_SHOT_STATE = new ThreadLocal<>();
 
     private static volatile boolean armed;
     private static Bitmap stageOneBitmap;
     private static long stageOneCapturedMs;
+
+    static int consumeLastShotState() {
+        Integer v = LAST_SHOT_STATE.get();
+        LAST_SHOT_STATE.remove();
+        return v != null ? v : STATE_NONE;
+    }
 
     private LocketDualCamEngine() {
     }
@@ -130,9 +142,12 @@ public final class LocketDualCamEngine {
      * - Shot #2 composites Shot #1 + Shot #2 into a single Dual-Cam PiP Moment and clears the buffer.
      */
     public static Bitmap interceptCameraSnapshot(Bitmap shot) {
+        LAST_SHOT_STATE.set(STATE_NONE);
         if (shot == null || shot.isRecycled() || !isArmed()) {
             return shot;
         }
+        boolean completed = false;
+        Bitmap result = shot;
         synchronized (LOCK) {
             boolean expired = stageOneBitmap != null
                     && (SystemClock.uptimeMillis() - stageOneCapturedMs > STAGE_ONE_TTL_MS);
@@ -142,6 +157,7 @@ public final class LocketDualCamEngine {
             if (stageOneBitmap == null || stageOneBitmap.isRecycled()) {
                 stageOneBitmap = shot.copy(Bitmap.Config.ARGB_8888, false);
                 stageOneCapturedMs = SystemClock.uptimeMillis();
+                LAST_SHOT_STATE.set(STATE_BUFFERED);
                 LocketPatchesLogger.info("DualCam", "Buffered Stage 1 base shot (" + shot.getWidth() + "x" + shot.getHeight() + ")");
                 LocketGridDrawable.showTransientHud(
                         LocketI18n.tr("Dual-Cam 1/2 — Chụp góc 2 để ghép PiP!", "Dual-Cam 1/2 — Snap 2nd lens for PiP!")
@@ -158,12 +174,15 @@ public final class LocketDualCamEngine {
                 boolean swap = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.DUAL_CAM_SWAP_MAIN_PIP);
                 Bitmap merged = composeDualCam(base, shot, corner, border, scalePct, swap);
                 if (merged != null) {
+                    disarmLocked();
+                    completed = true;
+                    result = merged;
+                    LAST_SHOT_STATE.set(STATE_COMPOSITED);
                     LocketPatchesLogger.info("DualCam",
                             "Composited Dual-Cam PiP (" + corner + ", " + border + ", " + scalePct + "%)");
                     LocketGridDrawable.showTransientHud(
                             LocketI18n.tr("✨ Đã ghép ảnh Dual-Cam PiP!", "✨ Dual-Cam PiP composed!")
                     );
-                    return merged;
                 }
             } catch (Throwable t) {
                 LocketPatchesLogger.warn("DualCam", "Composite failed, keeping single shot: " + t.getMessage());
@@ -172,8 +191,11 @@ public final class LocketDualCamEngine {
                     base.recycle();
                 }
             }
-            return shot;
         }
+        if (completed) {
+            LocketGridDrawable.refreshAll();
+        }
+        return result;
     }
 
     /** Composites {@code primary} (background) and {@code secondary} (rounded PiP inset) cleanly. */
@@ -307,7 +329,10 @@ public final class LocketDualCamEngine {
             }
             File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket");
             if (!dir.exists() && !dir.mkdirs()) {
-                return null;
+                dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Locket");
+                if (!dir.exists() && !dir.mkdirs()) {
+                    return null;
+                }
             }
             File outFile = new File(dir, fileName);
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
@@ -315,6 +340,12 @@ public final class LocketDualCamEngine {
                     return null;
                 }
             }
+            MediaScannerConnection.scanFile(
+                    context.getApplicationContext(),
+                    new String[]{outFile.getAbsolutePath()},
+                    new String[]{"image/jpeg"},
+                    null
+            );
             return Uri.fromFile(outFile);
         } catch (Throwable t) {
             LocketPatchesLogger.warn("DualCam", "Export failed: " + t.getMessage());

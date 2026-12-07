@@ -1107,6 +1107,8 @@ object HermesPatcher {
                     add("jsx"); add("children"); add("bind"); add("ic_eye"); add("ic_eye_slash")
                     add("type"); add("id"); add("set"); add("timestamp"); add("actions"); add("Date"); add("now")
                     add("markMomentAsViewed"); add("addViewedMoment"); add("momentUid"); add("android_mark_moment_as_viewed")
+                    add("locket"); add(":"); add("VolumeKeyModule"); add("addListener")
+                    add("JSON"); add("parse"); add("string"); add("0")
                     add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
                     add("getConstants"); add(m.configKey)
                 }
@@ -1130,6 +1132,7 @@ object HermesPatcher {
                     add("jsx"); add("jsxs"); add("View"); add("flexDirection"); add("row")
                     add("alignItems"); add("center"); add("justifyContent"); add("children")
                     add("bind"); add("ic_eye"); add("ic_eye_slash"); add("type"); add("id"); add("set")
+                    add("locket"); add(":"); add("VolumeKeyModule"); add("addListener"); add("0")
                     add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
                     add("getConstants"); add(m.configKey)
                 }
@@ -1273,8 +1276,8 @@ object HermesPatcher {
                     add("Object"); add("assign"); add("Date"); add("now")
                     add("locket"); add(":"); add("unsend"); add("VolumeKeyModule"); add("addListener")
                     add("op"); add("c"); add("m"); add("u"); add("t"); add("d"); add("s"); add("id"); add("list"); add("data")
-                    add("select"); add("from"); add("where"); add("and"); add("eq"); add("or"); add("gte")
-                    add("groupId"); add("isNull"); add("deletedAt"); add("orderBy"); add("desc")
+                    add("select"); add("from"); add("where"); add("and"); add("eq"); add("or"); add("gte"); add("ne")
+                    add("groupId"); add("senderId"); add("isNull"); add("deletedAt"); add("orderBy"); add("desc")
                     add("sentAt"); add("limit"); add("reachedBeginning"); add("bodyJson")
                     add("JSON"); add("parse"); add("stringify"); add("type"); add("text"); add("content")
                     add("["); add("removed"); add("]"); add(" "); add("")
@@ -1295,7 +1298,8 @@ object HermesPatcher {
                     add("AvatarV2InnerCircle")
                     add("contactOrUser"); add("profile_picture_url"); add("LocketVectorDrawable")
                     add("Image"); add("uri"); add("source"); add("jsx"); add("View")
-                    add("onTouchStart"); add("children"); add("string"); add("locket"); add(":"); add("avatar")
+                    add("onTouchStart"); add("onTouchEnd"); add("onTouchCancel")
+                    add("children"); add("string"); add("locket"); add(":"); add("avatar")
                     add("VolumeKeyModule"); add("addListener"); add("apply"); add("bind")
                     add("__turboModuleProxy"); add("nativeModuleProxy")
                 }
@@ -1468,6 +1472,7 @@ object HermesPatcher {
                 }
                 is HermesMutation.KeepDeletedMoments -> {
                     add(""); add("deletedMoments"); add("moments"); add("splice")
+                    add("user"); add("authUserId"); add("deletedMessageUids")
                     add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")
                     add("getConstants"); add(m.configKey)
                 }

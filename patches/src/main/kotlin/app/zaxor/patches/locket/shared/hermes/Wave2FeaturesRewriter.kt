@@ -41,7 +41,7 @@ internal object Wave2FeaturesRewriter {
     /** Locals `r0..r8` used by the quick-reaction stub (`r8` holds cached RNFBConfigModule constants). */
     private const val QUICK_REACTION_STUB_LOCALS = 9
 
-    private val DELIMITER_REGEX = Regex("[\\s,]+")
+    private val DELIMITER_REGEX = Regex("[\\s,|]+")
 
     /**
      * Parses a user-supplied emoji configuration string (e.g. `"❤️ 🔥 😂 😭 💀"` or `"❤️🔥😂"`)
@@ -86,7 +86,7 @@ internal object Wave2FeaturesRewriter {
             end = iter.next()
         }
 
-        // Coalesce ZWJ (U+200D), variation selectors, and Fitzpatrick skin-tone modifiers across older ICU tables.
+        // Coalesce ZWJ (U+200D), variation selectors, Fitzpatrick skin-tone modifiers, and Regional Indicator flag pairs.
         val merged = ArrayList<String>(rawClusters.size)
         for (cluster in rawClusters) {
             val firstCp = Character.codePointAt(cluster, 0)
@@ -96,7 +96,11 @@ internal object Wave2FeaturesRewriter {
                 firstCp in 0xFE0E..0xFE0F ||
                 firstCp == 0x20E3 ||
                 firstCp in 0x1F3FB..0x1F3FF
-            if (merged.isNotEmpty() && (prevEndsZwj || isContinuation)) {
+            val isFlagPair = firstCp in 0x1F1E6..0x1F1FF &&
+                merged.isNotEmpty() &&
+                merged.last().codePointCount(0, merged.last().length) == 1 &&
+                Character.codePointAt(merged.last(), 0) in 0x1F1E6..0x1F1FF
+            if (merged.isNotEmpty() && (prevEndsZwj || isContinuation || isFlagPair)) {
                 merged[merged.lastIndex] = merged.last() + cluster
             } else {
                 merged.add(cluster)

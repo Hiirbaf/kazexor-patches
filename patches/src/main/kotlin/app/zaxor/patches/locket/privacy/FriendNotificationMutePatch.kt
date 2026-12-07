@@ -3,8 +3,10 @@
 
 package app.zaxor.patches.locket.privacy
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -12,13 +14,17 @@ import app.morphe.patcher.patch.patch
 import app.zaxor.patches.locket.network.spoofFirebaseCertPatch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
 import app.zaxor.patches.locket.shared.Constants.CATEGORY_FEED_PRIVACY
 import app.zaxor.patches.locket.shared.Constants.COMPATIBILITY_LOCKET
 import app.zaxor.patches.locket.shared.LOCKET_FRIEND_MUTE_STORE_CLASS
+import app.zaxor.patches.locket.shared.LOCKET_NOTIFICATION_PRIVACY_CLASS
 import app.zaxor.patches.locket.shared.PatchFeatureId
 import app.zaxor.patches.locket.shared.PatchOptionId
 import app.zaxor.patches.locket.shared.applyPatchDefaultInMainApplication
@@ -26,10 +32,23 @@ import app.zaxor.patches.locket.shared.hermes.HermesMutation
 import app.zaxor.patches.locket.shared.localRegisterCount
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import app.zaxor.patches.locket.shared.queueBundleMutations
+import app.zaxor.patches.locket.shared.smaliRegisterName
 
 private const val NOTIFICATION_HANDLER_CLASS = "Lcom/locket/Locket/NotificationHandler;"
+private const val NOTIFICATION_TYPE = "Landroid/app/Notification;"
+private const val NOTIFICATION_MANAGER_TYPE = "Landroid/app/NotificationManager;"
 private const val MAP_TYPE = "Ljava/util/Map;"
 private const val STRING_TYPE = "Ljava/lang/String;"
+
+private val fcmBackgroundDisplayMuteFingerprint = Fingerprint(
+    strings = listOf("Showing notification"),
+    filters = listOf(
+        methodCall(
+            definingClass = NOTIFICATION_MANAGER_TYPE,
+            name = "notify",
+        ),
+    ),
+)
 
 /**
  * Attachment:
@@ -182,5 +201,63 @@ val friendNotificationMutePatch = patch(
                 """.trimIndent(),
             )
         }
+
+        // Also intercept Firebase Messaging's background/killed display path (when payload contains
+        // a `notification` block and bypasses onMessageReceived) BEFORE privacy masking runs!
+        val fcmBgMethod = fcmBackgroundDisplayMuteFingerprint.methodOrNull
+        if (fcmBgMethod != null && fcmBgMethod.returnType == "V") {
+            val insns = fcmBgMethod.instructions
+            val notifySites = insns.withIndex()
+                .mapNotNull { (idx, insn) -> extractFcmNotifyReg(insn)?.let { idx to it } }
+                .asReversed()
+            for ((notifyIdx, notifReg) in notifySites) {
+                // If NotificationPrivacyShieldPatch already ran right before notify, insert BEFORE it so
+                // FriendMute inspects the unmasked sender title!
+                var insertIdx = notifyIdx
+                val scanBack = (notifyIdx - 3).coerceAtLeast(0)
+                for (k in (notifyIdx - 1) downTo scanBack) {
+                    val ref = (insns[k] as? ReferenceInstruction)?.reference as? MethodReference
+                    if (ref != null && ref.definingClass == LOCKET_NOTIFICATION_PRIVACY_CLASS) {
+                        insertIdx = k
+                        break
+                    }
+                }
+                val regName = fcmBgMethod.smaliRegisterName(notifReg)
+                val invokeLine = if (notifReg <= 15) {
+                    "invoke-static {$regName}, $LOCKET_FRIEND_MUTE_STORE_CLASS->filterBackgroundNotification($NOTIFICATION_TYPE)$NOTIFICATION_TYPE"
+                } else {
+                    "invoke-static/range {$regName .. $regName}, $LOCKET_FRIEND_MUTE_STORE_CLASS->filterBackgroundNotification($NOTIFICATION_TYPE)$NOTIFICATION_TYPE"
+                }
+                fcmBgMethod.addInstructions(
+                    insertIdx,
+                    """
+                        $invokeLine
+                        move-result-object $regName
+                        if-nez $regName, :cond_fcm_bg_mute_ok_$notifyIdx
+                        return-void
+                        :cond_fcm_bg_mute_ok_$notifyIdx
+                    """.trimIndent(),
+                )
+            }
+        }
+    }
+}
+
+private fun extractFcmNotifyReg(insn: Instruction): Int? {
+    if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return null
+    val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference ?: return null
+    if (ref.definingClass != NOTIFICATION_MANAGER_TYPE || ref.name != "notify") return null
+    val twoArg = ref.parameterTypes.size == 2 &&
+        ref.parameterTypes[0].toString() == "I" &&
+        ref.parameterTypes[1].toString() == NOTIFICATION_TYPE
+    val threeArg = ref.parameterTypes.size == 3 &&
+        ref.parameterTypes[0].toString() == STRING_TYPE &&
+        ref.parameterTypes[1].toString() == "I" &&
+        ref.parameterTypes[2].toString() == NOTIFICATION_TYPE
+    if (!twoArg && !threeArg) return null
+    return when (insn) {
+        is FiveRegisterInstruction -> if (twoArg) insn.registerE else insn.registerF
+        is RegisterRangeInstruction -> if (twoArg) insn.startRegister + 2 else insn.startRegister + 3
+        else -> null
     }
 }

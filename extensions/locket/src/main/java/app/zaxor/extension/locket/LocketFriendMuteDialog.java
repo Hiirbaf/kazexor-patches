@@ -540,9 +540,14 @@ public final class LocketFriendMuteDialog extends Dialog {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final boolean[] state = new boolean[]{initialEntry.muteFeed, initialEntry.muteNotif};
+        final boolean isManualPlaceholder = initialEntry.uid != null && initialEntry.uid.startsWith("manual_");
 
-        final TextView feedLabel = buildToggleColumnLabel(LocketI18n.tr("BẢNG TIN", "FEED"), state[0]);
+        final TextView feedLabel = buildToggleColumnLabel(LocketI18n.tr("BẢNG TIN", "FEED"), state[0] && !isManualPlaceholder);
         final LocketToggleView feedToggle = new LocketToggleView(hostActivity, state[0], true);
+        if (isManualPlaceholder) {
+            feedLabel.setAlpha(0.55f);
+            feedToggle.setAlpha(0.55f);
+        }
         LinearLayout feedCol = wrapToggleColumn(feedLabel, feedToggle, 0);
 
         final TextView notifLabel = buildToggleColumnLabel(LocketI18n.tr("THÔNG BÁO", "NOTIFS"), state[1]);
@@ -551,7 +556,7 @@ public final class LocketFriendMuteDialog extends Dialog {
 
         feedToggle.setOnToggleListener(checked -> {
             state[0] = checked;
-            feedLabel.setTextColor(checked ? LocketTheme.COLOR_GOLD_LIGHT : LocketTheme.COLOR_WHITE_50);
+            feedLabel.setTextColor((checked && !isManualPlaceholder) ? LocketTheme.COLOR_GOLD_LIGHT : LocketTheme.COLOR_WHITE_50);
             nameText.setTextColor((state[0] || state[1]) ? LocketTheme.COLOR_GOLD_LIGHT : LocketTheme.COLOR_WHITE);
             LocketFriendMuteStore.setMuteFlags(
                     hostActivity,
@@ -561,7 +566,16 @@ public final class LocketFriendMuteDialog extends Dialog {
                     state[0],
                     state[1]
             );
-            if (LocketPatchesSettings.isApplied(LocketPatchFeature.LOCAL_FRIEND_MUTE)
+            if (checked && isManualPlaceholder) {
+                Toast.makeText(
+                        hostActivity,
+                        LocketI18n.tr(
+                                "Đã xếp hàng Ẩn bảng tin — sẽ tự kích hoạt ngay khi đồng bộ UID thật từ màn hình chính.",
+                                "Feed mute queued — activates automatically once the real UID syncs from the main screen."
+                        ),
+                        Toast.LENGTH_LONG
+                ).show();
+            } else if (LocketPatchesSettings.isApplied(LocketPatchFeature.LOCAL_FRIEND_MUTE)
                     && LocketPatchesSettings.isActive(LocketPatchFeature.LOCAL_FRIEND_MUTE)) {
                 LocketPatchesSettings.markPendingRestart();
             }
@@ -640,6 +654,10 @@ public final class LocketFriendMuteDialog extends Dialog {
     }
 
     private static String formatSecondaryMeta(LocketFriendMuteStore.FriendEntry entry) {
+        if (entry.uid != null && entry.uid.startsWith("manual_")) {
+            String handle = !entry.username.isEmpty() ? ("@" + entry.username + "  •  ") : "";
+            return handle + LocketI18n.tr("Chờ đồng bộ UID (chặn thông báo ngay)", "Pending UID sync (notifs active)");
+        }
         String shortUid = shortenUid(entry.uid);
         if (!entry.username.isEmpty() && !entry.name.isEmpty()) {
             return "@" + entry.username + "  •  " + shortUid;

@@ -49,6 +49,16 @@ public final class LocketPatchesRuntime {
             if (!active) {
                 continue;
             }
+            if (feature == LocketPatchFeature.CHAT_GHOST_MODE) {
+                String groupUnreadJson = LocketBridgeDispatcher.getGroupGhostUnreadJson();
+                values.put("unread", groupUnreadJson);
+                if (detailBuf != null) {
+                    if (detailBuf.length() > 0) {
+                        detailBuf.append(", ");
+                    }
+                    detailBuf.append("unread=<len=").append(groupUnreadJson.length()).append('>');
+                }
+            }
             if (feature == LocketPatchFeature.ANTI_UNSEND) {
                 String vaultJson = LocketUnsentStore.buildStartupSnapshotJson();
                 values.put("deletedMoment", vaultJson);

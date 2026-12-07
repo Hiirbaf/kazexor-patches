@@ -4,11 +4,11 @@
 package app.zaxor.extension.locket;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -19,6 +19,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -34,7 +36,12 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Interactive Studio for BeReal-style Dual-Camera PiP moments: configure corner, border style,
@@ -43,17 +50,28 @@ import java.io.InputStream;
  */
 final class LocketDualCamStudioDialog extends Dialog {
 
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ZaxorDualCamStudioWorker");
+        t.setDaemon(true);
+        return t;
+    });
+
     private final Activity hostActivity;
     private final LocketTheme theme;
     private final Runnable onChanged;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final AtomicInteger renderGen = new AtomicInteger(0);
+    private volatile boolean dismissed;
+    private boolean userPickedMain;
+    private boolean userPickedPip;
 
     private String corner;
     private String borderStyle;
     private int scalePct;
     private boolean swapMainPip;
 
-    private Bitmap sampleMain;
-    private Bitmap samplePip;
+    private volatile Bitmap sampleMain;
+    private volatile Bitmap samplePip;
     private Bitmap previewComposite;
 
     private ImageView previewView;
@@ -102,6 +120,9 @@ final class LocketDualCamStudioDialog extends Dialog {
 
     @Override
     protected void onStop() {
+        dismissed = true;
+        renderGen.incrementAndGet();
+        mainHandler.removeCallbacksAndMessages(null);
         LocketPatchesEntry.unregisterDialog(this);
         super.onStop();
         if (previewView != null) {
@@ -341,83 +362,154 @@ final class LocketDualCamStudioDialog extends Dialog {
         Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         pick.addCategory(Intent.CATEGORY_OPENABLE);
         pick.setType("image/*");
+        pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         LocketResultActivity.launch(hostActivity, pick, (resultCode, data) -> {
             if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null
-                    || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
+                    || dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
                 return;
             }
-            Bitmap decoded = decodeScaledUri(data.getData(), 1080);
-            if (decoded == null) {
+            final File staged = stageUriToTempFile(data.getData());
+            if (staged == null) {
                 Toast.makeText(hostActivity, LocketI18n.tr("Không đọc được ảnh đã chọn", "Could not decode selected image"), Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (isMain) {
-                sampleMain = decoded;
-            } else {
-                samplePip = decoded;
-            }
-            renderPreview();
+            WORKER.execute(() -> {
+                Bitmap decoded = null;
+                try {
+                    decoded = LocketBitmapLoader.decodeOriented(staged, 1080);
+                } finally {
+                    //noinspection ResultOfMethodCallIgnored
+                    staged.delete();
+                }
+                final Bitmap result = decoded;
+                mainHandler.post(() -> {
+                    if (dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
+                        recycleSafely(result);
+                        return;
+                    }
+                    if (result == null) {
+                        Toast.makeText(hostActivity, LocketI18n.tr("Không đọc được ảnh đã chọn", "Could not decode selected image"), Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (isMain) {
+                        sampleMain = result;
+                        userPickedMain = true;
+                    } else {
+                        samplePip = result;
+                        userPickedPip = true;
+                    }
+                    renderPreview();
+                });
+            });
         });
     }
 
-    private Bitmap decodeScaledUri(Uri uri, int maxSide) {
+    private File stageUriToTempFile(Uri uri) {
         try {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            try (InputStream is = hostActivity.getContentResolver().openInputStream(uri)) {
+            File dir = new File(hostActivity.getCacheDir(), "zaxor_dualcam");
+            if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+            }
+            File dst = new File(dir, "dc_" + System.currentTimeMillis() + ".img");
+            try (InputStream is = hostActivity.getContentResolver().openInputStream(uri);
+                 FileOutputStream fos = new FileOutputStream(dst)) {
                 if (is == null) return null;
-                BitmapFactory.decodeStream(is, null, bounds);
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    fos.write(buf, 0, n);
+                }
+                fos.flush();
             }
-            int sample = 1;
-            int largest = Math.max(bounds.outWidth, bounds.outHeight);
-            while (largest / sample > maxSide * 2) {
-                sample *= 2;
-            }
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inSampleSize = sample;
-            try (InputStream is2 = hostActivity.getContentResolver().openInputStream(uri)) {
-                if (is2 == null) return null;
-                return BitmapFactory.decodeStream(is2, null, opts);
-            }
+            return dst.length() > 32L ? dst : null;
         } catch (Throwable t) {
             return null;
         }
     }
 
     private void exportComposite() {
-        Bitmap out = LocketDualCamEngine.composeDualCam(sampleMain, samplePip, corner, borderStyle, scalePct, swapMainPip);
-        if (out == null) {
+        if (!userPickedMain && !userPickedPip) {
+            new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
+                    .setTitle(LocketI18n.tr("Chưa chọn ảnh thư viện", "Using Placeholder Samples"))
+                    .setMessage(LocketI18n.tr(
+                            "Bạn chưa chọn ảnh nền hoặc ảnh PiP từ thư viện. Bạn vẫn muốn xuất khung mẫu minh họa chứ?",
+                            "You haven't picked gallery photos yet. Export the placeholder sample anyway?"))
+                    .setPositiveButton(LocketI18n.tr("Vẫn xuất", "Export Anyway"), (d, w) -> exportCompositeAsync())
+                    .setNegativeButton(LocketI18n.tr("Chọn ảnh trước", "Pick Photos First"), null)
+                    .show();
             return;
         }
-        try {
-            Bitmap scaled = (out.getWidth() != 1080) ? Bitmap.createScaledBitmap(out, 1080, 1080, true) : out;
-            try {
-                Uri saved = LocketDualCamEngine.exportToGallery(hostActivity, scaled);
-                if (saved != null) {
-                    LocketPatchesLogger.info("DualCam", "Exported Dual-Cam composite -> " + saved);
+        exportCompositeAsync();
+    }
+
+    private void exportCompositeAsync() {
+        final Bitmap mainSnap = sampleMain;
+        final Bitmap pipSnap = samplePip;
+        if (mainSnap == null || pipSnap == null) {
+            return;
+        }
+        final String cornerSnap = corner;
+        final String borderSnap = borderStyle;
+        final int scaleSnap = scalePct;
+        final boolean swapSnap = swapMainPip;
+        WORKER.execute(() -> {
+            Uri saved = null;
+            Bitmap out = LocketDualCamEngine.composeDualCam(mainSnap, pipSnap, cornerSnap, borderSnap, scaleSnap, swapSnap);
+            if (out != null) {
+                try {
+                    Bitmap scaled = (out.getWidth() != 1080) ? Bitmap.createScaledBitmap(out, 1080, 1080, true) : out;
+                    try {
+                        saved = LocketDualCamEngine.exportToGallery(hostActivity, scaled);
+                    } finally {
+                        if (scaled != out && !scaled.isRecycled()) scaled.recycle();
+                    }
+                } finally {
+                    if (!out.isRecycled()) out.recycle();
+                }
+            }
+            final Uri finalSaved = saved;
+            mainHandler.post(() -> {
+                if (!LocketTheme.isActivityAlive(hostActivity)) {
+                    return;
+                }
+                if (finalSaved != null) {
+                    LocketPatchesLogger.info("DualCam", "Exported Dual-Cam composite -> " + finalSaved);
                     Toast.makeText(hostActivity,
                             LocketI18n.tr("Đã lưu ảnh Dual-Cam vào DCIM/Locket!", "Saved Dual-Cam photo to DCIM/Locket!"),
                             Toast.LENGTH_SHORT).show();
                 } else {
                     Toast.makeText(hostActivity, LocketI18n.tr("Xuất ảnh thất bại", "Export failed"), Toast.LENGTH_SHORT).show();
                 }
-            } finally {
-                if (scaled != out && !scaled.isRecycled()) scaled.recycle();
-            }
-        } finally {
-            if (!out.isRecycled()) out.recycle();
-        }
+            });
+        });
     }
 
     private void renderPreview() {
-        if (previewView == null || sampleMain == null || samplePip == null) {
+        final Bitmap mainSnap = sampleMain;
+        final Bitmap pipSnap = samplePip;
+        if (previewView == null || mainSnap == null || pipSnap == null) {
             return;
         }
-        Bitmap next = LocketDualCamEngine.composeDualCam(sampleMain, samplePip, corner, borderStyle, scalePct, swapMainPip);
-        if (next != null) {
-            previewComposite = next;
-            previewView.setImageBitmap(next);
-        }
+        final int gen = renderGen.incrementAndGet();
+        final String cornerSnap = corner;
+        final String borderSnap = borderStyle;
+        final int scaleSnap = scalePct;
+        final boolean swapSnap = swapMainPip;
+        WORKER.execute(() -> {
+            Bitmap next = LocketDualCamEngine.composeDualCam(mainSnap, pipSnap, cornerSnap, borderSnap, scaleSnap, swapSnap);
+            mainHandler.post(() -> {
+                if (gen != renderGen.get() || dismissed || !isShowing()
+                        || !LocketTheme.isActivityAlive(hostActivity) || previewView == null) {
+                    recycleSafely(next);
+                    return;
+                }
+                if (next != null) {
+                    previewComposite = next;
+                    previewView.setImageBitmap(next);
+                }
+            });
+        });
     }
 
     private void refreshArmAndSwapLabels(int accent) {

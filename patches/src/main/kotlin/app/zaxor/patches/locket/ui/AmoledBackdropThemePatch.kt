@@ -116,7 +116,7 @@ val amoledBackdropThemePatch = patch(
             setColorMethod.addInstructions(
                 0,
                 """
-                    invoke-static {p2}, $LOCKET_BACKDROP_THEME_CLASS->overrideColorInt(Ljava/lang/Integer;)Ljava/lang/Integer;
+                    invoke-static {p1, p2}, $LOCKET_BACKDROP_THEME_CLASS->overrideColorInt(Landroid/view/View;Ljava/lang/Integer;)Ljava/lang/Integer;
                     move-result-object p2
                 """.trimIndent(),
             )

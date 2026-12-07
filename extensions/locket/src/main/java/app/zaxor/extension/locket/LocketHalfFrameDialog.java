@@ -4,10 +4,10 @@
 package app.zaxor.extension.locket;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -18,6 +18,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -33,7 +35,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Interactive Studio for Olympus Pen F 35mm Half-Frame Diptych photography: live 1:1 split film
@@ -42,14 +49,25 @@ import java.io.InputStream;
  */
 final class LocketHalfFrameDialog extends Dialog {
 
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ZaxorHalfFrameStudioWorker");
+        t.setDaemon(true);
+        return t;
+    });
+
     private final Activity hostActivity;
     private final LocketTheme theme;
     private final Runnable onChanged;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final AtomicInteger renderGen = new AtomicInteger(0);
+    private volatile boolean dismissed;
+    private boolean userPickedLeft;
+    private boolean userPickedRight;
 
     private String style;
     private boolean swapSides;
-    private Bitmap sampleLeft;
-    private Bitmap sampleRight;
+    private volatile Bitmap sampleLeft;
+    private volatile Bitmap sampleRight;
     private Bitmap previewComposite;
 
     private ImageView previewView;
@@ -87,6 +105,9 @@ final class LocketHalfFrameDialog extends Dialog {
 
     @Override
     protected void onStop() {
+        dismissed = true;
+        renderGen.incrementAndGet();
+        mainHandler.removeCallbacksAndMessages(null);
         LocketPatchesEntry.unregisterDialog(this);
         super.onStop();
         if (previewView != null) {
@@ -284,84 +305,152 @@ final class LocketHalfFrameDialog extends Dialog {
         Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         pick.addCategory(Intent.CATEGORY_OPENABLE);
         pick.setType("image/*");
+        pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         LocketResultActivity.launch(hostActivity, pick, (resultCode, data) -> {
-            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null
+                    || dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
                 return;
             }
-            Bitmap decoded = decodeScaledUri(data.getData(), 1080);
-            if (decoded == null) {
+            final File staged = stageUriToTempFile(data.getData());
+            if (staged == null) {
                 Toast.makeText(hostActivity,
                         LocketI18n.tr("Không đọc được ảnh đã chọn", "Could not decode image"),
                         Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (isLeft) {
-                recycleSafely(sampleLeft);
-                sampleLeft = decoded;
-            } else {
-                recycleSafely(sampleRight);
-                sampleRight = decoded;
-            }
-            renderPreview();
+            WORKER.execute(() -> {
+                Bitmap decoded = null;
+                try {
+                    decoded = LocketBitmapLoader.decodeOriented(staged, 1080);
+                } finally {
+                    //noinspection ResultOfMethodCallIgnored
+                    staged.delete();
+                }
+                final Bitmap result = decoded;
+                mainHandler.post(() -> {
+                    if (dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
+                        recycleSafely(result);
+                        return;
+                    }
+                    if (result == null) {
+                        Toast.makeText(hostActivity,
+                                LocketI18n.tr("Không đọc được ảnh đã chọn", "Could not decode image"),
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (isLeft) {
+                        sampleLeft = result;
+                        userPickedLeft = true;
+                    } else {
+                        sampleRight = result;
+                        userPickedRight = true;
+                    }
+                    renderPreview();
+                });
+            });
         });
     }
 
-    private Bitmap decodeScaledUri(Uri uri, int maxSide) {
+    private File stageUriToTempFile(Uri uri) {
         try {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            try (InputStream is = hostActivity.getContentResolver().openInputStream(uri)) {
+            File dir = new File(hostActivity.getCacheDir(), "zaxor_halfframe");
+            if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+            }
+            File dst = new File(dir, "hf_" + System.currentTimeMillis() + ".img");
+            try (InputStream is = hostActivity.getContentResolver().openInputStream(uri);
+                 FileOutputStream fos = new FileOutputStream(dst)) {
                 if (is == null) return null;
-                BitmapFactory.decodeStream(is, null, bounds);
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    fos.write(buf, 0, n);
+                }
+                fos.flush();
             }
-            int sample = 1;
-            int largest = Math.max(bounds.outWidth, bounds.outHeight);
-            while (largest / sample > maxSide * 2) {
-                sample *= 2;
-            }
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inSampleSize = sample;
-            try (InputStream is2 = hostActivity.getContentResolver().openInputStream(uri)) {
-                if (is2 == null) return null;
-                return BitmapFactory.decodeStream(is2, null, opts);
-            }
+            return dst.length() > 32L ? dst : null;
         } catch (Throwable t) {
             return null;
         }
     }
 
     private void exportHalfFrame() {
-        Bitmap out = LocketHalfFrameEngine.composeHalfFrame(sampleLeft, sampleRight, style, swapSides, 1080);
-        if (out == null) {
+        if (!userPickedLeft && !userPickedRight) {
+            new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
+                    .setTitle(LocketI18n.tr("Chưa chọn ảnh thư viện", "Using Placeholder Samples"))
+                    .setMessage(LocketI18n.tr(
+                            "Bạn chưa chọn ảnh 17A/18A từ thư viện. Bạn vẫn muốn xuất dải phim mẫu minh họa chứ?",
+                            "You haven't picked gallery photos yet. Export the placeholder sample anyway?"))
+                    .setPositiveButton(LocketI18n.tr("Vẫn xuất", "Export Anyway"), (d, w) -> exportHalfFrameAsync())
+                    .setNegativeButton(LocketI18n.tr("Chọn ảnh trước", "Pick Photos First"), null)
+                    .show();
             return;
         }
-        try {
-            Uri saved = LocketHalfFrameEngine.exportToGallery(hostActivity, out);
-            if (saved != null) {
-                LocketPatchesLogger.info("HalfFrame", "Exported Half-Frame Diptych -> " + saved);
-                Toast.makeText(hostActivity,
-                        LocketI18n.tr("🎞️ Đã lưu ảnh Half-Frame 1080×1080 vào DCIM/Locket!",
-                                "🎞️ Saved 1080×1080 Half-Frame to DCIM/Locket!"),
-                        Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(hostActivity,
-                        LocketI18n.tr("Xuất ảnh Half-Frame thất bại", "Half-Frame export failed"),
-                        Toast.LENGTH_SHORT).show();
-            }
-        } finally {
-            recycleSafely(out);
+        exportHalfFrameAsync();
+    }
+
+    private void exportHalfFrameAsync() {
+        final Bitmap leftSnap = sampleLeft;
+        final Bitmap rightSnap = sampleRight;
+        if (leftSnap == null || rightSnap == null) {
+            return;
         }
+        final String styleSnap = style;
+        final boolean swapSnap = swapSides;
+        WORKER.execute(() -> {
+            Uri saved = null;
+            Bitmap out = LocketHalfFrameEngine.composeHalfFrame(leftSnap, rightSnap, styleSnap, swapSnap, 1080);
+            if (out != null) {
+                try {
+                    saved = LocketHalfFrameEngine.exportToGallery(hostActivity, out);
+                } finally {
+                    recycleSafely(out);
+                }
+            }
+            final Uri finalSaved = saved;
+            mainHandler.post(() -> {
+                if (!LocketTheme.isActivityAlive(hostActivity)) {
+                    return;
+                }
+                if (finalSaved != null) {
+                    LocketPatchesLogger.info("HalfFrame", "Exported Half-Frame Diptych -> " + finalSaved);
+                    Toast.makeText(hostActivity,
+                            LocketI18n.tr("🎞️ Đã lưu ảnh Half-Frame 1080×1080 vào DCIM/Locket!",
+                                    "🎞️ Saved 1080×1080 Half-Frame to DCIM/Locket!"),
+                            Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(hostActivity,
+                            LocketI18n.tr("Xuất ảnh Half-Frame thất bại", "Half-Frame export failed"),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
     }
 
     private void renderPreview() {
-        if (previewView == null || sampleLeft == null || sampleRight == null) {
+        final Bitmap leftSnap = sampleLeft;
+        final Bitmap rightSnap = sampleRight;
+        if (previewView == null || leftSnap == null || rightSnap == null) {
             return;
         }
-        Bitmap scaled = LocketHalfFrameEngine.composeHalfFrame(sampleLeft, sampleRight, style, swapSides, 512);
-        if (scaled != null) {
-            previewView.setImageBitmap(scaled);
-            previewComposite = scaled;
-        }
+        final int gen = renderGen.incrementAndGet();
+        final String styleSnap = style;
+        final boolean swapSnap = swapSides;
+        WORKER.execute(() -> {
+            Bitmap scaled = LocketHalfFrameEngine.composeHalfFrame(leftSnap, rightSnap, styleSnap, swapSnap, 512);
+            mainHandler.post(() -> {
+                if (gen != renderGen.get() || dismissed || !isShowing()
+                        || !LocketTheme.isActivityAlive(hostActivity) || previewView == null) {
+                    recycleSafely(scaled);
+                    return;
+                }
+                if (scaled != null) {
+                    previewView.setImageBitmap(scaled);
+                    previewComposite = scaled;
+                }
+            });
+        });
     }
 
     private void refreshArmAndSwap(int accent) {

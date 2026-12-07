@@ -14,7 +14,12 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
 import java.lang.ref.WeakReference;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Routes tagged JS-to-Native commands arriving on {@code VolumeButtonModule.addListener(String)}
@@ -39,6 +44,11 @@ public final class LocketBridgeDispatcher {
     public static final String TAG_FRIENDS = "locket:friends:";
     public static final String TAG_MOMENTS = "locket:moments:";
     public static final String TAG_CHAT = "locket:chat:";
+    public static final String TAG_GROUP_UNREAD = "locket:unread:";
+
+    private static final String PREF_GROUP_GHOST_UNREAD_JSON = "lp_group_ghost_unread_json";
+    private static final int MAX_PERSISTED_GROUP_UNREAD = 100;
+    private static final long MAIN_WINDOW_TOUCH_UP_GRACE_MS = 150L;
 
     public static final String VOLUME_MODE_ZOOM_STOPS = "zoom_stops";
     public static final String VOLUME_MODE_ZOOM_SMOOTH = "zoom_smooth";
@@ -61,13 +71,15 @@ public final class LocketBridgeDispatcher {
     private static Runnable pendingTimerFire;
     private static long timerDeadlineMs;
 
-    // UI-thread touch tracking for passive View onTouchStart avatar long-press detection.
+    // UI-thread touch tracking for passive View onTouchStart/onTouchEnd/onTouchCancel avatar long-press detection.
     private static boolean touchActive;
     private static float touchDownRawX;
     private static float touchDownRawY;
     private static long touchDownUptimeMs;
+    private static long touchUpUptimeMs;
     private static float touchDensity = 1f;
     private static Runnable pendingAvatarLongPress;
+    private static final Object GROUP_UNREAD_LOCK = new Object();
 
     private LocketBridgeDispatcher() {
     }
@@ -129,14 +141,16 @@ public final class LocketBridgeDispatcher {
             return true;
         }
         if (raw.startsWith(TAG_AVATAR)) {
+            String url = raw.substring(TAG_AVATAR.length());
+            if (url.isEmpty()) {
+                postMain(LocketBridgeDispatcher::cancelPendingAvatarLongPress);
+                return true;
+            }
             if (!LocketPatchesSettings.isApplied(LocketPatchFeature.FULL_RES_AVATAR_SAVE)
                     || !LocketPatchesSettings.isActive(LocketPatchFeature.FULL_RES_AVATAR_SAVE)) {
                 return true;
             }
-            String url = raw.substring(TAG_AVATAR.length());
-            if (!url.isEmpty()) {
-                handleAvatarPreview(url);
-            }
+            handleAvatarPreview(url);
             return true;
         }
         if (raw.startsWith(TAG_TIMER)) {
@@ -190,8 +204,7 @@ public final class LocketBridgeDispatcher {
             return true;
         }
         if (raw.startsWith(TAG_MOMENTS)) {
-            if (LocketPatchesSettings.isApplied(LocketPatchFeature.BULK_SAVE_MOMENTS)
-                    && LocketPatchesSettings.isActive(LocketPatchFeature.BULK_SAVE_MOMENTS)) {
+            if (isAnyMomentsConsumerActive()) {
                 String payload = raw.substring(TAG_MOMENTS.length());
                 if (!payload.isEmpty()) {
                     LocketBulkSaveManager.onMomentsChunkFromJs(payload);
@@ -206,6 +219,13 @@ public final class LocketBridgeDispatcher {
                 if (!payload.isEmpty()) {
                     LocketChatExporter.onDmChunkFromJs(payload);
                 }
+            }
+            return true;
+        }
+        if (raw.startsWith(TAG_GROUP_UNREAD)) {
+            if (LocketPatchesSettings.isApplied(LocketPatchFeature.CHAT_GHOST_MODE)
+                    && LocketPatchesSettings.isActive(LocketPatchFeature.CHAT_GHOST_MODE)) {
+                handleGroupGhostUnreadPayload(raw.substring(TAG_GROUP_UNREAD.length()));
             }
             return true;
         }
@@ -457,6 +477,7 @@ public final class LocketBridgeDispatcher {
                 || action == MotionEvent.ACTION_CANCEL
                 || action == MotionEvent.ACTION_POINTER_DOWN) {
             touchActive = false;
+            touchUpUptimeMs = SystemClock.uptimeMillis();
             cancelPendingAvatarLongPress();
         }
     }
@@ -474,22 +495,36 @@ public final class LocketBridgeDispatcher {
 
     private static void handleAvatarPreview(final String url) {
         postMain(() -> {
-            if (!touchActive) {
+            cancelPendingAvatarLongPress();
+            final boolean startedInMainWindow = touchActive;
+            long now = SystemClock.uptimeMillis();
+            if (!startedInMainWindow && touchUpUptimeMs > 0L
+                    && (now - touchUpUptimeMs) < MAIN_WINDOW_TOUCH_UP_GRACE_MS) {
+                // Delayed JS onTouchStart arriving right after a short tap finished in MainActivity.
                 return;
             }
-            cancelPendingAvatarLongPress();
-            long elapsed = Math.max(0L, SystemClock.uptimeMillis() - touchDownUptimeMs);
-            long delay = Math.max(50L, AVATAR_HOLD_MS - elapsed);
+            final long delay;
+            if (startedInMainWindow) {
+                long elapsed = Math.max(0L, now - touchDownUptimeMs);
+                delay = Math.max(50L, AVATAR_HOLD_MS - elapsed);
+            } else {
+                // Inside RN Modal / BottomSheet dialog windows, MainActivity.dispatchTouchEvent
+                // does not observe the touch; JS onTouchEnd / onTouchCancel cancels short taps
+                // and scrolls via empty "locket:avatar:".
+                delay = AVATAR_HOLD_MS;
+            }
             final Runnable trigger = () -> {
                 pendingAvatarLongPress = null;
-                if (!touchActive) {
+                if (startedInMainWindow && !touchActive) {
                     return;
                 }
                 if (!LocketPatchesSettings.isApplied(LocketPatchFeature.FULL_RES_AVATAR_SAVE)
                         || !LocketPatchesSettings.isActive(LocketPatchFeature.FULL_RES_AVATAR_SAVE)) {
                     return;
                 }
-                touchActive = false;
+                if (startedInMainWindow) {
+                    touchActive = false;
+                }
                 Activity act = LocketPatchesEntry.getCurrentActivity();
                 if (act == null) {
                     LocketPatchesLogger.warn("Bridge", "No resumed Activity for LocketAvatarDialog");
@@ -505,12 +540,128 @@ public final class LocketBridgeDispatcher {
         });
     }
 
+    private static void handleGroupGhostUnreadPayload(String payload) {
+        if (payload == null || payload.isEmpty()) {
+            return;
+        }
+        int sep = payload.lastIndexOf(':');
+        if (sep <= 0 || sep + 1 >= payload.length()) {
+            return;
+        }
+        String groupId = payload.substring(0, sep).trim();
+        if (groupId.isEmpty()) {
+            return;
+        }
+        long ts = 0L;
+        try {
+            ts = (long) Double.parseDouble(payload.substring(sep + 1).trim());
+        } catch (NumberFormatException ignored) {
+            return;
+        }
+        Context ctx = resolveAppContext();
+        if (ctx != null) {
+            recordGroupGhostUnread(ctx, groupId, ts);
+        }
+    }
+
+    /** Persists or clears a Group Chat Ghost Mode unread timestamp across cold restarts. */
+    public static void recordGroupGhostUnread(Context context, String groupId, long timestampMs) {
+        if (context == null || groupId == null || groupId.trim().isEmpty()) {
+            return;
+        }
+        synchronized (GROUP_UNREAD_LOCK) {
+            String existing = LocketPatchesSettings.getExtraString(PREF_GROUP_GHOST_UNREAD_JSON, "{}");
+            String updated = updateGroupGhostUnreadJson(existing, groupId.trim(), timestampMs);
+            LocketPatchesSettings.setExtraString(context, PREF_GROUP_GHOST_UNREAD_JSON, updated);
+        }
+    }
+
+    /** Returns sanitized JSON object string of persisted Group Chat Ghost Mode unread timestamps. */
+    public static String getGroupGhostUnreadJson() {
+        synchronized (GROUP_UNREAD_LOCK) {
+            String raw = LocketPatchesSettings.getExtraString(PREF_GROUP_GHOST_UNREAD_JSON, "{}");
+            return sanitizeGroupGhostUnreadJson(raw);
+        }
+    }
+
+    /** Pure-JVM helper updating bounded groupId->ts JSON map (`ts <= 0` removes entry). */
+    static String updateGroupGhostUnreadJson(String existingJson, String groupId, long timestampMs) {
+        LinkedHashMap<String, Long> map = parseGroupGhostUnreadMap(existingJson);
+        if (timestampMs <= 0L) {
+            map.remove(groupId);
+        } else {
+            map.remove(groupId);
+            map.put(groupId, timestampMs);
+            while (map.size() > MAX_PERSISTED_GROUP_UNREAD) {
+                Iterator<String> it = map.keySet().iterator();
+                if (it.hasNext()) {
+                    it.next();
+                    it.remove();
+                } else {
+                    break;
+                }
+            }
+        }
+        return serializeGroupGhostUnreadMap(map);
+    }
+
+    static String sanitizeGroupGhostUnreadJson(String raw) {
+        return serializeGroupGhostUnreadMap(parseGroupGhostUnreadMap(raw));
+    }
+
+    private static LinkedHashMap<String, Long> parseGroupGhostUnreadMap(String raw) {
+        LinkedHashMap<String, Long> out = new LinkedHashMap<>();
+        if (raw == null || raw.trim().isEmpty()) {
+            return out;
+        }
+        try {
+            JSONObject obj = new JSONObject(raw);
+            Iterator<String> keys = obj.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                if (k == null || k.isEmpty()) {
+                    continue;
+                }
+                long v = obj.optLong(k, 0L);
+                if (v > 0L) {
+                    out.put(k, v);
+                }
+            }
+        } catch (Exception ignored) {
+            // Corrupt JSON falls back to empty map.
+        }
+        return out;
+    }
+
+    private static String serializeGroupGhostUnreadMap(Map<String, Long> map) {
+        JSONObject obj = new JSONObject();
+        for (Map.Entry<String, Long> e : map.entrySet()) {
+            try {
+                obj.put(e.getKey(), e.getValue().longValue());
+            } catch (Exception ignored) {
+            }
+        }
+        return obj.toString();
+    }
+
     private static Context resolveAppContext() {
         return LocketJsChannel.resolveAppContext();
     }
 
     private static void emitVolumeKeyEvent(Object volumeModule, String type, String key, double value) {
         LocketJsChannel.emit(volumeModule, type, key, value);
+    }
+
+    private static boolean isAnyMomentsConsumerActive() {
+        return isFeatureReady(LocketPatchFeature.BULK_SAVE_MOMENTS)
+                || isFeatureReady(LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS)
+                || isFeatureReady(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                || isFeatureReady(LocketPatchFeature.GHOST_FRIENDS_RADAR)
+                || isFeatureReady(LocketPatchFeature.LOCKET_WRAPPED_STATS);
+    }
+
+    private static boolean isFeatureReady(LocketPatchFeature feature) {
+        return LocketPatchesSettings.isApplied(feature) && LocketPatchesSettings.isActive(feature);
     }
 
     private static int parseNonNegativeInt(String raw) {

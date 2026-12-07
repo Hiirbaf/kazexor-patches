@@ -7,11 +7,13 @@ import android.content.Context;
 import android.media.ExifInterface;
 import android.net.Uri;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
@@ -104,11 +106,11 @@ public final class LocketExifScrubber {
             return localFilePath;
         }
         String resolved = normalizeLocalPath(trimmed);
-        if (resolved == null || !isJpegPath(resolved)) {
+        if (resolved == null) {
             return localFilePath;
         }
         File f = new File(resolved);
-        if (!f.isFile() || f.length() < 128L) {
+        if (!f.isFile() || f.length() < 128L || !hasJpegSoiMagic(f)) {
             return localFilePath;
         }
         Context appCtx = LocketPatchesSettings.getAppContext();
@@ -136,6 +138,7 @@ public final class LocketExifScrubber {
             return;
         }
         boolean stripDevice = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.SCRUB_EXIF_CAMERA_MODEL);
+        int strippedSegments = stripSensitiveJpegSegmentsInPlace(f);
         try {
             ExifInterface exif = new ExifInterface(f.getAbsolutePath());
             int removed = 0;
@@ -155,13 +158,143 @@ public final class LocketExifScrubber {
             }
             if (removed > 0) {
                 exif.saveAttributes();
+            }
+            if (removed > 0 || strippedSegments > 0) {
                 LocketPatchesLogger.info("ExifScrubber", "Scrubbed " + removed
-                        + " sensitive EXIF/GPS tags before upload: " + f.getName()
+                        + " EXIF tags + " + strippedSegments
+                        + " XMP/IPTC/COM segment(s) before upload: " + f.getName()
                         + " (stripDevice=" + stripDevice + ")");
             }
         } catch (Throwable t) {
             LocketPatchesLogger.debug("ExifScrubber", "Skipped EXIF scrub for " + f.getName() + ": " + t.getMessage());
         }
+    }
+
+    /** Checks the 2-byte JPEG Start-Of-Image magic header ({@code 0xFF 0xD8}) so extensionless temp files are scrubbed too. */
+    static boolean hasJpegSoiMagic(File f) {
+        if (f == null || !f.isFile() || f.length() < 4L) {
+            return false;
+        }
+        try (FileInputStream fis = new FileInputStream(f)) {
+            int b0 = fis.read();
+            int b1 = fis.read();
+            return b0 == 0xFF && b1 == 0xD8;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static int stripSensitiveJpegSegmentsInPlace(File f) {
+        if (f == null || !f.isFile() || f.length() > MAX_SCRUB_COPY_BYTES) {
+            return 0;
+        }
+        try {
+            byte[] raw = readFileBytes(f);
+            if (raw == null || raw.length < 4) {
+                return 0;
+            }
+            byte[] cleaned = stripSensitiveJpegSegments(raw);
+            if (cleaned == null || cleaned == raw || cleaned.length == raw.length) {
+                return 0;
+            }
+            try (FileOutputStream fos = new FileOutputStream(f, false)) {
+                fos.write(cleaned);
+                fos.flush();
+            }
+            return 1;
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
+    private static byte[] readFileBytes(File f) throws Exception {
+        int len = (int) f.length();
+        byte[] buf = new byte[len];
+        try (FileInputStream fis = new FileInputStream(f)) {
+            int off = 0;
+            while (off < len) {
+                int r = fis.read(buf, off, len - off);
+                if (r < 0) break;
+                off += r;
+            }
+            return off == len ? buf : null;
+        }
+    }
+
+    /**
+     * Pure-JVM lossless JPEG segment stripper: walks markers before {@code SOS (0xFF 0xDA)} and
+     * drops XMP ({@code APP1 http://ns.adobe.com/xap/1.0/} &amp; extended XMP), IPTC ({@code APP13 0xFF 0xED}),
+     * and JPEG text comments ({@code COM 0xFF 0xFE}) while preserving {@code Exif} APP1 orientation
+     * and image scan data bit-for-bit.
+     */
+    static byte[] stripSensitiveJpegSegments(byte[] data) {
+        if (data == null || data.length < 4
+                || (data[0] & 0xFF) != 0xFF || (data[1] & 0xFF) != 0xD8) {
+            return data;
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream(data.length);
+        out.write(0xFF);
+        out.write(0xD8);
+        int pos = 2;
+        boolean droppedAny = false;
+        while (pos + 1 < data.length) {
+            if ((data[pos] & 0xFF) != 0xFF) {
+                // Unexpected non-marker before SOS; abort losslessly and return original bytes.
+                return data;
+            }
+            int markerPos = pos;
+            while (pos < data.length && (data[pos] & 0xFF) == 0xFF) {
+                pos++;
+            }
+            if (pos >= data.length) {
+                return data;
+            }
+            int marker = data[pos] & 0xFF;
+            pos++;
+            if (marker == 0xDA || marker == 0xD9) {
+                // Start of Scan or End of Image: copy remaining compressed bitstream verbatim.
+                out.write(data, markerPos, data.length - markerPos);
+                return droppedAny ? out.toByteArray() : data;
+            }
+            if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+                // Standalone marker without length.
+                out.write(data, markerPos, pos - markerPos);
+                continue;
+            }
+            if (pos + 2 > data.length) {
+                return data;
+            }
+            int segLen = ((data[pos] & 0xFF) << 8) | (data[pos + 1] & 0xFF);
+            if (segLen < 2 || pos + segLen > data.length) {
+                return data;
+            }
+            int payloadStart = pos + 2;
+            int payloadLen = segLen - 2;
+            boolean drop = false;
+            if (marker == 0xED || marker == 0xFE) {
+                // APP13 (IPTC/Photoshop) or COM (comment).
+                drop = true;
+            } else if (marker == 0xE1 && isXmpApp1Payload(data, payloadStart, payloadLen)) {
+                drop = true;
+            }
+            if (drop) {
+                droppedAny = true;
+            } else {
+                out.write(data, markerPos, (pos + segLen) - markerPos);
+            }
+            pos += segLen;
+        }
+        return droppedAny ? out.toByteArray() : data;
+    }
+
+    private static boolean isXmpApp1Payload(byte[] data, int off, int len) {
+        if (len < 24) {
+            return false;
+        }
+        int prefixLen = Math.min(len, 40);
+        String header = new String(data, off, prefixLen, StandardCharsets.ISO_8859_1);
+        return header.startsWith("http://ns.adobe.com/xap/1.0/")
+                || header.startsWith("http://ns.adobe.com/xmp/extension/");
     }
 
     private static boolean isInsideAppPrivateDir(Context ctx, File f) {

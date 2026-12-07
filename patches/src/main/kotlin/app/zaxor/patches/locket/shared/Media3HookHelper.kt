@@ -8,6 +8,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -50,6 +51,10 @@ private val defaultShaderProgramDrawFingerprint = Fingerprint(
     strings = listOf("uRgbMatrix", "aFramePosition"),
 )
 
+private val defaultShaderProgramStageOneFactoryFingerprint = Fingerprint(
+    strings = listOf("uOutputColorTransfer", "uSdrWorkingColorSpace"),
+)
+
 private val overlayShaderProgramFingerprint = Fingerprint(
     strings = listOf("uOverlayTexSampler%d", "uOverlayAlphaScale%d"),
 )
@@ -86,12 +91,11 @@ private val editedMediaItemJsonFingerprint = Fingerprint(
  */
 internal fun installVideoTransformerAndEncoderHooks() {
     val cropMethod = cropVideoFingerprint.method
-    if (cropMethod.containsCallTo(LOCKET_VIDEO_HELPER_CLASS)) {
-        return
+    if (!cropMethod.containsCallTo(LOCKET_VIDEO_HELPER_CLASS)) {
+        hookVideoTransformerCropVideo(cropMethod)
+        hookMedia3DefaultEncoderFactory()
     }
-
-    hookVideoTransformerCropVideo(cropMethod)
-    hookMedia3DefaultEncoderFactory()
+    hookVideoTransformerCompletionCleanup()
 }
 
 /**
@@ -132,9 +136,13 @@ internal fun installVideoSpeedAndMuteHooks() {
     installVideoTransformerAndEncoderHooks()
 
     val editedCtor = editedMediaItemCtorFingerprint.method
-    if (editedCtor.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolveSpeedProvider")) {
-        return
+    if (!editedCtor.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolveSpeedProvider")) {
+        installEditedMediaItemSpeedAndMuteHooks(editedCtor)
     }
+    hookMedia3SpeedAudioPitchPreservation()
+}
+
+private fun installEditedMediaItemSpeedAndMuteHooks(editedCtor: MutableMethod) {
     val editedClassType = editedCtor.definingClass
 
     // 1. Dynamically locate `removeAudio:Z` field from `EditedMediaItem.toJson()` right after `"removeAudio"`.
@@ -387,47 +395,184 @@ private fun hookCropVideoLayoutAndOverlayEffects(cropMethod: MutableMethod) {
 
 private fun hookMedia3DefaultShaderProgramRgbMatrix() {
     val drawMethod = defaultShaderProgramDrawFingerprint.method
-    if (drawMethod.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolveVideoRgbMatrix")) {
-        return
+    if (!drawMethod.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolveVideoRgbMatrix")) {
+        val insns = drawMethod.instructions
+        val rgbStrIdx = insns.indexOfFirst { insn ->
+            insn.opcode == Opcode.CONST_STRING &&
+                ((insn as? ReferenceInstruction)?.reference as? StringReference)?.string == "uRgbMatrix"
+        }
+        if (rgbStrIdx < 0) {
+            throw PatchException("Could not locate 'uRgbMatrix' const-string in ${drawMethod.definingClass}->${drawMethod.name}.")
+        }
+        var uniformCallIdx = -1
+        var matrixRawReg = -1
+        val upper = (rgbStrIdx + 6).coerceAtMost(insns.lastIndex)
+        for (i in (rgbStrIdx + 1)..upper) {
+            val insn = insns[i]
+            if (insn.opcode == Opcode.INVOKE_VIRTUAL && insn is FiveRegisterInstruction && insn is ReferenceInstruction) {
+                val ref = insn.reference as? MethodReference ?: continue
+                if (ref.parameterTypes.size == 2 &&
+                    ref.parameterTypes[0].toString() == STRING_TYPE &&
+                    ref.parameterTypes[1].toString() == "[F"
+                ) {
+                    uniformCallIdx = i
+                    matrixRawReg = insn.registerE
+                    break
+                }
+            }
+        }
+        val thisRawReg = drawMethod.localRegisterCount()
+        if (uniformCallIdx < 0 || matrixRawReg !in 0..15 || thisRawReg !in 0..15) {
+            throw PatchException(
+                "Could not locate GlProgram.setFloatsUniform(\"uRgbMatrix\", [F) in ${drawMethod.definingClass}->${drawMethod.name} (idx=$uniformCallIdx, matReg=$matrixRawReg, p0=$thisRawReg).",
+            )
+        }
+        val matRegName = drawMethod.smaliRegisterName(matrixRawReg)
+        drawMethod.addInstructions(
+            uniformCallIdx,
+            """
+                invoke-static {p0, $matRegName}, $LOCKET_VIDEO_HELPER_CLASS->resolveVideoRgbMatrix(Ljava/lang/Object;[F)[F
+                move-result-object $matRegName
+            """.trimIndent(),
+        )
     }
-    val insns = drawMethod.instructions
-    val rgbStrIdx = insns.indexOfFirst { insn ->
-        insn.opcode == Opcode.CONST_STRING &&
-            ((insn as? ReferenceInstruction)?.reference as? StringReference)?.string == "uRgbMatrix"
+
+    // Hook exclusive Stage-1 InputSwitcher DefaultShaderProgram factory so filters run exactly 1x
+    // BEFORE OverlayShaderProgram (preventing 2x-3x compounding & Retro Date Stamp tinting).
+    val factoryMethod = defaultShaderProgramStageOneFactoryFingerprint.method
+    if (factoryMethod.definingClass != drawMethod.definingClass || factoryMethod.returnType != drawMethod.definingClass) {
+        throw PatchException(
+            "Stage-1 DefaultShaderProgram factory mismatch: ${factoryMethod.definingClass}->${factoryMethod.name}:${factoryMethod.returnType} vs ${drawMethod.definingClass}.",
+        )
     }
-    if (rgbStrIdx < 0) {
-        throw PatchException("Could not locate 'uRgbMatrix' const-string in ${drawMethod.definingClass}->${drawMethod.name}.")
+    if (!factoryMethod.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "registerStageOneShaderProgram")) {
+        val fInsns = factoryMethod.instructions
+        var hookedReturns = 0
+        for (i in fInsns.indices.reversed()) {
+            val insn = fInsns[i]
+            if (insn.opcode == Opcode.RETURN_OBJECT && insn is OneRegisterInstruction) {
+                val retRawReg = insn.registerA
+                if (retRawReg !in 0..15) {
+                    throw PatchException("Stage-1 factory return register exceeds 4-bit limit: $retRawReg.")
+                }
+                val retName = factoryMethod.smaliRegisterName(retRawReg)
+                factoryMethod.addInstructions(
+                    i,
+                    "invoke-static {$retName}, $LOCKET_VIDEO_HELPER_CLASS->registerStageOneShaderProgram(Ljava/lang/Object;)V",
+                )
+                hookedReturns++
+            }
+        }
+        if (hookedReturns == 0) {
+            throw PatchException("No return-object found in Stage-1 DefaultShaderProgram factory ${factoryMethod.definingClass}->${factoryMethod.name}.")
+        }
     }
-    var uniformCallIdx = -1
-    var matrixRawReg = -1
-    val upper = (rgbStrIdx + 6).coerceAtMost(insns.lastIndex)
-    for (i in (rgbStrIdx + 1)..upper) {
-        val insn = insns[i]
-        if (insn.opcode == Opcode.INVOKE_VIRTUAL && insn is FiveRegisterInstruction && insn is ReferenceInstruction) {
-            val ref = insn.reference as? MethodReference ?: continue
-            if (ref.parameterTypes.size == 2 &&
-                ref.parameterTypes[0].toString() == STRING_TYPE &&
-                ref.parameterTypes[1].toString() == "[F"
-            ) {
-                uniformCallIdx = i
-                matrixRawReg = insn.registerE
-                break
+}
+
+/**
+ * Hooks `VideoTransformer` listener `onCompleted` & `onError` callbacks to clear active video
+ * RGB matrix & speed-pitch state immediately upon export completion/failure.
+ */
+private fun hookVideoTransformerCompletionCleanup() {
+    val listenerPrefix = VIDEO_TRANSFORMER_CLASS.removeSuffix(";") + "$"
+    var hookedCount = 0
+    val listenerTypes = mutableListOf<String>()
+    classDefForEach { cd ->
+        if (cd.type.startsWith(listenerPrefix)) {
+            listenerTypes.add(cd.type)
+        }
+    }
+    for (type in listenerTypes) {
+        val mutClass = mutableClassDefBy(type)
+        for (method in mutClass.methods) {
+            if (method.returnType != "V" || AccessFlags.STATIC.isSet(method.accessFlags)) continue
+            val isCallback = method.containsCallToMethod(REACT_PROMISE_TYPE, "resolve") ||
+                method.containsCallToMethod(REACT_PROMISE_TYPE, "reject")
+            if (!isCallback) continue
+            if (!method.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "clearVideoRgbMatrix")) {
+                method.addInstructions(
+                    0,
+                    "invoke-static {}, $LOCKET_VIDEO_HELPER_CLASS->clearVideoRgbMatrix()V",
+                )
+            }
+            hookedCount++
+        }
+    }
+    if (hookedCount < 2) {
+        throw PatchException("Expected >= 2 VideoTransformer completion/error listener methods, hooked $hookedCount.")
+    }
+}
+
+/**
+ * Hooks Media3's `SpeedChangingAudioProcessor.updateSpeed(float)` right before its second
+ * `SonicAudioProcessor.(F)V` call (`setPitch(speed)`) to substitute `1.0f` during speed-shifted
+ * Locket exports so 0.5x Slow-Mo and 2x Time-Lapse preserve natural voice pitch.
+ */
+private fun hookMedia3SpeedAudioPitchPreservation() {
+    val audioPrefix = "Landroidx/media3/common/audio/"
+    val audioProcessorIface = "Landroidx/media3/common/audio/AudioProcessor;"
+    val candidateTypes = mutableListOf<String>()
+    classDefForEach { cd ->
+        if (cd.type.startsWith(audioPrefix) && cd.interfaces.contains(audioProcessorIface)) {
+            candidateTypes.add(cd.type)
+        }
+    }
+    var hookedSites = 0
+    for (type in candidateTypes) {
+        val mutClass = mutableClassDefBy(type)
+        for (method in mutClass.methods) {
+            if (AccessFlags.STATIC.isSet(method.accessFlags) || AccessFlags.ABSTRACT.isSet(method.accessFlags)) continue
+            if (method.returnType != "V" || method.parameterTypes.size != 1 || method.parameterTypes[0].toString() != "F") continue
+            if (method.containsCallToMethod(LOCKET_VIDEO_HELPER_CLASS, "resolveAudioPitchForSpeed")) {
+                hookedSites++
+                continue
+            }
+            val paramRawReg = method.localRegisterCount() + 1
+            if (paramRawReg !in 0..15) continue
+            val insns = method.instructions
+            var firstCallTargetClass: String? = null
+            var firstCallMethodName: String? = null
+            var firstCallIdx = -1
+            var secondCallIdx = -1
+            for (i in insns.indices) {
+                val insn = insns[i]
+                if (insn.opcode == Opcode.INVOKE_VIRTUAL && insn is FiveRegisterInstruction && insn is ReferenceInstruction) {
+                    val ref = insn.reference as? MethodReference ?: continue
+                    if (ref.definingClass.startsWith(audioPrefix) &&
+                        ref.returnType == "V" &&
+                        ref.parameterTypes.size == 1 &&
+                        ref.parameterTypes[0].toString() == "F" &&
+                        insn.registerD == paramRawReg
+                    ) {
+                        if (firstCallIdx < 0) {
+                            firstCallIdx = i
+                            firstCallTargetClass = ref.definingClass
+                            firstCallMethodName = ref.name
+                        } else if (ref.definingClass == firstCallTargetClass &&
+                            ref.name != firstCallMethodName &&
+                            (i - firstCallIdx) <= 4
+                        ) {
+                            secondCallIdx = i
+                            break
+                        }
+                    }
+                }
+            }
+            if (secondCallIdx > 0) {
+                method.addInstructions(
+                    secondCallIdx,
+                    """
+                        invoke-static {p1}, $LOCKET_VIDEO_HELPER_CLASS->resolveAudioPitchForSpeed(F)F
+                        move-result p1
+                    """.trimIndent(),
+                )
+                hookedSites++
             }
         }
     }
-    if (uniformCallIdx < 0 || matrixRawReg < 0 || matrixRawReg > 15) {
-        throw PatchException(
-            "Could not locate GlProgram.setFloatsUniform(\"uRgbMatrix\", [F) in ${drawMethod.definingClass}->${drawMethod.name}.",
-        )
+    if (hookedSites != 1) {
+        throw PatchException("Expected 1 Media3 SpeedChangingAudioProcessor pitch hook site, found $hookedSites.")
     }
-    val matRegName = drawMethod.smaliRegisterName(matrixRawReg)
-    drawMethod.addInstructions(
-        uniformCallIdx,
-        """
-            invoke-static {$matRegName}, $LOCKET_VIDEO_HELPER_CLASS->resolveVideoRgbMatrix([F)[F
-            move-result-object $matRegName
-        """.trimIndent(),
-    )
 }
 
 private fun registerDynamicMedia3OverlayClasses() {

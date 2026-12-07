@@ -72,6 +72,8 @@ public final class LocketAppLock {
     private static WeakReference<Activity> shieldedActivityRef = new WeakReference<>(null);
     private static WeakReference<View> shieldViewRef = new WeakReference<>(null);
     private static CancellationSignal activeCancelSignal;
+    private static Object activeBackInvokedCallback;
+    private static WeakReference<Activity> backCallbackActivityRef = new WeakReference<>(null);
 
     private LocketAppLock() {
     }
@@ -684,9 +686,69 @@ public final class LocketAppLock {
         content.addView(shield, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         shield.requestFocus();
+        registerPredictiveBackGuard(activity);
         synchronized (LOCK) {
             shieldedActivityRef = new WeakReference<>(activity);
             shieldViewRef = new WeakReference<>(shield);
+        }
+    }
+
+    private static void registerPredictiveBackGuard(final Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) {
+            return;
+        }
+        unregisterPredictiveBackGuard();
+        try {
+            Class<?> cbClass = Class.forName("android.window.OnBackInvokedCallback");
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(activity);
+            if (dispatcher == null) {
+                return;
+            }
+            Object callback = java.lang.reflect.Proxy.newProxyInstance(
+                    cbClass.getClassLoader(),
+                    new Class<?>[]{cbClass},
+                    (proxy, method, args) -> {
+                        if ("onBackInvoked".equals(method.getName())) {
+                            boolean isChatOnly;
+                            synchronized (LOCK) {
+                                isChatOnly = chatLocked && !appLocked;
+                            }
+                            if (isChatOnly) {
+                                onChatLockCancelledOnUi(activity);
+                            } else if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                activity.moveTaskToBack(true);
+                            }
+                        }
+                        return null;
+                    }
+            );
+            java.lang.reflect.Method reg = dispatcher.getClass()
+                    .getMethod("registerOnBackInvokedCallback", int.class, cbClass);
+            // PRIORITY_OVERLAY (1000000) prevents API 33-35 predictive back from dismissing lock shield.
+            reg.invoke(dispatcher, 1000000, callback);
+            activeBackInvokedCallback = callback;
+            backCallbackActivityRef = new WeakReference<>(activity);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void unregisterPredictiveBackGuard() {
+        Object cb = activeBackInvokedCallback;
+        Activity act = backCallbackActivityRef.get();
+        activeBackInvokedCallback = null;
+        backCallbackActivityRef = new WeakReference<>(null);
+        if (cb == null || act == null || Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        try {
+            Class<?> cbClass = Class.forName("android.window.OnBackInvokedCallback");
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(act);
+            if (dispatcher != null) {
+                java.lang.reflect.Method unreg = dispatcher.getClass()
+                        .getMethod("unregisterOnBackInvokedCallback", cbClass);
+                unreg.invoke(dispatcher, cb);
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -723,6 +785,7 @@ public final class LocketAppLock {
             clearFlag = addedFlagSecure;
             addedFlagSecure = false;
         }
+        unregisterPredictiveBackGuard();
         if (view != null && view.getParent() instanceof ViewGroup) {
             ((ViewGroup) view.getParent()).removeView(view);
         } else if (host != null && !host.isDestroyed()) {
@@ -734,7 +797,7 @@ public final class LocketAppLock {
                 }
             }
         }
-        if (clearFlag && host != null && !host.isDestroyed()) {
+        if (clearFlag && host != null && !host.isDestroyed() && !LocketPanicShield.isShieldActive()) {
             try {
                 Window window = host.getWindow();
                 if (window != null) {
@@ -1029,11 +1092,12 @@ public final class LocketAppLock {
                                         promptInFlight = false;
                                         activeCancelSignal = null;
                                     }
-                                    if (Build.VERSION.SDK_INT <= 30
-                                            && isDeviceSecure(activity)
+                                    if (isDeviceSecure(activity)
                                             && (errorCode == BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS
                                             || errorCode == BiometricPrompt.BIOMETRIC_ERROR_HW_NOT_PRESENT
-                                            || errorCode == BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE)) {
+                                            || errorCode == BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE
+                                            || errorCode == BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT
+                                            || errorCode == BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT)) {
                                         synchronized (LOCK) {
                                             promptInFlight = true;
                                         }
@@ -1108,11 +1172,12 @@ public final class LocketAppLock {
                             @Override
                             public void onAuthenticationError(int errorCode, CharSequence errString) {
                                 postMain(() -> {
-                                    if (Build.VERSION.SDK_INT <= 30
-                                            && isDeviceSecure(activity)
+                                    if (isDeviceSecure(activity)
                                             && (errorCode == BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS
                                             || errorCode == BiometricPrompt.BIOMETRIC_ERROR_HW_NOT_PRESENT
-                                            || errorCode == BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE)) {
+                                            || errorCode == BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE
+                                            || errorCode == BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT
+                                            || errorCode == BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT)) {
                                         launchKeyguardActionFallback(activity, title, subtitle, onAuthorized, onDenied);
                                         return;
                                     }

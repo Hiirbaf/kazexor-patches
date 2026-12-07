@@ -30,7 +30,13 @@ public final class LocketCameraHardwarePro {
 
     private static final String CONFIG_CLASS = "com.margelo.nitro.camera.CameraControllerConfiguration";
     private static final String TORCH_MODE_CLASS = "com.margelo.nitro.camera.TorchMode";
-    private static final double DEFAULT_ZOOM_ANIM_RATE = 4.5d;
+    private static final String FOCUS_OPTIONS_CLASS = "com.margelo.nitro.camera.FocusOptions";
+    private static final String METERING_MODE_CLASS = "com.margelo.nitro.camera.MeteringMode";
+    private static final String SCENE_ADAPTIVENESS_CLASS = "com.margelo.nitro.camera.SceneAdaptiveness";
+    private static final String VARIANT_NULL_DOUBLE_CLASS = "com.margelo.nitro.camera.Variant_NullType_Double";
+    private static final String NULL_TYPE_CLASS = "com.margelo.nitro.core.NullType";
+    /** VisionCamera 5 {@code startZoomAnimation(zoom, durationMs)} takes milliseconds (cast via double-to-long). */
+    private static final double DEFAULT_ZOOM_ANIM_DURATION_MS = 180.0d;
     private static final double[] FALLBACK_QUICK_STOPS = {0.5d, 1.0d, 2.0d, 3.0d, 5.0d};
 
     private static volatile boolean aeAfLocked;
@@ -39,6 +45,8 @@ public final class LocketCameraHardwarePro {
     private static volatile double cachedMinZoom = 0.5d;
     private static volatile double cachedMaxZoom = 10.0d;
     private static volatile double cachedCurrentZoom = 1.0d;
+    private static volatile double cachedMinTorchStrength = 1.0d;
+    private static volatile double cachedMaxTorchStrength = 1.0d;
     private static volatile long lastZoomCommandUptimeMs;
     private static volatile boolean cachedSupportsLowLight;
     private static volatile boolean cachedSupportsTorchStrength;
@@ -148,9 +156,11 @@ public final class LocketCameraHardwarePro {
                     && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.OPTICAL_LOW_LIGHT_BOOST)
                     && cachedSupportsLowLight;
             boolean smoothAf = active
-                    && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.OPTICAL_SMOOTH_AUTOFOCUS);
+                    && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.OPTICAL_SMOOTH_AUTOFOCUS)
+                    && cachedSupportsSmoothAf;
             boolean distortion = active
-                    && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.OPTICAL_DISTORTION_CORRECTION);
+                    && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.OPTICAL_DISTORTION_CORRECTION)
+                    && cachedSupportsDistortion;
 
             ClassLoader cl = controller.getClass().getClassLoader();
             Class<?> cfgClass = Class.forName(CONFIG_CLASS, false, cl);
@@ -238,27 +248,38 @@ public final class LocketCameraHardwarePro {
     }
 
     /**
-     * Applies a target display zoom factor directly to the active VisionCamera 5 Nitro controller,
-     * preferring {@code startZoomAnimation(zoom, rate)} when smooth animation is enabled and
-     * falling back seamlessly to {@code setZoom(zoom)}.
+     * Applies a target zoom ratio directly to the active VisionCamera 5 Nitro controller,
+     * refreshing live min/max lens bounds first and preferring {@code startZoomAnimation(zoom, 180ms)}
+     * when smooth animation is enabled.
      */
     public static boolean setZoomLive(double requestedZoom, boolean smoothAnimation) {
+        return !Double.isNaN(setZoomLiveClamped(requestedZoom, smoothAnimation));
+    }
+
+    /**
+     * Applies a target zoom ratio and returns the exact clamped zoom ratio applied to hardware,
+     * or {@link Double#NaN} if the camera controller is not active / rejected the call.
+     */
+    public static double setZoomLiveClamped(double requestedZoom, boolean smoothAnimation) {
         Object controller = LocketCameraProController.getActiveController();
         if (controller == null) {
-            cachedCurrentZoom = clampZoom(requestedZoom, cachedMinZoom, cachedMaxZoom);
+            double clampedOffline = clampZoom(requestedZoom, cachedMinZoom, cachedMaxZoom);
+            cachedCurrentZoom = clampedOffline;
             lastZoomCommandUptimeMs = System.currentTimeMillis();
-            return false;
+            return Double.NaN;
         }
+        refreshLiveZoomBounds(controller);
         double clamped = clampZoom(requestedZoom, cachedMinZoom, cachedMaxZoom);
         try {
             if (smoothAnimation) {
                 try {
                     Method anim = controller.getClass().getMethod("startZoomAnimation", double.class, double.class);
-                    anim.invoke(controller, clamped, DEFAULT_ZOOM_ANIM_RATE);
+                    anim.invoke(controller, clamped, DEFAULT_ZOOM_ANIM_DURATION_MS);
                     cachedCurrentZoom = clamped;
                     lastZoomCommandUptimeMs = System.currentTimeMillis();
-                    LocketPatchesLogger.info("ZoomPicker", "Animated zoom -> " + formatZoomFactor(clamped));
-                    return true;
+                    LocketPatchesLogger.info("ZoomPicker", "Animated zoom -> " + formatZoomFactor(clamped)
+                            + " (bounds=" + formatZoomFactor(cachedMinZoom) + ".." + formatZoomFactor(cachedMaxZoom) + ")");
+                    return clamped;
                 } catch (Throwable ignored) {
                     // Fall through to setZoom(double).
                 }
@@ -268,14 +289,39 @@ public final class LocketCameraHardwarePro {
             cachedCurrentZoom = clamped;
             lastZoomCommandUptimeMs = System.currentTimeMillis();
             LocketPatchesLogger.info("ZoomPicker", "Set zoom -> " + formatZoomFactor(clamped));
-            return true;
+            return clamped;
         } catch (Throwable t) {
             LocketPatchesLogger.debug("ZoomPicker", "setZoom failed: " + t.getMessage());
-            return false;
+            return Double.NaN;
         }
     }
 
-    /** Applies LED torch strength (10..100%) on Android 13+ devices supporting adjustable flash output. */
+    /** Polls live zoom ratio & bounds from VisionCamera 5 (used when Quick Zoom Bar is open). */
+    public static double pollLiveZoom() {
+        Object controller = LocketCameraProController.getActiveController();
+        if (controller == null) {
+            return cachedCurrentZoom;
+        }
+        refreshLiveZoomBounds(controller);
+        if ((System.currentTimeMillis() - lastZoomCommandUptimeMs) >= 350L) {
+            double zoom = invokeDouble(controller, "getZoom", cachedCurrentZoom);
+            if (!Double.isNaN(zoom) && zoom > 0.05d) {
+                cachedCurrentZoom = zoom;
+            }
+        }
+        return cachedCurrentZoom;
+    }
+
+    private static void refreshLiveZoomBounds(Object controller) {
+        double minZ = invokeDouble(controller, "getMinZoom", -1d);
+        double maxZ = invokeDouble(controller, "getMaxZoom", -1d);
+        if (!Double.isNaN(minZ) && minZ > 0.05d && !Double.isNaN(maxZ) && maxZ >= minZ) {
+            cachedMinZoom = minZ;
+            cachedMaxZoom = maxZ;
+        }
+    }
+
+    /** Applies LED torch strength (10..100%) mapped cleanly to hardware levels {@code [min..max]}. */
     public static boolean setTorchStrengthLive(int strengthPct, boolean enable) {
         Object controller = LocketCameraProController.getActiveController();
         if (controller == null) {
@@ -289,12 +335,16 @@ public final class LocketCameraHardwarePro {
                 torchTestActive = false;
                 return true;
             }
-            if (cachedSupportsTorchStrength) {
+            if (cachedSupportsTorchStrength && cachedMaxTorchStrength > 1.0d) {
+                double hwLevel = mapTorchPercentToHardwareLevel(
+                        clampedPct, cachedMinTorchStrength, cachedMaxTorchStrength);
                 try {
                     Method m = controller.getClass().getMethod("enableTorchWithStrength", double.class);
-                    m.invoke(controller, clampedPct / 100.0d);
+                    m.invoke(controller, hwLevel);
                     torchTestActive = true;
-                    LocketPatchesLogger.info("CameraHardwarePro", "LED torch strength set to " + clampedPct + "%");
+                    LocketPatchesLogger.info("CameraHardwarePro",
+                            "LED torch strength set to " + clampedPct + "% (hwLevel=" + (int) hwLevel
+                                    + "/" + (int) cachedMaxTorchStrength + ")");
                     return true;
                 } catch (Throwable ignored) {
                     // Fall back to standard ON enum.
@@ -313,9 +363,10 @@ public final class LocketCameraHardwarePro {
     /**
      * DEX entry hook on VisionCamera 5's {@code setTorchMode(TorchMode)}.
      * When LED torch is turned ON while Night Boost &amp; Optical Pro is active on Android 13+
-     * dimmable hardware, applies {@link LocketPatchOption#OPTICAL_TORCH_STRENGTH_PCT} via
-     * {@code enableTorchWithStrength(double)} and returns its Promise (or {@link Boolean#TRUE}
-     * if void); otherwise returns {@code null} to run stock {@code setTorchMode}.
+     * dimmable hardware ({@code maxTorchStrength > 1}), maps {@link LocketPatchOption#OPTICAL_TORCH_STRENGTH_PCT}
+     * into the valid integer range {@code [minTorchStrength, maxTorchStrength]} and invokes
+     * {@code enableTorchWithStrength(double)}, returning its exact {@code Promise} (never a non-Promise
+     * sentinel). Returns {@code null} to fall through cleanly to stock {@code setTorchMode}.
      */
     public static Object interceptTorchMode(Object controller, Object torchModeEnum) {
         if (controller == null || torchModeEnum == null) {
@@ -332,19 +383,24 @@ public final class LocketCameraHardwarePro {
         if (!"ON".equalsIgnoreCase(modeName)) {
             return null;
         }
-        torchTestActive = true;
-        if (!isNightBoostOpticalActive() || !cachedSupportsTorchStrength) {
+        if (!isNightBoostOpticalActive() || !cachedSupportsTorchStrength || cachedMaxTorchStrength <= 1.0d) {
             return null;
         }
         int pct = LocketPatchesSettings.getOptionInt(LocketPatchOption.OPTICAL_TORCH_STRENGTH_PCT);
         int clampedPct = Math.max(10, Math.min(100, pct));
+        double hwLevel = mapTorchPercentToHardwareLevel(
+                clampedPct, cachedMinTorchStrength, cachedMaxTorchStrength);
         TORCH_INTERCEPT_REENTRANT.set(Boolean.TRUE);
         try {
             Method m = controller.getClass().getMethod("enableTorchWithStrength", double.class);
-            Object res = m.invoke(controller, clampedPct / 100.0d);
+            Object res = m.invoke(controller, hwLevel);
+            if (res == null) {
+                return null;
+            }
             LocketPatchesLogger.info("CameraHardwarePro",
-                    "Intercepted setTorchMode(ON) -> enableTorchWithStrength(" + clampedPct + "%)");
-            return res != null ? res : Boolean.TRUE;
+                    "Intercepted setTorchMode(ON) -> enableTorchWithStrength(" + clampedPct
+                            + "%, hwLevel=" + (int) hwLevel + "/" + (int) cachedMaxTorchStrength + ")");
+            return res;
         } catch (Throwable t) {
             LocketPatchesLogger.debug("CameraHardwarePro",
                     "interceptTorchMode fallback to stock: " + t.getMessage());
@@ -368,7 +424,12 @@ public final class LocketCameraHardwarePro {
         }
     }
 
-    /** Locks or unlocks current sensor Exposure (AE) and Focus (AF) live on the active camera. */
+    /**
+     * Locks or unlocks current sensor Exposure (AE) and Focus (AF) live on the active camera.
+     * VisionCamera 5 Android throws {@code java.lang.Error} from {@code lockCurrentExposure/Focus};
+     * uses its real CameraX metering-lock API: {@code focusTo(centerPoint, FocusOptions(LOCKED, [AE, AF], NULL))}.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean toggleAeAfLock() {
         Object controller = LocketCameraProController.getActiveController();
         if (controller == null) {
@@ -377,20 +438,86 @@ public final class LocketCameraHardwarePro {
         }
         try {
             if (!aeAfLocked) {
-                invokeZeroArg(controller, "lockCurrentExposure");
-                invokeZeroArg(controller, "lockCurrentFocus");
-                aeAfLocked = true;
-                LocketPatchesLogger.info("CameraHardwarePro", "Locked AE/AF on active lens");
+                if (lockAeAfViaFocusTo(controller)) {
+                    aeAfLocked = true;
+                    LocketPatchesLogger.info("CameraHardwarePro", "Locked AE/AF via VisionCamera focusTo(LOCKED)");
+                    return true;
+                }
+                return false;
             } else {
                 invokeZeroArg(controller, "resetFocus");
                 aeAfLocked = false;
                 LocketPatchesLogger.info("CameraHardwarePro", "Unlocked AE/AF (returned to continuous AF)");
+                return true;
             }
-            return true;
         } catch (Throwable t) {
             LocketPatchesLogger.debug("CameraHardwarePro", "AE/AF lock toggle failed: " + t.getMessage());
             return false;
         }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static boolean lockAeAfViaFocusTo(Object controller) throws Exception {
+        Object previewView = LocketCameraProController.getActivePreviewView();
+        if (previewView == null) {
+            return false;
+        }
+        double cxDp = 180.0d;
+        double cyDp = 180.0d;
+        try {
+            Object rawView = invokeZeroArg(previewView, "getView");
+            if (rawView instanceof android.view.View) {
+                android.view.View v = (android.view.View) rawView;
+                float density = v.getResources() != null
+                        ? Math.max(1f, v.getResources().getDisplayMetrics().density) : 1f;
+                if (v.getWidth() > 0 && v.getHeight() > 0) {
+                    cxDp = (v.getWidth() * 0.5d) / density;
+                    cyDp = (v.getHeight() * 0.5d) / density;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        Method createPt = previewView.getClass().getMethod("createMeteringPoint", double.class, double.class, Double.class);
+        Object meteringPoint = createPt.invoke(previewView, cxDp, cyDp, null);
+        if (meteringPoint == null) {
+            return false;
+        }
+        ClassLoader cl = controller.getClass().getClassLoader();
+        Class<?> focusOptCls = Class.forName(FOCUS_OPTIONS_CLASS, false, cl);
+        Class<?> modeCls = Class.forName(METERING_MODE_CLASS, false, cl);
+        Class<?> adaptCls = Class.forName(SCENE_ADAPTIVENESS_CLASS, false, cl);
+        Class<?> variantCls = Class.forName(VARIANT_NULL_DOUBLE_CLASS, false, cl);
+        Class<?> nullCls = Class.forName(NULL_TYPE_CLASS, false, cl);
+
+        Object lockedEnum = Enum.valueOf((Class<Enum>) adaptCls, "LOCKED");
+        Object aeEnum = Enum.valueOf((Class<Enum>) modeCls, "AE");
+        Object afEnum = Enum.valueOf((Class<Enum>) modeCls, "AF");
+        Object modesArr = java.lang.reflect.Array.newInstance(modeCls, 2);
+        java.lang.reflect.Array.set(modesArr, 0, aeEnum);
+        java.lang.reflect.Array.set(modesArr, 1, afEnum);
+        Object nullSingleton = nullCls.getField("NULL").get(null);
+        Object autoResetNull = variantCls.getMethod("create", nullCls).invoke(null, nullSingleton);
+
+        Object focusOpts = null;
+        for (Constructor<?> ctor : focusOptCls.getConstructors()) {
+            Class<?>[] pt = ctor.getParameterTypes();
+            if (pt.length == 4 && pt[1] == adaptCls && pt[2] == modesArr.getClass() && pt[3] == variantCls) {
+                focusOpts = ctor.newInstance(null, lockedEnum, modesArr, autoResetNull);
+                break;
+            }
+        }
+        if (focusOpts == null) {
+            return false;
+        }
+        Class<?> mpSpecCls = Class.forName("com.margelo.nitro.camera.HybridMeteringPointSpec", false, cl);
+        Method focusTo = controller.getClass().getMethod("focusTo", mpSpecCls, focusOptCls);
+        LocketCameraProController.setInternalFocusLockInFlight(true);
+        try {
+            focusTo.invoke(controller, meteringPoint, focusOpts);
+        } finally {
+            LocketCameraProController.setInternalFocusLockInFlight(false);
+        }
+        return true;
     }
 
     /** Reads live sensor telemetry from VisionCamera 5 Nitro without throwing if camera is closed. */
@@ -403,11 +530,11 @@ public final class LocketCameraHardwarePro {
                     cachedSupportsTorchStrength, aeAfLocked, false
             );
         }
+        refreshLiveZoomBounds(controller);
         double iso = invokeDouble(controller, "getIso", 0d);
         double expSec = invokeDouble(controller, "getExposureDuration", 0d);
-        double zoom = invokeDouble(controller, "getDisplayableZoomFactor",
-                invokeDouble(controller, "getZoom", cachedCurrentZoom));
-        boolean recentCmd = (System.currentTimeMillis() - lastZoomCommandUptimeMs) < 2500L;
+        double zoom = invokeDouble(controller, "getZoom", cachedCurrentZoom);
+        boolean recentCmd = (System.currentTimeMillis() - lastZoomCommandUptimeMs) < 350L;
         if (!recentCmd && zoom > 0.05d && !Double.isNaN(zoom)) {
             cachedCurrentZoom = zoom;
         }
@@ -434,13 +561,8 @@ public final class LocketCameraHardwarePro {
     }
 
     private static void probeCapabilities(Object controller) {
-        double minZ = invokeDouble(controller, "getMinZoom", 0.5d);
-        double maxZ = invokeDouble(controller, "getMaxZoom", 10.0d);
-        if (!Double.isNaN(minZ) && minZ > 0d && !Double.isNaN(maxZ) && maxZ >= minZ) {
-            cachedMinZoom = minZ;
-            cachedMaxZoom = maxZ;
-        }
-        double curZ = invokeDouble(controller, "getDisplayableZoomFactor", 1.0d);
+        refreshLiveZoomBounds(controller);
+        double curZ = invokeDouble(controller, "getZoom", 1.0d);
         if (!Double.isNaN(curZ) && curZ > 0d) {
             cachedCurrentZoom = curZ;
         }
@@ -449,6 +571,8 @@ public final class LocketCameraHardwarePro {
             if (dev != null) {
                 cachedSupportsLowLight = invokeBoolean(dev, "getSupportsLowLightBoost", false);
                 cachedSupportsTorchStrength = invokeBoolean(dev, "getSupportsTorchStrength", false);
+                cachedMinTorchStrength = Math.max(1.0d, invokeDouble(dev, "getMinTorchStrength", 1.0d));
+                cachedMaxTorchStrength = Math.max(cachedMinTorchStrength, invokeDouble(dev, "getMaxTorchStrength", 1.0d));
                 cachedSupportsPhotoHdr = invokeBoolean(dev, "getSupportsPhotoHDR", false);
                 cachedSupportsDistortion = invokeBoolean(dev, "getSupportsDistortionCorrection", false);
                 cachedSupportsSmoothAf = invokeBoolean(dev, "getSupportsSmoothAutoFocus", false);
@@ -500,10 +624,65 @@ public final class LocketCameraHardwarePro {
         return requested;
     }
 
-    /** Parses comma-separated zoom stops into a deduplicated ascending array (capped at 6 stops). */
+    /**
+     * Maps user percentage {@code [10..100]} to VisionCamera 5 / CameraX integer torch strength
+     * level {@code [minLevel..maxLevel]} (always {@code >= 1.0}, matching {@code double-to-int}).
+     */
+    public static double mapTorchPercentToHardwareLevel(int strengthPct, double minLevel, double maxLevel) {
+        double lo = Math.max(1.0d, Double.isNaN(minLevel) ? 1.0d : Math.rint(minLevel));
+        double hi = Math.max(lo, Double.isNaN(maxLevel) ? lo : Math.rint(maxLevel));
+        int pct = Math.max(10, Math.min(100, strengthPct));
+        if (hi <= lo) {
+            return lo;
+        }
+        double mapped = lo + (hi - lo) * ((pct - 10.0d) / 90.0d);
+        return Math.max(lo, Math.min(hi, Math.rint(mapped)));
+    }
+
+    /** Returns the single closest zoom stop index within half-gap tolerance, or {@code -1}. */
+    public static int findActiveStopIndex(double[] stops, double currentZoom) {
+        if (stops == null || stops.length == 0 || Double.isNaN(currentZoom)) {
+            return -1;
+        }
+        int bestIdx = -1;
+        double bestDist = Double.MAX_VALUE;
+        for (int i = 0; i < stops.length; i++) {
+            double dist = Math.abs(stops[i] - currentZoom);
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = i;
+            }
+        }
+        if (bestIdx < 0) {
+            return -1;
+        }
+        double tol = 0.22d;
+        if (bestIdx > 0) {
+            tol = Math.min(tol, Math.abs(stops[bestIdx] - stops[bestIdx - 1]) * 0.45d);
+        }
+        if (bestIdx + 1 < stops.length) {
+            tol = Math.min(tol, Math.abs(stops[bestIdx + 1] - stops[bestIdx]) * 0.45d);
+        }
+        return bestDist <= Math.max(0.05d, tol) ? bestIdx : -1;
+    }
+
+    /** Parses comma-separated zoom stops into a deduplicated ascending array (shared with Settings parser). */
     public static double[] parseQuickZoomStops(String raw) {
         if (raw == null || raw.trim().isEmpty()) {
             return FALLBACK_QUICK_STOPS.clone();
+        }
+        try {
+            List<Double> parsed = LocketZoomStopsParser.parseStops(raw);
+            if (parsed != null && !parsed.isEmpty()) {
+                int cap = Math.min(6, parsed.size());
+                double[] arr = new double[cap];
+                for (int i = 0; i < cap; i++) {
+                    arr[i] = parsed.get(i).doubleValue();
+                }
+                return arr;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Fall through to lenient parser below.
         }
         List<Double> out = new ArrayList<>();
         String[] parts = raw.split("[,;\\s]+");
@@ -519,7 +698,7 @@ public final class LocketCameraHardwarePro {
                     if (!out.contains(rounded)) {
                         out.add(rounded);
                     }
-                    if (out.size() >= 6) {
+                    if (out.size() >= 8) {
                         break;
                     }
                 }
@@ -529,6 +708,7 @@ public final class LocketCameraHardwarePro {
         if (out.isEmpty()) {
             return FALLBACK_QUICK_STOPS.clone();
         }
+        java.util.Collections.sort(out);
         double[] arr = new double[out.size()];
         for (int i = 0; i < out.size(); i++) {
             arr[i] = out.get(i);

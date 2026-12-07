@@ -41,6 +41,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -113,6 +114,7 @@ final class LocketStatsDialog extends Dialog {
     private final LocketSheetComponents ui;
     private LinearLayout bodyContainer;
     private WrappedSummary currentSummary;
+    private boolean initialLoadTriggered;
 
     LocketStatsDialog(Activity activity, LocketTheme theme) {
         super(activity, android.R.style.Theme_Translucent_NoTitleBar);
@@ -124,18 +126,22 @@ final class LocketStatsDialog extends Dialog {
         setCanceledOnTouchOutside(true);
         buildUi();
         renderStats();
-        // Trigger a fresh background moment index sync so stats auto-update live.
-        LocketBulkSaveManager.requestMomentIndexFromJs((total, mine, friends, authors) -> {
-            if (isShowing()) {
-                renderStats();
-            }
-        });
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
+        if (!initialLoadTriggered) {
+            initialLoadTriggered = true;
+            // Trigger a fresh background moment index sync after window attaches.
+            LocketBulkSaveManager.requestMomentIndexFromJs((total, mine, friends, authors) ->
+                    hostActivity.runOnUiThread(() -> {
+                        if (isShowing()) {
+                            renderStats();
+                        }
+                    }));
+        }
     }
 
     @Override
@@ -239,7 +245,7 @@ final class LocketStatsDialog extends Dialog {
                 LocketTheme.COLOR_WHITE
         ), kpiLp(true));
         row2.addView(buildKpiBox(
-                String.format(Locale.US, "%02d:00", currentSummary.peakHour),
+                formatPeakHour(currentSummary.peakHour),
                 LocketI18n.tr("Giờ hoạt động đỉnh", "Peak Hour"),
                 LocketTheme.COLOR_GOLD_LIGHT
         ), kpiLp(false));
@@ -396,6 +402,10 @@ final class LocketStatsDialog extends Dialog {
         return wrap;
     }
 
+    static String formatPeakHour(int peakHour) {
+        return peakHour < 0 ? "--:--" : String.format(Locale.US, "%02d:00", peakHour);
+    }
+
     /** Pure-JVM analytics computation (unit-tested directly without Android framework). */
     static WrappedSummary computeSummary(List<LocketBulkSaveManager.MomentItem> moments, String selfUid) {
         int total = 0;
@@ -433,17 +443,18 @@ final class LocketStatsDialog extends Dialog {
                     else if (h >= 18 && h <= 22) buckets[2]++;
                     else buckets[3]++;
 
-                    cal.set(Calendar.HOUR_OF_DAY, 0);
-                    cal.set(Calendar.MINUTE, 0);
-                    cal.set(Calendar.SECOND, 0);
-                    cal.set(Calendar.MILLISECOND, 0);
-                    activeDayEpochs.add(cal.getTimeInMillis() / 86_400_000L);
+                    LocalDate localDay = LocalDate.of(
+                            cal.get(Calendar.YEAR),
+                            cal.get(Calendar.MONTH) + 1,
+                            cal.get(Calendar.DAY_OF_MONTH)
+                    );
+                    activeDayEpochs.add(localDay.toEpochDay());
                 }
             }
         }
 
-        int peakHour = 20;
-        int maxHourCount = -1;
+        int peakHour = -1;
+        int maxHourCount = 0;
         for (int h = 0; h < 24; h++) {
             if (hourCounts[h] > maxHourCount) {
                 maxHourCount = hourCounts[h];
@@ -555,7 +566,7 @@ final class LocketStatsDialog extends Dialog {
         subPaint.setTextAlign(Paint.Align.CENTER);
         c.drawText(
                 s.totalMoments + " MOMENTS  •  " + s.longestStreakDays + "D STREAK  •  PEAK "
-                        + String.format(Locale.US, "%02d:00", s.peakHour),
+                        + formatPeakHour(s.peakHour),
                 size * 0.5f, 194f, subPaint
         );
 

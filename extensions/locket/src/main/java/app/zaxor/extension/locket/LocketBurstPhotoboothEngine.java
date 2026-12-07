@@ -22,8 +22,13 @@ import java.util.List;
 public final class LocketBurstPhotoboothEngine {
 
     public static final String LAYOUT_GRID_2X2 = LocketPhotoboothDialog.LAYOUT_GRID_2X2;
+    public static final String LAYOUT_SPLIT_1X2 = LocketPhotoboothDialog.LAYOUT_SPLIT_1X2;
     public static final String LAYOUT_STRIP_4 = LocketPhotoboothDialog.LAYOUT_STRIP_4;
     public static final String LAYOUT_POLAROID_DUO = LocketPhotoboothDialog.LAYOUT_POLAROID_DUO;
+
+    static final int STATE_NONE = 0;
+    static final int STATE_BUFFERED = 1;
+    static final int STATE_COMPOSITED = 2;
 
     public static final String THEME_WHITE = LocketPhotoboothDialog.THEME_WHITE;
     public static final String THEME_BLACK = LocketPhotoboothDialog.THEME_BLACK;
@@ -35,9 +40,16 @@ public final class LocketBurstPhotoboothEngine {
     private static final int MAX_BUFFERED_SIDE_PX = 1080;
 
     private static final Object LOCK = LocketPhotoProcessor.CAMERA_MODE_LOCK;
+    private static final ThreadLocal<Integer> LAST_SHOT_STATE = new ThreadLocal<>();
     private static volatile boolean armed;
     private static final List<Bitmap> bufferedShots = new ArrayList<>();
     private static long lastShotUptimeMs;
+
+    static int consumeLastShotState() {
+        Integer v = LAST_SHOT_STATE.get();
+        LAST_SHOT_STATE.remove();
+        return v != null ? v : STATE_NONE;
+    }
 
     private LocketBurstPhotoboothEngine() {
     }
@@ -119,6 +131,7 @@ public final class LocketBurstPhotoboothEngine {
      * directly into a {@code 1440x1440} Photobooth collage returned to Locket's preview.
      */
     public static Bitmap interceptCameraSnapshot(Bitmap shot) {
+        LAST_SHOT_STATE.set(STATE_NONE);
         if (shot == null || shot.isRecycled() || !isArmed()) {
             return shot;
         }
@@ -128,6 +141,8 @@ public final class LocketBurstPhotoboothEngine {
                 LocketPatchesSettings.getOptionString(LocketPatchOption.BURST_PHOTOBOOTH_THEME));
         int targetShots = requiredShotCount(layout);
 
+        boolean completed = false;
+        Bitmap result = shot;
         synchronized (LOCK) {
             evictIfExpiredLocked();
             Bitmap copy = downscaleCopyForBuffer(shot, MAX_BUFFERED_SIDE_PX);
@@ -139,6 +154,7 @@ public final class LocketBurstPhotoboothEngine {
             int count = bufferedShots.size();
 
             if (count < targetShots) {
+                LAST_SHOT_STATE.set(STATE_BUFFERED);
                 LocketPatchesLogger.info("BurstPhotobooth",
                         "Buffered live shot " + count + "/" + targetShots + " (layout=" + layout + ")");
                 LocketGridDrawable.showTransientHud(
@@ -157,6 +173,10 @@ public final class LocketBurstPhotoboothEngine {
                 int outSize = LIVE_EXPORT_SIZE_PX;
                 Bitmap composed = LocketPhotoboothDialog.renderCollageBitmap(frames, outSize, layout, themeName);
                 if (composed != null) {
+                    disarmLocked();
+                    completed = true;
+                    result = composed;
+                    LAST_SHOT_STATE.set(STATE_COMPOSITED);
                     LocketPatchesLogger.info("BurstPhotobooth",
                             "Composed live " + targetShots + "-shot Photobooth (" + layout + ", " + themeName + ", " + outSize + "px)");
                     LocketGridDrawable.showTransientHud(
@@ -165,7 +185,6 @@ public final class LocketBurstPhotoboothEngine {
                                     "✨ " + targetShots + "-Shot Photobooth ready!"
                             )
                     );
-                    return composed;
                 }
             } catch (Throwable t) {
                 LocketPatchesLogger.warn("BurstPhotobooth", "Live collage compose failed: " + t.getMessage());
@@ -177,7 +196,10 @@ public final class LocketBurstPhotoboothEngine {
                 }
             }
         }
-        return shot;
+        if (completed) {
+            LocketGridDrawable.refreshAll();
+        }
+        return result;
     }
 
     private static Bitmap downscaleCopyForBuffer(Bitmap shot, int maxSide) {
@@ -227,7 +249,7 @@ public final class LocketBurstPhotoboothEngine {
     // =========================================================================
 
     public static String normalizeLayout(String raw) {
-        if (LAYOUT_STRIP_4.equals(raw) || LAYOUT_POLAROID_DUO.equals(raw)) {
+        if (LAYOUT_STRIP_4.equals(raw) || LAYOUT_POLAROID_DUO.equals(raw) || LAYOUT_SPLIT_1X2.equals(raw)) {
             return raw;
         }
         return LAYOUT_GRID_2X2;
@@ -241,7 +263,8 @@ public final class LocketBurstPhotoboothEngine {
     }
 
     public static int requiredShotCount(String layoutRaw) {
-        return LAYOUT_POLAROID_DUO.equals(normalizeLayout(layoutRaw)) ? 2 : 4;
+        String norm = normalizeLayout(layoutRaw);
+        return (LAYOUT_POLAROID_DUO.equals(norm) || LAYOUT_SPLIT_1X2.equals(norm)) ? 2 : 4;
     }
 
     public static String formatProgressLabel(int current, int total, boolean vietnamese) {

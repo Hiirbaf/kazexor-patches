@@ -100,11 +100,20 @@ public final class LocketDraftsManager {
 
     /** Copies [bitmap] synchronously and writes it + JSON metadata asynchronously to the drafts ring-buffer. */
     public static void archiveCaptureAsync(Bitmap bitmap, String summaryTag) {
+        archiveCaptureAsync(bitmap, summaryTag, false);
+    }
+
+    /**
+     * Copies [bitmap] synchronously and writes it + JSON metadata asynchronously to the drafts
+     * ring-buffer. Pass {@code bypassDedup = true} for completed multi-shot composites (Dual-Cam,
+     * Half-Frame, Live Burst) so rapid final snaps are never dropped by the 1.2s dedup window.
+     */
+    public static void archiveCaptureAsync(Bitmap bitmap, String summaryTag, boolean bypassDedup) {
         if (bitmap == null || bitmap.isRecycled() || !isAutoArchiveActive()) {
             return;
         }
         long now = System.currentTimeMillis();
-        if (now - lastArchiveMs < DEDUP_MIN_INTERVAL_MS) {
+        if (!bypassDedup && (now - lastArchiveMs < DEDUP_MIN_INTERVAL_MS)) {
             return;
         }
         lastArchiveMs = now;
@@ -264,12 +273,18 @@ public final class LocketDraftsManager {
         String displayName = "Locket_Draft_" + stamp + ".jpg";
         if (Build.VERSION.SDK_INT >= 29) {
             ContentResolver cr = context.getContentResolver();
+            String relDir = Environment.DIRECTORY_DCIM + "/Locket";
             ContentValues cv = new ContentValues();
             cv.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName);
             cv.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
-            cv.put("relative_path", Environment.DIRECTORY_DCIM + "/Locket");
+            cv.put("relative_path", relDir);
             cv.put("is_pending", 1);
             Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) {
+                relDir = Environment.DIRECTORY_PICTURES + "/Locket";
+                cv.put("relative_path", relDir);
+                uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            }
             if (uri == null) {
                 throw new IOException("MediaStore insert returned null");
             }
@@ -286,11 +301,16 @@ public final class LocketDraftsManager {
             ContentValues fin = new ContentValues();
             fin.put("is_pending", 0);
             cr.update(uri, fin, null, null);
-            return "DCIM/Locket/" + displayName;
+            return relDir + "/" + displayName;
         }
         File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket");
+        String legacyRel = "DCIM/Locket/";
         if (!dir.exists() && !dir.mkdirs()) {
-            throw new IOException("Cannot create DCIM/Locket");
+            dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Locket");
+            legacyRel = "Pictures/Locket/";
+            if (!dir.exists() && !dir.mkdirs()) {
+                throw new IOException("Cannot create DCIM/Locket or Pictures/Locket");
+            }
         }
         File dst = new File(dir, displayName);
         try (FileInputStream fis = new FileInputStream(item.imageFile);
@@ -298,7 +318,7 @@ public final class LocketDraftsManager {
             copyStream(fis, fos);
         }
         MediaScannerConnection.scanFile(context.getApplicationContext(), new String[]{dst.getAbsolutePath()}, new String[]{"image/jpeg"}, null);
-        return "DCIM/Locket/" + displayName;
+        return legacyRel + displayName;
     }
 
     private static void pruneOldDrafts(File dir, int maxItems) {

@@ -6,6 +6,7 @@ package app.zaxor.extension.locket;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -564,17 +565,26 @@ public final class LocketFriendRadarEngine {
                 }
                 return uri;
             }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                    && context.checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE")
+                    != PackageManager.PERMISSION_GRANTED) {
+                LocketPatchesLogger.warn("FriendRadar", "WRITE_EXTERNAL_STORAGE not granted on API " + Build.VERSION.SDK_INT);
+                return null;
+            }
             File dir = new File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket");
-            if (!dir.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                dir.mkdirs();
+            if (!dir.exists() && !dir.mkdirs()) {
+                dir = new File(
+                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Locket");
+                if (!dir.exists() && !dir.mkdirs()) {
+                    return null;
+                }
             }
             File outFile = new File(dir, fileName);
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
                 bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
             }
-            MediaScannerConnection.scanFile(context, new String[]{outFile.getAbsolutePath()},
+            MediaScannerConnection.scanFile(context.getApplicationContext(), new String[]{outFile.getAbsolutePath()},
                     new String[]{"image/png"}, null);
             LocketPatchesLogger.info("FriendRadar", "Exported Radar PNG -> " + outFile.getAbsolutePath());
             return Uri.fromFile(outFile);

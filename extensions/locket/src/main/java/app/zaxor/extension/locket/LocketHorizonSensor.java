@@ -132,7 +132,7 @@ public final class LocketHorizonSensor {
                             if (!hasReading || flatLayMode) {
                                 smoothedRollDeg = rawDeg;
                             } else {
-                                smoothedRollDeg = smoothedRollDeg + EMA_ALPHA * (rawDeg - smoothedRollDeg);
+                                smoothedRollDeg = smoothRollStep(smoothedRollDeg, rawDeg, EMA_ALPHA);
                             }
                             flatLayMode = false;
                             hasReading = true;
@@ -209,6 +209,26 @@ public final class LocketHorizonSensor {
         if (delta > 45.0d) delta -= 90.0d;
         if (delta < -45.0d) delta += 90.0d;
         return (float) Math.max(-45.0d, Math.min(45.0d, delta));
+    }
+
+    /** Modular 90-degree EMA step preventing false 0-degree sweeps when crossing ±45 degrees. */
+    public static float smoothRollStep(float prevDeg, float rawDeg, float alpha) {
+        if (Float.isNaN(prevDeg)) {
+            return rawDeg;
+        }
+        float diff = rawDeg - prevDeg;
+        if (diff > 45.0f) {
+            diff -= 90.0f;
+        } else if (diff < -45.0f) {
+            diff += 90.0f;
+        }
+        float next = prevDeg + alpha * diff;
+        if (next > 45.0f) {
+            next -= 90.0f;
+        } else if (next < -45.0f) {
+            next += 90.0f;
+        }
+        return next;
     }
 
     /** Returns {@code true} when roll angle is within {@link #LEVEL_TOLERANCE_DEG} of perfectly level. */

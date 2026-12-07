@@ -1390,6 +1390,10 @@ internal object Wave4Phase2Rewriter {
         val eqId = stringIds.getValue("eq")
         val orId = stringIds.getValue("or")
         val gteId = stringIds.getValue("gte")
+        val neId = stringIds.getValue("ne")
+        val senderIdStrId = stringIds.getValue("senderId")
+        val deletedMsgUidsId = stringIds.getValue("deletedMessageUids")
+        val authUserIdId = stringIds.getValue("authUserId")
         val messagesId = stringIds.getValue("messages")
         val dateId = stringIds.getValue("Date")
         val nowId = stringIds.getValue("now")
@@ -1410,23 +1414,30 @@ internal object Wave4Phase2Rewriter {
         val jmpSitePc = inserted.insertedAtPc
         val whereCallMovedPc = inserted.origToNewPc.getValue(whereSite.whereCallPc)
 
-        // Use fresh high registers r12..r17 (stock pageMessages uses r0..r11, zero stack-top calls!).
-        // frameSize = maxOf(21, 18 + CALL3_OUTGOING_SLOTS = 27).
+        // Use fresh high registers r12..r19 (stock pageMessages uses r0..r11, zero stack-top calls!).
+        // frameSize = maxOf(21, 20 + CALL3_OUTGOING_SLOTS = 29).
         val rS0 = 12
         val rS1 = 13
         val rS2 = 14
         val rTtl = 15
         val rCol = 16
         val rTmp = 17
-        val newFrameSize = maxOf(pageFn.frameSize, 18 + CALL3_OUTGOING_SLOTS)
+        val rUid = 18
+        val rNe = 19
+        val newFrameSize = maxOf(pageFn.frameSize, 20 + CALL3_OUTGOING_SLOTS)
 
         val baseCache = maxOf(pageFn.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(newBody)) + 1
-        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = newBody.size + 280)
+        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = newBody.size + 420)
         asm.emitRaw(newBody)
 
         val trampStartPc = asm.pc
         val lblAntiUnsendOn = asm.createLabel("grpAntiUnsendOn")
+        val lblTryGlobalAuth = asm.createLabel("grpTryGlobalAuth")
+        val lblHaveAuth = asm.createLabel("grpHaveAuth")
+        val lblNoSelfFilter = asm.createLabel("grpNoSelfFilter")
+        val lblSkipSelfTtl = asm.createLabel("grpSkipSelfTtl")
         val lblKeepForever = asm.createLabel("grpKeepForever")
+        val lblKeepForeverPlain = asm.createLabel("grpKeepForeverPlain")
         val lblReturn = asm.createLabel("retToWhere")
 
         RNFBConfigGuardRewriter.emitCachedConfigCheck(
@@ -1443,11 +1454,37 @@ internal object Wave4Phase2Rewriter {
 
         asm.bind(lblAntiUnsendOn)
         emitReadRetentionMs(asm, stringIds, rConst = rS1, rDst = rTtl, rTmp0 = rS0, rTmp1 = rS2, ttlKeyId = ttlKeyId, defaultRetentionMs = defaultRetentionMs)
+
+        // Resolve own authUserId so deleting YOUR OWN group messages still hides them cleanly:
+        // rUid = globalThis.deletedMessageUids?.authUserId || globalThis.authUserId
+        asm.getGlobalObject(rS0)
+        asm.loadConstString(rS1, deletedMsgUidsId)
+        asm.getByVal(rS2, rS0, rS1)
+        asm.loadConstOp(OP_LOAD_CONST_NULL, rUid)
+        asm.jmpFalse(rS2, lblTryGlobalAuth)
+        asm.loadConstString(rS1, authUserIdId)
+        asm.getByVal(rUid, rS2, rS1)
+        asm.jmpTrue(rUid, lblHaveAuth)
+        asm.bind(lblTryGlobalAuth)
+        asm.loadConstString(rS1, authUserIdId)
+        asm.getByVal(rUid, rS0, rS1)
+        asm.bind(lblHaveAuth)
+
+        // Build rNe = ne(messages.senderId, rUid) when authUserId & drizzleOps.ne are available.
+        asm.loadConstOp(OP_LOAD_CONST_NULL, rNe)
+        asm.jmpFalse(rUid, lblNoSelfFilter)
+        asm.getById(rTmp, whereSite.drizzleOpsReg, neId)
+        asm.jmpFalse(rTmp, lblNoSelfFilter)
+        asm.getById(rCol, whereSite.schemaReg, messagesId)
+        asm.getById(rCol, rCol, senderIdStrId)
+        asm.call3(rNe, rTmp, whereSite.undefReg, rCol, rUid)
+        asm.bind(lblNoSelfFilter)
+
         asm.loadConstInt(rS0, 0)
         asm.jLessEqual(rTtl, rS0, lblKeepForever)
 
         // Auto-delete active (ttl > 0):
-        //   cond = and(eq(groupId, p1), or(isNull(messages.deletedAt), gte(messages.deletedAt, Date.now() - ttl)))
+        //   cond = and(eq(groupId, p1), or(isNull(deletedAt), and(gte(deletedAt, Date.now() - ttl), ne(senderId, myUid))))
         asm.getGlobalObject(rS0)
         asm.getById(rS2, rS0, dateId)
         asm.getById(rTmp, rS2, nowId)
@@ -1461,6 +1498,11 @@ internal object Wave4Phase2Rewriter {
         // rS0 = drizzle.gte(col, cutoff)
         asm.getById(rTmp, whereSite.drizzleOpsReg, gteId)
         asm.call3(rS0, rTmp, whereSite.undefReg, rCol, rS0)
+        // Exclude own deleted rows when rNe is available: rS0 = drizzle.and(rS0, rNe)
+        asm.jmpFalse(rNe, lblSkipSelfTtl)
+        asm.getById(rTmp, whereSite.drizzleOpsReg, andId)
+        asm.call3(rS0, rTmp, whereSite.undefReg, rS0, rNe)
+        asm.bind(lblSkipSelfTtl)
         // rS2 = drizzle.or(rS2, rS0)
         asm.getById(rTmp, whereSite.drizzleOpsReg, orId)
         asm.call3(rS2, rTmp, whereSite.undefReg, rS2, rS0)
@@ -1469,7 +1511,21 @@ internal object Wave4Phase2Rewriter {
         asm.call3(whereSite.condReg, rTmp, whereSite.undefReg, whereSite.eqReg, rS2)
         asm.jmp(lblReturn)
 
+        // Keep forever (ttl <= 0):
+        //   cond = and(eq(groupId, p1), or(isNull(deletedAt), ne(senderId, myUid)))
         asm.bind(lblKeepForever)
+        asm.jmpFalse(rNe, lblKeepForeverPlain)
+        asm.getById(rCol, whereSite.schemaReg, messagesId)
+        asm.getById(rCol, rCol, deletedAtId)
+        asm.getById(rTmp, whereSite.drizzleOpsReg, isNullId)
+        asm.call2(rS2, rTmp, whereSite.undefReg, rCol)
+        asm.getById(rTmp, whereSite.drizzleOpsReg, orId)
+        asm.call3(rS2, rTmp, whereSite.undefReg, rS2, rNe)
+        asm.getById(rTmp, whereSite.drizzleOpsReg, andId)
+        asm.call3(whereSite.condReg, rTmp, whereSite.undefReg, whereSite.eqReg, rS2)
+        asm.jmp(lblReturn)
+
+        asm.bind(lblKeepForeverPlain)
         asm.mov(whereSite.condReg, whereSite.eqReg)
 
         asm.bind(lblReturn)
@@ -1521,6 +1577,9 @@ internal object Wave4Phase2Rewriter {
 
         val prefix = origCode.copyOfRange(0, retPc)
         val deletedAtId = stringIds.getValue("deletedAt")
+        val senderIdStrId = stringIds.getValue("senderId")
+        val deletedMsgUidsId = stringIds.getValue("deletedMessageUids")
+        val authUserIdId = stringIds.getValue("authUserId")
         val badgeKeyId = stringIds.getValue(mutation.badgeValueKey)
         val bodyJsonId = stringIds.getValue("bodyJson")
         val jsonId = stringIds.getValue("JSON")
@@ -1536,10 +1595,12 @@ internal object Wave4Phase2Rewriter {
         // Call2 uses 8 outgoing slots -> frameSize >= 8 + 8 = 16.
         val newFrameSize = maxOf(orig.frameSize, 8 + CALL2_OUTGOING_SLOTS)
         val baseCache = maxOf(orig.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(origCode)) + 1
-        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = origCode.size + 260)
+        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = origCode.size + 320)
         asm.emitRaw(prefix)
 
         val lblRet = asm.createLabel("mapperRet")
+        val lblTryGlobalAuthRow = asm.createLabel("mapperTryGlobalAuth")
+        val lblCheckCfg = asm.createLabel("mapperCheckCfg")
         val lblApplyBadge = asm.createLabel("mapperApplyBadge")
 
         // Fast check: r1 = param1 (SQLite row); if (r1.deletedAt == null) return r0
@@ -1549,6 +1610,21 @@ internal object Wave4Phase2Rewriter {
         asm.loadConstOp(OP_LOAD_CONST_NULL, 3)
         asm.jEqual(2, 3, lblRet)
 
+        // Skip [removed] badge on user's OWN deleted messages (row.senderId === authUserId).
+        asm.getById(4, 1, senderIdStrId)
+        asm.jmpFalse(4, lblCheckCfg)
+        asm.getGlobalObject(2)
+        asm.loadConstString(3, deletedMsgUidsId)
+        asm.getByVal(5, 2, 3)
+        asm.loadConstString(3, authUserIdId)
+        asm.jmpFalse(5, lblTryGlobalAuthRow)
+        asm.getByVal(6, 5, 3)
+        asm.jStrictEqual(4, 6, lblRet)
+        asm.bind(lblTryGlobalAuthRow)
+        asm.getByVal(6, 2, 3)
+        asm.jStrictEqual(4, 6, lblRet)
+
+        asm.bind(lblCheckCfg)
         // Check Anti-Unsend config guard (r1=cfg, r2/r3 scratch — preserves r0!).
         RNFBConfigGuardRewriter.emitCachedConfigCheck(
             asm = asm,
@@ -1846,6 +1922,8 @@ internal object Wave4Phase2Rewriter {
         val jsxId = stringIds.getValue("jsx")
         val viewId = stringIds.getValue("View")
         val onTouchStartId = stringIds.getValue("onTouchStart")
+        val onTouchEndId = stringIds.getValue("onTouchEnd")
+        val onTouchCancelId = stringIds.getValue("onTouchCancel")
         val childrenId = stringIds.getValue("children")
         val stringWordId = stringIds.getValue("string")
         val locketId = stringIds.getValue("locket")
@@ -1858,8 +1936,8 @@ internal object Wave4Phase2Rewriter {
         // Discover the `profile_picture_url` FastImage render site and RN / jsx-runtime env slots structurally.
         val site = findAvatarFastImageSite(origCode, profileUrlId, uriId, sourceId, imageId, jsxId)
 
-        // AvatarV2InnerCircle has NO stack-top calls, so we can safely bump frameSize to hold 6 dedicated
-        // scratch registers (s0..s5) above orig max local register + Call3's 9 outgoing slots.
+        // AvatarV2InnerCircle has NO stack-top calls, so we can safely bump frameSize to hold 8 dedicated
+        // scratch registers (s0..s7) above orig max local register + Call3's 9 outgoing slots.
         val maxOrigLocal = orig.frameSize - CALL3_OUTGOING_SLOTS // 26 - 9 = 17 (r0..r16)
         val s0 = maxOrigLocal
         val s1 = maxOrigLocal + 1
@@ -1867,7 +1945,9 @@ internal object Wave4Phase2Rewriter {
         val s3 = maxOrigLocal + 3
         val s4 = maxOrigLocal + 4
         val s5 = maxOrigLocal + 5
-        val newFrameSize = (s5 + 1) + CALL3_OUTGOING_SLOTS
+        val s6 = maxOrigLocal + 6
+        val s7 = maxOrigLocal + 7
+        val newFrameSize = (s7 + 1) + CALL3_OUTGOING_SLOTS
         require(newFrameSize <= MAX_SMALL_FRAME_SIZE) {
             "AvatarV2InnerCircle newFrameSize=$newFrameSize exceeds SmallFuncHeader max."
         }
@@ -1884,7 +1964,7 @@ internal object Wave4Phase2Rewriter {
         val resumePc = inserted.origToNewPc.getValue(site.afterCallPc)
 
         val baseCache = maxOf(orig.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(newBody)) + 1
-        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = newBody.size + 320)
+        val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = newBody.size + 380)
         asm.emitRaw(newBody)
 
         val trampStartPc = asm.pc
@@ -1912,21 +1992,25 @@ internal object Wave4Phase2Rewriter {
         )
 
         asm.bind(lblHaveMod)
-        // s2 = "locket:avatar:" + url
-        asm.loadConstString(s2, locketId)
+        // s6 = "locket:avatar:" (cancel signal for Modal/BottomSheet onTouchEnd/onTouchCancel)
+        // s2 = "locket:avatar:" + url (start hold signal)
+        asm.loadConstString(s6, locketId)
         asm.loadConstString(s3, colonId)
-        asm.add(s2, s2, s3)
+        asm.add(s6, s6, s3)
         asm.loadConstString(s4, avatarTagId)
-        asm.add(s2, s2, s4)
-        asm.add(s2, s2, s3)
-        asm.add(s2, s2, s0)
+        asm.add(s6, s6, s4)
+        asm.add(s6, s6, s3)
+        asm.add(s2, s6, s0)
 
-        // s0 = [payload] (1-element args array so Function.prototype.apply drops RN's trailing SyntheticEvent!)
+        // s0 = [startPayload], s7 = [cancelPayload] (1-element arrays so Function.prototype.apply drops RN's trailing SyntheticEvent!)
         asm.newArray(s0, 1)
         asm.putOwnByIndex(s0, s2, 0)
+        asm.newArray(s7, 1)
+        asm.putOwnByIndex(s7, s6, 0)
 
-        // s3 = mod.addListener.apply.bind(mod.addListener, mod).bind(undefined, [payload])
-        // TurboModule addListener(String) rejects >1 arg; apply(thisArg, argsArray) ignores extra event args.
+        // s1 = boundBase = mod.addListener.apply.bind(mod.addListener, mod)
+        // s3 = boundStart = boundBase.bind(undefined, [startPayload])
+        // s6 = boundCancel = boundBase.bind(undefined, [cancelPayload])
         asm.getById(s2, s1, addListenerId)
         asm.jmpFalse(s2, lblBack)
         asm.getById(s4, s2, applyId)
@@ -1938,6 +2022,7 @@ internal object Wave4Phase2Rewriter {
         asm.jmpFalse(s5, lblBack)
         asm.loadConstOp(OP_LOAD_CONST_UNDEFINED, s4)
         asm.call3(s3, s5, s1, s4, s0)
+        asm.call3(s6, s5, s1, s4, s7)
 
         // s4 = env[rnSlot].View (passive container — never steals responder from parent Pressable/Touchable!)
         asm.loadFromEnv(s4, site.envReg, site.rnEnvSlot)
@@ -1949,9 +2034,11 @@ internal object Wave4Phase2Rewriter {
         asm.getById(s5, s5, jsxId)
         asm.jmpFalse(s5, lblBack)
 
-        // props = { onTouchStart: bound, children: imageElement } (passive touch arm; native tracks 520ms hold!)
+        // props = { onTouchStart: boundStart, onTouchEnd: boundCancel, onTouchCancel: boundCancel, children: imageElement }
         asm.newObject(s2)
         asm.putNewOwnById(s2, s3, onTouchStartId)
+        asm.putNewOwnById(s2, s6, onTouchEndId)
+        asm.putNewOwnById(s2, s6, onTouchCancelId)
         asm.putNewOwnById(s2, site.resultElemReg, childrenId)
 
         // resultElemReg = jsx(View, props)
@@ -3026,7 +3113,7 @@ internal object Wave4Phase2Rewriter {
      * Resolves and caches `VolumeKeyModule` onto `global["VolumeKeyModule"]` (trying Bridgeless
      * `__turboModuleProxy("VolumeKeyModule")` then Old Arch `nativeModuleProxy["VolumeKeyModule"]`).
      */
-    private fun emitLoadVolumeKeyModule(
+    internal fun emitLoadVolumeKeyModule(
         asm: HbcAssembler,
         doc: HbcDocument,
         stringIds: Map<String, Int>,

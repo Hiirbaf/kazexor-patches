@@ -18,6 +18,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.TypedValue;
@@ -36,8 +38,13 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Interactive 9:16 Story Card Studio converting any Locket photo (auto-loaded from latest local
@@ -45,15 +52,24 @@ import java.util.List;
  */
 final class LocketStoryCardDialog extends Dialog {
 
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ZaxorStoryCardWorker");
+        t.setDaemon(true);
+        return t;
+    });
+
     private final Activity hostActivity;
     private final LocketTheme theme;
     private final Runnable onChanged;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final AtomicInteger renderGen = new AtomicInteger(0);
+    private volatile boolean dismissed;
 
     private String selectedTheme;
     private String captionText = "Golden hour Locket ✨";
     private String handleText = "@locket";
 
-    private Bitmap sourcePhoto;
+    private volatile Bitmap sourcePhoto;
     private Bitmap previewCard;
     private ImageView previewImage;
     private final TextView[] themeChips = new TextView[LocketStoryCardRenderer.ALL_THEMES.length];
@@ -65,9 +81,13 @@ final class LocketStoryCardDialog extends Dialog {
         this.onChanged = onChanged;
         this.selectedTheme = LocketStoryCardRenderer.normalizeTheme(
                 LocketPatchesSettings.getOptionString(LocketPatchOption.STORY_CARD_THEME));
-        this.sourcePhoto = loadInitialPhoto();
+        String savedHandle = LocketPatchesSettings.getExtraString(LocketStoryCardRenderer.PREF_STORY_HANDLE, "").trim();
+        if (!savedHandle.isEmpty()) {
+            this.handleText = savedHandle;
+        }
+        this.sourcePhoto = buildPlaceholderPhoto();
         buildUi();
-        renderPreview();
+        loadLatestDraftAsync();
     }
 
     @Override
@@ -78,6 +98,9 @@ final class LocketStoryCardDialog extends Dialog {
 
     @Override
     protected void onStop() {
+        dismissed = true;
+        renderGen.incrementAndGet();
+        mainHandler.removeCallbacksAndMessages(null);
         LocketPatchesEntry.unregisterDialog(this);
         super.onStop();
         if (previewImage != null) {
@@ -87,15 +110,33 @@ final class LocketStoryCardDialog extends Dialog {
         sourcePhoto = null;
     }
 
-    private Bitmap loadInitialPhoto() {
-        try {
-            List<LocketDraftsManager.DraftItem> drafts = LocketDraftsManager.listDrafts(hostActivity);
-            if (!drafts.isEmpty() && drafts.get(0).imageFile != null && drafts.get(0).imageFile.isFile()) {
-                Bitmap b = decodeScaledFile(drafts.get(0).imageFile, 1440);
-                if (b != null) return b;
+    private void loadLatestDraftAsync() {
+        renderPreview();
+        WORKER.execute(() -> {
+            Bitmap loaded = null;
+            try {
+                List<LocketDraftsManager.DraftItem> drafts = LocketDraftsManager.listDrafts(hostActivity);
+                if (!drafts.isEmpty() && drafts.get(0).imageFile != null && drafts.get(0).imageFile.isFile()) {
+                    loaded = LocketBitmapLoader.decodeOriented(drafts.get(0).imageFile, 1440);
+                }
+            } catch (Throwable ignored) {
             }
-        } catch (Throwable ignored) {
-        }
+            if (loaded == null) {
+                return;
+            }
+            final Bitmap finalLoaded = loaded;
+            mainHandler.post(() -> {
+                if (dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
+                    recycleSafely(finalLoaded);
+                    return;
+                }
+                sourcePhoto = finalLoaded;
+                renderPreview();
+            });
+        });
+    }
+
+    private Bitmap buildPlaceholderPhoto() {
         Bitmap fallback = Bitmap.createBitmap(540, 540, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(fallback);
         Paint p = new Paint();
@@ -227,6 +268,7 @@ final class LocketStoryCardDialog extends Dialog {
             @Override
             public void afterTextChanged(Editable s) {
                 handleText = s != null ? s.toString() : "";
+                LocketPatchesSettings.setExtraString(hostActivity, LocketStoryCardRenderer.PREF_STORY_HANDLE, handleText.trim());
                 renderPreview();
             }
         });
@@ -270,101 +312,145 @@ final class LocketStoryCardDialog extends Dialog {
         Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         pick.addCategory(Intent.CATEGORY_OPENABLE);
         pick.setType("image/*");
+        pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         LocketResultActivity.launch(hostActivity, pick, (code, data) -> {
             if (code != Activity.RESULT_OK || data == null || data.getData() == null
-                    || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
+                    || dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
                 return;
             }
-            Bitmap bmp = decodeScaledUri(data.getData(), 1440);
-            if (bmp != null) {
-                sourcePhoto = bmp;
-                renderPreview();
+            final File staged = stageUriToTempFile(data.getData());
+            if (staged == null) {
+                Toast.makeText(hostActivity,
+                        LocketI18n.tr("Không đọc được ảnh đã chọn", "Could not read selected image"),
+                        Toast.LENGTH_SHORT).show();
+                return;
             }
+            WORKER.execute(() -> {
+                Bitmap bmp = null;
+                try {
+                    bmp = LocketBitmapLoader.decodeOriented(staged, 1440);
+                } finally {
+                    //noinspection ResultOfMethodCallIgnored
+                    staged.delete();
+                }
+                final Bitmap decoded = bmp;
+                mainHandler.post(() -> {
+                    if (dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
+                        recycleSafely(decoded);
+                        return;
+                    }
+                    if (decoded == null) {
+                        Toast.makeText(hostActivity,
+                                LocketI18n.tr("Không giải mã được ảnh đã chọn", "Could not decode selected image"),
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    sourcePhoto = decoded;
+                    renderPreview();
+                });
+            });
         });
     }
 
-    private Bitmap decodeScaledFile(java.io.File file, int maxSide) {
+    private File stageUriToTempFile(Uri uri) {
         try {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
-            int sample = 1;
-            int largest = Math.max(bounds.outWidth, bounds.outHeight);
-            while (largest / (sample * 2) >= maxSide) {
-                sample *= 2;
+            File dir = new File(hostActivity.getCacheDir(), "zaxor_story");
+            if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
             }
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inSampleSize = sample;
-            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            return BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    private Bitmap decodeScaledUri(Uri uri, int maxSide) {
-        try {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            try (InputStream is = hostActivity.getContentResolver().openInputStream(uri)) {
+            File dst = new File(dir, "story_" + System.currentTimeMillis() + ".img");
+            try (InputStream is = hostActivity.getContentResolver().openInputStream(uri);
+                 FileOutputStream fos = new FileOutputStream(dst)) {
                 if (is == null) return null;
-                BitmapFactory.decodeStream(is, null, bounds);
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    fos.write(buf, 0, n);
+                }
+                fos.flush();
             }
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
-            int sample = 1;
-            int largest = Math.max(bounds.outWidth, bounds.outHeight);
-            while (largest / (sample * 2) >= maxSide) {
-                sample *= 2;
-            }
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inSampleSize = sample;
-            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            try (InputStream is2 = hostActivity.getContentResolver().openInputStream(uri)) {
-                if (is2 == null) return null;
-                return BitmapFactory.decodeStream(is2, null, opts);
-            }
-        } catch (Throwable ignored) {
+            return dst.length() > 32L ? dst : null;
+        } catch (Throwable t) {
             return null;
         }
     }
 
-    private void exportAndShare(boolean openShareSheet) {
-        Bitmap full = LocketStoryCardRenderer.renderStoryCard(
-                sourcePhoto, selectedTheme, captionText, handleText, null,
-                LocketStoryCardRenderer.EXPORT_WIDTH, LocketStoryCardRenderer.EXPORT_HEIGHT);
-        if (full == null) return;
-        try {
-            Uri uri = LocketStoryCardRenderer.exportStoryCard(hostActivity, full);
-            if (uri == null) {
-                Toast.makeText(hostActivity, LocketI18n.tr("Lưu thẻ Story thất bại", "Story card save failed"), Toast.LENGTH_SHORT).show();
+    private void exportAndShare(final boolean openShareSheet) {
+        final Bitmap src = sourcePhoto;
+        if (src == null || src.isRecycled()) {
+            return;
+        }
+        final String themeSnap = selectedTheme;
+        final String capSnap = captionText;
+        final String handleSnap = handleText;
+        LocketPatchesSettings.setExtraString(hostActivity, LocketStoryCardRenderer.PREF_STORY_HANDLE,
+                handleSnap != null ? handleSnap.trim() : "");
+        WORKER.execute(() -> {
+            Bitmap full = LocketStoryCardRenderer.renderStoryCard(
+                    src, themeSnap, capSnap, handleSnap, null,
+                    LocketStoryCardRenderer.EXPORT_WIDTH, LocketStoryCardRenderer.EXPORT_HEIGHT);
+            if (full == null) {
+                mainHandler.post(() -> {
+                    if (LocketTheme.isActivityAlive(hostActivity)) {
+                        Toast.makeText(hostActivity, LocketI18n.tr("Lưu thẻ Story thất bại", "Story card save failed"), Toast.LENGTH_SHORT).show();
+                    }
+                });
                 return;
             }
-            LocketPatchesLogger.info("StoryCard", "Exported 1080x1920 Story Card (" + selectedTheme + ") -> " + uri);
-            if (openShareSheet) {
-                Intent share = new Intent(Intent.ACTION_SEND);
-                share.setType("image/jpeg");
-                share.putExtra(Intent.EXTRA_STREAM, uri);
-                share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                hostActivity.startActivity(Intent.createChooser(share, LocketI18n.tr("Chia sẻ thẻ Story", "Share Story Card")));
-            } else {
-                Toast.makeText(hostActivity,
-                        LocketI18n.tr("Đã lưu thẻ Story 1080×1920 vào DCIM/Locket!", "Saved 1080×1920 Story Card to DCIM/Locket!"),
-                        Toast.LENGTH_SHORT).show();
+            Uri uri = null;
+            try {
+                uri = LocketStoryCardRenderer.exportStoryCard(hostActivity, full);
+            } finally {
+                if (!full.isRecycled()) full.recycle();
             }
-        } finally {
-            if (!full.isRecycled()) full.recycle();
-        }
+            final Uri savedUri = uri;
+            mainHandler.post(() -> {
+                if (!LocketTheme.isActivityAlive(hostActivity)) {
+                    return;
+                }
+                if (savedUri == null) {
+                    Toast.makeText(hostActivity, LocketI18n.tr("Lưu thẻ Story thất bại", "Story card save failed"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                LocketPatchesLogger.info("StoryCard", "Exported 1080x1920 Story Card (" + themeSnap + ") -> " + savedUri);
+                if (openShareSheet) {
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("image/jpeg");
+                    share.putExtra(Intent.EXTRA_STREAM, savedUri);
+                    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    hostActivity.startActivity(Intent.createChooser(share, LocketI18n.tr("Chia sẻ thẻ Story", "Share Story Card")));
+                } else {
+                    Toast.makeText(hostActivity,
+                            LocketI18n.tr("Đã lưu thẻ Story 1080×1920 vào DCIM/Locket!", "Saved 1080×1920 Story Card to DCIM/Locket!"),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
     }
 
     private void renderPreview() {
-        if (previewImage == null || sourcePhoto == null) return;
-        Bitmap next = LocketStoryCardRenderer.renderStoryCard(
-                sourcePhoto, selectedTheme, captionText, handleText, null, 360, 640);
-        if (next != null) {
-            previewCard = next;
-            previewImage.setImageBitmap(next);
-        }
+        final Bitmap src = sourcePhoto;
+        if (previewImage == null || src == null || src.isRecycled()) return;
+        final int gen = renderGen.incrementAndGet();
+        final String themeSnap = selectedTheme;
+        final String capSnap = captionText;
+        final String handleSnap = handleText;
+        WORKER.execute(() -> {
+            Bitmap next = LocketStoryCardRenderer.renderStoryCard(
+                    src, themeSnap, capSnap, handleSnap, null, 360, 640);
+            mainHandler.post(() -> {
+                if (gen != renderGen.get() || dismissed || !isShowing()
+                        || !LocketTheme.isActivityAlive(hostActivity) || previewImage == null) {
+                    recycleSafely(next);
+                    return;
+                }
+                if (next != null) {
+                    previewCard = next;
+                    previewImage.setImageBitmap(next);
+                }
+            });
+        });
     }
 
     private EditText buildInput(String hint, String initial) {

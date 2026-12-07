@@ -44432,7 +44432,7 @@
     },
     {
       "name": "Unlock Gold",
-      "description": "Unlocks client-side Locket Gold features, preserves custom Gold app icons/widget frames/camera themes across launches, and unlocks the seasonal Year of the Horse app icon. [Toggle in Settings: Restart]",
+      "description": "Unlocks client-side Locket Gold features and preserves custom Gold app icons, widget frames, and camera themes across launches. [Toggle in Settings: Restart]",
       "default": true,
       "category": "Gold & Appearance",
       "compatiblePackages": [

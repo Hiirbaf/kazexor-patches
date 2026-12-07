@@ -3,8 +3,10 @@
 
 package app.zaxor.extension.locket;
 
+import android.app.Notification;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -202,14 +204,22 @@ public final class LocketFriendMuteStore {
             return;
         }
         ensureContextFallbackIfNeeded();
+        String updatedFeedJson = null;
         synchronized (LOCK) {
             ensureLoadedLocked();
+            String beforeFeedJson = feedMutedStartupJsonSnapshot;
             if (mergeFriendsArrayLocked(rawFriendsArrayJson)) {
                 rebuildSnapshotsLocked();
                 persistSyncLocked();
+                if (!feedMutedStartupJsonSnapshot.equals(beforeFeedJson)) {
+                    updatedFeedJson = feedMutedStartupJsonSnapshot;
+                }
                 LocketPatchesLogger.debug("FriendMute",
                         "Synced friend directory (" + ENTRIES.size() + " friends)");
             }
+        }
+        if (updatedFeedJson != null) {
+            LocketJsChannel.emitJson("friends", updatedFeedJson);
         }
     }
 
@@ -431,6 +441,56 @@ public final class LocketFriendMuteStore {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Hooked inside Firebase Messaging's background/killed notification display helper right before
+     * {@code NotificationManager.notify}. Returns {@code null} to suppress notifications from muted
+     * friends when the app is killed, or returns {@code notification} untouched when allowed.
+     */
+    public static Notification filterBackgroundNotification(Notification notification) {
+        if (notification == null) {
+            return null;
+        }
+        Context ctx = LocketPatchesSettings.getAppContext();
+        if (ctx != null) {
+            LocketPatchesSettings.init(ctx);
+        }
+        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.FRIEND_NOTIF_MUTE)
+                || !LocketPatchesSettings.isActive(LocketPatchFeature.FRIEND_NOTIF_MUTE)) {
+            return notification;
+        }
+        if (ctx != null && (!loaded || !prefsSeeded)) {
+            init(ctx);
+        } else {
+            ensureLoadedIfNeeded();
+        }
+        Set<String> mutedNamesLower = notifMutedDisplayNamesLowerSnapshot;
+        if (mutedNamesLower.isEmpty()) {
+            return notification;
+        }
+        Bundle extras = notification.extras;
+        if (extras == null) {
+            return notification;
+        }
+        CharSequence titleCs = extras.getCharSequence(Notification.EXTRA_TITLE);
+        CharSequence convCs = extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE);
+        String title = titleCs != null ? titleCs.toString().trim() : "";
+        if (title.isEmpty() && convCs != null) {
+            title = convCs.toString().trim();
+        }
+        if (title.isEmpty()) {
+            return notification;
+        }
+        boolean allowDms = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.FRIEND_MUTE_ALLOW_DMS);
+        if (allowDms && title.startsWith("\uD83D\uDCAC ")) {
+            return notification;
+        }
+        if (matchesDisplayNameTitle(title, mutedNamesLower)) {
+            LocketPatchesLogger.debug("FriendMute", "Suppressed background FCM notification for muted friend");
+            return null;
+        }
+        return notification;
     }
 
     /**
@@ -823,11 +883,58 @@ public final class LocketFriendMuteStore {
                     changed = true;
                 }
             } else if (ENTRIES.size() < MAX_FRIENDS_CAP) {
-                ENTRIES.put(uid, new MutableFriend(uid, name, username, false, false));
+                existing = new MutableFriend(uid, name, username, false, false);
+                ENTRIES.put(uid, existing);
                 changed = true;
+            }
+            if (existing != null && !uid.startsWith("manual_")) {
+                changed |= reconcileManualPlaceholderLocked(existing);
             }
         }
         return changed;
+    }
+
+    /**
+     * Migrates mute flags from any {@code manual_*} placeholder entry whose name or username matches
+     * a newly synced real Firebase UID, removing the stale placeholder so Feed Mute starts working.
+     */
+    private static boolean reconcileManualPlaceholderLocked(MutableFriend realEntry) {
+        String realNameLower = realEntry.name.trim().toLowerCase(Locale.ROOT);
+        String realUserLower = realEntry.username.trim().toLowerCase(Locale.ROOT);
+        if (realNameLower.isEmpty() && realUserLower.isEmpty()) {
+            return false;
+        }
+        List<String> matchedManualKeys = null;
+        for (Map.Entry<String, MutableFriend> e : ENTRIES.entrySet()) {
+            String key = e.getKey();
+            if (!key.startsWith("manual_")) {
+                continue;
+            }
+            MutableFriend mf = e.getValue();
+            String mName = mf.name.trim().toLowerCase(Locale.ROOT);
+            String mUser = mf.username.trim().toLowerCase(Locale.ROOT);
+            boolean nameMatch = !realNameLower.isEmpty() && !mName.isEmpty() && realNameLower.equals(mName);
+            boolean userMatch = !realUserLower.isEmpty() && !mUser.isEmpty() && realUserLower.equals(mUser);
+            boolean crossMatch = (!realUserLower.isEmpty() && !mName.isEmpty() && realUserLower.equals(mName))
+                    || (!realNameLower.isEmpty() && !mUser.isEmpty() && realNameLower.equals(mUser));
+            if (nameMatch || userMatch || crossMatch) {
+                realEntry.muteFeed |= mf.muteFeed;
+                realEntry.muteNotif |= mf.muteNotif;
+                if (matchedManualKeys == null) {
+                    matchedManualKeys = new ArrayList<>(2);
+                }
+                matchedManualKeys.add(key);
+            }
+        }
+        if (matchedManualKeys == null) {
+            return false;
+        }
+        for (String key : matchedManualKeys) {
+            ENTRIES.remove(key);
+        }
+        LocketPatchesLogger.info("FriendMute",
+                "Reconciled " + matchedManualKeys.size() + " manual mute placeholder(s) -> UID " + realEntry.uid);
+        return true;
     }
 
     private static String extractPersonName(JSONObject item) {

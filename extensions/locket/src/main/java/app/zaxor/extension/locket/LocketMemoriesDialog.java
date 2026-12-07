@@ -193,11 +193,13 @@ final class LocketMemoriesDialog extends Dialog {
         sheet.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(backdrop);
+        final int baseBodyBottom = theme.dp(28);
         backdrop.setOnApplyWindowInsetsListener((v, insets) -> {
             int bottom = Build.VERSION.SDK_INT >= 30
                     ? insets.getInsets(WindowInsets.Type.navigationBars()).bottom
                     : insets.getSystemWindowInsetBottom();
-            bodyContainer.setPadding(theme.dp(16), theme.dp(2), theme.dp(16), Math.max(theme.dp(28), bottom + theme.dp(16)));
+            sheet.setPadding(0, 0, 0, theme.dp(8) + bottom);
+            bodyContainer.setPadding(theme.dp(16), theme.dp(2), theme.dp(16), baseBodyBottom);
             return insets;
         });
 
@@ -414,14 +416,25 @@ final class LocketMemoriesDialog extends Dialog {
                         fav.caption.isEmpty() ? LocketI18n.tr("(Ảnh đã lưu ngoại tuyến)", "(Offline archived memory)") : fav.caption,
                         LocketI18n.tr("💾 Lưu", "💾 Save"),
                         true,
-                        () -> {
-                            try {
-                                String saved = LocketFavoritesStore.exportFavoriteToGallery(hostActivity, fav);
-                                Toast.makeText(hostActivity, LocketI18n.tr("Đã lưu: " + saved, "Saved: " + saved), Toast.LENGTH_SHORT).show();
-                            } catch (Throwable t) {
-                                Toast.makeText(hostActivity, LocketI18n.tr("Xuất ảnh thất bại: ", "Export failed: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
-                            }
-                        }
+                        () -> LocketFavoritesStore.exportFavoriteToGalleryAsync(
+                                hostActivity,
+                                fav,
+                                () -> Toast.makeText(hostActivity,
+                                        LocketI18n.tr("Đang xuất vào thư viện...", "Exporting to gallery..."),
+                                        Toast.LENGTH_SHORT).show(),
+                                (saved, err) -> hostActivity.runOnUiThread(() -> {
+                                    if (err == null && saved != null) {
+                                        Toast.makeText(hostActivity,
+                                                LocketI18n.tr("Đã lưu: " + saved, "Saved: " + saved),
+                                                Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        String msg = err != null && err.getMessage() != null ? err.getMessage() : "";
+                                        Toast.makeText(hostActivity,
+                                                LocketI18n.tr("Xuất thất bại: ", "Export failed: ") + msg,
+                                                Toast.LENGTH_SHORT).show();
+                                    }
+                                })
+                        )
                 );
                 card.setOnLongClickListener(v -> {
                     LocketFavoritesStore.removeFavorite(hostActivity, fav.uid);
@@ -444,7 +457,9 @@ final class LocketMemoriesDialog extends Dialog {
     }
 
     private void renderStreakTab() {
-        LocketStreakGuard.StreakStatus status = LocketStreakGuard.computeStreakStatus(allMoments, LocalDate.now(), ZoneId.systemDefault());
+        String ownUid = LocketBulkSaveManager.getCurrentAuthUid();
+        LocketStreakGuard.StreakStatus status = LocketStreakGuard.computeStreakStatus(
+                allMoments, LocalDate.now(), ZoneId.systemDefault(), ownUid);
 
         LinearLayout hero = new LinearLayout(hostActivity);
         hero.setOrientation(LinearLayout.VERTICAL);
@@ -489,6 +504,7 @@ final class LocketMemoriesDialog extends Dialog {
         );
         toggleBtn.setOnClickListener(v -> {
             LocketPatchesSettings.setOptionBoolean(hostActivity, LocketPatchOption.STREAK_GUARD_ENABLED, !enabled);
+            LocketStreakGuard.scheduleNextDailyReminder(hostActivity);
             renderActiveTab();
         });
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -506,17 +522,20 @@ final class LocketMemoriesDialog extends Dialog {
 
         LinearLayout hrRow = new LinearLayout(hostActivity);
         hrRow.setOrientation(LinearLayout.HORIZONTAL);
-        int[] hours = {20, 21, 22, 23};
+        int[] hours = {18, 19, 20, 21, 22, 23};
         for (int i = 0; i < hours.length; i++) {
             final int h = hours[i];
-            TextView ch = buildChip(h + ":00");
+            TextView ch = buildChip(h + "h");
+            ch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            ch.setPadding(theme.dp(4), theme.dp(9), theme.dp(4), theme.dp(9));
             styleChip(ch, h == hour);
             ch.setOnClickListener(v -> {
                 LocketPatchesSettings.setOptionInt(hostActivity, LocketPatchOption.STREAK_GUARD_HOUR, h);
+                LocketStreakGuard.scheduleNextDailyReminder(hostActivity);
                 renderActiveTab();
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i > 0) lp.leftMargin = theme.dp(6);
+            if (i > 0) lp.leftMargin = theme.dp(5);
             hrRow.addView(ch, lp);
         }
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -607,6 +626,10 @@ final class LocketMemoriesDialog extends Dialog {
 
     private String resolveAuthorDisplay(String uid) {
         if (uid == null || uid.isEmpty()) return LocketI18n.tr("Bạn", "You");
+        String ownUid = LocketBulkSaveManager.getCurrentAuthUid();
+        if (ownUid != null && !ownUid.isEmpty() && uid.equals(ownUid)) {
+            return LocketI18n.tr("Bạn", "You");
+        }
         for (LocketFriendMuteStore.FriendEntry fe : LocketFriendMuteStore.getAllFriends(hostActivity)) {
             if (uid.equals(fe.uid)) {
                 if (fe.name != null && !fe.name.isEmpty() && !"null".equalsIgnoreCase(fe.name)) {

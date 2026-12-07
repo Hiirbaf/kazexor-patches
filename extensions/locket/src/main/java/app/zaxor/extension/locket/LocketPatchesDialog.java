@@ -98,6 +98,8 @@ final class LocketPatchesDialog extends Dialog {
     private final List<View> pauseAffectedRows = new ArrayList<>();
     private final Map<LocketPatchFeature, LocketSheetComponents.OptionGroupViews> featureOptionGroups =
             new EnumMap<>(LocketPatchFeature.class);
+    private final Map<LocketPatchFeature, List<Runnable>> featureOptionRefreshers =
+            new EnumMap<>(LocketPatchFeature.class);
     private final List<SearchEntry> searchEntries = new ArrayList<>();
     private final List<SearchSection> searchSections = new ArrayList<>();
 
@@ -292,6 +294,7 @@ final class LocketPatchesDialog extends Dialog {
                         hostActivity,
                         theme,
                         () -> {
+                            LocketPatchesEntry.refreshLauncherShortcuts(hostActivity);
                             dismiss();
                             LocketPatchesEntry.show(hostActivity);
                         }
@@ -400,27 +403,16 @@ final class LocketPatchesDialog extends Dialog {
                                         () -> {
                                             LocketPatchesSettings.setEnabled(hostActivity, currentFeature, false);
                                             updateFeatureOptionRowStates(currentFeature);
+                                            refreshConditionalActionRows();
                                         },
                                         () -> revertRowToggle(featureRowRef[0], true)
                                 );
                                 return;
                             }
+                            boolean wasPendingRestart = LocketPatchesSettings.isPendingRestart();
                             LocketPatchesSettings.setEnabled(hostActivity, currentFeature, checked);
                             updateFeatureOptionRowStates(currentFeature);
-                            if (currentFeature == LocketPatchFeature.LOCAL_FRIEND_MUTE
-                                    || currentFeature == LocketPatchFeature.FRIEND_NOTIF_MUTE
-                                    || currentFeature == LocketPatchFeature.BULK_SAVE_MOMENTS
-                                    || currentFeature == LocketPatchFeature.CHAT_EXPORT
-                                    || currentFeature == LocketPatchFeature.VIETNAMESE_CAPTION_PRESETS
-                                    || currentFeature == LocketPatchFeature.APP_ICON_STUDIO
-                                    || currentFeature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER
-                                    || currentFeature == LocketPatchFeature.PRO_CAMERA_STUDIO
-                                    || currentFeature == LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS
-                                    || currentFeature == LocketPatchFeature.LOCKET_WRAPPED_STATS
-                                    || currentFeature == LocketPatchFeature.SELFIE_SCREEN_FLASH
-                                    || currentFeature == LocketPatchFeature.BURST_PHOTOBOOTH_LIVE) {
-                                refreshConditionalActionRows();
-                            }
+                            refreshConditionalActionRows();
                             if (currentFeature == LocketPatchFeature.APP_CHAT_LOCK
                                     && checked
                                     && !LocketAppLock.isDeviceSecure(hostActivity)) {
@@ -432,8 +424,7 @@ final class LocketPatchesDialog extends Dialog {
                                         ),
                                         Toast.LENGTH_LONG
                                 ).show();
-                            } else if (currentFeature == LocketPatchFeature.SELFIE_SCREEN_FLASH
-                                    && LocketPatchesSettings.isPendingRestart()) {
+                            } else if (!wasPendingRestart && LocketPatchesSettings.isPendingRestart()) {
                                 showRestartBanner();
                             }
                         }
@@ -470,6 +461,7 @@ final class LocketPatchesDialog extends Dialog {
                             LocketPatchesSettings.formatFeatureOptionsSummary(currentFeature)
                     );
                     group = createdGroup;
+                    final List<Runnable> optRefreshers = new ArrayList<>();
                     for (final LocketPatchOption option : options) {
                         String optTitle = LocketI18n.optionTitle(option);
                         String optSubtitle = LocketI18n.optionSubtitle(option);
@@ -477,7 +469,7 @@ final class LocketPatchesDialog extends Dialog {
                                 .append(' ').append(option.title).append(' ').append(option.subtitle);
                         Runnable restartHook = option.isLive() ? null : this::showRestartBanner;
                         if (option.type == LocketPatchOption.Type.BOOL) {
-                            ui.addOptionToggleRow(
+                            final View optRow = ui.addOptionToggleRow(
                                     createdGroup.trayContainer,
                                     optTitle,
                                     optSubtitle,
@@ -488,6 +480,7 @@ final class LocketPatchesDialog extends Dialog {
                                     },
                                     restartHook
                             );
+                            optRefreshers.add(() -> syncRowToggle(optRow, LocketPatchesSettings.getOptionBoolean(option)));
                         } else {
                             final TextView[] chipRef = new TextView[1];
                             boolean isEmoji = option.type == LocketPatchOption.Type.EMOJI_TEXT;
@@ -528,9 +521,15 @@ final class LocketPatchesDialog extends Dialog {
                                     }
                             );
                             chipRef[0] = chip;
+                            optRefreshers.add(() -> {
+                                if (chipRef[0] != null) {
+                                    chipRef[0].setText(LocketPatchesSettings.formatOptionValue(option));
+                                }
+                            });
                         }
                     }
                     featureOptionGroups.put(currentFeature, createdGroup);
+                    featureOptionRefreshers.put(currentFeature, optRefreshers);
                 }
 
                 registerSearchEntry(
@@ -1295,7 +1294,9 @@ final class LocketPatchesDialog extends Dialog {
                                     "Inspect dormant Ghost friends, Top Active posters, Night Owls & export a 1080×1080 PNG card"
                             ),
                             LocketTheme.COLOR_WHITE,
-                            () -> new LocketFriendRadarDialog(hostActivity, theme).show()
+                            () -> new LocketFriendRadarDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.GHOST_FRIENDS_RADAR);
+                            }).show()
                     );
                     View radRow = (View) radSub.getParent().getParent();
                     registerSearchEntry(
@@ -2105,6 +2106,14 @@ final class LocketPatchesDialog extends Dialog {
     }
 
     private static void revertRowToggle(View row, boolean checked) {
+        syncRowToggle(row, checked, true);
+    }
+
+    private static void syncRowToggle(View row, boolean checked) {
+        syncRowToggle(row, checked, false);
+    }
+
+    private static void syncRowToggle(View row, boolean checked, boolean animate) {
         if (!(row instanceof ViewGroup)) {
             return;
         }
@@ -2112,7 +2121,7 @@ final class LocketPatchesDialog extends Dialog {
         for (int i = vg.getChildCount() - 1; i >= 0; i--) {
             View child = vg.getChildAt(i);
             if (child instanceof LocketToggleView) {
-                ((LocketToggleView) child).setChecked(checked, true);
+                ((LocketToggleView) child).setChecked(checked, animate);
                 return;
             }
         }
@@ -2169,6 +2178,13 @@ final class LocketPatchesDialog extends Dialog {
         LocketSheetComponents.OptionGroupViews group = featureOptionGroups.get(feature);
         if (group == null) {
             return;
+        }
+        group.refreshSummary(LocketPatchesSettings.formatFeatureOptionsSummary(feature));
+        List<Runnable> refreshers = featureOptionRefreshers.get(feature);
+        if (refreshers != null) {
+            for (Runnable refresher : refreshers) {
+                refresher.run();
+            }
         }
         // Camera grid & App/Chat lock sub-options stay interactive while unpaused so users can
         // configure layout/scope/timeout before arming the toggle.

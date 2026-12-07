@@ -95,7 +95,13 @@ final class LocketDynamicBadgeDialog extends Dialog {
         if (previewView != null) {
             previewView.setImageDrawable(null);
         }
+        if (renderedPreview != null && renderedPreview != baseSample && !renderedPreview.isRecycled()) {
+            renderedPreview.recycle();
+        }
         renderedPreview = null;
+        if (baseSample != null && !baseSample.isRecycled()) {
+            baseSample.recycle();
+        }
         baseSample = null;
     }
 
@@ -339,12 +345,13 @@ final class LocketDynamicBadgeDialog extends Dialog {
         if (previewView == null || baseSample == null || baseSample.isRecycled()) {
             return;
         }
+        int accent = LocketAccentColorEngine.getActiveAccentArgb();
         List<LocketDynamicBadgeEngine.BadgeSpec> badges = new ArrayList<>();
         if (showBattery) {
             int[] batt = LocketDynamicBadgeEngine.readBatteryStatus(hostActivity);
-            int pct = batt[0] >= 0 ? batt[0] : 84;
+            int pct = batt[0] >= 0 ? batt[0] : 85;
             boolean charging = batt[1] == 1;
-            int color = pct <= 20 ? 0xFFFF5252 : (charging ? 0xFF4ADE80 : 0xFFFFD166);
+            int color = pct <= 20 ? 0xFFFF453A : (charging ? 0xFF4ADE80 : accent);
             badges.add(new LocketDynamicBadgeEngine.BadgeSpec(
                     LocketDynamicBadgeEngine.formatBatteryBadge(pct, charging), color));
         }
@@ -360,18 +367,36 @@ final class LocketDynamicBadgeDialog extends Dialog {
             }
             long days = LocketDynamicBadgeEngine.computeDaysDeltaFromIso(dateStr, System.currentTimeMillis());
             badges.add(new LocketDynamicBadgeEngine.BadgeSpec(
-                    LocketDynamicBadgeEngine.formatLoveCounterBadge(days, lbl), 0xFFFF6B9D));
+                    LocketDynamicBadgeEngine.formatLoveCounterBadge(days, lbl), 0xFFFF4D8D));
         }
         if (showMusic) {
             String t = LocketMusicSpoofer.getTitle();
             String a = LocketMusicSpoofer.getArtist();
-            badges.add(new LocketDynamicBadgeEngine.BadgeSpec("🎵 " + t + " • " + a, 0xFF60A5FA));
+            String combined = "\uD83C\uDFB5 " + t + " \u2022 " + a;
+            if (combined.length() > 34) {
+                combined = combined.substring(0, 33) + "\u2026";
+            }
+            badges.add(new LocketDynamicBadgeEngine.BadgeSpec(combined, 0xFF1DB954));
         }
-        Bitmap next = badges.isEmpty()
-                ? baseSample.copy(Bitmap.Config.ARGB_8888, false)
-                : LocketDynamicBadgeEngine.renderBadgesOnBitmap(baseSample, badges, corner);
+        Bitmap freshBase = baseSample.copy(Bitmap.Config.ARGB_8888, true);
+        if (freshBase == null) {
+            return;
+        }
+        Bitmap next;
+        if (badges.isEmpty()) {
+            next = freshBase;
+        } else {
+            next = LocketDynamicBadgeEngine.renderBadgesOnBitmap(freshBase, badges, corner);
+            if (next != freshBase && !freshBase.isRecycled()) {
+                freshBase.recycle();
+            }
+        }
+        Bitmap prev = renderedPreview;
         previewView.setImageBitmap(next);
         renderedPreview = next;
+        if (prev != null && prev != next && prev != baseSample && !prev.isRecycled()) {
+            prev.recycle();
+        }
     }
 
     private void refreshCorners(int accent) {

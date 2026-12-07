@@ -19,6 +19,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import android.text.TextUtils;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -48,6 +52,7 @@ public final class LocketStoryCardRenderer {
             THEME_NEON_ACCENT,
     };
 
+    public static final String PREF_STORY_HANDLE = "lp_story_handle";
     public static final int EXPORT_WIDTH = 1080;
     public static final int EXPORT_HEIGHT = 1920;
 
@@ -257,42 +262,54 @@ public final class LocketStoryCardRenderer {
             c.drawText("LOCKET ARCHIVE • 35MM", cardRect.left + outW * 0.058f, cardRect.top - outW * 0.029f, leicaTxt);
         }
 
-        // 4. Clean caption pill (below card or on Polaroid chin)
+        // 4. Clean multi-line wrapped caption pill (below card or on Polaroid chin)
         String cleanCaption = caption == null ? "" : caption.trim();
         if (!cleanCaption.isEmpty()) {
-            if (cleanCaption.length() > 70) {
-                cleanCaption = cleanCaption.substring(0, 69) + "\u2026";
-            }
-            Paint capPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            TextPaint capPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
             capPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
             capPaint.setTextSize(outW * 0.036f);
-            capPaint.setTextAlign(Paint.Align.CENTER);
+            int maxTextW = Math.max(120, Math.round(outW - Math.max(outW * 0.13f, 140f * (outW / 1080f))));
+            StaticLayout capLayout = StaticLayout.Builder.obtain(cleanCaption, 0, cleanCaption.length(), capPaint, maxTextW)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setMaxLines(2)
+                    .setEllipsize(TextUtils.TruncateAt.END)
+                    .build();
+            float measuredMaxLine = 0f;
+            for (int li = 0; li < capLayout.getLineCount(); li++) {
+                measuredMaxLine = Math.max(measuredMaxLine, capLayout.getLineWidth(li));
+            }
             if (lightPaper) {
                 capPaint.setColor(0xE6221F1C);
-                c.drawText(cleanCaption, outW * 0.5f, cardRect.bottom + outW * 0.11f, capPaint);
+                float chinCenterY = cardRect.bottom + outW * 0.088f;
+                c.save();
+                c.translate((outW - maxTextW) * 0.5f, chinCenterY - capLayout.getHeight() * 0.5f);
+                capLayout.draw(c);
+                c.restore();
             } else {
-                float txtW = capPaint.measureText(cleanCaption);
                 float pillPadX = outW * 0.055f;
-                float pillH = outW * 0.095f;
-                float pillTop = cardRect.bottom + outW * 0.048f;
-                float pillW = Math.min(outW * 0.86f, txtW + pillPadX * 2f);
+                float pillPadY = outW * 0.024f;
+                float pillH = Math.max(outW * 0.095f, capLayout.getHeight() + pillPadY * 2f);
+                float pillTop = cardRect.bottom + outW * 0.044f;
+                float pillW = Math.min(outW * 0.88f, measuredMaxLine + pillPadX * 2f);
                 RectF pill = new RectF(
                         (outW - pillW) * 0.5f, pillTop,
                         (outW + pillW) * 0.5f, pillTop + pillH
                 );
+                float cornerRadius = Math.min(pillH * 0.5f, outW * 0.052f);
                 Paint pillBg = new Paint(Paint.ANTI_ALIAS_FLAG);
                 pillBg.setColor(0x52FFFFFF);
-                c.drawRoundRect(pill, pillH * 0.5f, pillH * 0.5f, pillBg);
+                c.drawRoundRect(pill, cornerRadius, cornerRadius, pillBg);
                 Paint pillBorder = new Paint(Paint.ANTI_ALIAS_FLAG);
                 pillBorder.setStyle(Paint.Style.STROKE);
                 pillBorder.setStrokeWidth(Math.max(1.5f, outW * 0.002f));
                 pillBorder.setColor(0x44FFFFFF);
-                c.drawRoundRect(pill, pillH * 0.5f, pillH * 0.5f, pillBorder);
+                c.drawRoundRect(pill, cornerRadius, cornerRadius, pillBorder);
 
                 capPaint.setColor(0xFFFFFFFF);
-                Paint.FontMetrics fm = capPaint.getFontMetrics();
-                float baseline = pill.centerY() - (fm.ascent + fm.descent) * 0.5f;
-                c.drawText(cleanCaption, outW * 0.5f, baseline, capPaint);
+                c.save();
+                c.translate((outW - maxTextW) * 0.5f, pill.centerY() - capLayout.getHeight() * 0.5f);
+                capLayout.draw(c);
+                c.restore();
             }
         }
 

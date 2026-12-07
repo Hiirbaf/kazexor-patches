@@ -15,14 +15,13 @@ import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import app.zaxor.patches.locket.shared.queueBundleMutations
 
 /**
- * Enables client-side Locket Gold gates by rewriting `androidGoldSubscriptionOverride`,
- * `GoldSubscriptionWatcher`, and `androidYearOfTheHorseIconEnabled` behind the cached
- * `RNFBConfigModule` runtime toggle.
+ * Enables client-side Locket Gold gates by rewriting `androidGoldSubscriptionOverride` and
+ * `GoldSubscriptionWatcher` behind the cached `RNFBConfigModule` runtime toggle.
  */
 @Suppress("unused")
 val unlockGoldPatch = patch(
     name = "Unlock Gold",
-    description = "Unlocks client-side Locket Gold features, preserves custom Gold app icons/widget frames/camera themes across launches, and unlocks the seasonal Year of the Horse app icon. [Toggle in Settings: Restart]",
+    description = "Unlocks client-side Locket Gold features and preserves custom Gold app icons, widget frames, and camera themes across launches. [Toggle in Settings: Restart]",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_LOCKET)

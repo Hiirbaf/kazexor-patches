@@ -10,12 +10,14 @@ import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -422,6 +424,12 @@ public final class LocketAvatarDialog extends Dialog {
                     throw writeEx;
                 }
             }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                    && ctx.checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE")
+                    != PackageManager.PERMISSION_GRANTED) {
+                LocketPatchesLogger.warn("Avatar", "WRITE_EXTERNAL_STORAGE not granted on API " + Build.VERSION.SDK_INT);
+                return false;
+            }
             File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Locket");
             if (!dir.exists() && !dir.mkdirs()) {
                 return false;
@@ -430,6 +438,14 @@ public final class LocketAvatarDialog extends Dialog {
             out = new FileOutputStream(target);
             out.write(data);
             out.flush();
+            out.close();
+            out = null;
+            MediaScannerConnection.scanFile(
+                    ctx.getApplicationContext(),
+                    new String[]{target.getAbsolutePath()},
+                    new String[]{mime},
+                    null
+            );
             return true;
         } catch (Exception ex) {
             LocketPatchesLogger.warn("Avatar", "Failed saving avatar: " + ex.getMessage());

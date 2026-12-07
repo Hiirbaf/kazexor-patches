@@ -241,7 +241,11 @@ final class LocketMusicSpooferDialog extends Dialog {
         body.addView(buildSectionLabel(LocketI18n.tr("NỀN TẢNG PHÁT NHẠC", "MUSIC PLATFORM")));
         LinearLayout provRow = new LinearLayout(hostActivity);
         provRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] provLabels = {"Spotify", "Apple Music", "YouTube Music"};
+        String[] provLabels = {
+                "Spotify",
+                "Apple Music",
+                LocketI18n.tr("Spotify (Link YT Music)", "Spotify (YT Link)"),
+        };
         for (int i = 0; i < PROVIDERS.length; i++) {
             final String prov = PROVIDERS[i];
             TextView btn = buildChip(provLabels[i], prov.equals(selectedProvider), accent);
@@ -312,11 +316,13 @@ final class LocketMusicSpooferDialog extends Dialog {
             String a = artistInput.getText() != null ? artistInput.getText().toString() : "";
             String c = coverInput.getText() != null ? coverInput.getText().toString() : "";
             LocketMusicSpoofer.saveTrack(hostActivity, t, a, c, selectedProvider);
+            LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.MUSIC_CAPTION_SPOOFER, true);
+            LocketPatchesSettings.markPendingRestart();
             LocketPatchesLogger.info("MusicSpoofer", "Saved custom track: " + t + " - " + a + " (" + selectedProvider + ")");
             Toast.makeText(hostActivity,
-                    LocketI18n.tr("🎵 Đã lưu: " + LocketMusicSpoofer.getTitle() + " — " + LocketMusicSpoofer.getArtist(),
-                            "🎵 Saved: " + LocketMusicSpoofer.getTitle() + " — " + LocketMusicSpoofer.getArtist()),
-                    Toast.LENGTH_SHORT).show();
+                    LocketI18n.tr("🎵 Đã lưu: " + LocketMusicSpoofer.getTitle() + " — " + LocketMusicSpoofer.getArtist() + " (khởi động lại app để áp dụng)",
+                            "🎵 Saved: " + LocketMusicSpoofer.getTitle() + " — " + LocketMusicSpoofer.getArtist() + " (restart app to apply)"),
+                    Toast.LENGTH_LONG).show();
             if (onChanged != null) {
                 onChanged.run();
             }

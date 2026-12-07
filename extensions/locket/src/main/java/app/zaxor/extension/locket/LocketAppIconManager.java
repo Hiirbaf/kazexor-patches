@@ -231,7 +231,11 @@ public final class LocketAppIconManager {
                 }
                 ComponentName cn = new ComponentName(pkg, item.componentClassName);
                 int state = pm.getComponentEnabledSetting(cn);
-                if (state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                boolean alreadyDisabledByManifestDefault =
+                        state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                                && !DEFAULT_ICON.equalsIgnoreCase(item.iconName);
+                if (state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                        && !alreadyDisabledByManifestDefault) {
                     pm.setComponentEnabledSetting(
                             cn,
                             PackageManager.COMPONENT_ENABLED_STATE_DISABLED,

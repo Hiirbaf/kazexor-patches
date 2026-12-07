@@ -257,6 +257,7 @@ public final class LocketBulkSaveManager {
 
         IndexListener toDeliver = null;
         IndexSummary summary = null;
+        boolean complete = false;
         synchronized (INDEX_LOCK) {
             if (!uid.isEmpty()) {
                 currentAuthUid = uid;
@@ -272,7 +273,7 @@ public final class LocketBulkSaveManager {
                     SNAPSHOT_MOMENTS.put(item.uid, item);
                 }
             }
-            boolean complete = total <= 0 || (index >= 0 && (index + itemsLen) >= total);
+            complete = total <= 0 || (index >= 0 && (index + itemsLen) >= total);
             if (complete) {
                 if (total > 0 && !STAGING_MOMENTS.isEmpty()) {
                     SNAPSHOT_MOMENTS.clear();
@@ -289,6 +290,13 @@ public final class LocketBulkSaveManager {
 
         if (!parsedBatch.isEmpty()) {
             LocketVipStore.onMomentsIndexed(parsedBatch);
+        }
+        if (complete && !currentAuthUid.isEmpty()) {
+            LocketStreakGuard.syncFromOwnMoments(
+                    LocketPatchesSettings.getAppContext(),
+                    getIndexedMomentsSnapshot(),
+                    currentAuthUid
+            );
         }
 
         if (toDeliver != null && summary != null) {

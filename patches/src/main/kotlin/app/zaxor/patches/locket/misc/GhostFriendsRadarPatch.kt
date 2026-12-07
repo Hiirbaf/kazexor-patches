@@ -6,6 +6,7 @@ package app.zaxor.patches.locket.misc
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
 import app.zaxor.patches.locket.network.spoofFirebaseCertPatch
+import app.zaxor.patches.locket.privacy.localFriendMutePatch
 import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
 import app.zaxor.patches.locket.share.bulkSaveMomentsPatch
 import app.zaxor.patches.locket.shared.Constants.CATEGORY_FEED_PRIVACY
@@ -29,7 +30,7 @@ val ghostFriendsRadarPatch = patch(
     compatibleWith(COMPATIBILITY_LOCKET)
     category(CATEGORY_FEED_PRIVACY)
 
-    dependsOn(spoofFirebaseCertPatch, locketSettingsMenuPatch, bulkSaveMomentsPatch)
+    dependsOn(spoofFirebaseCertPatch, locketSettingsMenuPatch, bulkSaveMomentsPatch, localFriendMutePatch)
 
     val ghostInactiveDays by intOption(
         key = "ghostInactiveDays",

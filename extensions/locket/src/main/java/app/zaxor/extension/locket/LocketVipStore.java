@@ -3,9 +3,11 @@
 
 package app.zaxor.extension.locket;
 
+import android.Manifest;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
@@ -305,7 +307,7 @@ public final class LocketVipStore {
                 if (Build.VERSION.SDK_INT >= 29) {
                     return saveViaMediaStore(ctx, in, fileName, mime, isVideo, dateMs, useSubfolder);
                 }
-                return saveViaLegacyDir(ctx, in, fileName, mime, useSubfolder);
+                return saveViaLegacyDir(ctx, in, fileName, mime, isVideo, dateMs, useSubfolder);
             }
         } finally {
             conn.disconnect();
@@ -337,10 +339,11 @@ public final class LocketVipStore {
                 : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
         Uri uri = cr.insert(collection, cv);
         if (uri == null) {
-            // OEM Scoped Storage fallback: Pictures/Locket[/VIP] when DCIM insert is rejected.
+            // OEM Scoped Storage fallback: Movies for videos, Pictures for images.
+            String primaryDir = isVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES;
             String fallbackRel = useSubfolder
-                    ? (Environment.DIRECTORY_PICTURES + "/Locket/VIP")
-                    : (Environment.DIRECTORY_PICTURES + "/Locket");
+                    ? (primaryDir + "/Locket/VIP")
+                    : (primaryDir + "/Locket");
             cv.put(MediaStore.MediaColumns.RELATIVE_PATH, fallbackRel);
             relPath = fallbackRel;
             uri = cr.insert(collection, cv);
@@ -373,18 +376,34 @@ public final class LocketVipStore {
             InputStream in,
             String fileName,
             String mime,
+            boolean isVideo,
+            long dateMs,
             boolean useSubfolder
     ) throws IOException {
+        if (ctx.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) {
+            LocketPatchesLogger.warn("VipAutoSave", "WRITE_EXTERNAL_STORAGE not granted on API < 29");
+            return false;
+        }
         File dcim = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM);
         File dir = useSubfolder ? new File(new File(dcim, "Locket"), "VIP") : new File(dcim, "Locket");
         if (!dir.exists() && !dir.mkdirs()) {
-            return false;
+            File altRoot = Environment.getExternalStoragePublicDirectory(
+                    isVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES);
+            dir = useSubfolder ? new File(new File(altRoot, "Locket"), "VIP") : new File(altRoot, "Locket");
+            if (!dir.exists() && !dir.mkdirs()) {
+                return false;
+            }
         }
         File outFile = new File(dir, fileName);
         try (FileOutputStream fos = new FileOutputStream(outFile)) {
             copyBounded(in, fos);
         }
-        MediaScannerConnection.scanFile(ctx, new String[]{outFile.getAbsolutePath()}, new String[]{mime}, null);
+        if (dateMs > 0L) {
+            //noinspection ResultOfMethodCallIgnored
+            outFile.setLastModified(dateMs);
+        }
+        MediaScannerConnection.scanFile(ctx.getApplicationContext(), new String[]{outFile.getAbsolutePath()}, new String[]{mime}, null);
         LocketPatchesLogger.info("VipAutoSave", "Archived VIP moment -> " + outFile.getAbsolutePath());
         return true;
     }

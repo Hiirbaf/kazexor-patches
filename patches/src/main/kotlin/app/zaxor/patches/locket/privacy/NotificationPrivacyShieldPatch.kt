@@ -27,6 +27,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val NOTIFICATION_WORKER_CLASS = "Lcom/locket/Locket/NotificationWorker;"
@@ -193,18 +194,20 @@ val notificationPrivacyShieldPatch = patch(
 }
 
 private fun extractNotifRegFromNotifyCall(insn: Instruction): Int? {
-    if (insn.opcode != Opcode.INVOKE_VIRTUAL) return null
+    if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return null
     val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference ?: return null
     if (ref.definingClass != NOTIFICATION_MANAGER_TYPE || ref.name != "notify") return null
-    val five = insn as? FiveRegisterInstruction ?: return null
-    return when {
-        ref.parameterTypes.size == 2 &&
-            ref.parameterTypes[0].toString() == "I" &&
-            ref.parameterTypes[1].toString() == NOTIFICATION_TYPE -> five.registerE
-        ref.parameterTypes.size == 3 &&
-            ref.parameterTypes[0].toString() == STRING_TYPE &&
-            ref.parameterTypes[1].toString() == "I" &&
-            ref.parameterTypes[2].toString() == NOTIFICATION_TYPE -> five.registerF
+    val twoArg = ref.parameterTypes.size == 2 &&
+        ref.parameterTypes[0].toString() == "I" &&
+        ref.parameterTypes[1].toString() == NOTIFICATION_TYPE
+    val threeArg = ref.parameterTypes.size == 3 &&
+        ref.parameterTypes[0].toString() == STRING_TYPE &&
+        ref.parameterTypes[1].toString() == "I" &&
+        ref.parameterTypes[2].toString() == NOTIFICATION_TYPE
+    if (!twoArg && !threeArg) return null
+    return when (insn) {
+        is FiveRegisterInstruction -> if (twoArg) insn.registerE else insn.registerF
+        is RegisterRangeInstruction -> if (twoArg) insn.startRegister + 2 else insn.startRegister + 3
         else -> null
     }
 }

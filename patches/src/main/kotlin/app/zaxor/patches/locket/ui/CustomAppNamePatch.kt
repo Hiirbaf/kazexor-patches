@@ -49,6 +49,17 @@ val customAppNamePatch = patch(
             val application = manifest.getElementsByTagName("application").item(0) as? Element
                 ?: throw PatchException("AndroidManifest.xml has no <application> element.")
             application.setAttribute("android:label", resolved)
+            // Also rewrite explicit android:label on launcher <activity> and <activity-alias> entries
+            // so custom app icons / launchers never display the stock "Locket" label instead.
+            for (tag in listOf("activity", "activity-alias")) {
+                val nodes = application.getElementsByTagName(tag)
+                for (i in 0 until nodes.length) {
+                    val el = nodes.item(i) as? Element ?: continue
+                    if (el.hasAttribute("android:label")) {
+                        el.setAttribute("android:label", resolved)
+                    }
+                }
+            }
         }
     }
 }

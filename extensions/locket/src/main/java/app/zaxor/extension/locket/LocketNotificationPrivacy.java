@@ -101,12 +101,8 @@ public final class LocketNotificationPrivacy {
                 LocketPatchesLogger.debug("NotifPrivacy", "Applied full stealth mask to notification");
                 return masked;
             }
-            // If the screen is currently locked and the OS allows sensitive content on lockscreen
-            // (Android default), return the masked notification directly so lockscreen never leaks.
-            if (isLockedWithUnredactedSystemLockscreen(context)) {
-                LocketPatchesLogger.debug("NotifPrivacy", "Locked with system redaction off; applied direct lockscreen mask");
-                return masked;
-            }
+            // In Lockscreen-only mode, always keep the original unlocked notification intact and attach
+            // the redacted publicVersion with VISIBILITY_PRIVATE so unlocked content is never destroyed.
             original.visibility = Notification.VISIBILITY_PRIVATE;
             original.publicVersion = masked;
             LocketPatchesLogger.debug("NotifPrivacy", "Attached private lockscreen shield to notification");

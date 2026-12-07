@@ -6,6 +6,7 @@ package app.zaxor.extension.locket;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
@@ -48,6 +49,7 @@ public final class LocketFavoritesStore {
     private static final int CONNECT_TIMEOUT_MS = 10_000;
     private static final int READ_TIMEOUT_MS = 15_000;
     private static final long MAX_IMG_BYTES = 20L * 1024L * 1024L;
+    private static final long MAX_VIDEO_BYTES = 50L * 1024L * 1024L;
 
     public static final class FavoriteItem {
         public final String uid;
@@ -168,7 +170,7 @@ public final class LocketFavoritesStore {
         File dir = new File(appFilesDir, FAV_DIR_NAME);
         List<FavoriteItem> items = listFavorites(context, "");
         for (FavoriteItem it : items) {
-            if (!it.localFileName.isEmpty()) {
+            if (!it.isVideo && !it.localFileName.isEmpty() && !it.localFileName.endsWith(".mp4")) {
                 File f = new File(dir, it.localFileName);
                 if (f.isFile() && f.length() > 100L) {
                     out.add(f);
@@ -201,20 +203,31 @@ public final class LocketFavoritesStore {
             } else {
                 if (ITEMS.size() >= MAX_FAVORITES) {
                     String oldestKey = ITEMS.keySet().iterator().next();
-                    ITEMS.remove(oldestKey);
+                    FavoriteItem evicted = ITEMS.remove(oldestKey);
+                    if (evicted != null && !evicted.localFileName.isEmpty() && appFilesDir != null) {
+                        File ef = new File(new File(appFilesDir, FAV_DIR_NAME), evicted.localFileName);
+                        if (ef.exists()) {
+                            //noinspection ResultOfMethodCallIgnored
+                            ef.delete();
+                        }
+                    }
                 }
-                String safeName = "fav_" + sanitizeKey(moment.uid) + ".jpg";
-                String thumb = (moment.thumbnailUrl != null && !moment.thumbnailUrl.isEmpty())
-                        ? moment.thumbnailUrl : moment.downloadUrl();
+                boolean video = moment.isVideo();
+                String ext = video ? ".mp4" : ".jpg";
+                String safeName = "fav_" + sanitizeKey(moment.uid) + ext;
+                String mediaUrl = video
+                        ? moment.downloadUrl()
+                        : ((moment.thumbnailUrl != null && !moment.thumbnailUrl.isEmpty())
+                                ? moment.thumbnailUrl : moment.downloadUrl());
                 created = new FavoriteItem(
                         moment.uid,
                         moment.authorUid,
                         authorName != null ? authorName : "",
                         moment.caption,
                         moment.timestampMs,
-                        thumb,
+                        mediaUrl,
                         safeName,
-                        moment.isVideo()
+                        video
                 );
                 ITEMS.put(moment.uid, created);
                 nowPinned = true;
@@ -250,33 +263,45 @@ public final class LocketFavoritesStore {
     }
 
     public static String exportFavoriteToGallery(Context context, FavoriteItem item) throws IOException {
+        if (context == null || item == null) {
+            throw new IOException("Invalid favorite item");
+        }
         File local = resolveLocalFile(context, item);
         if (local == null) {
-            if (item != null && !item.mediaUrl.isEmpty() && appFilesDir != null) {
+            if (!item.mediaUrl.isEmpty() && appFilesDir != null) {
                 downloadOfflineCopy(appFilesDir, item);
                 local = resolveLocalFile(context, item);
             }
         }
         if (local == null || !local.isFile()) {
-            throw new IOException("Favorite image not downloaded yet");
+            throw new IOException("Favorite media not downloaded yet");
         }
-        String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date(item.timestampMs > 0 ? item.timestampMs : System.currentTimeMillis()));
-        String displayName = "Locket_Fav_" + stamp + ".jpg";
+        boolean exportVideo = item.isVideo && local.getName().endsWith(".mp4");
+        String mime = exportVideo ? "video/mp4" : "image/jpeg";
+        String ext = exportVideo ? ".mp4" : ".jpg";
+        long maxBytes = exportVideo ? MAX_VIDEO_BYTES : MAX_IMG_BYTES;
+        String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(
+                new Date(item.timestampMs > 0 ? item.timestampMs : System.currentTimeMillis()));
+        String displayName = "Locket_Fav_" + stamp + ext;
         if (Build.VERSION.SDK_INT >= 29) {
             ContentResolver cr = context.getContentResolver();
             ContentValues cv = new ContentValues();
             cv.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName);
-            cv.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
-            cv.put("relative_path", Environment.DIRECTORY_DCIM + "/Locket");
+            cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+            String relDir = (exportVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_DCIM) + "/Locket";
+            cv.put("relative_path", relDir);
             cv.put("is_pending", 1);
-            Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            Uri collection = exportVideo
+                    ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                    : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+            Uri uri = cr.insert(collection, cv);
             if (uri == null) {
                 throw new IOException("MediaStore insert null");
             }
             try (FileInputStream fis = new FileInputStream(local);
                  OutputStream os = cr.openOutputStream(uri)) {
                 if (os == null) throw new IOException("openOutputStream null");
-                copyBounded(fis, os, MAX_IMG_BYTES);
+                copyBounded(fis, os, maxBytes);
             } catch (IOException ex) {
                 cr.delete(uri, null, null);
                 throw ex;
@@ -284,17 +309,60 @@ public final class LocketFavoritesStore {
             ContentValues fin = new ContentValues();
             fin.put("is_pending", 0);
             cr.update(uri, fin, null, null);
-            return "DCIM/Locket/" + displayName;
+            return relDir + "/" + displayName;
         }
-        File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket");
-        if (!dir.exists() && !dir.mkdirs()) throw new IOException("Cannot create DCIM/Locket");
+        if (context.checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE")
+                != PackageManager.PERMISSION_GRANTED) {
+            throw new IOException("Storage permission not granted");
+        }
+        String legacyRoot = exportVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_DCIM;
+        File dir = new File(Environment.getExternalStoragePublicDirectory(legacyRoot), "Locket");
+        if (!dir.exists() && !dir.mkdirs()) {
+            if (!exportVideo) {
+                dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Locket");
+                legacyRoot = Environment.DIRECTORY_PICTURES;
+            }
+            if (!dir.exists() && !dir.mkdirs()) {
+                throw new IOException("Cannot create " + legacyRoot + "/Locket");
+            }
+        }
         File dst = new File(dir, displayName);
         try (FileInputStream fis = new FileInputStream(local);
              FileOutputStream fos = new FileOutputStream(dst)) {
-            copyBounded(fis, fos, MAX_IMG_BYTES);
+            copyBounded(fis, fos, maxBytes);
         }
-        MediaScannerConnection.scanFile(context.getApplicationContext(), new String[]{dst.getAbsolutePath()}, new String[]{"image/jpeg"}, null);
-        return "DCIM/Locket/" + displayName;
+        MediaScannerConnection.scanFile(
+                context.getApplicationContext(),
+                new String[]{dst.getAbsolutePath()},
+                new String[]{mime},
+                null
+        );
+        return legacyRoot + "/Locket/" + displayName;
+    }
+
+    /** Executes {@link #exportFavoriteToGallery} on the store's background worker so UI never hits NetworkOnMainThreadException. */
+    public static void exportFavoriteToGalleryAsync(Context context, FavoriteItem item, Runnable onStart,
+                                                    ExportCallback callback) {
+        if (onStart != null) {
+            onStart.run();
+        }
+        final Context appCtx = context != null ? context.getApplicationContext() : null;
+        DOWNLOADER.execute(() -> {
+            try {
+                String path = exportFavoriteToGallery(appCtx != null ? appCtx : context, item);
+                if (callback != null) {
+                    callback.onComplete(path, null);
+                }
+            } catch (Throwable t) {
+                if (callback != null) {
+                    callback.onComplete(null, t);
+                }
+            }
+        });
+    }
+
+    public interface ExportCallback {
+        void onComplete(String savedPath, Throwable error);
     }
 
     private static void downloadOfflineCopy(File baseFilesDir, FavoriteItem item) {
@@ -316,9 +384,10 @@ public final class LocketFavoritesStore {
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("User-Agent", "Locket/1.247.3 Android");
             if (conn.getResponseCode() == 200) {
+                long cap = item.isVideo ? MAX_VIDEO_BYTES : MAX_IMG_BYTES;
                 try (InputStream is = conn.getInputStream();
                      FileOutputStream fos = new FileOutputStream(tmp)) {
-                    copyBounded(is, fos, MAX_IMG_BYTES);
+                    copyBounded(is, fos, cap);
                 }
                 if (tmp.length() > 100L) {
                     if (dst.exists()) {

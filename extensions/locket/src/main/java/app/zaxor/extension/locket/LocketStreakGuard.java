@@ -3,6 +3,7 @@
 
 package app.zaxor.extension.locket;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -16,6 +17,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -29,7 +31,10 @@ public final class LocketStreakGuard {
 
     private static final String CHANNEL_ID = "zaxor_streak_guard_v1";
     private static final int NOTIFICATION_ID = 0x5A5354; // "ZST"
+    private static final int ALARM_REQUEST_CODE = 0x5A5355;
     private static final String PREF_LAST_NOTIFIED_DAY = "lp_streak_guard_last_day";
+    private static final String PREF_LAST_SELF_POST_DAY = "lp_streak_guard_last_self_day";
+    private static final String PREF_LAST_STREAK_DAYS = "lp_streak_guard_last_streak";
 
     public static final class StreakStatus {
         public final boolean postedToday;
@@ -46,17 +51,30 @@ public final class LocketStreakGuard {
     private LocketStreakGuard() {
     }
 
-    /** Computes current streak & today's activity purely offline from indexed moments. */
+    /** Computes current streak & today's activity purely offline from indexed moments (all moments if {@code ownAuthUid} is omitted). */
     public static StreakStatus computeStreakStatus(List<LocketBulkSaveManager.MomentItem> moments,
                                                    LocalDate today, ZoneId zone) {
+        return computeStreakStatus(moments, today, zone, null);
+    }
+
+    /**
+     * Computes the user's OWN posting streak strictly from moments authored by {@code ownAuthUid}
+     * (when provided) so incoming friend posts never mask a missing self-post today.
+     */
+    public static StreakStatus computeStreakStatus(List<LocketBulkSaveManager.MomentItem> moments,
+                                                   LocalDate today, ZoneId zone, String ownAuthUid) {
         if (moments == null || moments.isEmpty() || today == null) {
             return new StreakStatus(false, 0, 0);
         }
+        String filterUid = ownAuthUid != null ? ownAuthUid.trim() : "";
         ZoneId z = zone != null ? zone : ZoneId.systemDefault();
         Set<LocalDate> activeDays = new HashSet<>();
         int todayCount = 0;
         for (LocketBulkSaveManager.MomentItem m : moments) {
             if (m == null || m.timestampMs <= 0L) {
+                continue;
+            }
+            if (!filterUid.isEmpty() && !filterUid.equals(m.authorUid)) {
                 continue;
             }
             LocalDate d = Instant.ofEpochMilli(m.timestampMs).atZone(z).toLocalDate();
@@ -75,9 +93,111 @@ public final class LocketStreakGuard {
         return new StreakStatus(postedToday, streak, todayCount);
     }
 
-    /** Called on app foreground; fires once per evening if Streak Guard is enabled and today has no moment yet. */
-    public static void checkAndNotifyIfDue(Context context) {
+    /** Persists today's local date whenever the user sends a Moment so closed-app alarms never nag after posting. */
+    public static void recordSelfPostNow(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            String todayKey = LocalDate.now().toString();
+            LocketPatchesSettings.setExtraString(context, PREF_LAST_SELF_POST_DAY, todayKey);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Syncs cached own-streak count and self-post day from freshly indexed JS moments. */
+    public static void syncFromOwnMoments(Context context, List<LocketBulkSaveManager.MomentItem> moments, String authUid) {
+        if (context == null || moments == null || moments.isEmpty() || authUid == null || authUid.trim().isEmpty()) {
+            return;
+        }
+        try {
+            LocalDate today = LocalDate.now();
+            StreakStatus status = computeStreakStatus(moments, today, ZoneId.systemDefault(), authUid);
+            LocketPatchesSettings.setExtraString(context, PREF_LAST_STREAK_DAYS, Integer.toString(status.currentStreakDays));
+            if (status.postedToday) {
+                LocketPatchesSettings.setExtraString(context, PREF_LAST_SELF_POST_DAY, today.toString());
+            }
+            scheduleNextDailyReminder(context);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Schedules (or cancels) a non-exact background evening {@link AlarmManager} wake-up targeting {@link LocketStreakAlarmReceiver}. */
+    public static void scheduleNextDailyReminder(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) {
+                return;
+            }
+            Intent intent = new Intent(context.getApplicationContext(), LocketStreakAlarmReceiver.class);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+            PendingIntent pi = PendingIntent.getBroadcast(context.getApplicationContext(), ALARM_REQUEST_CODE, intent, flags);
+            boolean active = !LocketPatchesSettings.isPaused()
+                    && LocketPatchesSettings.isApplied(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                    && LocketPatchesSettings.isActive(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                    && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.STREAK_GUARD_ENABLED);
+            if (!active) {
+                am.cancel(pi);
+                return;
+            }
+            int targetHour = Math.max(18, Math.min(23,
+                    LocketPatchesSettings.getOptionInt(LocketPatchOption.STREAK_GUARD_HOUR)));
+            ZoneId zone = ZoneId.systemDefault();
+            ZonedDateTime now = ZonedDateTime.now(zone);
+            ZonedDateTime next = now.withHour(targetHour).withMinute(5).withSecond(0).withNano(0);
+            if (!next.isAfter(now)) {
+                next = next.plusDays(1);
+            }
+            long triggerAtMs = next.toInstant().toEpochMilli();
+            if (Build.VERSION.SDK_INT >= 23) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi);
+            } else {
+                am.set(AlarmManager.RTC_WAKEUP, triggerAtMs, pi);
+            }
+        } catch (Throwable t) {
+            LocketPatchesLogger.debug("StreakGuard", "Alarm schedule skipped: " + t.getMessage());
+        }
+    }
+
+    /** Invoked by {@link LocketStreakAlarmReceiver} even when Locket is closed in background. */
+    static void onDailyAlarmTriggered(Context context) {
         if (context == null || LocketPatchesSettings.isPaused()) {
+            return;
+        }
+        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                || !LocketPatchesSettings.isActive(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                || !LocketPatchesSettings.getOptionBoolean(LocketPatchOption.STREAK_GUARD_ENABLED)) {
+            scheduleNextDailyReminder(context);
+            return;
+        }
+        LocalDate today = LocalDate.now();
+        String todayKey = today.toString();
+        String lastSelfDay = LocketPatchesSettings.getExtraString(PREF_LAST_SELF_POST_DAY, "");
+        String lastNotifiedDay = LocketPatchesSettings.getExtraString(PREF_LAST_NOTIFIED_DAY, "");
+        if (!todayKey.equals(lastSelfDay) && !todayKey.equals(lastNotifiedDay)) {
+            int cachedStreak = 0;
+            try {
+                cachedStreak = Math.max(0, Integer.parseInt(
+                        LocketPatchesSettings.getExtraString(PREF_LAST_STREAK_DAYS, "0").trim()));
+            } catch (NumberFormatException ignored) {
+            }
+            if (postReminderNotification(context, cachedStreak, false)) {
+                LocketPatchesSettings.setExtraString(context, PREF_LAST_NOTIFIED_DAY, todayKey);
+            }
+        }
+        scheduleNextDailyReminder(context);
+    }
+
+    /** Called on app foreground; schedules background daily alarm & fires once per evening if own post is still missing today. */
+    public static void checkAndNotifyIfDue(Context context) {
+        if (context == null) {
+            return;
+        }
+        scheduleNextDailyReminder(context);
+        if (LocketPatchesSettings.isPaused()) {
             return;
         }
         if (!LocketPatchesSettings.isApplied(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
@@ -85,23 +205,36 @@ public final class LocketStreakGuard {
                 || !LocketPatchesSettings.getOptionBoolean(LocketPatchOption.STREAK_GUARD_ENABLED)) {
             return;
         }
-        int targetHour = LocketPatchesSettings.getOptionInt(LocketPatchOption.STREAK_GUARD_HOUR);
-        LocalTime nowTime = LocalTime.now();
-        if (nowTime.getHour() < targetHour) {
-            return;
-        }
         LocalDate today = LocalDate.now();
         String todayKey = today.toString();
+        String ownUid = LocketBulkSaveManager.getCurrentAuthUid();
+        List<LocketBulkSaveManager.MomentItem> moments = LocketBulkSaveManager.getIndexedMomentsSnapshot();
+        int streakDays = 0;
+        boolean postedToday = todayKey.equals(LocketPatchesSettings.getExtraString(PREF_LAST_SELF_POST_DAY, ""));
+        if (!moments.isEmpty() && ownUid != null && !ownUid.isEmpty()) {
+            StreakStatus status = computeStreakStatus(moments, today, ZoneId.systemDefault(), ownUid);
+            streakDays = status.currentStreakDays;
+            LocketPatchesSettings.setExtraString(context, PREF_LAST_STREAK_DAYS, Integer.toString(streakDays));
+            if (status.postedToday) {
+                postedToday = true;
+                LocketPatchesSettings.setExtraString(context, PREF_LAST_SELF_POST_DAY, todayKey);
+            }
+        } else {
+            try {
+                streakDays = Math.max(0, Integer.parseInt(
+                        LocketPatchesSettings.getExtraString(PREF_LAST_STREAK_DAYS, "0").trim()));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        int targetHour = LocketPatchesSettings.getOptionInt(LocketPatchOption.STREAK_GUARD_HOUR);
+        if (LocalTime.now().getHour() < targetHour) {
+            return;
+        }
         if (todayKey.equals(LocketPatchesSettings.getExtraString(PREF_LAST_NOTIFIED_DAY, ""))) {
             return;
         }
-        List<LocketBulkSaveManager.MomentItem> moments = LocketBulkSaveManager.getIndexedMomentsSnapshot();
-        if (moments.isEmpty()) {
-            return;
-        }
-        StreakStatus status = computeStreakStatus(moments, today, ZoneId.systemDefault());
-        if (!status.postedToday) {
-            if (postReminderNotification(context, status.currentStreakDays, false)) {
+        if (!postedToday) {
+            if (postReminderNotification(context, streakDays, false)) {
                 LocketPatchesSettings.setExtraString(context, PREF_LAST_NOTIFIED_DAY, todayKey);
             }
         }

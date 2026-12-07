@@ -79,14 +79,16 @@ public final class LocketUploadDebug {
             if ("file".equals(uri.getScheme())) {
                 String filePath = uri.getPath();
                 if (filePath != null) {
-                    return new File(filePath).length();
+                    File f = new File(filePath);
+                    return f.isFile() ? f.length() : -1L;
                 }
             }
         } catch (RuntimeException ignored) {
             // Fall through to plain file lookup below.
         }
         try {
-            return new File(path).length();
+            File f = new File(path);
+            return f.isFile() ? f.length() : -1L;
         } catch (RuntimeException ignored) {
             return -1;
         }

@@ -26,6 +26,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -100,13 +104,20 @@ final class LocketPhotoEditorDialog extends Dialog {
         }
     }
 
+    private static final float[] BRUSH_WIDTH_FACTORS = {0.008f, 0.014f, 0.026f};
+    private static final String[] BRUSH_WIDTH_LABELS = {"S", "M", "L"};
+
     private static final class TextStamp {
         final String text;
-        final float normY;
+        float normX;
+        float normY;
+        final int accentColor;
 
-        TextStamp(String text, float normY) {
+        TextStamp(String text, float normX, float normY, int accentColor) {
             this.text = text;
+            this.normX = normX;
             this.normY = normY;
+            this.accentColor = accentColor;
         }
     }
 
@@ -121,10 +132,11 @@ final class LocketPhotoEditorDialog extends Dialog {
     private TextView drawToolChip;
     private TextView mosaicToolChip;
     private final List<View> colorSwatches = new ArrayList<>();
+    private final List<TextView> widthChips = new ArrayList<>();
 
     private int activeTool = TOOL_DRAW;
     private int activeColor = PALETTE[0];
-    private float brushWidthFactor = 0.014f; // normalized to canvas width
+    private float brushWidthFactor = BRUSH_WIDTH_FACTORS[1]; // normalized to canvas width
 
     private final List<Object> undoHistory = new ArrayList<>(); // DrawStroke | MosaicRect | TextStamp
 
@@ -266,15 +278,15 @@ final class LocketPhotoEditorDialog extends Dialog {
         trLp.bottomMargin = theme.dp(10);
         content.addView(toolRow, trLp);
 
-        // Color swatches row
+        // Color swatches + S/M/L stroke width chips row
         LinearLayout swatchRow = new LinearLayout(hostActivity);
         swatchRow.setOrientation(LinearLayout.HORIZONTAL);
         swatchRow.setGravity(Gravity.CENTER);
         for (int i = 0; i < PALETTE.length; i++) {
             final int col = PALETTE[i];
             View sw = new View(hostActivity);
-            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(theme.dp(30), theme.dp(30));
-            if (i > 0) slp.leftMargin = theme.dp(8);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(theme.dp(26), theme.dp(26));
+            if (i > 0) slp.leftMargin = theme.dp(6);
             sw.setOnClickListener(v -> {
                 activeColor = col;
                 activeTool = TOOL_DRAW;
@@ -282,6 +294,23 @@ final class LocketPhotoEditorDialog extends Dialog {
             });
             swatchRow.addView(sw, slp);
             colorSwatches.add(sw);
+        }
+        for (int i = 0; i < BRUSH_WIDTH_FACTORS.length; i++) {
+            final float factor = BRUSH_WIDTH_FACTORS[i];
+            TextView wChip = new TextView(hostActivity);
+            wChip.setText(BRUSH_WIDTH_LABELS[i]);
+            wChip.setGravity(Gravity.CENTER);
+            wChip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+            wChip.setTypeface(Typeface.DEFAULT_BOLD);
+            wChip.setOnClickListener(v -> {
+                brushWidthFactor = factor;
+                activeTool = TOOL_DRAW;
+                updateToolStyles();
+            });
+            LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(theme.dp(28), theme.dp(28));
+            wlp.leftMargin = i == 0 ? theme.dp(10) : theme.dp(4);
+            swatchRow.addView(wChip, wlp);
+            widthChips.add(wChip);
         }
         LinearLayout.LayoutParams swRowLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         swRowLp.bottomMargin = theme.dp(14);
@@ -396,7 +425,7 @@ final class LocketPhotoEditorDialog extends Dialog {
                     String txt = input.getText().toString().trim();
                     if (!txt.isEmpty()) {
                         float ny = Math.min(0.84f, 0.22f + (undoHistory.size() % 5) * 0.14f);
-                        undoHistory.add(new TextStamp(txt, ny));
+                        undoHistory.add(new TextStamp(txt, 0.5f, ny, activeColor));
                         rebuildWorkingBitmap();
                     }
                 })
@@ -433,7 +462,6 @@ final class LocketPhotoEditorDialog extends Dialog {
                 p.setStrokeCap(Paint.Cap.ROUND);
                 p.setStrokeJoin(Paint.Join.ROUND);
                 p.setColor(ds.color);
-                p.setStrokeWidth(Math.max(4f, ds.strokeWidthPx * w));
                 // Path stored in normalized [0..1] space -> scale onto bitmap canvas
                 c.save();
                 c.scale(w, h);
@@ -442,23 +470,42 @@ final class LocketPhotoEditorDialog extends Dialog {
                 c.restore();
             } else if (op instanceof TextStamp) {
                 TextStamp st = (TextStamp) op;
-                Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
                 tp.setTextSize(Math.max(24f, w * 0.044f));
                 tp.setTypeface(Typeface.DEFAULT_BOLD);
                 tp.setColor(Color.WHITE);
-                tp.setTextAlign(Paint.Align.CENTER);
-                float tw = tp.measureText(st.text);
-                Paint.FontMetrics fm = tp.getFontMetrics();
-                float th = fm.descent - fm.ascent;
-                float cy = h * st.normY;
+                int maxTextW = Math.max(80, Math.round(w * 0.80f));
+                StaticLayout layout = StaticLayout.Builder.obtain(st.text, 0, st.text.length(), tp, maxTextW)
+                        .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                        .setMaxLines(3)
+                        .setEllipsize(TextUtils.TruncateAt.END)
+                        .build();
+                float maxLineW = 0f;
+                for (int li = 0; li < layout.getLineCount(); li++) {
+                    maxLineW = Math.max(maxLineW, layout.getLineWidth(li));
+                }
+                float textBlockW = Math.max(24f, Math.min(maxTextW, maxLineW));
+                float textBlockH = layout.getHeight();
                 float padH = w * 0.036f;
-                float padV = h * 0.016f;
-                RectF pill = new RectF(w * 0.5f - tw * 0.5f - padH, cy - th * 0.5f - padV,
-                        w * 0.5f + tw * 0.5f + padH, cy + th * 0.5f + padV);
+                float padV = h * 0.018f;
+                float pillW = textBlockW + padH * 2f;
+                float pillH = textBlockH + padV * 2f;
+                float cx = Math.max(pillW * 0.5f + w * 0.03f, Math.min(w - pillW * 0.5f - w * 0.03f, w * st.normX));
+                float cy = Math.max(pillH * 0.5f + h * 0.03f, Math.min(h - pillH * 0.5f - h * 0.03f, h * st.normY));
+                RectF pill = new RectF(cx - pillW * 0.5f, cy - pillH * 0.5f, cx + pillW * 0.5f, cy + pillH * 0.5f);
+                float radius = Math.min(pillH * 0.5f, w * 0.055f);
                 Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-                bg.setColor(0xB8141418);
-                c.drawRoundRect(pill, pill.height() * 0.5f, pill.height() * 0.5f, bg);
-                c.drawText(st.text, w * 0.5f, cy - (fm.ascent + fm.descent) * 0.5f, tp);
+                bg.setColor(0xC8141418);
+                c.drawRoundRect(pill, radius, radius, bg);
+                Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
+                border.setStyle(Paint.Style.STROKE);
+                border.setStrokeWidth(Math.max(2f, w * 0.0035f));
+                border.setColor((st.accentColor & 0x00FFFFFF) | 0xDD000000);
+                c.drawRoundRect(pill, radius, radius, border);
+                c.save();
+                c.translate(cx - maxTextW * 0.5f, cy - textBlockH * 0.5f);
+                layout.draw(c);
+                c.restore();
             }
         }
         return out;
@@ -575,6 +622,10 @@ final class LocketPhotoEditorDialog extends Dialog {
             gd.setStroke(theme.dp(sel ? 3 : 1), sel ? LocketTheme.COLOR_GOLD : 0x55FFFFFF);
             colorSwatches.get(i).setBackground(gd);
         }
+        for (int i = 0; i < widthChips.size() && i < BRUSH_WIDTH_FACTORS.length; i++) {
+            boolean sel = Math.abs(brushWidthFactor - BRUSH_WIDTH_FACTORS[i]) < 0.001f;
+            styleToolChip(widthChips.get(i), sel);
+        }
     }
 
     private TextView buildToolChip(String text) {
@@ -614,15 +665,7 @@ final class LocketPhotoEditorDialog extends Dialog {
 
     private static Bitmap decodeSquare(File f, int maxSide) {
         try {
-            BitmapFactory.Options b = new BitmapFactory.Options();
-            b.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(f.getAbsolutePath(), b);
-            int sample = 1;
-            int minD = Math.min(b.outWidth, b.outHeight);
-            while (minD / (sample * 2) >= maxSide) sample *= 2;
-            b.inJustDecodeBounds = false;
-            b.inSampleSize = sample;
-            Bitmap raw = BitmapFactory.decodeFile(f.getAbsolutePath(), b);
+            Bitmap raw = LocketBitmapLoader.decodeOriented(f, maxSide * 2);
             if (raw == null) return null;
             int sq = Math.min(raw.getWidth(), raw.getHeight());
             int lx = (raw.getWidth() - sq) / 2;
@@ -647,6 +690,21 @@ final class LocketPhotoEditorDialog extends Dialog {
         private Path activeNormPath;
         private float startNx, startNy, curNx, curNy;
         private boolean draggingMosaic;
+        private TextStamp draggingStamp;
+        private float stampOrigNx, stampOrigNy;
+
+        private TextStamp hitTestStamp(float nx, float ny) {
+            for (int i = undoHistory.size() - 1; i >= 0; i--) {
+                Object op = undoHistory.get(i);
+                if (op instanceof TextStamp) {
+                    TextStamp st = (TextStamp) op;
+                    if (Math.abs(nx - st.normX) <= 0.30f && Math.abs(ny - st.normY) <= 0.085f) {
+                        return st;
+                    }
+                }
+            }
+            return null;
+        }
 
         EditorCanvasView(Context ctx) {
             super(ctx);
@@ -693,6 +751,35 @@ final class LocketPhotoEditorDialog extends Dialog {
             float nx = Math.max(0f, Math.min(1f, event.getX() / (float) vw));
             float ny = Math.max(0f, Math.min(1f, event.getY() / (float) vh));
 
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                TextStamp hit = hitTestStamp(nx, ny);
+                if (hit != null) {
+                    draggingStamp = hit;
+                    stampOrigNx = hit.normX;
+                    stampOrigNy = hit.normY;
+                    return true;
+                }
+            }
+            if (draggingStamp != null) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_MOVE:
+                        draggingStamp.normX = Math.max(0.08f, Math.min(0.92f, nx));
+                        draggingStamp.normY = Math.max(0.08f, Math.min(0.92f, ny));
+                        rebuildWorkingBitmap();
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        draggingStamp = null;
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        draggingStamp.normX = stampOrigNx;
+                        draggingStamp.normY = stampOrigNy;
+                        draggingStamp = null;
+                        rebuildWorkingBitmap();
+                        return true;
+                }
+                return true;
+            }
+
             if (activeTool == TOOL_DRAW) {
                 switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
@@ -707,13 +794,16 @@ final class LocketPhotoEditorDialog extends Dialog {
                         }
                         return true;
                     case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
                         if (activeNormPath != null) {
                             activeNormPath.lineTo(nx, ny);
                             undoHistory.add(new DrawStroke(activeNormPath, activeColor, brushWidthFactor));
                             activeNormPath = null;
                             rebuildWorkingBitmap();
                         }
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        activeNormPath = null;
+                        invalidate();
                         return true;
                 }
             } else {
@@ -730,7 +820,6 @@ final class LocketPhotoEditorDialog extends Dialog {
                         invalidate();
                         return true;
                     case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
                         draggingMosaic = false;
                         float l = Math.min(startNx, nx);
                         float t = Math.min(startNy, ny);
@@ -747,6 +836,10 @@ final class LocketPhotoEditorDialog extends Dialog {
                         int blk = LocketPatchesSettings.getOptionInt(LocketPatchOption.EDITOR_MOSAIC_BLOCK_PX);
                         undoHistory.add(new MosaicRect(new RectF(l, t, r, b), blk));
                         rebuildWorkingBitmap();
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        draggingMosaic = false;
+                        invalidate();
                         return true;
                 }
             }

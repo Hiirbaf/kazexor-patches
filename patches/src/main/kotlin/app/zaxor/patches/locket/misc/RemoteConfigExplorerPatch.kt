@@ -265,5 +265,27 @@ val remoteConfigExplorerPatch = patch(
                 :cond_rc_long_stock
             """.trimIndent(),
         )
+
+        // 6e. `getDouble(String)D` (optional if present on FirebaseRemoteConfig)
+        val getDoubleMethod = rcClass.methods.firstOrNull { method ->
+            !AccessFlags.STATIC.isSet(method.accessFlags) &&
+                method.returnType == "D" &&
+                method.parameterTypes.size == 1 &&
+                method.parameterTypes[0].toString() == STRING_TYPE &&
+                method.implementation != null &&
+                method.localRegisterCount() >= 2
+        }
+        getDoubleMethod?.addInstructions(
+            0,
+            """
+                invoke-static {p1}, $LOCKET_REMOTE_CONFIG_STORE_CLASS->getDoubleOverride($STRING_TYPE)Ljava/lang/Double;
+                move-result-object v0
+                if-eqz v0, :cond_rc_double_stock
+                invoke-virtual {v0}, Ljava/lang/Double;->doubleValue()D
+                move-result-wide v0
+                return-wide v0
+                :cond_rc_double_stock
+            """.trimIndent(),
+        )
     }
 }

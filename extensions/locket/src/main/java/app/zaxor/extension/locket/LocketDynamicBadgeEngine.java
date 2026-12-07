@@ -12,6 +12,8 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.BatteryManager;
+import android.text.TextPaint;
+import android.text.TextUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -117,8 +119,16 @@ public final class LocketDynamicBadgeEngine {
         return new int[]{pct, charging};
     }
 
-    /** Applies enabled Live Dynamic Badges directly onto a mutable copy of {@code source}. */
+    /** Applies enabled Live Dynamic Badges directly onto a fresh mutable copy of {@code source}. */
     public static Bitmap applyDynamicBadgesIfEnabled(Bitmap source) {
+        return applyDynamicBadgesIfEnabled(source, 0.072f, 0.068f);
+    }
+
+    /**
+     * Applies enabled Live Dynamic Badges with customizable top/side safe insets (e.g. shifted below
+     * Leica archival header bar or inside 35mm film sprocket rails).
+     */
+    public static Bitmap applyDynamicBadgesIfEnabled(Bitmap source, float topInsetFrac, float sideInsetFrac) {
         if (source == null || source.isRecycled() || !isAnyBadgeEnabled()) {
             return source;
         }
@@ -128,7 +138,7 @@ public final class LocketDynamicBadgeEngine {
             return source;
         }
         String pos = normalizePosition(LocketPatchesSettings.getOptionString(LocketPatchOption.BADGE_POSITION));
-        return renderBadgesOnBitmap(source, badges, pos);
+        return renderBadgesOnBitmap(source, badges, pos, topInsetFrac, sideInsetFrac);
     }
 
     public static List<BadgeSpec> collectActiveBadges(Context context) {
@@ -158,10 +168,25 @@ public final class LocketDynamicBadgeEngine {
     }
 
     public static Bitmap renderBadgesOnBitmap(Bitmap src, List<BadgeSpec> badges, String position) {
+        return renderBadgesOnBitmap(src, badges, position, 0.072f, 0.068f);
+    }
+
+    /**
+     * Always copies {@code src} into a fresh mutable {@link Bitmap} before painting so cached base
+     * backdrops (e.g. {@link LocketDynamicBadgeDialog}) are never mutated or smeared across toggles,
+     * and ellipsizes pill text to fit snugly inside {@code maxPillW}.
+     */
+    public static Bitmap renderBadgesOnBitmap(
+            Bitmap src,
+            List<BadgeSpec> badges,
+            String position,
+            float topInsetFrac,
+            float sideInsetFrac
+    ) {
         if (src == null || src.isRecycled() || badges == null || badges.isEmpty()) {
             return src;
         }
-        Bitmap out = src.isMutable() ? src : src.copy(Bitmap.Config.ARGB_8888, true);
+        Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
         if (out == null) {
             return src;
         }
@@ -174,15 +199,15 @@ public final class LocketDynamicBadgeEngine {
         boolean right = POS_TOP_RIGHT.equals(pos) || POS_BOTTOM_RIGHT.equals(pos);
         boolean bottom = POS_BOTTOM_LEFT.equals(pos) || POS_BOTTOM_RIGHT.equals(pos);
 
-        float marginX = minDim * 0.068f;
-        float marginTop = minDim * 0.072f;
+        float marginX = minDim * Math.max(0.04f, Math.min(0.22f, sideInsetFrac));
+        float marginTop = minDim * Math.max(0.05f, Math.min(0.28f, topInsetFrac));
         float marginBottom = minDim * 0.165f; // Clears Locket's bottom caption pill safely
         float textSize = Math.max(20f, minDim * 0.030f);
         float padH = textSize * 0.62f;
         float padV = textSize * 0.36f;
         float gap = textSize * 0.38f;
 
-        Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setTextSize(textSize);
         textPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         textPaint.setColor(0xFFFFFFFF);
@@ -197,13 +222,18 @@ public final class LocketDynamicBadgeEngine {
         strokePaint.setStyle(Paint.Style.STROKE);
         strokePaint.setStrokeWidth(Math.max(1.5f, minDim * 0.0022f));
 
+        float maxPillW = Math.max(pillH * 2f, w - marginX * 2f);
+        maxPillW = Math.min(maxPillW, w * 0.76f);
+        float maxTextW = Math.max(24f, maxPillW - padH * 2f);
+
         float curY = bottom ? (h - marginBottom - pillH) : marginTop;
         for (BadgeSpec badge : badges) {
             if (badge == null || badge.text == null || badge.text.isEmpty()) {
                 continue;
             }
-            float tw = textPaint.measureText(badge.text);
-            float maxPillW = w * 0.72f;
+            CharSequence clipped = TextUtils.ellipsize(badge.text, textPaint, maxTextW, TextUtils.TruncateAt.END);
+            String drawStr = clipped != null ? clipped.toString() : badge.text;
+            float tw = textPaint.measureText(drawStr);
             float pillW = Math.min(maxPillW, tw + padH * 2f);
             float left = right ? (w - marginX - pillW) : marginX;
             RectF rect = new RectF(left, curY, left + pillW, curY + pillH);
@@ -211,7 +241,7 @@ public final class LocketDynamicBadgeEngine {
             strokePaint.setColor((badge.accentColor & 0x00FFFFFF) | 0xAA000000);
             c.drawRoundRect(rect, cornerR, cornerR, strokePaint);
             float baseline = rect.centerY() - (fm.ascent + fm.descent) * 0.5f;
-            c.drawText(badge.text, left + padH, baseline, textPaint);
+            c.drawText(drawStr, left + padH, baseline, textPaint);
             curY = bottom ? (curY - pillH - gap) : (curY + pillH + gap);
         }
         return out;

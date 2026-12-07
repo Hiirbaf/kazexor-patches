@@ -94,20 +94,26 @@ public final class LocketEmojiParser {
             end = iter.next();
         }
 
-        // Coalesce ZWJ (U+200D), variation selectors, keycap combiner, and Fitzpatrick skin-tone modifiers.
+        // Coalesce ZWJ (U+200D), variation selectors, keycap combiner, Fitzpatrick skin-tone modifiers,
+        // and Regional Indicator flag pairs (U+1F1E6..U+1F1FF, e.g. 🇻🇳 / 🇺🇸).
         List<String> merged = new ArrayList<>(rawClusters.size());
         for (String cluster : rawClusters) {
             int firstCp = Character.codePointAt(cluster, 0);
-            boolean prevEndsZwj = !merged.isEmpty()
-                    && Character.codePointBefore(merged.get(merged.size() - 1),
-                    merged.get(merged.size() - 1).length()) == 0x200D;
+            String prev = merged.isEmpty() ? null : merged.get(merged.size() - 1);
+            boolean prevEndsZwj = prev != null
+                    && Character.codePointBefore(prev, prev.length()) == 0x200D;
             boolean isContinuation = firstCp == 0x200D
                     || (firstCp >= 0xFE0E && firstCp <= 0xFE0F)
                     || firstCp == 0x20E3
                     || (firstCp >= 0x1F3FB && firstCp <= 0x1F3FF);
-            if (!merged.isEmpty() && (prevEndsZwj || isContinuation)) {
+            boolean isFlagPair = prev != null
+                    && firstCp >= 0x1F1E6 && firstCp <= 0x1F1FF
+                    && prev.codePointCount(0, prev.length()) == 1
+                    && Character.codePointAt(prev, 0) >= 0x1F1E6
+                    && Character.codePointAt(prev, 0) <= 0x1F1FF;
+            if (prev != null && (prevEndsZwj || isContinuation || isFlagPair)) {
                 int lastIdx = merged.size() - 1;
-                merged.set(lastIdx, merged.get(lastIdx) + cluster);
+                merged.set(lastIdx, prev + cluster);
             } else {
                 merged.add(cluster);
             }

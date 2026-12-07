@@ -1565,9 +1565,16 @@ internal object Wave5Stage2Rewriter {
             }
             if (cursor == rootViewPropsEndPc) {
                 val lblSkipTouch = asm.createLabel("vmSkipTouch")
+                val lblAttachTouch = asm.createLabel("vmAttachTouch")
                 asm.jmpFalse(rEnabled, lblSkipTouch)
+                // Fullscreen PagerPage passes either null/undefined or full screen width (>= 200dp);
+                // 3-column history grid tiles pass small numeric sizes (~110..140dp). Attach tap-to-play
+                // and tap-to-unmute handlers for fullscreen video cards while keeping grid tiles clean.
                 asm.loadConstOp(OP_LOAD_CONST_NULL, rS0)
-                asm.jNotEqual(rRawSize, rS0, lblSkipTouch)
+                asm.jEqual(rRawSize, rS0, lblAttachTouch)
+                asm.loadConstInt(rS0, 200)
+                asm.jLess(rRawSize, rS0, lblSkipTouch)
+                asm.bind(lblAttachTouch)
                 asm.createClosure(rS0, rEnv, touchStartFnIdx)
                 asm.putNewOwnById(viewPropsReg, rS0, onTouchStartId)
                 asm.createClosure(rS0, rEnv, resolvedSourceMemoFn.index)

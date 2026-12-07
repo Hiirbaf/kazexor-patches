@@ -95,12 +95,11 @@ public final class LocketVipWidgetEngine {
             int imageId = context.getResources().getIdentifier("locket_image_view", "id", context.getPackageName());
             if (imageId != 0) {
                 views.setImageViewBitmap(imageId, styled);
-                // Hide non-VIP overlay clutter when showing dedicated VIP photo
-                hideIfPresent(context, views, "locket_caption_view");
-                hideIfPresent(context, views, "locket_overlay_text_view");
-                hideIfPresent(context, views, "locket_profile_view");
-                hideIfPresent(context, views, "locket_missed_moments_badge");
-                hideIfPresent(context, views, "locket_missed_moments_badge_max");
+                // Hide all 19 stock overlay/badge/frame views over pinned VIP photos so nothing leaks over custom frames.
+                hideAllIfPresent(context, views, LocketCleanWidget.CAPTION_VIEW_NAMES);
+                hideAllIfPresent(context, views, LocketCleanWidget.SENDER_AVATAR_VIEW_NAMES);
+                hideAllIfPresent(context, views, LocketCleanWidget.BADGE_VIEW_NAMES);
+                hideAllIfPresent(context, views, LocketCleanWidget.FRAME_VIEW_NAMES);
                 LocketPatchesLogger.info("VipWidget", "Applied VIP widget mode=" + mode + " frame=" + frame);
             }
         } catch (Throwable t) {
@@ -174,8 +173,17 @@ public final class LocketVipWidgetEngine {
         }
         String[] proj = {MediaStore.Images.Media._ID};
         String sel = MediaStore.Images.Media.RELATIVE_PATH + " LIKE ? OR "
-                + MediaStore.Images.Media.RELATIVE_PATH + " LIKE ?";
-        String[] args = {"%DCIM/Locket/VIP%", "%Pictures/Locket/VIP%"};
+                + MediaStore.Images.Media.RELATIVE_PATH + " LIKE ? OR (("
+                + MediaStore.Images.Media.RELATIVE_PATH + " LIKE ? OR "
+                + MediaStore.Images.Media.RELATIVE_PATH + " LIKE ?) AND "
+                + MediaStore.Images.Media.DISPLAY_NAME + " LIKE ?)";
+        String[] args = {
+                "%DCIM/Locket/VIP%",
+                "%Pictures/Locket/VIP%",
+                "%DCIM/Locket%",
+                "%Pictures/Locket%",
+                "Locket_VIP_%",
+        };
         try (Cursor c = context.getContentResolver().query(
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 proj,
@@ -266,10 +274,16 @@ public final class LocketVipWidgetEngine {
                 return out;
             }
         }
-        // Scan DCIM/Locket/VIP (populated by AutoSaveVipMoments) first
+        // Scan DCIM/Locket/VIP & Pictures/Locket/VIP first, plus flat DCIM/Locket & Pictures/Locket Locket_VIP_* files
         try {
-            File vipDir = new File(new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket"), "VIP");
-            addImageFilesNewestFirst(vipDir, out);
+            File dcimLocket = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket");
+            File picLocket = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Locket");
+            addImageFilesNewestFirst(new File(dcimLocket, "VIP"), null, out);
+            addImageFilesNewestFirst(new File(picLocket, "VIP"), null, out);
+            if (out.isEmpty() || !LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIP_AUTO_SAVE_SUBFOLDER)) {
+                addImageFilesNewestFirst(dcimLocket, "locket_vip_", out);
+                addImageFilesNewestFirst(picLocket, "locket_vip_", out);
+            }
         } catch (Throwable ignored) {
         }
         // Fallback to Favorites cached images if VIP folder is empty
@@ -279,7 +293,7 @@ public final class LocketVipWidgetEngine {
         return out;
     }
 
-    private static void addImageFilesNewestFirst(File dir, List<File> out) {
+    private static void addImageFilesNewestFirst(File dir, String requiredLowerPrefix, List<File> out) {
         if (dir == null || !dir.isDirectory()) {
             return;
         }
@@ -291,10 +305,20 @@ public final class LocketVipWidgetEngine {
         for (File f : files) {
             if (!f.isFile() || f.length() < 512L) continue;
             String n = f.getName().toLowerCase(Locale.US);
+            if (requiredLowerPrefix != null && !n.startsWith(requiredLowerPrefix)) continue;
             if (n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") || n.endsWith(".webp")) {
-                out.add(f);
+                if (!out.contains(f)) {
+                    out.add(f);
+                }
                 if (out.size() >= 60) break;
             }
+        }
+    }
+
+    private static void hideAllIfPresent(Context context, RemoteViews views, String[] names) {
+        if (names == null) return;
+        for (String name : names) {
+            hideIfPresent(context, views, name);
         }
     }
 

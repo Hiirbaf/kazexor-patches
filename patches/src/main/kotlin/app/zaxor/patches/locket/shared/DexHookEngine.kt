@@ -57,6 +57,8 @@ internal const val LOCKET_AUTO_SAVE_SENT_CLASS =
     "Lapp/zaxor/extension/locket/LocketAutoSaveSent;"
 internal const val LOCKET_PHOTO_PROCESSOR_CLASS =
     "Lapp/zaxor/extension/locket/LocketPhotoProcessor;"
+internal const val LOCKET_CAMERA_PRO_CLASS =
+    "Lapp/zaxor/extension/locket/LocketCameraProController;"
 internal const val LOCKET_CAPTION_PRESETS_CLASS =
     "Lapp/zaxor/extension/locket/LocketCaptionPresets;"
 internal const val LOCKET_NOTIFICATION_PRIVACY_CLASS =
@@ -936,7 +938,27 @@ internal fun ensurePhotoPipelineHooked() {
  * 12+ when Live Camera Filters is active, enabling zero-flicker 120 fps GPU `RenderEffect` filters
  * while resolving R8-shrunk `PreviewView$ImplementationMode` dynamically.
  */
+internal fun ensureHybridPreviewViewTracked() {
+    val initMethod = hybridPreviewViewInitFingerprint.method
+    val alreadyTracked = initMethod.instructions.any { insn ->
+        val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+        ref != null && ref.definingClass == LOCKET_CAMERA_PRO_CLASS && ref.name == "onPreviewViewCreated"
+    }
+    if (alreadyTracked) {
+        return
+    }
+    val retIdx = initMethod.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
+    if (retIdx < 0) {
+        return
+    }
+    initMethod.addInstructions(
+        retIdx,
+        "invoke-static/range { p0 .. p0 }, $LOCKET_CAMERA_PRO_CLASS->onPreviewViewCreated(Ljava/lang/Object;)V",
+    )
+}
+
 internal fun ensureCompatiblePreviewModeHooked() {
+    ensureHybridPreviewViewTracked()
     val initMethod = hybridPreviewViewInitFingerprint.method
     val alreadyHooked = initMethod.instructions.any { insn ->
         val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference

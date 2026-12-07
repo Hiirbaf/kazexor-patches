@@ -11,6 +11,8 @@ import android.media.AudioTrack;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 100% Non-Root, zero-asset procedural mechanical camera shutter sound synthesizer.
@@ -32,6 +34,11 @@ public final class LocketMechanicalShutter {
 
     private static final ExecutorService AUDIO_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "LocketMechanicalShutter");
+        t.setDaemon(true);
+        return t;
+    });
+    private static final ScheduledExecutorService RELEASE_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "LocketMechanicalShutterRelease");
         t.setDaemon(true);
         return t;
     });
@@ -64,12 +71,15 @@ public final class LocketMechanicalShutter {
     }
 
     /**
-     * Plays the configured opt-in mechanical camera shutter sound when enabled.
-     * Note: {@link LocketPatchFeature#FORCE_SILENT_SHUTTER} suppresses Android's stock OEM
-     * {@code MediaActionSound}, while this opt-in synthetic mechanical click remains user-controlled.
+     * Plays the configured opt-in mechanical camera shutter sound when enabled,
+     * strictly honoring {@link LocketPatchFeature#FORCE_SILENT_SHUTTER} so silent mode always wins.
      */
     public static void playShutterIfEnabled(Context context) {
         if (!isFeatureActive()) {
+            return;
+        }
+        if (LocketPatchesSettings.isApplied(LocketPatchFeature.FORCE_SILENT_SHUTTER)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.FORCE_SILENT_SHUTTER)) {
             return;
         }
         String profile = normalizeProfile(
@@ -130,9 +140,18 @@ public final class LocketMechanicalShutter {
                 LocketPatchesLogger.debug("MechShutter",
                         "Played " + profile + " (" + volumePct + "%, " + source + ", " + pcm.length + " samples)");
                 long durationMs = (long) ((pcm.length * 1000.0) / SAMPLE_RATE_HZ) + 75L;
-                Thread.sleep(durationMs);
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
+                final AudioTrack toRelease = track;
+                track = null;
+                RELEASE_SCHEDULER.schedule(() -> {
+                    try {
+                        toRelease.stop();
+                    } catch (Throwable ignored) {
+                    }
+                    try {
+                        toRelease.release();
+                    } catch (Throwable ignored) {
+                    }
+                }, durationMs, TimeUnit.MILLISECONDS);
             } catch (Throwable t) {
                 LocketPatchesLogger.warn("MechShutter", "Playback skipped: " + t.getMessage());
             } finally {

@@ -14,10 +14,10 @@
     "nonRootCompatible": true
   },
   "finalArtifactBinding": {
-    "apkName": "locket-1.247.3-wave12.apk",
-    "sha256": "2D738E4D462224B412358B501E1AD787A572620DFD4077C7F9BC895B75E5FA61",
-    "installedDeviceSha256": "2D738E4D462224B412358B501E1AD787A572620DFD4077C7F9BC895B75E5FA61",
-    "all126Sha256": "C48780704D8044DD8D61866ECB958113716654FF0292FE3AD38DAE8B30ABA39D",
+    "apkName": "locket-1.247.3-audit126.apk",
+    "sha256": "2A998EFB8BE573D88262A90F1DE540A2EF2E7078C0C11626E230DDA179529395",
+    "installedDeviceSha256": "2A998EFB8BE573D88262A90F1DE540A2EF2E7078C0C11626E230DDA179529395",
+    "all126Sha256": "0DC3D2C481292DDA6F6FEFEB020A9DC6E522406345D1B74DFADEAA1446CDAD06",
     "patchTotals": {
       "patches": 126,
       "defaultEnabledPatches": 122,
@@ -27,10 +27,10 @@
       "wireKeys": 35,
       "studios": 22
     },
-    "device": "Xiaomi 12T Pro (49d8c506, Android 15 / API 35, u0_a296) + Android 12 Non-Root Sandbox (127.0.0.1:16544, u0_a87, NO_SU)",
-    "sandboxProof": "uid=u0_a87 (NO_SU) & uid=u0_a296",
+    "device": "Android 12 Non-Root Sandbox (127.0.0.1:16544, u0_a118, NO_SU) [Xiaomi 12T Pro 49d8c506 disconnected during LCK-FUNC-126]",
+    "sandboxProof": "uid=u0_a118 (NO_SU)",
     "localEmulatorAvdAvailable": true,
-    "verifiedAt": "2026-12-07T04:15:00+07:00"
+    "verifiedAt": "2026-12-07T13:14:00+07:00"
   },
   "tasks": [
     {
@@ -498,6 +498,44 @@
         "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketCameraHardwarePro.java",
         "patches/src/test/kotlin/app/zaxor/patches/locket/LocketAudit126RegressionTest.kt",
         "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketAudit126ExtensionRegressionTest.java",
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
+    },
+    {
+      "id": "LCK-FUNC-126",
+      "priority": "P0",
+      "category": "functional-audit-remediation",
+      "title": "Exhaustive 126-Patch Functional Deep Audit & 5-Batch End-to-End Remediation (Hardware Pro Torch/AE-AF/Zoom, 3-Stage Photo Pipeline & EXIF Orientation, Media3 Stage-1 Matrix/Pitch/Fullscreen Tap, Own-Streak Alarm/FCM Mute/Lossless XMP/Own-Author KeepDeleted & Group AntiUnsend/Persistent Group Ghost Unread/Dynamic Glide+AppCheck Fingerprints, Cold+Warm QS Tile/Backup 14 Extras/VIP Widget 19-Overlay Strip/Live Backdrop Repaint/Settings UX Sync)",
+      "dependencies": [
+        "LCK-AUD-126"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Fix every verified CRITICAL/HIGH/MEDIUM functional defect uncovered by 4 parallel specialist auditors across all 126 Locket patches (Batches 1-5)",
+        "Pass 100% Gradle JVM unit tests (98/98 Java + 111/111 Kotlin incl. LocketFuncAudit126Test & LocketFuncAudit126KotlinTest), checkAndroidApi, assemble, and generatePatchesList",
+        "Pass 5-stage forensic binary audit (DEFAULT-122 & ALL-126 --validate, VerifyAllDexLinks broken=0, VerifyHbcSha1 sha1Match=true, apksigner v2, aapt2 QS TileService + LocketStreakAlarmReceiver, rootHits=0) AND exhaustive 126/126 standalone --exclusive --validate",
+        "Pass FIFO-coordinated 8/8 live Non-Root E2E + independent 10/10 Visual QA on exact final APK SHA-256 (127.0.0.1:16544, NO_SU) and deliver via fast-forward push to origin/main with GREEN Release CI"
+      ],
+      "testResults": "100% PASS on final APK 2A998EFB8BE573D88262A90F1DE540A2EF2E7078C0C11626E230DDA179529395 (ALL-126: 0DC3D2C481292DDA6F6FEFEB020A9DC6E522406345D1B74DFADEAA1446CDAD06): 98/98 Java + 111/111 Kotlin (209/209) + checkAndroidApi PASS; DEFAULT-122 (11615 invokes broken=0), ALL-126 (11668 invokes broken=0), 126/126 standalone --exclusive --validate PASS (0 fail, 944.1s), HBC96 sha1Match=true, aapt2 QS TileService + LocketStreakAlarmReceiver verified, rootHits=0 across 269 production files; 8/8 live Non-Root E2E PASS + 10/10 independent Visual QA PASS (0 blocking, 0 minor) on 127.0.0.1:16544 (u0_a118, NO_SU; 49d8c506 disconnected during this pass).",
+      "evidence": [
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketBitmapLoader.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketStreakAlarmReceiver.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketCameraHardwarePro.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketPhotoProcessor.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketVideoHelper.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketBackupManager.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketBackdropTheme.java",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/Media3HookHelper.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave4Phase2Rewriter.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave5Stage2Rewriter.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/Wave9HermesRewriter.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/ChatGhostRewriter.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/history/IosSmoothHistoryBoostPatch.kt",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketFuncAudit126Test.java",
+        "patches/src/test/kotlin/app/zaxor/patches/locket/LocketFuncAudit126KotlinTest.kt",
         "docs/LOCKET_ENGINEERING_REPORT.md"
       ],
       "blockers": [],

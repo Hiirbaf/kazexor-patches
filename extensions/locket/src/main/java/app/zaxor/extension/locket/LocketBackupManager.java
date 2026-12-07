@@ -27,6 +27,24 @@ public final class LocketBackupManager {
     public static final int SCHEMA_VERSION = 1;
     public static final String DEFAULT_FILENAME = "locket-patches-backup.json";
 
+    /** All persistent Studio `lp_*` auxiliary string keys included in versioned JSON backups. */
+    static final String[] BACKUP_EXTRA_KEYS = {
+            LocketAppIconManager.PREF_LOCKED_CUSTOM_ICON,
+            LocketCustomFontManager.PREF_CUSTOM_FONT_LABEL,
+            LocketDynamicBadgeEngine.PREF_LOVE_START_DATE,
+            LocketDynamicBadgeEngine.PREF_LOVE_LABEL,
+            LocketExifMetadata.PREF_SIGNATURE_TEXT,
+            LocketExifMetadata.PREF_EXIF_BRAND_OVERRIDE,
+            LocketLutEngine.PREF_CUSTOM_LUT_NAME,
+            LocketMusicSpoofer.PREF_TITLE,
+            LocketMusicSpoofer.PREF_ARTIST,
+            LocketMusicSpoofer.PREF_COVER,
+            LocketOverlaySpooferDialog.PREF_SPOOF_LOC_NAME,
+            LocketOverlaySpooferDialog.PREF_SPOOF_LOC_SUBTITLE,
+            "lp_selfie_flash_custom_hex",
+            LocketStoryCardRenderer.PREF_STORY_HANDLE,
+    };
+
     private LocketBackupManager() {
     }
 
@@ -48,6 +66,7 @@ public final class LocketBackupManager {
         public final String friendMutesJson;
         public final String customCaptionTemplatesSpec;
         public final java.util.List<String> vipUids;
+        public final Map<String, String> extras;
 
         ImportPlan(
                 int schemaVersion,
@@ -164,6 +183,46 @@ public final class LocketBackupManager {
                 String customCaptionTemplatesSpec,
                 java.util.List<String> vipUids
         ) {
+            this(
+                    schemaVersion,
+                    bundleVersion,
+                    paused,
+                    logMode,
+                    language,
+                    customCaptionsSpec,
+                    viewfinderIconsVisible,
+                    lastCustomTimerSec,
+                    features,
+                    options,
+                    rcOverrides,
+                    hasRcOverrides,
+                    unsentVaultJson,
+                    friendMutesJson,
+                    customCaptionTemplatesSpec,
+                    vipUids,
+                    null
+            );
+        }
+
+        ImportPlan(
+                int schemaVersion,
+                String bundleVersion,
+                Boolean paused,
+                String logMode,
+                String language,
+                String customCaptionsSpec,
+                Boolean viewfinderIconsVisible,
+                Integer lastCustomTimerSec,
+                Map<LocketPatchFeature, Boolean> features,
+                Map<LocketPatchOption, Object> options,
+                Map<String, String> rcOverrides,
+                boolean hasRcOverrides,
+                String unsentVaultJson,
+                String friendMutesJson,
+                String customCaptionTemplatesSpec,
+                java.util.List<String> vipUids,
+                Map<String, String> extras
+        ) {
             this.schemaVersion = schemaVersion;
             this.bundleVersion = bundleVersion;
             this.paused = paused;
@@ -180,6 +239,7 @@ public final class LocketBackupManager {
             this.friendMutesJson = friendMutesJson;
             this.customCaptionTemplatesSpec = customCaptionTemplatesSpec;
             this.vipUids = vipUids;
+            this.extras = extras;
         }
 
         public String summaryLine() {
@@ -229,6 +289,13 @@ public final class LocketBackupManager {
         java.util.List<String> vipList = new java.util.ArrayList<>(LocketVipStore.getVipUidsSnapshot());
         String templatesSpec = LocketCaptionTemplatesStore.serializeCustomTemplates(
                 LocketCaptionTemplatesStore.getCustomTemplates());
+        Map<String, String> extras = new LinkedHashMap<>();
+        for (String key : BACKUP_EXTRA_KEYS) {
+            String val = LocketPatchesSettings.getExtraString(key, "");
+            if (val != null && !val.isEmpty()) {
+                extras.put(key, val);
+            }
+        }
         return buildBackupJson(
                 BuildConfig.BUNDLE_VERSION,
                 formatIsoUtc(System.currentTimeMillis()),
@@ -244,7 +311,8 @@ public final class LocketBackupManager {
                 vaultJson,
                 friendMutesJson,
                 templatesSpec,
-                vipList
+                vipList,
+                extras
         );
     }
 
@@ -360,6 +428,45 @@ public final class LocketBackupManager {
             String customCaptionTemplatesSpec,
             java.util.List<String> vipUids
     ) {
+        return buildBackupJson(
+                bundleVersion,
+                exportedAtIso,
+                paused,
+                logMode,
+                language,
+                customCaptionsSpec,
+                viewfinderIconsVisible,
+                lastCustomTimerSec,
+                features,
+                options,
+                rcOverrides,
+                unsentVaultJson,
+                friendMutesJson,
+                customCaptionTemplatesSpec,
+                vipUids,
+                null
+        );
+    }
+
+    /** Full deterministic JSON v1 serializer including Studio auxiliary `lp_*` extras. */
+    public static String buildBackupJson(
+            String bundleVersion,
+            String exportedAtIso,
+            boolean paused,
+            String logMode,
+            String language,
+            String customCaptionsSpec,
+            boolean viewfinderIconsVisible,
+            int lastCustomTimerSec,
+            Map<LocketPatchFeature, Boolean> features,
+            Map<LocketPatchOption, Object> options,
+            Map<String, String> rcOverrides,
+            String unsentVaultJson,
+            String friendMutesJson,
+            String customCaptionTemplatesSpec,
+            java.util.List<String> vipUids,
+            Map<String, String> extras
+    ) {
         try {
             JSONObject root = new JSONObject();
             root.put("schemaVersion", SCHEMA_VERSION);
@@ -451,6 +558,18 @@ public final class LocketBackupManager {
                 }
                 if (arr.length() > 0) {
                     root.put("vipFriends", arr);
+                }
+            }
+            if (extras != null && !extras.isEmpty()) {
+                JSONObject extrasObj = new JSONObject();
+                for (String key : BACKUP_EXTRA_KEYS) {
+                    String val = extras.get(key);
+                    if (val != null && !val.isEmpty()) {
+                        extrasObj.put(key, val);
+                    }
+                }
+                if (extrasObj.length() > 0) {
+                    root.put("extras", extrasObj);
                 }
             }
             return root.toString(2);
@@ -610,9 +729,24 @@ public final class LocketBackupManager {
             }
         }
 
+        Map<String, String> extras = null;
+        JSONObject extrasObj = root.optJSONObject("extras");
+        if (extrasObj != null) {
+            extras = new LinkedHashMap<>();
+            for (String key : BACKUP_EXTRA_KEYS) {
+                Object rawExtra = extrasObj.opt(key);
+                if (rawExtra instanceof String) {
+                    String s = ((String) rawExtra).trim();
+                    if (!s.isEmpty() && s.length() <= 512) {
+                        extras.put(key, s);
+                    }
+                }
+            }
+        }
+
         if (features.isEmpty() && options.isEmpty() && !hasRcOverrides
                 && prefsObj == null && unsentVaultJson == null && friendMutesJson == null
-                && customCaptionTemplatesSpec == null && vipUids == null) {
+                && customCaptionTemplatesSpec == null && vipUids == null && extras == null) {
             throw new IllegalArgumentException("Backup contains no recognized Locket Patches settings.");
         }
 
@@ -632,7 +766,8 @@ public final class LocketBackupManager {
                 unsentVaultJson,
                 friendMutesJson,
                 customCaptionTemplatesSpec,
-                vipUids
+                vipUids,
+                extras
         );
     }
 
@@ -654,6 +789,13 @@ public final class LocketBackupManager {
             String preservedLang = prefs.getString(LocketPatchesSettings.KEY_LANGUAGE, null);
             String preservedCustomCaptions = prefs.getString(LocketPatchesSettings.KEY_CUSTOM_CAPTIONS_SPEC, null);
             String preservedTemplates = prefs.getString(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES, null);
+            Map<String, String> preservedExtras = new LinkedHashMap<>();
+            for (String key : BACKUP_EXTRA_KEYS) {
+                String existing = prefs.getString(key, null);
+                if (existing != null && !existing.isEmpty()) {
+                    preservedExtras.put(key, existing);
+                }
+            }
             SharedPreferences.Editor editor = prefs.edit().clear();
             if (plan.paused != null) {
                 editor.putBoolean(LocketPatchesSettings.KEY_PAUSED, plan.paused.booleanValue());
@@ -706,15 +848,33 @@ public final class LocketBackupManager {
                     editor.putString(opt.prefKey, (String) val);
                 }
             }
+            Map<String, String> extrasToWrite = plan.extras != null ? plan.extras : preservedExtras;
+            for (Map.Entry<String, String> e : extrasToWrite.entrySet()) {
+                if (e.getKey() != null && e.getValue() != null && !e.getValue().isEmpty()) {
+                    editor.putString(e.getKey(), e.getValue());
+                }
+            }
             if (!editor.commit()) {
                 throw new IllegalStateException("Failed committing restored SharedPreferences.");
             }
-        } else if (prefs != null && plan.customCaptionTemplatesSpec != null) {
+        } else if (prefs != null && (plan.customCaptionTemplatesSpec != null || plan.extras != null)) {
             SharedPreferences.Editor editor = prefs.edit();
-            if (plan.customCaptionTemplatesSpec.isEmpty()) {
-                editor.remove(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES);
-            } else {
-                editor.putString(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES, plan.customCaptionTemplatesSpec);
+            if (plan.customCaptionTemplatesSpec != null) {
+                if (plan.customCaptionTemplatesSpec.isEmpty()) {
+                    editor.remove(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES);
+                } else {
+                    editor.putString(LocketCaptionTemplatesStore.PREF_KEY_CUSTOM_TEMPLATES, plan.customCaptionTemplatesSpec);
+                }
+            }
+            if (plan.extras != null) {
+                for (String key : BACKUP_EXTRA_KEYS) {
+                    String val = plan.extras.get(key);
+                    if (val != null && !val.isEmpty()) {
+                        editor.putString(key, val);
+                    } else {
+                        editor.remove(key);
+                    }
+                }
             }
             editor.commit();
         }
@@ -759,6 +919,8 @@ public final class LocketBackupManager {
             LocketPanicShield.dismissPanicShield(LocketPatchesEntry.getCurrentActivity());
         }
         LocketPatchesEntry.refreshLauncherShortcuts(safeCtx);
+        LocketBackdropTheme.refreshAttachedViews();
+        LocketStreakGuard.scheduleNextDailyReminder(safeCtx);
         LocketPatchesSettings.markPendingRestart();
         LocketPatchesLogger.info("Backup", "Restored backup (" + plan.summaryLine() + ")");
     }

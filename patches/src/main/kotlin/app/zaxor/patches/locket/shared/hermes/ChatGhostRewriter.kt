@@ -309,13 +309,25 @@ internal object ChatGhostRewriter {
         asm.bind(lblGrpHaveAckMap)
         asm.putByVal(7, 2, 5)
 
-        // Clear S.unread[groupId] = 0 if present
+        // Clear S.unread[groupId] = 0 if present & persist cleared state to native storage
         asm.loadConstString(6, unreadId)
         asm.getByVal(7, 4, 6)
         asm.jmpFalse(7, lblGrpSkipClearUnread)
         asm.loadConstInt(8, 0)
         asm.putByVal(7, 2, 8)
         asm.bind(lblGrpSkipClearUnread)
+        asm.loadConstInt(6, 0)
+        emitPersistGroupUnread(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            rGroupId = 2,
+            rTs = 6,
+            rTmp0 = 7,
+            rTmp1 = 8,
+            rTmp2 = 9,
+            rTmp3 = 10,
+        )
 
         // payload.set?.(r5) for instant <16ms ExistingGroupHeader re-render
         asm.getById(6, 1, setKeyId)
@@ -581,9 +593,11 @@ internal object ChatGhostRewriter {
             onFalse = lblRunRpc,
         )
 
-        // 3. Suppressed: record S.unread[groupId] = ts unless S.lastReadAt[groupId] >= ts.
+        // 3. Suppressed: hydrate S.unread once from native persistence, then record S.unread[groupId] = ts
+        //    unless S.lastReadAt[groupId] >= ts, and persist across cold restarts.
         asm.bind(lblSkipRpc)
         emitGetOrCreateGlobalBucket(asm, rObj = s0, rTmp0 = s1, rTmp1 = s2, keyId = markAsReadId)
+        emitHydrateGroupUnread(asm, stringIds, rBucket = s0, rTmp0 = s1, rTmp1 = s2, rTmp2 = s3)
         asm.loadConstString(s1, lastReadAtId)
         asm.getByVal(s2, s0, s1)
         asm.jmpFalse(s2, lblMarkUnread)
@@ -599,6 +613,17 @@ internal object ChatGhostRewriter {
         asm.putByVal(s0, s1, s2)
         asm.bind(lblHaveUnreadMap)
         asm.putByVal(s2, groupIdParamReg, tsParamReg)
+        emitPersistGroupUnread(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            rGroupId = groupIdParamReg,
+            rTs = tsParamReg,
+            rTmp0 = s0,
+            rTmp1 = s1,
+            rTmp2 = s2,
+            rTmp3 = s3,
+        )
 
         asm.bind(lblJumpLocal)
         asm.loadConstOp(OP_LOAD_CONST_UNDEFINED, undefinedReg)
@@ -1634,8 +1659,9 @@ internal object ChatGhostRewriter {
         asm.loadConstInt(rC, 0)
         asm.bind(lblSkipMapTs)
 
-        // Ensure S = global.markAsRead
+        // Ensure S = global.markAsRead & hydrate persisted S.unread map once across cold restarts.
         emitGetOrCreateGlobalBucket(asm, rObj = rA, rTmp0 = rE, rTmp1 = rF, keyId = markAsReadId)
+        emitHydrateGroupUnread(asm, stringIds, rBucket = rA, rTmp0 = rE, rTmp1 = rF, rTmp2 = rG)
 
         // Merge cached t24 latest activity ts (includes reactions!): if S.group_id?.[groupId]?.timestamp > rC -> rC = that ts
         asm.loadConstString(rE, groupIdKeyId)
@@ -1649,7 +1675,7 @@ internal object ChatGhostRewriter {
         asm.mov(rC, rG)
 
         // Capture pre-open unread state BEFORE t24 updates local SQLite lastReadAt:
-        // if (group.lastReadAt == null || group.lastReadAt < rC) -> S.unread[groupId] = rC
+        // if (group.lastReadAt == null || group.lastReadAt < rC) -> S.unread[groupId] = rC & persist!
         asm.bind(lblCheckPreOpen)
         asm.getById(rE, rGroup, lastReadAtId)
         asm.loadConstOp(OP_LOAD_CONST_NULL, rF)
@@ -1663,7 +1689,20 @@ internal object ChatGhostRewriter {
         asm.newObject(rF)
         asm.putByVal(rA, rE, rF)
         asm.bind(lblHaveUnreadMap)
+        asm.getByVal(rG, rF, groupIdReg)
+        asm.jStrictEqual(rG, rC, lblEvalUnread)
         asm.putByVal(rF, groupIdReg, rC)
+        emitPersistGroupUnread(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            rGroupId = groupIdReg,
+            rTs = rC,
+            rTmp0 = rD,
+            rTmp1 = rE,
+            rTmp2 = rF,
+            rTmp3 = rG,
+        )
 
         // Evaluate unread: serverAck = S.lastReadAt?.[groupId] || 0; skipped = S.unread?.[groupId] || 0
         // unread = (rC > 0 && serverAck < rC && skipped > serverAck)
@@ -1697,8 +1736,21 @@ internal object ChatGhostRewriter {
         asm.loadConstString(rF, unreadId)
         asm.getByVal(rE, rE, rF)
         asm.jmpFalse(rE, lblBuildDesc)
+        asm.getByVal(rG, rE, groupIdReg)
+        asm.jmpFalse(rG, lblBuildDesc)
         asm.loadConstInt(rF, 0)
         asm.putByVal(rE, groupIdReg, rF)
+        emitPersistGroupUnread(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            rGroupId = groupIdReg,
+            rTs = rF,
+            rTmp0 = rD,
+            rTmp1 = rE,
+            rTmp2 = rG,
+            rTmp3 = rM,
+        )
 
         asm.bind(lblBuildDesc)
         // Build descriptor in rE using fresh moduleEnv in rM
@@ -2601,5 +2653,111 @@ internal object ChatGhostRewriter {
         throw IllegalArgumentException(
             "Could not find module env slot for stringId=$propStringId near fn#${anchorFn.index} (level=$parentEnvLevel).",
         )
+    }
+
+    /**
+     * Hydrates `rBucket.unread` once per JS session from `global["RNFBConfigModule"]?.["unread"]`
+     * (populated at cold boot by `LocketPatchesRuntime`) so Group Ghost unread badges survive
+     * force-close & app restart even after local SQLite `group.lastReadAt` advances.
+     */
+    private fun emitHydrateGroupUnread(
+        asm: HbcAssembler,
+        stringIds: Map<String, Int>,
+        rBucket: Int,
+        rTmp0: Int,
+        rTmp1: Int,
+        rTmp2: Int,
+    ) {
+        val unreadId = stringIds.getValue("unread")
+        val rnfbId = stringIds.getValue("RNFBConfigModule")
+        val stringWordId = stringIds.getValue("string")
+        val jsonId = stringIds.getValue("JSON")
+        val parseId = stringIds.getValue("parse")
+
+        val lblEmpty = asm.createLabel("grpUnreadHydrateEmpty")
+        val lblDone = asm.createLabel("grpUnreadHydrateDone")
+
+        asm.loadConstString(rTmp0, unreadId)
+        asm.getByVal(rTmp1, rBucket, rTmp0)
+        asm.jmpTrue(rTmp1, lblDone)
+
+        asm.getGlobalObject(rTmp1)
+        asm.loadConstString(rTmp2, rnfbId)
+        asm.getByVal(rTmp1, rTmp1, rTmp2)
+        asm.jmpFalse(rTmp1, lblEmpty)
+        asm.getByVal(rTmp1, rTmp1, rTmp0)
+        asm.typeOf(rTmp2, rTmp1)
+        asm.loadConstString(rTmp0, stringWordId)
+        asm.jStrictNotEqual(rTmp2, rTmp0, lblEmpty)
+        asm.jmpFalse(rTmp1, lblEmpty)
+
+        asm.getGlobalObject(rTmp0)
+        asm.getById(rTmp0, rTmp0, jsonId)
+        asm.getById(rTmp2, rTmp0, parseId)
+        asm.call2(rTmp1, rTmp2, rTmp0, rTmp1)
+        asm.jmpFalse(rTmp1, lblEmpty)
+        asm.loadConstString(rTmp0, unreadId)
+        asm.putByVal(rBucket, rTmp0, rTmp1)
+        asm.jmp(lblDone)
+
+        asm.bind(lblEmpty)
+        asm.loadConstString(rTmp0, unreadId)
+        asm.newObject(rTmp1)
+        asm.putByVal(rBucket, rTmp0, rTmp1)
+
+        asm.bind(lblDone)
+    }
+
+    /**
+     * Emits a non-blocking native bridge signal `"locket:unread:<groupId>:<ts>"` (`ts == 0` clears)
+     * over `VolumeKeyModule.addListener(String)` using 4 scratch registers (`rTmp0..rTmp3`).
+     */
+    private fun emitPersistGroupUnread(
+        asm: HbcAssembler,
+        doc: HbcDocument,
+        stringIds: Map<String, Int>,
+        rGroupId: Int,
+        rTs: Int,
+        rTmp0: Int,
+        rTmp1: Int,
+        rTmp2: Int,
+        rTmp3: Int,
+    ) {
+        val locketId = stringIds.getValue("locket")
+        val colonId = stringIds.getValue(":")
+        val unreadId = stringIds.getValue("unread")
+        val addListenerId = stringIds.getValue("addListener")
+
+        val lblHaveMod = asm.createLabel("grpPersistHaveMod")
+        val lblDone = asm.createLabel("grpPersistDone")
+
+        Wave4Phase2Rewriter.emitLoadVolumeKeyModule(
+            asm = asm,
+            doc = doc,
+            stringIds = stringIds,
+            rMod = rTmp0,
+            rTmp0 = rTmp1,
+            rTmp1 = rTmp2,
+            onLoaded = lblHaveMod,
+            onMissing = lblDone,
+        )
+
+        asm.bind(lblHaveMod)
+        asm.getById(rTmp1, rTmp0, addListenerId)
+        asm.jmpFalse(rTmp1, lblDone)
+
+        asm.loadConstString(rTmp2, locketId)
+        asm.loadConstString(rTmp3, colonId)
+        asm.add(rTmp2, rTmp2, rTmp3)
+        asm.loadConstString(rTmp3, unreadId)
+        asm.add(rTmp2, rTmp2, rTmp3)
+        asm.loadConstString(rTmp3, colonId)
+        asm.add(rTmp2, rTmp2, rTmp3)
+        asm.add(rTmp2, rTmp2, rGroupId)
+        asm.add(rTmp2, rTmp2, rTmp3)
+        asm.add(rTmp2, rTmp2, rTs)
+        asm.call2(rTmp3, rTmp1, rTmp0, rTmp2)
+
+        asm.bind(lblDone)
     }
 }

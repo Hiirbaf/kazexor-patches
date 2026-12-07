@@ -6,6 +6,7 @@ package app.zaxor.extension.locket;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -14,6 +15,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -27,12 +30,18 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Interactive 3D LUT (`.cube`) Studio allowing users to preview 4 built-in cinema LUT profiles
@@ -40,19 +49,28 @@ import java.util.List;
  */
 final class LocketLutStudioDialog extends Dialog {
 
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ZaxorLutStudioWorker");
+        t.setDaemon(true);
+        return t;
+    });
+
     private final Activity hostActivity;
     private final LocketTheme theme;
     private final Runnable onChanged;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final AtomicInteger renderGen = new AtomicInteger(0);
+    private volatile boolean dismissed;
 
     private final List<TextView> presetChips = new ArrayList<>();
     private final List<String> presetValues = new ArrayList<>();
-    private final List<TextView> pctChips = new ArrayList<>();
-    private final List<Integer> pctValues = new ArrayList<>();
 
     private String selectedPreset;
     private int selectedPct;
     private ImageView previewImage;
     private TextView statusLabel;
+    private TextView intensityBadge;
+    private SeekBar intensitySeek;
     private Bitmap sampleBase;
     private Bitmap currentPreview;
 
@@ -81,6 +99,9 @@ final class LocketLutStudioDialog extends Dialog {
 
     @Override
     public void dismiss() {
+        dismissed = true;
+        renderGen.incrementAndGet();
+        mainHandler.removeCallbacksAndMessages(null);
         LocketPatchesEntry.unregisterDialog(this);
         super.dismiss();
         if (previewImage != null) {
@@ -188,30 +209,61 @@ final class LocketLutStudioDialog extends Dialog {
                 {LocketLutEngine.LUT_CUSTOM_CUBE, LocketI18n.tr("File .cube", "Custom .cube")},
         }, true);
 
-        // Intensity pills
-        addSectionLabel(content, LocketI18n.tr("CƯỜNG ĐỘ HÒA TRỘN LUT", "LUT BLEND INTENSITY"));
-        LinearLayout pctRow = new LinearLayout(hostActivity);
-        pctRow.setOrientation(LinearLayout.HORIZONTAL);
+        // Smooth 10..100% intensity SeekBar
+        LinearLayout pctHeader = new LinearLayout(hostActivity);
+        pctHeader.setOrientation(LinearLayout.HORIZONTAL);
+        pctHeader.setGravity(Gravity.CENTER_VERTICAL);
+        TextView pctTitle = new TextView(hostActivity);
+        pctTitle.setText(LocketI18n.tr("CƯỜNG ĐỘ HÒA TRỘN LUT (10%–100%)", "LUT BLEND INTENSITY (10%–100%)"));
+        pctTitle.setTextColor(LocketTheme.COLOR_WHITE_50);
+        pctTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        pctTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        pctHeader.addView(pctTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        intensityBadge = new TextView(hostActivity);
+        intensityBadge.setText(selectedPct + "%");
+        intensityBadge.setTextColor(LocketTheme.COLOR_GOLD);
+        intensityBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        intensityBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        pctHeader.addView(intensityBadge);
+        LinearLayout.LayoutParams phLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        phLp.topMargin = theme.dp(4);
+        phLp.bottomMargin = theme.dp(4);
+        content.addView(pctHeader, phLp);
+
+        intensitySeek = new SeekBar(hostActivity);
+        intensitySeek.setMax(90); // 10..100%
+        intensitySeek.setProgress(Math.max(0, Math.min(90, selectedPct - 10)));
+        intensitySeek.setProgressTintList(ColorStateList.valueOf(LocketTheme.COLOR_GOLD));
+        intensitySeek.setThumbTintList(ColorStateList.valueOf(LocketTheme.COLOR_GOLD));
+        intensitySeek.setProgressBackgroundTintList(ColorStateList.valueOf(LocketTheme.COLOR_WHITE_20));
+        intensitySeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                selectedPct = 10 + progress;
+                if (intensityBadge != null) {
+                    intensityBadge.setText(selectedPct + "%");
+                }
+                if (fromUser) {
+                    updateSelectionUi();
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                LocketPatchesSettings.setOptionInt(hostActivity, LocketPatchOption.LUT_3D_INTENSITY_PCT, selectedPct);
+                if (onChanged != null) onChanged.run();
+            }
+        });
         LinearLayout.LayoutParams prLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         prLp.bottomMargin = theme.dp(16);
-        int[] pcts = {25, 50, 75, 85, 100};
-        for (int i = 0; i < pcts.length; i++) {
-            final int pct = pcts[i];
-            TextView chip = buildChip(pct + "%");
-            chip.setOnClickListener(v -> {
-                selectedPct = pct;
-                LocketPatchesSettings.setOptionInt(hostActivity, LocketPatchOption.LUT_3D_INTENSITY_PCT, pct);
-                updateSelectionUi();
-                if (onChanged != null) onChanged.run();
-            });
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i > 0) clp.leftMargin = theme.dp(6);
-            pctRow.addView(chip, clp);
-            pctChips.add(chip);
-            pctValues.add(pct);
-        }
-        content.addView(pctRow, prLp);
+        content.addView(intensitySeek, prLp);
 
         // Action buttons: Import .cube & Clear custom
         LinearLayout btnRow = new LinearLayout(hostActivity);
@@ -261,26 +313,67 @@ final class LocketLutStudioDialog extends Dialog {
         intent.setType("*/*");
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         LocketResultActivity.launch(hostActivity, intent, (resultCode, data) -> {
-            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null
+                    || dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
                 return;
             }
             Uri uri = data.getData();
-            String fileName = queryDisplayName(uri);
+            final String fileName = queryDisplayName(uri);
+            // Copy SAF stream into memory while transient URI grant is active, then parse on worker thread.
+            byte[] rawBytes;
             try (InputStream is = hostActivity.getContentResolver().openInputStream(uri)) {
-                LocketLutEngine.LutTable table = LocketLutEngine.importCustomCubeStream(hostActivity, is, fileName);
-                selectedPreset = LocketLutEngine.LUT_CUSTOM_CUBE;
-                LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.CUSTOM_LUT_3D_STUDIO, true);
-                updateSelectionUi();
-                if (onChanged != null) onChanged.run();
-                Toast.makeText(hostActivity,
-                        LocketI18n.tr("Đã nạp LUT: " + table.title + " (" + table.size + (table.is3D ? "³)" : "D)"),
-                                "Loaded LUT: " + table.title + " (" + table.size + (table.is3D ? "³)" : "D)")),
-                        Toast.LENGTH_SHORT).show();
+                if (is == null) {
+                    Toast.makeText(hostActivity, LocketI18n.tr("Không đọc được file .cube", "Cannot open .cube file"), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                int total = 0;
+                while ((n = is.read(buf)) > 0) {
+                    total += n;
+                    if (total > 8 * 1024 * 1024) {
+                        Toast.makeText(hostActivity, LocketI18n.tr("File .cube quá lớn (>8MB)", ".cube file too large (>8MB)"), Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    baos.write(buf, 0, n);
+                }
+                rawBytes = baos.toByteArray();
             } catch (Throwable ex) {
                 Toast.makeText(hostActivity,
                         LocketI18n.tr("Lỗi đọc file .cube: " + ex.getMessage(), "Invalid .cube file: " + ex.getMessage()),
                         Toast.LENGTH_LONG).show();
+                return;
             }
+            final byte[] cubePayload = rawBytes;
+            WORKER.execute(() -> {
+                try {
+                    LocketLutEngine.LutTable table = LocketLutEngine.importCustomCubeStream(
+                            hostActivity, new ByteArrayInputStream(cubePayload), fileName);
+                    mainHandler.post(() -> {
+                        if (dismissed || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
+                            return;
+                        }
+                        selectedPreset = LocketLutEngine.LUT_CUSTOM_CUBE;
+                        LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.CUSTOM_LUT_3D_STUDIO, true);
+                        updateSelectionUi();
+                        if (onChanged != null) onChanged.run();
+                        Toast.makeText(hostActivity,
+                                LocketI18n.tr("Đã nạp LUT: " + table.title + " (" + table.size + (table.is3D ? "³)" : "D)"),
+                                        "Loaded LUT: " + table.title + " (" + table.size + (table.is3D ? "³)" : "D)")),
+                                Toast.LENGTH_SHORT).show();
+                    });
+                } catch (Throwable ex) {
+                    mainHandler.post(() -> {
+                        if (!LocketTheme.isActivityAlive(hostActivity)) {
+                            return;
+                        }
+                        Toast.makeText(hostActivity,
+                                LocketI18n.tr("Lỗi đọc file .cube: " + ex.getMessage(), "Invalid .cube file: " + ex.getMessage()),
+                                Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
         });
     }
 
@@ -335,8 +428,8 @@ final class LocketLutStudioDialog extends Dialog {
         for (int i = 0; i < presetChips.size(); i++) {
             styleChip(presetChips.get(i), presetValues.get(i).equals(selectedPreset));
         }
-        for (int i = 0; i < pctChips.size(); i++) {
-            styleChip(pctChips.get(i), pctValues.get(i) == selectedPct);
+        if (intensityBadge != null) {
+            intensityBadge.setText(selectedPct + "%");
         }
         String customName = LocketLutEngine.getCustomLutName();
         String activeName = LocketLutEngine.LUT_CUSTOM_CUBE.equals(selectedPreset) && !customName.isEmpty()
@@ -346,13 +439,32 @@ final class LocketLutStudioDialog extends Dialog {
                 : LocketI18n.tr("Đang áp dụng: " + activeName + " • " + selectedPct + "%",
                 "Active: " + activeName + " • " + selectedPct + "%"));
 
-        if (sampleBase != null && !sampleBase.isRecycled()) {
-            Bitmap next = LocketLutEngine.LUT_OFF.equals(selectedPreset)
-                    ? sampleBase
-                    : LocketLutEngine.applyLutPreset(sampleBase, selectedPreset, selectedPct);
-            currentPreview = next != null ? next : sampleBase;
-            previewImage.setImageBitmap(currentPreview);
+        final Bitmap base = sampleBase;
+        if (base == null || base.isRecycled()) {
+            return;
         }
+        final String presetSnapshot = selectedPreset;
+        final int pctSnapshot = selectedPct;
+        final int gen = renderGen.incrementAndGet();
+        if (LocketLutEngine.LUT_OFF.equals(presetSnapshot)) {
+            currentPreview = base;
+            previewImage.setImageBitmap(base);
+            return;
+        }
+        WORKER.execute(() -> {
+            Bitmap next = LocketLutEngine.applyLutPreset(base, presetSnapshot, pctSnapshot);
+            mainHandler.post(() -> {
+                if (gen != renderGen.get() || dismissed || !isShowing()
+                        || !LocketTheme.isActivityAlive(hostActivity) || previewImage == null) {
+                    if (next != null && next != base && !next.isRecycled()) {
+                        next.recycle();
+                    }
+                    return;
+                }
+                currentPreview = next != null ? next : base;
+                previewImage.setImageBitmap(currentPreview);
+            });
+        });
     }
 
     private void addSectionLabel(LinearLayout parent, String text) {

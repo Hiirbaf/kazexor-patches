@@ -85,6 +85,36 @@ public final class LocketPatchesEntry {
         return act;
     }
 
+    /**
+     * Called at instruction 0 of {@code MainActivity.onCreate(Bundle)} BEFORE {@code super.onCreate()}
+     * boots React Native so cold-launch Quick Settings Tile and launcher shortcut intents populate
+     * {@code oneShotShortcutTab} before {@code RNFBConfigModule.getConstants()} runs.
+     */
+    public static void preHandleLaunchIntent(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        LocketPatchesSettings.init(activity);
+        Intent intent = activity.getIntent();
+        if (intent == null) {
+            return;
+        }
+        Uri data = intent.getData();
+        if (data != null
+                && "com.locket.locket".equals(data.getScheme())
+                && "x".equals(data.getHost())
+                && data.getPath() != null
+                && data.getPath().startsWith("/tab/")) {
+            String tab = data.getPath().substring("/tab/".length());
+            intent.setData(null);
+            intent.setAction(null);
+            if ("camera".equals(tab) || "history".equals(tab) || "chat".equals(tab)) {
+                LocketPatchesSettings.setOneShotShortcutTab(tab);
+                LocketPatchesLogger.info("Entry", "Pre-captured cold Quick Shortcut tab -> " + tab);
+            }
+        }
+    }
+
     /** Called from {@code MainActivity.onResume} after {@code super.onResume()}. */
     public static void install(Activity activity) {
         if (activity == null || activity.isFinishing()) {
@@ -145,7 +175,10 @@ public final class LocketPatchesEntry {
     }
 
     /** Strips {@code FLAG_SECURE} from the Activity window when Screenshot Privacy is active. */
-    private static void enforceScreenshotPrivacy(Activity activity) {
+    static void enforceScreenshotPrivacy(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
         if (LocketAppLock.isLocked() || LocketPanicShield.isShieldActive()) {
             return;
         }
@@ -153,15 +186,17 @@ public final class LocketPatchesEntry {
                 || !LocketPatchesSettings.isActive(LocketPatchFeature.SCREENSHOT_PRIVACY)) {
             return;
         }
-        try {
-            Window window = activity.getWindow();
-            if (window != null) {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
-                LocketPatchesLogger.debug("Entry", "Cleared FLAG_SECURE on MainActivity window");
+        activity.runOnUiThread(() -> {
+            try {
+                Window window = activity.getWindow();
+                if (window != null) {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                    LocketPatchesLogger.debug("Entry", "Cleared FLAG_SECURE on MainActivity window");
+                }
+            } catch (RuntimeException ex) {
+                LocketPatchesLogger.warn("Entry", "Failed to clear FLAG_SECURE: " + ex.getMessage());
             }
-        } catch (RuntimeException ex) {
-            LocketPatchesLogger.warn("Entry", "Failed to clear FLAG_SECURE: " + ex.getMessage());
-        }
+        });
     }
 
     /** Called from {@code MainActivity.onNewIntent} before {@code super.onNewIntent(Intent)}. */
@@ -198,7 +233,13 @@ public final class LocketPatchesEntry {
             intent.setAction(null);
             LocketPatchesLogger.info("Entry", "Intercepted Quick Shortcut tab -> " + tab);
             if ("camera".equals(tab) || "history".equals(tab) || "chat".equals(tab)) {
-                LocketPatchesSettings.setOneShotShortcutTab(tab);
+                String route = "chat".equals(tab) ? "ConversationStack" : "Home";
+                boolean warmNavigated = LocketJsChannel.emit("navigate", route, 0.0d);
+                if (warmNavigated) {
+                    LocketPatchesSettings.consumeOneShotShortcutTab();
+                } else {
+                    LocketPatchesSettings.setOneShotShortcutTab(tab);
+                }
                 if ("camera".equals(tab)) {
                     LocketGridDrawable.showTransientHud(
                             LocketI18n.tr("⚡ Chụp nhanh Locket Snap", "⚡ Locket Quick Camera"));

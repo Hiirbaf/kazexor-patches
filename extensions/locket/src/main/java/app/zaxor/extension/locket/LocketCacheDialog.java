@@ -55,6 +55,7 @@ final class LocketCacheDialog extends Dialog {
     private TextView videoSizeView;
     private TextView tempSizeView;
     private TextView otherSizeView;
+    private boolean initialLoadTriggered;
 
     LocketCacheDialog(Activity activity, LocketTheme theme, Runnable onChanged) {
         super(activity, android.R.style.Theme_Translucent_NoTitleBar);
@@ -66,13 +67,16 @@ final class LocketCacheDialog extends Dialog {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setCanceledOnTouchOutside(true);
         buildUi();
-        refreshAsync();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
+        if (!initialLoadTriggered) {
+            initialLoadTriggered = true;
+            refreshAsync();
+        }
     }
 
     @Override

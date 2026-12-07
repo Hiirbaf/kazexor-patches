@@ -73,3 +73,16 @@ internal fun XmlElement.ensureQuickSettingsTileService(
         }
     }
 }
+
+/** Ensures `<receiver android:name="[receiverName]" android:exported="[exported]" />` exists under `<application>` (idempotent). */
+internal fun XmlElement.ensureReceiver(receiverName: String, exported: Boolean = false) {
+    val existing = children("receiver").firstOrNull { it.attribute("android:name") == receiverName }
+    if (existing != null) {
+        existing.setAttribute("android:exported", exported.toString())
+        return
+    }
+    appendChild("receiver") {
+        setAttribute("android:name", receiverName)
+        setAttribute("android:exported", exported.toString())
+    }
+}

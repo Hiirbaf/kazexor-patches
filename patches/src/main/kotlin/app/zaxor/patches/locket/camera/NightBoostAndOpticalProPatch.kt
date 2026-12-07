@@ -17,6 +17,7 @@ import app.zaxor.patches.locket.shared.Constants.COMPATIBILITY_LOCKET
 import app.zaxor.patches.locket.shared.PatchFeatureId
 import app.zaxor.patches.locket.shared.PatchOptionId
 import app.zaxor.patches.locket.shared.applyPatchDefaultInMainApplication
+import app.zaxor.patches.locket.shared.ensureHybridPreviewViewTracked
 import app.zaxor.patches.locket.shared.localRegisterCount
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import com.android.tools.smali.dexlib2.Opcode
@@ -81,6 +82,7 @@ val nightBoostAndOpticalProPatch = patch(
 
     execute {
         markFeatureAppliedInMainApplication(PatchFeatureId.NIGHT_BOOST_OPTICAL_PRO)
+        ensureHybridPreviewViewTracked()
 
         val resolvedTorch = (torchStrengthPct ?: 100).coerceIn(10, 100)
         applyPatchDefaultInMainApplication(

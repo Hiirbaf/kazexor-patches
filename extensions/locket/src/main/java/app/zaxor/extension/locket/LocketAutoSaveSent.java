@@ -3,9 +3,12 @@
 
 package app.zaxor.extension.locket;
 
+import android.Manifest;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -13,6 +16,7 @@ import android.provider.MediaStore;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -52,14 +56,19 @@ public final class LocketAutoSaveSent {
 
     /** Invoked at entry of {@code ReactNativeFirebaseStorageModule.putFile(...)}. */
     public static void onPutFile(String appName, String storageUrl, String localPath) {
-        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.AUTO_SAVE_SENT_MOMENTS)
-                || !LocketPatchesSettings.isActive(LocketPatchFeature.AUTO_SAVE_SENT_MOMENTS)) {
-            return;
-        }
         if (localPath == null || localPath.trim().isEmpty()) {
             return;
         }
         if (!isMomentStorageTarget(storageUrl)) {
+            return;
+        }
+        final Context context = LocketPatchesSettings.getAppContext();
+        // Record self-post date for Streak Guard regardless of whether Auto-Save Sent is enabled.
+        if (context != null) {
+            LocketStreakGuard.recordSelfPostNow(context);
+        }
+        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.AUTO_SAVE_SENT_MOMENTS)
+                || !LocketPatchesSettings.isActive(LocketPatchFeature.AUTO_SAVE_SENT_MOMENTS)) {
             return;
         }
         final boolean video = isVideoUpload(storageUrl, localPath);
@@ -68,7 +77,6 @@ public final class LocketAutoSaveSent {
         if (!shouldSaveForScope(scope, video)) {
             return;
         }
-        final Context context = LocketPatchesSettings.getAppContext();
         if (context == null) {
             return;
         }
@@ -104,20 +112,38 @@ public final class LocketAutoSaveSent {
 
     /**
      * Pure-JVM classifier returning {@code true} for Moment photo/video uploads while excluding
-     * profile pictures, group icons, rollcall metadata, and debug logs.
+     * profile pictures, group icons, rollcall metadata, and debug logs via path-segment checks
+     * (so user UIDs containing {@code "log"} like {@code u_blog123} are never falsely excluded).
      */
     public static boolean isMomentStorageTarget(String storageUrl) {
         if (storageUrl == null || storageUrl.trim().isEmpty()) {
             return true;
         }
         String lower = storageUrl.toLowerCase(Locale.US);
-        if (lower.contains("profile")
-                || lower.contains("avatar")
-                || lower.contains("group_icon")
-                || lower.contains("group_image")
-                || lower.contains("debug")
-                || lower.contains("log")) {
-            return false;
+        int q = lower.indexOf('?');
+        if (q >= 0) {
+            lower = lower.substring(0, q);
+        }
+        String[] segments = lower.split("/");
+        for (String seg : segments) {
+            if (seg.isEmpty()) {
+                continue;
+            }
+            if (seg.contains("profile")
+                    || seg.contains("avatar")
+                    || seg.contains("group_icon")
+                    || seg.contains("group_image")
+                    || seg.equals("debug")
+                    || seg.startsWith("debug_")
+                    || seg.startsWith("debug-")
+                    || seg.equals("log")
+                    || seg.equals("logs")
+                    || seg.startsWith("log_")
+                    || seg.startsWith("log-")
+                    || seg.endsWith(".log")
+                    || seg.endsWith("_log.txt")) {
+                return false;
+            }
         }
         return true;
     }
@@ -152,46 +178,86 @@ public final class LocketAutoSaveSent {
             String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date());
             String displayName = "Locket_Sent_" + stamp + "." + ext;
 
-            ContentResolver resolver = context.getContentResolver();
-            Uri collection = video
-                    ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-                    : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+            boolean copied = false;
+            if (Build.VERSION.SDK_INT < 29) {
+                if (context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    LocketPatchesLogger.warn("AutoSave", "WRITE_EXTERNAL_STORAGE not granted on API < 29");
+                    return;
+                }
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket");
+                if (!dir.exists() && !dir.mkdirs()) {
+                    String fallbackDirName = video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES;
+                    dir = new File(Environment.getExternalStoragePublicDirectory(fallbackDirName), "Locket");
+                    if (!dir.exists() && !dir.mkdirs()) {
+                        return;
+                    }
+                }
+                File dst = new File(dir, displayName);
+                try (InputStream in = openSourceStream(context, localFile, localPath);
+                     FileOutputStream out = new FileOutputStream(dst)) {
+                    if (in != null) {
+                        byte[] buf = new byte[16384];
+                        int read;
+                        while ((read = in.read(buf)) > 0) {
+                            out.write(buf, 0, read);
+                        }
+                        out.flush();
+                        copied = true;
+                    }
+                }
+                if (copied) {
+                    //noinspection ResultOfMethodCallIgnored
+                    dst.setLastModified(System.currentTimeMillis());
+                    MediaScannerConnection.scanFile(
+                            context.getApplicationContext(),
+                            new String[]{dst.getAbsolutePath()},
+                            new String[]{mime},
+                            null
+                    );
+                } else if (dst.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    dst.delete();
+                }
+            } else {
+                ContentResolver resolver = context.getContentResolver();
+                Uri collection = video
+                        ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                        : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
 
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName);
-            values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-            long nowSec = System.currentTimeMillis() / 1000L;
-            values.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
-            values.put(MediaStore.MediaColumns.DATE_MODIFIED, nowSec);
-            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                long nowSec = System.currentTimeMillis() / 1000L;
+                values.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
+                values.put(MediaStore.MediaColumns.DATE_MODIFIED, nowSec);
                 values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/Locket");
                 values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-            }
 
-            Uri destUri = resolver.insert(collection, values);
-            if (destUri == null && Build.VERSION.SDK_INT >= 29) {
-                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Locket");
-                destUri = resolver.insert(collection, values);
-            }
-            if (destUri == null) {
-                LocketPatchesLogger.warn("AutoSave", "MediaStore insert returned null for " + displayName);
-                return;
-            }
-
-            boolean copied = false;
-            try (InputStream in = openSourceStream(context, localFile, localPath);
-                 OutputStream out = resolver.openOutputStream(destUri)) {
-                if (in != null && out != null) {
-                    byte[] buf = new byte[16384];
-                    int read;
-                    while ((read = in.read(buf)) > 0) {
-                        out.write(buf, 0, read);
-                    }
-                    out.flush();
-                    copied = true;
+                Uri destUri = resolver.insert(collection, values);
+                if (destUri == null) {
+                    // MediaStore.Video rejects Pictures/; use Movies/ for videos and Pictures/ for images.
+                    String fallbackDir = video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES;
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, fallbackDir + "/Locket");
+                    destUri = resolver.insert(collection, values);
                 }
-            } finally {
-                if (Build.VERSION.SDK_INT >= 29) {
+                if (destUri == null) {
+                    LocketPatchesLogger.warn("AutoSave", "MediaStore insert returned null for " + displayName);
+                    return;
+                }
+
+                try (InputStream in = openSourceStream(context, localFile, localPath);
+                     OutputStream out = resolver.openOutputStream(destUri)) {
+                    if (in != null && out != null) {
+                        byte[] buf = new byte[16384];
+                        int read;
+                        while ((read = in.read(buf)) > 0) {
+                            out.write(buf, 0, read);
+                        }
+                        out.flush();
+                        copied = true;
+                    }
+                } finally {
                     if (copied) {
                         ContentValues done = new ContentValues();
                         done.put(MediaStore.MediaColumns.IS_PENDING, 0);
@@ -199,8 +265,6 @@ public final class LocketAutoSaveSent {
                     } else {
                         resolver.delete(destUri, null, null);
                     }
-                } else if (!copied) {
-                    resolver.delete(destUri, null, null);
                 }
             }
 

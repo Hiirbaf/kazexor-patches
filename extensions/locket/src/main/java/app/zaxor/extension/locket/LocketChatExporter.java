@@ -1289,7 +1289,11 @@ public final class LocketChatExporter {
         boolean hadMarker = hadLeadingUnsentMarker(rawBody);
         boolean deletedFlag = isNonEmptyDeletedAt(m.optString("deletedAt", ""))
                 || isNonEmptyDeletedAt(m.optString("deleted_at", ""))
-                || m.has("deletedMoment");
+                || m.optLong("deletedAt", 0L) > 0L
+                || m.optLong("deleted_at", 0L) > 0L
+                || m.optBoolean("deleted", false)
+                || m.optBoolean("unsent", false)
+                || m.optBoolean("is_deleted", false);
         String cleanBody = stripLeadingUnsentMarkers(rawBody);
 
         String attachmentUrl = sanitizeHttpUrl(firstNonEmpty(

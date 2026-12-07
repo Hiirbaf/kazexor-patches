@@ -3,9 +3,11 @@
 
 package app.zaxor.patches.locket.misc
 
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceXml
 import app.zaxor.patches.locket.network.spoofFirebaseCertPatch
 import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
 import app.zaxor.patches.locket.share.bulkSaveMomentsPatch
@@ -14,7 +16,10 @@ import app.zaxor.patches.locket.shared.Constants.COMPATIBILITY_LOCKET
 import app.zaxor.patches.locket.shared.PatchFeatureId
 import app.zaxor.patches.locket.shared.PatchOptionId
 import app.zaxor.patches.locket.shared.applyPatchDefaultInMainApplication
+import app.zaxor.patches.locket.shared.ensureReceiver
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
+
+private const val LOCKET_STREAK_ALARM_RECEIVER_NAME = "app.zaxor.extension.locket.LocketStreakAlarmReceiver"
 
 /**
  * Attachment: Reuses `LocketBulkSaveManager` moment index (via `bulkSaveMomentsPatch`) and
@@ -54,5 +59,11 @@ val memoriesCalendarAndFavoritesPatch = patch(
         val resolvedHour = (streakGuardHour ?: 22).coerceIn(18, 23)
         applyPatchDefaultInMainApplication(PatchOptionId.STREAK_GUARD_ENABLED, (streakGuardEnabled ?: false).toString())
         applyPatchDefaultInMainApplication(PatchOptionId.STREAK_GUARD_HOUR, resolvedHour.toString())
+
+        resourceXml("AndroidManifest.xml").use { manifest ->
+            val application = manifest.elements("application").firstOrNull()
+                ?: throw PatchException("AndroidManifest.xml does not contain an <application> element.")
+            application.ensureReceiver(LOCKET_STREAK_ALARM_RECEIVER_NAME, exported = false)
+        }
     }
 }

@@ -156,6 +156,20 @@ public final class LocketRemoteConfigStore {
         }
     }
 
+    /** Native hook helper for {@code FirebaseRemoteConfig.getDouble(String)}. Returns {@code null} to fall through. */
+    public static Double getDoubleOverride(String key) {
+        String raw = getActiveOverrideRaw(key);
+        if (raw == null) {
+            return null;
+        }
+        try {
+            double val = Double.parseDouble(raw.trim());
+            return Double.isNaN(val) || Double.isInfinite(val) ? null : Double.valueOf(val);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
     /**
      * Rewrites {@code UniversalFirebaseConfigModule}'s {@code values} map in place with user
      * overrides ({@code Bundle{value, source="remote"}}). Never touches top-level patch flags.

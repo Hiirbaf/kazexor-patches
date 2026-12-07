@@ -24,7 +24,7 @@ public enum LocketPatchFeature {
             "ic_gold_heart",
             true,
             "Unlock Gold",
-            "Client-side Gold features, custom icon/frame persistence & Year of the Horse icon"
+            "Client-side Gold features & custom icon/widget frame persistence"
     ),
     GOLD_RING(
             "gold_ring",

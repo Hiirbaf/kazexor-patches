@@ -20,6 +20,9 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Runtime helper invoked by DEX hooks in {@code VideoTransformer.cropVideo} and Media3's
@@ -47,7 +50,7 @@ public final class LocketVideoHelper {
     private static final long MIN_BITRATE_BPS = 500_000L;
     private static final long MAX_BITRATE_BPS = 8_000_000L;
     private static final int COPY_BUFFER_BYTES = 64 * 1024;
-    private static final long VIDEO_EFFECT_SESSION_TTL_MS = 45_000L;
+    private static final long VIDEO_EFFECT_SESSION_TTL_MS = 600_000L;
 
     private static final long MEDIA3_TIME_UNSET = Long.MIN_VALUE + 1L;
 
@@ -55,10 +58,15 @@ public final class LocketVideoHelper {
     private static final ThreadLocal<int[]> PENDING_TARGET_DIMS = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> PENDING_VIDEO_TRANSCODE_ACTIVE = new ThreadLocal<>();
 
+    // Exclusive Stage-1 InputSwitcher DefaultShaderProgram instances (run BEFORE OverlayShaderProgram).
+    private static final Map<Object, Boolean> STAGE_ONE_SHADERS =
+            Collections.synchronizedMap(new WeakHashMap<>());
+
     // Shared across JS thread -> Media3 Effect:GlThread during active VideoTransformer.cropVideo transcodes.
     private static volatile float[] activeVideoRgbMatrix;
     private static volatile long activeVideoRgbMatrixUntilMs;
     private static volatile boolean loggedActiveVideoRgbApply;
+    private static volatile boolean activePreserveAudioPitch;
 
     // Dynamically discovered Media3 OverlayEffect & BitmapOverlay class names (zero hardcoded R8 names).
     private static volatile String media3OverlayEffectClassName;
@@ -233,8 +241,17 @@ public final class LocketVideoHelper {
         );
     }
 
-    /** Returns {@code true} when any Wave 7/12 Media3 video effect, speed, or audio mute requires transcoding rather than raw passthrough. */
+    /** Returns {@code true} when any non-layout Media3 video effect, speed, or audio mute requires transcoding. */
     static boolean hasActiveVideoEffects() {
+        return hasActiveVideoEffects(true, true);
+    }
+
+    /**
+     * Checks whether video transcoding is required instead of raw passthrough.
+     * {@code includeNoCropFit} can be {@code false} when source dimensions are already 1:1 square
+     * (verified via MediaMetadataRetriever) so square videos still enjoy lossless passthrough.
+     */
+    static boolean hasActiveVideoEffects(boolean isCameraVideo, boolean includeNoCropFit) {
         if (isVideoMuteExportAudioActive() || Math.abs(getActiveVideoSpeedMultiplier() - 1.0f) >= 0.01f) {
             return true;
         }
@@ -242,16 +259,47 @@ public final class LocketVideoHelper {
                 || !LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)) {
             return false;
         }
-        if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_NO_CROP_FIT)) {
+        if (includeNoCropFit && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_NO_CROP_FIT)) {
             return true;
         }
         if (LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_FILTER_SYNC)
-                && !LocketPhotoProcessor.FILTER_NONE.equals(LocketPhotoProcessor.getActiveFilterPreset())) {
+                && !LocketPhotoProcessor.FILTER_NONE.equals(LocketPhotoProcessor.getActiveFilterPreset(isCameraVideo))) {
             return true;
         }
         return LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_DATE_STAMP_SYNC)
                 && LocketPatchesSettings.isApplied(LocketPatchFeature.RETRO_DATE_STAMP)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.RETRO_DATE_STAMP);
+    }
+
+    /** Distinguishes app-captured VisionCamera temp video files from gallery/DCIM/content:// imports. */
+    static boolean isCameraCaptureVideoUri(String uriString) {
+        if (uriString == null || uriString.trim().isEmpty()) {
+            return false;
+        }
+        String lower = uriString.trim().toLowerCase(Locale.US);
+        if (lower.startsWith("content://")) {
+            return false;
+        }
+        if (lower.contains("/dcim/") || lower.contains("/movies/")
+                || lower.contains("/pictures/") || lower.contains("/download/")) {
+            return false;
+        }
+        return lower.contains("/cache/") || lower.contains("mrousavy")
+                || lower.contains("visioncamera") || lower.contains("com.locket.locket");
+    }
+
+    /**
+     * Hooked inside Media3's {@code SpeedChangingAudioProcessor.updateSpeed(float)} right before
+     * {@code SonicAudioProcessor.setPitch(speed)}. Returns {@code 1.0f} when Locket speed scaling
+     * is active so Slow-Mo (0.5x) and Time-Lapse (2x) preserve natural human voice pitch.
+     */
+    public static float resolveAudioPitchForSpeed(float stockPitch) {
+        if (activePreserveAudioPitch
+                && isVideoSpeedFeatureActive()
+                && Math.abs(getActiveVideoSpeedMultiplier() - 1.0f) >= 0.01f) {
+            return 1.0f;
+        }
+        return stockPitch;
     }
 
     /**
@@ -365,18 +413,40 @@ public final class LocketVideoHelper {
         return stockLayout;
     }
 
-    /** Clears any staged GPU color matrix immediately (called on Master Pause / Reset / Toggle OFF). */
+    /** Registers a Stage-1 InputSwitcher {@code DefaultShaderProgram} instance (before OverlayShaderProgram). */
+    public static void registerStageOneShaderProgram(Object shaderProgram) {
+        if (shaderProgram != null) {
+            STAGE_ONE_SHADERS.put(shaderProgram, Boolean.TRUE);
+        }
+    }
+
+    static boolean isStageOneShaderProgram(Object shaderProgram) {
+        return shaderProgram != null && Boolean.TRUE.equals(STAGE_ONE_SHADERS.get(shaderProgram));
+    }
+
+    /** Clears any staged GPU color matrix &amp; pitch state immediately (called on Export Complete/Error / Pause / Reset). */
     public static void clearVideoRgbMatrix() {
         activeVideoRgbMatrix = null;
         activeVideoRgbMatrixUntilMs = 0L;
         loggedActiveVideoRgbApply = false;
+        activePreserveAudioPitch = false;
     }
 
     /**
      * Hooked right before {@code GlProgram.setFloatsUniform("uRgbMatrix", float[16])} inside Media3's
-     * {@code DefaultShaderProgram}. Applies the active GPU film filter 4x4 RGBA color matrix at native
-     * OpenGL ES speed with zero extra render pass.
+     * {@code DefaultShaderProgram}. Applies the active GPU film filter 4x4 RGBA color matrix ONCE
+     * exclusively on Stage-1 {@code InputSwitcher} shaders (BEFORE {@code OverlayShaderProgram} so
+     * the Retro Date Stamp is never tinted/desaturated) and multiplies {@code override * stockMatrix}
+     * to preserve Media3's color-space conversion matrix.
      */
+    public static float[] resolveVideoRgbMatrix(Object shaderProgram, float[] stockMatrix) {
+        if (!isStageOneShaderProgram(shaderProgram)) {
+            return stockMatrix;
+        }
+        return resolveVideoRgbMatrix(stockMatrix);
+    }
+
+    /** Multiplies the active 4x4 GPU color filter matrix onto {@code stockMatrix} when active. */
     public static float[] resolveVideoRgbMatrix(float[] stockMatrix) {
         if (LocketPatchesSettings.isPaused()
                 || !LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
@@ -395,12 +465,34 @@ public final class LocketVideoHelper {
         if (!loggedActiveVideoRgbApply) {
             loggedActiveVideoRgbApply = true;
             if (LocketPatchesLogger.isDetailed()) {
-                LocketPatchesLogger.debug("Video", "Applied GPU uRgbMatrix on GlThread: diag=("
+                LocketPatchesLogger.debug("Video", "Applied Stage-1 GPU uRgbMatrix on GlThread: diag=("
                         + override[0] + "," + override[5] + "," + override[10]
                         + ") off=(" + override[12] + "," + override[13] + "," + override[14] + ")");
             }
         }
-        return override;
+        if (stockMatrix == null || stockMatrix.length != 16) {
+            return override;
+        }
+        return multiplyGlMat4(override, stockMatrix);
+    }
+
+    /** Column-major OpenGL 4x4 matrix product {@code C = A * B} ({@code (A * B) * v = A * (B * v)}). */
+    static float[] multiplyGlMat4(float[] a, float[] b) {
+        float[] out = new float[16];
+        for (int col = 0; col < 4; col++) {
+            int colOff = col * 4;
+            float b0 = b[colOff];
+            float b1 = b[colOff + 1];
+            float b2 = b[colOff + 2];
+            float b3 = b[colOff + 3];
+            for (int row = 0; row < 4; row++) {
+                out[colOff + row] = a[row] * b0
+                        + a[4 + row] * b1
+                        + a[8 + row] * b2
+                        + a[12 + row] * b3;
+            }
+        }
+        return out;
     }
 
     /**
@@ -469,7 +561,7 @@ public final class LocketVideoHelper {
         }
     }
 
-    private static void stageActiveVideoRgbMatrixIfEnabled() {
+    private static void stageActiveVideoRgbMatrixIfEnabled(boolean isCameraVideo) {
         boolean featureOn = LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP);
         if (!featureOn || !LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_FILTER_SYNC)) {
@@ -477,7 +569,7 @@ public final class LocketVideoHelper {
             activeVideoRgbMatrixUntilMs = 0L;
             return;
         }
-        String preset = LocketPhotoProcessor.getActiveFilterPreset();
+        String preset = LocketPhotoProcessor.getActiveFilterPreset(isCameraVideo);
         float[] cm = LocketPhotoProcessor.getFilterColorMatrix(preset);
         if (cm == null) {
             activeVideoRgbMatrix = null;
@@ -489,7 +581,7 @@ public final class LocketVideoHelper {
         activeVideoRgbMatrix = LocketPhotoProcessor.toOpenGlRgbMatrix4x4(blended);
         activeVideoRgbMatrixUntilMs = safeUptimeMillis() + VIDEO_EFFECT_SESSION_TTL_MS;
         loggedActiveVideoRgbApply = false;
-        LocketPatchesLogger.info("Video", "Staged GPU uRgbMatrix video filter: " + preset + "@" + intensity + "%");
+        LocketPatchesLogger.info("Video", "Staged Stage-1 GPU uRgbMatrix video filter: " + preset + "@" + intensity + "% (cam=" + isCameraVideo + ")");
     }
 
     private static long safeUptimeMillis() {
@@ -518,14 +610,21 @@ public final class LocketVideoHelper {
         clearTargetVideoBitrate();
         PENDING_VIDEO_TRANSCODE_ACTIVE.set(Boolean.TRUE);
         PENDING_TARGET_DIMS.set(new int[]{targetW, targetH});
-        stageActiveVideoRgbMatrixIfEnabled();
+        boolean isCameraVideo = isCameraCaptureVideoUri(uriString);
+        stageActiveVideoRgbMatrixIfEnabled(isCameraVideo);
+        activePreserveAudioPitch = Math.abs(getActiveVideoSpeedMultiplier() - 1.0f) >= 0.01f;
 
-        boolean videoEffectsActive = hasActiveVideoEffects();
-        boolean passthroughActive = !videoEffectsActive
-                && LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_PASSTHROUGH)
-                && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_PASSTHROUGH);
         boolean adaptiveActive = LocketPatchesSettings.isApplied(LocketPatchFeature.HIGH_QUALITY_MEDIA)
                 && LocketPatchesSettings.isActive(LocketPatchFeature.HIGH_QUALITY_MEDIA);
+        int customKbpsInitial = adaptiveActive
+                ? LocketPatchesSettings.getOptionInt(LocketPatchOption.HQ_VIDEO_BITRATE_KBPS)
+                : 0;
+        boolean hasCustomBitrate = resolveCustomBitrateBps(customKbpsInitial) > 0;
+        boolean nonLayoutEffectsActive = hasActiveVideoEffects(isCameraVideo, false);
+        boolean passthroughActive = !nonLayoutEffectsActive
+                && !hasCustomBitrate
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_PASSTHROUGH)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_PASSTHROUGH);
         if (!passthroughActive && !adaptiveActive) {
             return false;
         }
@@ -582,6 +681,14 @@ public final class LocketVideoHelper {
             releaseQuietly(retriever);
         }
 
+        boolean noCropNeedsTranscode = LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_FILTERS_AND_STAMP)
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.VIDEO_NO_CROP_FIT)
+                && displayedW > 0 && displayedH > 0 && displayedW != displayedH;
+        if (noCropNeedsTranscode) {
+            passthroughActive = false;
+        }
+
         if (sourceFile != null
                 && passthroughActive
                 && outputFile != null
@@ -598,6 +705,7 @@ public final class LocketVideoHelper {
                     LocketPatchesLogger.info("Video", "Lossless passthrough " + displayedW + "x" + displayedH
                             + " (" + (sourceBytes / 1024L) + " KB, " + durationMs + " ms)");
                     clearTargetVideoBitrate();
+                    clearVideoRgbMatrix();
                     return true;
                 }
                 deleteQuietly(outputFile);

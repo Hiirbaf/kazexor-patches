@@ -3,8 +3,16 @@
 
 package app.zaxor.extension.locket;
 
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Runtime controller for {@link LocketPatchFeature#AMOLED_BACKDROP_THEME}.
@@ -27,6 +35,7 @@ public final class LocketBackdropTheme {
     public static final String PRESET_ROYAL_INDIGO = "royal_indigo";
 
     private static volatile Method resolveMethod;
+    private static final WeakHashMap<View, Integer> TRACKED_VIEWS = new WeakHashMap<>();
 
     private LocketBackdropTheme() {
     }
@@ -109,8 +118,20 @@ public final class LocketBackdropTheme {
 
     /**
      * Hooked at instruction 0 of {@code ChromeRampViewManager.setColor} and
-     * {@code ColorFillViewManager.setColor}. Preserves the incoming alpha channel while
-     * replacing the RGB channels with the selected dark theme.
+     * {@code ColorFillViewManager.setColor}. Tracks the attached view with its stock color so
+     * toggling AMOLED Backdrop or switching presets live immediately repaints visible surfaces.
+     */
+    public static Integer overrideColorInt(View view, Integer stockColor) {
+        if (view != null && stockColor != null) {
+            synchronized (TRACKED_VIEWS) {
+                TRACKED_VIEWS.put(view, stockColor);
+            }
+        }
+        return overrideColorInt(stockColor);
+    }
+
+    /**
+     * Preserves the incoming alpha channel while replacing RGB channels with the active dark theme.
      */
     public static Integer overrideColorInt(Integer stockColor) {
         if (stockColor == null || !isThemeActive()) {
@@ -121,5 +142,60 @@ public final class LocketBackdropTheme {
         String preset = LocketPatchesSettings.getOptionString(LocketPatchOption.BACKDROP_THEME_PRESET);
         int themeRgb = resolveOpaqueColor(preset) & 0x00FFFFFF;
         return Integer.valueOf(alpha | themeRgb);
+    }
+
+    /** Repaints all live tracked {@code ChromeRamp} / {@code ColorFill} views on the UI thread. */
+    public static void refreshAttachedViews() {
+        final List<Map.Entry<View, Integer>> snapshot;
+        synchronized (TRACKED_VIEWS) {
+            if (TRACKED_VIEWS.isEmpty()) {
+                return;
+            }
+            snapshot = new ArrayList<>(TRACKED_VIEWS.entrySet());
+        }
+        Runnable task = () -> {
+            for (Map.Entry<View, Integer> entry : snapshot) {
+                View view = entry.getKey();
+                Integer stockColor = entry.getValue();
+                if (view == null || stockColor == null) {
+                    continue;
+                }
+                Integer effective = overrideColorInt(stockColor);
+                if (effective == null) {
+                    continue;
+                }
+                applyColorToView(view, effective);
+                view.invalidate();
+            }
+        };
+        try {
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                task.run();
+            } else {
+                new Handler(Looper.getMainLooper()).post(task);
+            }
+        } catch (Throwable ignored) {
+            // Pure-JVM unit tests without Android Looper.
+        }
+    }
+
+    private static void applyColorToView(View view, Integer color) {
+        Class<?> cls = view.getClass();
+        try {
+            Method m = cls.getMethod("setColor", Integer.class);
+            m.invoke(view, color);
+            return;
+        } catch (Throwable ignored) {
+        }
+        try {
+            Method m = cls.getMethod("setColor", int.class);
+            m.invoke(view, color.intValue());
+            return;
+        } catch (Throwable ignored) {
+        }
+        try {
+            view.setBackgroundColor(color.intValue());
+        } catch (Throwable ignored) {
+        }
     }
 }

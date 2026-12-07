@@ -12,6 +12,7 @@ import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
 
+import java.io.File;
 import java.io.InputStream;
 import java.util.Locale;
 
@@ -61,6 +62,11 @@ public final class LocketExifMetadata {
         if (filePath == null || filePath.isEmpty()) {
             return;
         }
+        File f = new File(filePath);
+        if (!f.isFile()) {
+            return;
+        }
+        lastObservedOpticalSpec = "";
         try {
             ExifInterface exif = new ExifInterface(filePath);
             String spec = formatOpticalSpec(
@@ -98,6 +104,8 @@ public final class LocketExifMetadata {
 
     /** Reads EXIF optical specs from a gallery {@code content://} or {@code file://} URI. */
     public static void captureFromUri(Context context, Uri uri) {
+        // Clear stale optical spec from any previous camera snap so screenshots/PNGs never inherit it.
+        lastObservedOpticalSpec = "";
         if (uri == null) {
             return;
         }

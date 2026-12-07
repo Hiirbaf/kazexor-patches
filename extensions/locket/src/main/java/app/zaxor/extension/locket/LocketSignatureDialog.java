@@ -46,7 +46,10 @@ final class LocketSignatureDialog extends Dialog {
 
     private final List<TextView> styleChips = new ArrayList<>();
     private final List<String> styleVals = new ArrayList<>();
+    private final List<TextView> posChips = new ArrayList<>();
+    private final List<String> posVals = new ArrayList<>();
     private String selectedStyle;
+    private String selectedPosition;
     private EditText brandInput;
     private EditText sigInput;
     private ImageView previewView;
@@ -61,6 +64,12 @@ final class LocketSignatureDialog extends Dialog {
         if (this.selectedStyle == null || this.selectedStyle.isEmpty()) {
             this.selectedStyle = LocketExifMetadata.STYLE_OFF;
         }
+        String pos = LocketPatchesSettings.getOptionString(LocketPatchOption.PHOTO_SIGNATURE_POSITION);
+        this.selectedPosition = (LocketExifMetadata.POS_TOP_LEFT.equals(pos)
+                || LocketExifMetadata.POS_TOP_RIGHT.equals(pos)
+                || LocketExifMetadata.POS_BOTTOM_LEFT.equals(pos))
+                ? pos
+                : LocketExifMetadata.POS_BOTTOM_LEFT;
         buildUi();
     }
 
@@ -220,8 +229,34 @@ final class LocketSignatureDialog extends Dialog {
             styleVals.add(sv);
         }
         LinearLayout.LayoutParams srLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        srLp.bottomMargin = theme.dp(16);
+        srLp.bottomMargin = theme.dp(12);
         content.addView(styleRow, srLp);
+
+        // Position chips (Top-Left, Top-Right, Bottom-Left)
+        addLabel(content, LocketI18n.tr("VỊ TRÍ CHỮ KÝ TRÊN ẢNH", "SIGNATURE CORNER POSITION"));
+        LinearLayout posRow = new LinearLayout(hostActivity);
+        posRow.setOrientation(LinearLayout.HORIZONTAL);
+        String[][] positions = {
+                {LocketExifMetadata.POS_TOP_LEFT, LocketI18n.tr("Trên trái", "Top-Left")},
+                {LocketExifMetadata.POS_TOP_RIGHT, LocketI18n.tr("Trên phải", "Top-Right")},
+                {LocketExifMetadata.POS_BOTTOM_LEFT, LocketI18n.tr("Dưới trái", "Bottom-Left")},
+        };
+        for (int i = 0; i < positions.length; i++) {
+            final String pv = positions[i][0];
+            TextView chip = buildChip(positions[i][1]);
+            chip.setOnClickListener(v -> {
+                selectedPosition = pv;
+                refreshPreview();
+            });
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) clp.leftMargin = theme.dp(6);
+            posRow.addView(chip, clp);
+            posChips.add(chip);
+            posVals.add(pv);
+        }
+        LinearLayout.LayoutParams posRowLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        posRowLp.bottomMargin = theme.dp(16);
+        content.addView(posRow, posRowLp);
 
         // Save button
         TextView saveBtn = new TextView(hostActivity);
@@ -239,6 +274,7 @@ final class LocketSignatureDialog extends Dialog {
             LocketPatchesSettings.setExtraString(hostActivity, LocketExifMetadata.PREF_EXIF_BRAND_OVERRIDE, brandInput.getText().toString().trim());
             LocketPatchesSettings.setExtraString(hostActivity, LocketExifMetadata.PREF_SIGNATURE_TEXT, sigInput.getText().toString().trim());
             LocketPatchesSettings.setOptionString(hostActivity, LocketPatchOption.PHOTO_SIGNATURE_STYLE, selectedStyle);
+            LocketPatchesSettings.setOptionString(hostActivity, LocketPatchOption.PHOTO_SIGNATURE_POSITION, selectedPosition);
             LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.EXIF_WATERMARK_SIGNATURE, true);
             if (onChanged != null) onChanged.run();
             Toast.makeText(hostActivity, LocketI18n.tr("Đã lưu thông số EXIF & Chữ ký!", "Saved EXIF & Signature!"), Toast.LENGTH_SHORT).show();
@@ -271,6 +307,9 @@ final class LocketSignatureDialog extends Dialog {
         for (int i = 0; i < styleChips.size(); i++) {
             styleChip(styleChips.get(i), styleVals.get(i).equals(selectedStyle));
         }
+        for (int i = 0; i < posChips.size(); i++) {
+            styleChip(posChips.get(i), posVals.get(i).equals(selectedPosition));
+        }
         Bitmap bmp = LocketLutEngine.createPreviewSampleCard(520, 260);
         Canvas c = new Canvas(bmp);
         // Draw simulated Leica top banner strip with generous top-corner inset so dot & text never clip
@@ -300,11 +339,10 @@ final class LocketSignatureDialog extends Dialog {
         if (!LocketExifMetadata.STYLE_OFF.equals(selectedStyle)) {
             String sig = sigInput.getText().toString().trim();
             if (sig.isEmpty()) sig = LocketExifMetadata.resolveSignatureDisplayText();
-            String pos = LocketPatchesSettings.getOptionString(LocketPatchOption.PHOTO_SIGNATURE_POSITION);
             // Draw preview inside the photo area below the 50px Leica strip so top_left never hides under bar
             c.save();
             c.translate(0, 50);
-            LocketExifMetadata.drawSignatureOverlay(c, 520, 210, selectedStyle, pos, sig);
+            LocketExifMetadata.drawSignatureOverlay(c, 520, 210, selectedStyle, selectedPosition, sig);
             c.restore();
         }
         previewBmp = bmp;

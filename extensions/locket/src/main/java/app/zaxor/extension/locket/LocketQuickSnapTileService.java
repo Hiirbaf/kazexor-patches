@@ -20,17 +20,27 @@ public final class LocketQuickSnapTileService extends TileService {
 
     public static final String QUICK_CAMERA_URI = "com.locket.locket://x/tab/camera";
 
+    private boolean isQuickTileEnabled() {
+        LocketPatchesSettings.init(this);
+        return !LocketPatchesSettings.isPaused()
+                && LocketPatchesSettings.isApplied(LocketPatchFeature.QUICK_TILE_SHORTCUTS)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.QUICK_TILE_SHORTCUTS);
+    }
+
     @Override
     public void onStartListening() {
         super.onStartListening();
         try {
+            boolean enabled = isQuickTileEnabled();
             Tile tile = getQsTile();
             if (tile != null) {
                 tile.setLabel("Locket Snap");
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    tile.setSubtitle(LocketI18n.tr("Chụp nhanh", "Quick Camera"));
+                    tile.setSubtitle(enabled
+                            ? LocketI18n.tr("Chụp nhanh", "Quick Camera")
+                            : LocketI18n.tr("Đã tắt trong Locket X0R", "Disabled in Locket X0R"));
                 }
-                tile.setState(Tile.STATE_ACTIVE);
+                tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_UNAVAILABLE);
                 tile.updateTile();
             }
         } catch (Throwable ignored) {
@@ -40,6 +50,9 @@ public final class LocketQuickSnapTileService extends TileService {
     @Override
     public void onClick() {
         super.onClick();
+        if (!isQuickTileEnabled()) {
+            return;
+        }
         try {
             Intent launch = new Intent(Intent.ACTION_VIEW, Uri.parse(QUICK_CAMERA_URI));
             launch.setPackage(getPackageName());

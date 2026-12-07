@@ -106,7 +106,8 @@ final class LocketPhotoboothDialog extends Dialog {
         this.theme = theme;
         this.ui = new LocketSheetComponents(theme);
         String savedLayout = LocketPatchesSettings.getOptionString(LocketPatchOption.BURST_PHOTOBOOTH_LAYOUT);
-        if (LAYOUT_GRID_2X2.equals(savedLayout) || LAYOUT_STRIP_4.equals(savedLayout) || LAYOUT_POLAROID_DUO.equals(savedLayout)) {
+        if (LAYOUT_GRID_2X2.equals(savedLayout) || LAYOUT_SPLIT_1X2.equals(savedLayout)
+                || LAYOUT_STRIP_4.equals(savedLayout) || LAYOUT_POLAROID_DUO.equals(savedLayout)) {
             this.selectedLayout = savedLayout;
         }
         String savedTheme = LocketPatchesSettings.getOptionString(LocketPatchOption.BURST_PHOTOBOOTH_THEME);
@@ -271,6 +272,29 @@ final class LocketPhotoboothDialog extends Dialog {
         );
         ui.addSection(content, LocketI18n.tr("MÀU KHUNG PHOTOBOOTH", "FRAME PALETTE"), themeCard);
 
+        // Filter/LUT toggle chip so preview and 1440px export stay 1:1 synchronized
+        LinearLayout filterCard = ui.buildCard();
+        filterCard.setOrientation(LinearLayout.HORIZONTAL);
+        filterCard.setGravity(Gravity.CENTER_VERTICAL);
+        filterCard.setPadding(theme.dp(14), theme.dp(10), theme.dp(14), theme.dp(10));
+        TextView filterLbl = new TextView(hostActivity);
+        filterLbl.setText(LocketI18n.tr("🎨 Áp dụng bộ lọc & 3D LUT đang bật", "🎨 Apply active Filter & 3D LUT"));
+        filterLbl.setTextColor(LocketTheme.COLOR_WHITE);
+        filterLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        filterLbl.setTypeface(theme.fontSemibold);
+        filterCard.addView(filterLbl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LocketToggleView filterToggle = new LocketToggleView(hostActivity, applyActiveFilter, true);
+        filterToggle.setOnToggleListener(checked -> {
+            applyActiveFilter = checked;
+            renderPreviewAsync();
+        });
+        filterCard.addView(filterToggle);
+        filterCard.setOnClickListener(v -> filterToggle.performClick());
+        LinearLayout.LayoutParams fclp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fclp.topMargin = theme.dp(10);
+        content.addView(filterCard, fclp);
+
         // Live 4-Shot Burst Camera Arming Card
         if (LocketBurstPhotoboothEngine.isFeatureActive()) {
             LinearLayout burstCard = ui.buildCard();
@@ -366,9 +390,11 @@ final class LocketPhotoboothDialog extends Dialog {
                 chip.setOnClickListener(v -> {
                     if (isLayout) {
                         selectedLayout = val;
-                        if (LAYOUT_GRID_2X2.equals(val) || LAYOUT_STRIP_4.equals(val) || LAYOUT_POLAROID_DUO.equals(val)) {
+                        if (LAYOUT_GRID_2X2.equals(val) || LAYOUT_SPLIT_1X2.equals(val)
+                                || LAYOUT_STRIP_4.equals(val) || LAYOUT_POLAROID_DUO.equals(val)) {
                             LocketPatchesSettings.setOptionString(hostActivity, LocketPatchOption.BURST_PHOTOBOOTH_LAYOUT, val);
                         }
+                        refreshStatusLabel();
                     } else {
                         selectedTheme = val;
                         LocketPatchesSettings.setOptionString(hostActivity, LocketPatchOption.BURST_PHOTOBOOTH_THEME, val);
@@ -461,12 +487,34 @@ final class LocketPhotoboothDialog extends Dialog {
             // Immediately stage picked SAF URIs into app-private cache while LocketResultActivity's
             // transient URI read grants are active so subsequent 1440px exports never lose read access.
             stagePickedUrisSynchronously(pickedUris);
-            statusLabel.setText(LocketI18n.tr(
-                    "Đã chọn " + pickedUris.size() + " ảnh  •  Bố cục: " + selectedLayout,
-                    "Selected " + pickedUris.size() + " photo(s)  •  Layout: " + selectedLayout
-            ));
+            refreshStatusLabel();
             renderPreviewAsync();
         });
+    }
+
+    private void refreshStatusLabel() {
+        if (statusLabel == null) {
+            return;
+        }
+        if (pickedUris.isEmpty() && stagedFiles.isEmpty()) {
+            statusLabel.setText(LocketI18n.tr(
+                    "Chọn 2–4 ảnh từ thư viện để tạo ảnh ghép vuông 1:1 (1440×1440) sẵn sàng đăng Locket",
+                    "Pick 2–4 gallery photos to craft a crisp 1:1 (1440×1440) collage ready for Locket"
+            ));
+            return;
+        }
+        String layoutLabel = layoutDisplayName(selectedLayout);
+        statusLabel.setText(LocketI18n.tr(
+                "Đã chọn " + pickedUris.size() + " ảnh  •  Bố cục: " + layoutLabel,
+                "Selected " + pickedUris.size() + " photo(s)  •  Layout: " + layoutLabel
+        ));
+    }
+
+    private static String layoutDisplayName(String layout) {
+        if (LAYOUT_SPLIT_1X2.equals(layout)) return LocketI18n.tr("Đôi 1×2", "1×2 Split");
+        if (LAYOUT_STRIP_4.equals(layout)) return LocketI18n.tr("Dải 4 ảnh", "4-Strip");
+        if (LAYOUT_POLAROID_DUO.equals(layout)) return LocketI18n.tr("Polaroid Đôi", "Polaroid Duo");
+        return LocketI18n.tr("Lưới 2×2", "2×2 Grid");
     }
 
     private void stagePickedUrisSynchronously(List<Uri> uris) {
@@ -514,10 +562,16 @@ final class LocketPhotoboothDialog extends Dialog {
         final List<Uri> urisCopy = new ArrayList<>(pickedUris);
         final String layout = selectedLayout;
         final String frameTheme = selectedTheme;
+        final boolean gradePhotos = applyActiveFilter;
         new Thread(() -> {
             List<Bitmap> loaded = decodeSources(filesCopy, urisCopy, PREVIEW_SIZE_PX / 2);
+            List<Bitmap> graded = new ArrayList<>(loaded.size());
             try {
-                final Bitmap rendered = renderCollageBitmap(loaded, PREVIEW_SIZE_PX, layout, frameTheme);
+                for (Bitmap src : loaded) {
+                    Bitmap proc = gradePhotos ? LocketPhotoProcessor.applyExternalEffectsIfEnabled(src) : src;
+                    graded.add(proc != null ? proc : src);
+                }
+                final Bitmap rendered = renderCollageBitmap(graded, PREVIEW_SIZE_PX, layout, frameTheme);
                 mainHandler.post(() -> {
                     if (gen != previewGeneration.get() || dismissed || !isShowing()
                             || hostActivity.isFinishing() || hostActivity.isDestroyed()) {
@@ -534,6 +588,13 @@ final class LocketPhotoboothDialog extends Dialog {
                     }
                 });
             } finally {
+                for (int i = 0; i < graded.size(); i++) {
+                    Bitmap g = graded.get(i);
+                    Bitmap orig = i < loaded.size() ? loaded.get(i) : null;
+                    if (g != null && g != orig && !g.isRecycled()) {
+                        g.recycle();
+                    }
+                }
                 recycleAll(loaded);
             }
         }, "LocketPhotoboothPreview").start();
@@ -620,23 +681,9 @@ final class LocketPhotoboothDialog extends Dialog {
                 if (f == null || !f.isFile()) {
                     continue;
                 }
-                try {
-                    BitmapFactory.Options bounds = new BitmapFactory.Options();
-                    bounds.inJustDecodeBounds = true;
-                    BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
-                    int sample = 1;
-                    int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
-                    while (maxDim / (sample * 2) >= maxSide) {
-                        sample *= 2;
-                    }
-                    BitmapFactory.Options opts = new BitmapFactory.Options();
-                    opts.inSampleSize = sample;
-                    opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
-                    Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
-                    if (b != null) {
-                        list.add(b);
-                    }
-                } catch (Throwable ignored) {
+                Bitmap b = LocketBitmapLoader.decodeOriented(f, maxSide);
+                if (b != null) {
+                    list.add(b);
                 }
             }
             if (!list.isEmpty()) {
@@ -648,29 +695,10 @@ final class LocketPhotoboothDialog extends Dialog {
 
     private List<Bitmap> decodeUris(List<Uri> uris, int maxSide) {
         List<Bitmap> list = new ArrayList<>();
-        ContentResolver cr = hostActivity.getContentResolver();
         for (Uri uri : uris) {
-            try {
-                BitmapFactory.Options bounds = new BitmapFactory.Options();
-                bounds.inJustDecodeBounds = true;
-                try (InputStream is = cr.openInputStream(uri)) {
-                    if (is != null) BitmapFactory.decodeStream(is, null, bounds);
-                }
-                int sample = 1;
-                int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
-                while (maxDim / (sample * 2) >= maxSide) {
-                    sample *= 2;
-                }
-                BitmapFactory.Options opts = new BitmapFactory.Options();
-                opts.inSampleSize = sample;
-                opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
-                try (InputStream is = cr.openInputStream(uri)) {
-                    if (is != null) {
-                        Bitmap b = BitmapFactory.decodeStream(is, null, opts);
-                        if (b != null) list.add(b);
-                    }
-                }
-            } catch (Throwable ignored) {
+            Bitmap b = LocketBitmapLoader.decodeOriented(hostActivity, uri, maxSide);
+            if (b != null) {
+                list.add(b);
             }
         }
         return list;

@@ -29,6 +29,8 @@ public final class LocketCameraProController {
     private static final int[] EV_CYCLE_TENTHS = {0, 5, 10, 15, -5, -10};
 
     private static volatile WeakReference<Object> activeControllerRef = new WeakReference<>(null);
+    private static volatile WeakReference<Object> activePreviewViewRef = new WeakReference<>(null);
+    private static final ThreadLocal<Boolean> INTERNAL_FOCUS_LOCK = new ThreadLocal<>();
     private static volatile boolean currentLensIsFront;
     private static volatile double cachedMinEv = -2.0d;
     private static volatile double cachedMaxEv = 2.0d;
@@ -51,6 +53,26 @@ public final class LocketCameraProController {
     /** Returns the active VisionCamera 5 Nitro controller instance, or {@code null} when closed. */
     public static Object getActiveController() {
         return activeControllerRef.get();
+    }
+
+    /** Captures the live {@code HybridPreviewViewSpec} for Android AE/AF metering-point creation. */
+    public static void onPreviewViewCreated(Object hybridPreviewView) {
+        if (hybridPreviewView != null) {
+            activePreviewViewRef = new WeakReference<>(hybridPreviewView);
+        }
+    }
+
+    /** Returns the active VisionCamera 5 {@code HybridPreviewViewSpec}, or {@code null}. */
+    public static Object getActivePreviewView() {
+        return activePreviewViewRef.get();
+    }
+
+    static void setInternalFocusLockInFlight(boolean active) {
+        if (active) {
+            INTERNAL_FOCUS_LOCK.set(Boolean.TRUE);
+        } else {
+            INTERNAL_FOCUS_LOCK.remove();
+        }
     }
 
     /** Returns {@code true} when the active camera lens is reported as FRONT (selfie). */
@@ -94,6 +116,9 @@ public final class LocketCameraProController {
     public static void onFocusTriggered(Object controller, Object meteringPoint) {
         if (controller != null) {
             activeControllerRef = new WeakReference<>(controller);
+        }
+        if (Boolean.TRUE.equals(INTERNAL_FOCUS_LOCK.get())) {
+            return;
         }
         if (!isProCameraActive() || !LocketPatchesSettings.getOptionBoolean(LocketPatchOption.FOCUS_RING_HUD)) {
             return;

@@ -414,6 +414,27 @@ public final class LocketPatchesSettings {
         } else if (feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET
                 || feature == LocketPatchFeature.VIP_WIDGET_STUDIO) {
             LocketCleanWidget.requestWidgetRefresh(appContext);
+        } else if (feature == LocketPatchFeature.CUSTOM_GOLD_COLOR) {
+            LocketCleanWidget.requestWidgetRefresh(appContext);
+            LocketGridDrawable.refreshAll();
+        } else if (feature == LocketPatchFeature.AMOLED_BACKDROP_THEME) {
+            LocketBackdropTheme.refreshAttachedViews();
+        } else if (feature == LocketPatchFeature.SCREENSHOT_PRIVACY) {
+            if (enabled) {
+                LocketPatchesEntry.enforceScreenshotPrivacy(LocketPatchesEntry.getCurrentActivity());
+            } else {
+                markPendingRestart();
+            }
+        } else if (feature == LocketPatchFeature.FIX_WEATHER_LOCATION_OVERLAYS
+                || feature == LocketPatchFeature.STREAK_NUDGE_SILENCER
+                || feature == LocketPatchFeature.COPY_TEXT) {
+            markPendingRestart();
+        } else if (feature == LocketPatchFeature.REMOTE_CONFIG_EXPLORER) {
+            if (LocketRemoteConfigStore.getOverrideCount() > 0) {
+                markPendingRestart();
+            }
+        } else if (feature == LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES) {
+            LocketStreakGuard.scheduleNextDailyReminder(appContext);
         } else if (feature == LocketPatchFeature.CAMERA_GESTURES_REMOTE) {
             LocketCameraGestures.refreshRegistration();
         } else if (feature == LocketPatchFeature.CAMERA_BRIGHTNESS_BOOST) {
@@ -460,9 +481,7 @@ public final class LocketPatchesSettings {
             if (!enabled) {
                 LocketScreenFlash.restoreImmediate();
             }
-            if (!LocketScreenFlash.TONE_WHITE.equals(getOptionString(LocketPatchOption.SELFIE_FLASH_TONE))) {
-                markPendingRestart();
-            }
+            markPendingRestart();
         }
     }
 
@@ -785,6 +804,14 @@ public final class LocketPatchesSettings {
         } else if (option.feature == LocketPatchFeature.CLEAN_MINIMAL_WIDGET
                 || option.feature == LocketPatchFeature.VIP_WIDGET_STUDIO) {
             LocketCleanWidget.requestWidgetRefresh(appContext);
+        } else if (option == LocketPatchOption.GOLD_ACCENT_COLOR) {
+            LocketCleanWidget.requestWidgetRefresh(appContext);
+            LocketGridDrawable.refreshAll();
+        } else if (option == LocketPatchOption.BACKDROP_THEME_PRESET) {
+            LocketBackdropTheme.refreshAttachedViews();
+        } else if (option == LocketPatchOption.STREAK_GUARD_ENABLED
+                || option == LocketPatchOption.STREAK_GUARD_HOUR) {
+            LocketStreakGuard.scheduleNextDailyReminder(appContext);
         } else if (option.feature == LocketPatchFeature.CAMERA_GESTURES_REMOTE) {
             LocketCameraGestures.refreshRegistration();
         } else if (option.feature == LocketPatchFeature.PANIC_PRIVACY_SHIELD) {

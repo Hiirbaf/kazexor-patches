@@ -36,10 +36,10 @@ private val okHttpDispatcherInitFingerprint = Fingerprint(
 )
 
 private val glideInternalDiskCacheInitFingerprint = Fingerprint(
-    definingClass = "LK6/f;",
     name = "<init>",
     parameters = listOf("Landroid/content/Context;"),
     returnType = "V",
+    strings = listOf("image_manager_disk_cache"),
 )
 
 private val appCheckRefreshEnabledFingerprint = Fingerprint(
@@ -57,10 +57,9 @@ private val appCheckSetAutoRefreshFingerprint = Fingerprint(
 )
 
 private val appCheckProviderGetTokenFingerprint = Fingerprint(
-    definingClass = "Lio/invertase/firebase/appcheck/g;",
-    name = "a",
     parameters = emptyList(),
     returnType = "Lcom/google/android/gms/tasks/Task;",
+    strings = listOf("RNFBAppCheck", "Provider::getToken - delegating to native provider"),
 )
 
 private val firebaseContextProviderErrorLogFingerprint = Fingerprint(

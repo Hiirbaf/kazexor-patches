@@ -168,11 +168,19 @@ final class LocketCameraHardwareDialog extends Dialog {
             plp.rightMargin = theme.dp(3);
             pill.setOnClickListener(v -> {
                 boolean smooth = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.ZOOM_PICKER_SMOOTH_ANIM);
-                LocketCameraHardwarePro.setZoomLive(stop, smooth);
+                double applied = LocketCameraHardwarePro.setZoomLiveClamped(stop, smooth);
                 refreshTelemetry();
                 refreshZoomPills();
                 LocketGridDrawable.refreshAll();
-                Toast.makeText(hostActivity, LocketI18n.tr("Tiêu cự → ", "Zoom -> ") + LocketCameraHardwarePro.formatZoomFactor(stop), Toast.LENGTH_SHORT).show();
+                if (Double.isNaN(applied)) {
+                    Toast.makeText(hostActivity,
+                            LocketI18n.tr("Hãy mở màn hình Camera trước khi chỉnh zoom", "Open Camera screen before adjusting zoom"),
+                            Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(hostActivity,
+                            LocketI18n.tr("Tiêu cự → ", "Zoom -> ") + LocketCameraHardwarePro.formatZoomFactor(applied),
+                            Toast.LENGTH_SHORT).show();
+                }
             });
             zoomRow.addView(pill, plp);
         }
@@ -248,9 +256,14 @@ final class LocketCameraHardwareDialog extends Dialog {
 
         aeAfLockBtn = buildPillButton(LocketI18n.tr("🔒 Khóa AE/AF", "🔒 Lock AE/AF"), LocketCameraHardwarePro.isAeAfLocked(), accent);
         aeAfLockBtn.setOnClickListener(v -> {
-            LocketCameraHardwarePro.toggleAeAfLock();
+            boolean ok = LocketCameraHardwarePro.toggleAeAfLock();
             refreshActionButtons(accent);
             refreshTelemetry();
+            if (!ok) {
+                Toast.makeText(hostActivity,
+                        LocketI18n.tr("Hãy mở khung ngắm Camera trước khi khóa AE/AF", "Open live Camera viewfinder before locking AE/AF"),
+                        Toast.LENGTH_SHORT).show();
+            }
         });
         LinearLayout.LayoutParams a2 = new LinearLayout.LayoutParams(0, theme.dp(40), 1f);
         a2.leftMargin = theme.dp(6);
@@ -313,10 +326,14 @@ final class LocketCameraHardwareDialog extends Dialog {
         if (zoomPills == null || zoomStops == null) {
             return;
         }
-        double cur = LocketCameraHardwarePro.getCachedCurrentZoom();
+        double cur = LocketCameraHardwarePro.pollLiveZoom();
+        double minZ = LocketCameraHardwarePro.getCachedMinZoom();
+        double maxZ = LocketCameraHardwarePro.getCachedMaxZoom();
+        int activeIdx = LocketCameraHardwarePro.findActiveStopIndex(zoomStops, cur);
         for (int i = 0; i < zoomPills.length; i++) {
-            boolean active = Math.abs(zoomStops[i] - cur) < 0.16d;
-            stylePill(zoomPills[i], active, currentAccent);
+            stylePill(zoomPills[i], i == activeIdx, currentAccent);
+            boolean supported = zoomStops[i] >= minZ - 0.05d && zoomStops[i] <= maxZ + 0.05d;
+            zoomPills[i].setAlpha(supported ? 1f : 0.42f);
         }
     }
 

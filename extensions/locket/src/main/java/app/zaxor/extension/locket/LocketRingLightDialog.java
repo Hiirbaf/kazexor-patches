@@ -47,6 +47,8 @@ final class LocketRingLightDialog extends Dialog {
     private final Runnable onChanged;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
+    private final String initialTone;
+    private final String initialCustomHex;
     private String selectedTone;
     private String customHex;
     private int selectedBrightnessPct;
@@ -69,6 +71,8 @@ final class LocketRingLightDialog extends Dialog {
         this.onChanged = onChanged;
         this.selectedTone = LocketPatchesSettings.getOptionString(LocketPatchOption.SELFIE_FLASH_TONE);
         this.customHex = LocketScreenFlash.getCustomHex(activity);
+        this.initialTone = this.selectedTone;
+        this.initialCustomHex = this.customHex;
         this.selectedBrightnessPct = LocketPatchesSettings.getOptionInt(LocketPatchOption.SELFIE_FLASH_BRIGHTNESS_PCT);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setCanceledOnTouchOutside(true);
@@ -539,16 +543,26 @@ final class LocketRingLightDialog extends Dialog {
                 selectedTone = LocketScreenFlash.TONE_CUSTOM;
             }
         }
+        boolean wasEnabled = LocketPatchesSettings.isEnabled(LocketPatchFeature.SELFIE_SCREEN_FLASH);
+        boolean toneOrHexChanged = (initialTone == null ? selectedTone != null : !initialTone.equals(selectedTone))
+                || (initialCustomHex == null ? customHex != null : !initialCustomHex.equalsIgnoreCase(customHex));
         LocketScreenFlash.setCustomHex(hostActivity, customHex);
         LocketPatchesSettings.setOptionString(hostActivity, LocketPatchOption.SELFIE_FLASH_TONE, selectedTone);
         LocketPatchesSettings.setOptionInt(hostActivity, LocketPatchOption.SELFIE_FLASH_BRIGHTNESS_PCT, selectedBrightnessPct);
-        LocketPatchesSettings.markPendingRestart();
+        LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.SELFIE_SCREEN_FLASH, true);
+        boolean needsRestart = toneOrHexChanged || !wasEnabled;
+        if (needsRestart) {
+            LocketPatchesSettings.markPendingRestart();
+        }
         Toast.makeText(
                 hostActivity,
-                LocketI18n.tr(
-                        "Đã lưu đèn Selfie RGB — bấm Khởi động lại để áp dụng tông màu mới",
-                        "Saved RGB Ring Light — tap Restart to apply new flash tone"
-                ),
+                needsRestart
+                        ? LocketI18n.tr(
+                                "Đã lưu đèn Selfie RGB — bấm Khởi động lại để áp dụng tông màu mới",
+                                "Saved RGB Ring Light — tap Restart to apply new flash tone")
+                        : LocketI18n.tr(
+                                "Đã lưu độ sáng đèn Selfie — áp dụng ngay lập tức!",
+                                "Saved Selfie Flash brightness — active immediately!"),
                 Toast.LENGTH_SHORT
         ).show();
         if (onChanged != null) {

@@ -102,6 +102,12 @@ val locketSettingsMenuPatch = patch(
             onCreateActivityMethod.indexAfterSuperCall("onCreate"),
             "invoke-static {p0, p1}, $LOCKET_PATCHES_SETTINGS_CLASS->recordLaunchIntent(Landroid/app/Activity;Landroid/os/Bundle;)V",
         )
+        // Inspect Quick Settings Tile / launcher shortcut URIs BEFORE super.onCreate() boots React Native,
+        // so RNFBConfigModule.getConstants() on cold launch always receives oneShotShortcutTab in time.
+        onCreateActivityMethod.addInstructions(
+            0,
+            "invoke-static {p0}, $LOCKET_PATCHES_ENTRY_CLASS->preHandleLaunchIntent(Landroid/app/Activity;)V",
+        )
 
         val onResumeMethod = mainActivityOnResumeFingerprint.method
         onResumeMethod.addInstructions(

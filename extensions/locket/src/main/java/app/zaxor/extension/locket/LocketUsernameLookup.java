@@ -44,13 +44,24 @@ import java.util.regex.Pattern;
 public final class LocketUsernameLookup {
 
     private static final String PUBLIC_PROFILE_BASE = "https://locket.cam/";
+    private static final Pattern NEXT_DATA_PATTERN = Pattern.compile(
+            "<script[^>]*id=[\"']__NEXT_DATA__[\"'][^>]*>(.*?)</script>",
+            Pattern.CASE_INSENSITIVE | Pattern.DOTALL
+    );
+    private static final Pattern JSON_UID_PATTERN = Pattern.compile(
+            "\"(?:user_uid|userUid|userId|uid)\"\\s*:\\s*\"([A-Za-z0-9_-]{10,128})\""
+    );
     private static final Pattern UID_PATTERN = Pattern.compile(
-            "users(?:%2F|/)([A-Za-z0-9]{10,})",
+            "users(?:%2F|/)([A-Za-z0-9_-]{10,128})",
             Pattern.CASE_INSENSITIVE
     );
     private static final Pattern HANDLE_PATTERN = Pattern.compile("[A-Za-z0-9_.]{1,40}");
 
-    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(3, r -> {
+        Thread t = new Thread(r, "LocketUsernameLookup");
+        t.setDaemon(true);
+        return t;
+    });
     private static volatile String resultWrapperClassName;
 
     private LocketUsernameLookup() {
@@ -128,13 +139,39 @@ public final class LocketUsernameLookup {
         return cleaned.isEmpty() ? null : cleaned;
     }
 
-    /** Pure-JVM helper extracting the Locket user UID from public profile HTML. */
+    /** Pure-JVM helper extracting the Locket user UID from public profile HTML (`__NEXT_DATA__` first, then URL fallback). */
     static String extractUidFromHtml(String html) {
         if (html == null || html.isEmpty()) {
             return null;
         }
+        Matcher nextData = NEXT_DATA_PATTERN.matcher(html);
+        if (nextData.find()) {
+            String json = nextData.group(1);
+            if (json != null && !json.isEmpty()) {
+                Matcher uidInJson = JSON_UID_PATTERN.matcher(json);
+                if (uidInJson.find()) {
+                    return uidInJson.group(1);
+                }
+            }
+        }
         Matcher m = UID_PATTERN.matcher(html);
-        return m.find() ? m.group(1) : null;
+        if (m.find()) {
+            return m.group(1);
+        }
+        Matcher looseJson = JSON_UID_PATTERN.matcher(html);
+        return looseJson.find() ? looseJson.group(1) : null;
+    }
+
+    /** Pure-JVM helper extracting the user object from Firebase callable `fetchUserV2` JSON (`result` or `data` wrapper). */
+    static JSONObject extractFetchUserPayload(JSONObject response) {
+        if (response == null) {
+            return null;
+        }
+        JSONObject envelope = response.optJSONObject("result");
+        if (envelope == null) {
+            envelope = response.optJSONObject("data");
+        }
+        return envelope;
     }
 
     private static Map<String, Object> resolveBlocking(URL callUrl, String username, String authToken) throws Exception {
@@ -148,7 +185,7 @@ public final class LocketUsernameLookup {
         URL fetchUrl = new URL(callUrl, "fetchUserV2");
         String payload = "{\"data\":{\"user_uid\":\"" + uid + "\"}}";
         JSONObject response = postJson(fetchUrl, authToken, payload);
-        JSONObject result = response.optJSONObject("result");
+        JSONObject result = extractFetchUserPayload(response);
         if (result == null) {
             return buildError(LocketI18n.tr(
                     "Phản hồi máy chủ fetchUserV2 không hợp lệ.",
@@ -157,6 +194,10 @@ public final class LocketUsernameLookup {
         }
         int status = result.optInt("status", 0);
         JSONObject user = result.optJSONObject("data");
+        if (user == null && status == 0 && (result.has("uid") || result.has("username"))) {
+            user = result;
+            status = 200;
+        }
         if (status != 200 || user == null) {
             return buildError(extractErrorText(result, LocketI18n.tr(
                             "Không thể tải hồ sơ @" + username + ".",

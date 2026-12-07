@@ -40,13 +40,15 @@ final class LocketFriendRadarDialog extends Dialog {
     private static final int TAB_GHOSTS = 0;
     private static final int TAB_ACTIVE = 1;
     private static final int TAB_NIGHT_OWLS = 2;
-    private static final int[] THRESHOLDS = {14, 30, 60, 90};
+    private static final int[] THRESHOLDS = {7, 14, 30, 60, 90, 180};
 
     private final Activity hostActivity;
     private final LocketTheme theme;
+    private final Runnable onChanged;
 
     private int selectedTab = TAB_GHOSTS;
     private int thresholdDays;
+    private boolean initialLoadTriggered;
     private LocketFriendRadarEngine.RadarReport currentReport;
 
     private TextView kpiActiveVal;
@@ -58,9 +60,14 @@ final class LocketFriendRadarDialog extends Dialog {
     private final TextView[] tabBtns = new TextView[3];
 
     LocketFriendRadarDialog(Activity activity, LocketTheme theme) {
+        this(activity, theme, null);
+    }
+
+    LocketFriendRadarDialog(Activity activity, LocketTheme theme, Runnable onChanged) {
         super(activity, android.R.style.Theme_Translucent_NoTitleBar);
         this.hostActivity = activity;
         this.theme = theme;
+        this.onChanged = onChanged;
         this.thresholdDays = LocketFriendRadarEngine.clampThresholdDays(
                 LocketPatchesSettings.getOptionInt(LocketPatchOption.GHOST_RADAR_INACTIVE_DAYS));
         LocketFriendMuteStore.init(activity);
@@ -68,18 +75,22 @@ final class LocketFriendRadarDialog extends Dialog {
         setCanceledOnTouchOutside(true);
         buildUi();
         refreshData();
-        // Sync latest moments from JS history cache so counts stay fresh.
-        LocketBulkSaveManager.requestMomentIndexFromJs((total, mine, friends, authors) -> {
-            if (isShowing()) {
-                refreshData();
-            }
-        });
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
+        if (!initialLoadTriggered) {
+            initialLoadTriggered = true;
+            // Sync latest moments from JS history cache after window attaches.
+            LocketBulkSaveManager.requestMomentIndexFromJs((total, mine, friends, authors) ->
+                    hostActivity.runOnUiThread(() -> {
+                        if (isShowing()) {
+                            refreshData();
+                        }
+                    }));
+        }
     }
 
     @Override
@@ -155,29 +166,41 @@ final class LocketFriendRadarDialog extends Dialog {
         kpiNightVal = addKpiCard(kpiRow, LocketI18n.tr("Cú đêm", "Night Owls"), accent, true);
         sheet.addView(kpiRow);
 
-        // Threshold Chips
-        LinearLayout thRow = new LinearLayout(hostActivity);
-        thRow.setOrientation(LinearLayout.HORIZONTAL);
-        thRow.setPadding(theme.dp(18), 0, theme.dp(18), theme.dp(10));
-        for (int i = 0; i < THRESHOLDS.length; i++) {
-            final int days = THRESHOLDS[i];
-            TextView chip = buildChip(
-                    LocketI18n.tr("≥ " + days + " ngày", "≥ " + days + "d"),
-                    days == thresholdDays,
-                    accent
-            );
-            thresholdBtns[i] = chip;
-            chip.setOnClickListener(v -> {
-                thresholdDays = days;
-                LocketPatchesSettings.setOptionInt(hostActivity, LocketPatchOption.GHOST_RADAR_INACTIVE_DAYS, days);
-                refreshThresholdButtons(accent);
-                refreshData();
-            });
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, theme.dp(32), 1f);
-            if (i > 0) clp.leftMargin = theme.dp(6);
-            thRow.addView(chip, clp);
+        // Threshold Chips (2 clean 3-chip rows covering full 7..180d range)
+        LinearLayout thWrap = new LinearLayout(hostActivity);
+        thWrap.setOrientation(LinearLayout.VERTICAL);
+        thWrap.setPadding(theme.dp(18), 0, theme.dp(18), theme.dp(10));
+        for (int rowIdx = 0; rowIdx < 2; rowIdx++) {
+            LinearLayout thRow = new LinearLayout(hostActivity);
+            thRow.setOrientation(LinearLayout.HORIZONTAL);
+            for (int col = 0; col < 3; col++) {
+                int i = rowIdx * 3 + col;
+                final int days = THRESHOLDS[i];
+                TextView chip = buildChip(
+                        LocketI18n.tr("≥ " + days + " ngày", "≥ " + days + "d"),
+                        days == thresholdDays,
+                        accent
+                );
+                thresholdBtns[i] = chip;
+                chip.setOnClickListener(v -> {
+                    thresholdDays = days;
+                    LocketPatchesSettings.setOptionInt(hostActivity, LocketPatchOption.GHOST_RADAR_INACTIVE_DAYS, days);
+                    refreshThresholdButtons(accent);
+                    refreshData();
+                    if (onChanged != null) {
+                        onChanged.run();
+                    }
+                });
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, theme.dp(32), 1f);
+                if (col > 0) clp.leftMargin = theme.dp(6);
+                thRow.addView(chip, clp);
+            }
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (rowIdx > 0) rlp.topMargin = theme.dp(6);
+            thWrap.addView(thRow, rlp);
         }
-        sheet.addView(thRow);
+        sheet.addView(thWrap);
 
         // 3 Tabs
         LinearLayout tabRow = new LinearLayout(hostActivity);
@@ -260,19 +283,31 @@ final class LocketFriendRadarDialog extends Dialog {
         eBg.setCornerRadius(theme.dp(14));
         exportBtn.setBackground(eBg);
         exportBtn.setOnClickListener(v -> {
-            if (currentReport == null) return;
-            Uri saved = LocketFriendRadarEngine.exportSummaryCardToGallery(
-                    hostActivity, currentReport, LocketI18n.isVietnamese());
-            if (saved != null) {
-                Toast.makeText(hostActivity,
-                        LocketI18n.tr("🖼️ Đã lưu thẻ Radar 1080×1080 vào DCIM/Locket!",
-                                "🖼️ Saved 1080×1080 Radar card to DCIM/Locket!"),
-                        Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(hostActivity,
-                        LocketI18n.tr("Xuất thẻ PNG thất bại", "PNG export failed"),
-                        Toast.LENGTH_SHORT).show();
-            }
+            final LocketFriendRadarEngine.RadarReport snapshot = currentReport;
+            if (snapshot == null) return;
+            exportBtn.setEnabled(false);
+            exportBtn.setAlpha(0.6f);
+            final Context appCtx = hostActivity.getApplicationContext();
+            final boolean isVi = LocketI18n.isVietnamese();
+            Thread t = new Thread(() -> {
+                final Uri saved = LocketFriendRadarEngine.exportSummaryCardToGallery(appCtx, snapshot, isVi);
+                hostActivity.runOnUiThread(() -> {
+                    exportBtn.setEnabled(true);
+                    exportBtn.setAlpha(1f);
+                    if (saved != null) {
+                        Toast.makeText(hostActivity,
+                                LocketI18n.tr("🖼️ Đã lưu thẻ Radar 1080×1080 vào DCIM/Locket!",
+                                        "🖼️ Saved 1080×1080 Radar card to DCIM/Locket!"),
+                                Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(hostActivity,
+                                LocketI18n.tr("Xuất thẻ PNG thất bại", "PNG export failed"),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }, "ZaxorRadarExport");
+            t.setDaemon(true);
+            t.start();
         });
         LinearLayout.LayoutParams eblp = new LinearLayout.LayoutParams(0, theme.dp(44), 1.35f);
         eblp.leftMargin = theme.dp(6);

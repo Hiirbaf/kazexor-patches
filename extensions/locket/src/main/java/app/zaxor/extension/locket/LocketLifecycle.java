@@ -7,6 +7,9 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -19,6 +22,9 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
     private static volatile String hostMainActivityClassName = "com.locket.Locket.MainActivity";
+    private static final long AUTO_MOMENT_SYNC_INTERVAL_MS = 120_000L;
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static volatile long lastAutoMomentSyncUptimeMs;
 
     private int startedCount;
 
@@ -77,6 +83,7 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
             return;
         }
         LocketFriendMuteStore.init(activity);
+        LocketVipStore.init(activity);
         LocketLutEngine.init(activity);
         LocketDraftsManager.init(activity);
         LocketFavoritesStore.init(activity);
@@ -88,6 +95,32 @@ public final class LocketLifecycle implements Application.ActivityLifecycleCallb
         LocketPanicShield.onActivityResumed(activity);
         LocketGridDrawable.refreshAll();
         LocketStreakGuard.checkAndNotifyIfDue(activity);
+        maybeTriggerBackgroundMomentSync();
+    }
+
+    private static void maybeTriggerBackgroundMomentSync() {
+        if (LocketPatchesSettings.isPaused()) {
+            return;
+        }
+        boolean needVip = LocketPatchesSettings.isApplied(LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.AUTO_SAVE_VIP_MOMENTS)
+                && LocketVipStore.getVipCount() > 0;
+        boolean needStreak = LocketPatchesSettings.isApplied(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                && LocketPatchesSettings.isActive(LocketPatchFeature.MEMORIES_CALENDAR_FAVORITES)
+                && LocketPatchesSettings.getOptionBoolean(LocketPatchOption.STREAK_GUARD_ENABLED);
+        if (!needVip && !needStreak) {
+            return;
+        }
+        long now = SystemClock.uptimeMillis();
+        if (lastAutoMomentSyncUptimeMs > 0L && (now - lastAutoMomentSyncUptimeMs) < AUTO_MOMENT_SYNC_INTERVAL_MS) {
+            return;
+        }
+        lastAutoMomentSyncUptimeMs = now;
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!LocketPatchesSettings.isPaused()) {
+                LocketBulkSaveManager.requestMomentIndexFromJs(null);
+            }
+        }, 2500L);
     }
 
     @Override
