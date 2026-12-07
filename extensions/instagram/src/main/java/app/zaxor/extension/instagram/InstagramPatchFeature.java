@@ -370,6 +370,13 @@ public enum InstagramPatchFeature {
             "Ngăn thao tác vuốt sang phải ngoài ý muốn ở trang chủ mở máy ảnh trong khi nút đăng mới vẫn hoạt động bình thường.",
             "Stops sideways swipes on Home from opening the camera while keeping the create button working."
     ),
+    HIDE_PROFILE_SUGGESTED_ACCOUNTS(
+            "hide_profile_suggested_accounts", "ig_hide_profile_suggested", false, Section.FEED, false,
+            "Ẩn tài khoản gợi ý trên trang cá nhân",
+            "Hide suggested accounts on profiles",
+            "Loại bỏ dãy gợi ý tài khoản tương tự trên trang cá nhân người khác mà không ảnh hưởng mục Khám phá.",
+            "Hides the Suggested for you account chaining carousel on user profiles without disabling Explore."
+    ),
 
     // ── 6. Reels Controls (4) ──────────────────────────────────────────────────
     DISABLE_REELS_COMPLETELY(
@@ -450,6 +457,13 @@ public enum InstagramPatchFeature {
             "Stop Story auto-advance",
             "Giữ nguyên Tin hiện tại khi thanh thời gian chạy hết để bạn đọc kỹ hơn trước khi chạm chuyển.",
             "Holds the current Story when its timer finishes instead of automatically advancing to the next item."
+    ),
+    KEEP_STORIES_PLAYING_ON_ZOOM(
+            "keep_stories_playing_on_zoom", "ig_keep_story_zoom_play", false, Section.STORIES, false,
+            "Giữ Tin tiếp tục phát khi phóng to",
+            "Keep stories playing while zooming",
+            "Ngăn việc chụm hai ngón phóng to làm tạm dừng Tin video, nhưng vẫn giữ nguyên tạm dừng khi bạn nhấn giữ trước đó.",
+            "Keeps video Stories playing while pinching to zoom while preserving manual long-press pauses."
     ),
 
     // ── 8. Direct Messages & Chat (6) ──────────────────────────────────────────

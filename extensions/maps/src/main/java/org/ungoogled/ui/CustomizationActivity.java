@@ -66,6 +66,9 @@ public final class CustomizationActivity extends Activity {
     private AuroraTokens.AuroraPalette aurora;
     private TextView proxySub;
     private TextView playingMediaSub;
+    private static final int REQUEST_SAVE_DEBUG_LOG = 9412;
+    private static final String STATE_DEBUG_LOG_FILE = "zaxor_debug_log_file";
+    private java.io.File pendingDebugLog;
 
     private AuroraTokens.BrandSpec mapsBrandSpec() {
         boolean vi = "vi".equalsIgnoreCase(app.zaxor.extension.maps.MapsI18n.t(this, "vi", "en"));
@@ -146,6 +149,35 @@ public final class CustomizationActivity extends Activity {
             recreate();
             return;
         }
+        if (requestCode == REQUEST_SAVE_DEBUG_LOG && pendingDebugLog != null) {
+            java.io.File archive = pendingDebugLog;
+            pendingDebugLog = null;
+            android.net.Uri destination = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+            if (destination == null) {
+                archive.delete();
+                return;
+            }
+            android.content.Context app = getApplicationContext();
+            new Thread(() -> {
+                try (java.io.InputStream in = new java.io.FileInputStream(archive);
+                     java.io.OutputStream out = app.getContentResolver().openOutputStream(destination, "wt")) {
+                    if (out == null) throw new java.io.IOException("Could not open ZIP destination");
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) >= 0) {
+                        out.write(buf, 0, n);
+                    }
+                    out.flush();
+                } catch (java.io.IOException | RuntimeException e) {
+                    runOnUiThread(() -> reportDebugExportError(app, e));
+                    return;
+                } finally {
+                    archive.delete();
+                }
+                runOnUiThread(() -> Toast.makeText(app, t("Đã lưu log debug", "Debug logs saved"), Toast.LENGTH_SHORT).show());
+            }, "maps-debug-save").start();
+            return;
+        }
         super.onActivityResult(requestCode, resultCode, data);
     }
 
@@ -161,6 +193,13 @@ public final class CustomizationActivity extends Activity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         Screens.prepare(this);
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            String name = savedInstanceState.getString(STATE_DEBUG_LOG_FILE);
+            if (name != null) {
+                java.io.File restored = new java.io.File(getCacheDir(), new java.io.File(name).getName());
+                if (restored.isFile()) pendingDebugLog = restored;
+            }
+        }
         // Follow Maps' theme, not the system's: Maps decides dark/light from its own
         // settings_preference/dark_mode (ON | OFF | FOLLOW_SYSTEM), see Shapes.enforceDark.
         black = Shapes.BLACK;
@@ -1466,6 +1505,72 @@ public final class CustomizationActivity extends Activity {
                 t("Xem danh sách module đang chạy và số lần kích hoạt hook thực tế", "Inspect active patches and live runtime hook hit counters"));
         diagRow.setOnClickListener(v -> app.zaxor.extension.maps.ZaxorDiagnosticsDialog.showDiagnostics(this));
         body.addView(diagRow);
+
+        if (Shapes.debugLogExportPatched()) {
+            LinearLayout logRow = rowBase(
+                    t("Xuất log debug (ZIP 60 giây)", "Export debug logs (60s ZIP)"),
+                    t("Lưu 60 giây log gần nhất của Maps thành tệp ZIP qua trình chọn tệp Android",
+                            "Save the last minute of Maps logs as a ZIP file via Android document picker"));
+            logRow.setOnClickListener(v -> captureDebugLog(logRow));
+            body.addView(logRow);
+        }
+    }
+
+    private void captureDebugLog(View row) {
+        if (pendingDebugLog != null) return;
+        row.setEnabled(false);
+        android.content.Context app = getApplicationContext();
+        long endMillis = System.currentTimeMillis();
+        Toast.makeText(this, t("Đang thu thập log debug…", "Preparing debug logs…"), Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                java.io.File archive = DebugLogExport.capture(app, endMillis);
+                runOnUiThread(() -> {
+                    row.setEnabled(true);
+                    if (isFinishing() || isDestroyed()) {
+                        archive.delete();
+                        return;
+                    }
+                    pendingDebugLog = archive;
+                    android.content.Intent picker = new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT)
+                            .addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                            .setType("application/zip")
+                            .putExtra(android.content.Intent.EXTRA_TITLE, "maps-debug-" + endMillis + ".zip");
+                    try {
+                        startActivityForResult(picker, REQUEST_SAVE_DEBUG_LOG);
+                    } catch (RuntimeException e) {
+                        pendingDebugLog = null;
+                        archive.delete();
+                        reportDebugExportError(app, e);
+                    }
+                });
+            } catch (java.io.IOException | InterruptedException | RuntimeException e) {
+                runOnUiThread(() -> {
+                    row.setEnabled(true);
+                    reportDebugExportError(app, e);
+                });
+            }
+        }, "maps-debug-capture").start();
+    }
+
+    private void reportDebugExportError(android.content.Context context, Exception error) {
+        android.util.Log.w("UA-Debug", "Exporting debug logs", error);
+        Toast.makeText(context, t("Không thể xuất log debug", "Could not export debug logs"), Toast.LENGTH_LONG).show();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pendingDebugLog != null) {
+            outState.putString(STATE_DEBUG_LOG_FILE, pendingDebugLog.getName());
+        }
+    }
+
+    @Override protected void onDestroy() {
+        if (isFinishing() && pendingDebugLog != null) {
+            pendingDebugLog.delete();
+            pendingDebugLog = null;
+        }
+        super.onDestroy();
     }
 
     /** Hide Telemetry: what Maps shows that it should not. */

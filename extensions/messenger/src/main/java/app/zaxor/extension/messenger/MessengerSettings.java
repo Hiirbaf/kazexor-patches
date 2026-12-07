@@ -61,6 +61,7 @@ public final class MessengerSettings {
     public static final String KEY_SCHEDULED_MSGS_JSON = "msg_scheduled_msgs_json";
     public static final String KEY_UI_LIGHT_THEME = "msg_ui_light_theme";
     public static final String KEY_UI_FOLLOW_PHONE_THEME = "msg_ui_follow_phone_theme";
+    public static final String KEY_FOCUS_LIMIT_MIN = "msg_focus_limit_min";
     private static final String KEY_PROFILE_PRE_SNAPSHOT = "msg_profile_pre_snapshot";
 
     private static final Set<String> APPLIED_FEATURES = ConcurrentHashMap.newKeySet();
@@ -588,6 +589,15 @@ public final class MessengerSettings {
         return defaultValue;
     }
 
+    public static int getFocusLimitMin() {
+        int v = getInt(KEY_FOCUS_LIMIT_MIN, patchDefaultInt(KEY_FOCUS_LIMIT_MIN, 25));
+        return Math.max(5, Math.min(180, v));
+    }
+
+    public static void setFocusLimitMin(int minutes) {
+        putInt(KEY_FOCUS_LIMIT_MIN, Math.max(5, Math.min(180, minutes)));
+    }
+
     public static void putInt(String key, int value) {
         SharedPreferences sp = ensurePrefs();
         CACHE.put(key, value);
@@ -722,7 +732,8 @@ public final class MessengerSettings {
                 || KEY_CALL_REC_STEREO.equals(key)
                 || KEY_CHAT_MENU_HIDDEN.equals(key) || KEY_PROFILE_MENU_HIDDEN.equals(key)
                 || KEY_MSG_ACTIONS_HIDDEN.equals(key)
-                || KEY_UI_LIGHT_THEME.equals(key) || KEY_UI_FOLLOW_PHONE_THEME.equals(key)) {
+                || KEY_UI_LIGHT_THEME.equals(key) || KEY_UI_FOLLOW_PHONE_THEME.equals(key)
+                || KEY_FOCUS_LIMIT_MIN.equals(key)) {
             return true;
         }
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
@@ -768,6 +779,7 @@ public final class MessengerSettings {
             settings.put(KEY_MSG_ACTIONS_HIDDEN, getString(KEY_MSG_ACTIONS_HIDDEN, ""));
             settings.put(KEY_UI_LIGHT_THEME, isUiLightTheme());
             settings.put(KEY_UI_FOLLOW_PHONE_THEME, isUiFollowPhoneTheme());
+            settings.put(KEY_FOCUS_LIMIT_MIN, getFocusLimitMin());
             for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
                 if (f.isToggleable() && f != MessengerPatchFeature.MESSENGER_APP_LOCK) {
                     settings.put(f.prefKey, getFeatureEnabled(f));
@@ -821,7 +833,7 @@ public final class MessengerSettings {
                         || KEY_STORY_RING_PCT.equals(k) || KEY_AUTO_REPLY_COOLDOWN_SEC.equals(k)
                         || KEY_QUIET_MODE_FROM_MIN.equals(k) || KEY_QUIET_MODE_TO_MIN.equals(k)
                         || KEY_TAB_BAR_OPACITY_PCT.equals(k) || KEY_STORY_ROW_SCALE_PCT.equals(k)
-                        || KEY_INVISIBLE_ALPHA_PCT.equals(k)) {
+                        || KEY_INVISIBLE_ALPHA_PCT.equals(k) || KEY_FOCUS_LIMIT_MIN.equals(k)) {
                     if (v instanceof Number) {
                         staged.put(k, ((Number) v).intValue());
                         applied++;
@@ -867,6 +879,8 @@ public final class MessengerSettings {
                     setStoryRowScalePct((Integer) v);
                 } else if (KEY_INVISIBLE_ALPHA_PCT.equals(k)) {
                     setInvisibleButtonsAlphaPct((Integer) v);
+                } else if (KEY_FOCUS_LIMIT_MIN.equals(k)) {
+                    setFocusLimitMin((Integer) v);
                 } else if (KEY_CHAT_MENU_HIDDEN.equals(k) || KEY_PROFILE_MENU_HIDDEN.equals(k)
                         || KEY_MSG_ACTIONS_HIDDEN.equals(k)) {
                     putString(k, (String) v);

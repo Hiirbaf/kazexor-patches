@@ -10,6 +10,7 @@ import java.util.List;
 
 import app.zaxor.extension.soundcloud.audio.SoundCloudAbLoop;
 import app.zaxor.extension.soundcloud.audio.SoundCloudBookmarks;
+import app.zaxor.extension.soundcloud.audio.SoundCloudFocusTimer;
 import app.zaxor.extension.soundcloud.audio.SoundCloudListeningStats;
 import app.zaxor.extension.soundcloud.audio.SoundCloudMixResume;
 import app.zaxor.extension.soundcloud.audio.SoundCloudSilenceSkipper;
@@ -30,6 +31,7 @@ public class SoundCloudWaveGTest {
         SoundCloudMixResume.resetForTesting();
         SoundCloudListeningStats.clearAll();
         SoundCloudAbLoop.clear();
+        SoundCloudFocusTimer.resetForTesting();
         SoundCloudRuntime.resetBackExitForTesting();
     }
 
@@ -140,5 +142,55 @@ public class SoundCloudWaveGTest {
         assertFalse(SoundCloudRuntime.shouldConsumeBackExit(null));
         assertFalse(SoundCloudRuntime.onDispatchKeyEvent(null, null));
         assertEquals("X0R", SoundCloudPlayerExtras.buildDockBadgeText());
+    }
+
+    @Test
+    public void waveJCrashLogRedactsPiiAndPersistsFsyncFile() throws Exception {
+        RuntimeException sensitive = new RuntimeException("Bearer secret_token_12345 https://cf-media.sndcdn.com/signed");
+        String safe = SoundCloudLogger.formatSafeStack(sensitive);
+        assertTrue(safe.contains("java.lang.RuntimeException"));
+        assertFalse("Free-form message must be stripped to avoid token leaks", safe.contains("secret_token_12345"));
+
+        NullPointerException viewErr = new NullPointerException("Missing required view with ID: com.soundcloud.android:id/play_btn");
+        String viewSafe = SoundCloudLogger.formatSafeStack(viewErr);
+        assertTrue("Safe view ID message must be preserved", viewSafe.contains("Missing required view with ID:"));
+
+        java.io.File tmp = java.io.File.createTempFile("zaxor_sc_crash_", ".txt");
+        try {
+            SoundCloudLogger.writeCrashToFile(tmp, "main", sensitive);
+            assertTrue(tmp.length() > 0L);
+            assertEquals("CRASH_NATIVE", SoundCloudLogger.exitReasonName(5));
+            assertEquals("ANR", SoundCloudLogger.exitReasonName(6));
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
+        }
+    }
+
+    @Test
+    public void waveJFocusPomodoroCyclesAndTracksStreakAndGlassDefault() {
+        assertEquals("Liquid Glass transparency default tuned to 55%", 55, SoundCloudSettings.getGlassTransparency());
+
+        SoundCloudSettings.markApplied("focus_pomodoro_timer");
+        SoundCloudFocusTimer.startAt(25, 5, 1_000L, false);
+        assertEquals(SoundCloudFocusTimer.Phase.FOCUS, SoundCloudFocusTimer.getPhase());
+        assertEquals("25:00", SoundCloudFocusTimer.formatCountdown(SoundCloudFocusTimer.getRemainingMsAt(1_000L)));
+        assertNull(SoundCloudFocusTimer.evaluateTickAt(1_000L + 10 * 60_000L));
+
+        // Complete focus block -> increments streak and transitions to BREAK
+        assertEquals(SoundCloudFocusTimer.Phase.BREAK, SoundCloudFocusTimer.evaluateTickAt(1_000L + 25 * 60_000L));
+        assertEquals(1, SoundCloudSettings.getPomodoroCompletedCount());
+        assertEquals("05:00", SoundCloudFocusTimer.formatCountdown(
+                SoundCloudFocusTimer.getRemainingMsAt(1_000L + 25 * 60_000L)));
+
+        // Complete break block -> transitions back to FOCUS
+        assertEquals(SoundCloudFocusTimer.Phase.FOCUS, SoundCloudFocusTimer.evaluateTickAt(1_000L + 30 * 60_000L));
+
+        // Disabling feature toggle mid-session stops timer without incrementing streak
+        SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.FOCUS_POMODORO_TIMER, false);
+        assertNull(SoundCloudFocusTimer.evaluateTickAt(1_000L + 55 * 60_000L));
+        assertEquals(SoundCloudFocusTimer.Phase.IDLE, SoundCloudFocusTimer.getPhase());
+        assertEquals(1, SoundCloudSettings.getPomodoroCompletedCount());
+        SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.FOCUS_POMODORO_TIMER, true);
     }
 }

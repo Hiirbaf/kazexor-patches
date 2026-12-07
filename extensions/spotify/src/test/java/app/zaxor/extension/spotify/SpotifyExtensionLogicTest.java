@@ -39,13 +39,14 @@ public class SpotifyExtensionLogicTest {
         SpotifyPlaybackExtras.clearAbLoop();
         app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks.clearForTests();
         app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.resetExposure();
+        app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.resetForTests();
         SpotifyLogger.clear();
     }
 
     @Test
-    public void featureRegistry_has53UniqueBilingualFeaturesAndNoKeyCollisions() {
+    public void featureRegistry_has57UniqueBilingualFeaturesAndNoKeyCollisions() {
         SpotifyPatchFeature[] all = SpotifyPatchFeature.values();
-        assertEquals(53, all.length);
+        assertEquals(57, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         Set<String> extraKeys = SpotifySettings.exportableExtraKeys();
@@ -198,7 +199,7 @@ public class SpotifyExtensionLogicTest {
         root.message(7, provided);
         root.varint(10, 45_000L);
         root.varint(11, 240_000L);
-        root.bool(13, false);
+        root.bool(13, true); // real Spotify is_playing=true, field 14 (is_paused) omitted
         root.message(18, opts);
         root.string(25, "rev-7");
 
@@ -212,10 +213,16 @@ public class SpotifyExtensionLogicTest {
         assertEquals("spotify:artist:m83", st.artistUris.get(0));
         assertTrue(st.explicit);
         assertFalse(st.advertisement);
+        assertFalse("Field 13 is_playing=true must NOT set paused=true", st.paused);
         assertTrue(st.repeatingTrack);
         assertEquals(45_000L, st.positionMs);
         assertEquals(240_000L, st.durationMs);
         assertEquals("rev-7", st.queueRevision);
+
+        // Verify field 14 explicitly sets paused=true
+        root.bool(14, true);
+        SpotifyEsperanto.PlayerState pausedSt = SpotifyEsperanto.parseState(root.toByteArray());
+        assertTrue("Field 14 is_paused=true must set paused=true", pausedSt.paused);
     }
 
     @Test
@@ -1042,5 +1049,91 @@ public class SpotifyExtensionLogicTest {
         app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(false, true, 0.50f, t);
         app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.recordExposureTick(false, true, 0.50f, t + 6 * 60_000L);
         assertEquals(0, app.zaxor.extension.spotify.playback.SpotifyEarHealthGuard.getContinuousHighVolMinutes());
+    }
+
+    @Test
+    public void waveJSkipPartsQueueTimePlayNextAndPomodoroWork() throws Exception {
+        // 1) Skip Song Parts: rejects <1s ranges, matches inside [start, end - 500ms], respects slack
+        String track = "spotify:track:4cOdK2wGLETKBW3PvgPWqT";
+        assertFalse(app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.addSkipRange(null, track, 1000L, 1500L));
+        assertTrue(app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.addSkipRange(null, track, 5_000L, 25_000L));
+        assertEquals(25_000L, app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.findSkipTargetMs(null, track, 10_000L, 180_000L));
+        assertEquals(-1L, app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.findSkipTargetMs(null, track, 24_700L, 180_000L));
+        assertEquals(-1L, app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.findSkipTargetMs(null, track, 30_000L, 180_000L));
+
+        // 2) Queue Time Calculator: parses field-21 next_tracks & stops cleanly at spotify:delimiter
+        SpotifyWire.Writer q1Meta = new SpotifyWire.Writer();
+        q1Meta.string(1, "duration");
+        q1Meta.string(2, "180000");
+        SpotifyWire.Writer q1Track = new SpotifyWire.Writer();
+        q1Track.string(1, "spotify:track:1111111111111111111111");
+        q1Track.message(3, q1Meta);
+        SpotifyWire.Writer q1Prov = new SpotifyWire.Writer();
+        q1Prov.message(1, q1Track);
+
+        SpotifyWire.Writer delimTrack = new SpotifyWire.Writer();
+        delimTrack.string(1, "spotify:delimiter");
+        SpotifyWire.Writer delimProv = new SpotifyWire.Writer();
+        delimProv.message(1, delimTrack);
+
+        SpotifyWire.Writer afterDelimTrack = new SpotifyWire.Writer();
+        afterDelimTrack.string(1, "spotify:track:2222222222222222222222");
+        SpotifyWire.Writer afterDelimProv = new SpotifyWire.Writer();
+        afterDelimProv.message(1, afterDelimTrack);
+
+        SpotifyWire.Writer optPos = new SpotifyWire.Writer();
+        optPos.varint(1, 60_000L);
+        SpotifyWire.Writer optDur = new SpotifyWire.Writer();
+        optDur.varint(1, 200_000L);
+
+        SpotifyWire.Writer curTrack = new SpotifyWire.Writer();
+        curTrack.string(1, track);
+        SpotifyWire.Writer curProv = new SpotifyWire.Writer();
+        curProv.message(1, curTrack);
+
+        SpotifyWire.Writer root = new SpotifyWire.Writer();
+        root.message(7, curProv);
+        root.message(11, optPos);
+        root.message(12, optDur);
+        root.bool(14, true); // paused
+        root.message(21, q1Prov);
+        root.message(21, delimProv);
+        root.message(21, afterDelimProv);
+
+        SpotifyEsperanto.PlayerState st = SpotifyEsperanto.parseState(root.toByteArray());
+        assertEquals(60_000L, st.positionMs);
+        assertEquals(200_000L, st.durationMs);
+        assertTrue(st.paused);
+        assertEquals(3, st.next.size());
+
+        app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.QueueTimeSummary sum =
+                app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.computeQueueRemaining(st, st.parsedAtMonoMs);
+        assertEquals(140_000L + 180_000L, sum.remainingMs);
+        assertEquals(1, sum.trackCount);
+        assertTrue(sum.reachedDelimiter);
+
+        // 3) Play Next honors server player restrictions strictly
+        SpotifySettings.markApplied("play_next_queue");
+        st.noPlayNext.add("premium_required");
+        assertEquals("restricted_by_player",
+                app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.playNextUris(
+                        java.util.Collections.singletonList(track), st, null));
+
+        // 4) Focus Pomodoro cycles FOCUS -> BREAK -> FOCUS and increments streak
+        SpotifySettings.markApplied("focus_pomodoro_timer");
+        app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.startPomodoroAt(25, 5, 1_000L, false);
+        assertEquals(app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.PomodoroPhase.BREAK,
+                app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.evaluatePomodoroTickAt(1_000L + 25 * 60_000L));
+        assertEquals(1, app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.getPomodoroCompletedCount());
+        assertEquals(app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.PomodoroPhase.FOCUS,
+                app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.evaluatePomodoroTickAt(1_000L + 30 * 60_000L));
+
+        // Disabling toggle mid-session stops timer and does not increment streak
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.FOCUS_POMODORO_TIMER, false);
+        assertNull(app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.evaluatePomodoroTickAt(1_000L + 55 * 60_000L));
+        assertEquals(app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.PomodoroPhase.IDLE,
+                app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.getPomodoroPhase());
+        assertEquals(1, app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.getPomodoroCompletedCount());
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.FOCUS_POMODORO_TIMER, true);
     }
 }

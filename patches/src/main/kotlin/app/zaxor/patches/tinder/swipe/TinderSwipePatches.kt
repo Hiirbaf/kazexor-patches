@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/tinder/swipe/TinderSwipePatches.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 6 Swipe & Discovery patches (Zero hardcoded R8 names)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 9 Swipe & Discovery patches (Zero hardcoded R8 names)
 // Unlimited Rewind, Distance First, Block User Button & Version Badge inspired by WaggBR/Wagg13Patch_Morphe (GPL-3.0).
 
 package app.zaxor.patches.tinder.swipe
@@ -385,5 +385,62 @@ val versionWatermarkPatch = patch(
                 move-result-object v$dstReg
             """.trimIndent(),
         )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 7. Daily Swipe Focus Guard (Original X0R — Opt-In, Zero Telemetry)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val dailySwipeGuardPatch = patch(
+    name = "Daily swipe focus guard",
+    description = "Notifies you when reaching 80% and 100% of your chosen daily swipe budget with +25 snooze in Tinder X0R.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_TINDER)
+    category(CATEGORY_SWIPE)
+    dependsOn(tinderSettingsMenuPatch, swipeStatsPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markTinderFeatureApplied(TinderFeatureId.DAILY_SWIPE_GUARD)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 8. Match & Profile Notes Vault (Original X0R — 100% Offline)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val matchNotesVaultPatch = patch(
+    name = "Match & profile notes vault",
+    description = "Stores up to 100 private tagged offline reminders per match inside Tinder X0R with zero cloud upload.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_TINDER)
+    category(CATEGORY_SWIPE)
+    dependsOn(tinderSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markTinderFeatureApplied(TinderFeatureId.MATCH_NOTES_VAULT)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 9. Icebreaker & Opener Templates Studio (Original X0R — Bilingual)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val icebreakerTemplatesPatch = patch(
+    name = "Icebreaker & opener studio",
+    description = "Provides bilingual curated and custom conversation openers with 1-tap clipboard copy inside Tinder X0R.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_TINDER)
+    category(CATEGORY_SWIPE)
+    dependsOn(tinderSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markTinderFeatureApplied(TinderFeatureId.ICEBREAKER_TEMPLATES)
     }
 }

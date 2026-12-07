@@ -95,6 +95,10 @@ internal object SpotifyFeatureId {
     const val QUEUE_PLAYLIST_POWER_TOOLS = "queue_playlist_power_tools"
     const val PER_DEVICE_EQ_PROFILES = "per_device_eq_profiles"
     const val LONG_TRACK_RESUME_SEEK = "long_track_resume_seek"
+    const val SKIP_SONG_PARTS = "skip_song_parts"
+    const val QUEUE_TIME_CALCULATOR = "queue_time_calculator"
+    const val PLAY_NEXT_QUEUE = "play_next_queue"
+    const val FOCUS_POMODORO_TIMER = "focus_pomodoro_timer"
 
     // Section 2: Interface, Navigation & Themes (21)
     const val RESTORE_HOME_SCROLL = "restore_home_scroll"

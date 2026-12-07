@@ -24,6 +24,7 @@ import app.zaxor.patches.instagram.shared.ensureFeedItemJsonFilterHook
 import app.zaxor.patches.instagram.shared.ensureReelPagerHook
 import app.zaxor.patches.instagram.shared.ensureTabListHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
+import app.zaxor.patches.instagram.shared.ensureTouchDispatchHook
 import app.zaxor.patches.instagram.shared.igAddInstructionsAtControlFlowLabel
 import app.zaxor.patches.instagram.shared.igBranchesToEntry
 import app.zaxor.patches.instagram.shared.igFieldRef
@@ -300,15 +301,8 @@ val disableVideoAutoplayPatch = bytecodePatch(
             }
         }
 
-        // 2) Tap clock on IgFragmentActivity.dispatchTouchEvent(MotionEvent)Z
-        mutableClassDefByOrNull("Lcom/instagram/base/activity/IgFragmentActivity;")?.methods?.firstOrNull {
-            it.name == "dispatchTouchEvent" && it.returnType == "Z" &&
-                it.parameterTypes.map(Any::toString) == listOf("Landroid/view/MotionEvent;") &&
-                it.implementation != null
-        }?.addInstructions(
-            0,
-            "invoke-static/range { p1 .. p1 }, $APPEARANCE_CLASS->onTouchDispatch(Landroid/view/MotionEvent;)V",
-        )
+        // 2) Shared tap/finger touch clock on IgFragmentActivity.dispatchTouchEvent(MotionEvent)Z
+        ensureTouchDispatchHook()
 
         // 3) Gate IgVideoPlayerImpl.playInternal(owner, String reason, Z, Z)V
         igFindPlayInternal()?.second?.apply {

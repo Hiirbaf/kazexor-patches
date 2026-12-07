@@ -21,7 +21,7 @@ import app.zaxor.extension.zalo.shared.Browser;
 import app.zaxor.extension.zalo.shared.ZaloEnv;
 
 public final class ZaloMicroGSupport {
-    private static final String PACKAGE = "app.revanced.android.gms";
+    static final String PACKAGE = "app.revanced.android.gms";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final java.util.concurrent.atomic.AtomicBoolean HIDDEN_HINT_SHOWN =
             new java.util.concurrent.atomic.AtomicBoolean(false);

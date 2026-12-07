@@ -43,6 +43,7 @@ import app.zaxor.patches.instagram.shared.igParamVReg
 import app.zaxor.patches.instagram.shared.igReturnFalseIf
 import app.zaxor.patches.instagram.shared.igReturnVoidIf
 import app.zaxor.patches.instagram.shared.igRewriteStaticStub
+import app.zaxor.patches.instagram.shared.igSkipProfileHeaderItemType
 import app.zaxor.patches.instagram.shared.igStringLoadedAt
 import app.zaxor.patches.instagram.shared.igStringRef
 import app.zaxor.patches.instagram.shared.igWrittenRegs
@@ -975,5 +976,25 @@ val stopSwipeToCreatePatch = bytecodePatch(
             ExternalLabel("ig_swipe_read", readInsn),
             ExternalLabel("ig_swipe_past", pastInsn),
         )
+    }
+}
+
+// ── 52. Hide Suggested Accounts on User Profiles ─────────────────────────────
+
+@Suppress("unused")
+val hideProfileSuggestedAccountsPatch = bytecodePatch(
+    name = "Hide suggested accounts on profiles",
+    description = "Hides the 'Suggested for you' chaining account carousel on user profiles at both ProfileHeaderBinderGroup and network layers without disabling Explore. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_FEED)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.HIDE_PROFILE_SUGGESTED_ACCOUNTS)
+        ensureTigonNetworkBlockedHook()
+        igSkipProfileHeaderItemType("ITEM_TYPE_CHAINING", "shouldKeepProfileSuggestedAccounts")
     }
 }

@@ -48,6 +48,7 @@ public final class TinderRuntime {
         TinderSignature.init(app);
         TinderAppLock.init(app);
         TinderSwipeStats.init(app);
+        TinderVaultStore.init(app);
         TinderLogger.init(app);
 
         if (TinderSettings.isFeatureActive(TinderPatchFeature.CRASH_HANDLER_LOGS)) {
@@ -112,6 +113,13 @@ public final class TinderRuntime {
         } catch (Throwable e) {
             TinderLogger.warn("Failed to open TinderSettingsActivity", e);
         }
+    }
+
+    public static Activity getTopHostActivity() {
+        Activity a = lastHostActivity.get();
+        if (a != null && !a.isFinishing() && !a.isDestroyed()) return a;
+        Activity t = topActivity.get();
+        return (t != null && !t.isFinishing() && !t.isDestroyed()) ? t : null;
     }
 
     public static void refreshActiveWindow() {

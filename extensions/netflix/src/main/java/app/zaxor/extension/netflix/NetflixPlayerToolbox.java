@@ -906,6 +906,27 @@ public final class NetflixPlayerToolbox {
                     });
                 }
 
+                // 2b. Stereo Channel Balance (gated on applied AUDIO_CHANNEL_BALANCE)
+                if (NetflixSettings.isApplied(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE)) {
+                    final int curBal = NetflixSettings.getAudioBalancePct();
+                    final boolean balOn = NetflixSettings.isActive(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE);
+                    addSectionTitle(activity, container, NetflixI18n.t("Cân bằng kênh Trái/Phải", "Stereo Balance")
+                            + " (" + (balOn ? NetflixAudioDsp.formatBalanceLabel(curBal) : NetflixI18n.t("Tắt", "Off")) + ")");
+                    addChipRow(activity, container, new String[]{
+                            (balOn && curBal == -100 ? "● " : "") + "100% L",
+                            (balOn && curBal == -50 ? "● " : "") + "50% L",
+                            (!balOn || curBal == 0 ? "● " : "") + NetflixI18n.t("Giữa", "Center"),
+                            (balOn && curBal == 50 ? "● " : "") + "50% R",
+                            (balOn && curBal == 100 ? "● " : "") + "100% R",
+                    }, new Runnable[]{
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE, true); NetflixSettings.setAudioBalancePct(-100); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE, true); NetflixSettings.setAudioBalancePct(-50); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE, false); NetflixSettings.setAudioBalancePct(0); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE, true); NetflixSettings.setAudioBalancePct(50); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE, true); NetflixSettings.setAudioBalancePct(100); NetflixAudioDsp.refresh(); rebuildRef[0].run(); } },
+                    });
+                }
+
                 // 3. Cinema Night Filter, Extra-Dim & OLED Blackout (gated strictly on CINEMA_NIGHT_FILTER)
                 if (NetflixSettings.isApplied(NetflixPatchFeature.CINEMA_NIGHT_FILTER)) {
                     final int dim = NetflixSettings.getNightDimPercent();

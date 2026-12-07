@@ -60,17 +60,49 @@ public final class TinderHooks {
 
     public static void recordSwipeType(Object swipeTypeObj) {
         if (swipeTypeObj == null) return;
-        if (!TinderSettings.isFeatureActive(TinderPatchFeature.SWIPE_STATS)) return;
+        boolean statsActive = TinderSettings.isFeatureActive(TinderPatchFeature.SWIPE_STATS);
+        boolean guardActive = TinderSettings.isFeatureActive(TinderPatchFeature.DAILY_SWIPE_GUARD);
+        if (!statsActive && !guardActive) return;
         String name = String.valueOf(swipeTypeObj).toUpperCase(java.util.Locale.ROOT);
+        boolean counted = false;
         if (name.contains("SUPER")) {
-            recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
+            if (statsActive) recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
             TinderSwipeStats.recordSuperLike();
+            counted = true;
         } else if (name.contains("LIKE")) {
-            recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
+            if (statsActive) recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
             TinderSwipeStats.recordLike();
+            counted = true;
         } else if (name.contains("PASS")) {
-            recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
+            if (statsActive) recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
             TinderSwipeStats.recordPass();
+            counted = true;
+        }
+        if (counted && guardActive) {
+            int todayTotal = TinderSwipeStats.getTodayLikes()
+                    + TinderSwipeStats.getTodayPasses()
+                    + TinderSwipeStats.getTodaySuperLikes();
+            int milestone = TinderVaultStore.evaluateSwipeGuardMilestone(todayTotal);
+            if (milestone > 0) {
+                recordHit(TinderPatchFeature.DAILY_SWIPE_GUARD.featureId);
+                int limit = TinderVaultStore.getEffectiveDailySwipeLimit();
+                android.app.Activity host = TinderRuntime.getTopHostActivity();
+                if (host != null) {
+                    final String msg = milestone >= 100
+                            ? TinderI18n.t(
+                                    "Daily swipe goal reached (" + todayTotal + "/" + limit + "). Take a short break or snooze +25 in Tinder X0R.",
+                                    "Đã chạm hạn mức quẹt hôm nay (" + todayTotal + "/" + limit + "). Nghỉ một chút hoặc gia hạn +25 trong Tinder X0R.")
+                            : TinderI18n.t(
+                                    "80% of daily swipe budget used (" + todayTotal + "/" + limit + ").",
+                                    "Đã dùng 80% hạn mức quẹt hôm nay (" + todayTotal + "/" + limit + ").");
+                    host.runOnUiThread(() -> {
+                        try {
+                            android.widget.Toast.makeText(host, msg, android.widget.Toast.LENGTH_LONG).show();
+                        } catch (Throwable ignored) {
+                        }
+                    });
+                }
+            }
         }
     }
 

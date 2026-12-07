@@ -224,6 +224,50 @@ public enum SpotifyPatchFeature {
             "Automatically bookmarks playback position on long mixes, DJ sets, and live tracks (>=10 min) with auto-resume and one-tap -30s / -10s / +10s / +30s jump controls",
             "Tự động ghi nhớ mốc nghe dở cho bản Mix, DJ set hoặc live dài (>=10 phút), tự phát tiếp và thêm bộ nút tua nhanh -30s / -10s / +10s / +30s"
     ),
+    SKIP_SONG_PARTS(
+            "skip_song_parts",
+            "sp_skip_song_parts",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Skip song parts (Intro/Outro ranges)",
+            "Tự bỏ qua đoạn bài hát (Intro / Outro / Skit)",
+            "Mark custom start-to-end skip ranges on any track to automatically jump past long intros, skits, or silent outros via Esperanto ContextPlayer (never touches ads)",
+            "Đánh dấu các khoảng đầu-cuối trên từng bài hát để tự động nhảy qua đoạn mở đầu dài, hội thoại hoặc kết bài im lặng qua Esperanto (không can thiệp quảng cáo)"
+    ),
+    QUEUE_TIME_CALCULATOR(
+            "queue_time_calculator",
+            "sp_queue_time",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Queue remaining time calculator",
+            "Tính tổng thời lượng còn lại của hàng đợi",
+            "Queries Spotify's active queue up to spotify:delimiter via Esperanto GetState and shows exact remaining listening time and track count",
+            "Đọc hàng đợi đang phát tới mốc spotify:delimiter qua Esperanto GetState để tính chính xác tổng thời gian nghe và số bài còn lại"
+    ),
+    PLAY_NEXT_QUEUE(
+            "play_next_queue",
+            "sp_play_next_queue",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Play Next queue insertion",
+            "Chèn bài lên đầu hàng đợi (Play Next)",
+            "Inserts recent or selected tracks directly at the top of the active queue using native ContextPlayer.PlayAsNextInQueue while honoring server player restrictions",
+            "Đưa nhanh bài hát vừa nghe hoặc được chọn lên vị trí phát kế tiếp đầu hàng đợi qua ContextPlayer.PlayAsNextInQueue chuẩn gốc, tôn trọng giới hạn từ máy chủ"
+    ),
+    FOCUS_POMODORO_TIMER(
+            "focus_pomodoro_timer",
+            "sp_focus_pomodoro",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Focus Pomodoro listening timer",
+            "Đồng hồ Pomodoro tập trung nghe nhạc",
+            "Offline study/work Pomodoro timer (25/5, 50/10, 15/3) that cycles focus and break intervals, pauses playback on break via Esperanto, and tracks completed sessions",
+            "Đồng hồ Pomodoro học tập/làm việc ngoại tuyến (25/5, 50/10, 15/3) tự luân phiên phiên tập trung và nghỉ ngắn, tạm dừng nhạc khi tới giờ nghỉ và đếm số phiên hoàn thành"
+    ),
 
     // ---- Section 2: Interface, Navigation & Themes (21) ----
 

@@ -779,6 +779,28 @@ public enum SoundCloudPatchFeature {
             "Phòng thu hiển thị (120Hz · Khóa xoay · Lọc ánh sáng xanh)",
             "Controls 60/90/120Hz display refresh rate, portrait/landscape lock, warm blue-light tint overlay, and dusk-to-dawn night schedule",
             "Tùy chỉnh tần số quét 60/90/120Hz, khóa hướng xoay màn hình, bộ lọc ánh sáng xanh dịu mắt và lịch ban đêm tự động 21h–6h"
+    ),
+    CRASH_LOG_DIAGNOSTICS(
+            "crash_log_diagnostics",
+            "sc_crash_log_diagnostics",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Crash log & exit diagnostics",
+            "Nhật ký sự cố & chẩn đoán thoát ứng dụng",
+            "Persists PII-safe uncaught crash traces to a rolling 256 KB fsync log and includes Android 11+ process exit reasons (ANR, native crash, OOM) in X0R diagnostics",
+            "Lưu tự động dấu vết sự cố đã lọc thông tin riêng tư vào tệp xoay vòng 256 KB có fsync và hiển thị lý do thoát tiến trình Android 11+ (ANR, crash native, OOM)"
+    ),
+    FOCUS_POMODORO_TIMER(
+            "focus_pomodoro_timer",
+            "sc_focus_pomodoro",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Focus Pomodoro listening timer",
+            "Đồng hồ Pomodoro tập trung nghe nhạc",
+            "Offline work/study Pomodoro timer (25/5, 50/10, 15/3) that cycles focus and break blocks, pauses music on break, and counts completed sessions",
+            "Đồng hồ Pomodoro học tập/làm việc ngoại tuyến (25/5, 50/10, 15/3) tự luân phiên phiên tập trung và nghỉ ngắn, tạm dừng nhạc khi tới giờ nghỉ và đếm chuỗi hoàn thành"
     );
 
     public enum Section {

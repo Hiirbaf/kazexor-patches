@@ -72,6 +72,9 @@ public final class SoundCloudRuntime {
     public static void onApplicationCreate(Application app) {
         if (app == null) return;
         SoundCloudSettings.init(app);
+        if (SoundCloudSettings.isApplied(SoundCloudPatchFeature.CRASH_LOG_DIAGNOSTICS.id)) {
+            SoundCloudLogger.installCrashHandler(app);
+        }
         registerLifecycle(app);
         SoundCloudNoisyGuard.register(app);
         SoundCloudDeviceAudioProfile.register(app);

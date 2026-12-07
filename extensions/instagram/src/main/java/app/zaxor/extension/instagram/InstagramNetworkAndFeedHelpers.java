@@ -220,6 +220,12 @@ public final class InstagramNetworkAndFeedHelpers {
                 return true;
             }
         }
+        if (InstagramSettings.isActive(InstagramPatchFeature.HIDE_PROFILE_SUGGESTED_ACCOUNTS)) {
+            if (lowerPath.contains("/api/v1/discover/chaining") || lowerPath.contains("profile_chaining")
+                    || lowerPath.contains("chaining_upsell")) {
+                return true;
+            }
+        }
         if (InstagramSettings.isActive(InstagramPatchFeature.HIDE_NOTES_TRAY)) {
             if (lowerPath.contains("/api/v1/notes/get_notes") || lowerPath.contains("direct_v2/get_note_")) {
                 return true;
@@ -694,6 +700,10 @@ public final class InstagramNetworkAndFeedHelpers {
 
     public static boolean shouldKeepProfileHighlights() {
         return !InstagramSettings.isActive(InstagramPatchFeature.DISABLE_HIGHLIGHTS);
+    }
+
+    public static boolean shouldKeepProfileSuggestedAccounts() {
+        return !InstagramSettings.isActive(InstagramPatchFeature.HIDE_PROFILE_SUGGESTED_ACCOUNTS);
     }
 
     public static boolean shouldSkipRecentSearchSave() {

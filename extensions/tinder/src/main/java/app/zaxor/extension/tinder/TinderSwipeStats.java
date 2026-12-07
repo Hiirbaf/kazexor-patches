@@ -78,7 +78,10 @@ public final class TinderSwipeStats {
     }
 
     private static void bumpPair(String todayKeyName, String totalKeyName) {
-        if (!TinderSettings.isFeatureActive(TinderPatchFeature.SWIPE_STATS)) return;
+        if (!TinderSettings.isFeatureActive(TinderPatchFeature.SWIPE_STATS)
+                && !TinderSettings.isFeatureActive(TinderPatchFeature.DAILY_SWIPE_GUARD)) {
+            return;
+        }
         SharedPreferences p = prefs;
         if (p == null) return;
         synchronized (TinderSwipeStats.class) {

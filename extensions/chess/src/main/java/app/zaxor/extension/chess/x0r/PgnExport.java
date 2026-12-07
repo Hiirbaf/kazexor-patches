@@ -243,10 +243,11 @@ public final class PgnExport {
 
     public static void onActivityResumed(Activity activity) {
         if (activity == null) return;
-        if (!Features.pgnExportPatched() && !Features.openingExplorerPatched()) return;
+        if (!Features.pgnExportPatched() && !Features.openingExplorerPatched() && !Features.fenStudyVaultPatched()) return;
         boolean showExport = enabled();
         boolean showOpening = OpeningExplorer.enabled();
-        if ((!showExport && !showOpening) || !isAllowedPostGameScreen(activity.getClass().getName())) {
+        boolean showVault = FenStudyVault.enabled();
+        if ((!showExport && !showOpening && !showVault) || !isAllowedPostGameScreen(activity.getClass().getName())) {
             // Clear only the global fallback so navigating to Settings never wipes a backstacked review screen.
             lastAllowedFen = null;
             removePillOnly(activity);
@@ -255,7 +256,7 @@ public final class PgnExport {
         View decor = activity.getWindow() == null ? null : activity.getWindow().getDecorView();
         if (!(decor instanceof ViewGroup)) return;
 
-        int mode = (showExport ? 1 : 0) | (showOpening ? 2 : 0);
+        int mode = (showExport ? 1 : 0) | (showOpening ? 2 : 0) | (showVault ? 4 : 0);
         View existing = PILLS.get(activity);
         if (existing != null && Integer.valueOf(mode).equals(existing.getTag())) {
             return;
@@ -302,6 +303,13 @@ public final class PgnExport {
             pill.addView(makeChip(activity, "Card", v -> exportBoardCard(activity)));
             pill.addView(makeSep(activity));
             pill.addView(makeChip(activity, "Lichess ↗", v -> openInLichess(activity)));
+            needSep = true;
+        }
+        if (showVault) {
+            if (needSep) pill.addView(makeSep(activity));
+            TextView star = makeChip(activity, "★ Save", v -> FenStudyVault.promptSaveCurrentPosition(activity, fenFor(activity)));
+            star.setTextColor(0xFFFFD54F);
+            pill.addView(star);
         }
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(

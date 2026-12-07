@@ -2138,6 +2138,10 @@ public final class NetflixRuntime {
         return NetflixAudioDsp.onAudioTrackBuilt(track);
     }
 
+    public static int setAudioTrackVolume(AudioTrack track, float volume) {
+        return NetflixAudioDsp.setAudioTrackVolume(track, volume);
+    }
+
     public static void refreshAudioVolumeBoost() {
         NetflixAudioDsp.refresh();
     }

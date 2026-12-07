@@ -473,6 +473,43 @@ val consciousUsageGatePatch = bytecodePatch(
     }
 }
 
+@Suppress("unused")
+val grayscaleReadingModePatch = bytecodePatch(
+    name = "Grayscale monochrome reading mode",
+    description = "Applies a hardware-accelerated monochrome / low-saturation filter (40%, 70%, or 100% e-ink " +
+        "grayscale) across Threads windows for calmer reading and reduced doomscrolling. Starts off in " +
+        "Threads X0R settings > Display.",
+    default = true,
+) {
+    category("Display")
+    dependsOn(settingsPatch)
+    dependsOn(threadsExtensionPatch)
+    compatibleWith(*AppCompatibilities.threads())
+
+    execute {
+        requireStatusMethod("grayscaleReadingMode")
+        enableStatus("grayscaleReadingMode")
+    }
+}
+
+@Suppress("unused")
+val localNotesVaultPatch = bytecodePatch(
+    name = "Local draft & thread notes vault",
+    description = "Stores up to 64 offline thread drafts, quotes, and reading notes locally with a 500-character " +
+        "post counter, instant search, and 1-tap clipboard copy. Starts off in Threads X0R settings > Posts.",
+    default = true,
+) {
+    category("Posts")
+    dependsOn(settingsPatch)
+    dependsOn(threadsExtensionPatch)
+    compatibleWith(*AppCompatibilities.threads())
+
+    execute {
+        requireStatusMethod("localNotesVault")
+        enableStatus("localNotesVault")
+    }
+}
+
 private val KNOWN_WINDOW_SUBCLASSES = setOf(
     "Landroid/view/Window;",
     "Lcom/android/internal/policy/PhoneWindow;",

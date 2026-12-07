@@ -763,6 +763,18 @@ public enum MessengerPatchFeature {
             "Thêm nút xuất nhanh toàn bộ hoặc kết quả lọc Nhật ký tin nhắn ra định dạng văn bản TXT và lưu trữ JSON ngoại tuyến.",
             "Adds 1-tap TXT and JSON archive export buttons inside the local Message & Unsent Log modal."
     ),
+    QUICK_REPLY_TEMPLATES(
+            "quick_reply_templates", "msg_quick_reply_templates", true, Section.CONVERSATIONS, false,
+            "Kho mẫu câu trả lời nhanh (Ngoại tuyến)", "Quick reply templates & canned phrases",
+            "Lưu tối đa 32 mẫu câu trả lời nhanh theo thẻ chủ đề, hỗ trợ tìm kiếm tức thì và sao chép 1 chạm vào khay nhớ tạm.",
+            "Stores up to 32 offline reusable reply templates with category tags, instant search, and 1-tap clipboard copy."
+    ),
+    CHAT_FOCUS_TIMER(
+            "chat_focus_timer", "msg_chat_focus_timer", false, Section.CONVERSATIONS, false,
+            "Hẹn giờ tập trung & Nhắc nghỉ mắt khi chat", "Chat focus timer & break reminder",
+            "Theo dõi thời lượng mở Messenger trong ngày hoàn toàn cục bộ và nhắc nhẹ nghỉ mắt khi chạm mốc 15–60 phút.",
+            "Locally tracks active foreground Messenger time today and displays a gentle break reminder after 15–60 minutes."
+    ),
 
     // ── Appearance, Navigation & Themes (31) ────────────────────────────────
     AMOLED_DARK_THEME(

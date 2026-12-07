@@ -157,6 +157,9 @@ public final class NetflixSettings {
     public static final String KEY_AUDIO_PROF_SPK_DB = "nf_audio_prof_spk_db";
     public static final String KEY_AUDIO_PROF_SPK_DSP = "nf_audio_prof_spk_dsp";
 
+    // Wave J: Stereo Audio Balance (-100..+100)
+    public static final String KEY_AUDIO_BALANCE_PCT = "nf_audio_balance_pct";
+
     private static final Set<String> APPLIED_FEATURES = Collections.synchronizedSet(new HashSet<String>());
     private static final Map<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
     private static final Map<String, Object> MEMORY_PREFS = new ConcurrentHashMap<>();
@@ -1164,6 +1167,15 @@ public final class NetflixSettings {
         putString(profileDspKey(route), clean);
     }
 
+    public static int getAudioBalancePct() {
+        int v = getInt(KEY_AUDIO_BALANCE_PCT, defaultInt(KEY_AUDIO_BALANCE_PCT, 0));
+        return Math.max(-100, Math.min(100, v));
+    }
+
+    public static void setAudioBalancePct(int pct) {
+        putInt(KEY_AUDIO_BALANCE_PCT, Math.max(-100, Math.min(100, pct)));
+    }
+
     public static boolean getBoolean(String key, boolean fallback) {
         SharedPreferences p = ensurePrefs();
         if (p != null) {
@@ -1355,6 +1367,7 @@ public final class NetflixSettings {
         m.put(KEY_AUDIO_PROF_BT_DB, new int[]{0, 15});
         m.put(KEY_AUDIO_PROF_WIRED_DB, new int[]{0, 15});
         m.put(KEY_AUDIO_PROF_SPK_DB, new int[]{0, 15});
+        m.put(KEY_AUDIO_BALANCE_PCT, new int[]{-100, 100});
         return Collections.unmodifiableMap(m);
     }
 

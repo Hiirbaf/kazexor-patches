@@ -234,6 +234,7 @@ internal object PatchFeatureId {
     const val SCHEDULED_LOCKET_QUEUE = "scheduled_locket_queue"
     const val MOMENT_SEARCH_VAULT = "moment_search_vault"
     const val WIDGET_PRO_ENCRYPTED_BACKUP = "widget_pro_encrypted_backup"
+    const val KEEP_REACTION_ANIMATIONS = "keep_reaction_animations"
 }
 
 /** Option IDs matching `LocketPatchOption.id` in the Java extension (verified 1:1 by `ExtensionSyncTest`). */

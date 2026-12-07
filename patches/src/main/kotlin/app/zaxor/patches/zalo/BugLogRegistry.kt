@@ -46,6 +46,7 @@ internal object PatchId {
     const val CUSTOM_SOUNDS = "custom-sounds"
     const val CUSTOMIZE_NAVIGATION_TABS = "customize-navigation-tabs"
     const val DRIVE_BACKUP_VIA_MICROG = "drive-backup-via-microg"
+    const val GOOGLE_MAPS_VIA_MICROG = "google-maps-via-microg"
     const val FIX_VIDEO_CALL_VOLUME = "fix-video-call-volume"
     const val HIDE_BUSINESS_BOX_IN_MESSAGES = "hide-business-box-in-messages"
     const val HIDE_MEDIA_BOX_IN_MESSAGES = "hide-media-box-in-messages"

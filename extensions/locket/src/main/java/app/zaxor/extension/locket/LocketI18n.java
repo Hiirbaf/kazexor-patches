@@ -485,6 +485,8 @@ public final class LocketI18n {
                 return "Tìm kiếm lịch sử Locket & Két ảnh bí mật";
             case WIDGET_PRO_ENCRYPTED_BACKUP:
                 return "Widget Lật ảnh / Làm mờ nhanh & Gói sao lưu .zaxor";
+            case KEEP_REACTION_ANIMATIONS:
+                return "Giữ hiệu ứng mưa emoji cảm xúc";
             default:
                 return feature.title;
         }
@@ -768,6 +770,8 @@ public final class LocketI18n {
                 return "Tìm kiếm ngoại tuyến theo chú thích, bạn bè, lọc Ảnh/Video kèm Két Ảnh Bí Mật ẩn khỏi Thư viện và khóa bằng vân tay";
             case WIDGET_PRO_ENCRYPTED_BACKUP:
                 return "Chạm Widget lật kỷ niệm, ô Quick Settings làm mờ Widget tức thì & sao lưu gói mã hóa AES-256-GCM .zaxor (Cài đặt+LUT+Font)";
+            case KEEP_REACTION_ANIMATIONS:
+                return "Giữ nguyên hiệu ứng mưa emoji thả cảm xúc kể cả khi tắt hoạt ảnh hệ thống Android (Giảm chuyển động)";
             default:
                 return feature.subtitle;
         }

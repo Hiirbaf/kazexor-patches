@@ -47,6 +47,7 @@ import app.zaxor.patches.locket.history.exactTimestampsPatch
 import app.zaxor.patches.locket.history.fixHistoryReactionsPatch
 import app.zaxor.patches.locket.history.hideHistoryFriendCardPatch
 import app.zaxor.patches.locket.history.iosSmoothHistoryBoostPatch
+import app.zaxor.patches.locket.history.keepReactionAnimationsPatch
 import app.zaxor.patches.locket.history.monthlyRewind247Patch
 import app.zaxor.patches.locket.history.unlockCatchUpPatch
 import app.zaxor.patches.locket.misc.keepScreenAwakePatch
@@ -284,6 +285,7 @@ class ExtensionSyncTest {
         scheduledLocketQueuePatch,
         momentSearchAndVaultPatch,
         widgetProAndEncryptedBackupPatch,
+        keepReactionAnimationsPatch,
     )
 
     private val optInPatches = setOf(
@@ -302,7 +304,7 @@ class ExtensionSyncTest {
             Constants.CATEGORY_FEED_PRIVACY,
             Constants.CATEGORY_SYSTEM_TOOLS,
         )
-        assertEquals(136, allPatches.size)
+        assertEquals(137, allPatches.size)
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
             assertFalse(patch.description.isNullOrBlank(), "Patch ${patch.name} missing description.")
@@ -344,7 +346,7 @@ class ExtensionSyncTest {
             }
             .map { it.name to it.readText() }
             .toList()
-        assertEquals(136, patchSources.size, "Expected 136 Kotlin Locket patch files.")
+        assertEquals(137, patchSources.size, "Expected 137 Kotlin Locket patch files.")
 
         // 1. Parse all enum feature IDs and runtimeConfigKeys from LocketPatchFeature.java.
         val enumEntryRegex = Regex(
@@ -354,7 +356,7 @@ class ExtensionSyncTest {
         val javaFeatureEntries = enumEntryRegex.findAll(featureJava).toList()
         val javaFeatureIds = javaFeatureEntries.map { it.groupValues[1] }.toSet()
         val javaConfigKeys = javaFeatureEntries.mapNotNull { it.groupValues[4].takeIf(String::isNotEmpty) }.toSet()
-        assertEquals(135, javaFeatureIds.size, "Expected 135 feature entries in LocketPatchFeature.java.")
+        assertEquals(136, javaFeatureIds.size, "Expected 136 feature entries in LocketPatchFeature.java.")
 
         // 2. Every PatchFeatureId.* constant matches a LocketPatchFeature.id 1-to-1.
         val kotlinFeatureIds = setOf(
@@ -493,6 +495,7 @@ class ExtensionSyncTest {
             PatchFeatureId.SCHEDULED_LOCKET_QUEUE,
             PatchFeatureId.MOMENT_SEARCH_VAULT,
             PatchFeatureId.WIDGET_PRO_ENCRYPTED_BACKUP,
+            PatchFeatureId.KEEP_REACTION_ANIMATIONS,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin PatchFeatureId must match Java LocketPatchFeature 1-to-1.")
 
@@ -501,7 +504,7 @@ class ExtensionSyncTest {
             .findAll(patchSources.joinToString("\n") { it.second })
             .map { it.groupValues[1] }
             .toSet()
-        assertEquals(135, markedConsts.size, "All 135 PatchFeatureId constants must be marked applied by patches.")
+        assertEquals(136, markedConsts.size, "All 136 PatchFeatureId constants must be marked applied by patches.")
 
         // 4. Every configKey used in runtime-guarded Hermes mutations is declared in LocketPatchFeature or LocketPatchOption.
         val optionEntryRegex = Regex(
@@ -809,6 +812,7 @@ class ExtensionSyncTest {
         assertEquals(true, defaultsById["video_speed_and_mute"], "Video Speed & Mute must default ON in Settings.")
         assertEquals(true, defaultsById["burst_photobooth_live"], "Live 4-Shot Burst Photobooth must default ON in Settings.")
         assertEquals(true, defaultsById["native_ux_polish_pack"], "Native UX Polish Pack must default ON in Settings.")
+        assertEquals(true, defaultsById["keep_reaction_animations"], "Keep reaction animations must default ON in Settings.")
     }
 
     private fun locateRepoRoot(): File? {

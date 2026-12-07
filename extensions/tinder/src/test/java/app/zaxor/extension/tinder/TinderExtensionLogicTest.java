@@ -33,12 +33,14 @@ public class TinderExtensionLogicTest {
     @Before
     public void setUp() {
         TinderSettings.clearForTests();
+        TinderVaultStore.initForTests(null);
         TinderSignature.setOwnPackageNameForTests(null);
     }
 
     @After
     public void tearDown() {
         TinderSettings.clearForTests();
+        TinderVaultStore.initForTests(null);
         TinderSignature.setOwnPackageNameForTests(null);
     }
 
@@ -109,9 +111,9 @@ public class TinderExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureEnumHas35UniqueIdsAndPrefKeys() {
+    public void patchFeatureEnumHas39UniqueIdsAndPrefKeys() {
         TinderPatchFeature[] all = TinderPatchFeature.values();
-        assertEquals(35, all.length);
+        assertEquals(39, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         for (TinderPatchFeature f : all) {
@@ -419,5 +421,84 @@ public class TinderExtensionLogicTest {
         foreignUidSamePkg.applicationInfo = new ApplicationInfo();
         foreignUidSamePkg.applicationInfo.uid = 10999; // Process.myUid() is 0 in JVM stub -> mismatch
         assertFalse(TinderSignature.isOwnPackageInfo(foreignUidSamePkg));
+    }
+
+    @Test
+    public void vaultStoreNotesSanitizeBiDiEnforceCapAndSupportCrud() {
+        FakeSharedPreferences vaultPrefs = new FakeSharedPreferences();
+        TinderVaultStore.initForTests(vaultPrefs);
+
+        assertFalse(TinderVaultStore.addNote("   ", "Tag", "Body"));
+        assertTrue(TinderVaultStore.addNote("Minh\u202EAnh\u0007", "Coffee\u2066", "Likes indie\u202D & pho"));
+        List<TinderVaultStore.MatchNote> list = TinderVaultStore.getNotes();
+        assertEquals(1, list.size());
+        assertEquals("MinhAnh", list.get(0).name);
+        assertEquals("Coffee", list.get(0).tag);
+        assertEquals("Likes indie & pho", list.get(0).body);
+
+        assertTrue(TinderVaultStore.deleteNote(list.get(0).id));
+        assertTrue(TinderVaultStore.getNotes().isEmpty());
+
+        for (int i = 0; i < 105; i++) {
+            assertTrue(TinderVaultStore.addNote("Match " + i, "", "Note " + i));
+        }
+        assertEquals(TinderVaultStore.MAX_NOTES, TinderVaultStore.getNotes().size());
+        assertEquals("Match 104", TinderVaultStore.getNotes().get(0).name);
+        TinderVaultStore.clearNotes();
+        assertTrue(TinderVaultStore.getNotes().isEmpty());
+    }
+
+    @Test
+    public void vaultStoreOpenersAndDailySwipeGuardMilestonesWork() {
+        FakeSharedPreferences settingsPrefs = new FakeSharedPreferences();
+        FakeSharedPreferences vaultPrefs = new FakeSharedPreferences();
+        TinderSettings.initForTests(settingsPrefs);
+        TinderVaultStore.initForTests(vaultPrefs);
+        TinderSettings.markApplied(TinderPatchFeature.DAILY_SWIPE_GUARD.featureId);
+        TinderSettings.setFeatureEnabled(TinderPatchFeature.DAILY_SWIPE_GUARD, true);
+
+        // Openers CRUD + deduplication + bilingual built-ins
+        assertFalse(TinderVaultStore.getBuiltInOpeners(true).isEmpty());
+        assertFalse(TinderVaultStore.getBuiltInOpeners(false).isEmpty());
+        assertTrue(TinderVaultStore.addCustomOpener("Coffee or ramen?"));
+        assertTrue(TinderVaultStore.addCustomOpener("Coffee or ramen?"));
+        assertEquals(1, TinderVaultStore.getCustomOpeners().size());
+        assertTrue(TinderVaultStore.removeCustomOpener(0));
+        assertTrue(TinderVaultStore.getCustomOpeners().isEmpty());
+
+        // Swipe Guard cap clamping, 80%/100% single-fire milestones, and +25 snooze
+        TinderVaultStore.setDailySwipeCap(5);
+        assertEquals(TinderVaultStore.MIN_DAILY_SWIPE_CAP, TinderVaultStore.getDailySwipeCap());
+        TinderVaultStore.setDailySwipeCap(50);
+        assertEquals(50, TinderVaultStore.getEffectiveDailySwipeLimit());
+        assertEquals(0, TinderVaultStore.evaluateSwipeGuardMilestone(39));
+        assertEquals(80, TinderVaultStore.evaluateSwipeGuardMilestone(40));
+        assertEquals(0, TinderVaultStore.evaluateSwipeGuardMilestone(42)); // already alerted 80% today
+        assertEquals(100, TinderVaultStore.evaluateSwipeGuardMilestone(50));
+        assertEquals(0, TinderVaultStore.evaluateSwipeGuardMilestone(55)); // already alerted 100% today
+
+        int snoozed = TinderVaultStore.snoozeDailySwipeLimit();
+        assertEquals(75, snoozed);
+        assertEquals(75, TinderVaultStore.getEffectiveDailySwipeLimit());
+        assertEquals("Snoozing must re-arm 100% alert at extended cap",
+                100, TinderVaultStore.evaluateSwipeGuardMilestone(75));
+    }
+
+    @Test
+    public void orientationModeRoundTripsAndClampsInJsonBackup() {
+        FakeSharedPreferences prefs = new FakeSharedPreferences();
+        TinderSettings.initForTests(prefs);
+        TinderSettings.setOrientationMode(TinderSettings.ORIENT_FULL_SENSOR);
+        assertEquals(TinderSettings.ORIENT_FULL_SENSOR, TinderSettings.getOrientationMode());
+
+        String json = TinderSettings.exportJson();
+        assertTrue(json.contains(TinderSettings.KEY_ORIENTATION_MODE));
+        TinderSettings.setOrientationMode(TinderSettings.ORIENT_PORTRAIT);
+        assertTrue(TinderSettings.importJson(json));
+        assertEquals(TinderSettings.ORIENT_FULL_SENSOR, TinderSettings.getOrientationMode());
+
+        // Out-of-range values clamp cleanly
+        assertTrue(TinderSettings.importJson("{\"schema\":\"zaxor-tinder-settings-v1\",\"tinder_orientation_mode\":99}"));
+        assertEquals(TinderSettings.ORIENT_FULL_SENSOR, TinderSettings.getOrientationMode());
     }
 }

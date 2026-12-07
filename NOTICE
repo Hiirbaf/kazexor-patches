@@ -158,6 +158,21 @@ projects under GPL-3.0:
   opt-in paywall suppression, and manual-safe CMP/TCF consent prompt suppression)
 - AWTMODS/AWT-Patches (GPL-3.0: early community Tinder ad, banner, and paywall surface
   discovery references)
+- Wave J multi-app upstream GPL-3.0 parity & synchronization attributions (v1.61.0):
+  ShindouAris/morphe-patches@614d776f (Google Maps Debug log export, Android 11+ exit
+  reason diagnostics, MicroG-RE 7.5.0/7.5.1-dev.1 OAuth guidance & 26.49.00 migration
+  references), selim-durmus/ungoogled-maps-local-enhancements@4e578736 & @551967ac
+  (Google Maps 26.49.00 local label/saved-place refinements), Nezumi-2711/morphe-patches@84c0faae
+  (Zalo non-ChatRow recalled timestamp hooks & MicroG Google Maps bridge with certificate
+  pinning), toidicakhia/morphe-app-patches@34a226fd & RyuuseiAkira/locket-patches@ee5b2ef4
+  (Locket 1.247.3 MediaPlayer/playback & history parity), Allvoid/arsound@82281b10
+  (SoundCloud rolling fsync crash log & Android 11+ ApplicationExitInfo diagnostics),
+  hyzor/hyzor-morphe-patches@0c836260 (Chess.com post-game FEN study & Lichess parity),
+  Prophet1218/Facebook-patches@e5b91a3b (Messenger 589+ quick reply & inbox hygiene research),
+  Sayan201/jellyfinsta-morphe (3.13.4 Settings-screen Liquid Glass dock hide parity),
+  SysAdminDoc/HushGram (Instagram KeepStoriesPlayingOnZoom & StoryNameRoom parity), and
+  spicetify/morphe-patches (Spotify Skip Song Parts, Queue Time Calculator & Play Next
+  Queue non-DRM Esperanto parity).
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

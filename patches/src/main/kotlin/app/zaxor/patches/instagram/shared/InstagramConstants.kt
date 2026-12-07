@@ -58,7 +58,7 @@ object InstagramConstants {
     val COMPATIBILITY_INSTAGRAM = Compatibility(
         name = "Instagram",
         packageName = PACKAGE_NAME,
-        description = "Instagram X0R — 97 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, Stop swipe to create, Profile Follows-You badge, PBKDF2 + Biometric App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+        description = "Instagram X0R — 100 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Keep stories playing on zoom, Hide profile suggested accounts, Confirm guards, Stop swipe to create, Profile Follows-You badge, PBKDF2 + Biometric App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xE1306C,
         formFactor = FormFactor.MOBILE,
@@ -134,6 +134,7 @@ internal object InstagramFeatureId {
     const val DISABLE_DOUBLE_TAP_LIKE = "disable_double_tap_like"
     const val CONFIRM_BEFORE_LIKE = "confirm_before_like"
     const val STOP_SWIPE_TO_CREATE = "stop_swipe_to_create"
+    const val HIDE_PROFILE_SUGGESTED_ACCOUNTS = "hide_profile_suggested_accounts"
 
     // 6. Reels Controls (4)
     const val DISABLE_REELS_COMPLETELY = "disable_reels_completely"
@@ -149,6 +150,7 @@ internal object InstagramFeatureId {
     const val STORY_MENTION_INDICATOR = "story_mention_indicator"
     const val DISABLE_HIGHLIGHTS = "disable_highlights"
     const val STOP_STORY_AUTO_ADVANCE = "stop_story_auto_advance"
+    const val KEEP_STORIES_PLAYING_ON_ZOOM = "keep_stories_playing_on_zoom"
 
     // 8. Direct Messages & Chat (6)
     const val KEEP_DM_SCROLL_POSITION = "keep_dm_scroll_position"

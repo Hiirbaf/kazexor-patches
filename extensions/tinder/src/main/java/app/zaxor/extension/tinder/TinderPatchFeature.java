@@ -67,6 +67,36 @@ public enum TinderPatchFeature {
             "Appends a subtle '· Tinder X0R' badge to the App Info version line in Settings.",
             "Hiển thị nhãn '· Tinder X0R' tinh gọn ở dòng phiên bản trong Cài đặt Tinder."
     ),
+    DAILY_SWIPE_GUARD(
+            "daily_swipe_guard",
+            "tinder_daily_swipe_guard",
+            false,
+            Section.SWIPE,
+            "Daily swipe focus guard",
+            "Giới hạn lượt quẹt mỗi ngày (Focus Guard)",
+            "Alerts you at 80% and 100% of your chosen daily swipe budget with optional +25 snooze.",
+            "Nhắc nhở khi đạt 80% và 100% hạn mức quẹt trong ngày, kèm nút gia hạn +25 lượt."
+    ),
+    MATCH_NOTES_VAULT(
+            "match_notes_vault",
+            "tinder_match_notes_vault",
+            true,
+            Section.SWIPE,
+            "Match & profile notes vault",
+            "Sổ ghi chú hồ sơ & tương hợp ngoại tuyến",
+            "Stores up to 100 private offline notes per match with tags and search inside Tinder X0R.",
+            "Lưu tối đa 100 ghi chú riêng tư ngoại tuyến theo tên tương hợp và thẻ tìm kiếm ngay trong Tinder X0R."
+    ),
+    ICEBREAKER_TEMPLATES(
+            "icebreaker_templates",
+            "tinder_icebreaker_templates",
+            true,
+            Section.SWIPE,
+            "Icebreaker & opener studio",
+            "Kho câu mở đầu & trả lời nhanh",
+            "Bilingual curated & custom conversation openers with 1-tap sensitive-safe clipboard copy.",
+            "Kho câu mở đầu song ngữ kèm tự thêm mẫu riêng, sao chép 1 chạm an toàn vào bộ nhớ tạm."
+    ),
 
     // ---- Ads & Upsells (10) ----
     REMOVE_SWIPE_ADS(
@@ -322,6 +352,16 @@ public enum TinderPatchFeature {
             "Giữ màn hình luôn sáng",
             "Keeps the screen awake while actively browsing Tinder profiles and chats.",
             "Giữ màn hình không tự tắt khi đang lướt hồ sơ hoặc nhắn tin."
+    ),
+    ORIENTATION_LOCK(
+            "orientation_lock",
+            "tinder_orientation_lock",
+            false,
+            Section.SYSTEM,
+            "Screen orientation lock",
+            "Khóa hướng xoay màn hình",
+            "Locks Tinder windows to Portrait, Sensor Portrait, or Full Sensor with reversible restore.",
+            "Khóa hướng màn hình Tinder (Dọc / Dọc linh hoạt / Tự do) và tự khôi phục khi tắt."
     ),
     CRASH_HANDLER_LOGS(
             "crash_handler_logs",

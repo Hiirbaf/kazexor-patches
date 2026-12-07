@@ -166,6 +166,7 @@ public final class MessengerRuntime {
                 currentActivity = new WeakReference<>(activity);
                 applyActivityPolicies(activity);
                 MessengerAppLock.onActivityResumed(activity);
+                MessengerFocusTimer.onActivityResumed(activity);
                 MessengerSystemAndCallsHelpers.onActivityResumedForCalls(activity);
                 MessengerMediaAndMenusHelpers.attachInstantGalleryPillOnActivity(activity);
                 MessengerAppearanceWave3Helpers.applySmallerStoriesRowOnActivity(activity);
@@ -182,6 +183,7 @@ public final class MessengerRuntime {
             @Override
             public void onActivityPaused(Activity activity) {
                 MessengerAppLock.onActivityPaused(activity);
+                MessengerFocusTimer.onActivityPaused(activity);
             }
 
             @Override

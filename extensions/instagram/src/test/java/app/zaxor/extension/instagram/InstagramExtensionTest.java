@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll97Features() {
-        assertEquals(97, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll99Features() {
+        assertEquals(99, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -602,5 +602,75 @@ public class InstagramExtensionTest {
         assertEquals(0xD60C1220, darkGlass[0]);
         assertEquals(0xDCF5F7FC, lightGlass[0]);
         assertNotEquals(darkGlass[0], lightGlass[0]);
+    }
+
+    @Test
+    public void waveJStoryZoomPlayStoryNameRoomProfileSuggestedAndSettingsHideWork() {
+        // 1) Keep stories playing while zooming (HushGram parity): plain pinch keeps playing, long-press stays paused
+        InstagramAppearanceAndSystemHelpers.resetStoryZoomForTests();
+        InstagramAppearanceAndSystemHelpers.resetTouchStateForTests();
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.KEEP_STORIES_PLAYING_ON_ZOOM, false);
+        assertFalse(InstagramAppearanceAndSystemHelpers.shouldKeepStoryPlayingOnZoom());
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.KEEP_STORIES_PLAYING_ON_ZOOM, true);
+        // Real runtime bytecode call order while fingers are down:
+        // ACTION_DOWN -> pause("tapped") -> shouldKeepStoryPlayingOnZoom() -> onStoryViewerResumed() -> filterStoryZoomDragging(1) -> onStoryPinchResumed()
+        long now = System.currentTimeMillis();
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_DOWN, 100f, 100f, now);
+        InstagramAppearanceAndSystemHelpers.onStoryViewerPaused("tapped");
+        assertTrue(InstagramAppearanceAndSystemHelpers.shouldKeepStoryPlayingOnZoom());
+        InstagramAppearanceAndSystemHelpers.onStoryViewerResumed();
+        assertEquals(0, InstagramAppearanceAndSystemHelpers.filterStoryZoomDragging(1));
+        InstagramAppearanceAndSystemHelpers.onStoryPinchResumed();
+
+        // Subsequent drag check while finger is still down returns 1 (one-shot resume deadline consumed);
+        // after fingers lift (ACTION_UP), stuck drag check yields 0 until next finger down
+        assertEquals(1, InstagramAppearanceAndSystemHelpers.filterStoryZoomDragging(1));
+        InstagramAppearanceAndSystemHelpers.onTouchCoords(android.view.MotionEvent.ACTION_UP, 100f, 100f, now + 40L);
+        assertEquals(0, InstagramAppearanceAndSystemHelpers.filterStoryZoomDragging(1));
+
+        // Long-press pause leaves story paused on pinch
+        InstagramAppearanceAndSystemHelpers.onStoryViewerResumed();
+        InstagramAppearanceAndSystemHelpers.onStoryViewerPaused("long_pressed");
+        assertFalse(InstagramAppearanceAndSystemHelpers.shouldKeepStoryPlayingOnZoom());
+
+        // Held-still tap (>= longPressTimeout) also leaves story paused on pinch
+        InstagramAppearanceAndSystemHelpers.onStoryViewerResumed();
+        InstagramAppearanceAndSystemHelpers.setStoryZoomTappedAtForTests(0L);
+        assertFalse(InstagramAppearanceAndSystemHelpers.shouldKeepStoryPlayingOnZoom());
+
+        // 2) StoryNameRoom narrow-screen compact threshold (< 200dp)
+        assertTrue(InstagramMediaAndCreationHelpers.shouldCompactStoryHeaderPill(480, 3.0f));  // 160dp < 200dp
+        assertFalse(InstagramMediaAndCreationHelpers.shouldCompactStoryHeaderPill(660, 3.0f)); // 220dp >= 200dp
+        assertFalse(InstagramMediaAndCreationHelpers.shouldCompactStoryHeaderPill(0, 3.0f));
+
+        // 3) Hide suggested accounts on profiles (decoupled from Explore)
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_EXPLORE_GRID, false);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_PROFILE_SUGGESTED_ACCOUNTS, false);
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldKeepProfileSuggestedAccounts());
+        assertFalse(InstagramNetworkAndFeedHelpers.shouldBlockUriPath("/api/v1/discover/chaining/"));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_PROFILE_SUGGESTED_ACCOUNTS, true);
+        assertFalse(InstagramNetworkAndFeedHelpers.shouldKeepProfileSuggestedAccounts());
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldBlockUriPath("/api/v1/discover/chaining/"));
+        assertFalse("Must NOT block Explore grid when only profile chaining is hidden",
+                InstagramNetworkAndFeedHelpers.shouldBlockUriPath("/api/v1/discover/topical_explore/"));
+
+        // 4) Liquid Glass Settings-screen hide state (jellyfinsta 3.13.4 parity)
+        InstagramAppearanceAndSystemHelpers.clearSettingsTrackingForTests();
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.LIQUID_GLASS_TAB_BAR, true);
+        android.app.Activity fakeAct = new android.app.Activity();
+        Object profileTab = new Object();
+        Object homeTab = new Object();
+        Object settingsFrag = new Object();
+        assertFalse(InstagramAppearanceAndSystemHelpers.isSettingsScreenHidingTabBar(fakeAct));
+        InstagramAppearanceAndSystemHelpers.onSettingsScreenOpened(settingsFrag, profileTab, fakeAct);
+        assertTrue(InstagramAppearanceAndSystemHelpers.isSettingsScreenHidingTabBar(fakeAct));
+        InstagramAppearanceAndSystemHelpers.onTabHostResumed(homeTab, fakeAct);
+        assertFalse(InstagramAppearanceAndSystemHelpers.isSettingsScreenHidingTabBar(fakeAct));
+        InstagramAppearanceAndSystemHelpers.onTabHostResumed(profileTab, fakeAct);
+        assertTrue(InstagramAppearanceAndSystemHelpers.isSettingsScreenHidingTabBar(fakeAct));
+        InstagramAppearanceAndSystemHelpers.onSettingsScreenDestroyed(settingsFrag);
+        assertFalse(InstagramAppearanceAndSystemHelpers.isSettingsScreenHidingTabBar(fakeAct));
     }
 }

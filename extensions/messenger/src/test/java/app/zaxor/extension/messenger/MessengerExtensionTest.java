@@ -7,6 +7,8 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class MessengerExtensionTest {
@@ -557,7 +559,7 @@ public class MessengerExtensionTest {
 
     @Test
     public void wave3Suite160FeaturesPureViEnAndHelpersWorkCorrectly() {
-        assertEquals(162, MessengerPatchFeature.values().length);
+        assertEquals(164, MessengerPatchFeature.values().length);
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
             assertFalse("Blank titleVi for " + f.id, f.titleVi == null || f.titleVi.trim().isEmpty());
             assertFalse("Blank titleEn for " + f.id, f.titleEn == null || f.titleEn.trim().isEmpty());
@@ -808,5 +810,49 @@ public class MessengerExtensionTest {
         assertFalse(backProxy.equals(new Object()));
         assertTrue(backProxy.toString().contains("MessengerPredictiveBackGuard"));
         assertEquals(Integer.valueOf(1000000), dispatcherMap.remove(backProxy));
+    }
+
+    @Test
+    public void waveJQuickTemplatesAndChatFocusTimerWorkCleanly() {
+        MessengerQuickTemplates.resetForTest();
+        assertNull(MessengerQuickTemplates.add("work", "   "));
+        MessengerQuickTemplates.Template t1 = MessengerQuickTemplates.add("work\u0007", "On my way\u202E in 5m!");
+        assertNotNull(t1);
+        assertEquals("work", t1.tag);
+        assertEquals("On my way in 5m!", t1.text);
+        MessengerQuickTemplates.Template t2 = MessengerQuickTemplates.add("greet", "Xin chào anh em!");
+        assertNotNull(t2);
+        assertEquals(1, MessengerQuickTemplates.search("xin chào").size());
+        assertEquals(1, MessengerQuickTemplates.search("work").size());
+        assertEquals(2, MessengerQuickTemplates.search("").size());
+        assertTrue(MessengerQuickTemplates.exportPlainText().contains("[greet] Xin chào anh em!"));
+        assertTrue(MessengerQuickTemplates.remove(t1.id));
+        assertFalse(MessengerQuickTemplates.remove(999_999L));
+        for (int i = 0; i < 40; i++) {
+            MessengerQuickTemplates.add("tag" + i, "Template #" + i);
+        }
+        assertEquals(MessengerQuickTemplates.MAX_TEMPLATES, MessengerQuickTemplates.list().size());
+        MessengerQuickTemplates.clearAll();
+        assertTrue(MessengerQuickTemplates.list().isEmpty());
+
+        MessengerFocusTimer.resetForTest();
+        MessengerSettings.setFocusLimitMin(999);
+        assertEquals(180, MessengerSettings.getFocusLimitMin());
+        MessengerSettings.setFocusLimitMin(2);
+        assertEquals(5, MessengerSettings.getFocusLimitMin());
+        MessengerSettings.setFocusLimitMin(25);
+        assertEquals(25, MessengerSettings.getFocusLimitMin());
+
+        long baseDay = 20_000L * 86_400_000L + 3_600_000L;
+        MessengerFocusTimer.simulateForegroundWindowForTest(baseDay, baseDay + 26 * 60_000L);
+        assertEquals(26, MessengerFocusTimer.getTodayMinutesAt(baseDay + 26 * 60_000L));
+        assertTrue(MessengerFocusTimer.shouldShowBreakReminder(true, 26, 25, baseDay + 26 * 60_000L, 0L));
+        assertFalse(MessengerFocusTimer.shouldShowBreakReminder(false, 26, 25, baseDay + 26 * 60_000L, 0L));
+        assertFalse("Cooldown must prevent spamming reminder",
+                MessengerFocusTimer.shouldShowBreakReminder(true, 28, 25, baseDay + 28 * 60_000L, baseDay + 26 * 60_000L));
+        assertTrue("Reminder allowed again after 10 min cooldown",
+                MessengerFocusTimer.shouldShowBreakReminder(true, 37, 25, baseDay + 37 * 60_000L, baseDay + 26 * 60_000L));
+        MessengerFocusTimer.resetToday();
+        assertEquals(0, MessengerFocusTimer.getTodayMinutesAt(baseDay + 38 * 60_000L));
     }
 }

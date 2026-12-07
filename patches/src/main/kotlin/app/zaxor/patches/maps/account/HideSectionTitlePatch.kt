@@ -19,9 +19,14 @@ internal val hideSectionTitlePatch = bytecodePatch(
         // Several account-sheet layouts bind the same section-title model through
         // different binder methods (modern list adapter, legacy adapter, and the
         // empty-list variant). Hide the title after setText in each of them.
-        // 26.47 moved the section-title resolver to Lbsqa;->y(Lcmyb;Context).
-        val titleOwner = if (packageMetadata.versionName == "26.47.00.1022347503") "Lbsqa;" else "Lbsgx;"
-        val titleName = if (packageMetadata.versionName == "26.47.00.1022347503") "y" else "D"
+        // Supports 26.44 (Lbsgx;->D), 26.47 (Lbsqa;->y), 26.49 (Lbuqi;->aP).
+        // Intentionally fail-loud on unmapped versions rather than running an unconstrained fallback
+        // that could blank unrelated TextViews app-wide.
+        val (titleOwner, titleName) = when (packageMetadata.versionName) {
+            "26.47.00.1022347503" -> "Lbsqa;" to "y"
+            "26.49.00.1032234246" -> "Lbuqi;" to "aP"
+            else -> "Lbsgx;" to "D"
+        }
         var patched = 0
         classDefForEach { classDef ->
             if (classDef.type.startsWith("Lorg/ungoogled/")) return@classDefForEach
@@ -59,6 +64,8 @@ internal val hideSectionTitlePatch = bytecodePatch(
                 if (changed) patched++
             }
         }
-        if (patched == 0) throw PatchException("account sheet section-title binder not found")
+        if (patched == 0) {
+            throw PatchException("account sheet section-title binder not found for version ${packageMetadata.versionName}")
+        }
     }
 }

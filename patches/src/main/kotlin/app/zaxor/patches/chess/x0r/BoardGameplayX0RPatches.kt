@@ -348,6 +348,19 @@ val pgnExportPatch = patch(
 }
 
 @Suppress("unused")
+val fenStudyVaultPatch = patch(
+    name = "Post-game FEN study bookmarks vault",
+    description = "Bookmark interesting finished/review positions with ECO tags and personal study notes locally (up to 64) and export multi-game PGN study packs. Strictly post-game only.",
+) {
+    compatibleWith(Constants.COMPATIBILITY)
+    dependsOn(settingsPatch, boardPositionHookPatch)
+
+    execute {
+        markFeaturePatched("fenStudyVaultPatched")
+    }
+}
+
+@Suppress("unused")
 val cloudEvalPatch = patch(
     name = "Lichess Cloud Eval & Syzygy Tablebase",
     description = "Enables fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for post-game analysis.",

@@ -48,6 +48,7 @@ import app.zaxor.patches.messenger.appearance.useSystemEmojiPatch
 import app.zaxor.patches.messenger.conversations.autoReplyPatch
 import app.zaxor.patches.messenger.conversations.biggerChatPreviewPatch
 import app.zaxor.patches.messenger.conversations.boldItalicTextPatch
+import app.zaxor.patches.messenger.conversations.chatFocusTimerPatch
 import app.zaxor.patches.messenger.conversations.chatPreviewLongPressPatch
 import app.zaxor.patches.messenger.conversations.customizeMessageActionsPatch
 import app.zaxor.patches.messenger.conversations.disableDisappearingSwipePatch
@@ -61,6 +62,7 @@ import app.zaxor.patches.messenger.conversations.messageLogExportPatch
 import app.zaxor.patches.messenger.conversations.openLinksExternallyPatch
 import app.zaxor.patches.messenger.conversations.pinMoreChatsPatch
 import app.zaxor.patches.messenger.conversations.playSoundInOpenChatPatch
+import app.zaxor.patches.messenger.conversations.quickReplyTemplatesPatch
 import app.zaxor.patches.messenger.conversations.quicksnapSelectAllPatch
 import app.zaxor.patches.messenger.conversations.scheduledMessagesPatch
 import app.zaxor.patches.messenger.conversations.searchSavedMessagesPatch
@@ -309,6 +311,8 @@ class MessengerExtensionSyncTest {
         hideChatMenuItemsPatch,
         hideProfileMenuItemsPatch,
         messageLogExportPatch,
+        quickReplyTemplatesPatch,
+        chatFocusTimerPatch,
         // Appearance, Navigation & Themes (31)
         amoledDarkThemePatch,
         materialYouThemePatch,
@@ -361,8 +365,8 @@ class MessengerExtensionSyncTest {
     }
 
     @Test
-    fun `all 163 Messenger patches have unique names and target com_facebook_orca`() {
-        assertEquals(163, allPatches.size)
+    fun `all 165 Messenger patches have unique names and target com_facebook_orca`() {
+        assertEquals(165, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -512,6 +516,8 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.HIDE_CHAT_MENU_ITEMS,
             MessengerFeatureId.HIDE_PROFILE_MENU_ITEMS,
             MessengerFeatureId.MESSAGE_LOG_EXPORT,
+            MessengerFeatureId.QUICK_REPLY_TEMPLATES,
+            MessengerFeatureId.CHAT_FOCUS_TIMER,
             // Appearance (31)
             MessengerFeatureId.AMOLED_DARK_THEME,
             MessengerFeatureId.MATERIAL_YOU_THEME,
@@ -553,7 +559,7 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.STOP_PHONEID_SYNC,
             MessengerFeatureId.SPOOF_PACKAGE_VERSION,
         )
-        assertEquals(162, kotlinIds.size)
+        assertEquals(164, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/messenger/src/main/java/app/zaxor/extension/messenger/MessengerPatchFeature.java")
@@ -574,6 +580,8 @@ class MessengerExtensionSyncTest {
             "MessengerSettings.java",
             "MessengerSignature.java",
             "MessengerMessageLog.java",
+            "MessengerQuickTemplates.java",
+            "MessengerFocusTimer.java",
             "MessengerMediaHelpers.java",
             "MessengerQuicksnapHelpers.java",
             "MessengerCloneCompat.java",

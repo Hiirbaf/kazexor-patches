@@ -338,6 +338,11 @@ sealed interface HermesMutation {
             get() = "InjectExtraCaptionPresets"
     }
 
+    data object KeepReactionAnimations : HermesMutation {
+        override val label: String
+            get() = "KeepReactionAnimations"
+    }
+
     data class InjectVietnameseCaptionPresets(
         val configKey: String = "overlay_items",
         val payloadValueKey: String = "Invalid JSON in overlay_items",
@@ -714,6 +719,7 @@ object HermesPatcher {
                     }
                     is HermesMutation.ShowUsernamesInFriendLists -> Unit
                     is HermesMutation.InjectExtraCaptionPresets -> Unit
+                    is HermesMutation.KeepReactionAnimations -> Unit
                     is HermesMutation.InjectVietnameseCaptionPresets -> add(stringIds.getValue("overlayItems"))
                     is HermesMutation.UnlockMonthlyRewind247 ->
                         add(stringIds.getValue("androidWidgetRewindMonthlySchedule"))
@@ -902,6 +908,8 @@ object HermesPatcher {
                         appliedSites.add(CommunityEnhancementsRewriter.applyShowUsernamesInFriendLists(doc, m))
                     is HermesMutation.InjectExtraCaptionPresets ->
                         appliedSites.add(CommunityEnhancementsRewriter.applyInjectExtraCaptionPresets(doc, m))
+                    is HermesMutation.KeepReactionAnimations ->
+                        appliedSites.add(CommunityEnhancementsRewriter.applyKeepReactionAnimations(doc, stringIds, m))
                     is HermesMutation.InjectVietnameseCaptionPresets ->
                         appliedSites.addAll(
                             CommunityEnhancementsRewriter.applyInjectVietnameseCaptionPresets(doc, stringIds, m).sites,
@@ -1339,6 +1347,9 @@ object HermesPatcher {
                 }
                 is HermesMutation.ShowUsernamesInFriendLists -> Unit
                 is HermesMutation.InjectExtraCaptionPresets -> Unit
+                is HermesMutation.KeepReactionAnimations -> {
+                    add("Easing"); add("quad"); add("easing"); add("reduceMotion")
+                }
                 is HermesMutation.InjectVietnameseCaptionPresets -> {
                     add("overlayItems"); add(m.configKey); add(m.payloadValueKey)
                     add("__turboModuleProxy"); add("nativeModuleProxy"); add("RNFBConfigModule")

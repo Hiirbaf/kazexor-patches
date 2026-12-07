@@ -66,6 +66,10 @@ public final class Hits {
         ZaxorLog.hit(Patch.DRIVE_BACKUP_VIA_MICROG);
     }
 
+    public static void googleMapsViaMicrog() {
+        ZaxorLog.hit(Patch.GOOGLE_MAPS_VIA_MICROG);
+    }
+
     public static void hideBusinessBoxInMessages() {
         ZaxorLog.hit(Patch.HIDE_BUSINESS_BOX_IN_MESSAGES);
     }

@@ -103,6 +103,20 @@ public final class OfflinePicker {
         PICKER_USER = null;
     }
 
+    /** Read a Compose MutableState value across Maps builds (26.43-26.47 use a(), 26.49 swapped to b()). */
+    private static Object stateGet(Object state) throws Exception {
+        if (state == null) return null;
+        try {
+            Method m = state.getClass().getMethod("a");
+            m.setAccessible(true);
+            return m.invoke(state);
+        } catch (NoSuchMethodException swapped) {
+            Method m = state.getClass().getMethod("b");
+            m.setAccessible(true);
+            return m.invoke(state);
+        }
+    }
+
     /** Write a RectF into one of the picker's two Compose states, or call model.f(RectF) on 26.47+. */
     static void pickerSet(Object state, Object value) {
         try {
@@ -115,17 +129,24 @@ public final class OfflinePicker {
                     return;
                 } catch (NoSuchMethodException ignored) { }
             }
-            Method m = state.getClass().getMethod("b", Object.class);
-            m.setAccessible(true);
-            m.invoke(state, value);
+            try {
+                Method m = state.getClass().getMethod("b", Object.class);
+                m.setAccessible(true);
+                m.invoke(state, value);
+                return;
+            } catch (NoSuchMethodException swapped) {
+                Method m = state.getClass().getMethod("a", Object.class);
+                m.setAccessible(true);
+                m.invoke(state, value);
+            }
         } catch (Throwable ignored) {}
     }
 
     /**
      * Resolves the estimate Compose-state field on the picker model across Maps versions.
-     * On 26.43/26.44 it is field {@code d}; on 26.47 ({@code aptd}) field {@code d} shifted to a
-     * primitive {@code long} size cap, so scan non-primitive fields whose {@code a()} holds an estimate
-     * object declaring a {@code long b} field.
+     * On 26.43/26.44 it is field {@code d}; on 26.47+ ({@code aptd}/{@code apyo}) field {@code d}
+     * shifted to a primitive {@code long} size cap, so scan non-primitive fields whose getter
+     * ({@code a()} or {@code b()} on 26.49) holds an estimate object declaring a {@code long b} field.
      */
     private static Field findEstimateStateField(Object model) {
         if (model == null) return null;
@@ -143,8 +164,7 @@ public final class OfflinePicker {
                 f.setAccessible(true);
                 Object state = f.get(model);
                 if (state == null) continue;
-                Method getter = state.getClass().getMethod("a");
-                Object val = getter.invoke(state);
+                Object val = stateGet(state);
                 if (val != null) {
                     try {
                         Field b = val.getClass().getDeclaredField("b");
@@ -153,11 +173,16 @@ public final class OfflinePicker {
                         }
                     } catch (NoSuchFieldException ignored) {}
                 } else if (fallbackState == null) {
-                    // Remember first Compose-state-like field with no-arg a() + b(Object) if value is currently null
+                    // Remember first Compose-state-like field with a 1-arg Object setter if value is currently null
                     try {
                         state.getClass().getMethod("b", Object.class);
                         fallbackState = f;
-                    } catch (NoSuchMethodException ignored) {}
+                    } catch (NoSuchMethodException swapped) {
+                        try {
+                            state.getClass().getMethod("a", Object.class);
+                            fallbackState = f;
+                        } catch (NoSuchMethodException ignored) {}
+                    }
                 }
             } catch (Throwable ignored) {}
         }
@@ -186,7 +211,7 @@ public final class OfflinePicker {
                 Field fh = model.getClass().getDeclaredField("h");
                 fh.setAccessible(true);
                 Object st = fh.get(model);
-                Object cur = st.getClass().getMethod("a").invoke(st);
+                Object cur = stateGet(st);
                 log("picker: apbb.h = " + cur);
             } catch (Throwable t) { log("picker: read-back failed: " + t); }
             try {
@@ -297,7 +322,7 @@ public final class OfflinePicker {
             if (fd == null) return -1L;
             Object state = fd.get(model);
             if (state == null) return -1L;
-            Object value = state.getClass().getMethod("a").invoke(state);
+            Object value = stateGet(state);
             if (value == null) return -1L;
             Field b = value.getClass().getDeclaredField("b");
             b.setAccessible(true);
@@ -460,7 +485,7 @@ public final class OfflinePicker {
             if (fd == null) return null;
             Object state = fd.get(model);
             if (state == null) return null;
-            return state.getClass().getMethod("a").invoke(state);
+            return stateGet(state);
         } catch (Throwable t) {
             return null;
         }

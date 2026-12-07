@@ -41,6 +41,7 @@ import app.zaxor.extension.chess.x0r.BiometricAppLock;
 import app.zaxor.extension.chess.x0r.CacheManager;
 import app.zaxor.extension.chess.x0r.CuratedPalettes;
 import app.zaxor.extension.chess.x0r.DisplayControls;
+import app.zaxor.extension.chess.x0r.FenStudyVault;
 import app.zaxor.extension.chess.x0r.HighRefreshRate;
 import app.zaxor.extension.chess.x0r.LocalCustomTitle;
 import app.zaxor.extension.chess.x0r.NightDimmer;
@@ -77,6 +78,7 @@ final class ChessX0RStudioPages {
         if (Features.PAGE_DISPLAY.equals(page)) return ChessI18n.t("Màn hình, 120Hz & Cỡ chữ", "Display, 120Hz & Font");
         if (Features.PAGE_SECURITY.equals(page)) return ChessI18n.t("Bảo mật & Khóa ứng dụng", "Security & App Lock");
         if (Features.PAGE_STATS.equals(page)) return ChessI18n.t("Thống kê phiên & Tilt Guard", "Session Stats & Tilt Guard");
+        if (Features.PAGE_STUDY_VAULT.equals(page)) return ChessI18n.t("Kho thế cờ học tập (Study Vault)", "FEN Study Bookmarks Vault");
         if (Features.PAGE_TITLE.equals(page)) return ChessI18n.t("Danh hiệu cục bộ (Local)", "Local Cosmetic Title");
         if (Features.PAGE_CACHE.equals(page)) return ChessI18n.t("Bộ nhớ đệm & Lưu trữ", "Storage & Cache Manager");
         if (Features.PAGE_BACKUP.equals(page)) return ChessI18n.t("Sao lưu & Chẩn đoán", "Backup & Diagnostics");
@@ -95,6 +97,7 @@ final class ChessX0RStudioPages {
         if (Features.PAGE_DISPLAY.equals(page)) { renderDisplay(h); return true; }
         if (Features.PAGE_SECURITY.equals(page)) { renderSecurity(h); return true; }
         if (Features.PAGE_STATS.equals(page)) { renderStats(h); return true; }
+        if (Features.PAGE_STUDY_VAULT.equals(page)) { renderStudyVault(h); return true; }
         if (Features.PAGE_TITLE.equals(page)) { renderLocalTitle(h); return true; }
         if (Features.PAGE_CACHE.equals(page)) { renderCache(h); return true; }
         if (Features.PAGE_BACKUP.equals(page)) { renderBackup(h); return true; }
@@ -1055,6 +1058,90 @@ final class ChessX0RStudioPages {
         row.addView(sw, sLp);
         row.setOnClickListener(v -> sw.toggle());
         card.addView(row);
+    }
+
+    private static void renderStudyVault(Host h) {
+        Activity act = h.activity();
+        StudioThemeEngine.Tokens t = h.tokens();
+        List<FenStudyVault.Entry> entries = FenStudyVault.loadAll(act);
+
+        addSection(h, ChessI18n.t("Kho thế cờ hậu-ván (" + entries.size() + "/" + FenStudyVault.MAX_ENTRIES + ")",
+            "Post-Game Study Bookmarks (" + entries.size() + "/" + FenStudyVault.MAX_ENTRIES + ")"), t.accent, t.accentSecondary);
+        LinearLayout ctrlCard = addCard(h);
+        addButtonRow(h, ctrlCard,
+            ChessI18n.t("Xuất toàn bộ PGN Study Pack", "Export All as PGN Study Pack"),
+            ChessI18n.t("Sao chép toàn bộ thế cờ & ghi chú vào bộ nhớ tạm", "Copies all saved FENs and notes as a multi-game PGN study pack"),
+            StudioIcons.IC_BACKUP, 0xFF38BDF8, 0xFF6366F1,
+            v -> FenStudyVault.copyVaultStudyPack(act));
+        if (!entries.isEmpty()) {
+            addDivider(h, ctrlCard);
+            addButtonRow(h, ctrlCard,
+                ChessI18n.t("Xóa sạch Kho thế cờ", "Clear All Saved Bookmarks"),
+                ChessI18n.t("Xóa toàn bộ " + entries.size() + " vị trí đã lưu cục bộ", "Deletes all " + entries.size() + " locally stored study bookmarks"),
+                StudioIcons.IC_BROOM, 0xFFEF4444, 0xFFF97316,
+                v -> new android.app.AlertDialog.Builder(act)
+                    .setTitle(ChessI18n.t("Xóa Kho thế cờ?", "Clear Study Vault?"))
+                    .setMessage(ChessI18n.t("Thao tác này sẽ xóa toàn bộ các thế cờ đã lưu trên máy.", "This removes all locally bookmarked FEN positions."))
+                    .setPositiveButton(ChessI18n.t("Xóa", "Clear"), (d, w) -> {
+                        FenStudyVault.clearAll(act);
+                        h.refresh();
+                    })
+                    .setNegativeButton(ChessI18n.t("Hủy", "Cancel"), null)
+                    .show());
+        }
+
+        if (entries.isEmpty()) {
+            LinearLayout emptyCard = addCard(h);
+            TextView msg = StudioComponents.text(act,
+                ChessI18n.t("Chưa có thế cờ nào. Mở một ván đã kết thúc hoặc màn hình Phân tích rồi bấm \"★ Save\" trên thanh nổi.",
+                    "No bookmarks yet. Open any finished game or Analysis board and tap \"★ Save\" on the post-game pill."),
+                13.5f, t.textSecondary, false);
+            msg.setPadding(StudioComponents.dp(act, 16), StudioComponents.dp(act, 16),
+                StudioComponents.dp(act, 16), StudioComponents.dp(act, 16));
+            emptyCard.addView(msg);
+            return;
+        }
+
+        LinearLayout listCard = addCard(h);
+        for (int i = 0; i < entries.size(); i++) {
+            final FenStudyVault.Entry entry = entries.get(i);
+            if (i > 0) addDivider(h, listCard);
+            String title = !entry.eco.isEmpty()
+                ? (entry.eco + (entry.openingName.isEmpty() ? "" : " · " + entry.openingName))
+                : ChessI18n.t("Thế cờ #" + (i + 1), "Position #" + (i + 1));
+            String sub = (!entry.note.isEmpty() ? entry.note + "\n" : "") + entry.fen;
+            addButtonRow(h, listCard, title, sub, StudioIcons.IC_BOARD, t.accent, t.accentSecondary, v -> {
+                String[] actions = {
+                    ChessI18n.t("Sao chép FEN", "Copy FEN"),
+                    ChessI18n.t("Mở phân tích trên Lichess ↗", "Open on Lichess Analysis ↗"),
+                    ChessI18n.t("Sửa ghi chú", "Edit Study Note"),
+                    ChessI18n.t("Xóa thế cờ này", "Delete Bookmark")
+                };
+                new android.app.AlertDialog.Builder(act)
+                    .setTitle(title)
+                    .setItems(actions, (d, which) -> {
+                        if (which == 0) {
+                            FenStudyVault.copyEntryFen(act, entry);
+                        } else if (which == 1) {
+                            FenStudyVault.openInLichess(act, entry);
+                        } else if (which == 2) {
+                            EditText et = styledInput(act, t, ChessI18n.t("Ghi chú bài học...", "Study note..."), entry.note, InputType.TYPE_CLASS_TEXT);
+                            new android.app.AlertDialog.Builder(act)
+                                .setTitle(ChessI18n.t("Sửa ghi chú", "Edit Study Note"))
+                                .setView(et)
+                                .setPositiveButton(ChessI18n.t("Lưu", "Save"), (d2, w2) -> {
+                                    FenStudyVault.updateNote(act, entry, et.getText() == null ? "" : et.getText().toString());
+                                    h.refresh();
+                                })
+                                .setNegativeButton(ChessI18n.t("Hủy", "Cancel"), null)
+                                .show();
+                        } else if (which == 3) {
+                            FenStudyVault.deletePosition(act, entry.key);
+                            h.refresh();
+                        }
+                    }).show();
+            });
+        }
     }
 
     private static EditText styledInput(Context ctx, StudioThemeEngine.Tokens t, String hint, String value, int inputType) {

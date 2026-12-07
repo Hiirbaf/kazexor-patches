@@ -227,6 +227,8 @@ internal object MessengerFeatureId {
     const val HIDE_CHAT_MENU_ITEMS = "hide_chat_menu_items"
     const val HIDE_PROFILE_MENU_ITEMS = "hide_profile_menu_items"
     const val MESSAGE_LOG_EXPORT = "message_log_export"
+    const val QUICK_REPLY_TEMPLATES = "quick_reply_templates"
+    const val CHAT_FOCUS_TIMER = "chat_focus_timer"
 
     // Appearance, Navigation & Themes (31)
     const val AMOLED_DARK_THEME = "amoled_dark_theme"

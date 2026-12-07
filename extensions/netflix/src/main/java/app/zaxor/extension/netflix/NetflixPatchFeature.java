@@ -721,6 +721,28 @@ public enum NetflixPatchFeature {
             "Multi-timestamp scene bookmarks",
             "Lưu nhanh nhiều mốc thời gian yêu thích ngay trong Hộp công cụ X0R và chạm 1 lần để nhảy lại chính xác từng giây.",
             "Save multiple favorite timestamps directly inside the X0R Quick Toolbox and tap any bookmark to jump back instantly."
+    ),
+    AUDIO_CHANNEL_BALANCE(
+            "audio_channel_balance",
+            "nf_audio_channel_balance",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Cân bằng kênh âm thanh Trái/Phải (Stereo Balance)",
+            "Stereo audio balance (Left / Right)",
+            "Chỉnh cân bằng kênh Trái/Phải (-100% Trái đến +100% Phải) trực tiếp trên AudioTrack cho tai nghe 1 bên hoặc trợ năng thính giác.",
+            "Adjusts Left/Right stereo channel balance (-100% Left to +100% Right) live on ExoPlayer's AudioTrack for single-earbud listening."
+    ),
+    WATCHLIST_NOTES(
+            "watchlist_notes",
+            "nf_watchlist_notes",
+            false,
+            Section.APPEARANCE,
+            false,
+            "Sổ tay phim & Ghi chú tập đang xem (Ngoại tuyến)",
+            "Local watchlist & episode notes",
+            "Lưu tối đa 64 ghi chú phim/tập phim, chấm điểm 1–5 sao và thẻ xem lại hoàn toàn cục bộ trên máy, kèm tìm kiếm và xuất TXT 1 chạm.",
+            "Stores up to 64 offline show/episode notes, 1–5 star personal ratings, and rewatch reminders locally with search and 1-tap text export."
     );
 
     public enum Section {

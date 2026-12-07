@@ -82,6 +82,7 @@ internal class InstagramRunState {
     var reelsPageHooked = false
     var paidAndAiBridgesHooked = false
     var storiesTrayHooked = false
+    var touchDispatchHooked = false
     var appOnCreateMethod: MutableMethod? = null
     val markedFeatures = LinkedHashSet<String>()
     val appliedDefaults = LinkedHashSet<String>()
@@ -2284,4 +2285,91 @@ internal fun ensureStorySwipeUpHook() {
     ).methodOrNull?.igReturnFalseIf(InstagramConstants.APPEARANCE_CLASS, "isStorySwipeUpBlocked")
 
     state.storySwipeUpHooked = true
+}
+
+internal fun ensureTouchDispatchHook() {
+    val state = igRunState()
+    if (state.touchDispatchHooked) return
+
+    mutableClassDefByOrNull("Lcom/instagram/base/activity/IgFragmentActivity;")?.methods?.firstOrNull {
+        it.name == "dispatchTouchEvent" && it.returnType == "Z" &&
+            it.parameterTypes.map(Any::toString) == listOf("Landroid/view/MotionEvent;") &&
+            it.implementation != null
+    }?.addInstructions(
+        0,
+        "invoke-static/range { p1 .. p1 }, ${InstagramConstants.APPEARANCE_CLASS}->onTouchDispatch(Landroid/view/MotionEvent;)V",
+    )
+    state.touchDispatchHooked = true
+}
+
+/**
+ * Skips a named ProfileHeaderBinderGroup row enum (e.g. ITEM_TYPE_REEL_TRAY or ITEM_TYPE_CHAINING)
+ * structurally at client bind time when [keepHelperMethod] returns false. Zero hardcoded LX/ descriptors.
+ */
+internal fun igSkipProfileHeaderItemType(enumName: String, keepHelperMethod: String) {
+    val headerBinderCls = Fingerprint(
+        name = "bindView",
+        strings = listOf("ProfileHeaderBinderGroup.bindView"),
+        custom = { _, cls -> cls.methods.any { it.igLoadsString("ProfileHeaderBinderGroup.createView") } },
+    ).classDefOrNull ?: return
+
+    var itemEnumField: FieldReference? = null
+    classDefForEach { cls ->
+        if (itemEnumField != null || cls.superclass != "Ljava/lang/Enum;") return@classDefForEach
+        val clinit = cls.methods.singleOrNull { it.name == "<clinit>" } ?: return@classDefForEach
+        val code = clinit.implementation?.instructions?.toList() ?: return@classDefForEach
+        val strIdx = code.indexOfFirst { it.igStringRef() == enumName }
+        if (strIdx >= 0) {
+            val putIdx = (strIdx + 1 until minOf(strIdx + 12, code.size)).firstOrNull {
+                code[it].opcode == Opcode.SPUT_OBJECT && code[it].igFieldRef()?.definingClass == cls.type
+            }
+            if (putIdx != null) itemEnumField = code[putIdx].igFieldRef()
+        }
+    }
+    val enumField = itemEnumField ?: return
+
+    for (m in mutableClassDefBy(headerBinderCls).methods) {
+        val code = m.implementation?.instructions?.toList() ?: continue
+        val itemIdx = code.indices.singleOrNull { i ->
+            i + 2 < code.size &&
+                code[i].opcode == Opcode.SGET_OBJECT &&
+                code[i].igFieldRef()?.toString() == enumField.toString() &&
+                code[i + 1].opcode == Opcode.IGET &&
+                (code[i + 1] as TwoRegisterInstruction).registerB == (code[i] as OneRegisterInstruction).registerA &&
+                (code[i + 1] as TwoRegisterInstruction).registerA in code[i + 2].igArgRegs() &&
+                code[i + 2].igMethodRef()?.let { r ->
+                    r.returnType == "V" && r.parameterTypes.map(Any::toString) == listOf("I")
+                } == true
+        } ?: continue
+        val reg = (code[itemIdx] as OneRegisterInstruction).registerA
+        val hasBackEdge = (itemIdx + 1 until code.size).any { i ->
+            val off = (code[i] as? com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction)?.codeOffset ?: 0
+            off < 0
+        }
+        val regDeadAfter = (itemIdx + 3 until code.size).none { reg in code[it].igReadRegs() } &&
+            (!hasBackEdge || (0 until itemIdx).none { reg in code[it].igReadRegs() })
+        val checkReg = if (reg < 16 && regDeadAfter) {
+            reg
+        } else {
+            (0 until minOf(m.igLocalCount(), 16)).firstOrNull { r ->
+                r != reg &&
+                    (itemIdx + 1 until code.size).none { r in code[it].igReadRegs() } &&
+                    (!hasBackEdge || (0 until itemIdx).none { r in code[it].igReadRegs() })
+            } ?: -1
+        }
+        if (checkReg in 0..15 && itemIdx + 3 < code.size) {
+            val skipLabel = "ig_skip_${enumName.lowercase()}"
+            m.replaceInstruction(itemIdx, "invoke-static { }, $NETWORK_FEED_CLASS->$keepHelperMethod()Z")
+            m.addInstructionsWithLabels(
+                itemIdx + 1,
+                """
+                    move-result v$checkReg
+                    if-eqz v$checkReg, :$skipLabel
+                    sget-object v$reg, $enumField
+                """.trimIndent(),
+                ExternalLabel(skipLabel, m.getInstruction(itemIdx + 3)),
+            )
+            break
+        }
+    }
 }

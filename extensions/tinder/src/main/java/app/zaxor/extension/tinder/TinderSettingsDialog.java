@@ -81,7 +81,7 @@ public final class TinderSettingsDialog extends Dialog {
                 "https://github.com/K4Z3X0R/kazexor-patches",
                 new String[]{
                         "Aurora X0R Next-Gen UI Engine (14 Themes, 0.25× AGSL, Bento Ring Gauge & Adaptive 120Hz)",
-                        "36 non-root patches for Tinder 17.45.0 with Swipe Stats, Quick Profiles & App Lock",
+                        "40 non-root patches for Tinder 17.45.0 with Swipe Stats, Match Notes, Openers, Focus Guard & App Lock",
                         "Honest Client-Side Boundary: server-validated Gold/Platinum & blurred Likes You remain server-side",
                         "GPL-3.0 credits: WaggBR, Kirby1997, AWTMODS, MorpheApp & SysAdminDoc"
                 }
@@ -283,13 +283,30 @@ public final class TinderSettingsDialog extends Dialog {
         LinearLayout grid = new LinearLayout(host);
         grid.setOrientation(LinearLayout.VERTICAL);
 
+        int todaySwipes = TinderSwipeStats.getTodayLikes()
+                + TinderSwipeStats.getTodayPasses()
+                + TinderSwipeStats.getTodaySuperLikes();
+        int swipeLimit = TinderVaultStore.getEffectiveDailySwipeLimit();
+        int notesCount = TinderVaultStore.getNotes().size();
+        int openersCount = TinderVaultStore.getBuiltInOpeners(isViUi()).size()
+                + TinderVaultStore.getCustomOpeners().size();
+        String orientSummary = orientationModeLabel(TinderSettings.getOrientationMode());
+
         String[][] items = {
                 {"stats", TinderI18n.t("Swipe Stats", "Thống kê quẹt"),
                         TinderI18n.t("Likes & blocks", "Lượt quẹt & chặn")},
+                {"notes", TinderI18n.t("Match Notes", "Sổ ghi chú"),
+                        TinderI18n.t(notesCount + " saved offline", notesCount + " ghi chú cục bộ")},
+                {"openers", TinderI18n.t("Icebreakers", "Câu mở đầu"),
+                        TinderI18n.t(openersCount + " openers", openersCount + " mẫu sẵn")},
+                {"guard", TinderI18n.t("Swipe Guard", "Giới hạn quẹt"),
+                        todaySwipes + " / " + swipeLimit + TinderI18n.t(" today", " hôm nay")},
                 {"profiles", TinderI18n.t("Quick Profiles", "Hồ sơ nhanh"),
                         TinderI18n.t("1-tap + Undo", "1 chạm + Hoàn tác")},
                 {"display", TinderI18n.t("OLED Dimmer", "Màn hình đêm"),
                         TinderI18n.t(TinderSettings.getDimmerLevel() + "% tint", "Giảm sáng " + TinderSettings.getDimmerLevel() + "%")},
+                {"orient", TinderI18n.t("Orientation", "Hướng xoay"),
+                        orientSummary},
                 {"applock", TinderI18n.t("App Lock & PIN", "Khóa & Mã PIN"),
                         TinderAppLock.hasPinConfigured()
                                 ? TinderI18n.t("PIN configured", "Đã đặt mã PIN")
@@ -579,13 +596,27 @@ public final class TinderSettingsDialog extends Dialog {
         return card;
     }
 
-    // ---- 8 Interactive Studio Modals ----
+    // ---- 12 Interactive Studio Modals ----
+
+    private String orientationModeLabel(int mode) {
+        if (mode == TinderSettings.ORIENT_SENSOR_PORTRAIT) {
+            return TinderI18n.t("Sensor Portrait", "Dọc linh hoạt");
+        }
+        if (mode == TinderSettings.ORIENT_FULL_SENSOR) {
+            return TinderI18n.t("Full Sensor", "Xoay tự do");
+        }
+        return TinderI18n.t("Portrait Lock", "Khóa dọc");
+    }
 
     private void openStudioModal(String id) {
         switch (id) {
             case "stats": openSwipeStatsModal(); break;
+            case "notes": openMatchNotesVaultModal(); break;
+            case "openers": openIcebreakersModal(); break;
+            case "guard": openSwipeGuardModal(); break;
             case "profiles": openQuickProfilesModal(); break;
             case "display": openDisplayDimmerModal(); break;
+            case "orient": openOrientationLockModal(); break;
             case "applock": openAppLockModal(); break;
             case "diag": openDiagnosticsModal(); break;
             case "cache": openCacheCleanerModal(); break;
@@ -593,6 +624,270 @@ public final class TinderSettingsDialog extends Dialog {
             case "about": openAboutModal(); break;
             default: break;
         }
+    }
+
+    private void openMatchNotesVaultModal() {
+        List<TinderVaultStore.MatchNote> notes = TinderVaultStore.getNotes();
+        AlertDialog.Builder b = new AlertDialog.Builder(host)
+                .setTitle(TinderI18n.t(
+                        "Match Notes Vault (" + notes.size() + "/" + TinderVaultStore.MAX_NOTES + ")",
+                        "Sổ ghi chú tương hợp (" + notes.size() + "/" + TinderVaultStore.MAX_NOTES + ")"));
+        if (notes.isEmpty()) {
+            b.setMessage(TinderI18n.t(
+                    "No private match notes yet. Tap 'Add Note' to save offline reminders (100% local, zero cloud sync).",
+                    "Chưa có ghi chú nào. Bấm 'Thêm ghi chú' để lưu nhắc việc riêng tư (100% cục bộ, không đồng bộ đám mây)."));
+        } else {
+            String[] items = new String[notes.size()];
+            for (int i = 0; i < notes.size(); i++) {
+                TinderVaultStore.MatchNote n = notes.get(i);
+                String preview = n.body.length() > 72 ? n.body.substring(0, 72) + "…" : n.body;
+                items[i] = "[" + n.tag + "] " + n.name + (preview.isEmpty() ? "" : "\n" + preview);
+            }
+            b.setItems(items, (dlg, idx) -> showMatchNoteDetailDialog(notes.get(idx)));
+        }
+        b.setPositiveButton(TinderI18n.t("Add Note", "Thêm ghi chú"), (dlg, w) -> showAddMatchNoteDialog());
+        if (!notes.isEmpty()) {
+            b.setNeutralButton(TinderI18n.t("Clear All", "Xóa tất cả"), (dlg, w) -> {
+                TinderVaultStore.clearNotes();
+                Toast.makeText(host, TinderI18n.t("All notes cleared", "Đã xóa toàn bộ ghi chú"), Toast.LENGTH_SHORT).show();
+                rebuildUi();
+            });
+        }
+        b.setNegativeButton(TinderI18n.t("Close", "Đóng"), null);
+        AlertDialog d = b.create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
+    }
+
+    private void showMatchNoteDetailDialog(TinderVaultStore.MatchNote note) {
+        String full = "[" + note.tag + "] " + note.name + "\n\n"
+                + (note.body.isEmpty() ? TinderI18n.t("(No details)", "(Không có nội dung)") : note.body);
+        AlertDialog d = new AlertDialog.Builder(host)
+                .setTitle(note.name)
+                .setMessage(full)
+                .setNeutralButton(TinderI18n.t("Copy", "Sao chép"), (dlg, w) -> {
+                    boolean ok = TinderRuntime.copySensitiveToClipboard(host, "Tinder X0R Note", full);
+                    Toast.makeText(host,
+                            ok ? TinderI18n.t("Copied note", "Đã sao chép ghi chú")
+                                    : TinderI18n.t("Copy failed", "Sao chép thất bại"),
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(TinderI18n.t("Delete", "Xóa"), (dlg, w) -> {
+                    TinderVaultStore.deleteNote(note.id);
+                    Toast.makeText(host, TinderI18n.t("Note deleted", "Đã xóa ghi chú"), Toast.LENGTH_SHORT).show();
+                    rebuildUi();
+                })
+                .setPositiveButton(TinderI18n.t("Close", "Đóng"), null)
+                .create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
+    }
+
+    private void showAddMatchNoteDialog() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(12), dp(20), dp(8));
+
+        EditText nameEt = new EditText(host);
+        nameEt.setHint(TinderI18n.t("Match name (required)", "Tên tương hợp (bắt buộc)"));
+        nameEt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(TinderVaultStore.MAX_NAME_LEN)});
+        box.addView(nameEt);
+
+        EditText tagEt = new EditText(host);
+        tagEt.setHint(TinderI18n.t("Tag (e.g. Coffee, Music, VIP)", "Thẻ (VD: Cà phê, Âm nhạc, VIP)"));
+        tagEt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(TinderVaultStore.MAX_TAG_LEN)});
+        box.addView(tagEt);
+
+        EditText bodyEt = new EditText(host);
+        bodyEt.setHint(TinderI18n.t("Private offline reminder…", "Ghi chú riêng tư ngoại tuyến…"));
+        bodyEt.setMinLines(3);
+        bodyEt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(TinderVaultStore.MAX_NOTE_LEN)});
+        box.addView(bodyEt);
+
+        AlertDialog d = new AlertDialog.Builder(host)
+                .setTitle(TinderI18n.t("New Private Match Note", "Thêm ghi chú mới"))
+                .setView(box)
+                .setNegativeButton(TinderI18n.t("Cancel", "Hủy"), null)
+                .setPositiveButton(TinderI18n.t("Save", "Lưu"), (dlg, w) -> {
+                    String name = nameEt.getText() != null ? nameEt.getText().toString() : "";
+                    String tag = tagEt.getText() != null ? tagEt.getText().toString() : "";
+                    String body = bodyEt.getText() != null ? bodyEt.getText().toString() : "";
+                    if (TinderVaultStore.addNote(name, tag, body)) {
+                        Toast.makeText(host, TinderI18n.t("Note saved locally", "Đã lưu ghi chú cục bộ"), Toast.LENGTH_SHORT).show();
+                        rebuildUi();
+                    } else {
+                        Toast.makeText(host, TinderI18n.t("Enter a match name first", "Hãy nhập tên tương hợp"), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
+    }
+
+    private void openIcebreakersModal() {
+        List<String> custom = TinderVaultStore.getCustomOpeners();
+        List<String> builtIn = TinderVaultStore.getBuiltInOpeners(isViUi());
+        final int customCount = custom.size();
+        String[] labels = new String[customCount + builtIn.size()];
+        for (int i = 0; i < customCount; i++) {
+            labels[i] = "★ " + custom.get(i);
+        }
+        for (int i = 0; i < builtIn.size(); i++) {
+            labels[customCount + i] = builtIn.get(i);
+        }
+
+        AlertDialog d = new AlertDialog.Builder(host)
+                .setTitle(TinderI18n.t("Icebreaker & Opener Studio", "Kho câu mở đầu 1 chạm"))
+                .setItems(labels, (dlg, idx) -> {
+                    String text = idx < customCount ? custom.get(idx) : builtIn.get(idx - customCount);
+                    if (idx < customCount) {
+                        AlertDialog sub = new AlertDialog.Builder(host)
+                                .setTitle(TinderI18n.t("Custom Opener", "Câu mở đầu tự tạo"))
+                                .setMessage(text)
+                                .setPositiveButton(TinderI18n.t("Copy", "Sao chép"), (sd, sw) -> {
+                                    boolean ok = TinderRuntime.copySensitiveToClipboard(host, "Tinder X0R Opener", text);
+                                    Toast.makeText(host,
+                                            ok ? TinderI18n.t("Copied opener", "Đã sao chép câu mở đầu")
+                                                    : TinderI18n.t("Copy failed", "Sao chép thất bại"),
+                                            Toast.LENGTH_SHORT).show();
+                                })
+                                .setNegativeButton(TinderI18n.t("Delete", "Xóa"), (sd, sw) -> {
+                                    TinderVaultStore.removeCustomOpener(idx);
+                                    rebuildUi();
+                                })
+                                .create();
+                        TinderAppLock.secureDialog(sub);
+                        TinderAppLock.trackOwnedDialog(sub);
+                        sub.show();
+                    } else {
+                        boolean ok = TinderRuntime.copySensitiveToClipboard(host, "Tinder X0R Opener", text);
+                        Toast.makeText(host,
+                                ok ? TinderI18n.t("Copied opener to clipboard", "Đã sao chép câu mở đầu")
+                                        : TinderI18n.t("Copy failed", "Sao chép thất bại"),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNeutralButton(TinderI18n.t("Add Custom", "Thêm mẫu riêng"), (dlg, w) -> showAddOpenerDialog())
+                .setPositiveButton(TinderI18n.t("Close", "Đóng"), null)
+                .create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
+    }
+
+    private void showAddOpenerDialog() {
+        EditText input = new EditText(host);
+        input.setHint(TinderI18n.t("Write your go-to conversation opener…", "Nhập câu mở đầu yêu thích của bạn…"));
+        input.setMinLines(2);
+        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(TinderVaultStore.MAX_OPENER_LEN)});
+        AlertDialog d = new AlertDialog.Builder(host)
+                .setTitle(TinderI18n.t("Add Custom Opener", "Thêm câu mở đầu riêng"))
+                .setView(input)
+                .setNegativeButton(TinderI18n.t("Cancel", "Hủy"), null)
+                .setPositiveButton(TinderI18n.t("Save", "Lưu"), (dlg, w) -> {
+                    String raw = input.getText() != null ? input.getText().toString() : "";
+                    if (TinderVaultStore.addCustomOpener(raw)) {
+                        Toast.makeText(host, TinderI18n.t("Opener saved", "Đã lưu câu mở đầu"), Toast.LENGTH_SHORT).show();
+                        rebuildUi();
+                    }
+                })
+                .create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
+    }
+
+    private void openSwipeGuardModal() {
+        LinearLayout box = new LinearLayout(host);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(12), dp(20), dp(8));
+
+        int todayTotal = TinderSwipeStats.getTodayLikes()
+                + TinderSwipeStats.getTodayPasses()
+                + TinderSwipeStats.getTodaySuperLikes();
+        int curCap = TinderVaultStore.getDailySwipeCap();
+        int effectiveLimit = TinderVaultStore.getEffectiveDailySwipeLimit();
+        boolean active = TinderSettings.isFeatureActive(TinderPatchFeature.DAILY_SWIPE_GUARD);
+
+        TextView status = new TextView(host);
+        status.setText(TinderI18n.t(
+                "Today: " + todayTotal + " / " + effectiveLimit + " swipes"
+                        + (active ? " (Guard ON)" : " (Toggle 'Daily swipe focus guard' ON to alert)"),
+                "Hôm nay: " + todayTotal + " / " + effectiveLimit + " lượt quẹt"
+                        + (active ? " (Đang BẬT)" : " (Bật 'Giới hạn lượt quẹt mỗi ngày' để nhận cảnh báo)")));
+        status.setPadding(0, 0, 0, dp(10));
+        box.addView(status);
+
+        TextView capLabel = new TextView(host);
+        capLabel.setText(TinderI18n.t("Base Daily Cap: ", "Hạn mức gốc mỗi ngày: ") + curCap);
+        box.addView(capLabel);
+
+        SeekBar sb = new SeekBar(host);
+        int steps = (TinderVaultStore.MAX_DAILY_SWIPE_CAP - TinderVaultStore.MIN_DAILY_SWIPE_CAP) / 5;
+        sb.setMax(steps);
+        sb.setProgress((curCap - TinderVaultStore.MIN_DAILY_SWIPE_CAP) / 5);
+        final int[] pendingCap = new int[]{curCap};
+        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int val = TinderVaultStore.MIN_DAILY_SWIPE_CAP + (progress * 5);
+                capLabel.setText(TinderI18n.t("Base Daily Cap: ", "Hạn mức gốc mỗi ngày: ") + val);
+                if (fromUser) {
+                    pendingCap[0] = val;
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                TinderVaultStore.setDailySwipeCap(pendingCap[0]);
+            }
+        });
+        box.addView(sb);
+
+        AlertDialog d = new AlertDialog.Builder(host)
+                .setTitle(TinderI18n.t("Daily Swipe Focus Guard", "Giới hạn lượt quẹt mỗi ngày"))
+                .setView(box)
+                .setNeutralButton(TinderI18n.t("Snooze +25 Today", "Gia hạn +25 hôm nay"), (dlg, w) -> {
+                    int next = TinderVaultStore.snoozeDailySwipeLimit();
+                    Toast.makeText(host,
+                            TinderI18n.t("Today's limit extended to " + next,
+                                    "Đã nâng hạn mức hôm nay lên " + next),
+                            Toast.LENGTH_SHORT).show();
+                    rebuildUi();
+                })
+                .setPositiveButton(TinderI18n.t("Done", "Xong"), (dlg, w) -> rebuildUi())
+                .create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
+    }
+
+    private void openOrientationLockModal() {
+        String[] choices = new String[]{
+                TinderI18n.t("Portrait Lock (Fixed vertical)", "Khóa dọc cố định (Portrait)"),
+                TinderI18n.t("Sensor Portrait (Vertical + upside-down)", "Dọc linh hoạt theo cảm biến (Sensor Portrait)"),
+                TinderI18n.t("Full Sensor (Allow landscape rotation)", "Xoay tự do mọi hướng (Full Sensor)")
+        };
+        int current = TinderSettings.getOrientationMode();
+        AlertDialog d = new AlertDialog.Builder(host)
+                .setTitle(TinderI18n.t("Screen Orientation Lock", "Khóa hướng xoay màn hình"))
+                .setSingleChoiceItems(choices, current, (dlg, which) -> {
+                    TinderSettings.setOrientationMode(which);
+                    if (TinderSettings.isApplied(TinderPatchFeature.ORIENTATION_LOCK)) {
+                        TinderSettings.setFeatureEnabled(TinderPatchFeature.ORIENTATION_LOCK, true);
+                    }
+                    TinderRuntime.refreshActiveWindow();
+                    rebuildUi();
+                    Toast.makeText(host, orientationModeLabel(which), Toast.LENGTH_SHORT).show();
+                    dlg.dismiss();
+                })
+                .setPositiveButton(TinderI18n.t("Close", "Đóng"), null)
+                .create();
+        TinderAppLock.secureDialog(d);
+        TinderAppLock.trackOwnedDialog(d);
+        d.show();
     }
 
     private void openSwipeStatsModal() {

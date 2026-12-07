@@ -25,6 +25,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.lang.ref.WeakReference;
+
 /**
  * Interactive configurator for {@link LocketPatchFeature#WEATHER_LOCATION_SPOOFER}.
  *
@@ -48,12 +50,34 @@ final class LocketOverlaySpooferDialog extends Dialog {
             {"Hà Nội", "Hoàn Kiếm, Việt Nam"},
     };
 
+    private static WeakReference<LocketOverlaySpooferDialog> activeDialogRef;
+
     private final Activity hostActivity;
     private final LocketTheme theme;
     private final LocketSheetComponents ui;
     private final Runnable onChanged;
+    private View locationToggleRow;
+    private View weatherToggleRow;
     private EditText locNameInput;
     private EditText locSubtitleInput;
+
+    static void show(Activity activity, LocketTheme theme, Runnable onChanged) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        LocketOverlaySpooferDialog existing = activeDialogRef != null ? activeDialogRef.get() : null;
+        if (existing != null
+                && existing.isShowing()
+                && existing.hostActivity == activity
+                && !existing.hostActivity.isFinishing()
+                && !existing.hostActivity.isDestroyed()) {
+            return;
+        }
+        if (existing != null) {
+            existing.dismiss();
+        }
+        new LocketOverlaySpooferDialog(activity, theme, onChanged).show();
+    }
 
     LocketOverlaySpooferDialog(Activity activity, LocketTheme theme, Runnable onChanged) {
         super(activity, android.R.style.Theme_Translucent_NoTitleBar);
@@ -67,6 +91,23 @@ final class LocketOverlaySpooferDialog extends Dialog {
     }
 
     @Override
+    public void show() {
+        if (hostActivity == null || hostActivity.isFinishing() || hostActivity.isDestroyed()) {
+            return;
+        }
+        try {
+            super.show();
+            activeDialogRef = new WeakReference<>(this);
+        } catch (RuntimeException ex) {
+            if (activeDialogRef != null && activeDialogRef.get() == this) {
+                activeDialogRef = null;
+            }
+            LocketPatchesEntry.unregisterDialog(this);
+            LocketPatchesLogger.warn("Spoofer", "Unable to show spoofer dialog: " + ex.getMessage());
+        }
+    }
+
+    @Override
     protected void onStart() {
         super.onStart();
         LocketSheetComponents.configureEdgeToEdgeWindow(this, true);
@@ -74,8 +115,25 @@ final class LocketOverlaySpooferDialog extends Dialog {
 
     @Override
     protected void onStop() {
+        if (activeDialogRef != null && activeDialogRef.get() == this) {
+            activeDialogRef = null;
+        }
         LocketPatchesEntry.unregisterDialog(this);
         super.onStop();
+    }
+
+    @Override
+    public void dismiss() {
+        if (activeDialogRef != null && activeDialogRef.get() == this) {
+            activeDialogRef = null;
+        }
+        LocketPatchesEntry.unregisterDialog(this);
+        try {
+            if (isShowing()) {
+                super.dismiss();
+            }
+        } catch (RuntimeException ignored) {
+        }
     }
 
     private void buildUi() {
@@ -148,15 +206,18 @@ final class LocketOverlaySpooferDialog extends Dialog {
                 LocketPatchesSettings.getOptionBoolean(LocketPatchOption.SPOOF_WEATHER_ENABLED),
                 false
         );
+        boolean masterInit = LocketPatchesSettings.isEnabled(LocketPatchFeature.WEATHER_LOCATION_SPOOFER);
         masterToggle.setOnToggleListener(checked -> {
             LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.WEATHER_LOCATION_SPOOFER, checked);
             LocketOverlayFallback.clearWeatherCache();
+            updateSubToggleStates(checked);
             if (onChanged != null) onChanged.run();
         });
         locToggle.setOnToggleListener(checked -> {
             if (checked && !LocketPatchesSettings.isEnabled(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)) {
                 LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.WEATHER_LOCATION_SPOOFER, true);
                 masterToggle.setChecked(true, true);
+                updateSubToggleStates(true);
             }
             LocketPatchesSettings.setOptionBoolean(hostActivity, LocketPatchOption.SPOOF_LOCATION_ENABLED, checked);
             LocketOverlayFallback.clearWeatherCache();
@@ -166,6 +227,7 @@ final class LocketOverlaySpooferDialog extends Dialog {
             if (checked && !LocketPatchesSettings.isEnabled(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)) {
                 LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.WEATHER_LOCATION_SPOOFER, true);
                 masterToggle.setChecked(true, true);
+                updateSubToggleStates(true);
             }
             LocketPatchesSettings.setOptionBoolean(hostActivity, LocketPatchOption.SPOOF_WEATHER_ENABLED, checked);
             LocketOverlayFallback.clearWeatherCache();
@@ -178,20 +240,21 @@ final class LocketOverlaySpooferDialog extends Dialog {
                 masterToggle,
                 true
         );
-        addSpooferToggleRow(
+        locationToggleRow = addSpooferToggleRow(
                 statusCard,
                 LocketI18n.tr("Giả lập Vị trí (Địa điểm)", "Spoof Location Pill"),
                 LocketI18n.tr("Ghi đè thẻ Vị trí thành địa điểm tùy chỉnh bên dưới", "Overrides Location overlay pill with your custom place below"),
                 locToggle,
                 true
         );
-        addSpooferToggleRow(
+        weatherToggleRow = addSpooferToggleRow(
                 statusCard,
                 LocketI18n.tr("Giả lập Thời tiết", "Spoof Weather Pill"),
-                LocketI18n.tr("Áp dụng nhiệt độ và trạng thái thời tiết đã chọn trong Cài đặt", "Applies custom temperature and weather condition configured in Settings"),
+                buildWeatherSummarySubtitle(),
                 weatherToggle,
                 false
         );
+        updateSubToggleStates(masterInit);
         ui.addSection(content, LocketI18n.tr("TRẠNG THÁI GIẢ LẬP TRỰC TIẾP", "LIVE SPOOFER STATUS"), statusCard);
 
         LinearLayout locCard = ui.buildCard();
@@ -289,6 +352,9 @@ final class LocketOverlaySpooferDialog extends Dialog {
             LocketPatchesSettings.setExtraString(hostActivity, PREF_SPOOF_LOC_SUBTITLE, sub);
             LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.WEATHER_LOCATION_SPOOFER, true);
             LocketPatchesSettings.setOptionBoolean(hostActivity, LocketPatchOption.SPOOF_LOCATION_ENABLED, true);
+            masterToggle.setChecked(true, false);
+            locToggle.setChecked(true, false);
+            updateSubToggleStates(true);
             LocketOverlayFallback.clearWeatherCache();
             Toast.makeText(
                     hostActivity,
@@ -313,7 +379,26 @@ final class LocketOverlaySpooferDialog extends Dialog {
         setContentView(backdrop);
     }
 
-    private void addSpooferToggleRow(
+    private void updateSubToggleStates(boolean masterEnabled) {
+        float alpha = masterEnabled ? 1.0f : 0.45f;
+        if (locationToggleRow != null) {
+            locationToggleRow.setAlpha(alpha);
+        }
+        if (weatherToggleRow != null) {
+            weatherToggleRow.setAlpha(alpha);
+        }
+    }
+
+    static String buildWeatherSummarySubtitle() {
+        String temp = LocketPatchesSettings.formatOptionValue(LocketPatchOption.SPOOF_WEATHER_TEMP_C);
+        String cond = LocketPatchesSettings.formatOptionValue(LocketPatchOption.SPOOF_WEATHER_CONDITION);
+        boolean daylight = LocketPatchesSettings.getOptionBoolean(LocketPatchOption.SPOOF_WEATHER_DAYLIGHT);
+        return temp + " \u00B7 " + cond + " \u00B7 "
+                + LocketI18n.tr(daylight ? "Ban ngày" : "Ban đêm", daylight ? "Day" : "Night")
+                + LocketI18n.tr(" (tùy chỉnh chi tiết trong Cài đặt)", " (customize details in Settings)");
+    }
+
+    private View addSpooferToggleRow(
             LinearLayout card,
             String titleStr,
             String subtitleStr,
@@ -358,6 +443,7 @@ final class LocketOverlaySpooferDialog extends Dialog {
             dlp.leftMargin = theme.dp(16);
             card.addView(div, dlp);
         }
+        return row;
     }
 
     private EditText buildStyledInput(String hintText, String initialValue) {

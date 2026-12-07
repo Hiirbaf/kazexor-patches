@@ -494,7 +494,8 @@ public final class NetflixSettingsDialog {
                 if (isAppLockFeature && isChecked) {
                     NetflixAppLock.applySecureFlagToTrackedDialogs();
                 }
-                if (f == NetflixPatchFeature.AUDIO_VOLUME_BOOST) {
+                if (f == NetflixPatchFeature.AUDIO_VOLUME_BOOST
+                        || f == NetflixPatchFeature.AUDIO_CHANNEL_BALANCE) {
                     NetflixRuntime.refreshAudioVolumeBoost();
                 } else if (f == NetflixPatchFeature.NETWORK_PROXY) {
                     NetflixProxyRouter.applyFromSettings();
@@ -1261,6 +1262,30 @@ public final class NetflixSettingsDialog {
                     },
             });
         }
+        if (f == NetflixPatchFeature.AUDIO_CHANNEL_BALANCE) {
+            final int bal = NetflixSettings.getAudioBalancePct();
+            return makeChipRow(activity, new String[]{
+                    (bal == -100 ? "● " : "") + "100% L",
+                    (bal == -50 ? "● " : "") + "50% L",
+                    (bal == 0 ? "● " : "") + NetflixI18n.t("Giữa", "Center"),
+                    (bal == 50 ? "● " : "") + "50% R",
+                    (bal == 100 ? "● " : "") + "100% R",
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBalancePct(-100); NetflixAudioDsp.refresh(); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBalancePct(-50); NetflixAudioDsp.refresh(); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBalancePct(0); NetflixAudioDsp.refresh(); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBalancePct(50); NetflixAudioDsp.refresh(); rebuild.run(); } },
+                    new Runnable() { @Override public void run() { NetflixSettings.setAudioBalancePct(100); NetflixAudioDsp.refresh(); rebuild.run(); } },
+            });
+        }
+        if (f == NetflixPatchFeature.WATCHLIST_NOTES) {
+            int count = NetflixWatchlistNotes.list().size();
+            return makeChipRow(activity, new String[]{
+                    NetflixI18n.t("Mở Sổ tay phim", "Open Watchlist Notes") + " (" + count + ")",
+            }, new Runnable[]{
+                    new Runnable() { @Override public void run() { NetflixWatchlistNotes.showDialog(activity, rebuild); } },
+            });
+        }
         if (f == NetflixPatchFeature.NETWORK_PROXY) {
             String summary = NetflixSettings.getProxySummary();
             return makeChipRow(activity, new String[]{
@@ -1593,6 +1618,22 @@ public final class NetflixSettingsDialog {
                 }
             });
             row.addView(profBtn);
+        }
+
+        if (NetflixSettings.isApplied(NetflixPatchFeature.WATCHLIST_NOTES)) {
+            Button notesBtn = makeChipButton(activity, NetflixI18n.t("Sổ tay phim", "Watchlist Notes")
+                    + " (" + NetflixWatchlistNotes.list().size() + ")");
+            if (!first) {
+                ((LinearLayout.LayoutParams) notesBtn.getLayoutParams()).leftMargin = dp(activity, 8);
+            }
+            first = false;
+            notesBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    NetflixWatchlistNotes.showDialog(activity, rebuild);
+                }
+            });
+            row.addView(notesBtn);
         }
 
         if (NetflixSettings.isApplied(NetflixPatchFeature.UNLOCK_CATALOG_LANGUAGES)) {

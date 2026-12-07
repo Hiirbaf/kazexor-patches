@@ -51,6 +51,7 @@ public final class TinderWindowController {
     private static final Set<Window> OWNED_KEEP_ON = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<Window> OWNED_HIGH_REFRESH = Collections.newSetFromMap(new WeakHashMap<>());
     private static final WeakHashMap<Window, AmoledOrigin> OWNED_AMOLED = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Integer> OWNED_ORIENTATION = new WeakHashMap<>();
 
     private static volatile long lastBackPressMs;
 
@@ -73,10 +74,46 @@ public final class TinderWindowController {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         TinderAppLock.applyRecentsShield(activity);
         applyKeepScreenOn(activity);
+        applyOrientationLock(activity);
         applyHighRefreshRate(activity);
         applyAmoledSurface(activity);
         applyNightDimmer(activity);
         syncFloatingPill(activity);
+    }
+
+    public static void applyOrientationLock(Activity activity) {
+        if (activity == null || activity instanceof TinderSettingsActivity) return;
+        try {
+            if (!TinderSettings.isFeatureActive(TinderPatchFeature.ORIENTATION_LOCK)) {
+                Integer orig;
+                synchronized (OWNED_ORIENTATION) {
+                    orig = OWNED_ORIENTATION.remove(activity);
+                }
+                if (orig != null && activity.getRequestedOrientation() != orig) {
+                    activity.setRequestedOrientation(orig);
+                }
+                return;
+            }
+            int mode = TinderSettings.getOrientationMode();
+            int targetOrient;
+            if (mode == TinderSettings.ORIENT_SENSOR_PORTRAIT) {
+                targetOrient = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
+            } else if (mode == TinderSettings.ORIENT_FULL_SENSOR) {
+                targetOrient = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
+            } else {
+                targetOrient = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+            }
+            synchronized (OWNED_ORIENTATION) {
+                if (!OWNED_ORIENTATION.containsKey(activity)) {
+                    OWNED_ORIENTATION.put(activity, activity.getRequestedOrientation());
+                }
+            }
+            if (activity.getRequestedOrientation() != targetOrient) {
+                activity.setRequestedOrientation(targetOrient);
+                TinderHooks.recordHit(TinderPatchFeature.ORIENTATION_LOCK.featureId);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void applyKeepScreenOn(Activity activity) {

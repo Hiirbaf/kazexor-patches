@@ -24,6 +24,8 @@ import app.zaxor.patches.netflix.appearance.hiddenCategoriesPatch
 import app.zaxor.patches.netflix.appearance.skipStartupSplashPatch
 import app.zaxor.patches.netflix.appearance.unlockCatalogLanguagesPatch
 import app.zaxor.patches.netflix.appearance.watchTimeGuardPatch
+import app.zaxor.patches.netflix.appearance.watchlistNotesPatch
+import app.zaxor.patches.netflix.playback.audioChannelBalancePatch
 import app.zaxor.patches.netflix.playback.audioVolumeBoostPatch
 import app.zaxor.patches.netflix.playback.autoPauseNoisyPatch
 import app.zaxor.patches.netflix.playback.autoSkipPatch
@@ -145,6 +147,8 @@ class NetflixExtensionSyncTest {
         autoPauseNoisyPatch,
         volumeKeySeekPatch,
         sceneBookmarksPatch,
+        audioChannelBalancePatch,
+        watchlistNotesPatch,
     )
 
     private fun resolveRepoRoot(): File {
@@ -157,8 +161,8 @@ class NetflixExtensionSyncTest {
     }
 
     @Test
-    fun `all 66 Netflix patches have unique names and target com_netflix_mediaclient`() {
-        assertEquals(66, allPatches.size)
+    fun `all 68 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(68, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -237,8 +241,10 @@ class NetflixExtensionSyncTest {
             NetflixFeatureId.AUTO_PAUSE_NOISY,
             NetflixFeatureId.VOLUME_KEY_SEEK,
             NetflixFeatureId.SCENE_BOOKMARKS,
+            NetflixFeatureId.AUDIO_CHANNEL_BALANCE,
+            NetflixFeatureId.WATCHLIST_NOTES,
         )
-        assertEquals(65, kotlinIds.size)
+        assertEquals(67, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
@@ -263,6 +269,7 @@ class NetflixExtensionSyncTest {
             "NetflixAudioDsp.java",
             "NetflixDeviceAudioProfile.java",
             "NetflixSceneBookmarks.java",
+            "NetflixWatchlistNotes.java",
             "NetflixProxyRouter.java",
             "NetflixAppLock.java",
             "NetflixDoubleBackExit.java",

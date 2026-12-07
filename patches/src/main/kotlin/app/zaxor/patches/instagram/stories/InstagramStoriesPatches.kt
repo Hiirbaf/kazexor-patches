@@ -26,8 +26,10 @@ import app.zaxor.patches.instagram.shared.IG_REEL_ITEM
 import app.zaxor.patches.instagram.shared.ensureStoryItemMediaBridge
 import app.zaxor.patches.instagram.shared.ensureStorySwipeUpHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
+import app.zaxor.patches.instagram.shared.ensureTouchDispatchHook
 import app.zaxor.patches.instagram.shared.ensureUserBridges
 import app.zaxor.patches.instagram.shared.igArgRegs
+import app.zaxor.patches.instagram.shared.igBranchesToEntry
 import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
@@ -40,6 +42,7 @@ import app.zaxor.patches.instagram.shared.igReadRegs
 import app.zaxor.patches.instagram.shared.igReturnVoidIf
 import app.zaxor.patches.instagram.shared.igRewriteCheckedObjectBridge
 import app.zaxor.patches.instagram.shared.igRewriteStaticStub
+import app.zaxor.patches.instagram.shared.igSkipProfileHeaderItemType
 import app.zaxor.patches.instagram.shared.igStringLoadedAt
 import app.zaxor.patches.instagram.shared.igStringRef
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
@@ -188,65 +191,7 @@ val disableHighlightsPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.DISABLE_HIGHLIGHTS)
         ensureTigonNetworkBlockedHook()
-
-        // Client-side ProfileHeaderBinderGroup ITEM_TYPE_REEL_TRAY row skip (clean zero-spinner removal)
-        val headerBinderCls = Fingerprint(
-            name = "bindView",
-            strings = listOf("ProfileHeaderBinderGroup.bindView"),
-            custom = { _, cls -> cls.methods.any { it.igLoadsString("ProfileHeaderBinderGroup.createView") } },
-        ).classDefOrNull
-        var trayEnumField: com.android.tools.smali.dexlib2.iface.reference.FieldReference? = null
-        classDefForEach { cls ->
-            if (trayEnumField != null || cls.superclass != "Ljava/lang/Enum;") return@classDefForEach
-            val clinit = cls.methods.singleOrNull { it.name == "<clinit>" } ?: return@classDefForEach
-            val code = clinit.implementation?.instructions?.toList() ?: return@classDefForEach
-            val strIdx = code.indexOfFirst { it.igStringRef() == "ITEM_TYPE_REEL_TRAY" }
-            if (strIdx >= 0) {
-                val putIdx = (strIdx + 1 until minOf(strIdx + 12, code.size)).firstOrNull {
-                    code[it].opcode == Opcode.SPUT_OBJECT && code[it].igFieldRef()?.definingClass == cls.type
-                }
-                if (putIdx != null) trayEnumField = code[putIdx].igFieldRef()
-            }
-        }
-        val trayField = trayEnumField
-        if (headerBinderCls != null && trayField != null) {
-            for (m in mutableClassDefBy(headerBinderCls).methods) {
-                val code = m.implementation?.instructions?.toList() ?: continue
-                val trayIdx = code.indices.singleOrNull { i ->
-                    i + 2 < code.size &&
-                        code[i].opcode == Opcode.SGET_OBJECT &&
-                        code[i].igFieldRef()?.toString() == trayField.toString() &&
-                        code[i + 1].opcode == Opcode.IGET &&
-                        (code[i + 1] as TwoRegisterInstruction).registerB == (code[i] as OneRegisterInstruction).registerA &&
-                        (code[i + 1] as TwoRegisterInstruction).registerA in code[i + 2].igArgRegs() &&
-                        code[i + 2].igMethodRef()?.let { r ->
-                            r.returnType == "V" && r.parameterTypes.map(Any::toString) == listOf("I")
-                        } == true
-                } ?: continue
-                val reg = (code[trayIdx] as OneRegisterInstruction).registerA
-                val regDeadAfter = (trayIdx + 3 until code.size).none { reg in code[it].igReadRegs() }
-                val checkReg = if (reg < 16 && regDeadAfter) {
-                    reg
-                } else {
-                    (0 until minOf(m.igLocalCount(), 16)).firstOrNull { r ->
-                        r != reg && (trayIdx + 3 until code.size).none { r in code[it].igReadRegs() }
-                    } ?: -1
-                }
-                if (checkReg in 0..15 && trayIdx + 3 < code.size) {
-                    m.replaceInstruction(trayIdx, "invoke-static { }, $NETWORK_FEED_CLASS->shouldKeepProfileHighlights()Z")
-                    m.addInstructionsWithLabels(
-                        trayIdx + 1,
-                        """
-                            move-result v$checkReg
-                            if-eqz v$checkReg, :ig_skip_hl_row
-                            sget-object v$reg, $trayField
-                        """.trimIndent(),
-                        ExternalLabel("ig_skip_hl_row", m.getInstruction(trayIdx + 3)),
-                    )
-                    break
-                }
-            }
-        }
+        igSkipProfileHeaderItemType("ITEM_TYPE_REEL_TRAY", "shouldKeepProfileHighlights")
     }
 }
 
@@ -291,5 +236,154 @@ val stopStoryAutoAdvancePatch = bytecodePatch(
                 )
         }
         target?.igReturnVoidIf(APPEARANCE_CLASS, "shouldHoldStoryAdvance")
+    }
+}
+
+// ── 61. Keep Stories Playing While Zooming (HushGram GPL-3.0 parity) ─────────
+
+@Suppress("unused")
+val keepStoriesPlayingOnZoomPatch = bytecodePatch(
+    name = "Keep stories playing while zooming",
+    description = "Keeps a Story playing while you pinch to zoom it instead of pausing, while leaving long-pressed Stories paused. Starts off in X0R Settings. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_STORIES)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.KEEP_STORIES_PLAYING_ON_ZOOM)
+        ensureTouchDispatchHook()
+
+        val storyViewer = "Linstagram/features/stories/fragment/ReelViewerFragment;"
+        val strType = "Ljava/lang/String;"
+        val pinchReason = "paused_for_pinch_to_zoom"
+        val pauseMark = "pause_story"
+        val resumeMark = "resume_story_request_skipped"
+        val gestureField = "mGestureController"
+
+        // 1) Locate pinch pause runnable: instance run()V loading "paused_for_pinch_to_zoom"
+        val pinchRuns = ArrayList<com.android.tools.smali.dexlib2.iface.Method>()
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (m.name == "run" && m.returnType == "V" && m.parameterTypes.isEmpty() &&
+                    !AccessFlags.STATIC.isSet(m.accessFlags) && m.igLoadsString(pinchReason)
+                ) {
+                    pinchRuns += m
+                }
+            }
+        }
+        val pinchRo = pinchRuns.singleOrNull() ?: return@execute
+        val viewerField = pinchRo.implementation?.instructions?.toList().orEmpty()
+            .filter { it.opcode == Opcode.IGET_OBJECT }
+            .mapNotNull { it.igFieldRef() }
+            .filter { it.type == storyViewer }
+            .map { "${it.definingClass}->${it.name}:${it.type}" }
+            .distinct()
+            .singleOrNull() ?: return@execute
+
+        // 2) Locate ReelViewerFragment's pause (viewer, String)V / (String)V and resume (viewer, String, Z)V / (String, Z)V
+        val viewerCls = classDefByOrNull(storyViewer) ?: return@execute
+        fun findViewerMethod(mark: String, baseParams: List<String>): com.android.tools.smali.dexlib2.iface.Method? {
+            return viewerCls.methods.filter { m ->
+                val isStatic = AccessFlags.STATIC.isSet(m.accessFlags)
+                val expected = if (isStatic) listOf(storyViewer) + baseParams else baseParams
+                m.returnType == "V" && m.parameterTypes.map(Any::toString) == expected && m.igLoadsString(mark)
+            }.singleOrNull()
+        }
+        val pauseRo = findViewerMethod(pauseMark, listOf(strType)) ?: return@execute
+        val resumeRo = findViewerMethod(resumeMark, listOf(strType, "Z")) ?: return@execute
+
+        // 3) Locate mGestureController drag check in resume
+        val rCode = resumeRo.implementation?.instructions?.toList().orEmpty()
+        val gestureReadIdx = rCode.indices.filter { i ->
+            rCode[i].opcode == Opcode.IGET_OBJECT &&
+                rCode[i].igFieldRef()?.let { it.definingClass == storyViewer && it.name == gestureField } == true
+        }.singleOrNull() ?: return@execute
+        val dragCheckIdx = (gestureReadIdx + 1..minOf(gestureReadIdx + 4, rCode.size - 2)).firstOrNull { i ->
+            rCode[i].opcode == Opcode.INVOKE_VIRTUAL &&
+                rCode[i].igMethodRef()?.let { it.returnType == "Z" && it.parameterTypes.isEmpty() } == true
+        } ?: return@execute
+        if (rCode[dragCheckIdx + 1].opcode != Opcode.MOVE_RESULT) return@execute
+        val dragAnsIdx = dragCheckIdx + 1
+
+        // Ensure resume method is callable from pinch runnable's class
+        igMakeMethodPublic(resumeRo)
+
+        val mutViewer = mutableClassDefBy(storyViewer)
+        val mutPause = mutViewer.methods.single {
+            it.name == pauseRo.name && it.returnType == pauseRo.returnType && it.parameterTypes == pauseRo.parameterTypes
+        }
+        val mutResume = mutViewer.methods.single {
+            it.name == resumeRo.name && it.returnType == resumeRo.returnType && it.parameterTypes == resumeRo.parameterTypes
+        }
+        val mutPinch = mutableClassDefBy(pinchRo.definingClass).methods.single {
+            it.name == pinchRo.name && it.returnType == pinchRo.returnType && it.parameterTypes == pinchRo.parameterTypes
+        }
+
+        val pinchLocals = mutPinch.igLocalCount()
+        val pinchRegCount = mutPinch.implementation?.registerCount ?: 0
+        if (pinchLocals < 2 || mutPinch.igBranchesToEntry()) return@execute
+
+        // Hook pause(reason in p1)
+        mutPause.addInstructions(
+            0,
+            "invoke-static/range { p1 .. p1 }, $APPEARANCE_CLASS->onStoryViewerPaused($strType)V",
+        )
+
+        // Hook resume drag answer BEFORE prepending index-0 notification so dragAnsIdx stays exact
+        val ansReg = (mutResume.getInstruction(dragAnsIdx) as OneRegisterInstruction).registerA
+        mutResume.addInstructions(
+            dragAnsIdx + 1,
+            """
+                invoke-static/range { v$ansReg .. v$ansReg }, $APPEARANCE_CLASS->filterStoryZoomDragging(I)I
+                move-result v$ansReg
+            """.trimIndent(),
+        )
+        mutResume.addInstructions(
+            0,
+            "invoke-static { }, $APPEARANCE_CLASS->onStoryViewerResumed()V",
+        )
+
+        // Hook pinch runnable: when enabled and story isn't held still, invoke viewer resume("resume", true) and skip pause
+        val resumeIsStatic = AccessFlags.STATIC.isSet(resumeRo.accessFlags)
+        val resumeInvoke = if (resumeIsStatic) "invoke-static" else "invoke-virtual"
+        val resumeDesc = "${resumeRo.definingClass}->${resumeRo.name}(${resumeRo.parameterTypes.joinToString("")})${resumeRo.returnType}"
+        val resumeSnippet = if (pinchLocals >= 3) {
+            """
+                invoke-static { }, $APPEARANCE_CLASS->shouldKeepStoryPlayingOnZoom()Z
+                move-result v0
+                if-eqz v0, :ig_zoom_pause
+                move-object/from16 v0, p0
+                iget-object v0, v0, $viewerField
+                const-string v1, "resume"
+                const/4 v2, 0x1
+                $resumeInvoke { v0, v1, v2 }, $resumeDesc
+                invoke-static { }, $APPEARANCE_CLASS->onStoryPinchResumed()V
+                return-void
+            """.trimIndent()
+        } else if (pinchRegCount <= 16) {
+            """
+                invoke-static { }, $APPEARANCE_CLASS->shouldKeepStoryPlayingOnZoom()Z
+                move-result v0
+                if-eqz v0, :ig_zoom_pause
+                iget-object v0, p0, $viewerField
+                const-string v1, "resume"
+                const/4 p0, 0x1
+                $resumeInvoke { v0, v1, p0 }, $resumeDesc
+                invoke-static { }, $APPEARANCE_CLASS->onStoryPinchResumed()V
+                return-void
+            """.trimIndent()
+        } else {
+            return@execute
+        }
+
+        mutPinch.addInstructionsWithLabels(
+            0,
+            resumeSnippet,
+            ExternalLabel("ig_zoom_pause", mutPinch.getInstruction(0)),
+        )
     }
 }

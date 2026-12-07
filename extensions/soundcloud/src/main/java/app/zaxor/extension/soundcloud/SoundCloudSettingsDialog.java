@@ -57,6 +57,7 @@ import app.zaxor.extension.soundcloud.audio.SoundCloudAbLoop;
 import app.zaxor.extension.soundcloud.audio.SoundCloudBookmarks;
 import app.zaxor.extension.soundcloud.audio.SoundCloudDeviceAudioProfile;
 import app.zaxor.extension.soundcloud.audio.SoundCloudEarHealthGuard;
+import app.zaxor.extension.soundcloud.audio.SoundCloudFocusTimer;
 import app.zaxor.extension.soundcloud.audio.SoundCloudListeningStats;
 import app.zaxor.extension.soundcloud.audio.SoundCloudLyrics;
 import app.zaxor.extension.soundcloud.audio.SoundCloudMixAudio;
@@ -644,6 +645,15 @@ public final class SoundCloudSettingsDialog extends Dialog {
                     SoundCloudI18n.t("A-B Loop", "Lặp đoạn A-B"),
                     SoundCloudAbLoop.getStatusSummary(),
                     v -> showAbLoopDialog());
+            added++;
+        }
+
+        if (isAnyApplied("focus_pomodoro_timer")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Focus Pomodoro Timer", "Đồng hồ Pomodoro tập trung"),
+                    SoundCloudFocusTimer.getStatusSummary(),
+                    v -> showFocusPomodoroDialog());
             added++;
         }
 
@@ -1601,35 +1611,107 @@ public final class SoundCloudSettingsDialog extends Dialog {
     }
 
     private void showLogsDialog() {
-        String header = SoundCloudI18n.t("Applied features: ", "Tính năng đã nạp: ")
+        final String header = SoundCloudI18n.t("Applied features: ", "Tính năng đã nạp: ")
                 + SoundCloudSettings.getAppliedFeatureCount()
                 + "/" + SoundCloudPatchFeature.values().length
                 + "\nDSP: " + SoundCloudAudioStudio.getTelemetrySummary()
                 + "\n" + SoundCloudI18n.t("Audio route: ", "Đầu ra âm thanh: ") + SoundCloudDeviceAudioProfile.getActiveRouteLabel()
                 + "\n" + SoundCloudI18n.t("NoisyGuard triggers: ", "Số lần chặn loa ngoài: ") + SoundCloudNoisyGuard.getTriggerCount()
                 + "\n---\n";
-        String dump = header + SoundCloudLogger.dump();
-        new AlertDialog.Builder(host)
-                .setTitle(SoundCloudI18n.t("Diagnostic Log & Health", "Nhật ký & Chẩn đoán"))
-                .setMessage(dump)
-                .setPositiveButton(SoundCloudI18n.t("Copy", "Sao chép"), (d, w) -> {
-                    try {
-                        ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
-                        if (cm != null) {
-                            ClipData clip = ClipData.newPlainText("SoundCloud X0R Logs", dump);
-                            if (android.os.Build.VERSION.SDK_INT >= 24) {
-                                android.os.PersistableBundle extras = new android.os.PersistableBundle();
-                                extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
-                                clip.getDescription().setExtras(extras);
-                            }
-                            cm.setPrimaryClip(clip);
-                            Toast.makeText(host, SoundCloudI18n.t("Logs copied", "Đã sao chép nhật ký"), Toast.LENGTH_SHORT).show();
-                        }
-                    } catch (Throwable ignored) {}
+        final Context appCtx = host.getApplicationContext() != null ? host.getApplicationContext() : host;
+        final android.os.Handler mainHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+        Thread worker = new Thread(() -> {
+            String rawDump = header + SoundCloudLogger.dumpFullReport(appCtx);
+            final int maxClipChars = 256 * 1024;
+            final String dump = rawDump.length() > maxClipChars
+                    ? rawDump.substring(0, maxClipChars) + "\n[truncated for clipboard safety]"
+                    : rawDump;
+            mainHandler.post(() -> {
+                if (host.isFinishing() || host.isDestroyed()) return;
+                AlertDialog logsDlg = new AlertDialog.Builder(host)
+                        .setTitle(SoundCloudI18n.t("Diagnostic Log & Health", "Nhật ký & Chẩn đoán"))
+                        .setMessage(dump)
+                        .setPositiveButton(SoundCloudI18n.t("Copy", "Sao chép"), (d, w) -> {
+                            try {
+                                ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                                if (cm != null) {
+                                    ClipData clip = ClipData.newPlainText("SoundCloud X0R Logs", dump);
+                                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                                        clip.getDescription().setExtras(extras);
+                                    }
+                                    cm.setPrimaryClip(clip);
+                                    Toast.makeText(host, SoundCloudI18n.t("Logs copied", "Đã sao chép nhật ký"), Toast.LENGTH_SHORT).show();
+                                }
+                            } catch (Throwable ignored) {}
+                        })
+                        .setNeutralButton(SoundCloudI18n.t("Clear", "Xóa"), (d, w) -> {
+                            Thread clearThread = new Thread(() -> SoundCloudLogger.clear(appCtx), "zaxor-sc-logs-clear");
+                            clearThread.setDaemon(true);
+                            clearThread.start();
+                        })
+                        .setNegativeButton(SoundCloudI18n.t("Close", "Đóng"), null)
+                        .create();
+                SoundCloudAppLock.secureAndTrackDialog(logsDlg);
+                logsDlg.show();
+            });
+        }, "zaxor-sc-logs");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private void showFocusPomodoroDialog() {
+        LinearLayout body = new LinearLayout(host);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(18), dp(10), dp(18), dp(6));
+
+        TextView status = label(SoundCloudFocusTimer.getStatusSummary(), 13.5f, textColor, true);
+        body.addView(status);
+
+        LinearLayout row = new LinearLayout(host);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(12), 0, dp(4));
+
+        TextView p25 = pillButton("25 / 5m", chipColor, textColor, v -> {
+            SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.FOCUS_POMODORO_TIMER, true);
+            SoundCloudFocusTimer.start(25, 5);
+            status.setText(SoundCloudFocusTimer.getStatusSummary());
+            populateList();
+        });
+        TextView p50 = pillButton("50 / 10m", chipColor, textColor, v -> {
+            SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.FOCUS_POMODORO_TIMER, true);
+            SoundCloudFocusTimer.start(50, 10);
+            status.setText(SoundCloudFocusTimer.getStatusSummary());
+            populateList();
+        });
+        TextView p15 = pillButton("15 / 3m", chipColor, textColor, v -> {
+            SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.FOCUS_POMODORO_TIMER, true);
+            SoundCloudFocusTimer.start(15, 3);
+            status.setText(SoundCloudFocusTimer.getStatusSummary());
+            populateList();
+        });
+        LinearLayout.LayoutParams gapLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        gapLp.setMarginStart(dp(8));
+        p50.setLayoutParams(gapLp);
+        p15.setLayoutParams(new LinearLayout.LayoutParams(gapLp));
+        row.addView(p25);
+        row.addView(p50);
+        row.addView(p15);
+        body.addView(row);
+
+        AlertDialog pomoDlg = new AlertDialog.Builder(host)
+                .setTitle(SoundCloudI18n.t("Focus Pomodoro Timer", "Đồng hồ Pomodoro tập trung"))
+                .setView(body)
+                .setNeutralButton(SoundCloudI18n.t("Stop", "Dừng"), (d, w) -> {
+                    SoundCloudFocusTimer.stop();
+                    populateList();
                 })
-                .setNeutralButton(SoundCloudI18n.t("Clear", "Xóa"), (d, w) -> SoundCloudLogger.clear())
-                .setNegativeButton(SoundCloudI18n.t("Close", "Đóng"), null)
-                .show();
+                .setPositiveButton(SoundCloudI18n.t("Done", "Xong"), null)
+                .create();
+        SoundCloudAppLock.secureAndTrackDialog(pomoDlg);
+        pomoDlg.show();
     }
 
     // ---- UI helpers ----

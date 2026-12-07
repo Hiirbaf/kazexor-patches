@@ -1068,12 +1068,54 @@ public final class InstagramMediaAndCreationHelpers {
             }
             existing.setText("@" + labels.size());
             existing.setVisibility(View.VISIBLE);
+            applyStoryHeaderNameRoom(container, existing, dp);
             existing.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     showStoryMentionsDialog(v.getContext(), rawUsers, labels);
                 }
             });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** HushGram StoryNameRoom parity: compacts our Story header pill when reel_viewer_text_container < 200dp. */
+    static boolean shouldCompactStoryHeaderPill(int textContainerWidthPx, float density) {
+        if (textContainerWidthPx <= 0 || density <= 0f) {
+            return false;
+        }
+        return textContainerWidthPx < Math.round(200f * density);
+    }
+
+    private static void applyStoryHeaderNameRoom(final LinearLayout container, final TextView pill, final float dp) {
+        try {
+            ViewParent parent = container.getParent();
+            if (!(parent instanceof ViewGroup) || cachedHeaderId <= 0) {
+                return;
+            }
+            final View textBox = ((ViewGroup) parent).findViewById(cachedHeaderId);
+            if (textBox == null) {
+                return;
+            }
+            Runnable fit = new Runnable() {
+                @Override
+                public void run() {
+                    boolean compact = shouldCompactStoryHeaderPill(textBox.getWidth(), dp);
+                    int padH = Math.round((compact ? 4f : 7f) * dp);
+                    int padV = Math.round(2f * dp);
+                    pill.setPadding(padH, padV, padH, padV);
+                    ViewGroup.LayoutParams lp = pill.getLayoutParams();
+                    if (lp instanceof LinearLayout.LayoutParams) {
+                        ((LinearLayout.LayoutParams) lp).setMarginEnd(Math.round((compact ? 3f : 6f) * dp));
+                        pill.setLayoutParams(lp);
+                    }
+                }
+            };
+            if (textBox.getWidth() > 0) {
+                fit.run();
+            } else {
+                textBox.post(fit);
+            }
         } catch (Throwable ignored) {
         }
     }

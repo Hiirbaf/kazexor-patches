@@ -84,6 +84,7 @@ class InstagramExtensionSyncTest {
         disableDoubleTapLikePatch,
         confirmBeforeLikePatch,
         stopSwipeToCreatePatch,
+        hideProfileSuggestedAccountsPatch,
         // 6. Reels Controls (7)
         disableReelsCompletelyPatch,
         disableEndlessReelsScrollPatch,
@@ -97,6 +98,7 @@ class InstagramExtensionSyncTest {
         storyMentionIndicatorPatch,
         disableHighlightsPatch,
         stopStoryAutoAdvancePatch,
+        keepStoriesPlayingOnZoomPatch,
         // 8. Direct Messages (7)
         keepDmScrollPositionPatch,
         hideNotesTrayPatch,
@@ -149,8 +151,8 @@ class InstagramExtensionSyncTest {
     }
 
     @Test
-    fun `patch catalog has exactly 98 unique valid Instagram patches with verified Meta certs`() {
-        assertEquals(98, allInstagramPatches.size)
+    fun `patch catalog has exactly 100 unique valid Instagram patches with verified Meta certs`() {
+        assertEquals(100, allInstagramPatches.size)
         val names = LinkedHashSet<String>()
         for (p in allInstagramPatches) {
             val name = p.name
@@ -182,7 +184,7 @@ class InstagramExtensionSyncTest {
                 it.get(null) as String
             }
             .toSet()
-        assertEquals(97, kotlinIds.size)
+        assertEquals(99, kotlinIds.size)
 
         val javaEnumFile = File(
             repoRoot(),

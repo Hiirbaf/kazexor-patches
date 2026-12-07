@@ -112,6 +112,8 @@ final class LocketPatchesDialog extends Dialog {
     private final List<View> pauseAffectedRows = new ArrayList<>();
     private final Map<LocketPatchFeature, LocketSheetComponents.OptionGroupViews> featureOptionGroups =
             new EnumMap<>(LocketPatchFeature.class);
+    private final Map<LocketPatchFeature, View> featureRows =
+            new EnumMap<>(LocketPatchFeature.class);
     private final Map<LocketPatchFeature, List<Runnable>> featureOptionRefreshers =
             new EnumMap<>(LocketPatchFeature.class);
     private final List<SearchEntry> searchEntries = new ArrayList<>();
@@ -474,6 +476,7 @@ final class LocketPatchesDialog extends Dialog {
                 featureRowRef[0] = row;
                 if (feature.isToggleable()) {
                     pauseAffectedRows.add(row);
+                    featureRows.put(feature, row);
                 }
 
                 LocketSheetComponents.OptionGroupViews group = null;
@@ -763,12 +766,12 @@ final class LocketPatchesDialog extends Dialog {
                             LocketI18n.tr("Cài đặt địa điểm giả lập tùy chỉnh", "Configure custom spoofed location"),
                             buildSpooferStudioSubtitle(),
                             LocketTheme.COLOR_WHITE,
-                            () -> new LocketOverlaySpooferDialog(hostActivity, theme, () -> {
+                            () -> LocketOverlaySpooferDialog.show(hostActivity, theme, () -> {
                                 if (spooferStudioSubtitle != null) {
                                     spooferStudioSubtitle.setText(buildSpooferStudioSubtitle());
                                 }
                                 updateFeatureOptionRowStates(LocketPatchFeature.WEATHER_LOCATION_SPOOFER);
-                            }).show()
+                            })
                     );
                     View spoofRow = (View) spooferStudioSubtitle.getParent().getParent();
                     registerSearchEntry(
@@ -777,7 +780,7 @@ final class LocketPatchesDialog extends Dialog {
                             LocketI18n.sectionHeader(section) + " " + featTitle + " gia lap dia diem thoi tiet weather location spoofer tokyo paris da lat",
                             "",
                             () -> LocketPatchesSettings.isApplied(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
-                                    && LocketPatchesSettings.isActive(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)
+                                    && !LocketPatchesSettings.isPaused()
                     );
                 }
                 if (feature == LocketPatchFeature.PRO_CAMERA_STUDIO) {
@@ -2371,10 +2374,15 @@ final class LocketPatchesDialog extends Dialog {
 
     private String buildSpooferStudioSubtitle() {
         String loc = LocketPatchesSettings.getExtraString(LocketOverlaySpooferDialog.PREF_SPOOF_LOC_NAME, "Tokyo");
-        return LocketI18n.tr(
-                "Địa điểm tùy chỉnh: " + loc + " — chạm để sửa hoặc chọn nhanh thành phố",
-                "Custom place: " + loc + " — tap to edit or pick a world city preset"
-        );
+        if (loc == null || loc.trim().isEmpty()) {
+            loc = "Tokyo";
+        }
+        boolean enabled = LocketPatchesSettings.isEnabled(LocketPatchFeature.WEATHER_LOCATION_SPOOFER);
+        return (enabled ? "ON" : "OFF") + " \u00B7 " + loc
+                + LocketI18n.tr(
+                        enabled ? " — chạm để bật/tắt hoặc sửa vị trí" : " — chạm để bật hoặc sửa vị trí",
+                        enabled ? " — tap to toggle or edit" : " — tap to enable or edit"
+                );
     }
 
     private String buildVipAutoSaveSubtitle() {
@@ -2494,6 +2502,13 @@ final class LocketPatchesDialog extends Dialog {
     }
 
     private void updateFeatureOptionRowStates(LocketPatchFeature feature) {
+        View parentRow = featureRows.get(feature);
+        if (parentRow != null && feature.isToggleable()) {
+            syncRowToggle(parentRow, LocketPatchesSettings.isEnabled(feature));
+        }
+        if (feature == LocketPatchFeature.WEATHER_LOCATION_SPOOFER && spooferStudioSubtitle != null) {
+            spooferStudioSubtitle.setText(buildSpooferStudioSubtitle());
+        }
         LocketSheetComponents.OptionGroupViews group = featureOptionGroups.get(feature);
         if (group == null) {
             return;

@@ -60,6 +60,7 @@ import app.zaxor.extension.spotify.playback.SpotifyPlayerBridge;
 import app.zaxor.extension.spotify.playback.SpotifyShufflePlus;
 import app.zaxor.extension.spotify.playback.SpotifySleepTimer;
 import app.zaxor.extension.spotify.playback.SpotifyTrackBookmarks;
+import app.zaxor.extension.spotify.playback.SpotifyWaveJEngines;
 import app.zaxor.extension.spotify.ui.SpotifyAppLock;
 import app.zaxor.extension.spotify.ui.SpotifyCoverArtStudio;
 import app.zaxor.extension.spotify.ui.SpotifyFontManager;
@@ -464,9 +465,11 @@ public final class SpotifySettingsDialog extends Dialog {
         ), 8));
         wrap.addView(marginTop(toolRow(
                 pillButton(SpotifyI18n.t("🛠️ Shuffle", "🛠️ Xáo trộn"), aurora.chipBg, aurora.textPrimary, v -> showComfortShuffleModal()),
-                pillButton(SpotifyI18n.t("🔒 App Lock", "🔒 Khóa PIN"), aurora.chipBg, aurora.textPrimary, v -> showAppLockModal()),
-                pillButton(SpotifyI18n.t("🔄 Reset", "🔄 Đặt lại"), AuroraTokens.withAlpha(aurora.danger, 45), aurora.danger, v -> showResetConfirmModal())
+                pillButton(SpotifyI18n.t("⏭ Queue & Skip", "⏭ Hàng đợi & Bỏ đoạn"), aurora.chipBg, aurora.textPrimary, v -> SpotifyWaveJEngines.showStudioDialog(host)),
+                pillButton(SpotifyI18n.t("🔒 App Lock", "🔒 Khóa PIN"), aurora.chipBg, aurora.textPrimary, v -> showAppLockModal())
         ), 8));
+        wrap.addView(marginTop(pillButton(SpotifyI18n.t("🔄 Reset All Settings", "🔄 Đặt lại toàn bộ cài đặt"),
+                AuroraTokens.withAlpha(aurora.danger, 45), aurora.danger, v -> showResetConfirmModal()), 8));
 
         listContainer.addView(wrap);
     }

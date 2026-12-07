@@ -14,6 +14,8 @@ public class NetflixWaveGTest {
     public void setUp() {
         NetflixSettings.clearTestState();
         NetflixSceneBookmarks.resetForTest();
+        NetflixWatchlistNotes.resetForTest();
+        NetflixAudioDsp.resetForTest();
         NetflixRuntime.cancelSleepTimer();
         NetflixRuntime.resetBackExitForTest();
         NetflixPlayerToolbox.resetForTest();
@@ -92,5 +94,62 @@ public class NetflixWaveGTest {
         assertFalse(NetflixRuntime.shouldConsumeBackExit(null));
         assertFalse(NetflixRuntime.isBrowseExitCandidate(null));
         assertFalse(NetflixRuntime.hasOpenFragmentBackStack(null));
+    }
+
+    @Test
+    public void stereoBalanceComputesChannelGainsAndPersistsBounds() {
+        float[] center = NetflixAudioDsp.computeStereoChannelGains(0);
+        assertEquals(1.0f, center[0], 0.0001f);
+        assertEquals(1.0f, center[1], 0.0001f);
+
+        float[] fullLeft = NetflixAudioDsp.computeStereoChannelGains(-100);
+        assertEquals(1.0f, fullLeft[0], 0.0001f);
+        assertEquals(0.0f, fullLeft[1], 0.0001f);
+
+        float[] halfRight = NetflixAudioDsp.computeStereoChannelGains(50);
+        assertEquals(0.5f, halfRight[0], 0.0001f);
+        assertEquals(1.0f, halfRight[1], 0.0001f);
+
+        float[] clamped = NetflixAudioDsp.computeStereoChannelGains(250);
+        assertEquals(0.0f, clamped[0], 0.0001f);
+        assertEquals(1.0f, clamped[1], 0.0001f);
+
+        NetflixSettings.setAudioBalancePct(-150);
+        assertEquals(-100, NetflixSettings.getAudioBalancePct());
+        NetflixSettings.setAudioBalancePct(50);
+        assertEquals(50, NetflixSettings.getAudioBalancePct());
+        assertEquals(0, NetflixAudioDsp.getEffectiveBalancePct());
+        NetflixSettings.markApplied(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.AUDIO_CHANNEL_BALANCE, true);
+        assertEquals(50, NetflixAudioDsp.getEffectiveBalancePct());
+    }
+
+    @Test
+    public void watchlistNotesSanitizesSearchesExportsAndEnforcesCap() {
+        assertNull(NetflixWatchlistNotes.add("   ", 5, "ignored"));
+        NetflixWatchlistNotes.NoteEntry n1 = NetflixWatchlistNotes.add("Dark\u0007 S02E06", 7, "Mind-bending\u202E loop");
+        assertNotNull(n1);
+        assertEquals("Dark S02E06", n1.title);
+        assertEquals(5, n1.rating);
+        assertEquals("Mind-bending loop", n1.note);
+        assertEquals("\u2605\u2605\u2605\u2605\u2605", NetflixWatchlistNotes.formatStars(n1.rating));
+
+        NetflixWatchlistNotes.NoteEntry n2 = NetflixWatchlistNotes.add("Arcane", 0, "Rewatch with headphones");
+        assertNotNull(n2);
+        assertEquals(1, n2.rating);
+
+        assertEquals(1, NetflixWatchlistNotes.search("arcane").size());
+        assertEquals(1, NetflixWatchlistNotes.search("loop").size());
+        assertEquals(2, NetflixWatchlistNotes.search("").size());
+        assertTrue(NetflixWatchlistNotes.exportPlainText().contains("Dark S02E06"));
+        assertTrue(NetflixWatchlistNotes.remove(n1.id));
+        assertFalse(NetflixWatchlistNotes.remove(999_999L));
+
+        for (int i = 0; i < 80; i++) {
+            NetflixWatchlistNotes.add("Show " + i, 4, "Ep " + i);
+        }
+        assertEquals(NetflixWatchlistNotes.MAX_NOTES, NetflixWatchlistNotes.list().size());
+        NetflixWatchlistNotes.clearAll();
+        assertTrue(NetflixWatchlistNotes.list().isEmpty());
     }
 }

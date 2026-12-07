@@ -130,7 +130,7 @@ private fun replaceAccountPicker(method: MutableMethod, contextOwner: String) = 
     return-void
 """.trimIndent())
 
-private val driveMicroGManifest = patch{
+internal val driveMicroGManifest = patch{
     compatibleWith(driveCompatibility)
 
     execute {

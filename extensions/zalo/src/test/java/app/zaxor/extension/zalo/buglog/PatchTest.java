@@ -147,6 +147,8 @@ public class PatchTest {
         assertEquals(Patch.LOCAL_MESSAGE_REMINDERS, Patch.ownerOf("app.zaxor.extension.zalo.chat.ReminderReceiver", "onReceive"));
         assertEquals(Patch.MEDIA_INFO, Patch.ownerOf("app.zaxor.extension.zalo.media.MediaInfoInspector", "registerMessageMenu"));
         assertEquals(Patch.CHAT_FOCUS_READER, Patch.ownerOf("app.zaxor.extension.zalo.ui.ChatFocusReader", "attachChat"));
+        assertEquals(Patch.GOOGLE_MAPS_VIA_MICROG, Patch.ownerOf("app.zaxor.extension.zalo.backup.MapsMicroG", "getMapsContext"));
+        assertEquals(Patch.GOOGLE_MAPS_VIA_MICROG, Patch.ownerOf("app.zaxor.extension.zalo.backup.MapsLocationSource", "install"));
     }
 
     @Test

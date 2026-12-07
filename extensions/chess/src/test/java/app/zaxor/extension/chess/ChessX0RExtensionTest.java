@@ -22,6 +22,7 @@ import app.zaxor.extension.chess.x0r.BiometricAppLock;
 import app.zaxor.extension.chess.x0r.CacheManager;
 import app.zaxor.extension.chess.x0r.CuratedPalettes;
 import app.zaxor.extension.chess.x0r.DoubleBackExit;
+import app.zaxor.extension.chess.x0r.FenStudyVault;
 import app.zaxor.extension.chess.x0r.LinkSanitizer;
 import app.zaxor.extension.chess.x0r.LocalCustomTitle;
 import app.zaxor.extension.chess.x0r.NightDimmer;
@@ -634,5 +635,49 @@ public class ChessX0RExtensionTest {
         assertNull(bad.get(StudioThemeEngine.PREF_USE_CUSTOM_ACCENT));
         assertNull(bad.get(StudioThemeEngine.PREF_RECENT));
         assertNull(bad.get(StudioThemeEngine.PREF_FAVORITES));
+    }
+
+    @Test
+    public void fenStudyVaultEnforcesFairPlayAndRoundTrips() {
+        assertFalse(FenStudyVault.canBookmarkScreen("com.chess.features.gameplayv6.LiveGameV6Activity"));
+        assertFalse(FenStudyVault.canBookmarkScreen("com.chess.features.daily.DailyGameActivity"));
+        assertFalse(FenStudyVault.canBookmarkScreen("com.chess.features.puzzles.rated.RatedPuzzlesGameActivity"));
+        assertFalse(FenStudyVault.canBookmarkScreen(null));
+        assertTrue(FenStudyVault.canBookmarkScreen("com.chess.gamereview.v2.GameReviewActivity"));
+        assertTrue(FenStudyVault.canBookmarkScreen("com.chess.features.live.archive.ArchivedLiveGameActivity"));
+
+        String fen1 = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3";
+        String fen2 = "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4";
+        assertTrue(FenStudyVault.isValidFen(fen1));
+        assertFalse(FenStudyVault.isValidFen("not a fen"));
+
+        java.util.List<FenStudyVault.Entry> list = FenStudyVault.upsertEntry(null, fen1, "C44", "King's Knight", "Check {Rxc3+}", 1_700_000_000_000L);
+        assertEquals(1, list.size());
+        assertEquals("Check (Rxc3+)", list.get(0).note);
+
+        // Deduplicates same placement + side to move
+        list = FenStudyVault.upsertEntry(list, fen1, "C44", "King's Knight", "Updated note", 1_700_000_010_000L);
+        assertEquals(1, list.size());
+        assertEquals("Updated note", list.get(0).note);
+
+        list = FenStudyVault.upsertEntry(list, fen2, "C50", "Italian Game", "Ng5 motif", 1_700_000_020_000L);
+        assertEquals(2, list.size());
+        assertEquals("C50", list.get(0).eco);
+
+        String json = FenStudyVault.serialize(list);
+        java.util.List<FenStudyVault.Entry> restored = FenStudyVault.deserialize(json);
+        assertEquals(2, restored.size());
+        assertEquals("Ng5 motif", restored.get(0).note);
+        assertEquals("Updated note", restored.get(1).note);
+
+        String pack = FenStudyVault.exportStudyPack(restored);
+        assertTrue(pack.contains("[SetUp \"1\"]"));
+        assertTrue(pack.contains("[FEN \"" + fen2 + "\"]"));
+        assertTrue(pack.contains("{ Ng5 motif } *"));
+        assertTrue(pack.contains("[ECO \"C44\"]"));
+
+        java.util.List<FenStudyVault.Entry> afterRemove = FenStudyVault.removeEntry(restored, FenStudyVault.positionKey(fen2));
+        assertEquals(1, afterRemove.size());
+        assertEquals(FenStudyVault.positionKey(fen1), afterRemove.get(0).key);
     }
 }

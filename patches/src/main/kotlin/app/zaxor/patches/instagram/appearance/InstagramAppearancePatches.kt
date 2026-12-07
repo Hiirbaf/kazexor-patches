@@ -238,6 +238,52 @@ val liquidGlassTabBarPatch = bytecodePatch(
                 }
             }
         }
+
+        // Settings-screen hide polish (jellyfinsta 3.13.4 parity): hide floating Liquid Glass tab bar on native Settings screens
+        val settingsScreenCls = Fingerprint(
+            accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+            parameters = listOf("L", "Ljava/lang/String;"),
+            strings = listOf("screen_id", "entry_point"),
+        ).classDefOrNull
+        if (settingsScreenCls != null) {
+            mutableClassDefBy(settingsScreenCls).methods.forEach { m ->
+                val pts = m.parameterTypes.map(Any::toString)
+                val isOpenHook = (m.name == "onViewCreated" && pts == listOf("Landroid/view/View;", "Landroid/os/Bundle;") && m.returnType == "V") ||
+                    (m.name == "onResume" && pts.isEmpty() && m.returnType == "V")
+                if (isOpenHook && m.implementation != null && !m.igBranchesToEntry()) {
+                    m.addInstructions(
+                        0,
+                        "invoke-static/range { p0 .. p0 }, $APPEARANCE_CLASS->onSettingsScreenOpened(Ljava/lang/Object;)V",
+                    )
+                }
+            }
+        }
+        Fingerprint(
+            name = "onDestroy",
+            parameters = emptyList(),
+            returnType = "V",
+            strings = listOf("IgFragment.onDestroy"),
+        ).methodOrNull?.let { m ->
+            if (!m.igBranchesToEntry()) {
+                m.addInstructions(
+                    0,
+                    "invoke-static/range { p0 .. p0 }, $APPEARANCE_CLASS->onSettingsScreenDestroyed(Ljava/lang/Object;)V",
+                )
+            }
+        }
+        Fingerprint(
+            name = "onResume",
+            parameters = emptyList(),
+            returnType = "V",
+            strings = listOf("IgTabHostFragment.onResume"),
+        ).methodOrNull?.let { m ->
+            if (!m.igBranchesToEntry()) {
+                m.addInstructions(
+                    0,
+                    "invoke-static/range { p0 .. p0 }, $APPEARANCE_CLASS->onTabHostResumed(Ljava/lang/Object;)V",
+                )
+            }
+        }
     }
 }
 

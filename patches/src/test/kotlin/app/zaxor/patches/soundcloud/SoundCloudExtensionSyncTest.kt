@@ -12,6 +12,7 @@ import app.zaxor.patches.soundcloud.playback.autoSkipPreviewsPatch
 import app.zaxor.patches.soundcloud.playback.fixForegroundServicePatch
 import app.zaxor.patches.soundcloud.playback.fixNotificationArtworkPatch
 import app.zaxor.patches.soundcloud.playback.fixPlayNextOrderPatch
+import app.zaxor.patches.soundcloud.playback.focusPomodoroTimerPatch
 import app.zaxor.patches.soundcloud.playback.hidePopupCommentsPatch
 import app.zaxor.patches.soundcloud.playback.mixResumePositionPatch
 import app.zaxor.patches.soundcloud.playback.outputDeviceAudioProfilePatch
@@ -35,6 +36,7 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
 import app.zaxor.patches.soundcloud.system.batteryOptimizationPatch
 import app.zaxor.patches.soundcloud.system.changePackageNamePatch
 import app.zaxor.patches.soundcloud.system.cleanTrackingUrlsPatch
+import app.zaxor.patches.soundcloud.system.crashLogDiagnosticsPatch
 import app.zaxor.patches.soundcloud.system.customSoundCloudAppNamePatch
 import app.zaxor.patches.soundcloud.system.disableConsentPopupPatch
 import app.zaxor.patches.soundcloud.system.disableScreenshotSharePatch
@@ -155,6 +157,8 @@ class SoundCloudExtensionSyncTest {
         trackBookmarksPatch,
         trashBinPatch,
         displayStudioPatch,
+        crashLogDiagnosticsPatch,
+        focusPomodoroTimerPatch,
     )
 
     private val optInPatches = setOf(
@@ -182,9 +186,9 @@ class SoundCloudExtensionSyncTest {
             SoundCloudConstants.CATEGORY_INTERFACE,
             SoundCloudConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(70, allPatches.size, "Expected 70 SoundCloud patches (1 base + 69 features).")
+        assertEquals(72, allPatches.size, "Expected 72 SoundCloud patches (1 base + 71 features).")
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(70, names.toSet().size, "All SoundCloud patch names must be unique.")
+        assertEquals(72, names.toSet().size, "All SoundCloud patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -225,14 +229,14 @@ class SoundCloudExtensionSyncTest {
             }
             .map { it.name to it.readText() }
             .toList()
-        assertEquals(70, patchSources.size, "Expected 70 Kotlin SoundCloud patch files.")
+        assertEquals(72, patchSources.size, "Expected 72 Kotlin SoundCloud patch files.")
 
         val enumEntryRegex = Regex(
             """[A-Z0-9_]+\(\s*"([^"]+)",\s*(?:"([^"]+)"|null),\s*(true|false),\s*Section\.""",
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(69, javaFeatureIds.size, "Expected 69 enum entries in SoundCloudPatchFeature.java.")
+        assertEquals(71, javaFeatureIds.size, "Expected 71 enum entries in SoundCloudPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             SoundCloudFeatureId.SOFTWARE_EQUALIZER,
@@ -304,13 +308,15 @@ class SoundCloudExtensionSyncTest {
             SoundCloudFeatureId.TRACK_BOOKMARKS,
             SoundCloudFeatureId.TRASH_BIN,
             SoundCloudFeatureId.DISPLAY_STUDIO,
+            SoundCloudFeatureId.CRASH_LOG_DIAGNOSTICS,
+            SoundCloudFeatureId.FOCUS_POMODORO_TIMER,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin SoundCloudFeatureId must match Java enum 1:1.")
 
         val combinedKotlin = patchSources.joinToString("\n") { it.second }
         val markRegex = Regex("""markSoundCloudFeatureApplied\(SoundCloudFeatureId\.([A-Z0-9_]+)\)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(69, markedConsts.size, "All 69 feature patches must call markSoundCloudFeatureApplied(...).")
+        assertEquals(71, markedConsts.size, "All 71 feature patches must call markSoundCloudFeatureApplied(...).")
     }
 
     @Test

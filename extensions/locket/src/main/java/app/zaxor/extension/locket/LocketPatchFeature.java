@@ -1767,6 +1767,19 @@ public enum LocketPatchFeature {
             true,
             "Widget Shuffle/Blur Tile & Encrypted .zaxor Backup",
             "1-tap Home Widget memory shuffle, Quick Settings Widget Privacy Blur tile & AES-256-GCM .zaxor archive backup (Settings+LUT+Font)"
+    ),
+    KEEP_REACTION_ANIMATIONS(
+            "keep_reaction_animations",
+            "keep_reaction_animations",
+            null,
+            null,
+            true,
+            Section.FEED_PRIVACY,
+            ToggleMode.PATCH_TIME,
+            "ic_reactions",
+            false,
+            "Keep reaction animations",
+            "Keeps reaction emoji rain visible even when Android system animations (Reduce Motion) are turned off"
     );
 
     public enum Section {

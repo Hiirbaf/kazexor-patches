@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/tinder/shared/TinderConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Tinder X0R constants & 35 Feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Tinder X0R constants & 39 Feature IDs
 
 package app.zaxor.patches.tinder.shared
 
@@ -61,13 +61,16 @@ internal object TinderConstants {
 }
 
 internal object TinderFeatureId {
-    // Swipe & Discovery (6)
+    // Swipe & Discovery (9)
     const val UNLIMITED_REWIND = "unlimited_rewind"
     const val DISTANCE_FIRST = "distance_first"
     const val BLOCK_USER_BUTTON = "block_user_button"
     const val SWIPE_STATS = "swipe_stats"
     const val CONFIRM_SUPER_LIKE = "confirm_super_like"
     const val VERSION_WATERMARK = "version_watermark"
+    const val DAILY_SWIPE_GUARD = "daily_swipe_guard"
+    const val MATCH_NOTES_VAULT = "match_notes_vault"
+    const val ICEBREAKER_TEMPLATES = "icebreaker_templates"
 
     // Ads & Upsells (10)
     const val REMOVE_SWIPE_ADS = "remove_swipe_ads"
@@ -90,7 +93,7 @@ internal object TinderFeatureId {
     const val PRIVACY_RECENTS_SHIELD = "privacy_recents_shield"
     const val DOUBLE_BACK_EXIT = "double_back_exit"
 
-    // Interface & System (12)
+    // Interface & System (13)
     const val FIX_WEBVIEW_PRECONNECT = "fix_webview_preconnect"
     const val SPOOF_SIGNATURE = "spoof_signature"
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
@@ -99,6 +102,7 @@ internal object TinderFeatureId {
     const val HIGH_REFRESH_RATE = "high_refresh_rate"
     const val DISABLE_HAPTICS = "disable_haptics"
     const val KEEP_SCREEN_ON = "keep_screen_on"
+    const val ORIENTATION_LOCK = "orientation_lock"
     const val CRASH_HANDLER_LOGS = "crash_handler_logs"
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val CHANGE_PACKAGE_NAME = "change_package_name"

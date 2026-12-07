@@ -160,4 +160,6 @@ internal object SoundCloudFeatureId {
     const val TRACK_BOOKMARKS = "track_bookmarks"
     const val TRASH_BIN = "trash_bin"
     const val DISPLAY_STUDIO = "display_studio"
+    const val CRASH_LOG_DIAGNOSTICS = "crash_log_diagnostics"
+    const val FOCUS_POMODORO_TIMER = "focus_pomodoro_timer"
 }

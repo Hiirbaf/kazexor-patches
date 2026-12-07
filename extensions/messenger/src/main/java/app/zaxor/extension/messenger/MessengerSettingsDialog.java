@@ -1978,6 +1978,45 @@ public final class MessengerSettingsDialog {
             return box;
         }
 
+        if (f == MessengerPatchFeature.QUICK_REPLY_TEMPLATES) {
+            LinearLayout box = ui.column();
+            int count = MessengerQuickTemplates.list().size();
+            Button btn = ui.tonalButton(MessengerI18n.t("Mở kho mẫu câu nhanh", "Open Quick Reply Templates") + " (" + count + ")");
+            btn.setOnClickListener(v -> { hapticTick(v); showQuickTemplatesDialog(activity, ui, onFullRebuild); });
+            ui.add(box, btn, 2);
+            return box;
+        }
+
+        if (f == MessengerPatchFeature.CHAT_FOCUS_TIMER) {
+            LinearLayout box = ui.column();
+            int cur = MessengerSettings.getFocusLimitMin();
+            int used = MessengerFocusTimer.getTodayMinutes();
+            ui.add(box, ui.text(MessengerI18n.t(
+                    "Hôm nay: " + used + " phút • Mốc nhắc: " + cur + " phút",
+                    "Today: " + used + " min • Limit: " + cur + " min"), 12.5f, ui.muted, false), 4);
+            MessengerSettingsUi.WrapFlowLayout chips = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6), false);
+            int[] limits = new int[]{15, 25, 45, 60};
+            for (final int m : limits) {
+                Button chip = ui.tonalButton((cur == m ? "● " : "") + m + "m");
+                chip.setOnClickListener(v -> {
+                    hapticTick(v);
+                    MessengerSettings.setFocusLimitMin(m);
+                    if (onFullRebuild != null) onFullRebuild.run();
+                });
+                chips.addView(chip);
+            }
+            Button resetBtn = ui.tonalButton(MessengerI18n.t("Đặt lại bộ đếm", "Reset today"));
+            resetBtn.setOnClickListener(v -> {
+                hapticTick(v);
+                MessengerFocusTimer.resetToday();
+                Toast.makeText(activity, MessengerI18n.t("Đã đặt lại bộ đếm hôm nay!", "Today's timer reset!"), Toast.LENGTH_SHORT).show();
+                if (onFullRebuild != null) onFullRebuild.run();
+            });
+            chips.addView(resetBtn);
+            ui.add(box, chips, 2);
+            return box;
+        }
+
         return null;
     }
 
@@ -2530,6 +2569,109 @@ public final class MessengerSettingsDialog {
 
         dlgRef[0] = ui.createStyledDialog(activity,
                 MessengerI18n.t("Nhật ký tin nhắn & Tin thu hồi", "Message & Unsent Log"), body, actions);
+        showTrackedChildDialog(dlgRef[0]);
+    }
+
+    private static void showQuickTemplatesDialog(final Activity activity, final MessengerSettingsUi ui, final Runnable onReload) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        LinearLayout body = ui.column();
+        final EditText searchEt = ui.pillField(
+                MessengerI18n.t("Tìm mẫu câu hoặc thẻ...", "Search templates or tags..."), 64, true);
+        ui.add(body, searchEt, 6);
+
+        final EditText tagEt = ui.pillField(
+                MessengerI18n.t("Thẻ (VD: công việc, chào hỏi)", "Tag (e.g. work, greeting)"), 24, true);
+        ui.add(body, tagEt, 6);
+
+        final EditText textEt = ui.pillField(
+                MessengerI18n.t("Nhập nội dung mẫu trả lời nhanh...", "Enter quick reply phrase..."), 400, false);
+        textEt.setMinLines(2);
+        textEt.setMaxLines(4);
+        ui.add(body, textEt, 6);
+
+        Button addBtn = ui.primaryButton(MessengerI18n.t("+ Lưu mẫu câu", "+ Save template"));
+        ui.add(body, addBtn, 8);
+
+        ScrollView sv = new ScrollView(activity);
+        sv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(240)));
+        final LinearLayout listCol = ui.column();
+        sv.addView(listCol);
+        ui.add(body, sv, 6);
+
+        final Runnable[] renderRef = new Runnable[1];
+        renderRef[0] = () -> {
+            listCol.removeAllViews();
+            List<MessengerQuickTemplates.Template> items = MessengerQuickTemplates.search(searchEt.getText().toString());
+            if (items.isEmpty()) {
+                ui.add(listCol, ui.text(MessengerI18n.t("Chưa có mẫu câu nào.", "No quick reply templates saved yet."),
+                        13f, ui.muted, false), 6);
+                return;
+            }
+            for (final MessengerQuickTemplates.Template tpl : items) {
+                LinearLayout itemCard = ui.card();
+                if (!tpl.tag.isEmpty()) {
+                    ui.add(itemCard, ui.text("#" + tpl.tag, 12f, ui.accent, true), 2);
+                }
+                ui.add(itemCard, ui.text(tpl.text, 13.5f, ui.text, false), 6);
+                MessengerSettingsUi.WrapFlowLayout rowBtns = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(4), false);
+                Button cp = ui.tonalButton(MessengerI18n.t("Sao chép", "Copy"));
+                cp.setOnClickListener(v -> {
+                    hapticTick(v);
+                    if (copyText(activity, "Messenger X0R Template", tpl.text, true)) {
+                        Toast.makeText(activity, MessengerI18n.t("Đã sao chép mẫu câu!", "Template copied!"), Toast.LENGTH_SHORT).show();
+                    }
+                });
+                Button del = ui.destructiveButton(MessengerI18n.t("Xóa", "Delete"));
+                del.setOnClickListener(v -> {
+                    hapticTick(v);
+                    MessengerQuickTemplates.remove(tpl.id);
+                    renderRef[0].run();
+                    if (onReload != null) onReload.run();
+                });
+                rowBtns.addView(cp);
+                rowBtns.addView(del);
+                ui.add(itemCard, rowBtns, 0);
+                ui.add(listCol, itemCard, 6);
+            }
+        };
+
+        addBtn.setOnClickListener(v -> {
+            hapticTick(v);
+            MessengerQuickTemplates.Template created = MessengerQuickTemplates.add(
+                    tagEt.getText().toString(), textEt.getText().toString());
+            if (created == null) {
+                Toast.makeText(activity, MessengerI18n.t("Vui lòng nhập nội dung mẫu câu!", "Please enter template text!"), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            tagEt.setText("");
+            textEt.setText("");
+            renderRef[0].run();
+            if (onReload != null) onReload.run();
+        });
+        searchEt.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) { renderRef[0].run(); }
+        });
+        renderRef[0].run();
+
+        final Dialog[] dlgRef = new Dialog[1];
+        MessengerSettingsUi.WrapFlowLayout actions = new MessengerSettingsUi.WrapFlowLayout(activity, ui.dp(6), ui.dp(6), true);
+        Button exportBtn = ui.tonalButton("TXT");
+        exportBtn.setOnClickListener(v -> {
+            hapticTick(v);
+            String txt = MessengerQuickTemplates.exportPlainText();
+            if (!txt.isEmpty() && copyText(activity, "Messenger X0R Templates", txt, true)) {
+                Toast.makeText(activity, MessengerI18n.t("Đã xuất toàn bộ mẫu câu!", "Exported all templates!"), Toast.LENGTH_SHORT).show();
+            }
+        });
+        Button closeBtn = ui.primaryButton(MessengerI18n.t("Đóng", "Close"));
+        closeBtn.setOnClickListener(v -> { hapticTick(v); if (dlgRef[0] != null) dlgRef[0].dismiss(); });
+        actions.addView(exportBtn);
+        actions.addView(closeBtn);
+
+        dlgRef[0] = ui.createStyledDialog(activity,
+                MessengerI18n.t("Kho mẫu câu trả lời nhanh", "Quick Reply Templates"), body, actions);
         showTrackedChildDialog(dlgRef[0]);
     }
 

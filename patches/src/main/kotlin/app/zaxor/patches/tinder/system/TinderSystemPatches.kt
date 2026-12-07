@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/tinder/system/TinderSystemPatches.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 12 Interface, Stability & System patches (Zero root, Zero hidden-API bypass)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / 13 Interface, Stability & System patches (Zero root, Zero hidden-API bypass)
 
 package app.zaxor.patches.tinder.system
 
@@ -403,6 +403,22 @@ val keepScreenOnPatch = patch(
 
     execute {
         markTinderFeatureApplied(TinderFeatureId.KEEP_SCREEN_ON)
+    }
+}
+
+@Suppress("unused")
+val orientationLockPatch = patch(
+    name = "Screen orientation lock",
+    description = "Locks Tinder windows to Portrait, Sensor Portrait, or Full Sensor with reversible restoration when disabled.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_TINDER)
+    category(CATEGORY_SYSTEM)
+    dependsOn(tinderSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markTinderFeatureApplied(TinderFeatureId.ORIENTATION_LOCK)
     }
 }
 

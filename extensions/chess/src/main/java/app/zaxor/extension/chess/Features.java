@@ -33,6 +33,7 @@ public final class Features {
     public static final String OPENING_EXPLORER = "opening_explorer";
     public static final String LICHESS_PUZZLES = "lichess_puzzles";
     public static final String PGN_EXPORT = "pgn_export";
+    public static final String FEN_STUDY_VAULT = "fen_study_vault";
 
     // Board, Gameplay & Accessibility
     public static final String ARROWS = "arrows";
@@ -95,6 +96,7 @@ public final class Features {
     public static final String PAGE_DISPLAY = "display";
     public static final String PAGE_SECURITY = "security";
     public static final String PAGE_STATS = "stats";
+    public static final String PAGE_STUDY_VAULT = "study_vault";
     public static final String PAGE_TITLE = "local_title";
     public static final String PAGE_CACHE = "cache";
     public static final String PAGE_BACKUP = "backup";
@@ -239,6 +241,11 @@ public final class Features {
             "One-tap FEN, full PGN, HD board snapshot PNG card, or Lichess analysis launch from finished games only.",
             "Xuất FEN, biên bản PGN đầy đủ, Thẻ Ảnh Thế Cờ HD hoặc mở trên Lichess chỉ từ ván đã kết thúc.",
             null, Features::pgnExportPatched),
+        new Feature(FEN_STUDY_VAULT, SEC_ANALYSIS, "glyph_board_magnify",
+            "Post-Game FEN Study Bookmarks Vault", "Kho lưu thế cờ học tập (Study Vault)",
+            "Bookmark finished/review positions with ECO tags and personal study notes locally (max 64) and export as PGN Study Packs. Strictly post-game only.",
+            "Lưu trữ các thế cờ hay sau ván đấu kèm mã ECO và ghi chú cá nhân ngoại tuyến (tối đa 64) và xuất gói PGN Study Pack. Tuyệt đối chỉ chạy hậu-ván.",
+            PAGE_STUDY_VAULT, Features::fenStudyVaultPatched),
 
         // 2. Board, Gameplay & Accessibility
         new Feature(ARROWS, SEC_BOARD, "glyph_arrow_line_diagonal_top_right",
@@ -453,6 +460,7 @@ public final class Features {
         n.add(OPENING_EXPLORER);
         n.add(SOUND_PACKS);
         n.add(PGN_EXPORT);
+        n.add(FEN_STUDY_VAULT);
         n.add(CLOUD_EVAL);
         n.add(ZEN_MODE);
         n.add(SESSION_STATS);
@@ -535,6 +543,7 @@ public final class Features {
     public static boolean openingExplorerPatched() { return false; }
     public static boolean lichessPuzzlesPatched() { return false; }
     public static boolean pgnExportPatched() { return false; }
+    public static boolean fenStudyVaultPatched() { return false; }
 
     public static boolean arrowsPatched() { return false; }
     public static boolean arrowsReviewsPatched() { return false; }

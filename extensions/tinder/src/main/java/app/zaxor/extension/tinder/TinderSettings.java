@@ -24,6 +24,10 @@ public final class TinderSettings {
     public static final String KEY_MASTER_PAUSE = "tinder_master_pause";
     public static final String KEY_DIMMER_LEVEL = "tinder_dimmer_level";
     public static final String KEY_DIMMER_WARM = "tinder_dimmer_warm";
+    public static final String KEY_ORIENTATION_MODE = "tinder_orientation_mode";
+    public static final int ORIENT_PORTRAIT = 0;
+    public static final int ORIENT_SENSOR_PORTRAIT = 1;
+    public static final int ORIENT_FULL_SENSOR = 2;
     public static final String KEY_PILL_X = "tinder_pill_x";
     public static final String KEY_PILL_Y = "tinder_pill_y";
     public static final String KEY_REAL_VERSION_CODE = "tinder_real_version_code";
@@ -222,6 +226,20 @@ public final class TinderSettings {
         }
     }
 
+    public static int getOrientationMode() {
+        SharedPreferences p = prefs;
+        int m = p != null ? p.getInt(KEY_ORIENTATION_MODE, ORIENT_PORTRAIT) : ORIENT_PORTRAIT;
+        return Math.max(ORIENT_PORTRAIT, Math.min(ORIENT_FULL_SENSOR, m));
+    }
+
+    public static void setOrientationMode(int mode) {
+        int clamped = Math.max(ORIENT_PORTRAIT, Math.min(ORIENT_FULL_SENSOR, mode));
+        SharedPreferences p = prefs;
+        if (p != null) {
+            p.edit().putInt(KEY_ORIENTATION_MODE, clamped).commit();
+        }
+    }
+
     public static float getPillX(float defaultVal) {
         SharedPreferences p = prefs;
         return p != null ? p.getFloat(KEY_PILL_X, defaultVal) : defaultVal;
@@ -329,6 +347,7 @@ public final class TinderSettings {
             root.put(KEY_LANGUAGE, getLanguage());
             root.put(KEY_DIMMER_LEVEL, getDimmerLevel());
             root.put(KEY_DIMMER_WARM, isDimmerWarm());
+            root.put(KEY_ORIENTATION_MODE, getOrientationMode());
 
             JSONObject features = new JSONObject();
             for (TinderPatchFeature f : TinderPatchFeature.values()) {
@@ -385,12 +404,17 @@ public final class TinderSettings {
                     : null;
             Object warmObj = root.opt(KEY_DIMMER_WARM);
             Boolean warm = (warmObj instanceof Boolean) ? (Boolean) warmObj : null;
+            Object orientObj = root.opt(KEY_ORIENTATION_MODE);
+            Integer orient = (orientObj instanceof Integer)
+                    ? Math.max(ORIENT_PORTRAIT, Math.min(ORIENT_FULL_SENSOR, (Integer) orientObj))
+                    : null;
 
             if (p != null) {
                 SharedPreferences.Editor ed = p.edit();
                 if (validLang) ed.putString(KEY_LANGUAGE, lang);
                 if (dimmer != null) ed.putInt(KEY_DIMMER_LEVEL, dimmer);
                 if (warm != null) ed.putBoolean(KEY_DIMMER_WARM, warm);
+                if (orient != null) ed.putInt(KEY_ORIENTATION_MODE, orient);
                 for (Map.Entry<String, Boolean> entry : validatedBools.entrySet()) {
                     ed.putBoolean(entry.getKey(), entry.getValue());
                 }
@@ -413,6 +437,7 @@ public final class TinderSettings {
         ed.putBoolean(KEY_MASTER_PAUSE, false);
         ed.putInt(KEY_DIMMER_LEVEL, 0);
         ed.putBoolean(KEY_DIMMER_WARM, true);
+        ed.putInt(KEY_ORIENTATION_MODE, ORIENT_PORTRAIT);
         ed.remove(KEY_UNDO_SNAPSHOT);
         for (TinderPatchFeature f : TinderPatchFeature.values()) {
             if (f.isSecurityCritical() || f.isBuildTimeOnly()) continue;

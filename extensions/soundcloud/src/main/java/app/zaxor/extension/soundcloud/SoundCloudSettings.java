@@ -56,8 +56,8 @@ public final class SoundCloudSettings {
     public static final String KEY_STREAM_CACHE_DAYS = "sc_stream_cache_days"; // 0 = keep, 7/30/90
     public static final String KEY_STREAM_CACHE_CLEAR = "sc_stream_cache_clear";
 
-    // Liquid Glass Tuner
-    public static final String KEY_GLASS_TRANSPARENCY = "sc_glass_transparency"; // 35..92 (default 75)
+    // Liquid Glass Tuner (default 55% for crisp legibility per 2kshoka@0c20530c parity)
+    public static final String KEY_GLASS_TRANSPARENCY = "sc_glass_transparency"; // 35..92 (default 55)
     public static final String KEY_GLASS_BLUR_DP = "sc_glass_blur_dp"; // 0..16 (default 4)
     public static final String KEY_GLASS_REFRACTION_DP = "sc_glass_refraction_dp"; // 0..48 (default 30)
     public static final String KEY_GLASS_DISPERSION = "sc_glass_dispersion"; // 0..200 (scaled /100f, default 120 = 1.2)
@@ -118,6 +118,11 @@ public final class SoundCloudSettings {
     public static final String KEY_NIGHT_DUSK_SCHEDULE = "sc_night_dusk_schedule";
     public static final String KEY_DOCK_POS_X = "sc_dock_pos_x";
     public static final String KEY_DOCK_POS_Y = "sc_dock_pos_y";
+
+    // Wave J Additions: Focus Pomodoro Listening Timer
+    public static final String KEY_POMODORO_WORK_MIN = "sc_pomodoro_work_min"; // 1..180 (default 25)
+    public static final String KEY_POMODORO_BREAK_MIN = "sc_pomodoro_break_min"; // 1..60 (default 5)
+    public static final String KEY_POMODORO_COMPLETED = "sc_pomodoro_completed"; // completed focus sessions counter
 
     private static final Set<String> APPLIED_FEATURES = Collections.synchronizedSet(new HashSet<>());
     private static final Map<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
@@ -420,8 +425,15 @@ public final class SoundCloudSettings {
     public static int getStreamCacheDays() { return Math.max(0, Math.min(365, getInt(KEY_STREAM_CACHE_DAYS, 30))); }
     public static void setStreamCacheDays(int days) { putInt(KEY_STREAM_CACHE_DAYS, Math.max(0, Math.min(365, days))); }
 
-    public static int getGlassTransparency() { return Math.max(35, Math.min(92, getInt(KEY_GLASS_TRANSPARENCY, 75))); }
+    public static int getGlassTransparency() { return Math.max(35, Math.min(92, getInt(KEY_GLASS_TRANSPARENCY, 55))); }
     public static void setGlassTransparency(int pct) { putInt(KEY_GLASS_TRANSPARENCY, Math.max(35, Math.min(92, pct))); }
+
+    public static int getPomodoroWorkMinutes() { return Math.max(1, Math.min(180, getInt(KEY_POMODORO_WORK_MIN, 25))); }
+    public static void setPomodoroWorkMinutes(int min) { putInt(KEY_POMODORO_WORK_MIN, Math.max(1, Math.min(180, min))); }
+    public static int getPomodoroBreakMinutes() { return Math.max(1, Math.min(60, getInt(KEY_POMODORO_BREAK_MIN, 5))); }
+    public static void setPomodoroBreakMinutes(int min) { putInt(KEY_POMODORO_BREAK_MIN, Math.max(1, Math.min(60, min))); }
+    public static int getPomodoroCompletedCount() { return Math.max(0, getInt(KEY_POMODORO_COMPLETED, 0)); }
+    public static void incrementPomodoroCompleted() { putInt(KEY_POMODORO_COMPLETED, getPomodoroCompletedCount() + 1); }
 
     public static int getGlassBlurDp() { return Math.max(0, Math.min(16, getInt(KEY_GLASS_BLUR_DP, 4))); }
     public static void setGlassBlurDp(int dp) { putInt(KEY_GLASS_BLUR_DP, Math.max(0, Math.min(16, dp))); }
@@ -584,7 +596,8 @@ public final class SoundCloudSettings {
                 KEY_WAVEFORM_COLOR, KEY_INBOX_POLL_SEC, KEY_NIGHT_DIMMER_PCT,
                 KEY_SHAKE_SENSITIVITY, KEY_LYRICS_OFFSET_MS, KEY_MIX_RESUME_MIN_MINUTES,
                 KEY_DOUBLE_TAP_SEEK_SEC, KEY_EAR_HEALTH_LIMIT_MIN,
-                KEY_SILENCE_DBFS, KEY_SILENCE_MIN_MS
+                KEY_SILENCE_DBFS, KEY_SILENCE_MIN_MS,
+                KEY_POMODORO_WORK_MIN, KEY_POMODORO_BREAK_MIN
         );
         return Collections.unmodifiableSet(s);
     }
@@ -640,6 +653,8 @@ public final class SoundCloudSettings {
         if (KEY_EAR_HEALTH_LIMIT_MIN.equals(key)) return Math.max(15, Math.min(120, val));
         if (KEY_SILENCE_DBFS.equals(key)) return Math.max(-55, Math.min(-25, val));
         if (KEY_SILENCE_MIN_MS.equals(key)) return Math.max(250, Math.min(1500, val));
+        if (KEY_POMODORO_WORK_MIN.equals(key)) return Math.max(1, Math.min(180, val));
+        if (KEY_POMODORO_BREAK_MIN.equals(key)) return Math.max(1, Math.min(60, val));
         return val;
     }
 
