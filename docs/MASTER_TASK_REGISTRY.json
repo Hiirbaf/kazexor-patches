@@ -212,6 +212,7 @@
     { "tag": "v1.47.2", "scope": "Locket LCK-FUNC-126 Exhaustive Remediation", "status": "GREEN" },
     { "tag": "v1.48.0", "scope": "Threads Wave 4 Flagship Expansion (+9 patches -> 67 total, 894 suite)", "ci_run_id": 47781960120, "status": "GREEN" },
     { "tag": "v1.49.0", "scope": "Wave F 10-App Forensic Completeness & Security Hardening (894 suite)", "status": "GREEN" },
-    { "tag": "v1.50.0", "scope": "Instagram Wave 3 Deep Remediation (+2 patches -> 97 total, 896 suite) + Chess Wave 3 (51 total)", "status": "GREEN" }
+    { "tag": "v1.50.0", "scope": "Instagram Wave 3 Deep Remediation (+2 patches -> 97 total, 896 suite)", "status": "GREEN" },
+    { "tag": "v1.51.0", "scope": "Chess Wave 3 (+2 patches -> 51 total, 898 suite) + Repo Security Policy", "status": "GREEN" }
   ]
 }
