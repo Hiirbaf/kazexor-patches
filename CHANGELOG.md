@@ -1,3 +1,9 @@
+## [1.47.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.46.0...v1.47.0) (2026-12-07)
+
+### ✨ New Features
+
+* **chess:** Wave 2 deep completion — standalone boardPositionHook, Compose fontScale, PC/Brilliants/PingRace UI, real Cache/Backup/TiltGuard & code-review hardening ([8dbdda6](https://github.com/k4z3x0r/kazexor-patches/commit/8dbdda6c00db044a98bd8f1966a5ff2c208a02b9))
+
 ## [1.46.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.45.0...v1.46.0) (2026-12-07)
 
 ### ✨ New Features

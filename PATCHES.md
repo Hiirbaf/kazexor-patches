@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.46.0** (`main`) · **885 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.47.0** (`main`) · **885 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -15,7 +15,7 @@
 | **120Hz high refresh rate** | Unlocks highest hardware display refresh rate (90Hz / 120Hz / 144Hz) for ultra-smooth piece dragging and board animations. |
 | **AMOLED black** | Pure black backgrounds instead of chess.com's dark grey, in the newer and the older screens. Switch it in Chess X0R (then restart the app). |
 | **Accent color** | Your own colour in place of chess.com's green, chosen in Chess X0R → Accent color: buttons, highlights, icons and text of the app. |
-| **All-square coordinates** | Adds an All-square coordinates toggle in Prathxm Patches and the Quick Menu that shows subtle a1–h8 notation on every square of the board. |
+| **All-square coordinates** | Adds an All-square coordinates toggle in Chess X0R and the Quick Menu that shows subtle a1–h8 notation on every square of the board. |
 | **App logs** | Keeps the app's recent logs on this phone and shows them in Chess X0R, so a bug report can include what happened before the app restarted. The log screen does not work with root mounting. |
 | **Arcade animations** | Adds the chess.com website's Arcade piece animations to the classic board (live games and the Puzzle Rush, Puzzle Battle, Learning and Review puzzle modes): light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. The newer board used by bot games, the Daily Puzzle, Solve Puzzles and Lichess Puzzles is not covered yet. Switch it in Chess X0R. |
 | **Arrows in games** | Adds manual finger-drawn planning Arrows and Clear buttons to game bars, just like right-clicking on Chess.com web. |
@@ -28,7 +28,7 @@
 | **Chess X0R settings** | Adds the bilingual (VI/EN) Chess X0R Studio hub at the top of the More tab and via zaxor-chess://settings. |
 | **Clone Chess.com** | Renames the app to com.chess.x0r so it installs next to the real Chess.com app instead of over it. Leave it off to keep updating your current install. |
 | **Curated dark theme palettes** | Extends AMOLED black with 6 hand-tuned dark palettes: Pitch Black, Catppuccin Mocha, Nord, Dracula, Tokyo Night &amp; Forest. |
-| **Custom UI font scale &amp; high-contrast coordinates** | Independent UI typography scaling (85%–135%) and high-contrast board coordinate labels for improved accessibility. |
+| **Custom UI font scale &amp; high-contrast coordinates** | Independent UI typography scaling (85%–135%) across both Compose and XML views plus high-contrast board coordinate labels. |
 | **Custom app name** | Changes Chess.com's launcher display name (default: Chess X0R).<br><sub>Options: App name</sub> |
 | **Customize Home screen** | Choose which tiles and sections the Home screen shows, and the order of the tiles. |
 | **Customize bottom bar** | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train) and their order, in Chess X0R → Bottom bar. |
@@ -42,8 +42,8 @@
 | **Global Crash Handler** | Catches uncaught exceptions and displays a custom crash screen with details to report issues. The crash screen does not work with root mounting; Android shows its own dialog instead. |
 | **Great and Brilliant moves analysis** | Marks chess.com's Great (!) and Brilliant (!!) moves in a review by Local Stockfish or by Stockfish on your computer: the engine's own best move when it was the only one that kept the position good, and a best or nearly best move that offers material for good. It needs the engine's second-best line, so a review asks for two lines at once (MultiPV 2) - no extra time at the same node budget, but the best line ends a ply or two shallower. Selected by default. Needs Unlimited Game Review from this bundle: select both patches, and do not also select Unlimited Game Review from another source - two of them cannot be applied to one app, the second one fails. |
 | **Hide Premium-only content** | Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Premium toolbar button, the Home and More banners and the Settings Upgrade row, the Home diamond, the sale banner and More's Membership row are gone. Nothing is unlocked. |
-| **Keep screen on** | Keeps the screen awake whenever Chess.com is open. Switch it in Prathxm Patches. |
-| **Lichess Cloud Eval &amp; Syzygy Tablebase** | Enables fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for post-game reviews. |
+| **Keep screen on** | Keeps the screen awake whenever Chess.com is open. Switch it in Chess X0R. |
+| **Lichess Cloud Eval &amp; Syzygy Tablebase** | Enables fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for post-game analysis. |
 | **Lichess Puzzles** | Puzzles from Lichess becomes the Puzzles tab's big button, with chess.com's Solve Puzzles above it. Lichess's puzzles play in chess.com's own puzzle screen (board, coach, sounds), rated on the phone the way Lichess rates them; nothing is sent to chess.com. |
 | **Limits as toasts** | When a free limit is reached (Game Review, puzzles, lessons, drills, videos…) a short toast says so instead of a full-screen Premium offer, and promotional pop-ups are not shown. Nothing is unlocked: the limits stay exactly as they are. |
 | **Local cosmetic title flair** | 100% offline local-only cosmetic title badge (GM, IM, FM, X0R...) next to your own username. Zero external server calls. |
