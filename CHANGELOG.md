@@ -1,3 +1,9 @@
+## [1.41.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.41.0...v1.41.1) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **chess:** harden 4.10.33 DoubleBackExit/Audio/Title hooks, Stockfish UI, bilingual TTS & dual-device E2E ([8010abc](https://github.com/k4z3x0r/kazexor-patches/commit/8010abc9d8aaff4c08632cd4a1672bbbb5dfd2b0))
+
 ## [1.41.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.40.0...v1.41.0) (2026-12-07)
 
 ### ✨ New Features
