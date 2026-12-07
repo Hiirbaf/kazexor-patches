@@ -1,6 +1,6 @@
 # Instagram X0R — Complete Verification & Benchmark Results (`TEST_RESULTS.md`)
 
-> Executed: `2026-12-07`
+> Executed: `2026-12-08 (Wave K / Instagram Wave 4 + Wave J Unified — 108 Verified Non-Root Patches)`
 > Baseline Target: Official Meta-signed `com.instagram.android` `457.0.0.55.73` (`versionCode=386314341`, `minSdk=28`, `targetSdk=37`, `arm64-v8a`)
 
 ---
@@ -9,14 +9,32 @@
 
 | Artifact | Package | Patches Applied | Size (Bytes) | SHA-256 | `apksigner` | `dexdump -c` |
 | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **Original Meta Baseline** (`com.instagram.android_457.0.0.55.73-386314341_arm64-v8a.xapk`) | `com.instagram.android` | Stock (`0`) | `166,605,995` | `2B6654E7D42779742A5A203F477A5790F5B2ED40B0C49474685000E8F9DC5BD1` | **RC=0** (`CN=Meta Platforms Inc.`, cert SHA-256 `3a10c50c...fcb4c014`) | Stock |
-| **Patched Default VI** (`Instagram_X0R_457.0.0.55.73_DEFAULT93_VI.apk`) | `com.instagram.android` (`386314341`) | **93 / 93** | `179,420,833` | `A3509ECCC93DDBECD21C224F64A7501CD92B7F887FADCDFF079E68769DF0AB42` | **RC=0** | **36 / 36 OK** |
-| **Patched Default EN** (`Instagram_X0R_457.0.0.55.73_DEFAULT93_EN.apk`) | `com.instagram.android` (`386314341`) | **93 / 93** | `179,420,833` | `798885FCCF30D2CF62F90E80604710E6ACC78F6AAE560E6E349D6454C18ED823` | **RC=0** | **36 / 36 OK** |
-| **Patched All-97 Clone** (`Instagram_X0R_457.0.0.55.73_ALL97_CLONE.apk`) | `com.instagram.x0r` (`2147483647`, `Insta X0R`) | **97 / 97** | `179,977,889` | `BD25923A80EF90DADF8DA29DA4794A9BFF005E098B2ED9FB094263ADF5A718A0` | **RC=0** | **36 / 36 OK** |
+| **Original Meta Baseline** (`com.instagram.android_latest.xapk`, `457.0.0.55.73`) | `com.instagram.android` | Stock (`0`) | `163,935,447` | `9B87C21A70725BA18F7C932CE09C2FF0C4CF4701015C48B4A052D577B8844B4C` | **RC=0** (`CN=Meta Platforms Inc.`, cert SHA-256 `3a10c50c...fcb4c014`) | Stock (`14/14` 16 KB ELF) |
+| **Wave 4+J Unified Default-104** (`instagram_457_wave4_default104.apk`) | `com.instagram.android` (`386314341`) | **104 / 104** | `176,918,275` | `22C8BC7BD1237F80CD3A9859843B066A732EE32DD2DD23D5D85898D35A7C56C7` | **RC=0** | **36 / 36 OK** |
+| **Wave 4+J Unified All-108 Clone** (`instagram_457_wave4_all108_clone.apk`) | `com.instagram.x0r` (`2147483647`, `Insta X0R`) | **108 / 108** | `177,532,734` | `5965FBE7192700E6061FAEE4B94047AB91B8931207109D0391A6FC928F8C99B6` | **RC=0** | **37 / 37 OK** |
+| **Wave 4 Pre-Rebase Hardware-Verified Default-102** (`instagram_457_wave4_default102.apk`) | `com.instagram.android` (`386314341`) | **102 / 102** | `176,893,699` | `2E94823B0738C7D057813B9C5B5A91C9CA797DFB8EC5D24F4979C9F976BA522C` | **RC=0** | **36 / 36 OK** |
+| **Wave 4 Pre-Rebase Hardware-Verified All-106 Clone** (`instagram_457_wave4_all106_clone.apk`) | `com.instagram.x0r` (`2147483647`, `Insta X0R`) | **106 / 106** | `177,508,158` | `8258615E45F848023C11A298D03C27F22D17EB5DC214808FB85B762880A9162F` | **RC=0** | **37 / 37 OK** |
 
 ---
 
-## 2. Build, Unit Tests & Emitted DEX Forensic Audit (Wave 3)
+## 2. Wave 4 + Wave J Unified Verification & Dual-Device Hardware Results (108 Patches)
+
+- **Gradle, Unit, Sync & API Gates:**
+  - `./gradlew :extensions:instagram:test :patches:test :patches:checkAndroidApi :patches:buildAndroid --no-daemon` → **`BUILD SUCCESSFUL`** (`0` AnimalSniffer API 26 violations, `InstagramExtensionSyncTest` exact `108` patches / `107` Feature IDs 1:1 parity, `ExtensionBridgeVerificationTest` 15/15 `.mpe` DEX bridge parity, `portfolio_quality_gate.py --strict-warnings` `0` blockers / `0` warnings).
+- **Independent Audits (Wave 4 — 100% Remediated):**
+  - `security-auditor` (`f1c5e42a`): `0C / 0H / 5M / 2L` → **7/7 remediated** (`InstagramAppShell.attachBaseContext` early context + fail-closed `isTranslatedArmOnX86`, APK-wide 1-for-1 `MediaStore.setRequireOriginal` bridge + `recordGhostBlockedSafe()`, verified `"force_disable_visitation_xma"` + non-enum `Unit.INSTANCE`, tight `"Pixel 10"` / `Build.MODEL + SDK_INT` check, isolated counter updates).
+  - `code-reviewer` (`098bd4b9`): `0C / 4H / 3M / 4L` → **11/11 remediated** (non-destructive dead-temp-register `Map.put` VP9 rewrite preserving runtime types, CFG-dominance-safe `sget-object` `noneField` reload + try-safe scratch `check-cast` + `onAppForegrounded` null-guard check, `RegisterLiveness` dead register allocation on Blend, `guessesIn(mut)` mutable lookup on RemoveBottomSpace).
+- **Device 1 — Genuine Non-Root Android 12 (`127.0.0.1:16544`, `ASUS_AI2205_A`, `x86_64`, `SU=NO_SU`):**
+  - Config A Default-102 (`2E94823B...522C`): `ART verify: Success`, Cold launch `1370 ms` (PID `27748`), `101 patches applied`, **`0` Fatals / `0` VerifyErrors / `0` ANRs**, Deep-link `InstagramSettingsActivity` **`148 ms`**, `223.7 MB` PSS, **`0.00%` jank** (`168` frames, p90 `27 ms`), Restart PID `28104`, plus simultaneous side-by-side Clone `com.instagram.x0r` install & `ART verify: Success`.
+- **Device 2 — Physical Flagship ARM64 Android 15 (`49d8c506`, Xiaomi 12T Pro, SDK 35, `arm64-v8a`):**
+  - Config C All-106 Clone (`com.instagram.x0r`, `8258615E...162F`): `ART verify: Success`, PID `11956` alive after 8s, **`105 patches applied`**, **`0` Fatals / `0` VerifyErrors / `0` ANRs**, Deep-link `InstagramSettingsActivity` **`528 ms`**, `378.8 MB` PSS, `3.29%` jank (`334` frames, **p90 `15 ms`**), Restart PID `12753`; stock `com.instagram.android` (`457.0.0.55.73`) **100% UNTOUCHED**.
+- **Post-Rebase 108-Patch Live Morphe `--validate` & DEX Gate (`patches-1.62.0.mpp`):**
+  - `ConfigA_Default104` (`22C8BC7B...56C7`): `morphe --validate` PASS, `apksigner RC=0`, **`36/36` DEX CLEAN**.
+  - `ConfigC_All108_Clone` (`5965FBE7...99B6`): `morphe --validate` PASS, `apksigner RC=0`, **`37/37` DEX CLEAN**.
+
+---
+
+## 3. Historical Wave 3 Baseline & Emitted DEX Forensic Audit
 
 - **Gradle Build & Verification:**
   - `./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:instagram:test --no-daemon` → **`BUILD SUCCESSFUL`**

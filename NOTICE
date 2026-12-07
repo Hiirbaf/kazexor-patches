@@ -174,6 +174,26 @@ projects under GPL-3.0:
   spicetify/morphe-patches (Spotify Skip Song Parts, Queue Time Calculator & Play Next
   Queue non-DRM Esperanto parity).
 
+- Wave K multi-app expansion & Instagram Wave 4 upstream GPL-3.0 attributions:
+  - Google Photos X0R (8.3.0.1035852144, 30 compliant non-root patches, zero Pixel/storage
+    entitlement spoofing): Akash-Sriram/morphe-patches (Google Photos 8.3.0 UI/banner/upsell
+    & privacy research), bearinmindcat/morphe-patches, lokesh-sparrow/morphe-patches,
+    RookieEnough/De-Vanced, rushiforai/morphe-patches, and MorpheApp/morphe-patches (MicroG-RE
+    GmsCore support & Disable Play Store auto-updates).
+  - Discord X0R (356.11 - Stable, 48 compliant non-root patches, dynamic HBC98 JS bridge,
+    zero paid-Nitro/ToS-abuse bypasses): Kevz-ozz/Bettercord, fyfixCOM/Fifix,
+    VenusIsJaded/Discord-Patches, JAPofc/JaPatch, and Lildanlid1/discord-patches
+    (React Native / Hermes bundle feature & declutter research).
+  - Facebook X0R (589.0.0.103.55, 24 verified zero-stub non-root patches, Meta coexistence):
+    SysAdminDoc/Hushfacebook, Prophet1218/Facebook-patches, andrewliang25/morphe-patches,
+    Just-a-lurker/facebook-patches, and RookieEnough/De-Vanced (Meta coexistence, feed-unit
+    filtering, translated x86 start fix, BrowserLite external redirect, and trust recovery).
+  - Instagram X0R Wave 4 (457.0.0.55.73, +8 verified non-root patches -> 108 total):
+    SysAdminDoc/HushGram and Prophet1218/iris-patches (TranslatedStart x86 mprotect guard,
+    TextureView video glass, VP9-over-AV1 preference, MediaStore/EXIF gallery location privacy,
+    Blend visit suppression, guessed navigation bar bottom-space removal, Save collections tray
+    skip, and Home scroll-place preservation across warm-start/alarm/backstack resets).
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  * compiled extension `.mpe` DEX bytecode.
  *
  * Prevents runtime `NoSuchMethodError` / `NoSuchFieldError` / `IllegalAccessError` /
- * `NoClassDefFoundError` regressions across all 11 apps (12 extension modules).
+ * `NoClassDefFoundError` regressions across all 14 apps (15 extension modules).
  */
 class ExtensionBridgeVerificationTest {
 
@@ -79,14 +79,14 @@ class ExtensionBridgeVerificationTest {
             ?.listFiles { f -> f.isFile && f.extension == "mpe" }
             ?.sortedBy { it.name }
             .orEmpty()
-        if (fromResources.size >= 12) return fromResources
+        if (fromResources.size >= 15) return fromResources
 
         val fromExtensions = File(root, "extensions")
             .walkTopDown()
             .filter { it.isFile && it.extension == "mpe" && it.parentFile.name == "morphe" }
             .sortedBy { it.name }
             .toList()
-        if (fromExtensions.size >= 12) return fromExtensions
+        if (fromExtensions.size >= 15) return fromExtensions
 
         return File(root, "patches/build")
             .takeIf { it.isDirectory }
@@ -237,8 +237,8 @@ class ExtensionBridgeVerificationTest {
         val root = locateRepoRoot()
         val mpeFiles = findBuiltMpeFiles(root)
         assertTrue(
-            mpeFiles.size >= 12,
-            "Expected >= 12 compiled extension .mpe files across all 11 apps (12 modules) before running :patches:test, found ${mpeFiles.size}: ${mpeFiles.map { it.name }}",
+            mpeFiles.size >= 15,
+            "Expected >= 15 compiled extension .mpe files across all 14 apps (15 modules) before running :patches:test, found ${mpeFiles.size}: ${mpeFiles.map { it.name }}",
         )
         val modules = loadMpeModules(mpeFiles)
         val totalClasses = modules.values.sumOf { it.classes.size }
