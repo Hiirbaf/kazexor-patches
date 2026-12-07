@@ -1,3 +1,9 @@
+## [1.49.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.48.0...v1.49.0) (2026-12-07)
+
+### ✨ New Features
+
+* **multi-app:** Wave F — 10-app forensic completeness, security hardening & 10/10 verified builds ([d410150](https://github.com/k4z3x0r/kazexor-patches/commit/d4101502a329855f17abdd969c7932f4b5b835b8))
+
 ## [1.48.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.47.2...v1.48.0) (2026-12-07)
 
 ### ✨ New Features
