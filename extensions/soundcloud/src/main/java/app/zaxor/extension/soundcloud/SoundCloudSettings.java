@@ -97,6 +97,12 @@ public final class SoundCloudSettings {
     public static final String KEY_DOUBLE_TAP_SEEK_SEC = "sc_double_tap_seek_sec"; // 5..60 (default 15)
     public static final String KEY_APP_LOCK_TIMEOUT_SEC = "sc_app_lock_timeout_sec"; // 0, 30, 60, 300
 
+    // Wave C Additions: Ear Health Guard & Song/Artist Blocklist
+    public static final String KEY_EAR_HEALTH_LIMIT_MIN = "sc_ear_health_limit_min"; // 15..120 (default 45)
+    public static final String KEY_EAR_HEALTH_AUTO_LOWER = "sc_ear_health_auto_lower";
+    public static final String KEY_BLOCKLIST_TRACKS = "sc_blocklist_tracks"; // JSON array of track URNs
+    public static final String KEY_BLOCKLIST_ARTISTS = "sc_blocklist_artists"; // JSON array of normalized artist names
+
     private static final Set<String> APPLIED_FEATURES = Collections.synchronizedSet(new HashSet<>());
     private static final Map<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
     private static final Map<String, Object> MEMORY_PREFS = new ConcurrentHashMap<>();
@@ -213,13 +219,20 @@ public final class SoundCloudSettings {
         if (p != null) {
             p.edit().clear().apply();
         }
+        app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist.invalidateCache();
     }
 
     // ---- Typed preference helpers ----
 
     public static boolean getBoolean(String key, boolean def) {
         SharedPreferences p = ensurePrefs();
-        if (p != null) return p.getBoolean(key, def);
+        if (p != null) {
+            try {
+                return p.getBoolean(key, def);
+            } catch (ClassCastException ignored) {
+                return def;
+            }
+        }
         Object v = MEMORY_PREFS.get(key);
         return v instanceof Boolean ? (Boolean) v : def;
     }
@@ -232,7 +245,13 @@ public final class SoundCloudSettings {
 
     public static int getInt(String key, int def) {
         SharedPreferences p = ensurePrefs();
-        if (p != null) return p.getInt(key, def);
+        if (p != null) {
+            try {
+                return p.getInt(key, def);
+            } catch (ClassCastException ignored) {
+                return def;
+            }
+        }
         Object v = MEMORY_PREFS.get(key);
         return v instanceof Number ? ((Number) v).intValue() : def;
     }
@@ -245,7 +264,13 @@ public final class SoundCloudSettings {
 
     public static long getLong(String key, long def) {
         SharedPreferences p = ensurePrefs();
-        if (p != null) return p.getLong(key, def);
+        if (p != null) {
+            try {
+                return p.getLong(key, def);
+            } catch (ClassCastException ignored) {
+                return def;
+            }
+        }
         Object v = MEMORY_PREFS.get(key);
         return v instanceof Number ? ((Number) v).longValue() : def;
     }
@@ -259,8 +284,12 @@ public final class SoundCloudSettings {
     public static String getString(String key, String def) {
         SharedPreferences p = ensurePrefs();
         if (p != null) {
-            String val = p.getString(key, null);
-            if (val != null) return val;
+            try {
+                String val = p.getString(key, null);
+                if (val != null) return val;
+            } catch (ClassCastException ignored) {
+                return def;
+            }
         }
         Object v = MEMORY_PREFS.get(key);
         if (v instanceof String) return (String) v;
@@ -438,18 +467,104 @@ public final class SoundCloudSettings {
     public static int getAppLockTimeoutSeconds() { return Math.max(0, Math.min(3600, getInt(KEY_APP_LOCK_TIMEOUT_SEC, 30))); }
     public static void setAppLockTimeoutSeconds(int sec) { putInt(KEY_APP_LOCK_TIMEOUT_SEC, Math.max(0, Math.min(3600, sec))); }
 
-    // ---- JSON Backup / Restore (non-sensitive sc_* settings only) ----
+    public static int getEarHealthLimitMinutes() { return Math.max(15, Math.min(120, getInt(KEY_EAR_HEALTH_LIMIT_MIN, 45))); }
+    public static void setEarHealthLimitMinutes(int mins) { putInt(KEY_EAR_HEALTH_LIMIT_MIN, Math.max(15, Math.min(120, mins))); }
+
+    public static boolean isEarHealthAutoLowerEnabled() { return getBoolean(KEY_EAR_HEALTH_AUTO_LOWER, false); }
+    public static void setEarHealthAutoLowerEnabled(boolean enabled) { putBoolean(KEY_EAR_HEALTH_AUTO_LOWER, enabled); }
+
+    // ---- JSON Backup / Restore (explicit positive allowlist + strict per-key type validation) ----
 
     private static final int MAX_BACKUP_JSON_CHARS = 65_536;
     private static final int MAX_BACKUP_KEYS = 256;
+    private static final int MAX_BACKUP_STRING_CHARS = 2048;
+
+    private static final Set<String> BOOLEAN_BACKUP_KEYS = buildBooleanBackupKeys();
+    private static final Set<String> INT_BACKUP_KEYS = buildIntBackupKeys();
+    private static final Set<String> STRING_BACKUP_KEYS = buildStringBackupKeys();
+
+    private static Set<String> buildBooleanBackupKeys() {
+        Set<String> s = new HashSet<>();
+        for (SoundCloudPatchFeature f : SoundCloudPatchFeature.values()) {
+            if (f != SoundCloudPatchFeature.APP_LOCK && f.prefKey != null && !f.prefKey.isEmpty()) {
+                s.add(f.prefKey);
+            }
+        }
+        Collections.addAll(s,
+                KEY_EQ_ENABLED, KEY_LOUDNESS_NORM, KEY_MONO_DOWNMIX,
+                KEY_PITCH_LINKED, KEY_SKIP_RETIMED_TITLES, KEY_SLEEP_FADE_OUT,
+                KEY_HIDE_TAB_HOME, KEY_HIDE_TAB_FEED, KEY_HIDE_TAB_SEARCH,
+                KEY_GO_PLAN_OVERRIDE, KEY_GO_OFFLINE_SYNC, KEY_GO_NO_AUDIO_ADS,
+                KEY_GO_HQ_AUDIO, KEY_GO_HIDE_UPSELLS, KEY_GO_DISABLE_ADS,
+                KEY_EAR_HEALTH_AUTO_LOWER
+        );
+        return Collections.unmodifiableSet(s);
+    }
+
+    private static Set<String> buildIntBackupKeys() {
+        Set<String> s = new HashSet<>();
+        Collections.addAll(s,
+                KEY_PREAMP_DB, KEY_BASS_LEVEL, KEY_REVERB_LEVEL,
+                KEY_STEREO_BALANCE, KEY_STEREO_WIDTH, KEY_SAFE_CEILING_DB,
+                KEY_SPEED_PERCENT, KEY_CROSSFADE_SEC,
+                KEY_STREAM_CACHE_MB, KEY_STREAM_CACHE_DAYS,
+                KEY_GLASS_TRANSPARENCY, KEY_GLASS_BLUR_DP, KEY_GLASS_REFRACTION_DP, KEY_GLASS_DISPERSION,
+                KEY_WAVEFORM_COLOR, KEY_INBOX_POLL_SEC, KEY_NIGHT_DIMMER_PCT,
+                KEY_SHAKE_SENSITIVITY, KEY_LYRICS_OFFSET_MS, KEY_MIX_RESUME_MIN_MINUTES,
+                KEY_DOUBLE_TAP_SEEK_SEC, KEY_EAR_HEALTH_LIMIT_MIN
+        );
+        return Collections.unmodifiableSet(s);
+    }
+
+    private static Set<String> buildStringBackupKeys() {
+        Set<String> s = new HashSet<>();
+        Collections.addAll(s,
+                KEY_LANGUAGE, KEY_EQ_PRESET, KEY_EQ_BANDS, KEY_START_TAB,
+                KEY_SHAKE_ACTION, KEY_EQ_PROFILE_BT, KEY_EQ_PROFILE_WIRED, KEY_EQ_PROFILE_SPEAKER,
+                KEY_BLOCKLIST_TRACKS, KEY_BLOCKLIST_ARTISTS
+        );
+        return Collections.unmodifiableSet(s);
+    }
 
     static boolean isPortableBackupKey(String k) {
-        return k != null
-                && k.startsWith("sc_")
-                && !k.startsWith("sc_stats_")
-                && !KEY_PAUSED.equals(k)
-                && !KEY_APP_LOCK_TIMEOUT_SEC.equals(k)
-                && !SoundCloudPatchFeature.APP_LOCK.prefKey.equals(k);
+        return k != null && (BOOLEAN_BACKUP_KEYS.contains(k)
+                || INT_BACKUP_KEYS.contains(k)
+                || STRING_BACKUP_KEYS.contains(k));
+    }
+
+    private static Integer parseStrictBackupInt(Object v) {
+        if (v instanceof Integer) return (Integer) v;
+        if (v instanceof Long) {
+            long lv = (Long) v;
+            if (lv > Integer.MAX_VALUE) return Integer.MAX_VALUE;
+            if (lv < Integer.MIN_VALUE) return Integer.MIN_VALUE;
+            return (int) lv;
+        }
+        return null;
+    }
+
+    private static int clampImportedInt(String key, int val) {
+        if (KEY_PREAMP_DB.equals(key)) return Math.max(-36, Math.min(36, val));
+        if (KEY_BASS_LEVEL.equals(key) || KEY_REVERB_LEVEL.equals(key)) return Math.max(0, Math.min(3, val));
+        if (KEY_STEREO_BALANCE.equals(key)) return Math.max(-100, Math.min(100, val));
+        if (KEY_STEREO_WIDTH.equals(key)) return Math.max(50, Math.min(150, val));
+        if (KEY_SAFE_CEILING_DB.equals(key)) return Math.max(-12, Math.min(0, val));
+        if (KEY_SPEED_PERCENT.equals(key)) return Math.max(50, Math.min(200, val));
+        if (KEY_CROSSFADE_SEC.equals(key)) return Math.max(0, Math.min(8, val));
+        if (KEY_STREAM_CACHE_MB.equals(key)) return Math.max(0, Math.min(20480, val));
+        if (KEY_STREAM_CACHE_DAYS.equals(key)) return Math.max(0, Math.min(365, val));
+        if (KEY_GLASS_TRANSPARENCY.equals(key)) return Math.max(35, Math.min(92, val));
+        if (KEY_GLASS_BLUR_DP.equals(key)) return Math.max(0, Math.min(16, val));
+        if (KEY_GLASS_REFRACTION_DP.equals(key)) return Math.max(0, Math.min(48, val));
+        if (KEY_GLASS_DISPERSION.equals(key)) return Math.max(0, Math.min(200, val));
+        if (KEY_INBOX_POLL_SEC.equals(key)) return Math.max(30, Math.min(600, val));
+        if (KEY_NIGHT_DIMMER_PCT.equals(key)) return Math.max(0, Math.min(50, val));
+        if (KEY_SHAKE_SENSITIVITY.equals(key)) return Math.max(0, Math.min(2, val));
+        if (KEY_LYRICS_OFFSET_MS.equals(key)) return Math.max(-5000, Math.min(5000, val));
+        if (KEY_MIX_RESUME_MIN_MINUTES.equals(key)) return Math.max(3, Math.min(60, val));
+        if (KEY_DOUBLE_TAP_SEEK_SEC.equals(key)) return Math.max(5, Math.min(60, val));
+        if (KEY_EAR_HEALTH_LIMIT_MIN.equals(key)) return Math.max(15, Math.min(120, val));
+        return val;
     }
 
     public static String exportBackupJson() {
@@ -484,35 +599,48 @@ public final class SoundCloudSettings {
             SharedPreferences p = ensurePrefs();
             SharedPreferences.Editor ed = p != null ? p.edit() : null;
             int count = 0;
+            boolean blocklistTouched = false;
             Iterator<String> keys = values.keys();
             while (keys.hasNext() && count < MAX_BACKUP_KEYS) {
                 String k = keys.next();
-                if (!isPortableBackupKey(k)) continue;
                 Object v = values.get(k);
-                if (v instanceof Boolean) {
+                if (BOOLEAN_BACKUP_KEYS.contains(k)) {
+                    if (!(v instanceof Boolean)) continue;
                     MEMORY_PREFS.put(k, v);
                     if (ed != null) ed.putBoolean(k, (Boolean) v);
                     count++;
-                } else if (v instanceof Integer) {
-                    MEMORY_PREFS.put(k, v);
-                    if (ed != null) ed.putInt(k, (Integer) v);
+                } else if (INT_BACKUP_KEYS.contains(k)) {
+                    Integer iv = parseStrictBackupInt(v);
+                    if (iv == null) continue;
+                    int clamped = clampImportedInt(k, iv);
+                    MEMORY_PREFS.put(k, clamped);
+                    if (ed != null) ed.putInt(k, clamped);
                     count++;
-                } else if (v instanceof Long) {
-                    MEMORY_PREFS.put(k, v);
-                    if (ed != null) ed.putLong(k, (Long) v);
-                    count++;
-                } else if (v instanceof Number) {
-                    int iv = ((Number) v).intValue();
-                    MEMORY_PREFS.put(k, iv);
-                    if (ed != null) ed.putInt(k, iv);
-                    count++;
-                } else if (v instanceof String) {
-                    MEMORY_PREFS.put(k, v);
-                    if (ed != null) ed.putString(k, (String) v);
+                } else if (STRING_BACKUP_KEYS.contains(k)) {
+                    if (!(v instanceof String)) continue;
+                    String raw = (String) v;
+                    String safe;
+                    if (KEY_BLOCKLIST_TRACKS.equals(k)) {
+                        safe = app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist.sanitizeImportedTracksJson(raw);
+                        if (safe == null) continue;
+                        blocklistTouched = true;
+                    } else if (KEY_BLOCKLIST_ARTISTS.equals(k)) {
+                        safe = app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist.sanitizeImportedArtistsJson(raw);
+                        if (safe == null) continue;
+                        blocklistTouched = true;
+                    } else {
+                        if (raw.length() > MAX_BACKUP_STRING_CHARS) continue;
+                        safe = raw;
+                    }
+                    MEMORY_PREFS.put(k, safe);
+                    if (ed != null) ed.putString(k, safe);
                     count++;
                 }
             }
             if (ed != null) ed.apply();
+            if (blocklistTouched) {
+                app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist.invalidateCache();
+            }
             return count;
         } catch (Throwable t) {
             SoundCloudLogger.error("Settings JSON import failed", t);
@@ -527,5 +655,6 @@ public final class SoundCloudSettings {
         MEMORY_PREFS.clear();
         appContext = null;
         prefs = null;
+        app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist.invalidateCache();
     }
 }

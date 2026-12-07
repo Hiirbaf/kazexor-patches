@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -26,7 +27,9 @@ import java.lang.reflect.Modifier;
 import app.zaxor.extension.soundcloud.audio.SoundCloudDeviceAudioProfile;
 import app.zaxor.extension.soundcloud.audio.SoundCloudNoisyGuard;
 import app.zaxor.extension.soundcloud.audio.SoundCloudShakeDetector;
+import app.zaxor.extension.soundcloud.audio.SoundCloudVolumeKeySkip;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerDialog;
+import app.zaxor.extension.soundcloud.ui.SoundCloudDoubleBackExit;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
 
@@ -83,6 +86,7 @@ public final class SoundCloudRuntime {
                 }
                 @Override public void onActivityPaused(Activity a) {
                     SoundCloudShakeDetector.onActivityPaused();
+                    SoundCloudVolumeKeySkip.cancelPending();
                 }
                 @Override public void onActivityStopped(Activity a) {
                     startedActivities = Math.max(0, startedActivities - 1);
@@ -196,14 +200,19 @@ public final class SoundCloudRuntime {
 
     public static void openSettings() {
         try {
+            if (SoundCloudAppLock.isLocked()) return;
             Activity act = getCurrentActivity();
             if (act != null) {
                 act.runOnUiThread(() -> {
-                    try {
-                        new SoundCloudSettingsDialog(act).show();
-                    } catch (Throwable t) {
-                        launchSettingsActivity(act);
-                    }
+                    if (SoundCloudAppLock.isLocked() || act.isFinishing() || act.isDestroyed()) return;
+                    SoundCloudAppLock.ensureUnlocked(act, () -> {
+                        if (SoundCloudAppLock.isLocked() || act.isFinishing() || act.isDestroyed()) return;
+                        try {
+                            new SoundCloudSettingsDialog(act).show();
+                        } catch (Throwable t) {
+                            launchSettingsActivity(act);
+                        }
+                    });
                 });
                 return;
             }
@@ -385,5 +394,15 @@ public final class SoundCloudRuntime {
                 view.setVisibility(android.view.View.GONE);
             } catch (Throwable ignored) {}
         }
+    }
+
+    /** Hooked on MainActivity / ComponentActivity.onBackPressed()V for Double-Back Exit confirmation. */
+    public static boolean shouldBlockFirstBackPress(Activity activity) {
+        return SoundCloudDoubleBackExit.consumeBackPress(activity);
+    }
+
+    /** Hooked on MainActivity / ancestor dispatchKeyEvent(KeyEvent)Z for long-press volume track skip. */
+    public static boolean onDispatchKeyEvent(Activity activity, KeyEvent event) {
+        return SoundCloudVolumeKeySkip.onDispatchKeyEvent(activity, event);
     }
 }

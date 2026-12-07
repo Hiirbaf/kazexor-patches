@@ -109,8 +109,9 @@ public final class SoundCloudListeningStats {
     }
 
     public static void onPlayerStateAt(boolean playWhenReady, int playbackState, long nowMs) {
-        if (!SoundCloudSettings.isActive("listening_stats")) return;
         boolean nowPlaying = playWhenReady && playbackState == STATE_READY;
+        SoundCloudEarHealthGuard.onPlaybackStateChanged(nowPlaying);
+        if (!SoundCloudSettings.isActive("listening_stats")) return;
         synchronized (LOCK) {
             if (activeUrn == null) return;
             if (playing && !nowPlaying) {

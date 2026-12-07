@@ -25,14 +25,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import app.zaxor.extension.soundcloud.SoundCloudAppLock;
 import app.zaxor.extension.soundcloud.SoundCloudI18n;
 import app.zaxor.extension.soundcloud.SoundCloudRuntime;
 import app.zaxor.extension.soundcloud.SoundCloudSettings;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAbLoop;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAudioStudio;
+import app.zaxor.extension.soundcloud.audio.SoundCloudEarHealthGuard;
 import app.zaxor.extension.soundcloud.audio.SoundCloudLyrics;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlayMode;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlaybackSpeed;
+import app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerDialog;
 
 @SuppressWarnings("unused")
@@ -209,9 +212,11 @@ public final class SoundCloudPlayerExtras {
     }
 
     public static void showQuickStudioSheet() {
+        if (SoundCloudAppLock.isLocked()) return;
         Activity act = SoundCloudRuntime.getCurrentActivity();
         if (act == null || act.isFinishing() || act.isDestroyed()) return;
         act.runOnUiThread(() -> {
+            if (SoundCloudAppLock.isLocked() || act.isFinishing() || act.isDestroyed()) return;
             try {
                 boolean dark = (act.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                         == Configuration.UI_MODE_NIGHT_YES;
@@ -286,6 +291,18 @@ public final class SoundCloudPlayerExtras {
                         if (mode != null) Toast.makeText(act, mode, Toast.LENGTH_SHORT).show();
                     });
                 }
+                if (allUnregistered || SoundCloudSettings.isApplied("hd_cover_art_saver")) {
+                    labels.add(SoundCloudI18n.t("HD Cover Art Studio", "Xem & Lưu ảnh bìa HD"));
+                    runners.add(() -> SoundCloudCoverArtStudio.showDialog(act));
+                }
+                if (allUnregistered || SoundCloudSettings.isApplied("artist_track_blocklist")) {
+                    labels.add(SoundCloudI18n.t("Block Track / Artist: ", "Chặn bài / Nghệ sĩ: ") + SoundCloudTrackBlocklist.getSummary());
+                    runners.add(() -> SoundCloudTrackBlocklist.showDialog(act, null));
+                }
+                if (allUnregistered || SoundCloudSettings.isApplied("ear_health_guard")) {
+                    labels.add(SoundCloudI18n.t("Ear Health Guard: ", "Bảo vệ thính giác: ") + SoundCloudEarHealthGuard.getSummary());
+                    runners.add(() -> SoundCloudEarHealthGuard.showDialog(act, null));
+                }
                 labels.add(SoundCloudI18n.t("Open SoundCloud X0R Hub", "Mở trung tâm SoundCloud X0R"));
                 runners.add(SoundCloudRuntime::openSettings);
                 String[] actions = labels.toArray(new String[0]);
@@ -294,12 +311,14 @@ public final class SoundCloudPlayerExtras {
                         .setTitle("SoundCloud X0R Quick Studio")
                         .setView(box)
                         .setItems(actions, (dialog, which) -> {
+                            if (SoundCloudAppLock.isLocked()) return;
                             if (which >= 0 && which < runners.size()) {
                                 runners.get(which).run();
                             }
                         })
                         .setNegativeButton(SoundCloudI18n.t("Close", "Đóng"), null)
                         .create();
+                SoundCloudAppLock.secureAndTrackDialog(holder[0]);
                 holder[0].show();
             } catch (Throwable ignored) {
             }
@@ -307,18 +326,21 @@ public final class SoundCloudPlayerExtras {
     }
 
     private static void pickEqPreset(Activity act) {
+        if (SoundCloudAppLock.isLocked()) return;
         List<SoundCloudAudioStudio.EqPreset> all = new ArrayList<>(SoundCloudAudioStudio.PRESETS.values());
         String[] labels = new String[all.size()];
         for (int i = 0; i < all.size(); i++) {
             labels[i] = SoundCloudI18n.t(all.get(i).nameEn, all.get(i).nameVi);
         }
-        new AlertDialog.Builder(act)
+        AlertDialog dlg = new AlertDialog.Builder(act)
                 .setTitle(SoundCloudI18n.t("EQ Presets (14)", "Chọn Preset EQ (14)"))
                 .setItems(labels, (d, which) -> {
                     SoundCloudAudioStudio.applyPreset(all.get(which).id);
                     Toast.makeText(act, labels[which], Toast.LENGTH_SHORT).show();
                 })
-                .show();
+                .create();
+        SoundCloudAppLock.secureAndTrackDialog(dlg);
+        dlg.show();
     }
 
     private static TextView quickPill(Context ctx, String text, int bgColor, int fgColor, float d) {

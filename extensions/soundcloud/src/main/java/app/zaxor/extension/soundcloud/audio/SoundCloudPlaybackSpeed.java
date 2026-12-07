@@ -85,6 +85,7 @@ public final class SoundCloudPlaybackSpeed {
             restoreVolumeIfFaded();
             SoundCloudCrossfade.onNewTrack(newTrack);
             SoundCloudPreviewSkipper.onPlay(urn, playbackItem);
+            SoundCloudTrackBlocklist.onTrackStarted(urn, title);
             if (target != null) {
                 target.post(() -> apply(false));
             }
@@ -104,6 +105,7 @@ public final class SoundCloudPlaybackSpeed {
         SoundCloudAbLoop.onProgress(positionMs, durationMs);
         SoundCloudLyrics.onProgress(positionMs, durationMs);
         SoundCloudCrossfade.onProgress(positionMs, durationMs);
+        SoundCloudEarHealthGuard.onProgressTick();
         SoundCloudForegroundGuard.repinIfVisible();
         if (!SoundCloudSettings.isActive("playback_speed_pitch")) return;
         if (SoundCloudSettings.getSpeedPercent() == 100) return;
@@ -201,6 +203,28 @@ public final class SoundCloudPlaybackSpeed {
                     exo.getClass().getMethod("seekToNextMediaItem").invoke(exo);
                 } catch (NoSuchMethodException e) {
                     exo.getClass().getMethod("seekToNext").invoke(exo);
+                }
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    public static void skipToPrevious() {
+        final Object base;
+        final Handler target;
+        synchronized (LOCK) {
+            base = activePlayer.get();
+            target = playerHandler;
+        }
+        if (base == null || target == null) return;
+        target.post(() -> {
+            try {
+                Object exo = unwrapMedia3Player(base);
+                if (exo == null) return;
+                try {
+                    exo.getClass().getMethod("seekToPreviousMediaItem").invoke(exo);
+                } catch (NoSuchMethodException e) {
+                    exo.getClass().getMethod("seekToPrevious").invoke(exo);
                 }
             } catch (Throwable ignored) {
             }

@@ -152,4 +152,9 @@ internal object SoundCloudFeatureId {
     const val PLAYER_QUICK_DOCK = "player_quick_dock"
     const val ARTWORK_DOUBLE_TAP_SEEK = "artwork_double_tap_seek"
     const val APP_LOCK = "app_lock"
+    const val EAR_HEALTH_GUARD = "ear_health_guard"
+    const val HD_COVER_ART_SAVER = "hd_cover_art_saver"
+    const val DOUBLE_BACK_EXIT = "double_back_exit"
+    const val VOLUME_KEY_TRACK_SKIP = "volume_key_track_skip"
+    const val ARTIST_TRACK_BLOCKLIST = "artist_track_blocklist"
 }

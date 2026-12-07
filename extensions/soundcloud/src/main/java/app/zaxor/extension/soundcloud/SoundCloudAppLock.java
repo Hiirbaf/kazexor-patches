@@ -4,6 +4,7 @@
 package app.zaxor.extension.soundcloud;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.KeyguardManager;
 import android.content.Context;
 import android.graphics.Color;
@@ -40,6 +41,7 @@ public final class SoundCloudAppLock {
     private static final Object LOCK = new Object();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final List<WeakReference<Activity>> SHIELDED = new ArrayList<>();
+    private static final List<WeakReference<Dialog>> TRACKED_DIALOGS = new ArrayList<>();
     private static final WeakHashMap<Window, Boolean> OUR_SECURE_WINDOWS = new WeakHashMap<>();
 
     private static boolean unlockedThisSession;
@@ -78,6 +80,44 @@ public final class SoundCloudAppLock {
     public static boolean isLocked() {
         synchronized (LOCK) {
             return locked;
+        }
+    }
+
+    /** Applies FLAG_SECURE when App Lock is active and tracks dialogs for immediate dismissal on lock. */
+    public static void secureAndTrackDialog(Dialog dialog) {
+        if (dialog == null) return;
+        try {
+            Window w = dialog.getWindow();
+            if (w != null && (isLocked() || isEnabled(dialog.getContext()))) {
+                w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        } catch (Throwable ignored) {
+        }
+        synchronized (LOCK) {
+            for (int i = TRACKED_DIALOGS.size() - 1; i >= 0; i--) {
+                Dialog d = TRACKED_DIALOGS.get(i).get();
+                if (d == null || d == dialog) {
+                    TRACKED_DIALOGS.remove(i);
+                }
+            }
+            TRACKED_DIALOGS.add(new WeakReference<>(dialog));
+        }
+    }
+
+    private static void dismissAllTrackedDialogs() {
+        List<Dialog> toDismiss = new ArrayList<>();
+        synchronized (LOCK) {
+            for (int i = TRACKED_DIALOGS.size() - 1; i >= 0; i--) {
+                Dialog d = TRACKED_DIALOGS.get(i).get();
+                if (d != null) toDismiss.add(d);
+            }
+            TRACKED_DIALOGS.clear();
+        }
+        for (Dialog d : toDismiss) {
+            try {
+                if (d.isShowing()) d.dismiss();
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -378,6 +418,7 @@ public final class SoundCloudAppLock {
 
     private static void attachShield(Activity activity) {
         SoundCloudSettingsDialog.dismissActive();
+        dismissAllTrackedDialogs();
         Window w = activity.getWindow();
         if (w == null) return;
         if ((w.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
@@ -502,6 +543,7 @@ public final class SoundCloudAppLock {
             pendingOnUnlocked = null;
             pendingHost = null;
             SHIELDED.clear();
+            TRACKED_DIALOGS.clear();
         }
         synchronized (OUR_SECURE_WINDOWS) {
             OUR_SECURE_WINDOWS.clear();

@@ -14,6 +14,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.text.Editable;
@@ -42,6 +43,7 @@ import java.util.Locale;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAudioStudio;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAbLoop;
 import app.zaxor.extension.soundcloud.audio.SoundCloudDeviceAudioProfile;
+import app.zaxor.extension.soundcloud.audio.SoundCloudEarHealthGuard;
 import app.zaxor.extension.soundcloud.audio.SoundCloudListeningStats;
 import app.zaxor.extension.soundcloud.audio.SoundCloudLyrics;
 import app.zaxor.extension.soundcloud.audio.SoundCloudMixAudio;
@@ -50,10 +52,12 @@ import app.zaxor.extension.soundcloud.audio.SoundCloudNoisyGuard;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlayMode;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlaybackSpeed;
 import app.zaxor.extension.soundcloud.audio.SoundCloudStreamCache;
+import app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist;
 import app.zaxor.extension.soundcloud.dsp.EffectParams;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerDialog;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerEngine;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerMath;
+import app.zaxor.extension.soundcloud.ui.SoundCloudCoverArtStudio;
 import app.zaxor.extension.soundcloud.ui.SoundCloudWaveformColor;
 
 public final class SoundCloudSettingsDialog extends Dialog {
@@ -100,10 +104,20 @@ public final class SoundCloudSettingsDialog extends Dialog {
     }
 
     @Override
+    public void show() {
+        if (SoundCloudAppLock.isLocked()) return;
+        super.show();
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         activeInstance = new WeakReference<>(this);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
+        if (SoundCloudAppLock.isLocked()) {
+            dismiss();
+            return;
+        }
         buildRoot();
         Window w = getWindow();
         if (w != null) {
@@ -114,6 +128,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             w.setLayout(Math.min(dp(440), dm.widthPixels - dp(20)), Math.min(dp(760), (int) (dm.heightPixels * 0.90f)));
         }
+        SoundCloudAppLock.secureAndTrackDialog(this);
     }
 
     @Override
@@ -258,6 +273,8 @@ public final class SoundCloudSettingsDialog extends Dialog {
     private View buildCategoryStrip() {
         HorizontalScrollView hsv = new HorizontalScrollView(host);
         hsv.setHorizontalScrollBarEnabled(false);
+        hsv.setHorizontalFadingEdgeEnabled(true);
+        hsv.setFadingEdgeLength(dp(24));
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hlp.bottomMargin = dp(8);
@@ -303,6 +320,8 @@ public final class SoundCloudSettingsDialog extends Dialog {
         card.addView(label(SoundCloudI18n.t("1-Tap Studio Profiles", "Chế độ cài nhanh 1 chạm"), 13, ACCENT, true));
         HorizontalScrollView hsv = new HorizontalScrollView(host);
         hsv.setHorizontalScrollBarEnabled(false);
+        hsv.setHorizontalFadingEdgeEnabled(true);
+        hsv.setFadingEdgeLength(dp(24));
         LinearLayout row = new LinearLayout(host);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, dp(8), 0, dp(2));
@@ -462,7 +481,8 @@ public final class SoundCloudSettingsDialog extends Dialog {
             if (added > 0) card.addView(divider());
             addToolRow(card,
                     SoundCloudI18n.t("Liquid Glass tuner", "Tinh chỉnh Kính lỏng"),
-                    SoundCloudSettings.getGlassTransparency() + "% · Blur " + SoundCloudSettings.getGlassBlurDp() + "dp",
+                    SoundCloudSettings.getGlassTransparency() + "% · "
+                            + SoundCloudI18n.t("Blur ", "Làm mờ ") + SoundCloudSettings.getGlassBlurDp() + "dp",
                     v -> showGlassTunerDialog());
             added++;
         }
@@ -610,6 +630,33 @@ public final class SoundCloudSettingsDialog extends Dialog {
                     SoundCloudI18n.t("Biometric App Lock Timeout", "Thời gian tự khóa ứng dụng"),
                     appLockSummary(),
                     v -> showAppLockTimeoutDialog());
+            added++;
+        }
+
+        if (isAnyApplied("ear_health_guard")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Ear Health & Safe Listening", "Bảo vệ thính giác & Âm lượng cao"),
+                    SoundCloudEarHealthGuard.getSummary(),
+                    v -> SoundCloudEarHealthGuard.showDialog(host, this::populateList));
+            added++;
+        }
+
+        if (isAnyApplied("hd_cover_art_saver")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("HD Cover Art Studio", "Xem & Lưu ảnh bìa bài hát HD"),
+                    SoundCloudCoverArtStudio.getSummary(),
+                    v -> SoundCloudCoverArtStudio.showDialog(host));
+            added++;
+        }
+
+        if (isAnyApplied("artist_track_blocklist")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Song & Artist Blocklist", "Danh sách chặn Bài hát & Nghệ sĩ"),
+                    SoundCloudTrackBlocklist.getSummary(),
+                    v -> SoundCloudTrackBlocklist.showDialog(host, this::populateList));
             added++;
         }
 
@@ -1608,8 +1655,8 @@ public final class SoundCloudSettingsDialog extends Dialog {
         sw.setText("");
         sw.setTextOn("");
         sw.setTextOff("");
-        int trackW = dp(44);
-        int trackH = dp(24);
+        int trackW = dp(46);
+        int trackH = dp(26);
         int thumbSize = dp(20);
 
         GradientDrawable trackOn = new GradientDrawable();
@@ -1621,7 +1668,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
         GradientDrawable trackOff = new GradientDrawable();
         trackOff.setShape(GradientDrawable.RECTANGLE);
         trackOff.setCornerRadius(trackH / 2f);
-        trackOff.setColor(dark ? 0xFF3A3A44 : 0xFFC7C7D0);
+        trackOff.setColor(dark ? 0xFF3A3A44 : 0xFFB8BCC6);
         trackOff.setSize(trackW, trackH);
 
         StateListDrawable track = new StateListDrawable();
@@ -1632,8 +1679,9 @@ public final class SoundCloudSettingsDialog extends Dialog {
         GradientDrawable thumb = new GradientDrawable();
         thumb.setShape(GradientDrawable.OVAL);
         thumb.setColor(0xFFFFFFFF);
+        thumb.setStroke(Math.max(1, dp(1)), dark ? 0x33000000 : 0xFF94A3B8);
         thumb.setSize(thumbSize, thumbSize);
-        sw.setThumbDrawable(thumb);
+        sw.setThumbDrawable(new InsetDrawable(thumb, dp(3)));
         sw.setSwitchMinWidth(trackW);
         return sw;
     }

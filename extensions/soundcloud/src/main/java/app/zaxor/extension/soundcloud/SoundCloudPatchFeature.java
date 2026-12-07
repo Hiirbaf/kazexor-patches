@@ -691,6 +691,61 @@ public enum SoundCloudPatchFeature {
             "Khóa ứng dụng bằng Sinh trắc học / PIN",
             "Protects SoundCloud behind Android BiometricPrompt (fingerprint, face, or device PIN) with configurable lock timeout (100% non-root)",
             "Bảo vệ SoundCloud bằng vân tay, khuôn mặt hoặc mã PIN thiết bị qua Android BiometricPrompt với thời gian tự khóa tùy chỉnh (100% không cần Root)"
+    ),
+    EAR_HEALTH_GUARD(
+            "ear_health_guard",
+            "sc_ear_health_guard",
+            false,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Ear Health & Safe Listening Guard",
+            "Bảo vệ thính giác & Cảnh báo âm lượng cao",
+            "Monitors continuous high-volume (>= 80%) headphone/Bluetooth playback and alerts or gently lowers volume (-15%) after your configured safe limit",
+            "Theo dõi thời gian đeo tai nghe ở mức âm lượng cao (>= 80%), tự động nhắc nhở hoặc giảm nhẹ âm lượng (-15%) sau ngưỡng an toàn"
+    ),
+    HD_COVER_ART_SAVER(
+            "hd_cover_art_saver",
+            "sc_hd_cover_art_saver",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "HD Cover Art Viewer & Saver",
+            "Xem & Lưu ảnh bìa bài hát HD",
+            "Preview and save high-resolution track cover artwork directly to Pictures/SoundCloud X0R via zero-permission Android MediaStore",
+            "Xem phóng to và lưu ảnh bìa bài hát độ phân giải cao trực tiếp vào Pictures/SoundCloud X0R qua MediaStore không cần quyền lưu trữ"
+    ),
+    DOUBLE_BACK_EXIT(
+            "double_back_exit",
+            "sc_double_back_exit",
+            true,
+            Section.WIDGETS_PRIVACY_SYSTEM,
+            ToggleMode.LIVE,
+            "Double-back to exit SoundCloud",
+            "Nhấn Quay lại 2 lần để thoát SoundCloud",
+            "Prevents accidental exits by requiring two Back presses within 2 seconds on the root home screen while preserving in-app back navigation",
+            "Chống bấm nhầm thoát ứng dụng bằng cách yêu cầu nhấn Quay lại 2 lần trong 2 giây tại màn hình chính mà vẫn giữ nguyên nút quay lại trong app"
+    ),
+    VOLUME_KEY_TRACK_SKIP(
+            "volume_key_track_skip",
+            "sc_volume_key_track_skip",
+            false,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Long-press volume keys to skip tracks",
+            "Nhấn giữ phím âm lượng để chuyển bài",
+            "Long-press Volume Up for Next Track or Volume Down for Previous Track while SoundCloud is open; short taps adjust volume normally",
+            "Nhấn giữ Tăng âm lượng để chuyển bài tiếp theo hoặc Giảm âm lượng để lùi bài trước khi đang mở SoundCloud; bấm nhanh vẫn chỉnh âm lượng bình thường"
+    ),
+    ARTIST_TRACK_BLOCKLIST(
+            "artist_track_blocklist",
+            "sc_artist_track_blocklist",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Song & Artist Blocklist (Auto-Skip)",
+            "Danh sách chặn Bài hát & Nghệ sĩ (Tự bỏ qua)",
+            "Maintains an on-device blocklist of disliked songs and artists that are automatically skipped when played, protected by a 5-skip loop guard",
+            "Lưu danh sách bài hát và nghệ sĩ không thích ngay trên máy để tự động bỏ qua khi phát trúng, kèm chống lặp vô hạn sau 5 lần bỏ qua liên tiếp"
     );
 
     public enum Section {
