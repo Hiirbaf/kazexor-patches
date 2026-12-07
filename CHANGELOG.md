@@ -1,3 +1,9 @@
+## [1.47.2](https://github.com/k4z3x0r/kazexor-patches/compare/v1.47.1...v1.47.2) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **locket:** exhaustive 126-patch functional remediation (LCK-FUNC-126) ([fdc9c11](https://github.com/k4z3x0r/kazexor-patches/commit/fdc9c11b9678ffb671356adadd40993d09d98620))
+
 ## [1.47.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.47.0...v1.47.1) (2026-12-07)
 
 ### 🐛 Bug Fixes
