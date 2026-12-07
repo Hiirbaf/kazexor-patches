@@ -4,6 +4,7 @@
  */
 package app.zaxor.extension.threads.system;
 
+import android.view.SurfaceView;
 import android.view.Window;
 import android.view.WindowManager;
 
@@ -14,9 +15,10 @@ import app.zaxor.extension.threads.shared.Utils;
 import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
 
 /**
- * Intercepts Threads' Window.setFlags / Window.addFlags calls to allow screenshots when
- * "Allow screenshots everywhere" is enabled. Automatically yields whenever App Lock or
- * Recents & screenshot privacy shield is active so security controls always win.
+ * Intercepts Threads' Window.setFlags / Window.addFlags / SurfaceView.setSecure calls to allow
+ * screenshots when "Allow screenshots everywhere" is enabled. Automatically yields whenever
+ * App Lock or Recents &amp; screenshot privacy shield is active (reading savedValue() so pause
+ * can never override security controls).
  */
 public final class WindowSecurityHook {
     private WindowSecurityHook() {
@@ -41,6 +43,16 @@ public final class WindowSecurityHook {
         window.addFlags(flags);
     }
 
+    public static void setSurfaceSecure(SurfaceView surfaceView, boolean secure) {
+        if (surfaceView == null) return;
+        if (secure && shouldStripSecureFlag()) {
+            HookStatus.counted(FamilyNames.ALLOW_SCREENSHOTS, "SurfaceView.setSecure stripped");
+            surfaceView.setSecure(false);
+            return;
+        }
+        surfaceView.setSecure(secure);
+    }
+
     public static boolean shouldStripSecureFlag() {
         try {
             if (!SettingsStatus.allowScreenshots()) return false;
@@ -55,10 +67,11 @@ public final class WindowSecurityHook {
         }
     }
 
+    /** True when either Recents Privacy Shield or App Lock is saved ON (immune to Master Pause). */
     public static boolean isPrivacyShieldActive() {
         if (!Utils.settingsReady()) return false;
-        if (SettingsStatus.recentsPrivacyShield() && Settings.RECENTS_PRIVACY_SHIELD.get()) return true;
-        if (SettingsStatus.appLock() && Settings.APP_LOCK.get()) return true;
+        if (SettingsStatus.recentsPrivacyShield() && Settings.RECENTS_PRIVACY_SHIELD.savedValue()) return true;
+        if (SettingsStatus.appLock() && Settings.APP_LOCK.savedValue()) return true;
         return false;
     }
 }

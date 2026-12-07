@@ -86,14 +86,14 @@ public final class DiagnosticRedactor {
      * purpose: a name nobody thought of stays hidden.
      */
     private static final String CREDENTIAL_NAMES =
-            "[a-z0-9_-]*(?:token|session|sessionid|secret|password|passwd|passphrase|passcode|signature"
+            "[a-z0-9_-]*(?:token|session|sessionid|secret|password|passwd|passphrase|passcode|proxy_pass|proxy_user|pin_hash|signature"
                     + "|cookie|credential|api_?key|access_?key|private_?key|device[_-]?id|install[_-]?id"
                     + "|openudid|android[_-]?id|ds_user_id|ig_did|machine[_-]?id|advertiser[_-]?id"
                     + "|advertising[_-]?id|adid)[a-z0-9_-]*"
                     + "|(?!" + ORDINARY_WORDS + "(?![a-z0-9_]|-(?!>)))[a-z0-9_-]*(?:sid|uid|iid|auth)[a-z0-9_-]*"
                     + "|rur|mid|pwd";
     /** Names whose unquoted value can hold spaces and semicolons, so it runs to the end of its line. */
-    private static final String PASSWORD_NAMES = "[a-z0-9_-]*(?:password|passwd|passphrase|passcode)[a-z0-9_-]*|pwd";
+    private static final String PASSWORD_NAMES = "[a-z0-9_-]*(?:password|passwd|passphrase|passcode|proxy_pass|pin_hash)[a-z0-9_-]*|pwd";
     /**
      * Names carrying the id of one account, post, reply or message. Each of these resolves to
      * something somebody can open, so a shared report would otherwise carry a slice of what was

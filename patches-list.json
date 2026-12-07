@@ -1689,7 +1689,7 @@
     },
     {
       "name": "Allow screenshots everywhere",
-      "description": "Intercepts Window.setFlags/addFlags to allow screenshots on protected Threads screens. Automatically yields when App lock or Recents privacy shield is enabled. Starts off in Threads X0R settings > Security.",
+      "description": "Intercepts Window.setFlags/addFlags and SurfaceView.setSecure to allow screenshots on protected Threads screens. Automatically yields when App lock or Recents privacy shield is enabled. Starts off in Threads X0R settings > Security.",
       "default": true,
       "category": "Privacy",
       "compatiblePackages": [
@@ -2390,7 +2390,7 @@
     },
     {
       "name": "App lock (Biometric & PIN)",
-      "description": "Protects Threads with Android BiometricPrompt and a local salted SHA-256 PIN (4-8 digits) with configurable background lock timeout. 100% non-root. Starts off in Threads X0R settings > Security.",
+      "description": "Protects Threads with Android BiometricPrompt and a local PBKDF2-SHA256 PIN (4-8 digits) with configurable background lock timeout. 100% non-root. Starts off in Threads X0R settings > Security.",
       "default": true,
       "category": "Privacy",
       "compatiblePackages": [
@@ -15965,7 +15965,7 @@
     },
     {
       "name": "Double-back to exit",
-      "description": "Requires pressing Back twice within two seconds on the main screen to avoid accidentally exiting Threads. Starts off in Threads X0R settings > Appearance.",
+      "description": "Requires pressing Back twice within two seconds on the root screen (preserving normal single-press back navigation on nested screens). Starts off in Threads X0R settings > Appearance.",
       "default": true,
       "category": "Interface",
       "compatiblePackages": [
@@ -33125,7 +33125,7 @@
     },
     {
       "name": "Per-app HTTP proxy",
-      "description": "Configures an app-scoped HTTP/HTTPS proxy (host, port, optional auth) strictly for Threads. Credentials are never exported or logged. Starts off in Threads X0R settings > Security.",
+      "description": "Configures an app-scoped HTTP/HTTPS proxy (host, port, optional auth) strictly for Threads (honored by Meta's native Tigon stack and JVM ProxySelector). Credentials are never exported or logged. Starts off in Threads X0R settings > Security.",
       "default": true,
       "category": "Privacy",
       "compatiblePackages": [

@@ -16,6 +16,8 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.threads.compat.AppCompatibilities
 import app.zaxor.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.zaxor.patches.threads.misc.extension.enableStatus
+import app.zaxor.patches.threads.misc.extension.parameterRegister
+import app.zaxor.patches.threads.misc.extension.parameterRegisterNumber
 import app.zaxor.patches.threads.misc.extension.requireLocals
 import app.zaxor.patches.threads.misc.extension.requireStatusMethod
 import app.zaxor.patches.threads.misc.extension.threadsExtensionPatch
@@ -26,8 +28,11 @@ import app.zaxor.patches.threads.util.getReference
 import app.zaxor.patches.threads.util.singleOrPatchException
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -97,14 +102,14 @@ val dmHideReadReceiptsPatch = bytecodePatch(
 
         // 1. Direct legacy mark-seen static void entry
         val legacySeen = MarkThreadSeenLegacyFingerprint.method
-        // 2. Slide active-in-thread processor void entry
+        // 2. Slide active-in-thread processor void entry (completes SendMutation callback cleanly)
         val activeProc = MarkUserActiveProcessorFingerprint.method
-        // 3. Slide BcnMarkThreadReadMutationProcessor void entry (resolved via coroutine switch arm)
+        // 3. Slide BcnMarkThreadReadMutationProcessor void entry (completes SendMutation callback cleanly)
         val slideReadProc = findSlideMarkReadProcessor()
 
         legacySeen.injectVoidGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
-        activeProc.injectVoidGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
-        slideReadProc.injectVoidGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
+        activeProc.injectSlideMutationGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
+        slideReadProc.injectSlideMutationGuard(READ_PATCH, "$DM_GHOST->blockReadReceipt()Z")
 
         enableStatus("dmHideReadReceipts")
     }
@@ -125,9 +130,67 @@ private fun MutableMethod.injectVoidGuard(patch: String, checkDescriptor: String
 }
 
 /**
+ * Blocks a Slide/Direct mutation processor (`EjH(Config, Callback, Mutation)`) AND invokes the
+ * completion callback parameter with `null` (success / no error) before returning, so Meta's
+ * `SendMutationManager` immediately retires the blocked mutation without hanging or retrying.
+ */
+private fun MutableMethod.injectSlideMutationGuard(patch: String, checkDescriptor: String) {
+    val insns = implementation?.instructions?.toList()
+        ?: throw PatchException("$patch: $definingClass->$name has no body")
+
+    // Map each parameter register number -> parameter index for reference-typed params.
+    val paramRegToIdx = parameterTypes.indices
+        .filter { parameterTypes[it].toString().startsWith("L") }
+        .associateBy { parameterRegisterNumber(it) }
+
+    // Locate the unique invoke-interface(callbackParam, errorArg)V completion call inside EjH.
+    val cbCalls = insns.mapNotNull { ins ->
+        if (ins.opcode != Opcode.INVOKE_INTERFACE && ins.opcode != Opcode.INVOKE_INTERFACE_RANGE) return@mapNotNull null
+        val ref = ins.getReference<MethodReference>() ?: return@mapNotNull null
+        if (ref.returnType != "V" || ref.parameterTypes.size != 1) return@mapNotNull null
+        if (!ref.parameterTypes[0].toString().startsWith("L")) return@mapNotNull null
+        val receiver = when (ins) {
+            is FiveRegisterInstruction -> ins.registerC
+            is RegisterRangeInstruction -> ins.startRegister
+            else -> return@mapNotNull null
+        }
+        val paramIdx = paramRegToIdx[receiver] ?: return@mapNotNull null
+        if (parameterTypes[paramIdx].toString() != ref.definingClass) return@mapNotNull null
+        paramIdx to ref
+    }.distinctBy { "${it.first}:${it.second}" }
+
+    if (cbCalls.size != 1) {
+        // Fallback safety: if signature changed unexpectedly, still fail fast rather than corrupting queue.
+        throw PatchException(
+            "$patch: expected 1 Slide completion callback call in $definingClass->$name, found ${cbCalls.size}",
+        )
+    }
+
+    val (cbParamIdx, cbRef) = cbCalls.single()
+    val cbReg = parameterRegister(cbParamIdx)
+    requireLocals(patch, 2)
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static { }, $checkDescriptor
+            move-result v0
+            if-eqz v0, :proceed
+            move-object/16 v1, $cbReg
+            if-eqz v1, :ret
+            const/4 v0, 0x0
+            invoke-interface { v1, v0 }, $cbRef
+            :ret
+            return-void
+        """,
+        ExternalLabel("proceed", getInstruction(0)),
+    )
+}
+
+/**
  * Resolves the void processor method that spawns the BcnMarkThreadReadMutationProcessor coroutine:
  * finds the packed/sparse switch arm key `k` inside invokeSuspend containing the processor string,
- * then finds the unique void method outside the extension constructing that coroutine class with `$t == k`.
+ * then finds the unique void method outside the extension constructing that coroutine class with
+ * `$t == k` loaded into the exact `I` argument register passed to `<init>`.
  */
 private fun BytecodePatchContext.findSlideMarkReadProcessor(): MutableMethod {
     val coroutineMethod = MarkThreadReadCoroutineFingerprint.method
@@ -142,14 +205,37 @@ private fun BytecodePatchContext.findSlideMarkReadProcessor(): MutableMethod {
             if (m.returnType != "V" || m.implementation == null) continue
             val insns = m.implementation!!.instructions.toList()
             for (i in insns.indices) {
-                val ref = insns[i].getReference<MethodReference>() ?: continue
+                val ins = insns[i]
+                val ref = ins.getReference<MethodReference>() ?: continue
                 if (ref.definingClass != coroutineClass || ref.name != "<init>") continue
-                // Check if the literal switchKey was loaded right before constructing the coroutine
-                val windowStart = maxOf(0, i - 6)
-                val loadsKey = (windowStart until i).any { idx ->
-                    (insns[idx] as? NarrowLiteralInstruction)?.narrowLiteral == switchKey
+                val intParamIndex = ref.parameterTypes.indexOfLast { it.toString() == "I" }
+                if (intParamIndex < 0) continue
+
+                // Compute exact argument register passed for the `$t` int parameter.
+                val argSlot = 1 + ref.parameterTypes.take(intParamIndex).sumOf {
+                    if (it.toString() == "J" || it.toString() == "D") 2 else 1
                 }
-                if (loadsKey) {
+                val switchKeyReg = when (ins) {
+                    is FiveRegisterInstruction -> when (argSlot) {
+                        0 -> ins.registerC
+                        1 -> ins.registerD
+                        2 -> ins.registerE
+                        3 -> ins.registerF
+                        4 -> ins.registerG
+                        else -> -1
+                    }
+                    is RegisterRangeInstruction -> ins.startRegister + argSlot
+                    else -> -1
+                }
+                if (switchKeyReg < 0) continue
+
+                // Trace backward to the last write of switchKeyReg before `<init>`.
+                val windowStart = maxOf(0, i - 16)
+                val lastWrite = (i - 1 downTo windowStart).firstOrNull { idx ->
+                    val w = insns[idx]
+                    w.opcode.setsRegister() && (w as? OneRegisterInstruction)?.registerA == switchKeyReg
+                }
+                if (lastWrite != null && (insns[lastWrite] as? NarrowLiteralInstruction)?.narrowLiteral == switchKey) {
                     matches += m
                     break
                 }

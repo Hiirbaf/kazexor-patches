@@ -39,43 +39,90 @@ public final class ShareDomainSettings {
         return sanitizeHost(candidate);
     }
 
+    /**
+     * Strictly validates a target share domain (RFC 1123 multi-label DNS name with alphabetic TLD).
+     * Rejects cleartext {@code http://}, bare IPv4/IPv6 literals, userinfo ({@code @}), backslashes,
+     * ports, queries, fragments, whitespace, and malformed DNS labels.
+     */
     public static String sanitizeHost(String raw) {
         if (raw == null) return null;
         String h = raw.trim().toLowerCase(Locale.ROOT);
-        if (h.startsWith("https://")) h = h.substring(8);
-        else if (h.startsWith("http://")) h = h.substring(7);
-        int slash = h.indexOf('/');
-        if (slash >= 0) h = h.substring(0, slash);
-        while (h.endsWith(".")) h = h.substring(0, h.length() - 1);
-        if (h.isEmpty() || h.length() > 128 || h.indexOf(' ') >= 0 || h.indexOf('@') >= 0 || h.indexOf('.') < 0) {
+        if (h.isEmpty()) return null;
+        if (h.startsWith("https://")) {
+            h = h.substring(8);
+            int slash = h.indexOf('/');
+            if (slash >= 0) h = h.substring(0, slash);
+        } else if (h.contains("://")) {
             return null;
         }
+        // Reject any delimiter, credential, backslash, port, query, fragment, or control char.
         for (int i = 0; i < h.length(); i++) {
             char c = h.charAt(i);
-            boolean ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '.';
-            if (!ok) return null;
+            if (c <= 0x20 || c >= 0x7F) return null;
+            if (c == '@' || c == '\\' || c == ':' || c == '?' || c == '#' || c == '/') return null;
         }
-        return h;
+        while (h.endsWith(".")) h = h.substring(0, h.length() - 1);
+        if (h.isEmpty() || h.length() > 128) return null;
+
+        String[] labels = h.split("\\.", -1);
+        if (labels.length < 2) return null;
+        for (String label : labels) {
+            if (label.isEmpty() || label.length() > 63) return null;
+            if (label.charAt(0) == '-' || label.charAt(label.length() - 1) == '-') return null;
+            for (int i = 0; i < label.length(); i++) {
+                char c = label.charAt(i);
+                boolean ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-';
+                if (!ok) return null;
+            }
+        }
+        // Require at least one letter in the TLD label to reject bare IPv4 literals (e.g. 127.0.0.1).
+        String tld = labels[labels.length - 1];
+        boolean hasAlpha = false;
+        for (int i = 0; i < tld.length(); i++) {
+            char c = tld.charAt(i);
+            if (c >= 'a' && c <= 'z') {
+                hasAlpha = true;
+                break;
+            }
+        }
+        return hasAlpha ? h : null;
     }
 
-    /** Rewrites threads.com / www.threads.com / threads.net / www.threads.net host to targetHost. */
+    /**
+     * Rewrites {@code https://threads.com} / {@code www.threads.com} / {@code threads.net} /
+     * {@code www.threads.net} host to a sanitized {@code targetHost}.
+     */
     public static String rewriteThreadsHost(String url, String targetHost) {
-        if (url == null || targetHost == null || targetHost.isEmpty()) return url;
+        if (url == null || targetHost == null) return url;
+        String safeHost = sanitizeHost(targetHost);
+        if (safeHost == null) return url;
+
         int colon = url.indexOf(':');
         if (colon <= 0) return url;
         String scheme = url.substring(0, colon).toLowerCase(Locale.ROOT);
-        if (!"http".equals(scheme) && !"https".equals(scheme)) return url;
+        if (!"https".equals(scheme)) return url;
         if (!url.startsWith("//", colon + 1)) return url;
+
         int hostStart = colon + 3;
-        int slash = url.indexOf('/', hostStart);
-        int hostEnd = slash < 0 ? url.length() : slash;
-        String currentHost = url.substring(hostStart, hostEnd).toLowerCase(Locale.ROOT);
+        int hostEnd = url.length();
+        for (int i = hostStart; i < url.length(); i++) {
+            char c = url.charAt(i);
+            if (c == '/' || c == '?' || c == '#' || c == '\\') {
+                hostEnd = i;
+                break;
+            }
+        }
+        String authority = url.substring(hostStart, hostEnd);
+        if (authority.indexOf('@') >= 0 || authority.indexOf('\\') >= 0 || authority.indexOf(':') >= 0) {
+            return url;
+        }
+        String currentHost = authority.toLowerCase(Locale.ROOT);
         if (!"threads.com".equals(currentHost)
                 && !"www.threads.com".equals(currentHost)
                 && !"threads.net".equals(currentHost)
                 && !"www.threads.net".equals(currentHost)) {
             return url;
         }
-        return url.substring(0, hostStart) + targetHost + url.substring(hostEnd);
+        return url.substring(0, hostStart) + safeHost + url.substring(hostEnd);
     }
 }

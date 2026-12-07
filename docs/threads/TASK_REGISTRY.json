@@ -3,6 +3,7 @@
   "brand": "Threads X0R",
   "package": "com.instagram.barcelona",
   "target_version": "457.0.0.57.74",
+  "wave": "Wave 2 — Deep Bytecode Disassembly & Adversarial Security Hardening",
   "verified_version_codes": {
     "arm64-v8a": 512708498,
     "x86_64": 512708510
@@ -15,20 +16,24 @@
     "original_innovations": 24
   },
   "upstream_sources": [
-    "SysAdminDoc/HushThreads (34 patches, GPL-3.0)",
+    "SysAdminDoc/HushThreads (34 patches, GPL-3.0, verified parity at commit c031846 / v0.0.19)",
     "zeldrisho/morphe-patches (6 patches, GPL-3.0)",
     "durgesh0505/chiggi_morphe_patches (4 patches, GPL-3.0)",
     "MrxSiN/ThreadsHideAds (GPL-3.0)",
     "kareemlukitomo/morphe-patches (GPL-3.0)"
   ],
   "non_root_compatible": true,
-  "vietnamese_l10n_entries": 539,
+  "non_root_dex_purity_verified": true,
+  "vietnamese_l10n_entries": 551,
+  "total_l10n_translations": 4461,
+  "unit_tests_passed": 11,
+  "wave2_bytecode_proofs_passed": 12,
   "verified_apks": {
     "x86_64_default_51": {
       "package": "com.instagram.barcelona",
       "applied": 51,
-      "bytes": 181836568,
-      "sha256": "71d82ff40372f0556d3c99f6453eb2d5a7d3af0f63ba7053d295c7118b774800",
+      "bytes": 181852952,
+      "sha256": "4f86700a3d1eb6c45834eda39626e4abcfa88658a31bdf89fd746e6546fbace7",
       "dexdump_ok": true,
       "d8_new_dex_ok": true,
       "apksigner_ok": true,
@@ -38,8 +43,8 @@
     "arm64_clone_54": {
       "package": "com.instagram.barcelona.zaxor",
       "applied": 54,
-      "bytes": 169208728,
-      "sha256": "e3130d6f8f02a4990ec3106e26f7c28f28d5f5f6066f3ce1b8428692e42a27d8",
+      "bytes": 169204632,
+      "sha256": "590d71b3ac2839ad089cd26829589550bbbd89fecf9663218d034f192f2447a2",
       "dexdump_ok": true,
       "d8_new_dex_ok": true,
       "apksigner_ok": true,
@@ -50,7 +55,7 @@
       "package": "com.instagram.barcelona.zaxor",
       "applied": 58,
       "bytes": 182004504,
-      "sha256": "a0663316aec63abe6287d99585104a353ff149a8f175833b6d68c77f93f69d2e",
+      "sha256": "064501825fd20340271183e964eea7497e4e7171a4b1faaa3f2f0f873a310849",
       "version_code": 2147483647,
       "permissions_stripped": 8,
       "dexdump_ok": true,
@@ -67,6 +72,14 @@
       "android": "12 (API 32)",
       "abi": "x86_64",
       "non_root_confirmed": true,
+      "verified_flows": [
+        "display_keep_screen_awake_flag_on_off",
+        "display_oled_night_dimmer_on_off",
+        "security_recents_shield_2of2_windows_and_allow_ss_lock",
+        "security_applock_pbkdf2_pin_lock_deeplink_bypass_blocked_wrong_pin_unlock_auth_disable",
+        "appearance_dark_palette_restart_bar",
+        "live_search_oled_and_vi_persistence"
+      ],
       "status": "PASSED"
     },
     {
@@ -78,6 +91,6 @@
       "status": "PASSED"
     }
   ],
-  "defects_resolved": 8,
+  "defects_resolved": 15,
   "status": "READY_FOR_RELEASE"
 }

@@ -16,6 +16,7 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.threads.compat.AppCompatibilities
 import app.zaxor.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.zaxor.patches.threads.misc.extension.enableStatus
+import app.zaxor.patches.threads.misc.extension.parameterRegisterNumber
 import app.zaxor.patches.threads.misc.extension.requireLocals
 import app.zaxor.patches.threads.misc.extension.requireStatusMethod
 import app.zaxor.patches.threads.misc.extension.threadsExtensionPatch
@@ -41,7 +42,7 @@ private const val DOUBLE_BACK = "$EXTENSION_PACKAGE/system/DoubleBackExit;"
 @Suppress("unused")
 val appLockPatch = bytecodePatch(
     name = "App lock (Biometric & PIN)",
-    description = "Protects Threads with Android BiometricPrompt and a local salted SHA-256 PIN (4-8 digits) with " +
+    description = "Protects Threads with Android BiometricPrompt and a local PBKDF2-SHA256 PIN (4-8 digits) with " +
         "configurable background lock timeout. 100% non-root. Starts off in Threads X0R settings > Security.",
     default = true,
 ) {
@@ -77,8 +78,8 @@ val recentsPrivacyShieldPatch = bytecodePatch(
 @Suppress("unused")
 val allowScreenshotsPatch = bytecodePatch(
     name = "Allow screenshots everywhere",
-    description = "Intercepts Window.setFlags/addFlags to allow screenshots on protected Threads screens. Automatically " +
-        "yields when App lock or Recents privacy shield is enabled. Starts off in Threads X0R settings > Security.",
+    description = "Intercepts Window.setFlags/addFlags and SurfaceView.setSecure to allow screenshots on protected Threads screens. " +
+        "Automatically yields when App lock or Recents privacy shield is enabled. Starts off in Threads X0R settings > Security.",
     default = true,
 ) {
     category("Privacy")
@@ -88,15 +89,23 @@ val allowScreenshotsPatch = bytecodePatch(
 
     execute {
         requireStatusMethod("allowScreenshots")
-        val rewritten = rerouteVirtualCalls(
+        val rewrittenWindows = rerouteVirtualCalls(
             targetClass = "Landroid/view/Window;",
+            knownSubclasses = KNOWN_WINDOW_SUBCLASSES,
             replacements = mapOf(
                 "setFlags(II)V" to "$WINDOW_SECURITY->setFlags(Landroid/view/Window;II)V",
                 "addFlags(I)V" to "$WINDOW_SECURITY->addFlags(Landroid/view/Window;I)V",
             ),
         )
-        if (rewritten == 0) {
-            throw PatchException("Allow screenshots everywhere: no Window.setFlags/addFlags call sites found")
+        val rewrittenSurfaces = rerouteVirtualCalls(
+            targetClass = "Landroid/view/SurfaceView;",
+            knownSubclasses = KNOWN_SURFACE_VIEW_SUBCLASSES,
+            replacements = mapOf(
+                "setSecure(Z)V" to "$WINDOW_SECURITY->setSurfaceSecure(Landroid/view/SurfaceView;Z)V",
+            ),
+        )
+        if (rewrittenWindows + rewrittenSurfaces == 0) {
+            throw PatchException("Allow screenshots everywhere: no Window.setFlags/addFlags or SurfaceView.setSecure call sites found")
         }
         enableStatus("allowScreenshots")
     }
@@ -105,8 +114,8 @@ val allowScreenshotsPatch = bytecodePatch(
 @Suppress("unused")
 val perAppProxyPatch = bytecodePatch(
     name = "Per-app HTTP proxy",
-    description = "Configures an app-scoped HTTP/HTTPS proxy (host, port, optional auth) strictly for Threads. " +
-        "Credentials are never exported or logged. Starts off in Threads X0R settings > Security.",
+    description = "Configures an app-scoped HTTP/HTTPS proxy (host, port, optional auth) strictly for Threads (honored by " +
+        "Meta's native Tigon stack and JVM ProxySelector). Credentials are never exported or logged. Starts off in Threads X0R settings > Security.",
     default = true,
 ) {
     category("Privacy")
@@ -189,6 +198,10 @@ val customUiFontScalePatch = bytecodePatch(
     execute {
         requireStatusMethod("customUiFontScale")
         val attach = declaredInHierarchy(MAIN_ACTIVITY, "attachBaseContext", "Landroid/content/Context;")
+        val regNum = attach.parameterRegisterNumber(0)
+        if (regNum > 255) {
+            throw PatchException("Custom UI font scale: attachBaseContext p1 (v$regNum) exceeds 8-bit move-result-object bound")
+        }
         attach.addInstructions(
             0,
             """
@@ -233,6 +246,7 @@ val disableHapticFeedbackPatch = bytecodePatch(
         requireStatusMethod("disableHapticFeedback")
         val rewritten = rerouteVirtualCalls(
             targetClass = "Landroid/view/View;",
+            knownSubclasses = KNOWN_VIEW_SUBCLASSES,
             replacements = mapOf(
                 "performHapticFeedback(I)Z" to "$HAPTIC_BLOCKER->perform(Landroid/view/View;I)Z",
                 "performHapticFeedback(II)Z" to "$HAPTIC_BLOCKER->perform(Landroid/view/View;II)Z",
@@ -255,6 +269,9 @@ private val allowLandscapeManifestPatch = resourcePatch {
                 val el = activities.item(i) as Element
                 if (el.getAttribute("android:name") == MAIN_ACTIVITY_NAME) {
                     el.setAttribute("android:resizeableActivity", "true")
+                    // Relax manifest portrait lock so Android 12L+/14+ tablets & split-screen don't letterbox;
+                    // ThreadsWindowController enforces portrait while the toggle is OFF and fullUser when ON.
+                    el.setAttribute("android:screenOrientation", "unspecified")
                 }
             }
         }
@@ -283,8 +300,8 @@ val allowLandscapeSplitScreenPatch = bytecodePatch(
 @Suppress("unused")
 val doubleBackToExitPatch = bytecodePatch(
     name = "Double-back to exit",
-    description = "Requires pressing Back twice within two seconds on the main screen to avoid accidentally exiting " +
-        "Threads. Starts off in Threads X0R settings > Appearance.",
+    description = "Requires pressing Back twice within two seconds on the root screen (preserving normal single-press " +
+        "back navigation on nested screens). Starts off in Threads X0R settings > Appearance.",
     default = true,
 ) {
     category("Interface")
@@ -356,14 +373,75 @@ val removeInvasivePermissionsPatch = bytecodePatch(
     }
 }
 
+private val KNOWN_WINDOW_SUBCLASSES = setOf(
+    "Landroid/view/Window;",
+    "Lcom/android/internal/policy/PhoneWindow;",
+)
+
+private val KNOWN_SURFACE_VIEW_SUBCLASSES = setOf(
+    "Landroid/view/SurfaceView;",
+    "Landroid/opengl/GLSurfaceView;",
+    "Landroid/widget/VideoView;",
+)
+
+private val KNOWN_VIEW_SUBCLASSES = setOf(
+    "Landroid/view/View;",
+    "Landroid/view/ViewGroup;",
+    "Landroid/view/SurfaceView;",
+    "Landroid/view/TextureView;",
+    "Landroid/widget/FrameLayout;",
+    "Landroid/widget/LinearLayout;",
+    "Landroid/widget/RelativeLayout;",
+    "Landroid/widget/ScrollView;",
+    "Landroid/widget/HorizontalScrollView;",
+    "Landroid/widget/ListView;",
+    "Landroid/widget/GridView;",
+    "Landroid/widget/TextView;",
+    "Landroid/widget/EditText;",
+    "Landroid/widget/Button;",
+    "Landroid/widget/ImageView;",
+    "Landroid/widget/ImageButton;",
+    "Landroid/widget/CompoundButton;",
+    "Landroid/widget/CheckBox;",
+    "Landroid/widget/Switch;",
+    "Landroid/widget/SeekBar;",
+    "Landroid/webkit/WebView;",
+)
+
 /**
- * Rewrites all `invoke-virtual` / `invoke-virtual/range` calls to [targetClass] whose `name(params)ret`
- * matches a key in [replacements] outside the extension package.
+ * Rewrites all `invoke-virtual` / `invoke-virtual/range` calls targeting [targetClass] or any
+ * DEX/framework subclass of it whose `name(params)ret` matches a key in [replacements] outside
+ * the extension package.
  */
 private fun BytecodePatchContext.rerouteVirtualCalls(
     targetClass: String,
+    knownSubclasses: Set<String>,
     replacements: Map<String, String>,
 ): Int {
+    val subtypeCache = HashMap<String, Boolean>(128)
+    knownSubclasses.forEach { subtypeCache[it] = true }
+    subtypeCache[targetClass] = true
+
+    fun isTargetSubtype(type: String): Boolean {
+        subtypeCache[type]?.let { return it }
+        var cur: String? = type
+        val chain = mutableListOf<String>()
+        var matched = false
+        var steps = 0
+        while (cur != null && steps++ < 32) {
+            val cached = subtypeCache[cur]
+            if (cached != null) {
+                matched = cached
+                break
+            }
+            chain += cur
+            val def = classDefByOrNull(cur) ?: break
+            cur = def.superclass
+        }
+        chain.forEach { subtypeCache[it] = matched }
+        return matched
+    }
+
     var count = 0
     val matches = mutableListOf<Triple<String, com.android.tools.smali.dexlib2.iface.Method, List<Pair<Int, String>>>>()
     classDefForEach { cd ->
@@ -375,9 +453,9 @@ private fun BytecodePatchContext.rerouteVirtualCalls(
                 val ins = insns[idx]
                 if (ins.opcode != Opcode.INVOKE_VIRTUAL && ins.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
                 val ref = ins.getReference<MethodReference>() ?: continue
-                if (ref.definingClass != targetClass) continue
                 val sig = "${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}"
                 val replacement = replacements[sig] ?: continue
+                if (!isTargetSubtype(ref.definingClass)) continue
                 hits += idx to formatStaticCall(ins, replacement)
             }
             if (hits.isNotEmpty()) {

@@ -46,6 +46,7 @@ import app.zaxor.extension.threads.shared.Utils;
 import app.zaxor.extension.threads.shared.settings.BaseSettings;
 import app.zaxor.extension.threads.shared.settings.BooleanSetting;
 import app.zaxor.extension.threads.shared.settings.preference.ReopenSettingsAfterRestart;
+import app.zaxor.extension.threads.system.ThreadsAppLock;
 import app.zaxor.extension.threads.system.ThreadsWindowController;
 
 /**
@@ -99,6 +100,7 @@ public final class SettingsEntry {
     private static volatile boolean openPending;
     private static volatile long requestedAt;
     private static volatile boolean callbacksRegistered;
+    private static volatile boolean secondaryCallbacksRegistered;
     /** The activity the screen was last shown over, while the person hasn't closed it. */
     private static WeakReference<Activity> host;
     private static volatile boolean closedByUser;
@@ -117,6 +119,24 @@ public final class SettingsEntry {
     }
 
     /**
+     * Dismisses any currently visible {@link SettingsDialog} attached to {@code activity} so
+     * locking the session on return from background can never leave settings exposed over/behind
+     * the App Lock gate.
+     */
+    @SuppressWarnings("deprecation")
+    public static void dismissForLock(Activity activity) {
+        if (activity == null || activity.isDestroyed()) return;
+        try {
+            FragmentManager fragments = activity.getFragmentManager();
+            android.app.Fragment shown = fragments == null ? null : fragments.findFragmentByTag(DIALOG_TAG);
+            if (shown instanceof SettingsDialog) {
+                ((SettingsDialog) shown).dismissAllowingStateLoss();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
      * Injected before each return of the application's {@code onCreate}, after Threads' own
      * startup. Watches every Threads activity, so a pending open lands on whichever one resumes
      * next: signed out, the launcher hands straight over to the login screen. Also where the
@@ -125,7 +145,16 @@ public final class SettingsEntry {
      */
     public static void onApplicationCreate(Context context) {
         try {
-            if (!Utils.isMainProcess()) return;
+            // Apply per-app proxy early (no-op when disabled) before Tigon initializes.
+            ThreadsWindowController.onApplicationStart();
+            if (!Utils.isMainProcess()) {
+                // Enforce FLAG_SECURE & App Lock even in secondary processes (e.g. :browser).
+                if (context instanceof Application && !secondaryCallbacksRegistered) {
+                    ((Application) context).registerActivityLifecycleCallbacks(new SecondaryWindowGuard());
+                    secondaryCallbacksRegistered = true;
+                }
+                return;
+            }
             if (context instanceof Application && !callbacksRegistered) {
                 ((Application) context).registerActivityLifecycleCallbacks(new OpenWhenResumed());
                 callbacksRegistered = true;
@@ -139,7 +168,6 @@ public final class SettingsEntry {
             if (Utils.settingsReady()) PatchFamily.registerDiagnostics();
             // SettingsStatus rather than PatchFamily: a plain answer, with no settings read this early.
             if (SettingsStatus.returnRefresh()) ReturnRefresh.register(context);
-            ThreadsWindowController.onApplicationStart();
         } catch (Exception ex) {
             Logger.printException(() -> "Settings entry: could not watch activities", ex);
         }
@@ -465,6 +493,12 @@ public final class SettingsEntry {
         private static void openWhenSettled(Activity activity) {
             Utils.runOnMainThread(() -> {
                 if (!openPending) return;
+                if (ThreadsAppLock.isLocked()) {
+                    ThreadsAppLock.runAfterUnlock(() -> {
+                        if (openPending) openWhenSettled(activity);
+                    });
+                    return;
+                }
                 if (SystemClock.elapsedRealtime() - requestedAt > REQUEST_LIFETIME_MS) {
                     Activity waiting = recreatedHost == null ? null : recreatedHost.get();
                     if (waiting != null && waiting != activity && !waiting.isFinishing() && !waiting.isDestroyed()) return;
@@ -479,6 +513,17 @@ public final class SettingsEntry {
         }
     }
 
+    /** Lightweight window-security & App Lock guard for Threads' secondary processes (e.g. :browser). */
+    private static final class SecondaryWindowGuard implements Application.ActivityLifecycleCallbacks {
+        @Override public void onActivityCreated(Activity a, Bundle s) { ThreadsWindowController.onActivityCreated(a); }
+        @Override public void onActivityStarted(Activity a) { ThreadsWindowController.onActivityStarted(a); }
+        @Override public void onActivityResumed(Activity a) { ThreadsWindowController.onActivityResumed(a); }
+        @Override public void onActivityPaused(Activity a) { }
+        @Override public void onActivityStopped(Activity a) { ThreadsWindowController.onActivityStopped(a); }
+        @Override public void onActivitySaveInstanceState(Activity a, Bundle s) { }
+        @Override public void onActivityDestroyed(Activity a) { ThreadsWindowController.onActivityDestroyed(a); }
+    }
+
     /**
      * Shows the screen over the given activity.
      *
@@ -488,6 +533,10 @@ public final class SettingsEntry {
     public static boolean open(Activity activity) {
         final String name = activity.getClass().getSimpleName();
         try {
+            if (ThreadsAppLock.isLocked()) {
+                Logger.printInfo(() -> "Settings wait: App Lock is active; deferring open over " + name);
+                return false;
+            }
             if (activity.isFinishing() || activity.isDestroyed()) {
                 Logger.printInfo(() -> "Settings wait: " + name + " is finishing");
                 return false;

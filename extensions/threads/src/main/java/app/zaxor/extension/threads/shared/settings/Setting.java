@@ -607,7 +607,14 @@ public abstract class Setting<T> {
     @NonNull
     @Override
     public String toString() {
+        if (isSensitiveKey(key)) return key + "=[redacted]";
         return key + "=" + savedValue();
+    }
+
+    private static boolean isSensitiveKey(String k) {
+        if (k == null) return false;
+        String lower = k.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("pin_hash") || lower.contains("proxy_pass") || lower.contains("proxy_user");
     }
 
     // region Import / export

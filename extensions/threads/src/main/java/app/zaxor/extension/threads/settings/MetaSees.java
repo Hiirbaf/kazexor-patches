@@ -51,7 +51,11 @@ final class MetaSees {
             // A made-up SIM and network region in what Threads sends.
             Settings.SPOOF_SIM_REGION,
             // Asks Meta's servers for larger photos than the screen would.
-            Settings.MAX_IMAGE_QUALITY);
+            Settings.MAX_IMAGE_QUALITY,
+            // Suppresses outgoing DM typing indicator events.
+            Settings.DM_HIDE_TYPING,
+            // Suppresses outgoing DM read receipts and active-in-thread presence beacons.
+            Settings.DM_HIDE_READ_RECEIPTS);
 
     private MetaSees() {
     }

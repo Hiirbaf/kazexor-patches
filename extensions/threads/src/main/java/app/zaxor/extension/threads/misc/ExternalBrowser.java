@@ -112,8 +112,9 @@ public final class ExternalBrowser {
         Uri target;
         try {
             Uri uri = Uri.parse(url);
-            if (!isWebUrl(uri)) return false;
+            if (!isWebUrl(uri) || hasUnsafeAuthority(uri)) return false;
             target = unwrapLinkShim(uri);
+            if (hasUnsafeAuthority(target)) return false;
         } catch (Throwable t) {
             // A link Android can't take apart stays with Threads, which knows what to do with it.
             return false;
@@ -178,7 +179,7 @@ public final class ExternalBrowser {
      * </ul>
      */
     static Uri shimDestination(Uri uri) {
-        if (uri.isOpaque()) return null;
+        if (uri.isOpaque() || hasUnsafeAuthority(uri)) return null;
         String host = uri.getHost();
         String path = uri.getPath();
         if (host == null) return null;
@@ -203,8 +204,18 @@ public final class ExternalBrowser {
         // A destination that isn't an absolute web URL belongs to some other page. Keep the URL as
         // it is.
         Uri target = Uri.parse(wrapped);
+        if (hasUnsafeAuthority(target)) return null;
         String targetHost = target.getHost();
         return isWebUrl(target) && targetHost != null && !targetHost.isEmpty() ? target : null;
+    }
+
+    /** Rejects RFC 2396 vs WHATWG authority differentials (@ userinfo or backslash separators). */
+    static boolean hasUnsafeAuthority(Uri uri) {
+        if (uri == null) return true;
+        if (uri.getUserInfo() != null) return true;
+        String auth = uri.getEncodedAuthority();
+        if (auth == null || auth.isEmpty()) return true;
+        return auth.indexOf('@') >= 0 || auth.indexOf('\\') >= 0;
     }
 
     /**

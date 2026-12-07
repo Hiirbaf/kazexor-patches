@@ -11,6 +11,8 @@ import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
 
 /** UI-only gate for hiding verified checkmark badges without altering User.isVerified(). */
 public final class VerifiedBadges {
+    private static final String VERIFIED_BADGE_INLINE_ID = "verified_badge";
+
     private VerifiedBadges() {
     }
 
@@ -25,5 +27,15 @@ public final class VerifiedBadges {
             HookStatus.threw(FamilyNames.HIDE_VERIFIED_BADGES, "verified badge", t);
             return true;
         }
+    }
+
+    /**
+     * Called at the entry of Jetpack Compose {@code InlineTextContentKt.appendInlineContent}.
+     * Returns {@code true} only when the inline content id is {@code "verified_badge"} and the
+     * Hide verified badges switch is enabled.
+     */
+    public static boolean shouldSuppressInlineId(String inlineId) {
+        if (!VERIFIED_BADGE_INLINE_ID.equals(inlineId)) return false;
+        return !show(true);
     }
 }

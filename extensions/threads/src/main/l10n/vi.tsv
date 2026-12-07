@@ -128,10 +128,12 @@ SIM region	Quốc gia SIM
 
 # Security
 App lock (Biometric & PIN)	Khóa ứng dụng (Sinh trắc học & Mã PIN)
-Locks Threads X0R with BiometricPrompt and a local salted SHA-256 PIN after leaving the app.	Khóa Threads X0R bằng vân tay/khuôn mặt và mã PIN SHA-256 lưu cục bộ khi rời ứng dụng.
+Locks Threads X0R with BiometricPrompt and a local PBKDF2-SHA256 PIN after leaving the app.	Khóa Threads X0R bằng vân tay/khuôn mặt và mã PIN PBKDF2-SHA256 lưu cục bộ khi rời ứng dụng.
+Locks Threads X0R with BiometricPrompt and a local salted SHA-256 PIN after leaving the app.	Khóa Threads X0R bằng vân tay/khuôn mặt và mã PIN PBKDF2-SHA256 lưu cục bộ khi rời ứng dụng.
 Set App Lock PIN	Đặt mã PIN khóa ứng dụng
 Change App Lock PIN	Đổi mã PIN khóa ứng dụng
-PIN is configured (salted SHA-256). Tap to change.	Đã cấu hình mã PIN (SHA-256 có muối). Chạm để thay đổi.
+PIN is configured (PBKDF2-SHA256). Tap to change.	Đã cấu hình mã PIN (PBKDF2-SHA256). Chạm để thay đổi.
+PIN is configured (salted SHA-256). Tap to change.	Đã cấu hình mã PIN (PBKDF2-SHA256). Chạm để thay đổi.
 Set a 4-8 digit PIN before turning App Lock on.	Đặt mã PIN từ 4 đến 8 chữ số trước khi bật Khóa ứng dụng.
 Lock timeout after leaving	Thời gian tự khóa khi rời ứng dụng
 Immediately	Ngay lập tức
@@ -555,3 +557,13 @@ When you're back in, turn off the switches marked with a red ! if you'd rather n
 Open Threads' help page	Mở trang trợ giúp của Threads
 App lock, privacy shield, screenshots and proxy	Khóa ứng dụng, lá chắn riêng tư, chụp màn hình và proxy
 Refresh rate, HDR clamp, OLED dimmer and rotation	Tần số quét 120Hz, chặn chói HDR, phủ tối OLED và xoay ngang
+the removed invasive permissions	các quyền xâm phạm đã gỡ bỏ
+the Threads X0R icon	biểu tượng Threads X0R
+Current PIN	Mã PIN hiện tại
+Disable App Lock	Tắt Khóa ứng dụng
+Too many attempts. Try again in %1$d seconds.	Nhập sai quá nhiều lần. Thử lại sau %1$d giây.
+Enter a valid domain name (e.g. vxthreads.net).	Nhập tên miền hợp lệ (ví dụ: vxthreads.net).
+Enter a valid hostname or IP address.	Nhập tên máy chủ hoặc địa chỉ IP hợp lệ.
+Port must be a number from 1 to 65535.	Cổng phải là số từ 1 đến 65535.
+Username cannot contain ':' or line breaks.	Tên người dùng không được chứa dấu ':' hoặc xuống dòng.
+Password cannot contain line breaks.	Mật khẩu không được chứa ký tự xuống dòng.
