@@ -1,3 +1,14 @@
+## [1.52.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.51.0...v1.52.0) (2026-12-07)
+
+### ✨ New Features
+
+* **spotify:** add Spotify X0R 41-patch non-root suite, Java extension & tests ([c2e4d1c](https://github.com/k4z3x0r/kazexor-patches/commit/c2e4d1c21dbe5166b1b43e352b921c49cbf9a45e))
+* **spotify:** ship Wave 2 deep-hook upgrades, 3 new patches (44 total) & 10-app portfolio sync ([e469ae2](https://github.com/k4z3x0r/kazexor-patches/commit/e469ae2447131a55ec650c12c42e62a75f4cef3a))
+* **spotify:** Unify Wave 3+4+F (54 patches, 908 total) and harden Robolectric CI cache ([42af501](https://github.com/k4z3x0r/kazexor-patches/commit/42af50122e67c14ef86a0f79e24d3490d20eed68))
+* **spotify:** Wave 3 deep-completeness, R8-resilient hooks & adversarial hardening ([f90f0f0](https://github.com/k4z3x0r/kazexor-patches/commit/f90f0f0f14d41385017aeb023b98548634a0c581))
+* **spotify:** Wave 4 expansion (44 -> 54 patches) & triple-audited hardening ([137273f](https://github.com/k4z3x0r/kazexor-patches/commit/137273f4ed76f9400166feded7fda841b3f7de86))
+* **zalo:** Wave 11 — Confirm Media/File/Voice Send, Local Message Reminders, Media Info & Chat Focus Reader (130 total) ([3de004e](https://github.com/k4z3x0r/kazexor-patches/commit/3de004e285d74596f953d5c0bc79886e1f741e3e))
+
 ## [1.51.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.50.0...v1.51.0) (2026-12-07)
 
 ### ✨ New Features
