@@ -72,15 +72,24 @@ final class MarksLayer extends View {
             }
             return;
         }
-        if (!Analysis.hideOpponentArrows() || marks.engineWhiteTurn != flip) {
+        boolean opponentTurn = (marks.engineWhiteTurn == flip);
+        if (!opponentTurn) {
             int[][] engine = marks.engineMoves;
             for (int i = engine.length - 1; i >= 0; i--) {
                 paint.setColor(ENGINE_COLORS[Math.min(i, ENGINE_COLORS.length - 1)]);
                 drawArrow(canvas, engine[i][0], engine[i][1], size, flip);
             }
-        } else if (Analysis.threatArrow() && marks.engineMoves.length > 0) {
-            paint.setColor(0xCCE53935);
-            drawArrow(canvas, marks.engineMoves[0][0], marks.engineMoves[0][1], size, flip);
+        } else if (!Analysis.hideOpponentArrows()) {
+            if (Analysis.threatArrow() && marks.engineMoves.length > 0) {
+                paint.setColor(0xCCE53935);
+                drawArrow(canvas, marks.engineMoves[0][0], marks.engineMoves[0][1], size, flip);
+            } else {
+                int[][] engine = marks.engineMoves;
+                for (int i = engine.length - 1; i >= 0; i--) {
+                    paint.setColor(ENGINE_COLORS[Math.min(i, ENGINE_COLORS.length - 1)]);
+                    drawArrow(canvas, engine[i][0], engine[i][1], size, flip);
+                }
+            }
         }
         if (!Float.isNaN(marks.engineScore)) drawEval(canvas, size, flip);
         if (marks.engineMate != 0 && Analysis.mateAnnouncement()) drawMateBanner(canvas, size);

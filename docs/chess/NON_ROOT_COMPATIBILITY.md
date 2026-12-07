@@ -19,7 +19,7 @@
   - Deep link `zaxor-chess://settings` declared directly in `AndroidManifest.xml`
   - Top-bar long-press Quick Menu gesture (`GestureInterceptor`)
 - **Non-Root Privacy & Permissions**:
-  - Manifest patching removes `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `BIND_GET_INSTALL_REFERRER_SERVICE`, and `DETECT_SCREEN_CAPTURE` at build time — zero root firewall or Xposed hook needed.
+  - Manifest patching removes `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `BIND_GET_INSTALL_REFERRER_SERVICE`, and `DETECT_SCREEN_CAPTURE` at build time — zero root firewall or Xposed hook needed.
   - Biometric/PIN Lock uses standard Android `BiometricPrompt` (API 28+) with in-app PIN dialog fallback.
   - Recents Privacy Shield uses standard `WindowManager.LayoutParams.FLAG_SECURE`.
 

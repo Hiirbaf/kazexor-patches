@@ -70,7 +70,7 @@ public final class Analysis {
         return thread;
     });
     private static final Engine ENGINE = new Engine();
-    private static final ApiEngine CLOUD_ENGINE = new ApiEngine(ApiEngine.Strategy.COMBO_SMART);
+    private static final ApiEngine CLOUD_ENGINE = new ApiEngine();
     private static final Runnable IDLE = () -> WORKER.execute(ENGINE::quit);
 
     private static volatile String wanted;

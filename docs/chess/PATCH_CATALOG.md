@@ -54,7 +54,7 @@
 | Patch Name | Default | Summary (EN / VI) |
 | :--- | :---: | :--- |
 | **AMOLED black** | ON | True pitch-black `#000000` dark theme across Chess.com and Chess X0R Studio. / Giao diện đen tuyền AMOLED `#000000` tiết kiệm pin. |
-| **Curated dark theme palettes** | ON | 6 curated dark palettes (`AMOLED`, `Catppuccin Mocha`, `Nord`, `Dracula`, `Tokyo Night`, `Slate Tournament`). / 6 bảng màu tối tuyển chọn. |
+| **Curated dark theme palettes** | ON | 6 curated dark palettes (`AMOLED`, `Catppuccin Mocha`, `Nord`, `Dracula`, `Tokyo Night`, `Grandmaster Forest`) with live Studio preview. / 6 bảng màu tối tuyển chọn xem trước tức thì. |
 | **Accent color** | ON | Custom accent color picker with presets and hex input. / Tùy biến màu điểm nhấn toàn ứng dụng. |
 | **Board colors** | ON | Custom light/dark square color studio plus "Use app's board theme" mode. / Tùy chỉnh màu ô sáng/tối bàn cờ hoặc giữ chủ đề gốc. |
 | **Customize Home screen** | ON | Hide unwanted Home feed sections dynamically. / Ẩn bớt các thẻ không cần thiết trên Trang chủ. |
@@ -75,7 +75,7 @@
 
 | Patch Name | Default | Summary (EN / VI) |
 | :--- | :---: | :--- |
-| **Block telemetry & trackers** | ON | Strips `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `BIND_GET_INSTALL_REFERRER_SERVICE`, and `DETECT_SCREEN_CAPTURE` from manifest and short-circuits `com.chess.analytics.o` & `AppsFlyerManager` while preserving live games & history. / Gỡ 4 quyền quảng cáo/phát hiện chụp màn hình & chặn telemetry/AppsFlyer (giữ nguyên đồng bộ ván đấu). |
+| **Block telemetry & trackers** | ON | Strips `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `BIND_GET_INSTALL_REFERRER_SERVICE`, and `DETECT_SCREEN_CAPTURE` from manifest and short-circuits `com.chess.analytics.o` & `AppsFlyerManager` while preserving live games & history. / Gỡ 6 quyền quảng cáo/phát hiện chụp màn hình & chặn telemetry/AppsFlyer (giữ nguyên đồng bộ ván đấu). |
 | **Sanitize shared links** | ON | Strips `utm_*`, `ref`, `fbclid`, `gclid`, `mc_eid`, `igshid` from shared Chess.com URLs. / Tự động làm sạch mã theo dõi khỏi liên kết chia sẻ. |
 | **Biometric / PIN app lock & Recents shield** | ON | Biometric/PIN lock with relock grace timer + `FLAG_SECURE` Recents/screenshot shield. / Khóa ứng dụng bằng Vân tay/PIN & khiên che cửa sổ Đa nhiệm. |
 | **Top-bar long-press Quick Menu** | ON | Long-press the top app bar to open a bilingual quick-toggle overlay. / Nhấn giữ thanh tiêu đề mở menu bật/tắt nhanh song ngữ. |

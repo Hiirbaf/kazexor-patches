@@ -3,7 +3,6 @@
  */
 package app.zaxor.extension.chess.settings;
 
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -25,7 +24,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;
@@ -58,9 +56,11 @@ import app.zaxor.extension.chess.home.HomeTabs;
 import app.zaxor.extension.chess.lichesspuzzle.LichessPuzzles;
 import app.zaxor.extension.chess.misc.KeepScreenOn;
 import app.zaxor.extension.chess.stockfish.Analysis;
+import app.zaxor.extension.chess.stockfish.ApiEngine;
 import app.zaxor.extension.chess.theme.Accent;
 import app.zaxor.extension.chess.theme.Amoled;
 import app.zaxor.extension.chess.x0r.BiometricAppLock;
+import app.zaxor.extension.chess.x0r.CuratedPalettes;
 import app.zaxor.extension.chess.x0r.DisplayControls;
 import app.zaxor.extension.chess.x0r.HighRefreshRate;
 import app.zaxor.extension.chess.x0r.NightDimmer;
@@ -92,7 +92,6 @@ public final class ChessX0RSettingsActivity extends Activity {
     private LinearLayout root, bar, list;
     private View restartBar;
     private TextView restartButton;
-    private ValueAnimator glow;
     /** The welcome screens: which one is showing, and the button that goes on. */
     private int welcomeStep;
     private LinearLayout welcomeBar;
@@ -107,6 +106,9 @@ public final class ChessX0RSettingsActivity extends Activity {
 
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setFocusable(true);
+        root.setFocusableInTouchMode(true);
+        root.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
 
         bar = toolbar(title());
         root.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -152,6 +154,7 @@ public final class ChessX0RSettingsActivity extends Activity {
             return insets;
         });
         setContentView(root);
+        root.requestFocus();
         // The system back goes a welcome screen back too (Android 13 and later; before that it closes them).
         if (Features.PAGE_WELCOME.equals(page) && Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT,
@@ -164,19 +167,6 @@ public final class ChessX0RSettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         render();
-        if (glow != null) glow.resume();
-    }
-
-    @Override
-    protected void onPause() {
-        if (glow != null) glow.pause();
-        super.onPause();
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (glow != null) glow.cancel();
-        super.onDestroy();
     }
 
     @Override
@@ -213,9 +203,16 @@ public final class ChessX0RSettingsActivity extends Activity {
     private void render() {
         if (list == null) return;
         boolean amoled = Amoled.enabled();
-        backgroundColor = amoled ? 0xFF000000 : 0xFF262421;
-        cardColor = amoled ? 0xFF161616 : 0xFF312E2B;
-        lineColor = amoled ? 0xFF262626 : 0xFF3C3A37;
+        if (amoled && Features.curatedPalettesPatched() && Features.isEnabled(Features.CURATED_PALETTES)) {
+            CuratedPalettes.Palette pal = CuratedPalettes.current();
+            backgroundColor = pal.background;
+            cardColor = pal.card;
+            lineColor = pal.elevated;
+        } else {
+            backgroundColor = amoled ? 0xFF000000 : 0xFF262421;
+            cardColor = amoled ? 0xFF161616 : 0xFF312E2B;
+            lineColor = amoled ? 0xFF262626 : 0xFF3C3A37;
+        }
         accent = Accent.current();
         root.setBackgroundColor(backgroundColor);
         bar.setBackgroundColor(backgroundColor);
@@ -365,6 +362,7 @@ public final class ChessX0RSettingsActivity extends Activity {
         list.addView(mainFeaturesContainer, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         populateMainFeatureGroups(features);
+        if (searchQuery.isEmpty()) root.requestFocus();
     }
 
     private View heroPill(String label, View.OnClickListener click) {
@@ -623,29 +621,66 @@ public final class ChessX0RSettingsActivity extends Activity {
     }
 
     private void renderStockfish() {
-        list.addView(header("Show"));
+        list.addView(header(ChessI18n.t("Hiển thị phân tích (Chỉ sau ván đấu)", "Show (Post-Game Only)")));
         LinearLayout show = card();
         list.addView(show, cardParams());
-        show.addView(switchRow("Best-move arrows", "Blue arrows for Stockfish's best lines.", Analysis.arrows(),
-            Analysis::setArrows));
+        show.addView(switchRow(
+            ChessI18n.t("Mũi tên nước đi tối ưu", "Best-move arrows"),
+            ChessI18n.t("Mũi tên xanh dương hiển thị các biến tốt nhất của Stockfish.", "Blue arrows for Stockfish's best lines."),
+            Analysis.arrows(), Analysis::setArrows));
         show.addView(divider(16));
-        show.addView(switchRow("Eval bar", "Who's better, and by how much, on the board's left edge.", Analysis.bar(),
-            Analysis::setBar));
+        show.addView(switchRow(
+            ChessI18n.t("Thanh đánh giá (Eval bar)", "Eval bar"),
+            ChessI18n.t("Hiển thị ưu thế ở cạnh trái bàn cờ khi Chess.com không có sẵn.", "Who's better, and by how much, on the board's left edge."),
+            Analysis.bar(), Analysis::setBar));
+        show.addView(divider(16));
+        show.addView(switchRow(
+            ChessI18n.t("Mũi tên đe dọa đối thủ (Đỏ)", "Opponent threat arrow (Red)"),
+            ChessI18n.t("Hiển thị mối đe dọa nguy hiểm nhất của đối phương bằng mũi tên đỏ.", "Highlight the opponent's strongest threat with a red arrow."),
+            Analysis.threatArrow(), Analysis::setThreatArrow));
+        show.addView(divider(16));
+        show.addView(switchRow(
+            ChessI18n.t("Ẩn mũi tên lượt đối thủ", "Hide opponent-turn arrows"),
+            ChessI18n.t("Chỉ hiện mũi tên ở lượt của bên dưới bàn cờ.", "Only show arrows when it is the bottom side's turn."),
+            Analysis.hideOpponentArrows(), Analysis::setHideOpponentArrows));
+        show.addView(divider(16));
+        show.addView(switchRow(
+            ChessI18n.t("Biểu ngữ chiếu bí bắt buộc (Mate)", "Forced mate banner"),
+            ChessI18n.t("Hiển thị biểu ngữ M1, M2, M3... khi phát hiện chuỗi chiếu hết.", "Show a Mate-in-N banner when forced checkmate is detected."),
+            Analysis.mateAnnouncement(), Analysis::setMateAnnouncement));
 
-        list.addView(header("Lines"));
+        list.addView(header(ChessI18n.t("Số biến (MultiPV)", "Lines (MultiPV)")));
         list.addView(segments(new String[]{"1", "2", "3"}, Analysis.lines() - 1, index -> Analysis.setLines(index + 1)),
             cardParams());
 
-        list.addView(header("Depth"));
+        list.addView(header(ChessI18n.t("Độ sâu tìm kiếm", "Search Depth")));
         String[] depths = new String[Analysis.DEPTHS.length];
         for (int i = 0; i < depths.length; i++) depths[i] = Analysis.DEPTH_NAMES[i] + " (" + Analysis.DEPTHS[i] + ")";
         list.addView(segments(depths, Analysis.depthIndex(), Analysis::setDepthIndex), cardParams());
 
-        list.addView(caption("Stockfish draws its arrows on finished games, the analysis boards, the game "
-            + "explorer and Game Review; in a review by Lichess, on the moves Lichess didn't mark. Its eval "
-            + "bar only shows where chess.com has none, so Game Review and the analysis board keep chess.com's "
-            + "own. It never shows while a game is being played or in puzzles. Deeper searches take longer and "
-            + "use more battery."));
+        list.addView(header(ChessI18n.t("Giới hạn sức mạnh Elo (UCI_Elo)", "Engine Elo Cap (UCI_Elo)")));
+        int currentElo = Analysis.elo();
+        int eloIdx = Analysis.SF_ELO_PRESETS.length - 1;
+        String[] eloLabels = new String[Analysis.SF_ELO_PRESETS.length];
+        for (int i = 0; i < Analysis.SF_ELO_PRESETS.length; i++) {
+            int preset = Analysis.SF_ELO_PRESETS[i];
+            eloLabels[i] = preset >= Analysis.SF_ELO_MAX ? "Max" : String.valueOf(preset);
+            if (currentElo == preset) eloIdx = i;
+        }
+        list.addView(segments(eloLabels, eloIdx, index -> Analysis.setElo(Analysis.SF_ELO_PRESETS[index])), cardParams());
+
+        if (Features.cloudEvalPatched()) {
+            list.addView(header(ChessI18n.t("Nguồn Cloud Eval & Syzygy", "Cloud Eval & Syzygy Provider")));
+            list.addView(segments(ApiEngine.PROVIDER_NAMES, ApiEngine.getProviderIndex(), ApiEngine::setProviderIndex),
+                cardParams());
+        }
+
+        list.addView(caption(ChessI18n.t(
+            "Bảo đảm Fair-Play tuyệt đối: Stockfish 19 và Cloud Eval CHỈ chạy ở ván đã kết thúc, Kho lưu trữ, "
+                + "Bàn phân tích độc lập, Trình khám phá ván đấu và Game Review. Tuyệt đối KHÔNG bao giờ kích hoạt "
+                + "trong ván trực tiếp, ván ngày, bài tập hay đấu Bot.",
+            "Strict Fair-Play Guarantee: Stockfish 19 and Cloud Eval ONLY run on finished/archived games, "
+                + "Standalone Analysis, Game Explorer, and Game Review. Never active during live, daily, puzzle, or bot matches.")));
     }
 
     private void renderGameReview() {
@@ -839,8 +874,7 @@ public final class ChessX0RSettingsActivity extends Activity {
                 + "a rating worked out on this phone. Download some now? You can also skip this."));
             list.addView(header("Offline puzzles"));
             list.addView(offlinePuzzles(), cardParams());
-            list.addView(caption("You can download more or delete them any time in More → hyzor's "
-                + "Patches → Lichess Puzzles."));
+            list.addView(caption("You can download more or delete them any time in More → Chess X0R → Lichess Puzzles."));
         }
         boolean last = welcomeStep == steps.size() - 1;
         welcomeButton.setText(last ? "Done" : "Next");
@@ -1384,24 +1418,13 @@ public final class ChessX0RSettingsActivity extends Activity {
         return toolbar;
     }
 
-    /** The main title glows in the accent colour, softly pulsing. */
+    /** The main title glows in the accent colour using a crisp static shadow. */
     private void glow(TextView title) {
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         // Room around the text so the glow isn't cut off at the view's edges.
         title.setPadding(dp(12), dp(12), dp(24), dp(12));
-        float low = dp(3), high = dp(13);
-        title.setShadowLayer(high, 0, 0, 0xFF000000 | (Accent.current() & 0xFFFFFF));
-        glow = ValueAnimator.ofFloat(0f, 1f);
-        glow.setDuration(1600);
-        glow.setRepeatMode(ValueAnimator.REVERSE);
-        glow.setRepeatCount(ValueAnimator.INFINITE);
-        glow.setInterpolator(new AccelerateDecelerateInterpolator());
-        glow.addUpdateListener(animation -> {
-            float amount = (float) animation.getAnimatedValue();
-            int alpha = Math.round(150 + 105 * amount);
-            title.setShadowLayer(low + (high - low) * amount, 0, 0, (alpha << 24) | (accent & 0xFFFFFF));
-        });
-        glow.start();
+        // Static accent shadow glow (0% idle CPU/GPU spin on 120Hz displays & clean Android 15 a11y idle state).
+        title.setShadowLayer(dp(8), 0, 0, (0xCC << 24) | (Accent.current() & 0xFFFFFF));
     }
 
     private View backButton() {

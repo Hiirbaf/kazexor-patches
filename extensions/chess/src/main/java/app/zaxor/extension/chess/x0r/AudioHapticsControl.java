@@ -1,6 +1,7 @@
 package app.zaxor.extension.chess.x0r;
 
 import android.content.SharedPreferences;
+import android.media.SoundPool;
 
 import app.zaxor.extension.chess.Features;
 
@@ -25,6 +26,12 @@ public final class AudioHapticsControl {
     public static void setSoundVolumePercent(int pct) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putInt(PREF_SOUND_VOLUME, clamp(pct, 0, 100)).apply();
+    }
+
+    /** Direct 1-for-1 drop-in wrapper for SoundPool.play(...) — zero register clobbering. */
+    public static int play(SoundPool pool, int soundId, float leftVolume, float rightVolume, int priority, int loop, float rate) {
+        if (pool == null) return 0;
+        return pool.play(soundId, scaleVolume(leftVolume), scaleVolume(rightVolume), priority, loop, rate);
     }
 
     /** Called right before SoundPool.play(...) to scale left/right channel gain cleanly. */

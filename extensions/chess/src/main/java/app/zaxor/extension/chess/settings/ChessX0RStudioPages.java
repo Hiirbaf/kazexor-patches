@@ -278,10 +278,10 @@ final class ChessX0RStudioPages {
             AudioHapticsControl::setSoundVolumePercent);
         addDivider(h, card);
         addSwitchRow(h, card, ChessI18n.t("Đọc tọa độ khi chạm ô (a1–h8)", "Speak Tapped Square Coordinates"),
-            Speech.speakCoordinates(), Speech::setSpeakCoordinates);
+            Speech.rawSpeakCoordinates(), Speech::setSpeakCoordinates);
         addDivider(h, card);
         addSwitchRow(h, card, ChessI18n.t("Đọc nước đi vừa đánh (VI/EN)", "Speak Played Move Notation (VI/EN)"),
-            Speech.speakNotation(), Speech::setSpeakNotation);
+            Speech.rawSpeakNotation(), Speech::setSpeakNotation);
     }
 
     private static void renderDisplay(Host h) {
@@ -319,7 +319,7 @@ final class ChessX0RStudioPages {
         addSection(h, ChessI18n.t("Khóa ứng dụng & Riêng tư Đa nhiệm", "App Lock & Recents Privacy"));
         LinearLayout card = addCard(h);
         addInfoRow(h, card, ChessI18n.t("Trạng thái mã PIN", "PIN Status"),
-            BiometricAppLock.hasPin() ? ChessI18n.t("Đã thiết lập (SHA-256)", "Configured (Salted SHA-256)") : ChessI18n.t("Dùng sinh trắc học hệ thống", "System Biometric / Device Credential"));
+            BiometricAppLock.hasPin() ? ChessI18n.t("Đã thiết lập (PBKDF2-SHA256)", "Configured (PBKDF2-SHA256)") : ChessI18n.t("Dùng sinh trắc học hệ thống", "System Biometric / Device Credential"));
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Đặt hoặc đổi mã PIN dự phòng", "Set / Change Fallback PIN"), v -> {
             EditText pinIn = new EditText(h.activity());

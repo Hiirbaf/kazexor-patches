@@ -38,6 +38,7 @@ public final class TypographyAccessibility {
     public static void setHighContrastCoordinates(boolean on) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putBoolean(PREF_HIGH_CONTRAST_COORDS, on).apply();
+        app.zaxor.extension.chess.arrows.Arrows.invalidateAll();
     }
 
     @SuppressWarnings("deprecation")

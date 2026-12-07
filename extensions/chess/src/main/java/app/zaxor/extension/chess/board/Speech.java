@@ -22,6 +22,7 @@ public final class Speech {
     private static final String SPEAK_NOTATION = "speak_notation";
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final Object TTS_LOCK = new Object();
     private static volatile TextToSpeech tts;
     private static volatile boolean ttsReady;
     private static volatile boolean ttsInitializing;
@@ -29,22 +30,39 @@ public final class Speech {
     private static volatile String lastTurn;
     private static volatile Runnable pendingSquare;
 
+    private static volatile boolean lastLocaleVi = false;
+
     private Speech() {}
 
-    public static boolean speakCoordinates() {
+    public static boolean enabled() {
+        return Features.speakMovesPatched() && Features.isEnabled(Features.SPEAK_MOVES);
+    }
+
+    public static boolean rawSpeakCoordinates() {
         SharedPreferences p = Features.preferences();
         return p != null && p.getBoolean(SPEAK_COORDS, false);
+    }
+
+    public static boolean speakCoordinates() {
+        return enabled() && rawSpeakCoordinates();
     }
 
     public static void setSpeakCoordinates(boolean on) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putBoolean(SPEAK_COORDS, on).apply();
-        if (on) ensureTts();
+        if (on) {
+            Features.setEnabled(Features.SPEAK_MOVES, true);
+            if (enabled()) ensureTts();
+        }
+    }
+
+    public static boolean rawSpeakNotation() {
+        SharedPreferences p = Features.preferences();
+        return p != null && p.getBoolean(SPEAK_NOTATION, false);
     }
 
     public static boolean speakNotation() {
-        SharedPreferences p = Features.preferences();
-        return p != null && p.getBoolean(SPEAK_NOTATION, false);
+        return enabled() && rawSpeakNotation();
     }
 
     public static void setSpeakNotation(boolean on) {
@@ -54,7 +72,8 @@ public final class Speech {
             lastPlacement = null;
             lastTurn = null;
         } else {
-            ensureTts();
+            Features.setEnabled(Features.SPEAK_MOVES, true);
+            if (enabled()) ensureTts();
         }
     }
 
@@ -110,34 +129,73 @@ public final class Speech {
     }
 
     private static void ensureTts() {
-        if (ttsReady || ttsInitializing) return;
-        Context ctx = Utils.context();
-        if (ctx == null) return;
-        ttsInitializing = true;
-        try {
-            tts = new TextToSpeech(ctx.getApplicationContext(), status -> {
-                ttsInitializing = false;
-                if (status == TextToSpeech.SUCCESS && tts != null) {
-                    int res = tts.setLanguage(Locale.US);
-                    if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        tts.setLanguage(Locale.getDefault());
+        synchronized (TTS_LOCK) {
+            if (ttsReady || ttsInitializing) return;
+            Context ctx = Utils.context();
+            if (ctx == null) return;
+            ttsInitializing = true;
+            final TextToSpeech[] holder = new TextToSpeech[1];
+            final boolean[] callbackRan = new boolean[1];
+            final int[] syncStatus = new int[] { TextToSpeech.ERROR };
+            try {
+                TextToSpeech created = new TextToSpeech(ctx.getApplicationContext(), status -> {
+                    synchronized (TTS_LOCK) {
+                        callbackRan[0] = true;
+                        syncStatus[0] = status;
+                        if (holder[0] != null) {
+                            finishTtsInitLocked(holder[0], status);
+                        }
                     }
-                    tts.setSpeechRate(1.1f);
-                    ttsReady = true;
+                });
+                holder[0] = created;
+                tts = created;
+                if (callbackRan[0]) {
+                    finishTtsInitLocked(created, syncStatus[0]);
                 }
-            });
-        } catch (Throwable ignored) {
-            ttsInitializing = false;
+            } catch (Throwable ignored) {
+                ttsInitializing = false;
+                ttsReady = false;
+            }
         }
     }
 
+    private static void finishTtsInitLocked(TextToSpeech engine, int status) {
+        ttsInitializing = false;
+        if (status == TextToSpeech.SUCCESS && engine != null) {
+            tts = engine;
+            applyLocale(engine, app.zaxor.extension.chess.ChessI18n.isVietnamese());
+            engine.setSpeechRate(1.08f);
+            ttsReady = true;
+        } else {
+            ttsReady = false;
+            if (engine != null) {
+                try { engine.shutdown(); } catch (Throwable ignored) {}
+            }
+            if (tts == engine) tts = null;
+        }
+    }
+
+    private static void applyLocale(TextToSpeech engine, boolean vi) {
+        Locale target = vi ? new Locale("vi", "VN") : Locale.US;
+        int res = engine.setLanguage(target);
+        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+            engine.setLanguage(vi ? Locale.US : Locale.getDefault());
+        }
+        lastLocaleVi = vi;
+    }
+
     private static void speak(String text) {
-        if (text == null || text.isEmpty()) return;
+        if (text == null || text.isEmpty() || !enabled()) return;
         ensureTts();
-        if (!ttsReady || tts == null) return;
-        try {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "morphe_tts");
-        } catch (Throwable ignored) {}
+        synchronized (TTS_LOCK) {
+            TextToSpeech engine = tts;
+            if (!ttsReady || engine == null) return;
+            try {
+                boolean vi = app.zaxor.extension.chess.ChessI18n.isVietnamese();
+                if (vi != lastLocaleVi) applyLocale(engine, vi);
+                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "morphe_tts");
+            } catch (Throwable ignored) {}
+        }
     }
 
     private static String squareSpeech(int sq) {
@@ -146,7 +204,7 @@ public final class Speech {
         return file + " " + rank;
     }
 
-    private static String describeMove(String prevFen, String currFen, boolean whiteMoved) {
+    public static String describeMove(String prevFen, String currFen, boolean whiteMoved) {
         char[] prev = parseGrid(prevFen);
         char[] curr = parseGrid(currFen);
         if (prev == null || curr == null) return null;
@@ -205,6 +263,7 @@ public final class Speech {
 
     /** Parses FEN placement into 64 squares (a1 = 0 .. h8 = 63). */
     private static char[] parseGrid(String placement) {
+        if (placement == null) return null;
         String[] ranks = placement.split("/");
         if (ranks.length != 8) return null;
         char[] grid = new char[64];

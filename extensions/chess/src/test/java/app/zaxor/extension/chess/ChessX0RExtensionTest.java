@@ -5,9 +5,11 @@ import org.junit.Test;
 import java.util.HashMap;
 import java.util.Map;
 
+import app.zaxor.extension.chess.board.Speech;
 import app.zaxor.extension.chess.gamereview.GameReview;
 import app.zaxor.extension.chess.gamereview.LichessSecurity;
 import app.zaxor.extension.chess.stockfish.Analysis;
+import app.zaxor.extension.chess.stockfish.ApiEngine;
 import app.zaxor.extension.chess.x0r.AudioHapticsControl;
 import app.zaxor.extension.chess.x0r.BackupManager;
 import app.zaxor.extension.chess.x0r.BiometricAppLock;
@@ -124,11 +126,27 @@ public class ChessX0RExtensionTest {
     @Test
     public void doubleBackExitRequiresSecondPressWithinWindow() {
         DoubleBackExit.reset();
+        // Low boot timestamps (nowMs <= 2000L) must still require two presses
+        assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 500L, false));
+        assertFalse(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 1_500L, false));
+
+        DoubleBackExit.reset();
         assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 10_000L, false));
         assertFalse(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 11_200L, false));
         // After reset / expiry, first press intercepts again
         assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 15_000L, false));
         assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 18_500L, false));
+
+        // Screen scope separation: immediate guard covers live/daily games; fallback guard covers HomeActivity
+        assertTrue(DoubleBackExit.isImmediateGuardedScreen("com.chess.features.gameplayv6.LiveGameV6Activity"));
+        assertTrue(DoubleBackExit.isImmediateGuardedScreen("com.chess.features.daily.DailyGameActivity"));
+        assertFalse(DoubleBackExit.isImmediateGuardedScreen("com.chess.home.HomeActivity"));
+        assertFalse(DoubleBackExit.isImmediateGuardedScreen("com.chess.features.live.archive.ArchivedLiveGameActivity"));
+        assertFalse(DoubleBackExit.isImmediateGuardedScreen(null));
+
+        assertTrue(DoubleBackExit.isFallbackGuardedScreen("com.chess.home.HomeActivity"));
+        assertFalse(DoubleBackExit.isFallbackGuardedScreen("com.chess.features.gameplayv6.LiveGameV6Activity"));
+        assertFalse(DoubleBackExit.isFallbackGuardedScreen(null));
     }
 
     @Test
@@ -217,5 +235,30 @@ public class ChessX0RExtensionTest {
         assertFalse(LichessSecurity.isSafeExternalBrowserUrl("javascript:void(0)"));
         assertFalse(LichessSecurity.isSafeExternalBrowserUrl("file:///sdcard/x.html"));
         assertFalse(LichessSecurity.isSafeExternalBrowserUrl("intent://foo#Intent;end"));
+    }
+
+    @Test
+    public void speechDescribeMoveProducesReadableNotation() {
+        String knightMove = Speech.describeMove(
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+            "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R",
+            true
+        );
+        assertNotNull(knightMove);
+        assertTrue(knightMove.contains("f 3"));
+
+        String castles = Speech.describeMove(
+            "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R",
+            "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1",
+            true
+        );
+        assertNotNull(castles);
+        assertTrue(castles.contains("Castles") || castles.contains("Nhập thành"));
+
+        assertNull(Speech.describeMove(null, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR", true));
+        assertNull(Speech.describeMove("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR", null, true));
+
+        assertEquals(5, Analysis.SF_ELO_PRESETS.length);
+        assertEquals(4, ApiEngine.PROVIDERS.length);
     }
 }
