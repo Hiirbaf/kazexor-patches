@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-07T14:34:20",
-  "description": "## [1.57.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.56.0...v1.57.0) (2026-12-07)\n\n### ✨ New Features\n\n* **chess:** Studio v2 Royal Atelier UI/UX overhaul (10 themes, Material You, animated controls & Bottom Sheets) ([a10a7ee](https://github.com/k4z3x0r/kazexor-patches/commit/a10a7ee4459ddfbe504d22f6c4b6fea270363aa7))\n* **netflix:** ship Netflix X0R Wave B (+5 Widevine-safe non-root patches -> 65 total, 967 suite) unified atop v1.56.0 ([f038f7f](https://github.com/k4z3x0r/kazexor-patches/commit/f038f7f61c5a6d37ca5252fba073897291e27ac9))\n* **netflix:** Wave B — Double-Back Exit, Ear Health Guard, Per-Device Audio Profiles, Auto-Pause Noisy & Volume-Key Seek (65 total) ([83eab11](https://github.com/k4z3x0r/kazexor-patches/commit/83eab11dc6a708d6dec86ac92d1123907f9910a8))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.57.0/patches-1.57.0.mpp",
+  "created_at": "2026-12-07T14:48:37",
+  "description": "## [1.58.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.57.0...v1.58.0) (2026-12-07)\n\n### ✨ New Features\n\n* **portfolio:** Wave I — SoundCloud 70, Netflix 66, Instagram 98, Maps Wave 7 Vietmap Widget & Zalo API 26 (972 total) ([943e32e](https://github.com/k4z3x0r/kazexor-patches/commit/943e32e9d7d679d400e577acab0632eab52cbfd3))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.58.0/patches-1.58.0.mpp",
   "signature_download_url": "",
-  "version": "1.57.0"
+  "version": "1.58.0"
 }
