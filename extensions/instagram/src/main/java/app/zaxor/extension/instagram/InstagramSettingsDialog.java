@@ -668,7 +668,8 @@ public final class InstagramSettingsDialog {
                     }
                     updateHeaderCounter(subtitle);
                     updateSectionCounter(sectionBadge, sectionItems);
-                    if (feature == InstagramPatchFeature.ACCENT_COLOR_STUDIO) {
+                    if (feature == InstagramPatchFeature.ACCENT_COLOR_STUDIO
+                            || feature == InstagramPatchFeature.CLEAR_MEDIA_CACHE_TOOL) {
                         InstagramRuntime.refreshLocalizedUi(false);
                         renderHub(activity, root, dialog, state);
                     } else {
@@ -766,16 +767,18 @@ public final class InstagramSettingsDialog {
                     }
                 });
 
-        addToolAction(activity, dp, card,
-                InstagramI18n.t("Dọn bộ nhớ đệm ảnh và video", "Clear Media & ExoPlayer Cache"),
-                InstagramI18n.t("Chạy trên luồng nền, không mất phiên đăng nhập", "Runs asynchronously without touching login data"),
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        toast(activity, InstagramI18n.t("Đang dọn bộ nhớ đệm...", "Cleaning media caches..."));
-                        InstagramMediaAndCreationHelpers.clearMediaCachesAsync(activity, null);
-                    }
-                });
+        if (InstagramSettings.isActive(InstagramPatchFeature.CLEAR_MEDIA_CACHE_TOOL)) {
+            addToolAction(activity, dp, card,
+                    InstagramI18n.t("Dọn bộ nhớ đệm ảnh và video", "Clear Media & ExoPlayer Cache"),
+                    InstagramI18n.t("Chạy trên luồng nền, không mất phiên đăng nhập", "Runs asynchronously without touching login data"),
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            toast(activity, InstagramI18n.t("Đang dọn bộ nhớ đệm...", "Cleaning media caches..."));
+                            InstagramMediaAndCreationHelpers.clearMediaCachesAsync(activity, null);
+                        }
+                    });
+        }
 
         addToolAction(activity, dp, card,
                 InstagramI18n.t("Sao lưu / Khôi phục cấu hình (JSON)", "Backup / Restore Settings (JSON)"),

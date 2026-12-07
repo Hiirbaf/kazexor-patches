@@ -7,7 +7,6 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -19,9 +18,12 @@ import app.zaxor.extension.zalo.shared.ZaloEnv;
 
 /**
  * Process-wide 1-1 call recorder (group calls: {@link GroupCallRecorder}). State lives here (not in the Activity) so recording survives the
- * in-call screen being minimised or recreated. The audio itself is captured by Zalo's own native
- * recorder (PeerJNI.zrtc_peer_start_record_audio); this class only drives it and hands the
- * resulting WAV to {@link RecordingSaver}.
+ * in-call screen being minimised or recreated.
+ *
+ * <p>Audio is captured via the pure-Java WebRTC audio tap ({@link JavaAudioCaptureSession}) instead of
+ * Zalo's unmaintained native {@code PeerJNI.zrtc_peer_start_record_audio}
+ * ({@code webrtc::FileRecorderImpl::RecordMixAudioToFile}), eliminating native {@code SIGSEGV} crashes
+ * in {@code __memmove_aarch64_nt} across Android 12–17 and Bluetooth sample-rate switches.
  *
  * <p>Video calls (option "Ghi hình video call", on by default) also get a video track from
  * {@link CallVideoCapture} and are saved as mp4. Such a recording only runs while the call screen is
@@ -35,10 +37,8 @@ public final class CallRecorder {
     private static final long MIN_DURATION_MS = 2000;
 
     // Obfuscated Zalo 26.12.01 names, kept in one place.
-    private static final String PEER_JNI = "com.vng.zing.vn.zrtc.PeerJNI";
     private static final String PEER_HOLDER = "l13";     // static a() -> holder, field a -> peer object (kek)
     private static final String PEER_FIELD = "a";
-    private static final String PEER_PTR_FIELD = "e";   // long native pointer
     private static final String CALL_CALLBACK = "sgw";   // static d() -> callback, c() -> call model (u8t)
     private static final String CALL_MODEL_CONNECTED = "n"; // boolean, state == connected
     private static final String CALL_MODEL_VIDEO = "v";   // boolean, call type == video
@@ -50,6 +50,8 @@ public final class CallRecorder {
 
     private static boolean recording;
     private static long startedAt;
+    /** Active pure-Java WebRTC audio tap session for this 1-1 recording, or null. */
+    private static JavaAudioCaptureSession audioSession;
     /** Video track of the current recording, or null (voice call, option off, or encoder failure). */
     private static CallVideoCapture video;
     /** Pauses of the current video recording, or null for audio-only recordings. */
@@ -186,7 +188,7 @@ public final class CallRecorder {
             Context context = ZaloEnv.appContext(Patch.CALL_RECORDING);
             if (!ZaxorPrefs.bool(context, ZaxorPrefs.CALL_RECORDING_AUTO, false)) return;
             // During a group call the 1-1 peer handle and call model still hold the last 1-1 call: never
-            // start the native 1-1 recorder then (GroupCallRecorder handles group calls).
+            // start the 1-1 recorder then (GroupCallRecorder handles group calls).
             if (GroupCallRecorder.inGroupCall()) return;
             if (!connectedStrict() || peerHandle() == null) return;
             if (!autoRecordsThisCallType(context)) return;
@@ -258,12 +260,18 @@ public final class CallRecorder {
 
     private static synchronized void start(Context context) {
         if (recording) return;
+        if (GroupCallRecorder.inGroupCall() || GroupCallRecorder.isRecording()) {
+            ZaxorLog.w(Patch.CALL_RECORDING, TAG, "skipping 1-1 start while group call/recording is active");
+            return;
+        }
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         Object peer = peerHandle();
         if (peer == null || !isConnected()) {
             toast(text("Cuộc gọi chưa kết nối", "Call is not connected yet"));
             return;
         }
+        JavaAudioCaptureSession startedAudio = null;
+        CallVideoCapture startedVideo = null;
         try {
             File dir = new File(app.getCacheDir(), "zaxor_call_rec");
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IllegalStateException("cache dir");
@@ -278,8 +286,13 @@ public final class CallRecorder {
             boolean videoOption = ZaxorPrefs.bool(app, ZaxorPrefs.CALL_RECORDING_VIDEO, true);
             boolean videoCall = Boolean.TRUE.equals(isVideoCall());
             CallScreen.ensureRegistered(app);
-            nativeRecord(peer, true, file.getAbsolutePath());
-            long startNs = System.nanoTime();
+            startedAudio = new JavaAudioCaptureSession(file, JavaAudioCaptureSession.currentPlayoutRate(), "1to1");
+            startedAudio.begin();
+            if (!JavaAudioCaptureSession.activateIfIdle(startedAudio)) {
+                throw new IllegalStateException("another audio capture session is already active");
+            }
+            long startNs = startedAudio.startNs;
+            audioSession = startedAudio;
             wavFile = file;
             startedAt = System.currentTimeMillis();
             video = null;
@@ -291,9 +304,11 @@ public final class CallRecorder {
                 int quality = ZaxorPrefs.integer(app, ZaxorPrefs.CALL_RECORDING_VIDEO_QUALITY,
                     CallVideoCapture.DEFAULT_QUALITY);
                 CallVideoCapture.setListening(true);
-                video = CallVideoCapture.start(app, quality, CodecSupport.storedVideoCodec(app), peerName, pauses);
-                if (video != null) {
+                startedVideo = CallVideoCapture.start(app, quality, CodecSupport.storedVideoCodec(app), peerName, pauses);
+                video = startedVideo;
+                if (startedVideo != null) {
                     timeline = pauses;
+                    startedAudio.setHasVideo(true);
                 } else {
                     videoFailed = true;
                 }
@@ -303,8 +318,19 @@ public final class CallRecorder {
             recording = true;
             // A manual stop later in this call must not be undone by auto-record.
             autoHandled = true;
-            ZaxorLog.i(Patch.CALL_RECORDING, TAG, "start " + file);
+            ZaxorLog.i(Patch.CALL_RECORDING, TAG, "start " + file + " at " + startedAudio.outRate() + "Hz (Java WebRTC tap)");
         } catch (Throwable failure) {
+            if (startedVideo != null) {
+                try { startedVideo.halt(); } catch (Throwable ignored) { }
+                if (video == startedVideo) video = null;
+                timeline = null;
+                CallVideoCapture.setListening(false);
+            }
+            if (startedAudio != null) {
+                startedAudio.cancelAndDelete();
+                if (audioSession == startedAudio) audioSession = null;
+                wavFile = null;
+            }
             ZaxorLog.e(Patch.CALL_RECORDING, TAG, "start failed", failure);
             toast(text("Không thể bắt đầu ghi âm", "Could not start recording"));
         }
@@ -316,6 +342,7 @@ public final class CallRecorder {
         long uid;
         boolean out;
         long duration;
+        JavaAudioCaptureSession stoppedAudio;
         CallVideoCapture capture;
         PauseTimeline pauses;
         boolean lostVideo;
@@ -327,6 +354,8 @@ public final class CallRecorder {
             uid = peerUid;
             out = outgoing;
             duration = System.currentTimeMillis() - startedAt;
+            stoppedAudio = audioSession;
+            audioSession = null;
             wavFile = null;
             capture = video;
             pauses = timeline;
@@ -337,15 +366,9 @@ public final class CallRecorder {
             awaitingVideo = false;
             CallVideoCapture.setListening(false);
         }
+        JavaAudioCaptureSession.detach(stoppedAudio);
         long stopNs = System.nanoTime();
         if (capture != null) capture.halt();
-        try {
-            Object peer = peerHandle();
-            if (peer != null) nativeRecord(peer, false, "");
-            else ZaxorLog.w(Patch.CALL_RECORDING, TAG, "peer already gone at stop; WAV header may be unfinished");
-        } catch (Throwable failure) {
-            ZaxorLog.e(Patch.CALL_RECORDING, TAG, "native stop failed", failure);
-        }
         ZaxorLog.i(Patch.CALL_RECORDING, TAG, "stop after " + duration + " ms");
         RecordingSaver.Job job = new RecordingSaver.Job();
         job.wav = file;
@@ -370,22 +393,44 @@ public final class CallRecorder {
             ZaxorPrefs.bool(context, ZaxorPrefs.CALL_RECORDING_AUTO_SEND, false));
         progress.start(capture != null ? RecordingProgress.Step.FINISH_VIDEO : RecordingProgress.Step.FINISH_AUDIO);
         job.progress = progress;
+        if (capture == null) {
+            if (stoppedAudio != null) {
+                stoppedAudio.finish(job);
+            } else {
+                new Thread(() -> {
+                    try {
+                        RecordingSaver.save(job);
+                    } catch (Throwable failure) {
+                        ZaxorLog.e(Patch.CALL_RECORDING, TAG, "save failed", failure);
+                        progress.saveFailed(null);
+                        RecordingProgressUi.toastIfHidden(text("Lưu bản ghi thất bại", "Saving the recording failed"));
+                    }
+                }, "ZaxorCallRecSave").start();
+            }
+            return;
+        }
         Thread worker = new Thread(() -> {
             try {
-                if (capture != null) {
-                    CallVideoCapture.Result result = capture.finish();
-                    if (capture.codecFallback() && result.file != null) {
-                        progress.codecFallback(RecordingProgress.Step.FINISH_VIDEO);
-                    }
-                    job.video = result.file;
-                    job.videoFailed |= result.failed;
+                CallVideoCapture.Result result = capture.finish();
+                if (capture.codecFallback() && result.file != null) {
+                    progress.codecFallback(RecordingProgress.Step.FINISH_VIDEO);
                 }
-                Thread.sleep(400); // let the native writer flush
-                RecordingSaver.save(job);
+                job.video = result.file;
+                job.videoFailed |= result.failed;
             } catch (Throwable failure) {
-                ZaxorLog.e(Patch.CALL_RECORDING, TAG, "save failed", failure);
-                progress.saveFailed(null);
-                RecordingProgressUi.toastIfHidden(text("Lưu bản ghi thất bại", "Saving the recording failed"));
+                ZaxorLog.e(Patch.CALL_RECORDING, TAG, "finishing video failed", failure);
+                job.videoFailed = true;
+            }
+            if (stoppedAudio != null) {
+                stoppedAudio.finish(job);
+            } else {
+                try {
+                    RecordingSaver.save(job);
+                } catch (Throwable failure) {
+                    ZaxorLog.e(Patch.CALL_RECORDING, TAG, "save failed", failure);
+                    progress.saveFailed(null);
+                    RecordingProgressUi.toastIfHidden(text("Lưu bản ghi thất bại", "Saving the recording failed"));
+                }
             }
         }, "ZaxorCallRecSave");
         worker.start();
@@ -403,13 +448,6 @@ public final class CallRecorder {
             ZaxorLog.e(Patch.CALL_RECORDING, TAG, "peer lookup failed", failure);
             return null;
         }
-    }
-
-    private static void nativeRecord(Object peer, boolean start, String path) throws Exception {
-        long pointer = peer.getClass().getField(PEER_PTR_FIELD).getLong(peer);
-        Method method = Class.forName(PEER_JNI).getMethod("zrtc_peer_start_record_audio",
-            long.class, boolean.class, String.class);
-        method.invoke(null, pointer, start, path);
     }
 
     private static Object callModel() throws Exception {

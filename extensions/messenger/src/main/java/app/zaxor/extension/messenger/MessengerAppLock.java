@@ -89,6 +89,43 @@ public final class MessengerAppLock {
         return elapsed >= Math.max(0L, timeoutMs);
     }
 
+    /** Fail-closed lock check evaluating any pending background timeout before onActivityStarted() runs. */
+    public static synchronized boolean isLockedOrTimedOut() {
+        if (!isLockEnabled()) return false;
+        if (!locked && startedActivities == 0 && backgroundSinceElapsedMs > 0L) {
+            if (shouldRequireUnlock(true, false, backgroundSinceElapsedMs,
+                    SystemClock.elapsedRealtime(), DEFAULT_TIMEOUT_MS)) {
+                locked = true;
+                backgroundSinceElapsedMs = 0L;
+            }
+        }
+        return locked;
+    }
+
+    /**
+     * Applies pre-mount window protection for MessengerSettingsActivity while tracking AppLock
+     * ownership in APPLOCK_SECURE_WINDOWS so FLAG_SECURE is cleanly released after unlock when
+     * SECURE_CHAT is not active.
+     */
+    public static void applyPreMountSecurity(Activity activity) {
+        if (activity == null) return;
+        boolean lockNeeded = isLockedOrTimedOut() || isLockEnabled();
+        boolean secureChat = MessengerSettings.isActive(MessengerPatchFeature.SECURE_CHAT);
+        if (!lockNeeded && !secureChat) return;
+        try {
+            Window w = activity.getWindow();
+            if (w != null) {
+                if (!secureChat && (w.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
+                    APPLOCK_SECURE_WINDOWS.put(w, Boolean.TRUE);
+                }
+                w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                activity.setRecentsScreenshotEnabled(false);
+            }
+        } catch (Throwable ignored) {}
+    }
+
     public static synchronized void onActivityStarted(Activity activity) {
         if (startedActivities == 0 && backgroundSinceElapsedMs > 0L) {
             if (shouldRequireUnlock(isLockEnabled(), locked, backgroundSinceElapsedMs,
@@ -140,8 +177,11 @@ public final class MessengerAppLock {
             removeShield(activity);
             return;
         }
-        if (locked) {
+        if (isLockedOrTimedOut()) {
             MessengerSettingsDialog.dismissForActivity(activity);
+            if (activity instanceof MessengerSettingsActivity) {
+                ((MessengerSettingsActivity) activity).onDismissedWhileLocked();
+            }
             attachShield(activity);
             boolean stale = promptInFlight && (SystemClock.elapsedRealtime() - promptStartedElapsedMs) > PROMPT_STALE_MS;
             boolean wrongHost = promptInFlight && promptHost.get() != activity;
@@ -353,6 +393,9 @@ public final class MessengerAppLock {
                         child.setImportantForAccessibility(orig);
                     }
                 }
+            }
+            if (activity instanceof MessengerSettingsActivity) {
+                ((MessengerSettingsActivity) activity).ensureMounted();
             }
         } catch (Throwable ignored) {}
     }

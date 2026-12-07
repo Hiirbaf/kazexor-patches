@@ -30,6 +30,7 @@ dependencies {
     compileOnly("androidx.annotation:annotation-jvm:1.9.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    testImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
 }
 
 configurations.matching { it.name == "releaseRuntimeClasspath" || it.name == "debugRuntimeClasspath" }

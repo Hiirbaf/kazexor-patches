@@ -110,3 +110,66 @@ internal object DeviceComplianceVerdictFingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/Object;"),
     filters = listOf(string("DO_NOT_ENFORCE"), string("https://www.google.com/maps")),
 )
+
+/**
+ * XRPC ApiKeyStrategy's certificate SHA-1 helper (`BaseEncoding.base16().lowerCase().encode(sha1)`).
+ * Returns lower-case hex SHA-1 of the app's signing cert for `X-Android-Cert` on API-key gRPC calls.
+ */
+internal object ApiKeyStrategyCertFingerprint : Fingerprint(
+    returnType = "Ljava/lang/String;",
+    parameters = listOf("Landroid/content/pm/PackageManager;", "Ljava/lang/String;"),
+    filters = listOf(
+        string("robolectric"),
+        string("Could not get application signature"),
+    ),
+)
+
+/**
+ * XRPC ApiKeyStrategy's request header interceptor: attaches `X-Goog-Api-Key`, `X-Android-Package`
+ * (via `Context.getPackageName()`), and `X-Android-Cert` (via [ApiKeyStrategyCertFingerprint]).
+ */
+internal object ApiKeyStrategyPackageFingerprint : Fingerprint(
+    filters = listOf(
+        string("Using ApiKeyStrategy for method that is not allowed without credentials"),
+        string("Package was already attached to the request"),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            definingClass = "Landroid/content/Context;",
+            name = "getPackageName",
+            returnType = "Ljava/lang/String;",
+            location = MatchAfterWithin(6),
+        ),
+    ),
+)
+
+/**
+ * Firebase Installations HTTP client (`HttpURLConnection` builder) used by Maps / MicroG-RE push
+ * & sync registration: attaches `X-Android-Package` and `X-Android-Cert` (upper-case SHA-1 hex).
+ */
+internal object FirebaseInstallationsConnectionFingerprint : Fingerprint(
+    returnType = "Ljava/net/HttpURLConnection;",
+    parameters = listOf("Ljava/net/URL;", "Ljava/lang/String;"),
+    filters = listOf(
+        string("X-Android-Package"),
+        string("X-Android-Cert"),
+        string("Firebase Installations Service is unavailable. Please try again later."),
+    ),
+)
+
+/**
+ * Secondary API-key gRPC metadata client: attaches `X-Goog-Api-Key`, `X-Android-Package`, and
+ * `X-Android-Cert` (upper-case SHA-1 hex) via `Context.getPackageName()` + `PackageInfo.signatures`.
+ */
+internal object SecondaryApiKeyClientFingerprint : Fingerprint(
+    filters = listOf(
+        string("X-Goog-Api-Key"),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            definingClass = "Landroid/content/Context;",
+            name = "getPackageName",
+            returnType = "Ljava/lang/String;",
+        ),
+        string("X-Android-Package"),
+        string("X-Android-Cert"),
+    ),
+)

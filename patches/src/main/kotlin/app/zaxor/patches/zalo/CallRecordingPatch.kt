@@ -117,9 +117,11 @@ private object MessageSendStateFingerprint : Fingerprint(
     parameters = listOf("I"),
 )
 
-// ---- Group calls ----
-// Group calls have no native recorder (the group handle must never reach PeerJNI.zrtc_peer_start_record_audio).
-// During a group call WebRTC is switched to its Java audio path and both Java buffers are tapped instead.
+// ---- Pure-Java WebRTC audio tap (1-1 & group calls) + group lifecycle ----
+// Neither 1-1 nor group calls use Zalo's unmaintained native PeerJNI.zrtc_peer_start_record_audio
+// (which segfaulted in webrtc::FileRecorderImpl::RecordMixAudioToFile / __memmove_aarch64_nt on
+// modern Android). Whenever call recording is enabled, WebRTC is switched to its safe Java audio
+// path (AudioTrack/AudioRecord) and both Java buffers are tapped by JavaAudioCaptureSession.
 
 private const val GROUP_CALL_ACTIVITY = "Lzm/voip/ui/incall/GroupCallActivity;"
 private const val GROUP_CALLBACK_BASE = "Lcom/vng/zing/vn/zrtc/GroupCallback;"
@@ -338,15 +340,12 @@ val callRecordingPatch = patch(
         // Pause rule: CallScreen tracks this activity by class name through lifecycle callbacks.
         check(mutableClassDefBy(IN_CALL_ACTIVITY).methods.any { it.name == "onResume" && it.parameterTypes.isEmpty() })
 
-        // Native recorder entry point and the obfuscated peer holder the extension reads reflectively.
-        val peerJni = mutableClassDefBy("Lcom/vng/zing/vn/zrtc/PeerJNI;")
-        check(peerJni.methods.any {
-            it.name == "zrtc_peer_start_record_audio" &&
-                it.parameterTypes.map { type -> type.toString() } == listOf("J", "Z", "Ljava/lang/String;")
-        })
+        // Active 1-1 peer holder checked reflectively by CallRecorder.peerHandle() to confirm an active call.
         val holder = mutableClassDefBy("Ll13;")
+        check(holder.methods.any {
+            it.name == "a" && it.parameterTypes.isEmpty() && it.returnType == "Ll13;" && AccessFlags.STATIC.isSet(it.accessFlags)
+        })
         check(holder.fields.any { it.name == "a" && it.type == "Lkek;" })
-        check(mutableClassDefBy("Lkek;").fields.any { it.name == "e" && it.type == "J" })
 
         // Call model members read reflectively by CallRecorder: v() = video call, field n = peer uid.
         val callModel = mutableClassDefBy("Lu8t;")
@@ -464,8 +463,10 @@ private fun applyGroupCallRecording() {
     // Pause rule / call screen tracking: the activity is matched by class name.
     check(mutableClassDefBy(GROUP_CALL_ACTIVITY).methods.any { it.name == "onResume" && it.parameterTypes.isEmpty() })
 
-    // Java audio only while ens.B says group call (1-1 calls keep OpenSL ES and the native recorder). v0 is
-    // the only local of both methods (.registers 2) and nothing is read before the original first instruction.
+    // Force WebRTC's safe Java AudioTrack/AudioRecord path for BOTH 1-1 and group calls whenever
+    // call recording (button or auto-record) is active, so JavaAudioCaptureSession can tap both
+    // streams cleanly without ever invoking Zalo's crashing native FileRecorderImpl. v0 is the
+    // only local of both methods (.registers 2) and nothing is read before the original first instruction.
     LowLatencyOutputFingerprint.method.let { method ->
         check(method.implementation!!.registerCount - 1 >= 1) // one local (v0) besides p0
         method.addInstructionsWithLabels(0, """

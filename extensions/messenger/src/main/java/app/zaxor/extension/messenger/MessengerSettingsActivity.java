@@ -69,6 +69,7 @@ public final class MessengerSettingsActivity extends Activity {
         }
     }
 
+    private boolean mounted;
     private String pendingDestFile;
     private long pendingMaxBytes;
     private static volatile Runnable pendingCallback;
@@ -80,6 +81,7 @@ public final class MessengerSettingsActivity extends Activity {
         boolean light = MessengerSettings.resolveUiLight(this);
         setTheme(light ? android.R.style.Theme_Material_Light_NoActionBar : android.R.style.Theme_Material_NoActionBar);
         super.onCreate(savedInstanceState);
+        MessengerAppLock.applyPreMountSecurity(this);
         if (savedInstanceState != null) {
             String restored = savedInstanceState.getString(STATE_PENDING_SAF_DEST);
             if (isSafeDestFileName(restored)) {
@@ -87,11 +89,30 @@ public final class MessengerSettingsActivity extends Activity {
                 pendingMaxBytes = maxBytesForFile(restored);
             }
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!MessengerAppLock.isLockedOrTimedOut()) {
+            ensureMounted();
+        }
+    }
+
+    /** Resets mounted state if MessengerAppLock dismissed the hub while locked so unlock re-mounts cleanly. */
+    void onDismissedWhileLocked() {
+        mounted = false;
+    }
+
+    /** Mounts the Settings Hub only once App Lock is verified unlocked (never exposes UI behind lock). */
+    void ensureMounted() {
+        if (mounted || isFinishing() || isDestroyed() || MessengerAppLock.isLockedOrTimedOut()) return;
+        mounted = true;
         MessengerSettingsDialog.mountOnActivity(this);
 
         PendingSafRequest req = inProcessSafRequest;
         inProcessSafRequest = null;
-        if (req != null && !MessengerAppLock.isLocked() && isSafeDestFileName(req.destFileName)) {
+        if (req != null && !MessengerAppLock.isLockedOrTimedOut() && isSafeDestFileName(req.destFileName)) {
             pendingCallback = req.onImported;
             launchDocumentPicker(req.mimeType, req.destFileName, req.maxBytes);
         }

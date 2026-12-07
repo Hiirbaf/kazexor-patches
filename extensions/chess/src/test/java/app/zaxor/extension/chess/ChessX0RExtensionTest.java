@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import app.zaxor.extension.chess.arrows.ArrowsBar;
 import app.zaxor.extension.chess.board.Speech;
 import app.zaxor.extension.chess.gamereview.GameReview;
 import app.zaxor.extension.chess.gamereview.LichessSecurity;
@@ -331,5 +332,50 @@ public class ChessX0RExtensionTest {
 
         assertEquals(5, Analysis.SF_ELO_PRESETS.length);
         assertEquals(4, ApiEngine.PROVIDERS.length);
+    }
+
+    /** Minimal Compose MutableState interface shape expected by ArrowsBar.bindState/readState. */
+    public interface FakeState {
+        Object getValue();
+    }
+
+    public interface FakeMutableState extends FakeState {
+        void setValue(Object value);
+    }
+
+    @Test
+    public void arrowsBarReadStateAndBindStateWorkReflectively() {
+        ArrowsBar.resetForTest();
+        try {
+            assertTrue("needsState should be true before bindState", ArrowsBar.needsState());
+            assertNull("readState should return null before bindState", ArrowsBar.readState());
+
+            final Object[] holder = {0};
+            final int[] reads = {0};
+            FakeMutableState state = new FakeMutableState() {
+                @Override
+                public Object getValue() {
+                    reads[0]++;
+                    return holder[0];
+                }
+
+                @Override
+                public void setValue(Object value) {
+                    holder[0] = value;
+                }
+            };
+
+            ArrowsBar.bindState(state);
+            assertFalse("needsState should be false after bindState", ArrowsBar.needsState());
+            assertSame("readState must return bound MutableState", state, ArrowsBar.readState());
+            assertTrue("readState must read Compose state so UI subscribes to invalidations", reads[0] >= 2);
+
+            ArrowsBar.changed();
+            assertEquals("ArrowsBar.changed() must increment Compose state to trigger recomposition", 1, holder[0]);
+            ArrowsBar.changed();
+            assertEquals(2, holder[0]);
+        } finally {
+            ArrowsBar.resetForTest();
+        }
     }
 }

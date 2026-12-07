@@ -6,6 +6,7 @@ import app.morphe.patcher.patch.PatchAvailability
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
+import app.zaxor.patches.maps.gms.bypassPlayServicesChecksPatch
 import app.zaxor.patches.maps.shared.Constants.COMPATIBILITY_MAPS
 import org.w3c.dom.Element
 
@@ -83,7 +84,7 @@ val originalMicrogSupportPatch = bytecodePatch(
     availability(AvailabilityResolver { installer, _ ->
         if (installer == InstallerType.MOUNT) PatchAvailability.UNAVAILABLE else PatchAvailability.DISABLED
     })
-    dependsOn(originalMicrogManifestPatch)
+    dependsOn(bypassPlayServicesChecksPatch, originalMicrogManifestPatch)
 
     execute {
         MicrogSelection.select(this, MicrogSelection.Flavor.ORIGINAL)

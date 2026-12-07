@@ -451,4 +451,21 @@ public class SpotifyExtensionLogicTest {
         assertEquals("Listen now https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
                 captured.get(android.content.Intent.EXTRA_TEXT));
     }
+
+    @Test
+    public void pendingOpenSettings_survivesTrampolineWithinTtlAndConsumesOnce() {
+        // Fresh state has no pending open request
+        assertFalse(SpotifyRuntime.consumePendingOpenSettings(1_000L));
+
+        // Marked in MainActivity.onCreate -> consumed by LoginActivity.onResume within 10s TTL
+        SpotifyRuntime.markPendingOpenSettings(5_000L);
+        assertTrue(SpotifyRuntime.consumePendingOpenSettings(9_500L));
+        // Second consumption must return false (single-shot)
+        assertFalse(SpotifyRuntime.consumePendingOpenSettings(9_600L));
+
+        // Expired after 10s TTL must return false and clear state
+        SpotifyRuntime.markPendingOpenSettings(20_000L);
+        assertFalse(SpotifyRuntime.consumePendingOpenSettings(30_001L));
+        assertFalse(SpotifyRuntime.consumePendingOpenSettings(25_000L));
+    }
 }

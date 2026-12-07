@@ -735,7 +735,7 @@ public final class InstagramMediaAndCreationHelpers {
     // ── 10. Async Symlink-Safe Media Cache Cleaner ─────────────────────────────
 
     public static void clearMediaCachesAsync(final Context ctx, final Runnable onDoneUi) {
-        if (ctx == null) {
+        if (ctx == null || !InstagramSettings.isActive(InstagramPatchFeature.CLEAR_MEDIA_CACHE_TOOL)) {
             return;
         }
         final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;

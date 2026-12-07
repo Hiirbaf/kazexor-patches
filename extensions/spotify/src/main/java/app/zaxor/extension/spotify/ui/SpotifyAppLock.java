@@ -116,6 +116,7 @@ public final class SpotifyAppLock {
     /** Called by SpotifyRuntime when all Activities stop (app backgrounded) while not rotating. */
     public static void onAppBackgrounded() {
         unlocked = false;
+        pendingUnlockAction = null;
         dismissActivePrompt();
     }
 

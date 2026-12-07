@@ -22,6 +22,7 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import app.zaxor.patches.maps.gms.bypassPlayServicesChecksPatch
 import app.zaxor.patches.maps.ui.activityContextHookPatch
 import app.zaxor.patches.maps.ui.applicationStartHookPatch
 import app.zaxor.patches.maps.ui.markPatched
@@ -164,7 +165,14 @@ val microgSupportPatch = bytecodePatch(
     // Shapes.wrap starts the microG notice (missing, or keeping the account from Maps), the
     // location-source switch reads microgPatched(), and Shapes.processStart decides where Play
     // services modules come from before Maps loads any.
-    dependsOn(sharedExtensionPatch, activityContextHookPatch, applicationStartHookPatch, microgManifestPatch, microgLocationDialogPatch)
+    dependsOn(
+        bypassPlayServicesChecksPatch,
+        sharedExtensionPatch,
+        activityContextHookPatch,
+        applicationStartHookPatch,
+        microgManifestPatch,
+        microgLocationDialogPatch,
+    )
 
     execute {
         MicrogSelection.select(this)

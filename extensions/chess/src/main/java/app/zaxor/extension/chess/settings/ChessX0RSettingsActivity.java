@@ -92,6 +92,7 @@ public final class ChessX0RSettingsActivity extends Activity {
     private int backgroundColor, cardColor, lineColor, accent;
     private String page;
     private LinearLayout root, bar, list;
+    private boolean mounted;
     private View restartBar;
     private TextView restartButton;
     /** The welcome screens: which one is showing, and the button that goes on. */
@@ -103,8 +104,18 @@ public final class ChessX0RSettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        BiometricAppLock.applyRecentsShield(this);
         page = getIntent().getStringExtra(EXTRA_PAGE);
         if (savedInstanceState != null) welcomeStep = savedInstanceState.getInt("welcome_step");
+        if (!BiometricAppLock.isLocked()) {
+            ensureMounted();
+        }
+    }
+
+    /** Mounts the Settings Studio UI only once App Lock is verified unlocked (never behind lock). */
+    public void ensureMounted() {
+        if (mounted || isFinishing() || isDestroyed() || BiometricAppLock.isLocked()) return;
+        mounted = true;
 
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -168,7 +179,13 @@ public final class ChessX0RSettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        render();
+        if (!BiometricAppLock.isLocked()) {
+            if (!mounted) {
+                ensureMounted();
+            } else {
+                render();
+            }
+        }
     }
 
     @Override

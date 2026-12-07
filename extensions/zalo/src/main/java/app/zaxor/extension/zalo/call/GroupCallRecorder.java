@@ -4,20 +4,13 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
-import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.locks.LockSupport;
 
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
 import app.zaxor.extension.zalo.buglog.Patch;
@@ -69,20 +62,12 @@ public final class GroupCallRecorder {
     private static final String GROUP_INFO_NAME = "h";       // hat.h String group name
     private static final int STATE_CONNECTED = 5;
 
-    /** Default when no initPlayout was seen yet; what Zalo used in every observed group call. */
-    private static final int DEFAULT_RATE = 48000;
-    /** Queued chunks (10 ms each) before new ones are dropped: the writer thread is stuck. */
-    private static final int MAX_PENDING_CHUNKS = 500;
+    /** Default when no initPlayout was seen yet; what Zalo used in every observed call. */
+    private static final int DEFAULT_RATE = JavaAudioCaptureSession.DEFAULT_RATE;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
-    // Format of the WebRTC Java audio buffers, from the init hooks (also while not recording).
-    private static volatile int playoutRate = DEFAULT_RATE;
-    private static volatile int playoutChannels = 1;
-    private static volatile int recordRate = DEFAULT_RATE;
-    private static volatile int recordChannels = 1;
-
-    /** The running recording, or null. The only field the audio taps read. */
+    /** The running group recording session, or null. */
     private static volatile Session session;
     /** The current group call already had its one auto-start chance (or was recorded by hand). */
     private static boolean autoHandled;
@@ -114,66 +99,65 @@ public final class GroupCallRecorder {
     /**
      * Hook in WebRtcAudioManager.isLowLatencyOutputSupported() and
      * WebRtcAudioUtils.deviceIsBlacklistedForOpenSLESUsage(), with the group flag read by the hook.
-     * True makes WebRTC build its audio module on the Java AudioTrack/AudioRecord path, which the
-     * recorder can tap. Only for group calls; 1-1 calls keep OpenSL ES and the native recorder.
-     * Skipped when call recording is fully off (no button and no group auto-record).
+     * True makes WebRTC build its audio module on the Java AudioTrack/AudioRecord path, which
+     * {@link JavaAudioCaptureSession} taps for BOTH 1-1 calls and group calls — completely avoiding
+     * Zalo's crashing native {@code webrtc::FileRecorderImpl::RecordMixAudioToFile}.
+     * Skipped when call recording is fully off (button off and auto-record off for this call kind).
      */
     public static boolean forceJavaAudio(boolean groupCall) {
-        if (!groupCall) return false;
         try {
             Context context = ZaloEnv.appContext(Patch.CALL_RECORDING);
             if (context == null) return true;
-            return ZaxorPrefs.bool(context, ZaxorPrefs.CALL_RECORDING, true) || autoRecordsGroups(context);
+            boolean buttonOn = ZaxorPrefs.bool(context, ZaxorPrefs.CALL_RECORDING, true);
+            boolean autoOn = ZaxorPrefs.bool(context, ZaxorPrefs.CALL_RECORDING_AUTO, false);
+            boolean autoVoice = ZaxorPrefs.bool(context, ZaxorPrefs.CALL_RECORDING_AUTO_VOICE, true);
+            boolean autoVideo = ZaxorPrefs.bool(context, ZaxorPrefs.CALL_RECORDING_AUTO_VIDEO, true);
+            boolean autoGroup = ZaxorPrefs.bool(context, ZaxorPrefs.CALL_RECORDING_AUTO_GROUP, false);
+            return shouldForceJavaAudio(groupCall, buttonOn, autoOn, autoVoice, autoVideo, autoGroup);
         } catch (Throwable failure) {
             ZaxorLog.swallowedOnce(Patch.CALL_RECORDING, TAG, "java audio check failed, forcing it", failure);
             return true;
         }
     }
 
-    // ---- audio taps (WebRTC audio threads) ----
+    /** Pure-JVM decision helper for forcing WebRTC's safe Java AudioTrack/AudioRecord path. */
+    static boolean shouldForceJavaAudio(boolean groupCall, boolean buttonOn, boolean autoOn,
+            boolean autoVoice, boolean autoVideo, boolean autoGroup) {
+        if (buttonOn) return true;
+        if (!autoOn) return false;
+        return groupCall ? autoGroup : (autoVoice || autoVideo);
+    }
+
+    // ---- audio taps (WebRTC audio threads, delegated to shared JavaAudioCaptureSession) ----
 
     /** WebRtcAudioTrack.initPlayout(sampleRate, channels). */
     public static void onPlayoutInit(int sampleRate, int channels) {
-        if (sampleRate >= 8000) playoutRate = sampleRate;
-        if (channels >= 1) playoutChannels = channels;
-        if (session != null) {
-            ZaxorLog.i(Patch.CALL_RECORDING, TAG, "playout re-init " + sampleRate + "Hz " + channels + "ch");
-        }
+        JavaAudioCaptureSession.onPlayoutInit(sampleRate, channels);
     }
 
     /** WebRtcAudioRecord.initRecording(sampleRate, channels, source). */
     public static void onRecordInit(int sampleRate, int channels) {
-        if (sampleRate >= 8000) recordRate = sampleRate;
-        if (channels >= 1) recordChannels = channels;
-        if (session != null) {
-            ZaxorLog.i(Patch.CALL_RECORDING, TAG, "mic re-init " + sampleRate + "Hz " + channels + "ch");
-        }
+        JavaAudioCaptureSession.onRecordInit(sampleRate, channels);
     }
 
     /** WebRtcAudioTrack.stopPlayout(): the audio module is torn down (also between re-inits). */
     public static void onPlayoutStop() {
-        Session current = session;
-        if (current != null) current.offerMarker(Chunk.PLAYOUT_STOP);
+        JavaAudioCaptureSession.onPlayoutStop();
     }
 
     /** WebRtcAudioRecord.stopRecording(): drop queued mic audio so a re-init does not mix stale audio. */
     public static void onRecordStop() {
-        Session current = session;
-        if (current != null) current.offerMarker(Chunk.MIC_STOP);
+        JavaAudioCaptureSession.onRecordStop();
     }
 
     /** AudioTrackThread.run, right after nativeGetPlayoutData filled {@code buffer} with {@code bytes}. */
     public static void onPlayout(ByteBuffer buffer, int bytes) {
-        Session current = session;
-        if (current == null) return;
-        current.offer(Chunk.PLAYOUT, buffer, bytes, playoutRate, playoutChannels);
+        JavaAudioCaptureSession.onPlayout(buffer, bytes);
     }
 
     /** AudioRecordThread.run, right before nativeDataIsRecorded gets the {@code bytes} read into {@code buffer}. */
     public static void onRecorded(ByteBuffer buffer, int bytes) {
-        Session current = session;
-        if (current == null) return;
-        current.offer(Chunk.MIC, buffer, bytes, recordRate, recordChannels);
+        JavaAudioCaptureSession.onRecorded(buffer, bytes);
     }
 
     // ---- group call lifecycle (cfv hooks) ----
@@ -305,6 +289,10 @@ public final class GroupCallRecorder {
 
     private static synchronized void start(Context context) {
         if (session != null) return;
+        if (CallRecorder.isRecording()) {
+            ZaxorLog.w(Patch.CALL_RECORDING, TAG, "skipping group start while 1-1 recording is active");
+            return;
+        }
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         if (!isGroupFlag()) {
             CallRecorder.toast(CallRecorder.text("Không có cuộc gọi nhóm", "No active group call"));
@@ -314,12 +302,16 @@ public final class GroupCallRecorder {
             CallRecorder.toast(CallRecorder.text("Cuộc gọi chưa kết nối", "Call is not connected yet"));
             return;
         }
+        Session started = null;
         try {
             CallScreen.ensureRegistered(app);
             if (!GroupVideoScene.isListening()) listenForVideo(true); // connected hook missed
             boolean videoOption = ZaxorPrefs.bool(app, ZaxorPrefs.CALL_RECORDING_VIDEO, true);
-            Session started = new Session(newWav(app), playoutRate, groupName(), groupOutgoing());
+            started = new Session(newWav(app), JavaAudioCaptureSession.currentPlayoutRate(), groupName(), groupOutgoing());
             started.begin();
+            if (!JavaAudioCaptureSession.activateIfIdle(started.audio)) {
+                throw new IllegalStateException("another audio capture session is already active");
+            }
             if (videoOption) {
                 if (GroupVideoScene.anyCameraOn()) started.startVideo(app);
                 else started.awaitingVideo = true;
@@ -327,9 +319,15 @@ public final class GroupCallRecorder {
             session = started;
             // A manual stop later in this call must not be undone by auto-record.
             autoHandled = true;
-            ZaxorLog.i(Patch.CALL_RECORDING, TAG, "start " + started.file + " at " + started.mixer.outRate() + "Hz"
+            ZaxorLog.i(Patch.CALL_RECORDING, TAG, "start " + started.file + " at " + started.outRate() + "Hz"
                 + (started.capture != null ? " with video" : started.awaitingVideo ? ", waiting for a camera" : ""));
         } catch (Throwable failure) {
+            if (started != null) {
+                if (started.capture != null) {
+                    try { started.capture.halt(); } catch (Throwable ignored) { }
+                }
+                started.audio.cancelAndDelete();
+            }
             ZaxorLog.e(Patch.CALL_RECORDING, TAG, "start failed", failure);
             CallRecorder.toast(CallRecorder.text("Không thể bắt đầu ghi âm", "Could not start recording"));
         }
@@ -364,14 +362,27 @@ public final class GroupCallRecorder {
                 ZaxorLog.i(Patch.CALL_RECORDING, TAG, "camera on right after the start, recording video too");
                 return;
             }
-            Session next;
-            synchronized (GroupCallRecorder.class) {
-                if (session != current || !current.awaitingVideo) return;
-                current.awaitingVideo = false;
-                next = new Session(newWav(app), current.mixer.outRate(), current.name, current.outgoing);
-                next.begin();
-                next.startVideo(app);
-                session = next;
+            Session next = null;
+            try {
+                synchronized (GroupCallRecorder.class) {
+                    if (session != current || !current.awaitingVideo) return;
+                    current.awaitingVideo = false;
+                    next = new Session(newWav(app), current.outRate(), current.name, current.outgoing);
+                    next.begin();
+                    next.startVideo(app);
+                    if (!JavaAudioCaptureSession.replaceActive(current.audio, next.audio)) {
+                        throw new IllegalStateException("active audio session changed during video switch");
+                    }
+                    session = next;
+                }
+            } catch (Throwable switchFailure) {
+                if (next != null && session != next) {
+                    if (next.capture != null) {
+                        try { next.capture.halt(); } catch (Throwable ignored) { }
+                    }
+                    next.audio.cancelAndDelete();
+                }
+                throw switchFailure;
             }
             ZaxorLog.i(Patch.CALL_RECORDING, TAG, "camera turned on, saving the audio so far and continuing as mp4");
             finish(current);
@@ -394,6 +405,7 @@ public final class GroupCallRecorder {
 
     /** Stops a session that no longer gets audio and saves it (video muxed in when it has one). */
     private static void finish(Session stopped) {
+        JavaAudioCaptureSession.detach(stopped.audio);
         long stopNs = System.nanoTime();
         CallVideoCapture capture = stopped.capture;
         PauseTimeline pauses = stopped.timeline;
@@ -534,62 +546,37 @@ public final class GroupCallRecorder {
 
     // ---- recording session ----
 
-    /** One 10 ms buffer (or marker) handed from an audio thread to the writer thread. */
-    private static final class Chunk {
-        static final int PLAYOUT = 0;
-        static final int MIC = 1;
-        static final int PLAYOUT_STOP = 2;
-        static final int MIC_STOP = 3;
-
-        final int kind;
-        final byte[] data;
-        final int rate;
-        final int channels;
-        final long atNs = System.nanoTime();
-
-        Chunk(int kind, byte[] data, int rate, int channels) {
-            this.kind = kind;
-            this.data = data;
-            this.rate = rate;
-            this.channels = channels;
-        }
-    }
-
     /**
-     * One continuous recording. It outlives WebRTC's audio-module re-inits (2-3 per call): stop/init only
-     * pause the buffers, the gap is filled with silence, and a changed rate is converted to the rate chosen
-     * at start.
+     * One continuous group recording backed by {@link JavaAudioCaptureSession}. Outlives WebRTC's
+     * audio-module re-inits (2-3 per call) with silence gap filling and dynamic sample-rate conversion.
      */
-    private static final class Session implements Runnable {
+    private static final class Session {
         final File file;
         final String name;
         final boolean outgoing;
         final long startedAt = System.currentTimeMillis();
-        /** WAV time zero ({@link System#nanoTime()}); the video timeline uses the same origin. */
-        final long startNs = System.nanoTime();
-        final GroupAudioMixer mixer;
+        final JavaAudioCaptureSession audio;
         /** Video track, or null (audio only). Set once, before or while the session records. */
         volatile CallVideoCapture capture;
         volatile PauseTimeline timeline;
         volatile boolean videoFailed;
         /** Audio-only so far; a camera turning on switches to video ({@link #checkVideoSwitch}). */
         volatile boolean awaitingVideo;
-        private final ConcurrentLinkedQueue<Chunk> queue = new ConcurrentLinkedQueue<>();
-        private final AtomicInteger pending = new AtomicInteger();
-        private final AtomicInteger dropped = new AtomicInteger();
-        private volatile Thread writer;
-        private volatile RecordingSaver.Job finishJob;
 
         Session(File file, int rate, String name, boolean outgoing) {
             this.file = file;
             this.name = name;
             this.outgoing = outgoing;
-            this.mixer = new GroupAudioMixer(rate >= 8000 && rate <= 192000 ? rate : DEFAULT_RATE);
+            this.audio = new JavaAudioCaptureSession(file, rate, "group");
+        }
+
+        int outRate() {
+            return audio.outRate();
         }
 
         /** Starts the video track: the tiles on screen, paused while the call screen is not full screen. */
         void startVideo(Context app) {
-            PauseTimeline pauses = new PauseTimeline(startNs, !CallScreen.isForeground(app));
+            PauseTimeline pauses = new PauseTimeline(audio.startNs, !CallScreen.isForeground(app));
             // Same origin as the WAV: a video joining after the start begins at its offset in the audio.
             int quality = ZaxorPrefs.integer(app, ZaxorPrefs.CALL_RECORDING_VIDEO_QUALITY,
                 CallVideoCapture.DEFAULT_QUALITY);
@@ -602,135 +589,17 @@ public final class GroupCallRecorder {
             }
             timeline = pauses;
             capture = started;
+            audio.setHasVideo(true);
         }
 
         /** Creates the WAV (header patched at the end) and starts the writer. */
         void begin() throws IOException {
-            try (OutputStream out = new FileOutputStream(file)) {
-                out.write(GroupAudioMixer.wavHeader(mixer.outRate(), 0));
-            }
-            Thread thread = new Thread(this, "ZaxorGroupCallRec");
-            writer = thread;
-            thread.start();
-        }
-
-        /** Audio thread: copy and queue; never throws or blocks. */
-        void offer(int kind, ByteBuffer buffer, int bytes, int rate, int channels) {
-            try {
-                if (buffer == null || bytes <= 0 || finishJob != null) return;
-                if (pending.get() >= MAX_PENDING_CHUNKS) {
-                    dropped.incrementAndGet();
-                    return;
-                }
-                int length = Math.min(bytes, buffer.capacity());
-                byte[] copy = new byte[length];
-                // A duplicate, so the position WebRTC passes to AudioTrack.write stays untouched.
-                ByteBuffer view = buffer.duplicate();
-                view.clear();
-                view.get(copy, 0, length);
-                queue.offer(new Chunk(kind, copy, rate, channels));
-                pending.incrementAndGet();
-                Thread thread = writer;
-                if (thread != null) LockSupport.unpark(thread);
-            } catch (Throwable failure) {
-                ZaxorLog.swallowedOnce(Patch.CALL_RECORDING, TAG, "audio tap failed", failure);
-            }
-        }
-
-        void offerMarker(int kind) {
-            try {
-                if (finishJob != null) return;
-                queue.offer(new Chunk(kind, null, 0, 0));
-                pending.incrementAndGet();
-            } catch (Throwable failure) {
-                ZaxorLog.swallowedOnce(Patch.CALL_RECORDING, TAG, "audio marker failed", failure);
-            }
+            audio.begin();
         }
 
         /** Stops taking audio; the writer drains the queue, closes the WAV and saves it with {@code job}. */
         void finish(RecordingSaver.Job job) {
-            finishJob = job;
-            Thread thread = writer;
-            if (thread != null) LockSupport.unpark(thread);
-        }
-
-        @Override public void run() {
-            long data = 0;
-            long playoutChunks = 0;
-            long micChunks = 0;
-            long padded = 0;
-            boolean afterStop = false;
-            int rate = mixer.outRate();
-            try (OutputStream out = new BufferedOutputStream(new FileOutputStream(file, true), 64 * 1024)) {
-                while (true) {
-                    Chunk chunk = queue.poll();
-                    if (chunk == null) {
-                        if (finishJob != null && queue.isEmpty()) break;
-                        LockSupport.parkNanos(20_000_000L);
-                        continue;
-                    }
-                    pending.decrementAndGet();
-                    switch (chunk.kind) {
-                        case Chunk.PLAYOUT: {
-                            // Keep the WAV on the wall clock: fill the gap of an audio re-init (or a lag
-                            // of a video recording) with silence, so audio and video stay in sync.
-                            long samples = chunk.data.length / 2L / Math.max(1, chunk.channels) * rate
-                                / Math.max(1, chunk.rate);
-                            long expected = (chunk.atNs - startNs) * rate / 1_000_000_000L - samples;
-                            long lag = expected - data / 2;
-                            if (lag > 0 && (afterStop ? lag > rate / 50 : capture != null && lag > rate / 2)) {
-                                long bytes = lag * 2;
-                                padded += bytes;
-                                data += bytes;
-                                byte[] zeros = new byte[(int) Math.min(bytes, 64 * 1024)];
-                                while (bytes > 0) {
-                                    int part = (int) Math.min(bytes, zeros.length);
-                                    out.write(zeros, 0, part);
-                                    bytes -= part;
-                                }
-                            }
-                            afterStop = false;
-                            int length = mixer.mixPlayout(chunk.data, chunk.data.length, chunk.rate, chunk.channels);
-                            out.write(mixer.output(), 0, length);
-                            data += length;
-                            playoutChunks++;
-                            break;
-                        }
-                        case Chunk.MIC:
-                            mixer.pushMic(chunk.data, chunk.data.length, chunk.rate, chunk.channels);
-                            micChunks++;
-                            break;
-                        case Chunk.MIC_STOP:
-                            mixer.clearMic();
-                            break;
-                        case Chunk.PLAYOUT_STOP:
-                            afterStop = true;
-                            break;
-                        default:
-                            break;
-                    }
-                }
-            } catch (Throwable failure) {
-                ZaxorLog.e(Patch.CALL_RECORDING, TAG, "writing the group recording failed", failure);
-            }
-            ZaxorLog.i(Patch.CALL_RECORDING, TAG, "wrote " + data + " bytes (" + playoutChunks + " playout, "
-                + micChunks + " mic chunks, " + mixer.micDropped() + " mic samples and " + dropped.get()
-                + " chunks dropped, " + padded + " bytes of silence)");
-            try (RandomAccessFile wav = new RandomAccessFile(file, "rw")) {
-                wav.seek(0);
-                wav.write(GroupAudioMixer.wavHeader(mixer.outRate(), data));
-            } catch (Throwable failure) {
-                ZaxorLog.e(Patch.CALL_RECORDING, TAG, "finishing the WAV header failed", failure);
-            }
-            RecordingSaver.Job job = finishJob;
-            try {
-                if (data == 0) ZaxorLog.w(Patch.CALL_RECORDING, TAG, "no group call audio arrived (Java audio not active?)");
-                RecordingSaver.save(job);
-            } catch (Throwable failure) {
-                ZaxorLog.e(Patch.CALL_RECORDING, TAG, "save failed", failure);
-                job.progress.saveFailed(null);
-                RecordingProgressUi.toastIfHidden(CallRecorder.text("Lưu bản ghi thất bại", "Saving the recording failed"));
-            }
+            audio.finish(job);
         }
     }
 }

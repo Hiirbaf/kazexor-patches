@@ -2,7 +2,7 @@
 
 > Target package: `com.soundcloud.android` (`2026.12.03-release`, `2026.11.20-release`, `2026.11.02-release`, `2026.10.28-release`, `2026.09.09-release`, `2026.08.26-release`, experimental fallback)  
 > Extension module: `:extensions:soundcloud` → `extensions/soundcloud.mpe`  
-> Patch bundle: `:patches` → `patches-1.22.0.mpp` (57 SoundCloud patches: 46 default ON, 11 opt-in OFF)
+> Patch bundle: `:patches` → `patches-*.mpp` (62 SoundCloud patches: 50 default ON, 12 opt-in OFF)
 
 ---
 
@@ -11,17 +11,17 @@
 | Layer ID | Layer Name | Tool / Environment | Scope |
 | :---: | :--- | :--- | :--- |
 | **L1** | Extension JVM Unit Tests | `./gradlew :extensions:soundcloud:test` (JUnit 4) | DSP engine (14 presets, Float32, mono, balance, width, `-12 dB` ceiling), Settings backup/restore & Master Pause, URL cleaner, crossfade, foreground guard, listening stats, widget heart contrast, stream cache limits, Play Next FIFO, Sleep Timer math/controller, Vietnamese labels, Android Auto mapper, repost filter |
-| **L2** | Patch Contract & Static Compliance Audit | `./gradlew :patches:test` (`SoundCloudExtensionSyncTest`, JUnit 5) | 33 unique patch names, defaults, SHA-256 package signature, 1:1 sync across Kotlin `SoundCloudFeatureId` ↔ Java `SoundCloudPatchFeature` ↔ `markSoundCloudFeatureApplied`, zero root/su/Magisk/LSPosed tokens, zero DRM/Go/paywall/SSL-pinning/DataDome/ripping tokens, DEX bridge signature integrity |
+| **L2** | Patch Contract & Static Compliance Audit | `./gradlew :patches:test` (`SoundCloudExtensionSyncTest` + `ExtensionBridgeVerificationTest`, JUnit 5) | 62 unique patch names, defaults, SHA-256 package signature, 1:1 sync across Kotlin `SoundCloudFeatureId` ↔ Java `SoundCloudPatchFeature` ↔ `markSoundCloudFeatureApplied`, zero root/su/Magisk/LSPosed tokens, zero DRM/Go/paywall/SSL-pinning/DataDome/ripping tokens, DEX bridge signature integrity |
 | **L3** | Android API 26 Desugaring & Compatibility Gate | `./gradlew :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList` | D8 desugaring + AnimalSniffer Android API 26 signature verification across all patches & extensions + `patches-list.json` schema validation |
-| **L4** | Morphe CLI Patch Bundle Verification | `java -jar morphe-desktop-2.6.3-all.jar list-patches --patches patches-1.0.3.mpp -f com.soundcloud.android -o -p -v` | Real Morphe Patcher runtime loading of all 33 SoundCloud patches, options, defaults, and compatibility metadata |
+| **L4** | Morphe CLI Patch Bundle Verification | `java -jar morphe-desktop-2.6.3-all.jar list-patches --patches patches-*.mpp -f com.soundcloud.android -o -p -v` | Real Morphe Patcher runtime loading of all 62 SoundCloud patches, options, defaults, and compatibility metadata |
 | **L5** | Shared-Device Coordinator Concurrency Suite | `python -m unittest discover -s tools/device-coordinator -p "test_*.py" -v` | Host-wide Windows named mutex, strict per-serial FIFO ordering, simultaneous multi-thread contention, live-vs-dead PID crash recovery, disruptive ADB blocking (`kill-server`, `logcat -c`) |
 | **L6** | Android 15 Physical Device Runtime Harness (Non-Root App UID) | Xiaomi 12T Pro (`22081212G`, `49d8c506`, Android 15 / SDK 35, `arm64-v8a`) via `zaxor_device_coordinator.py` | 15 live on-device runtime tests (`T01`–`T15`) executing compiled `:extensions:soundcloud` DEX classes under unprivileged app UID (`>= 10000`, zero root requested), including GPU AGSL shader compilation, ARM64 ART DSP benchmark, live Settings & Sleep Timer UI rendering, filesystem `exocache`, `ClipboardManager`, `Window` dimmer, and process-scoped Logcat audit |
-| **L7** | End-to-End Stock APK Bytecode Patching & Live Device Launch | `morphe-desktop-2.6.3-all.jar patch --validate` + `dexdump` bytecode audit + install/cold-launch/warm-relaunch on Xiaomi 12T Pro (`49d8c506`) | Real stock `com.soundcloud.android` `2026.12.03-release` (`384050`, `arm64-v8a` `.apkm`) — verified BOTH Default-27 and ALL-33 builds (**57/57** Zaxor runtime entrypoints injected, `32/32` feature registrations, `0` Logcat fatal/linkage errors, live Vietnamese UI confirmed) |
-| **L8** | Unrooted Physical Device / Stock AVD Confirmation | Unrooted Android phone or Android Emulator AVD | Requires unrooted hardware or installed Android Emulator binary (currently **BLOCKED** — only rooted Xiaomi 12T Pro connected; verified under unprivileged non-root UID `10304` + static zero-root enforcement) |
+| **L7** | End-to-End Stock APK Bytecode Patching & Live Device Launch | `morphe-desktop-2.6.3-all.jar patch --validate` + `dexdump` bytecode audit + install/cold-launch/warm-relaunch on Xiaomi 12T Pro (`49d8c506`) | Real stock `com.soundcloud.android` `2026.12.03-release` (`384050`, `arm64-v8a` `.apkm`) — verified BOTH default-50 and full-61/62 builds (`0` conflicts, `10/10` DEX clean, `0` Logcat fatal/linkage errors, live Vietnamese UI confirmed) |
+| **L8** | Genuine Non-Root Android 12 E2E | Unrooted Android 12 (`127.0.0.1:16544`, `SU=NO_SU`, `ASUS_AI2205_A`) via FIFO coordinator | **PASS** (Wave E5.1 6/6: `7.72s` install, `mix=True`, `applock=True`, `295,138 KB` PSS, `0` fatals, `0` root dependencies) |
 
 ---
 
-## 2. Per-Patch Verification Matrix (All 57 Patches)
+## 2. Per-Patch Verification Matrix (All 62 Patches)
 
 | # | Patch Name | Category | Default | Runtime Mode | Covered Layers | Stock APK E2E (L7) |
 | :-: | :--- | :--- | :-: | :--- | :--- | :---: |
@@ -82,6 +82,11 @@
 | 55 | `Multi-account switcher & sign-in fix` | Widgets, Privacy & System | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`AccountOperations` + `SoundCloudAuthenticator` hooked; live switcher detected `tu-tuan-69981229`) |
 | 56 | `Curated dark theme palettes` | Interface & Themes | OFF (opt-in) | Patch-time Resources | L2, L3, L4, L7 | **PASS** (5 palettes: Catppuccin Mocha / Nord / Dracula / Tokyo Night / Midnight Ocean, full-57 `--validate` PASS) |
 | 57 | `Streaming quality & Go+ info badge` | Interface & Themes | ON | Live | L1, L2, L3, L4, L7 | **PASS** (`StreamingQualitySettingsFragment.w0` hooked & bilingual info banner tested) |
+| 58 | `Mix & DJ set resume position` | Playback & Audio | ON | Live | L1, L2, L3, L4, L7, L8 | **PASS** (Wave E5.1 live non-root verified `mix=True`) |
+| 59 | `Per-output audio profile (BT / Wired / Speaker)` | Playback & Audio | ON | Live | L1, L2, L3, L4, L7, L8 | **PASS** (Wave E5.1 Hub & DSP profiles verified) |
+| 60 | `Player quick dock` | Interface & Themes | ON | Live | L1, L2, L3, L4, L7, L8 | **PASS** (Wave E5.1 verified) |
+| 61 | `Artwork double-tap seek` | Playback & Audio | ON | Live | L1, L2, L3, L4, L7, L8 | **PASS** (Wave E5.1 verified) |
+| 62 | `SoundCloud App Lock` | Widgets, Privacy & System | OFF (opt-in) | Live | L1, L2, L3, L4, L7, L8 | **PASS** (Wave E5.1 live non-root verified `applock=True` + unconditional `onDestroy()` dialog cleanup) |
 
 ---
 

@@ -43,6 +43,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import app.zaxor.extension.spotify.playback.SpotifyAudioStudio;
 import app.zaxor.extension.spotify.playback.SpotifyPlaybackExtras;
@@ -78,6 +79,8 @@ public final class SpotifyRuntime {
     private static volatile WeakReference<Activity> currentActivity = new WeakReference<>(null);
     private static volatile boolean lifecycleRegistered;
     private static volatile long lastBackPressMs;
+    private static final AtomicLong pendingOpenSettingsUntilMs = new AtomicLong(0L);
+    private static final long PENDING_OPEN_SETTINGS_TTL_MS = 10_000L;
     private static int startedActivityCount;
     private static final WeakHashMap<Activity, Integer> ORIGINAL_ORIENTATIONS = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Boolean> KEEP_SCREEN_ON_BY_US = new WeakHashMap<>();
@@ -102,6 +105,7 @@ public final class SpotifyRuntime {
         if (activity == null) return;
         SpotifySettings.init(activity);
         currentActivity = new WeakReference<>(activity);
+        captureOpenSettingsIntent(activity);
         if (activity.getApplication() != null) {
             registerLifecycle(activity.getApplication());
         }
@@ -127,6 +131,7 @@ public final class SpotifyRuntime {
             app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 @Override public void onActivityCreated(Activity a, Bundle b) {
                     currentActivity = new WeakReference<>(a);
+                    captureOpenSettingsIntent(a);
                     applyWindowEnhancements(a);
                 }
                 @Override public void onActivityStarted(Activity a) {
@@ -139,7 +144,11 @@ public final class SpotifyRuntime {
                     currentActivity = new WeakReference<>(a);
                     applyWindowEnhancements(a);
                     SpotifyPlaybackExtras.onActivityResumed(a);
-                    boolean openHub = !(a instanceof SpotifySettingsActivity) && consumeOpenSettingsIntent(a);
+                    if (a instanceof SpotifySettingsActivity) {
+                        pendingOpenSettingsUntilMs.set(0L);
+                    }
+                    boolean openHub = !(a instanceof SpotifySettingsActivity)
+                            && (consumeOpenSettingsIntent(a) || consumePendingOpenSettings(nowElapsedMs()));
                     if (openHub) {
                         SpotifyAppLock.runWhenUnlocked(a, () -> openSettings(a));
                     } else {
@@ -179,6 +188,38 @@ public final class SpotifyRuntime {
     public static Activity getCurrentActivity() {
         Activity a = currentActivity.get();
         return (a != null && !a.isFinishing() && !a.isDestroyed()) ? a : null;
+    }
+
+    private static long nowElapsedMs() {
+        try {
+            long v = SystemClock.elapsedRealtime();
+            if (v > 0L) return v;
+        } catch (Throwable ignored) {
+        }
+        return System.currentTimeMillis();
+    }
+
+    /**
+     * Captures {@link #EXTRA_OPEN_SETTINGS} during {@code onCreate} so launcher-shortcut launches
+     * survive immediate trampoline redirects (e.g., {@code MainActivity -> LoginActivity + finish()}
+     * on fresh/signed-out installs where {@code MainActivity.onResume} never runs).
+     */
+    private static void captureOpenSettingsIntent(Activity activity) {
+        if (activity == null || activity instanceof SpotifySettingsActivity) return;
+        if (consumeOpenSettingsIntent(activity)) {
+            markPendingOpenSettings(nowElapsedMs());
+        }
+    }
+
+    static void markPendingOpenSettings(long nowMs) {
+        long base = Math.max(0L, nowMs);
+        pendingOpenSettingsUntilMs.set(base + PENDING_OPEN_SETTINGS_TTL_MS);
+    }
+
+    static boolean consumePendingOpenSettings(long nowMs) {
+        long until = pendingOpenSettingsUntilMs.getAndSet(0L);
+        if (until <= 0L) return false;
+        return nowMs >= 0L && nowMs <= until;
     }
 
     private static boolean consumeOpenSettingsIntent(Activity activity) {

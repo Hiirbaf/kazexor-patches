@@ -407,7 +407,7 @@ final class ChessX0RStudioPages {
             pinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
             pinIn.setHint(ChessI18n.t("Mã PIN mới (để trống để xóa PIN)", "New PIN (leave blank to clear)"));
             pinBox.addView(pinIn);
-            new AlertDialog.Builder(h.activity())
+            AlertDialog pinDialog = new AlertDialog.Builder(h.activity())
                 .setTitle(ChessI18n.t("Mã PIN Chess X0R", "Chess X0R PIN"))
                 .setView(pinBox)
                 .setPositiveButton(ChessI18n.t("Lưu", "Save"), (d, w) -> {
@@ -420,7 +420,9 @@ final class ChessX0RStudioPages {
                     h.refresh();
                 })
                 .setNegativeButton(ChessI18n.t("Hủy", "Cancel"), null)
-                .show();
+                .create();
+            BiometricAppLock.secureSensitiveDialog(pinDialog);
+            pinDialog.show();
         });
         addDivider(h, card);
         addSliderRow(h, card, ChessI18n.t("Thời gian chờ khóa lại", "Relock Grace Delay"), 0, 300, BiometricAppLock.graceSeconds(), "s",

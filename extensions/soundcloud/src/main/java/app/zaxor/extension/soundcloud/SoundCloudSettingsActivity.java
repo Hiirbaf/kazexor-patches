@@ -26,8 +26,12 @@ public final class SoundCloudSettingsActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (dialog != null && dialog.isShowing()) {
-            dialog.dismiss();
+        if (dialog != null) {
+            try {
+                dialog.setOnDismissListener(null);
+                dialog.dismiss();
+            } catch (Throwable ignored) {
+            }
         }
         dialog = null;
         super.onDestroy();

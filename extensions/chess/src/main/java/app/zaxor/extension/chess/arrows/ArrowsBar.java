@@ -21,7 +21,7 @@ import kotlin.jvm.functions.Function0;
  */
 public final class ArrowsBar {
     /** The state (a counter), made by the patch with the app's own mutableStateOf. */
-    private static Object state;
+    private static volatile Object state;
     private static Method getValue, setValue;
 
     private static final Function0<Object> ARROWS = () -> {
@@ -49,6 +49,21 @@ public final class ArrowsBar {
 
     public static boolean needsState() {
         return state == null;
+    }
+
+    /**
+     * Reads and returns the Compose MutableState used by Game Review bars so Compose subscribes
+     * to state invalidations; returns {@code null} until {@link #bindState(Object)} initializes it.
+     */
+    public static Object readState() {
+        read();
+        return state;
+    }
+
+    /** Alias for {@link #bind(Object)} called by {@code Extensions.kt#addArrowsState}. */
+    public static void bindState(Object created) {
+        bind(created);
+        read();
     }
 
     /** Keeps the state and finds its value getter (State's one method) and setter (MutableState's). */
@@ -81,21 +96,30 @@ public final class ArrowsBar {
     }
 
     /** Arrows or Clear changed: the bar draws its buttons again. */
-    static void changed() {
-        if (state == null) return;
+    public static void changed() {
+        Object current = state;
+        if (current == null) return;
         try {
-            Object value = getValue.invoke(state);
-            setValue.invoke(state, value instanceof Integer ? (Integer) value + 1 : 0);
+            Object value = getValue.invoke(current);
+            setValue.invoke(current, value instanceof Integer ? (Integer) value + 1 : 0);
         } catch (Throwable throwable) {
             Utils.logError("Arrows bar update failed", throwable);
         }
     }
 
+    /** Test-only cleanup so static state never leaks across JVM test cases. */
+    public static void resetForTest() {
+        state = null;
+        getValue = null;
+        setValue = null;
+    }
+
     /** Reading the state while the bar is drawn makes the bar follow it. */
     private static void read() {
-        if (state == null) return;
+        Object current = state;
+        if (current == null) return;
         try {
-            getValue.invoke(state);
+            getValue.invoke(current);
         } catch (Throwable ignored) {
             // Drawn once, without updates.
         }

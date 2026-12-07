@@ -40,6 +40,7 @@ import javax.crypto.spec.PBEKeySpec;
 import app.zaxor.extension.chess.ChessI18n;
 import app.zaxor.extension.chess.Features;
 import app.zaxor.extension.chess.Utils;
+import app.zaxor.extension.chess.settings.ChessX0RSettingsActivity;
 
 /**
  * Process-wide Biometric / Salted SHA-256 PIN App Lock & FLAG_SECURE Recents Privacy Shield.
@@ -67,12 +68,37 @@ public final class BiometricAppLock {
     private static volatile CancellationSignal activeBiometricCancel = null;
     private static final WeakHashMap<Activity, Boolean> OUR_SECURE_WINDOWS = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Boolean> VEILED_ACTIVITIES = new WeakHashMap<>();
+    private static final WeakHashMap<View, Integer> SAVED_A11Y = new WeakHashMap<>();
 
     private BiometricAppLock() {}
 
     /** App Lock stays strictly immune to Master Pause. */
     public static boolean enabled() {
         return Features.biometricLockPatched() && Features.isRawEnabled(Features.BIOMETRIC_LOCK);
+    }
+
+    /** Fail-closed lock check that also evaluates expired background grace windows before onResume(). */
+    public static boolean isLocked() {
+        if (!enabled()) return false;
+        if (unlocked && backgroundedAtElapsedMs > 0L) {
+            long elapsed = SystemClock.elapsedRealtime() - backgroundedAtElapsedMs;
+            if (elapsed < 0L || elapsed > graceSeconds() * 1000L) {
+                unlocked = false;
+                backgroundedAtElapsedMs = 0L;
+            }
+        }
+        return !unlocked;
+    }
+
+    /** Protects any PIN / credential dialog's separate Window against screenshot & MediaProjection capture. */
+    public static void secureSensitiveDialog(AlertDialog dialog) {
+        if (dialog == null) return;
+        try {
+            Window w = dialog.getWindow();
+            if (w != null) {
+                w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        } catch (Throwable ignored) {}
     }
 
     /** Recents Privacy Shield stays strictly immune to Master Pause. */
@@ -176,7 +202,7 @@ public final class BiometricAppLock {
             EditText pinCheck = new EditText(activity);
             pinCheck.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
             pinCheck.setHint(ChessI18n.t("Nhập mã PIN hiện tại", "Enter current PIN"));
-            new AlertDialog.Builder(activity)
+            AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(ChessI18n.t("Xác nhận tắt Khóa ứng dụng", "Confirm disabling App Lock"))
                 .setView(pinCheck)
                 .setCancelable(false)
@@ -200,7 +226,9 @@ public final class BiometricAppLock {
                 .setNegativeButton(ChessI18n.t("Hủy", "Cancel"), (d, w) -> {
                     if (onDenied != null) onDenied.run();
                 })
-                .show();
+                .create();
+            secureSensitiveDialog(dialog);
+            dialog.show();
             return;
         }
         if (!isDeviceSecure(activity)) {
@@ -278,7 +306,7 @@ public final class BiometricAppLock {
         if (activity == null) return;
         Window w = activity.getWindow();
         if (w == null) return;
-        boolean shield = recentsShieldEnabled() || (enabled() && !unlocked);
+        boolean shield = recentsShieldEnabled() || isLocked();
         if (shield) {
             if ((w.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
                 synchronized (OUR_SECURE_WINDOWS) {
@@ -286,6 +314,11 @@ public final class BiometricAppLock {
                 }
             }
             w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            if (Build.VERSION.SDK_INT >= 33) {
+                try {
+                    activity.setRecentsScreenshotEnabled(false);
+                } catch (Throwable ignored) {}
+            }
         } else {
             boolean wasOurs;
             synchronized (OUR_SECURE_WINDOWS) {
@@ -293,6 +326,11 @@ public final class BiometricAppLock {
             }
             if (wasOurs) {
                 w.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+            if (Build.VERSION.SDK_INT >= 33 && !enabled()) {
+                try {
+                    activity.setRecentsScreenshotEnabled(true);
+                } catch (Throwable ignored) {}
             }
         }
     }
@@ -340,6 +378,17 @@ public final class BiometricAppLock {
             ViewGroup decor = (ViewGroup) rawDecor;
             synchronized (VEILED_ACTIVITIES) {
                 VEILED_ACTIVITIES.put(activity, Boolean.TRUE);
+            }
+            // Isolate underlying views from Accessibility Services & TalkBack while locked.
+            synchronized (SAVED_A11Y) {
+                for (int i = 0; i < decor.getChildCount(); i++) {
+                    View child = decor.getChildAt(i);
+                    if (child == null || TAG_LOCK_VEIL.equals(child.getTag())) continue;
+                    if (!SAVED_A11Y.containsKey(child)) {
+                        SAVED_A11Y.put(child, child.getImportantForAccessibility());
+                    }
+                    child.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                }
             }
             View existing = decor.findViewWithTag(TAG_LOCK_VEIL);
             if (existing != null) {
@@ -408,6 +457,19 @@ public final class BiometricAppLock {
                 ViewGroup decor = (ViewGroup) rawDecor;
                 View existing = decor.findViewWithTag(TAG_LOCK_VEIL);
                 if (existing != null) decor.removeView(existing);
+                synchronized (SAVED_A11Y) {
+                    for (int i = 0; i < decor.getChildCount(); i++) {
+                        View child = decor.getChildAt(i);
+                        if (child == null) continue;
+                        Integer orig = SAVED_A11Y.remove(child);
+                        if (orig != null) {
+                            child.setImportantForAccessibility(orig);
+                        }
+                    }
+                }
+            }
+            if (activity instanceof ChessX0RSettingsActivity && !isLocked()) {
+                ((ChessX0RSettingsActivity) activity).ensureMounted();
             }
         } catch (Throwable ignored) {}
     }
@@ -605,6 +667,7 @@ public final class BiometricAppLock {
             }
         }));
         activeDialog = new WeakReference<>(dialog);
+        secureSensitiveDialog(dialog);
         dialog.show();
     }
 
