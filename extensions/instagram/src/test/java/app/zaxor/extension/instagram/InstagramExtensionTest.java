@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll96Features() {
-        assertEquals(96, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll97Features() {
+        assertEquals(97, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {

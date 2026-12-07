@@ -420,6 +420,7 @@ public final class BiometricAppLock {
     private static void attachVeil(final Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         try {
+            app.zaxor.extension.chess.settings.QuickMenuDialog.dismissActive();
             Window w = activity.getWindow();
             if (w == null) return;
             View rawDecor = w.getDecorView();

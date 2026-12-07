@@ -75,6 +75,7 @@ public final class ThreadsAppLock {
 
     private static volatile int startedActivities;
     private static volatile long backgroundedAtMs = -1L;
+    private static volatile long lockoutUntilElapsedMs = 0L;
     private static volatile boolean unlockedInSession;
     private static volatile WeakReference<AlertDialog> activeDialog;
     private static volatile CancellationSignal biometricCancel;
@@ -243,8 +244,6 @@ public final class ThreadsAppLock {
         return true;
     }
 
-    private static volatile long lockoutUntilElapsedMs = 0L;
-
     /** Remaining lockout cooldown in milliseconds (0 when PIN entry is allowed). */
     public static long lockoutRemainingMs() {
         long monoRem = 0L;
@@ -284,6 +283,7 @@ public final class ThreadsAppLock {
         else if (step == 1L) cooldownMs = 60_000L;
         else if (step == 2L) cooldownMs = 120_000L;
         else cooldownMs = 300_000L;
+        lockoutUntilElapsedMs = SystemClock.elapsedRealtime() + cooldownMs;
         ThreadsX0rSettings.APP_LOCK_LOCKOUT_UNTIL_MS.save(System.currentTimeMillis() + cooldownMs);
         try {
             long monoNow = android.os.SystemClock.elapsedRealtime();
@@ -567,22 +567,31 @@ public final class ThreadsAppLock {
             bioBtn.setOnClickListener(v -> triggerBiometric(activity, errorText,
                     () -> completeUnlock(activity, "unlocked with biometrics")));
 
-            Window wPre = dialog.getWindow();
-            if (wPre != null) {
-                wPre.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            }
-            dialog.show();
             Window w = dialog.getWindow();
             if (w != null) {
                 w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
                 w.setBackgroundDrawable(new ColorDrawable(0xFF0A0A0D));
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                try {
+                    dialog.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                            android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY,
+                            () -> {
+                                try { activity.moveTaskToBack(true); } catch (Throwable ignored) {}
+                            });
+                } catch (Throwable ignored) {}
+            }
+            dialog.show();
+            if (w != null) {
                 w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             }
             activeDialog = new WeakReference<>(dialog);
             HookStatus.counted(FamilyNames.APP_LOCK, "lock screen shown");
 
-            triggerBiometric(activity, errorText,
-                    () -> completeUnlock(activity, "unlocked with biometrics"));
+            if (lockoutRemainingMs() == 0L) {
+                triggerBiometric(activity, errorText,
+                        () -> completeUnlock(activity, "unlocked with biometrics"));
+            }
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.APP_LOCK, "lock overlay", t);
             Logger.printException(() -> "App Lock: failed to display lock overlay — failing closed", t);
@@ -596,6 +605,15 @@ public final class ThreadsAppLock {
     }
 
     private static void triggerBiometric(Activity activity, TextView errorText, Runnable onSucceeded) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        long rem = lockoutRemainingMs();
+        if (rem > 0L) {
+            if (errorText != null) {
+                errorText.setText(L10n.f("Too many attempts. Try again in %1$d seconds.",
+                        Math.max(1L, (rem + 999L) / 1000L)));
+            }
+            return;
+        }
         try {
             cancelBiometric();
             CancellationSignal signal = new CancellationSignal();
@@ -613,6 +631,7 @@ public final class ThreadsAppLock {
                 public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
                     if (biometricCancel != signal) return;
                     biometricCancel = null;
+                    if (lockoutRemainingMs() > 0L || activity.isFinishing() || activity.isDestroyed()) return;
                     if (onSucceeded != null) onSucceeded.run();
                 }
 
@@ -669,11 +688,9 @@ public final class ThreadsAppLock {
                     .setNegativeButton(L10n.t(activity, "Cancel"), null)
                     .create();
             dialog.setOnDismissListener(dlg -> cancelBiometric());
-            Window wPre = dialog.getWindow();
-            if (wPre != null) wPre.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            dialog.show();
             Window w = dialog.getWindow();
             if (w != null) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            dialog.show();
 
             Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (ok != null) {
@@ -752,11 +769,9 @@ public final class ThreadsAppLock {
                     .setPositiveButton(L10n.t(context, "Save"), null)
                     .setNegativeButton(L10n.t(context, "Cancel"), null)
                     .create();
-            Window wPre = dialog.getWindow();
-            if (wPre != null) wPre.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            dialog.show();
             Window w = dialog.getWindow();
             if (w != null) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            dialog.show();
 
             Button saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (saveBtn != null) {

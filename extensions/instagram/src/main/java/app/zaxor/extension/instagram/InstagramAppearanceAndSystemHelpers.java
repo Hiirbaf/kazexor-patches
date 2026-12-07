@@ -203,7 +203,21 @@ public final class InstagramAppearanceAndSystemHelpers {
         return argb;
     }
 
-    // ── 2. Force SDR Display Mode ──────────────────────────────────────────────
+    // ── 2. Force SDR Display Mode (Full 5-API HDR Headroom & Brightness Clamp) ──
+
+    private static volatile boolean hdrMethodsResolved;
+    private static volatile Method mWinHdrHeadroom;
+    private static volatile Method mSvHdrHeadroom;
+
+    private static void ensureHdrMethods() {
+        if (hdrMethodsResolved) return;
+        synchronized (InstagramAppearanceAndSystemHelpers.class) {
+            if (hdrMethodsResolved) return;
+            try { mWinHdrHeadroom = Window.class.getMethod("setDesiredHdrHeadroom", float.class); } catch (Throwable ignored) {}
+            try { mSvHdrHeadroom = android.view.SurfaceView.class.getMethod("setDesiredHdrHeadroom", float.class); } catch (Throwable ignored) {}
+            hdrMethodsResolved = true;
+        }
+    }
 
     public static void setColorMode(Window window, int mode) {
         if (window == null) {
@@ -215,6 +229,26 @@ public final class InstagramAppearanceAndSystemHelpers {
         }
         if (Build.VERSION.SDK_INT >= 26) {
             window.setColorMode(safeMode);
+        }
+    }
+
+    public static void setWindowDesiredHdrHeadroom(Window window, float headroom) {
+        if (window == null || Build.VERSION.SDK_INT < 34) return;
+        float applied = InstagramSettings.isActive(InstagramPatchFeature.FORCE_SDR_DISPLAY) && (headroom == 0.0f || headroom > 1.0f)
+                ? 1.0f : headroom;
+        ensureHdrMethods();
+        if (mWinHdrHeadroom != null) {
+            try { mWinHdrHeadroom.invoke(window, applied); } catch (Throwable ignored) {}
+        }
+    }
+
+    public static void setSurfaceDesiredHdrHeadroom(android.view.SurfaceView surfaceView, float headroom) {
+        if (surfaceView == null || Build.VERSION.SDK_INT < 35) return;
+        float applied = InstagramSettings.isActive(InstagramPatchFeature.FORCE_SDR_DISPLAY) && (headroom == 0.0f || headroom > 1.0f)
+                ? 1.0f : headroom;
+        ensureHdrMethods();
+        if (mSvHdrHeadroom != null) {
+            try { mSvHdrHeadroom.invoke(surfaceView, applied); } catch (Throwable ignored) {}
         }
     }
 
@@ -1521,6 +1555,37 @@ public final class InstagramAppearanceAndSystemHelpers {
         return view.performHapticFeedback(feedbackConstant, flags);
     }
 
+    @SuppressWarnings("deprecation")
+    public static void vibrateMillisBridge(android.os.Vibrator vibrator, long millis) {
+        if (vibrator == null || InstagramSettings.isActive(InstagramPatchFeature.DISABLE_HAPTICS)) {
+            return;
+        }
+        vibrator.vibrate(millis);
+    }
+
+    public static void vibrateEffectBridge(android.os.Vibrator vibrator, android.os.VibrationEffect effect) {
+        if (vibrator == null || effect == null || InstagramSettings.isActive(InstagramPatchFeature.DISABLE_HAPTICS)) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            vibrator.vibrate(effect);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    public static void vibrateEffectAttrsBridge(
+            android.os.Vibrator vibrator,
+            android.os.VibrationEffect effect,
+            android.media.AudioAttributes attrs
+    ) {
+        if (vibrator == null || effect == null || InstagramSettings.isActive(InstagramPatchFeature.DISABLE_HAPTICS)) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            vibrator.vibrate(effect, attrs);
+        }
+    }
+
     private static boolean hasActiveFragmentBackStack(Activity activity) {
         if (activity == null) {
             return false;
@@ -1568,8 +1633,11 @@ public final class InstagramAppearanceAndSystemHelpers {
         if (!InstagramSettings.isActive(InstagramPatchFeature.DOUBLE_BACK_EXIT)) {
             return false;
         }
-        // Let normal Fragment back-stack navigation pass straight through on single-Activity Instagram screens
-        if (hasActiveFragmentBackStack(activity)) {
+        if (InstagramRuntime.isAppLocked()) {
+            return true;
+        }
+        // Let normal Fragment/AndroidX/Compose back-stack navigation pass straight through
+        if (hasActiveNavigationOrSheet(activity)) {
             return false;
         }
         long now = nowElapsed();
@@ -1623,17 +1691,150 @@ public final class InstagramAppearanceAndSystemHelpers {
 
     // ── 10. Offline Usage Insights & Crisp Non-Blurred Conscious Scroll Gate ───
 
+    private static final Handler CONSCIOUS_TICK_HANDLER = new Handler(Looper.getMainLooper());
+    private static final long CONSCIOUS_TICK_INTERVAL_MS = 15_000L;
+    private static volatile WeakReference<Activity> consciousForegroundHost = new WeakReference<>(null);
+    private static volatile boolean consciousTickScheduled = false;
+    private static final Map<Activity, Object> DOUBLE_BACK_CALLBACKS =
+            Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static final Runnable CONSCIOUS_TICK = new Runnable() {
+        @Override
+        public void run() {
+            consciousTickScheduled = false;
+            Activity host = consciousForegroundHost.get();
+            if (host == null || host.isFinishing() || host.isDestroyed()
+                    || !InstagramSettings.isActive(InstagramPatchFeature.CONSCIOUS_SCROLL_GATE)) {
+                return;
+            }
+            checkConsciousGateOverlay(host);
+            scheduleConsciousTick();
+        }
+    };
+
+    private static void scheduleConsciousTick() {
+        if (consciousTickScheduled) return;
+        consciousTickScheduled = true;
+        CONSCIOUS_TICK_HANDLER.postDelayed(CONSCIOUS_TICK, CONSCIOUS_TICK_INTERVAL_MS);
+    }
+
+    private static void cancelConsciousTick() {
+        if (!consciousTickScheduled) return;
+        consciousTickScheduled = false;
+        CONSCIOUS_TICK_HANDLER.removeCallbacks(CONSCIOUS_TICK);
+    }
+
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, Method> BACK_DISPATCHER_GETTER_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static boolean hasEnabledOnBackPressedCallback(Activity activity) {
+        if (activity == null) return false;
+        try {
+            Class<?> cls = activity.getClass();
+            Method getter = BACK_DISPATCHER_GETTER_CACHE.get(cls);
+            if (getter == null && !BACK_DISPATCHER_GETTER_CACHE.containsKey(cls)) {
+                try { getter = cls.getMethod("getOnBackPressedDispatcher"); } catch (NoSuchMethodException ignored) { getter = null; }
+                if (getter != null) BACK_DISPATCHER_GETTER_CACHE.put(cls, getter);
+            }
+            if (getter != null) {
+                Object dispatcher = getter.invoke(activity);
+                if (dispatcher != null) {
+                    Object has = dispatcher.getClass().getMethod("hasEnabledCallbacks").invoke(dispatcher);
+                    if (Boolean.TRUE.equals(has)) return true;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static boolean hasActiveNavigationOrSheet(Activity activity) {
+        if (activity == null) return false;
+        try {
+            if (!activity.isTaskRoot()) return true;
+        } catch (Throwable ignored) {}
+        return hasActiveFragmentBackStack(activity) || hasEnabledOnBackPressedCallback(activity);
+    }
+
+    public static void syncPredictiveDoubleBack(final Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) return;
+        String clsName = activity.getClass().getName();
+        if (!clsName.endsWith("InstagramMainActivity")) return;
+        boolean want = InstagramSettings.isActive(InstagramPatchFeature.DOUBLE_BACK_EXIT);
+        synchronized (DOUBLE_BACK_CALLBACKS) {
+            Object existing = DOUBLE_BACK_CALLBACKS.get(activity);
+            if (want && existing == null) {
+                try {
+                    final WeakReference<Activity> actRef = new WeakReference<>(activity);
+                    android.window.OnBackInvokedCallback cb = () -> {
+                        Activity act = actRef.get();
+                        if (act == null || act.isFinishing() || act.isDestroyed()) return;
+                        if (InstagramRuntime.isAppLocked()) {
+                            try { act.moveTaskToBack(true); } catch (Throwable ignored) {}
+                            return;
+                        }
+                        if (hasActiveNavigationOrSheet(act)) {
+                            unregisterPredictiveDoubleBack(act);
+                            try { act.onBackPressed(); } catch (Throwable ignored) {} finally {
+                                if (!act.isFinishing() && !act.isDestroyed()) {
+                                    syncPredictiveDoubleBack(act);
+                                }
+                            }
+                            return;
+                        }
+                        if (!shouldConsumeBackExit(act)) {
+                            unregisterPredictiveDoubleBack(act);
+                            try { act.finish(); } catch (Throwable ignored) {}
+                        }
+                    };
+                    activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                            android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+                    DOUBLE_BACK_CALLBACKS.put(activity, cb);
+                } catch (Throwable ignored) {}
+            } else if (!want && existing instanceof android.window.OnBackInvokedCallback) {
+                DOUBLE_BACK_CALLBACKS.remove(activity);
+                try {
+                    activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                            (android.window.OnBackInvokedCallback) existing);
+                } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    public static void unregisterPredictiveDoubleBack(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) return;
+        Object cb;
+        synchronized (DOUBLE_BACK_CALLBACKS) {
+            cb = DOUBLE_BACK_CALLBACKS.remove(activity);
+        }
+        if (cb instanceof android.window.OnBackInvokedCallback) {
+            try {
+                activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                        (android.window.OnBackInvokedCallback) cb);
+            } catch (Throwable ignored) {}
+        }
+    }
+
     public static void onActivityForegroundResumed(Activity activity) {
+        syncPredictiveDoubleBack(activity);
         boolean trackUsage = InstagramSettings.isActive(InstagramPatchFeature.OFFLINE_USAGE_INSIGHTS)
                 || InstagramSettings.isActive(InstagramPatchFeature.CONSCIOUS_SCROLL_GATE);
         if (trackUsage && foregroundSessionStartElapsedMs == 0L) {
             foregroundSessionStartElapsedMs = nowElapsed();
             InstagramSettings.addPersistedForegroundMs(0L, true);
         }
-        checkConsciousGateOverlay(activity);
+        if (InstagramSettings.isActive(InstagramPatchFeature.CONSCIOUS_SCROLL_GATE) && activity != null) {
+            consciousForegroundHost = new WeakReference<>(activity);
+            checkConsciousGateOverlay(activity);
+            scheduleConsciousTick();
+        } else {
+            cancelConsciousTick();
+            checkConsciousGateOverlay(activity);
+        }
     }
 
     public static void onActivityForegroundPaused() {
+        cancelConsciousTick();
+        consciousForegroundHost = new WeakReference<>(null);
         long start = foregroundSessionStartElapsedMs;
         if (start > 0L) {
             long delta = Math.max(0L, nowElapsed() - start);

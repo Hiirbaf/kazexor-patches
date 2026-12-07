@@ -103,6 +103,22 @@ public final class SoundCloudSettings {
     public static final String KEY_BLOCKLIST_TRACKS = "sc_blocklist_tracks"; // JSON array of track URNs
     public static final String KEY_BLOCKLIST_ARTISTS = "sc_blocklist_artists"; // JSON array of normalized artist names
 
+    // Wave G Additions: Bookmarks, Trash Bin, Silence Tuning, Display Studio, Draggable Dock & Extended Stats
+    public static final String KEY_TRACK_BOOKMARKS_STORE = "sc_track_bookmarks_store";
+    public static final String KEY_TRASH_BIN_STORE = "sc_trash_bin_store";
+    public static final String KEY_SILENCE_DBFS = "sc_silence_dbfs"; // -55..-25 (default -45)
+    public static final String KEY_SILENCE_MIN_MS = "sc_silence_min_ms"; // 250..1500 (default 450)
+    public static final String KEY_STATS_SILENCE_SAVED_MS = "sc_stats_silence_saved_ms";
+    public static final String KEY_STATS_TOP_ARTISTS_JSON = "sc_stats_top_artists";
+    public static final String KEY_STATS_HOURLY_JSON = "sc_stats_hourly";
+    public static final String KEY_KEEP_SCREEN_AWAKE_ONLY = "sc_keep_screen_awake";
+    public static final String KEY_DISPLAY_REFRESH_HZ = "sc_display_refresh_hz"; // "auto", "60", "90", "120"
+    public static final String KEY_DISPLAY_ORIENTATION = "sc_display_orientation"; // "auto", "portrait", "landscape"
+    public static final String KEY_WARM_TINT_MODE = "sc_warm_tint_mode"; // "off", "warm", "amber"
+    public static final String KEY_NIGHT_DUSK_SCHEDULE = "sc_night_dusk_schedule";
+    public static final String KEY_DOCK_POS_X = "sc_dock_pos_x";
+    public static final String KEY_DOCK_POS_Y = "sc_dock_pos_y";
+
     private static final Set<String> APPLIED_FEATURES = Collections.synchronizedSet(new HashSet<>());
     private static final Map<String, String> PATCH_DEFAULTS = new ConcurrentHashMap<>();
     private static final Map<String, Object> MEMORY_PREFS = new ConcurrentHashMap<>();
@@ -483,6 +499,52 @@ public final class SoundCloudSettings {
     public static boolean isEarHealthAutoLowerEnabled() { return getBoolean(KEY_EAR_HEALTH_AUTO_LOWER, false); }
     public static void setEarHealthAutoLowerEnabled(boolean enabled) { putBoolean(KEY_EAR_HEALTH_AUTO_LOWER, enabled); }
 
+    public static int getSilenceThresholdDbfs() { return Math.max(-55, Math.min(-25, getInt(KEY_SILENCE_DBFS, -45))); }
+    public static void setSilenceThresholdDbfs(int dbfs) { putInt(KEY_SILENCE_DBFS, Math.max(-55, Math.min(-25, dbfs))); }
+
+    public static int getSilenceMinMs() { return Math.max(250, Math.min(1500, getInt(KEY_SILENCE_MIN_MS, 450))); }
+    public static void setSilenceMinMs(int ms) { putInt(KEY_SILENCE_MIN_MS, Math.max(250, Math.min(1500, ms))); }
+
+    public static boolean isKeepScreenAwakeOnly() { return getBoolean(KEY_KEEP_SCREEN_AWAKE_ONLY, true); }
+    public static void setKeepScreenAwakeOnly(boolean on) { putBoolean(KEY_KEEP_SCREEN_AWAKE_ONLY, on); }
+
+    public static String getDisplayRefreshHz() {
+        String v = getString(KEY_DISPLAY_REFRESH_HZ, "auto");
+        return ("60".equals(v) || "90".equals(v) || "120".equals(v)) ? v : "auto";
+    }
+    public static void setDisplayRefreshHz(String hz) {
+        String safe = ("60".equals(hz) || "90".equals(hz) || "120".equals(hz)) ? hz : "auto";
+        putString(KEY_DISPLAY_REFRESH_HZ, safe);
+    }
+
+    public static String getDisplayOrientation() {
+        String v = getString(KEY_DISPLAY_ORIENTATION, "auto");
+        return ("portrait".equals(v) || "landscape".equals(v)) ? v : "auto";
+    }
+    public static void setDisplayOrientation(String mode) {
+        String safe = ("portrait".equals(mode) || "landscape".equals(mode)) ? mode : "auto";
+        putString(KEY_DISPLAY_ORIENTATION, safe);
+    }
+
+    public static String getWarmTintMode() {
+        String v = getString(KEY_WARM_TINT_MODE, "off");
+        return ("warm".equals(v) || "amber".equals(v)) ? v : "off";
+    }
+    public static void setWarmTintMode(String mode) {
+        String safe = ("warm".equals(mode) || "amber".equals(mode)) ? mode : "off";
+        putString(KEY_WARM_TINT_MODE, safe);
+    }
+
+    public static boolean isNightDuskScheduleEnabled() { return getBoolean(KEY_NIGHT_DUSK_SCHEDULE, false); }
+    public static void setNightDuskScheduleEnabled(boolean on) { putBoolean(KEY_NIGHT_DUSK_SCHEDULE, on); }
+
+    public static int getDockOffsetX() { return getInt(KEY_DOCK_POS_X, 0); }
+    public static int getDockOffsetY() { return getInt(KEY_DOCK_POS_Y, 0); }
+    public static void setDockOffset(int x, int y) {
+        putInt(KEY_DOCK_POS_X, x);
+        putInt(KEY_DOCK_POS_Y, y);
+    }
+
     // ---- JSON Backup / Restore (explicit positive allowlist + strict per-key type validation) ----
 
     private static final int MAX_BACKUP_JSON_CHARS = 65_536;
@@ -506,7 +568,7 @@ public final class SoundCloudSettings {
                 KEY_HIDE_TAB_HOME, KEY_HIDE_TAB_FEED, KEY_HIDE_TAB_SEARCH,
                 KEY_GO_PLAN_OVERRIDE, KEY_GO_OFFLINE_SYNC, KEY_GO_NO_AUDIO_ADS,
                 KEY_GO_HQ_AUDIO, KEY_GO_HIDE_UPSELLS, KEY_GO_DISABLE_ADS,
-                KEY_EAR_HEALTH_AUTO_LOWER
+                KEY_EAR_HEALTH_AUTO_LOWER, KEY_KEEP_SCREEN_AWAKE_ONLY, KEY_NIGHT_DUSK_SCHEDULE
         );
         return Collections.unmodifiableSet(s);
     }
@@ -521,7 +583,8 @@ public final class SoundCloudSettings {
                 KEY_GLASS_TRANSPARENCY, KEY_GLASS_BLUR_DP, KEY_GLASS_REFRACTION_DP, KEY_GLASS_DISPERSION,
                 KEY_WAVEFORM_COLOR, KEY_INBOX_POLL_SEC, KEY_NIGHT_DIMMER_PCT,
                 KEY_SHAKE_SENSITIVITY, KEY_LYRICS_OFFSET_MS, KEY_MIX_RESUME_MIN_MINUTES,
-                KEY_DOUBLE_TAP_SEEK_SEC, KEY_EAR_HEALTH_LIMIT_MIN
+                KEY_DOUBLE_TAP_SEEK_SEC, KEY_EAR_HEALTH_LIMIT_MIN,
+                KEY_SILENCE_DBFS, KEY_SILENCE_MIN_MS
         );
         return Collections.unmodifiableSet(s);
     }
@@ -531,7 +594,8 @@ public final class SoundCloudSettings {
         Collections.addAll(s,
                 KEY_LANGUAGE, KEY_EQ_PRESET, KEY_EQ_BANDS, KEY_START_TAB,
                 KEY_SHAKE_ACTION, KEY_EQ_PROFILE_BT, KEY_EQ_PROFILE_WIRED, KEY_EQ_PROFILE_SPEAKER,
-                KEY_BLOCKLIST_TRACKS, KEY_BLOCKLIST_ARTISTS
+                KEY_BLOCKLIST_TRACKS, KEY_BLOCKLIST_ARTISTS,
+                KEY_DISPLAY_REFRESH_HZ, KEY_DISPLAY_ORIENTATION, KEY_WARM_TINT_MODE
         );
         return Collections.unmodifiableSet(s);
     }
@@ -574,6 +638,8 @@ public final class SoundCloudSettings {
         if (KEY_MIX_RESUME_MIN_MINUTES.equals(key)) return Math.max(3, Math.min(60, val));
         if (KEY_DOUBLE_TAP_SEEK_SEC.equals(key)) return Math.max(5, Math.min(60, val));
         if (KEY_EAR_HEALTH_LIMIT_MIN.equals(key)) return Math.max(15, Math.min(120, val));
+        if (KEY_SILENCE_DBFS.equals(key)) return Math.max(-55, Math.min(-25, val));
+        if (KEY_SILENCE_MIN_MS.equals(key)) return Math.max(250, Math.min(1500, val));
         return val;
     }
 
@@ -638,6 +704,12 @@ public final class SoundCloudSettings {
                         safe = app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist.sanitizeImportedArtistsJson(raw);
                         if (safe == null) continue;
                         blocklistTouched = true;
+                    } else if (KEY_DISPLAY_REFRESH_HZ.equals(k)) {
+                        safe = ("60".equals(raw) || "90".equals(raw) || "120".equals(raw)) ? raw : "auto";
+                    } else if (KEY_DISPLAY_ORIENTATION.equals(k)) {
+                        safe = ("portrait".equals(raw) || "landscape".equals(raw)) ? raw : "auto";
+                    } else if (KEY_WARM_TINT_MODE.equals(k)) {
+                        safe = ("warm".equals(raw) || "amber".equals(raw)) ? raw : "off";
                     } else {
                         if (raw.length() > MAX_BACKUP_STRING_CHARS) continue;
                         safe = raw;

@@ -9,6 +9,7 @@ import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.ClipboardManager;
@@ -475,6 +476,90 @@ public final class InstagramPrivacyAndDmHelpers {
         if (safeFlags != 0) {
             window.addFlags(safeFlags);
         }
+    }
+
+    public static void setSurfaceSecure(android.view.SurfaceView surfaceView, boolean isSecure) {
+        if (surfaceView == null) {
+            return;
+        }
+        if (isSecure && shouldLiftScreenshotBlock()) {
+            surfaceView.setSecure(false);
+            return;
+        }
+        surfaceView.setSecure(isSecure);
+    }
+
+    private static volatile boolean screenCbMethodsResolved;
+    private static volatile java.lang.reflect.Method cachedRegScreenCaptureMethod;
+    private static volatile java.lang.reflect.Method cachedAddScreenRecMethod;
+
+    private static void ensureScreenCbMethods() {
+        if (screenCbMethodsResolved) return;
+        synchronized (InstagramPrivacyAndDmHelpers.class) {
+            if (screenCbMethodsResolved) return;
+            if (Build.VERSION.SDK_INT >= 34) {
+                try {
+                    Class<?> cbType = Class.forName("android.app.Activity$ScreenCaptureCallback");
+                    cachedRegScreenCaptureMethod = android.app.Activity.class.getMethod(
+                            "registerScreenCaptureCallback", java.util.concurrent.Executor.class, cbType);
+                } catch (Throwable ignored) {}
+            }
+            if (Build.VERSION.SDK_INT >= 35) {
+                try {
+                    cachedAddScreenRecMethod = WindowManager.class.getMethod(
+                            "addScreenRecordingCallback", java.util.concurrent.Executor.class, java.util.function.Consumer.class);
+                } catch (Throwable ignored) {}
+            }
+            screenCbMethodsResolved = true;
+        }
+    }
+
+    /** Intercepts Android 14+ Activity.registerScreenCaptureCallback via cached reflection (API 26 safe). */
+    public static void registerScreenCaptureCallback(
+            android.app.Activity activity,
+            java.util.concurrent.Executor executor,
+            Object callback
+    ) {
+        if (activity == null || executor == null || callback == null) {
+            return;
+        }
+        if (isScreenshotHidden()) {
+            InstagramSettings.recordGhostBlocked();
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            ensureScreenCbMethods();
+            if (cachedRegScreenCaptureMethod != null) {
+                try {
+                    cachedRegScreenCaptureMethod.invoke(activity, executor, callback);
+                } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    /** Intercepts Android 15+ WindowManager.addScreenRecordingCallback via cached reflection (API 26 safe). */
+    public static int addScreenRecordingCallback(
+            WindowManager wm,
+            java.util.concurrent.Executor executor,
+            java.util.function.Consumer<Integer> listener
+    ) {
+        if (wm == null || executor == null || listener == null) {
+            return 0;
+        }
+        if (isScreenshotHidden()) {
+            InstagramSettings.recordGhostBlocked();
+            return 0;
+        }
+        if (Build.VERSION.SDK_INT >= 35) {
+            ensureScreenCbMethods();
+            if (cachedAddScreenRecMethod != null) {
+                try {
+                    Object res = cachedAddScreenRecMethod.invoke(wm, executor, listener);
+                    return res instanceof Integer ? (Integer) res : 0;
+                } catch (Throwable ignored) {}
+            }
+        }
+        return 0;
     }
 
     // ── 3. Share-Link Sanitizer & Custom Domain Rewriter ───────────────────────

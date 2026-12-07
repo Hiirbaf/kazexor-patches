@@ -793,7 +793,7 @@ public final class InstagramMediaAndCreationHelpers {
                                 box.addView(iv, new LinearLayout.LayoutParams(
                                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-                                final AlertDialog dlg = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                                final AlertDialog dlg = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                                         .setTitle("@" + displayHandle)
                                         .setView(box)
                                         .setPositiveButton(InstagramI18n.t("Lưu ảnh HD", "Save HD"), new DialogInterface.OnClickListener() {
@@ -1118,7 +1118,7 @@ public final class InstagramMediaAndCreationHelpers {
         }
         try {
             final String[] items = labels.toArray(new String[0]);
-            final AlertDialog dlg = new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            final AlertDialog dlg = new AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
                     .setTitle(InstagramI18n.t("Tài khoản được nhắc trên Tin (" + items.length + ")",
                             "Accounts mentioned in Story (" + items.length + ")"))
                     .setItems(items, new DialogInterface.OnClickListener() {

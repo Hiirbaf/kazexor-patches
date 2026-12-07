@@ -102,7 +102,7 @@ public final class InstagramInteractionGuards {
             }
         }
         try {
-            final AlertDialog dlg = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            final AlertDialog dlg = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                     .setTitle(title)
                     .setMessage(message)
                     .setPositiveButton(InstagramI18n.t("Tiếp tục", "Continue"), new DialogInterface.OnClickListener() {

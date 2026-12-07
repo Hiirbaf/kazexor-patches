@@ -294,6 +294,7 @@ val disableVideoAutoplayPatch = bytecodePatch(
             val code = instructions.toList()
             for (idx in code.indices.filter { code[it].opcode == Opcode.RETURN }.reversed()) {
                 val reg = (code[idx] as OneRegisterInstruction).registerA
+                if (reg >= 256) continue
                 replaceInstruction(idx, "invoke-static/range { v$reg .. v$reg }, $APPEARANCE_CLASS->filterVideoAutoplay(Z)Z")
                 addInstructions(idx + 1, "move-result v$reg\nreturn v$reg")
             }

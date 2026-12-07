@@ -9,12 +9,20 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.media.AudioManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.Display;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import androidx.compose.runtime.Composer;
 
@@ -22,10 +30,17 @@ import com.soundcloud.android.ui.components.compose.actionlists.ActionListItemKt
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import app.zaxor.extension.soundcloud.audio.SoundCloudDeviceAudioProfile;
 import app.zaxor.extension.soundcloud.audio.SoundCloudNoisyGuard;
+import app.zaxor.extension.soundcloud.audio.SoundCloudPlaybackSpeed;
 import app.zaxor.extension.soundcloud.audio.SoundCloudShakeDetector;
 import app.zaxor.extension.soundcloud.audio.SoundCloudVolumeKeySkip;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerDialog;
@@ -37,10 +52,17 @@ import kotlin.jvm.functions.Function0;
 public final class SoundCloudRuntime {
 
     private static final int ACTION_ITEM_DEFAULT_MASK = 1980;
+    private static final String WARM_TINT_TAG = "zaxor_sc_warm_tint";
     private static volatile WeakReference<Activity> currentActivity = new WeakReference<>(null);
     private static volatile boolean lifecycleRegistered;
     private static volatile Unit cachedKotlinUnit;
     private static int startedActivities;
+    private static volatile long lastBackPressElapsedMs;
+    private static final Map<Activity, Object> BACK_CALLBACKS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final ConcurrentHashMap<Class<?>, Method> SUPPORT_FM_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Method> BACK_DISPATCHER_CACHE = new ConcurrentHashMap<>();
+    private static final WeakHashMap<Window, Boolean> OWNED_KEEP_SCREEN_ON = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Integer> OWNED_ORIENTATION = new WeakHashMap<>();
 
     private SoundCloudRuntime() {
     }
@@ -82,6 +104,7 @@ public final class SoundCloudRuntime {
                 @Override public void onActivityResumed(Activity a) {
                     currentActivity = new WeakReference<>(a);
                     applyScreenComfort(a);
+                    syncPredictiveDoubleBack(a);
                     SoundCloudShakeDetector.onActivityResumed(a);
                     SoundCloudAppLock.onActivityResumed(a);
                 }
@@ -98,6 +121,7 @@ public final class SoundCloudRuntime {
                 }
                 @Override public void onActivitySaveInstanceState(Activity a, Bundle out) {}
                 @Override public void onActivityDestroyed(Activity a) {
+                    unregisterPredictiveDoubleBack(a);
                     if (currentActivity.get() == a) {
                         currentActivity = new WeakReference<>(null);
                     }
@@ -116,24 +140,141 @@ public final class SoundCloudRuntime {
         return null;
     }
 
-    /** Applies Keep Screen Awake and optional Ultra-Low Night Dimmer brightness override. */
+    /** Pure-JVM dusk-to-dawn schedule check (21:00–06:00). */
+    public static boolean isDuskToDawnHour(int hourOfDay) {
+        return hourOfDay >= 21 || hourOfDay < 6;
+    }
+
+    private static boolean isNightWindowActive() {
+        if (!SoundCloudSettings.isNightDuskScheduleEnabled()) return true;
+        try {
+            return isDuskToDawnHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    /** Applies Keep Screen Awake (decoupled), Night Dimmer, Warm Blue-Light Tint, Refresh Rate & Orientation Lock. */
     public static void applyScreenComfort(Activity activity) {
         if (activity == null) return;
         Window window = activity.getWindow();
         if (window == null) return;
         try {
             boolean comfort = SoundCloudSettings.isActive("screen_comfort");
-            if (comfort) {
+            boolean wantAwake = comfort && SoundCloudSettings.isKeepScreenAwakeOnly();
+            if (wantAwake) {
+                synchronized (OWNED_KEEP_SCREEN_ON) {
+                    OWNED_KEEP_SCREEN_ON.put(window, Boolean.TRUE);
+                }
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             } else {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                boolean owned;
+                synchronized (OWNED_KEEP_SCREEN_ON) {
+                    owned = Boolean.TRUE.equals(OWNED_KEEP_SCREEN_ON.remove(window));
+                }
+                if (owned) {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
             }
-            int dimmerPct = comfort ? SoundCloudSettings.getNightDimmerPercent() : 0;
+
+            boolean nightOn = isNightWindowActive();
+            int dimmerPct = (comfort && nightOn) ? SoundCloudSettings.getNightDimmerPercent() : 0;
             WindowManager.LayoutParams lp = window.getAttributes();
+            boolean changed = false;
             float desired = dimmerPct > 0 ? Math.max(0.01f, dimmerPct / 100f) : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
             if (Math.abs(lp.screenBrightness - desired) > 0.005f) {
                 lp.screenBrightness = desired;
+                changed = true;
+            }
+
+            // Display Studio: 60/90/120Hz preferred display mode + Orientation + Warm Tint
+            boolean studio = SoundCloudSettings.isActive("display_studio");
+            int targetModeId = 0;
+            if (studio) {
+                String hzMode = SoundCloudSettings.getDisplayRefreshHz();
+                if (!"auto".equals(hzMode)) {
+                    float targetHz = "120".equals(hzMode) ? 120f : ("90".equals(hzMode) ? 90f : 60f);
+                    Display disp = activity.getWindowManager() != null ? activity.getWindowManager().getDefaultDisplay() : null;
+                    if (disp != null) {
+                        Display.Mode best = null;
+                        float bestDiff = Float.MAX_VALUE;
+                        Display.Mode cur = disp.getMode();
+                        for (Display.Mode m : disp.getSupportedModes()) {
+                            if (cur != null && (m.getPhysicalWidth() != cur.getPhysicalWidth()
+                                    || m.getPhysicalHeight() != cur.getPhysicalHeight())) {
+                                continue;
+                            }
+                            float diff = Math.abs(m.getRefreshRate() - targetHz);
+                            if (diff < bestDiff) {
+                                bestDiff = diff;
+                                best = m;
+                            }
+                        }
+                        if (best != null) targetModeId = best.getModeId();
+                    }
+                }
+            }
+            if (lp.preferredDisplayModeId != targetModeId) {
+                lp.preferredDisplayModeId = targetModeId;
+                changed = true;
+            }
+            if (changed) {
                 window.setAttributes(lp);
+            }
+
+            // Orientation lock (reversible when Display Studio is toggled OFF)
+            if (studio) {
+                String orient = SoundCloudSettings.getDisplayOrientation();
+                int req = "portrait".equals(orient)
+                        ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                        : ("landscape".equals(orient)
+                        ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                if (req != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+                    synchronized (OWNED_ORIENTATION) {
+                        if (!OWNED_ORIENTATION.containsKey(activity)) {
+                            OWNED_ORIENTATION.put(activity, activity.getRequestedOrientation());
+                        }
+                    }
+                    if (activity.getRequestedOrientation() != req) {
+                        activity.setRequestedOrientation(req);
+                    }
+                } else {
+                    restoreOwnedOrientation(activity);
+                }
+            } else {
+                restoreOwnedOrientation(activity);
+            }
+
+            // Warm Blue-Light Tint Overlay
+            applyWarmTintOverlay(activity, studio && nightOn ? SoundCloudSettings.getWarmTintMode() : "off");
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void applyWarmTintOverlay(Activity activity, String mode) {
+        try {
+            View content = activity.findViewById(android.R.id.content);
+            if (!(content instanceof ViewGroup)) return;
+            ViewGroup root = (ViewGroup) content;
+            View existing = root.findViewWithTag(WARM_TINT_TAG);
+            int color = "amber".equals(mode) ? 0x42FF6A00 : ("warm".equals(mode) ? 0x26FF9E2C : 0);
+            if (color == 0) {
+                if (existing != null) root.removeView(existing);
+                return;
+            }
+            if (existing == null) {
+                View overlay = new View(activity);
+                overlay.setTag(WARM_TINT_TAG);
+                overlay.setClickable(false);
+                overlay.setFocusable(false);
+                overlay.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                overlay.setBackgroundColor(color);
+                root.addView(overlay, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            } else {
+                existing.setBackgroundColor(color);
+                existing.bringToFront();
             }
         } catch (Throwable ignored) {
         }
@@ -142,8 +283,186 @@ public final class SoundCloudRuntime {
     public static void refreshScreenComfortOnCurrent() {
         Activity a = getCurrentActivity();
         if (a != null) {
-            a.runOnUiThread(() -> applyScreenComfort(a));
+            a.runOnUiThread(() -> {
+                applyScreenComfort(a);
+                syncPredictiveDoubleBack(a);
+            });
         }
+    }
+
+    // ---- Double-Back Exit & Volume-Key Track Skip ----
+
+    private static long monotonicNowMs() {
+        try {
+            long e = SystemClock.elapsedRealtime();
+            if (e > 0L) return e;
+        } catch (Throwable ignored) {
+        }
+        return System.currentTimeMillis();
+    }
+
+    private static boolean isMainExitActivity(Activity activity) {
+        if (activity == null || activity instanceof SoundCloudSettingsActivity) return false;
+        String n = activity.getClass().getName();
+        return n.endsWith(".MainActivity") || n.contains("ui.main.MainActivity");
+    }
+
+    private static void restoreOwnedOrientation(Activity activity) {
+        Integer orig;
+        synchronized (OWNED_ORIENTATION) {
+            orig = OWNED_ORIENTATION.remove(activity);
+        }
+        if (orig != null && activity.getRequestedOrientation() != orig) {
+            try { activity.setRequestedOrientation(orig); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static boolean hasSupportFragmentBackStack(Object fm, int depth) {
+        if (fm == null || depth > 4) return false;
+        try {
+            Object cnt = fm.getClass().getMethod("getBackStackEntryCount").invoke(fm);
+            if (cnt instanceof Integer && ((Integer) cnt) > 0) return true;
+            Object frags = fm.getClass().getMethod("getFragments").invoke(fm);
+            if (frags instanceof java.util.List) {
+                for (Object f : (java.util.List<?>) frags) {
+                    if (f == null) continue;
+                    try {
+                        Object vis = f.getClass().getMethod("isVisible").invoke(f);
+                        if (!Boolean.TRUE.equals(vis)) continue;
+                        Object child = f.getClass().getMethod("getChildFragmentManager").invoke(f);
+                        if (hasSupportFragmentBackStack(child, depth + 1)) return true;
+                    } catch (Throwable ignored) {}
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static boolean hasEnabledOnBackPressedCallback(Activity activity) {
+        if (activity == null) return false;
+        try {
+            Class<?> cls = activity.getClass();
+            Method m = BACK_DISPATCHER_CACHE.get(cls);
+            if (m == null && !BACK_DISPATCHER_CACHE.containsKey(cls)) {
+                try { m = cls.getMethod("getOnBackPressedDispatcher"); } catch (NoSuchMethodException ignored) { m = null; }
+                if (m != null) BACK_DISPATCHER_CACHE.put(cls, m);
+            }
+            if (m != null) {
+                Object disp = m.invoke(activity);
+                if (disp != null) {
+                    Object has = disp.getClass().getMethod("hasEnabledCallbacks").invoke(disp);
+                    if (Boolean.TRUE.equals(has)) return true;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    static boolean hasOpenFragmentBackStack(Activity activity) {
+        if (activity == null) return false;
+        try {
+            if (activity.getFragmentManager() != null && activity.getFragmentManager().getBackStackEntryCount() > 0) {
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        try {
+            Class<?> cls = activity.getClass();
+            Method m = SUPPORT_FM_CACHE.get(cls);
+            if (m == null && !SUPPORT_FM_CACHE.containsKey(cls)) {
+                try { m = cls.getMethod("getSupportFragmentManager"); } catch (NoSuchMethodException ignored) { m = null; }
+                if (m != null) SUPPORT_FM_CACHE.put(cls, m);
+            }
+            if (m != null) {
+                Object fm = m.invoke(activity);
+                if (hasSupportFragmentBackStack(fm, 0)) return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static boolean hasActiveNavigationOrSheet(Activity activity) {
+        if (activity == null) return false;
+        try {
+            if (!activity.isTaskRoot()) return true;
+        } catch (Throwable ignored) {}
+        return hasOpenFragmentBackStack(activity) || hasEnabledOnBackPressedCallback(activity);
+    }
+
+    public static boolean shouldConsumeBackExit(Activity activity) {
+        if (!SoundCloudSettings.isActive("double_back_exit")) return false;
+        if (SoundCloudAppLock.isLocked()) return true;
+        if (!isMainExitActivity(activity) || hasActiveNavigationOrSheet(activity)) return false;
+        long now = monotonicNowMs();
+        if (lastBackPressElapsedMs > 0L && (now - lastBackPressElapsedMs) <= 2000L) {
+            lastBackPressElapsedMs = 0L;
+            return false;
+        }
+        lastBackPressElapsedMs = now;
+        try {
+            Toast.makeText(activity,
+                    SoundCloudI18n.t("Press Back again to exit SoundCloud", "Nhấn Quay lại lần nữa để thoát SoundCloud"),
+                    Toast.LENGTH_SHORT).show();
+        } catch (Throwable ignored) {}
+        return true;
+    }
+
+    private static void syncPredictiveDoubleBack(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || !isMainExitActivity(activity)) return;
+        boolean want = SoundCloudSettings.isActive("double_back_exit");
+        synchronized (BACK_CALLBACKS) {
+            Object existing = BACK_CALLBACKS.get(activity);
+            if (want && existing == null) {
+                try {
+                    final WeakReference<Activity> actRef = new WeakReference<>(activity);
+                    android.window.OnBackInvokedCallback cb = () -> {
+                        Activity act = actRef.get();
+                        if (act == null || act.isFinishing() || act.isDestroyed()) return;
+                        if (SoundCloudAppLock.isLocked()) {
+                            try { act.moveTaskToBack(true); } catch (Throwable ignored) {}
+                            return;
+                        }
+                        if (hasActiveNavigationOrSheet(act)) {
+                            unregisterPredictiveDoubleBack(act);
+                            try { act.onBackPressed(); } catch (Throwable ignored) {} finally {
+                                if (!act.isFinishing() && !act.isDestroyed()) {
+                                    syncPredictiveDoubleBack(act);
+                                }
+                            }
+                            return;
+                        }
+                        if (!shouldConsumeBackExit(act)) {
+                            unregisterPredictiveDoubleBack(act);
+                            try { act.finish(); } catch (Throwable ignored) {}
+                        }
+                    };
+                    activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                            android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+                    BACK_CALLBACKS.put(activity, cb);
+                } catch (Throwable ignored) {}
+            } else if (!want && existing instanceof android.window.OnBackInvokedCallback) {
+                BACK_CALLBACKS.remove(activity);
+                try {
+                    activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                            (android.window.OnBackInvokedCallback) existing);
+                } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    private static void unregisterPredictiveDoubleBack(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) return;
+        Object cb;
+        synchronized (BACK_CALLBACKS) { cb = BACK_CALLBACKS.remove(activity); }
+        if (cb instanceof android.window.OnBackInvokedCallback) {
+            try {
+                activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                        (android.window.OnBackInvokedCallback) cb);
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    static void resetBackExitForTesting() {
+        lastBackPressElapsedMs = 0L;
     }
 
     // ---- Settings Compose Entry & Launchers ----
@@ -400,7 +719,7 @@ public final class SoundCloudRuntime {
 
     /** Hooked on MainActivity / ComponentActivity.onBackPressed()V for Double-Back Exit confirmation. */
     public static boolean shouldBlockFirstBackPress(Activity activity) {
-        return SoundCloudDoubleBackExit.consumeBackPress(activity);
+        return shouldConsumeBackExit(activity);
     }
 
     /** Hooked on MainActivity / ancestor dispatchKeyEvent(KeyEvent)Z for long-press volume track skip. */

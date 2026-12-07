@@ -192,4 +192,5 @@ internal object InstagramFeatureId {
     const val HIDE_CLUTTER_UFI_BUTTONS = "hide_clutter_ufi_buttons"
     const val DISABLE_HAPTICS = "disable_haptics"
     const val DOUBLE_BACK_EXIT = "double_back_exit"
+    const val FIX_NOTIFICATION_REGISTRATION_CRASH = "fix_notification_registration_crash"
 }

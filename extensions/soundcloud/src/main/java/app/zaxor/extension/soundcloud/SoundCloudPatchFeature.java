@@ -714,6 +714,28 @@ public enum SoundCloudPatchFeature {
             "Preview and save high-resolution track cover artwork directly to Pictures/SoundCloud X0R via zero-permission Android MediaStore",
             "Xem phóng to và lưu ảnh bìa bài hát độ phân giải cao trực tiếp vào Pictures/SoundCloud X0R qua MediaStore không cần quyền lưu trữ"
     ),
+    TRACK_BOOKMARKS(
+            "track_bookmarks",
+            "sc_track_bookmarks",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Multi-timestamp track bookmarks",
+            "Đánh dấu nhiều mốc thời gian trong bài / DJ mix",
+            "Save up to 64 labeled timestamp checkpoints inside long DJ mixes, live sets, and podcasts and jump back in 1 tap from Quick Studio",
+            "Lưu tối đa 64 mốc thời gian có nhãn trong DJ mix, live set hoặc podcast dài và nhảy tới ngay bằng 1 chạm trong Phòng thu nhanh"
+    ),
+    TRASH_BIN(
+            "trash_bin",
+            "sc_trash_bin",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Trash Bin (Auto-skip tracks & artists)",
+            "Thùng rác (Tự bỏ qua bài & nghệ sĩ bị chặn)",
+            "Local track and artist blocklist that automatically skips unwanted tracks with 5-skip loop-breaker protection and 1-tap Skip & Trash",
+            "Danh sách chặn bài hát và nghệ sĩ cục bộ tự động bỏ qua bài không thích với bảo vệ chống lặp 5 lần và nút Bỏ qua & Chặn 1 chạm"
+    ),
     DOUBLE_BACK_EXIT(
             "double_back_exit",
             "sc_double_back_exit",
@@ -722,8 +744,8 @@ public enum SoundCloudPatchFeature {
             ToggleMode.LIVE,
             "Double-back to exit SoundCloud",
             "Nhấn Quay lại 2 lần để thoát SoundCloud",
-            "Prevents accidental exits by requiring two Back presses within 2 seconds on the root home screen while preserving in-app back navigation",
-            "Chống bấm nhầm thoát ứng dụng bằng cách yêu cầu nhấn Quay lại 2 lần trong 2 giây tại màn hình chính mà vẫn giữ nguyên nút quay lại trong app"
+            "Prevents accidental exits by requiring two Back presses within 2 seconds on the root home screen while preserving in-app back navigation and Android 13+ Predictive Back",
+            "Chống bấm nhầm thoát ứng dụng bằng cách yêu cầu nhấn Quay lại 2 lần trong 2 giây tại màn hình chính mà vẫn giữ nút quay lại trong app và Predictive Back Android 13+"
     ),
     VOLUME_KEY_TRACK_SKIP(
             "volume_key_track_skip",
@@ -746,6 +768,17 @@ public enum SoundCloudPatchFeature {
             "Danh sách chặn Bài hát & Nghệ sĩ (Tự bỏ qua)",
             "Maintains an on-device blocklist of disliked songs and artists that are automatically skipped when played, protected by a 5-skip loop guard",
             "Lưu danh sách bài hát và nghệ sĩ không thích ngay trên máy để tự động bỏ qua khi phát trúng, kèm chống lặp vô hạn sau 5 lần bỏ qua liên tiếp"
+    ),
+    DISPLAY_STUDIO(
+            "display_studio",
+            "sc_display_studio",
+            true,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Display Studio (120Hz · Orientation · Warm Tint)",
+            "Phòng thu hiển thị (120Hz · Khóa xoay · Lọc ánh sáng xanh)",
+            "Controls 60/90/120Hz display refresh rate, portrait/landscape lock, warm blue-light tint overlay, and dusk-to-dawn night schedule",
+            "Tùy chỉnh tần số quét 60/90/120Hz, khóa hướng xoay màn hình, bộ lọc ánh sáng xanh dịu mắt và lịch ban đêm tự động 21h–6h"
     );
 
     public enum Section {

@@ -703,6 +703,13 @@ public enum InstagramPatchFeature {
             "Double-back press to exit",
             "Yêu cầu nhấn nút Quay lại hai lần trong hai giây tại màn hình chính để tránh thoát ứng dụng nhầm.",
             "Requires pressing Back twice within two seconds on Home to prevent accidental app exits."
+    ),
+    FIX_NOTIFICATION_REGISTRATION_CRASH(
+            "fix_notification_registration_crash", null, true, Section.SYSTEM, false,
+            "Sửa lỗi văng khi đăng ký thông báo đẩy (Android 12+)",
+            "Fix push notification registration crash (Android 12+)",
+            "Bổ sung cờ PendingIntent.FLAG_IMMUTABLE khi đăng ký mã thông báo để tránh văng ứng dụng lúc mở trên Android 12 trở lên.",
+            "Ensures PendingIntent.FLAG_IMMUTABLE on IID token registration broadcasts to prevent Android 12+ startup crashes."
     );
 
     public enum Section {

@@ -559,6 +559,37 @@ val blockScreenshotDetectionPatch = bytecodePatch(
                 mut.igReturnVoidIf(PRIVACY_DM_CLASS, "isScreenshotHidden")
             }
         }
+
+        // Also intercept Android 14+ Activity.registerScreenCaptureCallback and Android 15+ WindowManager.addScreenRecordingCallback
+        val captureCallbackSig = "Landroid/app/Activity;->registerScreenCaptureCallback(Ljava/util/concurrent/Executor;Landroid/app/Activity\$ScreenCaptureCallback;)V"
+        val recordingCallbackSig = "Landroid/view/WindowManager;->addScreenRecordingCallback(Ljava/util/concurrent/Executor;Ljava/util/function/Consumer;)I"
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            val hits = cls.methods.any { m ->
+                m.implementation?.instructions?.any { ins ->
+                    ins.opcode != Opcode.INVOKE_SUPER && ins.opcode != Opcode.INVOKE_SUPER_RANGE &&
+                        ins.igMethodRef()?.toString().let { it == captureCallbackSig || it == recordingCallbackSig }
+                } == true
+            }
+            if (!hits) return@classDefForEach
+            mutableClassDefBy(cls).methods.forEach { m ->
+                val code = m.implementation?.instructions?.toList() ?: return@forEach
+                code.forEachIndexed { idx, ins ->
+                    if (ins.opcode == Opcode.INVOKE_SUPER || ins.opcode == Opcode.INVOKE_SUPER_RANGE) return@forEachIndexed
+                    val ref = ins.igMethodRef()?.toString() ?: return@forEachIndexed
+                    val target = when (ref) {
+                        captureCallbackSig -> "$PRIVACY_DM_CLASS->registerScreenCaptureCallback(Landroid/app/Activity;Ljava/util/concurrent/Executor;Ljava/lang/Object;)V"
+                        recordingCallbackSig -> "$PRIVACY_DM_CLASS->addScreenRecordingCallback(Landroid/view/WindowManager;Ljava/util/concurrent/Executor;Ljava/util/function/Consumer;)I"
+                        else -> return@forEachIndexed
+                    }
+                    val isRange = ins.opcode.name.endsWith("_RANGE")
+                    m.replaceInstruction(
+                        idx,
+                        "invoke-static${if (isRange) "/range" else ""} { ${ins.igRegisterList()} }, $target",
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -603,13 +634,14 @@ val allowScreenshotsPatch = bytecodePatch(
             }
         }
 
+        val setSurfaceSecureSig = "Landroid/view/SurfaceView;->setSecure(Z)V"
         classDefForEach { cls ->
             if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
             val hits = cls.methods.any { m ->
                 m.implementation?.instructions?.any { ins ->
                     ins.opcode != Opcode.INVOKE_SUPER && ins.opcode != Opcode.INVOKE_SUPER_RANGE &&
                         ins.igMethodRef()?.toString().let {
-                            it == SET_WINDOW_FLAGS || it == ADD_WINDOW_FLAGS
+                            it == SET_WINDOW_FLAGS || it == ADD_WINDOW_FLAGS || it == setSurfaceSecureSig
                         }
                 } == true
             }
@@ -622,6 +654,7 @@ val allowScreenshotsPatch = bytecodePatch(
                     val target = when (ref) {
                         SET_WINDOW_FLAGS -> "$PRIVACY_DM_CLASS->setWindowFlags(Landroid/view/Window;II)V"
                         ADD_WINDOW_FLAGS -> "$PRIVACY_DM_CLASS->addWindowFlags(Landroid/view/Window;I)V"
+                        setSurfaceSecureSig -> "$PRIVACY_DM_CLASS->setSurfaceSecure(Landroid/view/SurfaceView;Z)V"
                         else -> return@forEachIndexed
                     }
                     val isRange = ins.opcode.name.endsWith("_RANGE")

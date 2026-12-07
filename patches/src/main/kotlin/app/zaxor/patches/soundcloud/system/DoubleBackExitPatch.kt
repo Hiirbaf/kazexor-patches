@@ -14,7 +14,7 @@ import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 @Suppress("unused")
 val doubleBackExitPatch = patch(
     name = "Double-back to exit SoundCloud",
-    description = "Prevents accidental exits by requiring two Back presses within 2 seconds on the root MainActivity while preserving in-app back navigation and failing closed under Biometric App Lock.",
+    description = "Prevents accidental exits by requiring two Back presses within 2 seconds on the root MainActivity while preserving in-app back navigation, Android 13+ Predictive Back, and failing closed under Biometric App Lock.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SOUNDCLOUD)

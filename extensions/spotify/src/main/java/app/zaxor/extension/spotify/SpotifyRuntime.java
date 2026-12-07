@@ -84,6 +84,12 @@ public final class SpotifyRuntime {
     private static int startedActivityCount;
     private static final WeakHashMap<Activity, Integer> ORIGINAL_ORIENTATIONS = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Boolean> KEEP_SCREEN_ON_BY_US = new WeakHashMap<>();
+    private static final java.util.Map<Activity, Object> PREDICTIVE_BACK_CALLBACKS =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, java.lang.reflect.Method> SUPPORT_FM_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, java.lang.reflect.Method> BACK_DISPATCHER_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     private SpotifyRuntime() {
     }
@@ -145,6 +151,7 @@ public final class SpotifyRuntime {
                 @Override public void onActivityResumed(Activity a) {
                     currentActivity = new WeakReference<>(a);
                     applyWindowEnhancements(a);
+                    syncPredictiveDoubleBack(a);
                     SpotifyPlaybackExtras.onActivityResumed(a);
                     if (a instanceof SpotifySettingsActivity) {
                         pendingOpenSettingsUntilMs.set(0L);
@@ -178,6 +185,7 @@ public final class SpotifyRuntime {
                 }
                 @Override public void onActivitySaveInstanceState(Activity a, Bundle out) {}
                 @Override public void onActivityDestroyed(Activity a) {
+                    unregisterPredictiveDoubleBack(a);
                     SpotifyAppLock.onActivityDestroyed(a);
                     if (currentActivity.get() == a) {
                         currentActivity = new WeakReference<>(null);
@@ -305,6 +313,7 @@ public final class SpotifyRuntime {
         if (a != null) {
             a.runOnUiThread(() -> {
                 applyWindowEnhancements(a);
+                syncPredictiveDoubleBack(a);
                 SpotifyPlaybackExtras.onActivityResumed(a);
                 SpotifyNowPlayingScrollLock.refresh();
                 if (!(a instanceof SpotifySettingsActivity)) {
@@ -458,7 +467,7 @@ public final class SpotifyRuntime {
         if (!(content instanceof FrameLayout)) return;
         FrameLayout container = (FrameLayout) content;
         View existing = container.findViewWithTag(PILL_TAG);
-        boolean want = SpotifySettings.isActive("floating_settings_pill");
+        boolean want = SpotifySettings.isActive("floating_settings_pill") && !SpotifyAppLock.isCurrentlyLocked();
         if (!want) {
             if (existing != null) container.removeView(existing);
             return;
@@ -536,6 +545,9 @@ public final class SpotifyRuntime {
                     }
                     return true;
                 case MotionEvent.ACTION_UP:
+                    if (SpotifyAppLock.isCurrentlyLocked()) {
+                        return true;
+                    }
                     if (!dragged[0]) {
                         if (SystemClock.uptimeMillis() - downTime[0] >= 550L
                                 && SpotifySettings.isActive("sleep_timer_studio")) {
@@ -630,13 +642,141 @@ public final class SpotifyRuntime {
         return view.performHapticFeedback(feedbackConstant, flags);
     }
 
+    private static boolean hasSupportFragmentBackStack(Object fm, int depth) {
+        if (fm == null || depth > 4) return false;
+        try {
+            Object cnt = fm.getClass().getMethod("getBackStackEntryCount").invoke(fm);
+            if (cnt instanceof Integer && ((Integer) cnt) > 0) return true;
+            Object frags = fm.getClass().getMethod("getFragments").invoke(fm);
+            if (frags instanceof java.util.List) {
+                for (Object f : (java.util.List<?>) frags) {
+                    if (f == null) continue;
+                    try {
+                        Object vis = f.getClass().getMethod("isVisible").invoke(f);
+                        if (!Boolean.TRUE.equals(vis)) continue;
+                        Object child = f.getClass().getMethod("getChildFragmentManager").invoke(f);
+                        if (hasSupportFragmentBackStack(child, depth + 1)) return true;
+                    } catch (Throwable ignored) {}
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static boolean hasEnabledOnBackPressedCallback(Activity activity) {
+        if (activity == null) return false;
+        try {
+            Class<?> cls = activity.getClass();
+            java.lang.reflect.Method m = BACK_DISPATCHER_CACHE.get(cls);
+            if (m == null && !BACK_DISPATCHER_CACHE.containsKey(cls)) {
+                try { m = cls.getMethod("getOnBackPressedDispatcher"); } catch (NoSuchMethodException ignored) { m = null; }
+                if (m != null) BACK_DISPATCHER_CACHE.put(cls, m);
+            }
+            if (m != null) {
+                Object disp = m.invoke(activity);
+                if (disp != null) {
+                    Object has = disp.getClass().getMethod("hasEnabledCallbacks").invoke(disp);
+                    if (Boolean.TRUE.equals(has)) return true;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static boolean hasOpenFragmentBackStack(Activity activity) {
+        if (activity == null) return false;
+        try {
+            if (activity.getFragmentManager() != null && activity.getFragmentManager().getBackStackEntryCount() > 0) {
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        try {
+            Class<?> cls = activity.getClass();
+            java.lang.reflect.Method m = SUPPORT_FM_CACHE.get(cls);
+            if (m == null && !SUPPORT_FM_CACHE.containsKey(cls)) {
+                try { m = cls.getMethod("getSupportFragmentManager"); } catch (NoSuchMethodException ignored) { m = null; }
+                if (m != null) SUPPORT_FM_CACHE.put(cls, m);
+            }
+            if (m != null) {
+                Object fm = m.invoke(activity);
+                if (hasSupportFragmentBackStack(fm, 0)) return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static boolean hasActiveNavigationOrSheet(Activity activity) {
+        if (activity == null) return false;
+        try {
+            if (!activity.isTaskRoot()) return true;
+        } catch (Throwable ignored) {}
+        return hasOpenFragmentBackStack(activity) || hasEnabledOnBackPressedCallback(activity);
+    }
+
+    private static void syncPredictiveDoubleBack(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) return;
+        if (!activity.getClass().getName().endsWith("SpotifyMainActivity")) return;
+        boolean want = SpotifySettings.isActive("confirm_before_exit");
+        synchronized (PREDICTIVE_BACK_CALLBACKS) {
+            Object existing = PREDICTIVE_BACK_CALLBACKS.get(activity);
+            if (want && existing == null) {
+                try {
+                    final WeakReference<Activity> actRef = new WeakReference<>(activity);
+                    android.window.OnBackInvokedCallback cb = () -> {
+                        Activity act = actRef.get();
+                        if (act == null || act.isFinishing() || act.isDestroyed()) return;
+                        if (SpotifyAppLock.isCurrentlyLocked()) {
+                            try { act.moveTaskToBack(true); } catch (Throwable ignored) {}
+                            return;
+                        }
+                        if (hasActiveNavigationOrSheet(act)) {
+                            unregisterPredictiveDoubleBack(act);
+                            try { act.onBackPressed(); } catch (Throwable ignored) {} finally {
+                                if (!act.isFinishing() && !act.isDestroyed()) {
+                                    syncPredictiveDoubleBack(act);
+                                }
+                            }
+                            return;
+                        }
+                        if (!shouldBlockFirstBackPress(act)) {
+                            unregisterPredictiveDoubleBack(act);
+                            try { act.finish(); } catch (Throwable ignored) {}
+                        }
+                    };
+                    activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                            android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+                    PREDICTIVE_BACK_CALLBACKS.put(activity, cb);
+                } catch (Throwable ignored) {}
+            } else if (!want && existing instanceof android.window.OnBackInvokedCallback) {
+                PREDICTIVE_BACK_CALLBACKS.remove(activity);
+                try {
+                    activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                            (android.window.OnBackInvokedCallback) existing);
+                } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    private static void unregisterPredictiveDoubleBack(Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) return;
+        Object cb;
+        synchronized (PREDICTIVE_BACK_CALLBACKS) { cb = PREDICTIVE_BACK_CALLBACKS.remove(activity); }
+        if (cb instanceof android.window.OnBackInvokedCallback) {
+            try {
+                activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                        (android.window.OnBackInvokedCallback) cb);
+            } catch (Throwable ignored) {}
+        }
+    }
+
     /** Hooked on ComponentActivity/SpotifyMainActivity.onBackPressed(): returns true to consume first Back tap. */
     public static boolean shouldBlockFirstBackPress(Activity activity) {
         if (activity == null || !SpotifySettings.isActive("confirm_before_exit")) return false;
+        if (SpotifyAppLock.isCurrentlyLocked()) return true;
         if (!activity.getClass().getName().endsWith("SpotifyMainActivity")) return false;
-        if (!activity.isTaskRoot()) return false;
-        long now = SystemClock.uptimeMillis();
-        if (now - lastBackPressMs <= DOUBLE_BACK_WINDOW_MS) {
+        if (hasActiveNavigationOrSheet(activity)) return false;
+        long now = nowElapsedMs();
+        if (lastBackPressMs > 0L && now - lastBackPressMs <= DOUBLE_BACK_WINDOW_MS) {
             lastBackPressMs = 0L;
             return false;
         }

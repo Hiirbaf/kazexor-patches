@@ -889,6 +889,20 @@ public final class InstagramSettings {
         return getInt(KEY_PROXY_PORT, 0);
     }
 
+    public static boolean isValidProxyHost(String host) {
+        if (host == null || host.isEmpty() || host.length() > 120) return false;
+        for (int i = 0; i < host.length(); i++) {
+            char c = host.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == ':';
+            if (!ok) return false;
+        }
+        if (host.startsWith("-") || host.endsWith("-") || host.startsWith(".") || host.endsWith(".")) {
+            return false;
+        }
+        return true;
+    }
+
     public static boolean setProxyConfig(String type, String host, int port) {
         String normType = "SOCKS5".equalsIgnoreCase(type) ? "SOCKS5" : "HTTP";
         String cleanHost = host == null ? "" : host.trim();
@@ -898,8 +912,7 @@ public final class InstagramSettings {
             putInt(KEY_PROXY_PORT, 0);
             return true;
         }
-        if (cleanHost.length() > 120 || cleanHost.contains(" ") || cleanHost.contains("/")
-                || port < 1 || port > 65535) {
+        if (!isValidProxyHost(cleanHost) || port < 1 || port > 65535) {
             return false;
         }
         putString(KEY_PROXY_TYPE, normType);

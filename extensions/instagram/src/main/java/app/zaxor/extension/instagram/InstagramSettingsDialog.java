@@ -667,7 +667,7 @@ public final class InstagramSettingsDialog {
                         EditText curPinIn = new EditText(activity);
                         curPinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
                         curPinIn.setHint(InstagramI18n.t("Nhập mã PIN hiện tại", "Enter current PIN"));
-                        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                                 .setTitle(InstagramI18n.t("Xác nhận tắt Khóa PIN", "Confirm Disabling PIN Lock"))
                                 .setView(curPinIn)
                                 .setPositiveButton(InstagramI18n.t("Xác nhận", "Confirm"), new DialogInterface.OnClickListener() {
@@ -902,7 +902,7 @@ public final class InstagramSettingsDialog {
         ScrollView scrollWrap = new ScrollView(activity);
         scrollWrap.addView(box);
 
-        AlertDialog.Builder b = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder b = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Khóa PIN & Proxy riêng", "PIN App Lock & Proxy"))
                 .setView(scrollWrap)
                 .setPositiveButton(InstagramI18n.t("Lưu", "Save"), new DialogInterface.OnClickListener() {
@@ -967,7 +967,7 @@ public final class InstagramSettingsDialog {
                     EditText curPinIn = new EditText(activity);
                     curPinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
                     curPinIn.setHint(InstagramI18n.t("Nhập mã PIN hiện tại để xóa", "Enter current PIN to clear"));
-                    showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                             .setTitle(InstagramI18n.t("Xác nhận xóa PIN", "Confirm Clear PIN"))
                             .setView(curPinIn)
                             .setPositiveButton(InstagramI18n.t("Xóa PIN", "Clear PIN"), new DialogInterface.OnClickListener() {
@@ -1011,7 +1011,7 @@ public final class InstagramSettingsDialog {
                 InstagramI18n.t("Thẻ mở mặc định (feed, direct, explore, reels, profile)", "Default startup tab (feed, direct, explore, reels, profile)"),
                 InstagramSettings.getDefaultTab(), InputType.TYPE_CLASS_TEXT);
 
-        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Chia sẻ, Tiêu đề & Thanh điều hướng", "Share Domain, Header & Tabs"))
                 .setView(box)
                 .setPositiveButton(InstagramI18n.t("Lưu", "Save"), new DialogInterface.OnClickListener() {
@@ -1047,7 +1047,7 @@ public final class InstagramSettingsDialog {
                 InstagramI18n.t("Hạn mức Cổng tỉnh táo (phút/ngày)", "Conscious Gate limit (minutes/day)"),
                 String.valueOf(InstagramSettings.getConsciousLimitMinutes()), InputType.TYPE_CLASS_NUMBER);
 
-        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Hiển thị & Khóa tập trung", "Display & Focus Lock"))
                 .setView(box)
                 .setPositiveButton(InstagramI18n.t("Lưu", "Save"), new DialogInterface.OnClickListener() {
@@ -1102,7 +1102,7 @@ public final class InstagramSettingsDialog {
             sb.append("\n  - @").append(unfollowers.get(i));
         }
 
-        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Kho lưu trữ cục bộ", "Local Vaults & Insights"))
                 .setMessage(sb.toString())
                 .setNeutralButton(InstagramI18n.t("Lưu mốc & so sánh", "Commit & Compare"), new DialogInterface.OnClickListener() {
@@ -1133,7 +1133,7 @@ public final class InstagramSettingsDialog {
                 InstagramSettings.getMobileConfigOverridesJson(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         jsonIn.setMinLines(4);
 
-        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Bộ ghi đè MobileConfig", "MobileConfig Overrides"))
                 .setView(box)
                 .setPositiveButton(InstagramI18n.t("Áp dụng", "Apply"), new DialogInterface.OnClickListener() {
@@ -1159,7 +1159,7 @@ public final class InstagramSettingsDialog {
                 "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         payloadIn.setMinLines(5);
 
-        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Sao lưu & Khôi phục cấu hình", "Backup & Restore Settings"))
                 .setView(box)
                 .setPositiveButton(InstagramI18n.t("Sao chép bản xuất", "Copy Export JSON"), new DialogInterface.OnClickListener() {
@@ -1188,7 +1188,7 @@ public final class InstagramSettingsDialog {
 
     private static void showDiagnosticsModal(final Activity activity) {
         final String dump = InstagramLogger.dumpDiagnostics();
-        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Chẩn đoán Instagram X0R", "Instagram X0R Diagnostics"))
                 .setMessage(dump)
                 .setPositiveButton(InstagramI18n.t("Sao chép", "Copy"), new DialogInterface.OnClickListener() {
@@ -1229,7 +1229,7 @@ public final class InstagramSettingsDialog {
                         + "• Instafel (MIT, mamiiblt) — configuration parameter research\n\n"
                         + "100% non-root compatible with zero closed-source mod code."
         );
-        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Giấy phép & Ghi công nguồn mở", "Licenses & Open-Source Notices"))
                 .setMessage(text)
                 .setPositiveButton(InstagramI18n.t("Đóng", "Close"), null)
@@ -1239,7 +1239,7 @@ public final class InstagramSettingsDialog {
     private static void showResetConfirmModal(
             final Activity activity, final LinearLayout root, final AlertDialog parentDlg, final HubState state
     ) {
-        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Khôi phục mặc định?", "Reset to defaults?"))
                 .setMessage(InstagramI18n.t(
                         "Tất cả các công tắc tùy chọn sẽ trở về mặc định. Mã PIN khóa ứng dụng được giữ nguyên.",

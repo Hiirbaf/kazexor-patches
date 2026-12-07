@@ -66,11 +66,13 @@ projects under GPL-3.0:
   MediaPanel, ReviewCounts, AppLanguage, ScreenCapture, SearchAds, BlackTheme, LightMap,
   MapRegion, RectangleShapes, BluePin, LegacyIcon, BetterOfflineMaps, HideScreenshotShare,
   NavigationReviewCounts, AnyMediaApp, MediaPanelClosable, and FollowPlayingMedia)
-- v1rtu0s/morphe-googlemaps-blitzer (Blitzer.de / Atudo live mobile speed camera alerts)
+- v1rtu0s/morphe-googlemaps-blitzer (Blitzer.de / Atudo live mobile speed camera alerts
+  and Directions Route Preview speed camera support, commit 3cddd98)
 - fangkampanat/google-maps-automotive-patches & fangkampanat/gmaps-patches (BYD EV battery
   & range navigation card integration and ElevenLabs AI navigation voice synthesis UI)
 - ShindouAris/morphe-patches (elevate right navigation buttons, modded YouTube Music
-  mini-player, Picture-in-Picture toggle, and Android 15/16 Live Update toggle)
+  mini-player, Picture-in-Picture toggle, Android 15/16 Live Update toggle, and non-root
+  VIETMAP LIVE AppWidgetHost reader concept, commit c1c222e)
 - Dan1elTheMan1el/Morphe-Patches (show all map icons while navigating, 3D navigation
   vehicle in all travel modes, Find Hub people on Android Auto, Ditto 3D vehicle, and
   Pokémon GO auto-catcher stats)
@@ -124,6 +126,8 @@ projects under GPL-3.0:
   structural re-implementation for Instagram 457.0.0.55.73, zero tainted/unlicensed code):
   SysAdminDoc/HushGram, MorpheApp/morphe-patches, ReVanced/revanced-patches,
   anddea/revanced-patches, inotia00/revanced-patches, crimera/piko,
+  Sayan201/jellyfinsta-morphe (Android 12+ PendingIntent.FLAG_IMMUTABLE TOKEN_REQUEST
+  notification registration crash fix, commit c99c8b7),
   ReSo7200/Instafel, AAK1767/SaveInstants, and the open-source Morphe Instagram ecosystem
   (see docs/instagram/THIRD_PARTY_NOTICES.md for the complete audited repository list).
 - spicetify/morphe-patches (GPL-3.0: Spotify Cosmos/Esperanto/Wire PlayerBridge,

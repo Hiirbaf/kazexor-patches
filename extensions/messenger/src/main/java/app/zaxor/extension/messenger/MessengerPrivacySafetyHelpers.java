@@ -834,7 +834,7 @@ public final class MessengerPrivacySafetyHelpers {
                                     "Start this video call?")
                             : MessengerI18n.t("Bạn có chắc muốn bắt đầu cuộc gọi thoại này không?",
                                     "Start this audio call?");
-                    new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog)
+                    new AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
                             .setTitle(title)
                             .setMessage(msg)
                             .setPositiveButton(MessengerI18n.t("Gọi ngay", "Call"), (d, w) -> {

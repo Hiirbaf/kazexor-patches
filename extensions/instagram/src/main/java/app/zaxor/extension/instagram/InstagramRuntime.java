@@ -43,6 +43,7 @@ import java.net.SocketAddress;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.WeakHashMap;
 
 /**
@@ -69,8 +70,21 @@ public final class InstagramRuntime {
     private static volatile boolean initialized = false;
     private static volatile WeakReference<Activity> currentResumedRef = new WeakReference<>(null);
     private static volatile ProxySelector systemDefaultProxySelector = null;
+    private static volatile boolean proxyPropsSnapshotted = false;
+    private static volatile boolean proxyPropsOwnedByUs = false;
+    private static final String[] PROXY_PROP_KEYS = new String[]{
+            "http.proxyHost", "http.proxyPort",
+            "https.proxyHost", "https.proxyPort",
+            "socksProxyHost", "socksProxyPort",
+            "http.nonProxyHosts",
+    };
+    private static final String[] ORIGINAL_PROXY_PROPS = new String[PROXY_PROP_KEYS.length];
     private static final WeakHashMap<Window, Boolean> LOCK_ADDED_SECURE = new WeakHashMap<>();
     private static final WeakHashMap<View, Integer> SAVED_A11Y = new WeakHashMap<>();
+
+    public static boolean isAppLocked() {
+        return InstagramSettings.isAppLockEnforced() && !InstagramSettings.isCurrentlyUnlocked();
+    }
 
     private InstagramRuntime() {
     }
@@ -121,6 +135,27 @@ public final class InstagramRuntime {
         publishLocalizedShortcut(app);
         app.registerActivityLifecycleCallbacks(new UnifiedLifecycleDispatcher());
         InstagramLogger.info("Instagram X0R runtime ready (" + InstagramSettings.getAppliedCount() + " patches applied)");
+    }
+
+    private static void snapshotProxyPropsOnce() {
+        if (proxyPropsSnapshotted) return;
+        for (int i = 0; i < PROXY_PROP_KEYS.length; i++) {
+            ORIGINAL_PROXY_PROPS[i] = System.getProperty(PROXY_PROP_KEYS[i]);
+        }
+        proxyPropsSnapshotted = true;
+    }
+
+    private static void restoreOwnedProxyProps() {
+        if (!proxyPropsOwnedByUs) return;
+        proxyPropsOwnedByUs = false;
+        for (int i = 0; i < PROXY_PROP_KEYS.length; i++) {
+            String orig = ORIGINAL_PROXY_PROPS[i];
+            if (orig == null) {
+                System.clearProperty(PROXY_PROP_KEYS[i]);
+            } else {
+                System.setProperty(PROXY_PROP_KEYS[i], orig);
+            }
+        }
     }
 
     /**
@@ -269,12 +304,13 @@ public final class InstagramRuntime {
         return count;
     }
 
-    public static void syncProxySelector() {
+    public static synchronized void syncProxySelector() {
         try {
             if (systemDefaultProxySelector == null) {
                 systemDefaultProxySelector = ProxySelector.getDefault();
             }
             if (!InstagramSettings.isActive(InstagramPatchFeature.APP_PROXY_ROUTER)) {
+                restoreOwnedProxyProps();
                 if (systemDefaultProxySelector != null) {
                     ProxySelector.setDefault(systemDefaultProxySelector);
                 }
@@ -282,15 +318,34 @@ public final class InstagramRuntime {
             }
             final String host = InstagramSettings.getProxyHost();
             final int port = InstagramSettings.getProxyPort();
-            if (host == null || host.isEmpty() || port < 1 || port > 65535) {
+            if (!InstagramSettings.isValidProxyHost(host) || port < 1 || port > 65535) {
+                restoreOwnedProxyProps();
                 if (systemDefaultProxySelector != null) {
                     ProxySelector.setDefault(systemDefaultProxySelector);
                 }
                 return;
             }
-            final Proxy.Type pType = "SOCKS5".equalsIgnoreCase(InstagramSettings.getProxyType())
-                    ? Proxy.Type.SOCKS
-                    : Proxy.Type.HTTP;
+            snapshotProxyPropsOnce();
+            proxyPropsOwnedByUs = true;
+            final boolean isSocks = "SOCKS5".equalsIgnoreCase(InstagramSettings.getProxyType());
+            final Proxy.Type pType = isSocks ? Proxy.Type.SOCKS : Proxy.Type.HTTP;
+            String portStr = String.valueOf(port);
+            if (isSocks) {
+                System.clearProperty("http.proxyHost");
+                System.clearProperty("http.proxyPort");
+                System.clearProperty("https.proxyHost");
+                System.clearProperty("https.proxyPort");
+                System.setProperty("socksProxyHost", host);
+                System.setProperty("socksProxyPort", portStr);
+            } else {
+                System.clearProperty("socksProxyHost");
+                System.clearProperty("socksProxyPort");
+                System.setProperty("http.proxyHost", host);
+                System.setProperty("http.proxyPort", portStr);
+                System.setProperty("https.proxyHost", host);
+                System.setProperty("https.proxyPort", portStr);
+            }
+            System.setProperty("http.nonProxyHosts", "localhost|127.0.0.1|[::1]");
             final Proxy proxy = new Proxy(pType, InetSocketAddress.createUnresolved(host, port));
             final ProxySelector fallback = systemDefaultProxySelector;
             ProxySelector.setDefault(new ProxySelector() {
@@ -715,9 +770,11 @@ public final class InstagramRuntime {
                         }
                     }
                     activeBioSignal[0] = null;
+                    unregisterPredictiveBackGuard(activity);
                     root.removeView(veil);
                     restoreUnderlyingA11y(root);
                     applySecureFlagPolicy(win);
+                    syncRecentsGuard(activity, false);
                     applyActivityPolicies(activity);
                     Runnable cb = pendingOnUnlocked[0];
                     pendingOnUnlocked[0] = null;
@@ -873,9 +930,11 @@ public final class InstagramRuntime {
                         return;
                     }
                     InstagramSettings.markUnlockedNow();
+                    unregisterPredictiveBackGuard(activity);
                     root.removeView(veil);
                     restoreUnderlyingA11y(root);
                     applySecureFlagPolicy(win);
+                    syncRecentsGuard(activity, false);
                     applyActivityPolicies(activity);
                     Runnable cb = pendingOnUnlocked[0];
                     pendingOnUnlocked[0] = null;
@@ -1139,6 +1198,7 @@ public final class InstagramRuntime {
             if (cur == activity) {
                 currentResumedRef = new WeakReference<>(null);
             }
+            InstagramAppearanceAndSystemHelpers.unregisterPredictiveDoubleBack(activity);
             InstagramSettingsDialog.dismissForActivity(activity);
             InstagramMediaAndCreationHelpers.dismissForActivity(activity);
             InstagramInteractionGuards.dismissForActivity(activity);

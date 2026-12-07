@@ -15,6 +15,7 @@ import android.view.GestureDetector;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -31,12 +32,15 @@ import app.zaxor.extension.soundcloud.SoundCloudRuntime;
 import app.zaxor.extension.soundcloud.SoundCloudSettings;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAbLoop;
 import app.zaxor.extension.soundcloud.audio.SoundCloudAudioStudio;
+import app.zaxor.extension.soundcloud.audio.SoundCloudBookmarks;
 import app.zaxor.extension.soundcloud.audio.SoundCloudEarHealthGuard;
 import app.zaxor.extension.soundcloud.audio.SoundCloudLyrics;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlayMode;
 import app.zaxor.extension.soundcloud.audio.SoundCloudPlaybackSpeed;
 import app.zaxor.extension.soundcloud.audio.SoundCloudTrackBlocklist;
+import app.zaxor.extension.soundcloud.audio.SoundCloudTrashBin;
 import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerDialog;
+import app.zaxor.extension.soundcloud.sleeptimer.SleepTimerEngine;
 
 @SuppressWarnings("unused")
 public final class SoundCloudPlayerExtras {
@@ -67,6 +71,21 @@ public final class SoundCloudPlayerExtras {
         }
     }
 
+    /** Pure-JVM dock pill label summarizing active A-B Loop or Sleep Timer status. */
+    public static String buildDockBadgeText() {
+        if (SoundCloudAbLoop.isActive()) {
+            return "A-B";
+        }
+        if (SleepTimerEngine.isEndOfTrackArmed()) {
+            return "X0R · End";
+        }
+        if (SleepTimerEngine.isRunning()) {
+            long remMin = Math.max(1L, (SleepTimerEngine.remainingMillis() + 59_999L) / 60_000L);
+            return "X0R · " + remMin + "m";
+        }
+        return "X0R";
+    }
+
     private static void attachQuickDockIfEnabled(ViewGroup root) {
         View existing = root.findViewWithTag(DOCK_TAG);
         boolean active = SoundCloudSettings.isActive("player_quick_dock");
@@ -74,8 +93,9 @@ public final class SoundCloudPlayerExtras {
             if (existing != null) existing.setVisibility(View.GONE);
             return;
         }
-        if (existing != null) {
+        if (existing instanceof TextView) {
             existing.setVisibility(View.VISIBLE);
+            ((TextView) existing).setText(buildDockBadgeText());
             return;
         }
         Context ctx = root.getContext();
@@ -84,7 +104,7 @@ public final class SoundCloudPlayerExtras {
 
         TextView pill = new TextView(ctx);
         pill.setTag(DOCK_TAG);
-        pill.setText("X0R");
+        pill.setText(buildDockBadgeText());
         pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         pill.setTextColor(Color.WHITE);
         pill.setTypeface(Typeface.DEFAULT_BOLD);
@@ -98,7 +118,52 @@ public final class SoundCloudPlayerExtras {
         pill.setBackground(bg);
         pill.setElevation(8 * d);
         pill.setClickable(true);
-        pill.setOnClickListener(v -> showQuickStudioSheet());
+        pill.post(() -> clampPillOffsets(root, pill, SoundCloudSettings.getDockOffsetX(), SoundCloudSettings.getDockOffsetY()));
+
+        final int touchSlop = ViewConfiguration.get(ctx).getScaledTouchSlop();
+        pill.setOnTouchListener(new View.OnTouchListener() {
+            float downRawX, downRawY, startTx, startTy;
+            boolean dragging;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent ev) {
+                switch (ev.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downRawX = ev.getRawX();
+                        downRawY = ev.getRawY();
+                        startTx = v.getTranslationX();
+                        startTy = v.getTranslationY();
+                        dragging = false;
+                        v.setAlpha(0.95f);
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = ev.getRawX() - downRawX;
+                        float dy = ev.getRawY() - downRawY;
+                        if (!dragging && (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop)) {
+                            dragging = true;
+                        }
+                        if (dragging) {
+                            clampPillOffsets(root, v, startTx + dx, startTy + dy);
+                        }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        v.setAlpha(1f);
+                        if (dragging) {
+                            SoundCloudSettings.setDockOffset(
+                                    Math.round(v.getTranslationX()), Math.round(v.getTranslationY()));
+                        } else {
+                            ((TextView) v).setText(buildDockBadgeText());
+                            showQuickStudioSheet();
+                        }
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        v.setAlpha(1f);
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        });
 
         ViewGroup.LayoutParams lp;
         if (root instanceof FrameLayout) {
@@ -243,14 +308,25 @@ public final class SoundCloudPlayerExtras {
                     spdRow.setOrientation(LinearLayout.HORIZONTAL);
                     spdRow.setPadding(0, Math.round(6 * d), 0, Math.round(10 * d));
                     int[] speeds = {75, 100, 115, 125, 150};
-                    for (int s : speeds) {
+                    TextView[] speedViews = new TextView[speeds.length];
+                    for (int i = 0; i < speeds.length; i++) {
+                        final int s = speeds[i];
                         TextView b = quickPill(act, String.format(Locale.ROOT, "%.2fx", s / 100f),
                                 SoundCloudSettings.getSpeedPercent() == s ? ACCENT : chipBg,
                                 SoundCloudSettings.getSpeedPercent() == s ? Color.WHITE : fg, d);
+                        speedViews[i] = b;
                         b.setOnClickListener(v -> {
                             SoundCloudSettings.setSpeedPercent(s);
                             SoundCloudPlaybackSpeed.onSettingChanged();
                             spdTitle.setText(SoundCloudI18n.t("Playback Speed: ", "Tốc độ phát: ") + s + "%");
+                            for (int j = 0; j < speeds.length; j++) {
+                                boolean sel = speeds[j] == s;
+                                GradientDrawable g = new GradientDrawable();
+                                g.setColor(sel ? ACCENT : chipBg);
+                                g.setCornerRadius(10 * d);
+                                speedViews[j].setBackground(g);
+                                speedViews[j].setTextColor(sel ? Color.WHITE : fg);
+                            }
                         });
                         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
                         blp.rightMargin = Math.round(4 * d);
@@ -274,6 +350,38 @@ public final class SoundCloudPlayerExtras {
                         else if (!SoundCloudAbLoop.hasPointA()) SoundCloudAbLoop.setPointA();
                         else SoundCloudAbLoop.setPointB();
                         Toast.makeText(act, "A-B: " + SoundCloudAbLoop.getStatusSummary(), Toast.LENGTH_SHORT).show();
+                    });
+                }
+                if (allUnregistered || SoundCloudSettings.isActive("track_bookmarks")) {
+                    String curUrn = SoundCloudPlaybackSpeed.getCurrentUrn();
+                    long curPos = SoundCloudPlaybackSpeed.getCurrentPositionMs();
+                    labels.add(SoundCloudI18n.t("+ Bookmark @ ", "+ Đánh dấu @ ") + SoundCloudBookmarks.formatMs(curPos));
+                    runners.add(() -> {
+                        if (curUrn == null || curUrn.isEmpty()) {
+                            Toast.makeText(act, SoundCloudI18n.t("Start playing a track first", "Hãy phát 1 bài trước"), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        SoundCloudBookmarks.Bookmark bm = SoundCloudBookmarks.add(
+                                curUrn, SoundCloudPlaybackSpeed.getCurrentTitle(), curPos, null);
+                        if (bm != null) {
+                            Toast.makeText(act, SoundCloudI18n.t("Saved: ", "Đã lưu: ") + bm.label, Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                    List<SoundCloudBookmarks.Bookmark> trackBms = SoundCloudBookmarks.listForTrack(curUrn);
+                    if (!trackBms.isEmpty()) {
+                        labels.add(SoundCloudI18n.t("Jump to Bookmark (", "Nhảy tới mốc (") + trackBms.size() + ")");
+                        runners.add(() -> showTrackBookmarksPicker(act, trackBms, dark));
+                    }
+                }
+                if (allUnregistered || SoundCloudSettings.isActive("trash_bin")) {
+                    labels.add(SoundCloudI18n.t("Skip & Trash Current Track", "Bỏ qua & Chặn bài hiện tại"));
+                    runners.add(() -> {
+                        String curUrn = SoundCloudPlaybackSpeed.getCurrentUrn();
+                        if (curUrn != null && !curUrn.isEmpty()) {
+                            SoundCloudTrashBin.blockTrack(curUrn, SoundCloudPlaybackSpeed.getCurrentTitle());
+                            SoundCloudPlaybackSpeed.skipToNext();
+                            Toast.makeText(act, SoundCloudI18n.t("Added to Trash Bin & skipped", "Đã thêm vào Thùng rác & bỏ qua"), Toast.LENGTH_SHORT).show();
+                        }
                     });
                 }
                 if (allUnregistered || SoundCloudSettings.isApplied("synced_lyrics")) {
@@ -306,8 +414,11 @@ public final class SoundCloudPlayerExtras {
                 labels.add(SoundCloudI18n.t("Open SoundCloud X0R Hub", "Mở trung tâm SoundCloud X0R"));
                 runners.add(SoundCloudRuntime::openSettings);
                 String[] actions = labels.toArray(new String[0]);
+                AlertDialog.Builder bld = dark
+                        ? new AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
+                        : new AlertDialog.Builder(act);
                 AlertDialog[] holder = new AlertDialog[1];
-                holder[0] = new AlertDialog.Builder(act)
+                holder[0] = bld
                         .setTitle("SoundCloud X0R Quick Studio")
                         .setView(box)
                         .setItems(actions, (dialog, which) -> {
@@ -323,6 +434,43 @@ public final class SoundCloudPlayerExtras {
             } catch (Throwable ignored) {
             }
         });
+    }
+
+    private static void clampPillOffsets(ViewGroup root, View pill, float targetX, float targetY) {
+        int rw = root.getWidth();
+        int rh = root.getHeight();
+        int pw = pill.getWidth();
+        int ph = pill.getHeight();
+        if (rw > 0 && pw > 0) {
+            float minTx = -pill.getLeft() + 8f;
+            float maxTx = (rw - pill.getRight()) - 8f;
+            if (minTx <= maxTx) targetX = Math.max(minTx, Math.min(maxTx, targetX));
+        }
+        if (rh > 0 && ph > 0) {
+            float minTy = -pill.getTop() + 8f;
+            float maxTy = (rh - pill.getBottom()) - 8f;
+            if (minTy <= maxTy) targetY = Math.max(minTy, Math.min(maxTy, targetY));
+        }
+        pill.setTranslationX(targetX);
+        pill.setTranslationY(targetY);
+    }
+
+    private static void showTrackBookmarksPicker(Activity act, List<SoundCloudBookmarks.Bookmark> bms, boolean dark) {
+        String[] labels = new String[bms.size()];
+        for (int i = 0; i < bms.size(); i++) {
+            SoundCloudBookmarks.Bookmark bm = bms.get(i);
+            labels[i] = "▶ " + SoundCloudBookmarks.formatMs(bm.positionMs) + "  ·  " + bm.label;
+        }
+        AlertDialog.Builder bld = dark
+                ? new AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
+                : new AlertDialog.Builder(act);
+        AlertDialog dlg = bld
+                .setTitle(SoundCloudI18n.t("Track Bookmarks", "Mốc đánh dấu bài này"))
+                .setItems(labels, (d, which) -> SoundCloudPlaybackSpeed.seekTo(bms.get(which).positionMs))
+                .setNegativeButton(SoundCloudI18n.t("Close", "Đóng"), null)
+                .create();
+        SoundCloudAppLock.secureAndTrackDialog(dlg);
+        dlg.show();
     }
 
     private static void pickEqPreset(Activity act) {

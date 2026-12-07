@@ -12,6 +12,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,6 +24,7 @@ import app.zaxor.extension.chess.board.Coordinates;
 import app.zaxor.extension.chess.board.Speech;
 import app.zaxor.extension.chess.misc.KeepScreenOn;
 import app.zaxor.extension.chess.x0r.AudioHapticsControl;
+import app.zaxor.extension.chess.x0r.BiometricAppLock;
 import app.zaxor.extension.chess.x0r.DisplayControls;
 import app.zaxor.extension.chess.x0r.NightDimmer;
 import app.zaxor.extension.chess.x0r.OpeningExplorer;
@@ -34,10 +36,23 @@ import app.zaxor.extension.chess.x0r.ZenMode;
  * Instant top-bar long-press Quick Menu for Chess X0R (Royal Atelier Animated Bottom Sheet).
  */
 public final class QuickMenuDialog {
+    private static volatile WeakReference<Dialog> activeDialog = new WeakReference<>(null);
+
     private QuickMenuDialog() {}
+
+    public static void dismissActive() {
+        Dialog d = activeDialog.get();
+        activeDialog = new WeakReference<>(null);
+        if (d != null) {
+            try {
+                if (d.isShowing()) d.dismiss();
+            } catch (Throwable ignored) {}
+        }
+    }
 
     public static void show(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        if (BiometricAppLock.isLocked()) return;
         StudioThemeEngine.Tokens t = StudioThemeEngine.resolve(activity);
 
         LinearLayout body = new LinearLayout(activity);
@@ -223,7 +238,14 @@ public final class QuickMenuDialog {
             body,
             ctaRow
         );
-        if (holder[0] != null) holder[0].show();
+        if (holder[0] != null) {
+            dismissActive();
+            activeDialog = new WeakReference<>(holder[0]);
+            if (BiometricAppLock.enabled() || BiometricAppLock.recentsShieldEnabled()) {
+                BiometricAppLock.secureSensitiveDialog(holder[0]);
+            }
+            holder[0].show();
+        }
     }
 
     private static final class ToggleSpec {

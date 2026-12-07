@@ -53,6 +53,7 @@ import app.zaxor.patches.netflix.playback.playerTouchLockPatch
 import app.zaxor.patches.netflix.playback.preferredLanguagePatch
 import app.zaxor.patches.netflix.playback.removeBitrateCapPatch
 import app.zaxor.patches.netflix.playback.respectRotationLockPatch
+import app.zaxor.patches.netflix.playback.sceneBookmarksPatch
 import app.zaxor.patches.netflix.playback.skipStillWatchingPatch
 import app.zaxor.patches.netflix.playback.unlockCodecsAndHdrPatch
 import app.zaxor.patches.netflix.playback.volumeKeySeekPatch
@@ -143,6 +144,7 @@ class NetflixExtensionSyncTest {
         perDeviceAudioProfilesPatch,
         autoPauseNoisyPatch,
         volumeKeySeekPatch,
+        sceneBookmarksPatch,
     )
 
     private fun resolveRepoRoot(): File {
@@ -155,8 +157,8 @@ class NetflixExtensionSyncTest {
     }
 
     @Test
-    fun `all 65 Netflix patches have unique names and target com_netflix_mediaclient`() {
-        assertEquals(65, allPatches.size)
+    fun `all 66 Netflix patches have unique names and target com_netflix_mediaclient`() {
+        assertEquals(66, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -234,8 +236,9 @@ class NetflixExtensionSyncTest {
             NetflixFeatureId.PER_DEVICE_AUDIO_PROFILES,
             NetflixFeatureId.AUTO_PAUSE_NOISY,
             NetflixFeatureId.VOLUME_KEY_SEEK,
+            NetflixFeatureId.SCENE_BOOKMARKS,
         )
-        assertEquals(64, kotlinIds.size)
+        assertEquals(65, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/netflix/src/main/java/app/zaxor/extension/netflix/NetflixPatchFeature.java")
@@ -258,6 +261,8 @@ class NetflixExtensionSyncTest {
             "NetflixRotationLock.java",
             "NetflixPlayerGestures.java",
             "NetflixAudioDsp.java",
+            "NetflixDeviceAudioProfile.java",
+            "NetflixSceneBookmarks.java",
             "NetflixProxyRouter.java",
             "NetflixAppLock.java",
             "NetflixDoubleBackExit.java",
@@ -382,6 +387,13 @@ class NetflixExtensionSyncTest {
             "getAllCellInfo",
             "shouldBlockBackExit",
             "onPlayerDispatchKeyEvent",
+            "shouldConsumeBackExit",
+            "registerBrowseActivityClass",
+            "pausePlaybackForNoisyOutput",
+            "applyLivePlaybackSpeed",
+            "startSleepAtEndOfEpisode",
+            "consumeEndOfEpisodeSleepTimer",
+            "extendSleepTimer",
         ).forEach { methodName ->
             assertTrue(runtimeText.contains(methodName), "NetflixRuntime missing $methodName")
         }

@@ -335,6 +335,13 @@ public final class NetflixPlayerToolbox {
         if (loopStartMs >= 0) {
             return "A " + formatMs(loopStartMs) + "…";
         }
+        if (NetflixRuntime.isSleepAtEndOfEpisode()) {
+            return "X0R · EndEp";
+        }
+        int sleepRem = NetflixRuntime.getSleepTimerRemainingMinutes();
+        if (sleepRem > 0) {
+            return "X0R · " + sleepRem + "m";
+        }
         return "X0R";
     }
 
@@ -655,10 +662,13 @@ public final class NetflixPlayerToolbox {
             ViewGroup root = (ViewGroup) content;
             View existing = root.findViewWithTag(TAG_TOOLBOX_PILL);
             boolean anyToolboxFeature = NetflixSettings.isActive(NetflixPatchFeature.PLAYER_AB_LOOP)
+                    || NetflixSettings.isActive(NetflixPatchFeature.SCENE_BOOKMARKS)
                     || NetflixSettings.isActive(NetflixPatchFeature.CINEMA_NIGHT_FILTER)
                     || NetflixSettings.isActive(NetflixPatchFeature.AUDIO_VOLUME_BOOST)
                     || NetflixSettings.isActive(NetflixPatchFeature.PLAYER_TOUCH_LOCK)
-                    || NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION);
+                    || NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION)
+                    || NetflixRuntime.isSleepAtEndOfEpisode()
+                    || NetflixRuntime.getSleepTimerRemainingMinutes() > 0;
             boolean show = anyToolboxFeature && NetflixSettings.isShowPlayerToolboxPill();
             if (!show) {
                 if (existing != null) {
@@ -804,6 +814,73 @@ public final class NetflixPlayerToolbox {
                     });
                 }
 
+                // 1b. Scene Bookmarks (gated strictly on active SCENE_BOOKMARKS)
+                if (NetflixSettings.isActive(NetflixPatchFeature.SCENE_BOOKMARKS)) {
+                    final java.util.List<NetflixSceneBookmarks.Bookmark> bms = NetflixSceneBookmarks.list();
+                    addSectionTitle(activity, container,
+                            NetflixI18n.t("Đánh dấu cảnh phim", "Scene Bookmarks") + " (" + bms.size() + ")");
+                    java.util.List<String> bmLabels = new java.util.ArrayList<>();
+                    java.util.List<Runnable> bmActions = new java.util.ArrayList<>();
+                    final long savePos = Math.max(0L, currentPosMs);
+                    bmLabels.add("+ " + NetflixI18n.t("Lưu @ ", "Save @ ") + formatMs(savePos));
+                    bmActions.add(new Runnable() {
+                        @Override
+                        public void run() {
+                            NetflixSceneBookmarks.add(savePos, null);
+                            rebuildRef[0].run();
+                        }
+                    });
+                    int shown = Math.min(bms.size(), 6);
+                    for (int i = 0; i < shown; i++) {
+                        final NetflixSceneBookmarks.Bookmark bm = bms.get(i);
+                        bmLabels.add("▶ " + formatMs(bm.positionMs));
+                        bmActions.add(new Runnable() {
+                            @Override
+                            public void run() {
+                                seekActivePlayerTo(bm.positionMs);
+                                if (holder[0] != null) holder[0].dismiss();
+                            }
+                        });
+                    }
+                    if (!bms.isEmpty()) {
+                        bmLabels.add(NetflixI18n.t("Xóa hết", "Clear"));
+                        bmActions.add(new Runnable() {
+                            @Override
+                            public void run() {
+                                NetflixSceneBookmarks.clearAll();
+                                rebuildRef[0].run();
+                            }
+                        });
+                    }
+                    addChipRow(activity, container,
+                            bmLabels.toArray(new String[0]),
+                            bmActions.toArray(new Runnable[0]));
+                }
+
+                // 1c. Live Playback Speed Chips (gated on applied PERSISTENT_PLAYBACK_SPEED)
+                if (NetflixSettings.isApplied(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED)) {
+                    final int curSpdX100 = NetflixSettings.getPersistentSpeedX100();
+                    addSectionTitle(activity, container,
+                            NetflixI18n.t("Tốc độ phát nhanh", "Quick Playback Speed")
+                                    + String.format(Locale.US, " (%.2fx)", curSpdX100 / 100.0f));
+                    final float[] speeds = new float[]{0.75f, 1.0f, 1.25f, 1.5f, 2.0f};
+                    String[] spLabels = new String[speeds.length];
+                    Runnable[] spActions = new Runnable[speeds.length];
+                    for (int i = 0; i < speeds.length; i++) {
+                        final float spd = speeds[i];
+                        final int x100 = Math.round(spd * 100f);
+                        spLabels[i] = (curSpdX100 == x100 ? "● " : "") + spd + "x";
+                        spActions[i] = new Runnable() {
+                            @Override
+                            public void run() {
+                                NetflixRuntime.applyLivePlaybackSpeed(spd);
+                                rebuildRef[0].run();
+                            }
+                        };
+                    }
+                    addChipRow(activity, container, spLabels, spActions);
+                }
+
                 // 2. Audio Boost & Night DRC
                 if (NetflixSettings.isApplied(NetflixPatchFeature.AUDIO_VOLUME_BOOST)) {
                     final String curDsp = NetflixSettings.getAudioDspPreset();
@@ -883,18 +960,27 @@ public final class NetflixPlayerToolbox {
                     });
                 }
 
-                // 4. Sleep Timer
+                // 4. Sleep Timer (Minutes + End of Episode + Extend)
                 int rem = NetflixRuntime.getSleepTimerRemainingMinutes();
-                addSectionTitle(activity, container, NetflixI18n.t("Hẹn giờ ngủ", "Sleep Timer")
-                        + (rem > 0 ? " (" + rem + "m)" : ""));
+                boolean endEp = NetflixRuntime.isSleepAtEndOfEpisode();
+                String sleepSuffix = endEp
+                        ? " (" + NetflixI18n.t("Hết tập", "End of Ep") + ")"
+                        : (rem > 0 ? " (" + rem + "m)" : "");
+                addSectionTitle(activity, container, NetflixI18n.t("Hẹn giờ ngủ", "Sleep Timer") + sleepSuffix);
                 addChipRow(activity, container, new String[]{
-                        NetflixI18n.t("Tắt", "Off"), "15m", "30m", "45m", "60m"
+                        (!endEp && rem <= 0 ? "● " : "") + NetflixI18n.t("Tắt", "Off"),
+                        "15m",
+                        "30m",
+                        "60m",
+                        "+10m",
+                        (endEp ? "● " : "") + NetflixI18n.t("Hết tập", "End of Ep"),
                 }, new Runnable[]{
-                        new Runnable() { @Override public void run() { NetflixRuntime.cancelSleepTimer(); rebuildRef[0].run(); } },
-                        new Runnable() { @Override public void run() { NetflixRuntime.startSleepTimer(15); rebuildRef[0].run(); } },
-                        new Runnable() { @Override public void run() { NetflixRuntime.startSleepTimer(30); rebuildRef[0].run(); } },
-                        new Runnable() { @Override public void run() { NetflixRuntime.startSleepTimer(45); rebuildRef[0].run(); } },
-                        new Runnable() { @Override public void run() { NetflixRuntime.startSleepTimer(60); rebuildRef[0].run(); } },
+                        new Runnable() { @Override public void run() { NetflixRuntime.cancelSleepTimer(); updatePillLabel(); rebuildRef[0].run(); } },
+                        new Runnable() { @Override public void run() { NetflixRuntime.startSleepTimer(15); updatePillLabel(); rebuildRef[0].run(); } },
+                        new Runnable() { @Override public void run() { NetflixRuntime.startSleepTimer(30); updatePillLabel(); rebuildRef[0].run(); } },
+                        new Runnable() { @Override public void run() { NetflixRuntime.startSleepTimer(60); updatePillLabel(); rebuildRef[0].run(); } },
+                        new Runnable() { @Override public void run() { NetflixRuntime.extendSleepTimer(10); updatePillLabel(); rebuildRef[0].run(); } },
+                        new Runnable() { @Override public void run() { NetflixRuntime.startSleepAtEndOfEpisode(); updatePillLabel(); rebuildRef[0].run(); } },
                 });
 
                 // 4b. Wave B Studios (Per-Device Audio & Ear Health Guard)
@@ -946,7 +1032,7 @@ public final class NetflixPlayerToolbox {
         };
 
         rebuildRef[0].run();
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setView(scroll)
                 .setNegativeButton(NetflixI18n.t("Đóng", "Close"), null)
                 .create();

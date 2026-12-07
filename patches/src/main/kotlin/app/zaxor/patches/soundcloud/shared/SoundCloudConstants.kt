@@ -157,4 +157,7 @@ internal object SoundCloudFeatureId {
     const val DOUBLE_BACK_EXIT = "double_back_exit"
     const val VOLUME_KEY_TRACK_SKIP = "volume_key_track_skip"
     const val ARTIST_TRACK_BLOCKLIST = "artist_track_blocklist"
+    const val TRACK_BOOKMARKS = "track_bookmarks"
+    const val TRASH_BIN = "trash_bin"
+    const val DISPLAY_STUDIO = "display_studio"
 }

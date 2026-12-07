@@ -664,8 +664,8 @@ public enum NetflixPatchFeature {
             false,
             "Nhấn Back 2 lần để thoát ứng dụng",
             "Double-Back to exit app",
-            "Chống thoát nhầm ở màn hình chính Netflix (yêu cầu bấm Back 2 lần trong 2 giây; không ảnh hưởng nút Back trong trình phát hay trang chi tiết).",
-            "Prevents accidental exits from Netflix's root screen by requiring a second Back press within 2 seconds."
+            "Chống thoát nhầm ở màn hình chính Netflix (yêu cầu bấm Back 2 lần trong 2 giây; hỗ trợ Predictive Back Android 13+, không ảnh hưởng nút Back trong trình phát hay trang chi tiết).",
+            "Prevents accidental exits from Netflix's root screen by requiring a second Back press within 2 seconds (Android 13+ Predictive Back compatible)."
     ),
     EAR_HEALTH_GUARD(
             "ear_health_guard",
@@ -710,6 +710,17 @@ public enum NetflixPatchFeature {
             "Volume-key long-press seek",
             "Nhấn giữ Volume+ / Volume- trong trình phát để tua tiến/lùi theo bước tua đã chọn (hoạt động cả khi bật Khóa cảm ứng / OLED Blackout).",
             "Long-press Volume Up/Down in PlayerActivity to seek forward/backward by your seek step (works even under Touch Lock / OLED Blackout)."
+    ),
+    SCENE_BOOKMARKS(
+            "scene_bookmarks",
+            "nf_scene_bookmarks",
+            false,
+            Section.PLAYBACK,
+            false,
+            "Đánh dấu phân cảnh nhiều mốc thời gian (Scene Bookmarks)",
+            "Multi-timestamp scene bookmarks",
+            "Lưu nhanh nhiều mốc thời gian yêu thích ngay trong Hộp công cụ X0R và chạm 1 lần để nhảy lại chính xác từng giây.",
+            "Save multiple favorite timestamps directly inside the X0R Quick Toolbox and tap any bookmark to jump back instantly."
     );
 
     public enum Section {

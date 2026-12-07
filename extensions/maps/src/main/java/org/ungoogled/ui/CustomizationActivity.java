@@ -89,6 +89,15 @@ public final class CustomizationActivity extends Activity {
         if (app.zaxor.extension.maps.ZaxorDiagnosticsDialog.handleSafResult(this, requestCode, resultCode, data, this::recreate)) {
             return;
         }
+        if (app.zaxor.extension.maps.MapsVietmapWidget.handleBindResult(this, requestCode, resultCode, data)) {
+            Toast.makeText(this,
+                    app.zaxor.extension.maps.MapsVietmapWidget.isWidgetBound(this)
+                            ? t("Đã kết nối Widget cảnh báo VIETMAP LIVE!", "VIETMAP LIVE Alert Widget connected!")
+                            : t("Đã hủy kết nối Widget VIETMAP LIVE", "VIETMAP LIVE widget bind cancelled"),
+                    Toast.LENGTH_SHORT).show();
+            recreate();
+            return;
+        }
         super.onActivityResult(requestCode, resultCode, data);
     }
 
@@ -2260,31 +2269,51 @@ public final class CustomizationActivity extends Activity {
 
     private void showVietnamAlertsDialog(final TextView summaryView) {
         java.util.List<String> pkgs = app.zaxor.extension.maps.MapsVietnamAlerts.supportedPackages();
-        String[] labels = new String[pkgs.size() + 1];
-        labels[0] = t("Tự động (Ưu tiên ứng dụng đã cài)", "Auto (First installed provider)");
+        boolean vmAvail = app.zaxor.extension.maps.MapsVietmapWidget.isWidgetAvailable(this);
+        boolean vmBound = app.zaxor.extension.maps.MapsVietmapWidget.isWidgetBound(this);
+        java.util.List<String> items = new java.util.ArrayList<>();
+        items.add(t("Tự động (Ưu tiên ứng dụng đã cài)", "Auto (First installed provider)"));
         for (int i = 0; i < pkgs.size(); i++) {
             String p = pkgs.get(i);
             boolean inst = app.zaxor.extension.maps.MapsVietnamAlerts.isProviderInstalled(this, p);
             boolean api = app.zaxor.extension.maps.MapsVietnamAlerts.offersAlertBridge(this, p);
-            labels[i + 1] = app.zaxor.extension.maps.MapsVietnamAlerts.displayName(p)
-                    + (api ? " [API Ready]" : inst ? " [Installed]" : " [Not installed]");
+            String badge = app.zaxor.extension.maps.MapsVietnamAlerts.PKG_VIETMAP.equals(p)
+                    ? (vmBound ? " [Widget Live]" : vmAvail ? " [Widget Ready]" : inst ? " [Installed]" : " [Not installed]")
+                    : (api ? " [API Ready]" : inst ? " [Installed]" : " [Not installed]");
+            items.add(app.zaxor.extension.maps.MapsVietnamAlerts.displayName(p) + badge);
         }
-        new AlertDialog.Builder(this, dark ? android.R.style.Theme_DeviceDefault_Dialog_Alert : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+        if (vmAvail || vmBound) {
+            items.add(vmBound
+                    ? t("Ngắt kết nối Widget VIETMAP LIVE", "Disconnect VIETMAP LIVE Widget")
+                    : t("Kết nối trực tiếp Widget VIETMAP LIVE (Non-Root)", "Bind Live VIETMAP LIVE Widget (Non-Root)"));
+        }
+        String[] labels = items.toArray(new String[0]);
+        AlertDialog dlg = new AlertDialog.Builder(this, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert)
                 .setTitle(t("Nguồn cảnh báo giao thông VN / Waze Mod", "Regional Driving Alert Provider"))
                 .setItems(labels, (d, which) -> {
                     if (which == 0) {
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setString(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_VIETMAP_PROVIDER, "");
-                    } else {
+                    } else if (which <= pkgs.size()) {
                         String pkg = pkgs.get(which - 1);
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setString(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_VIETMAP_PROVIDER, pkg);
-                        if (app.zaxor.extension.maps.MapsVietnamAlerts.isProviderInstalled(this, pkg)) {
+                        if (app.zaxor.extension.maps.MapsVietnamAlerts.PKG_VIETMAP.equals(pkg) && vmAvail && !vmBound) {
+                            app.zaxor.extension.maps.MapsVietmapWidget.requestWidgetBind(this);
+                        } else if (app.zaxor.extension.maps.MapsVietnamAlerts.isProviderInstalled(this, pkg)) {
                             app.zaxor.extension.maps.MapsVietnamAlerts.openAccessScreen(this, pkg);
+                        }
+                    } else {
+                        if (vmBound) {
+                            app.zaxor.extension.maps.MapsVietmapWidget.unbindWidget(this);
+                        } else {
+                            app.zaxor.extension.maps.MapsVietmapWidget.requestWidgetBind(this);
                         }
                     }
                     summaryView.setText(app.zaxor.extension.maps.MapsVietnamAlerts.statusSummary(this));
                 })
                 .setNegativeButton(t("Đóng", "Close"), null)
-                .show();
+                .create();
+        app.zaxor.extension.maps.MapsWindowSecurity.secureDialog(this, dlg);
+        dlg.show();
     }
 
     private void restartSoon(View v) {

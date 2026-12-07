@@ -368,21 +368,34 @@ public final class LocketVipStore {
             return isPublicIpv4Bytes(b[0] & 0xFF, b[1] & 0xFF, b[2] & 0xFF);
         }
         if (b.length == 16) {
-            // Reject IPv6 ULA fc00::/7 and link-local fe80::/10
+            // Reject IPv6 ULA fc00::/7, link-local fe80::/10, and transition/special ranges
+            // (NAT64 64:ff9b::/96, 6to4 2002::/16, Teredo 2001:0000::/32, IPv4-compatible ::/96)
             int b0 = b[0] & 0xFF;
             int b1 = b[1] & 0xFF;
+            int b2 = b[2] & 0xFF;
+            int b3 = b[3] & 0xFF;
             if ((b0 & 0xFE) == 0xFC) return false;
             if (b0 == 0xFE && (b1 & 0xC0) == 0x80) return false;
-            // Reject IPv4-mapped IPv6 ::ffff:a.b.c.d pointing to private/CGNAT IPv4
-            boolean v4Mapped = true;
+            if (b0 == 0x20 && b1 == 0x02) return false; // 2002::/16 6to4
+            if (b0 == 0x20 && b1 == 0x01 && b2 == 0x00 && b3 == 0x00) return false; // 2001::/32 Teredo
+            if (b0 == 0x00 && b1 == 0x64 && b2 == 0xFF && b3 == 0x9B) return false; // 64:ff9b::/96 NAT64
+            // Reject IPv4-mapped (::ffff:a.b.c.d) & IPv4-compatible (::/96) IPv6
+            boolean first10Zero = true;
             for (int i = 0; i < 10; i++) {
                 if (b[i] != 0) {
-                    v4Mapped = false;
+                    first10Zero = false;
                     break;
                 }
             }
-            if (v4Mapped && (b[10] & 0xFF) == 0xFF && (b[11] & 0xFF) == 0xFF) {
-                return isPublicIpv4Bytes(b[12] & 0xFF, b[13] & 0xFF, b[14] & 0xFF);
+            if (first10Zero) {
+                int b10 = b[10] & 0xFF;
+                int b11 = b[11] & 0xFF;
+                if (b10 == 0x00 && b11 == 0x00) {
+                    return false; // ::/96 (loopback/unspecified/IPv4-compatible)
+                }
+                if (b10 == 0xFF && b11 == 0xFF) {
+                    return isPublicIpv4Bytes(b[12] & 0xFF, b[13] & 0xFF, b[14] & 0xFF);
+                }
             }
             return true;
         }
@@ -414,6 +427,59 @@ public final class LocketVipStore {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    /**
+     * Opens an HTTPS GET connection with strict per-hop RFC 1123 host + public-IP SSRF validation
+     * and manual redirect handling (instanceFollowRedirects=false). Caller must disconnect().
+     */
+    static HttpURLConnection openSafeHttpsGet(
+            String rawUrl,
+            String userAgent,
+            String acceptHeader,
+            int connectTimeoutMs,
+            int readTimeoutMs,
+            int maxRedirects
+    ) throws IOException {
+        String currentUrl = rawUrl;
+        for (int hop = 0; hop <= Math.max(0, maxRedirects); hop++) {
+            if (!isSafeHttpsUrl(currentUrl)) {
+                throw new IOException("Blocked unsafe or non-HTTPS URL");
+            }
+            URL hopUrl = new URL(currentUrl);
+            if (!isResolvedHostPublic(hopUrl.getHost())) {
+                throw new IOException("Blocked non-public resolved host");
+            }
+            HttpURLConnection conn = (HttpURLConnection) hopUrl.openConnection();
+            conn.setConnectTimeout(connectTimeoutMs);
+            conn.setReadTimeout(readTimeoutMs);
+            conn.setInstanceFollowRedirects(false);
+            conn.setRequestMethod("GET");
+            if (userAgent != null && !userAgent.isEmpty()) {
+                conn.setRequestProperty("User-Agent", userAgent);
+            }
+            if (acceptHeader != null && !acceptHeader.isEmpty()) {
+                conn.setRequestProperty("Accept", acceptHeader);
+            }
+            int code;
+            try {
+                code = conn.getResponseCode();
+            } catch (IOException | RuntimeException e) {
+                conn.disconnect();
+                throw e;
+            }
+            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.isEmpty()) {
+                    throw new IOException("Redirect without Location header");
+                }
+                currentUrl = new URL(hopUrl, loc).toString();
+                continue;
+            }
+            return conn;
+        }
+        throw new IOException("Too many redirects");
     }
 
     private static boolean downloadAndSaveVipMoment(

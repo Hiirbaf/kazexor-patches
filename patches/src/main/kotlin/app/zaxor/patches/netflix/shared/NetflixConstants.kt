@@ -134,4 +134,5 @@ internal object NetflixFeatureId {
     const val PER_DEVICE_AUDIO_PROFILES = "per_device_audio_profiles"
     const val AUTO_PAUSE_NOISY = "auto_pause_noisy"
     const val VOLUME_KEY_SEEK = "volume_key_seek"
+    const val SCENE_BOOKMARKS = "scene_bookmarks"
 }

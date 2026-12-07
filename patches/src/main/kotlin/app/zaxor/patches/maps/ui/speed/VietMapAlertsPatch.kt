@@ -55,8 +55,9 @@ private val vietMapAlertsQueriesPatch = resourcePatch(
 @Suppress("unused")
 val vietMapAlertsPatch = bytecodePatch(
     name = "VietMap Live, WYN & Waze Mod companion setup",
-    description = "Detects installed VIETMAP LIVE, WYN Auto, Waze Mod, and xADAS alert providers via scoped " +
-        "manifest queries (zero QUERY_ALL_PACKAGES) and offers 1-tap alert-sharing permission setup in Customization.",
+    description = "Connects live non-root VIETMAP LIVE speed-limit & camera alerts via Android's official " +
+        "AppWidgetHost (zero root, zero VietMap patching, zero QUERY_ALL_PACKAGES) and detects installed " +
+        "WYN Auto, Waze Mod, and xADAS alert providers in Customization.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)

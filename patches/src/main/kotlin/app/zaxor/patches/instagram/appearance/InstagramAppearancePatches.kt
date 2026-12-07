@@ -276,12 +276,26 @@ val forceSdrDisplayPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.FORCE_SDR_DISPLAY)
 
+        val hdrSurfaceBridge = "${EXTENSION_PREFIX}InstagramHdrSurfaceBridge;"
+        val hdrTargets = mapOf(
+            "Landroid/view/Window;->setColorMode(I)V"
+                to "$APPEARANCE_CLASS->setColorMode(Landroid/view/Window;I)V",
+            "Landroid/view/Window;->setDesiredHdrHeadroom(F)V"
+                to "$APPEARANCE_CLASS->setWindowDesiredHdrHeadroom(Landroid/view/Window;F)V",
+            "Landroid/view/SurfaceView;->setDesiredHdrHeadroom(F)V"
+                to "$APPEARANCE_CLASS->setSurfaceDesiredHdrHeadroom(Landroid/view/SurfaceView;F)V",
+            "Landroid/view/SurfaceControl\$Transaction;->setDesiredHdrHeadroom(Landroid/view/SurfaceControl;F)Landroid/view/SurfaceControl\$Transaction;"
+                to "$hdrSurfaceBridge->setTransactionDesiredHdrHeadroom(Landroid/view/SurfaceControl\$Transaction;Landroid/view/SurfaceControl;F)Landroid/view/SurfaceControl\$Transaction;",
+            "Landroid/view/SurfaceControl\$Transaction;->setExtendedRangeBrightness(Landroid/view/SurfaceControl;FF)Landroid/view/SurfaceControl\$Transaction;"
+                to "$hdrSurfaceBridge->setTransactionExtendedRangeBrightness(Landroid/view/SurfaceControl\$Transaction;Landroid/view/SurfaceControl;FF)Landroid/view/SurfaceControl\$Transaction;",
+        )
+
         classDefForEach { cls ->
             if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
             val hits = cls.methods.any { m ->
                 m.implementation?.instructions?.any { ins ->
                     (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
-                        ins.igMethodRef()?.let { r -> r.definingClass == "Landroid/view/Window;" && r.name == "setColorMode" } == true
+                        ins.igMethodRef()?.toString() in hdrTargets
                 } == true
             }
             if (!hits) return@classDefForEach
@@ -289,15 +303,13 @@ val forceSdrDisplayPatch = bytecodePatch(
                 val code = m.implementation?.instructions?.toList() ?: return@forEach
                 code.forEachIndexed { idx, ins ->
                     if (ins.opcode != Opcode.INVOKE_VIRTUAL && ins.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@forEachIndexed
-                    val ref = ins.igMethodRef() ?: return@forEachIndexed
-                    if (ref.definingClass == "Landroid/view/Window;" && ref.name == "setColorMode") {
-                        val isRange = ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE
-                        val regList = ins.igRegisterList()
-                        m.replaceInstruction(
-                            idx,
-                            "invoke-static${if (isRange) "/range" else ""} { $regList }, $APPEARANCE_CLASS->setColorMode(Landroid/view/Window;I)V",
-                        )
-                    }
+                    val target = ins.igMethodRef()?.toString()?.let(hdrTargets::get) ?: return@forEachIndexed
+                    val isRange = ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE
+                    val regList = ins.igRegisterList()
+                    m.replaceInstruction(
+                        idx,
+                        "invoke-static${if (isRange) "/range" else ""} { $regList }, $target",
+                    )
                 }
             }
         }

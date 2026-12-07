@@ -128,7 +128,7 @@ class InstagramExtensionSyncTest {
         hideProfileThreadsButtonPatch,
         allowLandscapeSplitScreenPatch,
         showFollowsYouBadgePatch,
-        // 11. Telemetry & System (7)
+        // 11. Telemetry & System (8)
         blockTelemetryTrackersPatch,
         blockCrashDiagnosticsPatch,
         forceNotificationGroupingPatch,
@@ -136,6 +136,7 @@ class InstagramExtensionSyncTest {
         hideClutterUfiButtonsPatch,
         disableHapticsPatch,
         doubleBackExitPatch,
+        fixNotificationRegistrationCrashPatch,
     )
 
     private fun repoRoot(): File {
@@ -148,8 +149,8 @@ class InstagramExtensionSyncTest {
     }
 
     @Test
-    fun `patch catalog has exactly 97 unique valid Instagram patches with verified Meta certs`() {
-        assertEquals(97, allInstagramPatches.size)
+    fun `patch catalog has exactly 98 unique valid Instagram patches with verified Meta certs`() {
+        assertEquals(98, allInstagramPatches.size)
         val names = LinkedHashSet<String>()
         for (p in allInstagramPatches) {
             val name = p.name
@@ -181,7 +182,7 @@ class InstagramExtensionSyncTest {
                 it.get(null) as String
             }
             .toSet()
-        assertEquals(96, kotlinIds.size)
+        assertEquals(97, kotlinIds.size)
 
         val javaEnumFile = File(
             repoRoot(),

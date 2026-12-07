@@ -1,13 +1,13 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T21:30:00+07:00",
+  "updated_at": "2026-12-07T21:42:00+07:00",
   "totals": {
     "apps": 11,
     "extension_modules": 12,
-    "total_patches": 967,
-    "default_patches": 784,
-    "opt_in_patches": 183,
+    "total_patches": 972,
+    "default_patches": 788,
+    "opt_in_patches": 184,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
   },
@@ -86,11 +86,11 @@
       "target_version": "26.47.00.1022347503",
       "patches": { "total": 101, "default": 89, "opt_in": 12 },
       "stock_sha256": "9136B1919A1580DF6F6A351C2516B062A2C7F00A8554155F24D12285DDDC9CC5",
-      "patched_sha256": "7E3A6AC69262B1EA8FB280B264113C1822AF7B964C5957BDECDF132BAA65FFD8",
-      "applied_verified": "89/89 default (Wave G fail-closed confirmSensitiveChange, pause Recents guard, <rtept> GPX 1.1, daytime Amber/Red tint, Preset Undo + MODE_FULL_SHIELD)",
+      "patched_sha256": "BABD66C62464507AC67932BEBA212BC6CFE1D9D9E2D6F34D0CF86FE1B1BD1320",
+      "applied_verified": "89/89 default (Wave 7 non-root pinned vn.vietmap.live AppWidgetHost bridge, Route Preview cameras, MapsWaveGTest + Wave G/H)",
       "dexdump": "14/14 PASS",
-      "non_root_e2e": "PASS (Wave G install=True, ART=True, SU=NO_SU, 0 fatals)",
-      "rooted_dev_e2e": "PASS (Wave G Android 15 ARM64 ART=True, pid=10633, 0 fatals + Wave E5.1 261,234 KB PSS)",
+      "non_root_e2e": "PASS (Wave I install=12.92s, ART=True, SU=NO_SU, 0 fatals)",
+      "rooted_dev_e2e": "PASS (Wave 7 maps-waveI.apk BABD66C6... Android 15 ARM64 49d8c506: 11.48s install, ART=True, pid=11749, 234,939 KB PSS, 0 fatals)",
       "registry": "docs/maps/TASK_REGISTRY.json",
       "status": "VERIFIED"
     },
@@ -99,12 +99,12 @@
       "package": "com.instagram.android",
       "brand": "Instagram X0R",
       "target_version": "457.0.0.55.73",
-      "patches": { "total": 97, "default": 93, "opt_in": 4 },
+      "patches": { "total": 98, "default": 94, "opt_in": 4 },
       "stock_sha256": "2B6654E7D42779742A5A203F477A5790F5B2ED40B0C49474685000E8F9DC5BD1",
-      "patched_sha256": "20E62CAB6AC1FCE9C556D8574FD4F6687B2D41A4728C8A0A93790D77E1E1C00B",
-      "applied_verified": "93/93 default (20E62CAB...) & 97/97 clone (EDEB01E7...): Wave G zero-DNS IPv4/IPv6 loopback parser, rotation-safe AppLock, Light/Dark Liquid Glass, Preset Undo + Wave 3 56/56 stubs",
+      "patched_sha256": "C873BFDCF4100D0AB915955E19EDDAF8988904803F18BAC9C444101339784893",
+      "applied_verified": "94/94 default+opt-in (C873BFDC...): Wave I Patch #98 fixNotificationRegistrationCrashPatch (FLAG_IMMUTABLE 0x04000000), API 28-safe InstagramHdrSurfaceBridge, cached API 34/35 reflection, owned proxy props + Wave G/3",
       "dexdump": "36/36 PASS",
-      "non_root_e2e": "PASS (Wave G main + clone ART=True, Hub=True, side-by-side OK, 0 fatals + Wave 3 210 MB PSS)",
+      "non_root_e2e": "PASS (Wave I 1EF9643A... 15.82s install, ART=True, pid=27163, 266,123 KB PSS, Hub 30/97 VI, 0 fatals + Wave G clone side-by-side)",
       "rooted_dev_e2e": "PASS (Wave G Android 15 ARM64 main pid=12945 Hub=True + clone com.instagram.x0r pid=14785 Hub=True side-by-side=True, 0 fatals)",
       "registry": "docs/instagram/TASK_REGISTRY.json",
       "status": "VERIFIED"
@@ -114,12 +114,12 @@
       "package": "com.soundcloud.android",
       "brand": "SoundCloud X0R",
       "target_version": "2026.12.03-release",
-      "patches": { "total": 67, "default": 53, "opt_in": 14 },
+      "patches": { "total": 70, "default": 56, "opt_in": 14 },
       "stock_sha256": "CEFD78A60F5EF0191E0AC297AC8A99647FC49EDB2F9E1789DF434172ED85A4BC",
-      "patched_sha256": "EA0B81C4850E5B6D9AAB1832A446ED91410D062E38DE59569B4CA904A450828C",
-      "applied_verified": "66/66 stock-pkg (Wave C + Wave G USE_BIOMETRIC manifest patch, BIOMETRIC_STRONG, onStart/onPause Recents guard, SAVED_A11Y, Predictive Back Proxy, lock-preserving reset)",
+      "patched_sha256": "5A27734C39EEE8CF01FA790E9180991E3DA354AF8ACE0864E3F1F83BDCC2FD8A",
+      "applied_verified": "69/69 stock-pkg (5A27734C...): Wave I +3 patches (TrackBookmarksPatch 64 marks, TrashBinPatch, DisplayStudioPatch), Named MixResume v2, Silence tuning, Top Artists/Peak Hour, draggable Quick Dock + Wave C & Wave G",
       "dexdump": "10/10 PASS",
-      "non_root_e2e": "PASS (Wave G ART=True, Hub=True, 0 fatals + Wave C v2 255,112 KB PSS, 3/3 modals, Visual QA 5/5)",
+      "non_root_e2e": "PASS (Wave I 4B560D09... 9.58s install, ART=True, pid=26201, 295,152 KB PSS, SoundCloud X0R Hub live, 0 fatals + Wave C v2 Visual QA 5/5)",
       "rooted_dev_e2e": "PASS (Wave G Android 15 ARM64 ART=True, pid=9272, Hub=True, 0 fatals + Wave C v2 349,466 KB PSS)",
       "registry": "docs/soundcloud/task-registry.json",
       "status": "VERIFIED"
@@ -129,12 +129,12 @@
       "package": "com.netflix.mediaclient",
       "brand": "Netflix X0R",
       "target_version": "9.95.0 build 3 74918",
-      "patches": { "total": 65, "default": 10, "opt_in": 55 },
+      "patches": { "total": 66, "default": 10, "opt_in": 56 },
       "stock_sha256": "CFF08A3063AE3D018F3E393B7EE6A8D44F0BA38B5960C6BFCE6B8FFA9023B362",
-      "patched_sha256": "6F3108CD9EE30EC084BFEDB6D7647E819A8FAC4A099A5E74D076B71AFF59217A",
-      "applied_verified": "65/65 all (6F3108CD..., 66,012,937 B) & 10/10 default (33B7510C..., 64,980,745 B): Wave B (+5 Widevine/DRM-safe non-root patches: DoubleBackExit, EarHealthGuard, PerDeviceAudioProfiles, AutoPauseNoisy, VolumeKeySeek, secureAndTrackDialog, strict typed/clamped backup) unified atop Wave G (USE_BIOMETRIC, subtitle 's', rotation-safe AppLock, onActivityPaused Recents guard, Predictive Back Proxy)",
+      "patched_sha256": "6A3F31ADEEB547BCDFCD2C6814EFF12BCC07BB0CE2B4F3847C8893E8114FC34D",
+      "applied_verified": "66/66 all (6A3F31AD..., 66,012,937 B): Wave I SceneBookmarksPatch (32 scene marks) + End-of-Episode/+10m/smooth fade sleep + 5 Quick Profiles unified atop Wave B (65/65 6F3108CD...) & Wave G",
       "dexdump": "8/8 PASS (apksigner RC=0, USE_BIOMETRIC=True, 0 warnings)",
-      "non_root_e2e": "PASS (Wave G+B All-65 6F3108CD... on SU=NO_SU Android 12 127.0.0.1:16544: 5.36s install, ART verify 5.22s, pid=8415, 225,771 KB PSS, HUB_OPEN=True, APPLIED_64=True, 2/2 modals, 5/5 Wave B rows, 0 fatals)",
+      "non_root_e2e": "PASS (Wave I 5BF3BE2B... 9.14s install, ART=True, pid=26668, 308,559 KB PSS + Wave G+B All-65 6F3108CD... pid=8415, 225,771 KB PSS, 0 fatals)",
       "rooted_dev_e2e": "PASS (Wave G+B All-65 6F3108CD... on Xiaomi 12T Pro Android 15 49d8c506: 12.45s install, ART verify 1.64s, pid=30903, 226,331 KB PSS, HUB_OPEN=True, APPLIED_64=True, Visual QA PASS, 0 fatals, user Spotify untouched)",
       "registry": "docs/netflix/TASK_REGISTRY.json",
       "status": "VERIFIED"
@@ -201,10 +201,10 @@
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE (Netflix Wave B Round 2 APPROVE 0C/0R + Tinder X0R Pass 2B APPROVE 0C/0H/0M/0L + Locket Wave 13 + Wave G 10-App APPROVE 0C/0R + Wave H + SoundCloud Wave C + Spotify Wave 4 + Wave F)",
-    "security_auditor": "PASS (Netflix Wave B Round 2 SECURITY AUDIT PASS 0C/0H/0M/0L Widevine/Non-Root PASS + Tinder X0R Pass 2 PASS 0C/0H/0M/0 Non-Root + Locket Wave 13 + Wave G 10-App SECURITY AUDIT PASS 0C/0H/0M/0L + Wave H + SoundCloud Wave C + Spotify Wave 4 + Wave F)",
-    "visual_qa_auditor": "PASS (Netflix Wave B PASS + Tinder X0R 8/8 Studios VI/EN + Locket Wave 13+H 30/30 + SoundCloud Wave C v2 5/5 + Spotify Wave 4 4/4 across Xiaomi 12T Pro Android 15 + Android 12 Non-Root)",
-    "cross_app_dex_bridge_guard": "PASS (11-app / 12-extension Gradle suite + NetflixExtensionTest + NetflixExtensionSyncTest 65/64 + TinderExtensionLogicTest 14/14 + TinderExtensionSyncTest + ExtensionBridgeVerificationTest across 967 patches, 0 AnimalSniffer API 26 violations)"
+    "code_reviewer": "APPROVE (Wave I Multi-App APPROVE 24/24 + final delegation pass + Netflix Wave B Round 2 APPROVE 0C/0R + Tinder X0R Pass 2B APPROVE 0C/0H/0M/0L + Locket Wave 13 + Wave G 10-App APPROVE 0C/0R + Wave H + SoundCloud Wave C + Spotify Wave 4 + Wave F)",
+    "security_auditor": "PASS (Wave I Multi-App SECURITY AUDIT PASS 0C/0H/0M/0L 9/9 verified + Netflix Wave B Round 2 PASS + Tinder X0R Pass 2 PASS + Locket Wave 13 + Wave G 10-App PASS + Wave H + SoundCloud Wave C + Spotify Wave 4 + Wave F)",
+    "visual_qa_auditor": "PASS (Chess Studio v2 9.4/10 + Netflix Wave B PASS + Tinder X0R 8/8 Studios VI/EN + Locket Wave 13+H 30/30 + SoundCloud Wave C v2 5/5 + Spotify Wave 4 4/4 across Xiaomi 12T Pro Android 15 + Android 12 Non-Root)",
+    "cross_app_dex_bridge_guard": "PASS (11-app / 12-extension Gradle suite 619 tasks + SoundCloudExtensionSyncTest 70/69 + NetflixExtensionSyncTest 66/65 + InstagramExtensionSyncTest 97 + MapsWaveGTest + ExtensionBridgeVerificationTest across 972 patches, 0 AnimalSniffer API 26 violations)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },
@@ -234,6 +234,7 @@
     { "tag": "v1.53.1", "scope": "Wave H — GitHub Issues #12 & #9 (Locket Captions + Live YouTube Music, Maps/Zalo MicroG-RE 7.5)", "ci_run_id": 47833951390, "status": "GREEN" },
     { "tag": "v1.54.0", "scope": "Wave G — 10-App Security, Predictive Back, Recents, Backup & Parity Hardening (916 suite)", "ci_run_id": 47836062244, "status": "GREEN" },
     { "tag": "v1.55.0", "scope": "Locket Widget Wave 13 (+10 non-root innovations -> 136 patches, 29 Studios, 926 suite)", "ci_run_id": 47838411795, "status": "GREEN" },
-    { "tag": "v1.56.0", "scope": "App #11 Tinder X0R Suite (36 non-root patches for 17.45.0, 11 apps / 12 extensions, 962 suite)", "ci_run_id": 47841109962, "status": "GREEN" }
+    { "tag": "v1.56.0", "scope": "App #11 Tinder X0R Suite (36 non-root patches for 17.45.0, 11 apps / 12 extensions, 962 suite)", "ci_run_id": 47841109962, "status": "GREEN" },
+    { "tag": "v1.57.0", "scope": "Netflix Wave B (+5 -> 65 patches) + Chess Studio v2 Royal Atelier UI/UX Overhaul (967 suite)", "status": "GREEN" }
   ]
 }
