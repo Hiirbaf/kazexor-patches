@@ -1,3 +1,13 @@
+## [1.42.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.41.1...v1.42.0) (2026-12-07)
+
+### ✨ New Features
+
+* **threads:** Wave 2 security, bytecode & runtime hardening for Threads X0R (58 patches) ([2a709f7](https://github.com/k4z3x0r/kazexor-patches/commit/2a709f7b0610d042a371e53d821ddc71244e318e))
+
+### 🐛 Bug Fixes
+
+* **locket:** harden all 126 patches across Hermes HBC96, DEX safety, security, media & 29-dialog UI (LCK-AUD-126) ([7927d0d](https://github.com/k4z3x0r/kazexor-patches/commit/7927d0d8411f0b9107c3458efd05078e62774b71))
+
 ## [1.41.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.41.0...v1.41.1) (2026-12-07)
 
 ### 🐛 Bug Fixes
