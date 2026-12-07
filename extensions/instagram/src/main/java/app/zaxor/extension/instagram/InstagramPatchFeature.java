@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Canonical 79-feature catalog for Instagram X0R, synced 1:1 with Kotlin {@code InstagramFeatureId}
+ * Canonical 94-feature catalog for Instagram X0R, synced 1:1 with Kotlin {@code InstagramFeatureId}
  * (strictly enforced by {@code InstagramExtensionSyncTest}).
  *
  * Every single feature listed here is backed by a verified bytecode hook or real runtime engine
@@ -205,6 +205,20 @@ public enum InstagramPatchFeature {
             "Định tuyến lưu lượng mạng Java/HTTP trong ứng dụng qua máy chủ trung gian HTTP hoặc SOCKS5 riêng.",
             "Routes in-app HTTP and socket traffic through a per-app HTTP or SOCKS5 ProxySelector without root."
     ),
+    CONFIRM_BEFORE_FOLLOW(
+            "confirm_before_follow", "ig_confirm_before_follow", false, Section.PRIVACY, false,
+            "Hỏi xác nhận trước khi theo dõi",
+            "Confirm before following",
+            "Xác nhận trước khi theo dõi tài khoản mới và tự động bỏ qua hộp thoại kiểm tra rườm rà.",
+            "Asks for confirmation before following a new account and skips redundant review prompts."
+    ),
+    DONT_SAVE_RECENT_SEARCHES(
+            "dont_save_recent_searches", "ig_dont_save_recent_searches", false, Section.PRIVACY, false,
+            "Không lưu lịch sử tìm kiếm gần đây",
+            "Do not save recent searches",
+            "Ngăn ứng dụng lưu từ khóa và tài khoản vừa tìm vào bộ nhớ đệm cục bộ cũng như máy chủ.",
+            "Stops Instagram from saving searched queries and profiles locally or registering them remotely."
+    ),
 
     // ── 4. Ads, Sponsorships & Meta AI (10) ────────────────────────────────────
     HIDE_FEED_ADS(
@@ -335,6 +349,20 @@ public enum InstagramPatchFeature {
             "Ẩn con số lượt thích dưới bài viết để lướt mạng xã hội nhẹ đầu hơn.",
             "Hides public like counters across posts for calmer browsing."
     ),
+    DISABLE_DOUBLE_TAP_LIKE(
+            "disable_double_tap_like", "ig_disable_double_tap_like", false, Section.FEED, false,
+            "Tắt chạm đúp để thả tim",
+            "Disable double-tap to like",
+            "Ngăn thả tim nhầm khi chạm đúp vào bài viết, Thước phim, bình luận hoặc tin nhắn.",
+            "Blocks accidental double-tap likes across Feed posts, Reels, comments, and chat messages."
+    ),
+    CONFIRM_BEFORE_LIKE(
+            "confirm_before_like", "ig_confirm_before_like", false, Section.FEED, false,
+            "Hỏi xác nhận trước khi thả tim",
+            "Confirm before liking",
+            "Hiện hộp thoại xác nhận trước khi thích bài viết, Thước phim hoặc bình luận để tránh bấm nhầm.",
+            "Shows a quick confirmation dialog before liking posts, Reels, or comments to prevent mis-taps."
+    ),
 
     // ── 6. Reels Controls (4) ──────────────────────────────────────────────────
     DISABLE_REELS_COMPLETELY(
@@ -365,6 +393,27 @@ public enum InstagramPatchFeature {
             "Nhắc nghỉ khi vượt hạn mức dùng trong ngày và hỗ trợ khóa tập trung chống tắt nhanh trong 24 giờ.",
             "Shows a mindful breathing gate after daily time limits with optional 24-hour Focus Lock protection."
     ),
+    STOP_VIDEO_LOOPING(
+            "stop_video_looping", "ig_stop_video_looping", false, Section.REELS, false,
+            "Tắt tự động lặp lại video",
+            "Stop video looping",
+            "Ngăn Thước phim và video trên bảng tin lặp vô hạn sau khi phát xong một lượt.",
+            "Prevents Reels and feed videos from looping endlessly after finishing playback."
+    ),
+    DISABLE_VIDEO_AUTOPLAY(
+            "disable_video_autoplay", "ig_disable_video_autoplay", false, Section.REELS, false,
+            "Tắt tự động phát video (chạm để phát)",
+            "Disable video autoplay",
+            "Giữ video đứng yên khi lướt bảng tin và chỉ phát khi bạn chủ động chạm vào.",
+            "Stops videos from autoplaying as you scroll and plays only when you tap."
+    ),
+    START_MEDIA_WITH_SOUND(
+            "start_media_with_sound", "ig_start_media_with_sound", false, Section.REELS, false,
+            "Tự mở âm thanh khi xem Thước phim và Tin",
+            "Start Reels and Stories with sound",
+            "Tự bật tiếng khi mở Thước phim hoặc Tin nếu điện thoại đang bật âm lượng, và tự tắt lại khi thoát.",
+            "Automatically unmutes Reels and Stories when media volume is up and restores mute on exit."
+    ),
 
     // ── 7. Stories Controls (3) ────────────────────────────────────────────────
     DISABLE_STORY_SWIPE_UP(
@@ -387,6 +436,13 @@ public enum InstagramPatchFeature {
             "Hide profile Story Highlights",
             "Gọn gàng hóa trang cá nhân bằng cách ẩn dãy vòng tròn Tin nổi bật phía trên lưới ảnh.",
             "Blocks the Story Highlights tray requests on profile headers for cleaner layouts."
+    ),
+    STOP_STORY_AUTO_ADVANCE(
+            "stop_story_auto_advance", "ig_stop_story_auto_advance", false, Section.STORIES, false,
+            "Chặn Tin tự động chuyển tiếp",
+            "Stop Story auto-advance",
+            "Giữ nguyên Tin hiện tại khi thanh thời gian chạy hết để bạn đọc kỹ hơn trước khi chạm chuyển.",
+            "Holds the current Story when its timer finishes instead of automatically advancing to the next item."
     ),
 
     // ── 8. Direct Messages & Chat (6) ──────────────────────────────────────────
@@ -431,6 +487,13 @@ public enum InstagramPatchFeature {
             "Direct-only focus mode",
             "Mở thẳng hộp thư tin nhắn và tắt Bảng tin, Thước phim, Tin, Khám phá để dùng như ứng dụng nhắn tin.",
             "Turns Instagram into a minimal messenger by hiding Feed, Reels, Stories, and Explore."
+    ),
+    CONFIRM_BEFORE_CALL(
+            "confirm_before_call", "ig_confirm_before_call", false, Section.DM, false,
+            "Hỏi xác nhận trước khi gọi điện",
+            "Confirm before calling",
+            "Chặn bấm nhầm nút gọi thoại hoặc gọi hình trong đoạn chat bằng hộp thoại xác nhận nhanh.",
+            "Prevents accidental voice or video calls in Direct threads with a confirmation dialog."
     ),
 
     // ── 9. Media Download, Instants & Creation (7) ─────────────────────────────
@@ -483,14 +546,28 @@ public enum InstagramPatchFeature {
             "Tự chụp danh sách người theo dõi khi bạn lướt xem và so sánh hoàn toàn cục bộ, không gọi thêm mạng.",
             "Passively snapshots followers as you browse and computes local diffs with zero extra API calls."
     ),
+    DOWNLOAD_DM_VOICE_AND_MEDIA(
+            "download_dm_voice_and_media", "ig_download_dm_voice_media", true, Section.MEDIA, false,
+            "Tải tin nhắn thoại và phương tiện trong chat",
+            "Download DM voice notes and media",
+            "Mở nút Lưu trong thực đơn tin nhắn để tải ghi âm về thư mục Nhạc và lưu ảnh hoặc video trong chat.",
+            "Enables Save in chat message menus to download voice notes to Music and save chat media."
+    ),
+    STRIP_UPLOAD_EXIF_GPS(
+            "strip_upload_exif_gps", "ig_strip_upload_exif_gps", true, Section.MEDIA, false,
+            "Xóa siêu dữ liệu EXIF và vị trí GPS khi tải ảnh lên",
+            "Strip photo EXIF and GPS on upload",
+            "Tự động gỡ toàn bộ thông tin máy ảnh, thời gian và tọa độ vị trí khỏi ảnh JPEG trước khi đăng.",
+            "Losslessly scrubs camera EXIF, GPS coordinates, IPTC, and comments from uploaded JPEG photos."
+    ),
 
     // ── 10. Navigation, Appearance & Display (9) ───────────────────────────────
     AMOLED_PURE_BLACK(
-            "amoled_pure_black", "ig_amoled_pure_black", false, Section.APPEARANCE, false,
+            "amoled_pure_black", "ig_amoled_pure_black", false, Section.APPEARANCE, true,
             "Giao diện đen tuyền tiết kiệm màn hình OLED",
             "True AMOLED pure-black theme",
-            "Chuyển nền xám tối sang đen tuyền ở cả tài nguyên và giao diện Compose, có thể bật tắt trực tiếp.",
-            "Switches dark surfaces to true pure black across XML and Compose themes, toggleable live."
+            "Chuyển nền xám tối sang đen tuyền ở cả tài nguyên và giao diện Compose (khởi động lại để áp dụng hoàn toàn).",
+            "Switches dark surfaces to true pure black across XML and Compose themes (restart for full effect)."
     ),
     ACCENT_COLOR_STUDIO(
             "accent_color_studio", "ig_accent_studio", false, Section.APPEARANCE, false,
@@ -548,6 +625,20 @@ public enum InstagramPatchFeature {
             "Chặn các thông báo nổi lặp lại như lỗi không làm mới được bảng tin (tắt mặc định để không ẩn thông báo cần thiết).",
             "Suppresses repetitive internal toast popups (off by default so normal system alerts remain visible)."
     ),
+    HIDE_PROFILE_THREADS_BUTTON(
+            "hide_profile_threads_button", "ig_hide_profile_threads", false, Section.APPEARANCE, false,
+            "Ẩn nút và thẻ quảng bá Threads trên hồ sơ",
+            "Hide Threads button on profiles",
+            "Loại bỏ biểu tượng Threads trên thanh đầu trang cá nhân và thẻ liên kết Threads dưới tiểu sử.",
+            "Removes the Threads icon from the profile action bar and hides the Threads bio badge."
+    ),
+    ALLOW_LANDSCAPE_SPLIT_SCREEN(
+            "allow_landscape_split_screen", "ig_allow_landscape_split", false, Section.APPEARANCE, false,
+            "Cho phép xoay ngang và chia đôi màn hình",
+            "Allow landscape and split-screen",
+            "Gỡ khóa hướng dọc cứng nhắc để dùng Instagram ở chế độ xoay ngang hoặc đa cửa sổ linh hoạt.",
+            "Removes forced portrait orientation locks and enables multi-window split-screen resizing."
+    ),
 
     // ── 11. Telemetry, Notifications & System (5) ──────────────────────────────
     BLOCK_TELEMETRY_TRACKERS(
@@ -584,6 +675,20 @@ public enum InstagramPatchFeature {
             "Hide Repost and clutter action buttons",
             "Giữ thanh tương tác dưới mỗi bài viết gọn gàng, chỉ giữ lại các nút chính.",
             "Removes extraneous Repost and promotional UFI toggles beneath posts."
+    ),
+    DISABLE_HAPTICS(
+            "disable_haptics", "ig_disable_haptics", false, Section.SYSTEM, false,
+            "Tắt rung phản hồi trong ứng dụng",
+            "Disable in-app haptic feedback",
+            "Chặn toàn bộ phản hồi rung khi thả tim, chuyển thẻ hoặc cuộn trong ứng dụng để tiết kiệm pin.",
+            "Silences in-app vibration feedback on likes, swipes, and controls without affecting system calls."
+    ),
+    DOUBLE_BACK_EXIT(
+            "double_back_exit", "ig_double_back_exit", false, Section.SYSTEM, false,
+            "Nhấn quay lại hai lần để thoát",
+            "Double-back press to exit",
+            "Yêu cầu nhấn nút Quay lại hai lần trong hai giây tại màn hình chính để tránh thoát ứng dụng nhầm.",
+            "Requires pressing Back twice within two seconds on Home to prevent accidental app exits."
     );
 
     public enum Section {

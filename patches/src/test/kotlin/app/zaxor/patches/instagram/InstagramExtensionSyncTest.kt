@@ -59,6 +59,8 @@ class InstagramExtensionSyncTest {
         openLinksExternallyPatch,
         appBiometricLockPatch,
         appProxyRouterPatch,
+        confirmBeforeFollowPatch,
+        dontSaveRecentSearchesPatch,
         // 4. Ads & Meta AI (10)
         hideFeedAdsPatch,
         hideReelsStoriesAdsPatch,
@@ -79,23 +81,30 @@ class InstagramExtensionSyncTest {
         hideSuggestedStoriesPatch,
         hideCommentsEverywherePatch,
         hideLikeCountsPatch,
-        // 6. Reels Controls (4)
+        disableDoubleTapLikePatch,
+        confirmBeforeLikePatch,
+        // 6. Reels Controls (7)
         disableReelsCompletelyPatch,
         disableEndlessReelsScrollPatch,
         keepScreenOnVideoPatch,
         consciousScrollGatePatch,
-        // 7. Stories Controls (3)
+        stopVideoLoopingPatch,
+        disableVideoAutoplayPatch,
+        startMediaWithSoundPatch,
+        // 7. Stories Controls (4)
         disableStorySwipeUpPatch,
         storyMentionIndicatorPatch,
         disableHighlightsPatch,
-        // 8. Direct Messages (6)
+        stopStoryAutoAdvancePatch,
+        // 8. Direct Messages (7)
         keepDmScrollPositionPatch,
         hideNotesTrayPatch,
         disableDisappearingSwipePatch,
         makeEphemeralPermanentPatch,
         hideDmSuggestedAccountsPatch,
         chatOnlyModePatch,
-        // 9. Media, Instants & Creation (7)
+        confirmBeforeCallPatch,
+        // 9. Media, Instants & Creation (9)
         downloadMediaHdPatch,
         saveProfilePicturePatch,
         saveInstantsMediaPatch,
@@ -103,7 +112,9 @@ class InstagramExtensionSyncTest {
         fullResolutionUploadsPatch,
         preservePostCaptionPatch,
         passiveFollowerTrackerPatch,
-        // 10. Appearance & Display (9)
+        downloadDmVoiceAndMediaPatch,
+        stripUploadExifGpsPatch,
+        // 10. Appearance & Display (11)
         amoledPureBlackPatch,
         accentColorStudioPatch,
         liquidGlassTabBarPatch,
@@ -113,12 +124,16 @@ class InstagramExtensionSyncTest {
         amoledNightDimmerPatch,
         customHomeHeaderPatch,
         hideInstagramPopupsPatch,
-        // 11. Telemetry & System (5)
+        hideProfileThreadsButtonPatch,
+        allowLandscapeSplitScreenPatch,
+        // 11. Telemetry & System (7)
         blockTelemetryTrackersPatch,
         blockCrashDiagnosticsPatch,
         forceNotificationGroupingPatch,
         stopBackgroundWakeupsPatch,
         hideClutterUfiButtonsPatch,
+        disableHapticsPatch,
+        doubleBackExitPatch,
     )
 
     private fun repoRoot(): File {
@@ -131,8 +146,8 @@ class InstagramExtensionSyncTest {
     }
 
     @Test
-    fun `patch catalog has exactly 80 unique valid Instagram patches with verified Meta certs`() {
-        assertEquals(80, allInstagramPatches.size)
+    fun `patch catalog has exactly 95 unique valid Instagram patches with verified Meta certs`() {
+        assertEquals(95, allInstagramPatches.size)
         val names = LinkedHashSet<String>()
         for (p in allInstagramPatches) {
             val name = p.name
@@ -164,7 +179,7 @@ class InstagramExtensionSyncTest {
                 it.get(null) as String
             }
             .toSet()
-        assertEquals(79, kotlinIds.size)
+        assertEquals(94, kotlinIds.size)
 
         val javaEnumFile = File(
             repoRoot(),
@@ -193,6 +208,7 @@ class InstagramExtensionSyncTest {
             "InstagramPrivacyAndDmHelpers.java",
             "InstagramMediaAndCreationHelpers.java",
             "InstagramAppearanceAndSystemHelpers.java",
+            "InstagramInteractionGuards.java",
             "InstagramRuntime.java",
             "InstagramSettingsActivity.java",
             "InstagramSettingsDialog.java",
@@ -205,6 +221,10 @@ class InstagramExtensionSyncTest {
         assertTrue("onApplicationCreate(" in runtimeText)
         assertTrue("enforceAppLockOverlay(" in runtimeText)
         assertTrue("syncProxySelector(" in runtimeText)
+        val mediaText = File(extDir, "InstagramMediaAndCreationHelpers.java").readText()
+        assertTrue("isDeveloperOptionsUnlocked(" in mediaText)
+        assertTrue("saveDirectVoice(" in mediaText)
+        assertTrue("offerDirectSave(" in mediaText)
         val sigText = File(extDir, "InstagramSignature.java").readText()
         assertTrue("isOwnCertificate(" in sigText)
         assertTrue("areBothOwnCertificate(" in sigText)

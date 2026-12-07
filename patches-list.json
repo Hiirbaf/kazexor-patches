@@ -875,7 +875,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -1560,6 +1560,43 @@
       "options": []
     },
     {
+      "name": "Allow landscape and split-screen",
+      "description": "Enables multi-window resizing in AndroidManifest and routes Activity.setRequestedOrientation(int) so forced portrait locks relax when enabled. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Allow offline maps over mobile data",
       "description": "Adds a live Customization toggle to bypass the Wi-Fi-only lock when downloading or updating offline map areas over 4G/5G mobile data (off by default).",
       "default": true,
@@ -1659,7 +1696,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -3277,7 +3314,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -5007,7 +5044,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -5409,7 +5446,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -5673,7 +5710,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -8895,7 +8932,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -9224,6 +9261,117 @@
       "options": []
     },
     {
+      "name": "Confirm before calling",
+      "description": "Prevents accidental voice or video calls in Direct chat threads by prompting with a confirmation dialog first. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Direct Messages",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Confirm before following",
+      "description": "Shows a confirmation dialog before following a new account (letting unfollows pass straight through) and automatically skips Instagram's redundant 'Review before following' prompt. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Confirm before liking",
+      "description": "Prompts for confirmation before liking or unliking Feed posts, Reels, and comments to prevent accidental mis-taps. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Confirm before sending stickers",
       "description": "Opt-in double-tap protection in Zaxor Settings to prevent accidentally sending stickers on a single tap.",
       "default": true,
@@ -9286,7 +9434,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -9618,14 +9766,14 @@
     },
     {
       "name": "Custom Accent Color Studio",
-      "description": "Customizes accent highlight colors across Instagram X0R controls with custom hex presets. [Toggle in Settings: Live]",
+      "description": "Customizes accent highlight colors across both Instagram DSP ColorData tokens and Instagram X0R controls with custom hex presets. [Toggle in Settings: Live]",
       "default": true,
       "category": "Appearance & Display",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -9722,7 +9870,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -10176,7 +10324,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -11771,7 +11919,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -12311,7 +12459,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -13353,7 +13501,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -13574,7 +13722,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -14032,7 +14180,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -14279,7 +14427,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -14417,7 +14565,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -14713,7 +14861,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -14822,6 +14970,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable double-tap to like",
+      "description": "Blocks accidental double-tap likes across Feed posts, Reels, comments, and Direct chat messages without breaking other gestures. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Feed & Distraction-Free",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -15112,6 +15297,43 @@
               "version": "457.0.0.57.74",
               "versionCodes": null,
               "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable in-app haptic feedback",
+      "description": "Routes View.performHapticFeedback calls across Instagram so in-app vibration feedback can be silenced live without affecting system haptics. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Telemetry & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
               "minSdk": 28,
               "description": null
             }
@@ -15587,6 +15809,43 @@
     },
     {
       "name": "Disable video autoplay",
+      "description": "Prevents videos from autoplaying as you scroll via VideoAutoplayChecker and IgVideoPlayerImpl tap-window gating so videos start only when you tap. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Reels Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable video autoplay",
       "description": "Videos in your feed wait for a tap instead of playing as you scroll. Good for a calmer feed and less data use. Starts off. Turn it on in HushThreads settings > Feed.",
       "default": true,
       "category": "Feed",
@@ -15776,6 +16035,43 @@
       "options": []
     },
     {
+      "name": "Do not save recent searches",
+      "description": "Prevents Instagram from registering search clicks on the server or writing them into the local RecentSearchCache. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Privacy & Ghost Mode",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Doodle & privacy mosaic blur studio",
       "description": "Built-in touch photo editor to freehand draw, mosaic-blur sensitive faces or license plates, add text stamps & save straight to DCIM/Locket. [Toggle in Settings: Live]",
       "default": true,
@@ -15845,6 +16141,43 @@
           "targets": [
             {
               "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Double-back press to exit",
+      "description": "Requires pressing Back twice within two seconds on Instagram's main activity before exiting, preventing accidental closes. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Telemetry & System",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -16065,6 +16398,43 @@
       "options": []
     },
     {
+      "name": "Download DM voice notes and media",
+      "description": "Enables the native Save action on Direct chat voice messages and plain photos/videos, saving voice notes to Music/Instagram X0R via Scoped Storage MediaStore. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Download Posts, Reels, and Stories HD",
       "description": "Adds native watermark-free Download actions across posts, carousels, Reels, and Stories backed by non-root MediaStore saving to Pictures/Instagram X0R & Movies/Instagram X0R. [Toggle in Settings: Live]",
       "default": true,
@@ -16073,7 +16443,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -17285,7 +17655,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -18577,7 +18947,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -18614,7 +18984,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -18651,7 +19021,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -19644,7 +20014,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -20029,7 +20399,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -20093,7 +20463,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -20130,7 +20500,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -20211,7 +20581,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -20333,7 +20703,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -20674,7 +21044,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -21221,7 +21591,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -21258,7 +21628,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -21295,7 +21665,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -21444,7 +21814,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -21499,6 +21869,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Threads button on profiles",
+      "description": "Removes the Threads shortcut from the profile top action bar (resolved dynamically by resource entry name, zero hardcoded IDs) and hides the Threads bio badge. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Appearance & Display",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -21694,7 +22101,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -22268,7 +22675,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -23502,7 +23909,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -23728,7 +24135,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -24340,7 +24747,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -24725,7 +25132,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -24904,7 +25311,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -24941,7 +25348,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -24978,7 +25385,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -25294,7 +25701,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -25331,7 +25738,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -25649,7 +26056,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -25794,14 +26201,14 @@
     },
     {
       "name": "High-quality photo and Story uploads",
-      "description": "Routes Bitmap.compress calls across Instagram through a register-safe bridge boosting JPEG quality to 100% when enabled. [Toggle in Settings: Live]",
+      "description": "Routes Bitmap.compress across all DEX classes (including Redex classes) to 100% JPEG quality and unlocks Instagram's high_quality_media_upload preference gate. [Toggle in Settings: Live]",
       "default": true,
       "category": "Media, Instants & Creation",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -26389,7 +26796,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -26483,7 +26890,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -26792,7 +27199,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -27901,7 +28308,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -28319,7 +28726,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -30087,7 +30494,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -32356,7 +32763,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -32541,7 +32948,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -32830,7 +33237,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -33014,7 +33421,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -33095,7 +33502,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -34511,7 +34918,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -35594,7 +36001,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -35716,7 +36123,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -36067,7 +36474,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -36968,7 +37375,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -37235,7 +37642,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -37362,7 +37769,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -37636,7 +38043,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -38769,7 +39176,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -40147,7 +40554,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -41622,6 +42029,43 @@
       "options": []
     },
     {
+      "name": "Start Reels and Stories with sound",
+      "description": "Automatically unmutes Reels and Stories when media volume is turned up and cleanly restores mute when you leave the viewer. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Reels Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Stockfish analysis",
       "description": "Stockfish 19 on your phone, offline (arm64-v8a and x86_64): best-move arrows on finished games, the analysis boards, the game explorer and Game Review (in a Lichess review, on the moves Lichess didn't mark), and an eval bar where chess.com has none of its own. It never shows while a game is being played or in puzzles. Patching downloads Stockfish 19 (80 MB per engine) while it runs, so it needs internet.",
       "default": true,
@@ -41751,6 +42195,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Stop Story auto-advance",
+      "description": "Holds the current Story when its timer runs out instead of automatically advancing to the next slide. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Stories Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -41953,7 +42434,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -42079,6 +42560,43 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Stop video looping",
+      "description": "Intercepts IgVideoPlayerImpl looping flags so Reels and Feed videos stop cleanly after playing once instead of looping endlessly. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Reels Controls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,
@@ -42371,6 +42889,43 @@
       "options": []
     },
     {
+      "name": "Strip photo EXIF and GPS on upload",
+      "description": "Losslessly strips APP1 (EXIF, GPS coordinates, XMP), APP13 (IPTC), and COM segments from uploaded JPEG photos via the Bitmap.compress bridge. [Toggle in Settings: Live]",
+      "default": true,
+      "category": "Media, Instants & Creation",
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "apkFileType": "APKM",
+          "appIconColor": "#E1306C",
+          "signatures": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "457.0.0.55.73",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Suppress noisy refresh error toasts",
       "description": "Intercepts Instagram's Toast subclass show() to silence repeated network-block error pills cleanly (toggleable live; disabled by default inside X0R). [Toggle in Settings: Live]",
       "default": true,
@@ -42379,7 +42934,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -43115,7 +43670,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -43429,7 +43984,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -44169,7 +44724,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -45245,7 +45800,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -45282,7 +45837,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -45319,7 +45874,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -45356,7 +45911,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -45420,7 +45975,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [
@@ -46140,7 +46695,7 @@
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
-          "description": "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+          "description": "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
           "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": [

@@ -9,6 +9,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
@@ -23,12 +24,14 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.APP_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.COMPONENT_FACTORY_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
 import app.zaxor.patches.instagram.shared.InstagramConstants.LIVE_TREE_JNI
+import app.zaxor.patches.instagram.shared.InstagramConstants.MEDIA_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.MEDIA_CLASS_IG
 import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.PRIVACY_DM_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.RUNTIME_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.SETTINGS_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.TIGON_SERVICE_LAYER
+import app.zaxor.patches.instagram.shared.InstagramConstants.USER_SESSION
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
@@ -66,6 +69,9 @@ internal class InstagramRunState {
     var dmSeenHooked = false
     var screenshotDetectorsHooked = false
     var secureWindowHooked = false
+    var bitmapCompressHooked = false
+    var keepInChatHooked = false
+    var directSaveMenuHooked = false
     var appOnCreateMethod: MutableMethod? = null
     val markedFeatures = LinkedHashSet<String>()
     val appliedDefaults = LinkedHashSet<String>()
@@ -151,6 +157,134 @@ internal fun Instruction.igFieldRef(): FieldReference? =
 internal fun Instruction.igStringRef(): String? =
     ((this as? ReferenceInstruction)?.reference as? StringReference)?.string
 
+internal fun Instruction.igArgRegs(): List<Int> = when (this) {
+    is FiveRegisterInstruction -> listOf(registerC, registerD, registerE, registerF, registerG).take(registerCount)
+    is RegisterRangeInstruction -> (startRegister until startRegister + registerCount).toList()
+    else -> emptyList()
+}
+
+internal fun List<Instruction>.igBranchTarget(index: Int): Int {
+    val ins = getOrNull(index) as? OffsetInstruction ?: return -1
+    val addresses = IntArray(size + 1)
+    for (i in indices) addresses[i + 1] = addresses[i] + this[i].codeUnits
+    return addresses.indexOf(addresses[index] + ins.codeOffset)
+}
+
+internal fun MutableMethod.igAddInstructionsAtControlFlowLabel(
+    insertIndex: Int,
+    instructions: String,
+    vararg externalLabels: ExternalLabel,
+) {
+    addInstruction(insertIndex + 1, getInstruction(insertIndex))
+    addInstructionsWithLabels(insertIndex + 1, instructions, *externalLabels)
+    removeInstruction(insertIndex)
+}
+
+internal fun igMakeClassPublic(typeDesc: String) {
+    if (!typeDesc.startsWith("L") || typeDesc.startsWith("Ljava/") || typeDesc.startsWith("Landroid/")) return
+    val cls = classDefByOrNull(typeDesc) ?: return
+    if (AccessFlags.PUBLIC.isSet(cls.accessFlags)) return
+    val mut = mutableClassDefBy(cls)
+    mut.accessFlags = (mut.accessFlags and (AccessFlags.PRIVATE.value or AccessFlags.PROTECTED.value).inv()) or AccessFlags.PUBLIC.value
+}
+
+internal fun igMakeFieldPublic(ref: FieldReference, clearFinal: Boolean = false) {
+    igMakeClassPublic(ref.definingClass)
+    val cls = classDefByOrNull(ref.definingClass) ?: return
+    val f = cls.fields.firstOrNull { it.name == ref.name && it.type == ref.type } ?: return
+    val needsPub = !AccessFlags.PUBLIC.isSet(f.accessFlags)
+    val needsUnfinal = clearFinal && AccessFlags.FINAL.isSet(f.accessFlags)
+    if (!needsPub && !needsUnfinal) return
+    val mut = mutableClassDefBy(cls).fields.firstOrNull { it.name == ref.name && it.type == ref.type } ?: return
+    var flags = (mut.accessFlags and (AccessFlags.PRIVATE.value or AccessFlags.PROTECTED.value).inv()) or AccessFlags.PUBLIC.value
+    if (clearFinal) flags = flags and AccessFlags.FINAL.value.inv()
+    mut.accessFlags = flags
+}
+
+/**
+ * Widens non-private package-private/protected methods to PUBLIC so cross-package stubs can invoke them.
+ * Never widens PRIVATE methods (which callers invoke via invoke-direct) — returns false if PRIVATE.
+ */
+internal fun igMakeMethodPublic(ref: MethodReference): Boolean {
+    igMakeClassPublic(ref.definingClass)
+    val cls = classDefByOrNull(ref.definingClass) ?: return false
+    val params = ref.parameterTypes.map(Any::toString)
+    val m = cls.methods.firstOrNull {
+        it.name == ref.name && it.returnType == ref.returnType && it.parameterTypes.map(Any::toString) == params
+    } ?: return false
+    if (AccessFlags.PRIVATE.isSet(m.accessFlags)) return false
+    if (!AccessFlags.PUBLIC.isSet(m.accessFlags)) {
+        val mut = mutableClassDefBy(cls).methods.firstOrNull {
+            it.name == ref.name && it.returnType == ref.returnType && it.parameterTypes.map(Any::toString) == params
+        }
+        if (mut != null) {
+            mut.accessFlags = (mut.accessFlags and AccessFlags.PROTECTED.value.inv()) or AccessFlags.PUBLIC.value
+        }
+    }
+    return true
+}
+
+internal fun Method.igIndexInTryBlock(index: Int): Boolean {
+    val impl = implementation ?: return false
+    if (impl.tryBlocks.isEmpty()) return false
+    val code = impl.instructions.toList()
+    if (index !in code.indices) return false
+    var addr = 0
+    for (i in 0 until index) addr += code[i].codeUnits
+    return impl.tryBlocks.any { tb -> addr >= tb.startCodeAddress && addr < tb.startCodeAddress + tb.codeUnitCount }
+}
+
+internal fun Instruction.igWrittenRegs(): List<Int> {
+    if (!opcode.setsRegister() && !opcode.setsWideRegister()) return emptyList()
+    val a = (this as? OneRegisterInstruction)?.registerA ?: return emptyList()
+    return if (opcode.setsWideRegister()) listOf(a, a + 1) else listOf(a)
+}
+
+internal fun Instruction.igReadRegs(): List<Int> = when (this) {
+    is FiveRegisterInstruction -> listOf(registerC, registerD, registerE, registerF, registerG).take(registerCount)
+    is RegisterRangeInstruction -> (startRegister until startRegister + registerCount).toList()
+    is com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction -> listOf(registerB, registerC)
+    is TwoRegisterInstruction -> {
+        val opName = opcode.name
+        if (opName.endsWith("_2ADDR") || !opcode.setsRegister()) listOf(registerA, registerB) else listOf(registerB)
+    }
+    is OneRegisterInstruction -> if (!opcode.setsRegister()) listOf(registerA) else emptyList()
+    else -> emptyList()
+}
+
+/**
+ * Returns true if [reg] at [idx] is provably NOT a coalesced literal constant (const/4 0/1 / kRegTypeZero):
+ * either it is a parameter of [expectedType] (through moves) or its last write before [idx] is a typed read/call.
+ */
+internal fun List<Instruction>.igIsTypedNonConstAt(method: Method, idx: Int, reg: Int, expectedType: String): Boolean {
+    var cur = reg
+    val moveOps = setOf(
+        Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16,
+        Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16,
+    )
+    val constOps = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST, Opcode.CONST_HIGH16)
+    for (j in idx - 1 downTo 0) {
+        val ins = this[j]
+        if (cur !in ins.igWrittenRegs()) continue
+        if (ins.opcode in constOps) return false
+        if (ins.opcode in moveOps) {
+            cur = (ins as TwoRegisterInstruction).registerB
+            continue
+        }
+        return when (expectedType) {
+            "Z" -> ins.opcode == Opcode.IGET_BOOLEAN || ins.opcode == Opcode.SGET_BOOLEAN ||
+                (ins.opcode == Opcode.MOVE_RESULT && this.getOrNull(j - 1)?.igMethodRef()?.returnType == "Z")
+            else -> ins.opcode == Opcode.CHECK_CAST ||
+                (ins.opcode == Opcode.IGET_OBJECT && ins.igFieldRef()?.type == expectedType) ||
+                (ins.opcode == Opcode.SGET_OBJECT && ins.igFieldRef()?.type == expectedType) ||
+                (ins.opcode == Opcode.MOVE_RESULT_OBJECT && this.getOrNull(j - 1)?.igMethodRef()?.returnType == expectedType)
+        }
+    }
+    return method.parameterTypes.indices.any {
+        method.parameterTypes[it].toString() == expectedType && method.igParamVReg(it) == cur
+    }
+}
+
 internal fun Instruction.igRegisterList(): String = when (this) {
     is RegisterRangeInstruction -> "v$startRegister .. v${startRegister + registerCount - 1}"
     is FiveRegisterInstruction ->
@@ -230,6 +364,56 @@ internal fun Method.igLoadsString(target: String): Boolean {
         }
     }
     return false
+}
+
+internal fun igStringLoadedAt(code: List<Instruction>, at: Int): String? {
+    val ins = code.getOrNull(at) ?: return null
+    if (ins.opcode == Opcode.CONST_STRING || ins.opcode == Opcode.CONST_STRING_JUMBO) {
+        return ins.igStringRef()
+    }
+    if (ins.opcode == Opcode.INVOKE_STATIC) {
+        val ref = ins.igMethodRef() ?: return null
+        if (ref.returnType == "Ljava/lang/String;" && ref.parameterTypes.map(Any::toString) == listOf("I")) {
+            val prev = code.getOrNull(at - 1) as? NarrowLiteralInstruction ?: return null
+            val regA = (prev as? OneRegisterInstruction)?.registerA ?: return null
+            val callRegC = (ins as? Instruction35c)?.registerC ?: return null
+            if (regA == callRegC) return igDecodeStringPool(ref)[prev.narrowLiteral]
+        }
+    }
+    return null
+}
+
+/**
+ * Replaces the body of an existing static stub method on an extension helper class cleanly
+ * with enough registers to avoid VerifyErrors.
+ */
+internal fun igRewriteStaticStub(
+    classDesc: String,
+    methodName: String,
+    paramTypes: List<String>,
+    returnType: String,
+    localRegisters: Int,
+    smaliBody: String,
+): Boolean {
+    val mutCls = mutableClassDefByOrNull(classDesc) ?: return false
+    val stub = mutCls.methods.singleOrNull {
+        it.name == methodName && it.returnType == returnType && it.parameterTypes.map(Any::toString) == paramTypes
+    } ?: return false
+    val paramWords = paramTypes.sumOf { if (it == "J" || it == "D") 2 else 1 }
+    val replacement = ImmutableMethod(
+        stub.definingClass,
+        stub.name,
+        stub.parameters,
+        stub.returnType,
+        stub.accessFlags,
+        stub.annotations,
+        stub.hiddenApiRestrictions,
+        MutableMethodImplementation(localRegisters + paramWords),
+    ).toMutable()
+    replacement.addInstructionsWithLabels(0, smaliBody.trimIndent())
+    mutCls.methods.remove(stub)
+    mutCls.methods.add(replacement)
+    return true
 }
 
 // ── Core Application Lifecycle & ComponentFactory Cold-Start Bypass ──────────
@@ -576,6 +760,11 @@ internal fun ensureMediaFieldParserHook() {
                 dispatch.location.index,
                 "invoke-static/range { v$reg .. v$reg }, $NETWORK_FEED_CLASS->onMediaField(Ljava/lang/String;)V",
             )
+            legacy.addInstructions(0, "invoke-static { }, $NETWORK_FEED_CLASS->onMediaParseStart()V")
+            legacy.igHookReturnedObject(
+                "$NETWORK_FEED_CLASS->onMediaParseEnd(Ljava/lang/Object;)Ljava/lang/Object;",
+                MEDIA_CLASS_IG,
+            )
         }
         wrapper != null -> {
             val ref = wrapper.instructions.first { it.isMediaCodecCall(wrapper) }.igMethodRef()!!
@@ -589,6 +778,11 @@ internal fun ensureMediaFieldParserHook() {
                 definingClass = ref.definingClass,
                 name = "unsafeParseFromJson",
             ).methodOrNull?.hookHash()
+            wrapper.addInstructions(0, "invoke-static { }, $NETWORK_FEED_CLASS->onMediaParseStart()V")
+            wrapper.igHookReturnedObject(
+                "$NETWORK_FEED_CLASS->onMediaParseEnd(Ljava/lang/Object;)Ljava/lang/Object;",
+                MEDIA_CLASS_IG,
+            )
         }
         inline != null -> {
             inline.hookHash()
@@ -684,6 +878,12 @@ internal fun ensureShareLinksHook() {
             to "$PRIVACY_DM_CLASS->setClipboardText(Landroid/text/ClipboardManager;Ljava/lang/CharSequence;)V",
         "Landroid/content/ClipboardManager;->setText(Ljava/lang/CharSequence;)V"
             to "$PRIVACY_DM_CLASS->setClipboardTextCompat(Landroid/content/ClipboardManager;Ljava/lang/CharSequence;)V",
+        "Landroid/content/ClipboardManager;->setPrimaryClip(Landroid/content/ClipData;)V"
+            to "$PRIVACY_DM_CLASS->setPrimaryClip(Landroid/content/ClipboardManager;Landroid/content/ClipData;)V",
+        "Landroid/content/Intent;->createChooser(Landroid/content/Intent;Ljava/lang/CharSequence;)Landroid/content/Intent;"
+            to "$PRIVACY_DM_CLASS->createChooser(Landroid/content/Intent;Ljava/lang/CharSequence;)Landroid/content/Intent;",
+        "Landroid/content/Intent;->createChooser(Landroid/content/Intent;Ljava/lang/CharSequence;Landroid/content/IntentSender;)Landroid/content/Intent;"
+            to "$PRIVACY_DM_CLASS->createChooserWithSender(Landroid/content/Intent;Ljava/lang/CharSequence;Landroid/content/IntentSender;)Landroid/content/Intent;",
     )
 
     classDefForEach { classDef ->
@@ -733,7 +933,314 @@ internal fun ensureShareLinksHook() {
         }
     }
 
+    // Permalink JSON response parser ("XDTPermalinkResponse" + "permalink")
+    val permalinkParser = Fingerprint(
+        name = "unsafeParseFromJson",
+        returnType = "Ljava/lang/Object;",
+        custom = { m, _ -> m.igLoadsString("XDTPermalinkResponse") && m.igLoadsString("permalink") },
+    ).methodOrNull
+    if (permalinkParser != null) {
+        val code = permalinkParser.instructions.toList()
+        val markerIdx = code.indices.firstOrNull { igStringLoadedAt(code, it) == "XDTPermalinkResponse" } ?: -1
+        if (markerIdx >= 0) {
+            val putIdx = (markerIdx + 1 until code.size).firstOrNull {
+                code[it].opcode == Opcode.IPUT_OBJECT && code[it].igFieldRef()?.type == "Ljava/lang/String;"
+            }
+            if (putIdx != null) {
+                val valReg = (code[putIdx] as TwoRegisterInstruction).registerA
+                permalinkParser.addInstructions(
+                    putIdx,
+                    """
+                        invoke-static/range { v$valReg .. v$valReg }, $PRIVACY_DM_CLASS->cleanPermalink(Ljava/lang/String;)Ljava/lang/String;
+                        move-result-object v$valReg
+                    """.trimIndent(),
+                )
+            }
+        }
+    }
+
     state.shareLinksHooked = true
+}
+
+private const val BITMAP_COMPRESS_METHOD_SIG =
+    "Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap\$CompressFormat;ILjava/io/OutputStream;)Z"
+
+internal fun ensureBitmapCompressBridge() {
+    val state = igRunState()
+    if (state.bitmapCompressHooked) return
+    classDefForEach { cls ->
+        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        val hits = cls.methods.any { m ->
+            m.implementation?.instructions?.any { ins ->
+                (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                    ins.igMethodRef()?.toString() == BITMAP_COMPRESS_METHOD_SIG
+            } == true
+        }
+        if (!hits) return@classDefForEach
+        mutableClassDefBy(cls).methods.forEach { m ->
+            val code = m.implementation?.instructions?.toList() ?: return@forEach
+            code.forEachIndexed { idx, ins ->
+                if (ins.opcode != Opcode.INVOKE_VIRTUAL && ins.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@forEachIndexed
+                if (ins.igMethodRef()?.toString() != BITMAP_COMPRESS_METHOD_SIG) return@forEachIndexed
+                val isRange = ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE
+                m.replaceInstruction(
+                    idx,
+                    "invoke-static${if (isRange) "/range" else ""} { ${ins.igRegisterList()} }, $MEDIA_CLASS->compressBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Bitmap\$CompressFormat;ILjava/io/OutputStream;)Z",
+                )
+            }
+        }
+    }
+    state.bitmapCompressHooked = true
+}
+
+internal fun igFindPlayInternal(): Pair<ClassDef, MutableMethod>? {
+    var foundCls: ClassDef? = null
+    var foundMethod: Method? = null
+    classDefForEach { cls ->
+        if (foundMethod != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            if (!AccessFlags.STATIC.isSet(m.accessFlags) || m.returnType != "V") continue
+            val params = m.parameterTypes.map(Any::toString)
+            if (params == listOf(cls.type, "Ljava/lang/String;", "Z", "Z") &&
+                m.igLoadsString("IgVideoPlayerImpl.playInternal playAfterSeek: ")
+            ) {
+                foundCls = cls
+                foundMethod = m
+                break
+            }
+        }
+    }
+    val cls = foundCls ?: return null
+    val meth = foundMethod ?: return null
+    val mut = mutableClassDefBy(cls).methods.single {
+        it.name == meth.name && it.parameterTypes == meth.parameterTypes && it.returnType == meth.returnType
+    }
+    return cls to mut
+}
+
+internal fun ensureKeepInChatHook() {
+    val state = igRunState()
+    if (state.keepInChatHooked) return
+    state.keepInChatHooked = true
+
+    // 1) VisualMediaParseFingerprint: rewrite view_mode ("once"/"replayable" -> "permanent") in RAM
+    val visualParser = Fingerprint(
+        returnType = "Ljava/lang/Object;",
+        strings = listOf("view_mode", "seen_count", "url_expire_at_secs", "expiring_media_action_summary", "seen_user_ids"),
+        custom = { m, _ -> m.parameterTypes.size == 1 },
+    ).methodOrNull ?: return
+
+    val vCode = visualParser.instructions.toList()
+    val vmStrIdx = vCode.indices.firstOrNull { igStringLoadedAt(vCode, it) == "view_mode" } ?: return
+    val putIdx = (vmStrIdx + 1 until vCode.size).firstOrNull { i ->
+        vCode[i].opcode == Opcode.IPUT_OBJECT && vCode[i].igFieldRef()?.type == "Ljava/lang/String;"
+    } ?: return
+    val viewModeField = vCode[putIdx].igFieldRef()!!
+    val mediaClass = viewModeField.definingClass
+    val putInsn = vCode[putIdx] as TwoRegisterInstruction
+    val valReg = putInsn.registerA
+    val objReg = putInsn.registerB
+    if (valReg < 16 && objReg < 16 && valReg != objReg) {
+        visualParser.igAddInstructionsAtControlFlowLabel(
+            putIdx,
+            """
+                invoke-static { v$valReg, v$objReg }, $PRIVACY_DM_CLASS->rewriteVisualMediaViewMode(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;
+                move-result-object v$valReg
+            """.trimIndent(),
+        )
+    }
+
+    // 2) Cache serializer on same class: restore original view_mode on disk write so cache never corrupts
+    val parserCls = mutableClassDefBy(visualParser.definingClass)
+    val writer = parserCls.methods.firstOrNull { m ->
+        AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" &&
+            m.parameterTypes.size == 2 && m.parameterTypes[1].toString() == mediaClass &&
+            m.igLoadsString("view_mode") &&
+            m.implementation?.instructions?.any {
+                it.opcode == Opcode.IGET_OBJECT && it.igFieldRef()?.toString() == viewModeField.toString()
+            } == true
+    }
+    if (writer != null) {
+        val wCode = writer.instructions.toList()
+        val getIdx = wCode.indices.singleOrNull {
+            wCode[it].opcode == Opcode.IGET_OBJECT && wCode[it].igFieldRef()?.toString() == viewModeField.toString()
+        }
+        if (getIdx != null) {
+            val gInsn = wCode[getIdx] as TwoRegisterInstruction
+            val dstReg = gInsn.registerA
+            val srcReg = gInsn.registerB
+            if (dstReg < 16 && srcReg < 16 && dstReg != srcReg) {
+                writer.addInstructions(
+                    getIdx + 1,
+                    """
+                        invoke-static { v$dstReg, v$srcReg }, $PRIVACY_DM_CLASS->restoreStoredViewMode(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;
+                        move-result-object v$dstReg
+                    """.trimIndent(),
+                )
+            }
+        }
+    }
+
+    // 3) Direct message parser: restore viewer's own outgoing disappearing media to original view_mode
+    var msgMethod: Method? = null
+    classDefForEach { cls ->
+        if (msgMethod != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+        for (m in cls.methods) {
+            val p = m.parameterTypes.map(Any::toString)
+            val is452Static = AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" &&
+                p.size == 3 && p[2] == "Ljava/lang/String;"
+            val isLegacyBuilder = m.returnType == "Ljava/lang/Object;" && p.size == 1
+            if ((is452Static || isLegacyBuilder) &&
+                m.igLoadsString("message_item_dict") &&
+                m.igLoadsString("visual_media") &&
+                m.igLoadsString("is_sent_by_viewer") &&
+                m.igLoadsString("user_id") &&
+                m.igLoadsString("raven_media")
+            ) {
+                msgMethod = m
+                break
+            }
+        }
+    }
+    val foundMsg = msgMethod ?: return
+    val mutMsg = mutableClassDefBy(foundMsg.definingClass).methods.single {
+        it.name == foundMsg.name && it.parameterTypes == foundMsg.parameterTypes && it.returnType == foundMsg.returnType
+    }
+    val mCode = mutMsg.instructions.toList()
+    fun findStoreAfter(key: String, op: Opcode, fieldType: String): Pair<Int, TwoRegisterInstruction>? {
+        val kIdx = mCode.indices.firstOrNull { igStringLoadedAt(mCode, it) == key } ?: return null
+        val sIdx = (kIdx + 1 until mCode.size).firstOrNull { i ->
+            mCode[i].opcode == op && mCode[i].igFieldRef()?.type == fieldType
+        } ?: return null
+        return sIdx to (mCode[sIdx] as TwoRegisterInstruction)
+    }
+    val visualStore = findStoreAfter("visual_media", Opcode.IPUT_OBJECT, mediaClass) ?: return
+    val itemStore = findStoreAfter("message_item_dict", Opcode.IPUT_OBJECT, mediaClass) ?: return
+    val sentStore = findStoreAfter("is_sent_by_viewer", Opcode.IPUT_BOOLEAN, "Z") ?: return
+    val senderStore = findStoreAfter("user_id", Opcode.IPUT_OBJECT, "Ljava/lang/String;") ?: return
+    val visualField = mCode[visualStore.first].igFieldRef()!!
+    val itemField = mCode[itemStore.first].igFieldRef()!!
+    val sentField = mCode[sentStore.first].igFieldRef()!!
+    val senderField = mCode[senderStore.first].igFieldRef()!!
+    val is452 = AccessFlags.STATIC.isSet(mutMsg.accessFlags) && mutMsg.parameterTypes.size == 3
+    val msgClass = if (is452) mutMsg.parameterTypes[0].toString() else visualField.definingClass
+    val msgAncestors = generateSequence(msgClass) { classDefByOrNull(it)?.superclass }.toSet()
+    if (visualField.definingClass !in msgAncestors || itemField.definingClass !in msgAncestors ||
+        sentField.definingClass !in msgAncestors || senderField.definingClass !in msgAncestors
+    ) return
+    val readerReg = if (is452) mutMsg.igParamVReg(1) else mutMsg.igParamVReg(0)
+    // Verify readerReg is never overwritten (except in-place CHECK_CAST on legacy builder)
+    val readerOverwritten = mCode.any { ins ->
+        readerReg in ins.igWrittenRegs() && (is452 || ins.opcode != Opcode.CHECK_CAST)
+    }
+    val readerType = if (is452) {
+        mutMsg.parameterTypes[1].toString()
+    } else {
+        mCode.firstOrNull {
+            it.opcode == Opcode.CHECK_CAST && (it as OneRegisterInstruction).registerA == readerReg
+        }?.let {
+            ((it as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.TypeReference)?.type
+        } ?: mutMsg.parameterTypes[0].toString()
+    }
+
+    // Locate UserSession field directly read off readerReg or declared on reader class hierarchy
+    var sessionField: FieldReference? = mCode.firstOrNull { ins ->
+        ins.opcode == Opcode.IGET_OBJECT &&
+            (ins as TwoRegisterInstruction).registerB == readerReg &&
+            ins.igFieldRef()?.type == USER_SESSION
+    }?.igFieldRef()
+    if (sessionField == null) {
+        var curReaderType: String? = readerType
+        var depth = 0
+        while (curReaderType != null && curReaderType.startsWith("L") && depth++ < 8) {
+            val rc = classDefByOrNull(curReaderType) ?: break
+            val sf = rc.fields.singleOrNull { !AccessFlags.STATIC.isSet(it.accessFlags) && it.type == USER_SESSION }
+            if (sf != null) {
+                sessionField = sf
+                break
+            }
+            curReaderType = rc.superclass
+        }
+    }
+    val userIdField = classDefByOrNull(USER_SESSION)?.fields?.singleOrNull {
+        it.name == "userId" && it.type == "Ljava/lang/String;"
+    }
+    val storeSites = listOf(visualStore, itemStore, sentStore, senderStore)
+    val allRegsValid = !readerOverwritten && readerReg < 16 && storeSites.all { it.second.registerB < 16 }
+    if (sessionField != null && userIdField != null && allRegsValid) {
+        igMakeClassPublic(msgClass)
+        igMakeClassPublic(mediaClass)
+        igMakeFieldPublic(viewModeField, clearFinal = true)
+        igMakeFieldPublic(visualField)
+        igMakeFieldPublic(itemField)
+        igMakeFieldPublic(sentField)
+        igMakeFieldPublic(senderField)
+        igMakeFieldPublic(sessionField)
+        igMakeFieldPublic(userIdField)
+
+        igRewriteStaticStub(
+            PRIVACY_DM_CLASS, "sentByYou", listOf("Ljava/lang/Object;"), "Z", 1,
+            """
+                check-cast p0, $msgClass
+                iget-boolean v0, p0, $sentField
+                return v0
+            """,
+        )
+        igRewriteStaticStub(
+            PRIVACY_DM_CLASS, "senderId", listOf("Ljava/lang/Object;"), "Ljava/lang/String;", 1,
+            """
+                check-cast p0, $msgClass
+                iget-object v0, p0, $senderField
+                return-object v0
+            """,
+        )
+        igRewriteStaticStub(
+            PRIVACY_DM_CLASS, "viewerId", listOf("Ljava/lang/Object;"), "Ljava/lang/String;", 1,
+            """
+                instance-of v0, p0, ${sessionField.definingClass}
+                if-eqz v0, :null_ret
+                check-cast p0, ${sessionField.definingClass}
+                iget-object v0, p0, $sessionField
+                if-eqz v0, :null_ret
+                iget-object v0, v0, $userIdField
+                return-object v0
+                :null_ret
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+        igRewriteStaticStub(
+            PRIVACY_DM_CLASS, "visualMedia", listOf("Ljava/lang/Object;"), "Ljava/lang/Object;", 1,
+            """
+                check-cast p0, $msgClass
+                iget-object v0, p0, $visualField
+                return-object v0
+            """,
+        )
+        igRewriteStaticStub(
+            PRIVACY_DM_CLASS, "itemMedia", listOf("Ljava/lang/Object;"), "Ljava/lang/Object;", 1,
+            """
+                check-cast p0, $msgClass
+                iget-object v0, p0, $itemField
+                return-object v0
+            """,
+        )
+        igRewriteStaticStub(
+            PRIVACY_DM_CLASS, "setViewMode", listOf("Ljava/lang/Object;", "Ljava/lang/String;"), "V", 0,
+            """
+                check-cast p0, $mediaClass
+                iput-object p1, p0, $viewModeField
+                return-void
+            """,
+        )
+        for ((idx, storeIns) in storeSites.distinctBy { it.first }.sortedByDescending { it.first }) {
+            val objRegAtStore = storeIns.registerB
+            mutMsg.addInstructions(
+                idx + 1,
+                "invoke-static { v$objRegAtStore, v$readerReg }, $PRIVACY_DM_CLASS->onDirectMessageParsed(Ljava/lang/Object;Ljava/lang/Object;)V",
+            )
+        }
+    }
 }
 
 internal fun ensureTabListHook() {

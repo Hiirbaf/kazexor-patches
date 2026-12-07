@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll79Features() {
-        assertEquals(79, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll94Features() {
+        assertEquals(94, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -230,19 +230,22 @@ public class InstagramExtensionTest {
         assertEquals(3.5, InstagramMediaAndCreationHelpers.overrideDouble(77L, 1.0), 0.0001);
         assertEquals("hello", InstagramMediaAndCreationHelpers.overrideString(99L, "orig"));
 
-        // JPEG EXIF/COM scrubber handles ITU-T T.81 repeated 0xFF fill bytes
+        // JPEG EXIF/COM scrubber handles ITU-T T.81 repeated 0xFF fill bytes + trims post-EOI trailers
         byte[] jpegWithFillAndExif = new byte[]{
                 (byte) 0xFF, (byte) 0xD8,
                 (byte) 0xFF, (byte) 0xFF, (byte) 0xE1, 0x00, 0x06, 0x45, 0x78, 0x69, 0x66, // fill 0xFF + APP1
                 (byte) 0xFF, (byte) 0xFE, 0x00, 0x04, 0x41, 0x42,                           // COM
-                (byte) 0xFF, (byte) 0xDA, 0x01, 0x02, (byte) 0xFF, (byte) 0xD9
+                (byte) 0xFF, (byte) 0xDA, 0x00, 0x02, 0x11, 0x22, (byte) 0xFF, (byte) 0xD9, // valid SOS + EOI
+                (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE1, 0x00, 0x04, 0x47, 0x50  // post-EOI Motion Photo GPS trailer
         };
         byte[] scrubbed = InstagramMediaAndCreationHelpers.scrubJpegExifGps(jpegWithFillAndExif);
-        assertEquals(8, scrubbed.length);
+        assertEquals(10, scrubbed.length);
         assertEquals((byte) 0xFF, scrubbed[0]);
         assertEquals((byte) 0xD8, scrubbed[1]);
         assertEquals((byte) 0xFF, scrubbed[2]);
         assertEquals((byte) 0xDA, scrubbed[3]);
+        assertEquals((byte) 0xFF, scrubbed[8]);
+        assertEquals((byte) 0xD9, scrubbed[9]);
     }
 
     @Test
@@ -254,5 +257,159 @@ public class InstagramExtensionTest {
         assertFalse("Master Pause must be refused during Focus Lock", InstagramSettings.setMasterPaused(true));
         assertFalse("Reset must be refused during Focus Lock", InstagramSettings.resetAllToDefaults());
         assertTrue(InstagramSettings.isFeatureEnabled(InstagramPatchFeature.DISABLE_REELS_COMPLETELY));
+    }
+
+    private enum FakePresence { ACTIVE, IDLE }
+    private enum FakeHeaderLabel { MUSIC_ATTRIBUTION, BASEL_ATTRIBUTION, BASEL_TEMPLATE }
+    private enum FakeInboxSection { HEADER, TRAY, THREADS }
+
+    @Test
+    public void wave2PandoHashesKeepInChatPresenceRotatingShareIdAndGuardsWork() {
+        // 1) Fixed Pando hashes + inverted disable-flag semantics for HIDE_LIKE_COUNTS
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_LIKE_COUNTS, true);
+        assertEquals(Boolean.TRUE,
+                InstagramNetworkAndFeedHelpers.filterPandoBoolean("like_and_view_counts_disabled".hashCode(), Boolean.FALSE));
+        assertEquals(Boolean.TRUE,
+                InstagramNetworkAndFeedHelpers.filterPandoBoolean("hide_like_and_view_counts".hashCode(), null));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_PAID_PARTNERSHIPS, true);
+        assertEquals(Boolean.FALSE,
+                InstagramNetworkAndFeedHelpers.filterPandoBoolean("is_paid_partnership".hashCode(), Boolean.TRUE));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_AI_LABELED_CONTENT, true);
+        assertEquals(Boolean.FALSE,
+                InstagramNetworkAndFeedHelpers.filterPandoBoolean("is_ai_generated".hashCode(), Boolean.TRUE));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_CLUTTER_UFI_BUTTONS, true);
+        assertEquals(Boolean.FALSE,
+                InstagramNetworkAndFeedHelpers.filterPandoBoolean("can_repost".hashCode(), Boolean.TRUE));
+
+        // 2) IG 450+ rotating 4-letter base64 share ID stripping (preserves real 4-letter params like page)
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SANITIZE_SHARE_LINKS, true);
+        assertTrue(InstagramPrivacyAndDmHelpers.isRotatingShareId("xqrp", "YWJjZGVmZ2gxMjM0")); // "abcdefgh1234"
+        assertFalse(InstagramPrivacyAndDmHelpers.isRotatingShareId("page", "YWJjZGVmZ2gxMjM0")); // allowlisted real param
+        String cleanedRot = InstagramPrivacyAndDmHelpers.cleanLinkText(
+                "https://www.instagram.com/p/XYZ123/?xqrp=YWJjZGVmZ2gxMjM0&img_index=3&igsh=ABC");
+        assertEquals("https://www.instagram.com/p/XYZ123/?img_index=3", cleanedRot);
+        assertTrue(InstagramSettings.getLinksCleanedCount() >= 1L);
+
+        // 3) KeepInChat view_mode rewrite + disk cache restore
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.MAKE_EPHEMERAL_PERMANENT, true);
+        Object fakeVisual = new Object();
+        assertEquals("permanent", InstagramPrivacyAndDmHelpers.rewriteVisualMediaViewMode("once", fakeVisual));
+        assertTrue(InstagramPrivacyAndDmHelpers.isVisualMediaKept(fakeVisual));
+        assertEquals("once", InstagramPrivacyAndDmHelpers.restoreStoredViewMode("permanent", fakeVisual));
+
+        // 4) One-sided PresenceStatus ACTIVE -> IDLE spoof
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.GHOST_ONLINE_STATUS, true);
+        assertEquals(FakePresence.IDLE, InstagramPrivacyAndDmHelpers.spoofPresenceStatus(FakePresence.ACTIVE));
+
+        // 5) Edits header label filter & Direct Inbox TRAY filter
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_MADE_WITH_EDITS, true);
+        java.util.List<?> filteredLabels = InstagramNetworkAndFeedHelpers.filterEditsHeaderLabels(
+                java.util.Arrays.asList(FakeHeaderLabel.MUSIC_ATTRIBUTION, FakeHeaderLabel.BASEL_ATTRIBUTION, FakeHeaderLabel.BASEL_TEMPLATE));
+        assertEquals(1, filteredLabels.size());
+        assertEquals(FakeHeaderLabel.MUSIC_ATTRIBUTION, filteredLabels.get(0));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_NOTES_TRAY, true);
+        Object[] filteredSecs = InstagramPrivacyAndDmHelpers.filterInboxSections(
+                new FakeInboxSection[]{FakeInboxSection.HEADER, FakeInboxSection.TRAY, FakeInboxSection.THREADS});
+        assertEquals(2, filteredSecs.length);
+
+        // 6) AMOLED dark color & Accent Color Studio alpha-preserving replacement
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.AMOLED_PURE_BLACK, true);
+        assertEquals(0xFF000000, InstagramAppearanceAndSystemHelpers.filterAmoledColor(0xFF0C1014));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.ACCENT_COLOR_STUDIO, true);
+        assertTrue(InstagramSettings.setAccentHex("#22D3EE"));
+        assertEquals(0x8022D3EE, InstagramAppearanceAndSystemHelpers.tintAccentColor(0x800095F6));
+        assertEquals(0xFF112233, InstagramAppearanceAndSystemHelpers.tintAccentColor(0xFF112233));
+
+        // 7) Wave 2 playback/gesture/developer gates
+        assertTrue(InstagramMediaAndCreationHelpers.isDeveloperOptionsUnlocked());
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.STOP_VIDEO_LOOPING, true);
+        assertFalse(InstagramAppearanceAndSystemHelpers.filterVideoLooping(true));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.DISABLE_VIDEO_AUTOPLAY, true);
+        assertFalse(InstagramAppearanceAndSystemHelpers.filterVideoAutoplay(true));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.STOP_STORY_AUTO_ADVANCE, true);
+        assertTrue(InstagramAppearanceAndSystemHelpers.shouldHoldStoryAdvance());
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.DISABLE_DOUBLE_TAP_LIKE, true);
+        assertTrue(InstagramAppearanceAndSystemHelpers.shouldBlockDoubleTapLike());
+        assertNull(InstagramAppearanceAndSystemHelpers.filterDoubleTapAction(new Object()));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.DONT_SAVE_RECENT_SEARCHES, true);
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldSkipRecentSearchSave());
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.GHOST_LIVE, true);
+        assertTrue(InstagramPrivacyAndDmHelpers.shouldHoldLiveHeartbeat("12345"));
+    }
+
+    private static final class MutableHashVisualMedia {
+        String viewMode = "once";
+        int extraField = 0;
+
+        @Override
+        public int hashCode() {
+            return viewMode.hashCode() * 31 + extraField;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof MutableHashVisualMedia)) return false;
+            MutableHashVisualMedia other = (MutableHashVisualMedia) o;
+            return extraField == other.extraField && viewMode.equals(other.viewMode);
+        }
+    }
+
+    @Test
+    public void wave2AdversarialSecurityAndBytecodeRegressionGuards() {
+        // 1) CUSTOM_SHARING_DOMAIN + OPEN_LINKS_EXTERNALLY must NEVER leak /accounts/login or /challenge/ to custom domain
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.OPEN_LINKS_EXTERNALLY, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.CUSTOM_SHARING_DOMAIN, true);
+        InstagramSettings.setCustomShareDomain("kkinstagram.com");
+        String authUrl = "https://www.instagram.com/accounts/login/?next=%2Fchallenge%2F&token=abc";
+        assertEquals(authUrl, InstagramPrivacyAndDmHelpers.unwrapAndValidateExternalUrl(authUrl));
+        assertEquals(authUrl, InstagramPrivacyAndDmHelpers.cleanLinkText(authUrl));
+
+        // 2) 3-hop open redirector chain must be rejected cleanly
+        String threeHop = "https://l.instagram.com/?u=https%3A%2F%2Fl.instagram.com%2F%3Fu%3Dhttps%253A%252F%252Fl.instagram.com%252F%253Fu%253Dhttps%25253A%25252F%25252Fevil.tld";
+        assertNull(InstagramPrivacyAndDmHelpers.unwrapAndValidateExternalUrl(threeHop));
+
+        // 3) Strict Meta CDN allowlist rejects l.instagram.com open redirector, non-443 ports, and userinfo
+        assertFalse(InstagramMediaAndCreationHelpers.isAllowedMetaCdnUrl("https://l.instagram.com/?u=https%3A%2F%2Fevil.tld"));
+        assertFalse(InstagramMediaAndCreationHelpers.isAllowedMetaCdnUrl("https://www.instagram.com/accounts/login/"));
+        assertFalse(InstagramMediaAndCreationHelpers.isAllowedMetaCdnUrl("https://scontent.cdninstagram.com:8443/a.jpg"));
+        assertFalse(InstagramMediaAndCreationHelpers.isAllowedMetaCdnUrl("https://evil@scontent.cdninstagram.com/a.jpg"));
+        assertTrue(InstagramMediaAndCreationHelpers.isAllowedMetaCdnUrl("https://scontent-sjc3-1.cdninstagram.com/v/photo.jpg"));
+
+        // 4) Scoped tracking param stripping preserves YouTube ?t=, WordPress ?s=, GitLab ?ref= while stripping x.com ?s=&t=
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SANITIZE_SHARE_LINKS, true);
+        assertEquals("https://youtu.be/dQw4w9WgXcQ?t=120",
+                InstagramPrivacyAndDmHelpers.sanitizeSingleUrl("https://youtu.be/dQw4w9WgXcQ?t=120&si=TRACK99", true, false));
+        assertEquals("https://blog.example.com/?s=android",
+                InstagramPrivacyAndDmHelpers.sanitizeSingleUrl("https://blog.example.com/?s=android&utm_source=ig", true, false));
+        assertEquals("https://gitlab.example.com/repo?ref=v2",
+                InstagramPrivacyAndDmHelpers.sanitizeSingleUrl("https://gitlab.example.com/repo?ref=v2&fbclid=ZZZ", true, false));
+        assertEquals("https://x.com/user/status/123",
+                InstagramPrivacyAndDmHelpers.sanitizeSingleUrl("https://x.com/user/status/123?s=20&t=abc", true, false));
+
+        // 5) KeepInChat weak-identity map survives Kotlin data-class hashCode() mutation mid-deserialization
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.MAKE_EPHEMERAL_PERMANENT, true);
+        MutableHashVisualMedia vm = new MutableHashVisualMedia();
+        assertEquals("permanent", InstagramPrivacyAndDmHelpers.rewriteVisualMediaViewMode("once", vm));
+        vm.viewMode = "permanent";
+        vm.extraField = 9999; // Mutates hashCode() after insertion!
+        assertTrue(InstagramPrivacyAndDmHelpers.isVisualMediaKept(vm));
+        assertEquals("once", InstagramPrivacyAndDmHelpers.restoreStoredViewMode("permanent", vm));
+
+        // 6) ExifInterface sensitive tag filter strips GPS/camera tags while preserving Orientation
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.STRIP_UPLOAD_EXIF_GPS, true);
+        assertNull(InstagramMediaAndCreationHelpers.filterExifValue("GPSLatitude", "10.762622"));
+        assertNull(InstagramMediaAndCreationHelpers.filterExifValue("Make", "Xiaomi"));
+        assertEquals("6", InstagramMediaAndCreationHelpers.filterExifValue("Orientation", "6"));
+
+        // 7) Interaction Guards boolean signatures & un-armed follow-review sheet refusal
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.CONFIRM_BEFORE_FOLLOW, true);
+        assertFalse(InstagramInteractionGuards.skipFollowReviewSheet(new android.content.DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(android.content.DialogInterface d, int which) {
+            }
+        }));
+        assertFalse(InstagramInteractionGuards.holdCall(null, null, null, null, true));
+        assertFalse(InstagramInteractionGuards.holdReelLike(null, null, null, null, null, null, null, null, null, null, true, false));
     }
 }

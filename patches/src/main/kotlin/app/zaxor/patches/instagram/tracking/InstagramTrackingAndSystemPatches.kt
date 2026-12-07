@@ -3,31 +3,54 @@
 
 package app.zaxor.patches.instagram.tracking
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.instagram.settings.instagramSettingsMenuPatch
 import app.zaxor.patches.instagram.shared.InstagramConstants.APPEARANCE_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.CATEGORY_TRACKING
 import app.zaxor.patches.instagram.shared.InstagramConstants.COMPATIBILITY_INSTAGRAM
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_FILE
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
+import app.zaxor.patches.instagram.shared.InstagramConstants.MAIN_ACTIVITY_CLASS
+import app.zaxor.patches.instagram.shared.InstagramConstants.MEDIA_CLASS_IG
 import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.shared.ensurePandoBooleanHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
+import app.zaxor.patches.instagram.shared.igAddInstructionsAtControlFlowLabel
+import app.zaxor.patches.instagram.shared.igBranchesToEntry
 import app.zaxor.patches.instagram.shared.igDisableComponents
+import app.zaxor.patches.instagram.shared.igFieldRef
+import app.zaxor.patches.instagram.shared.igIsTypedNonConstAt
+import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
 import app.zaxor.patches.instagram.shared.igMethodRef
+import app.zaxor.patches.instagram.shared.igParamVReg
+import app.zaxor.patches.instagram.shared.igReadRegs
+import app.zaxor.patches.instagram.shared.igRegisterList
 import app.zaxor.patches.instagram.shared.igReturnVoidIf
+import app.zaxor.patches.instagram.shared.igStringRef
 import app.zaxor.patches.instagram.shared.igStripPermissions
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
 // ── 98. Block Analytics2, XAnalytics & AD_ID Trackers ────────────────────────
 
@@ -255,5 +278,199 @@ val hideClutterUfiButtonsPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_CLUTTER_UFI_BUTTONS)
         ensurePandoBooleanHook()
+
+        // 1) Feed action-row state: force isRepostButtonEnabled field writes to false when enabled
+        val repostToStr = Fingerprint(
+            name = "toString",
+            strings = listOf(", isRepostButtonEnabled="),
+        ).matchOrNull()
+        if (repostToStr != null) {
+            val code = repostToStr.method.instructions.toList()
+            val at = code.indexOfFirst { it.igStringRef() == ", isRepostButtonEnabled=" }
+            val append = if (at >= 0) (at until code.size).firstOrNull {
+                code[it].igMethodRef()?.let { r -> r.name == "append" && r.parameterTypes.firstOrNull()?.toString() == "Z" } == true
+            } else null
+            var repostField: com.android.tools.smali.dexlib2.iface.reference.FieldReference? = null
+            if (append != null) {
+                var reg = when (val ins = code[append]) {
+                    is FiveRegisterInstruction -> ins.registerD
+                    is RegisterRangeInstruction -> ins.startRegister + 1
+                    else -> -1
+                }
+                for (i in append - 1 downTo 0) {
+                    val ins = code[i]
+                    if ((ins as? OneRegisterInstruction)?.registerA != reg) continue
+                    when (ins.opcode) {
+                        Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16 -> reg = (ins as TwoRegisterInstruction).registerB
+                        Opcode.IGET_BOOLEAN -> {
+                            repostField = ins.igFieldRef()
+                            break
+                        }
+                        else -> break
+                    }
+                }
+            }
+            if (repostField != null) {
+                classDefForEach { cls ->
+                    if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+                    val hits = cls.methods.any { m ->
+                        m.implementation?.instructions?.any {
+                            it.opcode == Opcode.IPUT_BOOLEAN && it.igFieldRef()?.toString() == repostField.toString()
+                        } == true
+                    }
+                    if (!hits) return@classDefForEach
+                    mutableClassDefBy(cls).methods.forEach { m ->
+                        val insns = m.implementation?.instructions?.toList() ?: return@forEach
+                        val writes = insns.indices.filter {
+                            insns[it].opcode == Opcode.IPUT_BOOLEAN && insns[it].igFieldRef()?.toString() == repostField.toString()
+                        }
+                        for (idx in writes.reversed()) {
+                            val valReg = (insns[idx] as TwoRegisterInstruction).registerA
+                            val isSafeBool = insns.igIsTypedNonConstAt(m, idx, valReg, "Z")
+                            val notReadAfter = (idx + 1 until insns.size).none { valReg in insns[it].igReadRegs() }
+                            if (valReg < 256 && (isSafeBool || notReadAfter)) {
+                                m.igAddInstructionsAtControlFlowLabel(
+                                    idx,
+                                    """
+                                        invoke-static/range { v$valReg .. v$valReg }, $NETWORK_FEED_CLASS->filterRepostButtonState(Z)Z
+                                        move-result v$valReg
+                                    """.trimIndent(),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2) Media repost eligibility getter ("enable_media_notes_production" hashCode)
+        val repostHash = "enable_media_notes_production".hashCode()
+        mutableClassDefByOrNull(MEDIA_CLASS_IG)?.methods?.firstOrNull { m ->
+            !AccessFlags.STATIC.isSet(m.accessFlags) && m.parameterTypes.isEmpty() && m.returnType == "Ljava/lang/Boolean;" &&
+                m.igLoadsString("enable_media_notes_production") &&
+                m.implementation?.instructions?.any { (it as? NarrowLiteralInstruction)?.narrowLiteral == repostHash } == true
+        }?.apply {
+            if (igLocalCount() >= 1 && !igBranchesToEntry()) {
+                addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static { }, $NETWORK_FEED_CLASS->shouldHideRepostAction()Z
+                        move-result v0
+                        if-eqz v0, :ig_orig_repost_get
+                        sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+                        return-object v0
+                    """.trimIndent(),
+                    ExternalLabel("ig_orig_repost_get", getInstruction(0)),
+                )
+            }
+        }
+    }
+}
+
+// ── 103. Disable In-App Haptic Feedback ──────────────────────────────────────
+
+private val HAPTIC_TARGETS = mapOf(
+    "Landroid/view/View;->performHapticFeedback(I)Z"
+        to "$APPEARANCE_CLASS->performHapticBridge(Landroid/view/View;I)Z",
+    "Landroid/view/View;->performHapticFeedback(II)Z"
+        to "$APPEARANCE_CLASS->performHapticBridgeFlags(Landroid/view/View;II)Z",
+)
+
+@Suppress("unused")
+val disableHapticsPatch = bytecodePatch(
+    name = "Disable in-app haptic feedback",
+    description = "Routes View.performHapticFeedback calls across Instagram so in-app vibration feedback can be silenced live without affecting system haptics. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_TRACKING)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.DISABLE_HAPTICS)
+
+        classDefForEach { cls ->
+            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            val hits = cls.methods.any { m ->
+                m.implementation?.instructions?.any { ins ->
+                    (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                        ins.igMethodRef()?.toString() in HAPTIC_TARGETS
+                } == true
+            }
+            if (!hits) return@classDefForEach
+            mutableClassDefBy(cls).methods.forEach { m ->
+                val code = m.implementation?.instructions?.toList() ?: return@forEach
+                code.forEachIndexed { idx, ins ->
+                    if (ins.opcode != Opcode.INVOKE_VIRTUAL && ins.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@forEachIndexed
+                    val target = ins.igMethodRef()?.toString()?.let(HAPTIC_TARGETS::get) ?: return@forEachIndexed
+                    val isRange = ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE
+                    m.replaceInstruction(
+                        idx,
+                        "invoke-static${if (isRange) "/range" else ""} { ${ins.igRegisterList()} }, $target",
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ── 104. Double-Back Press to Exit ───────────────────────────────────────────
+
+@Suppress("unused")
+val doubleBackExitPatch = bytecodePatch(
+    name = "Double-back press to exit",
+    description = "Requires pressing Back twice within two seconds on Instagram's main activity before exiting, preventing accidental closes. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_TRACKING)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.DOUBLE_BACK_EXIT)
+
+        val mainCls = mutableClassDefByOrNull(MAIN_ACTIVITY_CLASS) ?: return@execute
+        val existing = mainCls.methods.firstOrNull {
+            it.name == "onBackPressed" && it.parameterTypes.isEmpty() && it.returnType == "V" && it.implementation != null
+        }
+        if (existing != null && existing.igLocalCount() >= 1 && !existing.igBranchesToEntry()) {
+            existing.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static/range { p0 .. p0 }, $APPEARANCE_CLASS->shouldConsumeBackExit(Landroid/app/Activity;)Z
+                    move-result v0
+                    if-eqz v0, :ig_orig_back
+                    return-void
+                """.trimIndent(),
+                ExternalLabel("ig_orig_back", existing.getInstruction(0)),
+            )
+        } else if (existing == null) {
+            val superType = mainCls.superclass ?: "Landroid/app/Activity;"
+            val synth = ImmutableMethod(
+                mainCls.type,
+                "onBackPressed",
+                emptyList(),
+                "V",
+                AccessFlags.PUBLIC.value,
+                null,
+                null,
+                MutableMethodImplementation(2),
+            ).toMutable()
+            synth.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static/range { p0 .. p0 }, $APPEARANCE_CLASS->shouldConsumeBackExit(Landroid/app/Activity;)Z
+                    move-result v0
+                    if-eqz v0, :ig_super_back
+                    return-void
+                    :ig_super_back
+                    invoke-super { p0 }, $superType->onBackPressed()V
+                    return-void
+                """.trimIndent(),
+            )
+            mainCls.methods.add(synth)
+        }
     }
 }

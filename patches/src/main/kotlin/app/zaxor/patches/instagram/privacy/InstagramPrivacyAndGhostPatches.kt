@@ -16,26 +16,42 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.CATEGORY_PRIVACY
 import app.zaxor.patches.instagram.shared.InstagramConstants.COMPATIBILITY_INSTAGRAM
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_FILE
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
+import app.zaxor.patches.instagram.shared.InstagramConstants.INTERACTION_GUARDS_CLASS
+import app.zaxor.patches.instagram.shared.InstagramConstants.MEDIA_CLASS_IG
+import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.PRIVACY_DM_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.USER_SESSION
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
+import app.zaxor.patches.instagram.shared.ensureKeepInChatHook
 import app.zaxor.patches.instagram.shared.ensureShareLinksHook
 import app.zaxor.patches.instagram.shared.ensureStorySwipeUpHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
+import app.zaxor.patches.instagram.shared.igArgRegs
 import app.zaxor.patches.instagram.shared.igBranchesToEntry
+import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
+import app.zaxor.patches.instagram.shared.igMakeClassPublic
+import app.zaxor.patches.instagram.shared.igMakeFieldPublic
+import app.zaxor.patches.instagram.shared.igMakeMethodPublic
 import app.zaxor.patches.instagram.shared.igMethodRef
 import app.zaxor.patches.instagram.shared.igParamPReg
+import app.zaxor.patches.instagram.shared.igParamVReg
 import app.zaxor.patches.instagram.shared.igRegisterList
 import app.zaxor.patches.instagram.shared.igReturnNullIf
 import app.zaxor.patches.instagram.shared.igReturnStringIf
 import app.zaxor.patches.instagram.shared.igReturnVoidIf
+import app.zaxor.patches.instagram.shared.igRewriteStaticStub
 import app.zaxor.patches.instagram.shared.igRunState
+import app.zaxor.patches.instagram.shared.igWrittenRegs
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 
 private const val TEXT = "Ljava/lang/String;"
@@ -95,6 +111,41 @@ val ghostLivePatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.GHOST_LIVE)
         ensureTigonNetworkBlockedHook()
+
+        // Client-side viewer heartbeat suppression at entry of heartbeat request method (zero mid-method clobbering, zero COROUTINE_SUSPENDED hang)
+        var reqMethod: Method? = null
+        classDefForEach { cls ->
+            if (reqMethod != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            for (m in cls.methods) {
+                if (AccessFlags.STATIC.isSet(m.accessFlags) || m.returnType != "Ljava/lang/Object;") continue
+                val p = m.parameterTypes.map(Any::toString)
+                if (p.size == 4 && p[0] != "J" && p[0] != "D" && p[1] == "Ljava/lang/Integer;" && p[2] == TEXT &&
+                    m.igLoadsString("live_with_eligibility")
+                ) {
+                    reqMethod = m
+                    break
+                }
+            }
+        }
+        reqMethod?.let { hbReq ->
+            val mutReq = mutableClassDefBy(hbReq.definingClass).methods.single {
+                it.name == hbReq.name && it.parameterTypes == hbReq.parameterTypes && it.returnType == hbReq.returnType
+            }
+            if (mutReq.igLocalCount() >= 1 && !mutReq.igBranchesToEntry()) {
+                val broadcastP = mutReq.igParamPReg(2)
+                mutReq.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static/range { p$broadcastP .. p$broadcastP }, $PRIVACY_DM_CLASS->shouldHoldLiveHeartbeat(Ljava/lang/String;)Z
+                        move-result v0
+                        if-eqz v0, :ig_orig_live_hb
+                        sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+                        return-object v0
+                    """.trimIndent(),
+                    ExternalLabel("ig_orig_live_hb", mutReq.getInstruction(0)),
+                )
+            }
+        }
     }
 }
 
@@ -275,6 +326,7 @@ val ghostTypingPatch = bytecodePatch(
         Fingerprint(
             returnType = "V",
             strings = listOf("indicate_activity"),
+            custom = { _, cls -> !cls.type.startsWith(EXTENSION_PREFIX) },
         ).methodOrNull?.igReturnVoidIf(PRIVACY_DM_CLASS, "isTypingHidden")
     }
 }
@@ -295,6 +347,33 @@ val ghostOnlineStatusPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.GHOST_ONLINE_STATUS)
         ensureTigonNetworkBlockedHook()
+
+        // One-sided presence spoof inside kept PresenceWriteRequest.<init> (ACTIVE -> IDLE)
+        val pModel = "Lcom/facebook/presence/model/upi/"
+        val reqCls = mutableClassDefByOrNull("${pModel}PresenceWriteRequest;")
+        val statusType = "${pModel}PresenceStatus;"
+        val expectedParams = listOf(
+            "${pModel}AppState;",
+            "${pModel}PresencePollingMode;",
+            statusType,
+            "${pModel}PresenceWriteRequestType;",
+            "Ljava/lang/Long;",
+            TEXT,
+        )
+        val ctor = reqCls?.methods?.singleOrNull {
+            it.name == "<init>" && it.returnType == "V" && it.parameterTypes.map(Any::toString) == expectedParams
+        }
+        if (ctor != null && !ctor.igBranchesToEntry()) {
+            val statusP = ctor.igParamPReg(2)
+            ctor.addInstructions(
+                0,
+                """
+                    invoke-static/range { p$statusP .. p$statusP }, $PRIVACY_DM_CLASS->spoofPresenceStatus(Ljava/lang/Object;)Ljava/lang/Object;
+                    move-result-object p$statusP
+                    check-cast p$statusP, $statusType
+                """.trimIndent(),
+            )
+        }
     }
 }
 
@@ -336,6 +415,7 @@ val ghostDmVisualMediaPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.GHOST_DM_VISUAL_MEDIA)
         ensureTigonNetworkBlockedHook()
+        ensureKeepInChatHook()
     }
 }
 
@@ -560,8 +640,104 @@ val openLinksExternallyPatch = bytecodePatch(
         markInstagramFeatureApplied(InstagramFeatureId.OPEN_LINKS_EXTERNALLY)
         ensureShareLinksHook()
 
+        // 1) Hook kept BrowserLiteInMainProcessIGActivity.onCreate & onNewIntent right after super
+        val iabDesc = "Lcom/instagram/inappbrowser/fragments/BrowserLiteInMainProcessIGActivity;"
+        mutableClassDefByOrNull(iabDesc)?.let { iabCls ->
+            fun hookIabMethod(methodName: String, paramType: String, helperCall: String, rangeArgs: String) {
+                val m = iabCls.methods.singleOrNull {
+                    it.name == methodName && it.returnType == "V" &&
+                        it.parameterTypes.map(Any::toString) == listOf(paramType) && it.implementation != null
+                } ?: return
+                val code = m.instructions.toList()
+                val superIdx = code.indices.firstOrNull { i ->
+                    val ins = code[i]
+                    (ins.opcode == Opcode.INVOKE_SUPER || ins.opcode == Opcode.INVOKE_SUPER_RANGE) &&
+                        ins.igMethodRef()?.let { r ->
+                            r.name == methodName && r.parameterTypes.map(Any::toString) == listOf(paramType)
+                        } == true &&
+                        // Skip handoff paths that call finish() immediately after super
+                        (i + 1 until minOf(i + 40, code.size)).none { j ->
+                            code[j].igMethodRef()?.let { r ->
+                                r.name == "finish" && r.parameterTypes.isEmpty() && r.returnType == "V"
+                            } == true
+                        }
+                } ?: return
+                // Ensure neither p0 (this) nor p1 (Bundle/Intent) is overwritten before superCall
+                val thisV = m.igLocalCount()
+                val arg1V = m.igParamVReg(0)
+                val writtenBeforeSuper = HashSet<Int>()
+                for (j in 0 until superIdx) {
+                    writtenBeforeSuper.addAll(code[j].igWrittenRegs())
+                }
+                if (thisV in writtenBeforeSuper || arg1V in writtenBeforeSuper || m.igLocalCount() < 1) return
+
+                // Pick a local v0..v15 NEVER written before superIdx (guaranteed dead at superIdx + 1 regardless of CFG)
+                val maxLocal = minOf(m.igLocalCount(), 16)
+                val freeReg = (0 until maxLocal).firstOrNull { it !in writtenBeforeSuper } ?: return
+
+                // Find balanced trace close only if every arg of lastClose is defined by (lastClose - 1) or before superIdx
+                val tracerCls = (0 until superIdx).firstNotNullOfOrNull { j ->
+                    if (code[j].opcode == Opcode.INVOKE_STATIC && code[j].igMethodRef()?.returnType == "I") {
+                        code[j].igMethodRef()?.definingClass
+                    } else null
+                }
+                val traceCloseIdx = if (tracerCls != null) {
+                    val closes = code.indices.filter { j ->
+                        j > superIdx && code[j].opcode == Opcode.INVOKE_STATIC &&
+                            code[j].igMethodRef()?.let { it.definingClass == tracerCls && it.returnType == "V" } == true &&
+                            code.getOrNull(j + 1)?.opcode == Opcode.RETURN_VOID
+                    }
+                    val lastClose = closes.lastOrNull()
+                    if (lastClose != null && lastClose > superIdx + 1 &&
+                        code[lastClose - 1].opcode in setOf(Opcode.CONST, Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST_HIGH16)
+                    ) {
+                        val setAtPrev = code[lastClose - 1].igWrittenRegs().toSet()
+                        val closeArgs = code[lastClose].igArgRegs()
+                        val safeArgs = closeArgs.all { arg -> arg in setAtPrev || arg in writtenBeforeSuper }
+                        if (safeArgs) lastClose - 1 else null
+                    } else null
+                } else null
+
+                if (traceCloseIdx != null) {
+                    m.addInstructionsWithLabels(
+                        superIdx + 1,
+                        """
+                            invoke-static/range { $rangeArgs }, $helperCall
+                            move-result v$freeReg
+                            if-nez v$freeReg, :ig_iab_handled
+                        """.trimIndent(),
+                        ExternalLabel("ig_iab_handled", m.getInstruction(traceCloseIdx)),
+                    )
+                } else {
+                    m.addInstructionsWithLabels(
+                        superIdx + 1,
+                        """
+                            invoke-static/range { $rangeArgs }, $helperCall
+                            move-result v$freeReg
+                            if-eqz v$freeReg, :ig_iab_keep
+                            return-void
+                        """.trimIndent(),
+                        ExternalLabel("ig_iab_keep", m.getInstruction(superIdx + 1)),
+                    )
+                }
+            }
+            hookIabMethod(
+                "onCreate",
+                "Landroid/os/Bundle;",
+                "$PRIVACY_DM_CLASS->redirectInAppBrowserOnCreate(Landroid/app/Activity;)Z",
+                "p0 .. p0",
+            )
+            hookIabMethod(
+                "onNewIntent",
+                "Landroid/content/Intent;",
+                "$PRIVACY_DM_CLASS->redirectInAppBrowser(Landroid/app/Activity;Landroid/content/Intent;)Z",
+                "p0 .. p1",
+            )
+        }
+
+        // 2) Also unwrap redirectors on direct startActivity(Intent) calls across app DEX (including Redex classes)
         classDefForEach { cls ->
-            if (!cls.type.startsWith("Lcom/instagram/")) return@classDefForEach
+            if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type == iabDesc) return@classDefForEach
             val hits = cls.methods.any { m ->
                 m.implementation?.instructions?.any { ins ->
                     (ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
@@ -618,5 +794,246 @@ val appProxyRouterPatch = bytecodePatch(
 
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.APP_PROXY_ROUTER)
+    }
+}
+
+// ── 29. Confirm Before Following (+ Skip Redundant Review Sheet) ─────────────
+
+@Suppress("unused")
+val confirmBeforeFollowPatch = bytecodePatch(
+    name = "Confirm before following",
+    description = "Shows a confirmation dialog before following a new account (letting unfollows pass straight through) and automatically skips Instagram's redundant 'Review before following' prompt. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_PRIVACY)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.CONFIRM_BEFORE_FOLLOW)
+
+        // 1) FollowButtonBase.getHelper() -> helperType -> 9-param follow tap action
+        val followBase = classDefByOrNull("Lcom/instagram/user/follow/FollowButtonBase;")
+        val helperType = followBase?.methods?.singleOrNull {
+            it.name == "getHelper" && it.parameterTypes.isEmpty() && it.returnType.startsWith("L")
+        }?.returnType
+        if (helperType != null) {
+            val helperCls = mutableClassDefByOrNull(helperType)
+            val tapMethod = helperCls?.methods?.singleOrNull { m ->
+                !AccessFlags.STATIC.isSet(m.accessFlags) && !AccessFlags.PRIVATE.isSet(m.accessFlags) &&
+                    m.returnType == "V" && m.implementation != null &&
+                    m.parameterTypes.size == 9 &&
+                    listOf(0, 3, 5, 6).all { i -> m.parameterTypes[i].toString().let { it.startsWith("L") || it.startsWith("[") } } &&
+                    m.parameterTypes[1].toString() == USER_SESSION &&
+                    m.parameterTypes[2].toString() == MEDIA_CLASS_IG &&
+                    m.parameterTypes[4].toString().endsWith("/SearchContext;") &&
+                    m.parameterTypes[7].toString() == "Ljava/lang/Double;" &&
+                    m.parameterTypes[8].toString() == TEXT
+            }
+            if (tapMethod != null && tapMethod.igLocalCount() >= 1 && !tapMethod.igBranchesToEntry()) {
+                val userType = tapMethod.parameterTypes[6].toString()
+                val statusReader = helperCls.methods.singleOrNull { m ->
+                    !AccessFlags.STATIC.isSet(m.accessFlags) &&
+                        m.parameterTypes.map(Any::toString) == listOf(USER_SESSION, userType) &&
+                        m.returnType.startsWith("L") &&
+                        classDefByOrNull(m.returnType)?.methods?.any { it.igLoadsString("FollowStatusNotFollowing") } == true
+                }
+                val btnField = helperCls.fields.singleOrNull { f ->
+                    !AccessFlags.STATIC.isSet(f.accessFlags) && f.type.startsWith("L") &&
+                        classDefByOrNull(f.type)?.let { fc ->
+                            fc.methods.any { it.name == "getHelper" && it.returnType == helperType } &&
+                                fc.methods.any { it.name == "getView" && it.returnType == "Landroid/view/View;" }
+                        } == true
+                }
+                val usernameHash = "username".hashCode()
+                val treeGetter = helperCls.methods.flatMap { it.implementation?.instructions?.toList().orEmpty() }
+                    .let { insns ->
+                        insns.indices.firstNotNullOfOrNull { i ->
+                            if ((insns[i] as? NarrowLiteralInstruction)?.narrowLiteral == usernameHash) {
+                                (i + 1 until minOf(i + 6, insns.size)).firstNotNullOfOrNull { j ->
+                                    insns[j].takeIf { it.opcode == Opcode.INVOKE_INTERFACE }?.igMethodRef()?.takeIf { r ->
+                                        r.parameterTypes.map(Any::toString) == listOf("I") && r.returnType == TEXT
+                                    }
+                                }
+                            } else null
+                        }
+                    }
+                var userTreeField: com.android.tools.smali.dexlib2.iface.reference.FieldReference? = null
+                if (treeGetter != null) {
+                    var cur: String? = userType
+                    var d = 0
+                    while (cur != null && cur.startsWith("L") && d++ < 6) {
+                        val uc = classDefByOrNull(cur) ?: break
+                        val f = uc.fields.singleOrNull {
+                            !AccessFlags.STATIC.isSet(it.accessFlags) && it.type == treeGetter.definingClass
+                        }
+                        if (f != null) {
+                            userTreeField = f
+                            break
+                        }
+                        cur = uc.superclass
+                    }
+                }
+                if (statusReader != null && btnField != null && !AccessFlags.PRIVATE.isSet(statusReader.accessFlags)) {
+                    val pTypes = tapMethod.parameterTypes.map(Any::toString)
+                    igMakeClassPublic(helperType)
+                    igMakeClassPublic(btnField.type)
+                    igMakeFieldPublic(btnField)
+                    igMakeMethodPublic(statusReader)
+                    igMakeMethodPublic(tapMethod)
+                    pTypes.forEach(::igMakeClassPublic)
+                    val btnViewOp = if (AccessFlags.INTERFACE.isSet(classDefBy(btnField.type).accessFlags)) {
+                        "invoke-interface"
+                    } else "invoke-virtual"
+                    igRewriteStaticStub(
+                        INTERACTION_GUARDS_CLASS, "viewOfFollow", listOf("Ljava/lang/Object;"), "Landroid/view/View;", 1,
+                        """
+                            check-cast p0, $helperType
+                            iget-object v0, p0, $btnField
+                            if-eqz v0, :null_v
+                            $btnViewOp { v0 }, ${btnField.type}->getView()Landroid/view/View;
+                            move-result-object v0
+                            return-object v0
+                            :null_v
+                            const/4 v0, 0x0
+                            return-object v0
+                        """,
+                    )
+                    igRewriteStaticStub(
+                        INTERACTION_GUARDS_CLASS, "statusOfFollow",
+                        listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"), "Ljava/lang/Object;", 1,
+                        """
+                            check-cast p0, $helperType
+                            check-cast p1, $USER_SESSION
+                            check-cast p2, $userType
+                            invoke-virtual { p0, p1, p2 }, $helperType->${statusReader.name}($USER_SESSION$userType)${statusReader.returnType}
+                            move-result-object v0
+                            return-object v0
+                        """,
+                    )
+                    if (treeGetter != null && userTreeField != null) {
+                        igMakeFieldPublic(userTreeField)
+                        igMakeClassPublic(treeGetter.definingClass)
+                        igRewriteStaticStub(
+                            INTERACTION_GUARDS_CLASS, "usernameOfFollow",
+                            listOf("Ljava/lang/Object;", "I"), TEXT, 1,
+                            """
+                                if-eqz p0, :null_u
+                                check-cast p0, ${userTreeField.definingClass}
+                                iget-object v0, p0, $userTreeField
+                                if-eqz v0, :null_u
+                                invoke-interface { v0, p1 }, $treeGetter
+                                move-result-object v0
+                                return-object v0
+                                :null_u
+                                const/4 v0, 0x0
+                                return-object v0
+                            """,
+                        )
+                    }
+                    igRewriteStaticStub(
+                        INTERACTION_GUARDS_CLASS, "replayFollow",
+                        listOf(
+                            "Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;",
+                            "Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;",
+                            "Ljava/lang/Double;", TEXT,
+                        ),
+                        "V", 0,
+                        """
+                            check-cast p0, $helperType
+                            check-cast p1, ${pTypes[0]}
+                            check-cast p2, ${pTypes[1]}
+                            check-cast p3, ${pTypes[2]}
+                            check-cast p4, ${pTypes[3]}
+                            check-cast p5, ${pTypes[4]}
+                            check-cast p6, ${pTypes[5]}
+                            check-cast p7, ${pTypes[6]}
+                            invoke-virtual/range { p0 .. p9 }, $helperType->${tapMethod.name}(${pTypes.joinToString("")})V
+                            return-void
+                        """,
+                    )
+                    tapMethod.addInstructionsWithLabels(
+                        0,
+                        """
+                            invoke-static/range { p0 .. p9 }, $INTERACTION_GUARDS_CLASS->holdFollow(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Double;Ljava/lang/String;)Z
+                            move-result v0
+                            if-eqz v0, :ig_orig_follow
+                            return-void
+                        """.trimIndent(),
+                        ExternalLabel("ig_orig_follow", tapMethod.getInstruction(0)),
+                    )
+                }
+            }
+        }
+
+        // 2) Skip "Review this account before following" sheet
+        val onClick = "Landroid/content/DialogInterface\$OnClickListener;"
+        Fingerprint(
+            returnType = "V",
+            parameters = listOf("Landroid/content/Context;", onClick, onClick, USER_SESSION, "L", "L"),
+            custom = { m, _ ->
+                AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.parameterTypes.drop(4).map(Any::toString).none { it.startsWith("Ljava/") || it.startsWith("Landroid/") }
+            },
+        ).methodOrNull?.apply {
+            if (igLocalCount() >= 1 && !igBranchesToEntry()) {
+                addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static/range { p1 .. p1 }, $INTERACTION_GUARDS_CLASS->skipFollowReviewSheet(Ljava/lang/Object;)Z
+                        move-result v0
+                        if-eqz v0, :ig_orig_review
+                        return-void
+                    """.trimIndent(),
+                    ExternalLabel("ig_orig_review", getInstruction(0)),
+                )
+            }
+        }
+    }
+}
+
+// ── 30. Do Not Save Recent Searches ──────────────────────────────────────────
+
+@Suppress("unused")
+val dontSaveRecentSearchesPatch = bytecodePatch(
+    name = "Do not save recent searches",
+    description = "Prevents Instagram from registering search clicks on the server or writing them into the local RecentSearchCache. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_PRIVACY)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.DONT_SAVE_RECENT_SEARCHES)
+
+        // 1) Server registration ("fbsearch/register_recent_search_click/")
+        Fingerprint(
+            returnType = "V",
+            parameters = listOf(USER_SESSION, TEXT, TEXT, "I"),
+            custom = { m, _ -> m.igLoadsString("fbsearch/register_recent_search_click/") },
+        ).methodOrNull?.igReturnVoidIf(NETWORK_FEED_CLASS, "shouldSkipRecentSearchSave")
+
+        // 2) Local cache writer ("RecentSearchCache" + "Error saving recent searches. Clearing results.")
+        var cacheCls: com.android.tools.smali.dexlib2.iface.ClassDef? = null
+        classDefForEach { cls ->
+            if (cacheCls != null || cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            if (cls.methods.any { it.igLoadsString("RecentSearchCache") } &&
+                cls.methods.any { it.igLoadsString("Error saving recent searches. Clearing results.") }
+            ) {
+                cacheCls = cls
+            }
+        }
+        cacheCls?.let { cc ->
+            mutableClassDefBy(cc).methods.singleOrNull { m ->
+                !AccessFlags.STATIC.isSet(m.accessFlags) && m.returnType == "V" &&
+                    m.parameterTypes.map(Any::toString) == listOf("Ljava/lang/Object;") &&
+                    m.implementation?.instructions?.any {
+                        it.igMethodRef()?.toString() == "Ljava/util/List;->add(ILjava/lang/Object;)V"
+                    } == true
+            }?.igReturnVoidIf(NETWORK_FEED_CLASS, "shouldSkipRecentSearchSave")
+        }
     }
 }

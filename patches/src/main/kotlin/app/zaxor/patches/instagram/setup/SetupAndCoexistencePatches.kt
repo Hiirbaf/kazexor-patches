@@ -21,6 +21,7 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.CATEGORY_SETUP
 import app.zaxor.patches.instagram.shared.InstagramConstants.COMPATIBILITY_INSTAGRAM
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_FILE
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
+import app.zaxor.patches.instagram.shared.InstagramConstants.FRAGMENT_ACTIVITY
 import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.PACKAGE_NAME
 import app.zaxor.patches.instagram.shared.InstagramConstants.SIGNATURE_CLASS
@@ -28,11 +29,13 @@ import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.shared.ensureInstagramLifecycleHooked
 import app.zaxor.patches.instagram.shared.igEnsureMetaData
 import app.zaxor.patches.instagram.shared.igFieldRef
+import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igLocalCount
 import app.zaxor.patches.instagram.shared.igManifestApplication
 import app.zaxor.patches.instagram.shared.igMethodRef
 import app.zaxor.patches.instagram.shared.igParamPReg
 import app.zaxor.patches.instagram.shared.igParamVReg
+import app.zaxor.patches.instagram.shared.igReturnVoidIf
 import app.zaxor.patches.instagram.shared.igStringRef
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -250,10 +253,21 @@ val removeBuildExpiredPopupPatch = bytecodePatch(
         markInstagramFeatureApplied(InstagramFeatureId.REMOVE_BUILD_EXPIRED_POPUP)
         app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook()
 
+        // Verified IG 457 build-expired lockout dialog handler: (FragmentActivity, L*)V loading "lockout_active"
+        val lockoutFp = Fingerprint(
+            returnType = "V",
+            parameters = listOf(FRAGMENT_ACTIVITY, "L"),
+            custom = { m, _ -> m.igLoadsString("lockout_active") },
+        )
+        lockoutFp.methodOrNull?.igReturnVoidIf(NETWORK_FEED_CLASS, "shouldBypassBuildExpiry")
+
+        // Fallback snooze manager constructor (supports pooled strings on 457+)
         val snoozeFp = Fingerprint(
             name = "<init>",
-            strings = listOf("snooze_expiration_lockout_manager"),
-            custom = { m, _ -> m.parameterTypes.size >= 10 && m.parameterTypes[9].toString() == "I" },
+            custom = { m, _ ->
+                m.parameterTypes.size >= 10 && m.parameterTypes[9].toString() == "I" &&
+                    m.igLoadsString("snooze_expiration_lockout_manager")
+            },
         )
         snoozeFp.methodOrNull?.apply {
             if (igLocalCount() >= 1) {

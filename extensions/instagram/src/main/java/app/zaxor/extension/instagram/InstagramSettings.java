@@ -20,6 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -69,6 +70,8 @@ public final class InstagramSettings {
     // Sensitive keys — NEVER exported or imported via JSON backup!
     private static final String KEY_PIN_SALT_B64 = "ig_sensitive_pin_salt";
     private static final String KEY_PIN_DERIVED_B64 = "ig_sensitive_pin_hash_v2";
+    private static final String KEY_PIN_FAIL_COUNT = "ig_sensitive_pin_fails";
+    private static final String KEY_PIN_LOCKOUT_WALL_MS = "ig_sensitive_pin_lockout_wall_ms";
     private static final String KEY_PROXY_TYPE = "ig_sensitive_proxy_type";
     private static final String KEY_PROXY_HOST = "ig_sensitive_proxy_host";
     private static final String KEY_PROXY_PORT = "ig_sensitive_proxy_port";
@@ -88,6 +91,13 @@ public final class InstagramSettings {
     private static volatile long lastUnlockedElapsedMs = -1L;
     private static volatile int failedPinAttempts = 0;
     private static volatile long pinLockoutUntilElapsedMs = 0L;
+
+    // Live lock-free on-device session telemetry counters (never leaves device)
+    private static final AtomicLong STAT_ADS_BLOCKED = new AtomicLong();
+    private static final AtomicLong STAT_TRACKERS_BLOCKED = new AtomicLong();
+    private static final AtomicLong STAT_GHOST_BLOCKED = new AtomicLong();
+    private static final AtomicLong STAT_LINKS_CLEANED = new AtomicLong();
+    private static final AtomicLong STAT_MEDIA_SAVED = new AtomicLong();
 
     private static final Set<String> ALLOWED_IMPORT_STRINGS = new HashSet<>();
     private static final Set<String> ALLOWED_IMPORT_INTS = new HashSet<>();
@@ -339,8 +349,8 @@ public final class InstagramSettings {
     }
 
     public static boolean isAppLockEnforced() {
-        return !InstagramLogger.isSafeMode()
-                && isFeatureEnabled(InstagramPatchFeature.APP_BIOMETRIC_LOCK)
+        // Security invariant: App PIN Lock remains enforced even in CrashGuard Safe Mode
+        return isFeatureEnabled(InstagramPatchFeature.APP_BIOMETRIC_LOCK)
                 && hasPinConfigured();
     }
 
@@ -360,6 +370,8 @@ public final class InstagramSettings {
         lastUnlockedElapsedMs = nowElapsedMs();
         failedPinAttempts = 0;
         pinLockoutUntilElapsedMs = 0L;
+        putInt(KEY_PIN_FAIL_COUNT, 0);
+        putLong(KEY_PIN_LOCKOUT_WALL_MS, 0L);
     }
 
     public static void lockNow() {
@@ -367,7 +379,11 @@ public final class InstagramSettings {
     }
 
     public static long getPinLockoutRemainingSeconds() {
-        long rem = pinLockoutUntilElapsedMs - nowElapsedMs();
+        long remElapsed = pinLockoutUntilElapsedMs - nowElapsedMs();
+        long wallUntil = getLong(KEY_PIN_LOCKOUT_WALL_MS, 0L);
+        long nowWall = System.currentTimeMillis();
+        long remWall = wallUntil > nowWall ? Math.min(wallUntil - nowWall, 960_000L) : 0L;
+        long rem = Math.max(remElapsed, remWall);
         return rem > 0L ? ((rem + 999L) / 1000L) : 0L;
     }
 
@@ -402,6 +418,8 @@ public final class InstagramSettings {
         lastUnlockedElapsedMs = -1L;
         failedPinAttempts = 0;
         pinLockoutUntilElapsedMs = 0L;
+        putInt(KEY_PIN_FAIL_COUNT, 0);
+        putLong(KEY_PIN_LOCKOUT_WALL_MS, 0L);
     }
 
     public static boolean verifyPin(String candidate) {
@@ -433,11 +451,15 @@ public final class InstagramSettings {
     }
 
     private static void recordFailedPinAttempt() {
-        failedPinAttempts++;
-        if (failedPinAttempts >= 5) {
-            int exponent = Math.min(failedPinAttempts - 5, 5);
+        int persisted = getInt(KEY_PIN_FAIL_COUNT, 0);
+        int next = Math.max(failedPinAttempts, persisted) + 1;
+        failedPinAttempts = next;
+        putInt(KEY_PIN_FAIL_COUNT, next);
+        if (next >= 5) {
+            int exponent = Math.min(next - 5, 5);
             long lockoutMs = 30_000L << exponent; // 30s, 60s, 120s, 240s, 480s, 960s
             pinLockoutUntilElapsedMs = nowElapsedMs() + lockoutMs;
+            putLong(KEY_PIN_LOCKOUT_WALL_MS, System.currentTimeMillis() + lockoutMs);
         }
     }
 
@@ -517,6 +539,48 @@ public final class InstagramSettings {
         return getInt(KEY_USAGE_SESSIONS, 0);
     }
 
+    // ── Live Session Protection Counters (Zero External Telemetry) ────────────
+
+    public static void recordAdBlocked() {
+        STAT_ADS_BLOCKED.incrementAndGet();
+    }
+
+    public static void recordTrackerBlocked() {
+        STAT_TRACKERS_BLOCKED.incrementAndGet();
+    }
+
+    public static void recordGhostBlocked() {
+        STAT_GHOST_BLOCKED.incrementAndGet();
+    }
+
+    public static void recordLinkCleaned() {
+        STAT_LINKS_CLEANED.incrementAndGet();
+    }
+
+    public static void recordMediaSaved() {
+        STAT_MEDIA_SAVED.incrementAndGet();
+    }
+
+    public static long getAdsBlockedCount() {
+        return STAT_ADS_BLOCKED.get();
+    }
+
+    public static long getTrackersBlockedCount() {
+        return STAT_TRACKERS_BLOCKED.get();
+    }
+
+    public static long getGhostBlockedCount() {
+        return STAT_GHOST_BLOCKED.get();
+    }
+
+    public static long getLinksCleanedCount() {
+        return STAT_LINKS_CLEANED.get();
+    }
+
+    public static long getMediaSavedCount() {
+        return STAT_MEDIA_SAVED.get();
+    }
+
     // ── 1-Tap Presets ──────────────────────────────────────────────────────────
 
     public static void applyPreset(String presetId) {
@@ -535,6 +599,7 @@ public final class InstagramSettings {
                 setFeatureEnabled(InstagramPatchFeature.GHOST_FEED_HISTORY, true);
                 setFeatureEnabled(InstagramPatchFeature.BLOCK_SCREENSHOT_DETECTION, true);
                 setFeatureEnabled(InstagramPatchFeature.SANITIZE_SHARE_LINKS, true);
+                setFeatureEnabled(InstagramPatchFeature.DONT_SAVE_RECENT_SEARCHES, true);
                 break;
             case "clean":
                 setFeatureEnabled(InstagramPatchFeature.HIDE_FEED_ADS, true);
@@ -556,6 +621,8 @@ public final class InstagramSettings {
                 setFeatureEnabled(InstagramPatchFeature.FULL_RESOLUTION_UPLOADS, true);
                 setFeatureEnabled(InstagramPatchFeature.PRESERVE_POST_CAPTION, true);
                 setFeatureEnabled(InstagramPatchFeature.KEEP_SCREEN_ON_VIDEO, true);
+                setFeatureEnabled(InstagramPatchFeature.DOWNLOAD_DM_VOICE_AND_MEDIA, true);
+                setFeatureEnabled(InstagramPatchFeature.STRIP_UPLOAD_EXIF_GPS, true);
                 break;
             case "focus":
                 setFeatureEnabled(InstagramPatchFeature.LIMIT_FEED_TO_FOLLOWING, true);
@@ -565,6 +632,8 @@ public final class InstagramSettings {
                 setFeatureEnabled(InstagramPatchFeature.HIDE_SUGGESTED_POSTS, true);
                 setFeatureEnabled(InstagramPatchFeature.HIDE_LIKE_COUNTS, true);
                 setFeatureEnabled(InstagramPatchFeature.CONSCIOUS_SCROLL_GATE, true);
+                setFeatureEnabled(InstagramPatchFeature.STOP_VIDEO_LOOPING, true);
+                setFeatureEnabled(InstagramPatchFeature.STOP_STORY_AUTO_ADVANCE, true);
                 break;
             default:
                 break;
@@ -642,8 +711,16 @@ public final class InstagramSettings {
         if (!isActive(InstagramPatchFeature.ACCENT_COLOR_STUDIO)) {
             return 0xFFE1306C;
         }
+        String hex = getAccentHex();
+        if (hex != null && hex.matches("^#[0-9A-Fa-f]{6}$")) {
+            try {
+                return 0xFF000000 | Integer.parseInt(hex.substring(1), 16);
+            } catch (Throwable ignored) {
+            }
+        }
         try {
-            return Color.parseColor(getAccentHex());
+            int parsed = Color.parseColor(hex);
+            return parsed != 0 ? parsed : 0xFFE1306C;
         } catch (Throwable ignored) {
             return 0xFFE1306C;
         }
@@ -1096,5 +1173,10 @@ public final class InstagramSettings {
         lastUnlockedElapsedMs = -1L;
         failedPinAttempts = 0;
         pinLockoutUntilElapsedMs = 0L;
+        STAT_ADS_BLOCKED.set(0L);
+        STAT_TRACKERS_BLOCKED.set(0L);
+        STAT_GHOST_BLOCKED.set(0L);
+        STAT_LINKS_CLEANED.set(0L);
+        STAT_MEDIA_SAVED.set(0L);
     }
 }

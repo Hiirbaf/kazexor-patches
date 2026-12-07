@@ -15,20 +15,32 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.CATEGORY_DM
 import app.zaxor.patches.instagram.shared.InstagramConstants.COMPATIBILITY_INSTAGRAM
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_FILE
 import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
+import app.zaxor.patches.instagram.shared.InstagramConstants.INTERACTION_GUARDS_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.PRIVACY_DM_CLASS
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
+import app.zaxor.patches.instagram.shared.ensureKeepInChatHook
 import app.zaxor.patches.instagram.shared.ensureTabListHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
+import app.zaxor.patches.instagram.shared.igBranchesToEntry
 import app.zaxor.patches.instagram.shared.igFieldRef
+import app.zaxor.patches.instagram.shared.igLoadsString
+import app.zaxor.patches.instagram.shared.igLocalCount
+import app.zaxor.patches.instagram.shared.igMakeClassPublic
+import app.zaxor.patches.instagram.shared.igMakeFieldPublic
+import app.zaxor.patches.instagram.shared.igMakeMethodPublic
 import app.zaxor.patches.instagram.shared.igMethodRef
 import app.zaxor.patches.instagram.shared.igParamPReg
 import app.zaxor.patches.instagram.shared.igReturnVoidIf
+import app.zaxor.patches.instagram.shared.igRewriteStaticStub
 import app.zaxor.patches.instagram.shared.igStringRef
 import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction35c
 
@@ -50,6 +62,9 @@ val keepDmScrollPositionPatch = bytecodePatch(
 
         val textSend = Fingerprint(strings = listOf("DirectThreadFragment.sendTextMessage")).methodOrNull
         if (textSend != null) {
+            // Guaranteed 457 trigger: arm the reply-scroll guard right when sending a reply
+            textSend.addInstructions(0, "invoke-static { }, $PRIVACY_DM_CLASS->markReplySentForScroll()V")
+
             val senderCallbacks = textSend.instructions.mapNotNull { it.igMethodRef() }
                 .filter { it.returnType == "V" && it.parameterTypes.size == 4 && it.parameterTypes.last().toString() == "I" }
             val completedMatches = runCatching {
@@ -235,24 +250,58 @@ val hideNotesTrayPatch = bytecodePatch(
             }
         }
 
-        val notesModel = Fingerprint(
-            returnType = "V",
-            strings = listOf("notes_tray_bind_"),
-            custom = { m, _ -> m.parameterTypes.size == 1 },
-        ).methodOrNull?.parameterTypes?.singleOrNull()?.toString()
-
-        if (notesModel != null) {
-            val helperCls = mutableClassDefByOrNull(PRIVACY_DM_CLASS)
-            val stub = helperCls?.methods?.singleOrNull {
-                it.name == "isNotesRow" && it.parameterTypes.map(Any::toString) == listOf("Ljava/lang/Object;") && it.returnType == "Z"
+        // Filter "TRAY" section enum out of InboxViewModelGenerator.calculateAndApplyDiffUpdate section set
+        val diffMethod = Fingerprint(
+            strings = listOf("InboxViewModelGenerator.calculateAndApplyDiffUpdate"),
+        ).methodOrNull
+        if (diffMethod != null) {
+            fun tryHookSectionInit(m: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod): Boolean {
+                val code = m.instructions.toList()
+                val initIdx = code.indices.firstOrNull { i ->
+                    val ins = code[i]
+                    (ins.opcode == Opcode.INVOKE_DIRECT || ins.opcode == Opcode.INVOKE_DIRECT_RANGE) &&
+                        ins.igMethodRef()?.let { r ->
+                            r.name == "<init>" && r.returnType == "V" && r.parameterTypes.size == 1 &&
+                                r.parameterTypes[0].toString().startsWith("[L") &&
+                                classDefByOrNull(r.parameterTypes[0].toString().removePrefix("["))?.let { ec ->
+                                    ec.superclass == "Ljava/lang/Enum;" &&
+                                        ec.methods.any { cm -> cm.name == "<clinit>" && cm.igLoadsString("TRAY") }
+                                } == true
+                        } == true
+                } ?: return false
+                val initInsn = code[initIdx]
+                val arrType = initInsn.igMethodRef()!!.parameterTypes[0].toString()
+                val arrReg = when (initInsn) {
+                    is FiveRegisterInstruction -> if (initInsn.registerCount >= 2) initInsn.registerD else -1
+                    is RegisterRangeInstruction -> if (initInsn.registerCount >= 2) initInsn.startRegister + 1 else -1
+                    else -> -1
+                }
+                if (arrReg < 0) return false
+                m.addInstructions(
+                    initIdx,
+                    """
+                        invoke-static/range { v$arrReg .. v$arrReg }, $PRIVACY_DM_CLASS->filterInboxSections([Ljava/lang/Object;)[Ljava/lang/Object;
+                        move-result-object v$arrReg
+                        check-cast v$arrReg, $arrType
+                    """.trimIndent(),
+                )
+                return true
             }
-            stub?.addInstructions(
-                0,
-                """
-                    instance-of v0, p0, $notesModel
-                    return v0
-                """.trimIndent(),
-            )
+
+            if (!tryHookSectionInit(diffMethod)) {
+                // 452+ delegates section-set construction to a static factory helper called from diffMethod
+                val staticCalls = diffMethod.instructions.mapNotNull { ins ->
+                    if (ins.opcode == Opcode.INVOKE_STATIC || ins.opcode == Opcode.INVOKE_STATIC_RANGE) ins.igMethodRef() else null
+                }
+                for (ref in staticCalls) {
+                    val helperCls = mutableClassDefByOrNull(ref.definingClass) ?: continue
+                    val helperM = helperCls.methods.firstOrNull {
+                        it.name == ref.name && it.parameterTypes.map(Any::toString) == ref.parameterTypes.map(Any::toString) &&
+                            it.returnType == ref.returnType
+                    } ?: continue
+                    if (tryHookSectionInit(helperM)) break
+                }
+            }
         }
     }
 }
@@ -295,6 +344,7 @@ val makeEphemeralPermanentPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.MAKE_EPHEMERAL_PERMANENT)
         ensureTigonNetworkBlockedHook()
+        ensureKeepInChatHook()
     }
 }
 
@@ -334,5 +384,91 @@ val chatOnlyModePatch = bytecodePatch(
         markInstagramFeatureApplied(InstagramFeatureId.CHAT_ONLY_MODE)
         ensureTigonNetworkBlockedHook()
         ensureTabListHook()
+    }
+}
+
+// ── 66. Confirm Before Voice / Video Call ────────────────────────────────────
+
+@Suppress("unused")
+val confirmBeforeCallPatch = bytecodePatch(
+    name = "Confirm before calling",
+    description = "Prevents accidental voice or video calls in Direct chat threads by prompting with a confirmation dialog first. [Toggle in Settings: Live]",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    category(CATEGORY_DM)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markInstagramFeatureApplied(InstagramFeatureId.CONFIRM_BEFORE_CALL)
+
+        val cowatch = "Lcom/instagram/model/rtc/cowatch/RtcStartCoWatchPlaybackArguments;"
+        val callMatch = Fingerprint(
+            returnType = "V",
+            parameters = listOf("L", "L", cowatch, "Z"),
+            custom = { m, cls ->
+                !AccessFlags.STATIC.isSet(m.accessFlags) && cls.fields.any { f ->
+                    !AccessFlags.STATIC.isSet(f.accessFlags) && f.type.startsWith("L") &&
+                        classDefByOrNull(f.type)?.methods?.any { dm ->
+                            dm.igLoadsString("DirectStartCallDelegate.startCall called while in cleared state. Entry point: %s")
+                        } == true
+                }
+            },
+        ).matchOrNull() ?: return@execute
+
+        val starter = callMatch.method
+        if (starter.igLocalCount() < 1 || starter.igBranchesToEntry() || AccessFlags.PRIVATE.isSet(starter.accessFlags)) return@execute
+        val code = starter.instructions.toList()
+        val fragField = code.indices.firstNotNullOfOrNull { i ->
+            if (code[i].opcode != Opcode.IGET_OBJECT) return@firstNotNullOfOrNull null
+            val f = code[i].igFieldRef() ?: return@firstNotNullOfOrNull null
+            if (f.definingClass != starter.definingClass) return@firstNotNullOfOrNull null
+            val next = code.getOrNull(i + 1)
+            if (next?.igMethodRef()?.toString() == "Landroidx/fragment/app/Fragment;->getContext()Landroid/content/Context;") f else null
+        } ?: return@execute
+
+        val pTypes = starter.parameterTypes.map(Any::toString)
+        igMakeClassPublic(starter.definingClass)
+        igMakeFieldPublic(fragField)
+        igMakeMethodPublic(starter)
+        pTypes.forEach(::igMakeClassPublic)
+        igRewriteStaticStub(
+            INTERACTION_GUARDS_CLASS, "contextOfCall", listOf("Ljava/lang/Object;"), "Landroid/content/Context;", 1,
+            """
+                check-cast p0, ${starter.definingClass}
+                iget-object v0, p0, $fragField
+                if-eqz v0, :null_ctx
+                invoke-virtual { v0 }, Landroidx/fragment/app/Fragment;->getContext()Landroid/content/Context;
+                move-result-object v0
+                return-object v0
+                :null_ctx
+                const/4 v0, 0x0
+                return-object v0
+            """,
+        )
+        igRewriteStaticStub(
+            INTERACTION_GUARDS_CLASS, "replayCall",
+            listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;", "Z"),
+            "V", 0,
+            """
+                check-cast p0, ${starter.definingClass}
+                check-cast p1, ${pTypes[0]}
+                check-cast p2, ${pTypes[1]}
+                check-cast p3, ${pTypes[2]}
+                invoke-virtual/range { p0 .. p4 }, ${starter.definingClass}->${starter.name}(${pTypes.joinToString("")})V
+                return-void
+            """,
+        )
+        starter.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static/range { p0 .. p4 }, $INTERACTION_GUARDS_CLASS->holdCall(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Z)Z
+                move-result v0
+                if-eqz v0, :ig_orig_call
+                return-void
+            """.trimIndent(),
+            ExternalLabel("ig_orig_call", starter.getInstruction(0)),
+        )
     }
 }

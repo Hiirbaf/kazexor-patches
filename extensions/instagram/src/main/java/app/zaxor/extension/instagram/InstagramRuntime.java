@@ -67,6 +67,11 @@ public final class InstagramRuntime {
         return application;
     }
 
+    public static Activity getCurrentResumedActivity() {
+        Activity act = currentResumedRef.get();
+        return (act != null && !act.isFinishing() && !act.isDestroyed()) ? act : null;
+    }
+
     /**
      * Exact-allowlist cold-start bypass invoked from Ig4aAppComponentFactory.instantiateActivity.
      */
@@ -500,6 +505,7 @@ public final class InstagramRuntime {
         public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
             applySecureFlagPolicy(activity.getWindow());
             if (!SETTINGS_ACTIVITY_CLASS.equals(activity.getClass().getName())) {
+                InstagramAppearanceAndSystemHelpers.applyAmoledThemeStyle(activity);
                 InstagramAppearanceAndSystemHelpers.applyAmoledOverlay(activity);
             }
         }
@@ -540,6 +546,7 @@ public final class InstagramRuntime {
                 currentResumedRef = new WeakReference<>(null);
             }
             InstagramSettingsDialog.dismissForActivity(activity);
+            InstagramInteractionGuards.dismissForActivity(activity);
         }
     }
 }
