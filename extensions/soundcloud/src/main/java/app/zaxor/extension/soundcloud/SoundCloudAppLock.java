@@ -466,6 +466,7 @@ public final class SoundCloudAppLock {
 
     private static void attachShield(Activity activity) {
         SoundCloudSettingsDialog.dismissActive();
+        app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
         dismissAllTrackedDialogs();
         Window w = activity.getWindow();
         if (w == null) return;

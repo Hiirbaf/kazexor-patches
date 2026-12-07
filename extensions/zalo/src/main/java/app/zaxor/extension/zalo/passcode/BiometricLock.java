@@ -675,6 +675,7 @@ public final class BiometricLock {
         boolean dark = ZaloUi.isDarkMode(activity);
         Dialog existing = appLockDialogRef.get();
         if (existing == null || !existing.isShowing() || ZaloEnv.activityOf(existing.getContext()) != activity) {
+            app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
             dismissDialog(appLockDialogRef);
             hideUnderlyingContent(activity);
             Dialog dlg = buildLockDialog(activity,

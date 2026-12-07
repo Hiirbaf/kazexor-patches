@@ -493,7 +493,8 @@ public final class SpotifyRuntime {
         pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         pill.setTypeface(Typeface.DEFAULT_BOLD);
         pill.setGravity(Gravity.CENTER);
-        pill.setPadding(Math.round(10 * d), Math.round(6 * d), Math.round(10 * d), Math.round(6 * d));
+        pill.setMinHeight(Math.round(36 * d));
+        pill.setPadding(Math.round(12 * d), Math.round(8 * d), Math.round(12 * d), Math.round(8 * d));
         pill.setElevation(10f * d);
         pill.setAlpha(0.86f);
         pill.setContentDescription(SpotifyI18n.t("Open Spotify X0R Settings", "Mở cài đặt Spotify X0R"));

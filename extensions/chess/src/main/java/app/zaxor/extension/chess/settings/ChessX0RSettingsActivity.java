@@ -42,6 +42,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import app.zaxor.aurora.AuroraAboutDialog;
+import app.zaxor.aurora.AuroraComponents;
+import app.zaxor.aurora.AuroraConfig;
+import app.zaxor.aurora.AuroraHubChrome;
+import app.zaxor.aurora.AuroraThemeStudioDialog;
+import app.zaxor.aurora.AuroraTokens;
 import app.zaxor.extension.chess.BuildConfig;
 import app.zaxor.extension.chess.ChessI18n;
 import app.zaxor.extension.chess.Features;
@@ -240,6 +246,9 @@ public final class ChessX0RSettingsActivity extends Activity {
     protected void onPause() {
         super.onPause();
         skipNextResumeRender = false;
+        if (BiometricAppLock.enabled() || BiometricAppLock.isLocked()) {
+            AuroraComponents.dismissAllForActivity(this);
+        }
     }
 
     @Override
@@ -308,6 +317,8 @@ public final class ChessX0RSettingsActivity extends Activity {
             ? pendingRestoreScrollY
             : (scroll != null ? scroll.getScrollY() : 0);
         pendingRestoreScrollY = 0;
+        AuroraComponents.registerSecureHost(this,
+            BiometricAppLock.enabled() || BiometricAppLock.recentsShieldEnabled());
 
         tokens = StudioThemeEngine.resolve(this);
         StudioThemeEngine.Tokens t = tokens;
@@ -401,6 +412,105 @@ public final class ChessX0RSettingsActivity extends Activity {
         if (tokens != null && tokens.animScale > 0f) {
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         }
+    }
+
+    private void syncAuroraConfigToStudio() {
+        AuroraConfig cfg = AuroraConfig.load(this);
+        // Surface mode
+        switch (cfg.surfaceMode) {
+            case AuroraConfig.SURFACE_LIGHT:
+                StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_LIGHT);
+                break;
+            case AuroraConfig.SURFACE_DARK:
+                StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_DARK);
+                break;
+            case AuroraConfig.SURFACE_AMOLED:
+                StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_AMOLED);
+                break;
+            case AuroraConfig.SURFACE_AUTO:
+            default:
+                if (cfg.themePreset == AuroraConfig.THEME_AMOLED_OBSIDIAN) {
+                    StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_AMOLED);
+                } else if (cfg.themePreset == AuroraConfig.THEME_FROSTED_LIGHT
+                        || cfg.themePreset == AuroraConfig.THEME_PASTEL_LIGHT) {
+                    StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_LIGHT);
+                } else {
+                    StudioThemeEngine.setThemeMode(StudioThemeEngine.MODE_SYSTEM);
+                }
+                break;
+        }
+        // Preset mapping (plus Material You override)
+        if (cfg.materialYou || cfg.themePreset == AuroraConfig.THEME_SYSTEM_AURORA) {
+            StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_MATERIAL_YOU);
+        } else {
+            switch (cfg.themePreset) {
+                case AuroraConfig.THEME_AURORA_COSMOS:
+                case AuroraConfig.THEME_CYBER_NEON:
+                case AuroraConfig.THEME_VIBRANT_SPECTRUM:
+                    StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_AURORA);
+                    break;
+                case AuroraConfig.THEME_HOLOGRAPHIC:
+                case AuroraConfig.THEME_FROSTED_DARK:
+                    StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_TOKYO);
+                    break;
+                case AuroraConfig.THEME_LUXURY_GOLD:
+                    StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_GOLD);
+                    break;
+                case AuroraConfig.THEME_PASTEL_LIGHT:
+                    StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_SAKURA);
+                    break;
+                case AuroraConfig.THEME_FROSTED_LIGHT:
+                    StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_NORD);
+                    break;
+                case AuroraConfig.THEME_MINIMAL_MONO:
+                    StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_MINIMAL);
+                    break;
+                case AuroraConfig.THEME_AMOLED_OBSIDIAN:
+                case AuroraConfig.THEME_APP_SIGNATURE:
+                default:
+                    StudioThemeEngine.setPresetId(StudioThemeEngine.PRESET_EMERALD);
+                    break;
+            }
+        }
+        // Custom accent, corner radius, density, icon style, surface glass, motion & haptics
+        if (cfg.customAccent != 0) {
+            StudioThemeEngine.setCustomAccentColor(cfg.customAccent);
+        } else {
+            StudioThemeEngine.setUseCustomAccent(false);
+        }
+        StudioThemeEngine.setCornerDp(cfg.cornerRadiusDp);
+        if (cfg.density == AuroraConfig.DENSITY_COMPACT) {
+            StudioThemeEngine.setDensity(StudioThemeEngine.DENSITY_COMPACT);
+        } else if (cfg.density == AuroraConfig.DENSITY_SPACIOUS) {
+            StudioThemeEngine.setDensity(StudioThemeEngine.DENSITY_SPACIOUS);
+        } else {
+            StudioThemeEngine.setDensity(StudioThemeEngine.DENSITY_COMFORTABLE);
+        }
+        if (cfg.iconStyle == AuroraConfig.ICON_CIRCLE_FILL) {
+            StudioThemeEngine.setIconStyle(StudioThemeEngine.ICON_CIRCLE);
+        } else if (cfg.iconStyle == AuroraConfig.ICON_OUTLINE_MINIMAL) {
+            StudioThemeEngine.setIconStyle(StudioThemeEngine.ICON_OUTLINED);
+        } else if (cfg.iconStyle == AuroraConfig.ICON_HOLOGRAPHIC) {
+            StudioThemeEngine.setIconStyle(StudioThemeEngine.ICON_GRADIENT);
+        } else {
+            StudioThemeEngine.setIconStyle(StudioThemeEngine.ICON_SQUIRCLE);
+        }
+        int glass = cfg.effectiveGlassPct();
+        if (glass >= 35) {
+            StudioThemeEngine.setSurfaceStyle(StudioThemeEngine.SURFACE_GLASS);
+        } else if (glass <= 10) {
+            StudioThemeEngine.setSurfaceStyle(StudioThemeEngine.SURFACE_FLAT);
+        } else {
+            StudioThemeEngine.setSurfaceStyle(StudioThemeEngine.SURFACE_ELEVATED);
+        }
+        if (cfg.perfMode == AuroraConfig.PERF_MINIMAL || cfg.motionIntensity == AuroraConfig.MOTION_OFF) {
+            StudioThemeEngine.setAnimationMode(StudioThemeEngine.ANIM_REDUCED);
+        } else if (cfg.perfMode == AuroraConfig.PERF_PERFORMANCE || cfg.motionIntensity == AuroraConfig.MOTION_SUBTLE) {
+            StudioThemeEngine.setAnimationMode(StudioThemeEngine.ANIM_SNAPPY);
+        } else {
+            StudioThemeEngine.setAnimationMode(StudioThemeEngine.ANIM_SMOOTH);
+        }
+        StudioThemeEngine.setHapticsEnabled(cfg.haptics);
     }
 
     private void restartNeeded() {
@@ -506,6 +616,27 @@ public final class ChessX0RSettingsActivity extends Activity {
                 : (ChessI18n.LANG_VI.equals(langMode) ? ChessI18n.LANG_EN : ChessI18n.LANG_AUTO);
             ChessI18n.setLanguageMode(next);
             render();
+        }));
+        pills.addView(heroPill(StudioIcons.IC_SPARKLES, "Aurora Studio", v -> {
+            AuroraTokens.BrandSpec brand = new AuroraTokens.BrandSpec(
+                "Chess X0R",
+                "Royal Atelier & Aurora X0R Suite",
+                BuildConfig.BUNDLE_VERSION,
+                AuroraHubChrome.resolveHostVersion(this),
+                0xFF22C55E, 0xFF38BDF8, 0xFFF59E0B,
+                "https://github.com/K4Z3X0R/kazexor-patches",
+                new String[] {
+                    "Chess X0R Royal Atelier v2 + Aurora X0R Shared Theme Studio",
+                    "12 futuristic themes, AGSL shaders, Adaptive Visual Performance & 120Hz physics",
+                    "100% Non-Root Fair-Play Suite with Stockfish, Game Review & Biometric App Lock"
+                });
+            boolean viUi = ChessI18n.LANG_VI.equals(ChessI18n.getLanguageMode())
+                || (ChessI18n.LANG_AUTO.equals(ChessI18n.getLanguageMode())
+                    && Locale.getDefault().getLanguage().startsWith("vi"));
+            AuroraThemeStudioDialog.show(this, brand, viUi, () -> {
+                syncAuroraConfigToStudio();
+                render();
+            });
         }));
         pills.addView(heroPill(StudioIcons.IC_BACKUP, ChessI18n.t("Sao lưu", "Backup"), v -> open(Features.PAGE_BACKUP)));
         if (Features.cacheManagerPatched() && Features.isEnabled(Features.CACHE_MANAGER)) {

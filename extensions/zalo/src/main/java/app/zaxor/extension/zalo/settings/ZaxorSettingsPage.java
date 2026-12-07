@@ -26,6 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import app.zaxor.aurora.AuroraAboutDialog;
+import app.zaxor.aurora.AuroraConfig;
+import app.zaxor.aurora.AuroraHubChrome;
+import app.zaxor.aurora.AuroraTokens;
 import app.zaxor.extension.zalo.appearance.AccentColor;
 import app.zaxor.extension.zalo.appearance.AccentColorPage;
 import app.zaxor.extension.zalo.appearance.AppIconPage;
@@ -365,10 +369,21 @@ public final class ZaxorSettingsPage {
         }
     }
 
+    private static volatile long lastFeatures;
+    private static volatile long lastFeatures2;
+
     private static void show(Context context, boolean darkMode, EntryState state) {
+        show(context, darkMode, state, null, null, null, null);
+    }
+
+    private static void show(Context context, boolean darkMode, EntryState state,
+            Map<String, Object> carriedSnapshot, boolean[] carriedNavTabs,
+            boolean[] carriedLiquidGlass, boolean[] carriedRestartPrompted) {
         boolean vietnamese = ZaloEnv.isVietnamese(Patch.CORE, context);
         long features = state.features;
         long features2 = state.features2;
+        lastFeatures = features;
+        lastFeatures2 = features2;
         boolean hasChatFeatures = (features & (FEATURE_ONLINE_STATUS | FEATURE_REACTION |
             FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
             FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
@@ -447,12 +462,14 @@ public final class ZaxorSettingsPage {
             RestartPrompt.track(ZaxorPrefs.HIDE_TOP_BAR_QR, prefs.getBoolean(ZaxorPrefs.HIDE_TOP_BAR_QR, false));
             RestartPrompt.track(ZaxorPrefs.HIDE_TOP_BAR_PLUS, prefs.getBoolean(ZaxorPrefs.HIDE_TOP_BAR_PLUS, false));
         }
-        Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
+        Map<String, Object> restartSnapshot = carriedSnapshot != null ? carriedSnapshot : RestartPrompt.snapshot();
         Dialog page = ZaloUi.page(context, SettingsLabel.current(context), darkMode);
-        boolean[] navigationTabsChanged = { false };
-        boolean[] liquidGlassChanged = { false };
-        boolean[] restartPrompted = { false };
+        boolean[] navigationTabsChanged = carriedNavTabs != null ? carriedNavTabs : new boolean[] { false };
+        boolean[] liquidGlassChanged = carriedLiquidGlass != null ? carriedLiquidGlass : new boolean[] { false };
+        boolean[] restartPrompted = carriedRestartPrompted != null ? carriedRestartPrompted : new boolean[] { false };
+        boolean[] reopeningForTheme = { false };
         page.setOnDismissListener(dialog -> {
+            if (reopeningForTheme[0]) return;
             Runnable rebuildTabs = () -> {
                 // One rebuild covers both: the tabs path rebuilds the tab list and relaunches the screen.
                 if (navigationTabsChanged[0]) NavigationTabs.applyAfterChange(context);
@@ -467,7 +484,9 @@ public final class ZaxorSettingsPage {
                 vietnamese ? "Một số thay đổi cần khởi động lại Zalo để áp dụng." : "Some changes need a Zalo restart to apply.",
                 vietnamese ? "Khởi động lại" : "Restart", darkMode, () -> RestartPrompt.restart(context)));
         }
-        addAboutRow(list, context, darkMode, vietnamese);
+        android.widget.FrameLayout auroraHeroSlot = new android.widget.FrameLayout(context);
+        list.addView(auroraHeroSlot, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         // Always present with the page, not gated by a feature bit.
         try {
             addGeneralRows(list, page, state, restartPrompted, context, darkMode, vietnamese);
@@ -1947,6 +1966,27 @@ public final class ZaxorSettingsPage {
         }
         ZaloUi.trimGroupDividers(list);
         try {
+            int appliedCount = Long.bitCount(features) + Long.bitCount(features2);
+            int activeCount = countActiveSwitches(list);
+            android.app.Activity hostAct = ZaloEnv.activityOf(context);
+            if (hostAct != null) {
+                AuroraConfig auroraCfg = AuroraConfig.load(context);
+                AuroraTokens.BrandSpec brand = ZaloUi.brandSpec(context);
+                AuroraTokens.AuroraPalette pal = ZaloUi.auroraPalette(context, darkMode);
+                View hero = AuroraHubChrome.buildHeroDashboard(hostAct, brand, auroraCfg, pal,
+                    activeCount, Math.max(appliedCount, activeCount), vietnamese, () -> {
+                        reopeningForTheme[0] = true;
+                        page.dismiss();
+                        show(context, darkMode, state, restartSnapshot, navigationTabsChanged, liquidGlassChanged, restartPrompted);
+                    }, null);
+                auroraHeroSlot.addView(hero);
+            } else {
+                addAboutRow(auroraHeroSlot, context, darkMode, vietnamese);
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            ZaxorLog.e(Patch.CORE, "ZaxorSettingsPage", "aurora hero attach failed", failure);
+        }
+        try {
             SettingsSearch.attach(page, list, context, darkMode, vietnamese);
         } catch (RuntimeException | LinkageError failure) {
             ZaxorLog.e(Patch.CORE, "ZaxorSettingsPage", "settings search attach failed", failure);
@@ -1955,13 +1995,25 @@ public final class ZaxorSettingsPage {
         page.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
     }
 
+    private static int countActiveSwitches(View root) {
+        if (root == null) return 0;
+        if (root instanceof CompoundButton) return ((CompoundButton) root).isChecked() ? 1 : 0;
+        if (!(root instanceof ViewGroup)) return 0;
+        ViewGroup vg = (ViewGroup) root;
+        int sum = 0;
+        for (int i = 0; i < vg.getChildCount(); i++) {
+            sum += countActiveSwitches(vg.getChildAt(i));
+        }
+        return sum;
+    }
+
     /** "Customize liquid glass" child row: opens the dialog; the note shows the current style. */
     private static final String REPO_URL = "https://github.com/K4Z3X0R/kazexor-patches";
 
     private static final String REPO_NAME = "K4Z3X0R/kazexor-patches";
 
-    /** The "KazeXor Patches" row at the top of the page: avatar, repository, bundle version; opens {@link #showInfo}. */
-    private static void addAboutRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
+    /** The "KazeXor Patches" row fallback when Activity is unavailable. */
+    private static void addAboutRow(ViewGroup list, Context context, boolean darkMode, boolean vietnamese) {
         View spacer = new View(context);
         spacer.setBackgroundColor(ZaloUi.section(context, darkMode));
         list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ZaloUi.px(context, 8)));
@@ -2174,8 +2226,23 @@ public final class ZaxorSettingsPage {
         list.addView(resetRow);
     }
 
-    /** The info dialog: avatar, patch-bundle and Zalo versions, plus GitHub and bug-report links. */
+    /** Opens the Aurora X0R About, Live Metrics & Integrated Changelog glass modal. */
     private static void showInfo(Context context, boolean darkMode, boolean vietnamese) {
+        android.app.Activity act = ZaloEnv.activityOf(context);
+        if (act != null && !act.isFinishing() && !act.isDestroyed()) {
+            int applied = Long.bitCount(lastFeatures) + Long.bitCount(lastFeatures2);
+            int active = 0;
+            try {
+                SharedPreferences sp = ZaxorPrefs.of(context);
+                if (sp != null) {
+                    for (Object v : sp.getAll().values()) {
+                        if (Boolean.TRUE.equals(v)) active++;
+                    }
+                }
+            } catch (Throwable ignored) { }
+            AuroraAboutDialog.show(act, ZaloUi.brandSpec(context), active, Math.max(applied, active), vietnamese);
+            return;
+        }
         String patchVersion = ZaxorBuildInfo.version();
         String zaloVersion = zaloVersion(context);
         Dialog dialog = new Dialog(context);

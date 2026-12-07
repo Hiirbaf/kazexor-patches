@@ -60,6 +60,16 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+
+import app.zaxor.aurora.AuroraAboutDialog;
+import app.zaxor.aurora.AuroraComponents;
+import app.zaxor.aurora.AuroraConfig;
+import app.zaxor.aurora.AuroraGraphics;
+import app.zaxor.aurora.AuroraHubChrome;
+import app.zaxor.aurora.AuroraMotion;
+import app.zaxor.aurora.AuroraThemeStudioDialog;
+import app.zaxor.aurora.AuroraTokens;
 
 /**
  * Messenger X0R Studio v5 Control Hub ("Obsidian Velvet" & "Porcelain Silk").
@@ -146,6 +156,7 @@ public final class MessengerSettingsDialog {
 
     public static void dismissForActivity(Activity activity) {
         if (activity == null) return;
+        AuroraComponents.dismissAllForActivity(activity);
         BACK_HANDLERS.remove(activity);
         cancelAnimatorsFor(activity);
         Activity owner = activeFallbackOwner != null ? activeFallbackOwner.get() : null;
@@ -325,28 +336,8 @@ public final class MessengerSettingsDialog {
     static void applySystemBars(Window window, MessengerSettingsUi ui) {
         if (window == null) return;
         try {
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
-                    | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
-            window.setStatusBarColor(ui.background);
-            window.setNavigationBarColor(ui.background);
+            AuroraMotion.applyWindowChrome(window, ui.aurora, ui.auroraConfig);
             window.setBackgroundDrawable(new ColorDrawable(ui.background));
-            View decor = window.getDecorView();
-            if (decor != null) {
-                if (Build.VERSION.SDK_INT >= 30) {
-                    WindowInsetsController ctrl = decor.getWindowInsetsController();
-                    if (ctrl != null) {
-                        int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                        ctrl.setSystemBarsAppearance(ui.light ? mask : 0, mask);
-                    }
-                } else {
-                    int flags = decor.getSystemUiVisibility();
-                    int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                    flags = ui.light ? (flags | lightFlags) : (flags & ~lightFlags);
-                    decor.setSystemUiVisibility(flags);
-                }
-            }
         } catch (Throwable ignored) {}
     }
 
@@ -383,7 +374,7 @@ public final class MessengerSettingsDialog {
             final Runnable onFullRebuild
     ) {
         final FrameLayout root = new FrameLayout(activity);
-        root.setBackgroundColor(ui.background);
+        root.setBackground(AuroraGraphics.makeCanvasBackground(ui.aurora));
 
         final int screenWdp = activity.getResources().getConfiguration().screenWidthDp;
         final int sideGutterPx = screenWdp > 680
@@ -751,23 +742,42 @@ public final class MessengerSettingsDialog {
                 MessengerVectorIcons.SEARCH, ui.text,
                 MessengerI18n.t("Tìm tính năng", "Search features"),
                 v -> { hapticTick(v); onJumpToSearch.run(); });
-        LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
-        scLp.setMarginStart(ui.dp(6));
+        LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(ui.dp(38), ui.dp(38));
+        scLp.setMarginStart(ui.dp(4));
         topBar.addView(searchCircle, scLp);
 
-        // 1-Tap Live Dark / Light Mode Toggle Button
+        // 1-Tap Aurora X0R Theme & Performance Studio Button
+        final boolean isVi = !"en".equals(MessengerSettings.getLanguage())
+                && ("vi".equals(MessengerSettings.getLanguage())
+                || Locale.getDefault().getLanguage().startsWith("vi"));
+        AuroraComponents.registerSecureHost(activity,
+                MessengerAppLock.isLockEnabled() || MessengerAppLock.requiresWindowSecure(activity.getWindow()));
+        FrameLayout studioCircle = AuroraComponents.makeIconButton(
+                activity, ui.aurora, AuroraGraphics.Icon.PALETTE, ui.aurora.accentInk,
+                MessengerI18n.t("Mở Aurora Theme Studio", "Open Aurora Theme Studio"),
+                v -> {
+                    hapticTick(v);
+                    AuroraThemeStudioDialog.show(activity, MessengerSettingsUi.brandSpec(activity), isVi, onFullRebuild);
+                });
+        studioCircle.setBackground(ui.interactive(ui.surfaceElevated, ui.light ? 0x180F172A : 0x22FFFFFF, 22, ui.accent, 1));
+        LinearLayout.LayoutParams stcLp = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
+        stcLp.setMarginStart(ui.dp(6));
+        topBar.addView(studioCircle, stcLp);
+
+        // 1-Tap Live Surface Cycle Button (Auto -> Dark -> AMOLED -> Light)
         FrameLayout themeCircle = ui.circleIconButton(
                 ui.light ? MessengerVectorIcons.SUN_MOON : MessengerVectorIcons.SUN,
                 ui.light ? ui.accent : 0xFFFBBF24,
-                MessengerI18n.t("Đổi giao diện Sáng / Tối", "Toggle Light / Dark theme"),
+                MessengerI18n.t("Đổi chế độ Sáng / Tối / AMOLED", "Cycle Surface Mode"),
                 v -> {
                     hapticTick(v);
-                    MessengerSettings.setUiFollowPhoneTheme(false);
-                    MessengerSettings.setUiLightTheme(!ui.light);
+                    AuroraConfig cycled = AuroraConfig.cycleSurfaceMode(activity);
+                    MessengerSettings.setUiFollowPhoneTheme(cycled.surfaceMode == AuroraConfig.SURFACE_AUTO);
+                    MessengerSettings.setUiLightTheme(cycled.surfaceMode == AuroraConfig.SURFACE_LIGHT);
                     onFullRebuild.run();
                 });
-        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
-        tcLp.setMarginStart(ui.dp(8));
+        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(ui.dp(38), ui.dp(38));
+        tcLp.setMarginStart(ui.dp(6));
         topBar.addView(themeCircle, tcLp);
 
         // Circular Close Button
@@ -775,20 +785,21 @@ public final class MessengerSettingsDialog {
                 MessengerVectorIcons.CLOSE, ui.muted,
                 MessengerI18n.t("Đóng", "Close"),
                 v -> { hapticTick(v); onClose.run(); });
-        LinearLayout.LayoutParams ccLp = new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40));
-        ccLp.setMarginStart(ui.dp(8));
+        LinearLayout.LayoutParams ccLp = new LinearLayout.LayoutParams(ui.dp(38), ui.dp(38));
+        ccLp.setMarginStart(ui.dp(6));
         topBar.addView(closeCircle, ccLp);
         ui.add(parent, topBar, 0);
 
-        // 2. Centerpiece Hero Status Bento Card (Sculpted Obsidian-Indigo Glass)
+        // 2. Centerpiece Living Aurora Hero Status Bento Card (AGSL Shader / Multi-Orb Mesh)
         int applied = MessengerSettings.getAppliedCount();
         int active = MessengerSettings.getActiveFeatureCount();
         boolean paused = MessengerSettings.isPaused();
 
+        AuroraGraphics.AuroraHeroContainer heroWrap = new AuroraGraphics.AuroraHeroContainer(activity, ui.aurora);
         LinearLayout heroBento = ui.column();
-        heroBento.setBackground(ui.heroBentoBg());
-        heroBento.setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(16));
-        if (ui.light) heroBento.setElevation(ui.dp(3));
+        heroBento.setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(12));
+        heroWrap.addView(heroBento, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Top Metric + Live Status + Tactile Pause Status Capsule
         LinearLayout heroTop = ui.row();
@@ -978,7 +989,25 @@ public final class MessengerSettingsDialog {
             });
             ui.add(heroBento, undoProfile, 8);
         }
-        ui.add(parent, heroBento, 0);
+        // Compact Live Aurora Hz + About badge strip inside Hero Bento (Palette icon in top bar already opens Studio)
+        LinearLayout auroraStrip = ui.row();
+        float hz = AuroraMotion.detectRefreshRate(activity);
+        TextView themeChip = AuroraComponents.makeChip(activity, ui.aurora,
+                "✦ " + AuroraConfig.themePresetName(ui.auroraConfig.themePreset, isVi),
+                false, ui.accent,
+                v -> AuroraThemeStudioDialog.show(activity, MessengerSettingsUi.brandSpec(activity), isVi, onFullRebuild));
+        TextView aboutChip = AuroraComponents.makeChip(activity, ui.aurora,
+                String.format(Locale.US, "%.0fHz • %s", hz, MessengerI18n.t("Thông tin", "About")),
+                false, ui.aurora.accentSecondary,
+                v -> AuroraAboutDialog.show(activity, MessengerSettingsUi.brandSpec(activity), active, applied, isVi));
+        LinearLayout.LayoutParams tc1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tc1.setMarginEnd(ui.dp(8));
+        auroraStrip.addView(themeChip, tc1);
+        auroraStrip.addView(aboutChip, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        ui.add(heroBento, auroraStrip, 8);
+
+        ui.add(parent, heroWrap, 0);
 
         // 3. 2-Column Sculpted Quick-Action Bento Row (Message Log Vault + Restart Messenger)
         LinearLayout quickGrid = ui.row();
@@ -1269,6 +1298,9 @@ public final class MessengerSettingsDialog {
             String[][] tabs = {
                     {"ALL", MessengerI18n.t("Tất cả", "All")},
                     {"ON", MessengerI18n.t("Đang bật", "Active")},
+                    {"OFF", MessengerI18n.t("Đang tắt", "Inactive")},
+                    {"FAV", MessengerI18n.t("★ Yêu thích", "★ Favorites")},
+                    {"RECENT", MessengerI18n.t("◷ Gần đây", "◷ Recent")},
                     {MessengerPatchFeature.Section.PRIVACY.name(), MessengerI18n.t("Riêng tư", "Privacy")},
                     {MessengerPatchFeature.Section.ADS_AI.name(), MessengerI18n.t("Quảng cáo & AI", "Ads & AI")},
                     {MessengerPatchFeature.Section.DECLUTTER.name(), MessengerI18n.t("Dọn dẹp", "Inbox")},
@@ -1304,9 +1336,14 @@ public final class MessengerSettingsDialog {
             String needle = MessengerI18n.fold(state.searchQuery);
             int totalShown = 0;
 
+            Set<String> favSet = "FAV".equals(state.featureFilter) ? AuroraConfig.getFavorites(activity) : null;
+            List<String> recentList = "RECENT".equals(state.featureFilter) ? AuroraConfig.getRecents(activity) : null;
+
             for (final MessengerPatchFeature.Section sec : MessengerPatchFeature.Section.values()) {
-                if (!"ALL".equals(state.featureFilter) && !"ON".equals(state.featureFilter)
-                        && !sec.name().equals(state.featureFilter)) {
+                boolean isSmartFilter = "ALL".equals(state.featureFilter) || "ON".equals(state.featureFilter)
+                        || "OFF".equals(state.featureFilter) || "FAV".equals(state.featureFilter)
+                        || "RECENT".equals(state.featureFilter);
+                if (!isSmartFilter && !sec.name().equals(state.featureFilter)) {
                     continue;
                 }
                 final List<MessengerPatchFeature> items = new ArrayList<>();
@@ -1315,6 +1352,9 @@ public final class MessengerSettingsDialog {
                     if (f.section != sec || !MessengerSettings.isApplied(f)) continue;
                     boolean active = MessengerSettings.isActive(f);
                     if ("ON".equals(state.featureFilter) && !active) continue;
+                    if ("OFF".equals(state.featureFilter) && active) continue;
+                    if ("FAV".equals(state.featureFilter) && (favSet == null || !favSet.contains(f.id))) continue;
+                    if ("RECENT".equals(state.featureFilter) && (recentList == null || !recentList.contains(f.id))) continue;
                     if (!needle.isEmpty()) {
                         String hay = MessengerI18n.fold(f.titleVi + " " + f.titleEn + " " + f.descVi + " " + f.descEn + " " + f.id);
                         if (!hay.contains(needle)) continue;
@@ -1443,11 +1483,17 @@ public final class MessengerSettingsDialog {
         lblLp.setMarginEnd(ui.dp(12));
         row.addView(labels, lblLp);
 
+        View starBtn = AuroraHubChrome.makeFavoriteStarButton(activity, ui.aurora, f.id, onCountsUpdated);
+        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(ui.dp(44), ui.dp(44));
+        starLp.setMarginEnd(ui.dp(2));
+        row.addView(starBtn, starLp);
+
         if (toggleable) {
             final Switch sw = ui.stadiumToggle(
                     MessengerI18n.t(f.titleVi, f.titleEn), desc, MessengerSettings.getFeatureEnabled(f));
             sw.setOnCheckedChangeListener((btn, checked) -> {
                 hapticTick(btn);
+                AuroraConfig.recordRecent(activity, f.id);
                 // Require Android 10+ (API 29+) for native BiometricPrompt device-credential App Lock
                 if (f == MessengerPatchFeature.MESSENGER_APP_LOCK && checked && android.os.Build.VERSION.SDK_INT < 29) {
                     btn.setChecked(false);
@@ -1958,15 +2004,33 @@ public final class MessengerSettingsDialog {
         LinearLayout appearCard = ui.card();
         appearCard.setPadding(0, ui.dp(6), 0, ui.dp(6));
 
+        final boolean isViSys = !"en".equals(MessengerSettings.getLanguage())
+                && ("vi".equals(MessengerSettings.getLanguage())
+                || Locale.getDefault().getLanguage().startsWith("vi"));
+        ui.add(appearCard, buildSystemActionRow(
+                activity, ui, MessengerVectorIcons.SPARKLES, ui.accent,
+                MessengerI18n.t("Aurora X0R Theme & Performance Studio", "Aurora X0R Theme & Performance Studio"),
+                AuroraConfig.themePresetName(ui.auroraConfig.themePreset, isViSys) + " • "
+                        + AuroraConfig.perfModeLabel(ui.auroraConfig.perfMode, isViSys),
+                false, () -> AuroraThemeStudioDialog.show(
+                        activity, MessengerSettingsUi.brandSpec(activity), isViSys, onFullRebuild)), 0);
+        ui.insetRule(appearCard, 66);
+
         boolean followPhone = MessengerSettings.isUiFollowPhoneTheme();
         ui.add(appearCard, buildSystemSwitchRow(
                 ui, MessengerVectorIcons.SUN, ui.light ? 0xFFD97706 : 0xFFFBBF24,
                 MessengerI18n.t("Giao diện sáng", "Light theme"),
                 followPhone
                         ? MessengerI18n.t("Đang tự động theo chế độ tối của điện thoại.", "Following your phone's dark mode.")
-                        : MessengerI18n.t("Chuyển bảng điều khiển sang nền sứ sáng.", "Switches settings to Porcelain Silk light mode."),
-                MessengerSettings.isUiLightTheme(), !followPhone,
-                checked -> { MessengerSettings.setUiLightTheme(checked); onFullRebuild.run(); }), 0);
+                        : MessengerI18n.t("Chuyển bảng điều khiển sang nền sáng.", "Switches settings to light surface mode."),
+                !ui.aurora.dark, !followPhone,
+                checked -> {
+                    MessengerSettings.setUiLightTheme(checked);
+                    AuroraConfig ac = AuroraConfig.load(activity);
+                    ac.surfaceMode = checked ? AuroraConfig.SURFACE_LIGHT : AuroraConfig.SURFACE_DARK;
+                    ac.save(activity);
+                    onFullRebuild.run();
+                }), 0);
 
         ui.insetRule(appearCard, 66);
         ui.add(appearCard, buildSystemSwitchRow(
@@ -1974,7 +2038,14 @@ public final class MessengerSettingsDialog {
                 MessengerI18n.t("Theo chế độ tối của điện thoại", "Follow phone dark mode"),
                 MessengerI18n.t("Tự động đồng bộ Sáng / Tối theo hệ thống Android.", "Automatically matches Android system dark mode."),
                 followPhone, true,
-                checked -> { MessengerSettings.setUiFollowPhoneTheme(checked); onFullRebuild.run(); }), 0);
+                checked -> {
+                    MessengerSettings.setUiFollowPhoneTheme(checked);
+                    AuroraConfig ac = AuroraConfig.load(activity);
+                    ac.surfaceMode = checked ? AuroraConfig.SURFACE_AUTO
+                            : (MessengerSettings.isUiLightTheme() ? AuroraConfig.SURFACE_LIGHT : AuroraConfig.SURFACE_DARK);
+                    ac.save(activity);
+                    onFullRebuild.run();
+                }), 0);
 
         ui.insetRule(appearCard, 66);
         ui.add(appearCard, buildSystemSwitchRow(
@@ -2117,6 +2188,12 @@ public final class MessengerSettingsDialog {
         addInfoRow(ui, aboutCard, MessengerI18n.t("Bản vá đang bật", "Active patches"), active + " / " + applied);
         ui.fullRule(aboutCard, 8);
         addInfoRow(ui, aboutCard, MessengerI18n.t("Tương thích", "Compatibility"), MessengerI18n.t("100% không cần root", "100% Non-Root"));
+        Button changelogBtn = ui.tonalButton(MessengerI18n.t("Thông tin, Nhật ký & Mã nguồn mở", "About, Changelog & Open-Source"));
+        changelogBtn.setOnClickListener(v -> {
+            hapticTick(v);
+            AuroraAboutDialog.show(activity, MessengerSettingsUi.brandSpec(activity), active, applied, isViSys);
+        });
+        ui.add(aboutCard, changelogBtn, 12);
         ui.add(parent, aboutCard, 0);
     }
 

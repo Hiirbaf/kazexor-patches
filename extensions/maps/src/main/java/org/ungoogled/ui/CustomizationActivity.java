@@ -17,6 +17,15 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import app.zaxor.aurora.AuroraAboutDialog;
+import app.zaxor.aurora.AuroraComponents;
+import app.zaxor.aurora.AuroraConfig;
+import app.zaxor.aurora.AuroraGraphics;
+import app.zaxor.aurora.AuroraHubChrome;
+import app.zaxor.aurora.AuroraMotion;
+import app.zaxor.aurora.AuroraThemeStudioDialog;
+import app.zaxor.aurora.AuroraTokens;
+
 /**
  * "Customization" screen, reached from the account sheet. Laid out like Maps'
  * own Settings screen (account sheet -> Settings): a 22 sp left-aligned title
@@ -53,8 +62,43 @@ public final class CustomizationActivity extends Activity {
         return t("Tùy chỉnh Zaxor Maps", "Zaxor Maps Customization");
     }
     private boolean dark, black;
+    private AuroraConfig auroraConfig;
+    private AuroraTokens.AuroraPalette aurora;
     private TextView proxySub;
     private TextView playingMediaSub;
+
+    private AuroraTokens.BrandSpec mapsBrandSpec() {
+        boolean vi = "vi".equalsIgnoreCase(app.zaxor.extension.maps.MapsI18n.t(this, "vi", "en"));
+        String hostVer = AuroraHubChrome.resolveHostVersion(this);
+        String[] changelog = vi
+                ? new String[]{
+                        "Hệ giao diện tương lai Aurora X0R: 12 chủ đề, AGSL Aurora Hero, Studio tùy biến & 5 chế độ hiệu năng",
+                        "Tìm kiếm nhanh không dấu & Hồ sơ lái xe 1 chạm",
+                        "Tối ưu màn hình 120Hz/144Hz, tương phản WCAG 2.1 AA & kính mờ Glassmorphism",
+                        "Đầy đủ tính năng Google Maps X0R: HUD tốc độ, Camera tốc độ, Waze/Flitsmeister, Android Auto & BYD EV"
+                }
+                : new String[]{
+                        "Aurora X0R futuristic UI: 12 themes, AGSL Aurora Hero, Live Theme Studio & 5 Adaptive Perf Modes",
+                        "Live accent-insensitive Search + 1-tap Curated Driving Profiles",
+                        "120Hz/144Hz refresh tuning, WCAG 2.1 AA contrast guard & frosted Glassmorphism",
+                        "Complete Google Maps X0R suite: Live HUD, Speed Cameras, Waze/Flitsmeister, Android Auto & BYD EV"
+                };
+        return new AuroraTokens.BrandSpec(
+                "Maps X0R",
+                vi ? "Aurora X0R • Dẫn đường & An toàn • 100% Non-Root" : "Aurora X0R • Navigation & Privacy • 100% Non-Root",
+                app.zaxor.extension.maps.BuildConfig.BUNDLE_VERSION,
+                hostVer,
+                0xFF14B8A6,
+                0xFF38BDF8,
+                0xFF34D399,
+                "https://github.com/K4Z3X0R/kazexor-patches",
+                changelog
+        );
+    }
+
+    private boolean isViUi() {
+        return "vi".equalsIgnoreCase(t("vi", "en"));
+    }
 
     private String proxySummary() {
         String effective = Shapes.proxy(this);
@@ -76,6 +120,10 @@ public final class CustomizationActivity extends Activity {
     @Override protected void onPause() {
         screenVisible = false;
         liveHandler.removeCallbacks(liveTick);
+        if (app.zaxor.extension.maps.ZaxorMapsPrefs.APP_LOCK_ENABLED
+                || app.zaxor.extension.maps.ZaxorMapsPrefs.PRIVACY_SHIELD_MODE != 0) {
+            AuroraComponents.dismissAllForActivity(this);
+        }
         super.onPause();
         app.zaxor.extension.maps.MapsPrivacyShield.onPause(this);
     }
@@ -101,9 +149,9 @@ public final class CustomizationActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
-    private int bg() { return black ? 0xFF000000 : dark ? BG_D : BG; }
-    private int text() { return dark ? TEXT_D : TEXT; }
-    private int summary() { return dark ? SUMMARY_D : SUMMARY; }
+    private int bg() { return aurora != null ? aurora.bgMid : (black ? 0xFF000000 : dark ? BG_D : BG); }
+    private int text() { return aurora != null ? aurora.textPrimary : (dark ? TEXT_D : TEXT); }
+    private int summary() { return aurora != null ? aurora.textSecondary : (dark ? SUMMARY_D : SUMMARY); }
 
     /** Same override configuration every Maps Activity gets from the patched base class. */
     @Override protected void attachBaseContext(android.content.Context base) {
@@ -118,46 +166,88 @@ public final class CustomizationActivity extends Activity {
         black = Shapes.BLACK;
         String darkMode = getSharedPreferences("settings_preference", MODE_PRIVATE).getString("dark_mode", "FOLLOW_SYSTEM");
         boolean systemNight = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        dark = black || "ON".equals(darkMode) || (!"OFF".equals(darkMode) && systemNight);
+        boolean hostDark = black || "ON".equals(darkMode) || (!"OFF".equals(darkMode) && systemNight);
+        auroraConfig = AuroraConfig.load(this);
+        aurora = AuroraTokens.resolve(this, hostDark, auroraConfig, mapsBrandSpec());
+        dark = aurora.dark;
         String page = getIntent().getStringExtra(EXTRA_PAGE);
         String pageTitle = title(page);
         setTitle(pageTitle);
         if (getActionBar() != null) getActionBar().hide();
-        getWindow().getDecorView().setBackgroundColor(bg());
-        getWindow().setStatusBarColor(bg());
-        getWindow().setNavigationBarColor(bg());
-        Res.applySystemBarAppearance(this, dark);
+        try {
+            AuroraMotion.applyWindowChrome(getWindow(), aurora, auroraConfig);
+            getWindow().getDecorView().setBackgroundColor(bg());
+        } catch (Throwable ignored) {
+            getWindow().getDecorView().setBackgroundColor(bg());
+            Res.applySystemBarAppearance(this, dark);
+        }
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(bg());
+        root.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             int[] sb = Shapes.barInsets(insets, false);
-            v.setPadding(sb[0], sb[1], sb[2], sb[3]);
+            int gutter = AuroraMotion.computeSideGutterPx(this, Math.max(sb[0], sb[2]), dp(680));
+            v.setPadding(sb[0] + gutter, sb[1], sb[2] + gutter, sb[3]);
             return insets;
         });
 
-        // header, as on Settings: 22 sp left-aligned title, Maps' close icon on the right
-        android.widget.FrameLayout header = new android.widget.FrameLayout(this);
-        header.setPadding(dp(20), dp(20), dp(20), dp(12));
+        boolean isSubPage = page != null && !page.isEmpty();
+        // Futuristic frosted Aurora top bar (on main hub, Hero owns [Surface, Studio, About] so zero duplication)
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(14), dp(10), dp(14), dp(10));
+        header.setBackgroundColor(AuroraTokens.withAlpha(aurora.dockBg, aurora.dark ? 215 : 235));
+
+        if (isSubPage) {
+            View backBtn = AuroraComponents.makeIconButton(this, aurora, AuroraGraphics.Icon.BACK,
+                    aurora.textPrimary, t("Quay lại", "Back"), v -> finish());
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(44), dp(44));
+            blp.rightMargin = dp(10);
+            header.addView(backBtn, blp);
+        }
+
         TextView title = new TextView(this);
         title.setText(pageTitle);
-        title.setTextColor(text());
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        header.addView(title, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.CENTER_VERTICAL));
-        ImageView close = new ImageView(this);
-        int closeRes = getResources().getIdentifier("gs_close_vd_theme_24", "drawable", getPackageName());
-        close.setImageResource(closeRes != 0 ? closeRes : android.R.drawable.ic_menu_close_clear_cancel);
-        close.setColorFilter(text());
-        close.setContentDescription("Close");
-        close.setOnClickListener(v -> finish());
-        header.addView(close, new android.widget.FrameLayout.LayoutParams(dp(24), dp(24), Gravity.END | Gravity.CENTER_VERTICAL));
+        title.setTextColor(aurora.textPrimary);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setSingleLine(true);
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        if (isSubPage) {
+            View studioBtn = AuroraComponents.makeIconButton(this, aurora, AuroraGraphics.Icon.PALETTE,
+                    aurora.accentInk, t("Aurora Studio", "Aurora Theme Studio"),
+                    v -> AuroraThemeStudioDialog.show(this, mapsBrandSpec(), isViUi(), this::recreate));
+            LinearLayout.LayoutParams slpHdr = new LinearLayout.LayoutParams(dp(44), dp(44));
+            slpHdr.rightMargin = dp(6);
+            header.addView(studioBtn, slpHdr);
+
+            View modeBtn = AuroraComponents.makeIconButton(this, aurora,
+                    aurora.dark ? AuroraGraphics.Icon.SUN : AuroraGraphics.Icon.MOON,
+                    AuroraTokens.ensureReadableInk(aurora.accentSecondary, aurora.chipBg, 4.5),
+                    t("Đổi Sáng/Tối/AMOLED", "Cycle Surface Mode"), v -> {
+                        AuroraConfig.cycleSurfaceMode(this);
+                        recreate();
+                    });
+            LinearLayout.LayoutParams mlpHdr = new LinearLayout.LayoutParams(dp(44), dp(44));
+            mlpHdr.rightMargin = dp(6);
+            header.addView(modeBtn, mlpHdr);
+        }
+
+        View closeBtn = AuroraComponents.makeIconButton(this, aurora, AuroraGraphics.Icon.CLOSE,
+                aurora.textSecondary, "Close", v -> finish());
+        header.addView(closeBtn, new LinearLayout.LayoutParams(dp(44), dp(44)));
         root.addView(header);
+
+        View headerLine = new View(this);
+        headerLine.setBackgroundColor(aurora.divider);
+        root.addView(headerLine, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1))));
 
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(0, dp(4), 0, dp(24));
+        body.setPadding(dp(12), dp(8), dp(12), dp(24));
 
         if (PAGE_POWER.equals(page)) buildPowerPage(body);
         else if (PAGE_WAZE.equals(page)) buildWazePage(body);
@@ -173,31 +263,24 @@ public final class CustomizationActivity extends Activity {
         sv.addView(body);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        // Deferred non-destructive Restart bar (shown only when a restart-required toggle changes)
+        // Deferred non-destructive Aurora frosted Restart bar
         restartBar = new LinearLayout(this);
         restartBar.setOrientation(LinearLayout.HORIZONTAL);
         restartBar.setGravity(Gravity.CENTER_VERTICAL);
-        restartBar.setBackgroundColor(dark ? 0xFF1F2937 : 0xFFE8F0FE);
-        restartBar.setPadding(dp(16), dp(10), dp(16), dp(10));
+        restartBar.setBackground(AuroraGraphics.makeGlassCard(this, aurora, true, false, aurora.warning));
+        restartBar.setPadding(dp(14), dp(10), dp(14), dp(10));
         restartBar.setVisibility(View.GONE);
         TextView rMsg = new TextView(this);
         rMsg.setText(t("Có thay đổi cần khởi động lại Maps", "Restart Maps to apply changes"));
-        rMsg.setTextColor(text());
+        rMsg.setTextColor(aurora.textPrimary);
         rMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         restartBar.addView(rMsg, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView rBtn = new TextView(this);
-        rBtn.setText(t("Khởi động lại", "Restart now"));
-        rBtn.setTextColor(0xFFFFFFFF);
-        rBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        rBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        rBtn.setPadding(dp(14), dp(7), dp(14), dp(7));
-        android.graphics.drawable.GradientDrawable rBg = new android.graphics.drawable.GradientDrawable();
-        rBg.setColor(0xFF4285F4);
-        rBg.setCornerRadius(dp(14));
-        rBtn.setBackground(rBg);
-        rBtn.setOnClickListener(v -> Shapes.restart(this));
+        TextView rBtn = AuroraComponents.makeButton(this, aurora, t("Khởi động lại", "Restart now"), 0, v -> Shapes.restart(this));
+        rBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         restartBar.addView(rBtn);
-        root.addView(restartBar, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams rBarLp = new LinearLayout.LayoutParams(-1, -2);
+        rBarLp.setMargins(dp(12), dp(4), dp(12), dp(8));
+        root.addView(restartBar, rBarLp);
 
         setContentView(root);
     }
@@ -217,22 +300,45 @@ public final class CustomizationActivity extends Activity {
         }
     };
 
-    /** The main Zaxor Customization Hub: live search, Master Pause, categorized sections, and tools. */
+    /** The main Zaxor Maps Aurora X0R Control Hub: Living Hero, frosted search, Profiles & glass categories. */
     private void buildMainPage(LinearLayout body) {
-        // Real-time accent-insensitive search bar
-        final android.widget.EditText searchBox = new android.widget.EditText(this);
-        searchBox.setHint(t("Tìm cài đặt (VD: đen, camera, 120hz, pip, giọng nói…)", "Search settings (e.g. black, camera, 120hz, pip, voice…)"));
-        searchBox.setTextColor(text());
-        searchBox.setHintTextColor(summary());
-        searchBox.setSingleLine(true);
-        searchBox.setPadding(dp(16), dp(12), dp(16), dp(12));
-        android.graphics.drawable.GradientDrawable searchBg = new android.graphics.drawable.GradientDrawable();
-        searchBg.setColor(dark ? 0xFF1F2126 : 0xFFF1F3F4);
-        searchBg.setCornerRadius(dp(12));
-        searchBox.setBackground(searchBg);
+        // Living Aurora Hero Dashboard with real active / total Maps feature counts
+        int[] mapsCounts = app.zaxor.extension.maps.ZaxorMapsPrefs.countActiveAndPatched();
+        View hero = AuroraHubChrome.buildHeroDashboard(
+                this, mapsBrandSpec(), auroraConfig, aurora,
+                mapsCounts[0], mapsCounts[1],
+                isViUi(), this::recreate, null);
+        LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(-1, -2);
+        heroLp.bottomMargin = dp(10);
+        body.addView(hero, heroLp);
+
+        // Real-time frosted Aurora accent-insensitive search bar
+        final String[] queryHolder = {""};
+        final LinearLayout sectionsContainer = new LinearLayout(this);
+        sectionsContainer.setOrientation(LinearLayout.VERTICAL);
+        View searchWrap = AuroraComponents.makeSearchBar(this, aurora,
+                t("Tìm cài đặt (đen, 120hz, pip…)", "Search settings (dark, 120hz, pip…)"),
+                "",
+                new android.text.TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                    @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        queryHolder[0] = app.zaxor.extension.maps.MapsI18n.normalizeSearch(s == null ? "" : s.toString());
+                        String q = queryHolder[0];
+                        for (int i = 0; i < sectionsContainer.getChildCount(); i++) {
+                            View child = sectionsContainer.getChildAt(i);
+                            if (q.isEmpty()) {
+                                child.setVisibility(View.VISIBLE);
+                            } else {
+                                String hay = app.zaxor.extension.maps.MapsI18n.normalizeSearch(collectTexts(child));
+                                child.setVisibility(hay.contains(q) ? View.VISIBLE : View.GONE);
+                            }
+                        }
+                    }
+                    @Override public void afterTextChanged(android.text.Editable s) {}
+                });
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
-        slp.setMargins(dp(16), dp(4), dp(16), dp(10));
-        body.addView(searchBox, slp);
+        slp.bottomMargin = dp(8);
+        body.addView(searchWrap, slp);
 
         // Master Pause switch
         final boolean[] syncingMasterPause = {false};
@@ -340,17 +446,8 @@ public final class CustomizationActivity extends Activity {
             };
             for (int i = 0; i < pNames.length; i++) {
                 final int idx = i;
-                TextView chip = new TextView(this);
-                chip.setText(pNames[i]);
-                chip.setTextColor(text());
-                chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-                chip.setTypeface(Typeface.DEFAULT_BOLD);
-                chip.setPadding(dp(12), dp(7), dp(12), dp(7));
-                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-                bg.setColor(dark ? 0xFF252830 : 0xFFE8EEF5);
-                bg.setCornerRadius(dp(16));
-                chip.setBackground(bg);
-                chip.setOnClickListener(v -> pActions[idx].run());
+                TextView chip = AuroraComponents.makeChip(this, aurora, pNames[i], false, aurora.jewel(i),
+                        v -> pActions[idx].run());
                 LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
                 if (i > 0) clp.leftMargin = dp(8);
                 row.addView(chip, clp);
@@ -359,8 +456,6 @@ public final class CustomizationActivity extends Activity {
             body.addView(hsv);
         }
 
-        final LinearLayout sectionsContainer = new LinearLayout(this);
-        sectionsContainer.setOrientation(LinearLayout.VERTICAL);
         body.addView(sectionsContainer);
 
         section(sectionsContainer, PAGE_UI, names(
@@ -449,23 +544,6 @@ public final class CustomizationActivity extends Activity {
                 Shapes.proxyPatched(), "Proxy",
                 Shapes.playingMediaPatched(), t("Đồng bộ nhạc đang phát", "Follow playing media")));
         section(sectionsContainer, PAGE_TOOLS, t("Tiếng Việt / English · Sao lưu File & JSON · Đặt lại · Chẩn đoán", "Language · File & JSON Backup · Reset · Diagnostics"));
-
-        searchBox.addTextChangedListener(new android.text.TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String q = app.zaxor.extension.maps.MapsI18n.normalizeSearch(s == null ? "" : s.toString());
-                for (int i = 0; i < sectionsContainer.getChildCount(); i++) {
-                    View child = sectionsContainer.getChildAt(i);
-                    if (q.isEmpty()) {
-                        child.setVisibility(View.VISIBLE);
-                    } else {
-                        String hay = app.zaxor.extension.maps.MapsI18n.normalizeSearch(collectTexts(child));
-                        child.setVisibility(hay.contains(q) ? View.VISIBLE : View.GONE);
-                    }
-                }
-            }
-            @Override public void afterTextChanged(android.text.Editable s) {}
-        });
     }
 
     private static String collectTexts(View v) {
@@ -481,11 +559,20 @@ public final class CustomizationActivity extends Activity {
         return "";
     }
 
-    /** A section's row: its title, what it holds, and its page when tapped. Left out when it holds nothing. */
+    /** A section's glass card row: preserves childAt(0)=text column contract while adding a luminous chevron. */
     private void section(LinearLayout body, String page, String holds) {
         if (holds == null) return;
         LinearLayout r = rowBase(title(page), holds);
-        r.setOnClickListener(v -> startActivity(Screens.intent(this, CustomizationActivity.class).putExtra(EXTRA_PAGE, page)));
+        AuroraGraphics.IconMedallionView chev = new AuroraGraphics.IconMedallionView(
+                this, AuroraGraphics.Icon.CHEVRON, aurora.accent, aurora);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(28), dp(28));
+        clp.leftMargin = dp(10);
+        r.addView(chev, clp);
+        AuroraMotion.attachSpringPress(r, aurora);
+        r.setOnClickListener(v -> {
+            AuroraConfig.recordRecent(this, "maps_" + page);
+            startActivity(Screens.intent(this, CustomizationActivity.class).putExtra(EXTRA_PAGE, page));
+        });
         body.addView(r);
     }
 
@@ -2340,24 +2427,38 @@ public final class CustomizationActivity extends Activity {
         }
     }
 
+    /**
+     * Sculpted Aurora X0R glass card row preserving the exact DOM invariant required by
+     * {@code ExternalSettingsTest}: {@code r.getChildAt(0)} is the vertical text column with
+     * {@code title} at index 0 and {@code summary} at index 1.
+     */
     private LinearLayout rowBase(String label, String sub) {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(dp(20), dp(10), dp(20), dp(10));
-        r.setMinimumHeight(dp(60));
+        r.setPadding(dp(14), dp(8), dp(14), dp(8));
+        r.setMinimumHeight(dp(52));
+        if (aurora != null) {
+            r.setBackground(AuroraGraphics.makeGlassCard(this, aurora, false, false, 0));
+        }
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+        rlp.topMargin = dp(3);
+        rlp.bottomMargin = dp(3);
+        r.setLayoutParams(rlp);
+
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         TextView tv = new TextView(this);
         tv.setText(label);
         tv.setTextColor(text());
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
         col.addView(tv);
         if (sub != null) {
             TextView s = new TextView(this);
             s.setText(sub);
             s.setTextColor(summary());
-            s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             col.addView(s);
         }
         r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -2368,10 +2469,25 @@ public final class CustomizationActivity extends Activity {
 
     private View toggleRow(String label, String sub, Switch sw) {
         LinearLayout r = rowBase(label, sub);
+        if (aurora != null) {
+            android.content.res.ColorStateList thumbTint = new android.content.res.ColorStateList(
+                    new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                    new int[]{0xFFFFFFFF, aurora.dark ? 0xFFE2E8F0 : 0xFFFFFFFF});
+            android.content.res.ColorStateList trackTint = new android.content.res.ColorStateList(
+                    new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                    new int[]{aurora.accent, aurora.dark ? 0xFF334155 : 0xFFCBD5E1});
+            sw.setThumbTintList(thumbTint);
+            sw.setTrackTintList(trackTint);
+        }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.setMarginStart(dp(12));
         r.addView(sw, lp);
-        r.setOnClickListener(v -> { if (sw.isEnabled()) sw.toggle(); });
+        r.setOnClickListener(v -> {
+            if (sw.isEnabled()) {
+                AuroraMotion.hapticTick(v, aurora);
+                sw.toggle();
+            }
+        });
         return r;
     }
 

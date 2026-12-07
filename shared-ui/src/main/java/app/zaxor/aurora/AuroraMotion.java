@@ -1,0 +1,504 @@
+package app.zaxor.aurora;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ArgbEvaluator;
+import android.animation.TimeInterpolator;
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.graphics.Color;
+import android.os.Build;
+import android.provider.Settings;
+import android.view.Display;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+
+import java.lang.reflect.Method;
+import java.util.WeakHashMap;
+
+/**
+ * Interruptible physics-based spring motion engine, high-refresh-rate window optimizer (60–144 Hz),
+ * edge-to-edge system bar controller, and contextual haptic feedback system for Aurora X0R.
+ *
+ * <p>100% pure Android SDK API 26–37 (reflective API 30+ window/display enhancements), zero external
+ * libraries, and strictly honors Android's system reduced-motion setting.
+ */
+public final class AuroraMotion {
+    private AuroraMotion() { }
+
+    private static final WeakHashMap<View, ValueAnimator> ACTIVE_VIEW_ANIMS = new WeakHashMap<>();
+
+    /** Pure analytical damped harmonic oscillator spring interpolator (M3 Expressive physics). */
+    public static final class SpringInterpolator implements TimeInterpolator {
+        private final float dampingRatio;
+        private final float omega;
+
+        public SpringInterpolator(float stiffness, float dampingRatio) {
+            this.dampingRatio = Math.max(0.25f, Math.min(1.5f, dampingRatio));
+            this.omega = (float) Math.sqrt(Math.max(50f, stiffness));
+        }
+
+        @Override
+        public float getInterpolation(float t) {
+            if (t <= 0f) return 0f;
+            if (t >= 1f) return 1f;
+            float scaledT = t * 0.55f;
+            double decay = Math.exp(-dampingRatio * omega * scaledT);
+            double value;
+            if (dampingRatio < 1f) {
+                double wd = omega * Math.sqrt(1.0 - dampingRatio * dampingRatio);
+                value = 1.0 - decay * (Math.cos(wd * scaledT) + (dampingRatio * omega / wd) * Math.sin(wd * scaledT));
+            } else {
+                value = 1.0 - decay * (1.0 + omega * scaledT);
+            }
+            return (float) value;
+        }
+    }
+
+    public static final TimeInterpolator SPRING_FAST = new SpringInterpolator(900f, 0.78f);
+    public static final TimeInterpolator SPRING_EXPRESSIVE = new SpringInterpolator(480f, 0.66f);
+    public static final TimeInterpolator SPRING_GENTLE = new SpringInterpolator(320f, 0.86f);
+
+    /** Returns true when system Animator Duration Scale is 0 or Aurora motion is disabled. */
+    public static boolean isReducedMotion(Context context, AuroraTokens.AuroraPalette palette) {
+        if (palette != null && (palette.motionSpeedPct <= 0 || palette.motionIntensity == AuroraConfig.MOTION_OFF)) {
+            return true;
+        }
+        if (context == null) return false;
+        try {
+            float scale = Settings.Global.getFloat(
+                context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f);
+            return scale <= 0.01f;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** Scales base duration by Aurora motion speed (150% = snappier/shorter, 50% = relaxed/longer). */
+    public static long durationMs(Context context, AuroraTokens.AuroraPalette palette, long baseMs) {
+        if (baseMs <= 0L || isReducedMotion(context, palette)) return 0L;
+        int speed = palette == null ? 100 : palette.motionSpeedPct;
+        if (speed <= 0) return 0L;
+        return Math.max(60L, Math.round(baseMs * (100.0 / speed)));
+    }
+
+    /**
+     * Attaches interruptible spring press micro-interaction (0.965x tactile press + bounce release)
+     * without consuming the click event. Safe under rapid repeated taps.
+     */
+    public static void attachSpringPress(View view, AuroraTokens.AuroraPalette palette) {
+        if (view == null) return;
+        view.setOnTouchListener((v, event) -> {
+            if (!v.isEnabled()) return false;
+            int action = event.getActionMasked();
+            if (isReducedMotion(v.getContext(), palette)) {
+                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    v.setScaleX(1f);
+                    v.setScaleY(1f);
+                }
+                return false;
+            }
+            float pressScale = palette != null && palette.motionIntensity == AuroraConfig.MOTION_SUBTLE ? 0.985f : 0.965f;
+            if (action == MotionEvent.ACTION_DOWN) {
+                v.animate().cancel();
+                v.animate()
+                    .scaleX(pressScale)
+                    .scaleY(pressScale)
+                    .setDuration(durationMs(v.getContext(), palette, 95L))
+                    .setInterpolator(SPRING_FAST)
+                    .start();
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                v.animate().cancel();
+                v.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(durationMs(v.getContext(), palette, 220L))
+                    .setInterpolator(palette != null && palette.motionIntensity == AuroraConfig.MOTION_EXPRESSIVE
+                        ? SPRING_EXPRESSIVE : SPRING_GENTLE)
+                    .start();
+            }
+            return false;
+        });
+    }
+
+    /** Crisp staggered upward + fade entrance for dashboard cards (capped stagger so lists stay instant). */
+    public static void animateEntrance(View view, int index, AuroraTokens.AuroraPalette palette) {
+        if (view == null) return;
+        long dur = durationMs(view.getContext(), palette, 260L);
+        if (dur <= 0L) {
+            view.setAlpha(1f);
+            view.setTranslationY(0f);
+            return;
+        }
+        float offset = dp(view.getContext(), palette != null && palette.motionIntensity == AuroraConfig.MOTION_EXPRESSIVE ? 16 : 8);
+        long delay = Math.min(index, 7) * Math.max(16L, durationMs(view.getContext(), palette, 28L));
+        view.animate().cancel();
+        view.setAlpha(0f);
+        view.setTranslationY(offset);
+        view.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay(delay)
+            .setDuration(dur)
+            .setInterpolator(SPRING_GENTLE)
+            .start();
+    }
+
+    /** Smooth interruptible container page transition (direction: +1 forward, -1 back, 0 fade). */
+    public static void animatePageSwap(View outgoing, View incoming, int direction, AuroraTokens.AuroraPalette palette) {
+        if (incoming == null) return;
+        Context ctx = incoming.getContext();
+        long dur = durationMs(ctx, palette, 210L);
+        if (outgoing != null && outgoing != incoming) {
+            outgoing.animate().cancel();
+            outgoing.setVisibility(View.GONE);
+            outgoing.setAlpha(1f);
+            outgoing.setTranslationX(0f);
+        }
+        incoming.animate().cancel();
+        incoming.setVisibility(View.VISIBLE);
+        if (dur <= 0L) {
+            incoming.setAlpha(1f);
+            incoming.setTranslationX(0f);
+            return;
+        }
+        float shift = direction == 0 ? 0f : dp(ctx, 18) * (direction > 0 ? 1f : -1f);
+        incoming.setAlpha(0f);
+        incoming.setTranslationX(shift);
+        incoming.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setDuration(dur)
+            .setInterpolator(SPRING_GENTLE)
+            .start();
+    }
+
+    /** Interruptible height + alpha expand/collapse animation (cancels prior animator cleanly). */
+    public static void animateExpand(View view, boolean expand, AuroraTokens.AuroraPalette palette) {
+        if (view == null) return;
+        cancelTrackedAnimator(view);
+        long dur = durationMs(view.getContext(), palette, 200L);
+        if (dur <= 0L) {
+            ViewGroup.LayoutParams lp = view.getLayoutParams();
+            if (lp != null) {
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                view.setLayoutParams(lp);
+            }
+            view.setAlpha(expand ? 1f : 0f);
+            view.setVisibility(expand ? View.VISIBLE : View.GONE);
+            return;
+        }
+        if (expand) {
+            view.setVisibility(View.VISIBLE);
+            int widthSpec = View.MeasureSpec.makeMeasureSpec(
+                view.getParent() instanceof View ? ((View) view.getParent()).getWidth() : 0,
+                view.getParent() instanceof View && ((View) view.getParent()).getWidth() > 0
+                    ? View.MeasureSpec.AT_MOST : View.MeasureSpec.UNSPECIFIED);
+            view.measure(widthSpec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            int targetH = Math.max(1, view.getMeasuredHeight());
+            ValueAnimator va = ValueAnimator.ofInt(0, targetH);
+            va.setDuration(dur);
+            va.setInterpolator(SPRING_GENTLE);
+            va.addUpdateListener(anim -> {
+                ViewGroup.LayoutParams lp = view.getLayoutParams();
+                if (lp != null) {
+                    lp.height = (Integer) anim.getAnimatedValue();
+                    view.setLayoutParams(lp);
+                }
+                view.setAlpha(anim.getAnimatedFraction());
+            });
+            va.addListener(new AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(Animator animation) {
+                    ViewGroup.LayoutParams lp = view.getLayoutParams();
+                    if (lp != null) {
+                        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                        view.setLayoutParams(lp);
+                    }
+                    view.setAlpha(1f);
+                    ACTIVE_VIEW_ANIMS.remove(view);
+                }
+            });
+            ACTIVE_VIEW_ANIMS.put(view, va);
+            attachAutoCancelOnDetach(view, va);
+            va.start();
+        } else {
+            int startH = view.getHeight();
+            if (startH <= 0) {
+                view.setVisibility(View.GONE);
+                return;
+            }
+            ValueAnimator va = ValueAnimator.ofInt(startH, 0);
+            va.setDuration(dur);
+            va.setInterpolator(SPRING_FAST);
+            va.addUpdateListener(anim -> {
+                ViewGroup.LayoutParams lp = view.getLayoutParams();
+                if (lp != null) {
+                    lp.height = (Integer) anim.getAnimatedValue();
+                    view.setLayoutParams(lp);
+                }
+                view.setAlpha(1f - anim.getAnimatedFraction());
+            });
+            va.addListener(new AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(Animator animation) {
+                    view.setVisibility(View.GONE);
+                    ViewGroup.LayoutParams lp = view.getLayoutParams();
+                    if (lp != null) {
+                        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                        view.setLayoutParams(lp);
+                    }
+                    view.setAlpha(1f);
+                    ACTIVE_VIEW_ANIMS.remove(view);
+                }
+            });
+            ACTIVE_VIEW_ANIMS.put(view, va);
+            attachAutoCancelOnDetach(view, va);
+            va.start();
+        }
+    }
+
+    private static void attachAutoCancelOnDetach(View view, ValueAnimator va) {
+        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { }
+            @Override public void onViewDetachedFromWindow(View v) {
+                v.removeOnAttachStateChangeListener(this);
+                if (ACTIVE_VIEW_ANIMS.get(v) == va) {
+                    ACTIVE_VIEW_ANIMS.remove(v);
+                }
+                va.cancel();
+            }
+        });
+    }
+
+    public static void cancelTrackedAnimator(View view) {
+        ValueAnimator existing = ACTIVE_VIEW_ANIMS.remove(view);
+        if (existing != null) existing.cancel();
+    }
+
+    public interface IntConsumer {
+        void accept(int value);
+    }
+
+    public static ValueAnimator animateColor(int from, int to, long durMs, IntConsumer onUpdate) {
+        if (durMs <= 0L || from == to) {
+            if (onUpdate != null) onUpdate.accept(to);
+            return null;
+        }
+        ValueAnimator va = ValueAnimator.ofObject(new ArgbEvaluator(), from, to);
+        va.setDuration(durMs);
+        va.setInterpolator(SPRING_GENTLE);
+        va.addUpdateListener(a -> {
+            if (onUpdate != null) onUpdate.accept((Integer) a.getAnimatedValue());
+        });
+        va.start();
+        return va;
+    }
+
+    public static void hapticTick(View view, AuroraTokens.AuroraPalette palette) {
+        if (view == null || (palette != null && !palette.haptics)) return;
+        try {
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        } catch (Throwable ignored) { }
+    }
+
+    public static void hapticConfirm(View view, AuroraTokens.AuroraPalette palette) {
+        if (view == null || (palette != null && !palette.haptics)) return;
+        try {
+            int code = Build.VERSION.SDK_INT >= 30 ? 16 /* CONFIRM */ : HapticFeedbackConstants.KEYBOARD_TAP;
+            view.performHapticFeedback(code);
+        } catch (Throwable ignored) { }
+    }
+
+    /**
+     * Safely requests the highest refresh-rate {@link Display.Mode} matching the display's current
+     * physical width and height (60/90/120/144 Hz) on the Settings window without root.
+     */
+    public static void applyHighRefreshRate(Window window, AuroraConfig config) {
+        if (window == null || config == null) return;
+        try {
+            WindowManager.LayoutParams lp = window.getAttributes();
+            if (!config.highRefreshRate) {
+                if (lp.preferredDisplayModeId != 0) {
+                    lp.preferredDisplayModeId = 0;
+                    window.setAttributes(lp);
+                }
+                return;
+            }
+            Display display = resolveDisplay(window);
+            if (display == null) return;
+            Display.Mode current = display.getMode();
+            Display.Mode[] modes = display.getSupportedModes();
+            if (current == null || modes == null || modes.length == 0) return;
+            Display.Mode best = current;
+            for (Display.Mode m : modes) {
+                if (m.getPhysicalWidth() == current.getPhysicalWidth()
+                        && m.getPhysicalHeight() == current.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate() + 0.5f) {
+                    best = m;
+                }
+            }
+            if (lp.preferredDisplayModeId != best.getModeId()) {
+                lp.preferredDisplayModeId = best.getModeId();
+                window.setAttributes(lp);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    /** Returns the actual live display refresh rate in Hz for real diagnostics/About screens. */
+    public static float detectRefreshRate(Context context) {
+        if (context == null) return 60f;
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Object d = Context.class.getMethod("getDisplay").invoke(context);
+                if (d instanceof Display) {
+                    float rate = ((Display) d).getRefreshRate();
+                    if (rate > 1f) return rate;
+                }
+            }
+        } catch (Throwable ignored) { }
+        try {
+            WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+            if (wm != null) {
+                @SuppressWarnings("deprecation")
+                Display d = wm.getDefaultDisplay();
+                if (d != null && d.getRefreshRate() > 1f) return d.getRefreshRate();
+            }
+        } catch (Throwable ignored) { }
+        return 60f;
+    }
+
+    /**
+     * Installs safe edge-to-edge WindowInsets padding that ADDS base margins + responsive wide-screen
+     * centering gutter on top of status bar, nav bar, display cutout, and IME insets (never wiped out
+     * by {@code setFitsSystemWindows(true)}).
+     */
+    public static void applySafeSystemBarInsets(View target, int basePadHDp, int basePadTopDp,
+            int basePadBottomDp, int maxContentWidthDp) {
+        if (target == null) return;
+        Context ctx = target.getContext();
+        int baseH = dp(ctx, basePadHDp);
+        int baseTop = dp(ctx, basePadTopDp);
+        int baseBot = dp(ctx, basePadBottomDp);
+        int maxW = maxContentWidthDp > 0 ? dp(ctx, maxContentWidthDp) : 0;
+
+        int initialGutter = computeSideGutterPx(ctx, baseH, maxW);
+        target.setFitsSystemWindows(false);
+        target.setPadding(baseH + initialGutter, baseTop, baseH + initialGutter, baseBot);
+        target.setOnApplyWindowInsetsListener((v, insets) -> {
+            int l = 0, t = 0, r = 0, b = 0;
+            try {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    Class<?> typeCls = Class.forName("android.view.WindowInsets$Type");
+                    int sysBars = (Integer) typeCls.getMethod("systemBars").invoke(null);
+                    int cutout = (Integer) typeCls.getMethod("displayCutout").invoke(null);
+                    int ime = (Integer) typeCls.getMethod("ime").invoke(null);
+                    Object ins = insets.getClass().getMethod("getInsets", int.class)
+                        .invoke(insets, sysBars | cutout | ime);
+                    if (ins != null) {
+                        l = ins.getClass().getField("left").getInt(ins);
+                        t = ins.getClass().getField("top").getInt(ins);
+                        r = ins.getClass().getField("right").getInt(ins);
+                        b = ins.getClass().getField("bottom").getInt(ins);
+                    }
+                } else {
+                    @SuppressWarnings("deprecation")
+                    int sl = insets.getSystemWindowInsetLeft();
+                    @SuppressWarnings("deprecation")
+                    int st = insets.getSystemWindowInsetTop();
+                    @SuppressWarnings("deprecation")
+                    int sr = insets.getSystemWindowInsetRight();
+                    @SuppressWarnings("deprecation")
+                    int sb = insets.getSystemWindowInsetBottom();
+                    l = sl; t = st; r = sr; b = sb;
+                }
+            } catch (Throwable ignored) { }
+            int gutter = computeSideGutterPx(v.getContext(), baseH + Math.max(l, r), maxW);
+            v.setPadding(l + baseH + gutter, t + baseTop, r + baseH + gutter, b + baseBot);
+            return insets;
+        });
+        target.requestApplyInsets();
+    }
+
+    public static int computeSideGutterPx(Context ctx, int existingSidePx, int maxContentWidthPx) {
+        if (ctx == null || maxContentWidthPx <= 0 || ctx.getResources() == null) return 0;
+        int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
+        int usable = screenW - existingSidePx * 2;
+        return usable > maxContentWidthPx ? (usable - maxContentWidthPx) / 2 : 0;
+    }
+
+    /** Applies polished edge-to-edge system bar styling matching {@code palette} across API 26–37. */
+    public static void applyWindowChrome(Window window, AuroraTokens.AuroraPalette palette, AuroraConfig config) {
+        if (window == null || palette == null) return;
+        try {
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+            window.setStatusBarColor(palette.bgTop);
+            window.setNavigationBarColor(palette.bgBottom);
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams lp = window.getAttributes();
+                lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                window.setAttributes(lp);
+            }
+            View decor = window.getDecorView();
+            if (decor != null) {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    applyLightBarsApi30(window, !palette.dark);
+                } else {
+                    @SuppressWarnings("deprecation")
+                    int flags = decor.getSystemUiVisibility();
+                    if (!palette.dark) {
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    } else {
+                        flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    }
+                    decor.setSystemUiVisibility(flags);
+                }
+            }
+            applyHighRefreshRate(window, config);
+        } catch (Throwable ignored) { }
+    }
+
+    private static void applyLightBarsApi30(Window window, boolean lightIcons) {
+        try {
+            Object controller = Window.class.getMethod("getInsetsController").invoke(window);
+            if (controller != null) {
+                int mask = 8 | 16; // APPEARANCE_LIGHT_STATUS_BARS | APPEARANCE_LIGHT_NAVIGATION_BARS
+                int value = lightIcons ? mask : 0;
+                Method m = controller.getClass().getMethod("setSystemBarsAppearance", int.class, int.class);
+                m.invoke(controller, value, mask);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private static Display resolveDisplay(Window window) {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Object d = Context.class.getMethod("getDisplay").invoke(window.getContext());
+                if (d instanceof Display) return (Display) d;
+            }
+        } catch (Throwable ignored) { }
+        try {
+            WindowManager wm = window.getWindowManager();
+            if (wm != null) {
+                @SuppressWarnings("deprecation")
+                Display d = wm.getDefaultDisplay();
+                return d;
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    public static int dp(Context ctx, float dp) {
+        if (ctx == null || ctx.getResources() == null) return Math.round(dp * 3f);
+        return Math.round(dp * ctx.getResources().getDisplayMetrics().density);
+    }
+
+    public static int blendAlpha(int color, float alphaFraction) {
+        int a = Math.max(0, Math.min(255, Math.round(Color.alpha(color) * alphaFraction)));
+        return (a << 24) | (color & 0x00FFFFFF);
+    }
+}

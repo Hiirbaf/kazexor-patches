@@ -322,7 +322,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         }
     }
 
-    private void repaintVisibleRows() {
+    void repaintVisibleRows() {
         ListView list = listView();
         if (list != null) list.invalidateViews();
     }
@@ -1228,7 +1228,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
     }
 
     @Nullable
-    private ListView listView() {
+    ListView listView() {
         View view = getView();
         return view == null ? null : view.findViewById(android.R.id.list);
     }

@@ -364,6 +364,9 @@ public final class BiometricAppLock {
     public static void onActivityPaused(Activity activity) {
         if (activity == null) return;
         if (!enabled() && !recentsShieldEnabled()) return;
+        if (enabled() || isLocked()) {
+            app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
+        }
         try {
             if (Build.VERSION.SDK_INT >= 33) {
                 activity.setRecentsScreenshotEnabled(false);

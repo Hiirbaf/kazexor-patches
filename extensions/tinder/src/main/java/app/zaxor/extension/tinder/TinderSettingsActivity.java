@@ -56,6 +56,7 @@ public final class TinderSettingsActivity extends Activity {
     @Override
     protected void onStop() {
         if (!isChangingConfigurations() && TinderAppLock.isLockEnabled()) {
+            app.zaxor.aurora.AuroraComponents.dismissAllForActivity(this);
             TinderAppLock.dismissAllOwnedDialogs();
             if (dialog != null) {
                 try {

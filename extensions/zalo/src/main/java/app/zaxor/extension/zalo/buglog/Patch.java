@@ -279,7 +279,9 @@ public enum Patch {
      * not extension code. Unlisted extension code is {@link #CORE}.
      */
     static Patch ownerOf(String className, String methodName) {
-        if (className == null || !className.startsWith(EXTENSION_PACKAGE)) return null;
+        if (className == null) return null;
+        if (className.startsWith("app.zaxor.aurora.")) return CORE;
+        if (!className.startsWith(EXTENSION_PACKAGE)) return null;
         Map<String, Patch> index = ownerIndex;
         if (index == null) {
             index = new HashMap<>();

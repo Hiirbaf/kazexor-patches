@@ -7,6 +7,12 @@ extension {
 android {
     namespace = "app.zaxor.extension.tinder"
 
+    sourceSets {
+        getByName("main") {
+            java.srcDirs("../../shared-ui/src/main/java")
+        }
+    }
+
     buildFeatures {
         buildConfig = true
     }

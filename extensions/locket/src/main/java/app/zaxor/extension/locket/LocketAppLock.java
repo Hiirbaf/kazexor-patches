@@ -587,6 +587,7 @@ public final class LocketAppLock {
     }
 
     private static void ensureShieldAttachedOnUi(Activity activity, boolean chatOnly) {
+        app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
         Window window = activity.getWindow();
         ViewGroup hostRoot = window != null && window.getDecorView() instanceof ViewGroup
                 ? (ViewGroup) window.getDecorView()

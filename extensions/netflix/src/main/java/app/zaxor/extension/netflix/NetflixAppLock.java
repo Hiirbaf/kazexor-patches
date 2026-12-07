@@ -489,6 +489,7 @@ public final class NetflixAppLock {
         try {
             NetflixSettingsDialog.dismissActive();
             NetflixPlayerToolbox.dismissActiveDialog();
+            app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
             dismissAllTrackedDialogs();
             View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
             if (!(decor instanceof ViewGroup)) {

@@ -635,6 +635,7 @@ public final class InstagramRuntime {
         InstagramSettingsDialog.dismissForActivity(activity);
         InstagramMediaAndCreationHelpers.dismissForActivity(activity);
         InstagramInteractionGuards.dismissForActivity(activity);
+        app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
         applySecureFlagPolicy(win);
         hideUnderlyingA11y(root);
         if (existing != null) {

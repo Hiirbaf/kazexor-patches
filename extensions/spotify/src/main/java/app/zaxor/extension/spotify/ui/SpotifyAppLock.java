@@ -451,6 +451,7 @@ public final class SpotifyAppLock {
 
     private static void attachLockCover(final Activity activity) {
         try {
+            app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
             Window w = activity.getWindow();
             if (w == null) return;
             View rawRoot = w.getDecorView();

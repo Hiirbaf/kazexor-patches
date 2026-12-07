@@ -669,6 +669,7 @@ public final class TinderAppLock {
 
     private static void showLockCover(Activity activity) {
         try {
+            app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
             ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
             if (decor == null || decor.findViewWithTag(LOCK_COVER_TAG) != null) return;
             FrameLayout cover = new FrameLayout(activity) {
