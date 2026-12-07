@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.53.0",
+  "version": "1.53.1",
   "patches": [
     {
       "name": "1-tap driving profiles",
@@ -33371,7 +33371,7 @@
     },
     {
       "name": "Now Playing Music spoofer",
-      "description": "Spoofs Locket's native Now Playing caption card with any custom song title, artist, album art URL, and Spotify / Apple Music / YouTube Music badge (includes 8 one-tap hit presets in Settings Studio). [Toggle in Settings: Restart]",
+      "description": "Auto-detects live Now Playing tracks from YouTube Music, Spotify, SoundCloud, Zing MP3 & more (with HD album art & 30s audio preview) plus instant custom song spoofing in Settings Studio. [Toggle in Settings: Live]",
       "default": true,
       "category": "Camera & Media",
       "compatiblePackages": [
