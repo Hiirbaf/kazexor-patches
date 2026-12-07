@@ -1,3 +1,9 @@
+## [1.60.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.59.0...v1.60.0) (2026-12-07)
+
+### ✨ New Features
+
+* **ui:** Aurora X0R v2 — 0.25x AGSL shader, 6s zero-idle settle, 14 WCAG themes & Bento Ring Gauge ([b556468](https://github.com/k4z3x0r/kazexor-patches/commit/b55646871c5d1258251d264dba3f6fb7310ac56f))
+
 ## [1.59.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.58.0...v1.59.0) (2026-12-07)
 
 ### ✨ New Features
