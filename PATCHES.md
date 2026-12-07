@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.45.0** (`main`) · **885 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.45.0** (`main`) · **895 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -763,23 +763,33 @@
 | **Disable Smart Shuffle default** | Prevents Smart Shuffle from activating as the default shuffle mode on playlists and Liked Songs, keeping your queue order clean. |
 | **Disable haptic feedback** | Suppresses haptic vibration feedback on taps and gestures across Spotify to reduce distraction and save battery (live toggleable). |
 | **Double-back to exit** | Prevents accidental exits by requiring two Back button presses within 2 seconds on the root Spotify screen (live toggleable). |
+| **Ear health &amp; safe listening guard** | Monitors continuous high-volume headphone/Bluetooth/USB playback (&gt;=80%) and alerts or gently steps down volume (-15%) after your configured safe listening limit (opt-in, live toggleable). |
+| **Enable Sing-Along vocal removal** | Unlocks Spotify's native Sing-Along karaoke vocal removal &amp; mask RemoteConfig flags where supported by your track and account (opt-in, restart-toggleable). |
+| **Enable lyrics &amp; transcript translation** | Unlocks Spotify's native lyrics translation, read-along transcript translation, and translated lyrics request sharing flags via version-resilient RemoteConfig hooks (restart-toggleable). |
 | **Fix third-party launchers widgets** | Allows Spotify home-screen widgets to bind cleanly on Nova, Lawnchair, Niagara, Smart Launcher, and other third-party launchers (live toggleable). |
 | **Floating X0R quick-access button** | Adds a draggable translucent emerald X0R pill to open Spotify X0R Control Hub anytime (long-press opens Sleep Timer directly; live toggleable). |
 | **Fullscreen Lyrics Comfort &amp; Track Swipe** | Keeps the screen awake automatically on Fullscreen Lyrics and enables Spotify's native fullscreen lyrics track switching (live toggleable). |
+| **HD cover art viewer &amp; saver** | Previews full-resolution public album artwork from official Spotify CDN allowlist and saves directly to Pictures/Spotify X0R via zero-permission MediaStore (live toggleable). |
 | **Hide '+ Create' navbar button** | Hides the bottom navigation '+ Create' button and AI Create entry point via native RemoteConfig flags and preference repository hooks for a cleaner Home/Search/Library navigation bar (opt-in, restart-toggleable). |
+| **Hide Campfire chat &amp; UI nudges** | Hides Spotify's in-app Campfire chat sidebar rows, Jam education snackbars, sleep-timer nudges, and XR account-linking nudges via native RemoteConfig flags (opt-in, restart-toggleable). |
 | **Hide Concerts &amp; Live Events cards** | Declutters concert carousels, event-day banners, ConcertCampaign/LiveEvent Home shelves, and concert share-card nudges via native RemoteConfig flags and HomeStructure filtering (opt-in). |
+| **Hide Now Playing comments &amp; polls** | Hides comment cards and interactive episode polls in Now Playing and episode pages via native RemoteConfig flags for a distraction-free player (opt-in, restart-toggleable). |
 | **Hide music video shelves on Home** | Hides Watch Feed and music-video carousel shelves on Home while keeping normal audio sections intact (live toggleable; never alters ad placements). |
 | **Hide podcasts &amp; audiobooks shelves** | Filters podcast and audiobook shelves out of Home recommendations for a pure music-focused feed (live toggleable; never alters ad placements). |
+| **Hide short clips, merch &amp; MiniChat AI** | Hides short-form music/audiobook clips, clip notes, artist merch shelves, and floating MiniChat AI widgets via native RemoteConfig flags and R8-immune Home section filtering while never suppressing ads (opt-in, restart-toggleable). |
 | **Home pull-to-refresh** | Enables Spotify's built-in SwipeRefreshLayout pull-to-refresh gesture on the Home feed (toggleable in Spotify X0R). |
 | **Keep Repeat One across track changes** | Preserves Repeat One mode automatically when switching tracks manually. |
 | **Long-press volume keys to skip tracks** | Long-press Volume Up for Next Track and Volume Down for Previous Track while Spotify is open (live toggleable). |
+| **Long-track resume &amp; custom seek jump** | Automatically bookmarks and resumes long mixes, DJ sets, and live tracks (&gt;=10 min configurable) with 60-entry LRU persistence and one-tap -30s / -10s / +10s / +30s seek jump controls (live toggleable). |
 | **Minimal data saver (Block cover images)** | Optionally skips decoding downloaded cover art and banners for ultra-low-bandwidth or distraction-free listening (live toggleable). |
 | **Native song speed menu (Zephyr)** | Enables Spotify's built-in android-zephyr song playback speed menu flags cleanly in bytecode (no native binary modifications). |
 | **Now Playing scroll lock button** | Adds a draggable padlock button on the Now Playing screen to lock accidental vertical scrolling while keeping horizontal song swipes working (live toggleable).<br><sub>Options: Now Playing scroll view class</sub> |
 | **Offline local listening statistics** | Tracks total plays, listening minutes, peak listening hour, and Top 10 songs/artists 100% locally on your device with zero network telemetry (live toggleable). |
 | **Orientation lock &amp; car landscape mode** | Intercepts programmatic Activity.setRequestedOrientation(int) locks and manifest portrait locks so phones, tablets, and car head units respect Auto / Portrait / Landscape / Full-Sensor mode live. |
+| **Per-device Audio Studio EQ profiles** | Automatically saves and switches Audio Studio EQ preset, Bass Boost, and Loudness independently for Phone Speaker, Wired Headset, Bluetooth Audio, USB DAC, and Car/HDMI outputs using standard Android AudioDeviceCallback (API 26+, live toggleable). |
 | **Play a random song from Library** | Adds a one-tap Random Song action in Spotify X0R Quick Tools that picks and plays a truly random song from your Liked Songs or Library playlists. |
 | **Play along with other apps** | Allows Spotify to continue playing alongside videos, games, or navigation while still pausing automatically for phone and VoIP calls (opt-in, live toggleable). |
+| **Queue swipe, Automix &amp; playlist history** | Unlocks Spotify's native Swipe-to-Play-Next in Queue, Swipe-to-Queue, Automix track order menu, Waveform minimap immediate snapping, Playlist editing history, and Sort by Recently Played (restart-toggleable). |
 | **Restore Home scroll position** | Fixes the blank Home feed after pressing Back from an album and restores vertical and carousel scroll positions (live toggleable). |
 | **Sanitize sharing &amp; copied links** | Strips tracking parameters (si, pi, utm_*, fbclid) from shared and copied Spotify links across ShareResult, link builder, clipboard, and Android Share Sheet while preserving timestamps (live toggleable). |
 | **Screen comfort &amp; OLED night dimmer** | Adds foreground Keep Screen Awake, ultra-low OLED night brightness dimmer (1%-60%), and warm night blue-light tint overlay (live toggleable). |

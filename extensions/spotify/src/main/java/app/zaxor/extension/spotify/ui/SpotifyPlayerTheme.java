@@ -191,6 +191,23 @@ public final class SpotifyPlayerTheme {
         }
     }
 
+    private static boolean hasEmbeddedAdMarker(Object section, Object feature) {
+        try {
+            ScanResult scan = new ScanResult();
+            java.util.IdentityHashMap<Object, Boolean> seen = new java.util.IdentityHashMap<>();
+            java.lang.reflect.Field siField = findCachedField(section.getClass(), "sectionInfo_", SECTION_INFO_FIELD_CACHE);
+            if (siField != null) {
+                scanSectionStrings(siField.get(section), 0, seen, scan);
+            }
+            if (!scan.hasAd) {
+                scanSectionStrings(feature, 0, seen, scan);
+            }
+            return scan.hasAd;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     /**
      * Live R8-immune filter for Home shelves when user opts into Hide Podcasts, Hide Video Shelves,
      * or Hide Concerts & Live Events cards. Inspects unobfuscated protobuf {@code featureType_} class
@@ -202,7 +219,8 @@ public final class SpotifyPlayerTheme {
         boolean hidePod = SpotifySettings.isActive("hide_podcasts_filter");
         boolean hideVid = SpotifySettings.isActive("hide_video_shelves");
         boolean hideConcerts = SpotifySettings.isActive("hide_concerts_promos");
-        if (!hidePod && !hideVid && !hideConcerts) return false;
+        boolean hideClipsMerch = SpotifySettings.isActive("hide_clips_merch_minichat");
+        if (!hidePod && !hideVid && !hideConcerts && !hideClipsMerch) return false;
         try {
             java.lang.reflect.Field ftField = findCachedField(section.getClass(), "featureType_", FEATURE_TYPE_FIELD_CACHE);
             if (ftField != null) {
@@ -216,15 +234,22 @@ public final class SpotifyPlayerTheme {
                         return false;
                     }
                     if (hidePod && "PodcastHeroCarousel".equals(fName)) {
-                        return true;
+                        return !hasEmbeddedAdMarker(section, feature);
                     }
                     if (hideVid && ("WatchFeed".equals(fName)
                             || "VideoCarousel".equals(fName)
                             || "VideoPromo".equals(fName))) {
-                        return true;
+                        return !hasEmbeddedAdMarker(section, feature);
                     }
                     if (hideConcerts && ("ConcertCampaign".equals(fName) || "LiveEvent".equals(fName))) {
-                        return true;
+                        return !hasEmbeddedAdMarker(section, feature);
+                    }
+                    if (hideClipsMerch && ("MerchCarousel".equals(fName)
+                            || "ArtistMerch".equals(fName)
+                            || "ClipsCarousel".equals(fName)
+                            || "MusicClips".equals(fName)
+                            || "ShortFormVideo".equals(fName))) {
+                        return !hasEmbeddedAdMarker(section, feature);
                     }
                 }
                 if (hidePod) {
@@ -258,6 +283,9 @@ public final class SpotifyPlayerTheme {
                 return true;
             }
             if (hideConcerts && (lower.contains("concert_campaign") || lower.contains("live_event"))) {
+                return true;
+            }
+            if (hideClipsMerch && (lower.contains("merch_carousel") || lower.contains("clips_carousel") || lower.contains("short_form_video"))) {
                 return true;
             }
         } catch (Throwable ignored) {
@@ -300,7 +328,8 @@ public final class SpotifyPlayerTheme {
         if (sections == null || sections.isEmpty()) return sections;
         if (!SpotifySettings.isActive("hide_podcasts_filter")
                 && !SpotifySettings.isActive("hide_video_shelves")
-                && !SpotifySettings.isActive("hide_concerts_promos")) {
+                && !SpotifySettings.isActive("hide_concerts_promos")
+                && !SpotifySettings.isActive("hide_clips_merch_minichat")) {
             return sections;
         }
         java.util.ArrayList<Object> kept = new java.util.ArrayList<>(sections.size());

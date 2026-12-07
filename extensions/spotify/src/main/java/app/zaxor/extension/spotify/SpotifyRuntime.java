@@ -93,6 +93,7 @@ public final class SpotifyRuntime {
         initCrashGuard(app);
         registerLifecycle(app);
         SpotifyPlaybackExtras.registerNoisyGuard(app);
+        SpotifyAudioStudio.registerOutputDeviceWatcher(app);
         registerDynamicShortcut(app);
         SpotifyLogger.info("Spotify X0R initialized (applied=" + SpotifySettings.getAppliedFeatureCount()
                 + ", safeMode=" + SpotifySettings.isSafeModeActive() + ", pkg=" + app.getPackageName() + ")");
@@ -757,6 +758,42 @@ public final class SpotifyRuntime {
     /** Hooked on android-libs-concerts-properties promo/nudge RemoteConfig getters. */
     public static boolean shouldShowConcertsPromos(boolean original) {
         if (SpotifySettings.isActive("hide_concerts_promos")) return false;
+        return original;
+    }
+
+    /** Hooked on native lyrics & transcript translation RemoteConfig getters. */
+    public static boolean shouldEnableLyricsTranslation(boolean original) {
+        if (SpotifySettings.isActive("enable_lyrics_translation")) return true;
+        return original;
+    }
+
+    /** Hooked on native Sing-Along vocal removal RemoteConfig getters (opt-in). */
+    public static boolean shouldEnableVocalRemoval(boolean original) {
+        if (SpotifySettings.isActive("enable_vocal_removal")) return true;
+        return original;
+    }
+
+    /** Hooked on Queue Swipe-to-Play-Next, Automix, Waveform Minimap & Playlist History RemoteConfig getters. */
+    public static boolean shouldEnableQueuePowerTools(boolean original) {
+        if (SpotifySettings.isActive("queue_playlist_power_tools")) return true;
+        return original;
+    }
+
+    /** Hooked on Campfire chat & annoying UI nudge RemoteConfig getters (opt-in). */
+    public static boolean shouldShowCampfireOrNudge(boolean original) {
+        if (SpotifySettings.isActive("hide_campfire_nudges")) return false;
+        return original;
+    }
+
+    /** Hooked on Now Playing / episode comments & polls RemoteConfig getters (opt-in). */
+    public static boolean shouldShowNpvCommentsOrPolls(boolean original) {
+        if (SpotifySettings.isActive("hide_npv_comments_polls")) return false;
+        return original;
+    }
+
+    /** Hooked on short clips, merch & MiniChat AI widget RemoteConfig getters (opt-in). */
+    public static boolean shouldShowClipsMerchOrMiniChat(boolean original) {
+        if (SpotifySettings.isActive("hide_clips_merch_minichat")) return false;
         return original;
     }
 

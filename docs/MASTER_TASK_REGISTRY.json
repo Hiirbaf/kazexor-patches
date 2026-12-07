@@ -1,13 +1,13 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T12:52:00+07:00",
+  "updated_at": "2026-12-07T18:45:00+07:00",
   "totals": {
     "apps": 10,
     "extension_modules": 11,
-    "total_patches": 885,
-    "default_patches": 723,
-    "opt_in_patches": 162,
+    "total_patches": 895,
+    "default_patches": 728,
+    "opt_in_patches": 167,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
   },
@@ -174,21 +174,21 @@
       "package": "com.spotify.music",
       "brand": "Spotify X0R",
       "target_version": "9.2.6.2785 & 9.2.4.2659",
-      "patches": { "total": 44, "default": 23, "opt_in": 21 },
+      "patches": { "total": 54, "default": 28, "opt_in": 26 },
       "stock_sha256": "C046380C5CF0C069CD6AC13E645B99BD808CA59996C07BA3559762B217E465DE",
-      "patched_sha256": "405307AE7AC8448966B021855774E8969CB36942FF05EABA24D91B921FDACA9E",
-      "applied_verified": "Wave 3: 23/23 default (Config A 0FE6C471), 43/43 stock-pkg (Config B 47381893), 44/44 clone (Config C 405307AE) & 44/44 on 9.2.4.2659 (Config D 04A6FC4B) + Wave E5.1 AppLock/SAF/AA hardening",
+      "patched_sha256": "6E7B0F4FCE8B17735EBE076E6B11C24112F8635DEAE8C122F473E0D7D54935D6",
+      "applied_verified": "Wave 4: 28/28 default (Config A 0418AB4B), 53/53 stock-pkg (Config B 6DA6529D), 54/54 clone (Config C 6E7B0F4F) & 54/54 on 9.2.4.2659 (Config D B243CEDF) — 50/53 live stock bridges",
       "dexdump": "16/16 PASS",
-      "non_root_e2e": "PASS (Wave 3 Config B 43/43: 13.79s install, ART verify 12.41s, applied=42, Cosmos cx51, exported=false verified, 10/10 modals, 0 VI/EN leaks, 250,829 KB PSS, 0 fatals + Config A applied=22 & side-by-side Config C Clone pid=10761 applied=43, 0 fatals)",
-      "rooted_dev_e2e": "PASS (Wave 2 baseline Config C 44/44 clone com.spotify.music.x0r: 14.07s install, ART verify 2.68s, applied=43, Cosmos cx51, 10/10 modals, 0 VI/EN leaks, 267,378 KB PSS, 0 fatals, stock Spotify untouched; 49d8c506 unplugged during Wave 3)",
+      "non_root_e2e": "PASS (Wave 4 Config B 53/53: 10.24s install, ART verify 5.77s, applied=52, Cosmos cx51, exported=false verified, 13/13 modals, 0 VI/EN leaks, 234,782 KB PSS, 0 fatals + Config A applied=27 & side-by-side Config C Clone pid=14891 applied=53, 0 fatals)",
+      "rooted_dev_e2e": "PASS (Wave 4 Config C 54/54 clone com.spotify.music.x0r: 12.62s install, ART verify 2.59s, applied=53, Cosmos cx51, exported=false verified, 13/13 modals, 0 VI/EN leaks, 266,333 KB PSS, 0 fatals, stock Spotify untouched)",
       "registry": "docs/spotify/TASK_REGISTRY.json",
       "status": "VERIFIED"
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE — NO BLOCKERS (Wave E5.1 0B/0W/0N + Spotify Wave 2 14/14 + Spotify Wave 3 10/10 + 3/3 nits all fixed & verified)",
-    "security_auditor": "SECURITY AUDIT PASS (Wave E5.1 — 0C / 0H / 0M + residual Low defense-in-depth note resolved across all 10 apps)",
-    "visual_qa_auditor": "PASS (Spotify Wave 3 2/2 Android 12 Non-Root screenshots + Wave 2 4/4 screenshots verified)"
+    "code_reviewer": "APPROVE — NO BLOCKERS (Wave E5.1 0B/0W/0N + Spotify Waves 1-4 all resolved: Wave 4 12/12 fixed & verified)",
+    "security_auditor": "SECURITY AUDIT PASS (Wave E5.1 + Spotify Wave 4 — 0C / 0H / 0M / 0L, 9/9 fixed, Policy Compliance PASS)",
+    "visual_qa_auditor": "PASS (Spotify Wave 4 4/4 screenshots across Xiaomi 12T Pro Android 15 ARM64 + Android 12 Non-Root VI/EN verified)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },

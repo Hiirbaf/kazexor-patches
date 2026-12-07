@@ -1,4 +1,4 @@
-# Spotify X0R — Complete Patch Catalog (`v1.45.0` · Wave 3 · 44 Patches)
+# Spotify X0R — Complete Patch Catalog (`v1.45.0` · Wave 4 · 54 Patches)
 
 - **Target Package:** `com.spotify.music`
 - **Verified Compatible Versions:** `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` (`148916300`), plus version-resilient experimental fallback (`minSdk = 26`, zero hardcoded `Lp/*` descriptors).
@@ -15,7 +15,7 @@
 |---|---:|---|---|
 | **Settings menu** | ON | `defaultLanguage`: `auto` \| `vi` \| `en` | Hooks concrete `Application.onCreate()` (resolved via manifest superclass walk) and `SpotifyMainActivity.onCreate(Bundle)`, registers translucent deep-link `SpotifySettingsActivity` (`zaxor-spotify://settings`), CrashGuard Safe Mode (3-strike boot guard), Master Pause, localized `ShortcutManager` shortcut, and bilingual Obsidian-Emerald Control Hub. |
 
-## 2. Playback & Audio (15 Patches)
+## 2. Playback & Audio (19 Patches)
 
 | Patch Name | Default | Toggle Mode | Options / Mechanism |
 |---|---:|---|---|
@@ -34,8 +34,12 @@
 | **Play along with other apps** | OFF | Live | Hooks every `OnAudioFocusChangeListener.onAudioFocusChange(I)V` implementation (4 classes on 9.2.6), preserving playback alongside games/maps while pausing automatically for `MODE_IN_CALL` / `MODE_IN_COMMUNICATION` / `MODE_RINGTONE`. |
 | **Auto-pause on headset disconnect** | ON | Live | Registers `ACTION_AUDIO_BECOMING_NOISY` broadcast receiver (`RECEIVER_NOT_EXPORTED` on Android 13+) calling `pausePlayback`. |
 | **Shake phone to skip or pause** | OFF | Live | Foreground-only accelerometer listener (unregistered on `onActivityPaused`), configurable action (`next`/`play_pause`) and sensitivity (`Low`/`Med`/`High`). |
+| **Enable Sing-Along vocal removal** | OFF | Restart | Dynamically unlocks native Sing-Along karaoke vocal removal & mask RemoteConfig flags (`enable_vocal_removal`, `enable_vocal_removal_mask_v2`) where supported by track and account. |
+| **Queue & playlist power tools** | ON | Restart | Unlocks 7 native queue, playlist history & playback UX RemoteConfig flags (`is_swipe_to_play_next_in_queue_enabled`, `swipe_to_queue_enabled`, `playlist_history_enabled`, `restore_playlist_history_labels_enabled`, `automix_track_order_context_menu_enabled`, `waveform_minimap_immediate_snapping_enabled`, `enable_sortby_recently_played`). |
+| **Per-device EQ & audio profiles** | ON | Live | API 26+ `AudioDeviceCallback` (with `ApplicationContext` watcher) auto-saving and switching independent Audio Studio DSP profiles across 5 output routes (`speaker`, `wired`, `bluetooth`, `usb_dac`, `car_hdmi`) without contaminating global fallback keys. |
+| **Long-track resume & quick seek** | ON | Live | Auto-saves & auto-resumes playback timestamps for long tracks, DJ mixes & live sets (`5–60 min`, default `10 min`; bounded `60`-entry LRU, `128 KB` JSON cap, strict URI validator) plus interactive `-30s`/`-10s`/`+10s`/`+30s` relative seek studio over Esperanto `ContextPlayer.SeekTo` (never seeks ads). |
 
-## 3. Interface & Themes (16 Patches)
+## 3. Interface & Themes (21 Patches)
 
 | Patch Name | Default | Toggle Mode | Options / Mechanism |
 |---|---:|---|---|
@@ -55,8 +59,13 @@
 | **Hide '+ Create' navbar button** | OFF | Restart | Hooks BOTH `create_button_enabled` initial boolean AND wraps the reactive Kotlin `Flow<Boolean>` before `stateIn(...)` via `SpotifyRuntime.wrapCreateButtonFlow` (full superclass interface walk, R8-resilient structural `collect`/`emit` matching, patch-time interface & register-liveness checks — `flowWrapped=true` on both 9.2.6 & 9.2.4), plus native RemoteConfig flags (`create_menu_entry_point_enabled`, `luc_create_menu_enabled`). |
 | **Fullscreen Lyrics Comfort & Track Swipe** | ON | Live | Auto-enables `FLAG_KEEP_SCREEN_ON` on `LyricsFullscreenPageActivity` and hooks Spotify's single-property `android-libs-lyrics` RemoteConfig flag `enable_fullscreen_track_change` (`Lp/pt4;->b()Z` on 9.2.6 / `Lp/ys4;->a()Z` on 9.2.4) for native track switching inside fullscreen lyrics. |
 | **Hide Concerts & Live Events cards** | OFF | Restart | Declutters concert carousels, event-day banners, and concert share-card nudges via BOTH 3 native `android-libs-concerts-properties` RemoteConfig flags (`enable_carousel_element`, `purchased_event_day_card_enabled`, `reserved_share_card_nudge_enabled`) AND R8-immune `HomeStructure.sections_` `featureType_` (`ConcertCampaign`, `LiveEvent`) live filtering. |
+| **Enable native lyrics translation** | ON | Restart | Unlocks Spotify's native lyrics translation, transcript translation & translated-lyrics sharing RemoteConfig flags (`enable_translation`, `enable_transcript_translation`, `enable_translated_lyrics_request_sharing`). |
+| **Hide Campfire & social nudges** | OFF | Restart | Declutters Campfire social prompts, share-to-chat upsells & inbox nudges via 5 native RemoteConfig flags (`enable_campfire_in_app_entrypoint`, `enable_campfire_tab`, `enable_share_to_campfire_nudge`, `enable_chat_inbox_nudge`, `enable_activity_feed_nudge`). |
+| **Hide Now Playing comments & polls** | OFF | Restart | Hides Now Playing / episode comments & interactive poll cards via 2 native RemoteConfig flags (`enable_comments_section`, `enable_polls_card`). |
+| **Hide Clips, Merch & Mini-Chat clutter** | OFF | Restart | Declutters short-form Clips, Merch shelves & Mini-Chat banners via 8 native RemoteConfig flags + R8-immune `HomeStructure.sections_` `featureType_` filtering (`MerchCarousel`, `ArtistMerch`, `ClipsCarousel`, `MusicClips`, `ShortFormVideo`) strictly guarded by `hasEmbeddedAdMarker` so ads/sponsored placements are never hidden. |
+| **HD cover art viewer & saver** | ON | Live | Extracts `image_xlarge_url` from Esperanto `ContextPlayerState`, enforces strict SSRF-safe HTTPS allowlist for official Spotify CDNs (`i.scdn.co`, `mosaic.scdn.co`, `*.spotifycdn.com`), two-pass `inJustDecodeBounds` (`<= 8192 px`, `<= 36 MP`) decompression-bomb protection, magic-byte validation (`JPEG`/`PNG`/`WebP`), and zero-permission `MediaStore` `IS_PENDING` gallery saving with atomic cleanup. |
 
-## 4. Privacy & Input (6 Patches)
+## 4. Privacy & Input (7 Patches)
 
 | Patch Name | Default | Toggle Mode | Mechanism |
 |---|---:|---|---|
@@ -66,6 +75,7 @@
 | **Double-back to exit** | ON | Live | Hooks `SpotifyMainActivity.onBackPressed()` requiring two Back taps within 2 seconds on task root. |
 | **Disable haptic feedback** | OFF | Live | 1-instruction replacement across all 33 `View.performHapticFeedback` call sites + window decor `setHapticFeedbackEnabled(false)`. |
 | **Long-press volume keys to skip tracks** | OFF | Live | Hooks `SpotifyMainActivity.dispatchKeyEvent(KeyEvent)` mapping foreground Volume Up/Down long-presses to Next/Previous track. |
+| **Ear health & high-volume guard** | OFF | Live | Tracks continuous `>= 80%` personal headphone/Bluetooth/USB playback (`15–120 min`, default `45 min`) using explicit transition/quiet-break state flags (resets after `>= 5 min` pause/quiet break), alerts on threshold with 10-min cooldown, and supports optional gentle `-15%` volume step-down (verifying `!isVolumeFixed()` and active headphone route). |
 
 ## 5. Car, Widgets & System (6 Patches)
 

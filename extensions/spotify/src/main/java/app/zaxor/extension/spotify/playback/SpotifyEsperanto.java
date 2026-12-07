@@ -33,6 +33,7 @@ public final class SpotifyEsperanto {
         public String trackUid;
         public String trackTitle;
         public String artistName;
+        public String coverArtUrl;
         public String mediaType;
         public String queueRevision;
         public final List<String> artistUris = new ArrayList<>();
@@ -146,6 +147,10 @@ public final class SpotifyEsperanto {
         }
         state.trackTitle = metadata.get("title");
         state.artistName = metadata.get("artist_name");
+        String art = metadata.get("image_xlarge_url");
+        if (art == null || art.isEmpty()) art = metadata.get("image_large_url");
+        if (art == null || art.isEmpty()) art = metadata.get("image_url");
+        state.coverArtUrl = art;
         state.mediaType = metadata.get("media.type");
         state.advertisement = "true".equals(metadata.get("is_advertisement"));
         state.explicit = "true".equals(metadata.get("is_explicit"));
