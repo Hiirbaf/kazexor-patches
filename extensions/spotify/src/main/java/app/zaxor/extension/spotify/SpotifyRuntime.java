@@ -250,6 +250,13 @@ public final class SpotifyRuntime {
     }
 
     public static void refreshCurrentActivity() {
+        if (!SpotifySettings.isActive("sleep_timer_studio") && SpotifySleepTimer.isRunning()) {
+            MAIN.post(() -> {
+                if (!SpotifySettings.isActive("sleep_timer_studio") && SpotifySleepTimer.isRunning()) {
+                    SpotifySleepTimer.cancelSilently(SpotifySettings.getAppContext());
+                }
+            });
+        }
         Activity a = getCurrentActivity();
         if (a != null) {
             a.runOnUiThread(() -> {
@@ -471,7 +478,8 @@ public final class SpotifyRuntime {
                     return true;
                 case MotionEvent.ACTION_UP:
                     if (!dragged[0]) {
-                        if (SystemClock.uptimeMillis() - downTime[0] >= 550L) {
+                        if (SystemClock.uptimeMillis() - downTime[0] >= 550L
+                                && SpotifySettings.isActive("sleep_timer_studio")) {
                             SpotifySleepTimer.showDialog(activity);
                         } else {
                             openSettings(activity);
@@ -643,6 +651,101 @@ public final class SpotifyRuntime {
     public static boolean shouldShowCreateButton(boolean original) {
         if (SpotifySettings.isActive("hide_create_button")) return false;
         return original;
+    }
+
+    private static void addInterfacesRecursive(
+            Class<?> iface, java.util.LinkedHashSet<Class<?>> set, boolean publicOnly) {
+        if (!publicOnly || java.lang.reflect.Modifier.isPublic(iface.getModifiers())) {
+            set.add(iface);
+        }
+        for (Class<?> parent : iface.getInterfaces()) {
+            addInterfacesRecursive(parent, set, publicOnly);
+        }
+    }
+
+    private static Class<?>[] collectAllInterfaces(Class<?> clazz, boolean publicOnly) {
+        java.util.LinkedHashSet<Class<?>> set = new java.util.LinkedHashSet<>();
+        for (Class<?> c = clazz; c != null; c = c.getSuperclass()) {
+            for (Class<?> iface : c.getInterfaces()) {
+                addInterfacesRecursive(iface, set, publicOnly);
+            }
+        }
+        return set.toArray(new Class<?>[0]);
+    }
+
+    /**
+     * Wraps the reactive Kotlin Flow<Boolean> feeding Spotify's create_button_enabled StateFlow so
+     * subsequent emissions from SharedPreferences cannot overwrite the hidden state while
+     * hide_create_button is active (zero hardcoded obfuscated interface names; walks full
+     * superclass chain and uses structural fallback matching for R8-obfuscated collect/emit).
+     */
+    public static Object wrapCreateButtonFlow(Object flow) {
+        if (flow == null) return null;
+        try {
+            Class<?>[] ifaces = collectAllInterfaces(flow.getClass(), false);
+            if (ifaces.length == 0) return flow;
+            ClassLoader cl = flow.getClass().getClassLoader();
+            if (cl == null) cl = SpotifyRuntime.class.getClassLoader();
+            final ClassLoader flowCl = cl;
+            java.lang.reflect.InvocationHandler handler = (proxy, method, args) -> {
+                String mName = method.getName();
+                if ("equals".equals(mName) && args != null && args.length == 1) return proxy == args[0];
+                if ("hashCode".equals(mName) && (args == null || args.length == 0)) return System.identityHashCode(proxy);
+                if ("toString".equals(mName) && (args == null || args.length == 0)) return "ZaxorCreateButtonFlow(" + flow + ")";
+                try {
+                    Class<?>[] pTypes = method.getParameterTypes();
+                    boolean isCollect = "collect".equals(mName)
+                            || (method.getReturnType() == Object.class
+                                && pTypes.length == 2
+                                && pTypes[0].isInterface()
+                                && pTypes[1].isInterface());
+                    if (isCollect && args != null && args.length == 2 && args[0] != null) {
+                        Class<?> collectorIface = pTypes[0];
+                        if (collectorIface.isInterface()) {
+                            final Object realCollector = args[0];
+                            ClassLoader collectorCl = collectorIface.getClassLoader();
+                            if (collectorCl == null) collectorCl = flowCl;
+                            Object wrappedCollector = java.lang.reflect.Proxy.newProxyInstance(
+                                    collectorCl, new Class<?>[]{collectorIface}, (cProxy, cMethod, cArgs) -> {
+                                        String cn = cMethod.getName();
+                                        if ("equals".equals(cn) && cArgs != null && cArgs.length == 1) return cProxy == cArgs[0];
+                                        if ("hashCode".equals(cn) && (cArgs == null || cArgs.length == 0)) return System.identityHashCode(cProxy);
+                                        if ("toString".equals(cn) && (cArgs == null || cArgs.length == 0)) return "ZaxorCreateButtonCollector";
+                                        Object[] forwardArgs = cArgs;
+                                        Class<?>[] cParams = cMethod.getParameterTypes();
+                                        boolean isEmit = "emit".equals(cn)
+                                                || (cParams.length == 2
+                                                    && cParams[0] == Object.class
+                                                    && cMethod.getReturnType() == Object.class);
+                                        if (isEmit && cArgs != null && cArgs.length >= 1 && cArgs[0] instanceof Boolean) {
+                                            boolean orig = (Boolean) cArgs[0];
+                                            forwardArgs = cArgs.clone();
+                                            forwardArgs[0] = shouldShowCreateButton(orig);
+                                        }
+                                        try {
+                                            return cMethod.invoke(realCollector, forwardArgs);
+                                        } catch (java.lang.reflect.InvocationTargetException ite) {
+                                            throw ite.getCause() != null ? ite.getCause() : ite;
+                                        }
+                                    });
+                            return method.invoke(flow, wrappedCollector, args[1]);
+                        }
+                    }
+                    return method.invoke(flow, args);
+                } catch (java.lang.reflect.InvocationTargetException ite) {
+                    throw ite.getCause() != null ? ite.getCause() : ite;
+                }
+            };
+            try {
+                return java.lang.reflect.Proxy.newProxyInstance(flowCl, ifaces, handler);
+            } catch (IllegalArgumentException mixedNonPublicIfaces) {
+                Class<?>[] publicIfaces = collectAllInterfaces(flow.getClass(), true);
+                if (publicIfaces.length == 0) return flow;
+                return java.lang.reflect.Proxy.newProxyInstance(flowCl, publicIfaces, handler);
+            }
+        } catch (Throwable ignored) {
+            return flow;
+        }
     }
 
     /** Hooked on android-libs-lyrics enable_fullscreen_track_change RemoteConfig getter. */

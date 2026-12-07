@@ -10117,7 +10117,7 @@
     },
     {
       "name": "Custom app font & UI scale studio",
-      "description": "Hooks Spotify's Typeface.createFromAsset & Resources.getFont loaders plus Activity view trees to apply 6 built-in styles or SAF .ttf/.otf fonts (zero storage permissions) and 85%–135% UI font scale (opt-in).",
+      "description": "Hooks Spotify's native Font.Builder, Typeface.CustomFallbackBuilder, Typeface.Builder, Typeface.createFromFile/Asset & Resources.getFont loaders (preserving icon fonts & bold weights) plus Activity view trees for 6 built-in styles or SAF .ttf/.otf fonts and 85%–135% UI font scale (opt-in).",
       "default": false,
       "category": "Interface & Themes",
       "compatiblePackages": [
@@ -20412,7 +20412,7 @@
     },
     {
       "name": "Hide Concerts & Live Events cards",
-      "description": "Declutters concert carousels, event-day banners, and concert share-card nudges via native RemoteConfig flags for a pure music listening UI (opt-in, restart-toggleable).",
+      "description": "Declutters concert carousels, event-day banners, ConcertCampaign/LiveEvent Home shelves, and concert share-card nudges via native RemoteConfig flags and HomeStructure filtering (opt-in).",
       "default": false,
       "category": "Interface & Themes",
       "compatiblePackages": [

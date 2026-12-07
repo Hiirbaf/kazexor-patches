@@ -1,11 +1,11 @@
-# Spotify X0R — Complete Patch Catalog (`v1.40.0` · Wave 2 · 44 Patches)
+# Spotify X0R — Complete Patch Catalog (`v1.45.0` · Wave 3 · 44 Patches)
 
 - **Target Package:** `com.spotify.music`
-- **Verified Compatible Versions:** `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` (`148916300`), plus version-resilient experimental fallback (`minSdk = 24`, zero hardcoded `Lp/*` descriptors).
-- **In-App Control Hub Access:**
+- **Verified Compatible Versions:** `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` (`148916300`), plus version-resilient experimental fallback (`minSdk = 26`, zero hardcoded `Lp/*` descriptors).
+- **In-App Control Hub Access (`SpotifySettingsActivity` is non-exported `exported="false"` for security):**
   1. **Floating `X0R` Pill** (draggable emerald button on `SpotifyMainActivity` with live Sleep Timer countdown `X0R · 14m` & A-B loop `X0R · A⇄B` badge; tap = Control Hub, long-press = Sleep Timer).
-  2. **Dynamic Launcher Shortcut** (long-press Spotify icon → *Spotify X0R Settings / Cài đặt Spotify X0R*).
-  3. **Deep Link:** `adb shell am start -a android.intent.action.VIEW -d zaxor-spotify://settings -p <package>` (works cold-start and warm-start).
+  2. **Dynamic Launcher Shortcut** (long-press Spotify icon → *Spotify X0R Settings / Cài đặt Spotify X0R* via internal `EXTRA_OPEN_SETTINGS` intent on `SpotifyMainActivity`).
+  3. **Internal Deep Link Only:** `zaxor-spotify://settings` is restricted to in-process navigation (`exported="false"`, blocking external cross-app hijacking).
 
 ---
 
@@ -27,7 +27,7 @@
 | **Trash Bin (Auto-skip songs & artists)** | ON | Live | Local song/artist blocklist with 5-consecutive-skip loop guard and Spicetify Desktop JSON import/export. |
 | **Keep Repeat One across track changes** | ON | Live | Detects manual skips while `repeatingTrack` was true and sends `SetRepeatingTrack(true)` via `PlayerBridge`. |
 | **Play a random song from Library** | ON | Live | Quick Tool action fetching Library playlists (with Liked Songs fallback) and starting a random track via `ContextPlayer.Play`. |
-| **Sleep timer dial & fade-out** | ON | Live | Interactive circular 5–180 min dial, customizable favorites, End of Track mode, +5 min extend, and smooth 30s fade-out. |
+| **Sleep timer dial & fade-out** | ON | Live | Interactive circular 5–180 min dial, customizable favorites, End of Track mode, +5 min extend, smooth 30s fade-out, and strict `sleep_timer_studio` toggle enforcement across `start`/`startEndOfTrack`/`extend`/`showDialog`/`onPlayerState`/`finishTask`/`fadeTask`/pill long-press + null-activity main-thread `cancelSilently()`. |
 | **A-B section loop** | ON | Live | Marks A/B timestamps on active track, polls playback position (450ms), seeks back to A via `ContextPlayer.SeekTo`, auto-clears on track change. |
 | **Audio Studio DSP (EQ, Bass & Loudness)** | ON | Live | Hooks `AudioTrack`/`MediaPlayer.getAudioSessionId()` and `AudioManager.generateAudioSessionId()` (7 sites on 9.2.6) and attaches standard Android `Equalizer` (12 studio presets), `BassBoost`, `LoudnessEnhancer`, and Safe Volume Ceiling. |
 | **Native song speed menu (Zephyr)** | ON | Restart | Dynamically hooks `android-zephyr` RemoteConfig boolean flags (`enabled`, `track_context_menu_enabled`). |
@@ -41,20 +41,20 @@
 |---|---:|---|---|
 | **Restore Home scroll position** | ON | Live | Hooks `viewDataHoldersSize` restore/serialize, `EvoLoadableResource :: startLoop`, carousel `LinkedHashMap`, and `RecyclerView` `HomeListBridge` to fix blank Home after Back and restore vertical & carousel scroll positions. |
 | **Home pull-to-refresh** | ON | Restart | Hooks Spotify's built-in Home `SwipeRefreshLayout` feature flag getter via `SpotifyRuntime.shouldEnableHomePullToRefresh(Z)Z`. |
-| **Now Playing scroll lock button** | ON | Live | Option: `scrollViewClass` (default `com.spotify.nowplaying.scroll.view.PeekScrollView`). Adds draggable padlock button blocking vertical `MotionEvent` & nested scroll while keeping horizontal swipes smooth. |
+| **Now Playing scroll lock button** | ON | Live | Option: `scrollViewClass` (default `com.spotify.nowplaying.scroll.view.PeekScrollView`). Adds draggable padlock button blocking vertical `MotionEvent`, 3-arg `onStartNestedScroll`, AND R8-obfuscated 0-local `public final` 4-arg `NestedScrollingParent2.onStartNestedScroll(View, View, int, int)Z` (structurally matched + widened locals on `NestedScrollView.m`/`l` = 4 hooked sites on both 9.2.6 & 9.2.4) while keeping horizontal swipes smooth. |
 | **Custom AMOLED & curated dark palettes** | OFF | Patch-time | Options: `themePreset` (`amoled`, `catppuccin`, `nord`, `dracula`, `tokyo`, `ocean`, `aura_olive`), `customBackgroundHex`. Rewrites XML color resources (871 values) and Compose color surfaces. |
 | **Dark & AMOLED Now Playing player** | ON | Live | Hooks `OverlayHidingGradientBackgroundView.setColor(I)V` and mini-player `Drawable.setTint(I)V` through live 7-palette selector `SpotifyPlayerTheme`. |
-| **Custom app font & UI scale studio** | OFF | Restart | Intercepts native `Typeface.createFromAsset(AssetManager, String)` & `Resources.getFont(int)` loaders (excluding `spoticon`/icon/glyph/symbol/emoji fonts so icons never render as tofu boxes) + Activity view trees to apply 6 built-in styles or SAF-imported `.ttf`/`.otf` fonts and 85%–135% UI scale while preserving Android System Accessibility `fontScale` when OFF. |
+| **Custom app font & UI scale studio** | OFF | Restart | Intercepts ALL 6 native Android font loaders (**22 stock call sites** on both 9.2.6 & 9.2.4: `Font$Builder.<init>` `(Resources,I)`/`(AssetManager,String)`/`(File)`, `Typeface$Builder.<init>` `(AssetManager,String)`/`(File)`/`(String)`, `Typeface$CustomFallbackBuilder.build()` via API 26 verifier-clean `Api29Helper`, `Typeface$Builder.build()`, `Typeface.createFromFile(File/String)`, `Typeface.createFromAsset`, `Resources.getFont`) with sticky multi-font `ThreadLocal<Long>` icon/glyph exclusion (`spoticon`), `Api28Helper` weight/italic preservation, 6 built-in styles, SAF `.ttf`/`.otf` magic-byte import, and Accessibility-safe 85%–135% UI scale. |
 | **120Hz / 90Hz high refresh rate** | ON | Live | Selects highest supported `Display.Mode` refresh rate (`preferredDisplayModeId`) on every resumed Activity window. |
-| **Hide podcasts & audiobooks shelves** | OFF | Live | Hooks `HomeStructure.sections_` getter preserving `Internal$ProtobufList` concrete type via `mutableCopyWithCapacity(int)` (never hides ad sections). |
-| **Hide music video shelves on Home** | OFF | Live | Filters `watch_feed`/`video_carousel`/`music_video` shelves via `SpotifyPlayerTheme.filterHomeSections` (never hides ad sections). |
+| **Hide podcasts & audiobooks shelves** | OFF | Live | Hooks `HomeStructure.sections_` getter preserving `Internal$ProtobufList` via `mutableCopyWithCapacity(int)` with R8-immune `featureType_` (`PodcastHeroCarousel`) + depth-5 `sectionInfo_`/URI scan (preserves mixed music+podcast shelves; strictly spares `BrandAd`/`DisplayAd`/`Sponsored*`/`*Ad`/`spotify:ad:`). |
+| **Hide music video shelves on Home** | OFF | Live | R8-immune `HomeStructure.sections_` concrete `featureType_` filter (`WatchFeed`, `VideoCarousel`, `VideoPromo`) via `SpotifyPlayerTheme.filterHomeSections` (strictly spares all ad placements). |
 | **Audio-only mode (Disable Canvas & video)** | OFF | Live | Hooks native Canvas & video-first RemoteConfig flags (`canvas_enabled`, `explicit_canvas_enabled`, `enable_video_interceptor_overlay`) to prevent Canvas video downloads natively, paired with `MediaCodec`/`MediaCodecList` video decoder filtering (59 unified media calls across 40 classes). |
 | **Minimal data saver (Block cover images)** | OFF | Live | Opt-in live `BitmapFactory`/`ImageDecoder`/`Drawable` decode skipper (preserves `inJustDecodeBounds` measurements). |
 | **Screen comfort & OLED night dimmer** | ON | Live | Foreground `FLAG_KEEP_SCREEN_ON`, 1%–60% OLED night brightness dimmer, and non-clickable warm blue-light tint overlay. |
 | **Floating X0R quick-access button** | ON | Live | Draggable emerald pill attached to `android.R.id.content` (`SpotifyMainActivity` & non-settings activities) with live Sleep Timer countdown (`X0R · 14m` / `⏰`) and A-B loop (`X0R · A⇄B`) badge updates. |
-| **Hide '+ Create' navbar button** | OFF | Restart | Hooks both reactive preference repository `create_button_enabled` (field-bound `<init>`) and native RemoteConfig flags (`create_menu_entry_point_enabled`, `luc_create_menu_enabled`) for a cleaner Home/Search/Library bottom bar. |
+| **Hide '+ Create' navbar button** | OFF | Restart | Hooks BOTH `create_button_enabled` initial boolean AND wraps the reactive Kotlin `Flow<Boolean>` before `stateIn(...)` via `SpotifyRuntime.wrapCreateButtonFlow` (full superclass interface walk, R8-resilient structural `collect`/`emit` matching, patch-time interface & register-liveness checks — `flowWrapped=true` on both 9.2.6 & 9.2.4), plus native RemoteConfig flags (`create_menu_entry_point_enabled`, `luc_create_menu_enabled`). |
 | **Fullscreen Lyrics Comfort & Track Swipe** | ON | Live | Auto-enables `FLAG_KEEP_SCREEN_ON` on `LyricsFullscreenPageActivity` and hooks Spotify's single-property `android-libs-lyrics` RemoteConfig flag `enable_fullscreen_track_change` (`Lp/pt4;->b()Z` on 9.2.6 / `Lp/ys4;->a()Z` on 9.2.4) for native track switching inside fullscreen lyrics. |
-| **Hide Concerts & Live Events cards** | OFF | Restart | Declutters concert carousels, event-day banners, and concert share-card nudges via 3 native `android-libs-concerts-properties` RemoteConfig flags (`enable_carousel_element`, `purchased_event_day_card_enabled`, `reserved_share_card_nudge_enabled`). |
+| **Hide Concerts & Live Events cards** | OFF | Restart | Declutters concert carousels, event-day banners, and concert share-card nudges via BOTH 3 native `android-libs-concerts-properties` RemoteConfig flags (`enable_carousel_element`, `purchased_event_day_card_enabled`, `reserved_share_card_nudge_enabled`) AND R8-immune `HomeStructure.sections_` `featureType_` (`ConcertCampaign`, `LiveEvent`) live filtering. |
 
 ## 4. Privacy & Input (6 Patches)
 

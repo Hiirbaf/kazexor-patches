@@ -2,7 +2,7 @@
   "app": "Spotify",
   "package": "com.spotify.music",
   "brand": "Spotify X0R",
-  "suite_version": "1.40.0",
+  "suite_version": "1.45.0",
   "patch_count": 44,
   "default_on_count": 23,
   "opt_in_count": 21,
@@ -32,10 +32,10 @@
     "reason": "Gated by browser .apk download block + Cloudflare Turnstile / APKPure Cloudflare 403; zero bypass attempted."
   },
   "verified_patched_artifacts": {
-    "configA_default23_926": "37CC7E4E914878CAD1DB57027044C5BBC6B91FF785CBE5876B989CECB8138405",
-    "configB_all43_926": "B9659A2CE62AFAC800915D5288D10D9492018EF3B471CC768BF93A7AF72E69E3",
-    "configC_all44_clone_x0r_926": "B64D9F67243B99EDB3031F66BD1F0815078281891D649DC5E7DCE2C573BF9004",
-    "configD_all44_924": "BC4386E247911CCF71C3B3246D12A8317530C36F71F0EF2BEEDB7677A2922996"
+    "configA_default23_926": "0FE6C4711AE51BBE48C528EBC14B009B5E9F71E5BD6A69BD1E6CC76853F7E517",
+    "configB_all43_926": "47381893D10493AFA685C91BA1205445396844649877B573420F1E66DB2BC950",
+    "configC_all44_clone_x0r_926": "405307AE7AC8448966B021855774E8969CB36942FF05EABA24D91B921FDACA9E",
+    "configD_all44_924": "04A6FC4BF854D5FED1B51B36A213E779424EA8D6387B04742EB5BEE03FEA1E96"
   },
   "researched_repositories": 17,
   "devices_verified": [
@@ -44,7 +44,9 @@
       "model": "ASUS_AI2205_A",
       "android": "12 (SDK 32)",
       "genuine_non_root": true,
-      "configs_verified": ["configB_all43_926", "configA_default23_926"],
+      "wave": "Wave 3",
+      "configs_verified": ["configB_all43_926", "configA_default23_926", "configC_all44_clone_x0r_926"],
+      "exported_false_verified": true,
       "visual_qa_verdict": "PASS",
       "status": "PASS"
     },
@@ -54,6 +56,7 @@
       "android": "15 (SDK 35)",
       "abi": "arm64-v8a",
       "genuine_non_root": false,
+      "wave": "Wave 2 baseline (device unplugged during Wave 3)",
       "configs_verified": ["configC_all44_clone_x0r_926"],
       "user_stock_spotify_preserved": true,
       "visual_qa_verdict": "PASS",
@@ -63,16 +66,18 @@
   "independent_audits": {
     "wave1_code_reviewer": "PASS (18/18 fixed)",
     "wave2_code_reviewer": "APPROVE (14/14 fixed, 0 remaining)",
-    "wave2_visual_qa": "PASS (4/4 screenshots verified)"
+    "wave2_visual_qa": "PASS (4/4 screenshots verified)",
+    "wave3_code_reviewer": "APPROVE (10/10 findings + 3/3 optional nits fixed, 0 blocking remaining)",
+    "wave3_visual_qa": "PASS (2/2 Android 12 non-root screenshots verified)"
   },
   "tasks": [
     { "id": "SP-T1", "title": "Inventory all 17 Morphe Spotify repos & acquire verified stock APKs", "status": "DONE" },
-    { "id": "SP-T2", "title": "Build Java extension module extensions/spotify (23 files + 12 JUnit 4 tests)", "status": "DONE" },
+    { "id": "SP-T2", "title": "Build Java extension module extensions/spotify (23 files + 16 JUnit 4 tests)", "status": "DONE" },
     { "id": "SP-T3", "title": "Implement 44 version-resilient Kotlin Morphe patches (0 hardcoded obfuscated descriptors)", "status": "DONE" },
-    { "id": "SP-T4", "title": "Sync cleanly with origin/main (v1.40.0, 10 apps / 871 patches) & pass AnimalSniffer API 26 + 10-app regression suite", "status": "DONE" },
-    { "id": "SP-T5", "title": "Patch Config A/B/C (9.2.6.2785) & Config D All-44 (9.2.4.2659) + apksigner/dexdump 16/16", "status": "DONE" },
-    { "id": "SP-T6", "title": "Resolve SP-001 through SP-013 (Wave 1 18/18 + Wave 2 deep hooks & 14/14 adversarial review items -> APPROVE)", "status": "DONE" },
-    { "id": "SP-T7", "title": "Dual-FIFO coordinated verification + Visual Screenshot Re-Audit PASS (4/4) on Android 12 non-root & Xiaomi 12T Pro ARM64", "status": "DONE" },
+    { "id": "SP-T4", "title": "Sync cleanly with origin/main (v1.45.0, 10 apps / 885 patches) & pass AnimalSniffer API 26 + 10-app regression suite (944/944 JUnit)", "status": "DONE" },
+    { "id": "SP-T5", "title": "Patch Config A/B/C (9.2.6.2785) & Config D All-44 (9.2.4.2659) + apksigner/dexdump 16/16 + stock-only DEX forensic audit", "status": "DONE" },
+    { "id": "SP-T6", "title": "Resolve SP-001 through SP-015 (Wave 1 18/18 + Wave 2 14/14 + Wave 3 deep completeness & 10/10+3 nits -> APPROVE)", "status": "DONE" },
+    { "id": "SP-T7", "title": "Dual-FIFO coordinated verification (Wave 3 Android 12 non-root Config B/A/C Clone + Visual QA PASS 2/2; Wave 2 Xiaomi 12T Pro ARM64 baseline)", "status": "DONE" },
     { "id": "SP-T8", "title": "Update all 4 Global 10-App Master Registries, docs/spotify/*, README.md, PATCHES.md & verified GitHub push", "status": "DONE" }
   ]
 }

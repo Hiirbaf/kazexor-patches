@@ -451,4 +451,233 @@ public class SpotifyExtensionLogicTest {
         assertEquals("Listen now https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
                 captured.get(android.content.Intent.EXTRA_TEXT));
     }
+
+    // ---- Wave 3 R8-Immune Section Protobuf, Reactive Flow Proxy & Font Studio Tests ----
+
+    static final class PodcastHeroCarousel {}
+    static final class WatchFeed {}
+    static final class VideoCarousel {}
+    static final class VideoPromo {}
+    static final class ConcertCampaign {}
+    static final class LiveEvent {}
+    static final class ImageBrandAd {}
+    static final class VideoBrandAd {}
+    static final class SponsoredCarousel {}
+    static final class NativePromoAd {}
+    static final class DeepNode {
+        final Object child;
+        DeepNode(Object c) { this.child = c; }
+    }
+    static final class GenericCarousel {
+        final java.util.List<Object> items;
+        GenericCarousel(Object... items) { this.items = java.util.Arrays.asList(items); }
+    }
+    static final class FakeSectionInfo {
+        final String sectionId_;
+        FakeSectionInfo(String id) { this.sectionId_ = id; }
+    }
+    static final class FakeR8Section {
+        final Object featureType_;
+        final Object sectionInfo_;
+        FakeR8Section(Object ft, Object si) { this.featureType_ = ft; this.sectionInfo_ = si; }
+        @Override public String toString() { return "# com.spotify.casita.v1.resolved.Section@deadbeef"; }
+    }
+
+    interface FakeFlowCollector {
+        Object emit(Object value, Object cont);
+    }
+    interface FakeFlow {
+        Object collect(FakeFlowCollector collector, Object cont);
+    }
+    interface ExtraMarkerInterface {}
+    abstract static class AbstractFakeFlow implements FakeFlow {}
+    static final class InheritedOnlyFlow extends AbstractFakeFlow {
+        @Override public Object collect(FakeFlowCollector collector, Object cont) {
+            collector.emit(Boolean.TRUE, cont);
+            return "INHERITED";
+        }
+    }
+    static final class InheritedPlusMarkerFlow extends AbstractFakeFlow implements ExtraMarkerInterface {
+        @Override public Object collect(FakeFlowCollector collector, Object cont) {
+            collector.emit(Boolean.TRUE, cont);
+            return "MARKER";
+        }
+    }
+    interface ObfCont {}
+    interface ObfCollector {
+        Object b(Object value, ObfCont cont);
+    }
+    interface ObfFlow {
+        Object a(ObfCollector collector, ObfCont cont);
+    }
+
+    @Test
+    public void wave3_r8ImmuneHomeSectionFilter_and_strictAdGuard() {
+        SpotifySettings.markApplied("hide_podcasts_filter");
+        SpotifySettings.markApplied("hide_video_shelves");
+        SpotifySettings.markApplied("hide_concerts_promos");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_PODCASTS_FILTER, true);
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_VIDEO_SHELVES, true);
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CONCERTS_PROMOS, true);
+
+        // Even when R8 makes toString() completely opaque, concrete featureType_ classes filter accurately!
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new PodcastHeroCarousel(), new FakeSectionInfo("s1"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new WatchFeed(), new FakeSectionInfo("s2"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new VideoCarousel(), new FakeSectionInfo("s3"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new VideoPromo(), new FakeSectionInfo("s4"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new ConcertCampaign(), new FakeSectionInfo("s5"))));
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new LiveEvent(), new FakeSectionInfo("s6"))));
+
+        // Pure podcast carousel is hidden, while mixed music+podcast shelf (even nested 5+ levels deep!) is preserved!
+        assertTrue(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:show:1", "spotify:episode:2"), new FakeSectionInfo("top_shows"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:track:1", "spotify:show:2"), new FakeSectionInfo("jump_back_in"))));
+        Object deepTrackLeaf = new DeepNode(new DeepNode(new DeepNode(new DeepNode(new DeepNode("spotify:track:deep5")))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:show:1", deepTrackLeaf), new FakeSectionInfo("podcast_and_music_mix"))));
+
+        // Strict ad guard: BrandAd, Sponsored*, *Ad, sponsored strings & spotify:ad: URIs are NEVER hidden!
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new ImageBrandAd(), new FakeSectionInfo("podcast_promo"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new VideoBrandAd(), new FakeSectionInfo("watch_feed"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new SponsoredCarousel(), new FakeSectionInfo("podcast_promo"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(new NativePromoAd(), new FakeSectionInfo("podcast_promo"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:show:1", "spotify:ad:999"), new FakeSectionInfo("top_shows"))));
+        assertFalse(SpotifyPlayerTheme.shouldHideHomeSection(new FakeR8Section(
+                new GenericCarousel("spotify:show:1"), new FakeSectionInfo("sponsored_podcasts"))));
+    }
+
+    @Test
+    public void wave3_reactiveCreateButtonFlowProxy_liveGatesSuperclassesR8NullAndExceptions() {
+        SpotifySettings.markApplied("hide_create_button");
+        final java.util.List<Object> received = new java.util.ArrayList<>();
+        FakeFlow realFlow = (collector, cont) -> {
+            collector.emit(Boolean.TRUE, cont);
+            collector.emit(null, cont);
+            collector.emit("keep_me", cont);
+            return "DONE";
+        };
+        FakeFlow wrapped = (FakeFlow) SpotifyRuntime.wrapCreateButtonFlow(realFlow);
+        assertNotNull(wrapped);
+
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CREATE_BUTTON, true);
+        assertEquals("DONE", wrapped.collect((v, c) -> { received.add(v); return null; }, new Object()));
+        assertEquals(java.util.Arrays.asList(Boolean.FALSE, null, "keep_me"), received);
+
+        received.clear();
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CREATE_BUTTON, false);
+        wrapped.collect((v, c) -> { received.add(v); return null; }, new Object());
+        assertEquals(java.util.Arrays.asList(Boolean.TRUE, null, "keep_me"), received);
+
+        // Inherited superclass interface (0 direct interfaces) + inherited interface alongside extra direct interface
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.HIDE_CREATE_BUTTON, true);
+        FakeFlow inheritedWrapped = (FakeFlow) SpotifyRuntime.wrapCreateButtonFlow(new InheritedOnlyFlow());
+        received.clear();
+        assertEquals("INHERITED", inheritedWrapped.collect((v, c) -> { received.add(v); return null; }, new Object()));
+        assertEquals(java.util.Collections.singletonList(Boolean.FALSE), received);
+
+        Object markerWrappedObj = SpotifyRuntime.wrapCreateButtonFlow(new InheritedPlusMarkerFlow());
+        assertTrue(markerWrappedObj instanceof FakeFlow);
+        assertTrue(markerWrappedObj instanceof ExtraMarkerInterface);
+        received.clear();
+        assertEquals("MARKER", ((FakeFlow) markerWrappedObj).collect((v, c) -> { received.add(v); return null; }, new Object()));
+        assertEquals(java.util.Collections.singletonList(Boolean.FALSE), received);
+
+        // R8-obfuscated method names (a / b instead of collect / emit) matched structurally
+        ObfFlow obfFlow = (c, cont) -> {
+            c.b(Boolean.TRUE, cont);
+            return "OBF_OK";
+        };
+        ObfFlow obfWrapped = (ObfFlow) SpotifyRuntime.wrapCreateButtonFlow(obfFlow);
+        received.clear();
+        assertEquals("OBF_OK", obfWrapped.a((v, cont) -> { received.add(v); return null; }, new ObfCont() {}));
+        assertEquals(java.util.Collections.singletonList(Boolean.FALSE), received);
+
+        // InvocationTargetException unwrapping preserves exact underlying exception type
+        try {
+            wrapped.collect((v, c) -> { throw new IllegalStateException("expected_boom"); }, new Object());
+            fail("Expected IllegalStateException to be unwrapped cleanly");
+        } catch (IllegalStateException ex) {
+            assertEquals("expected_boom", ex.getMessage());
+        }
+    }
+
+    @Test
+    public void wave3_fontManagerIconTracking_handlesResNameFileAndStickyMultiFont() {
+        SpotifyFontManager.clearThreadIconFontFlag();
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+
+        // Non-icon font keeps flag false
+        SpotifyFontManager.onFontName("fonts/SpotifyMix-Regular.otf");
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+
+        // Icon font via name sets flag true, and subsequent non-icon fallback in same FontFamily keeps it sticky!
+        SpotifyFontManager.onFontName("fonts/spoticon.ttf");
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.onFontName("fonts/SpotifyMix-Bold.otf");
+        SpotifyFontManager.onFontFile(new java.io.File("/data/local/tmp/SpotifyMix-Medium.otf"));
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+
+        // Clear resets cleanly
+        SpotifyFontManager.clearThreadIconFontFlag();
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+
+        // Icon font via File path sets flag true
+        SpotifyFontManager.onFontFile(new java.io.File("/res/font/encore_icons_24.ttf"));
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.clearThreadIconFontFlag();
+
+        // Null Resources never crashes; icon @font resource entry name sets flag true
+        SpotifyFontManager.onFontResourceId(null, 0x7f090001);
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+        android.content.res.Resources fakeRes = new android.content.res.Resources(null, null, null) {
+            @Override public String getResourceEntryName(int resid) {
+                return resid == 1 ? "spoticon" : "spotify_mix_regular";
+            }
+        };
+        SpotifyFontManager.onFontResourceId(fakeRes, 2);
+        assertFalse(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.onFontResourceId(fakeRes, 1);
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.onFontResourceId(fakeRes, 2);
+        assertTrue(SpotifyFontManager.isThreadLoadingIconFont());
+        SpotifyFontManager.clearThreadIconFontFlag();
+    }
+
+    @Test
+    public void wave3_sleepTimerSwitchGate_respectsFeatureToggle() throws Exception {
+        SpotifySettings.markApplied("sleep_timer_studio");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.SLEEP_TIMER_STUDIO, false);
+        android.content.Context failIfReached = new android.content.ContextWrapper(null) {
+            @Override public android.content.Context getApplicationContext() {
+                throw new AssertionError("sleep_timer_studio gate failed to short-circuit!");
+            }
+        };
+        SpotifySleepTimer.start(failIfReached, 15);
+        SpotifySleepTimer.startEndOfTrack(failIfReached);
+        SpotifySleepTimer.extend(failIfReached, 5);
+        assertFalse(SpotifySleepTimer.isRunning());
+
+        // Verify onPlayerState also respects the sleep_timer_studio toggle even if endOfTrackArmed was armed
+        java.lang.reflect.Field armedField = SpotifySleepTimer.class.getDeclaredField("endOfTrackArmed");
+        java.lang.reflect.Field uidField = SpotifySleepTimer.class.getDeclaredField("armedTrackUid");
+        java.lang.reflect.Method onState = SpotifySleepTimer.class.getDeclaredMethod("onPlayerState", SpotifyEsperanto.PlayerState.class);
+        armedField.setAccessible(true);
+        uidField.setAccessible(true);
+        onState.setAccessible(true);
+        try {
+            armedField.setBoolean(null, true);
+            uidField.set(null, "track_1");
+            SpotifyEsperanto.PlayerState nextTrack = new SpotifyEsperanto.PlayerState();
+            nextTrack.trackUid = "track_2";
+            onState.invoke(null, nextTrack);
+            // Because feature is disabled, onPlayerState returned immediately without disarming/pausing
+            assertTrue(SpotifySleepTimer.isEndOfTrackArmed());
+            assertEquals("track_1", uidField.get(null));
+        } finally {
+            armedField.setBoolean(null, false);
+            uidField.set(null, null);
+        }
+    }
 }
