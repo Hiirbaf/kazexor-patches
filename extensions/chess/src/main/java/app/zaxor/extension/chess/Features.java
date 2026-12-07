@@ -30,6 +30,7 @@ public final class Features {
     public static final String COMPUTER_REVIEW = "computer_review";
     public static final String NETWORK_SCAN = "network_scan";
     public static final String CLOUD_EVAL = "cloud_eval";
+    public static final String OPENING_EXPLORER = "opening_explorer";
     public static final String LICHESS_PUZZLES = "lichess_puzzles";
     public static final String PGN_EXPORT = "pgn_export";
 
@@ -45,6 +46,7 @@ public final class Features {
     public static final String KEEP_SCREEN_ON = "keep_screen_on";
     public static final String DOUBLE_BACK_EXIT = "double_back_exit";
     public static final String AUDIO_CONTROL = "audio_control";
+    public static final String SOUND_PACKS = "sound_packs";
     public static final String HAPTIC_CONTROL = "haptic_control";
     public static final String SESSION_STATS = "session_stats";
 
@@ -220,15 +222,20 @@ public final class Features {
             "Fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for finished game reviews.",
             "Tra cứu nhanh Lichess Cloud Eval (độ sâu 30+) và dữ liệu cờ tàn 7 quân Syzygy cho phân tích sau ván.",
             PAGE_STOCKFISH, Features::cloudEvalPatched),
+        new Feature(OPENING_EXPLORER, SEC_ANALYSIS, "glyph_board_magnify",
+            "ECO Opening Book & Masters Explorer", "Nhận diện Khai cuộc ECO & Đại Kiện Tướng",
+            "Offline ECO opening badge + live Lichess Masters statistics on finished/archived/analysis screens only.",
+            "Nhãn mã khai cuộc ECO ngoại tuyến + thống kê ván đấu Đại Kiện Tướng Lichess (chỉ hiện sau ván đấu).",
+            null, Features::openingExplorerPatched),
         new Feature(LICHESS_PUZZLES, SEC_ANALYSIS, "glyph_game_type_puzzle",
             "Lichess Puzzles (CC0 Offline)", "Bài tập Lichess ngoại tuyến",
             "Open-source Lichess puzzles inside Chess.com's native board with local Glicko-2 rating.",
             "Kho bài tập nguồn mở Lichess chạy ngay trên bàn cờ gốc với hệ thống chấm điểm Glicko-2 cục bộ.",
             PAGE_PUZZLES, Features::lichessPuzzlesPatched),
         new Feature(PGN_EXPORT, SEC_ANALYSIS, "glyph_layout_list_bullet",
-            "Post-Game FEN & Lichess Export", "Sao chép FEN & Mở trên Lichess",
-            "One-tap FEN copy or external Lichess analysis launch from finished/archived games only.",
-            "Sao chép FEN hoặc mở phân tích trên Lichess chỉ với 1 chạm từ ván đã kết thúc (khóa hoàn toàn trong ván live).",
+            "Post-Game FEN, PGN & Board Card Export", "Xuất FEN, PGN & Thẻ Ảnh Thế Cờ hậu-ván",
+            "One-tap FEN, full PGN, HD board snapshot PNG card, or Lichess analysis launch from finished games only.",
+            "Xuất FEN, biên bản PGN đầy đủ, Thẻ Ảnh Thế Cờ HD hoặc mở trên Lichess chỉ từ ván đã kết thúc.",
             null, Features::pgnExportPatched),
 
         // 2. Board, Gameplay & Accessibility
@@ -287,6 +294,11 @@ public final class Features {
             "Independent in-app chess sound volume (0%–100%) without changing your music or system media volume.",
             "Chỉnh riêng âm lượng tiếng quân cờ (0%–100%) mà không ảnh hưởng tới nhạc đang nghe.",
             PAGE_AUDIO, Features::audioControlPatched),
+        new Feature(SOUND_PACKS, SEC_BOARD, "glyph_element_spark_trio",
+            "Custom Board Sound Packs", "Bộ âm thanh bàn cờ tùy chọn (6 gói)",
+            "Switch live between Wooden OTB, Lichess Crisp, Marble, Soft Felt, Retro 8-bit, or Stock sounds with zero restart.",
+            "Đổi nóng 6 bộ âm thanh quân cờ (Gỗ OTB, Lichess, Đá cẩm thạch, Nỉ êm, 8-bit, Mặc định) không cần khởi động lại.",
+            PAGE_AUDIO, Features::soundPacksPatched),
         new Feature(HAPTIC_CONTROL, SEC_BOARD, "glyph_device_chip",
             "Disable Move Haptics", "Tắt rung khi đi quân",
             "Silences move, capture, and check vibrations inside Chess.com without affecting system haptics.",
@@ -497,6 +509,7 @@ public final class Features {
     public static boolean computerReviewPatched() { return false; }
     public static boolean networkScanPatched() { return false; }
     public static boolean cloudEvalPatched() { return false; }
+    public static boolean openingExplorerPatched() { return false; }
     public static boolean lichessPuzzlesPatched() { return false; }
     public static boolean pgnExportPatched() { return false; }
 
@@ -511,6 +524,7 @@ public final class Features {
     public static boolean keepScreenOnPatched() { return false; }
     public static boolean doubleBackExitPatched() { return false; }
     public static boolean audioControlPatched() { return false; }
+    public static boolean soundPacksPatched() { return false; }
     public static boolean hapticControlPatched() { return false; }
     public static boolean sessionStatsPatched() { return false; }
 

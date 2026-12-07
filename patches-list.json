@@ -10775,6 +10775,42 @@
       ]
     },
     {
+      "name": "Custom board sound packs",
+      "description": "Live-switchable synthesized board audio packs (Wooden OTB, Lichess Crisp, Marble, Soft Felt, Retro 8-bit) mapped per chess event.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": "Chess X0R: 100% Non-Root, Fair-Play Chess.com suite with offline Stockfish 19 post-game analysis, Lichess puzzles, manual arrows, Zen Mode, 120Hz, AMOLED/6 dark palettes, bilingual VI/EN Studio UI, and privacy hardening.",
+          "apkFileType": "XAPK",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.10.33-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Custom chat text color",
       "description": "Live 5-target color studio in Zaxor Settings to customize outgoing/incoming text, links, and chat bubble background colors without restarting.",
       "default": true,
@@ -32712,6 +32748,42 @@
             },
             {
               "version": "588.1.0.66.98",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Offline ECO opening identifier & Masters Explorer",
+      "description": "Transposition-proof offline ECO opening book badge and live Lichess Masters Explorer on finished/archived/analysis screens only.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": "Chess X0R: 100% Non-Root, Fair-Play Chess.com suite with offline Stockfish 19 post-game analysis, Lichess puzzles, manual arrows, Zen Mode, 120Hz, AMOLED/6 dark palettes, bilingual VI/EN Studio UI, and privacy hardening.",
+          "apkFileType": "XAPK",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "4.10.33-googleplay",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 28,

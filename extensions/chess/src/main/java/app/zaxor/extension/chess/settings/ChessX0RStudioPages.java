@@ -46,6 +46,7 @@ import app.zaxor.extension.chess.x0r.HighRefreshRate;
 import app.zaxor.extension.chess.x0r.LocalCustomTitle;
 import app.zaxor.extension.chess.x0r.NightDimmer;
 import app.zaxor.extension.chess.x0r.SessionStats;
+import app.zaxor.extension.chess.x0r.SoundPacks;
 import app.zaxor.extension.chess.x0r.TelemetryBlocker;
 import app.zaxor.extension.chess.x0r.TypographyAccessibility;
 import app.zaxor.extension.chess.x0r.ZenMode;
@@ -315,6 +316,10 @@ final class ChessX0RStudioPages {
         addSwitchRow(h, card, ChessI18n.t("Ẩn bong bóng chat", "Hide Chat Bubbles"), ZenMode.hideChat(), ZenMode::setHideChat);
         addDivider(h, card);
         addSwitchRow(h, card, ChessI18n.t("Ẩn huy hiệu giải đấu / League", "Hide League & Trophy Badges"), ZenMode.hideLeague(), ZenMode::setHideLeague);
+        addDivider(h, card);
+        addSwitchRow(h, card, ChessI18n.t("Ẩn đồng hồ thi đấu (Chống áp lực thời gian)", "Hide Match Clocks (Zero Time Pressure)"), ZenMode.hideClocks(), ZenMode::setHideClocks);
+        addDivider(h, card);
+        addSwitchRow(h, card, ChessI18n.t("Ẩn tên & ảnh đại diện (Thiền tuyệt đối)", "Hide Player Name & Avatar (Full Blind-Opponent Zen)"), ZenMode.hideIdentity(), ZenMode::setHideIdentity);
     }
 
     private static void renderDimmer(Host h) {
@@ -356,6 +361,28 @@ final class ChessX0RStudioPages {
         addDivider(h, card);
         addSwitchRow(h, card, ChessI18n.t("Đọc nước đi vừa đánh (VI/EN)", "Speak Played Move Notation (VI/EN)"),
             Speech.rawSpeakNotation(), Speech::setSpeakNotation);
+
+        if (Features.soundPacksPatched()) {
+            addSection(h, ChessI18n.t("Bộ âm thanh bàn cờ tùy chọn (Đổi nóng)", "Custom Board Sound Packs (Live Switch)"));
+            LinearLayout packCard = addCard(h);
+            String curPack = SoundPacks.currentPackId();
+            for (int i = 0; i < SoundPacks.PACK_IDS.length; i++) {
+                String id = SoundPacks.PACK_IDS[i];
+                if (i > 0) addDivider(h, packCard);
+                boolean chosen = id.equals(curPack);
+                addButtonRow(h, packCard, SoundPacks.packLabel(id) + (chosen ? "  ✓" : ""), v -> {
+                    SoundPacks.setPackId(id);
+                    h.refresh();
+                    if (!SoundPacks.PACK_STOCK.equals(id)) {
+                        SoundPacks.previewCurrentPack(h.activity());
+                    }
+                });
+            }
+            addDivider(h, packCard);
+            addButtonRow(h, packCard, ChessI18n.t("🔊 Nghe thử bộ âm thanh hiện tại (Đi → Ăn → Chiếu)", "🔊 Preview Selected Sound Pack (Move → Capture → Check)"), v -> {
+                SoundPacks.previewCurrentPack(h.activity());
+            });
+        }
     }
 
     private static void renderDisplay(Host h) {
@@ -472,11 +499,41 @@ final class ChessX0RStudioPages {
         addSliderRow(h, card, ChessI18n.t("Nhắc nghỉ Tilt Guard (0 = tắt)", "Tilt-Guard Break Alert (0 = off)"),
             0, 120, SessionStats.tiltGuardMinutes(), "m", SessionStats::setTiltGuardMinutes);
         addDivider(h, card);
+        addSliderRow(h, card, ChessI18n.t("Cảnh báo chuỗi ván liên tục (0 = tắt)", "Continuous Games Alert (0 = off)"),
+            0, 20, SessionStats.maxGamesStreak(), "", SessionStats::setMaxGamesStreak);
+        addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Đặt lại thống kê cục bộ", "Reset Local Stats"), v -> {
             SessionStats.resetAllStats();
             Utils.toast(ChessI18n.t("Đã đặt lại thống kê", "Local stats cleared"));
             h.refresh();
         });
+
+        addSection(h, ChessI18n.t("Nghỉ Hạ Hỏa tự nguyện (Chống cày tụt Elo)", "Voluntary Tilt Cooldown (Elo Protection)"));
+        LinearLayout cdCard = addCard(h);
+        long rem = SessionStats.cooldownRemainingMs();
+        addInfoRow(h, cdCard, ChessI18n.t("Trạng thái hạ hỏa", "Cooldown Status"),
+            rem > 0L
+                ? ChessI18n.t("Còn ", "Active: ") + SessionStats.formatDuration(rem)
+                : ChessI18n.t("Không hoạt động", "Inactive"));
+        addDivider(h, cdCard);
+        addButtonRow(h, cdCard, ChessI18n.t("Bật nghỉ hạ hỏa 15 phút", "Start 15-Minute Cooldown"), v -> {
+            SessionStats.startCooldownMinutes(15);
+            Utils.toast(ChessI18n.t("Đã bật nhắc nghỉ hạ hỏa 15 phút", "15-minute voluntary cooldown started"));
+            h.refresh();
+        });
+        addDivider(h, cdCard);
+        addButtonRow(h, cdCard, ChessI18n.t("Bật nghỉ hạ hỏa 30 phút", "Start 30-Minute Cooldown"), v -> {
+            SessionStats.startCooldownMinutes(30);
+            Utils.toast(ChessI18n.t("Đã bật nhắc nghỉ hạ hỏa 30 phút", "30-minute voluntary cooldown started"));
+            h.refresh();
+        });
+        if (rem > 0L) {
+            addDivider(h, cdCard);
+            addButtonRow(h, cdCard, ChessI18n.t("Kết thúc nghỉ sớm (Tôi đã bình tĩnh)", "End Cooldown Early (I'm Calm)"), v -> {
+                SessionStats.clearCooldown();
+                h.refresh();
+            });
+        }
     }
 
     private static void renderLocalTitle(Host h) {

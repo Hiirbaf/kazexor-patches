@@ -433,7 +433,7 @@ public final class ChessX0RSettingsActivity extends Activity {
     }
 
     private void renderHome() {
-        list.addView(header("Tiles"));
+        list.addView(header(ChessI18n.t("Các thẻ tính năng", "Tiles")));
         LinearLayout tiles = card();
         list.addView(tiles, cardParams());
         List<String> order = HomeLayout.tileOrder();
@@ -450,7 +450,7 @@ public final class ChessX0RSettingsActivity extends Activity {
                 index > 0 ? () -> moveTile(order, index, -1) : null,
                 index < order.size() - 1 ? () -> moveTile(order, index, 1) : null));
         }
-        list.addView(header("Sections"));
+        list.addView(header(ChessI18n.t("Các mục hiển thị", "Sections")));
         LinearLayout sections = card();
         list.addView(sections, cardParams());
         Set<String> hiddenSections = HomeLayout.hiddenSections();
@@ -463,8 +463,9 @@ public final class ChessX0RSettingsActivity extends Activity {
                     restartNeeded();
                 }));
         }
-        list.addView(caption("Restart the app to apply your changes. chess.com's own "
-            + "Home settings (streak, Chess TV, recommendations) stay in its Settings."));
+        list.addView(caption(ChessI18n.t(
+            "Khởi động lại ứng dụng để áp dụng thay đổi. Các cài đặt Trang chủ mặc định của Chess.com (chuỗi ngày, Chess TV, gợi ý) vẫn giữ nguyên trong Cài đặt gốc.",
+            "Restart the app to apply your changes. chess.com's own Home settings (streak, Chess TV, recommendations) stay in its Settings.")));
     }
 
     private void moveTile(List<String> order, int index, int delta) {
@@ -476,7 +477,7 @@ public final class ChessX0RSettingsActivity extends Activity {
     }
 
     private void renderTabs() {
-        list.addView(header("Between Home and More"));
+        list.addView(header(ChessI18n.t("Giữa Trang chủ và Thêm nữa", "Between Home and More")));
         LinearLayout tabs = card();
         list.addView(tabs, cardParams());
         List<String> order = HomeTabs.order();
@@ -490,8 +491,9 @@ public final class ChessX0RSettingsActivity extends Activity {
                 index > 0 ? () -> moveTab(order, index, -1) : null,
                 index < order.size() - 1 ? () -> moveTab(order, index, 1) : null));
         }
-        list.addView(caption("Up to " + HomeTabs.MAX_MIDDLE_TABS + " tabs. Bots and Train are tabs "
-            + "chess.com shows only in some experiments. The new bar shows after a restart."));
+        list.addView(caption(ChessI18n.t(
+            "Tối đa " + HomeTabs.MAX_MIDDLE_TABS + " tab. Một số tab như Bot hay Luyện tập chỉ hiện ở các bản thử nghiệm của Chess.com. Thanh điều hướng mới có hiệu lực sau khi khởi động lại.",
+            "Up to " + HomeTabs.MAX_MIDDLE_TABS + " tabs. Bots and Train are tabs chess.com shows only in some experiments. The new bar shows after a restart.")));
     }
 
     private String tabTitle(String name) {
@@ -504,7 +506,7 @@ public final class ChessX0RSettingsActivity extends Activity {
         List<String> shown = new ArrayList<>(HomeTabs.shownTabs());
         if (checked && !shown.contains(name)) {
             if (shown.size() >= HomeTabs.MAX_MIDDLE_TABS) {
-                Toast.makeText(this, "Up to " + HomeTabs.MAX_MIDDLE_TABS + " tabs", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, ChessI18n.t("Tối đa " + HomeTabs.MAX_MIDDLE_TABS + " tab", "Up to " + HomeTabs.MAX_MIDDLE_TABS + " tabs"), Toast.LENGTH_SHORT).show();
                 render();
                 return;
             }
@@ -536,8 +538,9 @@ public final class ChessX0RSettingsActivity extends Activity {
         boolean appTheme = BoardColors.appTheme();
 
         if (appTheme) {
-            list.addView(caption("Using the board from More → Theme → Board. Pick a colour below to "
-                + "use these colours instead."));
+            list.addView(caption(ChessI18n.t(
+                "Đang dùng bàn cờ gốc từ Thêm nữa → Chủ đề → Bàn cờ. Chọn một màu bên dưới để dùng màu tùy chỉnh.",
+                "Using the board from More → Theme → Board. Pick a colour below to use these colours instead.")));
         } else {
             LinearLayout preview = card();
             preview.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -547,18 +550,18 @@ public final class ChessX0RSettingsActivity extends Activity {
         }
 
         // The app's own Theme → Board choice, so both can be used without turning the feature off.
-        list.addView(header("chess.com theme"));
+        list.addView(header(ChessI18n.t("Chủ đề bàn cờ gốc", "chess.com theme")));
         LinearLayout appThemeCard = card();
         appThemeCard.addView(optionRow(
-            "Use the app's board theme",
-            "The board chosen in More → Theme → Board.",
+            ChessI18n.t("Dùng chủ đề bàn cờ của ứng dụng", "Use the app's board theme"),
+            ChessI18n.t("Bàn cờ đã chọn trong Thêm nữa → Chủ đề → Bàn cờ.", "The board chosen in More → Theme → Board."),
             appTheme, checked -> {
                 BoardColors.setAppTheme(checked);
                 render();
             }));
         list.addView(appThemeCard, cardParams());
 
-        list.addView(header("chess.com colors"));
+        list.addView(header(ChessI18n.t("Bảng màu phổ biến", "chess.com colors")));
         List<View> presets = new ArrayList<>();
         for (String[] preset : BoardColors.PRESETS) {
             int presetDark = Color.parseColor(preset[1]), presetLight = Color.parseColor(preset[2]);
@@ -571,21 +574,21 @@ public final class ChessX0RSettingsActivity extends Activity {
         }
         list.addView(grid(4, presets), cardParams());
 
-        list.addView(header("Your own"));
+        list.addView(header(ChessI18n.t("Tự pha màu riêng", "Your own")));
         LinearLayout custom = card();
         list.addView(custom, cardParams());
-        custom.addView(colorRow("Light squares", light, color -> {
+        custom.addView(colorRow(ChessI18n.t("Ô cờ sáng", "Light squares"), light, color -> {
             BoardColors.setAppTheme(false);
             BoardColors.set(BoardColors.dark(), color);
         }));
         custom.addView(divider(56));
-        custom.addView(colorRow("Dark squares", dark, color -> {
+        custom.addView(colorRow(ChessI18n.t("Ô cờ tối", "Dark squares"), dark, color -> {
             BoardColors.setAppTheme(false);
             BoardColors.set(color, BoardColors.light());
         }));
-        list.addView(caption("Every board uses these colours while Board colors is on, unless \"Use the "
-            + "app's board theme\" above is switched on. Boards already open change when they next "
-            + "redraw."));
+        list.addView(caption(ChessI18n.t(
+            "Mọi bàn cờ sẽ dùng màu này khi bật Màu bàn cờ, trừ khi bật \"Dùng chủ đề bàn cờ của ứng dụng\". Các bàn cờ đang mở sẽ đổi ngay lần vẽ tiếp theo.",
+            "Every board uses these colours while Board colors is on, unless \"Use the app's board theme\" above is switched on. Boards already open change when they next redraw.")));
     }
 
     private void renderArcade() {
@@ -594,17 +597,18 @@ public final class ChessX0RSettingsActivity extends Activity {
         preview.addView(new ArcadePreview(this), new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(156)));
         list.addView(preview, cardParams(16));
-        list.addView(header("Where it applies"));
-        list.addView(noteCard("chess.com's classic board: live games and the Puzzle Rush, Puzzle "
-            + "Battle, Learning and Review puzzle modes. Bot games, the Daily Puzzle, Solve Puzzles "
-            + "and Lichess Puzzles use the newer board, where these effects do not run yet."),
+        list.addView(header(ChessI18n.t("Phạm vi áp dụng", "Where it applies")));
+        list.addView(noteCard(ChessI18n.t(
+            "Bàn cờ cổ điển của Chess.com: ván trực tiếp, Puzzle Rush, Puzzle Battle, Học và Xem lại bài tập. Đấu Bot, Câu đố hàng ngày và Lichess Puzzles dùng bàn cờ V2 nên chưa áp dụng hiệu ứng này.",
+            "chess.com's classic board: live games and the Puzzle Rush, Puzzle Battle, Learning and Review puzzle modes. Bot games, the Daily Puzzle, Solve Puzzles and Lichess Puzzles use the newer board, where these effects do not run yet.")),
             cardParams());
-        list.addView(header("What it does"));
-        list.addView(caption("A light trail follows each move, the square lights up where the piece "
-            + "lands and captures burst. In games, pieces also flash as you pick them up and drop "
-            + "them, a king in check flashes and move hints are animated."));
-        list.addView(caption("The effects are chess.com's own Arcade images from its website, "
-            + "downloaded once and kept in the app."));
+        list.addView(header(ChessI18n.t("Hiệu ứng hiển thị", "What it does")));
+        list.addView(caption(ChessI18n.t(
+            "Vệt sáng theo từng nước đi, ô đích phát sáng và hiệu ứng nổ khi ăn quân. Trong trận, quân cờ chớp sáng khi nhấc/đặt, Vua bị chiếu nhấp nháy và gợi ý nước đi có hoạt ảnh.",
+            "A light trail follows each move, the square lights up where the piece lands and captures burst. In games, pieces also flash as you pick them up and drop them, a king in check flashes and move hints are animated.")));
+        list.addView(caption(ChessI18n.t(
+            "Hiệu ứng sử dụng chính gói hình Arcade từ máy chủ Chess.com, tải một lần và lưu đệm ngay trong ứng dụng.",
+            "The effects are chess.com's own Arcade images from its website, downloaded once and kept in the app.")));
     }
 
     private void renderAccent() {
@@ -614,7 +618,7 @@ public final class ChessX0RSettingsActivity extends Activity {
         preview.addView(accentPreview(chosen));
         list.addView(preview, cardParams(16));
 
-        list.addView(header("Colors"));
+        list.addView(header(ChessI18n.t("Màu có sẵn", "Colors")));
         List<View> presets = new ArrayList<>();
         for (String[] preset : Accent.PRESETS) {
             int color = Color.parseColor(preset[1]);
@@ -623,14 +627,17 @@ public final class ChessX0RSettingsActivity extends Activity {
         }
         list.addView(grid(5, presets), cardParams());
 
-        list.addView(header("Your own"));
+        list.addView(header(ChessI18n.t("Tự chọn màu riêng", "Your own")));
         LinearLayout custom = card();
         list.addView(custom, cardParams());
-        custom.addView(colorRow("Accent color", chosen, this::setAccent));
+        custom.addView(colorRow(ChessI18n.t("Màu nhấn", "Accent color"), chosen, this::setAccent));
 
-        String note = "chess.com's green becomes this colour, with its lighter and darker shades: "
-            + "buttons, highlights, icons and text. It shows everywhere after a restart.";
-        if (!Features.isEnabled(Features.ACCENT)) note = "Accent color is switched off on the main page. " + note;
+        String note = ChessI18n.t(
+            "Màu xanh mặc định của Chess.com sẽ chuyển sang màu này cùng các sắc độ sáng/tối: nút bấm, viền nổi, biểu tượng và chữ. Hiệu lực toàn ứng dụng sau khi khởi động lại.",
+            "chess.com's green becomes this colour, with its lighter and darker shades: buttons, highlights, icons and text. It shows everywhere after a restart.");
+        if (!Features.isEnabled(Features.ACCENT)) {
+            note = ChessI18n.t("Màu nhấn đang tắt ở trang chính. ", "Accent color is switched off on the main page. ") + note;
+        }
         list.addView(caption(note));
     }
 
@@ -673,8 +680,16 @@ public final class ChessX0RSettingsActivity extends Activity {
             cardParams());
 
         list.addView(header(ChessI18n.t("Độ sâu tìm kiếm", "Search Depth")));
+        String[] depthNamesLocalized = {
+            ChessI18n.t("Nhanh", "Quick"),
+            ChessI18n.t("Bình thường", "Normal"),
+            ChessI18n.t("Sâu", "Deep")
+        };
         String[] depths = new String[Analysis.DEPTHS.length];
-        for (int i = 0; i < depths.length; i++) depths[i] = Analysis.DEPTH_NAMES[i] + " (" + Analysis.DEPTHS[i] + ")";
+        for (int i = 0; i < depths.length; i++) {
+            String dn = i < depthNamesLocalized.length ? depthNamesLocalized[i] : Analysis.DEPTH_NAMES[i];
+            depths[i] = dn + " (" + Analysis.DEPTHS[i] + ")";
+        }
         list.addView(segments(depths, Analysis.depthIndex(), Analysis::setDepthIndex), cardParams());
 
         if (Features.stockfishPatched()) {
@@ -726,13 +741,12 @@ public final class ChessX0RSettingsActivity extends Activity {
         boolean stockfish = Features.stockfishPatched();
         if (stockfish) {
             reviewDepthChoice();
-            list.addView(header("Local Stockfish engines"));
-            list.addView(segments(new String[]{"Auto", "1", "2", "3", "4"}, GameReview.reviewEnginesSetting(),
+            list.addView(header(ChessI18n.t("Số luồng Stockfish ngoại tuyến", "Local Stockfish engines")));
+            list.addView(segments(new String[]{ChessI18n.t("Tự động", "Auto"), "1", "2", "3", "4"}, GameReview.reviewEnginesSetting(),
                 GameReview::setReviewEngines), cardParams());
-            list.addView(caption("Stockfish 19 engines working on a review at once. More finish sooner but use "
-                + "more memory and battery; Auto runs " + GameReview.reviewEngines(this) + " on this phone. "
-                + "chess.com's own Game Review settings (Chess Engine, Analysis Depth) only change Review on "
-                + "chess.com; its Torch Human engine only runs on chess.com's servers."));
+            list.addView(caption(ChessI18n.t(
+                "Số engine Stockfish 19 chạy song song khi xem lại ván. Nhiều luồng xong nhanh hơn nhưng tốn RAM/pin hơn; chế độ Tự động chạy " + GameReview.reviewEngines(this) + " luồng trên máy này.",
+                "Stockfish 19 engines working on a review at once. More finish sooner but use more memory and battery; Auto runs " + GameReview.reviewEngines(this) + " on this phone. chess.com's own Game Review settings only change Review on chess.com.")));
         }
 
         if (Features.greatMovesPatched()) {
@@ -774,82 +788,107 @@ public final class ChessX0RSettingsActivity extends Activity {
             }
         }
 
-        list.addView(header("Saved reviews"));
+        list.addView(header(ChessI18n.t("Phân tích đã lưu trên máy", "Saved reviews")));
         int saved = GameReview.savedReviews();
         if (saved > 0) {
             LinearLayout reviews = card();
             list.addView(reviews, cardParams());
-            reviews.addView(actionRow("Delete saved reviews", saved == 1 ? "1 game" : saved + " games", () -> {
-                GameReview.deleteSavedReviews();
-                render();
-            }));
+            reviews.addView(actionRow(
+                ChessI18n.t("Xóa các phân tích đã lưu", "Delete saved reviews"),
+                saved == 1 ? ChessI18n.t("1 ván đấu", "1 game") : ChessI18n.t(saved + " ván đấu", saved + " games"),
+                () -> {
+                    GameReview.deleteSavedReviews();
+                    render();
+                }));
         }
         list.addView(caption(stockfish
-            ? "A game you review with Local Stockfish or Lichess's servers is saved on this phone and opens "
-                + "straight away the next time. Choosing a deeper depth than it was saved with analyses it again."
-            : "A game you review with Lichess's servers is saved on this phone and opens straight away the next time."));
+            ? ChessI18n.t(
+                "Ván cờ phân tích bằng Stockfish cục bộ hoặc máy chủ Lichess sẽ được lưu lại trên máy để mở tức thì lần sau. Chọn độ sâu cao hơn sẽ phân tích lại.",
+                "A game you review with Local Stockfish or Lichess's servers is saved on this phone and opens straight away the next time. Choosing a deeper depth than it was saved with analyses it again.")
+            : ChessI18n.t(
+                "Ván cờ phân tích bằng máy chủ Lichess sẽ được lưu lại trên máy để mở tức thì lần sau.",
+                "A game you review with Lichess's servers is saved on this phone and opens straight away the next time.")));
     }
 
     private void lichessMethodChoice() {
-        list.addView(header("Analyze with Lichess"));
+        list.addView(header(ChessI18n.t("Phân tích bằng Lichess", "Analyze with Lichess")));
         boolean board = GameReview.LICHESS_BOARD.equals(GameReview.lichessMethod());
-        list.addView(segments(new String[]{"Lichess's servers", "Analysis board"}, board ? 1 : 0,
+        list.addView(segments(new String[]{
+                ChessI18n.t("Máy chủ Lichess", "Lichess's servers"),
+                ChessI18n.t("Bàn phân tích", "Analysis board")
+            }, board ? 1 : 0,
             index -> GameReview.setLichessMethod(index == 1 ? GameReview.LICHESS_BOARD : GameReview.LICHESS_SERVERS)),
             cardParams());
         list.addView(caption(board
-            ? "Your game is imported to Lichess (no account needed) and opens on Lichess's own analysis "
-                + "board inside the app, where Lichess's engine looks at it in your phone's browser."
-            : "Lichess's servers analyse your game for your Lichess account and the review shows in "
-                + "chess.com's own screen. You log in to Lichess once. Lichess allows 40 analyses a day."));
+            ? ChessI18n.t(
+                "Ván cờ được gửi sang Lichess (không cần đăng nhập) và mở trên bàn phân tích Lichess ngay trong ứng dụng.",
+                "Your game is imported to Lichess (no account needed) and opens on Lichess's own analysis board inside the app, where Lichess's engine looks at it in your phone's browser.")
+            : ChessI18n.t(
+                "Máy chủ Lichess phân tích cho tài khoản Lichess của bạn và hiển thị ngay trong giao diện Game Review gốc (tối đa 40 ván/ngày).",
+                "Lichess's servers analyse your game for your Lichess account and the review shows in chess.com's own screen. You log in to Lichess once. Lichess allows 40 analyses a day.")));
     }
 
     /** How hard Local Stockfish looks: each depth is a budget Lichess's own servers use. */
     private void reviewDepthChoice() {
-        list.addView(header("Local Stockfish depth"));
+        list.addView(header(ChessI18n.t("Độ sâu Stockfish cục bộ", "Local Stockfish depth")));
         int depth = GameReview.reviewDepthIndex();
-        list.addView(segments(GameReview.REVIEW_DEPTH_NAMES, depth, GameReview::setReviewDepthIndex), cardParams());
-        String[] meaning = {
-            "The quickest: 100,000 positions a move.",
-            "300,000 positions a move, as Lichess's own automatic analysis.",
-            "1,000,000 positions a move, what Lichess spends when you ask it to analyse, so the numbers "
-                + "match Analyze with Lichess. About three times as long as Standard.",
-            "5,000,000 positions a move, the most. About five times as long as Deep.",
+        String[] depthLabels = {
+            ChessI18n.t("Nhanh", "Fast"),
+            ChessI18n.t("Tiêu chuẩn", "Standard"),
+            ChessI18n.t("Sâu", "Deep"),
+            ChessI18n.t("Tối đa", "Maximum")
         };
-        list.addView(caption(meaning[depth] + " Local Stockfish works offline on this phone. It judges moves "
-            + "the Lichess way and marks the rest Best, Excellent or Good, as chess.com does."));
+        list.addView(segments(depthLabels, depth, GameReview::setReviewDepthIndex), cardParams());
+        String[] meaning = {
+            ChessI18n.t("Nhanh nhất: 100.000 thế cờ mỗi nước.", "The quickest: 100,000 positions a move."),
+            ChessI18n.t("300.000 thế cờ mỗi nước, tương đương chuẩn tự động của Lichess.", "300,000 positions a move, as Lichess's own automatic analysis."),
+            ChessI18n.t("1.000.000 thế cờ mỗi nước, khớp số liệu Lichess Server (lâu gấp ~3 lần Tiêu chuẩn).", "1,000,000 positions a move, matching Lichess server analysis. About three times as long as Standard."),
+            ChessI18n.t("5.000.000 thế cờ mỗi nước — sâu nhất (lâu gấp ~5 lần Sâu).", "5,000,000 positions a move, the most. About five times as long as Deep."),
+        };
+        list.addView(caption(meaning[depth] + " " + ChessI18n.t(
+            "Stockfish cục bộ chạy hoàn toàn ngoại tuyến ngay trên điện thoại của bạn.",
+            "Local Stockfish works offline on this phone. It judges moves the Lichess way and marks the rest Best, Excellent or Good, as chess.com does.")));
     }
 
     private void renderPuzzles() {
-        list.addView(header("Your rating"));
+        list.addView(header(ChessI18n.t("Elo bài tập của bạn", "Your rating")));
         LinearLayout rating = card();
         list.addView(rating, cardParams());
         TextView value = text(LichessPuzzles.ratingText(), 34, TEXT);
         value.setTypeface(Typeface.DEFAULT_BOLD);
         value.setPadding(dp(16), dp(14), dp(16), 0);
         rating.addView(value);
-        TextView record = text(LichessPuzzles.solvedCount() + " solved, " + LichessPuzzles.failedCount() + " failed",
+        TextView record = text(
+            ChessI18n.t(
+                LichessPuzzles.solvedCount() + " đúng, " + LichessPuzzles.failedCount() + " sai",
+                LichessPuzzles.solvedCount() + " solved, " + LichessPuzzles.failedCount() + " failed"),
             13, TEXT_SECONDARY);
         record.setPadding(dp(16), dp(2), dp(16), dp(12));
         rating.addView(record);
         rating.addView(divider(16));
-        rating.addView(actionRow("Reset rating", "Start over from 1500 and let it settle again, as on a new Lichess account.",
+        rating.addView(actionRow(
+            ChessI18n.t("Đặt lại Elo bài tập", "Reset rating"),
+            ChessI18n.t("Bắt đầu lại từ 1500 như tài khoản Lichess mới.", "Start over from 1500 and let it settle again, as on a new Lichess account."),
             () -> {
                 LichessPuzzles.resetRating();
                 render();
             }));
 
-        list.addView(header("Puzzles"));
+        list.addView(header(ChessI18n.t("Độ khó bài tập", "Puzzles")));
         int target = LichessPuzzles.targetRating();
-        list.addView(segments(new String[]{"Match my rating", "Choose a rating"}, target > 0 ? 1 : 0,
+        list.addView(segments(new String[]{
+                ChessI18n.t("Theo Elo của tôi", "Match my rating"),
+                ChessI18n.t("Tự chọn mức Elo", "Choose a rating")
+            }, target > 0 ? 1 : 0,
             index -> LichessPuzzles.setTargetRating(index == 1 ? Math.max(target, LichessPuzzles.rating()) : 0)),
             cardParams());
         if (target > 0) list.addView(ratingSlider(target), cardParams(8));
 
-        list.addView(header("Offline puzzles"));
+        list.addView(header(ChessI18n.t("Kho bài tập ngoại tuyến", "Offline puzzles")));
         list.addView(offlinePuzzles(), cardParams());
-        list.addView(caption("Puzzles come from Lichess's open puzzle database and are solved offline in "
-            + "chess.com's own puzzle screen. Your rating is worked out on this phone the way Lichess "
-            + "rates puzzles (Glicko-2); a ? means it is still settling. Nothing is sent to chess.com."));
+        list.addView(caption(ChessI18n.t(
+            "Bài tập lấy từ kho nguồn mở Lichess CC0 và giải ngoại tuyến ngay trên bàn cờ gốc. Điểm Elo (Glicko-2) tính hoàn toàn trên máy, không gửi gì về Chess.com.",
+            "Puzzles come from Lichess's open puzzle database and are solved offline in chess.com's own puzzle screen. Your rating is worked out on this phone (Glicko-2); nothing is sent to chess.com.")));
     }
 
     /** What is on the phone, a download's progress, or the packs to download. */
@@ -860,11 +899,13 @@ public final class ChessX0RSettingsActivity extends Activity {
         if (deleting) progress = -1;
         // Counted in the background: the page shows again once they are.
         int[] counts = progress == null ? LichessPuzzles.counts(this::render) : null;
-        String status = deleting ? "Deleting…"
-            : progress != null ? "Downloading…" + (progress >= 0 ? " " + progress + "%" : "")
-            : counts == null ? "Counting the puzzles on this phone…"
-            : counts[0] == 0 ? "None on this phone yet"
-            : String.format(Locale.ROOT, "%,d puzzles on this phone, %,d solved", counts[0], counts[1]);
+        String status = deleting ? ChessI18n.t("Đang xóa…", "Deleting…")
+            : progress != null ? ChessI18n.t("Đang tải xuống…", "Downloading…") + (progress >= 0 ? " " + progress + "%" : "")
+            : counts == null ? ChessI18n.t("Đang đếm số bài tập trên máy…", "Counting the puzzles on this phone…")
+            : counts[0] == 0 ? ChessI18n.t("Chưa tải gói bài tập nào", "None on this phone yet")
+            : String.format(Locale.ROOT,
+                ChessI18n.t("%,d bài tập trên máy, %,d bài đã giải", "%,d puzzles on this phone, %,d solved"),
+                counts[0], counts[1]);
         TextView statusText = text(status, 15, TEXT);
         statusText.setPadding(dp(16), dp(14), dp(16), dp(14));
         offline.addView(statusText);
@@ -886,17 +927,22 @@ public final class ChessX0RSettingsActivity extends Activity {
             for (int i = 0; i < names.length; i++) {
                 int pack = i;
                 offline.addView(divider(16));
-                offline.addView(actionRow("Download " + names[i] + " puzzles", sizes[i], () -> {
-                    LichessPuzzles.download(pack);
-                    render();
-                }));
+                offline.addView(actionRow(
+                    ChessI18n.t("Tải gói bài tập " + names[i], "Download " + names[i] + " puzzles"),
+                    sizes[i], () -> {
+                        LichessPuzzles.download(pack);
+                        render();
+                    }));
             }
             if (counts != null && counts[0] > 0) {
                 offline.addView(divider(16));
-                offline.addView(actionRow("Delete puzzles", "Frees the space; your rating stays.", () -> {
-                    LichessPuzzles.deletePuzzles(this::render);
-                    render();
-                }));
+                offline.addView(actionRow(
+                    ChessI18n.t("Xóa kho bài tập", "Delete puzzles"),
+                    ChessI18n.t("Giải phóng dung lượng; Elo của bạn vẫn được giữ nguyên.", "Frees the space; your rating stays."),
+                    () -> {
+                        LichessPuzzles.deletePuzzles(this::render);
+                        render();
+                    }));
             }
         }
         return offline;
@@ -926,34 +972,44 @@ public final class ChessX0RSettingsActivity extends Activity {
             } catch (Throwable ignored) {
                 // No icon to show.
             }
-            list.addView(headline("Thanks for patching!"));
-            list.addView(lead("Chess X0R is ready. Everything it adds is in More → Chess X0R, "
-                + "where each part can be turned on or off and set up."));
-            if (steps.size() > 1) list.addView(lead("First, a couple of quick choices."));
+            list.addView(headline(ChessI18n.t("Chào mừng đến Chess X0R!", "Thanks for patching!")));
+            list.addView(lead(ChessI18n.t(
+                "Chess X0R đã sẵn sàng. Mọi tính năng đều nằm tại Thêm nữa → Chess X0R để bạn bật/tắt và tinh chỉnh theo ý thích.",
+                "Chess X0R is ready. Everything it adds is in More → Chess X0R, where each part can be turned on or off and set up.")));
+            if (steps.size() > 1) {
+                list.addView(lead(ChessI18n.t("Trước tiên, hãy chọn nhanh vài thiết lập.", "First, a couple of quick choices.")));
+            }
         } else if (WELCOME_REVIEWS.equals(step)) {
             // What these screens show is what is used, so the Lichess method is set from the start.
             if (GameReview.lichessMethod() == null) GameReview.setLichessMethod(GameReview.LICHESS_SERVERS);
-            list.addView(headline("Game reviews"));
+            list.addView(headline(ChessI18n.t("Phân tích ván đấu", "Game reviews")));
             if (Features.stockfishPatched()) {
-                list.addView(lead("Game Review asks who reviews each game: chess.com, Local Stockfish on this "
-                    + "phone (offline) or Lichess (online). Local Stockfish and Lichess judge moves the Lichess way."));
+                list.addView(lead(ChessI18n.t(
+                    "Mỗi khi bấm Game Review, bạn có thể chọn phân tích bằng Chess.com, Stockfish 19 cục bộ (ngoại tuyến) hoặc Lichess (trực tuyến).",
+                    "Game Review asks who reviews each game: chess.com, Local Stockfish on this phone (offline) or Lichess (online). Local Stockfish and Lichess judge moves the Lichess way.")));
                 reviewDepthChoice();
             } else {
-                list.addView(lead("Game Review asks who reviews each game: chess.com or Lichess (online). Lichess's "
-                    + "reviews show in chess.com's own screen."));
+                list.addView(lead(ChessI18n.t(
+                    "Mỗi khi bấm Game Review, bạn có thể chọn phân tích bằng Chess.com hoặc Lichess (trực tuyến).",
+                    "Game Review asks who reviews each game: chess.com or Lichess (online). Lichess's reviews show in chess.com's own screen.")));
             }
             lichessMethodChoice();
-            list.addView(caption("You can change these any time in More → Chess X0R → Game Review."));
+            list.addView(caption(ChessI18n.t(
+                "Bạn có thể đổi lại bất cứ lúc nào tại Thêm nữa → Chess X0R → Phân tích ván đấu.",
+                "You can change these any time in More → Chess X0R → Game Review.")));
         } else {
-            list.addView(headline("Lichess puzzles"));
-            list.addView(lead("Puzzles from Lichess are solved offline in chess.com's own puzzle screen, with "
-                + "a rating worked out on this phone. Download some now? You can also skip this."));
-            list.addView(header("Offline puzzles"));
+            list.addView(headline(ChessI18n.t("Bài tập Lichess ngoại tuyến", "Lichess puzzles")));
+            list.addView(lead(ChessI18n.t(
+                "Giải kho bài tập Lichess hoàn toàn ngoại tuyến ngay trên bàn cờ gốc với Elo tính riêng trên máy. Bạn có thể tải ngay hoặc bỏ qua.",
+                "Puzzles from Lichess are solved offline in chess.com's own puzzle screen, with a rating worked out on this phone. Download some now? You can also skip this.")));
+            list.addView(header(ChessI18n.t("Kho bài tập ngoại tuyến", "Offline puzzles")));
             list.addView(offlinePuzzles(), cardParams());
-            list.addView(caption("You can download more or delete them any time in More → Chess X0R → Lichess Puzzles."));
+            list.addView(caption(ChessI18n.t(
+                "Bạn có thể tải thêm hoặc xóa bất cứ lúc nào tại Thêm nữa → Chess X0R → Bài tập Lichess.",
+                "You can download more or delete them any time in More → Chess X0R → Lichess Puzzles.")));
         }
         boolean last = welcomeStep == steps.size() - 1;
-        welcomeButton.setText(last ? "Done" : "Next");
+        welcomeButton.setText(last ? ChessI18n.t("Hoàn tất", "Done") : ChessI18n.t("Tiếp tục", "Next"));
         welcomeButton.setOnClickListener(view -> {
             if (last) {
                 finish();
@@ -1000,7 +1056,7 @@ public final class ChessX0RSettingsActivity extends Activity {
     private View ratingSlider(int rating) {
         LinearLayout row = card();
         row.setPadding(dp(16), dp(12), dp(16), dp(12));
-        TextView label = text("Puzzles near " + rating, 15, TEXT);
+        TextView label = text(ChessI18n.t("Bài tập quanh mức Elo " + rating, "Puzzles near " + rating), 15, TEXT);
         row.addView(label);
         SeekBar slider = new SeekBar(this);
         slider.setMax((3000 - 400) / 25);
@@ -1010,7 +1066,8 @@ public final class ChessX0RSettingsActivity extends Activity {
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
-                label.setText("Puzzles near " + (400 + value * 25));
+                int r = 400 + value * 25;
+                label.setText(ChessI18n.t("Bài tập quanh mức Elo " + r, "Puzzles near " + r));
             }
 
             @Override
@@ -1156,7 +1213,7 @@ public final class ChessX0RSettingsActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         int[] ladder = Accent.ladder(color);
 
-        TextView button = text("Play", 17, contrast(color));
+        TextView button = text(ChessI18n.t("Chơi", "Play"), 17, contrast(color));
         button.setTypeface(Typeface.DEFAULT_BOLD);
         button.setGravity(Gravity.CENTER);
         GradientDrawable edge = new GradientDrawable();
@@ -1181,7 +1238,7 @@ public final class ChessX0RSettingsActivity extends Activity {
         sample.setFocusable(false);
         side.addView(sample, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView link = text("Best move", 15, color | 0xFF000000);
+        TextView link = text(ChessI18n.t("Nước tốt nhất", "Best move"), 15, color | 0xFF000000);
         link.setTypeface(Typeface.DEFAULT_BOLD);
         link.setPadding(0, dp(6), 0, 0);
         side.addView(link, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -1463,7 +1520,7 @@ public final class ChessX0RSettingsActivity extends Activity {
             text.setGravity(Gravity.CENTER);
             arrow = text;
         }
-        arrow.setContentDescription(up ? "Move up" : "Move down");
+        arrow.setContentDescription(up ? ChessI18n.t("Đưa lên", "Move up") : ChessI18n.t("Đưa xuống", "Move down"));
         arrow.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
         if (action != null) {
             arrow.setBackground(ripple());
@@ -1477,9 +1534,9 @@ public final class ChessX0RSettingsActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(16), dp(10), dp(12), dp(10));
-        row.addView(text("Restart the app to apply your changes", 14, TEXT),
+        row.addView(text(ChessI18n.t("Khởi động lại để áp dụng thay đổi", "Restart the app to apply your changes"), 14, TEXT),
             new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        restartButton = text("Restart", 15, TEXT);
+        restartButton = text(ChessI18n.t("Khởi động lại", "Restart"), 15, TEXT);
         restartButton.setTypeface(Typeface.DEFAULT_BOLD);
         restartButton.setPadding(dp(18), dp(8), dp(18), dp(8));
         restartButton.setOnClickListener(view -> restartApp());
@@ -1523,13 +1580,13 @@ public final class ChessX0RSettingsActivity extends Activity {
         View icon = icon("glyph_arrow_chevron_left", TEXT);
         if (icon instanceof ImageView) {
             ((ImageView) icon).setScaleType(ImageView.ScaleType.CENTER);
-            icon.setContentDescription("Back");
+            icon.setContentDescription(ChessI18n.t("Quay lại", "Back"));
             icon.setBackground(ripple());
             return icon;
         }
         TextView text = text("‹", 28, TEXT);
         text.setGravity(Gravity.CENTER);
-        text.setContentDescription("Back");
+        text.setContentDescription(ChessI18n.t("Quay lại", "Back"));
         return text;
     }
 

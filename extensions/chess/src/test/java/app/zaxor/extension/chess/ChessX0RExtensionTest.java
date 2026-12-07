@@ -24,8 +24,10 @@ import app.zaxor.extension.chess.x0r.DoubleBackExit;
 import app.zaxor.extension.chess.x0r.LinkSanitizer;
 import app.zaxor.extension.chess.x0r.LocalCustomTitle;
 import app.zaxor.extension.chess.x0r.NightDimmer;
+import app.zaxor.extension.chess.x0r.OpeningExplorer;
 import app.zaxor.extension.chess.x0r.PgnExport;
 import app.zaxor.extension.chess.x0r.SessionStats;
+import app.zaxor.extension.chess.x0r.SoundPacks;
 import app.zaxor.extension.chess.x0r.TypographyAccessibility;
 import app.zaxor.extension.chess.x0r.ZenMode;
 
@@ -96,6 +98,10 @@ public class ChessX0RExtensionTest {
         Map<String, Object> raw = new HashMap<>();
         raw.put("zen_mode", true);
         raw.put("x0r_sound_volume_pct", 40);
+        raw.put("x0r_sound_pack", SoundPacks.PACK_WOODEN);
+        raw.put("x0r_zen_hide_clocks", true);
+        raw.put("opening_explorer", true);
+        raw.put("sound_packs", true);
         raw.put("x0r_dark_palette", "catppuccin");
         raw.put("home_hidden_tiles_v2", new HashSet<>(Arrays.asList("coach", "lessons")));
         raw.put("lichess_puzzle_rating", 1850.0f);
@@ -147,12 +153,15 @@ public class ChessX0RExtensionTest {
         assertEquals("cloud", roundtripped.get("lichess_review_method"));
 
         Map<String, Object> parsed = BackupManager.parseBackupJson(
-            "{\"settings\":{\"zen_mode\":true,\"home_hidden_sections_v2\":[\"news\",\"watch\"],\"board_theme\":[\"poison\"],\"lichess_puzzle_rating\":\"not_a_float\",\"bridge_host\":\"evil.example\",\"biometric_lock\":false,\"x0r_master_pause\":true,\"lichess_cookie\":\"bad\",\"unknown_injected_pref\":\"pwned\"}}"
+            "{\"settings\":{\"zen_mode\":true,\"home_hidden_sections_v2\":[\"news\",\"watch\"],\"board_theme\":[\"poison\"],\"lichess_puzzle_rating\":\"not_a_float\",\"x0r_tilt_max_games\":\"5\",\"x0r_zen_hide_clocks\":\"true\",\"x0r_sound_pack\":123,\"bridge_host\":\"evil.example\",\"biometric_lock\":false,\"x0r_master_pause\":true,\"lichess_cookie\":\"bad\",\"unknown_injected_pref\":\"pwned\"}}"
         );
         assertEquals(Boolean.TRUE, parsed.get("zen_mode"));
         assertTrue(parsed.get("home_hidden_sections_v2") instanceof Set);
         assertNull("Non-Set key must reject JSONArray", parsed.get("board_theme"));
         assertNull("Float key must reject String", parsed.get("lichess_puzzle_rating"));
+        assertNull("Int key must reject String", parsed.get("x0r_tilt_max_games"));
+        assertNull("Bool key must reject String", parsed.get("x0r_zen_hide_clocks"));
+        assertNull("String key must reject Integer", parsed.get("x0r_sound_pack"));
         assertNull(parsed.get("bridge_host"));
         assertNull(parsed.get("biometric_lock"));
         assertNull(parsed.get("x0r_master_pause"));
@@ -410,5 +419,110 @@ public class ChessX0RExtensionTest {
         assertEquals(4, ((Number) parsed.get("bridge_threads")).intValue());
         assertTrue(parsed.get("home_hidden_tiles_v2") instanceof java.util.Set);
         assertEquals(hiddenTiles, parsed.get("home_hidden_tiles_v2"));
+    }
+
+    @Test
+    public void openingExplorerIdentifiesOfflineEcoAndTranspositions() {
+        assertTrue(OpeningExplorer.bookSize() >= 70);
+
+        OpeningExplorer.Opening najdorf = OpeningExplorer.identify("rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6");
+        assertNotNull(najdorf);
+        assertEquals("B90", najdorf.eco);
+        assertTrue(najdorf.name.contains("Najdorf"));
+
+        OpeningExplorer.Opening berlin = OpeningExplorer.identify("r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4");
+        assertNotNull(berlin);
+        assertEquals("C65", berlin.eco);
+
+        OpeningExplorer.Opening london = OpeningExplorer.identify("rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 3 3");
+        assertNotNull(london);
+        assertEquals("D02", london.eco);
+
+        assertNull(OpeningExplorer.identify("8/8/8/8/8/8/8/4K2k w - - 0 1"));
+        assertNull(OpeningExplorer.identify(null));
+    }
+
+    @Test
+    public void soundPacksClassifyEventsAndSynthesizeValidWav() {
+        assertEquals(SoundPacks.EV_MOVE, SoundPacks.classifyAssetPath("sounds/game-actions/move-self.mp3"));
+        assertEquals(SoundPacks.EV_CAPTURE, SoundPacks.classifyAssetPath("sounds/game-actions/capture.mp3"));
+        assertEquals(SoundPacks.EV_CHECK, SoundPacks.classifyAssetPath("sounds/game-actions/move-check.mp3"));
+        assertEquals(SoundPacks.EV_CASTLE, SoundPacks.classifyAssetPath("sounds/game-actions/castle.mp3"));
+        assertEquals(SoundPacks.EV_PROMOTE, SoundPacks.classifyAssetPath("sounds/game-actions/promote.mp3"));
+        assertEquals(SoundPacks.EV_GAME_END, SoundPacks.classifyAssetPath("sounds/game-events/game-win.mp3"));
+        assertEquals(SoundPacks.EV_ILLEGAL, SoundPacks.classifyAssetPath("sounds/game-actions/illegal.mp3"));
+        assertEquals(SoundPacks.EV_NONE, SoundPacks.classifyAssetPath("sounds/onboarding-signup/affirm.mp3"));
+
+        String[] customPacks = {SoundPacks.PACK_WOODEN, SoundPacks.PACK_LICHESS, SoundPacks.PACK_MARBLE, SoundPacks.PACK_FELT, SoundPacks.PACK_RETRO};
+        for (String pack : customPacks) {
+            byte[] wav = SoundPacks.synthesizeWav(pack, SoundPacks.EV_MOVE);
+            assertTrue("WAV too short for " + pack, wav.length > 1000);
+            assertEquals('R', (char) wav[0]);
+            assertEquals('I', (char) wav[1]);
+            assertEquals('F', (char) wav[2]);
+            assertEquals('F', (char) wav[3]);
+            assertEquals('W', (char) wav[8]);
+            assertEquals('A', (char) wav[9]);
+            assertEquals('V', (char) wav[10]);
+            assertEquals('E', (char) wav[11]);
+            // Verify non-silent waveform energy
+            long energy = 0L;
+            for (int i = 44; i + 1 < wav.length; i += 2) {
+                short sample = (short) ((wav[i] & 0xFF) | (wav[i + 1] << 8));
+                energy += Math.abs(sample);
+            }
+            assertTrue("Synthesized WAV must not be silent for " + pack, energy > 50_000L);
+        }
+    }
+
+    @Test
+    public void pgnExportReconstructsMovesAndCooldownTracksTime() {
+        assertEquals("e4", PgnExport.inferSanMove(
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+            "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR"
+        ));
+        assertEquals("Nf3", PgnExport.inferSanMove(
+            "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR",
+            "rnbqkbnr/pppppppp/8/8/4P3/5N2/PPPP1PPP/RNBQKB1R"
+        ));
+        assertEquals("O-O", PgnExport.inferSanMove(
+            "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R",
+            "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1"
+        ));
+        // En passant: white pawn on e5 captures black pawn on d5 -> exd6 (NOT d5d6!)
+        assertEquals("exd6", PgnExport.inferSanMove(
+            "rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/RNBQKBNR",
+            "rnbqkbnr/ppp1pppp/3P4/8/8/8/PPPP1PPP/RNBQKBNR"
+        ));
+        // Pawn promotion: e7 -> e8=Q
+        assertEquals("e8=Q", PgnExport.inferSanMove(
+            "8/4P2k/8/8/8/8/8/4K3",
+            "4Q3/7k/8/8/8/8/8/4K3"
+        ));
+
+        OpeningExplorer.Opening op = new OpeningExplorer.Opening("B90", "Sicilian: Najdorf Variation");
+        String startFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+        String curFen = "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6";
+        String pgnFromStart = PgnExport.buildFullPgn(
+            startFen,
+            curFen,
+            Arrays.asList("e4", "c5", "Nf3", "d6"),
+            op
+        );
+        assertTrue(pgnFromStart.contains("[ECO \"B90\"]"));
+        assertTrue(pgnFromStart.contains("[Opening \"Sicilian: Najdorf Variation\"]"));
+        assertTrue(pgnFromStart.contains("1. e4 c5 2. Nf3 d6 *"));
+        assertFalse("Movetext from initial position must NOT emit contradictory end-position [FEN]", pgnFromStart.contains("[FEN "));
+
+        String pgnPositionOnly = PgnExport.buildFullPgn(curFen, curFen, null, op);
+        assertTrue(pgnPositionOnly.contains("[SetUp \"1\"]"));
+        assertTrue(pgnPositionOnly.contains("[FEN \"" + curFen + "\"]"));
+
+        SessionStats.clearCooldown();
+        assertEquals(0L, SessionStats.cooldownRemainingMs());
+        SessionStats.startCooldownMinutes(15);
+        assertTrue(SessionStats.cooldownRemainingMs() > 14 * 60_000L);
+        SessionStats.clearCooldown();
+        assertEquals(0L, SessionStats.cooldownRemainingMs());
     }
 }

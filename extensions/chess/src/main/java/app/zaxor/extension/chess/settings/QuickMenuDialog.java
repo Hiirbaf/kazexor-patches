@@ -23,8 +23,11 @@ import app.zaxor.extension.chess.theme.Accent;
 import app.zaxor.extension.chess.theme.Amoled;
 import app.zaxor.extension.chess.x0r.AudioHapticsControl;
 import app.zaxor.extension.chess.x0r.CuratedPalettes;
+import app.zaxor.extension.chess.x0r.DisplayControls;
 import app.zaxor.extension.chess.x0r.NightDimmer;
+import app.zaxor.extension.chess.x0r.OpeningExplorer;
 import app.zaxor.extension.chess.x0r.PgnExport;
+import app.zaxor.extension.chess.x0r.SoundPacks;
 import app.zaxor.extension.chess.x0r.ZenMode;
 
 /**
@@ -34,7 +37,7 @@ public final class QuickMenuDialog {
     private QuickMenuDialog() {}
 
     public static void show(Activity activity) {
-        if (activity == null || activity.isFinishing()) return;
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
 
         ScrollView scroll = new ScrollView(activity);
         LinearLayout root = new LinearLayout(activity);
@@ -100,16 +103,41 @@ public final class QuickMenuDialog {
                     AudioHapticsControl.setSoundVolumePercent(checked ? 0 : 100);
                 });
         }
+        if (Features.displayControlsPatched()) {
+            addToggle(activity, root, ChessI18n.t("Toàn màn hình Immersive", "Immersive Fullscreen"),
+                DisplayControls.immersiveEnabled(), DisplayControls::setImmersiveEnabled);
+        }
+        if (Features.soundPacksPatched()) {
+            String packLabel = SoundPacks.packLabel(SoundPacks.currentPackId());
+            addActionButton(activity, root, ChessI18n.t("Đổi bộ âm thanh: ", "Cycle Sound Pack: ") + packLabel + " ↻", 0xFF263238, v -> {
+                String next = SoundPacks.nextPackId(SoundPacks.currentPackId());
+                SoundPacks.setPackId(next);
+                Utils.toast(SoundPacks.packLabel(next));
+                dialog.dismiss();
+            });
+        }
 
-        if (Features.pgnExportPatched() && PgnExport.isAllowedPostGameScreen(activity.getClass().getName())) {
-            addActionButton(activity, root, ChessI18n.t("Sao chép FEN ván này", "Copy Finished-Game FEN"), 0xFF263238, v -> {
-                PgnExport.copyCurrentFen(activity);
-                dialog.dismiss();
-            });
-            addActionButton(activity, root, ChessI18n.t("Mở phân tích trên Lichess ↗", "Open in Lichess Analysis ↗"), 0xFF263238, v -> {
-                PgnExport.openInLichess(activity);
-                dialog.dismiss();
-            });
+        if (PgnExport.isAllowedPostGameScreen(activity.getClass().getName())) {
+            if (Features.openingExplorerPatched() && OpeningExplorer.enabled()) {
+                addActionButton(activity, root, ChessI18n.t("Tra cứu Khai cuộc ECO & Đại Kiện Tướng", "ECO Opening & Masters Explorer"), 0xFF263238, v -> {
+                    dialog.dismiss();
+                    OpeningExplorer.showExplorerDialog(activity, PgnExport.fenFor(activity));
+                });
+            }
+            if (PgnExport.enabled()) {
+                addActionButton(activity, root, ChessI18n.t("Sao chép FEN & Full PGN ván này", "Copy Full PGN (with ECO)"), 0xFF263238, v -> {
+                    PgnExport.copyFullPgn(activity);
+                    dialog.dismiss();
+                });
+                addActionButton(activity, root, ChessI18n.t("Xuất Thẻ Ảnh Thế Cờ HD (PNG)", "Save HD Board Card (PNG)"), 0xFF263238, v -> {
+                    PgnExport.exportBoardCard(activity);
+                    dialog.dismiss();
+                });
+                addActionButton(activity, root, ChessI18n.t("Mở phân tích trên Lichess ↗", "Open in Lichess Analysis ↗"), 0xFF263238, v -> {
+                    PgnExport.openInLichess(activity);
+                    dialog.dismiss();
+                });
+            }
         }
 
         addActionButton(activity, root, ChessI18n.t("Mở toàn bộ Cài đặt Chess X0R", "Open Full Chess X0R Studio"), accentColor, v -> {

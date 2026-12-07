@@ -36,21 +36,21 @@ public final class BackupManager {
 
     private static final Set<String> ALLOWED_EXACT_KEYS = new HashSet<>(Arrays.asList(
         Features.GAME_REVIEW, Features.STOCKFISH, Features.GREAT_MOVES, Features.COMPUTER_REVIEW,
-        Features.NETWORK_SCAN, Features.CLOUD_EVAL, Features.LICHESS_PUZZLES, Features.PGN_EXPORT,
+        Features.NETWORK_SCAN, Features.CLOUD_EVAL, Features.OPENING_EXPLORER, Features.LICHESS_PUZZLES, Features.PGN_EXPORT,
         Features.ARROWS, Features.ARROWS_REVIEWS, Features.COORDINATES, Features.BLINDFOLD,
         Features.SPEAK_MOVES, Features.ARCADE, Features.SHORT_TIME_CONTROLS, Features.ZEN_MODE,
-        Features.KEEP_SCREEN_ON, Features.DOUBLE_BACK_EXIT, Features.AUDIO_CONTROL, Features.HAPTIC_CONTROL,
+        Features.KEEP_SCREEN_ON, Features.DOUBLE_BACK_EXIT, Features.AUDIO_CONTROL, Features.SOUND_PACKS, Features.HAPTIC_CONTROL,
         Features.SESSION_STATS, Features.AMOLED, Features.CURATED_PALETTES, Features.ACCENT,
         Features.BOARD_COLORS, Features.CUSTOM_HOME, Features.CUSTOM_TABS, Features.HIDE_PREMIUM,
         Features.LIMIT_TOASTS, Features.NO_ADS, Features.NO_RATING_PROMPTS, Features.HIGH_REFRESH_RATE,
         Features.NIGHT_DIMMER, Features.DISPLAY_CONTROLS, Features.TYPOGRAPHY, Features.LOCAL_CUSTOM_TITLE,
         Features.BLOCK_TELEMETRY, Features.SANITIZE_LINKS, Features.DISCORD, Features.QUICK_MENU,
         Features.CRASH_HANDLER, Features.LOGS, Features.CACHE_MANAGER,
-        "x0r_language", "x0r_sound_volume_pct", "x0r_dark_palette", "x0r_orientation_mode",
+        "x0r_language", "x0r_sound_volume_pct", "x0r_sound_pack", "x0r_dark_palette", "x0r_orientation_mode",
         "x0r_immersive_fullscreen", "x0r_target_hz", "x0r_local_title_username", "x0r_local_title_badge",
         "x0r_night_dim_percent", "x0r_night_warm_filter", "x0r_night_scheduled", "x0r_night_start_hour",
-        "x0r_night_end_hour", "x0r_tilt_guard_minutes", "x0r_font_scale_pct", "x0r_high_contrast_coords",
-        "x0r_zen_hide_ratings", "x0r_zen_hide_chat", "x0r_zen_hide_league",
+        "x0r_night_end_hour", "x0r_tilt_guard_minutes", "x0r_tilt_max_games", "x0r_font_scale_pct", "x0r_high_contrast_coords",
+        "x0r_zen_hide_ratings", "x0r_zen_hide_chat", "x0r_zen_hide_league", "x0r_zen_hide_clocks", "x0r_zen_hide_identity",
         "lichess_puzzle_target", "lichess_review_method", "bridge_threads", "bridge_hash"
     ));
 
@@ -64,6 +64,35 @@ public final class BackupManager {
 
     private static final Set<String> STRING_SET_KEYS = new HashSet<>(Arrays.asList(
         "home_hidden_tiles_v2", "home_hidden_sections_v2"
+    ));
+
+    private static final Set<String> INT_KEYS = new HashSet<>(Arrays.asList(
+        "x0r_sound_volume_pct", "x0r_orientation_mode", "x0r_target_hz",
+        "x0r_night_dim_percent", "x0r_night_start_hour", "x0r_night_end_hour",
+        "x0r_tilt_guard_minutes", "x0r_tilt_max_games", "x0r_font_scale_pct",
+        "lichess_puzzle_target", "bridge_threads", "bridge_hash"
+    ));
+
+    private static final Set<String> STRING_KEYS = new HashSet<>(Arrays.asList(
+        "x0r_language", "x0r_sound_pack", "x0r_dark_palette",
+        "x0r_local_title_username", "x0r_local_title_badge", "lichess_review_method"
+    ));
+
+    private static final Set<String> BOOL_KEYS = new HashSet<>(Arrays.asList(
+        Features.GAME_REVIEW, Features.STOCKFISH, Features.GREAT_MOVES, Features.COMPUTER_REVIEW,
+        Features.NETWORK_SCAN, Features.CLOUD_EVAL, Features.OPENING_EXPLORER, Features.LICHESS_PUZZLES, Features.PGN_EXPORT,
+        Features.ARROWS, Features.ARROWS_REVIEWS, Features.COORDINATES, Features.BLINDFOLD,
+        Features.SPEAK_MOVES, Features.ARCADE, Features.SHORT_TIME_CONTROLS, Features.ZEN_MODE,
+        Features.KEEP_SCREEN_ON, Features.DOUBLE_BACK_EXIT, Features.AUDIO_CONTROL, Features.SOUND_PACKS, Features.HAPTIC_CONTROL,
+        Features.SESSION_STATS, Features.AMOLED, Features.CURATED_PALETTES, Features.ACCENT,
+        Features.BOARD_COLORS, Features.CUSTOM_HOME, Features.CUSTOM_TABS, Features.HIDE_PREMIUM,
+        Features.LIMIT_TOASTS, Features.NO_ADS, Features.NO_RATING_PROMPTS, Features.HIGH_REFRESH_RATE,
+        Features.NIGHT_DIMMER, Features.DISPLAY_CONTROLS, Features.TYPOGRAPHY, Features.LOCAL_CUSTOM_TITLE,
+        Features.BLOCK_TELEMETRY, Features.SANITIZE_LINKS, Features.DISCORD, Features.QUICK_MENU,
+        Features.CRASH_HANDLER, Features.LOGS, Features.CACHE_MANAGER,
+        "x0r_immersive_fullscreen", "x0r_night_warm_filter", "x0r_night_scheduled",
+        "x0r_high_contrast_coords", "x0r_zen_hide_ratings", "x0r_zen_hide_chat",
+        "x0r_zen_hide_league", "x0r_zen_hide_clocks", "x0r_zen_hide_identity"
     ));
 
     private BackupManager() {}
@@ -139,6 +168,21 @@ public final class BackupManager {
             if (FLOAT_KEYS.contains(k)) {
                 if (val instanceof Number) {
                     out.put(k, ((Number) val).floatValue());
+                }
+            } else if (INT_KEYS.contains(k)) {
+                if (val instanceof Integer) {
+                    out.put(k, val);
+                } else if (val instanceof Long) {
+                    long lv = (Long) val;
+                    if (lv >= Integer.MIN_VALUE && lv <= Integer.MAX_VALUE) out.put(k, (int) lv);
+                }
+            } else if (BOOL_KEYS.contains(k)) {
+                if (val instanceof Boolean) {
+                    out.put(k, val);
+                }
+            } else if (STRING_KEYS.contains(k)) {
+                if (val instanceof String && ((String) val).length() <= 4096) {
+                    out.put(k, val);
                 }
             } else if (STRING_SET_KEYS.contains(k)) {
                 if (val instanceof JSONArray) {
