@@ -1,3 +1,9 @@
+## [1.58.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.57.0...v1.58.0) (2026-12-07)
+
+### ✨ New Features
+
+* **portfolio:** Wave I — SoundCloud 70, Netflix 66, Instagram 98, Maps Wave 7 Vietmap Widget & Zalo API 26 (972 total) ([943e32e](https://github.com/k4z3x0r/kazexor-patches/commit/943e32e9d7d679d400e577acab0632eab52cbfd3))
+
 ## [1.57.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.56.0...v1.57.0) (2026-12-07)
 
 ### ✨ New Features

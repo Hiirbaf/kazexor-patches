@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.57.0** (`main`) · **967 patches** across **11 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.58.0** (`main`) · **972 patches** across **11 apps** · back to [README](README.md)
 
 ---
 
@@ -172,7 +172,7 @@
 | **Unlock speed limits setting** | Prevents Maps from hiding the native Speed Limits toggle inside Navigation Settings in restricted regions or fresh non-GMS installs. Live-toggleable in Customization. |
 | **Unlock speed-cam full audio &amp; alert options** | Unlocks Maps' native Navigation Alert Options menu and full spoken speed-camera audio alerts globally regardless of server region flags. Live-toggleable in Customization. |
 | **Use the system voice for navigation** | Uses the phone's selected text-to-speech engine (e.g. DriveDeck, Sherpa-ONNX, Samsung TTS) for Maps navigation instead of requiring Google TTS. Toggleable at runtime in Customization (off by default); coexists cleanly with ElevenLabs voice. |
-| **VietMap Live, WYN &amp; Waze Mod companion setup** | Detects installed VIETMAP LIVE, WYN Auto, Waze Mod, and xADAS alert providers via scoped manifest queries (zero QUERY_ALL_PACKAGES) and offers 1-tap alert-sharing permission setup in Customization. |
+| **VietMap Live, WYN &amp; Waze Mod companion setup** | Connects live non-root VIETMAP LIVE speed-limit &amp; camera alerts via Android's official AppWidgetHost (zero root, zero VietMap patching, zero QUERY_ALL_PACKAGES) and detects installed WYN Auto, Waze Mod, and xADAS alert providers in Customization. |
 | **Virtual GPS &amp; location privacy** | Adds optional in-app Privacy Jitter (±250 m to ±2 km) and Teleport Pin modes inside Maps without root or Android Mock Location settings. Starts OFF in Customization. |
 | **Zoom controls in navigation** | Adds +, − and reset tiles during turn-by-turn that change the navigation zoom while the camera keeps following the car. |
 
@@ -217,6 +217,7 @@
 | **Download DM voice notes and media** | Enables the native Save action on Direct chat voice messages and plain photos/videos, saving voice notes to Music/Instagram X0R via Scoped Storage MediaStore. [Toggle in Settings: Live] |
 | **Download Posts, Reels, and Stories HD** | Adds native watermark-free Download actions across posts, carousels, Reels, and Stories backed by non-root MediaStore saving to Pictures/Instagram X0R &amp; Movies/Instagram X0R. [Toggle in Settings: Live] |
 | **External downloader handoff** | Routes Download actions across Posts, Reels, and Stories directly to installed external downloaders like Seal or yt-dlp. [Toggle in Settings: Live] |
+| **Fix push notification registration crash** | Ensures PendingIntent.FLAG_IMMUTABLE is set on Google IID token registration broadcasts so patched Instagram does not crash on launch on Android 12+. Adapted from Jellyfinsta/Piko (GPL-3.0). [Build-time] |
 | **Following-only Home feed** | Rewrites Home timeline pagination headers dynamically so your feed displays only followed accounts. [Toggle in Settings: Live] |
 | **Force SDR display mode** | Reroutes every Window.setColorMode(int) call across the DEX to pin windows to SDR so OLED dark blacks stay deep instead of washing out under HDR. [Toggle in Settings: Live] |
 | **Force clean notification grouping** | Intercepts Notification.Builder, NotificationCompat.Builder, and NotificationManager.notify to group Instagram notifications cleanly into one stack or by category, fixing Android and One UI splitting. [Toggle in Settings: Live] |
@@ -667,6 +668,7 @@
 | **Per-device audio profiles** | Automatically switches your saved Volume Boost (dB) and Cinema Audio DSP presets (Off / Night DRC / Dialogue / Bass) whenever audio routes change between Bluetooth, Wired/USB headphones, and Speaker. [Toggle in Settings: Live] |
 | **Picture-in-Picture always on** | Keeps Picture-in-Picture available even when Netflix disables it for your device via server config. [Toggle in Settings: Live] |
 | **Player A-B Loop &amp; Quick Toolbox** | Adds a compact draggable "X0R" Quick Toolbox pill in the player for precision A-B dialogue looping (language learning), local watch-time tracking, and 1-tap access to Audio Boost, Night Filter, OLED Blackout, and Sleep Timer. [Toggle in Settings: Live]<br><sub>Options: Show draggable X0R pill inside player</sub> |
+| **Player scene bookmarks** | Saves up to 32 timestamped favorite scenes or language-study checkpoints directly from the X0R Quick Toolbox pill and jumps straight back to any saved timestamp with one tap. [Toggle in Settings: Live] |
 | **Player screen touch lock** | Adds a 1-tap full-screen Touch Lock (Child Lock) to the in-player X0R Quick Toolbox that absorbs accidental taps and swipes until double-tapped to unlock. [Toggle in Settings: Live] |
 | **Remove bottom navigation tabs** | Selectively hide Clips (Fast Laughs), New &amp; Hot (Up Next), Search, or My Netflix tabs from the bottom bar. [Toggle in Settings: Live (restart for bar redraw)]<br><sub>Options: Hide Clips / Fast Laughs tab, Hide New &amp; Hot / Up Next tab, Hide Search tab, +2 more</sub> |
 | **Remove cellular bitrate cap** | Lifts Netflix's client-side cellular bandwidth-saver cap (BwCap 600 kbps default and auto bandwidth throttling) for maximum quality on unlimited 4G/5G plans. [Toggle in Settings: Live] |
@@ -709,7 +711,8 @@
 | **Customize bottom bar &amp; start tab** | Hide optional bottom navigation tabs (Home, Feed, Search), preserve selected tab across bar rebuilds, and choose your preferred default launch tab. |
 | **Disable OneTrust consent popup** | Routes SoundCloud to its built-in NoopPrivacyConsentController when enabled and collapses the OneTrust consent banner layout. |
 | **Disable screenshot share sheet** | Disables Android 14+ screenshot capture callbacks and the pop-up 'Share screenshot' sheet. |
-| **Double-back to exit SoundCloud** | Prevents accidental exits by requiring two Back presses within 2 seconds on the root MainActivity while preserving in-app back navigation and failing closed under Biometric App Lock. |
+| **Display Studio (120Hz · Orientation · Warm Tint)** | Adds live 60/90/120Hz preferred display refresh rate control, portrait/landscape orientation lock, warm blue-light tint overlay, and optional dusk-to-dawn (21:00–06:00) night schedule. |
+| **Double-back to exit SoundCloud** | Prevents accidental exits by requiring two Back presses within 2 seconds on the root MainActivity while preserving in-app back navigation, Android 13+ Predictive Back, and failing closed under Biometric App Lock. |
 | **Double-tap artwork to seek** | Adds smooth double-tap left/right seek gestures (+/-10s, +/-15s, or +/-30s) directly on the full-screen player artwork with a subtle translucent feedback indicator. |
 | **Dynamic cover-tinted widget heart** | Extracts a contrast-fitted accent color from the playing track's album cover and dynamically tints the home screen player widget heart icon. |
 | **Ear Health &amp; Safe Listening Guard** | Tracks continuous high-volume (&gt;= 80%) headphone and Bluetooth listening exposure, alerts after your configured safe limit (15-120 min), and optionally lowers volume gently by -15%. |
@@ -756,6 +759,8 @@
 | **Streaming quality &amp; Go+ info badge** | Displays a bilingual status banner on the Streaming Quality settings screen clarifying local Go+ HQ toggle state, server-side bitrate gating, and active Audio Studio DSP. |
 | **Swipe left in Up Next to Play Next** | Adds a left-swipe gesture on Up Next play queue rows to immediately queue that track as Play Next while keeping stock right-swipe remove. |
 | **Synced Lyrics (LRCLIB) &amp; real track metadata** | Adds a 1-tap Lyrics button directly on the full-screen player, fetches synced LRC and plain lyrics from open LRCLIB with live line highlight &amp; tap-to-seek, and feeds real track titles into Listening Stats. |
+| **Track &amp; DJ mix bookmarks** | Save up to 64 labeled timestamp checkpoints inside DJ mixes, live sets, and podcasts locally on-device and jump straight back in 1 tap from the X0R Quick Studio pill. |
+| **Trash Bin (Auto-skip tracks &amp; artists)** | Local track and artist blocklist that automatically skips unwanted tracks with a 5-skip loop breaker, 1-tap Skip &amp; Trash from Quick Studio, and portable JSON backup. |
 | **Vietnamese language &amp; UI labels** | Adds full Vietnamese UI resources (strings, plurals, arrays, locale config) and live translation for server-driven Home/Search section headers and system playlists while preserving track and artist titles. |
 | **Whole square cover in player** | Displays the complete rounded-square album cover centered on a soft blurred backdrop instead of a zoomed, side-cropped strip. |
 
