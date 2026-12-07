@@ -179,6 +179,7 @@ public final class NetflixLifecycleController implements Application.ActivityLif
 
     @Override
     public void onActivityPaused(Activity activity) {
+        NetflixAppLock.onActivityPaused(activity);
         if (isPlayerActivity(activity)) {
             NetflixPlayerToolbox.onPlayerPaused(activity);
         }

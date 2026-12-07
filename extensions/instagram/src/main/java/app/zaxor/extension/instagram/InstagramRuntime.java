@@ -126,6 +126,149 @@ public final class InstagramRuntime {
     /**
      * Installs or restores JVM ProxySelector for per-app HTTP / SOCKS5 proxy routing (non-root).
      */
+    /** Pure-JVM zero-DNS RFC loopback check so local sockets never route through a remote proxy while public 127.* domains never leak. */
+    static boolean isLoopbackHost(String host) {
+        if (host == null || host.isEmpty()) {
+            return false;
+        }
+        String h = host.trim().toLowerCase(java.util.Locale.US);
+        boolean bracketed = h.startsWith("[") && h.endsWith("]") && h.length() > 2;
+        if (bracketed) {
+            h = h.substring(1, h.length() - 1);
+        }
+        if (h.isEmpty()) {
+            return false;
+        }
+        int pct = h.indexOf('%');
+        if (pct > 0 && h.indexOf(':') >= 0) {
+            h = h.substring(0, pct);
+        }
+        if (!bracketed && h.indexOf(':') < 0) {
+            String name = h.endsWith(".") ? h.substring(0, h.length() - 1) : h;
+            if ("localhost".equals(name) || (name.endsWith(".localhost") && name.length() > ".localhost".length())) {
+                return true;
+            }
+        }
+        int[] v4 = parseIpv4Octets(h);
+        if (v4 != null) {
+            return v4[0] == 127;
+        }
+        return isIpv6LoopbackLiteral(h);
+    }
+
+    private static int[] parseIpv4Octets(String s) {
+        if (s == null || s.length() < 7 || s.length() > 15) return null;
+        int[] out = new int[4];
+        int octetIdx = 0;
+        int partVal = 0;
+        int partDigits = 0;
+        for (int i = 0; i <= s.length(); i++) {
+            char c = i < s.length() ? s.charAt(i) : '.';
+            if (c == '.') {
+                if (partDigits == 0 || partVal > 255 || octetIdx > 3) return null;
+                out[octetIdx++] = partVal;
+                partVal = 0;
+                partDigits = 0;
+            } else if (c >= '0' && c <= '9') {
+                partVal = partVal * 10 + (c - '0');
+                partDigits++;
+                if (partDigits > 3 || partVal > 255) return null;
+            } else {
+                return null;
+            }
+        }
+        return octetIdx == 4 ? out : null;
+    }
+
+    private static boolean isIpv6LoopbackLiteral(String s) {
+        if (s == null || s.indexOf(':') < 0 || s.length() > 45) return false;
+        byte[] bytes = parseIpv6Bytes(s);
+        if (bytes == null) return false;
+        boolean allZero15 = true;
+        for (int i = 0; i < 15; i++) {
+            if (bytes[i] != 0) {
+                allZero15 = false;
+                break;
+            }
+        }
+        if (allZero15 && bytes[15] == 1) {
+            return true;
+        }
+        for (int i = 0; i < 10; i++) {
+            if (bytes[i] != 0) return false;
+        }
+        return (bytes[10] & 0xFF) == 0xFF
+                && (bytes[11] & 0xFF) == 0xFF
+                && (bytes[12] & 0xFF) == 127;
+    }
+
+    private static byte[] parseIpv6Bytes(String s) {
+        int doubleColon = s.indexOf("::");
+        if (doubleColon >= 0 && s.indexOf("::", doubleColon + 2) >= 0) {
+            return null;
+        }
+        int[] head = new int[8];
+        int[] tail = new int[8];
+        int headLen = 0;
+        int tailLen = 0;
+        if (doubleColon < 0) {
+            headLen = parseIpv6GroupList(s, head, true);
+            if (headLen != 8) return null;
+        } else {
+            String left = s.substring(0, doubleColon);
+            String right = s.substring(doubleColon + 2);
+            if (!left.isEmpty()) {
+                headLen = parseIpv6GroupList(left, head, false);
+                if (headLen < 0) return null;
+            }
+            if (!right.isEmpty()) {
+                tailLen = parseIpv6GroupList(right, tail, true);
+                if (tailLen < 0) return null;
+            }
+            if (headLen + tailLen >= 8) return null;
+        }
+        byte[] out = new byte[16];
+        int p = 0;
+        for (int i = 0; i < headLen; i++) {
+            out[p++] = (byte) ((head[i] >>> 8) & 0xFF);
+            out[p++] = (byte) (head[i] & 0xFF);
+        }
+        int zeros = 8 - headLen - tailLen;
+        p += zeros * 2;
+        for (int i = 0; i < tailLen; i++) {
+            out[p++] = (byte) ((tail[i] >>> 8) & 0xFF);
+            out[p++] = (byte) (tail[i] & 0xFF);
+        }
+        return out;
+    }
+
+    private static int parseIpv6GroupList(String part, int[] dest, boolean allowTrailingIpv4) {
+        if (part.startsWith(":") || part.endsWith(":")) return -1;
+        String[] segs = part.split(":", -1);
+        int count = 0;
+        for (int i = 0; i < segs.length; i++) {
+            String seg = segs[i];
+            if (seg.isEmpty()) return -1;
+            if (seg.indexOf('.') >= 0) {
+                if (!allowTrailingIpv4 || i != segs.length - 1 || count + 2 > dest.length) return -1;
+                int[] v4 = parseIpv4Octets(seg);
+                if (v4 == null) return -1;
+                dest[count++] = (v4[0] << 8) | v4[1];
+                dest[count++] = (v4[2] << 8) | v4[3];
+            } else {
+                if (seg.length() > 4 || count >= dest.length) return -1;
+                int val = 0;
+                for (int j = 0; j < seg.length(); j++) {
+                    int digit = Character.digit(seg.charAt(j), 16);
+                    if (digit < 0) return -1;
+                    val = (val << 4) | digit;
+                }
+                dest[count++] = val;
+            }
+        }
+        return count;
+    }
+
     public static void syncProxySelector() {
         try {
             if (systemDefaultProxySelector == null) {
@@ -155,6 +298,9 @@ public final class InstagramRuntime {
                 public List<Proxy> select(URI uri) {
                     if (uri == null || !InstagramSettings.isActive(InstagramPatchFeature.APP_PROXY_ROUTER)) {
                         return fallback != null ? fallback.select(uri) : Collections.singletonList(Proxy.NO_PROXY);
+                    }
+                    if (isLoopbackHost(uri.getHost())) {
+                        return Collections.singletonList(Proxy.NO_PROXY);
                     }
                     String scheme = uri.getScheme();
                     if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme) || "socket".equalsIgnoreCase(scheme)) {
@@ -302,6 +448,99 @@ public final class InstagramRuntime {
     }
 
     private static volatile int startedActivitiesCount;
+    private static final java.util.Map<Activity, Object> BACK_INVOKED_CALLBACKS =
+            Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Map<Activity, Boolean> OWNED_RECENTS_GUARD =
+            Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static void registerPredictiveBackGuard(final Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) {
+            return;
+        }
+        if (BACK_INVOKED_CALLBACKS.containsKey(activity)) {
+            return;
+        }
+        try {
+            Class<?> cbClass = Class.forName("android.window.OnBackInvokedCallback");
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(activity);
+            if (dispatcher == null) {
+                return;
+            }
+            final WeakReference<Activity> hostRef = new WeakReference<>(activity);
+            Object cb = java.lang.reflect.Proxy.newProxyInstance(
+                    cbClass.getClassLoader(),
+                    new Class<?>[]{cbClass},
+                    new java.lang.reflect.InvocationHandler() {
+                        @Override
+                        public Object invoke(Object proxy, java.lang.reflect.Method method, Object[] args) {
+                            String name = method.getName();
+                            if ("onBackInvoked".equals(name)) {
+                                Activity a = hostRef.get();
+                                if (a != null && !a.isFinishing() && !a.isDestroyed()) {
+                                    try {
+                                        a.moveTaskToBack(true);
+                                    } catch (Throwable ignored) {
+                                    }
+                                }
+                                return null;
+                            }
+                            if ("hashCode".equals(name)) return System.identityHashCode(proxy);
+                            if ("equals".equals(name)) return args != null && args.length == 1 && proxy == args[0];
+                            if ("toString".equals(name)) return "InstagramAppLockBackGuard";
+                            return null;
+                        }
+                    }
+            );
+            dispatcher.getClass().getMethod("registerOnBackInvokedCallback", int.class, cbClass)
+                    .invoke(dispatcher, 1000000, cb);
+            BACK_INVOKED_CALLBACKS.put(activity, cb);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void unregisterPredictiveBackGuard(Activity activity) {
+        if (activity == null || Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        Object cb = BACK_INVOKED_CALLBACKS.remove(activity);
+        if (cb == null) {
+            return;
+        }
+        try {
+            Class<?> cbClass = Class.forName("android.window.OnBackInvokedCallback");
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(activity);
+            if (dispatcher != null) {
+                dispatcher.getClass().getMethod("unregisterOnBackInvokedCallback", cbClass).invoke(dispatcher, cb);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void syncRecentsGuard(Activity activity, boolean pausing) {
+        if (activity == null) return;
+        boolean enforced = InstagramSettings.isAppLockEnforced();
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                if (enforced) {
+                    activity.setRecentsScreenshotEnabled(false);
+                    OWNED_RECENTS_GUARD.put(activity, Boolean.TRUE);
+                } else if (Boolean.TRUE.equals(OWNED_RECENTS_GUARD.remove(activity))) {
+                    activity.setRecentsScreenshotEnabled(true);
+                }
+            } catch (Throwable ignored) {
+            }
+        } else if (pausing && enforced) {
+            Window w = activity.getWindow();
+            if (w != null) {
+                if ((w.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
+                    synchronized (LOCK_ADDED_SECURE) {
+                        LOCK_ADDED_SECURE.put(w, Boolean.TRUE);
+                    }
+                }
+                w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        }
+    }
 
     public static void enforceAppLockOverlay(final Activity activity) {
         enforceAppLockOverlay(activity, null);
@@ -326,11 +565,13 @@ public final class InstagramRuntime {
         final ViewGroup root = (ViewGroup) decor;
         View existing = root.findViewWithTag(LOCK_OVERLAY_TAG);
         if (!InstagramSettings.isAppLockEnforced() || InstagramSettings.isCurrentlyUnlocked()) {
+            unregisterPredictiveBackGuard(activity);
             if (existing != null) {
                 root.removeView(existing);
             }
             restoreUnderlyingA11y(root);
             applySecureFlagPolicy(win);
+            syncRecentsGuard(activity, false);
             if (onUnlocked != null) {
                 onUnlocked.run();
             }
@@ -350,6 +591,7 @@ public final class InstagramRuntime {
             }
             existing.bringToFront();
             existing.requestFocus();
+            registerPredictiveBackGuard(activity);
             return;
         }
 
@@ -525,6 +767,7 @@ public final class InstagramRuntime {
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
         veil.requestFocus();
+        registerPredictiveBackGuard(activity);
     }
 
     @SuppressWarnings("deprecation")
@@ -849,6 +1092,9 @@ public final class InstagramRuntime {
             if (prev == 0) {
                 InstagramSettings.onAppForegrounded();
             }
+            if (InstagramSettings.isAppLockEnforced() && !InstagramSettings.isCurrentlyUnlocked()) {
+                enforceAppLockOverlay(activity);
+            }
         }
 
         @Override
@@ -863,6 +1109,7 @@ public final class InstagramRuntime {
 
         @Override
         public void onActivityPaused(Activity activity) {
+            syncRecentsGuard(activity, true);
             if (!SETTINGS_ACTIVITY_CLASS.equals(activity.getClass().getName())) {
                 InstagramAppearanceAndSystemHelpers.onActivityForegroundPaused();
             }
@@ -872,6 +1119,9 @@ public final class InstagramRuntime {
         public void onActivityStopped(Activity activity) {
             int next = Math.max(0, startedActivitiesCount - 1);
             startedActivitiesCount = next;
+            if (activity != null && activity.isChangingConfigurations()) {
+                return;
+            }
             if (next == 0) {
                 InstagramSettings.onAppBackgrounded();
             }
@@ -883,6 +1133,8 @@ public final class InstagramRuntime {
 
         @Override
         public void onActivityDestroyed(Activity activity) {
+            unregisterPredictiveBackGuard(activity);
+            OWNED_RECENTS_GUARD.remove(activity);
             Activity cur = currentResumedRef.get();
             if (cur == activity) {
                 currentResumedRef = new WeakReference<>(null);

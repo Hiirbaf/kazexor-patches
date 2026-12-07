@@ -699,7 +699,14 @@ public final class MessengerSettings {
 
     private static boolean isAllowedBackupKey(String key) {
         if (key == null || !key.startsWith("msg_")) return false;
-        if (KEY_PAUSED.equals(key) || KEY_LANGUAGE.equals(key)
+        if (KEY_PAUSED.equals(key)
+                || KEY_HIDDEN_CHAT_KEYS.equals(key)
+                || KEY_LOCAL_PIN_KEYS.equals(key)
+                || KEY_SPECIAL_CONTACT_IDS.equals(key)
+                || MessengerPatchFeature.MESSENGER_APP_LOCK.prefKey.equals(key)) {
+            return false;
+        }
+        if (KEY_LANGUAGE.equals(key)
                 || KEY_QUICK_PILL.equals(key) || KEY_NOTE_LIMIT.equals(key)
                 || KEY_QUICKSNAP_AUTOSAVE.equals(key)
                 || KEY_BUBBLES_MODE.equals(key) || KEY_REFRESH_RATE_HZ.equals(key)
@@ -714,13 +721,9 @@ public final class MessengerSettings {
                 || KEY_INVISIBLE_ALPHA_PCT.equals(key)
                 || KEY_CALL_REC_STEREO.equals(key)
                 || KEY_CHAT_MENU_HIDDEN.equals(key) || KEY_PROFILE_MENU_HIDDEN.equals(key)
-                || KEY_MSG_ACTIONS_HIDDEN.equals(key) || KEY_HIDDEN_CHAT_KEYS.equals(key)
-                || KEY_LOCAL_PIN_KEYS.equals(key) || KEY_SPECIAL_CONTACT_IDS.equals(key)
+                || KEY_MSG_ACTIONS_HIDDEN.equals(key)
                 || KEY_UI_LIGHT_THEME.equals(key) || KEY_UI_FOLLOW_PHONE_THEME.equals(key)) {
             return true;
-        }
-        if (MessengerPatchFeature.MESSENGER_APP_LOCK.prefKey.equals(key)) {
-            return false;
         }
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
             if (key.equals(f.prefKey)) return true;
@@ -737,7 +740,6 @@ public final class MessengerSettings {
             root.put("schema", "zaxor-messenger-settings");
             root.put("version", BACKUP_SCHEMA_VERSION);
             JSONObject settings = new JSONObject();
-            settings.put(KEY_PAUSED, cachedPaused);
             settings.put(KEY_LANGUAGE, getLanguage());
             settings.put(KEY_QUICK_PILL, isQuickPillEnabled());
             settings.put(KEY_NOTE_LIMIT, getNoteCharLimit());
@@ -764,9 +766,6 @@ public final class MessengerSettings {
             settings.put(KEY_CHAT_MENU_HIDDEN, getString(KEY_CHAT_MENU_HIDDEN, ""));
             settings.put(KEY_PROFILE_MENU_HIDDEN, getString(KEY_PROFILE_MENU_HIDDEN, ""));
             settings.put(KEY_MSG_ACTIONS_HIDDEN, getString(KEY_MSG_ACTIONS_HIDDEN, ""));
-            settings.put(KEY_HIDDEN_CHAT_KEYS, getString(KEY_HIDDEN_CHAT_KEYS, ""));
-            settings.put(KEY_LOCAL_PIN_KEYS, getString(KEY_LOCAL_PIN_KEYS, ""));
-            settings.put(KEY_SPECIAL_CONTACT_IDS, getString(KEY_SPECIAL_CONTACT_IDS, ""));
             settings.put(KEY_UI_LIGHT_THEME, isUiLightTheme());
             settings.put(KEY_UI_FOLLOW_PHONE_THEME, isUiFollowPhoneTheme());
             for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
@@ -813,8 +812,7 @@ public final class MessengerSettings {
                         || KEY_AUTO_REPLY_KEYWORDS.equals(k) || KEY_AUTO_REPLY_TEXT.equals(k)
                         || KEY_MATERIAL_YOU_STYLE.equals(k)
                         || KEY_CHAT_MENU_HIDDEN.equals(k) || KEY_PROFILE_MENU_HIDDEN.equals(k)
-                        || KEY_MSG_ACTIONS_HIDDEN.equals(k) || KEY_HIDDEN_CHAT_KEYS.equals(k)
-                        || KEY_LOCAL_PIN_KEYS.equals(k) || KEY_SPECIAL_CONTACT_IDS.equals(k)) {
+                        || KEY_MSG_ACTIONS_HIDDEN.equals(k)) {
                     if (v instanceof String && ((String) v).length() <= 16_384) {
                         staged.put(k, v);
                         applied++;
@@ -870,11 +868,8 @@ public final class MessengerSettings {
                 } else if (KEY_INVISIBLE_ALPHA_PCT.equals(k)) {
                     setInvisibleButtonsAlphaPct((Integer) v);
                 } else if (KEY_CHAT_MENU_HIDDEN.equals(k) || KEY_PROFILE_MENU_HIDDEN.equals(k)
-                        || KEY_MSG_ACTIONS_HIDDEN.equals(k) || KEY_HIDDEN_CHAT_KEYS.equals(k)
-                        || KEY_LOCAL_PIN_KEYS.equals(k) || KEY_SPECIAL_CONTACT_IDS.equals(k)) {
+                        || KEY_MSG_ACTIONS_HIDDEN.equals(k)) {
                     putString(k, (String) v);
-                } else if (KEY_PAUSED.equals(k) && v instanceof Boolean) {
-                    setPaused((Boolean) v);
                 } else if (v instanceof Boolean) {
                     putBoolean(k, (Boolean) v);
                 }
@@ -895,13 +890,23 @@ public final class MessengerSettings {
 
     public static void resetAllToDefaults() {
         SharedPreferences sp = ensurePrefs();
+        String lockKey = MessengerPatchFeature.MESSENGER_APP_LOCK.prefKey;
+        boolean hadLock = CACHE.containsKey(lockKey) || (sp != null && sp.contains(lockKey));
+        boolean keepLock = getFeatureEnabled(MessengerPatchFeature.MESSENGER_APP_LOCK);
         CACHE.clear();
+        if (hadLock) {
+            CACHE.put(lockKey, keepLock);
+        }
         cachedPaused = false;
         if (sp != null) {
-            sp.edit().clear().apply();
+            SharedPreferences.Editor ed = sp.edit().clear();
+            if (hadLock) {
+                ed.putBoolean(lockKey, keepLock);
+            }
+            ed.commit();
         }
         resetHelperCaches();
-        MessengerLogger.i("Reset all Messenger X0R settings to defaults.");
+        MessengerLogger.i("Reset all Messenger X0R settings to defaults (App Lock preserved).");
     }
 
     private static void resetHelperCaches() {

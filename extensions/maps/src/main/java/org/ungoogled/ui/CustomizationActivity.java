@@ -247,14 +247,32 @@ public final class CustomizationActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setPadding(dp(16), dp(4), dp(16), dp(8));
+            final Object[] undoSnapshot = new Object[1];
+            Runnable captureUndo = () -> {
+                if (undoSnapshot[0] == null) {
+                    undoSnapshot[0] = new Object[]{
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.isMasterPaused(),
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.LIVE_HUD,
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.KEEP_AWAKE,
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.CLEAN_SHARE,
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.AUTO_NIGHT_DIMMER,
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.NIGHT_TINT_MODE,
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.TUNNEL_AUTO_DIM,
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.PRIVACY_SHIELD_MODE,
+                            app.zaxor.extension.maps.ZaxorMapsPrefs.DISABLE_SURVEYS,
+                    };
+                }
+            };
             String[] pNames = {
                     t("Đi làm hàng ngày", "Daily Commute"),
                     t("Lái xe ban đêm", "Night Driver"),
                     t("Bảo mật tối đa", "Privacy Shield"),
                     t("Mặc định gốc", "Pure Stock"),
+                    t("Hoàn tác", "Undo"),
             };
             Runnable[] pActions = {
                     () -> {
+                        captureUndo.run();
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
                         syncingMasterPause[0] = true; masterPause.setChecked(false); syncingMasterPause[0] = false;
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_LIVE_HUD, true);
@@ -263,6 +281,7 @@ public final class CustomizationActivity extends Activity {
                         Toast.makeText(this, t("Đã bật hồ sơ Đi làm hàng ngày", "Applied Daily Commute profile"), Toast.LENGTH_SHORT).show();
                     },
                     () -> {
+                        captureUndo.run();
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
                         syncingMasterPause[0] = true; masterPause.setChecked(false); syncingMasterPause[0] = false;
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_AUTO_NIGHT_DIMMER, true);
@@ -272,19 +291,42 @@ public final class CustomizationActivity extends Activity {
                         Toast.makeText(this, t("Đã bật hồ sơ Lái xe ban đêm (Hổ phách + Hầm)", "Applied Night Driver profile (Amber + Tunnel)"), Toast.LENGTH_SHORT).show();
                     },
                     () -> {
+                        captureUndo.run();
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, false);
                         syncingMasterPause[0] = true; masterPause.setChecked(false); syncingMasterPause[0] = false;
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_CLEAN_SHARE, true);
-                        app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_PRIVACY_SHIELD_MODE, 1);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_PRIVACY_SHIELD_MODE, app.zaxor.extension.maps.MapsPrivacyShield.MODE_FULL_SHIELD);
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_DISABLE_SURVEYS, true);
                         app.zaxor.extension.maps.MapsPrivacyShield.onResume(this);
                         Toast.makeText(this, t("Đã bật hồ sơ Bảo mật tối đa", "Applied Privacy Shield profile"), Toast.LENGTH_SHORT).show();
                     },
                     () -> {
+                        captureUndo.run();
                         app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, true);
                         syncingMasterPause[0] = true; masterPause.setChecked(true); syncingMasterPause[0] = false;
                         Toast.makeText(this, t("Đã bật Master Pause (Chế độ gốc)", "Master Pause ON (Pure Stock)"), Toast.LENGTH_SHORT).show();
                         restartSoon(row);
+                    },
+                    () -> {
+                        if (!(undoSnapshot[0] instanceof Object[])) {
+                            Toast.makeText(this, t("Chưa có hồ sơ nào để hoàn tác", "No profile change to undo"), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        Object[] snap = (Object[]) undoSnapshot[0];
+                        undoSnapshot[0] = null;
+                        boolean prevPaused = (Boolean) snap[0];
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setMasterPaused(this, prevPaused);
+                        syncingMasterPause[0] = true; masterPause.setChecked(prevPaused); syncingMasterPause[0] = false;
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_LIVE_HUD, (Boolean) snap[1]);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_KEEP_AWAKE, (Boolean) snap[2]);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_CLEAN_SHARE, (Boolean) snap[3]);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_AUTO_NIGHT_DIMMER, (Boolean) snap[4]);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_NIGHT_TINT_MODE, (Integer) snap[5]);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_TUNNEL_AUTO_DIM, (Boolean) snap[6]);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setInt(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_PRIVACY_SHIELD_MODE, (Integer) snap[7]);
+                        app.zaxor.extension.maps.ZaxorMapsPrefs.setBool(this, app.zaxor.extension.maps.ZaxorMapsPrefs.KEY_DISABLE_SURVEYS, (Boolean) snap[8]);
+                        app.zaxor.extension.maps.MapsPrivacyShield.onResume(this);
+                        Toast.makeText(this, t("Đã hoàn tác hồ sơ lái xe", "Reverted driving profile"), Toast.LENGTH_SHORT).show();
                     },
             };
             for (int i = 0; i < pNames.length; i++) {

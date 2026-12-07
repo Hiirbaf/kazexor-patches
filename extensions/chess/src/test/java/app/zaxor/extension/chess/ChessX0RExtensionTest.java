@@ -419,6 +419,21 @@ public class ChessX0RExtensionTest {
         assertEquals(4, ((Number) parsed.get("bridge_threads")).intValue());
         assertTrue(parsed.get("home_hidden_tiles_v2") instanceof java.util.Set);
         assertEquals(hiddenTiles, parsed.get("home_hidden_tiles_v2"));
+
+        // Wave G security regression: strict typed allowlist (zero untyped prefix fallback) + Float overflow rejection
+        Map<String, Object> strict = BackupManager.parseBackupJson(
+            "{\"settings\":{\"board_dark\":-16777216,\"board_app_theme\":true,\"review_engines\":2,\"tabs_shown\":\"Puzzles,Learn\","
+            + "\"board_injected\":\"evil\",\"review_unknown\":123,\"board_dark_wrong\":\"not_int\","
+            + "\"stockfish_elo\":\"not_int\",\"lichess_puzzle_rating\":1e308}}"
+        );
+        assertEquals(Integer.valueOf(-16777216), strict.get("board_dark"));
+        assertEquals(Boolean.TRUE, strict.get("board_app_theme"));
+        assertEquals(Integer.valueOf(2), strict.get("review_engines"));
+        assertEquals("Puzzles,Learn", strict.get("tabs_shown"));
+        assertNull("Arbitrary prefix key must be rejected", strict.get("board_injected"));
+        assertNull("Arbitrary review_ key must be rejected", strict.get("review_unknown"));
+        assertNull("Wrong-typed int key must be rejected", strict.get("stockfish_elo"));
+        assertNull("Double overflowing Float.POSITIVE_INFINITY must be rejected", strict.get("lichess_puzzle_rating"));
     }
 
     @Test

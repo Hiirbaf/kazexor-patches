@@ -129,6 +129,20 @@ public final class LocketBridgeDispatcher {
         if (raw == null || !raw.startsWith(BRIDGE_PREFIX)) {
             return false;
         }
+        // Security boundary: Chat/App Lock navigation signals remain strictly immune to Master Pause.
+        if (raw.startsWith(TAG_LOCK)) {
+            String target = raw.substring(TAG_LOCK.length()).trim();
+            if ("chat".equals(target)) {
+                LocketAppLock.onChatTabEntered();
+            } else if ("1".equals(target)) {
+                LocketAppLock.onChatThreadEntered();
+            } else if ("0".equals(target)) {
+                LocketAppLock.onChatThreadLeft();
+            } else if ("Home".equals(target)) {
+                LocketAppLock.onHomeTabEntered();
+            }
+            return true;
+        }
         if (LocketPatchesSettings.isPaused()) {
             return true;
         }
@@ -180,19 +194,6 @@ public final class LocketBridgeDispatcher {
             String payload = raw.substring(TAG_UNSEND.length());
             if (!payload.isEmpty()) {
                 LocketUnsentStore.handleBridgePayload(payload);
-            }
-            return true;
-        }
-        if (raw.startsWith(TAG_LOCK)) {
-            String target = raw.substring(TAG_LOCK.length()).trim();
-            if ("chat".equals(target)) {
-                LocketAppLock.onChatTabEntered();
-            } else if ("1".equals(target)) {
-                LocketAppLock.onChatThreadEntered();
-            } else if ("0".equals(target)) {
-                LocketAppLock.onChatThreadLeft();
-            } else if ("Home".equals(target)) {
-                LocketAppLock.onHomeTabEntered();
             }
             return true;
         }

@@ -77,6 +77,7 @@ public final class SoundCloudRuntime {
                 @Override public void onActivityStarted(Activity a) {
                     currentActivity = new WeakReference<>(a);
                     startedActivities++;
+                    SoundCloudAppLock.onActivityStarted(a);
                 }
                 @Override public void onActivityResumed(Activity a) {
                     currentActivity = new WeakReference<>(a);
@@ -87,6 +88,7 @@ public final class SoundCloudRuntime {
                 @Override public void onActivityPaused(Activity a) {
                     SoundCloudShakeDetector.onActivityPaused();
                     SoundCloudVolumeKeySkip.cancelPending();
+                    SoundCloudAppLock.onActivityPaused(a);
                 }
                 @Override public void onActivityStopped(Activity a) {
                     startedActivities = Math.max(0, startedActivities - 1);

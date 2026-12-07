@@ -1191,10 +1191,20 @@ public final class NetflixSettings {
     }
 
     public static void resetAllToDefaults() {
-        MEMORY_PREFS.clear();
+        String lockKey = NetflixPatchFeature.APP_LOCK.prefKey;
         SharedPreferences p = ensurePrefs();
+        boolean hadLock = MEMORY_PREFS.containsKey(lockKey) || (p != null && p.contains(lockKey));
+        boolean keepLock = getBoolean(lockKey, false);
+        boolean hadTimeout = MEMORY_PREFS.containsKey(KEY_APP_LOCK_TIMEOUT_SEC) || (p != null && p.contains(KEY_APP_LOCK_TIMEOUT_SEC));
+        int keepTimeout = getAppLockTimeoutSec();
+        MEMORY_PREFS.clear();
+        if (hadLock) MEMORY_PREFS.put(lockKey, keepLock);
+        if (hadTimeout) MEMORY_PREFS.put(KEY_APP_LOCK_TIMEOUT_SEC, keepTimeout);
         if (p != null) {
-            p.edit().clear().apply();
+            SharedPreferences.Editor ed = p.edit().clear();
+            if (hadLock) ed.putBoolean(lockKey, keepLock);
+            if (hadTimeout) ed.putInt(KEY_APP_LOCK_TIMEOUT_SEC, keepTimeout);
+            ed.commit();
         }
     }
 
@@ -1272,6 +1282,29 @@ public final class NetflixSettings {
         return root.toString();
     }
 
+    /** Returns expected value type ('b' boolean, 'i' int, 's' string, or 0 if not exportable). */
+    static char expectedExportType(String k) {
+        if (!isExportableKey(k)) return 0;
+        if (KEY_LANGUAGE.equals(k) || KEY_FAVORITE_GENRES.equals(k) || KEY_CATALOG_LOCALE.equals(k)
+                || KEY_AUDIO_DSP_PRESET.equals(k) || KEY_PREF_AUDIO_LANG.equals(k) || KEY_PREF_SUB_LANG.equals(k)
+                || KEY_SUB_FONT_FAMILY.equals(k) || KEY_SUB_COLOR.equals(k)
+                || KEY_SUB_BG_OPACITY.equals(k) || KEY_SUB_EDGE.equals(k)
+                || KEY_CUSTOM_CARRIER_NAME.equals(k)
+                || KEY_PLAYER_ORIENTATION_MODE.equals(k) || KEY_NIGHT_TINT_MODE.equals(k)
+                || KEY_REFRESH_RATE_MODE.equals(k)) {
+            return 's';
+        }
+        if (KEY_HOLD_SPEED_X10.equals(k) || KEY_SEEK_STEP_SECONDS.equals(k)
+                || KEY_WATCH_GUARD_MINUTES.equals(k) || KEY_SUB_SIZE_PCT.equals(k)
+                || KEY_PERSISTENT_SPEED_X100.equals(k)
+                || KEY_SPEED_SLIDER_MAX_X10.equals(k) || KEY_AUDIO_BOOST_DB.equals(k)
+                || KEY_SUB_BOTTOM_MARGIN_PCT.equals(k) || KEY_CONTROLS_TIMEOUT_MS.equals(k)
+                || KEY_NIGHT_DIM_PCT.equals(k)) {
+            return 'i';
+        }
+        return 'b';
+    }
+
     public static int importJson(String json) {
         if (json == null || json.length() > MAX_BACKUP_JSON_CHARS || json.trim().isEmpty()) {
             return -1;
@@ -1282,28 +1315,36 @@ public final class NetflixSettings {
             if (settings == null) {
                 settings = root;
             }
+            SharedPreferences p = ensurePrefs();
+            SharedPreferences.Editor ed = p != null ? p.edit() : null;
             int count = 0;
             Iterator<String> keys = settings.keys();
             while (keys.hasNext() && count < MAX_BACKUP_KEYS) {
                 String k = keys.next();
-                if (!isExportableKey(k)) {
+                char expected = expectedExportType(k);
+                if (expected == 0) {
                     continue;
                 }
                 Object val = settings.get(k);
-                if (val instanceof Boolean) {
-                    putBoolean(k, (Boolean) val);
+                if (expected == 'b' && val instanceof Boolean) {
+                    MEMORY_PREFS.put(k, val);
+                    if (ed != null) ed.putBoolean(k, (Boolean) val);
                     count++;
-                } else if (val instanceof Number) {
-                    putInt(k, ((Number) val).intValue());
+                } else if (expected == 'i' && val instanceof Number) {
+                    int iv = ((Number) val).intValue();
+                    MEMORY_PREFS.put(k, iv);
+                    if (ed != null) ed.putInt(k, iv);
                     count++;
-                } else if (val instanceof String) {
+                } else if (expected == 's' && val instanceof String) {
                     String s = (String) val;
                     if (s.length() <= 2048) {
-                        putString(k, s);
+                        MEMORY_PREFS.put(k, s);
+                        if (ed != null) ed.putString(k, s);
                         count++;
                     }
                 }
             }
+            if (ed != null) ed.commit();
             return count;
         } catch (Throwable t) {
             NetflixLogger.error("Settings import failed", t);

@@ -34,30 +34,6 @@ public final class BackupManager {
         "discord_", "lichess_cookie", "lichess_token", "lichess_oauth"
     };
 
-    private static final Set<String> ALLOWED_EXACT_KEYS = new HashSet<>(Arrays.asList(
-        Features.GAME_REVIEW, Features.STOCKFISH, Features.GREAT_MOVES, Features.COMPUTER_REVIEW,
-        Features.NETWORK_SCAN, Features.CLOUD_EVAL, Features.OPENING_EXPLORER, Features.LICHESS_PUZZLES, Features.PGN_EXPORT,
-        Features.ARROWS, Features.ARROWS_REVIEWS, Features.COORDINATES, Features.BLINDFOLD,
-        Features.SPEAK_MOVES, Features.ARCADE, Features.SHORT_TIME_CONTROLS, Features.ZEN_MODE,
-        Features.KEEP_SCREEN_ON, Features.DOUBLE_BACK_EXIT, Features.AUDIO_CONTROL, Features.SOUND_PACKS, Features.HAPTIC_CONTROL,
-        Features.SESSION_STATS, Features.AMOLED, Features.CURATED_PALETTES, Features.ACCENT,
-        Features.BOARD_COLORS, Features.CUSTOM_HOME, Features.CUSTOM_TABS, Features.HIDE_PREMIUM,
-        Features.LIMIT_TOASTS, Features.NO_ADS, Features.NO_RATING_PROMPTS, Features.HIGH_REFRESH_RATE,
-        Features.NIGHT_DIMMER, Features.DISPLAY_CONTROLS, Features.TYPOGRAPHY, Features.LOCAL_CUSTOM_TITLE,
-        Features.BLOCK_TELEMETRY, Features.SANITIZE_LINKS, Features.DISCORD, Features.QUICK_MENU,
-        Features.CRASH_HANDLER, Features.LOGS, Features.CACHE_MANAGER,
-        "x0r_language", "x0r_sound_volume_pct", "x0r_sound_pack", "x0r_dark_palette", "x0r_orientation_mode",
-        "x0r_immersive_fullscreen", "x0r_target_hz", "x0r_local_title_username", "x0r_local_title_badge",
-        "x0r_night_dim_percent", "x0r_night_warm_filter", "x0r_night_scheduled", "x0r_night_start_hour",
-        "x0r_night_end_hour", "x0r_tilt_guard_minutes", "x0r_tilt_max_games", "x0r_font_scale_pct", "x0r_high_contrast_coords",
-        "x0r_zen_hide_ratings", "x0r_zen_hide_chat", "x0r_zen_hide_league", "x0r_zen_hide_clocks", "x0r_zen_hide_identity",
-        "lichess_puzzle_target", "lichess_review_method", "bridge_threads", "bridge_hash"
-    ));
-
-    private static final String[] ALLOWED_PREFIXES = {
-        "board_", "home_", "tabs_", "arcade_", "accent_", "stockfish_", "review_", "puzzle_", "lichess_puzzle_", "speak_"
-    };
-
     private static final Set<String> FLOAT_KEYS = new HashSet<>(Arrays.asList(
         "lichess_puzzle_rating", "lichess_puzzle_deviation", "lichess_puzzle_volatility"
     ));
@@ -70,12 +46,19 @@ public final class BackupManager {
         "x0r_sound_volume_pct", "x0r_orientation_mode", "x0r_target_hz",
         "x0r_night_dim_percent", "x0r_night_start_hour", "x0r_night_end_hour",
         "x0r_tilt_guard_minutes", "x0r_tilt_max_games", "x0r_font_scale_pct",
-        "lichess_puzzle_target", "bridge_threads", "bridge_hash"
+        "lichess_puzzle_target", "lichess_puzzle_solved", "lichess_puzzle_failed",
+        "bridge_threads", "bridge_hash",
+        "board_dark", "board_light", "accent_color",
+        "review_depth", "review_depth_laptop", "review_engines",
+        "stockfish_depth", "stockfish_lines", "stockfish_elo"
     ));
 
     private static final Set<String> STRING_KEYS = new HashSet<>(Arrays.asList(
         "x0r_language", "x0r_sound_pack", "x0r_dark_palette",
-        "x0r_local_title_username", "x0r_local_title_badge", "lichess_review_method"
+        "x0r_local_title_username", "x0r_local_title_badge",
+        "lichess_review_method", "lichess_puzzle_history",
+        "review_mode", "home_tile_order_v2", "tabs_order", "tabs_shown",
+        "stockfish_api_provider"
     ));
 
     private static final Set<String> BOOL_KEYS = new HashSet<>(Arrays.asList(
@@ -92,7 +75,10 @@ public final class BackupManager {
         Features.CRASH_HANDLER, Features.LOGS, Features.CACHE_MANAGER,
         "x0r_immersive_fullscreen", "x0r_night_warm_filter", "x0r_night_scheduled",
         "x0r_high_contrast_coords", "x0r_zen_hide_ratings", "x0r_zen_hide_chat",
-        "x0r_zen_hide_league", "x0r_zen_hide_clocks", "x0r_zen_hide_identity"
+        "x0r_zen_hide_league", "x0r_zen_hide_clocks", "x0r_zen_hide_identity",
+        "board_app_theme", "speak_coordinates", "speak_notation", "review_great",
+        "stockfish_arrows", "stockfish_bar", "stockfish_hide_opponent_arrows",
+        "stockfish_threat_arrow", "stockfish_mate_announcement"
     ));
 
     private BackupManager() {}
@@ -111,11 +97,11 @@ public final class BackupManager {
 
     public static boolean isAllowedBackupKey(String key) {
         if (isSensitiveKey(key) || key.startsWith("_") || key.length() > 128) return false;
-        if (ALLOWED_EXACT_KEYS.contains(key)) return true;
-        for (String prefix : ALLOWED_PREFIXES) {
-            if (key.startsWith(prefix)) return true;
-        }
-        return false;
+        return BOOL_KEYS.contains(key)
+                || INT_KEYS.contains(key)
+                || FLOAT_KEYS.contains(key)
+                || STRING_KEYS.contains(key)
+                || STRING_SET_KEYS.contains(key);
     }
 
     public static String exportJson() {
@@ -167,7 +153,11 @@ public final class BackupManager {
             Object val = data.get(k);
             if (FLOAT_KEYS.contains(k)) {
                 if (val instanceof Number) {
-                    out.put(k, ((Number) val).floatValue());
+                    double dv = ((Number) val).doubleValue();
+                    float fv = (float) dv;
+                    if (Double.isFinite(dv) && Float.isFinite(fv)) {
+                        out.put(k, fv);
+                    }
                 }
             } else if (INT_KEYS.contains(k)) {
                 if (val instanceof Integer) {
@@ -197,9 +187,6 @@ public final class BackupManager {
                     }
                     out.put(k, set);
                 }
-            } else if (val instanceof Boolean || val instanceof Integer || val instanceof Long || val instanceof String || val instanceof Double) {
-                if (val instanceof String && ((String) val).length() > 4096) continue;
-                out.put(k, val);
             }
         }
         return out;
@@ -229,7 +216,7 @@ public final class BackupManager {
                 count++;
             }
         }
-        ed.apply();
+        ed.commit();
         return count;
     }
 

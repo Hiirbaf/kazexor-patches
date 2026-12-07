@@ -228,6 +228,7 @@ public final class Utils {
         @Override
         public void onActivityStarted(Activity activity) {
             startedCount++;
+            safeRun("BiometricStart", () -> BiometricAppLock.onActivityStarted(activity));
         }
 
         @Override
@@ -260,6 +261,7 @@ public final class Utils {
             if (resumedActivity.get() == activity) {
                 resumedActivity = new WeakReference<>(null);
             }
+            safeRun("BiometricPause", () -> BiometricAppLock.onActivityPaused(activity));
             safeRun("SessionStatsPause", () -> SessionStats.onActivityPaused(activity));
         }
 

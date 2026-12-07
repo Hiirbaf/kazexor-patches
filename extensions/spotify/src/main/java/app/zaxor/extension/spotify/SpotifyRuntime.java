@@ -140,6 +140,7 @@ public final class SpotifyRuntime {
                     synchronized (SpotifyRuntime.class) {
                         startedActivityCount++;
                     }
+                    SpotifyAppLock.onActivityStarted(a);
                 }
                 @Override public void onActivityResumed(Activity a) {
                     currentActivity = new WeakReference<>(a);
@@ -161,6 +162,7 @@ public final class SpotifyRuntime {
                 }
                 @Override public void onActivityPaused(Activity a) {
                     SpotifyPlaybackExtras.onActivityPaused();
+                    SpotifyAppLock.onActivityPaused(a);
                 }
                 @Override public void onActivityStopped(Activity a) {
                     boolean wentBackground = false;

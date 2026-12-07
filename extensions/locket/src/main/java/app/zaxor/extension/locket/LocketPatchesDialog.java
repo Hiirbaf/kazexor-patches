@@ -2413,7 +2413,13 @@ final class LocketPatchesDialog extends Dialog {
                                         ClipboardManager cm = (ClipboardManager) hostActivity
                                                 .getSystemService(Context.CLIPBOARD_SERVICE);
                                         if (cm != null && result.inviteUrl != null) {
-                                            cm.setPrimaryClip(ClipData.newPlainText("Locket Invite", result.inviteUrl));
+                                            ClipData clip = ClipData.newPlainText("Locket Invite", result.inviteUrl);
+                                            if (android.os.Build.VERSION.SDK_INT >= 24) {
+                                                android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                                                extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                                                clip.getDescription().setExtras(extras);
+                                            }
+                                            cm.setPrimaryClip(clip);
                                             Toast.makeText(
                                                     hostActivity,
                                                     LocketI18n.tr("Đã sao chép link mời", "Copied invite link"),

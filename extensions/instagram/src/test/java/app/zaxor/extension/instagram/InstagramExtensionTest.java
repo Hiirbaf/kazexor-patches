@@ -570,5 +570,37 @@ public class InstagramExtensionTest {
         dmReels.add("r1");
         assertSame(dmReels, InstagramNetworkAndFeedHelpers.filterReelsPage(dmReels, "direct_thread"));
         assertSame(dmReels, InstagramNetworkAndFeedHelpers.filterReelsPage(dmReels, "clips_profile"));
+
+        // 11) Wave G: Strict zero-DNS RFC ProxySelector loopback bypass & Light/Dark Liquid Glass adaptation
+        assertTrue(InstagramRuntime.isLoopbackHost("127.0.0.1"));
+        assertTrue(InstagramRuntime.isLoopbackHost("127.0.1.1"));
+        assertTrue(InstagramRuntime.isLoopbackHost("127.255.255.254"));
+        assertTrue(InstagramRuntime.isLoopbackHost("localhost"));
+        assertTrue(InstagramRuntime.isLoopbackHost("localhost."));
+        assertTrue(InstagramRuntime.isLoopbackHost("api.localhost"));
+        assertTrue(InstagramRuntime.isLoopbackHost("api.localhost."));
+        assertTrue(InstagramRuntime.isLoopbackHost("::1"));
+        assertTrue(InstagramRuntime.isLoopbackHost("[::1]"));
+        assertTrue(InstagramRuntime.isLoopbackHost("0:0:0:0:0:0:0:1"));
+        assertTrue(InstagramRuntime.isLoopbackHost("::0001"));
+        assertTrue(InstagramRuntime.isLoopbackHost("0::1"));
+        assertTrue(InstagramRuntime.isLoopbackHost("::1%lo"));
+        assertTrue(InstagramRuntime.isLoopbackHost("::ffff:127.0.0.1"));
+        assertTrue(InstagramRuntime.isLoopbackHost("[::ffff:127.0.0.1]"));
+        assertTrue(InstagramRuntime.isLoopbackHost("::ffff:7f00:0001"));
+        assertTrue(InstagramRuntime.isLoopbackHost("::ffff:127.1.2.3%eth0"));
+        assertFalse("Public 127.* domain must NEVER bypass proxy", InstagramRuntime.isLoopbackHost("127.evil.com"));
+        assertFalse("nip.io 127.0.0.1 domain must NEVER bypass proxy", InstagramRuntime.isLoopbackHost("127.0.0.1.nip.io"));
+        assertFalse("Invalid IPv4 octet must NEVER bypass proxy", InstagramRuntime.isLoopbackHost("127.999.0.1"));
+        assertFalse(InstagramRuntime.isLoopbackHost(".localhost"));
+        assertFalse(InstagramRuntime.isLoopbackHost("localhost.."));
+        assertFalse(InstagramRuntime.isLoopbackHost("::ffff:8.8.8.8"));
+        assertFalse(InstagramRuntime.isLoopbackHost("::2"));
+        assertFalse(InstagramRuntime.isLoopbackHost("i.instagram.com"));
+        int[] darkGlass = InstagramAppearanceAndSystemHelpers.resolveLiquidGlassColors(true);
+        int[] lightGlass = InstagramAppearanceAndSystemHelpers.resolveLiquidGlassColors(false);
+        assertEquals(0xD60C1220, darkGlass[0]);
+        assertEquals(0xDCF5F7FC, lightGlass[0]);
+        assertNotEquals(darkGlass[0], lightGlass[0]);
     }
 }

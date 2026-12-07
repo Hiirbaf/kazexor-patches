@@ -717,14 +717,27 @@ public class MessengerExtensionTest {
 
     @Test
     public void waveE4ImportPausedSyncHeldSeenReplayBatchUnsendAndSafGuardsWork() {
-        // 1. importJson syncs cachedPaused via setPaused
+        // 1. Wave G security boundary: backup export/import excludes Master Pause, AppLock, and local contact/chat PII
         MessengerSettings.setPaused(true);
-        String pausedJson = MessengerSettings.exportJson();
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.MESSENGER_APP_LOCK, true);
+        MessengerSettings.putString("msg_hidden_chat_keys", "ONE_TO_ONE:99:100");
+        MessengerSettings.putString("msg_local_pin_keys", "ONE_TO_ONE:99:101");
+        MessengerSettings.putString("msg_special_contact_ids", "99102");
+        String exportedSec = MessengerSettings.exportJson();
+        assertFalse(exportedSec.contains("msg_master_pause"));
+        assertFalse(exportedSec.contains("msg_app_lock"));
+        assertFalse(exportedSec.contains("msg_hidden_chat_keys"));
+        assertFalse(exportedSec.contains("msg_local_pin_keys"));
+        assertFalse(exportedSec.contains("msg_special_contact_ids"));
         MessengerSettings.setPaused(false);
+        String craftedPaused = "{\"schema\":\"zaxor-messenger-settings\",\"version\":1,\"settings\":{\"msg_master_pause\":true,\"msg_app_lock\":false,\"msg_hidden_chat_keys\":\"evil\",\"msg_language\":\"en\"}}";
+        assertEquals(1, MessengerSettings.importJson(craftedPaused));
         assertFalse(MessengerSettings.isPaused());
-        assertTrue(MessengerSettings.importJson(pausedJson) > 10);
-        assertTrue(MessengerSettings.isPaused());
-        MessengerSettings.setPaused(false);
+        assertTrue(MessengerSettings.getFeatureEnabled(MessengerPatchFeature.MESSENGER_APP_LOCK));
+        // resetAllToDefaults preserves App Lock
+        MessengerSettings.resetAllToDefaults();
+        assertTrue(MessengerSettings.getFeatureEnabled(MessengerPatchFeature.MESSENGER_APP_LOCK));
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.MESSENGER_APP_LOCK, false);
 
         // 2. Held read receipt capture + replay guard
         final boolean[] replayed = new boolean[]{false};
@@ -782,5 +795,18 @@ public class MessengerExtensionTest {
                 MessengerPrivacyAndContactsHelpers.threadIdTokenMatches("ONE_TO_ONE:11111:99999", "ONE_TO_ONE:22222:99999"));
         assertFalse("Distinct GROUP threads must NOT match on prefix",
                 MessengerPrivacyAndContactsHelpers.threadIdTokenMatches("GROUP:111", "GROUP:222"));
+
+        // 6. Wave G regression: Predictive Back Proxy handler must support hashCode/equals/toString inside HashMap without NPE
+        Runnable backProxy = (Runnable) java.lang.reflect.Proxy.newProxyInstance(
+                Runnable.class.getClassLoader(),
+                new Class<?>[]{Runnable.class},
+                MessengerAppLock.createBackGuardHandler(new java.lang.ref.WeakReference<>(null)));
+        java.util.HashMap<Object, Integer> dispatcherMap = new java.util.HashMap<>();
+        dispatcherMap.put(backProxy, 1000000);
+        assertEquals(Integer.valueOf(1000000), dispatcherMap.get(backProxy));
+        assertTrue(backProxy.equals(backProxy));
+        assertFalse(backProxy.equals(new Object()));
+        assertTrue(backProxy.toString().contains("MessengerPredictiveBackGuard"));
+        assertEquals(Integer.valueOf(1000000), dispatcherMap.remove(backProxy));
     }
 }

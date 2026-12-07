@@ -41,6 +41,10 @@ public final class NetflixAppLock {
     private static final String TAG_LOCK_VEIL = "zaxor_netflix_app_lock_veil";
     private static final WeakHashMap<Activity, Boolean> LOCK_ADDED_SECURE = new WeakHashMap<>();
     private static final WeakHashMap<Activity, Boolean> VEILED_ACTIVITIES = new WeakHashMap<>();
+    private static final java.util.Map<Activity, Object> BACK_INVOKED_CALLBACKS =
+            java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final java.util.Map<Activity, Boolean> OWNED_RECENTS_GUARD =
+            java.util.Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile int startedActivities;
     private static volatile long backgroundedAtUptimeMs = -1L;
     private static volatile boolean unlockedSession = true;
@@ -62,9 +66,16 @@ public final class NetflixAppLock {
         return isLockEnabled() && !unlockedSession;
     }
 
-    private static boolean isSessionExpired() {
+    static boolean isSessionExpired() {
+        if (backgroundedAtUptimeMs < 0L) {
+            return true;
+        }
+        if (backgroundedAtUptimeMs == 0L) {
+            return false;
+        }
         long timeoutMs = NetflixSettings.getAppLockTimeoutSec() * 1000L;
-        return backgroundedAtUptimeMs < 0L || (SystemClock.elapsedRealtime() - backgroundedAtUptimeMs) >= timeoutMs;
+        long elapsed = SystemClock.elapsedRealtime() - backgroundedAtUptimeMs;
+        return elapsed < 0L || elapsed >= timeoutMs;
     }
 
     private static void cancelActivePrompt() {
@@ -192,7 +203,37 @@ public final class NetflixAppLock {
                 if (canAuthenticate(activity)) {
                     unlockedSession = false;
                 }
+            } else {
+                backgroundedAtUptimeMs = 0L;
             }
+        }
+        if (activity != null && !activity.isFinishing() && !activity.isDestroyed()
+                && isLockEnabled() && !unlockedSession && canAuthenticate(activity)) {
+            showVeil(activity);
+        }
+    }
+
+    /** Protects Recents snapshots BEFORE onActivityStopped whenever App Lock is enabled. */
+    public static void onActivityPaused(Activity activity) {
+        if (activity == null || !isLockEnabled() || !canAuthenticate(activity)) {
+            return;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                activity.setRecentsScreenshotEnabled(false);
+                OWNED_RECENTS_GUARD.put(activity, Boolean.TRUE);
+            } else {
+                Window win = activity.getWindow();
+                if (win != null) {
+                    if ((win.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) {
+                        synchronized (LOCK_ADDED_SECURE) {
+                            LOCK_ADDED_SECURE.put(activity, Boolean.TRUE);
+                        }
+                    }
+                    win.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                }
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -202,6 +243,7 @@ public final class NetflixAppLock {
         }
         if (!isLockEnabled()) {
             unlockedSession = true;
+            backgroundedAtUptimeMs = 0L;
             removeAllVeils();
             removeVeil(activity);
             return;
@@ -212,6 +254,7 @@ public final class NetflixAppLock {
         }
         if (!canAuthenticate(activity)) {
             unlockedSession = true;
+            backgroundedAtUptimeMs = 0L;
             removeAllVeils();
             removeVeil(activity);
             return;
@@ -230,6 +273,9 @@ public final class NetflixAppLock {
         if (startedActivities > 0) {
             startedActivities--;
         }
+        if (activity != null && activity.isChangingConfigurations()) {
+            return;
+        }
         Activity curHost = promptHost != null ? promptHost.get() : null;
         if (startedActivities == 0) {
             backgroundedAtUptimeMs = SystemClock.elapsedRealtime();
@@ -243,6 +289,8 @@ public final class NetflixAppLock {
         if (activity == null) {
             return;
         }
+        unregisterPredictiveBackGuard(activity);
+        OWNED_RECENTS_GUARD.remove(activity);
         Activity curHost = promptHost != null ? promptHost.get() : null;
         if (curHost == activity) {
             cancelActivePrompt();
@@ -333,6 +381,7 @@ public final class NetflixAppLock {
                     promptHost = null;
                     promptInFlight = false;
                     unlockedSession = true;
+                    backgroundedAtUptimeMs = 0L;
                     removeAllVeils();
                     removeVeil(activity);
                     final Runnable pending = pendingOnUnlocked;
@@ -367,6 +416,7 @@ public final class NetflixAppLock {
             NetflixLogger.warn("BiometricPrompt unavailable: " + t.getMessage());
             if (!canAuthenticate(activity)) {
                 unlockedSession = true;
+                backgroundedAtUptimeMs = 0L;
                 removeAllVeils();
                 removeVeil(activity);
             }
@@ -386,6 +436,7 @@ public final class NetflixAppLock {
             }
             ViewGroup root = (ViewGroup) decor;
             if (root.findViewWithTag(TAG_LOCK_VEIL) != null) {
+                registerPredictiveBackGuard(activity);
                 return;
             }
             float d = activity.getResources().getDisplayMetrics().density;
@@ -422,6 +473,13 @@ public final class NetflixAppLock {
                 win.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
                 synchronized (LOCK_ADDED_SECURE) {
                     LOCK_ADDED_SECURE.put(activity, Boolean.TRUE);
+                }
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                try {
+                    activity.setRecentsScreenshotEnabled(false);
+                    OWNED_RECENTS_GUARD.put(activity, Boolean.TRUE);
+                } catch (Throwable ignored) {
                 }
             }
 
@@ -461,8 +519,56 @@ public final class NetflixAppLock {
             root.addView(veil, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             veil.requestFocus();
+            registerPredictiveBackGuard(activity);
         } catch (Throwable ignored) {
         }
+    }
+
+    private static void registerPredictiveBackGuard(final Activity activity) {
+        if (Build.VERSION.SDK_INT < 33 || activity == null) return;
+        if (BACK_INVOKED_CALLBACKS.containsKey(activity)) return;
+        try {
+            Class<?> cbClass = Class.forName("android.window.OnBackInvokedCallback");
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(activity);
+            if (dispatcher == null) return;
+            final WeakReference<Activity> hostRef = new WeakReference<>(activity);
+            Object cb = java.lang.reflect.Proxy.newProxyInstance(
+                    cbClass.getClassLoader(),
+                    new Class<?>[]{cbClass},
+                    (proxy, method, args) -> {
+                        String name = method.getName();
+                        if ("onBackInvoked".equals(name)) {
+                            Activity a = hostRef.get();
+                            if (a != null && !a.isFinishing() && !a.isDestroyed()) {
+                                try {
+                                    a.moveTaskToBack(true);
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                            return null;
+                        }
+                        if ("hashCode".equals(name)) return System.identityHashCode(proxy);
+                        if ("equals".equals(name)) return args != null && args.length == 1 && proxy == args[0];
+                        if ("toString".equals(name)) return "NetflixAppLockBackGuard";
+                        return null;
+                    });
+            dispatcher.getClass().getMethod("registerOnBackInvokedCallback", int.class, cbClass)
+                    .invoke(dispatcher, 1000000, cb);
+            BACK_INVOKED_CALLBACKS.put(activity, cb);
+        } catch (Throwable ignored) {}
+    }
+
+    private static void unregisterPredictiveBackGuard(Activity activity) {
+        if (activity == null || Build.VERSION.SDK_INT < 33) return;
+        Object cb = BACK_INVOKED_CALLBACKS.remove(activity);
+        if (cb == null) return;
+        try {
+            Class<?> cbClass = Class.forName("android.window.OnBackInvokedCallback");
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(activity);
+            if (dispatcher != null) {
+                dispatcher.getClass().getMethod("unregisterOnBackInvokedCallback", cbClass).invoke(dispatcher, cb);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private static void removeAllVeils() {
@@ -479,6 +585,7 @@ public final class NetflixAppLock {
     }
 
     private static void removeVeil(final Activity activity) {
+        unregisterPredictiveBackGuard(activity);
         if (activity == null) {
             return;
         }
@@ -488,6 +595,9 @@ public final class NetflixAppLock {
         new Handler(Looper.getMainLooper()).post(new Runnable() {
             @Override
             public void run() {
+                if (isLockEnabled() && !unlockedSession) {
+                    return;
+                }
                 try {
                     View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
                     if (decor instanceof ViewGroup) {
@@ -508,6 +618,10 @@ public final class NetflixAppLock {
                     if (addedSecure && activity.getWindow() != null) {
                         activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
                     }
+                    if (Build.VERSION.SDK_INT >= 33 && !isLockEnabled()
+                            && Boolean.TRUE.equals(OWNED_RECENTS_GUARD.remove(activity))) {
+                        activity.setRecentsScreenshotEnabled(true);
+                    }
                 } catch (Throwable ignored) {
                 }
             }
@@ -522,6 +636,8 @@ public final class NetflixAppLock {
         promptInFlight = false;
         pendingOnUnlocked = null;
         pendingHost = null;
+        BACK_INVOKED_CALLBACKS.clear();
+        OWNED_RECENTS_GUARD.clear();
         synchronized (VEILED_ACTIVITIES) {
             VEILED_ACTIVITIES.clear();
         }
