@@ -1,3 +1,9 @@
+## [1.55.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.54.0...v1.55.0) (2026-12-07)
+
+### ✨ New Features
+
+* **locket:** Wave 13 (+10 non-root innovations -> 136 total), Issue [#12](https://github.com/k4z3x0r/kazexor-patches/issues/12) YT Music live sync & upstream hardening ([c9d1f77](https://github.com/k4z3x0r/kazexor-patches/commit/c9d1f770b6d5f300c236e616fabe3187a98e6fdb))
+
 ## [1.54.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.53.1...v1.54.0) (2026-12-07)
 
 ### ✨ New Features
