@@ -163,6 +163,12 @@ public final class LocketDynamicBadgeEngine {
                 if (live != null) {
                     title = live.title;
                     artist = live.artist;
+                } else if (LocketNowPlayingSync.isBadgeSyncEnabled()) {
+                    LocketNowPlayingSync.LiveTrack syncLive = LocketNowPlayingSync.getActiveLiveTrack();
+                    if (syncLive != null && syncLive.isValid()) {
+                        title = syncLive.title;
+                        artist = syncLive.artist;
+                    }
                 }
             }
             if (title == null || title.isEmpty()) {

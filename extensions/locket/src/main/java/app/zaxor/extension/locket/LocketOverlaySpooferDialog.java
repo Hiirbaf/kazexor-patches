@@ -131,6 +131,69 @@ final class LocketOverlaySpooferDialog extends Dialog {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(theme.dp(16), theme.dp(4), theme.dp(16), theme.dp(28));
 
+        // Live ON/OFF status toggles card (Master Spoofer, Spoof Location, Spoof Weather).
+        LinearLayout statusCard = ui.buildCard();
+        final LocketToggleView masterToggle = new LocketToggleView(
+                hostActivity,
+                LocketPatchesSettings.isEnabled(LocketPatchFeature.WEATHER_LOCATION_SPOOFER),
+                false
+        );
+        final LocketToggleView locToggle = new LocketToggleView(
+                hostActivity,
+                LocketPatchesSettings.getOptionBoolean(LocketPatchOption.SPOOF_LOCATION_ENABLED),
+                false
+        );
+        final LocketToggleView weatherToggle = new LocketToggleView(
+                hostActivity,
+                LocketPatchesSettings.getOptionBoolean(LocketPatchOption.SPOOF_WEATHER_ENABLED),
+                false
+        );
+        masterToggle.setOnToggleListener(checked -> {
+            LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.WEATHER_LOCATION_SPOOFER, checked);
+            LocketOverlayFallback.clearWeatherCache();
+            if (onChanged != null) onChanged.run();
+        });
+        locToggle.setOnToggleListener(checked -> {
+            if (checked && !LocketPatchesSettings.isEnabled(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)) {
+                LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.WEATHER_LOCATION_SPOOFER, true);
+                masterToggle.setChecked(true, true);
+            }
+            LocketPatchesSettings.setOptionBoolean(hostActivity, LocketPatchOption.SPOOF_LOCATION_ENABLED, checked);
+            LocketOverlayFallback.clearWeatherCache();
+            if (onChanged != null) onChanged.run();
+        });
+        weatherToggle.setOnToggleListener(checked -> {
+            if (checked && !LocketPatchesSettings.isEnabled(LocketPatchFeature.WEATHER_LOCATION_SPOOFER)) {
+                LocketPatchesSettings.setEnabled(hostActivity, LocketPatchFeature.WEATHER_LOCATION_SPOOFER, true);
+                masterToggle.setChecked(true, true);
+            }
+            LocketPatchesSettings.setOptionBoolean(hostActivity, LocketPatchOption.SPOOF_WEATHER_ENABLED, checked);
+            LocketOverlayFallback.clearWeatherCache();
+            if (onChanged != null) onChanged.run();
+        });
+        addSpooferToggleRow(
+                statusCard,
+                LocketI18n.tr("Bật Giả lập Thời tiết & Vị trí", "Master Weather & Location Spoofer"),
+                LocketI18n.tr("Công tắc tổng điều khiển giả lập thời tiết và địa điểm ngay lập tức", "Master live switch controlling custom weather and location injection"),
+                masterToggle,
+                true
+        );
+        addSpooferToggleRow(
+                statusCard,
+                LocketI18n.tr("Giả lập Vị trí (Địa điểm)", "Spoof Location Pill"),
+                LocketI18n.tr("Ghi đè thẻ Vị trí thành địa điểm tùy chỉnh bên dưới", "Overrides Location overlay pill with your custom place below"),
+                locToggle,
+                true
+        );
+        addSpooferToggleRow(
+                statusCard,
+                LocketI18n.tr("Giả lập Thời tiết", "Spoof Weather Pill"),
+                LocketI18n.tr("Áp dụng nhiệt độ và trạng thái thời tiết đã chọn trong Cài đặt", "Applies custom temperature and weather condition configured in Settings"),
+                weatherToggle,
+                false
+        );
+        ui.addSection(content, LocketI18n.tr("TRẠNG THÁI GIẢ LẬP TRỰC TIẾP", "LIVE SPOOFER STATUS"), statusCard);
+
         LinearLayout locCard = ui.buildCard();
         locCard.setPadding(theme.dp(16), theme.dp(14), theme.dp(16), theme.dp(14));
 
@@ -248,6 +311,53 @@ final class LocketOverlaySpooferDialog extends Dialog {
         sheet.addView(scroll);
         backdrop.addView(sheet);
         setContentView(backdrop);
+    }
+
+    private void addSpooferToggleRow(
+            LinearLayout card,
+            String titleStr,
+            String subtitleStr,
+            LocketToggleView toggle,
+            boolean addDivider
+    ) {
+        LinearLayout row = new LinearLayout(hostActivity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(theme.dp(16), theme.dp(12), theme.dp(16), theme.dp(12));
+
+        LinearLayout textCol = new LinearLayout(hostActivity);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        TextView tvTitle = new TextView(hostActivity);
+        tvTitle.setText(titleStr);
+        tvTitle.setTextColor(LocketTheme.COLOR_WHITE);
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        tvTitle.setTypeface(theme.fontSemibold);
+        textCol.addView(tvTitle);
+
+        TextView tvSub = new TextView(hostActivity);
+        tvSub.setText(subtitleStr);
+        tvSub.setTextColor(LocketTheme.COLOR_WHITE_50);
+        tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        tvSub.setTypeface(theme.fontMedium);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = theme.dp(2);
+        textCol.addView(tvSub, slp);
+
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.rightMargin = theme.dp(10);
+        row.addView(textCol, tlp);
+        row.addView(toggle);
+        row.setOnClickListener(v -> toggle.toggle());
+        card.addView(row);
+
+        if (addDivider) {
+            View div = new View(hostActivity);
+            div.setBackgroundColor(LocketTheme.COLOR_WHITE_08);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
+            dlp.leftMargin = theme.dp(16);
+            card.addView(div, dlp);
+        }
     }
 
     private EditText buildStyledInput(String hintText, String initialValue) {

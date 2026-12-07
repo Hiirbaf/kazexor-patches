@@ -309,21 +309,25 @@ final class LocketMusicSpooferDialog extends Dialog {
         body.addView(buildSectionLabel(LocketI18n.tr("NỀN TẢNG PHÁT NHẠC", "MUSIC PLATFORM")));
         LinearLayout provRow = new LinearLayout(hostActivity);
         provRow.setOrientation(LinearLayout.HORIZONTAL);
+        provRow.setBaselineAligned(false);
+        provRow.setGravity(Gravity.CENTER_VERTICAL);
         String[] provLabels = {
                 "Spotify",
                 "Apple Music",
-                "YouTube Music",
+                "YT Music",
         };
         for (int i = 0; i < PROVIDERS.length; i++) {
             final String prov = PROVIDERS[i];
             TextView btn = buildChip(provLabels[i], prov.equals(selectedProvider), accent);
+            btn.setSingleLine(true);
+            btn.setEllipsize(android.text.TextUtils.TruncateAt.END);
             providerBtns[i] = btn;
             btn.setOnClickListener(v -> {
                 selectedProvider = prov;
                 refreshProviderChips(accent);
                 refreshPreview();
             });
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, theme.dp(38), 1f);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, theme.dp(40), 1f);
             if (i > 0) blp.leftMargin = theme.dp(6);
             provRow.addView(btn, blp);
         }

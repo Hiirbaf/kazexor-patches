@@ -1225,6 +1225,236 @@ final class LocketPatchesDialog extends Dialog {
                                     && LocketPatchesSettings.isActive(LocketPatchFeature.BURST_PHOTOBOOTH_LIVE)
                     );
                 }
+                if (feature == LocketPatchFeature.PRO_COLOR_TONE_STUDIO) {
+                    TextView ctSub = ui.addActionRow(
+                            card,
+                            "ic_sparkle",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🎨 Mở Studio Chỉnh Màu Trực Tiếp", "🎨 Open Live Pro Color Tone Studio"),
+                            LocketI18n.tr(
+                                    "Thanh trượt Nhiệt độ, Tương phản, Bão hòa, Matte Fade & xem trước 3D LUT trực tiếp trên Camera",
+                                    "Tune live Temperature, Contrast, Saturation, Matte Fade & live 3D LUT viewfinder preview"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketColorToneDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.PRO_COLOR_TONE_STUDIO);
+                            }).show()
+                    );
+                    View ctRow = (View) ctSub.getParent().getParent();
+                    registerSearchEntry(
+                            ctRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " color tone temp contrast saturation fade live lut viewfinder studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.PRO_COLOR_TONE_STUDIO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.PRO_COLOR_TONE_STUDIO)
+                    );
+                }
+                if (feature == LocketPatchFeature.TEXT_STATUS_STUDIO) {
+                    TextView tsSub = ui.addActionRow(
+                            card,
+                            "ic_edit",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("✍️ Mở Studio Locket Chữ & Tâm Trạng", "✍️ Open Text-Only Locket Status Studio"),
+                            LocketI18n.tr(
+                                    "Đăng Locket chỉ có chữ 1080×1080 với 8 nền đẹp, emoji & nạp thẳng vào màn hình chụp",
+                                    "Create 1080×1080 text quote Lockets across 8 themes and stage directly for your next snap"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketTextStatusDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.TEXT_STATUS_STUDIO);
+                            }).show()
+                    );
+                    View tsRow = (View) tsSub.getParent().getParent();
+                    registerSearchEntry(
+                            tsRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " text status quote note locket chu tam trang studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.TEXT_STATUS_STUDIO)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.TEXT_STATUS_STUDIO)
+                    );
+                }
+                if (feature == LocketPatchFeature.OPTICAL_LENS_FX) {
+                    TextView lfSub = ui.addActionRow(
+                            card,
+                            "ic_photo_camera",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🔭 Mở Studio Ống Kính Fisheye & Xóa Phông", "🔭 Open Optical Lens FX Studio"),
+                            LocketI18n.tr(
+                                    "Xem trước & chỉnh 0.5× Fisheye, Xóa phông Bokeh, Tilt-Shift, Máy phim 1 lần & Cứu ngược sáng HDR",
+                                    "Preview & tune 0.5× Fisheye, Portrait Bokeh, Tilt-Shift, Disposable lens & Backlight HDR"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketLensFxDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.OPTICAL_LENS_FX);
+                            }).show()
+                    );
+                    View lfRow = (View) lfSub.getParent().getParent();
+                    registerSearchEntry(
+                            lfRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " fisheye 0.5x bokeh xoa phong tilt shift disposable hdr lens fx studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.OPTICAL_LENS_FX)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.OPTICAL_LENS_FX)
+                    );
+                }
+                if (feature == LocketPatchFeature.STICKER_OVERLAY_EDITOR) {
+                    TextView stSub = ui.addActionRow(
+                            card,
+                            "ic_sparkle",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🖼️ Mở Trình Chèn Sticker & Ảnh PNG", "🖼️ Open Sticker & PNG Cutout Editor"),
+                            LocketI18n.tr(
+                                    "Mở Photo Editor có sẵn 12 sticker Phim/VN + nhập ảnh PNG kéo-xoay-phóng 2 ngón",
+                                    "Open Photo Editor with 12 Film/VN stickers + SAF transparent PNG pinch-scale/rotate"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketPhotoEditorDialog(hostActivity, theme, null).show()
+                    );
+                    View stRow = (View) stSub.getParent().getParent();
+                    registerSearchEntry(
+                            stRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " sticker meme png cutout washi tape photo editor",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.STICKER_OVERLAY_EDITOR)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.STICKER_OVERLAY_EDITOR)
+                    );
+                }
+                if (feature == LocketPatchFeature.BOOMERANG_SLIDESHOW) {
+                    TextView bmSub = ui.addActionRow(
+                            card,
+                            "ic_videocam",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🎞️ Mở Studio Boomerang & Slideshow Reel", "🎞️ Open Boomerang & Photo Reel Studio"),
+                            LocketI18n.tr(
+                                    "Ghép 2–5 ảnh thành Video Ken Burns/Crossfade hoặc tạo Boomerang xuôi-ngược H.264",
+                                    "Encode 2–5 photos into Ken Burns MP4 Reels or turn short clips into Boomerang loops"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketBoomerangDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.BOOMERANG_SLIDESHOW);
+                            }).show()
+                    );
+                    View bmRow = (View) bmSub.getParent().getParent();
+                    registerSearchEntry(
+                            bmRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " boomerang slideshow reel video ken burns mp4 studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.BOOMERANG_SLIDESHOW)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.BOOMERANG_SLIDESHOW)
+                    );
+                }
+                if (feature == LocketPatchFeature.VIDEO_BGM_VOICE_FX) {
+                    TextView vaSub = ui.addActionRow(
+                            card,
+                            "ic_music_note",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🎙️ Mở Studio Đổi Giọng & Ghép Nhạc Video", "🎙️ Open Video Voice FX & BGM Mixer"),
+                            LocketI18n.tr(
+                                    "Chọn hiệu ứng đổi giọng Media3 hoặc ghép nhạc nền MP3/M4A với thanh cắt đoạn điệp khúc",
+                                    "Pick live Media3 voice pitch FX or mux custom MP3/M4A BGM tracks with start offset"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketVideoAudioDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.VIDEO_BGM_VOICE_FX);
+                            }).show()
+                    );
+                    View vaRow = (View) vaSub.getParent().getParent();
+                    registerSearchEntry(
+                            vaRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " voice fx chipmunk deep bass bgm mp3 m4a mixer video audio studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.VIDEO_BGM_VOICE_FX)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.VIDEO_BGM_VOICE_FX)
+                    );
+                }
+                if (feature == LocketPatchFeature.LIVE_NOW_PLAYING_SYNC) {
+                    TextView npSub = ui.addActionRow(
+                            card,
+                            "ic_music_note",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🎧 Cấp quyền & Kiểm tra Đồng bộ Nhạc Thật", "🎧 Configure Live YouTube Music / Spotify Sync"),
+                            LocketI18n.tr(
+                                    "Mở bảng trạng thái đọc nhạc thật (YouTube Music / ReVanced / Spotify / SoundCloud)",
+                                    "Open live track detector & Notification Access setup for YT Music / Spotify"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketMusicSpooferDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.LIVE_NOW_PLAYING_SYNC);
+                            }).show()
+                    );
+                    View npRow = (View) npSub.getParent().getParent();
+                    registerSearchEntry(
+                            npRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " youtube music yt music spotify now playing sync notification access",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.LIVE_NOW_PLAYING_SYNC)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.LIVE_NOW_PLAYING_SYNC)
+                    );
+                }
+                if (feature == LocketPatchFeature.SCHEDULED_LOCKET_QUEUE) {
+                    TextView sqSub = ui.addActionRow(
+                            card,
+                            "ic_clock",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("⏰ Mở Hàng Đợi Hẹn Giờ Đăng Locket", "⏰ Open Scheduled Locket Queue"),
+                            LocketI18n.tr(
+                                    "Đặt lịch gửi ảnh & chú thích mốc 00:00, 23:00 hoặc lặp hằng ngày để giữ chuỗi",
+                                    "Schedule photos & captions for 00:00, 23:00, or daily streak reminders"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketScheduleDialog(hostActivity, theme, () -> {
+                                updateFeatureOptionRowStates(LocketPatchFeature.SCHEDULED_LOCKET_QUEUE);
+                            }).show()
+                    );
+                    View sqRow = (View) sqSub.getParent().getParent();
+                    registerSearchEntry(
+                            sqRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " schedule hen gio alarm reminder queue streak studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.SCHEDULED_LOCKET_QUEUE)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.SCHEDULED_LOCKET_QUEUE)
+                    );
+                }
+                if (feature == LocketPatchFeature.MOMENT_SEARCH_VAULT) {
+                    TextView svSub = ui.addActionRow(
+                            card,
+                            "ic_search",
+                            LocketTheme.COLOR_GOLD,
+                            LocketTheme.COLOR_GOLD_TINT,
+                            LocketI18n.tr("🔍 Mở Tìm Kiếm Kho Locket & Két Bí Mật", "🔍 Open Moment Search & Secret Vault"),
+                            LocketI18n.tr(
+                                    "Tìm nhanh mọi chú thích, bạn bè, lọc Video & mở Két Ảnh Bí Mật khóa bằng vân tay",
+                                    "Search cached captions, friends, filter Videos & open Biometric Secret Photo Vault"
+                            ),
+                            LocketTheme.COLOR_WHITE,
+                            () -> new LocketSearchVaultDialog(hostActivity, theme).show()
+                    );
+                    View svRow = (View) svSub.getParent().getParent();
+                    registerSearchEntry(
+                            svRow,
+                            null,
+                            LocketI18n.sectionHeader(section) + " " + featTitle + " search tim kiem vault ket bi mat biometric hidden photos studio",
+                            "",
+                            () -> LocketPatchesSettings.isApplied(LocketPatchFeature.MOMENT_SEARCH_VAULT)
+                                    && LocketPatchesSettings.isActive(LocketPatchFeature.MOMENT_SEARCH_VAULT)
+                    );
+                }
                 if (feature == LocketPatchFeature.HALF_FRAME_DIPTYCH) {
                     TextView hfSub = ui.addActionRow(
                             card,
