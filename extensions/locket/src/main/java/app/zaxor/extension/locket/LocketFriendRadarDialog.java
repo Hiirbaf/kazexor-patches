@@ -237,14 +237,22 @@ final class LocketFriendRadarDialog extends Dialog {
         TextView copyBtn = buildChip(LocketI18n.tr("📋 Sao chép", "📋 Copy Text"), false, accent);
         copyBtn.setOnClickListener(v -> {
             if (currentReport == null) return;
-            String reportText = LocketFriendRadarEngine.formatTextReport(currentReport, LocketI18n.isVietnamese());
-            ClipboardManager cm = (ClipboardManager) hostActivity.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Locket Friend Radar", reportText));
-                Toast.makeText(hostActivity,
-                        LocketI18n.tr("📋 Đã sao chép báo cáo Radar!", "📋 Copied Radar report!"),
-                        Toast.LENGTH_SHORT).show();
-            }
+            try {
+                String reportText = LocketFriendRadarEngine.formatTextReport(currentReport, LocketI18n.isVietnamese());
+                ClipboardManager cm = (ClipboardManager) hostActivity.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    ClipData clip = ClipData.newPlainText("Locket Friend Radar", reportText);
+                    if (Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
+                    Toast.makeText(hostActivity,
+                            LocketI18n.tr("📋 Đã sao chép báo cáo Radar!", "📋 Copied Radar report!"),
+                            Toast.LENGTH_SHORT).show();
+                }
+            } catch (RuntimeException ignored) {}
         });
         LinearLayout.LayoutParams cblp = new LinearLayout.LayoutParams(0, theme.dp(44), 1f);
         cblp.rightMargin = theme.dp(6);

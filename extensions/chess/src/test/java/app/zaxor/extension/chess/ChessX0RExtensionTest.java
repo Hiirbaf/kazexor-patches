@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import app.zaxor.extension.chess.gamereview.GameReview;
+import app.zaxor.extension.chess.gamereview.LichessSecurity;
 import app.zaxor.extension.chess.stockfish.Analysis;
 import app.zaxor.extension.chess.x0r.AudioHapticsControl;
 import app.zaxor.extension.chess.x0r.BackupManager;
@@ -181,5 +182,40 @@ public class ChessX0RExtensionTest {
             "https://lichess.org/analysis/rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR_b_KQkq_-_0_1",
             PgnExport.lichessAnalysisUrl("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")
         );
+    }
+
+    @Test
+    public void lichessSecurityPinsStrictHttpsOriginAndBlocksHostileSchemes() {
+        assertTrue(LichessSecurity.isTrustedLichessUrl("https://lichess.org/login?referrer=/"));
+        assertTrue(LichessSecurity.isTrustedLichessUrl("https://en.lichess.org/analysis"));
+        assertTrue(LichessSecurity.isTrustedLichessUrl("https://LICHESS.ORG/robots.txt"));
+        assertTrue(LichessSecurity.isTrustedLichessUrl("https://lichess.org/games/search?players[0]=magnus"));
+        assertTrue(LichessSecurity.isTrustedLichessUrl("https://lichess.org:443/robots.txt"));
+
+        assertTrue(LichessSecurity.isExactLichessOrigin("https://lichess.org/robots.txt"));
+        assertFalse(LichessSecurity.isExactLichessOrigin("https://en.lichess.org/robots.txt"));
+        assertFalse(LichessSecurity.isExactLichessOrigin("https://lichess.org:8443/robots.txt"));
+
+        assertFalse(LichessSecurity.isTrustedLichessUrl("https://lichess.org:8443/login"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("http://lichess.org/login"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("javascript:alert(1)"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("file:///etc/passwd"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("content://com.chess.provider/db"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("intent://lichess.org/#Intent;scheme=https;end"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("https://evil-lichess.org/login"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("https://lichess.org.evil.com/login"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("https://lichess.org@evil.com/login"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl("https://lichess.org\\@evil.com/login"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl(" https://lichess.org/login"));
+        assertFalse(LichessSecurity.isTrustedLichessUrl(null));
+        assertFalse(LichessSecurity.isTrustedLichessUrl(""));
+
+        assertTrue(LichessSecurity.isSafeExternalBrowserUrl("https://lichess.org/AbCd1234"));
+        assertTrue(LichessSecurity.isSafeExternalBrowserUrl("http://example.com/path?a[0]=1"));
+        assertFalse(LichessSecurity.isSafeExternalBrowserUrl("https://lichess.org@evil.com/phish"));
+        assertFalse(LichessSecurity.isSafeExternalBrowserUrl(" https://example.com"));
+        assertFalse(LichessSecurity.isSafeExternalBrowserUrl("javascript:void(0)"));
+        assertFalse(LichessSecurity.isSafeExternalBrowserUrl("file:///sdcard/x.html"));
+        assertFalse(LichessSecurity.isSafeExternalBrowserUrl("intent://foo#Intent;end"));
     }
 }

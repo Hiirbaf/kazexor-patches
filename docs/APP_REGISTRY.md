@@ -2,7 +2,7 @@
 
 > **Repository:** https://github.com/k4z3x0r/kazexor-patches  
 > **Last Updated:** `2026-12-07 (UTC+7)`  
-> **Total Scale:** **`827` Non-Root Morphe Patches** (`686` Default-ON / `141` Opt-In) across **9 Android Applications** & **10 Extension Modules** (`:extensions:messenger`, `:extensions:zalo`, `:extensions:locket`, `:extensions:maps`, `:extensions:maps-car`, `:extensions:instagram`, `:extensions:soundcloud`, `:extensions:netflix`, `:extensions:threads`, `:extensions:chess`).
+> **Total Scale:** **`868` Non-Root Morphe Patches** (`708` Default-ON / `160` Opt-In) across **10 Android Applications** & **11 Extension Modules** (`:extensions:messenger`, `:extensions:zalo`, `:extensions:locket`, `:extensions:maps`, `:extensions:maps-car`, `:extensions:instagram`, `:extensions:soundcloud`, `:extensions:netflix`, `:extensions:threads`, `:extensions:chess`, `:extensions:spotify`).
 
 ---
 
@@ -19,6 +19,7 @@
 | 7 | **Netflix** | `com.netflix.mediaclient` | `:extensions:netflix` (`netflix.mpe`) | `Netflix X0R` (`zaxor-netflix://settings`) | **60** (`8` / `52`) | **VERIFIED 100% NON-ROOT** | [`docs/netflix/`](netflix/TEST_RESULTS.md) |
 | 8 | **Threads** | `com.instagram.barcelona` | `:extensions:threads` (`threads.mpe`) | `Threads X0R` (`zaxor-threads://settings`) | **58** (`51` / `7`) | **VERIFIED 100% NON-ROOT** | [`docs/threads/`](threads/PATCH_CATALOG.md) |
 | 9 | **Chess.com** | `com.chess` | `:extensions:chess` (`chess.mpe`) | `Chess X0R` (`zaxor-chess://settings`) | **49** (`45` / `4`) | **VERIFIED 100% NON-ROOT (Fair-Play)** | [`docs/chess/`](chess/PATCH_CATALOG.md) |
+| 10 | **Spotify** | `com.spotify.music` | `:extensions:spotify` (`spotify.mpe`) | `Spotify X0R` (Floating `X0R` pill + internal launcher shortcut) | **41** (`22` / `19`) | **VERIFIED 100% NON-ROOT (Zero DRM/Ad-Bypass)** | [`docs/spotify/`](spotify/PATCH_CATALOG.md) |
 
 ---
 
@@ -27,7 +28,8 @@
 1. **100% Non-Root Production Runtime:** Zero `su`, Magisk, KernelSU, LSPosed, Xposed, `Runtime.exec`, `ProcessBuilder("su")`, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, `QUERY_ALL_PACKAGES`, or `MANAGE_EXTERNAL_STORAGE` in any default build.
 2. **Zero DRM / Auth / Payment / Fair-Play Bypasses:**
    - **Netflix:** Widevine L1 & official playback licensing remain 100% intact; zero DRM decryption or paid-tier spoofing.
-   - **Chess.com:** Zero Diamond paywall bypasses; Stockfish 19 / Lichess Cloud Eval / Syzygy are hard-locked fail-closed to post-game / archived / standalone analysis screens only.
-   - **All Apps:** Biometric/PIN App Locks exclude security keys from portable JSON backups and remain immune to `Master Pause`.
+   - **Chess.com:** Zero Diamond paywall bypasses; Stockfish 19 / Lichess Cloud Eval / Syzygy are hard-locked fail-closed to post-game / archived / standalone analysis screens only; Lichess WebViews enforce strict HTTPS origin/port pinning (`LichessSecurity`).
+   - **Spotify:** Zero DRM, entitlement/Premium spoofing, audio-capture, or ad-bypass hooks (enforced statically by `SpotifyExtensionSyncTest`); `SpotifySettingsActivity` is non-exported (`exported="false"`); opt-in Android Auto enforces scoped `isAllowedCarCaller` allowlist.
+   - **All Apps:** Biometric/PIN App Locks exclude security keys from portable JSON backups and remain immune to `Master Pause`; sensitive private-message, diagnostic, and JSON-backup clipboard writes attach `android.content.extra.IS_SENSITIVE = true` (API 24+).
 3. **Bilingual Parity & Portability:** Every app provides instant Vietnamese / English localization, diacritic-insensitive live search, `Master Pause`, and allowlisted secret-redacted JSON settings backup/restore.
-4. **License & Upstream Hygiene:** All community Morphe repositories integrated across all 8 apps are GPL-3.0 compatible and credited in root [`NOTICE`](../NOTICE) and per-app `THIRD_PARTY_NOTICES.md`.
+4. **License & Upstream Hygiene:** All community Morphe repositories integrated across all 10 apps are GPL-3.0 compatible and credited in root [`NOTICE`](../NOTICE) and per-app `THIRD_PARTY_NOTICES.md`.

@@ -190,10 +190,18 @@ public final class RecallHistoryPage {
         card.setOnClickListener(v -> {
             try {
                 ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("ZaxorRecall", bodyText));
-                Toast.makeText(context,
-                    vietnamese ? "Đã sao chép nội dung tin nhắn" : "Message copied to clipboard",
-                    Toast.LENGTH_SHORT).show();
+                if (cm != null) {
+                    ClipData clip = ClipData.newPlainText("ZaxorRecall", bodyText);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
+                    Toast.makeText(context,
+                        vietnamese ? "Đã sao chép nội dung tin nhắn" : "Message copied to clipboard",
+                        Toast.LENGTH_SHORT).show();
+                }
             } catch (RuntimeException ignored) { }
         });
 

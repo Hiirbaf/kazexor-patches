@@ -354,7 +354,13 @@ final class LocketBackupDialog extends Dialog {
             try {
                 ClipboardManager cm = (ClipboardManager) hostActivity.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("Locket Patches Backup", json));
+                    ClipData clip = ClipData.newPlainText("Locket Patches Backup", json);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
                     toast(LocketI18n.tr("Đã sao chép JSON sao lưu vào bộ nhớ tạm", "Copied backup JSON to clipboard"));
                 }
             } catch (RuntimeException ex) {

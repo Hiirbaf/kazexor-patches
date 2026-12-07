@@ -136,8 +136,18 @@ public final class LogsActivity extends Activity {
     }
 
     private void copy(String text) {
-        ClipboardManager manager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        if (manager != null) manager.setPrimaryClip(ClipData.newPlainText("Chess.com logs", text));
+        try {
+            ClipboardManager manager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (manager != null) {
+                ClipData clip = ClipData.newPlainText("Chess.com logs", text);
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                }
+                manager.setPrimaryClip(clip);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private void share(String text) {

@@ -531,7 +531,13 @@ public final class LocketPatchesLogger {
                     .getSystemService(Context.CLIPBOARD_SERVICE);
             if (clipboard != null) {
                 String text = truncatePreservingHeader(report, MAX_SHARE_TEXT_CHARS);
-                clipboard.setPrimaryClip(ClipData.newPlainText("Locket Patches Log", text));
+                ClipData clip = ClipData.newPlainText("Locket Patches Log", text);
+                if (Build.VERSION.SDK_INT >= 24) {
+                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                }
+                clipboard.setPrimaryClip(clip);
                 String msg = savedHint != null
                         ? "Saved to " + savedHint + " & copied to clipboard"
                         : "Copied log to clipboard";

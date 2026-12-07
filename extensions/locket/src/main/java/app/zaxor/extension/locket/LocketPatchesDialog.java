@@ -2399,7 +2399,13 @@ final class LocketPatchesDialog extends Dialog {
             ClipboardManager clipboard = (ClipboardManager) hostActivity
                     .getSystemService(Context.CLIPBOARD_SERVICE);
             if (clipboard != null) {
-                clipboard.setPrimaryClip(ClipData.newPlainText(clipLabel, text));
+                ClipData clip = ClipData.newPlainText(clipLabel, text);
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                }
+                clipboard.setPrimaryClip(clip);
                 if (toastMessage != null && !toastMessage.isEmpty()) {
                     Toast.makeText(hostActivity, toastMessage, Toast.LENGTH_SHORT).show();
                 }

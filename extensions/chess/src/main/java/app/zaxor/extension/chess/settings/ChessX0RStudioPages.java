@@ -435,12 +435,20 @@ final class ChessX0RStudioPages {
             String.valueOf(TelemetryBlocker.blockedCount()));
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Xuất JSON cài đặt ra Clipboard (Tự lọc bí mật)", "Export Settings JSON to Clipboard (Secret-Safe)"), v -> {
-            String json = BackupManager.exportJson();
-            ClipboardManager cm = (ClipboardManager) h.activity().getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Chess X0R Backup", json));
-                Utils.toast(ChessI18n.t("Đã sao chép bản sao lưu JSON!", "Settings JSON copied to clipboard!"));
-            }
+            try {
+                String json = BackupManager.exportJson();
+                ClipboardManager cm = (ClipboardManager) h.activity().getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    ClipData clip = ClipData.newPlainText("Chess X0R Backup", json);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
+                    Utils.toast(ChessI18n.t("Đã sao chép bản sao lưu JSON!", "Settings JSON copied to clipboard!"));
+                }
+            } catch (Throwable ignored) {}
         });
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Khôi phục JSON từ Clipboard", "Import Settings JSON from Clipboard"), v -> {

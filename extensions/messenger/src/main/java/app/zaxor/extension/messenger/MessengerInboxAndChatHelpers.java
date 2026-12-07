@@ -778,11 +778,17 @@ public final class MessengerInboxAndChatHelpers {
                     android.content.ClipboardManager cm =
                             (android.content.ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
-                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Scheduled Message", text));
+                        android.content.ClipData clip = android.content.ClipData.newPlainText("Scheduled Message", text);
+                        if (android.os.Build.VERSION.SDK_INT >= 24) {
+                            android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                            extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                            clip.getDescription().setExtras(extras);
+                        }
+                        cm.setPrimaryClip(clip);
                     }
                     Toast.makeText(ctx, MessengerI18n.t(
-                            "⏰ Đến giờ gửi tin nhắn hẹn giờ (đã sao chép sẵn): " + text,
-                            "⏰ Scheduled message due (copied to clipboard): " + text), Toast.LENGTH_LONG).show();
+                            "⏰ Đến giờ gửi tin nhắn hẹn giờ (đã sao chép bảo mật vào bộ nhớ tạm)",
+                            "⏰ Scheduled message due (copied securely to clipboard)"), Toast.LENGTH_LONG).show();
                 } catch (Throwable ignored) {}
             });
             MessengerLogger.i("Scheduled message due (copied fallback) for " + threadKey);

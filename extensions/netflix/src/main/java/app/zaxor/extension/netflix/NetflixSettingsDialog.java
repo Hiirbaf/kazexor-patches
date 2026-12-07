@@ -1301,11 +1301,19 @@ public final class NetflixSettingsDialog {
                 new Runnable() {
                     @Override
                     public void run() {
-                        ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-                        if (cm != null) {
-                            cm.setPrimaryClip(ClipData.newPlainText("zaxor_netflix_settings", NetflixSettings.exportJson()));
-                            Toast.makeText(activity, NetflixI18n.t("Đã sao chép JSON cài đặt.", "Copied settings JSON."), Toast.LENGTH_SHORT).show();
-                        }
+                        try {
+                            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                            if (cm != null) {
+                                ClipData clip = ClipData.newPlainText("zaxor_netflix_settings", NetflixSettings.exportJson());
+                                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                                    clip.getDescription().setExtras(extras);
+                                }
+                                cm.setPrimaryClip(clip);
+                                Toast.makeText(activity, NetflixI18n.t("Đã sao chép JSON cài đặt.", "Copied settings JSON."), Toast.LENGTH_SHORT).show();
+                            }
+                        } catch (Throwable ignored) {}
                     }
                 },
                 new Runnable() {
@@ -1334,10 +1342,18 @@ public final class NetflixSettingsDialog {
                                 .setPositiveButton(NetflixI18n.t("Sao chép", "Copy"), new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface d, int w) {
-                                        ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-                                        if (cm != null) {
-                                            cm.setPrimaryClip(ClipData.newPlainText("zaxor_netflix_logs", NetflixLogger.dump()));
-                                        }
+                                        try {
+                                            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                                            if (cm != null) {
+                                                ClipData clip = ClipData.newPlainText("zaxor_netflix_logs", NetflixLogger.dump());
+                                                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                                                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                                                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                                                    clip.getDescription().setExtras(extras);
+                                                }
+                                                cm.setPrimaryClip(clip);
+                                            }
+                                        } catch (Throwable ignored) {}
                                     }
                                 })
                                 .setNegativeButton(NetflixI18n.t("Đóng", "Close"), null)

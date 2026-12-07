@@ -1,13 +1,13 @@
 {
   "schema": "kazexor-master-task-registry-v2",
   "repository": "k4z3x0r/kazexor-patches",
-  "updated_at": "2026-12-07T05:17:00+07:00",
+  "updated_at": "2026-12-07T07:20:00+07:00",
   "totals": {
-    "apps": 9,
-    "extension_modules": 10,
-    "total_patches": 827,
-    "default_patches": 686,
-    "opt_in_patches": 141,
+    "apps": 10,
+    "extension_modules": 11,
+    "total_patches": 868,
+    "default_patches": 708,
+    "opt_in_patches": 160,
     "animalsniffer_api26_violations": 0,
     "root_dependencies_in_production": 0
   },
@@ -168,11 +168,26 @@
       "rooted_dev_e2e": "PASS (Stockfish 19 ARM64 UCI Elo + Fair-Play gate, 0 fatals)",
       "registry": "docs/chess/TASK_REGISTRY.json",
       "status": "VERIFIED"
+    },
+    {
+      "app": "Spotify",
+      "package": "com.spotify.music",
+      "brand": "Spotify X0R",
+      "target_version": "9.2.6.2785 & 9.2.4.2659",
+      "patches": { "total": 41, "default": 22, "opt_in": 19 },
+      "stock_sha256": "D7B7140EDA172D68FF8C6AC5212A8647FD099B15F3CA6BE96DEBAF58E9AF636D",
+      "patched_sha256": "B131B2F7C5A68F0F5C311208F07745F47D99DDDFF7C6420580213D9AF7F7BFAD",
+      "applied_verified": "22/22 default & 41/41 true all-opt-in clone (applied=40)",
+      "dexdump": "16/16 PASS",
+      "non_root_e2e": "PASS (ASUS_AI2205_A SU=NO_SU, ART verify=Success, 1444ms cold launch, 221,243 KB PSS, 0 fatals, 0 exported components)",
+      "rooted_dev_e2e": "PASS (Xiaomi 12T Pro Android 15 FIFO, applied=40, Cosmos PlayerBridge attached, 806ms cold launch, 291,877 KB PSS, 0 fatals, stock Spotify untouched)",
+      "registry": "docs/spotify/TASK_REGISTRY.json",
+      "status": "VERIFIED"
     }
   ],
   "independent_final_audits": {
-    "code_reviewer": "APPROVE (9/9 findings fixed & verified)",
-    "security_auditor": "PASS (0 Critical / 0 High / 0 Medium / 0 Low — Cleared for release)"
+    "code_reviewer": "APPROVE (Wave E Round 4 — 0C / 0H / 0M / 0L across all 10 apps)",
+    "security_auditor": "PASS (Wave E Post-Remediation — 0C / 0H / 0M / 0L across all 10 apps)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },
@@ -180,6 +195,8 @@
     { "tag": "v1.35.0", "scope": "Netflix Wave A (60 patches)", "ci_run_id": 47700705505, "status": "GREEN" },
     { "tag": "v1.36.0", "scope": "Locket Wave 12 (126 patches)", "ci_run_id": 47703620525, "status": "GREEN" },
     { "tag": "v1.37.0", "scope": "SoundCloud Wave B (62 patches)", "ci_run_id": 47704273862, "status": "GREEN" },
-    { "tag": "v1.38.0", "scope": "Google Maps Wave 6 (101 patches)", "ci_run_id": 47706067341, "status": "GREEN" }
+    { "tag": "v1.38.0", "scope": "Google Maps Wave 6 (101 patches)", "ci_run_id": 47706067341, "status": "GREEN" },
+    { "tag": "v1.39.0", "scope": "Instagram X0R (80 patches)", "ci_run_id": 47707018832, "status": "GREEN" },
+    { "tag": "v1.40.0", "scope": "Wave D Messenger/Locket/Maps + 9-App Registries (827 patches)", "ci_run_id": 47709457756, "status": "GREEN" }
   ]
 }

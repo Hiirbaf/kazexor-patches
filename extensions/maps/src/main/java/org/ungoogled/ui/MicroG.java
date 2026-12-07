@@ -1,5 +1,7 @@
 package org.ungoogled.ui;
 
+import android.accounts.Account;
+import android.accounts.AccountManager;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Application;
@@ -10,6 +12,8 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Bundle;
+import app.zaxor.extension.maps.MapsI18n;
+import app.zaxor.extension.maps.MapsWindowSecurity;
 
 /**
  * microG Maps' runtime half (Add microG support). Maps signs in, syncs and gets
@@ -28,7 +32,7 @@ public final class MicroG {
     static final String RENAMED_LOCATION_ACTION = "app.revanced.android.location.internal.GoogleLocationManagerService.START";
     private static final String DOWNLOAD = "https://github.com/MorpheApp/MicroG-RE/releases";
 
-    private static boolean tracked, asked;
+    private static volatile boolean tracked, asked;
 
     private MicroG() {}
 
@@ -391,56 +395,192 @@ public final class MicroG {
         Context app = c.getApplicationContext();
         if (!(app instanceof Application)) return;
         tracked = true;
-        ((Application) app).registerActivityLifecycleCallbacks(new MissingNotice());
+        Application application = (Application) app;
+        application.registerActivityLifecycleCallbacks(new MissingNotice(application));
     }
 
+    private static final String ACCOUNT_TYPE = "app.revanced";
     private static final String KEY_QUIET_MISSING = "microg_quiet_missing";
+    private static final String KEY_QUIET_HIDDEN = "microg_quiet_hidden";
+
+    enum NoticeKind { NONE, MISSING, NO_VISIBLE_ACCOUNT }
 
     /**
-     * When the main screen first shows, once per launch: say so if microG is missing. Maps
-     * works without it, signed out -- the map, search and navigation need no account. It
-     * can be silenced.
+     * Pure classification of whether to show a microG guidance notice.
+     * Negative [visibleAccountCount] means lookup failed/unavailable (fail quiet).
+     */
+    static NoticeKind classifyNotice(boolean microgInstalled, int visibleAccountCount) {
+        if (!microgInstalled) return NoticeKind.MISSING;
+        if (visibleAccountCount == 0) return NoticeKind.NO_VISIBLE_ACCOUNT;
+        return NoticeKind.NONE;
+    }
+
+    /** Number of microG accounts visible to this app, or -1 if lookup failed. */
+    static int visibleAccountCount(Context c) {
+        if (c == null) return -1;
+        try {
+            AccountManager am = AccountManager.get(c);
+            if (am == null) return -1;
+            Account[] accounts = am.getAccountsByType(ACCOUNT_TYPE);
+            return accounts == null ? 0 : accounts.length;
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** Opens MicroG-RE (or its Android app settings as fallback) so the user can allow account visibility. */
+    private static void openMicroGApp(Activity a) {
+        try {
+            Intent launch = a.getPackageManager().getLaunchIntentForPackage(PACKAGE);
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                a.startActivity(launch);
+                return;
+            }
+        } catch (Throwable ignored) {}
+        try {
+            a.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", PACKAGE, null))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable ignored) {}
+    }
+
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static volatile java.lang.ref.WeakReference<Activity> resumedMapsActivity = new java.lang.ref.WeakReference<>(null);
+    private static volatile boolean checkInFlight;
+
+    /**
+     * When the main screen first shows, once per launch:
+     * 1. Warn if microG-RE is missing (Maps works signed out).
+     * 2. If microG-RE IS installed yet Maps sees 0 accounts (the exact cause of
+     *    "This account already exists on your device" when MicroG-RE hides accounts from apps),
+     *    show actionable guidance with a 1-tap button to open MicroG-RE.
+     * Uses ApplicationContext on a daemon thread and re-checks the currently resumed MapsActivity
+     * on the main thread so rotations/background switches neither leak Activities nor drop the notice.
      */
     static final class MissingNotice implements Application.ActivityLifecycleCallbacks {
-        @Override public void onActivityResumed(Activity a) {
-            if (asked || !"com.google.android.maps.MapsActivity".equals(a.getClass().getName())) return;
-            asked = true;
-            SharedPreferences prefs = a.getSharedPreferences(Shapes.PREFS, Context.MODE_PRIVATE);
-            new Thread(() -> {
-                // Not in the middle of Maps' own start, which binds microG a dozen times.
-                try { Thread.sleep(5000); } catch (InterruptedException ignored) {}
-                if (installed(a)) return;
-                String key = KEY_QUIET_MISSING;
-                String title = "microG-RE is not installed";
-                String message = "Signing in, saved places, Timeline and location sharing need microG-RE "
-                        + "(MicroG-RE or ReVanced GmsCore). Maps works without it, signed out.";
-                if (prefs.getBoolean(key, false)) return;
-                a.runOnUiThread(() -> show(a, prefs, key, title, message));
-            }, "UA-microg-check").start();
+        private final Application app;
+
+        MissingNotice(Application app) {
+            this.app = app;
         }
 
-        private static void show(Activity a, SharedPreferences prefs, String key, String title, String message) {
+        @Override public void onActivityResumed(Activity a) {
+            if (!"com.google.android.maps.MapsActivity".equals(a.getClass().getName())) return;
+            resumedMapsActivity = new java.lang.ref.WeakReference<>(a);
+            if (asked || checkInFlight) return;
+            checkInFlight = true;
+            final Context appCtx = a.getApplicationContext();
+            Thread t = new Thread(() -> {
+                try {
+                    // Not in the middle of Maps' own start, which binds microG a dozen times.
+                    try { Thread.sleep(5000); } catch (InterruptedException ignored) {}
+                    SharedPreferences prefs = appCtx.getSharedPreferences(Shapes.PREFS, Context.MODE_PRIVATE);
+                    boolean hasMicroG = installed(appCtx);
+                    int accountCount = hasMicroG ? visibleAccountCount(appCtx) : -1;
+                    NoticeKind kind = classifyNotice(hasMicroG, accountCount);
+                    if (kind == NoticeKind.NONE) {
+                        asked = true;
+                        unregisterQuietly();
+                        return;
+                    }
+                    final String key = (kind == NoticeKind.MISSING) ? KEY_QUIET_MISSING : KEY_QUIET_HIDDEN;
+                    if (prefs.getBoolean(key, false)) {
+                        asked = true;
+                        unregisterQuietly();
+                        return;
+                    }
+                    MAIN.post(() -> {
+                        Activity cur = resumedMapsActivity.get();
+                        if (cur == null || cur.isFinishing() || cur.isDestroyed()) {
+                            // Activity rotated or backgrounded during wait: allow next resume to retry cleanly.
+                            checkInFlight = false;
+                            return;
+                        }
+                        asked = true;
+                        unregisterQuietly();
+                        if (kind == NoticeKind.MISSING) {
+                            String title = MapsI18n.t(cur, "Chưa cài đặt microG-RE", "microG-RE is not installed");
+                            String message = MapsI18n.t(cur,
+                                    "Đăng nhập, địa điểm đã lưu, Dòng thời gian và chia sẻ vị trí cần microG-RE "
+                                            + "(MicroG-RE hoặc ReVanced GmsCore). Maps vẫn chạy bình thường khi không đăng nhập.",
+                                    "Signing in, saved places, Timeline and location sharing need microG-RE "
+                                            + "(MicroG-RE or ReVanced GmsCore). Maps works without it, signed out.");
+                            String actionLabel = MapsI18n.t(cur, "Tải MicroG-RE", "Get MicroG-RE");
+                            show(cur, prefs, key, title, message, actionLabel, () -> {
+                                try {
+                                    cur.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD))
+                                            .addCategory(Intent.CATEGORY_BROWSABLE)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                                } catch (Throwable ignored) {}
+                            });
+                        } else {
+                            String title = MapsI18n.t(cur,
+                                    "Tài khoản microG chưa hiển thị với Maps",
+                                    "microG account not visible to Maps");
+                            String message = MapsI18n.t(cur,
+                                    "MicroG-RE đã được cài đặt nhưng Maps không thấy tài khoản Google nào. "
+                                            + "Nếu khi đăng nhập gặp lỗi 'Tài khoản này đã tồn tại trên thiết bị', hãy mở "
+                                            + "MicroG-RE → Tài khoản Google → TẮT 'Ẩn tài khoản với ứng dụng' (hoặc cấp quyền tài khoản cho Maps), "
+                                            + "sau đó mở lại Maps.",
+                                    "MicroG-RE is installed, but Maps cannot see any Google account from it. "
+                                            + "If sign-in fails with 'This account already exists on your device', open "
+                                            + "MicroG-RE → Google Accounts → turn OFF 'Hide accounts from apps' (or grant account access to this app), "
+                                            + "then reopen Maps.");
+                            String actionLabel = MapsI18n.t(cur, "Mở MicroG-RE", "Open MicroG-RE");
+                            show(cur, prefs, key, title, message, actionLabel, () -> openMicroGApp(cur));
+                        }
+                        checkInFlight = false;
+                    });
+                } catch (Throwable ignored) {
+                    checkInFlight = false;
+                }
+            }, "UA-microg-check");
+            t.setDaemon(true);
+            t.start();
+        }
+
+        private void unregisterQuietly() {
+            try {
+                app.unregisterActivityLifecycleCallbacks(this);
+            } catch (Throwable ignored) {}
+        }
+
+        private static void show(
+                Activity a,
+                SharedPreferences prefs,
+                String key,
+                String title,
+                String message,
+                String positiveLabel,
+                Runnable onPositive) {
             if (a.isFinishing() || a.isDestroyed()) return;
             try {
-                new AlertDialog.Builder(a)
+                AlertDialog dialog = new AlertDialog.Builder(a)
                         .setTitle(title)
                         .setMessage(message)
-                        .setPositiveButton("Get MicroG-RE", (d, w) -> {
-                            try {
-                                a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                            } catch (Throwable ignored) {}
-                        })
-                        .setNegativeButton("Not now", null)
-                        .setNeutralButton("Don't show again", (d, w) -> prefs.edit().putBoolean(key, true).apply())
-                        .show();
+                        .setPositiveButton(positiveLabel, (d, w) -> onPositive.run())
+                        .setNegativeButton(MapsI18n.t(a, "Để sau", "Not now"), null)
+                        .setNeutralButton(MapsI18n.t(a, "Không nhắc lại", "Don't show again"),
+                                (d, w) -> prefs.edit().putBoolean(key, true).apply())
+                        .create();
+                MapsWindowSecurity.secureDialog(a, dialog);
+                dialog.show();
             } catch (Throwable ignored) {}
         }
         @Override public void onActivityCreated(Activity a, Bundle b) {}
         @Override public void onActivityStarted(Activity a) {}
-        @Override public void onActivityPaused(Activity a) {}
+        @Override public void onActivityPaused(Activity a) {
+            if (resumedMapsActivity.get() == a) {
+                resumedMapsActivity = new java.lang.ref.WeakReference<>(null);
+            }
+        }
         @Override public void onActivityStopped(Activity a) {}
         @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
-        @Override public void onActivityDestroyed(Activity a) {}
+        @Override public void onActivityDestroyed(Activity a) {
+            if (resumedMapsActivity.get() == a) {
+                resumedMapsActivity = new java.lang.ref.WeakReference<>(null);
+            }
+        }
     }
 }

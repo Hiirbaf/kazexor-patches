@@ -126,6 +126,25 @@ projects under GPL-3.0:
   anddea/revanced-patches, inotia00/revanced-patches, crimera/piko,
   ReSo7200/Instafel, AAK1767/SaveInstants, and the open-source Morphe Instagram ecosystem
   (see docs/instagram/THIRD_PARTY_NOTICES.md for the complete audited repository list).
+- spicetify/morphe-patches (GPL-3.0: Spotify Cosmos/Esperanto/Wire PlayerBridge,
+  Shuffle+, Trash Bin, Keep Repeat One, Random Song, Hide Podcasts, ShareResult &
+  ShareLink URL sanitization, and XML/Compose theme patching concepts)
+- pablobaro/pablobaro-morphe-patches (GPL-3.0: Spotify DarkPlayer, CustomThemePatch,
+  ChangePackageNamePatch with @string/ and non-prefixed authority rewriting,
+  FixThirdPartyLaunchersWidgetsPatch research, and SanitizeSharingLinksPatch)
+- sircoderin/morphe-patches (GPL-3.0: Spotify RestoreHomeScrollPatch / HomeScrollRestore /
+  HomeListBridge and HomePullToRefreshPatch)
+- sujaan13/spotify-scroll-lock-patches (GPL-3.0: Spotify NowPlayingScrollLockPatch)
+- farbener/shuffle-plus-spotify (GPL-3.0: Spotify Shuffle+ RecentlyPlayed cooldown
+  weighting and CommandShuffle car/Bluetooth trigger)
+- DesmondNdunda/Nightwave (GPL-3.0: Spotify AutoSkipExplicit and AutoSkipVideo)
+- dunecache/oyasumi-patches (GPL-3.0: Spotify DisableSmartShuffleDefaultPatch flags)
+- johninnld/nl-morphe-patches (GPL-3.0: Spotify AndroidAutoSupportPatch CarAppBinder &
+  MediaBrowser host support and non-ad Home video shelf filtering concepts)
+- menipdf-svg/Spotify-patch (GPL-3.0: Spotify MediaCodec/BitmapFactory call-site filter
+  pattern refactored into opt-in live AudioOnlyModePatch and BlockCoverImagesPatch)
+- miercolesv/miercolesv-patches (GPL-3.0: Spotify android-zephyr RemoteConfig speed menu
+  flag discovery; pure DEX only, no native binary shims)
 
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)

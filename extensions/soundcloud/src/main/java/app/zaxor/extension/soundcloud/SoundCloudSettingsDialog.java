@@ -542,10 +542,20 @@ public final class SoundCloudSettingsDialog extends Dialog {
         rowLp.topMargin = dp(8);
 
         TextView exportBtn = pillButton(SoundCloudI18n.t("Copy JSON", "Sao lưu JSON"), chipColor, textColor, v -> {
-            String json = SoundCloudSettings.exportBackupJson();
-            ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SoundCloud X0R Settings", json));
-            Toast.makeText(host, SoundCloudI18n.t("Settings JSON copied to clipboard", "Đã sao chép JSON cài đặt"), Toast.LENGTH_SHORT).show();
+            try {
+                String json = SoundCloudSettings.exportBackupJson();
+                ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    ClipData clip = ClipData.newPlainText("SoundCloud X0R Settings", json);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
+                    Toast.makeText(host, SoundCloudI18n.t("Settings JSON copied to clipboard", "Đã sao chép JSON cài đặt"), Toast.LENGTH_SHORT).show();
+                }
+            } catch (Throwable ignored) {}
         });
         TextView importBtn = pillButton(SoundCloudI18n.t("Import JSON", "Khôi phục JSON"), chipColor, textColor, v -> showImportJsonDialog());
 
@@ -1180,9 +1190,19 @@ public final class SoundCloudSettingsDialog extends Dialog {
                 .setTitle(SoundCloudI18n.t("Diagnostic Log & Health", "Nhật ký & Chẩn đoán"))
                 .setMessage(dump)
                 .setPositiveButton(SoundCloudI18n.t("Copy", "Sao chép"), (d, w) -> {
-                    ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SoundCloud X0R Logs", dump));
-                    Toast.makeText(host, SoundCloudI18n.t("Logs copied", "Đã sao chép nhật ký"), Toast.LENGTH_SHORT).show();
+                    try {
+                        ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) {
+                            ClipData clip = ClipData.newPlainText("SoundCloud X0R Logs", dump);
+                            if (android.os.Build.VERSION.SDK_INT >= 24) {
+                                android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                                extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                                clip.getDescription().setExtras(extras);
+                            }
+                            cm.setPrimaryClip(clip);
+                            Toast.makeText(host, SoundCloudI18n.t("Logs copied", "Đã sao chép nhật ký"), Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Throwable ignored) {}
                 })
                 .setNeutralButton(SoundCloudI18n.t("Clear", "Xóa"), (d, w) -> SoundCloudLogger.clear())
                 .setNegativeButton(SoundCloudI18n.t("Close", "Đóng"), null)

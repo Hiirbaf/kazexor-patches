@@ -298,11 +298,19 @@ public final class MessageTranslator {
         copyBtn.setOnClickListener(v -> {
             String out = latestResult[0];
             if (out == null || out.isEmpty()) return;
-            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Zaxor Translation", out));
-                Toast.makeText(activity, vi ? "Đã sao chép bản dịch" : "Translation copied", Toast.LENGTH_SHORT).show();
-            }
+            try {
+                ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    ClipData clip = ClipData.newPlainText("Zaxor Translation", out);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
+                    Toast.makeText(activity, vi ? "Đã sao chép bản dịch" : "Translation copied", Toast.LENGTH_SHORT).show();
+                }
+            } catch (RuntimeException ignored) { }
             dialog.dismiss();
         });
         closeBtn.setOnClickListener(v -> dialog.dismiss());

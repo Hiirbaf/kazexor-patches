@@ -2,7 +2,7 @@
 
 [Tiếng Việt](#vi) · [English](#en) · [Danh sách bản vá (`PATCHES.md`)](PATCHES.md) · [Releases](https://github.com/k4z3x0r/kazexor-patches/releases)
 
-Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **9 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, **Chess.com**, **Threads** và **Instagram**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
+Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Android, tương thích với **Morphe** — hiện hỗ trợ **10 ứng dụng** gồm **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, **Chess.com**, **Threads**, **Instagram** và **Spotify**, tất cả đều tích hợp menu cài đặt song ngữ trực tiếp trong ứng dụng.
 
 <a href="https://morphe.software/add-source?github=K4Z3X0R/kazexor-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
@@ -30,7 +30,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 
 ## Tiếng Việt
 
-**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 9 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
+**KazeXor Patches** tập trung vào trải nghiệm sạch, bảo mật quyền riêng tư, tối ưu hiệu năng và tùy biến sâu cho các ứng dụng Android trên nền tảng **Morphe**. Cả 10 ứng dụng đều đi kèm màn hình cài đặt song ngữ (**Tiếng Việt / English**) tích hợp trực tiếp trong app — cho phép bật/tắt phần lớn tính năng trực tiếp, tìm kiếm không dấu, tạm dừng tổng (`Master Pause`) và sao lưu/khôi phục JSON mà không cần vá lại APK.
 
 ### Cài đặt qua Morphe Manager
 
@@ -51,6 +51,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | **Chess.com** | `Chess X0R` | `com.chess` | `4.10.33-googleplay` (`280151`) | `arm64-v8a` split `.xapk` |
 | **Threads** | `Threads X0R` | `com.instagram.barcelona` | `457.0.0.57.74` (`512708498` / `512708510`) | `arm64-v8a` / `x86_64` split `.xapk` |
 | **Instagram** | `Instagram X0R` | `com.instagram.android` | `457.0.0.55.73` (`386314341`) | `arm64-v8a` split `.xapk` |
+| **Spotify** | `Spotify X0R` | `com.spotify.music` | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | Universal `.apk` / `arm64-v8a` `.apks` |
 
 ### Locket Widget (126 bản vá)
 
@@ -121,10 +122,17 @@ Xem hướng dẫn Tiếng Việt tại [`docs/instagram/HUONG_DAN_VI.md`](docs/
 - **Chặn Quảng cáo, Meta AI, Bảng tin sạch & Tập trung:** Chặn quảng cáo Bảng tin, Thước phim (Reels), Tin (Stories) & Khám phá, ẩn bài gợi ý & tài khoản đề xuất, gỡ tận gốc **Meta AI** (tìm kiếm, hộp thoại, chia sẻ & bảng tin), ẩn QuickPromotion/banner rác, **Bảng tin chỉ hiển thị người Đang theo dõi (`Following-only`)**, ẩn thẻ Khám phá/Thước phim/Cửa hàng/Ghi chú/Gợi ý tìm kiếm, **Cổng Tập Trung (`Conscious Gate` theo hạn mức ngày `yyyyMMdd` + hoãn 15 phút)**, chặn cuộn vô tận, **Động cơ ghi đè MobileConfig 4 kiểu (`Z/String/J/D`) nguyên tử** và kiểm soát bình luận/chú thích.
 - **Tải Phương tiện HD, Sáng tạo, Thước phim & Giao diện 120Hz OLED:** **Tải ảnh, video, bài nhiều ảnh & Tin HD** trực tiếp qua `MediaStore` (`IS_PENDING` an toàn, chỉ cho phép Meta CDN HTTPS `<= 3` bước chuyển hướng), tải ảnh đại diện cỡ gốc khi nhấn giữ, **đăng ảnh độ phân giải tối đa (`JPEG 100%`)**, giữ nguyên chú thích bài viết, đổi tên miền chia sẻ (`kkinstagram.com`), **Theo dõi thay đổi người theo dõi thụ động**, dọn bộ nhớ đệm đa luồng an toàn (`IO_POOL`), tắt tự động phát / lặp video Thước phim & Tin, chặn vuốt lên trả lời nhầm Tin, giữ vị trí cuộn DM, **chủ đề AMOLED đen tuyền + 120Hz + tắt chói HDR + bộ lọc dịu mắt đêm + màu nhấn tùy chỉnh + tùy chỉnh thanh tab & tab khởi động mặc định**.
 
+### Spotify (41 bản vá — 100% Non-Root, Song ngữ VI/EN & Không can thiệp DRM/Quảng cáo)
+
+Xem tài liệu kỹ thuật đầy đủ tại [`docs/spotify/PATCH_CATALOG.md`](docs/spotify/PATCH_CATALOG.md), [`docs/spotify/RESEARCH.md`](docs/spotify/RESEARCH.md) và [`docs/spotify/TEST_RESULTS.md`](docs/spotify/TEST_RESULTS.md):
+- **Trung tâm điều khiển Obsidian-Emerald (`Spotify X0R`) & Hệ thống:** Nút nổi `X0R` kéo thả + lối tắt màn hình chính bản địa hóa (mở nội bộ qua `SpotifySettingsActivity` với `exported="false"`, 0 component hở), **4 bộ cấu hình 1 chạm (Siêu mượt 120Hz / Phòng thu Audiophile / Đêm AMOLED / Riêng tư tối đa)**, tìm kiếm tiếng Việt không dấu, **Master Pause**, **CrashGuard Safe Mode**, sao lưu/khôi phục JSON (Clipboard + SAF không cần quyền bộ nhớ, tự lọc mã PIN), **sửa tiện ích widget cho launcher bên thứ ba (Nova/Lawnchair/Niagara)**, tùy chọn **Android Auto cho đầu giải trí xe hơi (danh sách host allowlist chặt chẽ)**, **Khóa hướng xoay & Chế độ ngang ô tô**, **Đổi tên ứng dụng**, **Nhân bản cài song song (`com.spotify.music.x0r`)** và **Chặn Google Play tự cập nhật đè (`versionCode=2147483647`)**.
+- **Phát nhạc & Phòng thu Âm thanh (15 bản vá):** **Shuffle+ (Xáo trộn ngẫu nhiên thật Fisher-Yates `SecureRandom` + hồi chiêu bài vừa nghe)** & hỗ trợ nút Shuffle trên xe hơi/Bluetooth, tắt Smart Shuffle mặc định, **Thùng rác tự bỏ qua bài hát/nghệ sĩ (tương thích Spicetify JSON)**, tự bỏ qua bài Explicit / Video nhạc (chừa quảng cáo gốc), giữ chế độ Lặp 1 bài (`Keep Repeat One`), phát ngẫu nhiên 1 bài từ Thư viện, **Hẹn giờ ngủ vòng tròn kèm giảm âm mượt 30s (`Sleep Timer`)**, **Lặp đoạn A-B**, **Phòng thu DSP (`Equalizer` 12 preset, `BassBoost`, `LoudnessEnhancer`, trần âm lượng an toàn)**, **Mở menu tốc độ bài hát gốc (`Zephyr`)**, phát song song app khác (tự dừng khi gọi điện), tự dừng khi rút tai nghe và lắc máy chuyển bài.
+- **Giao diện 120Hz, Chủ đề & Quyền riêng tư (19 bản vá):** **Khôi phục vị trí cuộn Trang chủ (`Restore Home scroll`)**, kéo xuống làm mới Trang chủ, **khóa cuộn màn hình Đang phát**, **chủ đề AMOLED đen tuyền + 7 bảng màu tối tuyển chọn + màu nhấn tùy biến**, **Xưởng phông chữ tùy chỉnh (`.ttf`/`.otf` SAF kiểm tra magic byte + tỉ lệ cỡ chữ bảo toàn cài đặt trợ năng hệ thống)**, **khóa tần số quét 120Hz/90Hz**, lọc kệ Podcast/Audiobook & kệ Video (tùy chọn), chế độ chỉ âm thanh / chặn ảnh bìa tiết kiệm dữ liệu, lọc ánh sáng ấm dịu mắt đêm, **Làm sạch mã theo dõi liên kết chia sẻ (`si`/`utm_*`/`fbclid`)**, **Thống kê nghe nhạc ngoại tuyến**, **Khóa ứng dụng Sinh trắc học (`BIOMETRIC_STRONG`) & mã PIN băm muối PBKDF2-HMAC-SHA256 100.000 vòng (chống dò sau 5 lần sai + tấm khiên che + `FLAG_SECURE` cho mọi hộp thoại)**, nhấn Back 2 lần để thoát, tắt rung và nhấn giữ phím âm lượng chuyển bài.
+
 ### Tự biên dịch từ mã nguồn
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test :extensions:threads:test :extensions:instagram:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test :extensions:threads:test :extensions:instagram:test :extensions:spotify:test
 ```
 
 Tệp gói `.mpp` được xuất tại `patches/build/libs/patches-*.mpp`.
@@ -139,7 +147,7 @@ Dự án được phát hành theo giấy phép [GNU General Public License v3.0
 
 ## English
 
-**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **9 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, **Chess.com**, **Threads**, and **Instagram**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
+**KazeXor Patches** is an open-source, 100% non-root multi-app Android patch suite compatible with **Morphe**, covering **10 apps**: **Locket Widget**, **Zalo**, **Google Maps**, **SoundCloud**, **Netflix**, **Messenger**, **Chess.com**, **Threads**, **Instagram**, and **Spotify**. Every app ships with an integrated bilingual (**Vietnamese / English**) in-app settings hub featuring live toggles, diacritic-insensitive search, global **Master Pause**, and portable JSON backup/restore.
 
 ### Installation (Morphe Manager)
 
@@ -160,6 +168,7 @@ https://github.com/K4Z3X0R/kazexor-patches
 | **Chess.com** | `Chess X0R` | `com.chess` | `4.10.33-googleplay` (`280151`) | `arm64-v8a` split `.xapk` |
 | **Threads** | `Threads X0R` | `com.instagram.barcelona` | `457.0.0.57.74` (`512708498` / `512708510`) | `arm64-v8a` / `x86_64` split `.xapk` |
 | **Instagram** | `Instagram X0R` | `com.instagram.android` | `457.0.0.55.73` (`386314341`) | `arm64-v8a` split `.xapk` |
+| **Spotify** | `Spotify X0R` | `com.spotify.music` | `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` | Universal `.apk` / `arm64-v8a` `.apks` |
 
 ### Locket Widget (126 Patches)
 
@@ -230,10 +239,17 @@ See [`docs/instagram/PATCH_CATALOG.md`](docs/instagram/PATCH_CATALOG.md), [`docs
 - **Ad-Free, Meta AI Removal, Clean Feed & Focus:** Block Feed, Reels, Stories, and Explore ads; hide suggested posts & accounts; strip **Meta AI** surfaces across search, chat, sharing, and feed; block QuickPromotions; **Following-only Home Feed**; hide Explore/Reels/Shop/Notes/Search clutter; **Conscious Gate** (`yyyyMMdd` persisted daily usage cap + 15-minute snooze); block endless scroll; **atomic 4-type MobileConfig (`Z/String/J/D`) override engine**; and comment/caption controls.
 - **HD Media Saver, Creation, Reels & 120Hz OLED Interface:** **Download HD photos, videos, carousels & Stories** via `MediaStore` (`IS_PENDING` atomic writes + strict Meta CDN HTTPS allowlist across `<= 3` hops), long-press full-resolution profile avatar download, **full-resolution uploads (`JPEG 100%`)**, preserve post captions, custom share domain (`kkinstagram.com`), **Passive Follower Tracker**, symlink-safe async `IO_POOL` cache cleaner, disable Reels/Stories autoplay & looping, block accidental Story swipe-up replies, keep DM scroll position, and **AMOLED pitch-black theme + 120Hz refresh rate + SDR/HDR boost disable + OLED night dimmer + custom accents + customizable bottom tabs & start tab**.
 
+### Spotify (41 Patches — 100% Non-Root, Bilingual VI/EN & Zero DRM/Ad-Bypass)
+
+See [`docs/spotify/PATCH_CATALOG.md`](docs/spotify/PATCH_CATALOG.md), [`docs/spotify/RESEARCH.md`](docs/spotify/RESEARCH.md), and [`docs/spotify/TEST_RESULTS.md`](docs/spotify/TEST_RESULTS.md) for verified Android 15 ARM64 and genuine non-root Android 12 test evidence:
+- **Obsidian-Emerald Control Hub (`Spotify X0R`) & System:** Draggable `X0R` pill + localized dynamic launcher shortcut launching the internal non-exported (`exported="false"`) `SpotifySettingsActivity`, **4 one-tap Studio Presets (Smooth 120Hz / Audiophile Studio / AMOLED Night / Maximum Privacy)**, diacritic-free VI/EN search, **Master Pause**, **CrashGuard Safe Mode**, allowlisted JSON backup/restore (Clipboard + zero-permission SAF, secret-redacted), **3rd-party launcher widget fix (Nova/Lawnchair/Niagara)**, opt-in **Android Auto support with scoped trusted car-host allowlist (`isAllowedCarCaller`)**, **Orientation Lock & Car Landscape Mode**, **Custom Launcher App Name**, **Side-by-Side Clone (`com.spotify.music.x0r`)**, and **Disable Play Store Auto-Updates (`versionCode=2147483647`)**.
+- **Playback & Audio Studio (15 Patches):** **Shuffle+ (True unbiased `SecureRandom` Fisher-Yates + recently-played cooldown)** & car/Bluetooth shuffle command hook, Disable Smart Shuffle default, **Trash Bin auto-skip songs & artists (Spicetify JSON compatible)**, Auto-skip explicit tracks & music videos (preserving official ad handling), Keep Repeat One across manual skips, Play a random song from Library, **Interactive circular Sleep Timer dial with live countdown & 30s fade-out**, **A-B section loop**, **Audio Studio DSP (`Equalizer` 12 presets, `BassBoost`, `LoudnessEnhancer`, Safe Volume Ceiling)**, **Native song speed menu (`Zephyr`)**, Play along with other apps (call-safe), Auto-pause on headset disconnect, and Shake-to-skip/pause.
+- **120Hz Interface, Themes & Hardened Privacy (19 Patches):** **Restore Home scroll position**, Home pull-to-refresh, **Now Playing scroll lock**, **AMOLED pitch-black & 7 curated dark palettes + custom accent**, **Custom Font Studio (magic-byte-validated SAF `.ttf`/`.otf` + UI scale preserving system accessibility `fontScale` when off)**, **120Hz/90Hz high refresh rate**, opt-in Podcasts/Audiobooks & Home Video shelf filters, Audio-only mode / Cover image data saver, OLED night dimmer & warm tint, **Sanitize sharing & copied links (`si`/`utm_*`/`fbclid`)**, **Bounded offline listening stats**, **Hardened Biometric (`BIOMETRIC_STRONG`) & salted PBKDF2-HMAC-SHA256 (`100,000` iter) PIN App Lock (exponential lockout, opaque cover, true background re-lock, `FLAG_SECURE` across all dialogs, lockout-safe enablement)**, Double-back exit, Disable haptics, and Volume-key track skip.
+
 ### Building Locally
 
 ```bash
-./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test :extensions:threads:test :extensions:instagram:test
+./gradlew :patches:buildAndroid :patches:generatePatchesList :patches:test :extensions:zalo:test :extensions:locket:test :extensions:maps:test :extensions:soundcloud:test :extensions:netflix:test :extensions:messenger:test :extensions:chess:test :extensions:threads:test :extensions:instagram:test :extensions:spotify:test
 ```
 
 The built `.mpp` bundle is written to `patches/build/libs/patches-*.mpp`.
