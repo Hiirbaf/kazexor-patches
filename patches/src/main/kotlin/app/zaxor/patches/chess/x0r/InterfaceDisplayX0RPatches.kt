@@ -8,6 +8,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.patch
 import app.zaxor.patches.chess.misc.settings.settingsPatch
 import app.zaxor.patches.chess.shared.Constants
@@ -18,6 +19,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 private const val LOCAL_TITLE = "${Constants.EXTENSION_PACKAGE}/x0r/LocalCustomTitle;"
+private const val TYPOGRAPHY = "${Constants.EXTENSION_PACKAGE}/x0r/TypographyAccessibility;"
 
 private object UserDataGetChessTitleFp : Fingerprint(
     definingClass = "Lcom/chess/net/model/UserData;",
@@ -109,13 +111,34 @@ val displayControlsPatch = patch(
 @Suppress("unused")
 val typographyPatch = patch(
     name = "Custom UI font scale & high-contrast coordinates",
-    description = "Independent UI typography scaling (85%–135%) and high-contrast board coordinate labels for improved accessibility.",
+    description = "Independent UI typography scaling (85%–135%) across both Compose and XML views plus high-contrast board coordinate labels.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
     dependsOn(settingsPatch)
 
     execute {
         markFeaturePatched("typographyPatched")
+
+        // Hook AppCompatActivity.attachBaseContext(Context) so both Jetpack Compose LocalDensity
+        // and inflated XML Views honor the user's independent fontScale before super.onCreate().
+        val attachBaseContext = mutableClassDefByOrNull("Landroidx/appcompat/app/AppCompatActivity;")
+            ?.methods
+            ?.firstOrNull {
+                !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.name == "attachBaseContext" &&
+                    it.returnType == "V" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/Context;") &&
+                    it.implementation != null
+            }
+            ?: throw PatchException("Typography: AppCompatActivity.attachBaseContext(Context) not found")
+
+        attachBaseContext.addInstructions(
+            0,
+            """
+                invoke-static/range { p1 .. p1 }, $TYPOGRAPHY->wrapBaseContext(Landroid/content/Context;)Landroid/content/Context;
+                move-result-object p1
+            """,
+        )
     }
 }
 

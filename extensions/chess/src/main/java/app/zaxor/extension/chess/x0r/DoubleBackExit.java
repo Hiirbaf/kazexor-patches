@@ -24,7 +24,10 @@ public final class DoubleBackExit {
 
     private static final java.util.Set<String> IMMEDIATE_GUARDED_SCREENS = new java.util.HashSet<>(java.util.Arrays.asList(
         "com.chess.features.gameplayv6.LiveGameV6Activity",
-        "com.chess.features.daily.DailyGameActivity"
+        "com.chess.realchess.ui.game.RealGameActivity",
+        "com.chess.features.daily.DailyGameActivity",
+        "com.chess.features.versusbots.game.BotGameActivityV2",
+        "com.chess.features.connectedboards.ConnectedBoardGameActivity"
     ));
 
     private static final java.util.Set<String> FALLBACK_GUARDED_SCREENS = new java.util.HashSet<>(java.util.Arrays.asList(

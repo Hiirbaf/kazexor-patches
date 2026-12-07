@@ -151,8 +151,7 @@ public class ApiEngine extends Engine {
 
     public static void runPingRaceAsync(PingCallback callback) {
         new Thread(() -> {
-            autoWinnerProvider = null;
-            String winner = runPingRace();
+            String winner = runPingRace(true);
             String summary;
             if (winner != null) {
                 Long ping = pingTimes.get(winner);
@@ -167,7 +166,14 @@ public class ApiEngine extends Engine {
     }
 
     public static String runPingRace() {
+        return runPingRace(false);
+    }
+
+    private static String runPingRace(boolean force) {
         synchronized (PING_LOCK) {
+            if (force) {
+                autoWinnerProvider = null;
+            }
             if (autoWinnerProvider != null) {
                 return autoWinnerProvider;
             }

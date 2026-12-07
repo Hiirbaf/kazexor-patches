@@ -219,7 +219,7 @@ public final class Features {
             "Lichess Cloud Eval & Syzygy Tablebase", "Đánh giá đám mây Lichess & Cờ tàn Syzygy",
             "Fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for finished game reviews.",
             "Tra cứu nhanh Lichess Cloud Eval (độ sâu 30+) và dữ liệu cờ tàn 7 quân Syzygy cho phân tích sau ván.",
-            null, Features::cloudEvalPatched),
+            PAGE_STOCKFISH, Features::cloudEvalPatched),
         new Feature(LICHESS_PUZZLES, SEC_ANALYSIS, "glyph_game_type_puzzle",
             "Lichess Puzzles (CC0 Offline)", "Bài tập Lichess ngoại tuyến",
             "Open-source Lichess puzzles inside Chess.com's native board with local Glicko-2 rating.",

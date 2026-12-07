@@ -97,9 +97,13 @@ final class PuzzleStore extends SQLiteOpenHelper {
         }
     }
 
-    /** Removes every puzzle from the phone. */
+    /** Removes every puzzle from the phone and compacts the SQLite file on disk. */
     void clear() {
-        getWritableDatabase().execSQL("DELETE FROM puzzles");
+        SQLiteDatabase db = getWritableDatabase();
+        db.execSQL("DELETE FROM puzzles");
+        try {
+            db.execSQL("VACUUM");
+        } catch (Throwable ignored) {}
     }
 
     /** Puzzles stored per transaction, so nothing else waits on the database for longer than one. */

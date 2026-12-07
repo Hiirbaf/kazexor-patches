@@ -20,7 +20,7 @@ import app.zaxor.patches.chess.gamereview.gameReviewPatch
 import app.zaxor.patches.chess.misc.settings.settingsPatch
 import app.zaxor.patches.chess.shared.Constants
 import app.zaxor.patches.chess.shared.markFeaturePatched
-import app.zaxor.patches.chess.stockfish.stockfishPatch
+import app.zaxor.patches.chess.stockfish.boardPositionHookPatch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -324,7 +324,7 @@ val speakMovesTtsPatch = patch(
     description = "Speaks tapped squares and played moves aloud in English or Vietnamese via Android TextToSpeech.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
-    dependsOn(settingsPatch, arrowsCorePatch)
+    dependsOn(settingsPatch, arrowsCorePatch, boardPositionHookPatch)
 
     execute {
         markFeaturePatched("speakMovesPatched")
@@ -337,7 +337,7 @@ val pgnExportPatch = patch(
     description = "One-tap FEN copy and Open-in-Lichess-Analysis pill on finished/archived/analysis screens only (never active in live games).",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
-    dependsOn(settingsPatch, stockfishPatch)
+    dependsOn(settingsPatch, boardPositionHookPatch)
 
     execute {
         markFeaturePatched("pgnExportPatched")
@@ -347,10 +347,10 @@ val pgnExportPatch = patch(
 @Suppress("unused")
 val cloudEvalPatch = patch(
     name = "Lichess Cloud Eval & Syzygy Tablebase",
-    description = "Enables fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for post-game reviews.",
+    description = "Enables fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for post-game analysis.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
-    dependsOn(settingsPatch, gameReviewPatch)
+    dependsOn(settingsPatch, gameReviewPatch, arrowsCorePatch, boardPositionHookPatch)
 
     execute {
         markFeaturePatched("cloudEvalPatched")

@@ -40,6 +40,7 @@ public final class NightDimmer {
     public static void setDimPercent(int pct) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putInt(PREF_DIM_PERCENT, clamp(pct, 10, 75)).apply();
+        Features.setEnabled(Features.NIGHT_DIMMER, true);
         apply(Utils.topActivity());
     }
 
@@ -51,6 +52,7 @@ public final class NightDimmer {
     public static void setWarmFilter(boolean warm) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putBoolean(PREF_WARM_FILTER, warm).apply();
+        if (warm) Features.setEnabled(Features.NIGHT_DIMMER, true);
         apply(Utils.topActivity());
     }
 
@@ -62,6 +64,7 @@ public final class NightDimmer {
     public static void setScheduled(boolean sched) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putBoolean(PREF_SCHEDULED, sched).apply();
+        if (sched) Features.setEnabled(Features.NIGHT_DIMMER, true);
         apply(Utils.topActivity());
     }
 
@@ -70,9 +73,21 @@ public final class NightDimmer {
         return clamp(p == null ? 21 : p.getInt(PREF_START_HOUR, 21), 0, 23);
     }
 
+    public static void setStartHour(int hour) {
+        SharedPreferences p = Features.preferences();
+        if (p != null) p.edit().putInt(PREF_START_HOUR, clamp(hour, 0, 23)).apply();
+        apply(Utils.topActivity());
+    }
+
     public static int endHour() {
         SharedPreferences p = Features.preferences();
         return clamp(p == null ? 6 : p.getInt(PREF_END_HOUR, 6), 0, 23);
+    }
+
+    public static void setEndHour(int hour) {
+        SharedPreferences p = Features.preferences();
+        if (p != null) p.edit().putInt(PREF_END_HOUR, clamp(hour, 0, 23)).apply();
+        apply(Utils.topActivity());
     }
 
     public static boolean isWithinSchedule(int hourNow, int start, int end) {

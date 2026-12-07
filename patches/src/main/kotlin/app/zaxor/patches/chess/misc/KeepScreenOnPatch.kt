@@ -11,7 +11,7 @@ import app.zaxor.patches.chess.shared.markFeaturePatched
 @Suppress("unused")
 val keepScreenOnPatch = patch(
     name = "Keep screen on",
-    description = "Keeps the screen awake whenever Chess.com is open. Switch it in Prathxm Patches.",
+    description = "Keeps the screen awake whenever Chess.com is open. Switch it in Chess X0R.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
 

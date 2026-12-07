@@ -23,6 +23,7 @@ import java.util.WeakHashMap;
 import app.zaxor.extension.chess.ChessI18n;
 import app.zaxor.extension.chess.Features;
 import app.zaxor.extension.chess.Utils;
+import app.zaxor.extension.chess.theme.Accent;
 
 /**
  * Post-game FEN copy & Open-in-Lichess-Analysis pill.
@@ -40,6 +41,7 @@ public final class PgnExport {
     ));
 
     private static final WeakHashMap<Activity, View> PILLS = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, String> ACTIVITY_FENS = new WeakHashMap<>();
     private static volatile String lastAllowedFen = null;
 
     private PgnExport() {}
@@ -55,7 +57,12 @@ public final class PgnExport {
     public static void notePositionFen(String activityClassName, String fen) {
         if (!isAllowedPostGameScreen(activityClassName)) return;
         if (fen != null && fen.split(" ").length >= 4) {
-            lastAllowedFen = fen.trim();
+            String trimmed = fen.trim();
+            lastAllowedFen = trimmed;
+            Activity top = Utils.topActivity();
+            if (top != null && activityClassName.equals(top.getClass().getName())) {
+                ACTIVITY_FENS.put(top, trimmed);
+            }
         }
     }
 
@@ -64,9 +71,19 @@ public final class PgnExport {
         return "https://lichess.org/analysis/" + fen.trim().replace(' ', '_');
     }
 
+    public static void clearLastFen() {
+        lastAllowedFen = null;
+        ACTIVITY_FENS.clear();
+    }
+
+    public static String lastFen() {
+        return lastAllowedFen;
+    }
+
     public static void onActivityResumed(Activity activity) {
         if (activity == null || !Features.pgnExportPatched()) return;
         if (!enabled() || !isAllowedPostGameScreen(activity.getClass().getName())) {
+            clearLastFen();
             detach(activity);
             return;
         }
@@ -83,7 +100,7 @@ public final class PgnExport {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xD91A1C1E);
         bg.setCornerRadius(Utils.dp(18));
-        bg.setStroke(Utils.dp(1), 0x6681B64C);
+        bg.setStroke(Utils.dp(1), (Accent.current() & 0x00FFFFFF) | 0x88000000);
         pill.setBackground(bg);
         pill.setElevation(Utils.dp(6));
 
@@ -111,15 +128,31 @@ public final class PgnExport {
 
     public static void detach(Activity activity) {
         if (activity == null) return;
-        View pill = PILLS.remove(activity);
-        if (pill != null && pill.getParent() instanceof ViewGroup) {
-            ((ViewGroup) pill.getParent()).removeView(pill);
+        String removedFen = ACTIVITY_FENS.remove(activity);
+        if (removedFen != null && removedFen.equals(lastAllowedFen)) {
+            lastAllowedFen = null;
         }
+        View pill = PILLS.remove(activity);
+        if (pill != null) {
+            if (pill.getParent() instanceof ViewGroup) {
+                ((ViewGroup) pill.getParent()).removeView(pill);
+            }
+        }
+    }
+
+    private static String fenForContext(Context ctx) {
+        if (ctx instanceof Activity) {
+            Activity act = (Activity) ctx;
+            if (!isAllowedPostGameScreen(act.getClass().getName())) return null;
+            String scoped = ACTIVITY_FENS.get(act);
+            if (scoped != null && !scoped.isEmpty()) return scoped;
+        }
+        return lastAllowedFen;
     }
 
     public static void copyCurrentFen(Context ctx) {
         if (ctx == null) return;
-        String fen = lastAllowedFen;
+        String fen = fenForContext(ctx);
         if (fen == null || fen.isEmpty()) {
             Utils.toast(ChessI18n.t("Chưa có thế cờ để sao chép FEN", "No finished-game position loaded yet"));
             return;
@@ -133,7 +166,7 @@ public final class PgnExport {
 
     public static void openInLichess(Context ctx) {
         if (ctx == null) return;
-        String url = lichessAnalysisUrl(lastAllowedFen);
+        String url = lichessAnalysisUrl(fenForContext(ctx));
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

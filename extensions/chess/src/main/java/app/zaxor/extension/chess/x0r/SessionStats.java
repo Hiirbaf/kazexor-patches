@@ -2,7 +2,11 @@ package app.zaxor.extension.chess.x0r;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 
+import java.lang.ref.WeakReference;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -23,11 +27,16 @@ public final class SessionStats {
     private static final String PREF_GAMES_STARTED = "x0r_stats_games_started";
     private static final String PREF_PUZZLE_SESSIONS = "x0r_stats_puzzle_sessions";
     private static final String PREF_REVIEW_SESSIONS = "x0r_stats_review_sessions";
+    private static final long BREAK_RESET_MS = 5 * 60_000L;
 
-    private static volatile long resumedAtMs = 0L;
+    private static volatile long resumedAtElapsedMs = 0L;
+    private static volatile long backgroundedAtElapsedMs = 0L;
     private static volatile long continuousMs = 0L;
     private static volatile boolean tiltNotifiedThisStretch = false;
     private static volatile String lastCountedActivity = "";
+    private static volatile WeakReference<Activity> activeActivity = new WeakReference<>(null);
+    private static volatile Handler mainHandler;
+    private static final Runnable TILT_ALARM = SessionStats::fireTiltGuardIfDue;
 
     private SessionStats() {}
 
@@ -44,33 +53,96 @@ public final class SessionStats {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putInt(PREF_TILT_MINUTES, Math.max(0, minutes)).apply();
         tiltNotifiedThisStretch = false;
+        scheduleTiltAlarm();
+    }
+
+    public static boolean isPuzzleScreen(String cls) {
+        if (cls == null) return false;
+        return cls.contains("PuzzlesGameActivity")
+            || cls.endsWith(".NewDailyPuzzleActivity")
+            || cls.endsWith(".ReviewPuzzlesActivity")
+            || cls.endsWith(".DiagramPuzzleActivity");
+    }
+
+    public static boolean isReviewScreen(String cls) {
+        return cls != null && cls.contains("GameReviewActivity");
     }
 
     public static void onActivityResumed(Activity activity) {
         if (activity == null || !enabled()) return;
+        long now = nowElapsedMs();
+        if (backgroundedAtElapsedMs > 0L) {
+            if (now - backgroundedAtElapsedMs >= BREAK_RESET_MS) {
+                resetContinuousTimer();
+            }
+            backgroundedAtElapsedMs = 0L;
+        }
         String cls = activity.getClass().getName();
-        resumedAtMs = System.currentTimeMillis();
+        activeActivity = new WeakReference<>(activity);
+        resumedAtElapsedMs = now;
         if (!cls.equals(lastCountedActivity)) {
             lastCountedActivity = cls;
             if (ZenMode.isGameScreen(cls)) {
                 incrementCounter(PREF_GAMES_STARTED);
-            } else if (cls.contains("PuzzlesGameActivity")) {
+            } else if (isPuzzleScreen(cls)) {
                 incrementCounter(PREF_PUZZLE_SESSIONS);
-            } else if (cls.contains("GameReviewActivity")) {
+            } else if (isReviewScreen(cls)) {
                 incrementCounter(PREF_REVIEW_SESSIONS);
             }
         }
+        scheduleTiltAlarm();
     }
 
     public static void onActivityPaused(Activity activity) {
-        if (resumedAtMs <= 0L || !enabled()) return;
-        long delta = System.currentTimeMillis() - resumedAtMs;
-        resumedAtMs = 0L;
+        Activity cur = activeActivity.get();
+        if (cur != null && activity != null && cur != activity) return;
+        activeActivity = new WeakReference<>(null);
+        cancelTiltAlarm();
+        long started = resumedAtElapsedMs;
+        resumedAtElapsedMs = 0L;
+        if (started <= 0L || !enabled()) return;
+        long delta = nowElapsedMs() - started;
         if (delta <= 0L || delta > 6 * 3600_000L) return;
         addDurationMs(delta);
         continuousMs += delta;
+        fireTiltGuardIfDue();
+    }
+
+    public static void onAppBackgrounded() {
+        cancelTiltAlarm();
+        backgroundedAtElapsedMs = nowElapsedMs();
+    }
+
+    /** Deterministic helper for unit tests verifying break-reset logic. */
+    public static boolean shouldResetStretchAfterBreak(long awayMs) {
+        return awayMs >= BREAK_RESET_MS;
+    }
+
+    private static void scheduleTiltAlarm() {
+        cancelTiltAlarm();
+        if (!enabled() || tiltNotifiedThisStretch || resumedAtElapsedMs <= 0L) return;
         int limitMin = tiltGuardMinutes();
-        if (limitMin > 0 && !tiltNotifiedThisStretch && continuousMs >= limitMin * 60_000L) {
+        if (limitMin <= 0) return;
+        long limitMs = limitMin * 60_000L;
+        long activeMs = continuousMs + Math.max(0L, nowElapsedMs() - resumedAtElapsedMs);
+        long delayMs = Math.max(1_000L, limitMs - activeMs);
+        Handler h = handler();
+        if (h != null) h.postDelayed(TILT_ALARM, delayMs);
+    }
+
+    private static void cancelTiltAlarm() {
+        Handler h = mainHandler;
+        if (h != null) {
+            try { h.removeCallbacks(TILT_ALARM); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static void fireTiltGuardIfDue() {
+        if (!enabled() || tiltNotifiedThisStretch) return;
+        int limitMin = tiltGuardMinutes();
+        if (limitMin <= 0) return;
+        long liveDelta = resumedAtElapsedMs > 0L ? Math.max(0L, nowElapsedMs() - resumedAtElapsedMs) : 0L;
+        if (continuousMs + liveDelta >= limitMin * 60_000L) {
             tiltNotifiedThisStretch = true;
             Utils.toast(ChessI18n.t(
                 "Tilt Guard: Bạn đã chơi liên tục " + limitMin + " phút. Nghỉ tay vài phút nhé!",
@@ -79,9 +151,31 @@ public final class SessionStats {
         }
     }
 
+    private static Handler handler() {
+        if (mainHandler == null) {
+            try {
+                mainHandler = new Handler(Looper.getMainLooper());
+            } catch (Throwable ignored) {}
+        }
+        return mainHandler;
+    }
+
+    private static long nowElapsedMs() {
+        try {
+            long v = SystemClock.elapsedRealtime();
+            if (v > 0L) return v;
+        } catch (Throwable ignored) {}
+        return System.currentTimeMillis();
+    }
+
     public static void resetContinuousTimer() {
+        cancelTiltAlarm();
         continuousMs = 0L;
         tiltNotifiedThisStretch = false;
+        if (resumedAtElapsedMs > 0L) {
+            resumedAtElapsedMs = nowElapsedMs();
+            scheduleTiltAlarm();
+        }
     }
 
     public static void resetAllStats() {

@@ -2,8 +2,11 @@ package app.zaxor.extension.chess;
 
 import org.junit.Test;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import app.zaxor.extension.chess.board.Speech;
 import app.zaxor.extension.chess.gamereview.GameReview;
@@ -21,6 +24,7 @@ import app.zaxor.extension.chess.x0r.LocalCustomTitle;
 import app.zaxor.extension.chess.x0r.NightDimmer;
 import app.zaxor.extension.chess.x0r.PgnExport;
 import app.zaxor.extension.chess.x0r.SessionStats;
+import app.zaxor.extension.chess.x0r.TypographyAccessibility;
 import app.zaxor.extension.chess.x0r.ZenMode;
 
 import static org.junit.Assert.*;
@@ -91,10 +95,18 @@ public class ChessX0RExtensionTest {
         raw.put("zen_mode", true);
         raw.put("x0r_sound_volume_pct", 40);
         raw.put("x0r_dark_palette", "catppuccin");
+        raw.put("home_hidden_tiles_v2", new HashSet<>(Arrays.asList("coach", "lessons")));
+        raw.put("lichess_puzzle_rating", 1850.0f);
+        raw.put("lichess_puzzle_deviation", 350.0f);
+        raw.put("lichess_puzzle_volatility", 0.06f);
+        raw.put("lichess_review_method", "cloud");
         raw.put("x0r_lock_pin_hash", "deadbeef");
         raw.put("x0r_lock_pin_salt", "123456");
         raw.put("discord_oauth_token", "secret-token");
         raw.put("lichess_session_cookie", "lila2=xyz");
+        raw.put("lichess_cookie", "lila2=direct");
+        raw.put("lichess_token", "lip_secret");
+        raw.put("lichess_oauth", "oauth_secret");
         raw.put("bridge_auth_token", "lan-secret");
         raw.put("bridge_host", "192.168.1.99");
         raw.put("bridge_saved", "192.168.1.99:7892");
@@ -105,22 +117,44 @@ public class ChessX0RExtensionTest {
         String json = BackupManager.exportMapToJson(raw);
         assertTrue(json.contains("zen_mode"));
         assertTrue(json.contains("catppuccin"));
+        assertTrue(json.contains("home_hidden_tiles_v2"));
+        assertTrue(json.contains("lichess_puzzle_rating"));
+        assertTrue(json.contains("lichess_review_method"));
         assertFalse(json.contains("deadbeef"));
         assertFalse(json.contains("secret-token"));
         assertFalse(json.contains("lila2=xyz"));
+        assertFalse(json.contains("lila2=direct"));
+        assertFalse(json.contains("lip_secret"));
+        assertFalse(json.contains("oauth_secret"));
         assertFalse(json.contains("lan-secret"));
         assertFalse(json.contains("192.168.1.99"));
         assertFalse(json.contains("biometric_lock"));
         assertFalse(json.contains("x0r_recents_shield"));
         assertFalse(json.contains("x0r_master_pause"));
 
+        Map<String, Object> roundtripped = BackupManager.parseBackupJson(json);
+        assertTrue(roundtripped.get("home_hidden_tiles_v2") instanceof Set);
+        @SuppressWarnings("unchecked")
+        Set<String> hiddenTiles = (Set<String>) roundtripped.get("home_hidden_tiles_v2");
+        assertTrue(hiddenTiles.contains("coach"));
+        assertTrue(hiddenTiles.contains("lessons"));
+        assertTrue("Whole-number Float must stay Float after JSON round-trip", roundtripped.get("lichess_puzzle_rating") instanceof Float);
+        assertEquals(1850.0f, (Float) roundtripped.get("lichess_puzzle_rating"), 0.001f);
+        assertTrue(roundtripped.get("lichess_puzzle_deviation") instanceof Float);
+        assertEquals(350.0f, (Float) roundtripped.get("lichess_puzzle_deviation"), 0.001f);
+        assertEquals("cloud", roundtripped.get("lichess_review_method"));
+
         Map<String, Object> parsed = BackupManager.parseBackupJson(
-            "{\"settings\":{\"zen_mode\":true,\"bridge_host\":\"evil.example\",\"biometric_lock\":false,\"x0r_master_pause\":true,\"unknown_injected_pref\":\"pwned\"}}"
+            "{\"settings\":{\"zen_mode\":true,\"home_hidden_sections_v2\":[\"news\",\"watch\"],\"board_theme\":[\"poison\"],\"lichess_puzzle_rating\":\"not_a_float\",\"bridge_host\":\"evil.example\",\"biometric_lock\":false,\"x0r_master_pause\":true,\"lichess_cookie\":\"bad\",\"unknown_injected_pref\":\"pwned\"}}"
         );
         assertEquals(Boolean.TRUE, parsed.get("zen_mode"));
+        assertTrue(parsed.get("home_hidden_sections_v2") instanceof Set);
+        assertNull("Non-Set key must reject JSONArray", parsed.get("board_theme"));
+        assertNull("Float key must reject String", parsed.get("lichess_puzzle_rating"));
         assertNull(parsed.get("bridge_host"));
         assertNull(parsed.get("biometric_lock"));
         assertNull(parsed.get("x0r_master_pause"));
+        assertNull(parsed.get("lichess_cookie"));
         assertNull("Unknown keys must be rejected by positive allowlist", parsed.get("unknown_injected_pref"));
     }
 
@@ -138,9 +172,12 @@ public class ChessX0RExtensionTest {
         assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 15_000L, false));
         assertTrue(DoubleBackExit.shouldInterceptAt("com.chess.home.HomeActivity", 18_500L, false));
 
-        // Screen scope separation: immediate guard covers live/daily games; fallback guard covers HomeActivity
+        // Screen scope separation: immediate guard covers live/daily/bot/board games; fallback guard covers HomeActivity
         assertTrue(DoubleBackExit.isImmediateGuardedScreen("com.chess.features.gameplayv6.LiveGameV6Activity"));
         assertTrue(DoubleBackExit.isImmediateGuardedScreen("com.chess.features.daily.DailyGameActivity"));
+        assertTrue(DoubleBackExit.isImmediateGuardedScreen("com.chess.realchess.ui.game.RealGameActivity"));
+        assertTrue(DoubleBackExit.isImmediateGuardedScreen("com.chess.features.versusbots.game.BotGameActivityV2"));
+        assertTrue(DoubleBackExit.isImmediateGuardedScreen("com.chess.features.connectedboards.ConnectedBoardGameActivity"));
         assertFalse(DoubleBackExit.isImmediateGuardedScreen("com.chess.home.HomeActivity"));
         assertFalse(DoubleBackExit.isImmediateGuardedScreen("com.chess.features.live.archive.ArchivedLiveGameActivity"));
         assertFalse(DoubleBackExit.isImmediateGuardedScreen(null));
@@ -175,7 +212,25 @@ public class ChessX0RExtensionTest {
         assertEquals("1.50 MB", CacheManager.formatBytes(1_572_864L));
         assertEquals(6, CuratedPalettes.PALETTES.length);
         assertTrue(ZenMode.isGameScreen("com.chess.features.gameplayv6.LiveGameV6Activity"));
+        assertTrue(ZenMode.isGameScreen("com.chess.realchess.ui.game.RealGameActivity"));
+        assertTrue(ZenMode.isGameScreen("com.chess.features.connectedboards.ConnectedBoardGameActivity"));
         assertFalse(ZenMode.isGameScreen("com.chess.home.HomeActivity"));
+
+        assertTrue(SessionStats.isPuzzleScreen("com.chess.features.puzzles.rated.RatedPuzzlesGameActivity"));
+        assertTrue(SessionStats.isPuzzleScreen("com.chess.features.puzzles.daily.NewDailyPuzzleActivity"));
+        assertTrue(SessionStats.isPuzzleScreen("com.chess.features.puzzles.review.ReviewPuzzlesActivity"));
+        assertTrue(SessionStats.isPuzzleScreen("com.chess.diagrams.puzzle.DiagramPuzzleActivity"));
+        assertFalse(SessionStats.isPuzzleScreen("com.chess.home.HomeActivity"));
+        assertTrue(SessionStats.isReviewScreen("com.chess.gamereview.v2.GameReviewActivity"));
+        assertFalse(SessionStats.isReviewScreen("com.chess.features.gameplayv6.LiveGameV6Activity"));
+        assertFalse(SessionStats.shouldResetStretchAfterBreak(4 * 60_000L));
+        assertTrue(SessionStats.shouldResetStretchAfterBreak(5 * 60_000L));
+
+        assertEquals(85, TypographyAccessibility.clampPercent(50));
+        assertEquals(115, TypographyAccessibility.clampPercent(115));
+        assertEquals(135, TypographyAccessibility.clampPercent(200));
+        assertEquals(0.85f, TypographyAccessibility.scaleFactorForPercent(50), 0.0001f);
+        assertEquals(1.25f, TypographyAccessibility.scaleFactorForPercent(125), 0.0001f);
 
         String hash1 = BiometricAppLock.hashPin("1234", "saltA");
         String hash2 = BiometricAppLock.hashPin("1234", "saltB");
@@ -201,6 +256,21 @@ public class ChessX0RExtensionTest {
             "https://lichess.org/analysis/rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR_b_KQkq_-_0_1",
             PgnExport.lichessAnalysisUrl("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")
         );
+
+        PgnExport.clearLastFen();
+        assertNull(PgnExport.lastFen());
+        PgnExport.notePositionFen(
+            "com.chess.features.gameplayv6.LiveGameV6Activity",
+            "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+        );
+        assertNull("Live game FEN must NEVER be captured", PgnExport.lastFen());
+        PgnExport.notePositionFen(
+            "com.chess.features.live.archive.ArchivedLiveGameActivity",
+            "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+        );
+        assertEquals("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1", PgnExport.lastFen());
+        PgnExport.clearLastFen();
+        assertNull(PgnExport.lastFen());
     }
 
     @Test

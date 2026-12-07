@@ -20,6 +20,9 @@ import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import java.util.List;
+import java.util.Locale;
+
 import app.zaxor.extension.chess.ChessI18n;
 import app.zaxor.extension.chess.Features;
 import app.zaxor.extension.chess.Utils;
@@ -27,6 +30,8 @@ import app.zaxor.extension.chess.board.Speech;
 import app.zaxor.extension.chess.discord.DiscordAuth;
 import app.zaxor.extension.chess.discord.DiscordPresence;
 import app.zaxor.extension.chess.discord.DiscordSettings;
+import app.zaxor.extension.chess.gamereview.GameReview;
+import app.zaxor.extension.chess.lichesspuzzle.LichessPuzzles;
 import app.zaxor.extension.chess.logs.LogsActivity;
 import app.zaxor.extension.chess.stockfish.BridgeBenchmark;
 import app.zaxor.extension.chess.stockfish.BridgeDiscovery;
@@ -141,6 +146,7 @@ final class ChessX0RStudioPages {
                 new Thread(() -> {
                     BridgeDiscovery.Result res = BridgeDiscovery.find(BridgeSettings.port());
                     h.activity().runOnUiThread(() -> {
+                        if (h.activity().isFinishing() || h.activity().isDestroyed()) return;
                         if (res != null && res.devices != null && !res.devices.isEmpty()) {
                             BridgeDiscovery.Device dev = res.devices.get(0);
                             BridgeSettings.setHost(dev.host);
@@ -154,6 +160,9 @@ final class ChessX0RStudioPages {
                     });
                 }, "X0RBridgeScan").start();
             });
+            addDivider(h, card);
+            addSwitchRow(h, card, ChessI18n.t("Tự quét Wi-Fi khi máy tính đổi IP", "Auto-Scan Wi-Fi on Unreachable Host"),
+                BridgeSettings.autoScan(), BridgeSettings::setAutoScan);
         }
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Đo tốc độ kết nối (Benchmark)", "Run Connection Benchmark"), v -> {
@@ -170,6 +179,58 @@ final class ChessX0RStudioPages {
                 h.activity().runOnUiThread(() -> Utils.toast(finalMsg));
             }, "X0RBridgeBench").start();
         });
+
+        addSection(h, ChessI18n.t("Hiệu năng Stockfish trên Máy tính", "Computer Stockfish Tuning"));
+        LinearLayout tuneCard = addCard(h);
+        int pcDepth = GameReview.computerDepthIndex();
+        addButtonRow(h, tuneCard,
+            ChessI18n.t("Độ sâu phân tích PC: ", "PC Review Depth: ") + GameReview.REVIEW_DEPTH_NAMES[pcDepth],
+            v -> {
+                GameReview.setComputerDepthIndex((pcDepth + 1) % GameReview.REVIEW_DEPTH_NAMES.length);
+                h.refresh();
+            });
+        addDivider(h, tuneCard);
+        int curThreads = BridgeSettings.threads();
+        int[] threadPresets = {0, 2, 4, 8, 16, 32};
+        addButtonRow(h, tuneCard,
+            ChessI18n.t("Số luồng CPU (Threads): ", "CPU Threads: ") + (curThreads == 0 ? "Auto" : String.valueOf(curThreads)),
+            v -> {
+                int idx = 0;
+                for (int i = 0; i < threadPresets.length; i++) if (threadPresets[i] == curThreads) idx = i;
+                BridgeSettings.setThreads(threadPresets[(idx + 1) % threadPresets.length]);
+                h.refresh();
+            });
+        addDivider(h, tuneCard);
+        int curHash = BridgeSettings.hashMb();
+        int[] hashPresets = {0, 64, 256, 512, 1024, 2048};
+        addButtonRow(h, tuneCard,
+            ChessI18n.t("Bộ nhớ Hash: ", "Hash Memory: ") + (curHash == 0 ? "Auto" : (curHash + " MB")),
+            v -> {
+                int idx = 0;
+                for (int i = 0; i < hashPresets.length; i++) if (hashPresets[i] == curHash) idx = i;
+                BridgeSettings.setHashMb(hashPresets[(idx + 1) % hashPresets.length]);
+                h.refresh();
+            });
+
+        List<String> savedHosts = BridgeSettings.saved();
+        if (!savedHosts.isEmpty()) {
+            addSection(h, ChessI18n.t("Máy tính đã lưu trong mạng LAN", "Saved LAN Computers"));
+            LinearLayout savedCard = addCard(h);
+            for (int i = 0; i < savedHosts.size(); i++) {
+                String addr = savedHosts.get(i);
+                if (i > 0) addDivider(h, savedCard);
+                boolean active = addr.equals(BridgeSettings.address());
+                addButtonRow(h, savedCard, addr + (active ? "  ✓" : ""), v -> {
+                    BridgeSettings.use(addr);
+                    h.refresh();
+                });
+            }
+            addDivider(h, savedCard);
+            addButtonRow(h, savedCard, ChessI18n.t("Xóa danh sách máy đã lưu", "Forget Saved Computers"), v -> {
+                BridgeSettings.forgetAll();
+                h.refresh();
+            });
+        }
     }
 
     private static void promptBridgeHost(Host h) {
@@ -267,8 +328,21 @@ final class ChessX0RStudioPages {
         addSwitchRow(h, card, ChessI18n.t("Tông hổ phách lọc ánh sáng xanh", "Warm Amber Blue-Light Filter"),
             NightDimmer.warmFilter(), v -> { NightDimmer.setWarmFilter(v); NightDimmer.apply(h.activity()); });
         addDivider(h, card);
-        addSwitchRow(h, card, ChessI18n.t("Tự động bật ban đêm (21:00–06:00)", "Auto Night Schedule (21:00–06:00)"),
+        int sH = NightDimmer.startHour();
+        int eH = NightDimmer.endHour();
+        String schedLabel = String.format(Locale.US, "%02d:00–%02d:00", sH, eH);
+        addSwitchRow(h, card, ChessI18n.t("Tự động bật ban đêm (" + schedLabel + ")", "Auto Night Schedule (" + schedLabel + ")"),
             NightDimmer.scheduled(), v -> { NightDimmer.setScheduled(v); NightDimmer.apply(h.activity()); });
+        addDivider(h, card);
+        addButtonRow(h, card, ChessI18n.t("Giờ bắt đầu lọc đêm: ", "Schedule Start Hour: ") + String.format(Locale.US, "%02d:00", sH), v -> {
+            NightDimmer.setStartHour((sH + 1) % 24);
+            h.refresh();
+        });
+        addDivider(h, card);
+        addButtonRow(h, card, ChessI18n.t("Giờ tắt lọc đêm: ", "Schedule End Hour: ") + String.format(Locale.US, "%02d:00", eH), v -> {
+            NightDimmer.setEndHour((eH + 1) % 24);
+            h.refresh();
+        });
     }
 
     private static void renderAudio(Host h) {
@@ -306,13 +380,11 @@ final class ChessX0RStudioPages {
         addSwitchRow(h, card, ChessI18n.t("Toàn màn hình Immersive", "Immersive Fullscreen"),
             DisplayControls.immersiveEnabled(), DisplayControls::setImmersiveEnabled);
         addDivider(h, card);
-        addSliderRow(h, card, ChessI18n.t("Tỉ lệ cỡ chữ giao diện", "UI Font Scale"), 85, 135, TypographyAccessibility.fontScalePercent(), "%", pct -> {
-            TypographyAccessibility.setFontScalePercent(pct);
-            h.restartNeeded();
-        });
+        addSliderRow(h, card, ChessI18n.t("Tỉ lệ cỡ chữ giao diện", "UI Font Scale"), 85, 135, TypographyAccessibility.fontScalePercent(), "%",
+            TypographyAccessibility::setFontScalePercent, h::restartNeeded);
         addDivider(h, card);
         addSwitchRow(h, card, ChessI18n.t("Tọa độ ô cờ tương phản cao", "High-Contrast Square Coordinates"),
-            TypographyAccessibility.highContrastCoordinates(), TypographyAccessibility::setHighContrastCoordinates);
+            TypographyAccessibility.rawHighContrastCoordinates(), TypographyAccessibility::setHighContrastCoordinates);
     }
 
     private static void renderSecurity(Host h) {
@@ -405,13 +477,31 @@ final class ChessX0RStudioPages {
                 .setTitle(ChessI18n.t("Danh hiệu cục bộ", "Local Title Flair"))
                 .setView(box)
                 .setPositiveButton(ChessI18n.t("Lưu", "Save"), (d, w) -> {
-                    LocalCustomTitle.setTargetUsername(userIn.getText().toString());
+                    String u = userIn.getText().toString().trim();
+                    LocalCustomTitle.setTargetUsername(u);
                     LocalCustomTitle.setCustomBadge(badgeIn.getText().toString());
+                    if (!u.isEmpty()) Features.setEnabled(Features.LOCAL_CUSTOM_TITLE, true);
                     h.restartNeeded();
                 })
                 .setNegativeButton(ChessI18n.t("Hủy", "Cancel"), null)
                 .show();
         });
+
+        addSection(h, ChessI18n.t("Chọn nhanh danh hiệu phổ biến", "Quick Badge Presets"));
+        LinearLayout presetCard = addCard(h);
+        String currentBadge = LocalCustomTitle.customBadge();
+        for (int i = 0; i < LocalCustomTitle.PRESETS.length; i++) {
+            String preset = LocalCustomTitle.PRESETS[i];
+            if (i > 0) addDivider(h, presetCard);
+            boolean chosen = preset.equals(currentBadge);
+            addButtonRow(h, presetCard, preset + (chosen ? "  ✓" : ""), v -> {
+                LocalCustomTitle.setCustomBadge(preset);
+                if (!LocalCustomTitle.targetUsername().isEmpty()) {
+                    Features.setEnabled(Features.LOCAL_CUSTOM_TITLE, true);
+                }
+                h.restartNeeded();
+            });
+        }
     }
 
     private static void renderCache(Host h) {
@@ -437,6 +527,30 @@ final class ChessX0RStudioPages {
             Utils.toast(ChessI18n.t("Đã xóa ", "Cleared ") + CacheManager.formatBytes(freed));
             h.refresh();
         });
+        if (sum.savedReviewsBytes > 0) {
+            addDivider(h, card);
+            addButtonRow(h, card, ChessI18n.t("Xóa các phân tích ván đã lưu", "Clear Saved Game Reviews"), v -> {
+                long freed = CacheManager.clearSavedReviews(h.activity());
+                Utils.toast(ChessI18n.t("Đã xóa ", "Cleared ") + CacheManager.formatBytes(freed));
+                h.refresh();
+            });
+        }
+        if (Features.lichessPuzzlesPatched() && sum.lichessPuzzlesBytes > 64 * 1024L) {
+            addDivider(h, card);
+            addButtonRow(h, card, ChessI18n.t("Xóa kho bài tập Lichess ngoại tuyến", "Delete Offline Lichess Puzzles DB"), v -> {
+                if (LichessPuzzles.deleting() || LichessPuzzles.downloadProgress() != null) {
+                    Utils.toast(ChessI18n.t("Kho bài tập đang bận, thử lại sau giây lát...", "Puzzle database is busy, please wait..."));
+                    return;
+                }
+                LichessPuzzles.deletePuzzles(() -> {
+                    if (!h.activity().isFinishing() && !h.activity().isDestroyed()) {
+                        h.refresh();
+                    }
+                });
+                Utils.toast(ChessI18n.t("Đang xóa kho bài tập Lichess...", "Deleting offline Lichess puzzles..."));
+                h.refresh();
+            });
+        }
     }
 
     private static void renderBackup(Host h) {
@@ -576,6 +690,10 @@ final class ChessX0RStudioPages {
     }
 
     private static void addSliderRow(Host h, LinearLayout card, String label, int min, int max, int current, String unit, OnInt onInt) {
+        addSliderRow(h, card, label, min, max, current, unit, onInt, null);
+    }
+
+    private static void addSliderRow(Host h, LinearLayout card, String label, int min, int max, int current, String unit, OnInt onInt, Runnable onStop) {
         LinearLayout col = new LinearLayout(h.activity());
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(Utils.dp(16), Utils.dp(12), Utils.dp(16), Utils.dp(12));
@@ -590,7 +708,9 @@ final class ChessX0RStudioPages {
                 if (fromUser) onInt.accept(val);
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                if (onStop != null) onStop.run();
+            }
         });
         col.addView(tv);
         col.addView(bar);

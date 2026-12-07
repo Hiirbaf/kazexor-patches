@@ -245,15 +245,20 @@ public final class GameReview {
      * ends a ply or two shallower. With the switch off, or without the Great and Brilliant moves
      * analysis patch, no Great or Brilliant mark is given.
      */
-    public static boolean greatMoves() {
-        if (!marksMoves()) return false;
+    public static boolean rawGreatMoves() {
         SharedPreferences preferences = Features.preferences();
         return preferences == null || preferences.getBoolean(GREAT_MOVES, true);
+    }
+
+    public static boolean greatMoves() {
+        if (!marksMoves()) return false;
+        return rawGreatMoves();
     }
 
     public static void setGreatMoves(boolean great) {
         SharedPreferences preferences = Features.preferences();
         if (preferences != null) preferences.edit().putBoolean(GREAT_MOVES, great).apply();
+        if (great) Features.setEnabled(Features.GREAT_MOVES, true);
     }
 
     /** How hard Stockfish on this phone looks. */

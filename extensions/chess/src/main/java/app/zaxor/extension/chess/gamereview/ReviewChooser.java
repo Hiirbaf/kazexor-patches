@@ -104,7 +104,7 @@ public final class ReviewChooser {
         new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("Stockfish on your computer")
             .setMessage("Set your computer's address and the token sf-bridge shows in More → Chess X0R "
-                + "→ Game Review, then pick it again.")
+                + "→ Game Review on Your Computer, then pick it again.")
             .setPositiveButton("OK", null)
             .show();
     }

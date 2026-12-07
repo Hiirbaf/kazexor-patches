@@ -1238,7 +1238,7 @@
     },
     {
       "name": "All-square coordinates",
-      "description": "Adds an All-square coordinates toggle in Prathxm Patches and the Quick Menu that shows subtle a1–h8 notation on every square of the board.",
+      "description": "Adds an All-square coordinates toggle in Chess X0R and the Quick Menu that shows subtle a1–h8 notation on every square of the board.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -10024,7 +10024,7 @@
     },
     {
       "name": "Custom UI font scale & high-contrast coordinates",
-      "description": "Independent UI typography scaling (85%–135%) and high-contrast board coordinate labels for improved accessibility.",
+      "description": "Independent UI typography scaling (85%–135%) across both Compose and XML views plus high-contrast board coordinate labels.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -28400,7 +28400,7 @@
     },
     {
       "name": "Keep screen on",
-      "description": "Keeps the screen awake whenever Chess.com is open. Switch it in Prathxm Patches.",
+      "description": "Keeps the screen awake whenever Chess.com is open. Switch it in Chess X0R.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -28726,7 +28726,7 @@
     },
     {
       "name": "Lichess Cloud Eval & Syzygy Tablebase",
-      "description": "Enables fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for post-game reviews.",
+      "description": "Enables fast Lichess Cloud Eval (depth 30+) and 7-piece Syzygy endgame tablebase lookup for post-game analysis.",
       "default": true,
       "category": null,
       "compatiblePackages": [

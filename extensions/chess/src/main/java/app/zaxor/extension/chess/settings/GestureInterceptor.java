@@ -17,6 +17,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
+import app.zaxor.extension.chess.Features;
 import app.zaxor.extension.chess.Utils;
 import app.zaxor.extension.chess.stockfish.Analysis;
 
@@ -49,6 +50,7 @@ public final class GestureInterceptor {
             GestureDetector detector = new GestureDetector(activity, new GestureDetector.SimpleOnGestureListener() {
                 @Override
                 public void onLongPress(MotionEvent e) {
+                    if (!Features.quickMenuPatched() || !Features.isEnabled(Features.QUICK_MENU)) return;
                     if (isInTopBar(activity, e)) {
                         View decor = window.getDecorView();
                         if (decor != null) {
@@ -60,6 +62,7 @@ public final class GestureInterceptor {
 
                 @Override
                 public boolean onDoubleTap(MotionEvent e) {
+                    if (!Features.quickMenuPatched() || !Features.isEnabled(Features.QUICK_MENU)) return false;
                     if (isInTopBar(activity, e)) {
                         Analysis.toggleEverything(activity);
                         return true;

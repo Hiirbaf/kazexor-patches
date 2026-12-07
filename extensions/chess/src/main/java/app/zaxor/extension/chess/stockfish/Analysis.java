@@ -96,6 +96,10 @@ public final class Analysis {
         return Features.stockfishPatched() && Features.isEnabled(Features.STOCKFISH);
     }
 
+    public static boolean cloudEvalEnabled() {
+        return Features.cloudEvalPatched() && Features.isEnabled(Features.CLOUD_EVAL);
+    }
+
     /** Legacy ChessBoardView.setPosition(BoardState) entry point. */
     public static void onBoardState(Object boardState) {
         if (boardState == null) return;
@@ -127,7 +131,7 @@ public final class Analysis {
         // Notify post-game FEN export (enforces its own strict post-game allowlist)
         PgnExport.notePositionFen(name, fen);
 
-        if (!enabled()) return;
+        if (!enabled() && !cloudEvalEnabled()) return;
         boolean withBar = SCREENS.contains(name);
         if (!withBar && !ARROW_SCREENS.contains(name)) return;
 
@@ -137,6 +141,7 @@ public final class Analysis {
         if (name.equals(REVIEW_SCREEN) && GameReview.lichessReview() && GameReview.lichessArrow(fen)) {
             wanted = null;
             if (searching) ENGINE.stopSearch();
+            CLOUD_ENGINE.stopSearch();
             MAIN.post(() -> Arrows.clearEngine(decor));
             return;
         }
@@ -145,6 +150,7 @@ public final class Analysis {
         wanted = fen;
         wantedScreen = screen;
         if (searching) ENGINE.stopSearch();
+        CLOUD_ENGINE.stopSearch();
         MAIN.removeCallbacks(IDLE);
         MAIN.post(() -> {
             View view = screen.get();
@@ -154,17 +160,21 @@ public final class Analysis {
     }
 
     public static void toggleEverything(Activity activity) {
-        if (!Features.stockfishPatched()) return;
-        boolean next = !Features.isRawEnabled(Features.STOCKFISH);
-        Features.setEnabled(Features.STOCKFISH, next);
+        if (!Features.stockfishPatched() && !Features.cloudEvalPatched()) return;
+        String key = Features.stockfishPatched() ? Features.STOCKFISH : Features.CLOUD_EVAL;
+        boolean next = !Features.isRawEnabled(key);
+        Features.setEnabled(key, next);
         if (!next && activity != null && activity.getWindow() != null) {
             wanted = null;
             if (searching) ENGINE.stopSearch();
+            CLOUD_ENGINE.stopSearch();
             Arrows.clearEngine(activity.getWindow().getDecorView());
         }
+        String labelVi = Features.stockfishPatched() ? "Stockfish phân tích" : "Cloud Eval";
+        String labelEn = Features.stockfishPatched() ? "Stockfish Analysis" : "Cloud Eval";
         Utils.toast(next
-            ? ChessI18n.t("Stockfish phân tích: BẬT (chỉ sau ván)", "Stockfish Analysis: ON (Post-Game Only)")
-            : ChessI18n.t("Stockfish phân tích: TẮT", "Stockfish Analysis: OFF"));
+            ? ChessI18n.t(labelVi + ": BẬT (chỉ sau ván)", labelEn + ": ON (Post-Game Only)")
+            : ChessI18n.t(labelVi + ": TẮT", labelEn + ": OFF"));
     }
 
     private static void analyse(String fen, WeakReference<View> screen, boolean withBar) {
@@ -172,7 +182,7 @@ public final class Analysis {
         Context context = Utils.context();
         if (context == null) return;
         boolean whiteTurn = isWhiteToMove(fen);
-        boolean cloudEnabled = Features.cloudEvalPatched() && Features.isEnabled(Features.CLOUD_EVAL);
+        boolean cloudEnabled = cloudEvalEnabled();
         if (cloudEnabled) {
             try {
                 Engine.Result cloud = CLOUD_ENGINE.analyse(fen, depth(), lines(), partial -> publish(fen, partial, screen, withBar, whiteTurn));
@@ -182,6 +192,7 @@ public final class Analysis {
                 }
             } catch (Throwable ignored) {}
         }
+        if (!enabled()) return;
         if (!ENGINE.ready()) {
             if (failed || !ENGINE.start(context)) {
                 if (!failed) MAIN.post(() -> Utils.toast(ChessI18n.t(

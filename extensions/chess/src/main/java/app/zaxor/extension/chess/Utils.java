@@ -245,6 +245,7 @@ public final class Utils {
         public void onActivityStopped(Activity activity) {
             startedCount = Math.max(0, startedCount - 1);
             if (startedCount == 0) {
+                safeRun("SessionStatsBg", SessionStats::onAppBackgrounded);
                 safeRun("BiometricBg", BiometricAppLock::onAppBackgrounded);
                 safeRun("DiscordBg", () -> {
                     if (Features.discordPatched()) {

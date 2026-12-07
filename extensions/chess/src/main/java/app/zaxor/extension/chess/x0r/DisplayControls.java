@@ -39,6 +39,7 @@ public final class DisplayControls {
     public static void setOrientationMode(int mode) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putInt(PREF_ORIENTATION, mode).apply();
+        if (mode != ORIENT_AUTO) Features.setEnabled(Features.DISPLAY_CONTROLS, true);
         apply(Utils.topActivity());
     }
 
@@ -59,10 +60,13 @@ public final class DisplayControls {
     public static void setImmersiveEnabled(boolean on) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putBoolean(PREF_IMMERSIVE, on).apply();
+        if (on) Features.setEnabled(Features.DISPLAY_CONTROLS, true);
         apply(Utils.topActivity());
     }
 
     private static final java.util.WeakHashMap<Activity, Boolean> ORIENTATION_OVERRIDDEN = new java.util.WeakHashMap<>();
+    private static final java.util.WeakHashMap<Activity, Boolean> IMMERSIVE_OVERRIDDEN = new java.util.WeakHashMap<>();
+    private static final java.util.WeakHashMap<Activity, Integer> SAVED_SYS_UI_FLAGS = new java.util.WeakHashMap<>();
 
     @SuppressWarnings("deprecation")
     public static void apply(Activity activity) {
@@ -75,7 +79,9 @@ public final class DisplayControls {
             if (Boolean.TRUE.equals(ORIENTATION_OVERRIDDEN.remove(activity))) {
                 try { activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); } catch (Throwable ignored) {}
             }
-            applyImmersive(activity.getWindow(), false);
+            if (Boolean.TRUE.equals(IMMERSIVE_OVERRIDDEN.remove(activity))) {
+                applyImmersive(activity, false);
+            }
             return;
         }
         int mode = orientationMode();
@@ -95,11 +101,17 @@ public final class DisplayControls {
                 activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
             } catch (Throwable ignored) {}
         }
-        applyImmersive(activity.getWindow(), immersiveEnabled());
+        if (immersiveEnabled()) {
+            IMMERSIVE_OVERRIDDEN.put(activity, Boolean.TRUE);
+            applyImmersive(activity, true);
+        } else if (Boolean.TRUE.equals(IMMERSIVE_OVERRIDDEN.remove(activity))) {
+            applyImmersive(activity, false);
+        }
     }
 
     @SuppressWarnings("deprecation")
-    private static void applyImmersive(Window window, boolean immersive) {
+    private static void applyImmersive(Activity activity, boolean immersive) {
+        Window window = activity.getWindow();
         if (window == null) return;
         View decor = window.getDecorView();
         if (decor == null) return;
@@ -114,10 +126,17 @@ public final class DisplayControls {
                 }
             }
         } else {
-            int flags = immersive
-                ? (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
-                : View.SYSTEM_UI_FLAG_VISIBLE;
-            decor.setSystemUiVisibility(flags);
+            if (immersive) {
+                if (!SAVED_SYS_UI_FLAGS.containsKey(activity)) {
+                    SAVED_SYS_UI_FLAGS.put(activity, decor.getSystemUiVisibility());
+                }
+                decor.setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                );
+            } else {
+                Integer saved = SAVED_SYS_UI_FLAGS.remove(activity);
+                decor.setSystemUiVisibility(saved != null ? saved : View.SYSTEM_UI_FLAG_VISIBLE);
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package app.zaxor.extension.chess.x0r;
 
 import android.content.SharedPreferences;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.Arrays;
@@ -49,12 +50,20 @@ public final class BackupManager {
         "x0r_immersive_fullscreen", "x0r_target_hz", "x0r_local_title_username", "x0r_local_title_badge",
         "x0r_night_dim_percent", "x0r_night_warm_filter", "x0r_night_scheduled", "x0r_night_start_hour",
         "x0r_night_end_hour", "x0r_tilt_guard_minutes", "x0r_font_scale_pct", "x0r_high_contrast_coords",
-        "x0r_zen_hide_ratings", "x0r_zen_hide_chat", "x0r_zen_hide_league"
+        "x0r_zen_hide_ratings", "x0r_zen_hide_chat", "x0r_zen_hide_league", "lichess_review_method"
     ));
 
     private static final String[] ALLOWED_PREFIXES = {
-        "board_", "home_", "tabs_", "arcade_", "accent_", "stockfish_", "review_", "puzzle_", "speak_"
+        "board_", "home_", "tabs_", "arcade_", "accent_", "stockfish_", "review_", "puzzle_", "lichess_puzzle_", "speak_"
     };
+
+    private static final Set<String> FLOAT_KEYS = new HashSet<>(Arrays.asList(
+        "lichess_puzzle_rating", "lichess_puzzle_deviation", "lichess_puzzle_volatility"
+    ));
+
+    private static final Set<String> STRING_SET_KEYS = new HashSet<>(Arrays.asList(
+        "home_hidden_tiles_v2", "home_hidden_sections_v2"
+    ));
 
     private BackupManager() {}
 
@@ -97,6 +106,12 @@ public final class BackupManager {
                     if (!isAllowedBackupKey(k) || v == null) continue;
                     if (v instanceof Boolean || v instanceof Integer || v instanceof Long || v instanceof Float || v instanceof String) {
                         data.put(k, v);
+                    } else if (v instanceof Set<?>) {
+                        JSONArray arr = new JSONArray();
+                        for (Object item : (Set<?>) v) {
+                            if (item instanceof String) arr.put(item);
+                        }
+                        data.put(k, arr);
                     }
                 }
             }
@@ -120,7 +135,24 @@ public final class BackupManager {
             String k = keys.next();
             if (!isAllowedBackupKey(k)) continue;
             Object val = data.get(k);
-            if (val instanceof Boolean || val instanceof Integer || val instanceof Long || val instanceof String || val instanceof Double) {
+            if (FLOAT_KEYS.contains(k)) {
+                if (val instanceof Number) {
+                    out.put(k, ((Number) val).floatValue());
+                }
+            } else if (STRING_SET_KEYS.contains(k)) {
+                if (val instanceof JSONArray) {
+                    JSONArray arr = (JSONArray) val;
+                    Set<String> set = new HashSet<>();
+                    int cap = Math.min(arr.length(), 128);
+                    for (int i = 0; i < cap; i++) {
+                        Object item = arr.opt(i);
+                        if (item instanceof String && ((String) item).length() <= 256) {
+                            set.add((String) item);
+                        }
+                    }
+                    out.put(k, set);
+                }
+            } else if (val instanceof Boolean || val instanceof Integer || val instanceof Long || val instanceof String || val instanceof Double) {
                 if (val instanceof String && ((String) val).length() > 4096) continue;
                 out.put(k, val);
             }
@@ -138,10 +170,17 @@ public final class BackupManager {
             String k = e.getKey();
             Object v = e.getValue();
             if (v instanceof Boolean) { ed.putBoolean(k, (Boolean) v); count++; }
+            else if (v instanceof Float) { ed.putFloat(k, (Float) v); count++; }
             else if (v instanceof Integer) { ed.putInt(k, (Integer) v); count++; }
             else if (v instanceof Long) { ed.putLong(k, (Long) v); count++; }
             else if (v instanceof Double) { ed.putFloat(k, ((Double) v).floatValue()); count++; }
             else if (v instanceof String) { ed.putString(k, (String) v); count++; }
+            else if (v instanceof Set<?>) {
+                @SuppressWarnings("unchecked")
+                Set<String> s = (Set<String>) v;
+                ed.putStringSet(k, s);
+                count++;
+            }
         }
         ed.apply();
         return count;

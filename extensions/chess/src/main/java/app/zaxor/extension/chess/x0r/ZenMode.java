@@ -23,9 +23,11 @@ public final class ZenMode {
 
     private static final Set<String> GAME_ACTIVITIES = new HashSet<>(Arrays.asList(
         "com.chess.features.gameplayv6.LiveGameV6Activity",
+        "com.chess.realchess.ui.game.RealGameActivity",
         "com.chess.features.daily.DailyGameActivity",
         "com.chess.features.versusbots.game.BotGameActivityV2",
-        "com.chess.features.guidedcoachgame.GuidedCoachGameActivity"
+        "com.chess.features.guidedcoachgame.GuidedCoachGameActivity",
+        "com.chess.features.connectedboards.ConnectedBoardGameActivity"
     ));
 
     private ZenMode() {}
@@ -42,6 +44,7 @@ public final class ZenMode {
     public static void setHideRatings(boolean v) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putBoolean(PREF_HIDE_RATINGS, v).apply();
+        if (v) Features.setEnabled(Features.ZEN_MODE, true);
         applyToActivity(Utils.topActivity());
     }
 
@@ -53,6 +56,7 @@ public final class ZenMode {
     public static void setHideChat(boolean v) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putBoolean(PREF_HIDE_CHAT, v).apply();
+        if (v) Features.setEnabled(Features.ZEN_MODE, true);
         applyToActivity(Utils.topActivity());
     }
 
@@ -64,6 +68,7 @@ public final class ZenMode {
     public static void setHideLeague(boolean v) {
         SharedPreferences p = Features.preferences();
         if (p != null) p.edit().putBoolean(PREF_HIDE_LEAGUE, v).apply();
+        if (v) Features.setEnabled(Features.ZEN_MODE, true);
         applyToActivity(Utils.topActivity());
     }
 

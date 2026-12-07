@@ -37,7 +37,12 @@ public final class CacheManager {
         long appCache = dirSize(context.getCacheDir());
         long extCache = dirSize(context.getExternalCacheDir());
         File filesDir = context.getFilesDir();
-        long puzzles = dirSize(new File(filesDir, "lichess_puzzles"))
+        File puzzleDb = context.getDatabasePath("morphe_lichess_puzzles.db");
+        long puzzles = fileSize(puzzleDb)
+            + fileSize(new File(puzzleDb.getPath() + "-journal"))
+            + fileSize(new File(puzzleDb.getPath() + "-wal"))
+            + fileSize(new File(puzzleDb.getPath() + "-shm"))
+            + dirSize(new File(filesDir, "lichess_puzzles"))
             + fileSize(new File(filesDir, "lichess_puzzles.db"))
             + fileSize(new File(filesDir, "lichess_puzzles.tsv"));
         long reviews = dirSize(new File(filesDir, "morphe_reviews"))
@@ -70,6 +75,15 @@ public final class CacheManager {
         new File(filesDir, "last-crash.txt").delete();
         freed += deleteChildren(new File(filesDir, "morphe_logs"))
             + deleteChildren(new File(filesDir, "x0r_logs"));
+        return freed;
+    }
+
+    public static long clearSavedReviews(Context context) {
+        if (context == null) return 0L;
+        File filesDir = context.getFilesDir();
+        long freed = deleteChildren(new File(filesDir, "morphe_reviews"))
+            + deleteChildren(new File(filesDir, "saved_reviews"))
+            + deleteRecursive(new File(filesDir, "saved_reviews.json"));
         return freed;
     }
 

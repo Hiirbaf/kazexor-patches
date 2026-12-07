@@ -95,8 +95,9 @@ public final class Arrows {
 
     private static boolean layersWanted() {
         if (Features.isMasterPaused()) return false;
-        return enabled() || reviewsEnabled() || Analysis.enabled() || Coordinates.enabled()
-            || Features.coordinatesPatched() || Features.stockfishPatched();
+        return enabled() || reviewsEnabled() || Analysis.enabled() || Analysis.cloudEvalEnabled()
+            || Coordinates.enabled() || Features.coordinatesPatched()
+            || Features.stockfishPatched() || Features.cloudEvalPatched();
     }
 
     public static void invalidateAll() {

@@ -92,7 +92,7 @@ val settingsPatch = patch(
             """,
         )
 
-        // Its tap opens hyzor's Patches; the app handles every other row. The taps go through the
+        // Its tap opens Chess X0R; the app handles every other row. The taps go through the
         // More screen's Compose lambda.
         val clickMethod = mutableClassDefBy(HomeMoreMenuClickFingerprint.originalClassDef).methods.single {
             it.returnType == "V" && it.parameterTypes.map { type -> type.toString() } == listOf(MORE_KEY)

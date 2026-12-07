@@ -65,7 +65,12 @@ Decompilation of the verified `4.10.33-googleplay` base APK (`com.chess.apk`) co
 7. **Local Cosmetic Title Flair (`Local cosmetic title flair`)**:
    - Hooks title getter methods on all 5 4.10.33 user models (`UserData`, `LiveUserInfo`, `DailyUserInfo`, `RcnPlayerData`, and `PlatformUser`) strictly for the local signed-in user's username (`LocalCustomTitle.overrideTitle(...)`) across every `RETURN_OBJECT` site using label-preserving instruction replacement. Purely client-side visual customization.
 8. **Blindfold Mode (`Blindfold mode`)**:
-   - Structural match on `com.chess.chessboard` V2 `PiecesView` (`onDraw(Landroid/graphics/Canvas;)V`) eliminating brittle class name pins across 4.10.29 → 4.10.33.
+   - Structural match on `com.chess.chessboard` V2 `PiecesView` (`onDraw(Landroid/graphics/Canvas;)V`) eliminating brittle class name pins across 4.10.29 → 4.10.33, guarded by `implementation != null` and fail-fast `PatchException`.
+9. **Compose + XML UI Font Scaling (`Custom UI font scale & high-contrast coordinates`)**:
+   - Class: `Landroidx/appcompat/app/AppCompatActivity;`
+   - Hook: `attachBaseContext(Landroid/content/Context;)V` invokes `TypographyAccessibility.wrapBaseContext(Context)` using a delta-only `Configuration` (preserving locales & dynamic orientation/screenSize/`uiMode` while applying `fontScale` `0.85x–1.35x` before `AppCompatDelegate` and Jetpack Compose `LocalDensity` initialize).
+10. **Shared Lightweight Board Position Hook (`boardPositionHookPatch`, internal `default = false`)**:
+    - Extracted from `stockfishPatch` so `Speak coordinates & move notation (TTS)`, `Post-game FEN & Lichess export`, and `Lichess Cloud Eval & Syzygy Tablebase` all receive live classic + V2 `ChessBoardView.setPosition(...)` updates standalone without requiring the 80 MB `Stockfish analysis` binary download.
 
 ---
 

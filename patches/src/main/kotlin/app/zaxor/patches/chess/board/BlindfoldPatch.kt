@@ -5,6 +5,7 @@ package app.zaxor.patches.chess.board
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
@@ -56,6 +57,7 @@ val blindfoldPatch = patch(
             }
         }
 
+        var hooked = 0
         for (type in targets) {
             val def = classDefByOrNull(type) ?: continue
             val clazz = mutableClassDefBy(def)
@@ -70,12 +72,17 @@ val blindfoldPatch = patch(
                 """,
                 ExternalLabel("draw", onDraw.getInstruction(0)),
             )
+            hooked++
+        }
+        if (hooked == 0) {
+            throw PatchException("Blindfold: no piece onDraw(Canvas) methods found to hook")
         }
     }
 }
 
 private fun Method.isOnDraw(): Boolean =
-    name == "onDraw" &&
+    implementation != null &&
+        name == "onDraw" &&
         returnType == "V" &&
         parameterTypes.size == 1 &&
         parameterTypes[0].toString() == "Landroid/graphics/Canvas;"

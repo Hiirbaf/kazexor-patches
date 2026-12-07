@@ -12,7 +12,7 @@ import app.zaxor.patches.chess.shared.markFeaturePatched
 @Suppress("unused")
 val coordinatesPatch = patch(
     name = "All-square coordinates",
-    description = "Adds an All-square coordinates toggle in Prathxm Patches and the Quick Menu " +
+    description = "Adds an All-square coordinates toggle in Chess X0R and the Quick Menu " +
         "that shows subtle a1–h8 notation on every square of the board.",
 ) {
     compatibleWith(Constants.COMPATIBILITY)

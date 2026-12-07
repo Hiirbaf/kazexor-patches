@@ -6,6 +6,7 @@ package app.zaxor.extension.chess.settings;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -51,6 +52,7 @@ import app.zaxor.extension.chess.board.Blindfold;
 import app.zaxor.extension.chess.board.BoardColors;
 import app.zaxor.extension.chess.board.Coordinates;
 import app.zaxor.extension.chess.gamereview.GameReview;
+import app.zaxor.extension.chess.gamereview.LichessSecurity;
 import app.zaxor.extension.chess.home.HomeLayout;
 import app.zaxor.extension.chess.home.HomeTabs;
 import app.zaxor.extension.chess.lichesspuzzle.LichessPuzzles;
@@ -201,7 +203,7 @@ public final class ChessX0RSettingsActivity extends Activity {
     }
 
     private void render() {
-        if (list == null) return;
+        if (list == null || isFinishing() || isDestroyed()) return;
         boolean amoled = Amoled.enabled();
         if (amoled && Features.curatedPalettesPatched() && Features.isEnabled(Features.CURATED_PALETTES)) {
             CuratedPalettes.Palette pal = CuratedPalettes.current();
@@ -658,21 +660,39 @@ public final class ChessX0RSettingsActivity extends Activity {
         for (int i = 0; i < depths.length; i++) depths[i] = Analysis.DEPTH_NAMES[i] + " (" + Analysis.DEPTHS[i] + ")";
         list.addView(segments(depths, Analysis.depthIndex(), Analysis::setDepthIndex), cardParams());
 
-        list.addView(header(ChessI18n.t("Giới hạn sức mạnh Elo (UCI_Elo)", "Engine Elo Cap (UCI_Elo)")));
-        int currentElo = Analysis.elo();
-        int eloIdx = Analysis.SF_ELO_PRESETS.length - 1;
-        String[] eloLabels = new String[Analysis.SF_ELO_PRESETS.length];
-        for (int i = 0; i < Analysis.SF_ELO_PRESETS.length; i++) {
-            int preset = Analysis.SF_ELO_PRESETS[i];
-            eloLabels[i] = preset >= Analysis.SF_ELO_MAX ? "Max" : String.valueOf(preset);
-            if (currentElo == preset) eloIdx = i;
+        if (Features.stockfishPatched()) {
+            list.addView(header(ChessI18n.t("Giới hạn sức mạnh Elo (UCI_Elo)", "Engine Elo Cap (UCI_Elo)")));
+            int currentElo = Analysis.elo();
+            int eloIdx = Analysis.SF_ELO_PRESETS.length - 1;
+            String[] eloLabels = new String[Analysis.SF_ELO_PRESETS.length];
+            for (int i = 0; i < Analysis.SF_ELO_PRESETS.length; i++) {
+                int preset = Analysis.SF_ELO_PRESETS[i];
+                eloLabels[i] = preset >= Analysis.SF_ELO_MAX ? "Max" : String.valueOf(preset);
+                if (currentElo == preset) eloIdx = i;
+            }
+            list.addView(segments(eloLabels, eloIdx, index -> Analysis.setElo(Analysis.SF_ELO_PRESETS[index])), cardParams());
         }
-        list.addView(segments(eloLabels, eloIdx, index -> Analysis.setElo(Analysis.SF_ELO_PRESETS[index])), cardParams());
 
         if (Features.cloudEvalPatched()) {
             list.addView(header(ChessI18n.t("Nguồn Cloud Eval & Syzygy", "Cloud Eval & Syzygy Provider")));
-            list.addView(segments(ApiEngine.PROVIDER_NAMES, ApiEngine.getProviderIndex(), ApiEngine::setProviderIndex),
-                cardParams());
+            list.addView(segments(ApiEngine.PROVIDER_NAMES, ApiEngine.getProviderIndex(), idx -> {
+                ApiEngine.setProviderIndex(idx);
+                Features.setEnabled(Features.CLOUD_EVAL, true);
+            }), cardParams());
+            LinearLayout cloudCard = card();
+            list.addView(cloudCard, cardParams(8));
+            cloudCard.addView(actionRow(
+                ChessI18n.t("Đo tốc độ máy chủ Cloud Eval (Ping Race)", "Test Cloud Eval Speed (Ping Race)"),
+                ApiEngine.getActiveProviderDescription(),
+                () -> {
+                    Utils.toast(ChessI18n.t("Đang đo tốc độ máy chủ đám mây...", "Pinging Cloud Eval servers..."));
+                    ApiEngine.runPingRaceAsync(summary -> runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        Utils.toast(summary);
+                        render();
+                    }));
+                }
+            ));
         }
 
         list.addView(caption(ChessI18n.t(
@@ -696,6 +716,45 @@ public final class ChessX0RSettingsActivity extends Activity {
                 + "more memory and battery; Auto runs " + GameReview.reviewEngines(this) + " on this phone. "
                 + "chess.com's own Game Review settings (Chess Engine, Analysis Depth) only change Review on "
                 + "chess.com; its Torch Human engine only runs on chess.com's servers."));
+        }
+
+        if (Features.greatMovesPatched()) {
+            list.addView(header(ChessI18n.t("Phân loại nước đi nâng cao", "Advanced Move Classification")));
+            LinearLayout greatCard = card();
+            list.addView(greatCard, cardParams());
+            greatCard.addView(switchRow(
+                ChessI18n.t("Chấm nước Tuyệt vời (!) & Thiên tài (!!)", "Mark Great (!) & Brilliant (!!) moves"),
+                ChessI18n.t("Chạy MultiPV-2 khi phân tích bằng Stockfish cục bộ hoặc PC để phát hiện nước thí quân thiên tài.",
+                    "Uses MultiPV-2 in Local Stockfish and PC bridge reviews to identify Great and Brilliant sacrifices."),
+                GameReview.rawGreatMoves(),
+                GameReview::setGreatMoves
+            ));
+        }
+
+        GameReview.Brilliants brilliants = GameReview.savedBrilliants();
+        if (!brilliants.moves.isEmpty()) {
+            list.addView(header(ChessI18n.t(
+                "Nước Thiên tài (!!) đã lưu (" + brilliants.moves.size() + ")",
+                "Saved Brilliant (!!) Moves (" + brilliants.moves.size() + ")"
+            )));
+            LinearLayout brilCard = card();
+            list.addView(brilCard, cardParams());
+            int shown = Math.min(brilliants.moves.size(), 12);
+            for (int i = 0; i < shown; i++) {
+                GameReview.Brilliants.Move m = brilliants.moves.get(i);
+                if (i > 0) brilCard.addView(divider(16));
+                brilCard.addView(actionRow(
+                    "!!  " + m.label,
+                    m.game != null ? m.game : ChessI18n.t("Ván cờ đã phân tích", "Analyzed game"),
+                    () -> {
+                        if (m.url != null && LichessSecurity.isSafeExternalBrowserUrl(m.url)) {
+                            try {
+                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(m.url)));
+                            } catch (Throwable ignored) {}
+                        }
+                    }
+                ));
+            }
         }
 
         list.addView(header("Saved reviews"));
