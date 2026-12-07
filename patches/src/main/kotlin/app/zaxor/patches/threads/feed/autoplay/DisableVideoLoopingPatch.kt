@@ -6,12 +6,14 @@ package app.zaxor.patches.threads.feed.autoplay
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.string
 import app.zaxor.patches.threads.compat.AppCompatibilities
 import app.zaxor.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.zaxor.patches.threads.misc.extension.enableStatus
 import app.zaxor.patches.threads.misc.extension.parameterRegister
+import app.zaxor.patches.threads.misc.extension.parameterRegisterNumber
 import app.zaxor.patches.threads.misc.extension.requireStatusMethod
 import app.zaxor.patches.threads.misc.extension.threadsExtensionPatch
 import app.zaxor.patches.threads.misc.settings.settingsPatch
@@ -43,6 +45,10 @@ val disableVideoLoopingPatch = bytecodePatch(
         requireStatusMethod("disableVideoLooping")
 
         val method = HeroSetLoopingFingerprint.method
+        val flagNum = method.parameterRegisterNumber(0)
+        if (flagNum > 255) {
+            throw PatchException("$PATCH: setLooping boolean parameter (v$flagNum) exceeds 8-bit move-result bound")
+        }
         val flag = method.parameterRegister(0)
         method.addInstructions(
             0,

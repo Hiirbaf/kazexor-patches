@@ -181,20 +181,37 @@ public final class LocketBurstPhotoboothEngine {
     }
 
     private static Bitmap downscaleCopyForBuffer(Bitmap shot, int maxSide) {
-        int w = shot.getWidth();
-        int h = shot.getHeight();
-        int longest = Math.max(w, h);
-        if (longest <= maxSide) {
-            return shot.copy(Bitmap.Config.ARGB_8888, false);
+        Bitmap sw = shot;
+        if (android.os.Build.VERSION.SDK_INT >= 26 && shot.getConfig() == Bitmap.Config.HARDWARE) {
+            sw = shot.copy(Bitmap.Config.ARGB_8888, false);
+            if (sw == null) {
+                return null;
+            }
         }
-        float scale = maxSide / (float) longest;
-        int dstW = Math.max(1, Math.round(w * scale));
-        int dstH = Math.max(1, Math.round(h * scale));
-        Bitmap scaled = Bitmap.createScaledBitmap(shot, dstW, dstH, true);
-        if (scaled == shot) {
-            return shot.copy(Bitmap.Config.ARGB_8888, false);
+        try {
+            int w = sw.getWidth();
+            int h = sw.getHeight();
+            int longest = Math.max(w, h);
+            if (longest <= maxSide) {
+                return sw == shot ? sw.copy(Bitmap.Config.ARGB_8888, false) : sw;
+            }
+            float scale = maxSide / (float) longest;
+            int dstW = Math.max(1, Math.round(w * scale));
+            int dstH = Math.max(1, Math.round(h * scale));
+            Bitmap scaled = Bitmap.createScaledBitmap(sw, dstW, dstH, true);
+            if (sw != shot && scaled != sw && !sw.isRecycled()) {
+                sw.recycle();
+            }
+            if (scaled == shot) {
+                return shot.copy(Bitmap.Config.ARGB_8888, false);
+            }
+            return scaled;
+        } catch (Throwable t) {
+            if (sw != shot && !sw.isRecycled()) {
+                sw.recycle();
+            }
+            return null;
         }
-        return scaled;
     }
 
     private static long safeUptimeMillis() {

@@ -79,11 +79,6 @@ val unlockCatchUpPatch = patch(
                 configKey = "android_catch_up_enabled",
                 stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_TRUE,
             ),
-            HermesMutation.GuardWithRNFBConfig(
-                functionName = "androidCatchUpSkeletonDismissEnabled",
-                configKey = "android_catch_up_enabled",
-                stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_TRUE,
-            ),
             HermesMutation.UnlockCatchUpPreview(
                 configKey = "android_catch_up_enabled",
             ),

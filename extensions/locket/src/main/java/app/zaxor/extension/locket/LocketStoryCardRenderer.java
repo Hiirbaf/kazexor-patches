@@ -100,6 +100,31 @@ public final class LocketStoryCardRenderer {
         if (photo == null || photo.isRecycled() || outW <= 0 || outH <= 0) {
             return null;
         }
+        Bitmap swPhoto = photo;
+        if (Build.VERSION.SDK_INT >= 26 && photo.getConfig() == Bitmap.Config.HARDWARE) {
+            swPhoto = photo.copy(Bitmap.Config.ARGB_8888, false);
+            if (swPhoto == null) {
+                return null;
+            }
+        }
+        try {
+            return renderStoryCardInternal(swPhoto, themeId, caption, handle, dateLabel, outW, outH);
+        } finally {
+            if (swPhoto != photo && !swPhoto.isRecycled()) {
+                swPhoto.recycle();
+            }
+        }
+    }
+
+    private static Bitmap renderStoryCardInternal(
+            Bitmap photo,
+            String themeId,
+            String caption,
+            String handle,
+            String dateLabel,
+            int outW,
+            int outH
+    ) {
         String theme = normalizeTheme(themeId);
         int accent = LocketAccentColorEngine.getActiveAccentArgb();
         Bitmap out = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888);
@@ -362,26 +387,59 @@ public final class LocketStoryCardRenderer {
         String fileName = "Locket_Story_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg";
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ContentValues cv = new ContentValues();
-                cv.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
-                cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-                cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/Locket");
-                Uri uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
-                if (uri == null) return null;
-                try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
-                    if (os == null || !card.compress(Bitmap.CompressFormat.JPEG, 95, os)) return null;
+                Uri uri = insertAndWriteStoryCard(context, fileName, Environment.DIRECTORY_DCIM + "/Locket", card);
+                if (uri == null) {
+                    uri = insertAndWriteStoryCard(context, fileName, Environment.DIRECTORY_PICTURES + "/Locket", card);
                 }
                 return uri;
             }
-            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket");
-            if (!dir.exists() && !dir.mkdirs()) return null;
-            File outFile = new File(dir, fileName);
-            try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                if (!card.compress(Bitmap.CompressFormat.JPEG, 95, fos)) return null;
+            // API 26-28: insert via MediaStore so returned URI is content:// (avoids FileUriExposedException on ACTION_SEND).
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
+            cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            Uri uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            if (uri != null) {
+                try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
+                    if (os != null && card.compress(Bitmap.CompressFormat.JPEG, 95, os)) {
+                        return uri;
+                    }
+                }
+                context.getContentResolver().delete(uri, null, null);
             }
-            return Uri.fromFile(outFile);
+            return null;
         } catch (Throwable t) {
             LocketPatchesLogger.warn("StoryCard", "Export failed: " + t.getMessage());
+            return null;
+        }
+    }
+
+    private static Uri insertAndWriteStoryCard(Context context, String fileName, String relPath, Bitmap card) {
+        Uri uri = null;
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
+            cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            cv.put(MediaStore.Images.Media.RELATIVE_PATH, relPath);
+            cv.put(MediaStore.Images.Media.IS_PENDING, 1);
+            uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) return null;
+            try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
+                if (os == null || !card.compress(Bitmap.CompressFormat.JPEG, 95, os)) {
+                    context.getContentResolver().delete(uri, null, null);
+                    return null;
+                }
+            }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Images.Media.IS_PENDING, 0);
+            context.getContentResolver().update(uri, done, null, null);
+            return uri;
+        } catch (Throwable t) {
+            if (uri != null) {
+                try {
+                    context.getContentResolver().delete(uri, null, null);
+                } catch (Throwable ignored) {
+                }
+            }
             return null;
         }
     }

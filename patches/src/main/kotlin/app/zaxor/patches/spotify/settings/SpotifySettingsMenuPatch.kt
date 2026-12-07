@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/spotify/settings/SpotifySettingsMenuPatch.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Base Spotify X0R bilingual Control Hub & deep-link Activity
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Base Spotify X0R bilingual Control Hub Activity
 
 package app.zaxor.patches.spotify.settings
 
@@ -31,13 +31,13 @@ private val settingsLanguageOption = stringOption(
 
 /**
  * Base settings hub patch for Spotify X0R. Wires Application + Activity lifecycle hooks,
- * registers the translucent deep-link Activity (`zaxor-spotify://settings`), and configures
- * the initial bilingual UI language.
+ * registers the internal (non-exported) translucent Control Hub Activity launched via dynamic
+ * shortcut or floating `X0R` pill, and configures the initial bilingual UI language.
  */
 @Suppress("unused")
 val spotifySettingsMenuPatch = patch(
     name = "Settings menu",
-    description = "Adds the bilingual (Vietnamese/English) 'Spotify X0R' control hub accessible via zaxor-spotify://settings, launcher shortcut, and floating X0R pill with live ON/OFF switches, search, presets, Audio Studio EQ, Sleep Timer, Trash Bin, Stats, Diagnostics, and JSON Backup.",
+    description = "Adds the bilingual (Vietnamese/English) 'Spotify X0R' control hub accessible via launcher shortcut and floating X0R pill with live ON/OFF switches, search, presets, Audio Studio EQ, Sleep Timer, Trash Bin, Stats, Diagnostics, and JSON Backup.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SPOTIFY)
@@ -61,21 +61,10 @@ val spotifySettingsMenuPatch = patch(
                     manifest.spEl(
                         "activity",
                         "android:name" to SETTINGS_ACTIVITY_NAME,
-                        "android:exported" to "true",
+                        "android:exported" to "false",
                         "android:label" to "Spotify X0R",
                         "android:theme" to "@android:style/Theme.Translucent.NoTitleBar",
                         "android:configChanges" to "orientation|screenSize|uiMode",
-                        children = listOf(
-                            manifest.spEl(
-                                "intent-filter",
-                                children = listOf(
-                                    manifest.spEl("action", "android:name" to "android.intent.action.VIEW"),
-                                    manifest.spEl("category", "android:name" to "android.intent.category.DEFAULT"),
-                                    manifest.spEl("category", "android:name" to "android.intent.category.BROWSABLE"),
-                                    manifest.spEl("data", "android:scheme" to "zaxor-spotify", "android:host" to "settings"),
-                                ),
-                            ),
-                        ),
                     ),
                 )
             }

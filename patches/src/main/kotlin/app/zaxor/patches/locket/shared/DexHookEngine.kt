@@ -842,6 +842,11 @@ private val hybridPreviewViewInitFingerprint = Fingerprint(
 internal fun ensurePhotoPipelineHooked() {
     // 1. Nitro Image saveToFile
     val saveMethod = nitroImageSaveToFileFingerprint.method
+    if (!AccessFlags.STATIC.isSet(saveMethod.accessFlags)) {
+        throw PatchException(
+            "Expected static Nitro Image saveToFile method, got ${saveMethod.definingClass}->${saveMethod.name}.",
+        )
+    }
     val saveHooked = saveMethod.instructions.any { insn ->
         val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
         ref != null && ref.definingClass == LOCKET_PHOTO_PROCESSOR_CLASS && ref.name == "processCameraSnapshot"
@@ -850,7 +855,7 @@ internal fun ensurePhotoPipelineHooked() {
         saveMethod.addInstructions(
             0,
             """
-                invoke-static {p0, p1}, $LOCKET_PHOTO_PROCESSOR_CLASS->processCameraSnapshot(Landroid/graphics/Bitmap;Ljava/lang/String;)Landroid/graphics/Bitmap;
+                invoke-static/range { p0 .. p1 }, $LOCKET_PHOTO_PROCESSOR_CLASS->processCameraSnapshot(Landroid/graphics/Bitmap;Ljava/lang/String;)Landroid/graphics/Bitmap;
                 move-result-object p0
             """.trimIndent(),
         )
@@ -865,7 +870,7 @@ internal fun ensurePhotoPipelineHooked() {
     if (!uriHooked) {
         loadUriMethod.addInstructions(
             0,
-            "invoke-static {p1}, $LOCKET_PHOTO_PROCESSOR_CLASS->recordManipulatorSourceUri(Landroid/net/Uri;)V",
+            "invoke-static/range { p1 .. p1 }, $LOCKET_PHOTO_PROCESSOR_CLASS->recordManipulatorSourceUri(Landroid/net/Uri;)V",
         )
     }
 
@@ -970,6 +975,11 @@ internal fun ensureCompatiblePreviewModeHooked() {
         ?: throw PatchException("Could not locate SPUT_OBJECT for COMPATIBLE in $previewModeEnumType.")
 
     // 1. Switch PreviewView to COMPATIBLE right before HybridPreviewView.<init> returns.
+    if (initMethod.localRegisterCount() !in 2..15) {
+        throw PatchException(
+            "${hybridPreviewClass.type}-><init> requires 2..15 local registers (found ${initMethod.localRegisterCount()}).",
+        )
+    }
     val retIdx = initMethod.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
     if (retIdx < 0) {
         throw PatchException("Expected return-void in ${hybridPreviewClass.type}-><init>.")

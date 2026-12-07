@@ -1678,23 +1678,24 @@ internal object Wave4Phase2Rewriter {
         }
 
         val placeholder = byteArrayOf(OP_JMP_LONG, 0, 0, 0, 0)
-        // Insert higher site first, then lower site.
+        // Insert higher site first, then lower site (mapped through ins1 in case pre-site0 short jumps widened).
         val ins1 = HbcRelocator.insertAndAdjustJumpsWithMap(
             origCode = origCode,
             insertOff = sites[1].callPc,
             insertedBlock = placeholder,
             label = "${mutation.label}:DynamicAnimatedText#1",
         )
+        val site0Pc1 = ins1.origToNewPc.getValue(sites[0].callPc)
         val ins0 = HbcRelocator.insertAndAdjustJumpsWithMap(
             origCode = ins1.code,
-            insertOff = sites[0].callPc, // sites[0].callPc < sites[1].callPc
+            insertOff = site0Pc1,
             insertedBlock = placeholder,
             label = "${mutation.label}:DynamicAnimatedText#0",
         )
 
         val newBody = ins0.code
         val jmpPc0 = ins0.insertedAtPc
-        val callMovedPc0 = ins0.origToNewPc.getValue(sites[0].callPc)
+        val callMovedPc0 = ins0.origToNewPc.getValue(site0Pc1)
         val jmpPc1 = ins0.origToNewPc.getValue(ins1.insertedAtPc)
         val callMovedPc1 = ins0.origToNewPc.getValue(ins1.origToNewPc.getValue(sites[1].callPc))
 
@@ -2736,7 +2737,7 @@ internal object Wave4Phase2Rewriter {
             newFrameSize = newFrameSize,
             newHighestReadCacheIndex = maxOf(orig.highestReadCacheIndex, asm.highestReadCacheIndex),
             siteLabel = "${mutation.label}:CaptureButtonTap",
-            exceptionHandlerDelta = prefixLen,
+            exceptionHandlerMap = HbcRelocator.composePcMap(inserted.origToNewPc, delta = prefixLen),
         )
     }
 

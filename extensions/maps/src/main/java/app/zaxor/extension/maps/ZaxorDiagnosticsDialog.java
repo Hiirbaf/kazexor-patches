@@ -49,27 +49,46 @@ public final class ZaxorDiagnosticsDialog {
         ScrollView sv = new ScrollView(activity);
         sv.addView(tv);
 
-        new AlertDialog.Builder(activity)
+        AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(MapsI18n.t(activity, "Chẩn đoán Zaxor Maps", "Zaxor Maps Diagnostics"))
                 .setView(sv)
                 .setPositiveButton(MapsI18n.t(activity, "Sao chép", "Copy"), (d, w) -> {
-                    ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Zaxor Maps Diagnostics", report));
-                    Toast.makeText(activity, MapsI18n.t(activity, "Đã sao chép báo cáo", "Report copied"), Toast.LENGTH_SHORT).show();
+                    if (copySensitive(activity, "Zaxor Maps Diagnostics", report)) {
+                        Toast.makeText(activity, MapsI18n.t(activity, "Đã sao chép báo cáo", "Report copied"), Toast.LENGTH_SHORT).show();
+                    }
                 })
                 .setNegativeButton(MapsI18n.t(activity, "Đóng", "Close"), null)
-                .show();
+                .create();
+        MapsWindowSecurity.secureDialog(activity, dialog);
+        dialog.show();
     }
 
     public static void exportSettings(final Activity activity) {
         if (invalid(activity)) return;
         String json = ZaxorMapsPrefs.exportSettingsJson(activity);
-        ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
-        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Zaxor Maps Settings", json));
-        Toast.makeText(activity,
-                MapsI18n.t(activity, "Đã sao chép JSON cài đặt vào bộ nhớ tạm (đã loại bỏ khóa API & vị trí)",
-                        "Settings JSON copied to clipboard (API keys & coords excluded)"),
-                Toast.LENGTH_LONG).show();
+        if (copySensitive(activity, "Zaxor Maps Settings", json)) {
+            Toast.makeText(activity,
+                    MapsI18n.t(activity, "Đã sao chép JSON cài đặt vào bộ nhớ tạm (đã loại bỏ khóa API & vị trí)",
+                            "Settings JSON copied to clipboard (API keys & coords excluded)"),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static boolean copySensitive(Context context, String label, String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                ClipData clip = ClipData.newPlainText(label, text);
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                }
+                cm.setPrimaryClip(clip);
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
     }
 
     public static void showImportDialog(final Activity activity, final Runnable onImported) {

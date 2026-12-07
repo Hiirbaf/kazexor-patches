@@ -62,6 +62,7 @@ import java.util.Map;
 import java.util.Set;
 
 import app.zaxor.extension.threads.coexist.FamilySignatureTrust;
+import app.zaxor.extension.threads.system.ThreadsAppLock;
 import app.zaxor.extension.threads.system.ThreadsProxy;
 import app.zaxor.extension.threads.system.ThreadsWindowController;
 import app.zaxor.extension.threads.theme.CustomFont;
@@ -298,6 +299,11 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
     protected void updatePreferenceAvailability(Preference pref, Setting<?> setting) {
         super.updatePreferenceAvailability(pref, setting);
         if (ways != null && ways.has(pref)) ways.refresh();
+        if (setting == Settings.ALLOW_SCREENSHOTS && pref != null) {
+            boolean blockedBySecurity = (SettingsStatus.recentsPrivacyShield() && Settings.RECENTS_PRIVACY_SHIELD.savedValue())
+                    || (SettingsStatus.appLock() && Settings.APP_LOCK.savedValue());
+            pref.setEnabled(!blockedBySecurity);
+        }
     }
 
     @Override
@@ -305,7 +311,20 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         super.updateUIAvailability();
         Activity host = getActivity();
         if (host != null) ThreadsWindowController.applyAll(host);
+        refreshDialogWindowEffects();
+        repaintVisibleRows();
         if (SettingsStatus.perAppProxy()) ThreadsProxy.applyFromSettings();
+    }
+
+    private void refreshDialogWindowEffects() {
+        if (getParentFragment() instanceof SettingsDialog) {
+            ((SettingsDialog) getParentFragment()).refreshWindowEffects();
+        }
+    }
+
+    private void repaintVisibleRows() {
+        ListView list = listView();
+        if (list != null) list.invalidateViews();
     }
 
     @Override
@@ -512,10 +531,34 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 || build.contains(PatchFamily.ALLOW_SCREENSHOTS) || build.contains(PatchFamily.PER_APP_PROXY)) {
             PreferenceCategory security = category(screen, L10n.t("Security"));
             if (build.contains(PatchFamily.APP_LOCK)) {
-                security.addPreference(toggle(context, Settings.APP_LOCK,
+                SwitchPreference appLockToggle = toggle(context, Settings.APP_LOCK,
                         L10n.t("App lock (Biometric & PIN)"),
-                        L10n.t("Locks Threads X0R with BiometricPrompt and a local salted SHA-256 PIN after leaving the app.")));
-                security.addPreference(ThreadsX0rRows.appLockPinRow(context));
+                        L10n.t("Locks Threads X0R with BiometricPrompt and a local PBKDF2-SHA256 PIN after leaving the app."));
+                Preference pinRow = ThreadsX0rRows.appLockPinRow(context);
+                appLockToggle.setOnPreferenceChangeListener((pref, newVal) -> {
+                    Activity host = getActivity();
+                    Context uiCtx = host != null ? host : context;
+                    if (Boolean.TRUE.equals(newVal)) {
+                        if (!ThreadsAppLock.hasPinConfigured()) {
+                            ThreadsAppLock.showSetPinDialog(uiCtx, () -> {
+                                pinRow.setTitle(L10n.t("Change App Lock PIN"));
+                                pinRow.setSummary(L10n.t("PIN is configured (PBKDF2-SHA256). Tap to change."));
+                                appLockToggle.setChecked(true);
+                            });
+                            return false;
+                        }
+                        return true;
+                    }
+                    if (Boolean.FALSE.equals(newVal) && ThreadsAppLock.hasPinConfigured() && host != null) {
+                        ThreadsAppLock.verifyCurrentAuth(host, L10n.t("Disable App Lock"), () -> {
+                            appLockToggle.setChecked(false);
+                        });
+                        return false;
+                    }
+                    return true;
+                });
+                security.addPreference(appLockToggle);
+                security.addPreference(pinRow);
                 ListPreference grace = ThreadsX0rRows.appLockGraceRow(context);
                 security.addPreference(grace);
                 grace.setDependency(Settings.APP_LOCK.key);
@@ -608,7 +651,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 appearance.addPreference(toggle(context, Settings.CUSTOM_ACCENT_COLOR,
                         L10n.t("Custom accent color"),
                         L10n.t("Applies your chosen accent color to the floating tab bar highlight and Threads X0R accents.")));
-                ListPreference accent = ThreadsX0rRows.accentColorRow(context);
+                ListPreference accent = ThreadsX0rRows.accentColorRow(context, this::repaintVisibleRows);
                 appearance.addPreference(accent);
                 accent.setDependency(Settings.CUSTOM_ACCENT_COLOR.key);
             }
@@ -690,7 +733,7 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 display.addPreference(toggle(context, Settings.HIGH_REFRESH_RATE,
                         L10n.t("High refresh rate (120Hz / 90Hz)"),
                         L10n.t("Requests your preferred display refresh rate on every Threads screen for smoother scrolling.")));
-                ListPreference hz = ThreadsX0rRows.refreshRateRow(context, getActivity());
+                ListPreference hz = ThreadsX0rRows.refreshRateRow(context, getActivity(), this::refreshDialogWindowEffects);
                 display.addPreference(hz);
                 hz.setDependency(Settings.HIGH_REFRESH_RATE.key);
             }
@@ -703,8 +746,8 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
                 display.addPreference(toggle(context, Settings.OLED_NIGHT_DIMMER,
                         L10n.t("OLED night dimmer & warm filter"),
                         L10n.t("Adds a touch-transparent dimming and warm amber overlay for comfortable night reading.")));
-                ListPreference dim = ThreadsX0rRows.nightDimLevelRow(context, getActivity());
-                ListPreference warm = ThreadsX0rRows.nightWarmLevelRow(context, getActivity());
+                ListPreference dim = ThreadsX0rRows.nightDimLevelRow(context, getActivity(), this::refreshDialogWindowEffects);
+                ListPreference warm = ThreadsX0rRows.nightWarmLevelRow(context, getActivity(), this::refreshDialogWindowEffects);
                 display.addPreference(dim);
                 display.addPreference(warm);
                 dim.setDependency(Settings.OLED_NIGHT_DIMMER.key);
@@ -1012,6 +1055,9 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         Setting<?> setting = Setting.getSettingFromPath(row.getKey());
         if (!(setting instanceof BooleanSetting)) return false;
         if (setting == BaseSettings.PAUSED || setting == BaseSettings.DEBUG) return false;
+        // Security boundaries must never be weakened by a single unauthenticated Reset tap.
+        if (setting == Settings.APP_LOCK || setting == Settings.RECENTS_PRIVACY_SHIELD
+                || setting == Settings.PER_APP_PROXY) return false;
         return ways == null || !ways.has(row);
     }
 
@@ -1432,12 +1478,32 @@ public final class HushThreadsPreferenceFragment extends AbstractPreferenceFragm
         else if (setting == Settings.HIDE_SHARE_BUTTON) icon = SettingsIcons.SHARE;
         else if (setting == Settings.HIDE_SAVE_BUTTON) icon = SettingsIcons.BOOKMARK;
         else if (setting == Settings.CHECK_FOR_RELEASES) icon = SettingsIcons.UPDATES;
+        else if (setting == Settings.HIDE_FEED_TRENDS || setting == Settings.HIDE_FEED_COMMUNITIES
+                || setting == Settings.HIDE_FEED_UPSELLS || setting == Settings.HIDE_FEED_CROSS_APP
+                || setting == Settings.HIDE_META_AI_PROMPTS) icon = SettingsIcons.BLOCK;
+        else if (setting == Settings.FILTER_FEED_POSTS || setting == Settings.HIDE_FEED_REPOSTS
+                || setting == Settings.HIDE_FEED_QUOTES || setting == Settings.HIDE_GHOST_FEED_POSTS
+                || setting == Settings.HIDE_AI_LABELED_POSTS || setting == Settings.HIDE_VERIFIED_POSTS) icon = SettingsIcons.FEED;
+        else if (setting == Settings.HIDE_FEED_LINKS || setting == Settings.CUSTOM_SHARE_DOMAIN
+                || setting == Settings.PER_APP_PROXY) icon = SettingsIcons.LINKS;
+        else if (setting == Settings.AUTO_REVEAL_SPOILERS) icon = SettingsIcons.CHAT;
+        else if (setting == Settings.DISABLE_VIDEO_LOOPING || setting == Settings.HIGH_REFRESH_RATE) icon = SettingsIcons.PLAY;
+        else if (setting == Settings.DM_HIDE_TYPING || setting == Settings.DM_HIDE_READ_RECEIPTS) icon = SettingsIcons.CHAT;
+        else if (setting == Settings.HIDE_VERIFIED_BADGES || setting == Settings.CUSTOM_ACCENT_COLOR
+                || setting == Settings.CUSTOM_UI_FONT_SCALE) icon = SettingsIcons.APPEARANCE;
+        else if (setting == Settings.APP_LOCK || setting == Settings.RECENTS_PRIVACY_SHIELD) icon = SettingsIcons.PATCHED;
+        else if (setting == Settings.ALLOW_SCREENSHOTS) icon = SettingsIcons.SCREENSHOT;
+        else if (setting == Settings.DISABLE_HDR_BOOST || setting == Settings.OLED_NIGHT_DIMMER) icon = SettingsIcons.MOON;
+        else if (setting == Settings.KEEP_SCREEN_AWAKE) icon = SettingsIcons.CLOCK;
+        else if (setting == Settings.DISABLE_HAPTIC_FEEDBACK) icon = SettingsIcons.PAUSE;
+        else if (setting == Settings.ALLOW_LANDSCAPE_SPLIT_SCREEN) icon = SettingsIcons.OPENING;
+        else if (setting == Settings.DOUBLE_BACK_TO_EXIT) icon = SettingsIcons.BACK;
         mark(preference, icon);
         return preference;
     }
 
     private static Preference mark(Preference row, String icon) {
-        row.setIcon(SettingsIcons.icon(row.getContext(), icon, ScreenColors.DEFAULT.heading));
+        row.setIcon(SettingsIcons.icon(row.getContext(), icon, ScreenColors.DEFAULT.activeHeading()));
         return row;
     }
 

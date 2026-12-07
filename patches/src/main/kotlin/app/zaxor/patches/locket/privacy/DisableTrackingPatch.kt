@@ -5,6 +5,7 @@ package app.zaxor.patches.locket.privacy
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -334,17 +335,21 @@ val disableTrackingPatch = patch(
         )
 
         val analyticsEnableMethod = firebaseSetAnalyticsCollectionEnabledFingerprint.method
-        val p1Reg = analyticsEnableMethod.implementation!!.registerCount - 1
-        analyticsEnableMethod.addInstructions(
+        if (analyticsEnableMethod.localRegisterCount() < 1) {
+            throw PatchException(
+                "$FIREBASE_ANALYTICS_CLASS->setAnalyticsCollectionEnabled requires >= 1 local register.",
+            )
+        }
+        analyticsEnableMethod.addInstructionsWithLabels(
             0,
-            if (p1Reg <= 15) {
-                "const/4 p1, 0x0"
-            } else {
-                """
-                    const/4 v0, 0x0
-                    move/16 p1, v0
-                """.trimIndent()
-            },
+            """
+                const-string v0, "${PatchFeatureId.DISABLE_TRACKING}"
+                invoke-static {v0}, $LOCKET_PATCHES_SETTINGS_CLASS->isActive(Ljava/lang/String;)Z
+                move-result v0
+                if-eqz v0, :zaxor_allow_analytics_toggle
+                const/16 p1, 0x0
+                :zaxor_allow_analytics_toggle
+            """.trimIndent(),
         )
 
         for (params in firebaseVoidHookParamLists) {

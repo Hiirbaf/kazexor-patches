@@ -64,16 +64,12 @@ public final class LocketMechanicalShutter {
     }
 
     /**
-     * Plays the configured mechanical camera shutter if the feature is enabled and
-     * {@link LocketPatchFeature#SILENT_SHUTTER} is not silencing camera audio.
+     * Plays the configured opt-in mechanical camera shutter sound when enabled.
+     * Note: {@link LocketPatchFeature#FORCE_SILENT_SHUTTER} suppresses Android's stock OEM
+     * {@code MediaActionSound}, while this opt-in synthetic mechanical click remains user-controlled.
      */
     public static void playShutterIfEnabled(Context context) {
         if (!isFeatureActive()) {
-            return;
-        }
-        // Respect Force-Silent Shutter if user explicitly muted the shutter.
-        if (LocketPatchesSettings.isApplied(LocketPatchFeature.FORCE_SILENT_SHUTTER)
-                && LocketPatchesSettings.isActive(LocketPatchFeature.FORCE_SILENT_SHUTTER)) {
             return;
         }
         String profile = normalizeProfile(

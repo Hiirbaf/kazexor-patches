@@ -49,6 +49,7 @@ import androidx.annotation.Nullable;
 
 import app.zaxor.extension.threads.shared.L10n;
 import app.zaxor.extension.threads.shared.Logger;
+import app.zaxor.extension.threads.system.ThreadsWindowController;
 
 /**
  * The HushThreads screen: a full screen, black dialog with a title bar and the preference list.
@@ -180,8 +181,23 @@ public final class SettingsDialog extends DialogFragment {
             // no scrim to turn off.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.setNavigationBarContrastEnforced(false);
             window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            ThreadsWindowController.applyToDialogWindow(window, getActivity());
         }
         return dialog;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        refreshWindowEffects();
+    }
+
+    /** Re-applies FLAG_SECURE and OLED Night Dimmer to SettingsDialog's own window immediately. */
+    void refreshWindowEffects() {
+        Dialog d = getDialog();
+        if (d != null && d.getWindow() != null) {
+            ThreadsWindowController.applyToDialogWindow(d.getWindow(), getContext());
+        }
     }
 
     /**
@@ -252,7 +268,7 @@ public final class SettingsDialog extends DialogFragment {
         TextView title = new TextView(getContext());
         pageTitle = title;
         title.setTag(PAGE_TITLE);
-        title.setText("HushThreads");
+        title.setText("Threads X0R");
         title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         // The bar, every page opened from it and search all show their name here, in the logo's blues.
         ShimmerTitle.wear(title, palette.background);

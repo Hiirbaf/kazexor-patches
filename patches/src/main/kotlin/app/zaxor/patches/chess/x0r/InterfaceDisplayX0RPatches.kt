@@ -6,11 +6,14 @@ package app.zaxor.patches.chess.x0r
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import app.zaxor.patches.chess.misc.settings.settingsPatch
 import app.zaxor.patches.chess.shared.Constants
 import app.zaxor.patches.chess.shared.markFeaturePatched
 import app.zaxor.patches.chess.theme.amoledPatch
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
@@ -32,6 +35,20 @@ private object LiveUserInfoGetChessTitleFp : Fingerprint(
 
 private object DailyUserInfoGetChessTitleFp : Fingerprint(
     definingClass = "Lcom/chess/entities/DailyUserInfo;",
+    name = "getChessTitle",
+    parameters = listOf(),
+    returnType = "Ljava/lang/String;",
+)
+
+private object RcnPlayerDataGetChessTitleFp : Fingerprint(
+    definingClass = "Lcom/chess/net/model/platform/RcnPlayerData;",
+    name = "getChessTitle",
+    parameters = listOf(),
+    returnType = "Ljava/lang/String;",
+)
+
+private object PlatformUserGetChessTitleFp : Fingerprint(
+    definingClass = "Lcom/chess/net/model/platform/rcn/chat/PlatformUser;",
     name = "getChessTitle",
     parameters = listOf(),
     returnType = "Ljava/lang/String;",
@@ -113,21 +130,43 @@ val localCustomTitlePatch = patch(
     execute {
         markFeaturePatched("localCustomTitlePatched")
 
-        listOf(UserDataGetChessTitleFp, LiveUserInfoGetChessTitleFp, DailyUserInfoGetChessTitleFp).forEach { fp ->
+        var hooked = 0
+        listOf(
+            UserDataGetChessTitleFp,
+            LiveUserInfoGetChessTitleFp,
+            DailyUserInfoGetChessTitleFp,
+            RcnPlayerDataGetChessTitleFp,
+            PlatformUserGetChessTitleFp,
+        ).forEach { fp ->
             val method = fp.methodOrNull ?: return@forEach
+            if (AccessFlags.STATIC.isSet(method.accessFlags)) return@forEach
             val impl = method.implementation ?: return@forEach
-            val retIdx = impl.instructions.indexOfLast { it.opcode == Opcode.RETURN_OBJECT }
-            if (retIdx >= 0) {
+            val p0Reg = impl.registerCount - 1 // 0-arg instance method
+            if (p0Reg !in 1..15) return@forEach
+            val retIndices = impl.instructions.withIndex()
+                .filter { it.value.opcode == Opcode.RETURN_OBJECT }
+                .map { it.index }
+                .reversed()
+            for (retIdx in retIndices) {
                 val reg = method.getInstruction<OneRegisterInstruction>(retIdx).registerA
-                method.addInstructions(
+                // Never clobber p0 (1-register getter hazard) and ensure 4-bit 35c operand range
+                if (reg == p0Reg || reg > 15) continue
+                // replaceInstruction preserves any branch labels targeting retIdx onto the hook
+                method.replaceInstruction(
                     retIdx,
+                    "invoke-static { p0, v$reg }, $LOCAL_TITLE->overrideTitle(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;",
+                )
+                method.addInstructions(
+                    retIdx + 1,
                     """
-                        invoke-static { p0, v$reg }, $LOCAL_TITLE->overrideTitle(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
                         move-result-object v$reg
+                        return-object v$reg
                     """,
                 )
+                hooked++
             }
         }
+        if (hooked == 0) throw PatchException("LocalCustomTitle: no safe chessTitle getters found to hook")
     }
 }
 

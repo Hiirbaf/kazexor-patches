@@ -17,6 +17,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -95,7 +96,14 @@ public final class LichessActivity extends Activity {
         TextView browser = text("Open in browser", 14, Accent.current());
         browser.setPadding(dp(12), dp(12), dp(16), dp(12));
         browser.setOnClickListener(view -> {
-            if (pageUrl != null) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(pageUrl)));
+            if (LichessSecurity.isSafeExternalBrowserUrl(pageUrl)) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(pageUrl))
+                            .addCategory(Intent.CATEGORY_BROWSABLE));
+                } catch (Throwable ignored) {
+                    // No browser available for external URL.
+                }
+            }
         });
         bar.addView(browser);
         root.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -112,23 +120,30 @@ public final class LichessActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
+        LichessSecurity.hardenSettings(settings);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                String host = uri.getHost();
-                if (host != null && (host.equals("lichess.org") || host.endsWith(".lichess.org"))) return false;
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                } catch (Throwable ignored) {
-                    // No browser for it.
+                Uri uri = request != null ? request.getUrl() : null;
+                if (LichessSecurity.isTrustedLichessUri(uri)) return false;
+                if (request != null && request.isForMainFrame() && request.hasGesture()
+                        && LichessSecurity.isSafeExternalBrowserUri(uri)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri)
+                                .addCategory(Intent.CATEGORY_BROWSABLE));
+                    } catch (Throwable ignored) {
+                        // No browser for it.
+                    }
                 }
                 return true;
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                pageUrl = url;
+                if (LichessSecurity.isSafeExternalBrowserUrl(url)) {
+                    pageUrl = url;
+                }
             }
 
             // Android ended the page's renderer (it does when memory runs low): the screen opens again,
@@ -219,9 +234,15 @@ public final class LichessActivity extends Activity {
                     try (InputStream in = connection.getInputStream()) {
                         ByteArrayOutputStream body = new ByteArrayOutputStream();
                         byte[] buffer = new byte[8192];
-                        for (int read; (read = in.read(buffer)) != -1; ) body.write(buffer, 0, read);
+                        int total = 0;
+                        final int maxBytes = 256 * 1024;
+                        for (int read; (read = in.read(buffer)) != -1; ) {
+                            total += read;
+                            if (total > maxBytes) throw new java.io.IOException("Lichess import response too large");
+                            body.write(buffer, 0, read);
+                        }
                         String url = new JSONObject(body.toString("UTF-8")).optString("url", null);
-                        if (url != null && url.startsWith("https://lichess.org/")) return url;
+                        if (LichessSecurity.isTrustedLichessUrl(url)) return url;
                     }
                 } else {
                     Utils.log("Lichess import answered " + connection.getResponseCode());

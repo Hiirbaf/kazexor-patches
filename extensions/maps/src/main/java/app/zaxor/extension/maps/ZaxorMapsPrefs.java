@@ -653,6 +653,7 @@ public final class ZaxorMapsPrefs {
             else if (KEY_VIRTUAL_LOC_JITTER_M.equals(k)) iv = MapsVirtualLocation.clampJitterMeters(iv);
             else if (KEY_BRIGHTNESS_BOOST_PCT.equals(k)) iv = MapsScreenComfort.clampBrightnessPct(iv);
             else if (KEY_NIGHT_DIMMER_PCT.equals(k)) iv = MapsScreenComfort.clampNightDimmerPct(iv);
+            else if (KEY_NIGHT_TINT_MODE.equals(k)) iv = MapsScreenComfort.clampTintMode(iv);
             else if (KEY_ORIENTATION_MODE.equals(k)) iv = MapsDisplayControl.clampOrientationMode(iv);
             else if (KEY_FONT_SCALE_PCT.equals(k)) iv = MapsMapUiTweaks.clampFontScalePct(iv);
             else if (KEY_DENSITY_SCALE_PCT.equals(k)) iv = MapsMapUiTweaks.clampDensityScalePct(iv);

@@ -147,31 +147,50 @@ public final class LocketHalfFrameEngine {
         }
         int size = Math.max(480, Math.min(2160, outSize));
         String style = normalizeStyle(styleRaw);
-        Bitmap a = swap ? rightImg : leftImg;
-        Bitmap b = swap ? leftImg : rightImg;
-
-        Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(out);
-        boolean light = STYLE_MINIMAL_WHITE.equals(style);
-        c.drawColor(light ? 0xFFF5F3EE : 0xFF0A0A0C);
-
-        float[][] rects = computeHalfFrameRects(size, style);
-        Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        drawCenterCropped(c, a, new RectF(rects[0][0], rects[0][1], rects[0][2], rects[0][3]), imgPaint);
-        drawCenterCropped(c, b, new RectF(rects[1][0], rects[1][1], rects[1][2], rects[1][3]), imgPaint);
-
-        if (STYLE_KODAK_SPROCKET.equals(style)) {
-            drawSprocketBand(c, size, rects[0][1]);
-        } else if (!light) {
-            Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
-            txt.setColor(0xCCFFB800);
-            txt.setTypeface(Typeface.MONOSPACE);
-            txt.setTextSize(size * 0.022f);
-            txt.setTextAlign(Paint.Align.CENTER);
-            c.drawText("17A", (rects[0][0] + rects[0][2]) * 0.5f, size * 0.048f, txt);
-            c.drawText("18A", (rects[1][0] + rects[1][2]) * 0.5f, size * 0.048f, txt);
+        Bitmap aRaw = swap ? rightImg : leftImg;
+        Bitmap bRaw = swap ? leftImg : rightImg;
+        Bitmap a = toSoftwareBitmap(aRaw);
+        Bitmap b = toSoftwareBitmap(bRaw);
+        if (a == null || b == null) {
+            if (a != null && a != aRaw && !a.isRecycled()) a.recycle();
+            if (b != null && b != bRaw && !b.isRecycled()) b.recycle();
+            return null;
         }
-        return out;
+        try {
+            Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(out);
+            boolean light = STYLE_MINIMAL_WHITE.equals(style);
+            c.drawColor(light ? 0xFFF5F3EE : 0xFF0A0A0C);
+
+            float[][] rects = computeHalfFrameRects(size, style);
+            Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            drawCenterCropped(c, a, new RectF(rects[0][0], rects[0][1], rects[0][2], rects[0][3]), imgPaint);
+            drawCenterCropped(c, b, new RectF(rects[1][0], rects[1][1], rects[1][2], rects[1][3]), imgPaint);
+
+            if (STYLE_KODAK_SPROCKET.equals(style)) {
+                drawSprocketBand(c, size, rects[0][1]);
+            } else if (!light) {
+                Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
+                txt.setColor(0xCCFFB800);
+                txt.setTypeface(Typeface.MONOSPACE);
+                txt.setTextSize(size * 0.022f);
+                txt.setTextAlign(Paint.Align.CENTER);
+                c.drawText("17A", (rects[0][0] + rects[0][2]) * 0.5f, size * 0.048f, txt);
+                c.drawText("18A", (rects[1][0] + rects[1][2]) * 0.5f, size * 0.048f, txt);
+            }
+            return out;
+        } finally {
+            if (a != aRaw && !a.isRecycled()) a.recycle();
+            if (b != bRaw && !b.isRecycled()) b.recycle();
+        }
+    }
+
+    private static Bitmap toSoftwareBitmap(Bitmap src) {
+        if (src == null || src.isRecycled()) return null;
+        if (Build.VERSION.SDK_INT >= 26 && src.getConfig() == Bitmap.Config.HARDWARE) {
+            return src.copy(Bitmap.Config.ARGB_8888, false);
+        }
+        return src;
     }
 
     private static void drawSprocketBand(Canvas c, int size, float frameTop) {

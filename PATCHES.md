@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.40.0** (`main`) · **871 patches** across **10 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.45.0** (`main`) · **885 patches** across **10 apps** · back to [README](README.md)
 
 ---
 
@@ -185,14 +185,18 @@
 | Patch | Details |
 |---|---|
 | **AMOLED night dimmer and blue filter** | Adds a touch-transparent sub-1% night dimming overlay and optional warm amber filter for dark rooms. [Toggle in Settings: Live] |
+| **Allow landscape and split-screen** | Enables multi-window resizing in AndroidManifest and routes Activity.setRequestedOrientation(int) so forced portrait locks relax when enabled. [Toggle in Settings: Live] |
 | **Allow screenshots everywhere** | Routes Window.setFlags/addFlags and Instagram's secure-window helper to strip FLAG_SECURE on disappearing media (auto-yields to App Lock Recents shield). [Toggle in Settings: Live] |
 | **Auto-mark DM read after reply** | Automatically flushes the held read state once you send a reply inside a thread while Ghost DM Seen is enabled. [Toggle in Settings: Live] |
 | **Block Analytics2 and AD_ID trackers** | Strips 6 AD_ID/AdServices permissions, disables 22 analytics/FDID/PhoneId manifest components, blocks telemetry Tigon endpoints, and structurally hooks Analytics2 uploaders (zero hardcoded obfuscated method names). [Toggle in Settings: Live] |
 | **Block feed and Reels watch history** | Drops feed and Reels watch-duration impression beacons at the Tigon layer. [Toggle in Settings: Live] |
 | **Block screenshot and recording detection** | Disables both content-observer and folder-observer screenshot detectors so senders are never notified. [Toggle in Settings: Live] |
 | **Clone Instagram side-by-side** | Renames package, all provider authorities, permissions, and safe package literals so Instagram X0R installs independently alongside stock Instagram. [Opt-in]<br><sub>Options: Clone package name, Clone app label</sub> |
+| **Confirm before calling** | Prevents accidental voice or video calls in Direct chat threads by prompting with a confirmation dialog first. [Toggle in Settings: Live] |
+| **Confirm before following** | Shows a confirmation dialog before following a new account (letting unfollows pass straight through) and automatically skips Instagram's redundant 'Review before following' prompt. [Toggle in Settings: Live] |
+| **Confirm before liking** | Prompts for confirmation before liking or unliking Feed posts, Reels, and comments to prevent accidental mis-taps. [Toggle in Settings: Live] |
 | **Conscious Gate and Focus Lock** | Enforces a configurable daily scroll-time budget with a crisp gate overlay, 15-minute snooze, and optional 24-hour cooling-off Focus Lock. [Toggle in Settings: Live] |
-| **Custom Accent Color Studio** | Customizes accent highlight colors across Instagram X0R controls with custom hex presets. [Toggle in Settings: Live] |
+| **Custom Accent Color Studio** | Customizes accent highlight colors across both Instagram DSP ColorData tokens and Instagram X0R controls with custom hex presets. [Toggle in Settings: Live] |
 | **Custom Home header text** | Lets you personalize the Home feed header wordmark text inside Instagram X0R. [Toggle in Settings: Live] |
 | **Custom app name** | Sets a custom launcher display label for Instagram during patching. [Opt-in]<br><sub>Options: Custom app name</sub> |
 | **Custom sharing domain** | Rewrites copied and shared instagram.com URLs to a validated custom embed domain such as kkinstagram.com or ddinstagram.com. [Toggle in Settings: Live] |
@@ -203,6 +207,12 @@
 | **Disable Story swipe-up reply** | Blocks the accidental swipe-up reply gesture on Stories while keeping the reply composer clickable. [Toggle in Settings: Live] |
 | **Disable Vanish Mode swipe-up** | Prevents accidental upward drag gestures in Direct threads from activating disappearing messages / Vanish Mode. [Toggle in Settings: Live] |
 | **Disable background diagnostics bloat** | Disables Lacrima boot/lockscreen receivers, DumperUploadService, Flipper diagnostics, and Facebook Oxygen carrier preload components to save battery and RAM. [Build-time] |
+| **Disable double-tap to like** | Blocks accidental double-tap likes across Feed posts, Reels, comments, and Direct chat messages without breaking other gestures. [Toggle in Settings: Live] |
+| **Disable in-app haptic feedback** | Routes View.performHapticFeedback calls across Instagram so in-app vibration feedback can be silenced live without affecting system haptics. [Toggle in Settings: Live] |
+| **Disable video autoplay** | Prevents videos from autoplaying as you scroll via VideoAutoplayChecker and IgVideoPlayerImpl tap-window gating so videos start only when you tap. [Toggle in Settings: Live] |
+| **Do not save recent searches** | Prevents Instagram from registering search clicks on the server or writing them into the local RecentSearchCache. [Toggle in Settings: Live] |
+| **Double-back press to exit** | Requires pressing Back twice within two seconds on Instagram's main activity before exiting, preventing accidental closes. [Toggle in Settings: Live] |
+| **Download DM voice notes and media** | Enables the native Save action on Direct chat voice messages and plain photos/videos, saving voice notes to Music/Instagram X0R via Scoped Storage MediaStore. [Toggle in Settings: Live] |
 | **Download Posts, Reels, and Stories HD** | Adds native watermark-free Download actions across posts, carousels, Reels, and Stories backed by non-root MediaStore saving to Pictures/Instagram X0R &amp; Movies/Instagram X0R. [Toggle in Settings: Live] |
 | **External downloader handoff** | Routes Download actions across Posts, Reels, and Stories directly to installed external downloaders like Seal or yt-dlp. [Toggle in Settings: Live] |
 | **Following-only Home feed** | Rewrites Home timeline pagination headers dynamically so your feed displays only followed accounts. [Toggle in Settings: Live] |
@@ -219,6 +229,7 @@
 | **Hide Reels, Stories, and Explore ads** | Stops Instagram's ad-pod injection engine across Reels, Stories, Explore, and contextual feeds. [Toggle in Settings: Live] |
 | **Hide Repost and clutter action buttons** | Hides Repost/Reshare and clutter action bar icons cleanly at the Pando LiveTreeJNI model layer without leaving empty gaps. [Toggle in Settings: Live] |
 | **Hide Stories tray on Home** | Suppresses the top Stories row on Home for minimalist browsing. [Toggle in Settings: Live] |
+| **Hide Threads button on profiles** | Removes the Threads shortcut from the profile top action bar (resolved dynamically by resource entry name, zero hardcoded IDs) and hides the Threads bio badge. [Toggle in Settings: Live] |
 | **Hide active online status** | Suppresses presence heartbeat endpoints so your active green dot stays hidden. [Toggle in Settings: Live] |
 | **Hide comments everywhere** | Hides comment buttons on Feed and Reels and blocks opening the comment bottom sheet. [Toggle in Settings: Live] |
 | **Hide like counts** | Hides public like counters across posts using Pando LiveTreeJNI model interception. [Toggle in Settings: Live] |
@@ -231,7 +242,7 @@
 | **Hide turn-on-notifications prompts** | Suppresses notification opt-in nag promotions structurally across locales without affecting real notifications. [Toggle in Settings: Live] |
 | **Hide typing indicator** | Blocks outbound MQTT indicate_activity packets so typing status is never shown to recipients. [Toggle in Settings: Live] |
 | **High refresh rate display lock** | Locks Instagram windows to the highest supported refresh rate (120Hz/90Hz/60Hz) for ultra-smooth scrolling. [Toggle in Settings: Live] |
-| **High-quality photo and Story uploads** | Routes Bitmap.compress calls across Instagram through a register-safe bridge boosting JPEG quality to 100% when enabled. [Toggle in Settings: Live] |
+| **High-quality photo and Story uploads** | Routes Bitmap.compress across all DEX classes (including Redex classes) to 100% JPEG quality and unlocks Instagram's high_quality_media_upload preference gate. [Toggle in Settings: Live] |
 | **Inspect hidden Story mentions** | Inspects active Story bound items at ReelViewerFragment.onCurrentActiveItemBound to log hidden @mentions locally. [Toggle in Settings: Live] |
 | **Install beside Meta apps** | Namespaces shared Meta signature permissions so patched Instagram installs cleanly alongside Messenger, Facebook, and Threads. [Build-time] |
 | **Keep DM scroll position on reply** | Prevents Instagram Direct from jumping to the bottom when replying to older messages. [Toggle in Settings: Live] |
@@ -253,7 +264,11 @@
 | **Save Instants to gallery and vault** | Captures viewed QuickSnaps structurally and saves them to local storage inside Instagram X0R. [Toggle in Settings: Live] |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Instagram X0R' Obsidian Aurora Glass control hub with floating ⚙ X0R pill, in-app Settings banner, launcher shortcut, zaxor-instagram://settings deep link, diacritic-free search, 1-tap presets, Master Pause, CrashGuard safe mode, JSON backup/restore, and Licenses viewer.<br><sub>Options: Default settings language</sub> |
 | **Skip ad-data consent reminders** | Suppresses recurring ad-preferences and tracking personalization nag prompts. [Toggle in Settings: Live] |
+| **Start Reels and Stories with sound** | Automatically unmutes Reels and Stories when media volume is turned up and cleanly restores mute when you leave the viewer. [Toggle in Settings: Live] |
+| **Stop Story auto-advance** | Holds the current Story when its timer runs out instead of automatically advancing to the next slide. [Toggle in Settings: Live] |
 | **Stop endless Reels scrolling** | Disables vertical swiping to the next Reel so you can watch linked Reels without doomscrolling. [Toggle in Settings: Live] |
+| **Stop video looping** | Intercepts IgVideoPlayerImpl looping flags so Reels and Feed videos stop cleanly after playing once instead of looping endlessly. [Toggle in Settings: Live] |
+| **Strip photo EXIF and GPS on upload** | Losslessly strips APP1 (EXIF, GPS coordinates, XMP), APP13 (IPTC), and COM segments from uploaded JPEG photos via the Bitmap.compress bridge. [Toggle in Settings: Live] |
 | **Suppress noisy refresh error toasts** | Intercepts Instagram's Toast subclass show() to silence repeated network-block error pills cleanly (toggleable live; disabled by default inside X0R). [Toggle in Settings: Live] |
 | **True AMOLED pure-black theme** | Applies a reversible #000000 pure-black overlay across both View styles (X0rAmoledOverlay) and Compose BasePrismColors/BasePrismColorsV2 without mutating stock colors. [Toggle in Settings: Restart] |
 | **Unlimited replay for View Once media** | Allows replaying View Once / disappearing DM photos and videos locally. [Toggle in Settings: Live] |
@@ -548,9 +563,8 @@
 | **Show Instants tab** | Adds the Quicksnap Instants camera tab into Messenger's bottom navigation bar. [Toggle in Settings: Restart] |
 | **Show Menu tab** | Restores the dedicated Menu tab in the bottom navigation bar using zero hardcoded MobileConfig IDs. [Toggle in Settings: Restart] |
 | **Show People tab** | Adds the classic People contacts tab back into Messenger's bottom navigation bar. [Toggle in Settings: Restart] |
-| **Show Remove contact** | Restores Messenger's Remove Contact action for non-friend entries in People/Contacts menus using Messenger's intact DeleteContactParams backend. [Toggle in Settings: Live] |
 | **Show Settings tab** | Adds the dedicated Me/Settings tab into Messenger's bottom navigation bar. [Toggle in Settings: Restart] |
-| **Show pinned messages bar** | Shows a clickable pinned-messages banner directly below the top bar inside MSYS and E2EE conversations so you can jump straight to pinned messages. [Toggle in Settings: Live] |
+| **Show pinned messages bar** | Shows a clickable pinned-messages button inside MSYS and E2EE conversations that directly opens Messenger's native MsysPinnedMessagesListBottomSheet. [Toggle in Settings: Live] |
 | **Skip passkey sign-in** | Skips passkey prompts during sign-in so re-signed builds avoid attestation loops and fall back to password or device approval. [Toggle in Settings: Live] |
 | **Slide chats in and out** | Applies smooth iOS-style horizontal slide animations when opening and closing conversations without breaking chat heads or bubbles. [Toggle in Settings: Live] |
 | **Smaller Stories &amp; Notes row** | Scales down Messenger's horizontal Stories and Notes tray at the top of your inbox (75%-95%) with width-compensated padding so more conversations fit on screen. [Toggle in Settings: Live] |
@@ -769,7 +783,7 @@
 | **Restore Home scroll position** | Fixes the blank Home feed after pressing Back from an album and restores vertical and carousel scroll positions (live toggleable). |
 | **Sanitize sharing &amp; copied links** | Strips tracking parameters (si, pi, utm_*, fbclid) from shared and copied Spotify links across ShareResult, link builder, clipboard, and Android Share Sheet while preserving timestamps (live toggleable). |
 | **Screen comfort &amp; OLED night dimmer** | Adds foreground Keep Screen Awake, ultra-low OLED night brightness dimmer (1%-60%), and warm night blue-light tint overlay (live toggleable). |
-| **Settings menu** | Adds the bilingual (Vietnamese/English) 'Spotify X0R' control hub accessible via zaxor-spotify://settings, launcher shortcut, and floating X0R pill with live ON/OFF switches, search, presets, Audio Studio EQ, Sleep Timer, Trash Bin, Stats, Diagnostics, and JSON Backup.<br><sub>Options: Default settings language</sub> |
+| **Settings menu** | Adds the bilingual (Vietnamese/English) 'Spotify X0R' control hub accessible via launcher shortcut and floating X0R pill with live ON/OFF switches, search, presets, Audio Studio EQ, Sleep Timer, Trash Bin, Stats, Diagnostics, and JSON Backup.<br><sub>Options: Default settings language</sub> |
 | **Shake phone to skip or pause** | Foreground-only accelerometer gesture to skip to Next Track or toggle Play/Pause with configurable sensitivity (opt-in, zero background drain). |
 | **Shuffle+ (True random shuffle)** | Long-press (or optionally tap) Now Playing's shuffle button to play the current playlist, album, or Liked Songs in cryptographic Fisher-Yates order with recently-played cooldown.<br><sub>Options: Tap shuffles by default, Played-song cooldown window (hours)</sub> |
 | **Shuffle+ from car &amp; external controls** | Routes shuffle toggles from Android Auto, Bluetooth head units, and external controls through Shuffle+ (opt-in, live toggleable). |
@@ -787,8 +801,8 @@
 | Patch | Details |
 |---|---|
 | **Allow landscape &amp; split-screen** | Enables split-screen resizing in the manifest and unlocks full landscape rotation at runtime. Starts off in Threads X0R settings &gt; Display. |
-| **Allow screenshots everywhere** | Intercepts Window.setFlags/addFlags to allow screenshots on protected Threads screens. Automatically yields when App lock or Recents privacy shield is enabled. Starts off in Threads X0R settings &gt; Security. |
-| **App lock (Biometric &amp; PIN)** | Protects Threads with Android BiometricPrompt and a local salted SHA-256 PIN (4-8 digits) with configurable background lock timeout. 100% non-root. Starts off in Threads X0R settings &gt; Security. |
+| **Allow screenshots everywhere** | Intercepts Window.setFlags/addFlags and SurfaceView.setSecure to allow screenshots on protected Threads screens. Automatically yields when App lock or Recents privacy shield is enabled. Starts off in Threads X0R settings &gt; Security. |
+| **App lock (Biometric &amp; PIN)** | Protects Threads with Android BiometricPrompt and a local PBKDF2-SHA256 PIN (4-8 digits) with configurable background lock timeout. 100% non-root. Starts off in Threads X0R settings &gt; Security. |
 | **Auto-reveal spoiler text** | Automatically reveals hidden spoiler text in posts and replies without requiring a tap. Starts off. Turn it on in Threads X0R settings &gt; Posts. |
 | **Block background-return feed refresh** | Keeps your place in your feed when you leave Threads and come back within ten minutes. Pulling down to refresh still loads new posts. Good if you hate losing the post you were reading. Starts off. Turn it on in HushThreads settings &gt; Feed. |
 | **Change app name** | Changes the name under the app's icon, so a copy you install beside Threads with Change package name is easy to tell apart. It isn't selected by default. Works as soon as you patch it in, with no switch.<br><sub>Options: App name</sub> |
@@ -809,7 +823,7 @@
 | **Disable swipe to Search** | Stops a sideways swipe on your feed from sliding into Search. The Search button still opens Search. Threads only has the swipe on some accounts. Good if you keep landing in Search while you scroll. Starts off. Turn it on in HushThreads settings &gt; Feed. |
 | **Disable video autoplay** | Videos in your feed wait for a tap instead of playing as you scroll. Good for a calmer feed and less data use. Starts off. Turn it on in HushThreads settings &gt; Feed. |
 | **Disable video looping** | Prevents videos in Threads from looping endlessly after playback finishes. Starts off. Turn it on in Threads X0R settings &gt; Feed. |
-| **Double-back to exit** | Requires pressing Back twice within two seconds on the main screen to avoid accidentally exiting Threads. Starts off in Threads X0R settings &gt; Appearance. |
+| **Double-back to exit** | Requires pressing Back twice within two seconds on the root screen (preserving normal single-press back navigation on nested screens). Starts off in Threads X0R settings &gt; Appearance. |
 | **Filter comments** | Leaves out the replies to a post that match words or domains you list, such as the shop link a spam reply ends with, before Threads shows them. A second switch under it also hides any reply with a web link. The replies that stay keep their order. Starts off. Turn it on and add your list in HushThreads settings &gt; Comments. |
 | **Filter feed posts** | Filters feed posts locally by custom keywords, #hashtags, @usernames, /regex/, reposts, quote posts, external links, AI-labeled content, ghost posts, or verified accounts. All switches start off in Threads X0R settings &gt; Feed. |
 | **Floating tab bar** | Turns the tab bar at the bottom into a rounded, see-through bar that floats over your feed, with the tab you're on highlighted. It slides away as you scroll down and comes back when you scroll up. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
@@ -830,7 +844,7 @@
 | **Max image quality** | Loads photos at the largest size Threads has, instead of one picked for your screen. Photos look sharper but use more data. Starts off. Turn it on in HushThreads settings &gt; Feed. |
 | **OLED night dimmer &amp; warm filter** | Adds a touch-transparent dimming (0-75%) and warm amber filter (0-65%) overlay across Threads for comfortable late-night OLED reading. Starts off in Threads X0R settings &gt; Display. |
 | **Open links in browser** | Opens links you tap in your regular browser instead of inside Threads, and skips Threads' link tracking. Threads, Instagram and other Meta pages still open in Threads. On by default. Turn it off in HushThreads settings &gt; Privacy. |
-| **Per-app HTTP proxy** | Configures an app-scoped HTTP/HTTPS proxy (host, port, optional auth) strictly for Threads. Credentials are never exported or logged. Starts off in Threads X0R settings &gt; Security. |
+| **Per-app HTTP proxy** | Configures an app-scoped HTTP/HTTPS proxy (host, port, optional auth) strictly for Threads (honored by Meta's native Tigon stack and JVM ProxySelector). Credentials are never exported or logged. Starts off in Threads X0R settings &gt; Security. |
 | **Pure black dark mode** | Makes Threads' dark mode truly black instead of dark gray behind your feed and posts. It looks deeper and can save battery on OLED screens. Starts off. Turn it on in HushThreads settings &gt; Appearance. |
 | **Recents &amp; screenshot privacy shield** | Applies FLAG_SECURE and Android 13+ setRecentsScreenshotEnabled(false) across Threads windows so app switcher previews and screen captures stay blank. Starts off in Threads X0R settings &gt; Security. |
 | **Remove invasive permissions** | Strips contacts, phone state, call phone, fine/coarse/media location, and Android 14+ OS screenshot/screen-recording detection permissions from the manifest at patch time. Opt-in (off by default). |

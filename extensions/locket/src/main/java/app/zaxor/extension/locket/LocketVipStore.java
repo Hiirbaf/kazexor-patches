@@ -77,7 +77,8 @@ public final class LocketVipStore {
 
     private static final Object LOCK = new Object();
     private static final LinkedHashSet<String> VIP_UIDS = new LinkedHashSet<>();
-    private static final Set<String> SAVED_MOMENT_IDS = new HashSet<>();
+    private static final LinkedHashSet<String> SAVED_MOMENT_IDS = new LinkedHashSet<>();
+    private static final int LEDGER_EVICT_BATCH = 1_000;
     private static final Set<String> IN_FLIGHT_MOMENT_IDS = ConcurrentHashMap.newKeySet();
     private static final AtomicInteger SESSION_SAVED_COUNT = new AtomicInteger(0);
 
@@ -336,7 +337,16 @@ public final class LocketVipStore {
                 : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
         Uri uri = cr.insert(collection, cv);
         if (uri == null) {
-            return false;
+            // OEM Scoped Storage fallback: Pictures/Locket[/VIP] when DCIM insert is rejected.
+            String fallbackRel = useSubfolder
+                    ? (Environment.DIRECTORY_PICTURES + "/Locket/VIP")
+                    : (Environment.DIRECTORY_PICTURES + "/Locket");
+            cv.put(MediaStore.MediaColumns.RELATIVE_PATH, fallbackRel);
+            relPath = fallbackRel;
+            uri = cr.insert(collection, cv);
+            if (uri == null) {
+                return false;
+            }
         }
         try {
             try (OutputStream out = cr.openOutputStream(uri)) {
@@ -417,15 +427,73 @@ public final class LocketVipStore {
         return String.format(Locale.US, "%06x", s.hashCode() & 0x00FFFFFF);
     }
 
-    private static void markSaved(String momentUid) {
+    static void markSaved(String momentUid) {
+        if (momentUid == null || momentUid.trim().isEmpty()) {
+            return;
+        }
         synchronized (LOCK) {
             ensureLoadedLocked();
-            if (SAVED_MOMENT_IDS.size() >= MAX_LEDGER_ENTRIES) {
-                SAVED_MOMENT_IDS.clear();
+            if (SAVED_MOMENT_IDS.contains(momentUid)) {
+                return;
             }
-            if (SAVED_MOMENT_IDS.add(momentUid)) {
+            boolean compacted = false;
+            if (SAVED_MOMENT_IDS.size() >= MAX_LEDGER_ENTRIES) {
+                int toEvict = Math.min(LEDGER_EVICT_BATCH, SAVED_MOMENT_IDS.size());
+                java.util.Iterator<String> it = SAVED_MOMENT_IDS.iterator();
+                for (int i = 0; i < toEvict && it.hasNext(); i++) {
+                    it.next();
+                    it.remove();
+                }
+                compacted = true;
+            }
+            SAVED_MOMENT_IDS.add(momentUid);
+            if (compacted) {
+                rewriteLedgerAtomicLocked();
+            } else {
                 appendLedgerLocked(momentUid);
             }
+        }
+    }
+
+    static int getSavedLedgerSizeForTesting() {
+        synchronized (LOCK) {
+            ensureLoadedLocked();
+            return SAVED_MOMENT_IDS.size();
+        }
+    }
+
+    static boolean isSavedInLedgerForTesting(String momentUid) {
+        synchronized (LOCK) {
+            ensureLoadedLocked();
+            return SAVED_MOMENT_IDS.contains(momentUid);
+        }
+    }
+
+    private static void rewriteLedgerAtomicLocked() {
+        File lf = ledgerFile();
+        if (lf == null) {
+            return;
+        }
+        try {
+            StringBuilder sb = new StringBuilder(SAVED_MOMENT_IDS.size() * 24);
+            for (String id : SAVED_MOMENT_IDS) {
+                sb.append(id).append('\n');
+            }
+            byte[] data = sb.toString().getBytes(StandardCharsets.UTF_8);
+            File tmp = new File(lf.getParentFile(), LEDGER_FILE_NAME + ".tmp");
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                fos.write(data);
+                fos.flush();
+            }
+            if (!tmp.renameTo(lf)) {
+                try (FileOutputStream fos = new FileOutputStream(lf)) {
+                    fos.write(data);
+                    fos.flush();
+                }
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            }
+        } catch (Throwable ignored) {
         }
     }
 

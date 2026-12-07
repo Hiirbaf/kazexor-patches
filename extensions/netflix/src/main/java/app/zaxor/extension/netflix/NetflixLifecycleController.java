@@ -195,6 +195,7 @@ public final class NetflixLifecycleController implements Application.ActivityLif
 
     @Override
     public void onActivityDestroyed(Activity activity) {
+        NetflixAppLock.onActivityDestroyed(activity);
         if (isPlayerActivity(activity)) {
             NetflixRuntime.onPlayerDestroy(activity);
             NetflixPlayerToolbox.onPlayerDestroyed(activity);

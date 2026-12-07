@@ -233,6 +233,9 @@ public final class NetflixSettings {
         if (featureId == null || isPaused()) {
             return false;
         }
+        if (!APPLIED_FEATURES.isEmpty() && !isApplied(featureId)) {
+            return false;
+        }
         NetflixPatchFeature feature = NetflixPatchFeature.byId(featureId);
         if (feature == null) {
             return false;
@@ -248,6 +251,15 @@ public final class NetflixSettings {
             def = false;
         }
         return getBoolean(feature.prefKey, def);
+    }
+
+    /** Security-critical check for App Lock that cannot be bypassed by Master Pause. */
+    public static boolean isAppLockEnabledIgnorePause() {
+        NetflixPatchFeature f = NetflixPatchFeature.APP_LOCK;
+        if (!APPLIED_FEATURES.isEmpty() && !isApplied(f.id)) {
+            return false;
+        }
+        return getBoolean(f.prefKey, f.defaultEnabled);
     }
 
     public static boolean isActive(NetflixPatchFeature feature) {
@@ -1180,12 +1192,18 @@ public final class NetflixSettings {
         }
     }
 
-    private static boolean isExportableKey(String k) {
+    private static final int MAX_BACKUP_JSON_CHARS = 65_536;
+    private static final int MAX_BACKUP_KEYS = 256;
+
+    static boolean isExportableKey(String k) {
         return k != null
                 && k.startsWith("nf_")
                 && !KEY_SLEEP_TIMER_END_MS.equals(k)
                 && !KEY_PROXY_USER.equals(k)
-                && !KEY_PROXY_PASS.equals(k);
+                && !KEY_PROXY_PASS.equals(k)
+                && !KEY_PAUSED.equals(k)
+                && !KEY_APP_LOCK_TIMEOUT_SEC.equals(k)
+                && !NetflixPatchFeature.APP_LOCK.prefKey.equals(k);
     }
 
     public static String exportJson() {
@@ -1217,7 +1235,7 @@ public final class NetflixSettings {
     }
 
     public static int importJson(String json) {
-        if (json == null || json.trim().isEmpty()) {
+        if (json == null || json.length() > MAX_BACKUP_JSON_CHARS || json.trim().isEmpty()) {
             return -1;
         }
         try {
@@ -1228,7 +1246,7 @@ public final class NetflixSettings {
             }
             int count = 0;
             Iterator<String> keys = settings.keys();
-            while (keys.hasNext()) {
+            while (keys.hasNext() && count < MAX_BACKUP_KEYS) {
                 String k = keys.next();
                 if (!isExportableKey(k)) {
                     continue;

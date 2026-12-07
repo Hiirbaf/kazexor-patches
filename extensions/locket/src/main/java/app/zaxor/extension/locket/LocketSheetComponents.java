@@ -861,6 +861,191 @@ final class LocketSheetComponents {
         tray.addView(divider);
     }
 
+    /**
+     * Unified Android 8–15 edge-to-edge bottom-sheet window configurator:
+     * registers the dialog with {@link LocketPatchesEntry} (so App Lock / Panic Shield dismiss it),
+     * enforces {@code SHORT_EDGES} display cutout mode, initializes {@code DecorView} before
+     * {@code getInsetsController()}, and enables {@code SOFT_INPUT_ADJUST_RESIZE} when needed.
+     */
+    @SuppressWarnings("deprecation")
+    static void configureEdgeToEdgeWindow(android.app.Dialog dialog, boolean hasTextInput) {
+        if (dialog == null) {
+            return;
+        }
+        LocketPatchesEntry.registerDialog(dialog);
+        android.view.Window window = dialog.getWindow();
+        if (window == null) {
+            return;
+        }
+        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
+        if (hasTextInput) {
+            window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            android.view.WindowManager.LayoutParams lp = window.getAttributes();
+            if (lp != null) {
+                lp.layoutInDisplayCutoutMode =
+                        android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                window.setAttributes(lp);
+            }
+        }
+        // Ensure DecorView is instantiated before querying WindowInsetsController (Android 15 safety).
+        window.getDecorView();
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController ctrl = window.getInsetsController();
+            if (ctrl != null) {
+                ctrl.setSystemBarsAppearance(
+                        0,
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                );
+            }
+        }
+    }
+
+    /** Applies bottom navigation bar (and optional IME) WindowInsets safely across API 26–35. */
+    @SuppressWarnings("deprecation")
+    static void applyBottomInsets(
+            View listenView,
+            final View targetView,
+            final int padLeft,
+            final int padTop,
+            final int padRight,
+            final int minPadBottom,
+            final boolean includeIme
+    ) {
+        if (listenView == null || targetView == null) {
+            return;
+        }
+        listenView.setOnApplyWindowInsetsListener((v, insets) -> {
+            int bottom;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                int mask = android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout();
+                if (includeIme) {
+                    mask |= android.view.WindowInsets.Type.ime();
+                }
+                bottom = insets.getInsets(mask).bottom;
+            } else {
+                bottom = insets.getSystemWindowInsetBottom();
+            }
+            targetView.setPadding(padLeft, padTop, padRight, Math.max(minPadBottom, bottom + minPadBottom / 2));
+            return insets;
+        });
+    }
+
+    /**
+     * Shows a high-contrast dark Locket-styled confirmation dialog immune to OEM AlertDialog theme bugs.
+     */
+    static void showDarkConfirmDialog(
+            android.app.Activity hostActivity,
+            LocketTheme theme,
+            String title,
+            String message,
+            String cancelLabel,
+            String confirmLabel,
+            boolean destructive,
+            Runnable onConfirm
+    ) {
+        if (!LocketTheme.isActivityAlive(hostActivity)) {
+            return;
+        }
+        android.app.Dialog dlg = new android.app.Dialog(hostActivity, android.R.style.Theme_Translucent_NoTitleBar);
+        dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dlg.setCancelable(true);
+        dlg.setCanceledOnTouchOutside(true);
+
+        FrameLayout backdrop = new FrameLayout(hostActivity);
+        backdrop.setBackgroundColor(0xB8000000);
+        int padH = theme.dp(24);
+        backdrop.setPadding(padH, padH, padH, padH);
+        backdrop.setOnClickListener(v -> dlg.dismiss());
+
+        LinearLayout card = new LinearLayout(hostActivity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClickable(true);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(0xFF1C1C1E);
+        cardBg.setCornerRadius(theme.dp(22));
+        cardBg.setStroke(theme.dp(1), 0xFF2E2E32);
+        card.setBackground(cardBg);
+        card.setPadding(theme.dp(22), theme.dp(22), theme.dp(22), theme.dp(18));
+
+        TextView titleView = new TextView(hostActivity);
+        titleView.setText(title);
+        titleView.setTextColor(0xFFFFFFFF);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        titleView.setTypeface(theme.fontBold);
+        card.addView(titleView);
+
+        TextView msgView = new TextView(hostActivity);
+        msgView.setText(message);
+        msgView.setTextColor(0xCCFFFFFF);
+        msgView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        msgView.setTypeface(theme.fontMedium);
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        msgLp.topMargin = theme.dp(10);
+        msgLp.bottomMargin = theme.dp(20);
+        card.addView(msgView, msgLp);
+
+        LinearLayout btnRow = new LinearLayout(hostActivity);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+
+        TextView cancelBtn = new TextView(hostActivity);
+        cancelBtn.setText(cancelLabel);
+        cancelBtn.setTextColor(0xFFFFFFFF);
+        cancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        cancelBtn.setTypeface(theme.fontBold);
+        cancelBtn.setGravity(Gravity.CENTER);
+        cancelBtn.setPadding(theme.dp(12), theme.dp(12), theme.dp(12), theme.dp(12));
+        GradientDrawable cancelBg = new GradientDrawable();
+        cancelBg.setColor(0xFF2C2C30);
+        cancelBg.setCornerRadius(theme.dp(14));
+        cancelBtn.setBackground(cancelBg);
+        cancelBtn.setOnClickListener(v -> dlg.dismiss());
+        LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cancelLp.rightMargin = theme.dp(10);
+        btnRow.addView(cancelBtn, cancelLp);
+
+        TextView okBtn = new TextView(hostActivity);
+        okBtn.setText(confirmLabel);
+        okBtn.setTextColor(destructive ? 0xFFFFFFFF : 0xFF0B0B0D);
+        okBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        okBtn.setTypeface(theme.fontBold);
+        okBtn.setGravity(Gravity.CENTER);
+        okBtn.setPadding(theme.dp(12), theme.dp(12), theme.dp(12), theme.dp(12));
+        GradientDrawable okBg = new GradientDrawable();
+        okBg.setColor(destructive ? LocketTheme.COLOR_DANGER : LocketAccentColorEngine.getActiveAccentArgb());
+        okBg.setCornerRadius(theme.dp(14));
+        okBtn.setBackground(okBg);
+        okBtn.setOnClickListener(v -> {
+            dlg.dismiss();
+            if (onConfirm != null) {
+                onConfirm.run();
+            }
+        });
+        btnRow.addView(okBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(btnRow);
+
+        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        backdrop.addView(card, cardLp);
+        dlg.setContentView(backdrop);
+        dlg.setOnDismissListener(d -> LocketPatchesEntry.unregisterDialog(dlg));
+        configureEdgeToEdgeWindow(dlg, false);
+        try {
+            dlg.show();
+        } catch (RuntimeException ignored) {
+            LocketPatchesEntry.unregisterDialog(dlg);
+        }
+    }
+
     private void addDivider(LinearLayout card) {
         if (card.getChildCount() == 0) {
             return;

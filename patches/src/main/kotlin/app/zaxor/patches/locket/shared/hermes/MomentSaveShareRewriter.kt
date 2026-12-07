@@ -350,7 +350,14 @@ internal object MomentSaveShareRewriter {
         val excHandlers = HbcRelocator.readExceptionHandlers(doc, fn)
         val scratch1 = findDeadLowRegisters(origCode, urlSwapInsertOff, fn.frameSize, exclude = setOf(urlReg, momentReg), count = 3, exceptionHandlers = excHandlers)
         val scratch2 = findDeadLowRegisters(origCode, jpgSwapInsertOff, fn.frameSize, exclude = setOf(jpgReg, momentReg), count = 3, exceptionHandlers = excHandlers)
-        val scratch3 = findDeadLowRegisters(origCode, markBlockStartOff, fn.frameSize, exclude = setOf(momentReg), count = 3, exceptionHandlers = excHandlers)
+        val scratch3 = findDeadLowRegistersAtAll(
+            origCode,
+            listOf(markBlockStartOff, shareOpenBlockOff),
+            fn.frameSize,
+            exclude = setOf(momentReg),
+            count = 3,
+            exceptionHandlers = excHandlers,
+        )
 
         val baseCache = maxOf(fn.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(origCode)) + 1
         val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = body.size + 420)
@@ -546,6 +553,16 @@ internal object MomentSaveShareRewriter {
                     }
                 }
                 val inArr = liveIn[i]
+                if ((code[insnPcs[i]].toInt() and 0xff) == 0x85) {
+                    // SwitchImm jump table targets are not decoded here: conservatively treat all regs live.
+                    for (r in 0 until frameSize) {
+                        if (!inArr[r]) {
+                            inArr[r] = true
+                            changed = true
+                        }
+                    }
+                    continue
+                }
                 val acc = access[i]
                 for (r in 0 until frameSize) {
                     var isLive = outArr[r]

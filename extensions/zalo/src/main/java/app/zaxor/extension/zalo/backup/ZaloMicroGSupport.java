@@ -23,6 +23,8 @@ import app.zaxor.extension.zalo.shared.ZaloEnv;
 public final class ZaloMicroGSupport {
     private static final String PACKAGE = "app.revanced.android.gms";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final java.util.concurrent.atomic.AtomicBoolean HIDDEN_HINT_SHOWN =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
 
     private ZaloMicroGSupport() {}
 
@@ -30,7 +32,10 @@ public final class ZaloMicroGSupport {
         if (activity == null) return true;
         try {
             PackageInfo info = activity.getPackageManager().getPackageInfo(PACKAGE, 0);
-            if (info.applicationInfo != null && info.applicationInfo.enabled) return true;
+            if (info.applicationInfo != null && info.applicationInfo.enabled) {
+                warnIfMicroGAccountsHidden(activity);
+                return true;
+            }
         } catch (PackageManager.NameNotFoundException missing) {
             ZaxorLog.i(Patch.DRIVE_BACKUP_VIA_MICROG, "ZaloMicroGSupport", "microG (" + PACKAGE + ") not installed");
         } catch (RuntimeException failure) {
@@ -54,6 +59,43 @@ public final class ZaloMicroGSupport {
             }
         }
         return false;
+    }
+
+    /**
+     * Pure predicate: only warn on Android 8.0+ (API 26+ where AccountManager visibility applies without
+     * legacy GET_ACCOUNTS false positives on API 24-25), when 0 accounts are visible, once per process.
+     */
+    static boolean shouldShowHiddenAccountHint(int sdkInt, int visibleAccountCount, boolean alreadyShown) {
+        return sdkInt >= 26 && visibleAccountCount == 0 && !alreadyShown;
+    }
+
+    private static void warnIfMicroGAccountsHidden(Activity activity) {
+        if (android.os.Build.VERSION.SDK_INT < 26 || HIDDEN_HINT_SHOWN.get()) return;
+        final android.content.Context appCtx = activity.getApplicationContext();
+        final boolean vi = ZaloEnv.isVietnamese(Patch.DRIVE_BACKUP_VIA_MICROG, activity);
+        Thread t = new Thread(() -> {
+            try {
+                android.accounts.AccountManager am = android.accounts.AccountManager.get(appCtx);
+                if (am == null) return;
+                android.accounts.Account[] accounts = am.getAccountsByType("app.revanced");
+                int count = accounts == null ? -1 : accounts.length;
+                if (shouldShowHiddenAccountHint(android.os.Build.VERSION.SDK_INT, count, HIDDEN_HINT_SHOWN.get())
+                        && HIDDEN_HINT_SHOWN.compareAndSet(false, true)) {
+                    ZaxorLog.i(Patch.DRIVE_BACKUP_VIA_MICROG, "ZaloMicroGSupport",
+                        "microG installed with 0 visible app.revanced accounts");
+                    final String msg = vi
+                        ? "MicroG-RE: tắt 'Ẩn tài khoản với ứng dụng' nếu lỗi đăng nhập"
+                        : "MicroG-RE: turn OFF 'Hide accounts from apps' if sign-in fails";
+                    MAIN.post(() -> {
+                        try {
+                            android.widget.Toast.makeText(appCtx, msg, android.widget.Toast.LENGTH_LONG).show();
+                        } catch (Throwable ignored) { }
+                    });
+                }
+            } catch (Throwable ignored) { }
+        }, "ZaxorMicroGCheck");
+        t.setDaemon(true);
+        t.start();
     }
 
     /** Replaced at patch time with the exact (String)V refresh method intercepted in SyncGoogleAccountBaseView.onActivityResult. */

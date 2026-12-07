@@ -30,24 +30,16 @@ public final class SpotifySettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         SpotifySettings.init(this);
-        if (!SpotifyAppLock.isLockRequiredNow(this)) {
-            ensureDialogShown();
-        }
+        SpotifyAppLock.applyRecentsShield(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (!SpotifyAppLock.isLockRequiredNow(this)) {
-            ensureDialogShown();
-        }
+        SpotifyAppLock.runWhenUnlocked(this, this::showSettingsDialogIfNeeded);
     }
 
-    public void onUnlocked() {
-        runOnUiThread(this::ensureDialogShown);
-    }
-
-    private void ensureDialogShown() {
+    private void showSettingsDialogIfNeeded() {
         if (isFinishing() || isDestroyed()) return;
         if (dialog == null) {
             dialog = new SpotifySettingsDialog(this);
@@ -55,9 +47,21 @@ public final class SpotifySettingsActivity extends Activity {
                 if (!isFinishing()) finish();
             });
         }
+        SpotifyAppLock.secureDialog(dialog);
         if (!dialog.isShowing()) {
             dialog.show();
         }
+    }
+
+    @Override
+    protected void onStop() {
+        if (!isChangingConfigurations() && SpotifyAppLock.isLockEnabled() && dialog != null) {
+            try {
+                dialog.hide();
+            } catch (Throwable ignored) {
+            }
+        }
+        super.onStop();
     }
 
     public void launchSafExportJson() {
@@ -77,6 +81,7 @@ public final class SpotifySettingsActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain"});
             startActivityForResult(i, REQ_IMPORT_JSON);
         } catch (Throwable e) {
             SpotifyLogger.warn("SAF import launch failed", e);
@@ -88,6 +93,7 @@ public final class SpotifySettingsActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"font/ttf", "font/otf", "application/x-font-ttf", "application/octet-stream"});
             startActivityForResult(i, REQ_IMPORT_FONT);
         } catch (Throwable e) {
             SpotifyLogger.warn("SAF font picker failed", e);
@@ -150,10 +156,14 @@ public final class SpotifySettingsActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (dialog != null && dialog.isShowing()) {
-            dialog.dismiss();
+        if (dialog != null) {
+            try {
+                dialog.setOnDismissListener(null);
+                dialog.dismiss();
+            } catch (Throwable ignored) {
+            }
+            dialog = null;
         }
-        dialog = null;
         super.onDestroy();
     }
 }

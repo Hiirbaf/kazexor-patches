@@ -596,8 +596,7 @@ public final class NetflixPlayerToolbox {
                     || NetflixSettings.isActive(NetflixPatchFeature.CINEMA_NIGHT_FILTER)
                     || NetflixSettings.isActive(NetflixPatchFeature.AUDIO_VOLUME_BOOST)
                     || NetflixSettings.isActive(NetflixPatchFeature.PLAYER_TOUCH_LOCK)
-                    || NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION)
-                    || NetflixSettings.isActive(NetflixPatchFeature.PERSISTENT_PLAYBACK_SPEED);
+                    || NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION);
             boolean show = anyToolboxFeature && NetflixSettings.isShowPlayerToolboxPill();
             if (!show) {
                 if (existing != null) {
@@ -728,18 +727,20 @@ public final class NetflixPlayerToolbox {
                 hdr.setTypeface(Typeface.DEFAULT_BOLD);
                 container.addView(hdr);
 
-                // 1. A-B Loop section
-                addSectionTitle(activity, container, NetflixI18n.t("Lặp đoạn A-B (Học ngoại ngữ)", "A-B Loop (Language Practice)")
-                        + (currentPosMs >= 0 ? "  [" + formatMs(currentPosMs) + "]" : ""));
-                addChipRow(activity, container, new String[]{
-                        (loopStartMs >= 0 ? "● A: " + formatMs(loopStartMs) : NetflixI18n.t("Đặt điểm A", "Set A")),
-                        (loopEndMs >= 0 ? "● B: " + formatMs(loopEndMs) : NetflixI18n.t("Đặt điểm B", "Set B")),
-                        NetflixI18n.t("Xóa A-B", "Clear A-B"),
-                }, new Runnable[]{
-                        new Runnable() { @Override public void run() { setLoopPointA(); rebuildRef[0].run(); } },
-                        new Runnable() { @Override public void run() { setLoopPointB(); rebuildRef[0].run(); } },
-                        new Runnable() { @Override public void run() { clearAbLoop(); rebuildRef[0].run(); } },
-                });
+                // 1. A-B Loop section (gated strictly on active PLAYER_AB_LOOP)
+                if (NetflixSettings.isActive(NetflixPatchFeature.PLAYER_AB_LOOP)) {
+                    addSectionTitle(activity, container, NetflixI18n.t("Lặp đoạn A-B (Học ngoại ngữ)", "A-B Loop (Language Practice)")
+                            + (currentPosMs >= 0 ? "  [" + formatMs(currentPosMs) + "]" : ""));
+                    addChipRow(activity, container, new String[]{
+                            (loopStartMs >= 0 ? "● A: " + formatMs(loopStartMs) : NetflixI18n.t("Đặt điểm A", "Set A")),
+                            (loopEndMs >= 0 ? "● B: " + formatMs(loopEndMs) : NetflixI18n.t("Đặt điểm B", "Set B")),
+                            NetflixI18n.t("Xóa A-B", "Clear A-B"),
+                    }, new Runnable[]{
+                            new Runnable() { @Override public void run() { setLoopPointA(); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { setLoopPointB(); rebuildRef[0].run(); } },
+                            new Runnable() { @Override public void run() { clearAbLoop(); rebuildRef[0].run(); } },
+                    });
+                }
 
                 // 2. Audio Boost & Night DRC
                 if (NetflixSettings.isApplied(NetflixPatchFeature.AUDIO_VOLUME_BOOST)) {
@@ -766,13 +767,12 @@ public final class NetflixPlayerToolbox {
                     });
                 }
 
-                // 3. Cinema Night Filter, Extra-Dim, OLED Blackout & Touch Lock
-                if (NetflixSettings.isApplied(NetflixPatchFeature.CINEMA_NIGHT_FILTER)
-                        || NetflixSettings.isApplied(NetflixPatchFeature.PLAYER_TOUCH_LOCK)) {
+                // 3. Cinema Night Filter, Extra-Dim & OLED Blackout (gated strictly on CINEMA_NIGHT_FILTER)
+                if (NetflixSettings.isApplied(NetflixPatchFeature.CINEMA_NIGHT_FILTER)) {
                     final int dim = NetflixSettings.getNightDimPercent();
                     final String tint = NetflixSettings.getNightTintMode();
                     final boolean nfOn = NetflixSettings.isActive(NetflixPatchFeature.CINEMA_NIGHT_FILTER);
-                    addSectionTitle(activity, container, NetflixI18n.t("Lọc đêm, Giảm sáng, OLED & Khóa cảm ứng", "Night Filter, Dim, OLED & Touch Lock"));
+                    addSectionTitle(activity, container, NetflixI18n.t("Lọc đêm, Giảm sáng & Màn đen OLED", "Night Filter, Dim & OLED Blackout"));
                     addChipRow(activity, container, new String[]{
                             (!nfOn ? "● " : "") + NetflixI18n.t("Tắt lọc", "Filter Off"),
                             (nfOn && dim == 0 ? "● " : "") + "Dim 0%",
@@ -782,7 +782,6 @@ public final class NetflixPlayerToolbox {
                             (nfOn && TINT_WARM.equals(tint) ? "● " : "") + NetflixI18n.t("Ấm", "Warm"),
                             (nfOn && TINT_CANDLE.equals(tint) ? "● " : "") + NetflixI18n.t("Nến", "Candle"),
                             NetflixI18n.t("Tắt màn OLED", "OLED Blackout"),
-                            NetflixI18n.t("🔒 Khóa cảm ứng", "🔒 Touch Lock"),
                     }, new Runnable[]{
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, false); refreshNightFilter(activity); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightDimPercent(0); refreshNightFilter(activity); rebuildRef[0].run(); } },
@@ -792,6 +791,15 @@ public final class NetflixPlayerToolbox {
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightTintMode(TINT_WARM); refreshNightFilter(activity); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { NetflixSettings.setFeatureEnabled(NetflixPatchFeature.CINEMA_NIGHT_FILTER, true); NetflixSettings.setNightTintMode(TINT_CANDLE); refreshNightFilter(activity); rebuildRef[0].run(); } },
                             new Runnable() { @Override public void run() { if (holder[0] != null) holder[0].dismiss(); applyBlackoutOverlay(activity, true); } },
+                    });
+                }
+
+                // 3a. Player Touch Lock (strictly gated on active PLAYER_TOUCH_LOCK)
+                if (NetflixSettings.isActive(NetflixPatchFeature.PLAYER_TOUCH_LOCK)) {
+                    addSectionTitle(activity, container, NetflixI18n.t("Khóa cảm ứng trình phát", "Player Touch Lock"));
+                    addChipRow(activity, container, new String[]{
+                            NetflixI18n.t("🔒 Khóa cảm ứng", "🔒 Touch Lock"),
+                    }, new Runnable[]{
                             new Runnable() { @Override public void run() { if (holder[0] != null) holder[0].dismiss(); applyTouchLockOverlay(activity, true); } },
                     });
                 }

@@ -160,22 +160,28 @@ public final class SpotifyShufflePlus {
 
     static void onPlayerState(SpotifyEsperanto.PlayerState state) {
         if (state == null) return;
-        // Track recently played after 30s of listening
+        boolean shuffleActive = SpotifySettings.isActive("shuffle_plus");
+        boolean carShuffleActive = SpotifySettings.isActive("shuffle_from_car_controls");
+        // Track recently played after 30s of active (non-paused) listening only while Shuffle+ is active.
         String uri = state.trackUri;
-        if (uri != null && !state.advertisement && !state.episode && !uri.equals(pendingRecentUri)) {
+        if ((shuffleActive || carShuffleActive) && uri != null && !state.paused && !state.advertisement && !state.episode
+                && !uri.equals(pendingRecentUri)) {
             int hours = SpotifySettings.getShuffleCooldownHours();
             if (hours > 0) {
                 pendingRecentUri = uri;
                 SpotifyPlayerBridge.postDelayed(() -> {
+                    if (!SpotifySettings.isActive("shuffle_plus") && !SpotifySettings.isActive("shuffle_from_car_controls")) {
+                        return;
+                    }
                     SpotifyEsperanto.PlayerState cur = SpotifyPlayerBridge.lastState();
-                    if (cur != null && uri.equals(cur.trackUri)) {
+                    if (cur != null && !cur.paused && uri.equals(cur.trackUri)) {
                         recordPlayed(SpotifySettings.getAppContext(), uri);
                     }
                 }, COUNT_AFTER_MS);
             }
         }
         // Top up shuffled queue when < TOP_UP_AT songs remain
-        if (!SpotifySettings.isActive("shuffle_plus")) return;
+        if (!shuffleActive) return;
         if (state.trackUri == null || state.contextUri == null || shuffledContext == null) return;
         Integer pos = POSITIONS.get(state.trackUri);
         String normCtx = SpotifyEsperanto.isLikedSongs(state.contextUri) ? SpotifyEsperanto.LIKED_SONGS : state.contextUri;

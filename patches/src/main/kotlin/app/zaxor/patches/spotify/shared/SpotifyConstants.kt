@@ -51,21 +51,21 @@ object SpotifyConstants {
             AppTarget(
                 version = "9.2.6.2785",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 149179431),
-                minSdk = 24,
+                minSdk = 26,
             ),
             AppTarget(
                 version = "9.2.4.2659",
-                minSdk = 24,
+                minSdk = 26,
             ),
             AppTarget(
                 version = "9.2.4.2644",
                 versionCodes = mapOf(SupportedAbi.ARM64_V8A to 148916300),
-                minSdk = 24,
+                minSdk = 26,
             ),
             AppTarget(
                 version = null,
                 isExperimental = true,
-                minSdk = 24,
+                minSdk = 26,
             ),
         ),
     )

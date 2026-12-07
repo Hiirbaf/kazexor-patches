@@ -543,6 +543,41 @@ public class SoundCloudExtensionLogicTest {
         assertEquals("headphone_ref", SoundCloudSettings.getOutputRoutePreset("bluetooth"));
     }
 
+    @Test
+    public void waveE5_backupExcludesAppLockAndPauseAndEnforcesSizeCap() {
+        SoundCloudSettings.resetForTesting();
+        SoundCloudSettings.markApplied("app_lock");
+        SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.APP_LOCK, true);
+        SoundCloudSettings.setAppLockTimeoutSeconds(30);
+        SoundCloudSettings.setMasterPaused(true);
+
+        assertTrue("App Lock stays active despite Master Pause", SoundCloudSettings.isAppLockActiveIgnorePause());
+        assertFalse(SoundCloudSettings.isPortableBackupKey(SoundCloudPatchFeature.APP_LOCK.prefKey));
+        assertFalse(SoundCloudSettings.isPortableBackupKey(SoundCloudSettings.KEY_APP_LOCK_TIMEOUT_SEC));
+        assertFalse(SoundCloudSettings.isPortableBackupKey(SoundCloudSettings.KEY_PAUSED));
+        assertTrue(SoundCloudSettings.isPortableBackupKey(SoundCloudSettings.KEY_EQ_PRESET));
+
+        String exported = SoundCloudSettings.exportBackupJson();
+        assertFalse(exported.contains(SoundCloudPatchFeature.APP_LOCK.prefKey));
+        assertFalse(exported.contains(SoundCloudSettings.KEY_APP_LOCK_TIMEOUT_SEC));
+        assertFalse(exported.contains(SoundCloudSettings.KEY_PAUSED));
+
+        String poison = "{\"format\":\"zaxor-soundcloud-settings\",\"version\":2,\"values\":{\""
+                + SoundCloudPatchFeature.APP_LOCK.prefKey + "\":false,\""
+                + SoundCloudSettings.KEY_APP_LOCK_TIMEOUT_SEC + "\":3600,\""
+                + SoundCloudSettings.KEY_PAUSED + "\":false,\"sc_eq_preset\":\"bass\"}}";
+        assertEquals(1, SoundCloudSettings.importBackupJson(poison));
+        assertTrue(SoundCloudSettings.isAppLockActiveIgnorePause());
+        assertEquals(30, SoundCloudSettings.getAppLockTimeoutSeconds());
+        assertEquals("bass", SoundCloudSettings.getEqPreset());
+
+        StringBuilder huge = new StringBuilder(70_000);
+        huge.append("{\"format\":\"zaxor-soundcloud-settings\",\"values\":{\"sc_eq_preset\":\"");
+        for (int i = 0; i < 66_000; i++) huge.append('x');
+        huge.append("\"}}");
+        assertEquals(-1, SoundCloudSettings.importBackupJson(huge.toString()));
+    }
+
     private static final class ObfuscatedPlaybackItem {
         @SuppressWarnings("unused")
         public FakeTrackUrn h() {

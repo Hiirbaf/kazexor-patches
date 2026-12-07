@@ -4,6 +4,8 @@
 package app.zaxor.extension.locket;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
@@ -16,6 +18,7 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Intercepts {@code com.locket.locket://x/extras} from the inserted "Locket Patches" row in
@@ -35,8 +38,40 @@ public final class LocketPatchesEntry {
     private static final String TAB_CHAT_URI = "com.locket.locket://x/tab/chat";
 
     private static WeakReference<LocketPatchesDialog> dialogRef = new WeakReference<>(null);
+    private static final CopyOnWriteArrayList<WeakReference<Dialog>> ACTIVE_DIALOGS = new CopyOnWriteArrayList<>();
     private static WeakReference<Activity> activityRef = new WeakReference<>(null);
     private static volatile boolean shortcutRegistered;
+
+    /** Registers any active extension dialog so App Lock / Panic Shield can dismiss it immediately. */
+    public static void registerDialog(Dialog dialog) {
+        if (dialog == null) {
+            return;
+        }
+        pruneDeadDialogs();
+        ACTIVE_DIALOGS.add(new WeakReference<>(dialog));
+    }
+
+    /** Unregisters a dismissed extension dialog cleanly. */
+    public static void unregisterDialog(Dialog dialog) {
+        if (dialog == null) {
+            return;
+        }
+        for (WeakReference<Dialog> ref : ACTIVE_DIALOGS) {
+            Dialog d = ref.get();
+            if (d == null || d == dialog) {
+                ACTIVE_DIALOGS.remove(ref);
+            }
+        }
+    }
+
+    private static void pruneDeadDialogs() {
+        for (WeakReference<Dialog> ref : ACTIVE_DIALOGS) {
+            Dialog d = ref.get();
+            if (d == null || !d.isShowing()) {
+                ACTIVE_DIALOGS.remove(ref);
+            }
+        }
+    }
 
     private LocketPatchesEntry() {
     }
@@ -111,7 +146,7 @@ public final class LocketPatchesEntry {
 
     /** Strips {@code FLAG_SECURE} from the Activity window when Screenshot Privacy is active. */
     private static void enforceScreenshotPrivacy(Activity activity) {
-        if (LocketAppLock.isLocked()) {
+        if (LocketAppLock.isLocked() || LocketPanicShield.isShieldActive()) {
             return;
         }
         if (!LocketPatchesSettings.isApplied(LocketPatchFeature.SCREENSHOT_PRIVACY)
@@ -172,7 +207,7 @@ public final class LocketPatchesEntry {
         }
     }
 
-    /** Dismisses any open {@link LocketPatchesDialog} when App Lock engages so settings never float above the shield. */
+    /** Dismisses any open Settings or Studio dialogs when App Lock or Panic Shield engages. */
     static void dismissIfShowing() {
         LocketPatchesDialog current = dialogRef.get();
         if (current != null) {
@@ -185,14 +220,27 @@ public final class LocketPatchesEntry {
                 // Ignore window teardown races.
             }
         }
+        for (WeakReference<Dialog> ref : ACTIVE_DIALOGS) {
+            Dialog d = ref.get();
+            ACTIVE_DIALOGS.remove(ref);
+            if (d != null) {
+                try {
+                    if (d.isShowing()) {
+                        d.dismiss();
+                    }
+                } catch (RuntimeException ignored) {
+                    // Ignore window teardown races.
+                }
+            }
+        }
     }
 
     public static void show(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
-        if (LocketAppLock.isLocked()) {
-            LocketPatchesLogger.debug("Entry", "Blocked LocketPatchesDialog while App Lock is active");
+        if (LocketAppLock.isLocked() || LocketPanicShield.isShieldActive()) {
+            LocketPatchesLogger.debug("Entry", "Blocked LocketPatchesDialog while lock/panic shield is active");
             return;
         }
         LocketPatchesSettings.init(activity);
@@ -220,10 +268,11 @@ public final class LocketPatchesEntry {
     }
 
     /** Forces dynamic launcher shortcuts to re-sync when Quick Tile & Shortcuts toggles live. */
-    public static void refreshLauncherShortcuts(Activity activity) {
+    public static void refreshLauncherShortcuts(Context context) {
         shortcutRegistered = false;
-        if (activity != null && !activity.isFinishing()) {
-            registerLauncherShortcut(activity);
+        Context resolved = context != null ? context : getCurrentActivity();
+        if (resolved != null) {
+            registerLauncherShortcut(resolved);
         }
     }
 
@@ -232,40 +281,40 @@ public final class LocketPatchesEntry {
      * Always provides Locket X0R Settings; when {@link LocketPatchFeature#QUICK_TILE_SHORTCUTS}
      * is active, expands to 4 shortcuts (Quick Camera, History, Chat, Settings).
      */
-    private static void registerLauncherShortcut(Activity activity) {
-        if (shortcutRegistered) {
+    private static void registerLauncherShortcut(Context context) {
+        if (shortcutRegistered || context == null) {
             return;
         }
         shortcutRegistered = true;
         try {
-            ShortcutManager manager = activity.getSystemService(ShortcutManager.class);
+            ShortcutManager manager = context.getSystemService(ShortcutManager.class);
             if (manager == null) {
                 return;
             }
-            int iconResId = activity.getResources().getIdentifier(
-                    "ic_locket_logomark", "drawable", activity.getPackageName());
+            int iconResId = context.getResources().getIdentifier(
+                    "ic_locket_logomark", "drawable", context.getPackageName());
             if (iconResId == 0) {
-                iconResId = activity.getApplicationInfo().icon;
+                iconResId = context.getApplicationInfo().icon;
             }
 
             boolean fullShortcuts = LocketPatchesSettings.isApplied(LocketPatchFeature.QUICK_TILE_SHORTCUTS)
                     && LocketPatchesSettings.isActive(LocketPatchFeature.QUICK_TILE_SHORTCUTS);
             List<ShortcutInfo> shortcuts = new ArrayList<>(4);
             if (fullShortcuts) {
-                shortcuts.add(buildShortcut(activity, SHORTCUT_CAMERA_ID,
+                shortcuts.add(buildShortcut(context, SHORTCUT_CAMERA_ID,
                         LocketI18n.tr("Chụp nhanh", "Quick Camera"),
                         LocketI18n.tr("Mở thẳng Camera Locket", "Open Locket Camera"),
                         TAB_CAMERA_URI, iconResId));
-                shortcuts.add(buildShortcut(activity, SHORTCUT_HISTORY_ID,
+                shortcuts.add(buildShortcut(context, SHORTCUT_HISTORY_ID,
                         LocketI18n.tr("Lịch sử", "History"),
                         LocketI18n.tr("Xem bảng tin Lịch sử", "Open History Feed"),
                         TAB_HISTORY_URI, iconResId));
-                shortcuts.add(buildShortcut(activity, SHORTCUT_CHAT_ID,
+                shortcuts.add(buildShortcut(context, SHORTCUT_CHAT_ID,
                         LocketI18n.tr("Tin nhắn", "Chat"),
                         LocketI18n.tr("Mở hộp thư Locket", "Open Locket Chat"),
                         TAB_CHAT_URI, iconResId));
             }
-            shortcuts.add(buildShortcut(activity, SHORTCUT_ID,
+            shortcuts.add(buildShortcut(context, SHORTCUT_ID,
                     "Locket X0R",
                     LocketI18n.tr("Cài đặt Locket X0R", "Locket X0R Settings"),
                     EXTRAS_URI, iconResId));
@@ -277,7 +326,7 @@ public final class LocketPatchesEntry {
     }
 
     private static ShortcutInfo buildShortcut(
-            Activity activity,
+            Context context,
             String id,
             String shortLabel,
             String longLabel,
@@ -285,13 +334,13 @@ public final class LocketPatchesEntry {
             int iconResId
     ) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
-        intent.setPackage(activity.getPackageName());
-        ShortcutInfo.Builder builder = new ShortcutInfo.Builder(activity, id)
+        intent.setPackage(context.getPackageName());
+        ShortcutInfo.Builder builder = new ShortcutInfo.Builder(context, id)
                 .setShortLabel(shortLabel)
                 .setLongLabel(longLabel)
                 .setIntent(intent);
         if (iconResId != 0) {
-            builder.setIcon(Icon.createWithResource(activity, iconResId));
+            builder.setIcon(Icon.createWithResource(context, iconResId));
         }
         return builder.build();
     }

@@ -31,6 +31,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val PATCH = "Filter feed posts"
 private const val FILTER_CLASS = "$EXTENSION_PACKAGE/feed/FeedPostFilter;"
@@ -64,16 +65,29 @@ val filterFeedPostsPatch = bytecodePatch(
 
         // Pando hash-resolved getters on Media, text_post_app_info, share_info, and User
         val genAiGetter = findMediaMethodWithHash("gen_ai_detection_method")
+        val genAiType = classDefBy(genAiGetter.returnType)
+        val genAiInvoke = if (AccessFlags.INTERFACE.isSet(genAiType.accessFlags)) "invoke-interface" else "invoke-virtual"
+        val genAiStringCandidates = genAiType.methods
+            .filter { !AccessFlags.STATIC.isSet(it.accessFlags) && it.parameterTypes.isEmpty() && it.returnType == STRING && it.name != "getTypeName" && it.name != "toString" }
+            .ifEmpty {
+                allTypesInHierarchy(genAiType)
+                    .flatMap { it.methods }
+                    .filter { !AccessFlags.STATIC.isSet(it.accessFlags) && it.parameterTypes.isEmpty() && it.returnType == STRING && it.name != "getTypeName" && it.name != "toString" }
+            }
+            .distinctBy { it.name }
+        val genAiStringGetter = genAiStringCandidates
+            .singleOrPatchException("$PATCH: GenAI detection_method String getter on ${genAiType.type}")
+
         val textPostInfoGetter = link.info
         val textPostInfoType = classDefBy(textPostInfoGetter.returnType)
         val textPostInfoInvoke = link.invoke
-        val textPostPandoImpl = findPandoImpl(textPostInfoType.type)
+        val textPostPandoImpl = findPandoImpl(textPostInfoType)
 
         val isGhostGetter = findInterfaceMethodByPandoHash(textPostInfoType, textPostPandoImpl, "is_ghost_post", BOOLEAN_OBJ)
         val shareInfoGetter = findInterfaceMethodByPandoHash(textPostInfoType, textPostPandoImpl, "share_info", null)
         val shareInfoType = classDefBy(shareInfoGetter.returnType)
         val shareInfoInvoke = if (AccessFlags.INTERFACE.isSet(shareInfoType.accessFlags)) "invoke-interface" else "invoke-virtual"
-        val shareInfoPandoImpl = findPandoImpl(shareInfoType.type)
+        val shareInfoPandoImpl = findPandoImpl(shareInfoType)
 
         val repostedGetter = findShareMediaGetter(shareInfoType, shareInfoPandoImpl, "reposted_post")
         val quotedGetter = findShareMediaGetter(shareInfoType, shareInfoPandoImpl, "quoted_post")
@@ -162,19 +176,20 @@ val filterFeedPostsPatch = bytecodePatch(
         )
 
         writeStub(
-            FILTER_CLASS, "isAiLabeled", 2,
+            FILTER_CLASS, "mediaGenAiMethod", 2,
             """
                 instance-of v0, p0, $MEDIA
-                if-eqz v0, :no
+                if-eqz v0, :nothing
                 check-cast p0, $MEDIA
                 invoke-virtual { p0 }, $MEDIA->${genAiGetter.name}()${genAiGetter.returnType}
                 move-result-object v0
-                if-eqz v0, :no
-                const/4 v0, 0x1
-                return v0
-                :no
+                if-eqz v0, :nothing
+                $genAiInvoke { v0 }, ${genAiType.type}->${genAiStringGetter.name}()$STRING
+                move-result-object v0
+                return-object v0
+                :nothing
                 const/4 v0, 0x0
-                return v0
+                return-object v0
             """,
         )
 
@@ -281,6 +296,29 @@ private fun Method.hasNarrowLiteral(value: Int): Boolean =
         (it as? NarrowLiteralInstruction)?.narrowLiteral == value
     } == true
 
+private fun ClassDef.callsPandoTreeJni(): Boolean =
+    methods.any { m ->
+        m.implementation?.instructions?.any {
+            it.opcode == Opcode.INVOKE_VIRTUAL &&
+                it.getReference<MethodReference>()?.definingClass == "Lcom/facebook/pando/TreeJNI;"
+        } == true
+    }
+
+private fun BytecodePatchContext.allTypesInHierarchy(root: ClassDef): List<ClassDef> {
+    val visited = LinkedHashSet<String>()
+    val result = mutableListOf<ClassDef>()
+    val queue = ArrayDeque<ClassDef>()
+    queue += root
+    while (queue.isNotEmpty()) {
+        val cur = queue.removeFirst()
+        if (!visited.add(cur.type)) continue
+        result += cur
+        cur.superclass?.let { sup -> classDefByOrNull(sup)?.let { queue += it } }
+        cur.interfaces.forEach { iface -> classDefByOrNull(iface)?.let { queue += it } }
+    }
+    return result
+}
+
 private fun BytecodePatchContext.findMediaMethodWithHash(fieldName: String): Method {
     val hash = fieldName.hashCode()
     return classDefBy(MEDIA).methods.filter { m ->
@@ -291,23 +329,21 @@ private fun BytecodePatchContext.findMediaMethodWithHash(fieldName: String): Met
     }.singleOrPatchException("$PATCH: Media.$fieldName getter (hash 0x${Integer.toHexString(hash)})")
 }
 
-private fun BytecodePatchContext.findPandoImpl(interfaceType: String): ClassDef {
+private fun BytecodePatchContext.findPandoImpl(targetType: ClassDef): ClassDef {
+    if (!AccessFlags.INTERFACE.isSet(targetType.accessFlags) && targetType.callsPandoTreeJni()) {
+        return targetType
+    }
     val matches = mutableListOf<ClassDef>()
     classDefForEach { cd ->
-        if (interfaceType in cd.interfaces && cd.methods.any { m ->
-                m.implementation?.instructions?.any {
-                    it.opcode == Opcode.INVOKE_VIRTUAL &&
-                        it.getReference<com.android.tools.smali.dexlib2.iface.reference.MethodReference>()
-                            ?.definingClass == "Lcom/facebook/pando/TreeJNI;"
-                } == true
-            }) {
+        val implementsOrExtends = targetType.type in cd.interfaces || cd.superclass == targetType.type
+        if (implementsOrExtends && cd.callsPandoTreeJni()) {
             matches += cd
         }
     }
-    return matches.singleOrPatchException("$PATCH: Pando implementation of $interfaceType")
+    return matches.singleOrPatchException("$PATCH: Pando implementation of ${targetType.type}")
 }
 
-private fun findInterfaceMethodByPandoHash(
+private fun BytecodePatchContext.findInterfaceMethodByPandoHash(
     iface: ClassDef,
     pandoImpl: ClassDef,
     fieldName: String,
@@ -320,7 +356,10 @@ private fun findInterfaceMethodByPandoHash(
             (expectedReturnType == null || m.returnType == expectedReturnType) &&
             m.hasNarrowLiteral(hash)
     }.singleOrPatchException("$PATCH: Pando getter for $fieldName on ${pandoImpl.type}")
-    return iface.methods.filter { it.name == pandoMethod.name && it.parameterTypes.isEmpty() }
+    return allTypesInHierarchy(iface)
+        .flatMap { it.methods }
+        .filter { it.name == pandoMethod.name && it.parameterTypes.isEmpty() }
+        .distinctBy { it.name }
         .singleOrPatchException("$PATCH: interface method ${pandoMethod.name} on ${iface.type}")
 }
 
@@ -329,7 +368,11 @@ private fun findInterfaceMethodByPandoHash(
  * by finding which instance field receives getTreeValueByHashCode(fieldName.hashCode()) in the Pando
  * hydration method, then locating the getter returning that field.
  */
-private fun findShareMediaGetter(iface: ClassDef, pandoImpl: ClassDef, fieldName: String): Method {
+private fun BytecodePatchContext.findShareMediaGetter(
+    iface: ClassDef,
+    pandoImpl: ClassDef,
+    fieldName: String,
+): Method {
     val hash = fieldName.hashCode()
     val hydrator = pandoImpl.methods.filter { m ->
         !AccessFlags.STATIC.isSet(m.accessFlags) &&
@@ -362,6 +405,9 @@ private fun findShareMediaGetter(iface: ClassDef, pandoImpl: ClassDef, fieldName
             } == true
     }.singleOrPatchException("$PATCH: Media getter reading ${fieldRef.name} for $fieldName on ${pandoImpl.type}")
 
-    return iface.methods.filter { it.name == pandoGetter.name && it.parameterTypes.isEmpty() && it.returnType == MEDIA }
+    return allTypesInHierarchy(iface)
+        .flatMap { it.methods }
+        .filter { it.name == pandoGetter.name && it.parameterTypes.isEmpty() && it.returnType == MEDIA }
+        .distinctBy { it.name }
         .singleOrPatchException("$PATCH: interface getter ${pandoGetter.name} on ${iface.type}")
 }

@@ -73,31 +73,17 @@ final class LocketStoryCardDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
-            window.getDecorView();
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController ctrl = window.getInsetsController();
-                if (ctrl != null) {
-                    ctrl.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, true);
     }
 
     @Override
     protected void onStop() {
+        LocketPatchesEntry.unregisterDialog(this);
         super.onStop();
-        recycleSafely(previewCard);
+        if (previewImage != null) {
+            previewImage.setImageDrawable(null);
+        }
         previewCard = null;
-        recycleSafely(sourcePhoto);
         sourcePhoto = null;
     }
 
@@ -105,7 +91,7 @@ final class LocketStoryCardDialog extends Dialog {
         try {
             List<LocketDraftsManager.DraftItem> drafts = LocketDraftsManager.listDrafts(hostActivity);
             if (!drafts.isEmpty() && drafts.get(0).imageFile != null && drafts.get(0).imageFile.isFile()) {
-                Bitmap b = BitmapFactory.decodeFile(drafts.get(0).imageFile.getAbsolutePath());
+                Bitmap b = decodeScaledFile(drafts.get(0).imageFile, 1440);
                 if (b != null) return b;
             }
         } catch (Throwable ignored) {
@@ -276,6 +262,7 @@ final class LocketStoryCardDialog extends Dialog {
         scroll.addView(body);
         sheet.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LocketSheetComponents.applyBottomInsets(backdrop, sheet, 0, 0, 0, theme.dp(8), true);
         setContentView(backdrop);
     }
 
@@ -284,18 +271,62 @@ final class LocketStoryCardDialog extends Dialog {
         pick.addCategory(Intent.CATEGORY_OPENABLE);
         pick.setType("image/*");
         LocketResultActivity.launch(hostActivity, pick, (code, data) -> {
-            if (code != Activity.RESULT_OK || data == null || data.getData() == null) return;
-            try (InputStream is = hostActivity.getContentResolver().openInputStream(data.getData())) {
-                if (is == null) return;
-                Bitmap bmp = BitmapFactory.decodeStream(is);
-                if (bmp != null) {
-                    recycleSafely(sourcePhoto);
-                    sourcePhoto = bmp;
-                    renderPreview();
-                }
-            } catch (Throwable ignored) {
+            if (code != Activity.RESULT_OK || data == null || data.getData() == null
+                    || !isShowing() || !LocketTheme.isActivityAlive(hostActivity)) {
+                return;
+            }
+            Bitmap bmp = decodeScaledUri(data.getData(), 1440);
+            if (bmp != null) {
+                sourcePhoto = bmp;
+                renderPreview();
             }
         });
+    }
+
+    private Bitmap decodeScaledFile(java.io.File file, int maxSide) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+            int sample = 1;
+            int largest = Math.max(bounds.outWidth, bounds.outHeight);
+            while (largest / (sample * 2) >= maxSide) {
+                sample *= 2;
+            }
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            return BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private Bitmap decodeScaledUri(Uri uri, int maxSide) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream is = hostActivity.getContentResolver().openInputStream(uri)) {
+                if (is == null) return null;
+                BitmapFactory.decodeStream(is, null, bounds);
+            }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+            int sample = 1;
+            int largest = Math.max(bounds.outWidth, bounds.outHeight);
+            while (largest / (sample * 2) >= maxSide) {
+                sample *= 2;
+            }
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            try (InputStream is2 = hostActivity.getContentResolver().openInputStream(uri)) {
+                if (is2 == null) return null;
+                return BitmapFactory.decodeStream(is2, null, opts);
+            }
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private void exportAndShare(boolean openShareSheet) {
@@ -331,9 +362,8 @@ final class LocketStoryCardDialog extends Dialog {
         Bitmap next = LocketStoryCardRenderer.renderStoryCard(
                 sourcePhoto, selectedTheme, captionText, handleText, null, 360, 640);
         if (next != null) {
-            previewImage.setImageBitmap(next);
-            recycleSafely(previewCard);
             previewCard = next;
+            previewImage.setImageBitmap(next);
         }
     }
 

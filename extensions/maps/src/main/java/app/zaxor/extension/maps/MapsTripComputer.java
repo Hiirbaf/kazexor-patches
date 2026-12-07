@@ -50,7 +50,7 @@ public final class MapsTripComputer {
         if (!MapsWindowSecurity.isMainMapsActivity(activity)) return;
         try {
             ZaxorMapsPrefs.refresh(activity);
-            if (!isActive() || ZaxorMapsPrefs.LIVE_HUD) {
+            if (MapsAppLock.isLockedOrUnauthenticated(activity) || !isActive() || ZaxorMapsPrefs.LIVE_HUD) {
                 stopStandaloneListener();
                 return;
             }

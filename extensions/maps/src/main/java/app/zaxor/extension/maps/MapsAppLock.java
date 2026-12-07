@@ -63,6 +63,7 @@ public final class MapsAppLock {
     private static boolean keyguardInFlight = false;
     private static long keyguardLaunchedAtMs = 0L;
     private static WeakReference<Activity> keyguardHost = new WeakReference<>(null);
+    private static CancellationSignal activeCancellation = null;
     private static final List<WeakReference<Activity>> SHIELDED_ACTIVITIES = new ArrayList<>();
 
     private static Runnable pendingConfirmSuccess;
@@ -141,6 +142,16 @@ public final class MapsAppLock {
         return isDeviceSecure(ctx);
     }
 
+    private static void cancelActiveBiometricLocked() {
+        CancellationSignal sig = activeCancellation;
+        activeCancellation = null;
+        if (sig != null && !sig.isCanceled()) {
+            try {
+                sig.cancel();
+            } catch (Throwable ignored) {}
+        }
+    }
+
     public static void onResume(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         try {
@@ -159,6 +170,7 @@ public final class MapsAppLock {
                     Activity host = keyguardHost.get();
                     boolean stale = (now - keyguardLaunchedAtMs) > KEYGUARD_INFLIGHT_STALE_MS;
                     if (host == null || host != activity || stale) {
+                        cancelActiveBiometricLocked();
                         keyguardInFlight = false;
                         keyguardHost = new WeakReference<>(null);
                     }
@@ -207,6 +219,12 @@ public final class MapsAppLock {
         try {
             if (!isFeatureEnabled(activity)) return;
             synchronized (LOCK) {
+                if (activeCancellation != null) {
+                    cancelActiveBiometricLocked();
+                    keyguardInFlight = false;
+                    keyguardHost = new WeakReference<>(null);
+                    autoPromptedForCycle = false;
+                }
                 if (keyguardInFlight) return;
                 backgroundedAtElapsedMs = SystemClock.elapsedRealtime();
             }
@@ -223,6 +241,7 @@ public final class MapsAppLock {
         if (activity == null) return;
         synchronized (LOCK) {
             if (keyguardHost.get() == activity) {
+                cancelActiveBiometricLocked();
                 keyguardInFlight = false;
                 keyguardHost = new WeakReference<>(null);
             }
@@ -331,6 +350,7 @@ public final class MapsAppLock {
         synchronized (LOCK) {
             locked = false;
             autoPromptedForCycle = false;
+            cancelActiveBiometricLocked();
             keyguardInFlight = false;
             keyguardHost = new WeakReference<>(null);
         }
@@ -529,20 +549,31 @@ public final class MapsAppLock {
                     } else {
                         pb.setDeviceCredentialAllowed(true);
                     }
+                    final CancellationSignal sig = new CancellationSignal();
                     synchronized (LOCK) {
+                        cancelActiveBiometricLocked();
+                        activeCancellation = sig;
                         keyguardInFlight = true;
                         keyguardLaunchedAtMs = SystemClock.elapsedRealtime();
                         keyguardHost = new WeakReference<>(activity);
                     }
-                    pb.build().authenticate(new CancellationSignal(), activity.getMainExecutor(),
+                    pb.build().authenticate(sig, activity.getMainExecutor(),
                             new BiometricPrompt.AuthenticationCallback() {
                                 @Override
                                 public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                                    synchronized (LOCK) {
+                                        if (activeCancellation != sig) return;
+                                        activeCancellation = null;
+                                    }
                                     onActivityResult(activity, requestCode, Activity.RESULT_OK);
                                 }
 
                                 @Override
                                 public void onAuthenticationError(int errorCode, CharSequence errString) {
+                                    synchronized (LOCK) {
+                                        if (activeCancellation != sig) return;
+                                        activeCancellation = null;
+                                    }
                                     onActivityResult(activity, requestCode, Activity.RESULT_CANCELED);
                                 }
 
@@ -554,6 +585,7 @@ public final class MapsAppLock {
                     return true;
                 } catch (Throwable ignored) {
                     synchronized (LOCK) {
+                        cancelActiveBiometricLocked();
                         keyguardInFlight = false;
                         keyguardHost = new WeakReference<>(null);
                     }
@@ -599,6 +631,7 @@ public final class MapsAppLock {
             backgroundedAtElapsedMs = 0L;
             locked = false;
             autoPromptedForCycle = false;
+            cancelActiveBiometricLocked();
             keyguardInFlight = false;
             keyguardLaunchedAtMs = 0L;
             keyguardHost = new WeakReference<>(null);

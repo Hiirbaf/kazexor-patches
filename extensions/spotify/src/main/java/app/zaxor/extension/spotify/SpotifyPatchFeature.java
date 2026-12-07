@@ -445,9 +445,9 @@ public enum SpotifyPatchFeature {
     ANDROID_AUTO_SUPPORT(
             "android_auto_support",
             "sp_android_auto",
-            false,
+            true,
             Section.CAR_SYSTEM,
-            ToggleMode.PATCH_TIME,
+            ToggleMode.LIVE,
             "Android Auto support (All car hosts)",
             "Hỗ trợ Android Auto cho mọi đầu giải trí xe hơi",
             "Opt-in: allows third-party Android Auto hosts and DHU head units to connect to Spotify's Car App Library & MediaBrowser (relaxes caller host allow-list; does not alter entitlements)",
@@ -455,7 +455,7 @@ public enum SpotifyPatchFeature {
     ),
     ORIENTATION_CAR_MODE(
             "orientation_car_mode",
-            "sp_orientation_mode",
+            "sp_orientation_car_mode",
             false,
             Section.CAR_SYSTEM,
             ToggleMode.LIVE,

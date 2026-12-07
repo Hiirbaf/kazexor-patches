@@ -723,7 +723,6 @@ class HermesHbc96Test {
             // Unlock Gold
             HermesMutation.GuardWithRNFBConfig("androidGoldSubscriptionOverride", "android_gold_subscription_override", HbcOpcodes.OP_LOAD_CONST_TRUE),
             HermesMutation.GuardWithRNFBConfig("GoldSubscriptionWatcher", "android_gold_subscription_override", HbcOpcodes.OP_LOAD_CONST_NULL),
-            HermesMutation.GuardWithRNFBConfig("androidYearOfTheHorseIconEnabled", "android_gold_subscription_override", HbcOpcodes.OP_LOAD_CONST_TRUE),
             // Gold ring & self-only badge
             HermesMutation.ForceGoldAvatarRing("withBorderInGold"),
             HermesMutation.ForceSelfGoldBadge("gold_badge_enabled"),
@@ -787,14 +786,12 @@ class HermesHbc96Test {
             HermesMutation.GuardChatReadReceipts("read_receipts"),
             HermesMutation.GuardWithRNFBConfig("androidUnsendMessageEnabled", "android_unsend_message_enabled", HbcOpcodes.OP_LOAD_CONST_TRUE),
             HermesMutation.UnlockUnsendAndDelete("android_unsend_message_enabled", skipConfirmation = false),
-            HermesMutation.FunctionEarlyReturn("captureScreenshot", byteArrayOf(HbcOpcodes.OP_LOAD_CONST_NULL, 0x00, HbcOpcodes.OP_RET, 0x00)),
+            HermesMutation.GuardWithRNFBConfig("captureScreenshot", "captureScreenshot", HbcOpcodes.OP_LOAD_CONST_NULL),
             HermesMutation.UnlockUnlimitedCaptions("MULTILINE_MAX_CHARS", 12, 1000, 240, uncapHistoryLines = true),
             HermesMutation.UnmirrorFrontCameraSelfie("is_mirrored"),
             // Wave-2 patches (QR code & scanner, Catch Up deck, Custom quick reactions, Account export & copy link)
             HermesMutation.UnlockQrCode("android_qr_code_config"),
-            HermesMutation.GuardWithRNFBConfig("androidQrCodeDiscoveryTooltipsEnabled", "android_qr_code_config", HbcOpcodes.OP_LOAD_CONST_TRUE),
             HermesMutation.GuardWithRNFBConfig("androidCatchUpEnabled", "android_catch_up_enabled", HbcOpcodes.OP_LOAD_CONST_TRUE),
-            HermesMutation.GuardWithRNFBConfig("androidCatchUpSkeletonDismissEnabled", "android_catch_up_enabled", HbcOpcodes.OP_LOAD_CONST_TRUE),
             HermesMutation.UnlockCatchUpPreview("android_catch_up_enabled"),
             HermesMutation.GuardWithRNFBConfig("isCatchUpAlwaysOpenDebugActive", "android_catch_up_debug_always_open", HbcOpcodes.OP_LOAD_CONST_TRUE),
             HermesMutation.CustomQuickReactions(

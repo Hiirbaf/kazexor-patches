@@ -22,6 +22,7 @@ public final class NetflixRotationLock {
     public static final String ORIENT_PORTRAIT = "portrait";
 
     private static final WeakHashMap<Activity, Integer> REQUESTED = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Boolean> CUSTOM_ORIENTATION_APPLIED = new WeakHashMap<>();
 
     private NetflixRotationLock() {
     }
@@ -46,14 +47,33 @@ public final class NetflixRotationLock {
     }
 
     public static void applyPreferredOrientationIfNeeded(Activity activity) {
-        if (activity == null || !NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION)) {
+        if (activity == null) {
             return;
         }
-        int custom = resolveCustomOrientationCode(NetflixSettings.getPlayerOrientationMode());
+        boolean active = NetflixSettings.isActive(NetflixPatchFeature.PLAYER_ORIENTATION);
+        int custom = active ? resolveCustomOrientationCode(NetflixSettings.getPlayerOrientationMode()) : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
         if (custom != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+            synchronized (CUSTOM_ORIENTATION_APPLIED) {
+                CUSTOM_ORIENTATION_APPLIED.put(activity, Boolean.TRUE);
+            }
             try {
                 activity.setRequestedOrientation(custom);
             } catch (Throwable ignored) {
+            }
+        } else {
+            boolean wasOverridden;
+            Integer savedOriginal;
+            synchronized (CUSTOM_ORIENTATION_APPLIED) {
+                wasOverridden = Boolean.TRUE.equals(CUSTOM_ORIENTATION_APPLIED.remove(activity));
+            }
+            if (wasOverridden) {
+                synchronized (REQUESTED) {
+                    savedOriginal = REQUESTED.remove(activity);
+                }
+                try {
+                    activity.setRequestedOrientation(savedOriginal != null ? savedOriginal : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                } catch (Throwable ignored) {
+                }
             }
         }
     }

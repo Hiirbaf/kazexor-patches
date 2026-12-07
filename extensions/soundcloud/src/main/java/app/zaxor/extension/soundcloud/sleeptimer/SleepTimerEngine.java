@@ -114,7 +114,13 @@ public final class SleepTimerEngine {
     }
 
     public static void extend(Context context, int minutes) {
-        if (context == null || minutes <= 0 || pendingFinish == null) return;
+        if (context == null || minutes <= 0) return;
+        if (pendingFinish == null) {
+            if (endOfTrackArmed) {
+                start(context, minutes);
+            }
+            return;
+        }
         Context app = context.getApplicationContext();
         long left = Math.max(0, endAtUptime - SystemClock.uptimeMillis());
         long delay = left + minutes * 60_000L;

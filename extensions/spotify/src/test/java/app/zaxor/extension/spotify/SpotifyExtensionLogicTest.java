@@ -23,6 +23,7 @@ import app.zaxor.extension.spotify.playback.SpotifyShufflePlus;
 import app.zaxor.extension.spotify.playback.SpotifySleepTimer;
 import app.zaxor.extension.spotify.playback.SpotifyWire;
 import app.zaxor.extension.spotify.ui.SpotifyAppLock;
+import app.zaxor.extension.spotify.ui.SpotifyFontManager;
 import app.zaxor.extension.spotify.ui.SpotifyMediaFilter;
 import app.zaxor.extension.spotify.ui.SpotifyPlayerTheme;
 import app.zaxor.extension.spotify.ui.SpotifyUrlCleaner;
@@ -34,19 +35,22 @@ public class SpotifyExtensionLogicTest {
     @Before
     public void reset() {
         SpotifySettings.clearForTests();
+        SpotifyAppLock.resetStateForTests();
         SpotifyPlaybackExtras.clearAbLoop();
         SpotifyLogger.clear();
     }
 
     @Test
-    public void featureRegistry_has43UniqueBilingualFeatures() {
+    public void featureRegistry_has43UniqueBilingualFeaturesAndNoKeyCollisions() {
         SpotifyPatchFeature[] all = SpotifyPatchFeature.values();
         assertEquals(43, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
+        Set<String> extraKeys = SpotifySettings.exportableExtraKeys();
         for (SpotifyPatchFeature f : all) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
             assertTrue("Duplicate prefKey: " + f.prefKey, keys.add(f.prefKey));
+            assertFalse("Feature prefKey collides with extra setting key: " + f.prefKey, extraKeys.contains(f.prefKey));
             assertFalse(f.titleEn.trim().isEmpty());
             assertFalse(f.titleVi.trim().isEmpty());
             assertFalse(f.descEn.trim().isEmpty());
@@ -59,6 +63,11 @@ public class SpotifyExtensionLogicTest {
     public void settings_masterPause_safeMode_andJsonBackupRoundTrip() {
         SpotifySettings.markApplied("shuffle_plus");
         SpotifySettings.markApplied("sanitize_sharing_links");
+        SpotifySettings.markApplied("orientation_car_mode");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.ORIENTATION_CAR_MODE, true);
+        SpotifySettings.setOrientationMode(2);
+        assertTrue("Orientation feature switch and mode int must not collide", SpotifySettings.isActive("orientation_car_mode"));
+        assertEquals(2, SpotifySettings.getOrientationMode());
         SpotifySettings.setLanguage("vi");
         SpotifySettings.setEqPreset(3);
         SpotifySettings.setBassStrength(650);
@@ -66,6 +75,8 @@ public class SpotifyExtensionLogicTest {
         SpotifySettings.setShuffleCooldownHours(48);
         SpotifySettings.setPlayerPaletteIndex(4);
         SpotifyAppLock.setPin("1234");
+        String storedPin = SpotifySettings.getString(SpotifySettings.KEY_APP_LOCK_PIN, "");
+        assertTrue("PIN must use salted PBKDF2 format", storedPin.startsWith("pbkdf2$100000$"));
 
         assertTrue(SpotifySettings.isActive("shuffle_plus"));
         SpotifySettings.setMasterPaused(true);
@@ -83,7 +94,7 @@ public class SpotifyExtensionLogicTest {
         String json = SpotifySettings.exportJson();
         assertTrue(json.contains("zaxor-spotify-settings-v1"));
         assertFalse("PIN must never be exported in JSON backup", json.contains("sp_app_lock_pin"));
-        assertFalse("PIN hash must never leak in JSON backup", json.contains(SpotifyAppLock.sha256("1234")));
+        assertFalse("PIN hash must never leak in JSON backup", json.contains(storedPin));
 
         SpotifySettings.resetAll();
         assertEquals("auto", SpotifySettings.getLanguage());
@@ -100,6 +111,13 @@ public class SpotifyExtensionLogicTest {
         assertEquals(800, SpotifySettings.getLoudnessMb());
         assertEquals(48, SpotifySettings.getShuffleCooldownHours());
         assertEquals(4, SpotifySettings.getPlayerPaletteIndex());
+        assertTrue("Orientation feature toggle must round-trip cleanly", SpotifySettings.isActive("orientation_car_mode"));
+        assertEquals("Orientation mode int must round-trip cleanly", 2, SpotifySettings.getOrientationMode());
+
+        // Oversized JSON payload must be rejected before parsing
+        char[] huge = new char[600_000];
+        Arrays.fill(huge, ' ');
+        assertEquals(-1, SpotifySettings.importJson(new String(huge)));
 
         // Corrupted / invalid JSON must fail cleanly without throwing
         assertEquals(-1, SpotifySettings.importJson("{not valid json"));
@@ -240,11 +258,58 @@ public class SpotifyExtensionLogicTest {
     }
 
     @Test
-    public void appLock_pinHashVerification() {
+    public void appLock_saltedPbkdf2BackoffLockProtectionAndCarAllowlist() {
+        assertFalse("Empty PIN store must fail closed", SpotifyAppLock.verifyPin(""));
+        String h1 = SpotifyAppLock.hashPin("2580");
+        String h2 = SpotifyAppLock.hashPin("2580");
+        assertNotNull(h1);
+        assertNotNull(h2);
+        assertNotEquals("Salted PBKDF2 hashes must differ per call", h1, h2);
+        assertTrue(SpotifyAppLock.verifyAgainstStoredHash("2580", h1));
+        assertTrue(SpotifyAppLock.verifyAgainstStoredHash("2580", h2));
+        assertFalse(SpotifyAppLock.verifyAgainstStoredHash("0000", h1));
+
+        // Lockout prevention: canAuthenticate requires a configured PIN when no device lock exists
+        assertFalse("Without PIN or device auth, canAuthenticate must fail closed", SpotifyAppLock.canAuthenticate(null));
         SpotifyAppLock.setPin("2580");
+        assertTrue("Configured backup PIN satisfies canAuthenticate", SpotifyAppLock.canAuthenticate(null));
         assertTrue(SpotifyAppLock.hasPinConfigured());
         assertTrue(SpotifyAppLock.verifyPin("2580"));
         assertFalse(SpotifyAppLock.verifyPin("0000"));
+
+        // Exponential lockout after 5 failures
+        assertEquals(0L, SpotifyAppLock.computeLockoutDurationMs(4));
+        assertEquals(30_000L, SpotifyAppLock.computeLockoutDurationMs(5));
+        assertEquals(60_000L, SpotifyAppLock.computeLockoutDurationMs(6));
+        assertEquals(15 * 60_000L, SpotifyAppLock.computeLockoutDurationMs(20));
+
+        // Active App Lock cannot be silently disabled via JSON import or resetAll
+        SpotifySettings.markApplied("biometric_app_lock");
+        SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK, true);
+        SpotifySettings.importJson("{\"schema\":\"zaxor-spotify-settings-v1\",\"settings\":{\"sp_biometric_lock\":false,\"sp_master_paused\":true}}");
+        assertTrue("JSON import must not disable active App Lock", SpotifyAppLock.isLockEnabled());
+        assertFalse("JSON import must not engage Master Pause over active App Lock", SpotifySettings.isMasterPaused());
+
+        SpotifySettings.resetAll();
+        assertTrue("resetAll must preserve active App Lock", SpotifyAppLock.isLockEnabled());
+        assertTrue("resetAll must preserve PIN", SpotifyAppLock.hasPinConfigured());
+
+        // Font magic validation
+        assertTrue(SpotifyFontManager.isValidFontMagic(new byte[]{0x00, 0x01, 0x00, 0x00}));
+        assertTrue(SpotifyFontManager.isValidFontMagic(new byte[]{'O', 'T', 'T', 'O'}));
+        assertTrue(SpotifyFontManager.isValidFontMagic(new byte[]{'t', 't', 'c', 'f'}));
+        assertFalse(SpotifyFontManager.isValidFontMagic(new byte[]{'P', 'K', 0x03, 0x04}));
+        assertFalse(SpotifyFontManager.isValidFontMagic(new byte[]{0x7F, 'E', 'L', 'F'}));
+
+        // Android Auto scoped car-host allowlist must be ACTIVE immediately upon markApplied (without manual toggle)
+        SpotifySettings.markApplied("android_auto_support");
+        assertTrue("Opted-in Android Auto support must default active once patched",
+                SpotifyRuntime.isAndroidAutoSupportActive());
+        assertTrue(SpotifyRuntime.isAllowedCarCaller("com.google.android.projection.gearhead"));
+        assertTrue(SpotifyRuntime.isAllowedCarCaller("com.google.android.apps.auto.dhu"));
+        assertFalse("Arbitrary third-party apps must NOT access Spotify MediaBrowser",
+                SpotifyRuntime.isAllowedCarCaller("com.evil.spyware"));
+
         SpotifyAppLock.setPin("");
         assertFalse(SpotifyAppLock.hasPinConfigured());
     }

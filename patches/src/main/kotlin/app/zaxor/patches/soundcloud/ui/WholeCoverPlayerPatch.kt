@@ -16,7 +16,9 @@ import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.SC_ROOT
 import app.zaxor.patches.soundcloud.shared.SoundCloudConstants.WHOLE_COVER_CLASS
 import app.zaxor.patches.soundcloud.shared.SoundCloudFeatureId
 import app.zaxor.patches.soundcloud.shared.exactMethod
+import app.zaxor.patches.soundcloud.shared.indexOfLastOrThrow
 import app.zaxor.patches.soundcloud.shared.insertGuard
+import app.zaxor.patches.soundcloud.shared.localRegisterCount
 import app.zaxor.patches.soundcloud.shared.markSoundCloudFeatureApplied
 import app.zaxor.patches.soundcloud.shared.methodRefOrNull
 
@@ -52,12 +54,29 @@ val wholeCoverPlayerPatch = patch(
             prelude = "iget-object v0, p0, $controllerType->a:$artworkViewType",
         )
 
-        exactMethod(artworkViewType, name = "onSizeChanged").addInstructions(
-            1,
-            """
-                iget-object p1, p0, $artworkViewType->b:$widthListenerType
-                invoke-static { p0, p1 }, $WHOLE_COVER_CLASS->onArtworkSized(Landroid/view/View;Ljava/lang/Object;)V
-            """.trimIndent(),
-        )
+        exactMethod(artworkViewType, name = "onSizeChanged").apply {
+            val locals = localRegisterCount()
+            val retIdx = indexOfLastOrThrow(what = "onSizeChanged return-void") {
+                it.opcode == com.android.tools.smali.dexlib2.Opcode.RETURN_VOID
+            }
+            if (locals >= 1) {
+                addInstructions(
+                    retIdx,
+                    """
+                        iget-object v0, p0, $artworkViewType->b:$widthListenerType
+                        invoke-static { p0, v0 }, $WHOLE_COVER_CLASS->onArtworkSized(Landroid/view/View;Ljava/lang/Object;)V
+                    """.trimIndent(),
+                )
+            } else {
+                // Zero local registers: invoke only right before return-void where primitive p1 is dead and never live across any handler.
+                addInstructions(
+                    retIdx,
+                    """
+                        iget-object p1, p0, $artworkViewType->b:$widthListenerType
+                        invoke-static { p0, p1 }, $WHOLE_COVER_CLASS->onArtworkSized(Landroid/view/View;Ljava/lang/Object;)V
+                    """.trimIndent(),
+                )
+            }
+        }
     }
 }

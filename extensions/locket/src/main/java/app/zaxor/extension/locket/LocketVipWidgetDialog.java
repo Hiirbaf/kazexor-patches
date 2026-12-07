@@ -70,32 +70,17 @@ final class LocketVipWidgetDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
-            window.getDecorView();
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController ctrl = window.getInsetsController();
-                if (ctrl != null) {
-                    ctrl.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
     }
 
     @Override
     public void dismiss() {
-        if (previewBmp != null && !previewBmp.isRecycled()) {
-            previewBmp.recycle();
+        LocketPatchesEntry.unregisterDialog(this);
+        super.dismiss();
+        if (previewImage != null) {
+            previewImage.setImageDrawable(null);
         }
         previewBmp = null;
-        super.dismiss();
     }
 
     private void buildUi() {
@@ -276,9 +261,6 @@ final class LocketVipWidgetDialog extends Dialog {
                 "Ready: " + avail + " local VIP / Favorite photo(s)"
         ));
         Bitmap next = LocketVipWidgetEngine.renderPreviewBitmap(hostActivity, selectedMode, selectedFrame, 420);
-        if (previewBmp != null && !previewBmp.isRecycled()) {
-            previewBmp.recycle();
-        }
         previewBmp = next;
         previewImage.setImageBitmap(next);
     }

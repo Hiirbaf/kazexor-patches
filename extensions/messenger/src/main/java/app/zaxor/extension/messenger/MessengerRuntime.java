@@ -95,6 +95,8 @@ public final class MessengerRuntime {
         try {
             MessengerSettings.init(app);
             MessengerLogger.initCrashGuard(app);
+            MessengerAppearanceWave3Helpers.refreshMonetPalette(app);
+            MessengerInboxAndChatHelpers.armNextAlarm(app);
             registerLifecycleCallbacks(app);
             installDynamicShortcut(app);
             MessengerLogger.i("Messenger X0R initialized (applied=" + MessengerSettings.getAppliedCount()

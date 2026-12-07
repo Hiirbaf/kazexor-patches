@@ -7,10 +7,13 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.chess.arrows.arrowsCorePatch
 import app.zaxor.patches.chess.gamereview.gameReviewPatch
@@ -18,6 +21,7 @@ import app.zaxor.patches.chess.misc.settings.settingsPatch
 import app.zaxor.patches.chess.shared.Constants
 import app.zaxor.patches.chess.shared.markFeaturePatched
 import app.zaxor.patches.chess.stockfish.stockfishPatch
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
@@ -30,8 +34,16 @@ private const val AUDIO_HAPTICS = "$X0R/AudioHapticsControl;"
 
 private const val PLAYER_STATUS_VIEW = "Lcom/chess/features/playerstatus/views/PlayerStatusView;"
 private const val HAPTICS_PLAYER = "Lcom/chess/soundandhaptics/impl/haptics/HapticsPlayer;"
-private const val SOUND_PLAYER_CLASS = "Lcom/chess/soundandhaptics/impl/sound/i;"
-private const val SOUND_PLAYER_LOAD_LAMBDA = "Lcom/chess/soundandhaptics/impl/sound/SoundPoolSoundPlayer\$1\$2;"
+
+internal fun MutableMethod.hasFreeLocal(): Boolean {
+    val impl = implementation ?: return false
+    var paramRegs = if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1
+    for (p in parameterTypes) {
+        val desc = p.toString()
+        paramRegs += if (desc == "J" || desc == "D") 2 else 1
+    }
+    return impl.registerCount - paramRegs >= 1
+}
 
 @Suppress("unused")
 val zenModePatch = patch(
@@ -44,8 +56,15 @@ val zenModePatch = patch(
     execute {
         markFeaturePatched("zenModePatched")
 
+        var hooked = 0
         mutableClassDefByOrNull(PLAYER_STATUS_VIEW)?.let { cls ->
-            cls.methods.firstOrNull { it.name == "setRatingRangeString" && it.parameterTypes.size == 1 }?.apply {
+            cls.methods.firstOrNull {
+                !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.name == "setRatingRangeString" &&
+                    it.parameterTypes.size == 1 &&
+                    it.parameterTypes[0].toString() == "Ljava/lang/String;" &&
+                    it.implementation != null
+            }?.apply {
                 addInstructions(
                     0,
                     """
@@ -53,6 +72,7 @@ val zenModePatch = patch(
                         move-result-object p1
                     """,
                 )
+                hooked++
             }
             // Hook player/chat/league update methods right before RETURN_VOID so Zen visibility re-applies cleanly
             val hookTargets = cls.methods.filter { m ->
@@ -73,9 +93,11 @@ val zenModePatch = patch(
                             idx,
                             "invoke-static/range { p0 .. p0 }, $ZEN_MODE->applyToPlayerStatus(Landroid/view/View;)V",
                         )
+                        hooked++
                     }
             }
         }
+        if (hooked == 0) throw PatchException("ZenMode: failed to hook PlayerStatusView")
     }
 }
 
@@ -90,47 +112,97 @@ val doubleBackExitPatch = patch(
     execute {
         markFeaturePatched("doubleBackExitPatched")
 
-        // Intercept Activity.onBackPressed() on Chess.com's HomeActivity (and fallback BaseActivity) if declared,
-        // plus LiveGameV6Activity's OnBackPressedDispatcher lambda (`com.chess.features.gameplayv6.o.invoke`).
-        listOf(
-            "Lcom/chess/home/HomeActivity;",
-            "Lcom/chess/features/gameplayv6/LiveGameV6Activity;",
-        ).forEach { actType ->
-            mutableClassDefByOrNull(actType)?.methods?.firstOrNull {
-                it.name == "onBackPressed" && it.parameterTypes.isEmpty() && it.implementation != null
-            }?.apply {
-                addInstructionsWithLabels(
-                    0,
-                    """
-                        invoke-static/range { p0 .. p0 }, $DOUBLE_BACK->shouldIntercept(Landroid/app/Activity;)Z
-                        move-result v0
-                        if-eqz v0, :proceed_back
-                        return-void
-                    """,
-                    ExternalLabel("proceed_back", getInstruction(0)),
-                )
-            }
-        }
+        var hookedDispatch = 0
+        var hookedFallback = 0
 
-        // Hook androidx.activity.OnBackPressedDispatcher.onBackPressed() globally for guarded screens
-        val dispatcher = classDefByOrNull("Landroidx/activity/OnBackPressedDispatcher;")
-        if (dispatcher != null) {
-            mutableClassDefBy(dispatcher.type).methods.firstOrNull {
-                it.name == "onBackPressed" && it.parameterTypes.isEmpty() && it.implementation != null
+        // Hook androidx.activity.ComponentActivity & its unified NavigationEventInput dispatch method structurally:
+        // 1) Resolve the no-arg void dispatch method called by ComponentActivity.onBackPressed() (handles BOTH
+        //    legacy Android 9–12 Back AND Android 13–16 OnBackInvokedCallback on live/daily games!).
+        // 2) Hook ComponentActivity's static super.onBackPressed() fallback lambda so HomeActivity is guarded
+        //    ONLY at root tab, preserving normal More -> Home tab Back navigation.
+        val componentActivity = mutableClassDefBy("Landroidx/activity/ComponentActivity;")
+
+        val onBackPressed = componentActivity.methods.firstOrNull {
+            !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                it.name == "onBackPressed" &&
+                it.parameterTypes.isEmpty() &&
+                it.implementation != null
+        } ?: throw PatchException("DoubleBackExit: ComponentActivity.onBackPressed() not found")
+
+        // Follow ComponentActivity.onBackPressed() -> invoke-virtual <NavigationEventInput>.dispatch()V
+        val dispatchRef = onBackPressed.implementation!!.instructions.firstNotNullOfOrNull { insn ->
+            if (insn.opcode != Opcode.INVOKE_VIRTUAL) return@firstNotNullOfOrNull null
+            val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference ?: return@firstNotNullOfOrNull null
+            if (ref.parameterTypes.isEmpty() && ref.returnType == "V" && ref.definingClass != componentActivity.type) ref else null
+        }
+        if (dispatchRef != null) {
+            mutableClassDefByOrNull(dispatchRef.definingClass)?.methods?.firstOrNull {
+                !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.name == dispatchRef.name &&
+                    it.parameterTypes.isEmpty() &&
+                    it.returnType == "V" &&
+                    it.hasFreeLocal()
             }?.apply {
                 addInstructionsWithLabels(
                     0,
                     """
                         invoke-static { }, ${Constants.UTILS}->resumedActivity()Landroid/app/Activity;
                         move-result-object v0
-                        invoke-static { v0 }, $DOUBLE_BACK->shouldInterceptGuarded(Landroid/app/Activity;)Z
+                        invoke-static { v0 }, $DOUBLE_BACK->shouldInterceptImmediate(Landroid/app/Activity;)Z
                         move-result v0
-                        if-eqz v0, :proceed_dispatch
+                        if-eqz v0, :proceed_dispatch_back
                         return-void
                     """,
-                    ExternalLabel("proceed_dispatch", getInstruction(0)),
+                    ExternalLabel("proceed_dispatch_back", getInstruction(0)),
                 )
+                hookedDispatch++
             }
+        }
+        // Fallback: if older AndroidX inlines directly inside ComponentActivity.onBackPressed()
+        if (hookedDispatch == 0 && onBackPressed.hasFreeLocal()) {
+            onBackPressed.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static/range { p0 .. p0 }, $DOUBLE_BACK->shouldInterceptImmediate(Landroid/app/Activity;)Z
+                    move-result v0
+                    if-eqz v0, :proceed_immediate_back
+                    return-void
+                """,
+                ExternalLabel("proceed_immediate_back", onBackPressed.getInstruction(0)),
+            )
+            hookedDispatch++
+        }
+
+        // Structurally locate ComponentActivity's fallback super.onBackPressed() lambda (must have >=1 local register)
+        componentActivity.methods.firstOrNull { m ->
+            val impl = m.implementation ?: return@firstOrNull false
+            AccessFlags.STATIC.isSet(m.accessFlags) &&
+                m.returnType == "V" &&
+                m.parameterTypes.size == 1 &&
+                m.parameterTypes[0].toString() == "Landroidx/activity/ComponentActivity;" &&
+                m.hasFreeLocal() &&
+                impl.instructions.any { insn ->
+                    insn.opcode == Opcode.INVOKE_SUPER &&
+                        ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.name == "onBackPressed"
+                }
+        }?.apply {
+            addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static/range { p0 .. p0 }, $DOUBLE_BACK->shouldInterceptFallback(Landroid/app/Activity;)Z
+                    move-result v0
+                    if-eqz v0, :proceed_fallback_back
+                    return-void
+                """,
+                ExternalLabel("proceed_fallback_back", getInstruction(0)),
+            )
+            hookedFallback++
+        }
+
+        if (hookedDispatch == 0 || hookedFallback == 0) {
+            throw PatchException(
+                "DoubleBackExit: expected both back-dispatch hook ($hookedDispatch) and fallback super.onBackPressed lambda ($hookedFallback)",
+            )
         }
     }
 }
@@ -146,37 +218,54 @@ val audioControlPatch = patch(
     execute {
         markFeaturePatched("audioControlPatched")
 
-        // Rewrite every SoundPool.play(soundID, leftVol, rightVol, priority, loop, rate) call in SoundPoolSoundPlayer
-        listOf(SOUND_PLAYER_CLASS, SOUND_PLAYER_LOAD_LAMBDA).forEach { clsName ->
-            val cls = mutableClassDefByOrNull(clsName) ?: return@forEach
+        val expectedParams = listOf("I", "F", "F", "I", "I", "F")
+        // Structurally scan every class under com/chess/soundandhaptics/ for SoundPool.play(I,F,F,I,I,F)I
+        val targetTypes = mutableListOf<String>()
+        classDefForEach { cls ->
+            if (!cls.type.startsWith("Lcom/chess/soundandhaptics/")) return@classDefForEach
+            val hasPlay = cls.methods.any { m ->
+                m.implementation?.instructions?.any { insn ->
+                    insn.opcode == Opcode.INVOKE_VIRTUAL_RANGE &&
+                        (insn as? RegisterRangeInstruction)?.registerCount == 7 &&
+                        ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
+                            ref.definingClass == "Landroid/media/SoundPool;" &&
+                                ref.name == "play" &&
+                                ref.parameterTypes.map(CharSequence::toString) == expectedParams
+                        } == true
+                } == true
+            }
+            if (hasPlay) targetTypes += cls.type
+        }
+
+        var hookedCalls = 0
+        targetTypes.forEach { clsName ->
+            val cls = mutableClassDefBy(clsName)
             cls.methods.forEach { method ->
                 val impl = method.implementation ?: return@forEach
                 val insns = impl.instructions.toList()
-                val hits = mutableListOf<Pair<Int, Int>>() // (index, startRegister)
                 insns.forEachIndexed { idx, insn ->
                     if (insn.opcode == Opcode.INVOKE_VIRTUAL_RANGE) {
+                        val rangeInsn = insn as RegisterRangeInstruction
                         val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-                        if (ref?.definingClass == "Landroid/media/SoundPool;" && ref.name == "play") {
-                            val start = (insn as RegisterRangeInstruction).startRegister
-                            hits += idx to start
+                        if (rangeInsn.registerCount == 7 &&
+                            ref?.definingClass == "Landroid/media/SoundPool;" &&
+                            ref.name == "play" &&
+                            ref.parameterTypes.map(CharSequence::toString) == expectedParams
+                        ) {
+                            val start = rangeInsn.startRegister
+                            // Direct 1-for-1 replacement: preserves branch labels, try/catch ranges, and all registers.
+                            method.replaceInstruction(
+                                idx,
+                                "invoke-static/range { v$start .. v${start + 6} }, $AUDIO_HAPTICS->play(Landroid/media/SoundPool;IFFIIF)I",
+                            )
+                            hookedCalls++
                         }
                     }
                 }
-                // In invoke-virtual/range { vN .. vN+6 }, vN=SoundPool, vN+1=soundId, vN+2=leftVol, vN+3=rightVol
-                hits.reversed().forEach { (idx, start) ->
-                    val leftReg = "v${start + 2}"
-                    val rightReg = "v${start + 3}"
-                    method.addInstructions(
-                        idx,
-                        """
-                            invoke-static/range { $leftReg .. $leftReg }, $AUDIO_HAPTICS->scaleVolume(F)F
-                            move-result $leftReg
-                            invoke-static/range { $rightReg .. $rightReg }, $AUDIO_HAPTICS->scaleVolume(F)F
-                            move-result $rightReg
-                        """,
-                    )
-                }
             }
+        }
+        if (hookedCalls == 0) {
+            throw PatchException("AudioVolume: no SoundPool.play(IFFIIF)I call sites found in com/chess/soundandhaptics/")
         }
     }
 }
@@ -192,9 +281,13 @@ val hapticControlPatch = patch(
     execute {
         markFeaturePatched("hapticControlPatched")
 
+        var hooked = 0
         mutableClassDefByOrNull(HAPTICS_PLAYER)?.methods?.firstOrNull {
-            it.returnType == "V" && it.parameterTypes.size == 1 &&
-                it.parameterTypes[0].toString().startsWith("Lcom/chess/soundandhaptics/api/haptics/")
+            !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                it.returnType == "V" &&
+                it.parameterTypes.size == 1 &&
+                it.parameterTypes[0].toString().startsWith("Lcom/chess/soundandhaptics/api/haptics/") &&
+                it.hasFreeLocal()
         }?.apply {
             addInstructionsWithLabels(
                 0,
@@ -206,7 +299,9 @@ val hapticControlPatch = patch(
                 """,
                 ExternalLabel("proceed_haptics", getInstruction(0)),
             )
+            hooked++
         }
+        if (hooked == 0) throw PatchException("HapticsControl: failed to hook HapticsPlayer")
     }
 }
 

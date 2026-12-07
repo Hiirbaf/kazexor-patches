@@ -162,17 +162,19 @@ val spotifyChangePackageNamePatch = patch(
                 }
             }
 
-            // 3. Update launcher display label on <application> and components inheriting it.
+            // 3. Update launcher display label on <application> only if CustomAppNamePatch has not already customized it.
             if (appName.isNotEmpty()) {
                 val oldLabel = application.getAttribute("android:label")
-                application.setAttribute("android:label", appName)
-                if (oldLabel.isNotEmpty()) {
-                    for (tag in listOf("activity", "activity-alias")) {
-                        val comps = application.getElementsByTagName(tag)
-                        for (i in 0 until comps.length) {
-                            val comp = comps.item(i) as? Element ?: continue
-                            if (comp.getAttribute("android:label") == oldLabel) {
-                                comp.setAttribute("android:label", appName)
+                if (oldLabel.isEmpty() || oldLabel.startsWith("@string/") || oldLabel == "Spotify") {
+                    application.setAttribute("android:label", appName)
+                    if (oldLabel.isNotEmpty()) {
+                        for (tag in listOf("activity", "activity-alias")) {
+                            val comps = application.getElementsByTagName(tag)
+                            for (i in 0 until comps.length) {
+                                val comp = comps.item(i) as? Element ?: continue
+                                if (comp.getAttribute("android:label") == oldLabel) {
+                                    comp.setAttribute("android:label", appName)
+                                }
                             }
                         }
                     }

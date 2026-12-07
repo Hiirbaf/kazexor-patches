@@ -523,11 +523,11 @@ internal object ChatGhostRewriter {
                 "(insertOff=$insertOff, localOff=$localSetLastReadOff, undefReg=$undefinedReg, ts=$tsParamReg, gid=$groupIdParamReg)."
         }
 
-        val scratch = MomentSaveShareRewriter.findDeadLowRegisters(
+        val scratch = MomentSaveShareRewriter.findDeadLowRegistersAtAll(
             code = origCode,
-            atPc = insertOff,
+            atPcs = listOf(insertOff, localSetLastReadOff),
             frameSize = groupFn.frameSize,
-            exclude = setOf(tsParamReg, groupIdParamReg),
+            exclude = setOf(tsParamReg, groupIdParamReg, undefinedReg),
             count = 4,
             exceptionHandlers = HbcRelocator.readExceptionHandlers(doc, groupFn),
         )
@@ -1064,7 +1064,12 @@ internal object ChatGhostRewriter {
             newFrameSize = newFrameSize,
             newHighestReadCacheIndex = maxOf(convHeaderFn.highestReadCacheIndex, asm.highestReadCacheIndex),
             siteLabel = "$label:dmConversationHeader",
-            exceptionHandlerDelta = prefixLen,
+            exceptionHandlerMap = HbcRelocator.composePcMap(
+                ins1.origToNewPc,
+                ins2.origToNewPc,
+                ins3.origToNewPc,
+                delta = prefixLen,
+            ),
         ).sites
     }
 
@@ -1337,7 +1342,11 @@ internal object ChatGhostRewriter {
             newFrameSize = newFrameSize,
             newHighestReadCacheIndex = maxOf(baseHeaderFn.highestReadCacheIndex, asm.highestReadCacheIndex),
             siteLabel = "$label:dmBaseHeader",
-            exceptionHandlerDelta = prefixLen,
+            exceptionHandlerMap = HbcRelocator.composePcMap(
+                ins1.origToNewPc,
+                ins2.origToNewPc,
+                delta = prefixLen,
+            ),
         ).sites
     }
 
@@ -1742,7 +1751,13 @@ internal object ChatGhostRewriter {
             newFrameSize = newFrameSize,
             newHighestReadCacheIndex = maxOf(groupHeaderFn.highestReadCacheIndex, asm.highestReadCacheIndex),
             siteLabel = "$label:existingGroupHeader",
-            exceptionHandlerMap = ins5.origToNewPc,
+            exceptionHandlerMap = HbcRelocator.composePcMap(
+                ins1.origToNewPc,
+                ins2.origToNewPc,
+                ins3.origToNewPc,
+                ins4.origToNewPc,
+                ins5.origToNewPc,
+            ),
         ).sites
     }
 
@@ -1968,6 +1983,7 @@ internal object ChatGhostRewriter {
 
         // Replace each `Ret` with a 5-byte `JmpLong` to our shared epilogue tail.
         var curCode = origCode
+        var totalMap: Map<Int, Int>? = null
         val stubPcs = ArrayList<Int>(retPositions.size)
         val trackedOrigPcs = retPositions.toMutableList()
         for (i in retPositions.indices) {
@@ -1978,6 +1994,7 @@ internal object ChatGhostRewriter {
                 redirectTargetsAtInsertOff = true,
             )
             curCode = ins.code
+            totalMap = if (totalMap == null) ins.origToNewPc else HbcRelocator.composePcMap(totalMap, ins.origToNewPc)
             for (j in 0 until stubPcs.size) {
                 stubPcs[j] = ins.origToNewPc.getValue(stubPcs[j])
             }
@@ -2026,6 +2043,7 @@ internal object ChatGhostRewriter {
             newFrameSize = maxOf(metaFn.frameSize, 7),
             newHighestReadCacheIndex = maxOf(metaFn.highestReadCacheIndex, asm.highestReadCacheIndex),
             siteLabel = "$label:historyCellMetadataProps",
+            exceptionHandlerMap = totalMap,
         ).sites
     }
 

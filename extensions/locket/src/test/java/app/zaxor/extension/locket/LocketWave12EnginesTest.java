@@ -222,4 +222,22 @@ public final class LocketWave12EnginesTest {
         assertEquals(1, LocketCaptionTemplatesStore.parseCustomTemplates(safePlan.customCaptionTemplatesSpec).size());
         assertNull(LocketVipStore.sanitizeVipUid("u1\nu2"));
     }
+
+    @Test
+    public void loggerScrubsBearerJwtJsonTokensCookiesAndFirebaseHeaders() {
+        String raw = "Authorization: Bearer eyJhbGciOiJSUzI1NiJ9.payload.sig "
+                + "{\"idToken\": \"eyJ_secret_id\", \"refresh_token\": \"rt_secret_99\"} "
+                + "X-Firebase-AppCheck: appcheck_123 X-Goog-Api-Key: AIzaSySecretKey "
+                + "https://api.example/x?sig=deadbeef123&ok=1\n"
+                + "Set-Cookie: sid=super_secret_cookie; HttpOnly";
+        String scrubbed = LocketPatchesLogger.scrubSensitiveLogLine(raw);
+        assertFalse("JWT leaked: " + scrubbed, scrubbed.contains("eyJhbGciOiJSUzI1NiJ9"));
+        assertFalse("idToken leaked: " + scrubbed, scrubbed.contains("eyJ_secret_id"));
+        assertFalse("refresh_token leaked: " + scrubbed, scrubbed.contains("rt_secret_99"));
+        assertFalse("AppCheck leaked: " + scrubbed, scrubbed.contains("appcheck_123"));
+        assertFalse("API key leaked: " + scrubbed, scrubbed.contains("AIzaSySecretKey"));
+        assertFalse("sig leaked: " + scrubbed, scrubbed.contains("deadbeef123"));
+        assertFalse("Set-Cookie leaked: " + scrubbed, scrubbed.contains("super_secret_cookie"));
+        assertTrue("Non-sensitive query preserved", scrubbed.contains("&ok=1"));
+    }
 }

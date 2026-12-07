@@ -190,68 +190,87 @@ public final class LocketDualCamEngine {
         }
         Bitmap bgSrc = swapMainPip ? secondary : primary;
         Bitmap pipSrc = swapMainPip ? primary : secondary;
-
-        int outSize = Math.max(480, Math.min(1440, Math.max(bgSrc.getWidth(), bgSrc.getHeight())));
-        Bitmap out = Bitmap.createBitmap(outSize, outSize, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(out);
-        Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-
-        // 1. Draw center-cropped background photo.
-        drawCenterCrop(canvas, bgSrc, new RectF(0f, 0f, outSize, outSize), imgPaint);
-
-        // 2. Compute safe PiP rectangle inside Locket's rounded squircle mask.
-        float[] r = computePipRect(outSize, outSize, corner, scalePct);
-        RectF pipRect = new RectF(r[0], r[1], r[2], r[3]);
-        boolean polaroid = BORDER_POLAROID.equals(borderStyle);
-        float radius = polaroid ? outSize * 0.018f : outSize * 0.036f;
-
-        // Soft drop shadow behind PiP card.
-        Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        shadowPaint.setColor(0x66000000);
-        float shOff = outSize * 0.008f;
-        RectF frameOuter = new RectF(
-                pipRect.left - (polaroid ? outSize * 0.012f : 0f),
-                pipRect.top - (polaroid ? outSize * 0.012f : 0f),
-                pipRect.right + (polaroid ? outSize * 0.012f : 0f),
-                pipRect.bottom + (polaroid ? outSize * 0.034f : 0f)
-        );
-        canvas.drawRoundRect(
-                new RectF(frameOuter.left, frameOuter.top + shOff, frameOuter.right, frameOuter.bottom + shOff),
-                radius, radius, shadowPaint
-        );
-
-        if (polaroid) {
-            Paint paperPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            paperPaint.setColor(0xFFFAF8F4);
-            canvas.drawRoundRect(frameOuter, radius, radius, paperPaint);
+        Bitmap bgSw = toSoftwareBitmap(bgSrc);
+        Bitmap pipSw = toSoftwareBitmap(pipSrc);
+        if (bgSw == null || pipSw == null) {
+            if (bgSw != null && bgSw != bgSrc && !bgSw.isRecycled()) bgSw.recycle();
+            if (pipSw != null && pipSw != pipSrc && !pipSw.isRecycled()) pipSw.recycle();
+            return null;
         }
+        try {
+            int outSize = Math.max(480, Math.min(1440, Math.max(bgSw.getWidth(), bgSw.getHeight())));
+            Bitmap out = Bitmap.createBitmap(outSize, outSize, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(out);
+            Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
-        // 3. Draw clipped rounded PiP image.
-        canvas.save();
-        Path clip = new Path();
-        float innerR = polaroid ? radius * 0.55f : radius;
-        clip.addRoundRect(pipRect, innerR, innerR, Path.Direction.CW);
-        canvas.clipPath(clip);
-        drawCenterCrop(canvas, pipSrc, pipRect, imgPaint);
-        canvas.restore();
+            // 1. Draw center-cropped background photo.
+            drawCenterCrop(canvas, bgSw, new RectF(0f, 0f, outSize, outSize), imgPaint);
 
-        // 4. Crisp border ring around PiP card.
-        if (!polaroid) {
-            Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-            stroke.setStyle(Paint.Style.STROKE);
-            stroke.setStrokeWidth(Math.max(3f, outSize * 0.0055f));
-            if (BORDER_GOLD_GLOW.equals(borderStyle)) {
-                int accent = LocketAccentColorEngine.getActiveAccentArgb();
-                stroke.setColor(accent);
-                stroke.setShadowLayer(outSize * 0.014f, 0f, 0f, accent);
-            } else if (BORDER_DARK.equals(borderStyle)) {
-                stroke.setColor(0xE6141418);
-            } else {
-                stroke.setColor(0xF5FFFFFF);
+            // 2. Compute safe PiP rectangle inside Locket's rounded squircle mask.
+            float[] r = computePipRect(outSize, outSize, corner, scalePct);
+            RectF pipRect = new RectF(r[0], r[1], r[2], r[3]);
+            boolean polaroid = BORDER_POLAROID.equals(borderStyle);
+            float radius = polaroid ? outSize * 0.018f : outSize * 0.036f;
+
+            // Soft drop shadow behind PiP card.
+            Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            shadowPaint.setColor(0x66000000);
+            float shOff = outSize * 0.008f;
+            RectF frameOuter = new RectF(
+                    pipRect.left - (polaroid ? outSize * 0.012f : 0f),
+                    pipRect.top - (polaroid ? outSize * 0.012f : 0f),
+                    pipRect.right + (polaroid ? outSize * 0.012f : 0f),
+                    pipRect.bottom + (polaroid ? outSize * 0.034f : 0f)
+            );
+            canvas.drawRoundRect(
+                    new RectF(frameOuter.left, frameOuter.top + shOff, frameOuter.right, frameOuter.bottom + shOff),
+                    radius, radius, shadowPaint
+            );
+
+            if (polaroid) {
+                Paint paperPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                paperPaint.setColor(0xFFFAF8F4);
+                canvas.drawRoundRect(frameOuter, radius, radius, paperPaint);
             }
-            canvas.drawRoundRect(pipRect, innerR, innerR, stroke);
+
+            // 3. Draw clipped rounded PiP image.
+            canvas.save();
+            Path clip = new Path();
+            float innerR = polaroid ? radius * 0.55f : radius;
+            clip.addRoundRect(pipRect, innerR, innerR, Path.Direction.CW);
+            canvas.clipPath(clip);
+            drawCenterCrop(canvas, pipSw, pipRect, imgPaint);
+            canvas.restore();
+
+            // 4. Crisp border ring around PiP card.
+            if (!polaroid) {
+                Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+                stroke.setStyle(Paint.Style.STROKE);
+                stroke.setStrokeWidth(Math.max(3f, outSize * 0.0055f));
+                if (BORDER_GOLD_GLOW.equals(borderStyle)) {
+                    int accent = LocketAccentColorEngine.getActiveAccentArgb();
+                    stroke.setColor(accent);
+                    stroke.setShadowLayer(outSize * 0.014f, 0f, 0f, accent);
+                } else if (BORDER_DARK.equals(borderStyle)) {
+                    stroke.setColor(0xE6141418);
+                } else {
+                    stroke.setColor(0xF5FFFFFF);
+                }
+                canvas.drawRoundRect(pipRect, innerR, innerR, stroke);
+            }
+            return out;
+        } finally {
+            if (bgSw != bgSrc && !bgSw.isRecycled()) bgSw.recycle();
+            if (pipSw != pipSrc && !pipSw.isRecycled()) pipSw.recycle();
         }
-        return out;
+    }
+
+    private static Bitmap toSoftwareBitmap(Bitmap src) {
+        if (src == null || src.isRecycled()) return null;
+        if (Build.VERSION.SDK_INT >= 26 && src.getConfig() == Bitmap.Config.HARDWARE) {
+            return src.copy(Bitmap.Config.ARGB_8888, false);
+        }
+        return src;
     }
 
     private static void drawCenterCrop(Canvas canvas, Bitmap src, RectF dst, Paint paint) {
@@ -280,18 +299,9 @@ public final class LocketDualCamEngine {
         String fileName = "Locket_DualCam_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg";
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ContentValues cv = new ContentValues();
-                cv.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
-                cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-                cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/Locket");
-                Uri uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                Uri uri = insertAndWriteDualCam(context, fileName, Environment.DIRECTORY_DCIM + "/Locket", bmp);
                 if (uri == null) {
-                    return null;
-                }
-                try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
-                    if (os == null || !bmp.compress(Bitmap.CompressFormat.JPEG, 95, os)) {
-                        return null;
-                    }
+                    uri = insertAndWriteDualCam(context, fileName, Environment.DIRECTORY_PICTURES + "/Locket", bmp);
                 }
                 return uri;
             }
@@ -308,6 +318,39 @@ public final class LocketDualCamEngine {
             return Uri.fromFile(outFile);
         } catch (Throwable t) {
             LocketPatchesLogger.warn("DualCam", "Export failed: " + t.getMessage());
+            return null;
+        }
+    }
+
+    private static Uri insertAndWriteDualCam(Context context, String fileName, String relPath, Bitmap bmp) {
+        Uri uri = null;
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
+            cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            cv.put(MediaStore.Images.Media.RELATIVE_PATH, relPath);
+            cv.put(MediaStore.Images.Media.IS_PENDING, 1);
+            uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) {
+                return null;
+            }
+            try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
+                if (os == null || !bmp.compress(Bitmap.CompressFormat.JPEG, 95, os)) {
+                    context.getContentResolver().delete(uri, null, null);
+                    return null;
+                }
+            }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Images.Media.IS_PENDING, 0);
+            context.getContentResolver().update(uri, done, null, null);
+            return uri;
+        } catch (Throwable t) {
+            if (uri != null) {
+                try {
+                    context.getContentResolver().delete(uri, null, null);
+                } catch (Throwable ignored) {
+                }
+            }
             return null;
         }
     }

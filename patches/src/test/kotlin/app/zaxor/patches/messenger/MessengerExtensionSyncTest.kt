@@ -146,7 +146,6 @@ import app.zaxor.patches.messenger.privacy.recordCallsPatch
 import app.zaxor.patches.messenger.privacy.secureChatPatch
 import app.zaxor.patches.messenger.privacy.seenMessageBordersPatch
 import app.zaxor.patches.messenger.privacy.showRecoveryCodePatch
-import app.zaxor.patches.messenger.privacy.showRemoveContactPatch
 import app.zaxor.patches.messenger.privacy.specialContactsPatch
 import app.zaxor.patches.messenger.privacy.stopNearbyScansPatch
 import app.zaxor.patches.messenger.settings.messengerSettingsMenuPatch
@@ -220,7 +219,6 @@ class MessengerExtensionSyncTest {
         markChatsReadLocallyPatch,
         markReadButtonPatch,
         specialContactsPatch,
-        showRemoveContactPatch,
         seenMessageBordersPatch,
         cleanTrackingUrlsPatch,
         messengerAppLockPatch,
@@ -363,8 +361,8 @@ class MessengerExtensionSyncTest {
     }
 
     @Test
-    fun `all 164 Messenger patches have unique names and target com_facebook_orca`() {
-        assertEquals(164, allPatches.size)
+    fun `all 163 Messenger patches have unique names and target com_facebook_orca`() {
+        assertEquals(163, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -424,7 +422,6 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.MARK_CHATS_READ_LOCALLY,
             MessengerFeatureId.MARK_READ_BUTTON,
             MessengerFeatureId.SPECIAL_CONTACTS,
-            MessengerFeatureId.SHOW_REMOVE_CONTACT,
             MessengerFeatureId.SEEN_MESSAGE_BORDERS,
             MessengerFeatureId.CLEAN_TRACKING_URLS,
             MessengerFeatureId.MESSENGER_APP_LOCK,
@@ -556,7 +553,7 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.STOP_PHONEID_SYNC,
             MessengerFeatureId.SPOOF_PACKAGE_VERSION,
         )
-        assertEquals(163, kotlinIds.size)
+        assertEquals(162, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/messenger/src/main/java/app/zaxor/extension/messenger/MessengerPatchFeature.java")
@@ -633,7 +630,9 @@ class MessengerExtensionSyncTest {
             "blankAddFriendSlots",
             "onPresenceItemCreated",
             "onTypingBroadcast",
-            "onContactMenuRowsBuilt",
+            "registerChatSeenMethod",
+            "recordHeldChatSeen",
+            "recordHeldE2eeMarker",
             "onConfirmedReadWatermark",
             "onComponentHostDispatchDraw",
         ).forEach { assertTrue(privContacts.contains(it), "MessengerPrivacyAndContactsHelpers missing $it") }
@@ -647,6 +646,8 @@ class MessengerExtensionSyncTest {
             "onMultiSelectBarBuilt",
             "onChatSearchQuery",
             "unsendPickMoreLabel",
+            "setPinnedSheetShowMethod",
+            "setUnsendExecutorMeta",
         ).forEach { assertTrue(inboxChat.contains(it), "MessengerInboxAndChatHelpers missing $it") }
 
         val mediaMenus = File(javaDir, "MessengerMediaAndMenusHelpers.java").readText()
@@ -659,6 +660,7 @@ class MessengerExtensionSyncTest {
             "replaceInstantFrameIfReady",
             "shouldSendCaptionBeforeMedia",
             "tryPlayVideoLinkInChat",
+            "onVoiceUriResolved",
             "openCustomChatSoundFd",
             "filterMessageActions",
             "filterChatLongPressRows",

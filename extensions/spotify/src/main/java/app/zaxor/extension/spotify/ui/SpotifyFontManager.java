@@ -48,8 +48,25 @@ public final class SpotifyFontManager {
     };
 
     private static volatile Typeface cachedCustomTypeface;
-    private static volatile float originalSystemFontScale = -1f;
-    private static volatile boolean fontScaleOverridden;
+    private static volatile float capturedSystemFontScale = -1f;
+    private static volatile boolean appliedFontScaleByUs;
+
+    /** Validates TTF/OTF/TTC 4-byte font magic headers before handing files to native Typeface. */
+    public static boolean isValidFontMagic(byte[] header) {
+        if (header == null || header.length < 4) return false;
+        int b0 = header[0] & 0xFF;
+        int b1 = header[1] & 0xFF;
+        int b2 = header[2] & 0xFF;
+        int b3 = header[3] & 0xFF;
+        // TrueType (00 01 00 00)
+        if (b0 == 0x00 && b1 == 0x01 && b2 == 0x00 && b3 == 0x00) return true;
+        // OpenType CFF ("OTTO")
+        if (b0 == 'O' && b1 == 'T' && b2 == 'T' && b3 == 'O') return true;
+        // Apple TrueType ("true")
+        if (b0 == 't' && b1 == 'r' && b2 == 'u' && b3 == 'e') return true;
+        // TrueType Collection ("ttcf")
+        return b0 == 't' && b1 == 't' && b2 == 'c' && b3 == 'f';
+    }
 
     private SpotifyFontManager() {
     }
@@ -126,9 +143,16 @@ public final class SpotifyFontManager {
              FileOutputStream fos = new FileOutputStream(tmp)) {
             if (in == null) return false;
             byte[] buf = new byte[16384];
+            byte[] header = new byte[4];
+            int headerFilled = 0;
             long total = 0L;
             int n;
             while ((n = in.read(buf)) > 0) {
+                if (headerFilled < 4) {
+                    int take = Math.min(4 - headerFilled, n);
+                    System.arraycopy(buf, 0, header, headerFilled, take);
+                    headerFilled += take;
+                }
                 total += n;
                 if (total > MAX_FONT_BYTES) {
                     tmp.delete();
@@ -136,7 +160,7 @@ public final class SpotifyFontManager {
                 }
                 fos.write(buf, 0, n);
             }
-            if (total < 100L) {
+            if (total < 100L || headerFilled < 4 || !isValidFontMagic(header)) {
                 tmp.delete();
                 return false;
             }
@@ -151,11 +175,18 @@ public final class SpotifyFontManager {
                 tmp.delete();
                 return false;
             }
-            if (out.exists()) out.delete();
+            File bak = new File(context.getApplicationContext().getFilesDir(), CUSTOM_FONT_FILE + ".bak");
+            boolean hadOld = out.exists();
+            if (hadOld) {
+                if (bak.exists()) bak.delete();
+                out.renameTo(bak);
+            }
             if (!tmp.renameTo(out)) {
                 tmp.delete();
+                if (hadOld && bak.exists()) bak.renameTo(out);
                 return false;
             }
+            if (bak.exists()) bak.delete();
             cachedCustomTypeface = Typeface.createFromFile(out);
             SpotifySettings.setFontStyleIndex(6);
             SpotifyLogger.info("Imported custom SAF font (" + out.length() + " B)");
@@ -173,23 +204,29 @@ public final class SpotifyFontManager {
             boolean active = SpotifySettings.isActive("custom_font_studio");
             Configuration cfg = activity.getResources().getConfiguration();
             if (!active) {
-                if (fontScaleOverridden && originalSystemFontScale > 0f) {
-                    fontScaleOverridden = false;
-                    if (Math.abs(cfg.fontScale - originalSystemFontScale) > 0.01f) {
-                        cfg.fontScale = originalSystemFontScale;
-                        activity.getResources().updateConfiguration(cfg, activity.getResources().getDisplayMetrics());
-                    }
+                if (appliedFontScaleByUs && capturedSystemFontScale > 0f
+                        && Math.abs(cfg.fontScale - capturedSystemFontScale) > 0.01f) {
+                    cfg.fontScale = capturedSystemFontScale;
+                    activity.getResources().updateConfiguration(cfg, activity.getResources().getDisplayMetrics());
                 }
+                appliedFontScaleByUs = false;
                 return;
             }
-            if (!fontScaleOverridden && originalSystemFontScale <= 0f) {
-                originalSystemFontScale = cfg.fontScale > 0f ? cfg.fontScale : 1.0f;
+            if (capturedSystemFontScale <= 0f) {
+                capturedSystemFontScale = cfg.fontScale > 0f ? cfg.fontScale : 1.0f;
             }
-            float desiredScale = SpotifySettings.getFontScalePercent() / 100f;
-            fontScaleOverridden = true;
-            if (Math.abs(cfg.fontScale - desiredScale) > 0.01f) {
-                cfg.fontScale = desiredScale;
+            int pct = SpotifySettings.getFontScalePercent();
+            if (pct != 100) {
+                float desiredScale = pct / 100f;
+                if (Math.abs(cfg.fontScale - desiredScale) > 0.01f) {
+                    cfg.fontScale = desiredScale;
+                    activity.getResources().updateConfiguration(cfg, activity.getResources().getDisplayMetrics());
+                }
+                appliedFontScaleByUs = true;
+            } else if (appliedFontScaleByUs && Math.abs(cfg.fontScale - capturedSystemFontScale) > 0.01f) {
+                cfg.fontScale = capturedSystemFontScale;
                 activity.getResources().updateConfiguration(cfg, activity.getResources().getDisplayMetrics());
+                appliedFontScaleByUs = false;
             }
             Typeface tf = resolveTypeface(activity);
             if (tf != null && activity.getWindow() != null) {

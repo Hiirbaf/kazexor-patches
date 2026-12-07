@@ -243,7 +243,7 @@ public final class LocketAppIconManager {
             // Mirror into stock ChangeIconModule SharedPreferences so JS UI agrees with launcher state.
             try {
                 SharedPreferences stockPrefs = context.getSharedPreferences(STOCK_ICON_PREFS, Context.MODE_PRIVATE);
-                stockPrefs.edit().putString(STOCK_ICON_KEY, chosen.iconName).apply();
+                stockPrefs.edit().putString(STOCK_ICON_KEY, chosen.iconName).commit();
             } catch (Throwable ignored) {
             }
 

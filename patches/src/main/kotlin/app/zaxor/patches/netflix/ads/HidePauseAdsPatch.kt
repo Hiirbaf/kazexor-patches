@@ -55,28 +55,41 @@ val hidePauseAdsPatch = bytecodePatch(
                 val returnIdx = insns.indexOfLast { it.opcode == Opcode.RETURN_OBJECT }
                 if (returnIdx <= 0) continue
 
-                // Jump right before the SGET_OBJECT Unit.INSTANCE (or directly to RETURN_OBJECT).
-                val targetIdx = if (insns[returnIdx - 1].opcode == Opcode.SGET_OBJECT) {
-                    returnIdx - 1
-                } else {
-                    returnIdx
-                }
-
                 // Local v0 is safe before any instruction executes when registerCount > paramCount + 1 (p0 + p1).
                 if (mutableMethod.implementation!!.registerCount <= 2) continue
 
-                mutableMethod.addInstructionsWithLabels(
-                    0,
-                    """
-                        invoke-static {}, $RUNTIME_CLASS->shouldHidePauseAds()Z
-                        move-result v0
-                        if-eqz v0, :zaxor_show_pause_ads
-                        goto :zaxor_skip_pause_ads
-                        :zaxor_show_pause_ads
-                        nop
-                    """.trimIndent(),
-                    ExternalLabel("zaxor_skip_pause_ads", mutableMethod.getInstruction(targetIdx)),
-                )
+                val returnReg = (insns[returnIdx] as? com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction)?.registerA
+                val prevInsn = insns[returnIdx - 1]
+                val prevDefinesReturnReg = prevInsn.opcode == Opcode.SGET_OBJECT &&
+                    (prevInsn as? com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction)?.registerA == returnReg
+
+                if (prevDefinesReturnReg) {
+                    mutableMethod.addInstructionsWithLabels(
+                        0,
+                        """
+                            invoke-static {}, $RUNTIME_CLASS->shouldHidePauseAds()Z
+                            move-result v0
+                            if-eqz v0, :zaxor_show_pause_ads
+                            goto :zaxor_skip_pause_ads
+                            :zaxor_show_pause_ads
+                            nop
+                        """.trimIndent(),
+                        ExternalLabel("zaxor_skip_pause_ads", mutableMethod.getInstruction(returnIdx - 1)),
+                    )
+                } else {
+                    mutableMethod.addInstructionsWithLabels(
+                        0,
+                        """
+                            invoke-static {}, $RUNTIME_CLASS->shouldHidePauseAds()Z
+                            move-result v0
+                            if-eqz v0, :zaxor_show_pause_ads
+                            const/4 v0, 0x0
+                            return-object v0
+                            :zaxor_show_pause_ads
+                            nop
+                        """.trimIndent(),
+                    )
+                }
                 patchedCount++
             }
         }

@@ -76,36 +76,19 @@ final class LocketLutStudioDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
-            window.getDecorView();
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController ctrl = window.getInsetsController();
-                if (ctrl != null) {
-                    ctrl.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
     }
 
     @Override
     public void dismiss() {
-        if (currentPreview != null && !currentPreview.isRecycled() && currentPreview != sampleBase) {
-            currentPreview.recycle();
+        LocketPatchesEntry.unregisterDialog(this);
+        super.dismiss();
+        if (previewImage != null) {
+            previewImage.setImageDrawable(null);
         }
-        if (sampleBase != null && !sampleBase.isRecycled()) {
-            sampleBase.recycle();
-        }
+        // Never call .recycle() synchronously on View-attached bitmaps (Android RenderThread crash).
         currentPreview = null;
         sampleBase = null;
-        super.dismiss();
     }
 
     private void buildUi() {
@@ -367,9 +350,6 @@ final class LocketLutStudioDialog extends Dialog {
             Bitmap next = LocketLutEngine.LUT_OFF.equals(selectedPreset)
                     ? sampleBase
                     : LocketLutEngine.applyLutPreset(sampleBase, selectedPreset, selectedPct);
-            if (currentPreview != null && !currentPreview.isRecycled() && currentPreview != sampleBase && currentPreview != next) {
-                currentPreview.recycle();
-            }
             currentPreview = next != null ? next : sampleBase;
             previewImage.setImageBitmap(currentPreview);
         }

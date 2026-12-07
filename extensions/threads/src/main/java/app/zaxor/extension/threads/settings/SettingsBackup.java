@@ -132,8 +132,6 @@ public final class SettingsBackup {
             Settings.DM_HIDE_READ_RECEIPTS,
             Settings.HIDE_VERIFIED_BADGES,
             Settings.CUSTOM_ACCENT_COLOR,
-            Settings.RECENTS_PRIVACY_SHIELD,
-            Settings.ALLOW_SCREENSHOTS,
             Settings.HIGH_REFRESH_RATE,
             Settings.DISABLE_HDR_BOOST,
             Settings.OLED_NIGHT_DIMMER,
@@ -142,6 +140,32 @@ public final class SettingsBackup {
             Settings.DISABLE_HAPTIC_FEEDBACK,
             Settings.ALLOW_LANDSCAPE_SPLIT_SCREEN,
             Settings.DOUBLE_BACK_TO_EXIT));
+
+    /**
+     * Hard security-boundary keys that must NEVER be exported or overwritten by an imported JSON
+     * backup (credentials, App Lock state, screenshot/Recents security controls, proxy config).
+     */
+    static final java.util.Set<String> SENSITIVE_KEYS = Collections.unmodifiableSet(new java.util.HashSet<>(Arrays.asList(
+            "zaxor_threads_app_lock",
+            "zaxor_threads_app_lock_pin_hash",
+            "zaxor_threads_app_lock_grace",
+            "zaxor_threads_app_lock_failed_attempts",
+            "zaxor_threads_app_lock_lockout_until",
+            "zaxor_threads_recents_privacy_shield",
+            "zaxor_threads_allow_screenshots",
+            "zaxor_threads_per_app_proxy",
+            "zaxor_threads_proxy_host",
+            "zaxor_threads_proxy_port",
+            "zaxor_threads_proxy_user",
+            "zaxor_threads_proxy_pass")));
+
+    static {
+        for (BooleanSetting setting : ALLOWLIST) {
+            if (SENSITIVE_KEYS.contains(setting.key)) {
+                throw new ExceptionInInitializerError("Sensitive setting leaked into SettingsBackup.ALLOWLIST: " + setting.key);
+            }
+        }
+    }
 
     /**
      * Bounds for the parser, well past anything this class writes, so a file built to be

@@ -139,40 +139,19 @@ final class LocketPhotoEditorDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
-            window.getDecorView();
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController ctrl = window.getInsetsController();
-                if (ctrl != null) {
-                    ctrl.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
     }
 
     @Override
     public void dismiss() {
-        if (workingBitmap != null && !workingBitmap.isRecycled() && workingBitmap != sourceBitmap) {
-            workingBitmap.recycle();
-        }
-        if (sourceBitmap != null && !sourceBitmap.isRecycled()) {
-            sourceBitmap.recycle();
-        }
+        LocketPatchesEntry.unregisterDialog(this);
+        super.dismiss();
         workingBitmap = null;
         sourceBitmap = null;
         if (stagedFile != null && stagedFile.exists()) {
             //noinspection ResultOfMethodCallIgnored
             stagedFile.delete();
         }
-        super.dismiss();
     }
 
     private void buildUi() {
@@ -350,9 +329,6 @@ final class LocketPhotoEditorDialog extends Dialog {
     }
 
     private void replaceSourceBitmap(Bitmap bmp) {
-        if (sourceBitmap != null && !sourceBitmap.isRecycled() && sourceBitmap != bmp) {
-            sourceBitmap.recycle();
-        }
         sourceBitmap = bmp;
         undoHistory.clear();
         rebuildWorkingBitmap();
@@ -413,7 +389,7 @@ final class LocketPhotoEditorDialog extends Dialog {
         EditText input = new EditText(hostActivity);
         input.setHint(LocketI18n.tr("Nhập chữ / emoji đóng lên ảnh...", "Type text or emoji stamp..."));
         input.setSingleLine(true);
-        new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(LocketI18n.tr("🏷 Thêm Nhãn Chữ", "🏷 Add Text Stamp"))
                 .setView(input)
                 .setPositiveButton(LocketI18n.tr("Thêm", "Add"), (d, w) -> {
@@ -433,11 +409,7 @@ final class LocketPhotoEditorDialog extends Dialog {
         if (sourceBitmap == null || sourceBitmap.isRecycled()) {
             return;
         }
-        Bitmap next = renderComposition(sourceBitmap, undoHistory);
-        if (workingBitmap != null && !workingBitmap.isRecycled() && workingBitmap != sourceBitmap) {
-            workingBitmap.recycle();
-        }
-        workingBitmap = next;
+        workingBitmap = renderComposition(sourceBitmap, undoHistory);
         if (canvasView != null) {
             canvasView.invalidate();
         }
@@ -561,6 +533,12 @@ final class LocketPhotoEditorDialog extends Dialog {
             cv.put("relative_path", Environment.DIRECTORY_DCIM + "/Locket");
             cv.put("is_pending", 1);
             Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            String relLabel = "DCIM/Locket/";
+            if (uri == null) {
+                cv.put("relative_path", Environment.DIRECTORY_PICTURES + "/Locket");
+                uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                relLabel = "Pictures/Locket/";
+            }
             if (uri == null) throw new IOException("MediaStore insert null");
             try (OutputStream os = cr.openOutputStream(uri)) {
                 if (os == null) throw new IOException("openOutputStream null");
@@ -573,7 +551,7 @@ final class LocketPhotoEditorDialog extends Dialog {
             ContentValues fin = new ContentValues();
             fin.put("is_pending", 0);
             cr.update(uri, fin, null, null);
-            return "DCIM/Locket/" + name;
+            return relLabel + name;
         }
         File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Locket");
         if (!dir.exists() && !dir.mkdirs()) throw new IOException("Cannot create DCIM/Locket");

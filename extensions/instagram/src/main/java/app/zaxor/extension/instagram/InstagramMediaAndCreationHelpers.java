@@ -1,9 +1,11 @@
 package app.zaxor.extension.instagram;
 
+import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -38,7 +40,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Media HD Downloads, Profile Picture Saver, Instants Vault, Full-Resolution Upload Quality Boost,
@@ -53,10 +58,71 @@ import java.util.concurrent.Executors;
  * - Atomic volatile map swap for MobileConfig overrides.
  */
 public final class InstagramMediaAndCreationHelpers {
-    private static final ExecutorService IO_POOL = Executors.newSingleThreadExecutor();
+    private static final ExecutorService IO_POOL = new ThreadPoolExecutor(
+            2, 2, 30L, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<Runnable>(16),
+            new ThreadFactory() {
+                @Override
+                public Thread newThread(Runnable r) {
+                    Thread t = new Thread(r, "ig-x0r-io");
+                    t.setDaemon(true);
+                    return t;
+                }
+            },
+            new ThreadPoolExecutor.AbortPolicy()
+    );
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final long MAX_DOWNLOAD_BYTES = 250L * 1024L * 1024L;
+    private static final long MAX_AUDIO_DOWNLOAD_BYTES = 32L * 1024L * 1024L;
     private static final int MAX_REDIRECTS = 3;
+
+    private static final Set<String> SENSITIVE_EXIF_TAGS = new HashSet<>();
+    static {
+        SENSITIVE_EXIF_TAGS.add("Make");
+        SENSITIVE_EXIF_TAGS.add("Model");
+        SENSITIVE_EXIF_TAGS.add("Software");
+        SENSITIVE_EXIF_TAGS.add("Artist");
+        SENSITIVE_EXIF_TAGS.add("Copyright");
+        SENSITIVE_EXIF_TAGS.add("UserComment");
+        SENSITIVE_EXIF_TAGS.add("MakerNote");
+        SENSITIVE_EXIF_TAGS.add("BodySerialNumber");
+        SENSITIVE_EXIF_TAGS.add("LensMake");
+        SENSITIVE_EXIF_TAGS.add("LensModel");
+        SENSITIVE_EXIF_TAGS.add("LensSerialNumber");
+        SENSITIVE_EXIF_TAGS.add("CameraOwnerName");
+        SENSITIVE_EXIF_TAGS.add("ImageUniqueID");
+        SENSITIVE_EXIF_TAGS.add("DateTime");
+        SENSITIVE_EXIF_TAGS.add("DateTimeOriginal");
+        SENSITIVE_EXIF_TAGS.add("DateTimeDigitized");
+        SENSITIVE_EXIF_TAGS.add("SubSecTime");
+        SENSITIVE_EXIF_TAGS.add("SubSecTimeOriginal");
+        SENSITIVE_EXIF_TAGS.add("SubSecTimeDigitized");
+        SENSITIVE_EXIF_TAGS.add("OffsetTime");
+        SENSITIVE_EXIF_TAGS.add("OffsetTimeOriginal");
+        SENSITIVE_EXIF_TAGS.add("OffsetTimeDigitized");
+    }
+
+    public static boolean isSensitiveExifTag(String tag) {
+        if (tag == null || tag.isEmpty()) {
+            return false;
+        }
+        return tag.startsWith("GPS") || SENSITIVE_EXIF_TAGS.contains(tag);
+    }
+
+    public static boolean shouldStripExifTag(String tag) {
+        return InstagramSettings.isActive(InstagramPatchFeature.STRIP_UPLOAD_EXIF_GPS) && isSensitiveExifTag(tag);
+    }
+
+    public static String filterExifValue(String tag, String value) {
+        return shouldStripExifTag(tag) ? null : value;
+    }
+
+    public static void setPlatformExifAttribute(android.media.ExifInterface exif, String tag, String value) {
+        if (exif == null) {
+            return;
+        }
+        exif.setAttribute(tag, filterExifValue(tag, value));
+    }
 
     private static volatile Object lastProfileUser;
     private static final LinkedList<String> INSTANTS_VAULT = new LinkedList<>();
@@ -71,10 +137,35 @@ public final class InstagramMediaAndCreationHelpers {
     private InstagramMediaAndCreationHelpers() {
     }
 
-    // ── 1. Patch-Rewritten Stubs ───────────────────────────────────────────────
+    // ── 1. Patch-Rewritten Stubs & Power Tool Gates ────────────────────────────
 
     public static String carouselGetter() {
         return "";
+    }
+
+    public static boolean isDeveloperOptionsUnlocked() {
+        return InstagramSettings.isActive(InstagramPatchFeature.UNLOCK_DEVELOPER_OPTIONS);
+    }
+
+    public static boolean shouldForceHighQualityUpload() {
+        return InstagramSettings.isActive(InstagramPatchFeature.FULL_RESOLUTION_UPLOADS);
+    }
+
+    // Patch-filled bridges for Direct Voice Messages & Plain DM Media
+    public static String extractVoiceAudioUrl(Object message) {
+        return null;
+    }
+
+    public static String extractVoiceViewMode(Object message) {
+        return null;
+    }
+
+    public static boolean hasPlainDirectMedia(Object message) {
+        return false;
+    }
+
+    public static Object extractDirectVisualMedia(Object message) {
+        return null;
     }
 
     // ── 2. Feed, Story & Reels Download Handlers ───────────────────────────────
@@ -107,6 +198,84 @@ public final class InstagramMediaAndCreationHelpers {
         } catch (Throwable ignored) {
         }
         return original;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void addDownloadToList(List list, Object downloadOption) {
+        if (list == null || downloadOption == null || !isDownloadFeatureEnabled()) {
+            return;
+        }
+        try {
+            if (!list.contains(downloadOption)) {
+                list.add(downloadOption);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static boolean shouldAllowClipsDownload(boolean eligible) {
+        if (isDownloadFeatureEnabled()) {
+            return true;
+        }
+        return eligible;
+    }
+
+    public static boolean offerDirectSave(boolean originalAnswer, Object message) {
+        if (originalAnswer) {
+            return true;
+        }
+        if (message == null || !InstagramSettings.isActive(InstagramPatchFeature.DOWNLOAD_DM_VOICE_AND_MEDIA)) {
+            return false;
+        }
+        try {
+            Object visual = extractDirectVisualMedia(message);
+            if (visual != null && InstagramPrivacyAndDmHelpers.isVisualMediaKept(visual)) {
+                return false;
+            }
+            if (hasPlainDirectMedia(message) && visual == null) {
+                return true;
+            }
+            String audioUrl = extractVoiceAudioUrl(message);
+            if (audioUrl != null && isAllowedMetaCdnUrl(audioUrl)) {
+                String vm = extractVoiceViewMode(message);
+                return vm == null || "permanent".equals(vm);
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    public static boolean saveDirectVoice(Activity activity, Object message) {
+        if (message == null || !InstagramSettings.isActive(InstagramPatchFeature.DOWNLOAD_DM_VOICE_AND_MEDIA)) {
+            return false;
+        }
+        try {
+            String audioUrl = extractVoiceAudioUrl(message);
+            if (audioUrl == null || audioUrl.isEmpty()) {
+                return false;
+            }
+            String vm = extractVoiceViewMode(message);
+            if (vm != null && !"permanent".equals(vm)) {
+                return false; // Defense in depth: never save ephemeral voice messages
+            }
+            Context ctx = activity != null ? activity : InstagramRuntime.getAppContext();
+            if (ctx == null) {
+                return true;
+            }
+            if (!isAllowedMetaCdnUrl(audioUrl)) {
+                toast(ctx, InstagramI18n.t("Từ chối tải âm thanh từ nguồn không hợp lệ.", "Blocked untrusted audio host."));
+                return true;
+            }
+            if (InstagramSettings.isActive(InstagramPatchFeature.EXTERNAL_DOWNLOADER_HANDOFF)) {
+                sendToExternalDownloader(ctx, audioUrl);
+                return true;
+            }
+            downloadAudioToMusic(ctx, audioUrl, "IG_Voice_" + timestampName());
+            return true;
+        } catch (Throwable t) {
+            InstagramLogger.error("saveDirectVoice failed", t);
+            return false;
+        }
     }
 
     public static void feedClick(Object option, Context ctx, Object media, int carouselIndex) {
@@ -236,11 +405,24 @@ public final class InstagramMediaAndCreationHelpers {
         if (media == null || !InstagramSettings.isActive(InstagramPatchFeature.SAVE_INSTANTS_MEDIA)) {
             return;
         }
+        if (media instanceof List) {
+            List<?> items = (List<?>) media;
+            int limit = Math.min(items.size(), 15);
+            for (int i = 0; i < limit; i++) {
+                noteInstantMedia(items.get(i));
+            }
+            return;
+        }
         String url = extractCdnMediaUrl(media);
         if (url == null) {
             return;
         }
         synchronized (INSTANTS_VAULT) {
+            for (String existing : INSTANTS_VAULT) {
+                if (existing.endsWith(" | " + url)) {
+                    return;
+                }
+            }
             INSTANTS_VAULT.addFirst(timestampName() + " | " + url);
             while (INSTANTS_VAULT.size() > 60) {
                 INSTANTS_VAULT.removeLast();
@@ -258,18 +440,42 @@ public final class InstagramMediaAndCreationHelpers {
         return recorded;
     }
 
-    // ── 5. Full-Resolution Upload Quality Boost (Bitmap.compress Bridge) ───────
+    // ── 5. Full-Resolution Upload Quality Boost & EXIF/GPS Scrubber Bridge ────
 
     public static boolean compressBitmap(
-            android.graphics.Bitmap bmp,
-            android.graphics.Bitmap.CompressFormat fmt,
+            Bitmap bmp,
+            Bitmap.CompressFormat fmt,
             int quality,
             OutputStream out
     ) {
-        if (bmp == null) {
+        if (bmp == null || out == null) {
             return false;
         }
         int q = InstagramSettings.isActive(InstagramPatchFeature.FULL_RESOLUTION_UPLOADS) ? 100 : quality;
+        if (fmt == Bitmap.CompressFormat.JPEG
+                && InstagramSettings.isActive(InstagramPatchFeature.STRIP_UPLOAD_EXIF_GPS)) {
+            byte[] clean = null;
+            try {
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream(65536);
+                boolean ok = bmp.compress(fmt, q, buffer);
+                if (!ok) {
+                    return false;
+                }
+                clean = scrubJpegExifGps(buffer.toByteArray());
+            } catch (Throwable ignored) {
+                // Buffering/scrubbing failed before touching `out` — fall through to direct write
+            }
+            if (clean != null) {
+                try {
+                    out.write(clean);
+                    out.flush();
+                    return true;
+                } catch (IOException io) {
+                    InstagramLogger.error("compressBitmap scrubbed write failed", io);
+                    return false; // Never double-write onto a partially written OutputStream
+                }
+            }
+        }
         return bmp.compress(fmt, q, out);
     }
 
@@ -326,17 +532,23 @@ public final class InstagramMediaAndCreationHelpers {
     public static List<String> commitFollowerSnapshotAndDiff() {
         List<String> unfollowed = new ArrayList<>();
         synchronized (BASELINE_FOLLOWERS) {
-            if (!BASELINE_FOLLOWERS.isEmpty() && !CURRENT_FOLLOWER_SCAN.isEmpty()) {
+            Set<String> scanCopy;
+            synchronized (CURRENT_FOLLOWER_SCAN) {
+                scanCopy = new HashSet<>(CURRENT_FOLLOWER_SCAN);
+            }
+            if (!BASELINE_FOLLOWERS.isEmpty() && !scanCopy.isEmpty()) {
                 for (String prev : BASELINE_FOLLOWERS) {
-                    if (!CURRENT_FOLLOWER_SCAN.contains(prev)) {
+                    if (!scanCopy.contains(prev)) {
                         unfollowed.add(prev);
                     }
                 }
             }
-            if (!CURRENT_FOLLOWER_SCAN.isEmpty()) {
+            if (!scanCopy.isEmpty()) {
                 BASELINE_FOLLOWERS.clear();
-                BASELINE_FOLLOWERS.addAll(CURRENT_FOLLOWER_SCAN);
-                CURRENT_FOLLOWER_SCAN.clear();
+                BASELINE_FOLLOWERS.addAll(scanCopy);
+                synchronized (CURRENT_FOLLOWER_SCAN) {
+                    CURRENT_FOLLOWER_SCAN.clear();
+                }
             }
         }
         if (!unfollowed.isEmpty()) {
@@ -346,7 +558,23 @@ public final class InstagramMediaAndCreationHelpers {
         return new ArrayList<>(LAST_UNFOLLOWERS);
     }
 
-    // ── 8. Safe JPEG EXIF/GPS Scrubber Utility (Handles 0xFF fill & standalone markers) ──
+    // ── 8. Strict Allowlist JPEG EXIF/GPS Scrubber (ITU-T T.81 + Post-EOI Trim) ─
+
+    private static final byte[] ICC_PROFILE_MAGIC = new byte[] {
+            'I', 'C', 'C', '_', 'P', 'R', 'O', 'F', 'I', 'L', 'E', 0
+    };
+
+    private static boolean isIccProfileSegment(byte[] data, int payloadStart, int payloadLen) {
+        if (payloadLen < ICC_PROFILE_MAGIC.length) {
+            return false;
+        }
+        for (int k = 0; k < ICC_PROFILE_MAGIC.length; k++) {
+            if (data[payloadStart + k] != ICC_PROFILE_MAGIC[k]) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     public static byte[] scrubJpegExifGps(byte[] jpegBytes) {
         if (jpegBytes == null || jpegBytes.length < 4
@@ -360,7 +588,7 @@ public final class InstagramMediaAndCreationHelpers {
         int n = jpegBytes.length;
         while (i < n) {
             if ((jpegBytes[i] & 0xFF) != 0xFF) {
-                out.write(jpegBytes, i, n - i);
+                // Unexpected non-marker before SOS: fail closed (never dump raw unparsed APP1/GPS)
                 break;
             }
             // Skip ITU-T T.81 repeated 0xFF fill bytes
@@ -372,8 +600,8 @@ public final class InstagramMediaAndCreationHelpers {
             }
             int marker = jpegBytes[i] & 0xFF;
             i++;
-            // Standalone markers with no length field (TEM 0x01, RST0..7 0xD0..0xD7, EOI 0xD9)
-            if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+            // Standalone / stuffed markers with no length field (0x00, TEM 0x01, RST0..7 0xD0..0xD7, SOI 0xD8)
+            if (marker == 0x00 || marker == 0x01 || marker == 0xD8 || (marker >= 0xD0 && marker <= 0xD7)) {
                 out.write(0xFF);
                 out.write(marker);
                 continue;
@@ -384,10 +612,34 @@ public final class InstagramMediaAndCreationHelpers {
                 break;
             }
             if (marker == 0xDA) {
-                // Start of Scan: copy remaining entropy-coded image data verbatim
+                // Start of Scan: copy entropy-coded scan up through primary EOI (0xFF 0xD9),
+                // trimming any appended post-EOI Motion Photo / Ultra HDR secondary JPEG trailers
                 out.write(0xFF);
                 out.write(0xDA);
-                out.write(jpegBytes, i, n - i);
+                if (i + 2 > n) {
+                    break;
+                }
+                int sosLen = ((jpegBytes[i] & 0xFF) << 8) | (jpegBytes[i + 1] & 0xFF);
+                if (sosLen < 2 || i + sosLen > n) {
+                    break;
+                }
+                out.write(jpegBytes, i, sosLen);
+                int scanStart = i + sosLen;
+                int scanEnd = n;
+                for (int p = scanStart; p + 1 < n; p++) {
+                    if ((jpegBytes[p] & 0xFF) == 0xFF) {
+                        int next = jpegBytes[p + 1] & 0xFF;
+                        if (next == 0x00 || (next >= 0xD0 && next <= 0xD7)) {
+                            p++;
+                            continue;
+                        }
+                        if (next == 0xD9) {
+                            scanEnd = p + 2;
+                            break;
+                        }
+                    }
+                }
+                out.write(jpegBytes, scanStart, scanEnd - scanStart);
                 break;
             }
             if (i + 2 > n) {
@@ -395,13 +647,16 @@ public final class InstagramMediaAndCreationHelpers {
             }
             int segLen = ((jpegBytes[i] & 0xFF) << 8) | (jpegBytes[i + 1] & 0xFF);
             if (segLen < 2 || i + segLen > n) {
-                out.write(0xFF);
-                out.write(marker);
-                out.write(jpegBytes, i, n - i);
+                // Malformed length: fail closed instead of leaking raw APP1/EXIF/GPS bytes
                 break;
             }
-            // Strip APP1 (EXIF/XMP), APP13 (IPTC), and COM (0xFE) comments
-            if (marker != 0xE1 && marker != 0xED && marker != 0xFE) {
+            // Strict APPn allowlist: keep only APP0 (JFIF), APP2 iff ICC_PROFILE, and APP14 (Adobe); strip COM (0xFE) and all other APPn
+            boolean strip = (marker == 0xFE)
+                    || (marker >= 0xE0 && marker <= 0xEF
+                        && marker != 0xE0
+                        && marker != 0xEE
+                        && !(marker == 0xE2 && isIccProfileSegment(jpegBytes, i + 2, segLen - 2)));
+            if (!strip) {
                 out.write(0xFF);
                 out.write(marker);
                 out.write(jpegBytes, i, segLen);
@@ -597,20 +852,38 @@ public final class InstagramMediaAndCreationHelpers {
             if (!"https".equalsIgnoreCase(u.getScheme())) {
                 return false;
             }
+            if (u.getRawUserInfo() != null) {
+                return false;
+            }
+            int port = u.getPort();
+            if (port != -1 && port != 443) {
+                return false;
+            }
             String host = u.getHost();
             if (host == null || host.isEmpty()) {
                 return false;
             }
             String h = host.toLowerCase(Locale.US);
+            while (h.endsWith(".")) {
+                h = h.substring(0, h.length() - 1);
+            }
+            // Strict Meta media CDN allowlist only (excludes *.instagram.com / l.instagram.com open redirectors)
             return h.endsWith(".cdninstagram.com")
                     || h.equals("cdninstagram.com")
                     || h.endsWith(".fbcdn.net")
                     || h.equals("fbcdn.net")
-                    || h.endsWith(".instagram.com")
-                    || h.equals("instagram.com");
+                    || h.endsWith(".fbsbx.com");
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    private static boolean isRejectedDownloadContentType(String ct) {
+        if (ct == null || ct.isEmpty()) {
+            return false;
+        }
+        String low = ct.toLowerCase(Locale.US);
+        return low.startsWith("text/") || low.contains("json") || low.contains("xml") || low.contains("html");
     }
 
     private static void downloadUrlToGallery(final Context ctx, final String url, final String baseName, final boolean isVideoHint) {
@@ -620,66 +893,78 @@ public final class InstagramMediaAndCreationHelpers {
         }
         final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
         toast(appCtx, InstagramI18n.t("Đang tải xuống chất lượng cao...", "Downloading HD media..."));
-        IO_POOL.execute(new Runnable() {
-            @Override
-            public void run() {
-                HttpURLConnection conn = null;
-                try {
-                    String currentUrl = url;
-                    for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
-                        if (!isAllowedMetaCdnUrl(currentUrl)) {
-                            throw new IOException("Disallowed redirect host");
-                        }
-                        conn = (HttpURLConnection) new URL(currentUrl).openConnection();
-                        conn.setConnectTimeout(15000);
-                        conn.setReadTimeout(30000);
-                        conn.setInstanceFollowRedirects(false);
-                        int code = conn.getResponseCode();
-                        if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
-                            String loc = conn.getHeaderField("Location");
-                            conn.disconnect();
-                            conn = null;
-                            if (loc == null || loc.isEmpty()) {
-                                throw new IOException("Empty redirect");
-                            }
-                            currentUrl = loc;
-                            continue;
-                        }
-                        if (code < 200 || code >= 300) {
-                            throw new IOException("HTTP " + code);
-                        }
-                        break;
-                    }
-                    if (conn == null) {
-                        throw new IOException("Redirect limit exceeded");
-                    }
-                    String ct = conn.getContentType();
-                    boolean isVideo = isVideoHint;
-                    if (ct != null) {
-                        String lowerCt = ct.toLowerCase(Locale.US);
-                        if (lowerCt.startsWith("video/")) {
-                            isVideo = true;
-                        } else if (lowerCt.startsWith("image/")) {
-                            isVideo = false;
-                        }
-                    }
-                    InputStream in = conn.getInputStream();
+        try {
+            IO_POOL.execute(new Runnable() {
+                @Override
+                public void run() {
+                    HttpURLConnection conn = null;
                     try {
-                        writeToMediaStore(appCtx, in, sanitizeFileToken(baseName), isVideo);
+                        String currentUrl = url;
+                        for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
+                            if (!isAllowedMetaCdnUrl(currentUrl)) {
+                                throw new IOException("Disallowed redirect host");
+                            }
+                            conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                            conn.setConnectTimeout(15000);
+                            conn.setReadTimeout(30000);
+                            conn.setInstanceFollowRedirects(false);
+                            int code = conn.getResponseCode();
+                            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                                String loc = conn.getHeaderField("Location");
+                                conn.disconnect();
+                                conn = null;
+                                if (loc == null || loc.isEmpty()) {
+                                    throw new IOException("Empty redirect");
+                                }
+                                currentUrl = new URI(currentUrl).resolve(loc.trim()).toString();
+                                continue;
+                            }
+                            if (code < 200 || code >= 300) {
+                                throw new IOException("HTTP " + code);
+                            }
+                            break;
+                        }
+                        if (conn == null) {
+                            throw new IOException("Redirect limit exceeded");
+                        }
+                        String ct = conn.getContentType();
+                        if (isRejectedDownloadContentType(ct)) {
+                            throw new IOException("Unexpected non-media Content-Type");
+                        }
+                        long contentLen = conn.getContentLengthLong();
+                        if (contentLen > MAX_DOWNLOAD_BYTES) {
+                            throw new IOException("Media Content-Length exceeds cap");
+                        }
+                        boolean isVideo = isVideoHint;
+                        if (ct != null) {
+                            String lowerCt = ct.toLowerCase(Locale.US);
+                            if (lowerCt.startsWith("video/")) {
+                                isVideo = true;
+                            } else if (lowerCt.startsWith("image/")) {
+                                isVideo = false;
+                            }
+                        }
+                        InputStream in = conn.getInputStream();
+                        try {
+                            writeToMediaStore(appCtx, in, sanitizeFileToken(baseName), isVideo);
+                        } finally {
+                            in.close();
+                        }
+                        InstagramSettings.recordMediaSaved();
+                        toast(appCtx, InstagramI18n.t("Đã lưu vào thư viện (Instagram X0R).", "Saved to gallery (Instagram X0R)."));
+                    } catch (Throwable t) {
+                        InstagramLogger.error("Media download failed", t);
+                        toast(appCtx, InstagramI18n.t("Tải xuống thất bại.", "Download failed."));
                     } finally {
-                        in.close();
-                    }
-                    toast(appCtx, InstagramI18n.t("Đã lưu vào thư viện (Instagram X0R).", "Saved to gallery (Instagram X0R)."));
-                } catch (Throwable t) {
-                    InstagramLogger.error("Media download failed", t);
-                    toast(appCtx, InstagramI18n.t("Tải xuống thất bại.", "Download failed."));
-                } finally {
-                    if (conn != null) {
-                        conn.disconnect();
+                        if (conn != null) {
+                            conn.disconnect();
+                        }
                     }
                 }
-            }
-        });
+            });
+        } catch (Throwable rejected) {
+            toast(appCtx, InstagramI18n.t("Hàng đợi tải đang bận, thử lại sau.", "Download queue busy, try again shortly."));
+        }
     }
 
     private static void writeToMediaStore(Context ctx, InputStream in, String safeBaseName, boolean isVideo) throws IOException {
@@ -707,7 +992,7 @@ public final class InstagramMediaAndCreationHelpers {
                     throw new IOException("MediaStore openOutputStream returned null");
                 }
                 try {
-                    copyStreamCapped(in, out);
+                    copyStreamCapped(in, out, MAX_DOWNLOAD_BYTES);
                 } finally {
                     out.close();
                 }
@@ -726,7 +1011,7 @@ public final class InstagramMediaAndCreationHelpers {
             return;
         }
 
-        // Legacy API 28 with strict canonical confinement
+        // Legacy API 26-28 with strict canonical confinement & partial-file cleanup
         File root = Environment.getExternalStoragePublicDirectory(
                 isVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES);
         File outDir = new File(root, "Instagram X0R");
@@ -738,22 +1023,175 @@ public final class InstagramMediaAndCreationHelpers {
         if (!outFile.getCanonicalPath().startsWith(canonDir)) {
             throw new IOException("Path traversal blocked");
         }
-        FileOutputStream fos = new FileOutputStream(outFile);
+        boolean ok = false;
         try {
-            copyStreamCapped(in, fos);
+            FileOutputStream fos = new FileOutputStream(outFile);
+            try {
+                copyStreamCapped(in, fos, MAX_DOWNLOAD_BYTES);
+            } finally {
+                fos.close();
+            }
+            ok = true;
         } finally {
-            fos.close();
+            if (!ok) {
+                try {
+                    //noinspection ResultOfMethodCallIgnored
+                    outFile.delete();
+                } catch (Throwable ignored) {
+                }
+            }
         }
     }
 
-    private static void copyStreamCapped(InputStream in, OutputStream out) throws IOException {
+    private static void downloadAudioToMusic(final Context ctx, final String url, final String baseName) {
+        final Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        toast(appCtx, InstagramI18n.t("Đang tải tin nhắn thoại...", "Downloading voice message..."));
+        try {
+            IO_POOL.execute(new Runnable() {
+                @Override
+                public void run() {
+                    HttpURLConnection conn = null;
+                    try {
+                        String currentUrl = url;
+                        for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
+                            if (!isAllowedMetaCdnUrl(currentUrl)) {
+                                throw new IOException("Disallowed redirect host");
+                            }
+                            conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                            conn.setConnectTimeout(15000);
+                            conn.setReadTimeout(30000);
+                            conn.setInstanceFollowRedirects(false);
+                            int code = conn.getResponseCode();
+                            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                                String loc = conn.getHeaderField("Location");
+                                conn.disconnect();
+                                conn = null;
+                                if (loc == null || loc.isEmpty()) {
+                                    throw new IOException("Empty redirect");
+                                }
+                                currentUrl = new URI(currentUrl).resolve(loc.trim()).toString();
+                                continue;
+                            }
+                            if (code < 200 || code >= 300) {
+                                throw new IOException("HTTP " + code);
+                            }
+                            break;
+                        }
+                        if (conn == null) {
+                            throw new IOException("Redirect limit exceeded");
+                        }
+                        String ct = conn.getContentType();
+                        if (isRejectedDownloadContentType(ct)) {
+                            throw new IOException("Unexpected non-audio Content-Type");
+                        }
+                        long contentLen = conn.getContentLengthLong();
+                        if (contentLen > MAX_AUDIO_DOWNLOAD_BYTES) {
+                            throw new IOException("Audio Content-Length exceeds 32 MB cap");
+                        }
+                        String ext = (ct != null && ct.toLowerCase(Locale.US).contains("mpeg")) ? ".mp3" : ".m4a";
+                        String mime = ".mp3".equals(ext) ? "audio/mpeg" : "audio/mp4";
+                        InputStream in = conn.getInputStream();
+                        try {
+                            writeAudioToMediaStore(appCtx, in, sanitizeFileToken(baseName), ext, mime);
+                        } finally {
+                            in.close();
+                        }
+                        InstagramSettings.recordMediaSaved();
+                        toast(appCtx, InstagramI18n.t("Đã lưu ghi âm vào Nhạc (Instagram X0R).", "Saved voice note to Music (Instagram X0R)."));
+                    } catch (Throwable t) {
+                        InstagramLogger.error("Voice download failed", t);
+                        toast(appCtx, InstagramI18n.t("Tải tin nhắn thoại thất bại.", "Voice download failed."));
+                    } finally {
+                        if (conn != null) {
+                            conn.disconnect();
+                        }
+                    }
+                }
+            });
+        } catch (Throwable rejected) {
+            toast(appCtx, InstagramI18n.t("Hàng đợi tải đang bận, thử lại sau.", "Download queue busy, try again shortly."));
+        }
+    }
+
+    private static void writeAudioToMediaStore(
+            Context ctx, InputStream in, String safeBaseName, String ext, String mime
+    ) throws IOException {
+        String fileName = sanitizeFileToken(safeBaseName) + ext;
+        if (Build.VERSION.SDK_INT >= 29) {
+            ContentResolver cr = ctx.getContentResolver();
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+            cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+            cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Instagram X0R");
+            cv.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            Uri uri = cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) {
+                throw new IOException("Audio MediaStore insert returned null");
+            }
+            boolean ok = false;
+            try {
+                OutputStream out = cr.openOutputStream(uri);
+                if (out == null) {
+                    throw new IOException("Audio MediaStore openOutputStream returned null");
+                }
+                try {
+                    copyStreamCapped(in, out, MAX_AUDIO_DOWNLOAD_BYTES);
+                } finally {
+                    out.close();
+                }
+                ContentValues done = new ContentValues();
+                done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                cr.update(uri, done, null, null);
+                ok = true;
+            } finally {
+                if (!ok) {
+                    try {
+                        cr.delete(uri, null, null);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            return;
+        }
+
+        File root = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
+        File outDir = new File(root, "Instagram X0R");
+        if (!outDir.exists()) {
+            outDir.mkdirs();
+        }
+        File outFile = new File(outDir, fileName);
+        String canonDir = outDir.getCanonicalPath() + File.separator;
+        if (!outFile.getCanonicalPath().startsWith(canonDir)) {
+            throw new IOException("Path traversal blocked");
+        }
+        boolean ok = false;
+        try {
+            FileOutputStream fos = new FileOutputStream(outFile);
+            try {
+                copyStreamCapped(in, fos, MAX_AUDIO_DOWNLOAD_BYTES);
+            } finally {
+                fos.close();
+            }
+            ok = true;
+        } finally {
+            if (!ok) {
+                try {
+                    //noinspection ResultOfMethodCallIgnored
+                    outFile.delete();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    private static void copyStreamCapped(InputStream in, OutputStream out, long maxBytes) throws IOException {
         byte[] buf = new byte[16384];
         long total = 0L;
         int n;
         while ((n = in.read(buf)) != -1) {
             total += n;
-            if (total > MAX_DOWNLOAD_BYTES) {
-                throw new IOException("Download exceeds 250 MB safety cap");
+            if (total > maxBytes) {
+                throw new IOException("Download exceeds safety cap");
             }
             out.write(buf, 0, n);
         }
@@ -787,7 +1225,7 @@ public final class InstagramMediaAndCreationHelpers {
         if (media == null) {
             return null;
         }
-        String[] candidates = {"getVideoUrl", "getImageUrl", "getUrl", "A01", "A00"};
+        String[] candidates = {"getVideoUrl", "getImageUrl", "getUrl"};
         for (String name : candidates) {
             try {
                 Method m = media.getClass().getMethod(name);
@@ -891,9 +1329,49 @@ public final class InstagramMediaAndCreationHelpers {
         if (row == null) {
             return null;
         }
+        String direct = tryGetUsernameDirect(row);
+        if (direct != null) {
+            return direct;
+        }
         try {
-            Method m = row.getClass().getMethod("getUsername");
-            Object res = m.invoke(row);
+            for (Field f : row.getClass().getDeclaredFields()) {
+                Class<?> ft = f.getType();
+                if (ft.isPrimitive() || ft == String.class) {
+                    continue;
+                }
+                f.setAccessible(true);
+                Object nested = f.get(row);
+                if (nested == null) {
+                    continue;
+                }
+                String sub = tryGetUsernameDirect(nested);
+                if (sub != null) {
+                    return sub;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static String tryGetUsernameDirect(Object obj) {
+        if (obj == null) {
+            return null;
+        }
+        try {
+            Method m = obj.getClass().getMethod("getUsername");
+            if (m.getParameterTypes().length == 0 && m.getReturnType() == String.class) {
+                Object res = m.invoke(obj);
+                if (res instanceof String && !((String) res).isEmpty()) {
+                    return (String) res;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Field f = obj.getClass().getDeclaredField("username");
+            f.setAccessible(true);
+            Object res = f.get(obj);
             if (res instanceof String && !((String) res).isEmpty()) {
                 return (String) res;
             }

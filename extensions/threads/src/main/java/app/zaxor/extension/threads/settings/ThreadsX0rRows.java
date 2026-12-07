@@ -14,11 +14,14 @@ import android.preference.Preference;
 import android.text.InputType;
 import android.text.method.PasswordTransformationMethod;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import java.util.Map;
+import java.util.function.Predicate;
 
 import app.zaxor.extension.threads.feed.FeedFilterSettings;
 import app.zaxor.extension.threads.misc.ShareDomainSettings;
@@ -36,6 +39,11 @@ import app.zaxor.extension.threads.theme.ThemePalettes;
 
 /**
  * Themed Threads X0R settings rows (pickers, text dialogs, PIN setup, local stats, cache cleaner).
+ *
+ * <p>Delegates persistence to the framework {@link ListPreference} / {@link EditTextPreference}
+ * so {@code AbstractPreferenceFragment.onPreferenceChanged} always observes the true prior
+ * {@code Setting.savedValue()} and accurately tracks restart-pending state (e.g. Dark Palette,
+ * UI Font Scale, Proxy host/port).
  */
 @SuppressWarnings("deprecation")
 final class ThreadsX0rRows {
@@ -47,7 +55,7 @@ final class ThreadsX0rRows {
                 L10n.t("Feed post filter rules"),
                 L10n.t("One rule per line or comma-separated: words, #hashtags, @username, or /regex/."),
                 L10n.t("Words, #hashtags, @username, or /regex/ — matched case-insensitively."),
-                false, false, null);
+                false, false, false, null, null);
     }
 
     static ListPreference shareDomainModeRow(Context context) {
@@ -74,7 +82,15 @@ final class ThreadsX0rRows {
                 L10n.t("Custom share host"),
                 L10n.t("Domain only, for example vxthreads.net (no https:// or path)."),
                 L10n.t("Used when Share link domain is set to Custom domain."),
-                false, false, null);
+                false, false, false,
+                raw -> {
+                    if (raw == null || raw.trim().isEmpty()) return true;
+                    if (ShareDomainSettings.sanitizeHost(raw) != null) return true;
+                    Toast.makeText(context, L10n.t(context, "Enter a valid domain name (e.g. vxthreads.net)."),
+                            Toast.LENGTH_SHORT).show();
+                    return false;
+                },
+                null);
     }
 
     static ListPreference darkPaletteRow(Context context) {
@@ -85,15 +101,15 @@ final class ThreadsX0rRows {
                 L10n.t("Dark surface palette"), entries, keys, null);
     }
 
-    static ListPreference accentColorRow(Context context) {
+    static ListPreference accentColorRow(Context context, Runnable onApplied) {
         String[] keys = AccentColors.keys();
         CharSequence[] entries = new CharSequence[keys.length];
         for (int i = 0; i < keys.length; i++) entries[i] = L10n.t(AccentColors.labelFor(keys[i]));
         return listRow(context, AccentColors.ACCENT_PRESET, SettingsIcons.APPEARANCE,
-                L10n.t("Accent color preset"), entries, keys, null);
+                L10n.t("Accent color preset"), entries, keys, onApplied);
     }
 
-    static ListPreference refreshRateRow(Context context, Activity activity) {
+    static ListPreference refreshRateRow(Context context, Activity activity, Runnable onApplied) {
         String[] values = {"max", "120", "90", "60"};
         CharSequence[] entries = {
                 L10n.t("Maximum supported"),
@@ -102,24 +118,30 @@ final class ThreadsX0rRows {
                 L10n.isolate("60 Hz")
         };
         return listRow(context, ThreadsX0rSettings.REFRESH_RATE_TARGET, SettingsIcons.PLAY,
-                L10n.t("Target refresh rate"), entries, values,
-                () -> ThreadsWindowController.applyAll(activity));
+                L10n.t("Target refresh rate"), entries, values, () -> {
+                    ThreadsWindowController.applyAll(activity);
+                    if (onApplied != null) onApplied.run();
+                });
     }
 
-    static ListPreference nightDimLevelRow(Context context, Activity activity) {
+    static ListPreference nightDimLevelRow(Context context, Activity activity, Runnable onApplied) {
         String[] values = {"0", "15", "30", "45", "60", "75"};
         CharSequence[] entries = {"0%", "15%", "30%", "45%", "60%", "75%"};
         return listRow(context, ThreadsX0rSettings.NIGHT_DIM_LEVEL, SettingsIcons.MOON,
-                L10n.t("Night dimmer strength"), entries, values,
-                () -> ThreadsWindowController.applyAll(activity));
+                L10n.t("Night dimmer strength"), entries, values, () -> {
+                    ThreadsWindowController.applyAll(activity);
+                    if (onApplied != null) onApplied.run();
+                });
     }
 
-    static ListPreference nightWarmLevelRow(Context context, Activity activity) {
+    static ListPreference nightWarmLevelRow(Context context, Activity activity, Runnable onApplied) {
         String[] values = {"0", "15", "25", "40", "55", "65"};
         CharSequence[] entries = {"0%", "15%", "25%", "40%", "55%", "65%"};
         return listRow(context, ThreadsX0rSettings.NIGHT_WARM_LEVEL, SettingsIcons.MOON,
-                L10n.t("Warm amber tint"), entries, values,
-                () -> ThreadsWindowController.applyAll(activity));
+                L10n.t("Warm amber tint"), entries, values, () -> {
+                    ThreadsWindowController.applyAll(activity);
+                    if (onApplied != null) onApplied.run();
+                });
     }
 
     static ListPreference uiFontScaleRow(Context context) {
@@ -144,15 +166,15 @@ final class ThreadsX0rRows {
     static Preference appLockPinRow(Context context) {
         ActionRow row = new ActionRow(context);
         row.setKey("zaxor_threads_action_set_pin");
-        row.setIcon(SettingsIcons.icon(context, SettingsIcons.PATCHED, ScreenColors.DEFAULT.heading));
+        row.setIcon(SettingsIcons.icon(context, SettingsIcons.PATCHED, ScreenColors.DEFAULT.activeHeading()));
         row.setTitle(L10n.t(ThreadsAppLock.hasPinConfigured() ? "Change App Lock PIN" : "Set App Lock PIN"));
         row.setSummary(L10n.t(ThreadsAppLock.hasPinConfigured()
-                ? "PIN is configured (salted SHA-256). Tap to change."
+                ? "PIN is configured (PBKDF2-SHA256). Tap to change."
                 : "Set a 4-8 digit PIN before turning App Lock on."));
         row.setOnPreferenceClickListener(p -> {
             ThreadsAppLock.showSetPinDialog(context, () -> {
                 row.setTitle(L10n.t("Change App Lock PIN"));
-                row.setSummary(L10n.t("PIN is configured (salted SHA-256). Tap to change."));
+                row.setSummary(L10n.t("PIN is configured (PBKDF2-SHA256). Tap to change."));
             });
             return true;
         });
@@ -164,7 +186,15 @@ final class ThreadsX0rRows {
                 L10n.t("Proxy host"),
                 L10n.t("Hostname or IP address, for example 127.0.0.1."),
                 L10n.t("Leave empty to disable proxy routing."),
-                false, false, ThreadsProxy::applyFromSettings);
+                false, false, true,
+                raw -> {
+                    if (raw == null || raw.trim().isEmpty()) return true;
+                    if (ThreadsProxy.sanitizeHost(raw) != null) return true;
+                    Toast.makeText(context, L10n.t(context, "Enter a valid hostname or IP address."),
+                            Toast.LENGTH_SHORT).show();
+                    return false;
+                },
+                ThreadsProxy::applyFromSettings);
     }
 
     static EditTextPreference proxyPortRow(Context context) {
@@ -172,7 +202,14 @@ final class ThreadsX0rRows {
                 L10n.t("Proxy port"),
                 L10n.t("TCP port from 1 to 65535 (default 8080)."),
                 L10n.t("Port number used with Proxy host."),
-                true, false, ThreadsProxy::applyFromSettings);
+                true, false, true,
+                raw -> {
+                    if (ThreadsProxy.parsePort(raw) > 0) return true;
+                    Toast.makeText(context, L10n.t(context, "Port must be a number from 1 to 65535."),
+                            Toast.LENGTH_SHORT).show();
+                    return false;
+                },
+                ThreadsProxy::applyFromSettings);
     }
 
     static EditTextPreference proxyUserRow(Context context) {
@@ -180,7 +217,14 @@ final class ThreadsX0rRows {
                 L10n.t("Proxy username (optional)"),
                 L10n.t("Stored locally only. Never exported in settings backups or logs."),
                 L10n.t("Optional authentication username (redacted from exports)."),
-                false, false, ThreadsProxy::applyFromSettings);
+                false, true, true,
+                raw -> {
+                    if (raw == null || raw.isEmpty() || ThreadsProxy.sanitizeUsername(raw) != null) return true;
+                    Toast.makeText(context, L10n.t(context, "Username cannot contain ':' or line breaks."),
+                            Toast.LENGTH_SHORT).show();
+                    return false;
+                },
+                ThreadsProxy::applyFromSettings);
     }
 
     static EditTextPreference proxyPassRow(Context context) {
@@ -188,7 +232,14 @@ final class ThreadsX0rRows {
                 L10n.t("Proxy password (optional)"),
                 L10n.t("Stored locally only. Never exported in settings backups or logs."),
                 L10n.t("Optional authentication password (never displayed or exported)."),
-                false, true, ThreadsProxy::applyFromSettings);
+                false, true, true,
+                raw -> {
+                    if (raw == null || raw.isEmpty() || ThreadsProxy.sanitizePassword(raw) != null) return true;
+                    Toast.makeText(context, L10n.t(context, "Password cannot contain line breaks."),
+                            Toast.LENGTH_SHORT).show();
+                    return false;
+                },
+                ThreadsProxy::applyFromSettings);
     }
 
     static ListPreference languageRow(Context context, Activity activity) {
@@ -218,7 +269,7 @@ final class ThreadsX0rRows {
     static Preference localStatsRow(Context context) {
         ActionRow row = new ActionRow(context);
         row.setKey("zaxor_threads_action_local_stats");
-        row.setIcon(SettingsIcons.icon(context, SettingsIcons.ANALYTICS, ScreenColors.DEFAULT.heading));
+        row.setIcon(SettingsIcons.icon(context, SettingsIcons.ANALYTICS, ScreenColors.DEFAULT.activeHeading()));
         row.setTitle(L10n.t("Session filter & privacy stats"));
         row.setSummary(L10n.t("View local counts of ads, suggestions, posts, replies, and trackers blocked this session."));
         row.setOnPreferenceClickListener(p -> {
@@ -231,7 +282,7 @@ final class ThreadsX0rRows {
     static Preference clearCacheRow(Context context) {
         ActionRow row = new ActionRow(context);
         row.setKey("zaxor_threads_action_clear_cache");
-        row.setIcon(SettingsIcons.icon(context, SettingsIcons.DELETE, ScreenColors.DEFAULT.heading));
+        row.setIcon(SettingsIcons.icon(context, SettingsIcons.DELETE, ScreenColors.DEFAULT.activeHeading()));
         row.setTitle(L10n.t("Clear Threads media cache"));
         row.setSummary(L10n.t("Safely clears temporary media caches without touching logins or settings."));
         Utils.runOnBackgroundThread(() -> {
@@ -288,30 +339,32 @@ final class ThreadsX0rRows {
                                           Runnable onChanged) {
         ThemedListRow row = new ThemedListRow(context);
         row.setKey(setting.key);
-        row.setIcon(SettingsIcons.icon(context, icon, ScreenColors.DEFAULT.heading));
+        row.setIcon(SettingsIcons.icon(context, icon, ScreenColors.DEFAULT.activeHeading()));
         row.setTitle(title);
         row.setDialogTitle(title);
         row.setNegativeButtonText(L10n.t("Cancel"));
         row.setEntries(entries);
         row.setEntryValues(values);
         row.setValue(setting.savedValue());
+        // Do NOT call setting.save() here — let framework persist into SharedPreferences so
+        // AbstractPreferenceFragment.onPreferenceChanged sees the true prior savedValue() for restart tracking.
         row.setOnPreferenceChangeListener((pref, newVal) -> {
             if (newVal instanceof String) {
-                setting.save((String) newVal);
-                row.setValue((String) newVal);
-                if (onChanged != null) onChanged.run();
+                if (onChanged != null) Utils.runOnMainThread(onChanged);
+                return true;
             }
-            return true;
+            return false;
         });
         return row;
     }
 
     private static EditTextPreference textRow(Context context, StringSetting setting, String icon,
                                               String title, String dialogMsg, String fallbackSummary,
-                                              boolean numeric, boolean secret, Runnable onChanged) {
-        ThemedTextRow row = new ThemedTextRow(context, fallbackSummary, numeric, secret);
+                                              boolean numeric, boolean secret, boolean secureDialog,
+                                              Predicate<String> validator, Runnable onChanged) {
+        ThemedTextRow row = new ThemedTextRow(context, fallbackSummary, numeric, secret, secureDialog);
         row.setKey(setting.key);
-        row.setIcon(SettingsIcons.icon(context, icon, ScreenColors.DEFAULT.heading));
+        row.setIcon(SettingsIcons.icon(context, icon, ScreenColors.DEFAULT.activeHeading()));
         row.setTitle(title);
         row.setDialogTitle(title);
         row.setDialogMessage(dialogMsg);
@@ -319,11 +372,10 @@ final class ThreadsX0rRows {
         row.setNegativeButtonText(L10n.t("Cancel"));
         row.setText(setting.savedValue());
         row.setOnPreferenceChangeListener((pref, newVal) -> {
-            if (newVal instanceof String) {
-                setting.save((String) newVal);
-                row.setText((String) newVal);
-                if (onChanged != null) onChanged.run();
-            }
+            if (!(newVal instanceof String)) return false;
+            String candidate = (String) newVal;
+            if (validator != null && !validator.test(candidate)) return false;
+            if (onChanged != null) Utils.runOnMainThread(onChanged);
             return true;
         });
         return row;
@@ -373,12 +425,14 @@ final class ThreadsX0rRows {
         private final String fallbackSummary;
         private final boolean numeric;
         private final boolean secret;
+        private final boolean secureDialog;
 
-        ThemedTextRow(Context context, String fallbackSummary, boolean numeric, boolean secret) {
+        ThemedTextRow(Context context, String fallbackSummary, boolean numeric, boolean secret, boolean secureDialog) {
             super(context);
             this.fallbackSummary = fallbackSummary;
             this.numeric = numeric;
             this.secret = secret;
+            this.secureDialog = secureDialog;
         }
 
         @Override
@@ -407,12 +461,17 @@ final class ThreadsX0rRows {
             if (getDialog() instanceof AlertDialog) {
                 AlertDialog dlg = (AlertDialog) getDialog();
                 ScreenColors.dialog(dlg);
+                if (secret || secureDialog) {
+                    Window w = dlg.getWindow();
+                    if (w != null) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                }
                 EditText edit = getEditText();
                 if (edit != null) {
                     if (numeric) edit.setInputType(InputType.TYPE_CLASS_NUMBER);
                     if (secret) {
                         edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
                         edit.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                        edit.setImeOptions(edit.getImeOptions() | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
                     }
                 }
             }

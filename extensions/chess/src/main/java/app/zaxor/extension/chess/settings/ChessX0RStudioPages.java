@@ -278,10 +278,10 @@ final class ChessX0RStudioPages {
             AudioHapticsControl::setSoundVolumePercent);
         addDivider(h, card);
         addSwitchRow(h, card, ChessI18n.t("Đọc tọa độ khi chạm ô (a1–h8)", "Speak Tapped Square Coordinates"),
-            Speech.speakCoordinates(), Speech::setSpeakCoordinates);
+            Speech.rawSpeakCoordinates(), Speech::setSpeakCoordinates);
         addDivider(h, card);
         addSwitchRow(h, card, ChessI18n.t("Đọc nước đi vừa đánh (VI/EN)", "Speak Played Move Notation (VI/EN)"),
-            Speech.speakNotation(), Speech::setSpeakNotation);
+            Speech.rawSpeakNotation(), Speech::setSpeakNotation);
     }
 
     private static void renderDisplay(Host h) {
@@ -319,16 +319,30 @@ final class ChessX0RStudioPages {
         addSection(h, ChessI18n.t("Khóa ứng dụng & Riêng tư Đa nhiệm", "App Lock & Recents Privacy"));
         LinearLayout card = addCard(h);
         addInfoRow(h, card, ChessI18n.t("Trạng thái mã PIN", "PIN Status"),
-            BiometricAppLock.hasPin() ? ChessI18n.t("Đã thiết lập (SHA-256)", "Configured (Salted SHA-256)") : ChessI18n.t("Dùng sinh trắc học hệ thống", "System Biometric / Device Credential"));
+            BiometricAppLock.hasPin() ? ChessI18n.t("Đã thiết lập (PBKDF2-SHA256)", "Configured (PBKDF2-SHA256)") : ChessI18n.t("Dùng sinh trắc học hệ thống", "System Biometric / Device Credential"));
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Đặt hoặc đổi mã PIN dự phòng", "Set / Change Fallback PIN"), v -> {
+            boolean hadPin = BiometricAppLock.hasPin();
+            LinearLayout pinBox = new LinearLayout(h.activity());
+            pinBox.setOrientation(LinearLayout.VERTICAL);
+            EditText oldPinIn = hadPin ? new EditText(h.activity()) : null;
+            if (oldPinIn != null) {
+                oldPinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                oldPinIn.setHint(ChessI18n.t("Mã PIN hiện tại", "Current PIN"));
+                pinBox.addView(oldPinIn);
+            }
             EditText pinIn = new EditText(h.activity());
             pinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-            pinIn.setHint(ChessI18n.t("Để trống để xóa PIN", "Leave blank to clear PIN"));
+            pinIn.setHint(ChessI18n.t("Mã PIN mới (để trống để xóa PIN)", "New PIN (leave blank to clear)"));
+            pinBox.addView(pinIn);
             new AlertDialog.Builder(h.activity())
                 .setTitle(ChessI18n.t("Mã PIN Chess X0R", "Chess X0R PIN"))
-                .setView(pinIn)
+                .setView(pinBox)
                 .setPositiveButton(ChessI18n.t("Lưu", "Save"), (d, w) -> {
+                    if (hadPin && !BiometricAppLock.verifyPin(oldPinIn.getText().toString())) {
+                        Utils.toast(ChessI18n.t("Sai mã PIN hiện tại", "Incorrect current PIN"));
+                        return;
+                    }
                     BiometricAppLock.setPin(pinIn.getText().toString());
                     Utils.toast(ChessI18n.t("Đã cập nhật PIN", "PIN updated"));
                     h.refresh();
@@ -435,12 +449,20 @@ final class ChessX0RStudioPages {
             String.valueOf(TelemetryBlocker.blockedCount()));
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Xuất JSON cài đặt ra Clipboard (Tự lọc bí mật)", "Export Settings JSON to Clipboard (Secret-Safe)"), v -> {
-            String json = BackupManager.exportJson();
-            ClipboardManager cm = (ClipboardManager) h.activity().getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Chess X0R Backup", json));
-                Utils.toast(ChessI18n.t("Đã sao chép bản sao lưu JSON!", "Settings JSON copied to clipboard!"));
-            }
+            try {
+                String json = BackupManager.exportJson();
+                ClipboardManager cm = (ClipboardManager) h.activity().getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    ClipData clip = ClipData.newPlainText("Chess X0R Backup", json);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
+                    Utils.toast(ChessI18n.t("Đã sao chép bản sao lưu JSON!", "Settings JSON copied to clipboard!"));
+                }
+            } catch (Throwable ignored) {}
         });
         addDivider(h, card);
         addButtonRow(h, card, ChessI18n.t("Khôi phục JSON từ Clipboard", "Import Settings JSON from Clipboard"), v -> {

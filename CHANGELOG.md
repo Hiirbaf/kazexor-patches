@@ -1,3 +1,43 @@
+## [1.45.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.44.0...v1.45.0) (2026-12-07)
+
+### ✨ New Features
+
+* **spotify:** merge Wave 2 deep-hook upgrades & 3 new patches (44 total) preserving Wave E1-E5.1 security hardening ([28a304a](https://github.com/k4z3x0r/kazexor-patches/commit/28a304a645fe5ba85f18f7c95365376d5c7705a6))
+
+## [1.44.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.43.0...v1.44.0) (2026-12-07)
+
+### ✨ New Features
+
+* **multi-app:** Wave E1-E5.1 — exhaustive 10-app audit, Messenger zero-stub remediation (163 patches) & AppLock/SAF/bytecode security hardening ([93e1834](https://github.com/k4z3x0r/kazexor-patches/commit/93e18345174512b9b05d255793cba6240386a117))
+
+## [1.43.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.42.0...v1.43.0) (2026-12-07)
+
+### ✨ New Features
+
+* **instagram:** Wave 2 — fix all 15 silent/shallow hooks & expand Instagram X0R to 95 verified non-root patches ([53a9993](https://github.com/k4z3x0r/kazexor-patches/commit/53a99932d41de1798db6bcc072c669a50005bd7a))
+
+## [1.42.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.41.1...v1.42.0) (2026-12-07)
+
+### ✨ New Features
+
+* **threads:** Wave 2 security, bytecode & runtime hardening for Threads X0R (58 patches) ([2a709f7](https://github.com/k4z3x0r/kazexor-patches/commit/2a709f7b0610d042a371e53d821ddc71244e318e))
+
+### 🐛 Bug Fixes
+
+* **locket:** harden all 126 patches across Hermes HBC96, DEX safety, security, media & 29-dialog UI (LCK-AUD-126) ([7927d0d](https://github.com/k4z3x0r/kazexor-patches/commit/7927d0d8411f0b9107c3458efd05078e62774b71))
+
+## [1.41.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.41.0...v1.41.1) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **chess:** harden 4.10.33 DoubleBackExit/Audio/Title hooks, Stockfish UI, bilingual TTS & dual-device E2E ([8010abc](https://github.com/k4z3x0r/kazexor-patches/commit/8010abc9d8aaff4c08632cd4a1672bbbb5dfd2b0))
+
+## [1.41.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.40.0...v1.41.0) (2026-12-07)
+
+### ✨ New Features
+
+* **spotify,chess,maps,zalo:** Wave E — integrate & harden Spotify X0R (41 patches -> 10 apps / 868 total), Chess WebView isolation, Issue [#5](https://github.com/k4z3x0r/kazexor-patches/issues/5) MicroG visibility fix & portfolio clipboard hardening ([7003399](https://github.com/k4z3x0r/kazexor-patches/commit/7003399d2e0e0cae5e490796c09026addfc87963)), closes [#10](https://github.com/k4z3x0r/kazexor-patches/issues/10)
+
 ## [1.40.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.39.0...v1.40.0) (2026-12-06)
 
 ### ✨ New Features

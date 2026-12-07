@@ -291,7 +291,12 @@ val preferredLanguagePatch = bytecodePatch(
             throw PatchException("Netflix nf_language_manager List fields not resolved (subs='$subsListField', audios='$audiosListField')")
         }
 
-        val ctorInsns = ctor.implementation!!.instructions.toList()
+        val ctorImpl = ctor.implementation!!
+        val ctorParamSlots = 1 + ctor.parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 }
+        if (ctorImpl.registerCount - ctorParamSlots < 4) {
+            throw PatchException("Netflix nf_language_manager ctor lacks 4 local scratch registers (regs=${ctorImpl.registerCount}, params=$ctorParamSlots)")
+        }
+        val ctorInsns = ctorImpl.instructions.toList()
         var hookedReturns = 0
         for (i in ctorInsns.indices.reversed()) {
             if (ctorInsns[i].opcode != Opcode.RETURN_VOID) continue
@@ -329,14 +334,26 @@ val preferredLanguagePatch = bytecodePatch(
                 for (i in insns.indices.reversed()) {
                     if (insns[i].opcode != Opcode.RETURN_OBJECT) continue
                     val reg = (insns[i] as OneRegisterInstruction).registerA
-                    m.addInstructions(
-                        i,
+                    val callBlock = if (reg < 16 && m.implementation!!.registerCount < 16) {
                         """
                             invoke-static {p0, v$reg}, $RUNTIME_CLASS->selectPreferredAudioFromMgr(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
                             move-result-object v$reg
                             check-cast v$reg, $resolvedAudioType
-                        """.trimIndent(),
-                    )
+                        """.trimIndent()
+                    } else {
+                        val locals = (m.implementation!!.registerCount) - 1
+                        if (locals < 2) {
+                            throw PatchException("Netflix default audio getter $m lacks 2 local registers for high-reg fallback")
+                        }
+                        """
+                            move-object/from16 v1, v$reg
+                            move-object/from16 v0, p0
+                            invoke-static {v0, v1}, $RUNTIME_CLASS->selectPreferredAudioFromMgr(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                            move-result-object v$reg
+                            check-cast v$reg, $resolvedAudioType
+                        """.trimIndent()
+                    }
+                    m.addInstructions(i, callBlock)
                     getterHooked++
                 }
             }
@@ -349,14 +366,26 @@ val preferredLanguagePatch = bytecodePatch(
                 for (i in insns.indices.reversed()) {
                     if (insns[i].opcode != Opcode.RETURN_OBJECT) continue
                     val reg = (insns[i] as OneRegisterInstruction).registerA
-                    m.addInstructions(
-                        i,
+                    val callBlock = if (reg < 16 && m.implementation!!.registerCount < 16) {
                         """
                             invoke-static {p0, v$reg}, $RUNTIME_CLASS->selectPreferredSubtitleFromMgr(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
                             move-result-object v$reg
                             check-cast v$reg, $resolvedSubType
-                        """.trimIndent(),
-                    )
+                        """.trimIndent()
+                    } else {
+                        val locals = (m.implementation!!.registerCount) - 1
+                        if (locals < 2) {
+                            throw PatchException("Netflix default subtitle getter $m lacks 2 local registers for high-reg fallback")
+                        }
+                        """
+                            move-object/from16 v1, v$reg
+                            move-object/from16 v0, p0
+                            invoke-static {v0, v1}, $RUNTIME_CLASS->selectPreferredSubtitleFromMgr(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                            move-result-object v$reg
+                            check-cast v$reg, $resolvedSubType
+                        """.trimIndent()
+                    }
+                    m.addInstructions(i, callBlock)
                     getterHooked++
                 }
             }

@@ -6,11 +6,15 @@ package app.zaxor.extension.chess.gamereview;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -62,7 +66,10 @@ final class LichessSession {
                 && !logIn()) {
             throw new IOException("Log in to Lichess to analyse with Lichess.");
         }
-        String url = call("(() => { const body = new URLSearchParams(); body.append('pgn', " + JSONObject.quote(pgn)
+        String quotedPgn = JSONObject.quote(pgn)
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029");
+        String url = call("(() => { const body = new URLSearchParams(); body.append('pgn', " + quotedPgn
             + "); fetch('/import', {method: 'POST', body: body, credentials: 'same-origin'})"
             + ".then(r => !r.ok ? MorpheLichess.answer('') : r.url.indexOf('/import') < 0 ? MorpheLichess.answer(r.url)"
             + " : r.json().then(j => MorpheLichess.answer(j.url || '')))"
@@ -160,11 +167,14 @@ final class LichessSession {
         web = new WebView(context);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        LichessSecurity.hardenSettings(web.getSettings());
         CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void answer(String value) {
                 MAIN.post(() -> {
+                    if (web == null || !LichessSecurity.isExactLichessOrigin(web.getUrl())) return;
                     Answer answer = pending;
                     pending = null;
                     if (answer != null) answer.accept(value);
@@ -173,7 +183,40 @@ final class LichessSession {
         }, "MorpheLichess");
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !LichessSecurity.isExactLichessOriginUri(request != null ? request.getUrl() : null);
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (!LichessSecurity.isExactLichessOriginUri(request != null ? request.getUrl() : null)) {
+                    return new WebResourceResponse(
+                        "text/plain",
+                        "UTF-8",
+                        403,
+                        "Forbidden",
+                        java.util.Collections.emptyMap(),
+                        new java.io.ByteArrayInputStream(new byte[0])
+                    );
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                pageReady = false;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request == null || request.isForMainFrame()) {
+                    pageReady = false;
+                }
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
+                if (!LichessSecurity.isExactLichessOrigin(url)) return;
                 pageReady = true;
                 Object waiting = view.getTag();
                 view.setTag(null);

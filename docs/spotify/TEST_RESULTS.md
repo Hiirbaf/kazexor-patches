@@ -1,4 +1,4 @@
-# Spotify X0R — Verified Test Results & Artifact Provenance (`v1.40.0` · Wave 2 · 44 Patches)
+# Spotify X0R — Verified Test Results & Artifact Provenance (`v1.45.0` · Wave 2 + Wave E5.1 · 44 Patches)
 
 > **Verification Date:** 2026-12-07 · **Morphe CLI:** `morphe-desktop-2.6.3-all.jar` · **Android Build Tools:** `36.0.0` · **Coordinator Protocol:** Dual Host-Wide FIFO (`scripts/device_coordinator.py` + `tools/device-coordinator/zaxor_device_coordinator.py`, both self-tested & cleanly released)
 

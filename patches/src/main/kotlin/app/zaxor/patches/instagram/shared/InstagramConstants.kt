@@ -32,6 +32,7 @@ object InstagramConstants {
     const val PRIVACY_DM_CLASS = "${EXTENSION_PREFIX}InstagramPrivacyAndDmHelpers;"
     const val MEDIA_CLASS = "${EXTENSION_PREFIX}InstagramMediaAndCreationHelpers;"
     const val APPEARANCE_CLASS = "${EXTENSION_PREFIX}InstagramAppearanceAndSystemHelpers;"
+    const val INTERACTION_GUARDS_CLASS = "${EXTENSION_PREFIX}InstagramInteractionGuards;"
 
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.instagram.InstagramSettingsActivity"
 
@@ -57,7 +58,7 @@ object InstagramConstants {
     val COMPATIBILITY_INSTAGRAM = Compatibility(
         name = "Instagram",
         packageName = PACKAGE_NAME,
-        description = "Instagram X0R — 80 non-root modular patches: Ghost Mode, verified MediaStore HD downloads, Ad & Meta AI removal, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Liquid Glass UI, DM/Reels/Stories controls, and bilingual VI/EN Obsidian Aurora Glass hub.",
+        description = "Instagram X0R — 95 non-root modular patches: Ghost Mode, verified MediaStore HD & DM voice downloads, KeepInChat View Once replay, Ad & Meta AI removal, EXIF/GPS upload scrubber, Confirm guards, PBKDF2 PIN App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xE1306C,
         formFactor = FormFactor.MOBILE,
@@ -70,7 +71,7 @@ object InstagramConstants {
 }
 
 /**
- * All 79 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
+ * All 94 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
  * (enforced strictly by {@code InstagramExtensionSyncTest}).
  */
 internal object InstagramFeatureId {
@@ -106,6 +107,8 @@ internal object InstagramFeatureId {
     const val OPEN_LINKS_EXTERNALLY = "open_links_externally"
     const val APP_BIOMETRIC_LOCK = "app_biometric_lock"
     const val APP_PROXY_ROUTER = "app_proxy_router"
+    const val CONFIRM_BEFORE_FOLLOW = "confirm_before_follow"
+    const val DONT_SAVE_RECENT_SEARCHES = "dont_save_recent_searches"
 
     // 4. Ads, Sponsorships & Meta AI (10)
     const val HIDE_FEED_ADS = "hide_feed_ads"
@@ -128,17 +131,23 @@ internal object InstagramFeatureId {
     const val HIDE_SUGGESTED_STORIES = "hide_suggested_stories"
     const val HIDE_COMMENTS_EVERYWHERE = "hide_comments_everywhere"
     const val HIDE_LIKE_COUNTS = "hide_like_counts"
+    const val DISABLE_DOUBLE_TAP_LIKE = "disable_double_tap_like"
+    const val CONFIRM_BEFORE_LIKE = "confirm_before_like"
 
     // 6. Reels Controls (4)
     const val DISABLE_REELS_COMPLETELY = "disable_reels_completely"
     const val DISABLE_ENDLESS_REELS_SCROLL = "disable_endless_reels_scroll"
     const val KEEP_SCREEN_ON_VIDEO = "keep_screen_on_video"
     const val CONSCIOUS_SCROLL_GATE = "conscious_scroll_gate"
+    const val STOP_VIDEO_LOOPING = "stop_video_looping"
+    const val DISABLE_VIDEO_AUTOPLAY = "disable_video_autoplay"
+    const val START_MEDIA_WITH_SOUND = "start_media_with_sound"
 
     // 7. Stories Controls (3)
     const val DISABLE_STORY_SWIPE_UP = "disable_story_swipe_up"
     const val STORY_MENTION_INDICATOR = "story_mention_indicator"
     const val DISABLE_HIGHLIGHTS = "disable_highlights"
+    const val STOP_STORY_AUTO_ADVANCE = "stop_story_auto_advance"
 
     // 8. Direct Messages & Chat (6)
     const val KEEP_DM_SCROLL_POSITION = "keep_dm_scroll_position"
@@ -147,6 +156,7 @@ internal object InstagramFeatureId {
     const val MAKE_EPHEMERAL_PERMANENT = "make_ephemeral_permanent"
     const val HIDE_DM_SUGGESTED_ACCOUNTS = "hide_dm_suggested_accounts"
     const val CHAT_ONLY_MODE = "chat_only_mode"
+    const val CONFIRM_BEFORE_CALL = "confirm_before_call"
 
     // 9. Media Download, Instants & Creation (7)
     const val DOWNLOAD_MEDIA_HD = "download_media_hd"
@@ -156,6 +166,8 @@ internal object InstagramFeatureId {
     const val FULL_RESOLUTION_UPLOADS = "full_resolution_uploads"
     const val PRESERVE_POST_CAPTION = "preserve_post_caption"
     const val PASSIVE_FOLLOWER_TRACKER = "passive_follower_tracker"
+    const val DOWNLOAD_DM_VOICE_AND_MEDIA = "download_dm_voice_and_media"
+    const val STRIP_UPLOAD_EXIF_GPS = "strip_upload_exif_gps"
 
     // 10. Navigation, Appearance & Display (9)
     const val AMOLED_PURE_BLACK = "amoled_pure_black"
@@ -167,6 +179,8 @@ internal object InstagramFeatureId {
     const val AMOLED_NIGHT_DIMMER = "amoled_night_dimmer"
     const val CUSTOM_HOME_HEADER = "custom_home_header"
     const val HIDE_INSTAGRAM_POPUPS = "hide_instagram_popups"
+    const val HIDE_PROFILE_THREADS_BUTTON = "hide_profile_threads_button"
+    const val ALLOW_LANDSCAPE_SPLIT_SCREEN = "allow_landscape_split_screen"
 
     // 11. Telemetry, Notifications & System (5)
     const val BLOCK_TELEMETRY_TRACKERS = "block_telemetry_trackers"
@@ -174,4 +188,6 @@ internal object InstagramFeatureId {
     const val FORCE_NOTIFICATION_GROUPING = "force_notification_grouping"
     const val STOP_BACKGROUND_WAKEUPS = "stop_background_wakeups"
     const val HIDE_CLUTTER_UFI_BUTTONS = "hide_clutter_ufi_buttons"
+    const val DISABLE_HAPTICS = "disable_haptics"
+    const val DOUBLE_BACK_EXIT = "double_back_exit"
 }

@@ -105,12 +105,19 @@ public final class SpotifyWire {
         }
 
         public byte[] bytes() throws IOException {
-            int length = (int) readVarint();
-            require(length);
+            int length = readCheckedLength();
             byte[] value = new byte[length];
             System.arraycopy(data, pos, value, 0, length);
             pos += length;
             return value;
+        }
+
+        private int readCheckedLength() throws IOException {
+            long rawLen = readVarint();
+            if (rawLen < 0L || rawLen > (data.length - pos)) {
+                throw new IOException("Invalid protobuf length " + rawLen);
+            }
+            return (int) rawLen;
         }
 
         public Reader message() throws IOException {
@@ -127,7 +134,7 @@ public final class SpotifyWire {
                     pos += 8;
                     return;
                 case WIRETYPE_LENGTH_DELIMITED:
-                    bytes();
+                    pos += readCheckedLength();
                     return;
                 case WIRETYPE_FIXED32:
                     require(4);

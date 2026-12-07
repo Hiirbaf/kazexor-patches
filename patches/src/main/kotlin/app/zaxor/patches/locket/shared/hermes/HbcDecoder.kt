@@ -476,6 +476,7 @@ internal object HbcDecoder {
             if (targetReg in access.writes) continue
 
             val op = code[pc].toInt() and 0xff
+            if (op == 0x85) return true // SwitchImm jump table targets are not decoded here; stay conservative.
             val len = HbcOpcodes.stepInstruction(code, pc, code.size)
             val jmp = decodeJump(code, pc)
             if (jmp != null) {
@@ -486,7 +487,7 @@ internal object HbcDecoder {
                     val next = pc + len
                     if (next in 0 until code.size && visited.add(next)) queue.addLast(next)
                 }
-            } else if (op != (OP_RET.toInt() and 0xff) && op != 0x5e && op != 0x00) {
+            } else if (op != (OP_RET.toInt() and 0xff) && op != 0x5f && op != 0x00) {
                 val next = pc + len
                 if (next in 0 until code.size && visited.add(next)) queue.addLast(next)
             }

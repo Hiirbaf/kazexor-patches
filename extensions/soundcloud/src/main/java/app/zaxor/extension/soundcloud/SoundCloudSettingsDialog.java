@@ -34,6 +34,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -58,6 +59,7 @@ import app.zaxor.extension.soundcloud.ui.SoundCloudWaveformColor;
 public final class SoundCloudSettingsDialog extends Dialog {
 
     private static final int ACCENT = 0xFFFF5500;
+    private static volatile WeakReference<SoundCloudSettingsDialog> activeInstance;
 
     private final Activity host;
     private final float density;
@@ -85,9 +87,22 @@ public final class SoundCloudSettingsDialog extends Dialog {
         this.chipColor = dark ? 0xFF28282E : 0xFFE6E6EA;
     }
 
+    public static void dismissActive() {
+        WeakReference<SoundCloudSettingsDialog> ref = activeInstance;
+        activeInstance = null;
+        SoundCloudSettingsDialog d = ref != null ? ref.get() : null;
+        if (d != null) {
+            try {
+                if (d.isShowing()) d.dismiss();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        activeInstance = new WeakReference<>(this);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         buildRoot();
         Window w = getWindow();
@@ -99,6 +114,15 @@ public final class SoundCloudSettingsDialog extends Dialog {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             w.setLayout(Math.min(dp(440), dm.widthPixels - dp(20)), Math.min(dp(760), (int) (dm.heightPixels * 0.90f)));
         }
+    }
+
+    @Override
+    protected void onStop() {
+        WeakReference<SoundCloudSettingsDialog> cur = activeInstance;
+        if (cur != null && cur.get() == this) {
+            activeInstance = null;
+        }
+        super.onStop();
     }
 
     private void buildRoot() {
@@ -373,9 +397,19 @@ public final class SoundCloudSettingsDialog extends Dialog {
             SoundCloudAudioStudio.publish();
             SoundCloudPlaybackSpeed.onSettingChanged();
             SoundCloudRuntime.refreshScreenComfortOnCurrent();
+            SoundCloudAppLock.onSettingChanged();
+            populateList();
         });
         card.addView(sw);
         listContainer.addView(card);
+    }
+
+    private boolean isAnyApplied(String... featureIds) {
+        if (SoundCloudSettings.getAppliedFeatureCount() == 0) return true;
+        for (String id : featureIds) {
+            if (SoundCloudSettings.isApplied(id)) return true;
+        }
+        return false;
     }
 
     private void addQuickToolsCard() {
@@ -388,134 +422,194 @@ public final class SoundCloudSettingsDialog extends Dialog {
         cardLp.topMargin = dp(10);
 
         card.addView(label(SoundCloudI18n.t("Studio & Tuning Panels", "Bảng điều khiển chuyên sâu"), 13, ACCENT, true));
+        int added = 0;
 
-        addToolRow(card,
-                SoundCloudI18n.t("Audio Studio (EQ · Balance · Mono · Speed · Crossfade)",
-                        "Phòng thu (EQ · Cân bằng · Mono · Tốc độ · Chuyển bài)"),
-                audioSummary(),
-                v -> showAudioStudioDialog());
+        if (isAnyApplied("audio_studio", "playback_speed", "crossfade_playback")) {
+            addToolRow(card,
+                    SoundCloudI18n.t("Audio Studio (EQ · Balance · Mono · Speed · Crossfade)",
+                            "Phòng thu (EQ · Cân bằng · Mono · Tốc độ · Chuyển bài)"),
+                    audioSummary(),
+                    v -> showAudioStudioDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Sleep timer", "Hẹn giờ tắt nhạc"),
-                sleepSummary(),
-                v -> {
-                    dismiss();
-                    SleepTimerDialog.show(host);
-                });
+        if (isAnyApplied("sleep_timer")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Sleep timer", "Hẹn giờ tắt nhạc"),
+                    sleepSummary(),
+                    v -> {
+                        dismiss();
+                        SleepTimerDialog.show(host);
+                    });
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Local listening stats", "Thống kê nghe nhạc trên máy"),
-                SoundCloudListeningStats.getTotalPlays() + " · "
-                        + SoundCloudListeningStats.formatDuration(SoundCloudListeningStats.getTotalListenedMs()),
-                v -> showListeningStatsDialog());
+        if (isAnyApplied("listening_stats")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Local listening stats", "Thống kê nghe nhạc trên máy"),
+                    SoundCloudListeningStats.getTotalPlays() + " · "
+                            + SoundCloudListeningStats.formatDuration(SoundCloudListeningStats.getTotalListenedMs()),
+                    v -> showListeningStatsDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Liquid Glass tuner", "Tinh chỉnh Kính lỏng"),
-                SoundCloudSettings.getGlassTransparency() + "% · Blur " + SoundCloudSettings.getGlassBlurDp() + "dp",
-                v -> showGlassTunerDialog());
+        if (isAnyApplied("liquid_glass_nav")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Liquid Glass tuner", "Tinh chỉnh Kính lỏng"),
+                    SoundCloudSettings.getGlassTransparency() + "% · Blur " + SoundCloudSettings.getGlassBlurDp() + "dp",
+                    v -> showGlassTunerDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Stream cache & retention", "Bộ nhớ đệm nhạc"),
-                cacheSummary(),
-                v -> showStreamCacheDialog());
+        if (isAnyApplied("stream_cache_manager")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Stream cache & retention", "Bộ nhớ đệm nhạc"),
+                    cacheSummary(),
+                    v -> showStreamCacheDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Bottom bar tabs & start tab", "Thanh điều hướng & Tab mặc định"),
-                bottomBarSummary(),
-                v -> showBottomBarDialog());
+        if (isAnyApplied("custom_bottom_tabs")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Bottom bar tabs & start tab", "Thanh điều hướng & Tab mặc định"),
+                    bottomBarSummary(),
+                    v -> showBottomBarDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Waveform accent color", "Màu sóng nhạc"),
-                String.format(Locale.ROOT, "#%06X", SoundCloudSettings.getWaveformAccentColor() & 0xFFFFFF),
-                v -> showWaveformColorDialog());
+        if (isAnyApplied("custom_waveform_color")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Waveform accent color", "Màu sóng nhạc"),
+                    String.format(Locale.ROOT, "#%06X", SoundCloudSettings.getWaveformAccentColor() & 0xFFFFFF),
+                    v -> showWaveformColorDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Display comfort & Night dimmer", "Giữ sáng & Giảm sáng ban đêm"),
-                comfortSummary(),
-                v -> showScreenComfortDialog());
+        if (isAnyApplied("screen_comfort")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Display comfort & Night dimmer", "Giữ sáng & Giảm sáng ban đêm"),
+                    comfortSummary(),
+                    v -> showScreenComfortDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Battery polling interval", "Chu kỳ kiểm tra nền tiết kiệm pin"),
-                SoundCloudSettings.getInboxPollSeconds() + "s",
-                v -> showBatteryPollingDialog());
+        if (isAnyApplied("battery_optimization")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Battery polling interval", "Chu kỳ kiểm tra nền tiết kiệm pin"),
+                    SoundCloudSettings.getInboxPollSeconds() + "s",
+                    v -> showBatteryPollingDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("SoundCloud Go+ & Ad/Upsell Controls", "Điều khiển Go+, Quảng cáo & Chào bán"),
-                goSummary(),
-                v -> showSoundCloudGoDialog());
+        if (isAnyApplied("soundcloud_go_plus", "hide_promoted_tracks", "block_in_app_promos")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("SoundCloud Go+ & Ad/Upsell Controls", "Điều khiển Go+, Quảng cáo & Chào bán"),
+                    goSummary(),
+                    v -> showSoundCloudGoDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("A-B Loop", "Lặp đoạn A-B"),
-                SoundCloudAbLoop.getStatusSummary(),
-                v -> showAbLoopDialog());
+        if (isAnyApplied("ab_loop")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("A-B Loop", "Lặp đoạn A-B"),
+                    SoundCloudAbLoop.getStatusSummary(),
+                    v -> showAbLoopDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Shake controls", "Điều khiển lắc máy"),
-                shakeSummary(),
-                v -> showShakeDialog());
+        if (isAnyApplied("shake_controls")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Shake controls", "Điều khiển lắc máy"),
+                    shakeSummary(),
+                    v -> showShakeDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Synced Lyrics (LRCLIB)", "Lời bài hát đồng bộ (LRCLIB)"),
-                SoundCloudLyrics.getCurrentTrackSummary(),
-                v -> SoundCloudLyrics.showLyricsDialog(host));
+        if (isAnyApplied("synced_lyrics")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Synced Lyrics (LRCLIB)", "Lời bài hát đồng bộ (LRCLIB)"),
+                    SoundCloudLyrics.getCurrentTrackSummary(),
+                    v -> SoundCloudLyrics.showLyricsDialog(host));
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Play Mode (Order · Repeat · Shuffle)", "Chế độ phát (Thứ tự · Lặp · Trộn)"),
-                SoundCloudPlayMode.getCurrentModeSummary(),
-                v -> {
-                    String next = SoundCloudPlayMode.cyclePlayMode();
-                    if (next != null) {
-                        Toast.makeText(host, SoundCloudI18n.t("Play mode: ", "Chế độ phát: ") + next, Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(host, SoundCloudI18n.t("Start a track first to switch play mode", "Hãy phát 1 bài trước để đổi chế độ phát"), Toast.LENGTH_SHORT).show();
-                    }
-                    populateList();
-                });
+        if (isAnyApplied("play_mode_notification")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Play Mode (Order · Repeat · Shuffle)", "Chế độ phát (Thứ tự · Lặp · Trộn)"),
+                    SoundCloudPlayMode.getCurrentModeSummary(),
+                    v -> {
+                        String next = SoundCloudPlayMode.cyclePlayMode();
+                        if (next != null) {
+                            Toast.makeText(host, SoundCloudI18n.t("Play mode: ", "Chế độ phát: ") + next, Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(host, SoundCloudI18n.t("Start a track first to switch play mode", "Hãy phát 1 bài trước để đổi chế độ phát"), Toast.LENGTH_SHORT).show();
+                        }
+                        populateList();
+                    });
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Account Switcher", "Chuyển đổi tài khoản"),
-                SoundCloudAccountSwitch.getAccountSummary(),
-                v -> SoundCloudAccountSwitch.showAccountSwitcherDialog(host));
+        if (isAnyApplied("multi_account_switcher")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Account Switcher", "Chuyển đổi tài khoản"),
+                    SoundCloudAccountSwitch.getAccountSummary(),
+                    v -> SoundCloudAccountSwitch.showAccountSwitcherDialog(host));
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Output Device EQ Profiles", "Tự đổi EQ theo thiết bị đầu ra"),
-                SoundCloudDeviceAudioProfile.getActiveRouteLabel(),
-                v -> showOutputDeviceProfilesDialog());
+        if (isAnyApplied("per_device_eq_profiles")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Output Device EQ Profiles", "Tự đổi EQ theo thiết bị đầu ra"),
+                    SoundCloudDeviceAudioProfile.getActiveRouteLabel(),
+                    v -> showOutputDeviceProfilesDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Long Mix Auto-Resume", "Nhớ vị trí phát DJ Mix / Podcast"),
-                SoundCloudSettings.getMixResumeMinMinutes() + "m · " + SoundCloudMixResume.getSavedMixCount(),
-                v -> showMixResumeDialog());
+        if (isAnyApplied("mix_playback_resume")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Long Mix Auto-Resume", "Nhớ vị trí phát DJ Mix / Podcast"),
+                    SoundCloudSettings.getMixResumeMinMinutes() + "m · " + SoundCloudMixResume.getSavedMixCount(),
+                    v -> showMixResumeDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Double-Tap Artwork Seek Step", "Bước tua khi chạm đúp ảnh bìa"),
-                "±" + SoundCloudSettings.getDoubleTapSeekSeconds() + "s",
-                v -> showDoubleTapSeekDialog());
+        if (isAnyApplied("artwork_double_tap_seek")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Double-Tap Artwork Seek Step", "Bước tua khi chạm đúp ảnh bìa"),
+                    "±" + SoundCloudSettings.getDoubleTapSeekSeconds() + "s",
+                    v -> showDoubleTapSeekDialog());
+            added++;
+        }
 
-        card.addView(divider());
-        addToolRow(card,
-                SoundCloudI18n.t("Biometric App Lock Timeout", "Thời gian tự khóa ứng dụng"),
-                appLockSummary(),
-                v -> showAppLockTimeoutDialog());
+        if (isAnyApplied("app_lock")) {
+            if (added > 0) card.addView(divider());
+            addToolRow(card,
+                    SoundCloudI18n.t("Biometric App Lock Timeout", "Thời gian tự khóa ứng dụng"),
+                    appLockSummary(),
+                    v -> showAppLockTimeoutDialog());
+            added++;
+        }
 
-        listContainer.addView(card, cardLp);
+        if (added > 0) {
+            listContainer.addView(card, cardLp);
+        }
     }
 
     private void addBackupAndDiagnosticsCard() {
@@ -542,10 +636,20 @@ public final class SoundCloudSettingsDialog extends Dialog {
         rowLp.topMargin = dp(8);
 
         TextView exportBtn = pillButton(SoundCloudI18n.t("Copy JSON", "Sao lưu JSON"), chipColor, textColor, v -> {
-            String json = SoundCloudSettings.exportBackupJson();
-            ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SoundCloud X0R Settings", json));
-            Toast.makeText(host, SoundCloudI18n.t("Settings JSON copied to clipboard", "Đã sao chép JSON cài đặt"), Toast.LENGTH_SHORT).show();
+            try {
+                String json = SoundCloudSettings.exportBackupJson();
+                ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    ClipData clip = ClipData.newPlainText("SoundCloud X0R Settings", json);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
+                    Toast.makeText(host, SoundCloudI18n.t("Settings JSON copied to clipboard", "Đã sao chép JSON cài đặt"), Toast.LENGTH_SHORT).show();
+                }
+            } catch (Throwable ignored) {}
         });
         TextView importBtn = pillButton(SoundCloudI18n.t("Import JSON", "Khôi phục JSON"), chipColor, textColor, v -> showImportJsonDialog());
 
@@ -585,13 +689,22 @@ public final class SoundCloudSettingsDialog extends Dialog {
 
         if (f.prefKey != null) {
             boolean applied = SoundCloudSettings.getAppliedFeatureCount() == 0 || SoundCloudSettings.isApplied(f);
+            boolean isAppLockFeature = (f == SoundCloudPatchFeature.APP_LOCK);
             Switch sw = makeStyledSwitch();
             sw.setChecked(SoundCloudSettings.isFeatureEnabled(f));
-            sw.setEnabled(applied && !SoundCloudSettings.isMasterPaused());
+            sw.setEnabled(applied && (isAppLockFeature || !SoundCloudSettings.isMasterPaused()));
             if (!applied) {
                 row.setAlpha(0.55f);
             }
             sw.setOnCheckedChangeListener((b, checked) -> {
+                if (isAppLockFeature && !checked && SoundCloudSettings.isAppLockActiveIgnorePause()) {
+                    SoundCloudAppLock.confirmSensitiveChange(host, () -> {
+                        SoundCloudSettings.setFeatureEnabled(f, false);
+                        SoundCloudAppLock.onSettingChanged();
+                        populateList();
+                    }, this::populateList);
+                    return;
+                }
                 SoundCloudSettings.setFeatureEnabled(f, checked);
                 if (f == SoundCloudPatchFeature.SOFTWARE_EQUALIZER) SoundCloudAudioStudio.publish();
                 else if (f == SoundCloudPatchFeature.PLAYBACK_SPEED_PITCH) SoundCloudPlaybackSpeed.onSettingChanged();
@@ -1140,6 +1253,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
                         SoundCloudAudioStudio.publish();
                         SoundCloudPlaybackSpeed.onSettingChanged();
                         SoundCloudRuntime.refreshScreenComfortOnCurrent();
+                        SoundCloudAppLock.onSettingChanged();
                         Toast.makeText(host, SoundCloudI18n.t("Restored " + n + " settings", "Đã khôi phục " + n + " mục"), Toast.LENGTH_SHORT).show();
                         buildRoot();
                     } else {
@@ -1157,11 +1271,19 @@ public final class SoundCloudSettingsDialog extends Dialog {
                         "Restores every toggle, EQ band, Glass tuner, and preference to its safe default.",
                         "Khôi phục toàn bộ công tắc, EQ, Kính lỏng và tùy chọn về mặc định an toàn."))
                 .setPositiveButton(SoundCloudI18n.t("Reset", "Đặt lại"), (d, w) -> {
-                    SoundCloudSettings.resetAllToDefaults();
-                    SoundCloudAudioStudio.publish();
-                    SoundCloudPlaybackSpeed.onSettingChanged();
-                    SoundCloudRuntime.refreshScreenComfortOnCurrent();
-                    buildRoot();
+                    Runnable doReset = () -> {
+                        SoundCloudSettings.resetAllToDefaults();
+                        SoundCloudAudioStudio.publish();
+                        SoundCloudPlaybackSpeed.onSettingChanged();
+                        SoundCloudRuntime.refreshScreenComfortOnCurrent();
+                        SoundCloudAppLock.onSettingChanged();
+                        buildRoot();
+                    };
+                    if (SoundCloudSettings.isAppLockActiveIgnorePause()) {
+                        SoundCloudAppLock.confirmSensitiveChange(host, doReset, this::populateList);
+                    } else {
+                        doReset.run();
+                    }
                 })
                 .setNegativeButton(SoundCloudI18n.t("Cancel", "Hủy"), null)
                 .show();
@@ -1180,9 +1302,19 @@ public final class SoundCloudSettingsDialog extends Dialog {
                 .setTitle(SoundCloudI18n.t("Diagnostic Log & Health", "Nhật ký & Chẩn đoán"))
                 .setMessage(dump)
                 .setPositiveButton(SoundCloudI18n.t("Copy", "Sao chép"), (d, w) -> {
-                    ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SoundCloud X0R Logs", dump));
-                    Toast.makeText(host, SoundCloudI18n.t("Logs copied", "Đã sao chép nhật ký"), Toast.LENGTH_SHORT).show();
+                    try {
+                        ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) {
+                            ClipData clip = ClipData.newPlainText("SoundCloud X0R Logs", dump);
+                            if (android.os.Build.VERSION.SDK_INT >= 24) {
+                                android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                                extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                                clip.getDescription().setExtras(extras);
+                            }
+                            cm.setPrimaryClip(clip);
+                            Toast.makeText(host, SoundCloudI18n.t("Logs copied", "Đã sao chép nhật ký"), Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Throwable ignored) {}
                 })
                 .setNeutralButton(SoundCloudI18n.t("Clear", "Xóa"), (d, w) -> SoundCloudLogger.clear())
                 .setNegativeButton(SoundCloudI18n.t("Close", "Đóng"), null)
@@ -1347,7 +1479,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
     }
 
     private String appLockSummary() {
-        if (!SoundCloudSettings.isActive("app_lock")) return SoundCloudI18n.t("Off", "Tắt");
+        if (!SoundCloudSettings.isAppLockActiveIgnorePause()) return SoundCloudI18n.t("Off", "Tắt");
         int s = SoundCloudSettings.getAppLockTimeoutSeconds();
         if (s <= 0) return SoundCloudI18n.t("Immediate", "Ngay lập tức");
         return s < 60 ? (s + "s") : ((s / 60) + "m");
@@ -1448,8 +1580,17 @@ public final class SoundCloudSettingsDialog extends Dialog {
         new AlertDialog.Builder(host)
                 .setTitle(SoundCloudI18n.t("Biometric App Lock Timeout", "Thời gian tự khóa Sinh trắc học"))
                 .setSingleChoiceItems(labels, checked, (d, which) -> {
-                    SoundCloudSettings.setAppLockTimeoutSeconds(secs[which]);
-                    populateList();
+                    int nextSec = secs[which];
+                    if (nextSec > cur && SoundCloudSettings.isAppLockActiveIgnorePause()) {
+                        d.dismiss();
+                        SoundCloudAppLock.confirmSensitiveChange(host, () -> {
+                            SoundCloudSettings.setAppLockTimeoutSeconds(nextSec);
+                            populateList();
+                        }, this::populateList);
+                    } else {
+                        SoundCloudSettings.setAppLockTimeoutSeconds(nextSec);
+                        populateList();
+                    }
                 })
                 .setPositiveButton(SoundCloudI18n.t("Done", "Xong"), null)
                 .show();

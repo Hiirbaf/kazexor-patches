@@ -1,7 +1,7 @@
 package app.zaxor.extension.messenger;
 
 /**
- * Canonical Messenger X0R feature catalog (160 features + Settings menu = 161 modular patches),
+ * Canonical Messenger X0R feature catalog (162 features + Settings menu = 163 modular patches),
  * synced 1:1 with Kotlin {@code MessengerFeatureId}.
  *
  * <p>Every feature carries polished 100% Vietnamese ({@code titleVi}/{@code descVi}) and
@@ -238,12 +238,6 @@ public enum MessengerPatchFeature {
             "Theo dõi Liên hệ đặc biệt", "Special contacts",
             "Thêm mục Theo dõi người này khi nhấn giữ đoạn chat 1-1 để ghi lại lịch sử trực tuyến, đang gõ và cho phép xuyên Chế độ Yên lặng.",
             "Adds Track this person on 1-on-1 chats to log online/typing history locally and allow Quiet Mode bypass."
-    ),
-    SHOW_REMOVE_CONTACT(
-            "show_remove_contact", "msg_show_remove_contact", true, Section.PRIVACY, false,
-            "Khôi phục nút Xóa liên hệ (không cần chặn)", "Show Remove contact",
-            "Hiện lại tùy chọn Xóa liên hệ cho người chưa kết bạn để gỡ khỏi danh bạ Messenger mà không cần chặn.",
-            "Restores Remove contact on long-press menus for non-friends so you can remove them without blocking."
     ),
     SEEN_MESSAGE_BORDERS(
             "seen_message_borders", "msg_seen_message_borders", false, Section.PRIVACY, false,

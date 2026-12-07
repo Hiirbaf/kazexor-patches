@@ -20,6 +20,7 @@ import app.zaxor.patches.netflix.shared.markNetflixFeatureApplied
 import app.zaxor.patches.netflix.shared.paramTypeStrings
 import app.zaxor.patches.netflix.shared.stringConstants
 import app.zaxor.patches.netflix.shared.wrapBooleanReturn
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -101,11 +102,12 @@ val enablePictureInPicturePatch = bytecodePatch(
                     m.paramTypeStrings() == listOf("Landroid/content/Context;", "Z") &&
                     "ui.allowpip" in m.stringConstants()
             }.forEach { m ->
+                val flagReg = if (AccessFlags.STATIC.isSet(m.accessFlags)) "p1" else "p2"
                 m.addInstructions(
                     0,
                     """
-                        invoke-static/range {p1 .. p1}, $RUNTIME_CLASS->filterPipAdSupported(Z)Z
-                        move-result p1
+                        invoke-static/range {$flagReg .. $flagReg}, $RUNTIME_CLASS->filterPipAdSupported(Z)Z
+                        move-result $flagReg
                     """.trimIndent(),
                 )
             }

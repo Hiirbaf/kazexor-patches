@@ -58,6 +58,9 @@ public final class SpotifySettings {
     public static final String KEY_ORIENTATION_MODE = "sp_orientation_mode"; // 0=Auto, 1=Portrait, 2=Landscape, 3=FullSensor
     public static final String KEY_RECENTS_SHIELD = "sp_recents_shield";
     public static final String KEY_APP_LOCK_PIN = "sp_app_lock_pin"; // redacted from backup!
+    public static final String KEY_APP_LOCK_FAILS = "sp_app_lock_fails"; // redacted from backup!
+    public static final String KEY_APP_LOCK_LOCKOUT_UNTIL = "sp_app_lock_lockout_until"; // redacted from backup!
+    private static final int MAX_IMPORT_JSON_CHARS = 512 * 1024;
 
     // Shake & Floating pill configuration
     public static final String KEY_SHAKE_ACTION = "sp_shake_action"; // "next" | "play_pause"
@@ -70,6 +73,8 @@ public final class SpotifySettings {
 
     private static final Set<String> NON_EXPORTABLE_KEYS = new HashSet<>(Arrays.asList(
             KEY_APP_LOCK_PIN,
+            KEY_APP_LOCK_FAILS,
+            KEY_APP_LOCK_LOCKOUT_UNTIL,
             KEY_SAFE_MODE,
             KEY_BOOT_STRIKES,
             KEY_SPOOFED_REAL_VC
@@ -557,9 +562,14 @@ public final class SpotifySettings {
         }
     }
 
+    /** Exposes the extra non-feature exportable keys for unit-test key-collision guards. */
+    static Set<String> exportableExtraKeys() {
+        return Collections.unmodifiableSet(EXPORTABLE_EXTRA_KEYS);
+    }
+
     /** Imports allowlisted settings from JSON with strict per-key type/range validation and a single batched commit. */
     public static int importJson(String raw) {
-        if (raw == null || raw.trim().isEmpty()) return -1;
+        if (raw == null || raw.length() > MAX_IMPORT_JSON_CHARS || raw.trim().isEmpty()) return -1;
         try {
             JSONObject root = new JSONObject(raw);
             if (!"zaxor-spotify-settings-v1".equals(root.optString("schema"))) {
@@ -572,6 +582,8 @@ public final class SpotifySettings {
             for (SpotifyPatchFeature f : SpotifyPatchFeature.values()) {
                 if (f.prefKey != null) featureBoolKeys.add(f.prefKey);
             }
+            boolean lockProtected = isFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK)
+                    || !getString(KEY_APP_LOCK_PIN, "").isEmpty();
             SharedPreferences p = ensurePrefs();
             SharedPreferences.Editor ed = p != null ? p.edit() : null;
             int count = 0;
@@ -579,6 +591,11 @@ public final class SpotifySettings {
             while (keys.hasNext()) {
                 String k = keys.next();
                 if (!allowed.contains(k) || NON_EXPORTABLE_KEYS.contains(k)) continue;
+                // Never allow portable JSON import to silently disable App Lock or engage Master Pause over an active lock.
+                if (lockProtected && (SpotifyPatchFeature.BIOMETRIC_APP_LOCK.prefKey.equals(k)
+                        || KEY_PAUSED.equals(k) || KEY_RECENTS_SHIELD.equals(k))) {
+                    continue;
+                }
                 Object val = data.opt(k);
                 if (val == null || val == JSONObject.NULL) continue;
 
@@ -655,20 +672,28 @@ public final class SpotifySettings {
         return null;
     }
 
-    /** Resets all configurable switches and tuners back to safe defaults while preserving App Lock PIN. */
+    /** Resets all configurable switches and tuners back to safe defaults while preserving App Lock security state. */
     public static void resetAll() {
         String savedPin = getString(KEY_APP_LOCK_PIN, "");
+        boolean savedLockEnabled = isFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK);
+        boolean savedRecentsShield = isRecentsShieldEnabled();
+        int savedFails = getInt(KEY_APP_LOCK_FAILS, 0);
+        String savedLockout = getString(KEY_APP_LOCK_LOCKOUT_UNTIL, "");
         MEMORY_PREFS.clear();
-        if (!savedPin.isEmpty()) {
-            MEMORY_PREFS.put(KEY_APP_LOCK_PIN, savedPin);
-        }
+        if (!savedPin.isEmpty()) MEMORY_PREFS.put(KEY_APP_LOCK_PIN, savedPin);
+        if (savedLockEnabled) MEMORY_PREFS.put(SpotifyPatchFeature.BIOMETRIC_APP_LOCK.prefKey, true);
+        if (savedRecentsShield) MEMORY_PREFS.put(KEY_RECENTS_SHIELD, true);
+        if (savedFails > 0) MEMORY_PREFS.put(KEY_APP_LOCK_FAILS, savedFails);
+        if (!savedLockout.isEmpty()) MEMORY_PREFS.put(KEY_APP_LOCK_LOCKOUT_UNTIL, savedLockout);
         SharedPreferences p = ensurePrefs();
         if (p != null) {
             try {
                 SharedPreferences.Editor ed = p.edit().clear();
-                if (!savedPin.isEmpty()) {
-                    ed.putString(KEY_APP_LOCK_PIN, savedPin);
-                }
+                if (!savedPin.isEmpty()) ed.putString(KEY_APP_LOCK_PIN, savedPin);
+                if (savedLockEnabled) ed.putBoolean(SpotifyPatchFeature.BIOMETRIC_APP_LOCK.prefKey, true);
+                if (savedRecentsShield) ed.putBoolean(KEY_RECENTS_SHIELD, true);
+                if (savedFails > 0) ed.putInt(KEY_APP_LOCK_FAILS, savedFails);
+                if (!savedLockout.isEmpty()) ed.putString(KEY_APP_LOCK_LOCKOUT_UNTIL, savedLockout);
                 ed.commit();
             } catch (Throwable ignored) {
             }

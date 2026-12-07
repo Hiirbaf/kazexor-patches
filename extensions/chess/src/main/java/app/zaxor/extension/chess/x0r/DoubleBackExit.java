@@ -12,8 +12,9 @@ import app.zaxor.extension.chess.Utils;
  */
 public final class DoubleBackExit {
     private static final long WINDOW_MS = 2000L;
-    private static volatile long lastBackMs = 0L;
-    private static volatile String lastActivityName = "";
+    private static final Object LOCK = new Object();
+    private static long lastBackMs = 0L;
+    private static String lastActivityName = "";
 
     private DoubleBackExit() {}
 
@@ -21,38 +22,51 @@ public final class DoubleBackExit {
         return Features.doubleBackExitPatched() && Features.isEnabled(Features.DOUBLE_BACK_EXIT);
     }
 
-    private static final java.util.Set<String> GUARDED_SCREENS = new java.util.HashSet<>(java.util.Arrays.asList(
-        "com.chess.home.HomeActivity",
+    private static final java.util.Set<String> IMMEDIATE_GUARDED_SCREENS = new java.util.HashSet<>(java.util.Arrays.asList(
         "com.chess.features.gameplayv6.LiveGameV6Activity",
         "com.chess.features.daily.DailyGameActivity"
     ));
 
-    /** Called by OnBackPressedDispatcher hook — only guards Home and active live/daily game screens. */
-    public static boolean shouldInterceptGuarded(Activity activity) {
+    private static final java.util.Set<String> FALLBACK_GUARDED_SCREENS = new java.util.HashSet<>(java.util.Arrays.asList(
+        "com.chess.home.HomeActivity"
+    ));
+
+    public static boolean isImmediateGuardedScreen(String className) {
+        return className != null && IMMEDIATE_GUARDED_SCREENS.contains(className);
+    }
+
+    public static boolean isFallbackGuardedScreen(String className) {
+        return className != null && FALLBACK_GUARDED_SCREENS.contains(className);
+    }
+
+    /** Called by unified NavigationEventInput dispatch — intercepts live/daily matches across Android 9–16. */
+    public static boolean shouldInterceptImmediate(Activity activity) {
         if (activity == null || !enabled()) return false;
         String cls = activity.getClass().getName();
-        if (!GUARDED_SCREENS.contains(cls)) return false;
-        return shouldInterceptAt(cls, System.currentTimeMillis(), true);
+        if (!isImmediateGuardedScreen(cls)) return false;
+        return shouldInterceptAt(cls, android.os.SystemClock.elapsedRealtime(), true);
     }
 
-    /**
-     * Returns true if the first Back press should be consumed (waiting for confirmation);
-     * returns false to proceed with normal back navigation.
-     */
-    public static boolean shouldIntercept(Activity activity) {
+    /** Called by ComponentActivity's fallback super.onBackPressed() lambda — intercepts Home only at root tab. */
+    public static boolean shouldInterceptFallback(Activity activity) {
         if (activity == null || !enabled()) return false;
-        return shouldInterceptAt(activity.getClass().getName(), System.currentTimeMillis(), true);
+        String cls = activity.getClass().getName();
+        if (!isFallbackGuardedScreen(cls)) return false;
+        return shouldInterceptAt(cls, android.os.SystemClock.elapsedRealtime(), true);
     }
 
-    /** Deterministic testable state machine. */
+    /** Deterministic thread-safe testable state machine. */
     public static boolean shouldInterceptAt(String screenName, long nowMs, boolean showToast) {
         if (screenName == null) return false;
-        if (screenName.equals(lastActivityName) && (nowMs - lastBackMs) <= WINDOW_MS) {
-            lastBackMs = 0L;
-            return false;
+        synchronized (LOCK) {
+            long elapsed = nowMs - lastBackMs;
+            if (lastBackMs > 0L && screenName.equals(lastActivityName) && elapsed >= 0L && elapsed <= WINDOW_MS) {
+                reset();
+                return false;
+            }
+            lastActivityName = screenName;
+            lastBackMs = Math.max(1L, nowMs);
         }
-        lastActivityName = screenName;
-        lastBackMs = nowMs;
         if (showToast) {
             Utils.toast(ChessI18n.t("Nhấn Quay lại lần nữa để thoát", "Press Back again to leave"));
         }
@@ -60,7 +74,9 @@ public final class DoubleBackExit {
     }
 
     public static void reset() {
-        lastBackMs = 0L;
-        lastActivityName = "";
+        synchronized (LOCK) {
+            lastBackMs = 0L;
+            lastActivityName = "";
+        }
     }
 }

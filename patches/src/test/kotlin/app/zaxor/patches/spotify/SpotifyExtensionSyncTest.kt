@@ -300,6 +300,14 @@ class SpotifyExtensionSyncTest {
             }
         }
 
+        for (file in ktFiles) {
+            val content = file.readText()
+            assertFalse(
+                content.contains("\"android:exported\" to \"true\""),
+                "Spotify patches must not inject exported=\"true\" components (${file.name}).",
+            )
+        }
+
         val obfuscatedDescRegex = Regex("""L[a-z]{1,2}/[a-zA-Z0-9_$]+;""")
         for (file in javaFiles + ktFiles) {
             val content = file.readText()
@@ -339,6 +347,8 @@ class SpotifyExtensionSyncTest {
                 "overrideBindWidgetPermissionResult(int",
                 "getSpoofedVersionCode(PackageInfo",
                 "getSpoofedLongVersionCode(PackageInfo",
+                "isAndroidAutoSupportActive()",
+                "isAllowedCarCaller(String",
             ),
             "playback/SpotifyPlayerBridge.java" to listOf(
                 "onCosmos(Object",

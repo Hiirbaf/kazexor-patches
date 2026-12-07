@@ -35,6 +35,7 @@ import java.util.ArrayDeque;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Non-blocking diagnostic logger for Locket Patches with live {@link LogMode} control:
@@ -266,28 +267,29 @@ public final class LocketPatchesLogger {
             return;
         }
 
+        final String safeMessage = scrubSensitiveLogLine(message);
         String ts = formatTimestamp(System.currentTimeMillis());
         StringBuilder entry = new StringBuilder(128);
-        entry.append(ts).append(" [").append(level).append('/').append(component).append("] ").append(message);
+        entry.append(ts).append(" [").append(level).append('/').append(component).append("] ").append(safeMessage);
         if (throwable != null) {
             StringWriter sw = new StringWriter();
             throwable.printStackTrace(new PrintWriter(sw));
-            entry.append('\n').append(sw.toString().trim());
+            entry.append('\n').append(scrubSensitiveLogLine(sw.toString().trim()));
         }
-        final String line = entry.toString();
+        final String line = scrubSensitiveLogLine(entry.toString());
 
         switch (level) {
             case "E":
-                Log.e(LOGCAT_TAG, "[" + component + "] " + message, throwable);
+                Log.e(LOGCAT_TAG, "[" + component + "] " + safeMessage, throwable);
                 break;
             case "W":
-                Log.w(LOGCAT_TAG, "[" + component + "] " + message, throwable);
+                Log.w(LOGCAT_TAG, "[" + component + "] " + safeMessage, throwable);
                 break;
             case "D":
-                Log.d(LOGCAT_TAG, "[" + component + "] " + message);
+                Log.d(LOGCAT_TAG, "[" + component + "] " + safeMessage);
                 break;
             default:
-                Log.i(LOGCAT_TAG, "[" + component + "] " + message);
+                Log.i(LOGCAT_TAG, "[" + component + "] " + safeMessage);
                 break;
         }
 
@@ -531,7 +533,13 @@ public final class LocketPatchesLogger {
                     .getSystemService(Context.CLIPBOARD_SERVICE);
             if (clipboard != null) {
                 String text = truncatePreservingHeader(report, MAX_SHARE_TEXT_CHARS);
-                clipboard.setPrimaryClip(ClipData.newPlainText("Locket Patches Log", text));
+                ClipData clip = ClipData.newPlainText("Locket Patches Log", text);
+                if (Build.VERSION.SDK_INT >= 24) {
+                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                }
+                clipboard.setPrimaryClip(clip);
                 String msg = savedHint != null
                         ? "Saved to " + savedHint + " & copied to clipboard"
                         : "Copied log to clipboard";
@@ -701,38 +709,90 @@ public final class LocketPatchesLogger {
         return trimmed;
     }
 
+    private static final java.util.regex.Pattern SENSITIVE_LOG_PATTERN = java.util.regex.Pattern.compile(
+            "(?i)("
+                    + "authorization\\s*[:=]\\s*(?:(?:bearer|basic)\\s+)?[^\\s,;\"'\\]\\}]+"
+                    + "|bearer\\s+[A-Za-z0-9._\\-+/=]+"
+                    + "|(?:set-cookie|cookie)\\s*[:=]\\s*[^\\r\\n]+"
+                    + "|[\"']?(?:id_?token|refresh_?token|access_?token|auth_?token|session_?token|firebase_?token|token|sig|signature|x-firebase-[a-z0-9_-]+|x-goog-api-key|x-android-cert|apikey|api_key|client_secret|password|passwd)[\"']?\\s*[:=]\\s*(?:\"[^\"\\r\\n]*\"|'[^'\\r\\n]*'|[^\\s&;,\"'\\]\\}]+)"
+                    + ")"
+    );
+
+    /** Redacts auth tokens, Bearer headers, cookies, JSON tokens, and signed query secrets before logging/exporting. */
+    static String scrubSensitiveLogLine(String line) {
+        if (line == null || line.isEmpty()) {
+            return "";
+        }
+        return SENSITIVE_LOG_PATTERN.matcher(line).replaceAll("[REDACTED]");
+    }
+
     private static String captureRecentLogcat() {
-        int maxLines = currentMode == LogMode.DETAILED ? DETAILED_LOGCAT_LINES : STANDARD_LOGCAT_LINES;
-        int maxChars = currentMode == LogMode.DETAILED ? DETAILED_LOGCAT_CHARS : STANDARD_LOGCAT_CHARS;
-        java.lang.Process process = null;
-        try {
-            process = new ProcessBuilder(
-                    "logcat", "-d", "-v", "time", "--pid=" + Process.myPid(), "-t", Integer.toString(maxLines)
-            ).redirectErrorStream(true).start();
-            ArrayDeque<String> tailLines = new ArrayDeque<>(maxLines + 8);
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (tailLines.size() >= maxLines) {
-                        tailLines.removeFirst();
+        final int maxLines = currentMode == LogMode.DETAILED ? DETAILED_LOGCAT_LINES : STANDARD_LOGCAT_LINES;
+        final int maxChars = currentMode == LogMode.DETAILED ? DETAILED_LOGCAT_CHARS : STANDARD_LOGCAT_CHARS;
+        final AtomicReference<java.lang.Process> procHolder = new AtomicReference<>();
+        final AtomicReference<String> resultHolder = new AtomicReference<>();
+        Thread readerThread = new Thread(() -> {
+            try {
+                java.lang.Process process = new ProcessBuilder(
+                        "logcat", "-d", "-v", "time", "--pid=" + Process.myPid(), "-t", Integer.toString(maxLines)
+                ).redirectErrorStream(true).start();
+                procHolder.set(process);
+                ArrayDeque<String> tailLines = new ArrayDeque<>(maxLines + 8);
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        if (tailLines.size() >= maxLines) {
+                            tailLines.removeFirst();
+                        }
+                        tailLines.addLast(scrubSensitiveLogLine(line));
                     }
-                    tailLines.addLast(line);
                 }
+                StringBuilder out = new StringBuilder(4096);
+                for (String line : tailLines) {
+                    out.append(line).append('\n');
+                }
+                if (out.length() > maxChars) {
+                    resultHolder.set(out.substring(out.length() - maxChars));
+                } else {
+                    resultHolder.set(out.toString());
+                }
+            } catch (IOException | RuntimeException ex) {
+                resultHolder.set("(logcat capture failed: " + ex.getMessage() + ")\n");
             }
-            StringBuilder out = new StringBuilder(4096);
-            for (String line : tailLines) {
-                out.append(line).append('\n');
+        }, "locket-logcat-capture");
+        readerThread.setDaemon(true);
+        try {
+            readerThread.start();
+            readerThread.join(3000L);
+            if (readerThread.isAlive()) {
+                java.lang.Process p = procHolder.get();
+                if (p != null) {
+                    p.destroy();
+                    try {
+                        if (!p.waitFor(250L, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                            p.destroyForcibly();
+                        }
+                    } catch (InterruptedException ie) {
+                        p.destroyForcibly();
+                        Thread.currentThread().interrupt();
+                    }
+                }
+                readerThread.interrupt();
+                return "(logcat capture timed out after 3s)\n";
             }
-            if (out.length() > maxChars) {
-                return out.substring(out.length() - maxChars);
-            }
-            return out.toString();
-        } catch (IOException | RuntimeException ex) {
-            return "(logcat capture failed: " + ex.getMessage() + ")\n";
+            String captured = resultHolder.get();
+            return captured != null ? captured : "";
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            return "(logcat capture interrupted)\n";
         } finally {
-            if (process != null) {
-                process.destroy();
+            java.lang.Process p = procHolder.get();
+            if (p != null) {
+                p.destroy();
+                if (p.isAlive()) {
+                    p.destroyForcibly();
+                }
             }
         }
     }

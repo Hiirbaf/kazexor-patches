@@ -6,6 +6,7 @@ package app.zaxor.patches.chess.x0r
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.patch
@@ -25,6 +26,8 @@ private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
 private val STRIP_PERMISSIONS = setOf(
     "com.google.android.gms.permission.AD_ID",
     "android.permission.ACCESS_ADSERVICES_AD_ID",
+    "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+    "android.permission.ACCESS_ADSERVICES_TOPICS",
     "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
     "android.permission.DETECT_SCREEN_CAPTURE",
 )
@@ -57,10 +60,12 @@ val blockTelemetryPatch = patch(
     execute {
         markFeaturePatched("blockTelemetryPatched")
 
+        var analyticsHooked = 0
+        var appsFlyerHooked = 0
         // 1. Short-circuit Chess.com's centralized analytics dispatcher (com.chess.analytics.o)
         mutableClassDefByOrNull("Lcom/chess/analytics/o;")?.let { cls ->
             cls.methods.forEach { m ->
-                if (m.implementation == null) return@forEach
+                if (!m.hasFreeLocal()) return@forEach
                 when {
                     m.returnType == "Ljava/lang/String;" && (m.name == "A0" || m.name == "D" || m.name == "p0") -> {
                         m.addInstructionsWithLabels(
@@ -74,6 +79,7 @@ val blockTelemetryPatch = patch(
                             """,
                             ExternalLabel("allow_analytics_str", m.getInstruction(0)),
                         )
+                        analyticsHooked++
                     }
                     m.returnType == "V" && (m.name == "b0" || m.name == "o" || m.name == "z0") -> {
                         m.addInstructionsWithLabels(
@@ -86,6 +92,7 @@ val blockTelemetryPatch = patch(
                             """,
                             ExternalLabel("allow_analytics_void", m.getInstruction(0)),
                         )
+                        analyticsHooked++
                     }
                 }
             }
@@ -94,7 +101,10 @@ val blockTelemetryPatch = patch(
         // 2. Short-circuit Chess.com's AppsFlyerManager.initialize() & b(token)
         mutableClassDefByOrNull("Lcom/chess/features/appsflyer/impl/AppsFlyerManager;")?.let { cls ->
             cls.methods.filter { m ->
-                m.implementation != null && m.returnType == "V" && (m.name == "initialize" || m.name == "b")
+                m.hasFreeLocal() && m.returnType == "V" && (
+                    m.name == "initialize" ||
+                        (m.name == "b" && m.parameterTypes.size == 1 && m.parameterTypes[0].toString() == "Ljava/lang/String;")
+                    )
             }.forEach { m ->
                 m.addInstructionsWithLabels(
                     0,
@@ -106,7 +116,11 @@ val blockTelemetryPatch = patch(
                     """,
                     ExternalLabel("allow_af", m.getInstruction(0)),
                 )
+                appsFlyerHooked++
             }
+        }
+        if (analyticsHooked == 0 || appsFlyerHooked == 0) {
+            throw PatchException("BlockTelemetry: expected both analytics ($analyticsHooked) and AppsFlyer ($appsFlyerHooked) hooks")
         }
     }
 }
@@ -122,12 +136,15 @@ val sanitizeLinksPatch = patch(
     execute {
         markFeaturePatched("sanitizeLinksPatched")
 
+        var shareIntentHooked = 0
+        var shareActionHooked = 0
         // Hook com.chess.utils.android.misc.l.a(String extraText, String subject) -> Intent
         mutableClassDefByOrNull("Lcom/chess/utils/android/misc/l;")?.methods?.firstOrNull {
             AccessFlags.STATIC.isSet(it.accessFlags) &&
                 it.name == "a" &&
                 it.returnType == "Landroid/content/Intent;" &&
-                it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", "Ljava/lang/String;")
+                it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", "Ljava/lang/String;") &&
+                it.implementation != null
         }?.apply {
             addInstructions(
                 0,
@@ -136,6 +153,7 @@ val sanitizeLinksPatch = patch(
                     move-result-object p0
                 """,
             )
+            shareIntentHooked++
         }
 
         // Hook com.chess.utils.android.misc.l.d(Context, String textToShare, String subject, int title)
@@ -144,7 +162,9 @@ val sanitizeLinksPatch = patch(
                 it.name == "d" &&
                 it.returnType == "V" &&
                 it.parameterTypes.size == 4 &&
-                it.parameterTypes[1].toString() == "Ljava/lang/String;"
+                it.parameterTypes[0].toString() == "Landroid/content/Context;" &&
+                it.parameterTypes[1].toString() == "Ljava/lang/String;" &&
+                it.implementation != null
         }?.apply {
             addInstructions(
                 0,
@@ -153,6 +173,10 @@ val sanitizeLinksPatch = patch(
                     move-result-object p1
                 """,
             )
+            shareActionHooked++
+        }
+        if (shareIntentHooked == 0 || shareActionHooked == 0) {
+            throw PatchException("SanitizeLinks: expected both share intent ($shareIntentHooked) and share action ($shareActionHooked) hooks")
         }
     }
 }

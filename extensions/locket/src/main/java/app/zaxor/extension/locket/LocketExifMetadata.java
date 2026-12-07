@@ -3,13 +3,16 @@
 
 package app.zaxor.extension.locket;
 
+import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.media.ExifInterface;
+import android.net.Uri;
 import android.os.Build;
 
+import java.io.InputStream;
 import java.util.Locale;
 
 /**
@@ -60,6 +63,60 @@ public final class LocketExifMetadata {
         }
         try {
             ExifInterface exif = new ExifInterface(filePath);
+            String spec = formatOpticalSpec(
+                    exif.getAttribute(ExifInterface.TAG_FOCAL_LENGTH_IN_35MM_FILM),
+                    exif.getAttribute(ExifInterface.TAG_FOCAL_LENGTH),
+                    exif.getAttribute(ExifInterface.TAG_F_NUMBER),
+                    exif.getAttribute(ExifInterface.TAG_EXPOSURE_TIME),
+                    exif.getAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS)
+            );
+            if (!spec.isEmpty()) {
+                lastObservedOpticalSpec = spec;
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Captures live VisionCamera 5 sensor telemetry (focal length, aperture, shutter, ISO) at camera snap time. */
+    public static void captureFromLiveSensor() {
+        try {
+            LocketCameraHardwarePro.SensorTelemetry t = LocketCameraHardwarePro.readLiveSensorTelemetry();
+            if (t == null || !t.connected) {
+                return;
+            }
+            String focalRaw = t.focalLengthMm > 0.5d ? String.format(Locale.US, "%.2f", t.focalLengthMm) : null;
+            String fNum = t.aperture >= 0.8d ? String.format(Locale.US, "%.2f", t.aperture) : null;
+            String expSec = t.exposureDurationSec > 0.0d ? String.format(Locale.US, "%.6f", t.exposureDurationSec) : null;
+            String iso = t.iso >= 10.0d ? Integer.toString((int) Math.round(t.iso)) : null;
+            String spec = formatOpticalSpec(null, focalRaw, fNum, expSec, iso);
+            if (!spec.isEmpty()) {
+                lastObservedOpticalSpec = spec;
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Reads EXIF optical specs from a gallery {@code content://} or {@code file://} URI. */
+    public static void captureFromUri(Context context, Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        String scheme = uri.getScheme();
+        if ("file".equalsIgnoreCase(scheme) || scheme == null) {
+            String path = uri.getPath();
+            if (path != null && !path.isEmpty()) {
+                captureFromFile(path);
+            }
+            return;
+        }
+        if (context == null) {
+            return;
+        }
+        try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+            if (is == null) {
+                return;
+            }
+            ExifInterface exif = new ExifInterface(is);
             String spec = formatOpticalSpec(
                     exif.getAttribute(ExifInterface.TAG_FOCAL_LENGTH_IN_35MM_FILM),
                     exif.getAttribute(ExifInterface.TAG_FOCAL_LENGTH),

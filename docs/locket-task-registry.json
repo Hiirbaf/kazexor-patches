@@ -467,6 +467,41 @@
       ],
       "blockers": [],
       "nextAction": "None"
+    },
+    {
+      "id": "LCK-AUD-126",
+      "priority": "P0",
+      "category": "deep-audit-hardening",
+      "title": "Exhaustive 126-Patch Deep Audit & 5-Batch Hardening Campaign (Hermes HBC v96 Relocator/Collision Guard, DEX Zero-Local-Register Safety & Live Torch Hook, Security/Panic Shield OPSEC, Camera/Media3/Widget Pipelines, 29-Dialog RenderThread Safety, High-Contrast Dark Confirm Modal & 126/126 Exclusive Validation)",
+      "dependencies": [
+        "LCK-FEAT-W12"
+      ],
+      "status": "VERIFIED",
+      "progress": 100,
+      "acceptanceCriteria": [
+        "Remediate all verified CRITICAL/HIGH/MEDIUM/LOW defects from 3 specialist deep audits + static forensic scan across all 126 Locket patches (162 Kotlin + 105 Java production files)",
+        "Pass 100% Gradle JVM unit tests (incl. LocketAudit126RegressionTest & LocketAudit126ExtensionRegressionTest), checkAndroidApi, and assemble",
+        "Pass 5-stage forensic binary audit (DEFAULT-122 + ALL-126 --validate, VerifyAllDexLinks broken=0, VerifyHbcSha1 sha1Match=true, apksigner v2, aapt2 QS TileService, rootHits=0) AND exhaustive 126/126 standalone --exclusive --validate",
+        "Pass dual-device FIFO-coordinated 8/8 live E2E + independent Visual QA (0 blocking defects) on exact final APK SHA-256 across Xiaomi 12T Pro Android 15 (u0_a296) and clean Non-Root Android 12 (NO_SU)"
+      ],
+      "testResults": "100% PASS on final polished APK 99BFFED1DF9FE378F802848DF92033D1436C7F035BB06821646B02568347557B (ALL-126: B32EE38F7A2BB3ABDC6449EC14E7B3DB25777A29213D61B3F43CE93FFD6A05C7): 107/107 Kotlin + all Extension tests + checkAndroidApi PASS; DEFAULT-122 (11036 invokes broken=0), ALL-126 (11089 invokes broken=0), 126/126 standalone --exclusive --validate PASS (0 fail, 695.3s), HBC96 sha1Match=true, rootHits=0 across 267 files, 0 .apply() across 105 Java files; dual-device 8/8 E2E PASS (10/10 Studios 0 RenderThread crashes, Decoy Calc 7+5=12 & 0 OPSEC leaks & Back Guard, Dark-Gold Reset Modal, Master Pause ON/OFF cold restart, 0 crashes) + Visual QA 10/10 PASS (0 blocking, 0 minor) on Android 15 & 6/6 PASS (0 blocking) on non-root Android 12.",
+      "evidence": [
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/HbcDecoder.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/HbcRelocator.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/shared/hermes/HbcMutations.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/history/IosSmoothHistoryBoostPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/camera/NightBoostAndOpticalProPatch.kt",
+        "patches/src/main/kotlin/app/zaxor/patches/locket/privacy/ScreenshotPrivacyPatch.kt",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketPanicShield.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketAppLock.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketSheetComponents.java",
+        "extensions/locket/src/main/java/app/zaxor/extension/locket/LocketCameraHardwarePro.java",
+        "patches/src/test/kotlin/app/zaxor/patches/locket/LocketAudit126RegressionTest.kt",
+        "extensions/locket/src/test/java/app/zaxor/extension/locket/LocketAudit126ExtensionRegressionTest.java",
+        "docs/LOCKET_ENGINEERING_REPORT.md"
+      ],
+      "blockers": [],
+      "nextAction": "None"
     }
   ]
 }

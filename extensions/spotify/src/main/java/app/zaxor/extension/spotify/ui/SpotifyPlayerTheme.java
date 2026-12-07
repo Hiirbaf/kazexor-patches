@@ -99,6 +99,35 @@ public final class SpotifyPlayerTheme {
         return false;
     }
 
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, java.lang.reflect.Method> MUTABLE_COPY_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.lang.reflect.Method NO_COPY_METHOD;
+    static {
+        java.lang.reflect.Method sentinel = null;
+        try {
+            sentinel = Object.class.getMethod("toString");
+        } catch (NoSuchMethodException ignored) {
+        }
+        NO_COPY_METHOD = sentinel;
+    }
+
+    private static java.lang.reflect.Method findMutableCopyMethod(Class<?> cls) {
+        java.lang.reflect.Method cached = MUTABLE_COPY_CACHE.get(cls);
+        if (cached != null) return cached == NO_COPY_METHOD ? null : cached;
+        java.lang.reflect.Method found = null;
+        for (java.lang.reflect.Method m : cls.getMethods()) {
+            Class<?>[] p = m.getParameterTypes();
+            if (p.length == 1 && p[0] == int.class && java.util.List.class.isAssignableFrom(m.getReturnType())) {
+                found = m;
+                break;
+            }
+        }
+        if (NO_COPY_METHOD != null) {
+            MUTABLE_COPY_CACHE.put(cls, found != null ? found : NO_COPY_METHOD);
+        }
+        return found;
+    }
+
     /** Hooked on HomeStructure sections getter; preserves concrete ProtobufList subtype via mutableCopyWithCapacity. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static java.util.List<?> filterHomeSections(java.util.List<?> sections) {
@@ -120,16 +149,14 @@ public final class SpotifyPlayerTheme {
             // Preserve Protobuf Internal$ProtobufList concrete subtype so check-cast on obfuscated interface passes 100%.
             // ProtobufArrayList.mutableCopyWithCapacity(int) requires capacity >= current size, so pass max(size, kept).
             int capacity = Math.max(sections.size(), kept.size());
-            for (java.lang.reflect.Method m : sections.getClass().getMethods()) {
-                Class<?>[] p = m.getParameterTypes();
-                if (p.length == 1 && p[0] == int.class && java.util.List.class.isAssignableFrom(m.getReturnType())) {
-                    Object copy = m.invoke(sections, capacity);
-                    if (copy instanceof java.util.List && copy != sections && sections.getClass().isInstance(copy)) {
-                        java.util.List listCopy = (java.util.List) copy;
-                        listCopy.clear();
-                        listCopy.addAll(kept);
-                        return listCopy;
-                    }
+            java.lang.reflect.Method m = findMutableCopyMethod(sections.getClass());
+            if (m != null) {
+                Object copy = m.invoke(sections, capacity);
+                if (copy instanceof java.util.List && copy != sections && sections.getClass().isInstance(copy)) {
+                    java.util.List listCopy = (java.util.List) copy;
+                    listCopy.clear();
+                    listCopy.addAll(kept);
+                    return listCopy;
                 }
             }
         } catch (Throwable ignored) {

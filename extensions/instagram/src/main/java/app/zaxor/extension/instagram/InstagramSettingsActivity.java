@@ -13,17 +13,30 @@ public final class InstagramSettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         InstagramSettings.init(this);
         InstagramLogger.init(this);
+        InstagramSettings.onAppForegrounded();
         InstagramRuntime.applySecureFlagPolicy(getWindow());
-        InstagramSettingsDialog.show(this, new Runnable() {
+        final Runnable openDialog = new Runnable() {
             @Override
             public void run() {
-                if (!isFinishing() && !isDestroyed()) {
-                    finish();
-                    overridePendingTransition(0, 0);
+                if (isFinishing() || isDestroyed()) {
+                    return;
                 }
+                InstagramSettingsDialog.show(InstagramSettingsActivity.this, new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing() && !isDestroyed()) {
+                            finish();
+                            overridePendingTransition(0, 0);
+                        }
+                    }
+                });
             }
-        });
-        InstagramRuntime.enforceAppLockOverlay(this);
+        };
+        if (InstagramSettings.isAppLockEnforced() && !InstagramSettings.isCurrentlyUnlocked()) {
+            InstagramRuntime.enforceAppLockOverlay(this, openDialog);
+        } else {
+            openDialog.run();
+        }
     }
 
     @Override

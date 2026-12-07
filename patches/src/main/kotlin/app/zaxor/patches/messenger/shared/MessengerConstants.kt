@@ -74,7 +74,7 @@ object MessengerConstants {
     val COMPATIBILITY_MESSENGER = Compatibility(
         name = "Messenger",
         packageName = PACKAGE_NAME,
-        description = "Meta Messenger with Zaxor X0R 164-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
+        description = "Meta Messenger with Zaxor X0R 163-patch non-root privacy, biometric lock, URL cleaner, ad/Meta AI removal, media quality, power tools, Material You, and Studio v5 bilingual control hub.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x0A66FF,
         formFactor = FormFactor.MOBILE,
@@ -133,7 +133,6 @@ internal object MessengerFeatureId {
     const val MARK_CHATS_READ_LOCALLY = "mark_chats_read_locally"
     const val MARK_READ_BUTTON = "mark_read_button"
     const val SPECIAL_CONTACTS = "special_contacts"
-    const val SHOW_REMOVE_CONTACT = "show_remove_contact"
     const val SEEN_MESSAGE_BORDERS = "seen_message_borders"
     const val CLEAN_TRACKING_URLS = "clean_tracking_urls"
     const val MESSENGER_APP_LOCK = "messenger_app_lock"

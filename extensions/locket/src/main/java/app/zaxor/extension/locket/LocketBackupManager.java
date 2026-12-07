@@ -750,6 +750,15 @@ public final class LocketBackupManager {
         LocketBridgeDispatcher.pushTimerConfigFromSettings();
         LocketAppLock.onSettingsChanged();
         LocketScreenFlash.restoreImmediate();
+        LocketVideoHelper.clearVideoRgbMatrix();
+        LocketCameraProController.applyCurrentExposureBiasLive();
+        LocketCameraHardwarePro.applyLiveOpticalConfig();
+        LocketCameraGestures.refreshRegistration();
+        LocketPanicShield.refreshRegistration();
+        if (!LocketPanicShield.isFeatureActive()) {
+            LocketPanicShield.dismissPanicShield(LocketPatchesEntry.getCurrentActivity());
+        }
+        LocketPatchesEntry.refreshLauncherShortcuts(safeCtx);
         LocketPatchesSettings.markPendingRestart();
         LocketPatchesLogger.info("Backup", "Restored backup (" + plan.summaryLine() + ")");
     }

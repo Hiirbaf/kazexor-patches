@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -128,8 +129,12 @@ public final class PowerSaving {
                 if (armed) trackLifecycle(app);
                 if (armed && screenOff == null) {
                     screenOff = new ScreenOff();
-                    // SCREEN_OFF is a protected system broadcast: no exported flag needed.
-                    app.registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+                    IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        app.registerReceiver(screenOff, filter, Context.RECEIVER_NOT_EXPORTED);
+                    } else {
+                        app.registerReceiver(screenOff, filter);
+                    }
                 } else if (!armed && screenOff != null) {
                     try { app.unregisterReceiver(screenOff); } catch (Throwable ignored) {}
                     screenOff = null;

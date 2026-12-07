@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -65,11 +66,18 @@ final class LichessLoginScreen extends ContextWrapper {
         web.setBackgroundColor(background);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        LichessSecurity.hardenSettings(web.getSettings());
         CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !LichessSecurity.isTrustedLichessUri(request != null ? request.getUrl() : null);
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
-                if (url == null || url.contains("/login")) return;
+                if (!LichessSecurity.isTrustedLichessUrl(url) || url.contains("/login")) return;
                 view.evaluateJavascript("!!document.getElementById('user_tag')", value -> {
                     if ("true".equals(value)) report(true);
                 });

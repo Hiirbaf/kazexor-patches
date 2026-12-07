@@ -45,11 +45,6 @@ val unlockGoldPatch = patch(
                 configKey = "android_gold_subscription_override",
                 stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_NULL,
             ),
-            HermesMutation.GuardWithRNFBConfig(
-                functionName = "androidYearOfTheHorseIconEnabled",
-                configKey = "android_gold_subscription_override",
-                stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_TRUE,
-            ),
         )
     }
 }

@@ -198,7 +198,11 @@ public final class LocketWidgetController {
      * cancelling whichever scheduler is no longer in use so duplicate background wakeups never run.
      */
     public static void rescheduleNow(Context context) {
-        if (context == null || !LocketPatchesSettings.isApplied(LocketPatchFeature.WIDGET_CONTROL)) {
+        if (context == null) {
+            return;
+        }
+        LocketPatchesSettings.init(context);
+        if (!LocketPatchesSettings.isApplied(LocketPatchFeature.WIDGET_CONTROL)) {
             return;
         }
         Context app = context.getApplicationContext();

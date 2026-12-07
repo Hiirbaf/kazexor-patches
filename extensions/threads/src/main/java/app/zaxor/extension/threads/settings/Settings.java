@@ -87,7 +87,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting APP_LOCK = new BooleanSetting("zaxor_threads_app_lock", FALSE);
     public static final BooleanSetting RECENTS_PRIVACY_SHIELD = new BooleanSetting("zaxor_threads_recents_privacy_shield", FALSE);
     public static final BooleanSetting ALLOW_SCREENSHOTS = new BooleanSetting("zaxor_threads_allow_screenshots", FALSE);
-    public static final BooleanSetting PER_APP_PROXY = new BooleanSetting("zaxor_threads_per_app_proxy", FALSE);
+    public static final BooleanSetting PER_APP_PROXY = new BooleanSetting("zaxor_threads_per_app_proxy", FALSE, true);
 
     // Threads X0R Display, Ergonomics & System
     public static final BooleanSetting HIGH_REFRESH_RATE = new BooleanSetting("zaxor_threads_high_refresh_rate", FALSE);
@@ -100,6 +100,11 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting DOUBLE_BACK_TO_EXIT = new BooleanSetting("zaxor_threads_double_back_to_exit", FALSE);
 
     static {
+        // Security controls must stay active even under Master Pause, CrashGuard Safe Mode,
+        // or the external hushthreads-safe-mode marker file so pause can never bypass App Lock.
+        app.zaxor.extension.threads.shared.settings.Setting.keepWhenPaused(
+                APP_LOCK,
+                RECENTS_PRIVACY_SHIELD);
         SettingsUpgrade.onSwitchesLoaded(Settings.class);
     }
 }

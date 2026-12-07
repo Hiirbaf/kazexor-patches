@@ -639,4 +639,38 @@ public class NetflixExtensionTest {
         NetflixSettings.setAppLockTimeoutSec(300);
         assertEquals(300, NetflixSettings.getAppLockTimeoutSec());
     }
+
+    @Test
+    public void testWaveE5SecurityBackupExcludesAppLockAndEnforcesSizeCap() {
+        NetflixSettings.clearTestState();
+        NetflixSettings.markApplied(NetflixPatchFeature.APP_LOCK.id);
+        NetflixSettings.setFeatureEnabled(NetflixPatchFeature.APP_LOCK, true);
+        NetflixSettings.setAppLockTimeoutSec(30);
+        NetflixSettings.setPaused(false);
+
+        assertFalse(NetflixSettings.isExportableKey(NetflixPatchFeature.APP_LOCK.prefKey));
+        assertFalse(NetflixSettings.isExportableKey(NetflixSettings.KEY_APP_LOCK_TIMEOUT_SEC));
+        assertFalse(NetflixSettings.isExportableKey(NetflixSettings.KEY_PAUSED));
+        assertTrue(NetflixSettings.isExportableKey(NetflixSettings.KEY_SKIP_INTROS));
+
+        String exported = NetflixSettings.exportJson();
+        assertFalse(exported.contains(NetflixPatchFeature.APP_LOCK.prefKey));
+        assertFalse(exported.contains(NetflixSettings.KEY_APP_LOCK_TIMEOUT_SEC));
+        assertFalse(exported.contains(NetflixSettings.KEY_PAUSED));
+
+        String poison = "{\"settings\":{\"" + NetflixPatchFeature.APP_LOCK.prefKey + "\":false,\""
+                + NetflixSettings.KEY_APP_LOCK_TIMEOUT_SEC + "\":3600,\""
+                + NetflixSettings.KEY_PAUSED + "\":true,\"nf_skip_intros\":false}}";
+        int applied = NetflixSettings.importJson(poison);
+        assertEquals(1, applied);
+        assertTrue("App Lock must NOT be disabled via backup JSON", NetflixSettings.isAppLockEnabledIgnorePause());
+        assertEquals(30, NetflixSettings.getAppLockTimeoutSec());
+        assertFalse(NetflixSettings.isPaused());
+
+        StringBuilder huge = new StringBuilder(70_000);
+        huge.append("{\"settings\":{\"nf_catalog_locale\":\"");
+        for (int i = 0; i < 66_000; i++) huge.append('a');
+        huge.append("\"}}");
+        assertEquals(-1, NetflixSettings.importJson(huge.toString()));
+    }
 }

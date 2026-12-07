@@ -40,10 +40,6 @@ public final class MessengerSettings {
     public static final String KEY_AUTO_REPLY_KEYWORDS = "msg_auto_reply_keywords";
     public static final String KEY_AUTO_REPLY_TEXT = "msg_auto_reply_text";
     public static final String KEY_AUTO_REPLY_COOLDOWN_SEC = "msg_auto_reply_cooldown_sec";
-    public static final String KEY_SHOW_TAB_MENU = "msg_show_tab_menu";
-    public static final String KEY_SHOW_TAB_SETTINGS = "msg_show_tab_settings";
-    public static final String KEY_SHOW_TAB_INSTANTS = "msg_show_tab_instants";
-    public static final String KEY_SHOW_TAB_PEOPLE = "msg_show_tab_people";
     public static final String KEY_QUIET_MODE_UNTIL = "msg_quiet_mode_until";
     public static final String KEY_QUIET_MODE_DAILY = "msg_quiet_mode_daily";
     public static final String KEY_QUIET_MODE_FROM_MIN = "msg_quiet_mode_from_min";
@@ -53,10 +49,8 @@ public final class MessengerSettings {
     public static final String KEY_TAB_BAR_OPACITY_PCT = "msg_tab_bar_opacity_pct";
     public static final String KEY_STORY_ROW_SCALE_PCT = "msg_story_row_scale_pct";
     public static final String KEY_AVATAR_ROUNDED = "msg_avatar_rounded";
-    public static final String KEY_FONT_SCALE_PCT = "msg_font_scale_pct";
     public static final String KEY_INVISIBLE_ALPHA_PCT = "msg_invisible_alpha_pct";
     public static final String KEY_CALL_REC_STEREO = "msg_call_rec_stereo";
-    public static final String KEY_SYSTEM_CAMERA_ASK = "msg_system_camera_ask";
     public static final String KEY_HIDDEN_CHAT_KEYS = "msg_hidden_chat_keys";
     public static final String KEY_LOCAL_PIN_KEYS = "msg_local_pin_keys";
     public static final String KEY_LOCAL_READ_MAP = "msg_local_read_map";
@@ -350,15 +344,6 @@ public final class MessengerSettings {
         putInt(KEY_AUTO_REPLY_COOLDOWN_SEC, Math.max(5, Math.min(86400, sec)));
     }
 
-    public static boolean isShowTabMenu() { return getBooleanRaw(KEY_SHOW_TAB_MENU, true); }
-    public static void setShowTabMenu(boolean v) { putBoolean(KEY_SHOW_TAB_MENU, v); }
-    public static boolean isShowTabSettings() { return getBooleanRaw(KEY_SHOW_TAB_SETTINGS, false); }
-    public static void setShowTabSettings(boolean v) { putBoolean(KEY_SHOW_TAB_SETTINGS, v); }
-    public static boolean isShowTabInstants() { return getBooleanRaw(KEY_SHOW_TAB_INSTANTS, false); }
-    public static void setShowTabInstants(boolean v) { putBoolean(KEY_SHOW_TAB_INSTANTS, v); }
-    public static boolean isShowTabPeople() { return getBooleanRaw(KEY_SHOW_TAB_PEOPLE, false); }
-    public static void setShowTabPeople(boolean v) { putBoolean(KEY_SHOW_TAB_PEOPLE, v); }
-
     public static long getQuietModeUntilMs() { return getLong(KEY_QUIET_MODE_UNTIL, 0L); }
     public static void setQuietModeUntilMs(long ms) { putLong(KEY_QUIET_MODE_UNTIL, Math.max(0L, ms)); }
     public static boolean isQuietModeDaily() { return getBooleanRaw(KEY_QUIET_MODE_DAILY, false); }
@@ -398,13 +383,6 @@ public final class MessengerSettings {
     public static boolean isAvatarRoundedSquare() { return getBooleanRaw(KEY_AVATAR_ROUNDED, true); }
     public static void setAvatarRoundedSquare(boolean v) { putBoolean(KEY_AVATAR_ROUNDED, v); }
 
-    public static int getFontScalePct() {
-        return Math.max(75, Math.min(140, getInt(KEY_FONT_SCALE_PCT, 100)));
-    }
-    public static void setFontScalePct(int pct) {
-        putInt(KEY_FONT_SCALE_PCT, Math.max(75, Math.min(140, pct)));
-    }
-
     public static int getInvisibleButtonsAlphaPct() {
         return Math.max(0, Math.min(100, getInt(KEY_INVISIBLE_ALPHA_PCT, 0)));
     }
@@ -414,8 +392,6 @@ public final class MessengerSettings {
 
     public static boolean isCallRecordingStereo() { return getBooleanRaw(KEY_CALL_REC_STEREO, true); }
     public static void setCallRecordingStereo(boolean v) { putBoolean(KEY_CALL_REC_STEREO, v); }
-    public static boolean isSystemCameraAsk() { return getBooleanRaw(KEY_SYSTEM_CAMERA_ASK, false); }
-    public static void setSystemCameraAsk(boolean v) { putBoolean(KEY_SYSTEM_CAMERA_ASK, v); }
 
     public static int getActiveFeatureCount() {
         int count = 0;
@@ -735,8 +711,8 @@ public final class MessengerSettings {
                 || KEY_QUIET_MODE_TO_MIN.equals(key) || KEY_MATERIAL_YOU_BLACK.equals(key)
                 || KEY_MATERIAL_YOU_STYLE.equals(key) || KEY_TAB_BAR_OPACITY_PCT.equals(key)
                 || KEY_STORY_ROW_SCALE_PCT.equals(key) || KEY_AVATAR_ROUNDED.equals(key)
-                || KEY_FONT_SCALE_PCT.equals(key) || KEY_INVISIBLE_ALPHA_PCT.equals(key)
-                || KEY_CALL_REC_STEREO.equals(key) || KEY_SYSTEM_CAMERA_ASK.equals(key)
+                || KEY_INVISIBLE_ALPHA_PCT.equals(key)
+                || KEY_CALL_REC_STEREO.equals(key)
                 || KEY_CHAT_MENU_HIDDEN.equals(key) || KEY_PROFILE_MENU_HIDDEN.equals(key)
                 || KEY_MSG_ACTIONS_HIDDEN.equals(key) || KEY_HIDDEN_CHAT_KEYS.equals(key)
                 || KEY_LOCAL_PIN_KEYS.equals(key) || KEY_SPECIAL_CONTACT_IDS.equals(key)
@@ -783,10 +759,8 @@ public final class MessengerSettings {
             settings.put(KEY_TAB_BAR_OPACITY_PCT, getTabBarOpacityPct());
             settings.put(KEY_STORY_ROW_SCALE_PCT, getStoryRowScalePct());
             settings.put(KEY_AVATAR_ROUNDED, isAvatarRoundedSquare());
-            settings.put(KEY_FONT_SCALE_PCT, getFontScalePct());
             settings.put(KEY_INVISIBLE_ALPHA_PCT, getInvisibleButtonsAlphaPct());
             settings.put(KEY_CALL_REC_STEREO, isCallRecordingStereo());
-            settings.put(KEY_SYSTEM_CAMERA_ASK, isSystemCameraAsk());
             settings.put(KEY_CHAT_MENU_HIDDEN, getString(KEY_CHAT_MENU_HIDDEN, ""));
             settings.put(KEY_PROFILE_MENU_HIDDEN, getString(KEY_PROFILE_MENU_HIDDEN, ""));
             settings.put(KEY_MSG_ACTIONS_HIDDEN, getString(KEY_MSG_ACTIONS_HIDDEN, ""));
@@ -849,7 +823,7 @@ public final class MessengerSettings {
                         || KEY_STORY_RING_PCT.equals(k) || KEY_AUTO_REPLY_COOLDOWN_SEC.equals(k)
                         || KEY_QUIET_MODE_FROM_MIN.equals(k) || KEY_QUIET_MODE_TO_MIN.equals(k)
                         || KEY_TAB_BAR_OPACITY_PCT.equals(k) || KEY_STORY_ROW_SCALE_PCT.equals(k)
-                        || KEY_FONT_SCALE_PCT.equals(k) || KEY_INVISIBLE_ALPHA_PCT.equals(k)) {
+                        || KEY_INVISIBLE_ALPHA_PCT.equals(k)) {
                     if (v instanceof Number) {
                         staged.put(k, ((Number) v).intValue());
                         applied++;
@@ -893,14 +867,14 @@ public final class MessengerSettings {
                     setTabBarOpacityPct((Integer) v);
                 } else if (KEY_STORY_ROW_SCALE_PCT.equals(k)) {
                     setStoryRowScalePct((Integer) v);
-                } else if (KEY_FONT_SCALE_PCT.equals(k)) {
-                    setFontScalePct((Integer) v);
                 } else if (KEY_INVISIBLE_ALPHA_PCT.equals(k)) {
                     setInvisibleButtonsAlphaPct((Integer) v);
                 } else if (KEY_CHAT_MENU_HIDDEN.equals(k) || KEY_PROFILE_MENU_HIDDEN.equals(k)
                         || KEY_MSG_ACTIONS_HIDDEN.equals(k) || KEY_HIDDEN_CHAT_KEYS.equals(k)
                         || KEY_LOCAL_PIN_KEYS.equals(k) || KEY_SPECIAL_CONTACT_IDS.equals(k)) {
                     putString(k, (String) v);
+                } else if (KEY_PAUSED.equals(k) && v instanceof Boolean) {
+                    setPaused((Boolean) v);
                 } else if (v instanceof Boolean) {
                     putBoolean(k, (Boolean) v);
                 }

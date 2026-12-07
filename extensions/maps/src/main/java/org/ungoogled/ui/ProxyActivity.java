@@ -48,6 +48,22 @@ public final class ProxyActivity extends Activity {
         app.zaxor.extension.maps.MapsAppLock.onActivityResult(this, requestCode, resultCode);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        app.zaxor.extension.maps.MapsPrivacyShield.onResume(this);
+        app.zaxor.extension.maps.MapsAppLock.onResume(this);
+    }
+
+    @Override protected void onPause() {
+        app.zaxor.extension.maps.MapsPrivacyShield.onPause(this);
+        super.onPause();
+    }
+
+    @Override protected void onStop() {
+        app.zaxor.extension.maps.MapsAppLock.onStop(this);
+        super.onStop();
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         Screens.prepare(this);
         super.onCreate(savedInstanceState);

@@ -62,27 +62,12 @@ final class LocketCameraHardwareDialog extends Dialog {
     @Override
     protected void onStart() {
         super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(LocketTheme.COLOR_SHEET_BG);
-            window.getDecorView();
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.setDecorFitsSystemWindows(false);
-                WindowInsetsController ctrl = window.getInsetsController();
-                if (ctrl != null) {
-                    ctrl.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-                }
-            }
-        }
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
     }
 
     @Override
     protected void onStop() {
+        LocketPatchesEntry.unregisterDialog(this);
         super.onStop();
         if (LocketCameraHardwarePro.isTorchTestActive()) {
             LocketCameraHardwarePro.setTorchStrengthLive(currentTorchPct, false);
@@ -107,6 +92,7 @@ final class LocketCameraHardwareDialog extends Dialog {
         sheet.setOnClickListener(v -> {});
         backdrop.addView(sheet, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        LocketSheetComponents.applyBottomInsets(backdrop, sheet, 0, 0, 0, theme.dp(8), false);
 
         View handle = new View(hostActivity);
         GradientDrawable hBg = new GradientDrawable();
@@ -307,12 +293,19 @@ final class LocketCameraHardwareDialog extends Dialog {
     private void refreshTelemetry() {
         LocketCameraHardwarePro.SensorTelemetry t = LocketCameraHardwarePro.readLiveSensorTelemetry();
         telemetryLabel.setText(LocketCameraHardwarePro.formatTelemetryStrip(t));
-        capabilitiesLabel.setText(String.format(Locale.US,
-                "Low-Light: %s  •  Photo HDR: %s\nLED Dimmer: %s  •  AE/AF: %s",
-                t.lowLightSupported ? "YES" : "AUTO",
-                t.photoHdrSupported ? "YES" : "STD",
-                t.torchStrengthSupported ? "YES" : "ON/OFF",
-                t.aeAfLocked ? "LOCKED" : "AUTO"));
+        capabilitiesLabel.setText(LocketI18n.isVietnamese()
+                ? String.format(Locale.US,
+                        "Thiếu sáng: %s  •  HDR Ảnh: %s\nĐèn LED: %s  •  Khóa AE/AF: %s",
+                        t.lowLightSupported ? "CÓ" : "TỰ ĐỘNG",
+                        t.photoHdrSupported ? "CÓ" : "CHUẨN",
+                        t.torchStrengthSupported ? "CHỈNH ĐỘ SÁNG" : "BẬT/TẮT",
+                        t.aeAfLocked ? "ĐÃ KHÓA" : "TỰ ĐỘNG")
+                : String.format(Locale.US,
+                        "Low-Light: %s  •  Photo HDR: %s\nLED Dimmer: %s  •  AE/AF: %s",
+                        t.lowLightSupported ? "YES" : "AUTO",
+                        t.photoHdrSupported ? "YES" : "STD",
+                        t.torchStrengthSupported ? "YES" : "ON/OFF",
+                        t.aeAfLocked ? "LOCKED" : "AUTO"));
         refreshZoomPills();
     }
 

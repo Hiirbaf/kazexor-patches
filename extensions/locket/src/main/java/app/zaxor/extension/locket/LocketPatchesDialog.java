@@ -155,6 +155,7 @@ final class LocketPatchesDialog extends Dialog {
                 window.setAttributes(lp);
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                window.getDecorView();
                 window.setDecorFitsSystemWindows(false);
                 WindowInsetsController controller = window.getInsetsController();
                 if (controller != null) {
@@ -334,8 +335,9 @@ final class LocketPatchesDialog extends Dialog {
                     }
                     LocketPatchesSettings.setPaused(hostActivity, checked);
                     applyPausedVisualState(checked);
+                    showRestartBanner();
                 },
-                this::showRestartBanner
+                null
         );
         pauseRowRef[0] = pauseRow;
         registerSearchEntry(pauseRow, null, "master chung tam dung tat ca ban va pause all patches stock restore restart", "");
@@ -494,23 +496,36 @@ final class LocketPatchesDialog extends Dialog {
                                     optTitle,
                                     LocketPatchesSettings.formatOptionValue(option),
                                     isEmoji,
-                                    () -> new LocketOptionPickerDialog(
-                                            hostActivity,
-                                            theme,
-                                            option,
-                                            () -> {
-                                                if (chipRef[0] != null) {
-                                                    chipRef[0].setText(LocketPatchesSettings.formatOptionValue(option));
+                                    () -> {
+                                        Runnable openPicker = () -> new LocketOptionPickerDialog(
+                                                hostActivity,
+                                                theme,
+                                                option,
+                                                () -> {
+                                                    if (chipRef[0] != null) {
+                                                        chipRef[0].setText(LocketPatchesSettings.formatOptionValue(option));
+                                                    }
+                                                    createdGroup.refreshSummary(LocketPatchesSettings.formatFeatureOptionsSummary(currentFeature));
+                                                    if (currentFeature == LocketPatchFeature.ANTI_UNSEND && clearUnsentSubtitle != null) {
+                                                        clearUnsentSubtitle.setText(buildClearUnsentSubtitle());
+                                                    }
+                                                    if (restartHook != null) {
+                                                        restartHook.run();
+                                                    }
                                                 }
-                                                createdGroup.refreshSummary(LocketPatchesSettings.formatFeatureOptionsSummary(currentFeature));
-                                                if (currentFeature == LocketPatchFeature.ANTI_UNSEND && clearUnsentSubtitle != null) {
-                                                    clearUnsentSubtitle.setText(buildClearUnsentSubtitle());
-                                                }
-                                                if (restartHook != null) {
-                                                    restartHook.run();
-                                                }
-                                            }
-                                    ).show()
+                                        ).show();
+                                        if (option == LocketPatchOption.APP_LOCK_SCOPE
+                                                || option == LocketPatchOption.APP_LOCK_TIMEOUT_SEC) {
+                                            LocketAppLock.authenticateAction(
+                                                    hostActivity,
+                                                    LocketI18n.tr("Xác thực thay đổi khóa", "Authenticate lock settings"),
+                                                    LocketI18n.tr("Xác nhận danh tính trước khi đổi phạm vi hoặc thời gian khóa", "Verify identity before changing lock scope or timeout"),
+                                                    openPicker
+                                            );
+                                        } else {
+                                            openPicker.run();
+                                        }
+                                    }
                             );
                             chipRef[0] = chip;
                         }
@@ -1494,9 +1509,31 @@ final class LocketPatchesDialog extends Dialog {
                 ),
                 LocketTheme.COLOR_DANGER,
                 () -> {
-                    LocketPatchesSettings.resetToDefaults(hostActivity);
-                    dismiss();
-                    LocketPatchesEntry.show(hostActivity);
+                    if (hostActivity.isFinishing() || hostActivity.isDestroyed()) {
+                        return;
+                    }
+                    LocketSheetComponents.showDarkConfirmDialog(
+                            hostActivity,
+                            theme,
+                            LocketI18n.tr("Khôi phục mặc định?", "Reset to defaults?"),
+                            LocketI18n.tr(
+                                    "Toàn bộ công tắc và tùy chọn Locket X0R sẽ trở về trạng thái mặc định ban đầu.",
+                                    "All Locket Patches toggles and options will be restored to their default state."
+                            ),
+                            LocketI18n.tr("Hủy", "Cancel"),
+                            LocketI18n.tr("Khôi phục", "Reset"),
+                            true,
+                            () -> LocketAppLock.authenticateAction(
+                                    hostActivity,
+                                    LocketI18n.tr("Xác thực khôi phục mặc định", "Authenticate reset"),
+                                    LocketI18n.tr("Xác nhận danh tính trước khi đặt lại toàn bộ cài đặt", "Verify identity before resetting all settings"),
+                                    () -> {
+                                        LocketPatchesSettings.resetToDefaults(hostActivity);
+                                        dismiss();
+                                        LocketPatchesEntry.show(hostActivity);
+                                    }
+                            )
+                    );
                 }
         );
         registerSearchEntry(
@@ -2192,7 +2229,7 @@ final class LocketPatchesDialog extends Dialog {
             ).show();
             return;
         }
-        new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(LocketI18n.tr("Xóa tin nhắn thu hồi đã lưu?", "Clear saved unsent messages?"))
                 .setMessage(LocketI18n.tr(
                         "Thao tác này sẽ xóa toàn bộ tin nhắn thu hồi 1-1 và kho lưu tạm trên máy. Lịch sử nhóm không bị ảnh hưởng.",
@@ -2312,7 +2349,7 @@ final class LocketPatchesDialog extends Dialog {
         wrap.setPadding(pad, theme.dp(8), pad, 0);
         wrap.addView(input);
 
-        new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(LocketI18n.tr("Tìm hồ sơ công khai / người nổi tiếng", "Find public profile / celebrity"))
                 .setMessage(LocketI18n.tr(
                         "Nhập @username Locket để tra cứu trang công khai trên locket.cam và lấy link mời.",
@@ -2346,7 +2383,7 @@ final class LocketPatchesDialog extends Dialog {
                                 : LocketI18n.tr("Hồ sơ công khai", "Public profile");
                         String body = result.name + " (@" + result.username + ")\n"
                                 + badge + "\n\n" + result.inviteUrl;
-                        new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
                                 .setTitle(LocketI18n.tr("Đã tìm thấy trên Locket", "Found on Locket"))
                                 .setMessage(body)
                                 .setNeutralButton(LocketI18n.tr("Sao chép link", "Copy link"), (resDlg, btn) -> {
@@ -2399,7 +2436,13 @@ final class LocketPatchesDialog extends Dialog {
             ClipboardManager clipboard = (ClipboardManager) hostActivity
                     .getSystemService(Context.CLIPBOARD_SERVICE);
             if (clipboard != null) {
-                clipboard.setPrimaryClip(ClipData.newPlainText(clipLabel, text));
+                ClipData clip = ClipData.newPlainText(clipLabel, text);
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                }
+                clipboard.setPrimaryClip(clip);
                 if (toastMessage != null && !toastMessage.isEmpty()) {
                     Toast.makeText(hostActivity, toastMessage, Toast.LENGTH_SHORT).show();
                 }

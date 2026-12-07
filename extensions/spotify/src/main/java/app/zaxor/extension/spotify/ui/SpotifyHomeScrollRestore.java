@@ -262,25 +262,40 @@ public final class SpotifyHomeScrollRestore {
         ViewTreeObserver vto = list.getViewTreeObserver();
         if (vto == null || !vto.isAlive() || st.hookedObserver.get() == vto) return;
         st.hookedObserver = new WeakReference<>(vto);
-        vto.addOnPreDrawListener(() -> {
+        final WeakReference<View> listRef = new WeakReference<>(list);
+        final WeakReference<ViewTreeObserver> vtoRef = new WeakReference<>(vto);
+        final ViewTreeObserver.OnPreDrawListener[] listenerHolder = new ViewTreeObserver.OnPreDrawListener[1];
+        listenerHolder[0] = () -> {
+            View target = listRef.get();
+            if (target == null || !target.isAttachedToWindow()) {
+                ViewTreeObserver obs = target != null ? target.getViewTreeObserver() : vtoRef.get();
+                if (obs != null && obs.isAlive() && listenerHolder[0] != null) {
+                    obs.removeOnPreDrawListener(listenerHolder[0]);
+                }
+                if (st.hookedObserver.get() == vtoRef.get()) {
+                    st.hookedObserver = new WeakReference<>(null);
+                }
+                return true;
+            }
             st.drawnRows = st.lastList;
             Anchor a = st.anchor;
             if (a != null) {
                 if (SystemClock.uptimeMillis() > a.until || a.corrections >= MAX_CORRECTIONS) {
                     st.anchor = null;
-                } else if (a.key != null && list instanceof ViewGroup && ((ViewGroup) list).getChildCount() > 0) {
+                } else if (a.key != null && target instanceof ViewGroup && ((ViewGroup) target).getChildCount() > 0) {
                     int want = indexOfKey(st.lastList, a.key);
-                    View c0 = ((ViewGroup) list).getChildAt(0);
+                    View c0 = ((ViewGroup) target).getChildAt(0);
                     int cur = SpotifyHomeListBridge.childPosition(c0);
-                    int curOff = c0.getTop() - list.getPaddingTop();
+                    int curOff = c0.getTop() - target.getPaddingTop();
                     if (want >= 0 && (cur != want || Math.abs(curOff - a.offset) > OFFSET_TOLERANCE)) {
                         a.corrections++;
-                        SpotifyHomeListBridge.scrollToPositionWithOffset(list, want, a.offset, null);
+                        SpotifyHomeListBridge.scrollToPositionWithOffset(target, want, a.offset, null);
                     }
                 }
             }
             return true;
-        });
+        };
+        vto.addOnPreDrawListener(listenerHolder[0]);
     }
 
     private static int indexOfKey(List<?> rows, String key) {

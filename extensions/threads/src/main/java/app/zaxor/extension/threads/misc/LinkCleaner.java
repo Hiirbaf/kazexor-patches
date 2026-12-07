@@ -115,17 +115,24 @@ public final class LinkCleaner {
      */
     public static String postLink(String url, Object author, String code) {
         HookStatus.invoked(FamilyNames.SANITIZE_SHARING_LINKS);
+        boolean ready;
+        boolean sanitizeOn;
         try {
-            if (!Utils.settingsReady() || !Settings.SANITIZE_SHARING_LINKS.get()) return url;
+            ready = Utils.settingsReady();
+            sanitizeOn = ready && Settings.SANITIZE_SHARING_LINKS.get();
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.SANITIZE_SHARING_LINKS, "switch read", t);
             return url;
         }
-        if (!isShortLink(url)) return url;
-        String own = ownLink(url, author instanceof String ? (String) author : null, code);
-        HookStatus.counted(FamilyNames.SANITIZE_SHARING_LINKS,
-                own.equals(url) ? "short links kept, no author or code" : "short links replaced");
-        return applyCustomShareDomain(own);
+        if (!ready) return url;
+        String result = url;
+        if (sanitizeOn && isShortLink(result)) {
+            String own = ownLink(result, author instanceof String ? (String) author : null, code);
+            HookStatus.counted(FamilyNames.SANITIZE_SHARING_LINKS,
+                    own.equals(result) ? "short links kept, no author or code" : "short links replaced");
+            result = own;
+        }
+        return applyCustomShareDomain(result);
     }
 
     private static String applyCustomShareDomain(String url) {
@@ -206,9 +213,15 @@ public final class LinkCleaner {
             if (!url.startsWith("//", colon + 1)) return false;
             int path = url.indexOf('/', colon + 3);
             if (path < 0) return false;
-            // No user, port or other host: the whole authority is one of Threads' hosts.
-            String authority = url.substring(colon + 3, path);
-            if (!SHORT_LINK_HOSTS.contains(authority.toLowerCase(Locale.ROOT))) return false;
+            // No user, port or other host: the whole authority is one of Threads' hosts (or an active custom share host).
+            String authority = url.substring(colon + 3, path).toLowerCase(Locale.ROOT);
+            if (authority.indexOf('@') >= 0 || authority.indexOf('\\') >= 0 || authority.indexOf(':') >= 0) {
+                return false;
+            }
+            String activeCustomHost = ShareDomainSettings.activeHost();
+            boolean knownHost = SHORT_LINK_HOSTS.contains(authority)
+                    || (activeCustomHost != null && activeCustomHost.equals(authority));
+            if (!knownHost) return false;
             return SHORT_PATH.matcher(url.substring(path, pathEnd(url, path))).matches();
         } catch (Throwable t) {
             return false;
@@ -244,6 +257,7 @@ public final class LinkCleaner {
         if (colon <= 0) return url;
         String scheme = url.substring(0, colon).toLowerCase(Locale.ROOT);
         if (!scheme.equals("http") && !scheme.equals("https")) return url;
+        if (!url.startsWith("//", colon + 1)) return url;
 
         // The fragment starts at the first '#', and a '?' after it is part of the fragment.
         int fragment = url.indexOf('#');
@@ -293,8 +307,11 @@ public final class LinkCleaner {
         int stop = query;
         int slash = url.indexOf('/', start);
         if (slash >= 0 && slash < stop) stop = slash;
+        int backslash = url.indexOf('\\', start);
+        if (backslash >= 0 && backslash < stop) stop = backslash;
         String authority = url.substring(start, stop);
-        String host = authority.substring(authority.lastIndexOf('@') + 1);
+        if (authority.indexOf('@') >= 0 || authority.indexOf('\\') >= 0) return null;
+        String host = authority;
         if (host.startsWith("[")) {
             int close = host.indexOf(']');
             host = close < 0 ? host : host.substring(0, close + 1);
@@ -312,7 +329,8 @@ public final class LinkCleaner {
             // The dot keeps "notthreads.com" from matching "threads.com".
             if (host.equals(domain) || host.endsWith("." + domain)) return true;
         }
-        return false;
+        String customHost = ShareDomainSettings.activeHost();
+        return customHost != null && host.equals(customHost);
     }
 
     private static Set<String> keys(String... keys) {

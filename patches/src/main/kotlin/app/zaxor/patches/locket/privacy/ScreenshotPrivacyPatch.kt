@@ -118,17 +118,13 @@ val screenshotPrivacyPatch = patch(
             )
         }
 
-        // 3. Hermes fallback: short-circuit JS Sentry feedback captureScreenshot() -> null.
+        // 3. Hermes fallback: runtime-guarded short-circuit for JS Sentry feedback captureScreenshot() -> null.
         queueBundleMutations(
             "Screenshot & recording privacy",
-            HermesMutation.FunctionEarlyReturn(
+            HermesMutation.GuardWithRNFBConfig(
                 functionName = "captureScreenshot",
-                replacement = byteArrayOf(
-                    HbcOpcodes.OP_LOAD_CONST_NULL,
-                    0x00,
-                    HbcOpcodes.OP_RET,
-                    0x00,
-                ),
+                configKey = "captureScreenshot",
+                stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_NULL,
             ),
         )
     }

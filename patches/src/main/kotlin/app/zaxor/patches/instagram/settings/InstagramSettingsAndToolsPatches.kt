@@ -122,11 +122,11 @@ val unlockDeveloperOptionsPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.UNLOCK_DEVELOPER_OPTIONS)
 
+        // Verified IG 457 Developer Options gate: (UserSession)Z loading "isEnabled: isEmployee=" & " devPrefEnabled="
         val devGateFp = Fingerprint(
             returnType = "Z",
             parameters = listOf(USER_SESSION),
-            strings = listOf("is_employee"),
-            custom = { m, _ -> AccessFlags.STATIC.isSet(m.accessFlags) },
+            strings = listOf("isEnabled: isEmployee=", " devPrefEnabled="),
         )
         devGateFp.methodOrNull?.apply {
             if (igLocalCount() >= 1) {

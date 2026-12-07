@@ -38,7 +38,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import app.zaxor.extension.spotify.playback.SpotifyAudioStudio;
 import app.zaxor.extension.spotify.playback.SpotifyPlaybackExtras;
@@ -51,15 +55,32 @@ import app.zaxor.extension.spotify.ui.SpotifyNowPlayingScrollLock;
 public final class SpotifyRuntime {
 
     private static final String SHORTCUT_ID = "zaxor_spotify_x0r_settings";
+    public static final String EXTRA_OPEN_SETTINGS = "zaxor_open_spotify_settings";
     private static final String PILL_TAG = "zaxor_spotify_x0r_pill";
     private static final String TINT_TAG = "zaxor_spotify_warm_tint";
     private static final long DOUBLE_BACK_WINDOW_MS = 2000L;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
+    private static final Set<String> TRUSTED_CAR_HOSTS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "com.google.android.projection.gearhead",
+            "com.google.android.apps.auto.dhu",
+            "com.google.android.gms",
+            "com.spotify.auto.mediatest",
+            "com.android.car.media",
+            "com.android.bluetooth",
+            "com.android.systemui",
+            "gb.xxy.hr",
+            "com.headunit.reloaded",
+            "com.carstream",
+            "com.fermata.auto"
+    )));
+
     private static volatile WeakReference<Activity> currentActivity = new WeakReference<>(null);
     private static volatile boolean lifecycleRegistered;
     private static volatile long lastBackPressMs;
-    private static volatile boolean orientationOverridden;
+    private static int startedActivityCount;
+    private static final WeakHashMap<Activity, Integer> ORIGINAL_ORIENTATIONS = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Boolean> KEEP_SCREEN_ON_BY_US = new WeakHashMap<>();
 
     private SpotifyRuntime() {
     }
@@ -110,12 +131,20 @@ public final class SpotifyRuntime {
                 }
                 @Override public void onActivityStarted(Activity a) {
                     currentActivity = new WeakReference<>(a);
+                    synchronized (SpotifyRuntime.class) {
+                        startedActivityCount++;
+                    }
                 }
                 @Override public void onActivityResumed(Activity a) {
                     currentActivity = new WeakReference<>(a);
                     applyWindowEnhancements(a);
                     SpotifyPlaybackExtras.onActivityResumed(a);
-                    SpotifyAppLock.checkAndPromptIfLocked(a);
+                    boolean openHub = !(a instanceof SpotifySettingsActivity) && consumeOpenSettingsIntent(a);
+                    if (openHub) {
+                        SpotifyAppLock.runWhenUnlocked(a, () -> openSettings(a));
+                    } else {
+                        SpotifyAppLock.checkAndPromptIfLocked(a);
+                    }
                     if (!(a instanceof SpotifySettingsActivity)) {
                         attachOrUpdateFloatingPill(a);
                     }
@@ -123,9 +152,21 @@ public final class SpotifyRuntime {
                 @Override public void onActivityPaused(Activity a) {
                     SpotifyPlaybackExtras.onActivityPaused();
                 }
-                @Override public void onActivityStopped(Activity a) {}
+                @Override public void onActivityStopped(Activity a) {
+                    boolean wentBackground = false;
+                    synchronized (SpotifyRuntime.class) {
+                        startedActivityCount = Math.max(0, startedActivityCount - 1);
+                        if (startedActivityCount == 0 && !a.isChangingConfigurations()) {
+                            wentBackground = true;
+                        }
+                    }
+                    if (wentBackground) {
+                        SpotifyAppLock.onAppBackgrounded();
+                    }
+                }
                 @Override public void onActivitySaveInstanceState(Activity a, Bundle out) {}
                 @Override public void onActivityDestroyed(Activity a) {
+                    SpotifyAppLock.onActivityDestroyed(a);
                     if (currentActivity.get() == a) {
                         currentActivity = new WeakReference<>(null);
                     }
@@ -140,15 +181,50 @@ public final class SpotifyRuntime {
         return (a != null && !a.isFinishing() && !a.isDestroyed()) ? a : null;
     }
 
+    private static boolean consumeOpenSettingsIntent(Activity activity) {
+        try {
+            Intent intent = activity.getIntent();
+            if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_SETTINGS, false)) {
+                intent.removeExtra(EXTRA_OPEN_SETTINGS);
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    /** True when opt-in Android Auto support is active (used by CarAppBinder validator hook). */
+    public static boolean isAndroidAutoSupportActive() {
+        return SpotifySettings.isActive("android_auto_support");
+    }
+
+    /**
+     * Scoped allowlist for Android Auto / MediaBrowser callers (prevents arbitrary untrusted apps
+     * from enumerating private library or recently-played history when opt-in AA support is enabled).
+     */
+    public static boolean isAllowedCarCaller(String callerPackage) {
+        if (!SpotifySettings.isActive("android_auto_support") || callerPackage == null || callerPackage.isEmpty()) {
+            return false;
+        }
+        Context app = SpotifySettings.getAppContext();
+        if (app != null && callerPackage.equals(app.getPackageName())) {
+            return true;
+        }
+        return TRUSTED_CAR_HOSTS.contains(callerPackage);
+    }
+
     // ---- Dynamic Localized Launcher Shortcut ----
 
     public static void registerDynamicShortcut(Context context) {
-        if (context == null) return;
+        if (context == null || Build.VERSION.SDK_INT < 25) return;
         try {
             ShortcutManager sm = context.getSystemService(ShortcutManager.class);
             if (sm == null) return;
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("zaxor-spotify://settings"));
-            intent.setPackage(context.getPackageName());
+            Intent intent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+            if (intent == null) return;
+            intent.setAction(Intent.ACTION_MAIN);
+            intent.putExtra(EXTRA_OPEN_SETTINGS, true);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             ShortcutInfo info = new ShortcutInfo.Builder(context, SHORTCUT_ID)
                     .setShortLabel("Spotify X0R")
                     .setLongLabel(SpotifyI18n.t("Spotify X0R Settings", "Cài đặt Spotify X0R"))
@@ -231,8 +307,17 @@ public final class SpotifyRuntime {
                     && activity.getClass().getName().contains("Lyrics");
             if ((active && SpotifySettings.isKeepScreenOnEnabled()) || lyricsAwake) {
                 w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                synchronized (KEEP_SCREEN_ON_BY_US) {
+                    KEEP_SCREEN_ON_BY_US.put(activity, Boolean.TRUE);
+                }
             } else {
-                w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                Boolean ours;
+                synchronized (KEEP_SCREEN_ON_BY_US) {
+                    ours = KEEP_SCREEN_ON_BY_US.remove(activity);
+                }
+                if (Boolean.TRUE.equals(ours)) {
+                    w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
             }
             int dimmerPct = active ? SpotifySettings.getNightDimmerPercent() : 0;
             WindowManager.LayoutParams lp = w.getAttributes();
@@ -270,11 +355,12 @@ public final class SpotifyRuntime {
         if (activity instanceof SpotifySettingsActivity) return;
         try {
             if (!SpotifySettings.isActive("orientation_car_mode")) {
-                if (orientationOverridden) {
-                    orientationOverridden = false;
-                    if (activity.getRequestedOrientation() != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
-                        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-                    }
+                Integer orig;
+                synchronized (ORIGINAL_ORIENTATIONS) {
+                    orig = ORIGINAL_ORIENTATIONS.remove(activity);
+                }
+                if (orig != null && activity.getRequestedOrientation() != orig) {
+                    activity.setRequestedOrientation(orig);
                 }
                 return;
             }
@@ -286,7 +372,11 @@ public final class SpotifyRuntime {
                 case 3: requested = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR; break;
                 default: requested = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; break;
             }
-            orientationOverridden = true;
+            synchronized (ORIGINAL_ORIENTATIONS) {
+                if (!ORIGINAL_ORIENTATIONS.containsKey(activity)) {
+                    ORIGINAL_ORIENTATIONS.put(activity, activity.getRequestedOrientation());
+                }
+            }
             if (activity.getRequestedOrientation() != requested) {
                 activity.setRequestedOrientation(requested);
             }
@@ -530,7 +620,11 @@ public final class SpotifyRuntime {
                 case 3: effective = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR; break;
                 default: effective = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; break;
             }
-            orientationOverridden = true;
+            synchronized (ORIGINAL_ORIENTATIONS) {
+                if (!ORIGINAL_ORIENTATIONS.containsKey(activity)) {
+                    ORIGINAL_ORIENTATIONS.put(activity, requestedOrientation);
+                }
+            }
         }
         try {
             activity.setRequestedOrientation(effective);

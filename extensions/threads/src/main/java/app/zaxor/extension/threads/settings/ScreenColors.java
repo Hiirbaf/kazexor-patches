@@ -51,6 +51,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 import app.zaxor.extension.threads.shared.settings.preference.ImmediateAction;
+import app.zaxor.extension.threads.system.ThreadsWindowController;
 import app.zaxor.extension.threads.theme.AccentColors;
 
 /**
@@ -165,6 +166,10 @@ final class ScreenColors {
         return AccentColors.isActive() ? AccentColors.headingArgb() : heading;
     }
 
+    int activeSwitchOn() {
+        return AccentColors.isActive() ? AccentColors.primaryArgb() : switchOn;
+    }
+
     /** A row's title and summary, its switch if it has one, and its chevron if a tap opens something. */
     void paintRow(View row, Preference preference) {
         TextView title = row.findViewById(android.R.id.title);
@@ -193,8 +198,9 @@ final class ScreenColors {
             toggle.setTrackDrawable(pillTrack(row));
             toggle.setSwitchMinWidth(dp(row, TRACK_WIDTH_DP));
             toggle.setSplitTrack(false);
+            int currentSwitchOn = activeSwitchOn();
             toggle.setThumbTintList(new ColorStateList(states, new int[]{half(onAccent), half(offThumb()), onAccent, offThumb()}));
-            toggle.setTrackTintList(new ColorStateList(states, new int[]{half(switchOn), half(switchOff), switchOn, switchOff}));
+            toggle.setTrackTintList(new ColorStateList(states, new int[]{half(currentSwitchOn), half(switchOff), currentSwitchOn, switchOff}));
             // Long titles use the whole column, with the switch beside the description.
             ViewGroup frame = row.findViewById(android.R.id.widget_frame);
             if (title != null && summary != null && title.getParent() instanceof android.widget.RelativeLayout
@@ -433,7 +439,7 @@ final class ScreenColors {
 
     /** Keep keyboard selection visible after replacing a framework background. */
     Drawable controlSurface(View view, int fill, int radius, int border) {
-        return controlSurface(view, fill, radius, border, heading);
+        return controlSurface(view, fill, radius, border, activeHeading());
     }
 
     private Drawable controlSurface(View view, int fill, int radius, int border, int focus) {
@@ -456,7 +462,7 @@ final class ScreenColors {
     }
 
     void paintInlineAction(View action) {
-        action.setBackground(new RippleDrawable(ColorStateList.valueOf(half(accent)),
+        action.setBackground(new RippleDrawable(ColorStateList.valueOf(half(activeAccent())),
                 controlSurface(action, Color.TRANSPARENT, ELEMENT_RADIUS, Color.TRANSPARENT), null));
     }
 
@@ -629,12 +635,14 @@ final class ScreenColors {
             title.setLayoutParams(size);
         }
         GradientDrawable surface = new GradientDrawable();
-        surface.setColor(primary ? accent : Color.TRANSPARENT);
+        int currentAccent = activeAccent();
+        int currentHeading = activeHeading();
+        surface.setColor(primary ? currentAccent : Color.TRANSPARENT);
         surface.setCornerRadius(dp(row, ELEMENT_RADIUS));
         // The secondary action keeps an edge only while a keyboard is on it.
-        surface.setStroke(dp(row, primary ? 1 : 2), primary ? interactionOutline(accent, onAccent)
-                : focusStroke(heading, Color.TRANSPARENT));
-        row.setBackground(new RippleDrawable(ColorStateList.valueOf(half(primary ? onAccent : accent)),
+        surface.setStroke(dp(row, primary ? 1 : 2), primary ? interactionOutline(currentAccent, onAccent)
+                : focusStroke(currentHeading, Color.TRANSPARENT));
+        row.setBackground(new RippleDrawable(ColorStateList.valueOf(half(primary ? onAccent : currentAccent)),
                 new InsetDrawable(surface, dp(row, 20), dp(row, 4), dp(row, 20), dp(row, 4)), null));
         row.setMinimumHeight(dp(row, 56));
         row.setPadding(dp(row, 36), dp(row, 8), dp(row, 36), dp(row, 8));
@@ -687,6 +695,7 @@ final class ScreenColors {
         if (dialog == null) return;
         Window window = dialog.getWindow();
         if (window != null) {
+            ThreadsWindowController.applyPrivacyFlagToWindow(window);
             GradientDrawable panel = new GradientDrawable();
             panel.setColor(this.dialog);
             panel.setCornerRadius(dp(window.getDecorView(), CONTAINER_RADIUS));
@@ -791,35 +800,36 @@ final class ScreenColors {
 
     /** Search and dialog fields use the same selection, cursor and handle colors. */
     void paintTextEditing(EditText field) {
-        field.setHighlightColor(half(accent));
+        field.setHighlightColor(half(activeAccent()));
         // Android 9 has no way to set the cursor or the handles from code, so they keep the teal.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) paintCursorAndHandles(field);
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private void paintCursorAndHandles(EditText field) {
+        int currentAccent = activeAccent();
         Drawable cursor = field.getTextCursorDrawable();
         if (cursor != null) {
             cursor = cursor.mutate();
-            cursor.setTint(accent);
+            cursor.setTint(currentAccent);
             field.setTextCursorDrawable(cursor);
         }
         Drawable handle = field.getTextSelectHandle();
         if (handle != null) {
             handle = handle.mutate();
-            handle.setTint(accent);
+            handle.setTint(currentAccent);
             field.setTextSelectHandle(handle);
         }
         Drawable left = field.getTextSelectHandleLeft();
         if (left != null) {
             left = left.mutate();
-            left.setTint(accent);
+            left.setTint(currentAccent);
             field.setTextSelectHandleLeft(left);
         }
         Drawable right = field.getTextSelectHandleRight();
         if (right != null) {
             right = right.mutate();
-            right.setTint(accent);
+            right.setTint(currentAccent);
             field.setTextSelectHandleRight(right);
         }
     }
@@ -897,7 +907,7 @@ final class ScreenColors {
      * selected, activated or checked), so each of those stays visible.
      */
     ColorStateList interactionOutline(int normal) {
-        return interactionOutline(normal, heading);
+        return interactionOutline(normal, activeHeading());
     }
 
     private static ColorStateList interactionOutline(int normal, int focused) {

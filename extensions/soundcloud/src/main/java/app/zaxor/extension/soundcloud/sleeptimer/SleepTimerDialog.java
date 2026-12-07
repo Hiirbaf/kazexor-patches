@@ -300,8 +300,14 @@ public final class SleepTimerDialog {
     private void refresh() {
         controller.sync();
         boolean running = SleepTimerEngine.isRunning();
+        boolean eot = SleepTimerEngine.isEndOfTrackArmed();
         dial.setRunning(running, SleepTimerEngine.remainingMillis());
-        if (running != lastRunning) {
+        if (eot) {
+            lastRunning = true;
+            hint.setText(SoundCloudI18n.t(
+                    "Armed: pauses at end of track (tap +5m for countdown)",
+                    "Đã bật: dừng sau bài hiện tại (chạm +5p để đếm ngược)"));
+        } else if (running != lastRunning) {
             lastRunning = running;
             hint.setText(running ? hintRunning() : hintIdle());
         }

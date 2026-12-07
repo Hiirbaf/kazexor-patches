@@ -351,19 +351,18 @@ internal object Wave4HermesRewriter {
         val (s0, s1, s2) = Triple(dead[0], dead[1], dead[2])
 
         val placeholderJmp = byteArrayOf(OP_JMP_LONG, 0, 0, 0, 0)
+        // redirectTargetsAtInsertOff = true so BOTH 1-message and multi-message branches enter our
+        // trampoline before PutById, while HbcRelocator safely widens any short jumps that overflow.
         val inserted = HbcRelocator.insertAndAdjustJumpsWithMap(
             origCode = origCode,
             insertOff = putSite.pc,
             insertedBlock = placeholderJmp,
             label = "${mutation.label}:conversationsStateReducer",
+            redirectTargetsAtInsertOff = true,
         )
         val newBody = inserted.code
         val jmpSitePc = inserted.insertedAtPc
         val putMovedPc = inserted.origToNewPc.getValue(putSite.pc)
-
-        // Retarget any original jumps aimed at PutById (e.g. single-message branch JmpFalse -> putPc)
-        // so BOTH 1-message and multi-message branches enter our trampoline before PutById.
-        retargetJumpsInPlace(newBody, fromTarget = putMovedPc, toTarget = jmpSitePc, skipPc = jmpSitePc)
 
         val baseCache = maxOf(orig.highestReadCacheIndex, HbcDecoder.maxUsedReadCacheIndex(newBody)) + 1
         val asm = HbcAssembler(doc, initialReadCacheIndex = baseCache, initialCapacity = newBody.size + 160)
@@ -674,27 +673,5 @@ internal object Wave4HermesRewriter {
             pos += len
         }
         return result
-    }
-
-    private fun retargetJumpsInPlace(code: ByteArray, fromTarget: Int, toTarget: Int, skipPc: Int) {
-        var pos = 0
-        while (pos < code.size) {
-            val len = HbcOpcodes.stepInstruction(code, pos, code.size)
-            if (pos != skipPc) {
-                val jmp = HbcDecoder.decodeJump(code, pos, code.size)
-                if (jmp != null && jmp.targetRelPc == fromTarget) {
-                    val newRel = toTarget - pos
-                    if (jmp.isLong) {
-                        HbcOpcodes.writeU32Le(code, pos + 1, newRel.toLong() and 0xffffffffL)
-                    } else {
-                        require(newRel in Byte.MIN_VALUE..Byte.MAX_VALUE) {
-                            "Short jump at +$pos cannot retarget from +$fromTarget to +$toTarget (rel=$newRel)."
-                        }
-                        code[pos + 1] = newRel.toByte()
-                    }
-                }
-            }
-            pos += len
-        }
     }
 }

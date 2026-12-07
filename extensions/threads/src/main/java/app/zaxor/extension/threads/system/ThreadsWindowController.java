@@ -5,8 +5,8 @@
 package app.zaxor.extension.threads.system;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.pm.ActivityInfo;
-import android.graphics.Color;
 import android.os.Build;
 import android.view.Display;
 import android.view.View;
@@ -16,6 +16,8 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.Map;
 import java.util.WeakHashMap;
 
 import app.zaxor.extension.threads.settings.FamilyNames;
@@ -26,13 +28,30 @@ import app.zaxor.extension.threads.shared.Utils;
 import app.zaxor.extension.threads.shared.diagnostics.HookStatus;
 
 /**
- * Central non-root Activity & Window lifecycle controller for Threads X0R display, orientation,
+ * Central non-root Activity &amp; Window lifecycle controller for Threads X0R display, orientation,
  * keep-awake, privacy shield, HDR headroom, high refresh rate, and OLED night dimmer features.
- * Invoked automatically from {@code SettingsEntry.OpenWhenResumed}.
+ *
+ * <p>Ownership discipline: tracks every window flag and display attribute modified by Threads X0R
+ * per {@link Window} / {@link Activity} so disabling a toggle restores only what Threads X0R set
+ * and never clobbers Threads' own native {@code FLAG_SECURE}, {@code FLAG_KEEP_SCREEN_ON},
+ * refresh rate, HDR headroom, or orientation.
  */
 public final class ThreadsWindowController {
+    private static final String MAIN_ACTIVITY = "com.instagram.barcelona.mainactivity.BarcelonaActivity";
     private static final String DIMMER_TAG = "zaxor_threads_night_dimmer";
-    private static final WeakHashMap<Activity, Boolean> APPLIED_ORIENTATION = new WeakHashMap<>();
+
+    private static final Map<Window, Boolean> OWNED_SECURE_SHIELD =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Window, Boolean> OWNED_KEEP_AWAKE =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Window, Boolean> OWNED_REFRESH_RATE =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Window, Boolean> OWNED_HDR_CLAMP =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Activity, Boolean> OWNED_RECENTS_DISABLED =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Activity, Integer> ORIGINAL_ORIENTATION =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     private ThreadsWindowController() {
     }
@@ -68,7 +87,15 @@ public final class ThreadsWindowController {
 
     public static void onActivityDestroyed(Activity activity) {
         if (activity == null) return;
-        APPLIED_ORIENTATION.remove(activity);
+        Window w = activity.getWindow();
+        if (w != null) {
+            OWNED_SECURE_SHIELD.remove(w);
+            OWNED_KEEP_AWAKE.remove(w);
+            OWNED_REFRESH_RATE.remove(w);
+            OWNED_HDR_CLAMP.remove(w);
+        }
+        OWNED_RECENTS_DISABLED.remove(activity);
+        ORIGINAL_ORIENTATION.remove(activity);
         if (SettingsStatus.appLock()) ThreadsAppLock.onActivityDestroyed(activity);
     }
 
@@ -80,30 +107,80 @@ public final class ThreadsWindowController {
         applyKeepScreenAwake(activity);
         applyRefreshRate(activity);
         applyHdrDisable(activity);
-        applyNightDimmer(activity);
+        applyNightDimmer(activity.getWindow(), activity);
         applyLandscapeOrientation(activity);
+    }
+
+    /**
+     * Applies FLAG_SECURE (when Privacy Shield or App Lock is active), FLAG_KEEP_SCREEN_ON
+     * (when Keep Screen Awake is active), AND OLED Night Dimmer live preview to extension Dialog
+     * windows such as {@code SettingsDialog}.
+     */
+    public static void applyToDialogWindow(Window window, Context context) {
+        if (window == null || !Utils.settingsReady()) return;
+        applyPrivacyFlagToWindow(window);
+        applyKeepAwakeFlagToWindow(window);
+        if (context != null) {
+            applyNightDimmer(window, context);
+        }
+    }
+
+    /** Applies or clears Zaxor-owned FLAG_KEEP_SCREEN_ON on any Activity or Dialog window. */
+    public static void applyKeepAwakeFlagToWindow(Window window) {
+        if (window == null || !SettingsStatus.keepScreenAwake() || !Utils.settingsReady()) return;
+        try {
+            if (Settings.KEEP_SCREEN_AWAKE.get()) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                OWNED_KEEP_AWAKE.put(window, Boolean.TRUE);
+            } else if (Boolean.TRUE.equals(OWNED_KEEP_AWAKE.remove(window))) {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Applies or clears Zaxor-owned FLAG_SECURE on any Dialog window (SettingsDialog, AlertDialogs). */
+    public static void applyPrivacyFlagToWindow(Window window) {
+        if (window == null || !Utils.settingsReady()) return;
+        try {
+            boolean shield = WindowSecurityHook.isPrivacyShieldActive();
+            if (shield) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                OWNED_SECURE_SHIELD.put(window, Boolean.TRUE);
+            } else if (Boolean.TRUE.equals(OWNED_SECURE_SHIELD.remove(window))) {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void applyPrivacyAndScreenshots(Activity activity) {
         Window window = activity.getWindow();
         if (window == null) return;
         try {
-            boolean shield = (SettingsStatus.recentsPrivacyShield() && Settings.RECENTS_PRIVACY_SHIELD.get())
-                    || (SettingsStatus.appLock() && Settings.APP_LOCK.get());
+            // Security controls read savedValue() so Master Pause / Safe Mode can never strip FLAG_SECURE.
+            boolean privacyShield = SettingsStatus.recentsPrivacyShield()
+                    && Settings.RECENTS_PRIVACY_SHIELD.savedValue();
+            boolean appLockActive = SettingsStatus.appLock() && Settings.APP_LOCK.savedValue();
+            boolean shield = privacyShield || appLockActive;
             if (SettingsStatus.recentsPrivacyShield()) HookStatus.invoked(FamilyNames.RECENTS_PRIVACY_SHIELD);
             if (shield) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                OWNED_SECURE_SHIELD.put(window, Boolean.TRUE);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     activity.setRecentsScreenshotEnabled(false);
+                    OWNED_RECENTS_DISABLED.put(activity, Boolean.TRUE);
                 }
-                if (SettingsStatus.recentsPrivacyShield() && Settings.RECENTS_PRIVACY_SHIELD.get()) {
+                if (privacyShield) {
                     HookStatus.counted(FamilyNames.RECENTS_PRIVACY_SHIELD, "windows shielded");
                 }
             } else {
-                if (SettingsStatus.recentsPrivacyShield() || WindowSecurityHook.shouldStripSecureFlag()) {
+                boolean weSetFlag = Boolean.TRUE.equals(OWNED_SECURE_SHIELD.remove(window));
+                if (weSetFlag || WindowSecurityHook.shouldStripSecureFlag()) {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && SettingsStatus.recentsPrivacyShield()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                        && Boolean.TRUE.equals(OWNED_RECENTS_DISABLED.remove(activity))) {
                     activity.setRecentsScreenshotEnabled(true);
                 }
             }
@@ -120,8 +197,9 @@ public final class ThreadsWindowController {
             HookStatus.invoked(FamilyNames.KEEP_SCREEN_AWAKE);
             if (Settings.KEEP_SCREEN_AWAKE.get()) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                OWNED_KEEP_AWAKE.put(window, Boolean.TRUE);
                 HookStatus.counted(FamilyNames.KEEP_SCREEN_AWAKE, "windows kept awake");
-            } else {
+            } else if (Boolean.TRUE.equals(OWNED_KEEP_AWAKE.remove(window))) {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             }
         } catch (Throwable t) {
@@ -137,7 +215,8 @@ public final class ThreadsWindowController {
             HookStatus.invoked(FamilyNames.HIGH_REFRESH_RATE);
             WindowManager.LayoutParams lp = window.getAttributes();
             if (!Settings.HIGH_REFRESH_RATE.get()) {
-                if (lp.preferredDisplayModeId != 0 || lp.preferredRefreshRate != 0f) {
+                if (Boolean.TRUE.equals(OWNED_REFRESH_RATE.remove(window))
+                        && (lp.preferredDisplayModeId != 0 || lp.preferredRefreshRate != 0f)) {
                     lp.preferredDisplayModeId = 0;
                     lp.preferredRefreshRate = 0f;
                     window.setAttributes(lp);
@@ -159,6 +238,7 @@ public final class ThreadsWindowController {
                     lp.preferredDisplayModeId = chosen.getModeId();
                     lp.preferredRefreshRate = chosen.getRefreshRate();
                     window.setAttributes(lp);
+                    OWNED_REFRESH_RATE.put(window, Boolean.TRUE);
                     HookStatus.counted(FamilyNames.HIGH_REFRESH_RATE, "display mode applied");
                 }
             }
@@ -212,8 +292,9 @@ public final class ThreadsWindowController {
             if (disable) {
                 window.setColorMode(ActivityInfo.COLOR_MODE_DEFAULT);
                 setDesiredHdrHeadroomReflect(window, 1.0f);
+                OWNED_HDR_CLAMP.put(window, Boolean.TRUE);
                 HookStatus.counted(FamilyNames.DISABLE_HDR_BOOST, "HDR clamped to SDR");
-            } else {
+            } else if (Boolean.TRUE.equals(OWNED_HDR_CLAMP.remove(window))) {
                 setDesiredHdrHeadroomReflect(window, 0.0f);
             }
         } catch (Throwable t) {
@@ -233,10 +314,8 @@ public final class ThreadsWindowController {
         }
     }
 
-    private static void applyNightDimmer(Activity activity) {
-        if (!SettingsStatus.oledNightDimmer()) return;
-        Window window = activity.getWindow();
-        if (window == null) return;
+    private static void applyNightDimmer(Window window, Context context) {
+        if (!SettingsStatus.oledNightDimmer() || window == null || context == null) return;
         try {
             HookStatus.invoked(FamilyNames.OLED_NIGHT_DIMMER);
             View decor = window.getDecorView();
@@ -256,7 +335,7 @@ public final class ThreadsWindowController {
             }
             View overlay = existing;
             if (overlay == null) {
-                overlay = new View(activity);
+                overlay = new View(context);
                 overlay.setTag(DIMMER_TAG);
                 overlay.setClickable(false);
                 overlay.setFocusable(false);
@@ -277,7 +356,7 @@ public final class ThreadsWindowController {
         int dim = Math.max(0, Math.min(75, dimPercent));
         int warm = Math.max(0, Math.min(65, warmPercent));
         if (dim == 0 && warm == 0) return 0;
-        // Blend black dimming + amber warmth (255, 130, 20) into a single translucent scrim.
+        // Blend black dimming + amber warmth (255, 132, 22) into a single translucent scrim.
         float dimA = dim / 100f;
         float warmA = (warm / 100f) * 0.45f;
         float totalA = Math.min(0.82f, dimA + warmA * (1f - dimA));
@@ -294,14 +373,26 @@ public final class ThreadsWindowController {
         if (!SettingsStatus.allowLandscapeSplitScreen()) return;
         try {
             HookStatus.invoked(FamilyNames.ALLOW_LANDSCAPE_SPLIT_SCREEN);
-            if (Settings.ALLOW_LANDSCAPE_SPLIT_SCREEN.get()) {
+            boolean unlock = Settings.ALLOW_LANDSCAPE_SPLIT_SCREEN.get();
+            boolean isMain = MAIN_ACTIVITY.equals(activity.getClass().getName());
+            if (unlock) {
+                if (!ORIGINAL_ORIENTATION.containsKey(activity)) {
+                    int original = isMain ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : activity.getRequestedOrientation();
+                    ORIGINAL_ORIENTATION.put(activity, original);
+                }
                 if (activity.getRequestedOrientation() != ActivityInfo.SCREEN_ORIENTATION_FULL_USER) {
                     activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
-                    APPLIED_ORIENTATION.put(activity, Boolean.TRUE);
                     HookStatus.counted(FamilyNames.ALLOW_LANDSCAPE_SPLIT_SCREEN, "rotation unlocked");
                 }
-            } else if (Boolean.TRUE.equals(APPLIED_ORIENTATION.remove(activity))) {
-                activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            } else {
+                Integer saved = ORIGINAL_ORIENTATION.remove(activity);
+                if (saved != null) {
+                    activity.setRequestedOrientation(saved);
+                } else if (isMain && activity.getRequestedOrientation() == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+                    // Manifest portrait lock was relaxed by allowLandscapeManifestPatch so tablets/split-screen
+                    // work when enabled; preserve stock portrait behavior while the toggle is off.
+                    activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                }
             }
         } catch (Throwable t) {
             HookStatus.threw(FamilyNames.ALLOW_LANDSCAPE_SPLIT_SCREEN, "orientation", t);
@@ -316,5 +407,13 @@ public final class ThreadsWindowController {
         } catch (NumberFormatException ignored) {
             return fallback;
         }
+    }
+
+    static boolean isSecureShieldOwnedForTests(Window window) {
+        return Boolean.TRUE.equals(OWNED_SECURE_SHIELD.get(window));
+    }
+
+    static boolean isKeepAwakeOwnedForTests(Window window) {
+        return Boolean.TRUE.equals(OWNED_KEEP_AWAKE.get(window));
     }
 }

@@ -210,33 +210,13 @@ final class LocketBackupDialog extends Dialog {
         sheet.addView(scroll);
         backdrop.addView(sheet);
         setContentView(backdrop);
+        LocketSheetComponents.configureEdgeToEdgeWindow(this, false);
+    }
 
-        // Configure window & insets AFTER setContentView() so PhoneWindow.mDecor is initialized (Android 15 safe).
-        Window window = getWindow();
-        if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                WindowManager.LayoutParams lp = window.getAttributes();
-                lp.layoutInDisplayCutoutMode =
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-                window.setAttributes(lp);
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                window.setDecorFitsSystemWindows(false);
-                window.getDecorView();
-                WindowInsetsController controller = window.getInsetsController();
-                if (controller != null) {
-                    controller.setSystemBarsAppearance(
-                            0,
-                            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                    );
-                }
-            } else {
-                applyLegacySystemBarColors(window);
-            }
-        }
+    @Override
+    protected void onStop() {
+        LocketPatchesEntry.unregisterDialog(this);
+        super.onStop();
     }
 
     private void addVaultToggleRow(LinearLayout card) {
@@ -301,18 +281,26 @@ final class LocketBackupDialog extends Dialog {
                     return;
                 }
                 final Uri uri = data.getData();
+                // Open the SAF OutputStream synchronously BEFORE LocketResultActivity finishes so
+                // Android 15 transient URI grants are never revoked before the worker thread starts.
+                final OutputStream openedOs;
+                try {
+                    openedOs = openOutputStreamCompat(uri);
+                } catch (IOException | RuntimeException ex) {
+                    LocketPatchesLogger.warn("Backup", "Failed opening SAF backup stream: " + ex.getMessage());
+                    postToast(LocketI18n.tr("Lưu bản sao lưu thất bại: ", "Backup save failed: ") + ex.getMessage());
+                    return;
+                }
+                if (openedOs == null) {
+                    postToast(LocketI18n.tr("Không thể mở tệp để ghi dữ liệu", "Could not open file for writing"));
+                    return;
+                }
                 IO_EXECUTOR.execute(() -> {
-                    try {
+                    try (OutputStream os = openedOs) {
                         String json = LocketBackupManager.exportBackupJson(hostActivity, withVault);
-                        try (OutputStream os = openOutputStreamCompat(uri)) {
-                            if (os == null) {
-                                postToast(LocketI18n.tr("Không thể mở tệp để ghi dữ liệu", "Could not open file for writing"));
-                                return;
-                            }
-                            os.write(json.getBytes(StandardCharsets.UTF_8));
-                            os.flush();
-                            postToast(LocketI18n.tr("Đã lưu tệp sao lưu cài đặt", "Saved settings backup"));
-                        }
+                        os.write(json.getBytes(StandardCharsets.UTF_8));
+                        os.flush();
+                        postToast(LocketI18n.tr("Đã lưu tệp sao lưu cài đặt", "Saved settings backup"));
                     } catch (IOException | RuntimeException ex) {
                         LocketPatchesLogger.warn("Backup", "Failed writing SAF backup: " + ex.getMessage());
                         postToast(LocketI18n.tr("Lưu bản sao lưu thất bại: ", "Backup save failed: ") + ex.getMessage());
@@ -354,7 +342,13 @@ final class LocketBackupDialog extends Dialog {
             try {
                 ClipboardManager cm = (ClipboardManager) hostActivity.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("Locket Patches Backup", json));
+                    ClipData clip = ClipData.newPlainText("Locket Patches Backup", json);
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                        extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                        clip.getDescription().setExtras(extras);
+                    }
+                    cm.setPrimaryClip(clip);
                     toast(LocketI18n.tr("Đã sao chép JSON sao lưu vào bộ nhớ tạm", "Copied backup JSON to clipboard"));
                 }
             } catch (RuntimeException ex) {
@@ -373,13 +367,23 @@ final class LocketBackupDialog extends Dialog {
                 return;
             }
             final Uri uri = data.getData();
+            // Open the SAF InputStream synchronously BEFORE LocketResultActivity finishes so
+            // Android 15 transient URI grants are never revoked before the worker thread starts.
+            final InputStream openedIs;
+            try {
+                openedIs = hostActivity.getContentResolver().openInputStream(uri);
+            } catch (IOException | RuntimeException ex) {
+                LocketPatchesLogger.warn("Backup", "Failed opening SAF backup input: " + ex.getMessage());
+                postToast(LocketI18n.tr("Nhập sao lưu thất bại: ", "Import failed: ") + ex.getMessage());
+                return;
+            }
+            if (openedIs == null) {
+                postToast(LocketI18n.tr("Không thể đọc tệp đã chọn", "Could not read selected file"));
+                return;
+            }
             IO_EXECUTOR.execute(() -> {
-                try (InputStream is = hostActivity.getContentResolver().openInputStream(uri);
+                try (InputStream is = openedIs;
                      ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-                    if (is == null) {
-                        postToast(LocketI18n.tr("Không thể đọc tệp đã chọn", "Could not read selected file"));
-                        return;
-                    }
                     byte[] buf = new byte[4096];
                     int n;
                     int total = 0;
@@ -447,27 +451,33 @@ final class LocketBackupDialog extends Dialog {
                 "\n\nCác công tắc và tùy chọn Locket X0R hiện tại sẽ được thay thế.",
                 "\n\nExisting Locket Patches toggles and options will be replaced."
         ));
-        new AlertDialog.Builder(hostActivity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(hostActivity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(LocketI18n.tr("Khôi phục bản sao lưu cài đặt?", "Restore settings backup?"))
                 .setMessage(msg.toString())
                 .setNegativeButton(LocketI18n.tr("Hủy", "Cancel"), null)
-                .setPositiveButton(LocketI18n.tr("Khôi phục", "Restore"), (d, which) -> IO_EXECUTOR.execute(() -> {
-                    try {
-                        LocketBackupManager.applyImportPlan(hostActivity, plan);
-                        runOnUiSafe(() -> {
-                            toast(LocketI18n.tr("Đã khôi phục: ", "Restored: ") + plan.summaryLine());
-                            if (isShowing()) {
-                                dismiss();
-                            }
-                            if (onRestored != null) {
-                                onRestored.run();
-                            }
-                        });
-                    } catch (RuntimeException ex) {
-                        LocketPatchesLogger.warn("Backup", "Backup restore failed: " + ex.getMessage());
-                        postToast(ex.getMessage() != null ? ex.getMessage() : LocketI18n.tr("Khôi phục thất bại", "Restore failed"));
-                    }
-                }))
+                .setPositiveButton(LocketI18n.tr("Khôi phục", "Restore"), (d, which) ->
+                        LocketAppLock.authenticateAction(
+                                hostActivity,
+                                LocketI18n.tr("Xác thực khôi phục cài đặt", "Authenticate backup restore"),
+                                LocketI18n.tr("Xác nhận danh tính trước khi ghi đè cài đặt hiện tại", "Verify identity before replacing current settings"),
+                                () -> IO_EXECUTOR.execute(() -> {
+                                    try {
+                                        LocketBackupManager.applyImportPlan(hostActivity, plan);
+                                        runOnUiSafe(() -> {
+                                            toast(LocketI18n.tr("Đã khôi phục: ", "Restored: ") + plan.summaryLine());
+                                            if (isShowing()) {
+                                                dismiss();
+                                            }
+                                            if (onRestored != null) {
+                                                onRestored.run();
+                                            }
+                                        });
+                                    } catch (RuntimeException ex) {
+                                        LocketPatchesLogger.warn("Backup", "Backup restore failed: " + ex.getMessage());
+                                        postToast(ex.getMessage() != null ? ex.getMessage() : LocketI18n.tr("Khôi phục thất bại", "Restore failed"));
+                                    }
+                                })
+                        ))
                 .show();
     }
 

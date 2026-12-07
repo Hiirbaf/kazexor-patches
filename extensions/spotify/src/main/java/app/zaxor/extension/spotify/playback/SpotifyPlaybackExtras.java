@@ -329,8 +329,13 @@ public final class SpotifyPlaybackExtras {
         }
     }
 
+    private static final int MAX_TRASH_JSON_CHARS = 512 * 1024;
+    private static final int MAX_TRASH_ENTRIES = 5_000;
+    private static final int MAX_STATS_TRACKS = 200;
+    private static final int PRUNE_STATS_THRESHOLD = 240;
+
     public static int importTrashJson(Context context, String raw) {
-        if (raw == null || raw.trim().isEmpty()) return -1;
+        if (raw == null || raw.length() > MAX_TRASH_JSON_CHARS || raw.trim().isEmpty()) return -1;
         try {
             JSONObject root = new JSONObject(raw);
             if (!root.has(SONGS_KEY) && !root.has(ARTISTS_KEY)) return -1;
@@ -374,9 +379,9 @@ public final class SpotifyPlaybackExtras {
     private static int mergeJsonObject(JSONObject obj, Set<String> target) {
         int added = 0;
         Iterator<String> keys = obj.keys();
-        while (keys.hasNext()) {
+        while (keys.hasNext() && target.size() < MAX_TRASH_ENTRIES) {
             String uri = keys.next();
-            if (obj.optBoolean(uri, false) && target.add(uri)) added++;
+            if (uri != null && uri.length() <= 256 && obj.optBoolean(uri, false) && target.add(uri)) added++;
         }
         return added;
     }
@@ -567,8 +572,26 @@ public final class SpotifyPlaybackExtras {
                     .putInt(hourKey, hourCount);
             if (title != null && !title.isEmpty()) {
                 String label = artist != null && !artist.isEmpty() ? title + " — " + artist : title;
+                if (label.length() > 160) label = label.substring(0, 160);
                 String tKey = "track_" + label;
-                ed.putInt(tKey, p.getInt(tKey, 0) + 1);
+                int newCount = p.getInt(tKey, 0) + 1;
+                ed.putInt(tKey, newCount);
+                // Keep SharedPreferences XML bounded by pruning lowest-count track keys above threshold.
+                Map<String, ?> all = p.getAll();
+                List<Map.Entry<String, Integer>> trackEntries = new ArrayList<>();
+                for (Map.Entry<String, ?> e : all.entrySet()) {
+                    if (e.getKey().startsWith("track_") && e.getValue() instanceof Integer) {
+                        trackEntries.add(new java.util.AbstractMap.SimpleEntry<>(e.getKey(), (Integer) e.getValue()));
+                    }
+                }
+                if (trackEntries.size() > PRUNE_STATS_THRESHOLD) {
+                    Collections.sort(trackEntries, (a, b) -> Integer.compare(a.getValue(), b.getValue()));
+                    int removeCount = trackEntries.size() - MAX_STATS_TRACKS;
+                    for (int i = 0; i < removeCount; i++) {
+                        String dropKey = trackEntries.get(i).getKey();
+                        if (!tKey.equals(dropKey)) ed.remove(dropKey);
+                    }
+                }
             }
             ed.apply();
         } catch (Throwable ignored) {

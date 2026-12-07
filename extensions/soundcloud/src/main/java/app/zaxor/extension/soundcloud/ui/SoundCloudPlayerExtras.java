@@ -190,9 +190,12 @@ public final class SoundCloudPlayerExtras {
             bg.setStroke(Math.max(1, Math.round(d)), ACCENT);
             hud.setBackground(bg);
             hud.setElevation(12 * d);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.CENTER);
+            ViewGroup.LayoutParams lp = (root instanceof FrameLayout)
+                    ? new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                            Gravity.CENTER)
+                    : new ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             root.addView(hud, lp);
         }
         hud.setText(text);
@@ -246,36 +249,48 @@ public final class SoundCloudPlayerExtras {
                 }
                 box.addView(spdRow);
 
-                // Action list
-                String[] actions = {
-                        SoundCloudI18n.t("EQ Preset: ", "Preset EQ: ") + (SoundCloudSettings.isEqEnabled() ? SoundCloudSettings.getEqPreset() : SoundCloudI18n.t("Off", "Tắt")),
-                        SoundCloudI18n.t("A-B Loop: ", "Lặp A-B: ") + SoundCloudAbLoop.getStatusSummary(),
-                        SoundCloudI18n.t("Synced Lyrics (LRCLIB)", "Lời bài hát đồng bộ (LRCLIB)"),
-                        SoundCloudI18n.t("Sleep Timer", "Hẹn giờ tắt nhạc"),
-                        SoundCloudI18n.t("Play Mode: ", "Chế độ phát: ") + SoundCloudPlayMode.getCurrentModeSummary(),
-                        SoundCloudI18n.t("Open SoundCloud X0R Hub", "Mở trung tâm SoundCloud X0R"),
-                };
+                // Action list filtered to applied patches
+                java.util.List<String> labels = new java.util.ArrayList<>();
+                java.util.List<Runnable> runners = new java.util.ArrayList<>();
+                boolean allUnregistered = SoundCloudSettings.getAppliedFeatureCount() == 0;
+                if (allUnregistered || SoundCloudSettings.isApplied("audio_studio")) {
+                    labels.add(SoundCloudI18n.t("EQ Preset: ", "Preset EQ: ") + (SoundCloudSettings.isEqEnabled() ? SoundCloudSettings.getEqPreset() : SoundCloudI18n.t("Off", "Tắt")));
+                    runners.add(() -> pickEqPreset(act));
+                }
+                if (allUnregistered || SoundCloudSettings.isApplied("ab_loop")) {
+                    labels.add(SoundCloudI18n.t("A-B Loop: ", "Lặp A-B: ") + SoundCloudAbLoop.getStatusSummary());
+                    runners.add(() -> {
+                        if (SoundCloudAbLoop.isActive()) SoundCloudAbLoop.clear();
+                        else if (!SoundCloudAbLoop.hasPointA()) SoundCloudAbLoop.setPointA();
+                        else SoundCloudAbLoop.setPointB();
+                        Toast.makeText(act, "A-B: " + SoundCloudAbLoop.getStatusSummary(), Toast.LENGTH_SHORT).show();
+                    });
+                }
+                if (allUnregistered || SoundCloudSettings.isApplied("synced_lyrics")) {
+                    labels.add(SoundCloudI18n.t("Synced Lyrics (LRCLIB)", "Lời bài hát đồng bộ (LRCLIB)"));
+                    runners.add(() -> SoundCloudLyrics.showLyricsDialog(act));
+                }
+                if (allUnregistered || SoundCloudSettings.isApplied("sleep_timer")) {
+                    labels.add(SoundCloudI18n.t("Sleep Timer", "Hẹn giờ tắt nhạc"));
+                    runners.add(() -> SleepTimerDialog.show(act));
+                }
+                if (allUnregistered || SoundCloudSettings.isApplied("play_mode_notification")) {
+                    labels.add(SoundCloudI18n.t("Play Mode: ", "Chế độ phát: ") + SoundCloudPlayMode.getCurrentModeSummary());
+                    runners.add(() -> {
+                        String mode = SoundCloudPlayMode.cyclePlayMode();
+                        if (mode != null) Toast.makeText(act, mode, Toast.LENGTH_SHORT).show();
+                    });
+                }
+                labels.add(SoundCloudI18n.t("Open SoundCloud X0R Hub", "Mở trung tâm SoundCloud X0R"));
+                runners.add(SoundCloudRuntime::openSettings);
+                String[] actions = labels.toArray(new String[0]);
                 AlertDialog[] holder = new AlertDialog[1];
                 holder[0] = new AlertDialog.Builder(act)
                         .setTitle("SoundCloud X0R Quick Studio")
                         .setView(box)
                         .setItems(actions, (dialog, which) -> {
-                            if (which == 0) {
-                                pickEqPreset(act);
-                            } else if (which == 1) {
-                                if (SoundCloudAbLoop.isActive()) SoundCloudAbLoop.clear();
-                                else if (!SoundCloudAbLoop.hasPointA()) SoundCloudAbLoop.setPointA();
-                                else SoundCloudAbLoop.setPointB();
-                                Toast.makeText(act, "A-B: " + SoundCloudAbLoop.getStatusSummary(), Toast.LENGTH_SHORT).show();
-                            } else if (which == 2) {
-                                SoundCloudLyrics.showLyricsDialog(act);
-                            } else if (which == 3) {
-                                SleepTimerDialog.show(act);
-                            } else if (which == 4) {
-                                String mode = SoundCloudPlayMode.cyclePlayMode();
-                                if (mode != null) Toast.makeText(act, mode, Toast.LENGTH_SHORT).show();
-                            } else if (which == 5) {
-                                SoundCloudRuntime.openSettings();
+                            if (which >= 0 && which < runners.size()) {
+                                runners.get(which).run();
                             }
                         })
                         .setNegativeButton(SoundCloudI18n.t("Close", "Đóng"), null)

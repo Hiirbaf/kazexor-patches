@@ -344,6 +344,7 @@ public final class SpotifySleepTimer {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             w.setLayout(Math.min(dp(density, 360), dm.widthPixels - dp(density, 28)), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
+        app.zaxor.extension.spotify.ui.SpotifyAppLock.secureDialog(dialog);
         dialog.show();
     }
 
@@ -375,6 +376,15 @@ public final class SpotifySleepTimer {
         private int minutes;
         private java.util.function.IntConsumer onMinutesChanged;
         private Runnable onCenterClick;
+        private final Runnable tickRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (isAttachedToWindow() && isRunning() && !isEndOfTrackArmed()) {
+                    invalidate();
+                    postDelayed(this, 1000L);
+                }
+            }
+        };
 
         public CircularDialView(Context context, int initialMinutes) {
             super(context);
@@ -413,6 +423,21 @@ public final class SpotifySleepTimer {
 
         public void setOnCenterClick(Runnable listener) {
             this.onCenterClick = listener;
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            if (isRunning() && !isEndOfTrackArmed()) {
+                removeCallbacks(tickRunnable);
+                postDelayed(tickRunnable, 1000L);
+            }
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            removeCallbacks(tickRunnable);
+            super.onDetachedFromWindow();
         }
 
         @Override

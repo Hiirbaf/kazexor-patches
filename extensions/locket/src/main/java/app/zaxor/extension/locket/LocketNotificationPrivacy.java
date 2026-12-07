@@ -152,6 +152,14 @@ public final class LocketNotificationPrivacy {
             original.contentView = null;
             original.bigContentView = null;
             original.headsUpContentView = null;
+            original.largeIcon = null;
+            try {
+                java.lang.reflect.Field largeIconField = Notification.class.getDeclaredField("mLargeIcon");
+                largeIconField.setAccessible(true);
+                largeIconField.set(original, null);
+            } catch (Throwable ignored) {
+                // Hidden field may be blocked on newer API levels; extras + legacy largeIcon already cleared.
+            }
         } catch (Throwable ignored) {
             // Keep minimal fail-closed state.
         }

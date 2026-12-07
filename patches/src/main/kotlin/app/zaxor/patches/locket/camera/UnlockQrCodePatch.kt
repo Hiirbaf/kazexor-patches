@@ -9,7 +9,6 @@ import app.zaxor.patches.locket.settings.locketSettingsMenuPatch
 import app.zaxor.patches.locket.shared.Constants.CATEGORY_CAMERA_MEDIA
 import app.zaxor.patches.locket.shared.Constants.COMPATIBILITY_LOCKET
 import app.zaxor.patches.locket.shared.PatchFeatureId
-import app.zaxor.patches.locket.shared.hermes.HbcOpcodes
 import app.zaxor.patches.locket.shared.hermes.HermesMutation
 import app.zaxor.patches.locket.shared.markFeatureAppliedInMainApplication
 import app.zaxor.patches.locket.shared.queueBundleMutations
@@ -38,11 +37,6 @@ val unlockQrCodePatch = patch(
             "Unlock QR code & scanner",
             HermesMutation.UnlockQrCode(
                 configKey = "android_qr_code_config",
-            ),
-            HermesMutation.GuardWithRNFBConfig(
-                functionName = "androidQrCodeDiscoveryTooltipsEnabled",
-                configKey = "android_qr_code_config",
-                stubReturnOpcode = HbcOpcodes.OP_LOAD_CONST_TRUE,
             ),
         )
     }

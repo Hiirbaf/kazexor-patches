@@ -59,6 +59,13 @@ public final class MapsScreenComfort {
         return pct;
     }
 
+    /** Clamps cockpit night-vision tint mode to [TINT_BLACK..TINT_COCKPIT_RED]. */
+    public static int clampTintMode(int mode) {
+        if (mode < TINT_BLACK) return TINT_BLACK;
+        if (mode > TINT_COCKPIT_RED) return TINT_COCKPIT_RED;
+        return mode;
+    }
+
     /** Converts dimmer opacity percent (0..75) to ARGB black scrim color. */
     public static int dimmerColorForPct(int pct) {
         return dimmerColorForMode(pct, TINT_BLACK);
@@ -74,11 +81,6 @@ public final class MapsScreenComfort {
         else if (tintMode == TINT_COCKPIT_RED) rgb = 0x3D0402;
         else rgb = 0x000000;
         return ((alpha & 0xFF) << 24) | rgb;
-    }
-
-    public static int clampTintMode(int mode) {
-        if (mode < TINT_BLACK || mode > TINT_COCKPIT_RED) return TINT_BLACK;
-        return mode;
     }
 
     /** Pure-JVM tunnel light-sensor hysteresis evaluator (unit-tested). */

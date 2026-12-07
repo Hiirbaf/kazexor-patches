@@ -4,17 +4,19 @@
  */
 package app.zaxor.extension.threads.system;
 
+import app.zaxor.extension.threads.shared.settings.LongSetting;
+import app.zaxor.extension.threads.shared.settings.Setting;
 import app.zaxor.extension.threads.shared.settings.StringSetting;
 
 /**
  * Non-boolean configuration settings for Threads X0R system, security, display, and language features.
- * Sensitive values (PIN hash, proxy password) are never placed in {@code SettingsBackup.ALLOWLIST}.
+ * Sensitive values (PIN hash, proxy credentials) are never placed in {@code SettingsBackup.ALLOWLIST}.
  */
 public final class ThreadsX0rSettings {
     private ThreadsX0rSettings() {
     }
 
-    /** In-app settings UI language override ("auto", "vi", "en", "de", "es", "fr", "id", "it", "ja", "ko", "pt-rbr", "zh-rtw"). */
+    /** In-app settings UI language override ("auto", "vi", "en", "ar", "de", "es", "in", "it", "ko", "pt-rbr", "ru", "tr", "zh-rtw"). */
     public static final StringSetting LANGUAGE_OVERRIDE =
             new StringSetting("zaxor_threads_language", "auto", false);
 
@@ -38,17 +40,25 @@ public final class ThreadsX0rSettings {
     public static final StringSetting APP_LOCK_GRACE_SECONDS =
             new StringSetting("zaxor_threads_app_lock_grace", "30", false);
 
-    /** App Lock salted SHA-256 PIN hash ("salt:hex"). Never exported or logged. */
+    /** App Lock PBKDF2-HMAC-SHA256 PIN hash ("pbkdf2:100000:salt:hex"). Never exported or logged. */
     public static final StringSetting APP_LOCK_PIN_HASH =
             new StringSetting("zaxor_threads_app_lock_pin_hash", "", false);
 
-    /** Per-app HTTP proxy host (e.g. 127.0.0.1 or proxy.example.com). */
-    public static final StringSetting PROXY_HOST =
-            new StringSetting("zaxor_threads_proxy_host", "", false);
+    /** Consecutive failed App Lock PIN attempts (persisted for brute-force cooldown). */
+    public static final LongSetting APP_LOCK_FAILED_ATTEMPTS =
+            new LongSetting("zaxor_threads_app_lock_failed_attempts", 0L, false);
 
-    /** Per-app HTTP proxy port (1..65535). */
+    /** Wall-clock epoch ms until which App Lock PIN entry is rate-limited. */
+    public static final LongSetting APP_LOCK_LOCKOUT_UNTIL_MS =
+            new LongSetting("zaxor_threads_app_lock_lockout_until", 0L, false);
+
+    /** Per-app HTTP proxy host (e.g. 127.0.0.1 or proxy.example.com). Requires restart for Tigon. */
+    public static final StringSetting PROXY_HOST =
+            new StringSetting("zaxor_threads_proxy_host", "", true);
+
+    /** Per-app HTTP proxy port (1..65535). Requires restart for Tigon. */
     public static final StringSetting PROXY_PORT =
-            new StringSetting("zaxor_threads_proxy_port", "8080", false);
+            new StringSetting("zaxor_threads_proxy_port", "8080", true);
 
     /** Optional per-app HTTP proxy username (never logged or exported). */
     public static final StringSetting PROXY_USER =
@@ -57,4 +67,12 @@ public final class ThreadsX0rSettings {
     /** Optional per-app HTTP proxy password (never logged or exported). */
     public static final StringSetting PROXY_PASS =
             new StringSetting("zaxor_threads_proxy_pass", "", false);
+
+    static {
+        Setting.keepWhenPaused(
+                APP_LOCK_GRACE_SECONDS,
+                APP_LOCK_PIN_HASH,
+                APP_LOCK_FAILED_ATTEMPTS,
+                APP_LOCK_LOCKOUT_UNTIL_MS);
+    }
 }

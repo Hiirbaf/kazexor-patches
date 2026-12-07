@@ -6,6 +6,7 @@ package app.zaxor.patches.instagram.ads
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.bytecodePatch
 import app.zaxor.patches.instagram.settings.instagramSettingsMenuPatch
 import app.zaxor.patches.instagram.shared.InstagramConstants.CATEGORY_ADS_AI
@@ -15,10 +16,17 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.NETWORK_FEED_CLASS
 import app.zaxor.patches.instagram.shared.InstagramConstants.USER_SESSION
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.shared.ensureFeedItemJsonFilterHook
+import app.zaxor.patches.instagram.shared.ensurePandoBooleanHook
 import app.zaxor.patches.instagram.shared.ensureQuickPromotionFilterHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
+import app.zaxor.patches.instagram.shared.igAddInstructionsAtControlFlowLabel
 import app.zaxor.patches.instagram.shared.igDirectStrings
+import app.zaxor.patches.instagram.shared.igFieldRef
+import app.zaxor.patches.instagram.shared.igIsTypedNonConstAt
+import app.zaxor.patches.instagram.shared.igLoadsString
 import app.zaxor.patches.instagram.shared.igMethodRef
+import app.zaxor.patches.instagram.shared.igParamVReg
+import app.zaxor.patches.instagram.shared.igReadRegs
 import app.zaxor.patches.instagram.shared.igReturnFalseIf
 import app.zaxor.patches.instagram.shared.igReturnNullIf
 import app.zaxor.patches.instagram.shared.igStringRef
@@ -28,6 +36,9 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val STRING_EQUALS = "Ljava/lang/String;->equals(Ljava/lang/Object;)Z"
 
@@ -131,6 +142,7 @@ val hidePaidPartnershipsPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_PAID_PARTNERSHIPS)
         ensureFeedItemJsonFilterHook()
+        ensurePandoBooleanHook()
     }
 }
 
@@ -188,6 +200,7 @@ val hideAiLabeledContentPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_AI_LABELED_CONTENT)
         ensureFeedItemJsonFilterHook()
+        ensurePandoBooleanHook()
     }
 }
 
@@ -207,6 +220,52 @@ val hideMadeWithEditsPatch = bytecodePatch(
     execute {
         markInstagramFeatureApplied(InstagramFeatureId.HIDE_MADE_WITH_EDITS)
         ensureQuickPromotionFilterHook()
+
+        // Strip BASEL_* ("Made with Edits") attribution enums from MediaHeaderUiState label list in <init>
+        val baselEnums = HashSet<String>()
+        classDefForEach { cls ->
+            if (cls.superclass == "Ljava/lang/Enum;" && cls.methods.any { it.igLoadsString("BASEL_ATTRIBUTION") }) {
+                baselEnums.add(cls.type)
+            }
+        }
+        val headerMethod = Fingerprint(
+            strings = listOf("null cannot be cast to non-null type instagram.features.feed.ui.rows.mediaheader.domain.uicontract.MediaHeaderUiState"),
+        ).methodOrNull
+        if (headerMethod != null && baselEnums.isNotEmpty()) {
+            val code = headerMethod.instructions.toList()
+            val listField = code.indices.firstNotNullOfOrNull { i ->
+                if (code[i].opcode != Opcode.IGET_OBJECT) return@firstNotNullOfOrNull null
+                val f = code[i].igFieldRef() ?: return@firstNotNullOfOrNull null
+                if (f.type != "Ljava/util/List;") return@firstNotNullOfOrNull null
+                val hasCast = (i + 1 until minOf(i + 28, code.size)).any { j ->
+                    code[j].opcode == Opcode.CHECK_CAST &&
+                        ((code[j] as? ReferenceInstruction)?.reference as? TypeReference)?.type in baselEnums
+                }
+                if (hasCast) f else null
+            }
+            if (listField != null) {
+                mutableClassDefByOrNull(listField.definingClass)?.methods?.filter { it.name == "<init>" }?.forEach { ctor ->
+                    val cInsns = ctor.implementation?.instructions?.toList() ?: return@forEach
+                    val puts = cInsns.indices.filter {
+                        cInsns[it].opcode == Opcode.IPUT_OBJECT && cInsns[it].igFieldRef()?.toString() == listField.toString()
+                    }
+                    for (idx in puts.reversed()) {
+                        val valReg = (cInsns[idx] as TwoRegisterInstruction).registerA
+                        val isSafeList = cInsns.igIsTypedNonConstAt(ctor, idx, valReg, "Ljava/util/List;")
+                        val notReadAfter = (idx + 1 until cInsns.size).none { valReg in cInsns[it].igReadRegs() }
+                        if (valReg < 256 && (isSafeList || notReadAfter)) {
+                            ctor.igAddInstructionsAtControlFlowLabel(
+                                idx,
+                                """
+                                    invoke-static/range { v$valReg .. v$valReg }, $NETWORK_FEED_CLASS->filterEditsHeaderLabels(Ljava/util/List;)Ljava/util/List;
+                                    move-result-object v$valReg
+                                """.trimIndent(),
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

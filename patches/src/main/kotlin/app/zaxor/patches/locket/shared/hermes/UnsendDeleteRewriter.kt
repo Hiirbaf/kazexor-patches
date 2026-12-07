@@ -941,7 +941,13 @@ internal object UnsendDeleteRewriter {
         val base = fn.frameSize
         val newFrameSize = base + 5 + HbcOpcodes.CALL_HEADER_SLOTS + 3 // Call3 = 9 outgoing slots
         val jumpStub = byteArrayOf(OP_JMP_LONG, 0, 0, 0, 0)
-        val insertion = HbcRelocator.insertAndAdjustJumpsWithMap(origCode, insertOff, jumpStub, "historySkipConfirm")
+        val insertion = HbcRelocator.insertAndAdjustJumpsWithMap(
+            origCode = origCode,
+            insertOff = insertOff,
+            insertedBlock = jumpStub,
+            label = "historySkipConfirm",
+            redirectTargetsAtInsertOff = true,
+        )
         val body = insertion.code
         val stubOff = insertion.insertedAtPc
         val trampolineOff = body.size

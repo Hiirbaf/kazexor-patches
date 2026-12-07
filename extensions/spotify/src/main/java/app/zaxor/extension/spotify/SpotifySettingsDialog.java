@@ -85,6 +85,7 @@ public final class SpotifySettingsDialog extends Dialog {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             w.setLayout(Math.min(dp(450), dm.widthPixels - dp(18)), Math.min(dp(780), (int) (dm.heightPixels * 0.91f)));
         }
+        SpotifyAppLock.secureDialog(this);
     }
 
     public void rebuildUi() {
@@ -333,7 +334,23 @@ public final class SpotifySettingsDialog extends Dialog {
         Switch sw = buildAccessibleSwitch(
                 SpotifyI18n.t("Master Pause", "Tạm dừng tổng"),
                 SpotifySettings.isMasterPaused());
+        final boolean[] programmatic = {false};
         sw.setOnCheckedChangeListener((b, checked) -> {
+            if (programmatic[0]) return;
+            if (checked && SpotifyAppLock.isLockEnabled()) {
+                programmatic[0] = true;
+                sw.setChecked(false);
+                programmatic[0] = false;
+                SpotifyAppLock.requireAuthForSecurityChange(host, () -> {
+                    programmatic[0] = true;
+                    sw.setChecked(true);
+                    programmatic[0] = false;
+                    SpotifySettings.setMasterPaused(true);
+                    SpotifyRuntime.refreshCurrentActivity();
+                    if (counterPill != null) counterPill.setText(counterText());
+                });
+                return;
+            }
             SpotifySettings.setMasterPaused(checked);
             SpotifyRuntime.refreshCurrentActivity();
             if (counterPill != null) counterPill.setText(counterText());
@@ -494,7 +511,34 @@ public final class SpotifySettingsDialog extends Dialog {
         } else {
             Switch sw = buildAccessibleSwitch(titleTxt, SpotifySettings.isFeatureEnabled(f));
             sw.setEnabled(applied);
+            final boolean[] programmatic = {false};
             sw.setOnCheckedChangeListener((b, checked) -> {
+                if (programmatic[0]) return;
+                if (f == SpotifyPatchFeature.BIOMETRIC_APP_LOCK && checked) {
+                    if (!SpotifyAppLock.canAuthenticate(host)) {
+                        programmatic[0] = true;
+                        sw.setChecked(false);
+                        programmatic[0] = false;
+                        toast(SpotifyI18n.t("Set a backup PIN or device screen lock first",
+                                "Hãy thiết lập mã PIN dự phòng hoặc khóa màn hình thiết bị trước"));
+                        showAppLockModal();
+                        return;
+                    }
+                    SpotifyAppLock.markSessionUnlocked();
+                } else if (f == SpotifyPatchFeature.BIOMETRIC_APP_LOCK && !checked && SpotifyAppLock.isLockEnabled()) {
+                    programmatic[0] = true;
+                    sw.setChecked(true);
+                    programmatic[0] = false;
+                    SpotifyAppLock.requireAuthForSecurityChange(host, () -> {
+                        programmatic[0] = true;
+                        sw.setChecked(false);
+                        programmatic[0] = false;
+                        SpotifySettings.setFeatureEnabled(f, false);
+                        SpotifyRuntime.refreshCurrentActivity();
+                        if (counterPill != null) counterPill.setText(counterText());
+                    });
+                    return;
+                }
                 SpotifySettings.setFeatureEnabled(f, checked);
                 SpotifyRuntime.refreshCurrentActivity();
                 if (counterPill != null) counterPill.setText(counterText());
@@ -602,8 +646,9 @@ public final class SpotifySettingsDialog extends Dialog {
 
         LinearLayout io = toolRow(
                 pillButton(SpotifyI18n.t("Copy JSON", "Chép JSON"), CHIP_SURFACE, TEXT_PRIMARY, v -> {
-                    copyToClipboard("spotify_trash_bin", SpotifyPlaybackExtras.exportTrashJson(host));
-                    toast(SpotifyI18n.t("Copied Trash Bin JSON", "Đã chép JSON Thùng rác"));
+                    if (copyToClipboard("spotify_trash_bin", SpotifyPlaybackExtras.exportTrashJson(host))) {
+                        toast(SpotifyI18n.t("Copied Trash Bin JSON", "Đã chép JSON Thùng rác"));
+                    }
                 }),
                 pillButton(SpotifyI18n.t("Paste JSON", "Dán JSON"), CHIP_SURFACE, TEXT_PRIMARY, v -> {
                     String clip = readFromClipboard();
@@ -650,8 +695,17 @@ public final class SpotifySettingsDialog extends Dialog {
         fontBtn.setOnClickListener(v -> darkDialog()
                 .setTitle(SpotifyI18n.t("Select App Font", "Chọn phông chữ ứng dụng"))
                 .setItems(fonts, (d, which) -> {
-                    if (which == 6 && host instanceof SpotifySettingsActivity) {
-                        ((SpotifySettingsActivity) host).launchSafImportFont();
+                    if (which == 6) {
+                        if (host instanceof SpotifySettingsActivity) {
+                            ((SpotifySettingsActivity) host).launchSafImportFont();
+                        } else if (SpotifyFontManager.hasImportedCustomFont(host)) {
+                            SpotifySettings.setFontStyleIndex(6);
+                            fontBtn.setText(SpotifyI18n.t("Font style: ", "Phông chữ: ") + fonts[6]);
+                            SpotifyRuntime.refreshCurrentActivity();
+                        } else {
+                            toast(SpotifyI18n.t("Open Spotify X0R Settings via pill or shortcut to import a custom font file",
+                                    "Hãy mở Cài đặt Spotify X0R từ nút X0R hoặc lối tắt để nạp tệp phông chữ riêng"));
+                        }
                     } else {
                         SpotifySettings.setFontStyleIndex(which);
                         fontBtn.setText(SpotifyI18n.t("Font style: ", "Phông chữ: ") + fonts[which]);
@@ -715,17 +769,29 @@ public final class SpotifySettingsDialog extends Dialog {
         pinInput.setHintTextColor(TEXT_SECONDARY);
         body.addView(marginTop(pinInput, 8));
 
-        darkDialog()
+        AlertDialog dialog = darkDialog()
                 .setTitle(SpotifyI18n.t("App Lock & Privacy Shield", "Khóa ứng dụng & Khiên riêng tư"))
                 .setView(body)
                 .setPositiveButton(SpotifyI18n.t("Save PIN", "Lưu mã PIN"), (d, w) -> {
-                    SpotifyAppLock.setPin(pinInput.getText().toString());
-                    toast(SpotifyAppLock.hasPinConfigured()
-                            ? SpotifyI18n.t("Backup PIN saved", "Đã lưu mã PIN dự phòng")
-                            : SpotifyI18n.t("Backup PIN cleared", "Đã xóa mã PIN dự phòng"));
+                    final String candidatePin = pinInput.getText().toString();
+                    if (candidatePin.trim().isEmpty()
+                            && SpotifyAppLock.isLockEnabled()
+                            && !SpotifyAppLock.hasDeviceLockAuth(host)) {
+                        toast(SpotifyI18n.t("Disable App Lock before clearing your only backup PIN",
+                                "Hãy tắt Khóa ứng dụng trước khi xóa mã PIN dự phòng duy nhất"));
+                        return;
+                    }
+                    SpotifyAppLock.requireAuthForSecurityChange(host, () -> {
+                        SpotifyAppLock.setPin(candidatePin);
+                        toast(SpotifyAppLock.hasPinConfigured()
+                                ? SpotifyI18n.t("Backup PIN saved", "Đã lưu mã PIN dự phòng")
+                                : SpotifyI18n.t("Backup PIN cleared", "Đã xóa mã PIN dự phòng"));
+                    });
                 })
                 .setNegativeButton(SpotifyI18n.t("Close", "Đóng"), null)
-                .show();
+                .create();
+        SpotifyAppLock.secureSensitiveDialog(dialog);
+        dialog.show();
     }
 
     private void showStatsModal() {
@@ -761,8 +827,9 @@ public final class SpotifySettingsDialog extends Dialog {
                 "Sao lưu JSON an toàn theo danh sách cho phép (tự động loại bỏ mã PIN và dữ liệu nhạy cảm)."), 12f, TEXT_SECONDARY, false));
         body.addView(marginTop(pillButton(SpotifyI18n.t("Copy JSON to Clipboard", "Sao chép JSON vào bộ nhớ tạm"),
                 CHIP_SURFACE, TEXT_PRIMARY, v -> {
-                    copyToClipboard("spotify_x0r_backup", SpotifySettings.exportJson());
-                    toast(SpotifyI18n.t("Copied settings JSON", "Đã sao chép cài đặt JSON"));
+                    if (copyToClipboard("spotify_x0r_backup", SpotifySettings.exportJson())) {
+                        toast(SpotifyI18n.t("Copied settings JSON", "Đã sao chép cài đặt JSON"));
+                    }
                 }), 10));
         body.addView(marginTop(pillButton(SpotifyI18n.t("Restore JSON from Clipboard", "Khôi phục JSON từ bộ nhớ tạm"),
                 CHIP_SURFACE, TEXT_PRIMARY, v -> {
@@ -804,8 +871,9 @@ public final class SpotifySettingsDialog extends Dialog {
                 .setTitle(SpotifyI18n.t("Spotify X0R Diagnostics", "Chẩn đoán Spotify X0R"))
                 .setMessage(sb.toString())
                 .setPositiveButton(SpotifyI18n.t("Copy", "Sao chép"), (d, w) -> {
-                    copyToClipboard("spotify_x0r_diag", sb.toString());
-                    toast(SpotifyI18n.t("Diagnostics copied", "Đã sao chép nhật ký chẩn đoán"));
+                    if (copyToClipboard("spotify_x0r_diag", sb.toString())) {
+                        toast(SpotifyI18n.t("Diagnostics copied", "Đã sao chép nhật ký chẩn đoán"));
+                    }
                 })
                 .setNegativeButton(SpotifyI18n.t("Clear", "Xóa nhật ký"), (d, w) -> SpotifyLogger.clear())
                 .setNeutralButton(SpotifyI18n.t("Close", "Đóng"), null)
@@ -817,12 +885,13 @@ public final class SpotifySettingsDialog extends Dialog {
                 .setTitle(SpotifyI18n.t("Reset Spotify X0R settings?", "Đặt lại cài đặt Spotify X0R?"))
                 .setMessage(SpotifyI18n.t("All live switches and tuners will return to safe recommended defaults.",
                         "Toàn bộ công tắc và cấu hình sẽ quay về giá trị mặc định an toàn."))
-                .setPositiveButton(SpotifyI18n.t("Reset", "Đặt lại"), (d, w) -> {
-                    SpotifySettings.resetAll();
-                    SpotifyRuntime.refreshCurrentActivity();
-                    rebuildUi();
-                    toast(SpotifyI18n.t("Settings reset to defaults", "Đã đặt lại về mặc định"));
-                })
+                .setPositiveButton(SpotifyI18n.t("Reset", "Đặt lại"), (d, w) ->
+                        SpotifyAppLock.requireAuthForSecurityChange(host, () -> {
+                            SpotifySettings.resetAll();
+                            SpotifyRuntime.refreshCurrentActivity();
+                            rebuildUi();
+                            toast(SpotifyI18n.t("Settings reset to defaults", "Đã đặt lại về mặc định"));
+                        }))
                 .setNegativeButton(SpotifyI18n.t("Cancel", "Hủy"), null)
                 .show();
     }
@@ -852,9 +921,16 @@ public final class SpotifySettingsDialog extends Dialog {
             toast(SpotifyI18n.t("Applied AMOLED Night preset", "Đã bật cấu hình Đêm AMOLED"));
         } else if ("privacy".equals(preset)) {
             SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.SANITIZE_SHARING_LINKS, true);
-            SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK, true);
             SpotifySettings.setRecentsShieldEnabled(true);
-            toast(SpotifyI18n.t("Applied Maximum Privacy preset", "Đã bật cấu hình Riêng tư tối đa"));
+            if (SpotifyAppLock.canAuthenticate(host)) {
+                SpotifyAppLock.markSessionUnlocked();
+                SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.BIOMETRIC_APP_LOCK, true);
+                toast(SpotifyI18n.t("Applied Maximum Privacy preset", "Đã bật cấu hình Riêng tư tối đa"));
+            } else {
+                toast(SpotifyI18n.t("Privacy shields enabled — set a backup PIN to enable App Lock",
+                        "Đã bật khiên riêng tư — hãy đặt mã PIN dự phòng để bật Khóa ứng dụng"));
+                showAppLockModal();
+            }
         }
         SpotifyRuntime.refreshCurrentActivity();
         populateList();
@@ -875,7 +951,15 @@ public final class SpotifySettingsDialog extends Dialog {
     }
 
     private AlertDialog.Builder darkDialog() {
-        return new AlertDialog.Builder(host, android.R.style.Theme_Material_Dialog_Alert);
+        return new AlertDialog.Builder(host, android.R.style.Theme_Material_Dialog_Alert) {
+            @Override
+            public AlertDialog show() {
+                AlertDialog d = create();
+                SpotifyAppLock.secureDialog(d);
+                d.show();
+                return d;
+            }
+        };
     }
 
     private String counterText() {
@@ -955,12 +1039,22 @@ public final class SpotifySettingsDialog extends Dialog {
         parent.addView(bar);
     }
 
-    private void copyToClipboard(String label, String text) {
+    private boolean copyToClipboard(String label, String text) {
         try {
             ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText(label, text));
+            if (cm != null) {
+                ClipData clip = ClipData.newPlainText(label, text);
+                if (android.os.Build.VERSION.SDK_INT >= 24) {
+                    android.os.PersistableBundle extras = new android.os.PersistableBundle();
+                    extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+                    clip.getDescription().setExtras(extras);
+                }
+                cm.setPrimaryClip(clip);
+                return true;
+            }
         } catch (Throwable ignored) {
         }
+        return false;
     }
 
     private String readFromClipboard() {

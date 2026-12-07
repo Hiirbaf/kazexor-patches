@@ -165,6 +165,37 @@ internal val keepAccountSheetOpenPatch = bytecodePatch(
         val fragmentDestroy = if (is2647) FragmentOnDestroyFingerprint2647 else FragmentOnDestroyFingerprint
         fragmentDestroy.method.addInstructions(0, "invoke-static { p0 }, $SHAPES->fragmentDestroyed(Ljava/lang/Object;)V")
 
+        // Dynamically discover Settings fragment class names for this Maps build (no stale 26.36 avrz/avrw hardcoding!)
+        val detectedSettingsFragments = linkedSetOf<String>()
+        app.morphe.patcher.patch.classDefForEach { cls ->
+            if (cls.type.startsWith("Lorg/ungoogled/") || cls.type.startsWith("Lapp/zaxor/")) return@classDefForEach
+            val loadsSettingsPref = cls.methods.any { m ->
+                m.implementation?.instructions?.any { ins ->
+                    ins.opcode == Opcode.CONST_STRING &&
+                        ((ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.StringReference)?.string in setOf(
+                            "settings_preference",
+                            "navigation_settings_preference",
+                            "gmm_settings_fragment",
+                        )
+                } == true
+            }
+            if (loadsSettingsPref && cls.superclass != "Ljava/lang/Object;") {
+                detectedSettingsFragments += cls.type.removePrefix("L").removeSuffix(";").replace('/', '.')
+            }
+        }
+        if (detectedSettingsFragments.isNotEmpty()) {
+            val csv = detectedSettingsFragments.joinToString(",")
+            app.morphe.patcher.patch.mutableClassDefBy(SHAPES).methods.firstOrNull {
+                it.name == "dynamicSettingsFragmentClasses" && it.parameterTypes.isEmpty()
+            }?.addInstructions(
+                0,
+                """
+                    const-string v0, "$csv"
+                    return-object v0
+                """.trimIndent(),
+            )
+        }
+
         // The Settings row asks for the sheet back. At the case's own label, so the switch reaches it.
         val settingsRow = if (is2647) SettingsRowClickFingerprint2647 else SettingsRowClickFingerprint
         settingsRow.let { fp ->

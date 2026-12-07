@@ -100,6 +100,7 @@ public final class LocketCameraGestures {
 
     /** Always unregisters accelerometer on pause so battery drain in background is strictly zero. */
     public static void onActivityPaused() {
+        resumedActivityRef = new WeakReference<>(null);
         unregisterSensor();
     }
 
@@ -196,6 +197,10 @@ public final class LocketCameraGestures {
 
     private static void dispatchShakeAction(String action) {
         if (action == null || ACTION_OFF.equals(action) || !isFeatureActive()) {
+            return;
+        }
+        if (LocketAppLock.isLocked() || LocketPanicShield.isShieldActive()
+                || !LocketGridDrawable.hasVisibleCameraViewfinder()) {
             return;
         }
         LocketPatchesLogger.info("Gestures", "Wrist-shake triggered action=" + action);

@@ -594,12 +594,13 @@ internal object Wave2FeaturesRewriter {
         asm.loadConstOp(OP_LOAD_CONST_TRUE, rIsBeta)
         asm.bind(lblDone)
 
-        val newCode = HbcRelocator.insertAndAdjustJumps(
+        val newCode = HbcRelocator.insertAndAdjustJumpsWithMap(
             origCode = code,
             insertOff = insertOff,
             insertedBlock = asm.finish(),
             label = "requestCatchUpDebugPreview",
-        )
+            redirectTargetsAtInsertOff = true,
+        ).code
 
         return HbcRelocator.relocateSmallFunction(
             doc = doc,

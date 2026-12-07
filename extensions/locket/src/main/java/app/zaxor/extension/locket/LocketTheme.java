@@ -121,6 +121,10 @@ final class LocketTheme {
         }
     }
 
+    static boolean isActivityAlive(android.app.Activity activity) {
+        return activity != null && !activity.isFinishing() && !activity.isDestroyed();
+    }
+
     private Typeface loadAssetFont(String assetPath, Typeface fallback) {
         try {
             return Typeface.createFromAsset(context.getAssets(), assetPath);

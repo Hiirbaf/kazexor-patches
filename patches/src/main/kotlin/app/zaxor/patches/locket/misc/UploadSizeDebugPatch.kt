@@ -50,7 +50,7 @@ val uploadSizeDebugPatch = patch(
 
         storagePutFileFingerprint.method.addInstruction(
             0,
-            "invoke-static {p1, p2, p3}, $LOCKET_UPLOAD_DEBUG_CLASS->onPutFile(" +
+            "invoke-static/range { p1 .. p3 }, $LOCKET_UPLOAD_DEBUG_CLASS->onPutFile(" +
                 "Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
         )
     }

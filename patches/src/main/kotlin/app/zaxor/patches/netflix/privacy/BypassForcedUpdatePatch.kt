@@ -83,7 +83,7 @@ val bypassForcedUpdatePatch = bytecodePatch(
                     val reg = (ins as OneRegisterInstruction).registerA
                     if (reg >= 16) continue
                     val lbl = "zaxor_fu_keep_${labelId++}"
-                    val overrideConst = if (readsMaxLife) {
+                    val overrideConst = if (readsMaxLife && method.returnType == "I") {
                         "const v$reg, 0x7fffffff"
                     } else {
                         "const/4 v$reg, 0x0"

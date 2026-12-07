@@ -47,8 +47,8 @@ val androidAutoOptionsPatch = bytecodePatch(
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_MAPS)
-    // The switches live in the extension and are read from its Shapes class.
-    dependsOn(sharedExtensionPatch)
+    // The switches live in the extension and are read from its Shapes class; activityContextHookPatch wires Shapes.wrap().
+    dependsOn(sharedExtensionPatch, app.zaxor.patches.maps.ui.activityContextHookPatch, app.zaxor.patches.maps.ui.customization.customizationScreenPatch)
 
     execute {
         markPatched("carOptionsPatched")

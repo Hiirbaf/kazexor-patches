@@ -35,8 +35,10 @@ public final class LocketResultActivity extends Activity {
     private static final Map<Integer, Callback> CALLBACKS = new HashMap<>();
 
     private static final long PROXY_RETURN_GRACE_MS = 1500L;
+    private static final long MAX_IN_FLIGHT_GRACE_MS = 90_000L;
 
     private static volatile int inFlightCount;
+    private static volatile long lastLaunchedRealtimeMs;
     private static volatile long lastCompletedRealtimeMs;
 
     private int requestId = -1;
@@ -44,15 +46,28 @@ public final class LocketResultActivity extends Activity {
 
     /** Returns {@code true} while a proxy request is launching or active so App Lock avoids self-relocking. */
     public static boolean isInFlight() {
-        return inFlightCount > 0;
+        if (inFlightCount <= 0) {
+            return false;
+        }
+        long startedAt = lastLaunchedRealtimeMs;
+        if (startedAt <= 0L) {
+            return true;
+        }
+        try {
+            long elapsed = SystemClock.elapsedRealtime() - startedAt;
+            return elapsed >= 0L && elapsed < MAX_IN_FLIGHT_GRACE_MS;
+        } catch (RuntimeException ignored) {
+            return true;
+        }
     }
 
     /**
-     * Returns {@code true} while a proxy request is active or within {@value #PROXY_RETURN_GRACE_MS} ms
-     * of completion, bridging the gap between {@link #onActivityResult} and {@code MainActivity.onResume}.
+     * Returns {@code true} while a proxy request is active (bounded by {@value #MAX_IN_FLIGHT_GRACE_MS} ms
+     * so a killed picker can never indefinitely suppress App Lock re-lock) or within
+     * {@value #PROXY_RETURN_GRACE_MS} ms of completion.
      */
     public static boolean isInFlightOrRecentlyCompleted() {
-        if (inFlightCount > 0) {
+        if (isInFlight()) {
             return true;
         }
         long doneAt = lastCompletedRealtimeMs;
@@ -77,6 +92,11 @@ public final class LocketResultActivity extends Activity {
                 CALLBACKS.put(Integer.valueOf(id), callback);
             }
             inFlightCount++;
+            try {
+                lastLaunchedRealtimeMs = SystemClock.elapsedRealtime();
+            } catch (RuntimeException ignored) {
+                // Pure JVM unit tests without Android SystemClock.
+            }
         }
         Intent proxy = new Intent(host, LocketResultActivity.class);
         proxy.putExtra(EXTRA_REQUEST_ID, id);
@@ -106,7 +126,7 @@ public final class LocketResultActivity extends Activity {
         }
         requestId = launchIntent.getIntExtra(EXTRA_REQUEST_ID, -1);
         Intent target = launchIntent.getParcelableExtra(EXTRA_TARGET_INTENT);
-        if (requestId < 0 || target == null) {
+        if (requestId < 0 || target == null || !hasCallback(requestId)) {
             deliverOnce(RESULT_CANCELED, null);
             finishSilent();
             return;
@@ -159,6 +179,15 @@ public final class LocketResultActivity extends Activity {
     private void finishSilent() {
         finish();
         overridePendingTransition(0, 0);
+    }
+
+    private static boolean hasCallback(int id) {
+        if (id < 0) {
+            return false;
+        }
+        synchronized (LOCK) {
+            return CALLBACKS.containsKey(Integer.valueOf(id));
+        }
     }
 
     private static Callback takeCallback(int id) {

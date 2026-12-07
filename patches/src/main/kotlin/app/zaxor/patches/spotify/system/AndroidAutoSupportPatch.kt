@@ -6,22 +6,26 @@ package app.zaxor.patches.spotify.system
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.util.returnEarly
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.zaxor.patches.spotify.settings.spotifySettingsMenuPatch
 import app.zaxor.patches.spotify.shared.SpotifyConstants.CATEGORY_SYSTEM
 import app.zaxor.patches.spotify.shared.SpotifyConstants.COMPATIBILITY_SPOTIFY
 import app.zaxor.patches.spotify.shared.SpotifyConstants.EXTENSION_FILE
+import app.zaxor.patches.spotify.shared.SpotifyConstants.RUNTIME_CLASS
 import app.zaxor.patches.spotify.shared.SpotifyFeatureId
 import app.zaxor.patches.spotify.shared.markSpotifyFeatureApplied
 import app.zaxor.patches.spotify.shared.methodRefOrNull
 import app.zaxor.patches.spotify.shared.spEl
 import app.zaxor.patches.spotify.shared.stringRefOrNull
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -105,7 +109,7 @@ val androidAutoSupportPatch = patch(
             }
         }
 
-        // 1. Car App Library host validator: set allowAll = true before HostValidator.<init>
+        // 1. Car App Library host validator: gate allowAll live via SpotifyRuntime.isAndroidAutoSupportActive()
         mutableClassDefByOrNull(CAR_APP_BINDER)?.let { binder ->
             val factory = binder.methods.singleOrNull { it.name == HOST_VALIDATOR_FACTORY && it.implementation != null }
             if (factory != null) {
@@ -122,7 +126,13 @@ val androidAutoSupportPatch = patch(
                         else -> null
                     }
                     if (allowAllReg != null && allowAllReg <= 255) {
-                        factory.addInstruction(idx, constOneSmali(allowAllReg))
+                        factory.addInstructions(
+                            idx,
+                            """
+                                invoke-static {}, $RUNTIME_CLASS->isAndroidAutoSupportActive()Z
+                                move-result v$allowAllReg
+                            """.trimIndent(),
+                        )
                         hookedSteps++
                         log.info("AndroidAuto: hooked CarAppBinder.getHostValidator")
                     }
@@ -130,11 +140,28 @@ val androidAutoSupportPatch = patch(
             }
         }
 
-        // 2. Media-browser admission check
+        // 2. Media-browser admission check (scoped to curated car/DHU hosts via isAllowedCarCaller)
         SpMediaBrowserAdmissionFp.matchOrNull()?.method?.let { admission ->
-            admission.returnEarly(true)
-            hookedSteps++
-            log.info("AndroidAuto: hooked media-browser admission check")
+            val impl = admission.implementation
+            if (impl != null && impl.instructions.isNotEmpty()) {
+                val isStatic = AccessFlags.STATIC.isSet(admission.accessFlags)
+                val pkgReg = if (isStatic) "p1" else "p2"
+                val paramSlots = (if (isStatic) 0 else 1) + admission.parameterTypes.size
+                if (impl.registerCount - paramSlots >= 1) {
+                    admission.addInstructionsWithLabels(
+                        0,
+                        """
+                            invoke-static/range { $pkgReg .. $pkgReg }, $RUNTIME_CLASS->isAllowedCarCaller(Ljava/lang/String;)Z
+                            move-result v0
+                            if-eqz v0, :stock_admission
+                            return v0
+                        """.trimIndent(),
+                        ExternalLabel("stock_admission", impl.instructions.first()),
+                    )
+                    hookedSteps++
+                    log.info("AndroidAuto: hooked media-browser admission check (allowlisted)")
+                }
+            }
         }
 
         // 3. Media-browser roots filter (Browse, Recently played, Your Library)
@@ -167,7 +194,7 @@ val androidAutoSupportPatch = patch(
             }
         }
 
-        // 4. Android Auto root provider caller allow-list
+        // 4. Android Auto root provider caller allow-list (scoped via isAllowedCarCaller)
         SpAndroidAutoRootProviderFp.matchOrNull()?.method?.definingClass?.let { providerCls ->
             val acceptsCaller = mutableClassDefBy(providerCls).methods.singleOrNull { m ->
                 m.implementation != null && m.returnType == "Z" &&
@@ -177,9 +204,26 @@ val androidAutoSupportPatch = patch(
                     }
             }
             if (acceptsCaller != null) {
-                acceptsCaller.returnEarly(true)
-                hookedSteps++
-                log.info("AndroidAuto: hooked root-provider caller allow-list")
+                val impl = acceptsCaller.implementation
+                if (impl != null && impl.instructions.isNotEmpty()) {
+                    val isStatic = AccessFlags.STATIC.isSet(acceptsCaller.accessFlags)
+                    val pkgReg = if (isStatic) "p0" else "p1"
+                    val paramSlots = (if (isStatic) 0 else 1) + acceptsCaller.parameterTypes.size
+                    if (impl.registerCount - paramSlots >= 1) {
+                        acceptsCaller.addInstructionsWithLabels(
+                            0,
+                            """
+                                invoke-static/range { $pkgReg .. $pkgReg }, $RUNTIME_CLASS->isAllowedCarCaller(Ljava/lang/String;)Z
+                                move-result v0
+                                if-eqz v0, :stock_caller
+                                return v0
+                            """.trimIndent(),
+                            ExternalLabel("stock_caller", impl.instructions.first()),
+                        )
+                        hookedSteps++
+                        log.info("AndroidAuto: hooked root-provider caller allow-list (allowlisted)")
+                    }
+                }
             }
         }
 

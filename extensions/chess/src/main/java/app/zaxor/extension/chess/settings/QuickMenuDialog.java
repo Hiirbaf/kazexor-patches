@@ -19,7 +19,10 @@ import app.zaxor.extension.chess.board.Blindfold;
 import app.zaxor.extension.chess.board.Coordinates;
 import app.zaxor.extension.chess.board.Speech;
 import app.zaxor.extension.chess.misc.KeepScreenOn;
+import app.zaxor.extension.chess.theme.Accent;
+import app.zaxor.extension.chess.theme.Amoled;
 import app.zaxor.extension.chess.x0r.AudioHapticsControl;
+import app.zaxor.extension.chess.x0r.CuratedPalettes;
 import app.zaxor.extension.chess.x0r.NightDimmer;
 import app.zaxor.extension.chess.x0r.PgnExport;
 import app.zaxor.extension.chess.x0r.ZenMode;
@@ -38,12 +41,16 @@ public final class QuickMenuDialog {
         root.setOrientation(LinearLayout.VERTICAL);
         int pad = Utils.dp(18);
         root.setPadding(pad, pad, pad, pad);
-        root.setBackgroundColor(0xFF141619);
+        int bgColor = (Amoled.enabled() && Features.curatedPalettesPatched() && Features.isEnabled(Features.CURATED_PALETTES))
+            ? CuratedPalettes.current().card
+            : (Amoled.enabled() ? 0xFF101010 : 0xFF141619);
+        int accentColor = Accent.current() | 0xFF000000;
+        root.setBackgroundColor(bgColor);
         scroll.addView(root);
 
         TextView header = new TextView(activity);
         header.setText("Chess X0R · " + ChessI18n.t("Menu Nhanh", "Quick Menu"));
-        header.setTextColor(0xFF81B64C);
+        header.setTextColor(accentColor);
         header.setTextSize(18f);
         header.setTypeface(Typeface.DEFAULT_BOLD);
         header.setPadding(0, 0, 0, Utils.dp(10));
@@ -70,7 +77,7 @@ public final class QuickMenuDialog {
         }
         if (Features.speakMovesPatched()) {
             addToggle(activity, root, ChessI18n.t("Đọc nước đi (TTS)", "Speak Moves (TTS)"),
-                Speech.speakNotation(), Speech::setSpeakNotation);
+                Speech.rawSpeakNotation(), Speech::setSpeakNotation);
         }
         if (Features.nightDimmerPatched()) {
             addToggle(activity, root, ChessI18n.t("Lọc dịu mắt ban đêm", "Night Dimmer"),
@@ -100,7 +107,7 @@ public final class QuickMenuDialog {
             });
         }
 
-        addActionButton(activity, root, ChessI18n.t("Mở toàn bộ Cài đặt Chess X0R", "Open Full Chess X0R Studio"), 0xFF81B64C, v -> {
+        addActionButton(activity, root, ChessI18n.t("Mở toàn bộ Cài đặt Chess X0R", "Open Full Chess X0R Studio"), accentColor, v -> {
             dialog.dismiss();
             activity.startActivity(new Intent(activity, ChessX0RSettingsActivity.class));
         });
@@ -130,16 +137,17 @@ public final class QuickMenuDialog {
     }
 
     private static void addActionButton(Activity act, LinearLayout parent, String label, int bgColor, android.view.View.OnClickListener click) {
+        int opaqueBg = bgColor | 0xFF000000;
         TextView btn = new TextView(act);
         btn.setText(label);
-        btn.setTextColor(Color.WHITE);
+        btn.setTextColor(contrast(opaqueBg));
         btn.setTextSize(14f);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
         btn.setGravity(Gravity.CENTER);
         int p = Utils.dp(11);
         btn.setPadding(p, p, p, p);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(bgColor);
+        bg.setColor(opaqueBg);
         bg.setCornerRadius(Utils.dp(10));
         btn.setBackground(bg);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -148,6 +156,11 @@ public final class QuickMenuDialog {
         btn.setLayoutParams(lp);
         btn.setOnClickListener(click);
         parent.addView(btn);
+    }
+
+    private static int contrast(int color) {
+        double luminance = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0;
+        return luminance > 0.62 ? 0xFF141619 : Color.WHITE;
     }
 
     private interface OnToggle {

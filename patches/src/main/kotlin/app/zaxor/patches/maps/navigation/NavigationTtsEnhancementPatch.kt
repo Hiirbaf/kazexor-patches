@@ -256,6 +256,14 @@ val navigationTtsEnhancementPatch = bytecodePatch(
         )
 
         // B. Resolver prefix: when preferSynthesized() is true and synthesized file is readable, return it first.
+        val resolverParamSlots = 1 + resolver.parameterTypes.sumOf {
+            val s = it.toString()
+            if (s == "J" || s == "D") 2 else 1
+        }
+        val resolverLocals = (resolver.implementation?.registerCount ?: 0) - resolverParamSlots
+        if (resolverLocals < 6) {
+            throw PatchException("Navigation audio resolver $resolver has only $resolverLocals local registers; requires >= 6")
+        }
         val resolverPrefix = if (loggedAudio) """
             invoke-static {}, $TTS_EXT->preferSynthesized()Z
             move-result v0

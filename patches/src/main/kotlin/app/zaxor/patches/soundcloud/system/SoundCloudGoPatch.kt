@@ -484,31 +484,30 @@ val soundCloudGoPatch = patch(
                 )
             }
         }
+        val kotlinUnitField = mutableClassDefByOrNull("Lkotlin/Unit;")?.fields?.firstOrNull {
+            com.android.tools.smali.dexlib2.AccessFlags.STATIC.isSet(it.accessFlags) && it.type == "Lkotlin/Unit;"
+        }?.name ?: "INSTANCE"
+
         val planTransitionMgr = "${SC_ROOT}payments/plantransitions/ui/PlanTransitionManager;"
-        listOf(
-            "a" to listOf("Lch/b;", "Lkotlin/coroutines/jvm/internal/ContinuationImpl;"),
-            "b" to listOf("${SC_ROOT}payments/plantransitions/pub/PlanInTransition\$Fan;", "La2/g;", "Lkotlin/coroutines/jvm/internal/ContinuationImpl;"),
-        ).forEach { (methodName, params) ->
-            exactMethodOrNull(
-                planTransitionMgr,
-                name = methodName,
-                returnType = "Ljava/lang/Object;",
-                parameters = params,
-            )?.let { method ->
-                if (method.localRegisterCount() >= 1) {
-                    method.addInstructionsWithLabels(
-                        0,
-                        """
-                            invoke-static {}, $GO_CLASS->shouldHideUpsells()Z
-                            move-result v0
-                            if-eqz v0, :zaxor_sc_go_keep_transition
-                            sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
-                            return-object v0
-                            :zaxor_sc_go_keep_transition
-                            nop
-                        """.trimIndent(),
-                    )
-                }
+        mutableClassDefByOrNull(planTransitionMgr)?.methods?.filter { m ->
+            m.implementation != null &&
+                m.returnType == "Ljava/lang/Object;" &&
+                m.parameterTypes.lastOrNull()?.toString() == "Lkotlin/coroutines/jvm/internal/ContinuationImpl;" &&
+                (m.parameterTypes.size == 2 || (m.parameterTypes.size == 3 && m.parameterTypes[0].toString() == "${SC_ROOT}payments/plantransitions/pub/PlanInTransition\$Fan;"))
+        }?.forEach { method ->
+            if (method.localRegisterCount() >= 1) {
+                method.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static {}, $GO_CLASS->shouldHideUpsells()Z
+                        move-result v0
+                        if-eqz v0, :zaxor_sc_go_keep_transition
+                        sget-object v0, Lkotlin/Unit;->$kotlinUnitField:Lkotlin/Unit;
+                        return-object v0
+                        :zaxor_sc_go_keep_transition
+                        nop
+                    """.trimIndent(),
+                )
             }
         }
 
@@ -645,7 +644,7 @@ val soundCloudGoPatch = patch(
                         invoke-static {}, $GO_CLASS->isAdsBlocked()Z
                         move-result v0
                         if-eqz v0, :zaxor_sc_go_keep_interstitial
-                        sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
+                        sget-object v0, Lkotlin/Unit;->$kotlinUnitField:Lkotlin/Unit;
                         return-object v0
                         :zaxor_sc_go_keep_interstitial
                         nop

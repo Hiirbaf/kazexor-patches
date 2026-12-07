@@ -50,6 +50,11 @@ public final class LocketPerformanceBoost {
         return isBoostActive();
     }
 
+    /** Zero-local-register filter for {@code setTokenAutoRefreshEnabled(String, boolean)}. */
+    public static boolean filterAppCheckAutoRefresh(boolean requested) {
+        return !isBoostActive() && requested;
+    }
+
     public static int resolveOkHttpMaxRequests(boolean boostActive) {
         return boostActive ? BOOST_OKHTTP_MAX_REQUESTS : STOCK_OKHTTP_MAX_REQUESTS;
     }

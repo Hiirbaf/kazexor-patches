@@ -14,11 +14,14 @@ public final class SoundCloudSettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         SoundCloudSettings.init(this);
-        dialog = new SoundCloudSettingsDialog(this);
-        dialog.setOnDismissListener(d -> {
-            if (!isFinishing()) finish();
+        SoundCloudAppLock.ensureUnlocked(this, () -> {
+            if (isFinishing() || isDestroyed()) return;
+            dialog = new SoundCloudSettingsDialog(this);
+            dialog.setOnDismissListener(d -> {
+                if (!isFinishing()) finish();
+            });
+            dialog.show();
         });
-        dialog.show();
     }
 
     @Override

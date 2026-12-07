@@ -49,21 +49,21 @@ Decompilation of the verified `4.10.33-googleplay` base APK (`com.chess.apk`) co
    - Method: `d(Lcom/chess/soundandhaptics/api/haptics/s0;)V` (matched structurally by parameter package prefix `Lcom/chess/soundandhaptics/api/haptics/`).
    - Hook: Early-return guard consulting `AudioHapticsControl.isHapticsDisabled()`.
 2. **Independent Audio Volume (`Audio volume & quiet study mode`)**:
-   - Classes: `Lcom/chess/soundandhaptics/impl/sound/i;` and `Lcom/chess/soundandhaptics/impl/sound/SoundPoolSoundPlayer$1$2;`.
-   - Hook: Rewrites every `Landroid/media/SoundPool;->play(IFFIIF)I` (`invoke-virtual/range`) to scale `leftVolume` (`vN+2`) and `rightVolume` (`vN+3`) via `AudioHapticsControl.scaleVolume(F)F`.
+   - Structurally scans every class under `Lcom/chess/soundandhaptics/` for `Landroid/media/SoundPool;->play(IFFIIF)I` (`invoke-virtual/range` with 7 argument registers).
+   - Hook: Clean 1-for-1 `replaceInstruction` to `invoke-static/range` delegating to `AudioHapticsControl.play(SoundPool, int, float, float, int, int, float)` (zero register clobbering, 100% label & try-catch safe).
 3. **Zen / Focus Mode (`Zen / Focus mode`)**:
    - Class: `Lcom/chess/features/playerstatus/views/PlayerStatusView;`
    - Hooks: `setRatingRangeString(Ljava/lang/String;)V` filtered by `ZenMode.filterRatingRange`, plus `onFinishInflate`, `UserInfo` setter, `ChatMsg` setter, and `LeagueInfo` setter invoking `ZenMode.applyToPlayerStatus(Landroid/view/View;)V` before return.
 4. **Telemetry & Tracker Hardening (`Block telemetry & trackers`)**:
-   - Manifest resource patch: Strips `com.google.android.gms.permission.AD_ID`, `android.permission.ACCESS_ADSERVICES_AD_ID`, `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE`, and `android.permission.DETECT_SCREEN_CAPTURE`.
-   - Bytecode hooks: Short-circuits `Lcom/chess/analytics/o;` (`A0`, `D`, `p0`, `b0`, `o`, `z0`) and `Lcom/chess/features/appsflyer/impl/AppsFlyerManager;` (`initialize`, `b`) when `TelemetryBlocker.shouldBlock()` is enabled, without interfering with live gameplay sync, rating updates, or game history.
+   - Manifest resource patch: Strips all 6 ad/tracking permissions (`com.google.android.gms.permission.AD_ID`, `android.permission.ACCESS_ADSERVICES_AD_ID`, `android.permission.ACCESS_ADSERVICES_ATTRIBUTION`, `android.permission.ACCESS_ADSERVICES_TOPICS`, `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE`, and `android.permission.DETECT_SCREEN_CAPTURE`).
+   - Bytecode hooks: Short-circuits `Lcom/chess/analytics/o;` (`A0`, `D`, `p0`, `b0`, `o`, `z0`) and `Lcom/chess/features/appsflyer/impl/AppsFlyerManager;` (`initialize`, `b(String)`) when `TelemetryBlocker.shouldBlock()` is enabled, without interfering with live gameplay sync, rating updates, or game history.
 5. **Link Sanitizer (`Sanitize shared links`)**:
    - Class: `Lcom/chess/utils/android/misc/l;`
    - Hooks: Static `a(String extraText, String subject) -> Intent` (`p0`) and static `d(Context, String textToShare, String subject, int title)` (`p1`) routed through `LinkSanitizer.sanitizeShareText(String)` to strip `utm_*`, `ref`, `fbclid`, `gclid`, `mc_eid`, and `igshid`.
 6. **Double-Back Exit Guard (`Double-back exit guard`)**:
-   - Hooks `HomeActivity.onBackPressed`, `LiveGameV6Activity.onBackPressed` (when declared), and `Landroidx/activity/OnBackPressedDispatcher;->onBackPressed()V` via `DoubleBackExit.shouldInterceptGuarded(Utils.resumedActivity())`.
+   - Structurally resolves the unified `NavigationEventInput` dispatch method invoked by `Landroidx/activity/ComponentActivity;->onBackPressed()V` (which handles BOTH legacy `onBackPressed()` AND Android 13–16 `OnBackInvokedCallback`) to guard live/daily matches via `DoubleBackExit.shouldInterceptImmediate(Utils.resumedActivity())`, AND hooks `ComponentActivity`'s static `super.onBackPressed()` fallback lambda for root `HomeActivity` exit protection (`shouldInterceptFallback`), preserving in-app backstack navigation (`More → Home`).
 7. **Local Cosmetic Title Flair (`Local cosmetic title flair`)**:
-   - Hooks title getter methods on `UserData`, `LiveUserInfo`, and `DailyUserInfo` strictly for the local signed-in user's username (`LocalCustomTitle.overrideIfSelf(...)`). Purely client-side visual customization.
+   - Hooks title getter methods on all 5 4.10.33 user models (`UserData`, `LiveUserInfo`, `DailyUserInfo`, `RcnPlayerData`, and `PlatformUser`) strictly for the local signed-in user's username (`LocalCustomTitle.overrideTitle(...)`) across every `RETURN_OBJECT` site using label-preserving instruction replacement. Purely client-side visual customization.
 8. **Blindfold Mode (`Blindfold mode`)**:
    - Structural match on `com.chess.chessboard` V2 `PiecesView` (`onDraw(Landroid/graphics/Canvas;)V`) eliminating brittle class name pins across 4.10.29 → 4.10.33.
 

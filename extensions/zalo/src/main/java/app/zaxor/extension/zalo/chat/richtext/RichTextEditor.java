@@ -673,7 +673,13 @@ public final class RichTextEditor {
         }
         String selected = text.subSequence(from, to).toString();
         long copiedAt = System.currentTimeMillis();
-        clipboard.setPrimaryClip(ClipData.newPlainText(null, selected));
+        ClipData clip = ClipData.newPlainText(null, selected);
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            android.os.PersistableBundle extras = new android.os.PersistableBundle();
+            extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+            clip.getDescription().setExtras(extras);
+        }
+        clipboard.setPrimaryClip(clip);
         RichTextClipboard.onComposerCopy(edit.getContext(), selected, runs, copiedAt);
         ZaxorLog.i(Patch.RICH_TEXT_FORMATTING, TAG, RichTextLog.CLIP + "composer " + (cut ? "cut" : "copy") + ": stashed selLen="
             + selected.length() + " selection=[" + from + "," + to + ") runs=" + RichTextLog.kindCounts(runs));

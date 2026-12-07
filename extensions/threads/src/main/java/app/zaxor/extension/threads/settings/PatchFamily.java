@@ -74,7 +74,7 @@ public enum PatchFamily {
     DM_HIDE_TYPING(FamilyNames.DM_HIDE_TYPING, "dmHideTyping", null, Settings.DM_HIDE_TYPING),
     DM_HIDE_READ_RECEIPTS(FamilyNames.DM_HIDE_READ_RECEIPTS, "dmHideReadReceipts", null, Settings.DM_HIDE_READ_RECEIPTS),
     HIDE_VERIFIED_BADGES(FamilyNames.HIDE_VERIFIED_BADGES, "hideVerifiedBadges", null, Settings.HIDE_VERIFIED_BADGES),
-    DARK_THEME_PALETTES(FamilyNames.DARK_THEME_PALETTES, "darkThemePalettes", null, Settings.PURE_BLACK),
+    DARK_THEME_PALETTES(FamilyNames.DARK_THEME_PALETTES, "darkThemePalettes", null),
     CUSTOM_ACCENT_COLOR(FamilyNames.CUSTOM_ACCENT_COLOR, "customAccentColor", null, Settings.CUSTOM_ACCENT_COLOR),
     APP_LOCK(FamilyNames.APP_LOCK, "appLock", null, Settings.APP_LOCK),
     RECENTS_PRIVACY_SHIELD(FamilyNames.RECENTS_PRIVACY_SHIELD, "recentsPrivacyShield", null, Settings.RECENTS_PRIVACY_SHIELD),
@@ -206,6 +206,9 @@ public enum PatchFamily {
     private String reportLine(boolean paused) {
         StringBuilder line = new StringBuilder(patchName).append(": ");
         if (switches.isEmpty()) {
+            if (staysWhilePaused == null) {
+                return line.append("enabled (configured via parent feature)").toString();
+            }
             return line.append("no switch, stays in while paused: ").append(staysWhilePaused).toString();
         }
         boolean anyOn = false;
@@ -225,7 +228,9 @@ public enum PatchFamily {
         LogBufferManager.registerReportSection(REPORT);
         LogBufferManager.registerReportSection(SupportedLinks.REPORT);
         for (PatchFamily family : values()) {
-            if (family.switches.isEmpty()) HookStatus.runsWhilePaused(family.patchName);
+            if (family.switches.isEmpty() && family.staysWhilePaused != null) {
+                HookStatus.runsWhilePaused(family.patchName);
+            }
         }
     }
 

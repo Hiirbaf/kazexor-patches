@@ -212,8 +212,6 @@ class CommunityIntegratedPatchesTest {
             TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardIntWithRNFBConfig("androidGalleryInitialNum", "android_history_manager_max_window_size", 30)),
             TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardIntWithRNFBConfig("androidGalleryWindowSize", "android_history_manager_max_window_size", 15)),
             TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardDoubleWithRNFBConfig("androidFriendsCacheThresholdMs", "android_history_manager_max_window_size", 604_800_000.0)),
-            TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardIntWithRNFBConfig("androidJournalingCachedMonths", "android_history_manager_max_window_size", 12)),
-            TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardWithRNFBConfig("androidHistoryCacheIgnoreReachedEnd", "android_history_manager_max_window_size", HbcOpcodes.OP_LOAD_CONST_TRUE)),
             TaggedMutation("iOS-smooth History & archive boost", HermesMutation.GuardIntWithRNFBConfig("androidFetchUsersBatchSize", "android_history_manager_max_window_size", 100)),
             TaggedMutation("Monthly Rewind 24/7", HermesMutation.UnlockMonthlyRewind247()),
             TaggedMutation("Vietnamese viral caption pack", HermesMutation.InjectVietnameseCaptionPresets()),
