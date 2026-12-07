@@ -1,3 +1,11 @@
+## [1.57.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.56.0...v1.57.0) (2026-12-07)
+
+### ✨ New Features
+
+* **chess:** Studio v2 Royal Atelier UI/UX overhaul (10 themes, Material You, animated controls & Bottom Sheets) ([a10a7ee](https://github.com/k4z3x0r/kazexor-patches/commit/a10a7ee4459ddfbe504d22f6c4b6fea270363aa7))
+* **netflix:** ship Netflix X0R Wave B (+5 Widevine-safe non-root patches -> 65 total, 967 suite) unified atop v1.56.0 ([f038f7f](https://github.com/k4z3x0r/kazexor-patches/commit/f038f7f61c5a6d37ca5252fba073897291e27ac9))
+* **netflix:** Wave B — Double-Back Exit, Ear Health Guard, Per-Device Audio Profiles, Auto-Pause Noisy & Volume-Key Seek (65 total) ([83eab11](https://github.com/k4z3x0r/kazexor-patches/commit/83eab11dc6a708d6dec86ac92d1123907f9910a8))
+
 ## [1.56.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.55.0...v1.56.0) (2026-12-07)
 
 ### ✨ New Features
