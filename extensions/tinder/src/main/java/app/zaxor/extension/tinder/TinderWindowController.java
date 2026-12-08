@@ -103,6 +103,7 @@ public final class TinderWindowController {
         applyGrayscaleMindfulMode(activity);
         applyOutdoorCardBrightness(activity);
         applyCustomFontScale(activity);
+        TinderWaveVController.applyHighContrastBioScrim(activity);
         syncFloatingPill(activity);
         syncAuthLoginHelperPill(activity);
     }

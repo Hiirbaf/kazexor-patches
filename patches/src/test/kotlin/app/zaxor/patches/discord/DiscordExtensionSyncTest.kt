@@ -210,6 +210,18 @@ import app.zaxor.patches.discord.ui.discordUserLocalTimezonesPatch
 import app.zaxor.patches.discord.ui.discordViewRawJsonDataPatch
 import app.zaxor.patches.discord.ui.discordVoiceAccessibilityAudioPatch
 import app.zaxor.patches.discord.ui.discordVoiceBitrateHealthHudPatch
+import app.zaxor.patches.discord.ui.discordCompactMemberSidebarPatch
+import app.zaxor.patches.discord.ui.discordCompactThreadForumCardsPatch
+import app.zaxor.patches.discord.ui.discordCumulativeVoiceTimeLedgerPatch
+import app.zaxor.patches.discord.ui.discordDetailedMessageReactorsPatch
+import app.zaxor.patches.discord.ui.discordMutedVoiceJoinReminderPatch
+import app.zaxor.patches.discord.ui.discordOfflineChannelNotesPatch
+import app.zaxor.patches.discord.ui.discordPerChannelQuietFilterPatch
+import app.zaxor.patches.discord.ui.discordPostCallVoiceSummaryPatch
+import app.zaxor.patches.discord.ui.discordQuickPinThreadJumpBarPatch
+import app.zaxor.patches.discord.ui.discordRoleOptionsQuickCopyPatch
+import app.zaxor.patches.discord.ui.discordVoiceAudioClippingGuardPatch
+import app.zaxor.patches.discord.ui.discordVoiceParticipantCountBadgePatch
 import app.zaxor.patches.discord.shared.DiscordConstants
 import app.zaxor.patches.discord.shared.DiscordFeatureId
 import java.io.File
@@ -436,6 +448,19 @@ class DiscordExtensionSyncTest {
         discordVoiceBitrateHealthHudPatch,
         discordMarkdownTableCopyExportPatch,
         discordClipboardTokenLeakShieldPatch,
+        // Wave V Bettercord/Fifix/JaPatch Parity & Original Innovations (12)
+        discordDetailedMessageReactorsPatch,
+        discordMutedVoiceJoinReminderPatch,
+        discordVoiceParticipantCountBadgePatch,
+        discordCumulativeVoiceTimeLedgerPatch,
+        discordPostCallVoiceSummaryPatch,
+        discordRoleOptionsQuickCopyPatch,
+        discordPerChannelQuietFilterPatch,
+        discordCompactThreadForumCardsPatch,
+        discordQuickPinThreadJumpBarPatch,
+        discordVoiceAudioClippingGuardPatch,
+        discordOfflineChannelNotesPatch,
+        discordCompactMemberSidebarPatch,
     )
 
     private val optInPatches = setOf(
@@ -540,6 +565,11 @@ class DiscordExtensionSyncTest {
         discordTypingAvatarsCldrCapPatch,
         discordChannelMuteTimerPresetsPatch,
         discordVoiceBitrateHealthHudPatch,
+        // Wave V opt-in patches (4)
+        discordPerChannelQuietFilterPatch,
+        discordCompactThreadForumCardsPatch,
+        discordVoiceAudioClippingGuardPatch,
+        discordCompactMemberSidebarPatch,
     )
 
     private fun locateRepoRoot(): File? {
@@ -563,8 +593,8 @@ class DiscordExtensionSyncTest {
             DiscordConstants.CATEGORY_VOICE_MEDIA,
             DiscordConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(207, allPatches.size, "Expected 207 Discord patches (1 base + 206 features).")
-        assertEquals(207, allPatches.mapNotNull { it.name }.toSet().size, "All Discord patch names must be unique.")
+        assertEquals(219, allPatches.size, "Expected 219 Discord patches (1 base + 218 features).")
+        assertEquals(219, allPatches.mapNotNull { it.name }.toSet().size, "All Discord patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -600,7 +630,7 @@ class DiscordExtensionSyncTest {
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(206, javaFeatureIds.size, "Expected 206 enum entries in DiscordPatchFeature.java.")
+        assertEquals(218, javaFeatureIds.size, "Expected 218 enum entries in DiscordPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             DiscordFeatureId.BLOCK_ANALYTICS,
@@ -809,6 +839,18 @@ class DiscordExtensionSyncTest {
             DiscordFeatureId.VOICE_BITRATE_HEALTH_HUD,
             DiscordFeatureId.MARKDOWN_TABLE_COPY_EXPORT,
             DiscordFeatureId.CLIPBOARD_TOKEN_LEAK_SHIELD,
+            DiscordFeatureId.DETAILED_MESSAGE_REACTORS,
+            DiscordFeatureId.MUTED_VOICE_JOIN_REMINDER,
+            DiscordFeatureId.VOICE_PARTICIPANT_COUNT_BADGE,
+            DiscordFeatureId.CUMULATIVE_VOICE_TIME_LEDGER,
+            DiscordFeatureId.POST_CALL_VOICE_SUMMARY,
+            DiscordFeatureId.ROLE_OPTIONS_QUICK_COPY,
+            DiscordFeatureId.PER_CHANNEL_QUIET_FILTER,
+            DiscordFeatureId.COMPACT_THREAD_FORUM_CARDS,
+            DiscordFeatureId.QUICK_PIN_THREAD_JUMP_BAR,
+            DiscordFeatureId.VOICE_AUDIO_CLIPPING_GUARD,
+            DiscordFeatureId.OFFLINE_CHANNEL_NOTES,
+            DiscordFeatureId.COMPACT_MEMBER_SIDEBAR,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin DiscordFeatureId must match Java DiscordPatchFeature 1:1.")
 
@@ -817,7 +859,7 @@ class DiscordExtensionSyncTest {
             .joinToString("\n") { it.readText() }
         val markRegex = Regex("""markDiscordFeatureApplied\(DiscordFeatureId\.([A-Z0-9_]+)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(206, markedConsts.size, "All 206 feature patches must call markDiscordFeatureApplied(...).")
+        assertEquals(218, markedConsts.size, "All 218 feature patches must call markDiscordFeatureApplied(...).")
 
         // Anti-fake-switch CI gate: every non-build-time Discord feature key MUST be wired in bootstrap.js or runtime Java.
         val bootstrapSrc = File(repoRoot, "patches/src/main/resources/zaxor/discord/bootstrap.js").readText(Charsets.UTF_8)

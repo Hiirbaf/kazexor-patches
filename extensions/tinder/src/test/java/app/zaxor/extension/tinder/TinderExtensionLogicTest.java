@@ -127,9 +127,9 @@ public class TinderExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureEnumHas51UniqueIdsAndPrefKeys() {
+    public void patchFeatureEnumHas56UniqueIdsAndPrefKeys() {
         TinderPatchFeature[] all = TinderPatchFeature.values();
-        assertEquals(51, all.length);
+        assertEquals(56, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         for (TinderPatchFeature f : all) {

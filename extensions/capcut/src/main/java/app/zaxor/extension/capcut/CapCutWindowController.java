@@ -203,6 +203,9 @@ public final class CapCutWindowController {
         applyCinemaMatte(activity, editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.ASPECT_RATIO_CINEMA_MATTE));
         applyWhiteBalanceRef(activity, editor && CapCutSettings.isFeatureActive(CapCutPatchFeature.WHITE_BALANCE_REF_PILL));
 
+        // 8c. Wave V first-class editor controls (scrub, density, speed, A-B loop, HC timeline, audio headroom, keys)
+        CapCutWaveVEngine.applyToActivity(activity, editor, export);
+
         // 9. Floating X0R Pill (MainActivity & non-fullscreen screens; hidden during editing/export)
         applyFloatingPill(activity, !editor && !export
                 && CapCutSettings.isFeatureActive(CapCutPatchFeature.FLOATING_SETTINGS_PILL));
@@ -212,9 +215,13 @@ public final class CapCutWindowController {
             installApi33BackGuard(activity);
         }
 
-        // 11. Export pre-flight guards (low storage + thermal status)
+        // 11. Export pre-flight guards (low storage + thermal status + Wave V pre-export checkpoint & OOM shield)
         if (export) {
-            if (exportStartMs == 0L) exportStartMs = SystemClock.elapsedRealtime();
+            CapCutWaveVEngine.setExportActive(true);
+            if (exportStartMs == 0L) {
+                exportStartMs = SystemClock.elapsedRealtime();
+                CapCutWaveVEngine.maybeCreatePreExportCheckpointAsync(activity);
+            }
             if (CapCutDraftManager.isLowStorageForExport(activity)) {
                 long free = CapCutDraftManager.queryFreeStorageBytes(activity);
                 Toast.makeText(activity,
@@ -264,6 +271,9 @@ public final class CapCutWindowController {
                     new Thread(() -> CapCutDraftManager.maybeAutoSnapshotDrafts(appCtx), "CapCutX0R-AutoSnap").start();
                 }
             }
+            if (isExportActivity(activity)) {
+                CapCutWaveVEngine.setExportActive(false);
+            }
             if (isExportActivity(activity) && exportStartMs > 0L) {
                 long sec = Math.max(1L, (SystemClock.elapsedRealtime() - exportStartMs) / 1000L);
                 exportStartMs = 0L;
@@ -279,6 +289,7 @@ public final class CapCutWindowController {
             }
         } catch (Throwable ignored) {
         } finally {
+            CapCutWaveVEngine.onActivityDestroyed(activity);
             unregisterApi33BackGuard(activity);
             WE_SET_KEEP_ON.remove(activity);
             WE_SET_SECURE.remove(activity);
@@ -549,6 +560,10 @@ public final class CapCutWindowController {
                 float w = getWidth();
                 float h = getHeight();
                 if (w <= 0 || h <= 0) return;
+                line.setColor(CapCutWaveVEngine.resolveMarkerColor(CapCutWaveVEngine.ROLE_GRID, 0x6600E5FF));
+                line.setStrokeWidth(CapCutWaveVEngine.getTimelineStrokeWidthPx(Math.max(1f, AuroraMotion.dp(activity, 1f))));
+                safe.setColor(CapCutWaveVEngine.resolveMarkerColor(CapCutWaveVEngine.ROLE_SAFE_ZONE, 0x88FFD166));
+                safe.setStrokeWidth(CapCutWaveVEngine.getTimelineStrokeWidthPx(Math.max(1.5f, AuroraMotion.dp(activity, 1.4f))));
                 // Only draw across upper preview region (top 55%) to avoid covering timeline tracks
                 float top = h * 0.08f;
                 float bot = h * 0.56f;
@@ -647,6 +662,8 @@ public final class CapCutWindowController {
                 float w = getWidth();
                 float h = getHeight();
                 if (w <= 0 || h <= 0) return;
+                p.setColor(CapCutWaveVEngine.resolveMarkerColor(CapCutWaveVEngine.ROLE_OVERLAY, 0x99FF5252));
+                p.setStrokeWidth(CapCutWaveVEngine.getTimelineStrokeWidthPx(Math.max(1.5f, AuroraMotion.dp(activity, 1.2f))));
                 float top = h * 0.14f;
                 float bot = h * 0.50f;
                 c.drawLine(0f, top, w, top, p);
@@ -683,6 +700,8 @@ public final class CapCutWindowController {
                 float w = getWidth();
                 float h = getHeight();
                 if (w <= 0 || h <= 0) return;
+                p.setColor(CapCutWaveVEngine.resolveMarkerColor(CapCutWaveVEngine.ROLE_KEYFRAME, 0x77FFD166));
+                p.setStrokeWidth(CapCutWaveVEngine.getTimelineStrokeWidthPx(Math.max(1f, AuroraMotion.dp(activity, 1f))));
                 float top = h * 0.08f;
                 float bot = h * 0.56f;
                 float ph = bot - top;

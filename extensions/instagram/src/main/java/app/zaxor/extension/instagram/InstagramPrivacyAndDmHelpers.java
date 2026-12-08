@@ -1248,7 +1248,8 @@ public final class InstagramPrivacyAndDmHelpers {
         }
         boolean hideNotes = InstagramSettings.isActive(InstagramPatchFeature.HIDE_NOTES_TRAY);
         boolean hideSearch = InstagramSettings.isActive(InstagramPatchFeature.HIDE_INBOX_SEARCH_AND_COMPOSE);
-        if (!hideNotes && !hideSearch) {
+        boolean hideHiddenReqs = InstagramWaveVHelpers.shouldHideHiddenDmRequests();
+        if (!hideNotes && !hideSearch && !hideHiddenReqs) {
             return sections;
         }
         try {
@@ -1257,7 +1258,9 @@ public final class InstagramPrivacyAndDmHelpers {
             for (Object sec : sections) {
                 if (sec instanceof Enum) {
                     String name = ((Enum<?>) sec).name();
-                    if ((hideNotes && "TRAY".equals(name)) || (hideSearch && "SEARCH_BAR".equals(name))) {
+                    if ((hideNotes && "TRAY".equals(name))
+                            || (hideSearch && "SEARCH_BAR".equals(name))
+                            || (hideHiddenReqs && InstagramWaveVHelpers.shouldHideInboxSectionName(name))) {
                         removed = true;
                         continue;
                     }

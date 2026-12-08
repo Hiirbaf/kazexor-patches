@@ -35,8 +35,13 @@ import app.zaxor.patches.tinder.swipe.passUnmatchConfirmGuardPatch
 import app.zaxor.patches.tinder.swipe.profileBioCopyShortcutPatch
 import app.zaxor.patches.tinder.swipe.swipeSessionBreakTimerPatch
 import app.zaxor.patches.tinder.swipe.swipeStatsPatch
+import app.zaxor.patches.tinder.swipe.tinderAccidentalSuperlikeGuardPatch
 import app.zaxor.patches.tinder.swipe.tinderCustomFontScalePatch
+import app.zaxor.patches.tinder.swipe.tinderHighContrastBioTextPatch
+import app.zaxor.patches.tinder.swipe.tinderOfflineSafetyChecklistPatch
 import app.zaxor.patches.tinder.swipe.tinderPerAppProxyRouterPatch
+import app.zaxor.patches.tinder.swipe.tinderPreUploadExifStripPatch
+import app.zaxor.patches.tinder.swipe.tinderSessionSwipeBudgetPatch
 import app.zaxor.patches.tinder.swipe.tinderStorageCacheCleanerPatch
 import app.zaxor.patches.tinder.swipe.unlimitedRewindPatch
 import app.zaxor.patches.tinder.swipe.versionWatermarkPatch
@@ -124,6 +129,12 @@ class TinderExtensionSyncTest {
         outdoorCardBrightnessPatch,
         tinderCustomFontScalePatch,
         tinderStorageCacheCleanerPatch,
+        // Wave V Original Non-Root Innovations (5)
+        tinderAccidentalSuperlikeGuardPatch,
+        tinderSessionSwipeBudgetPatch,
+        tinderHighContrastBioTextPatch,
+        tinderPreUploadExifStripPatch,
+        tinderOfflineSafetyChecklistPatch,
     )
 
     private val optInPatches = setOf(
@@ -147,6 +158,9 @@ class TinderExtensionSyncTest {
         grayscaleMindfulModePatch,
         outdoorCardBrightnessPatch,
         tinderCustomFontScalePatch,
+        tinderAccidentalSuperlikeGuardPatch,
+        tinderSessionSwipeBudgetPatch,
+        tinderHighContrastBioTextPatch,
     )
 
     private fun locateRepoRoot(): File? {
@@ -169,8 +183,8 @@ class TinderExtensionSyncTest {
             TinderConstants.CATEGORY_PRIVACY,
             TinderConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(52, allPatches.size, "Expected 52 Tinder patches (1 base + 51 features).")
-        assertEquals(52, allPatches.mapNotNull { it.name }.toSet().size, "All Tinder patch names must be unique.")
+        assertEquals(57, allPatches.size, "Expected 57 Tinder patches (1 base + 56 features).")
+        assertEquals(57, allPatches.mapNotNull { it.name }.toSet().size, "All Tinder patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -206,7 +220,7 @@ class TinderExtensionSyncTest {
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(51, javaFeatureIds.size, "Expected 51 enum entries in TinderPatchFeature.java.")
+        assertEquals(56, javaFeatureIds.size, "Expected 56 enum entries in TinderPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             TinderFeatureId.UNLIMITED_REWIND,
@@ -260,6 +274,11 @@ class TinderExtensionSyncTest {
             TinderFeatureId.OUTDOOR_CARD_BRIGHTNESS,
             TinderFeatureId.CUSTOM_UI_FONT_SCALE,
             TinderFeatureId.STORAGE_CACHE_CLEANER,
+            TinderFeatureId.TINDER_ACCIDENTAL_SUPERLIKE_GUARD,
+            TinderFeatureId.TINDER_SESSION_SWIPE_BUDGET,
+            TinderFeatureId.TINDER_HIGH_CONTRAST_BIO_TEXT,
+            TinderFeatureId.TINDER_PRE_UPLOAD_EXIF_STRIP,
+            TinderFeatureId.TINDER_OFFLINE_SAFETY_CHECKLIST,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin TinderFeatureId must match Java TinderPatchFeature 1:1.")
 
@@ -268,7 +287,7 @@ class TinderExtensionSyncTest {
             .joinToString("\n") { it.readText() }
         val markRegex = Regex("""markTinderFeatureApplied\(TinderFeatureId\.([A-Z0-9_]+)\)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(51, markedConsts.size, "All 51 feature patches must call markTinderFeatureApplied(...).")
+        assertEquals(56, markedConsts.size, "All 56 feature patches must call markTinderFeatureApplied(...).")
     }
 
     @Test

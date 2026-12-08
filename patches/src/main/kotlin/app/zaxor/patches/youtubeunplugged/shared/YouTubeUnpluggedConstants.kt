@@ -12,6 +12,7 @@ object YouTubeUnpluggedConstants {
     const val EXTENSION_FILE = "extensions/youtubeunplugged.mpe"
     const val EXTENSION_PREFIX = "Lapp/zaxor/extension/youtubeunplugged/"
     const val CORE_CLASS = "${EXTENSION_PREFIX}YouTubeUnpluggedCore;"
+    const val WAVE_V_HELPERS_CLASS = "${EXTENSION_PREFIX}YouTubeUnpluggedWaveVHelpers;"
     const val SETTINGS_ACTIVITY_CLASS = "app.zaxor.extension.youtubeunplugged.YouTubeUnpluggedSettingsActivity"
 
     const val CATEGORY_SETTINGS = "YouTube TV Mobile X0R · Settings"
@@ -51,6 +52,14 @@ object YouTubeUnpluggedFeatureId {
     const val GMSCORE_SUPPORT = "gmscore_support"
     const val CHANGE_APP_NAME = "change_app_name"
 
+    // Wave V Cellular Data, Live A11y, Sleep Timer, Audio, Thermal & Local Vault (6)
+    const val METERED_CELLULAR_BITRATE_GUARD = "metered_cellular_bitrate_guard"
+    const val HIGH_CONTRAST_LIVE_CAPTIONS = "high_contrast_live_captions"
+    const val SLEEP_TIMER_LIVE_TV = "sleep_timer_live_tv"
+    const val VOLUME_KEY_FINE_STEP = "volume_key_fine_step"
+    const val THERMAL_STREAM_GOVERNOR = "thermal_stream_governor"
+    const val LOCAL_CHANNEL_FAVORITES_NOTES = "local_channel_favorites_notes"
+
     val ALL_IDS: Set<String> = setOf(
         SKIP_ADS,
         MASK_LIVE_ADS,
@@ -67,5 +76,11 @@ object YouTubeUnpluggedFeatureId {
         GESTURE_SLIDERS,
         GMSCORE_SUPPORT,
         CHANGE_APP_NAME,
+        METERED_CELLULAR_BITRATE_GUARD,
+        HIGH_CONTRAST_LIVE_CAPTIONS,
+        SLEEP_TIMER_LIVE_TV,
+        VOLUME_KEY_FINE_STEP,
+        THERMAL_STREAM_GOVERNOR,
+        LOCAL_CHANNEL_FAVORITES_NOTES,
     )
 }

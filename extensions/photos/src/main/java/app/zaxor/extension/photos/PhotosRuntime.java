@@ -60,6 +60,7 @@ public final class PhotosRuntime {
 
         registerActivityLifecycleCallbacks(app);
         registerNoisyAudioReceiver(app);
+        PhotosWaveVController.registerMemoryCallbacks(app);
         PhotosWindowController.ensureNoMediaCacheShield(app);
         registerDynamicShortcut(app);
 

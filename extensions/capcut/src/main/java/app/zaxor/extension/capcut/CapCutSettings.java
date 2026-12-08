@@ -46,6 +46,13 @@ public final class CapCutSettings {
     public static final String KEY_EXPORT_HISTORY = "capcut_export_history_v1";
     public static final String KEY_LAST_SNAPSHOT_MS = "capcut_last_snapshot_ms";
     public static final String KEY_FONT_SCALE_PCT = "capcut_font_scale_pct";
+    public static final String KEY_SCRUB_MULTIPLIER_PCT = "capcut_scrub_mult_pct"; // 25..75, default 50
+    public static final String KEY_COMPACT_DENSITY_PCT = "capcut_compact_density_pct"; // 40..85, default 60
+    public static final String KEY_PREVIEW_SPEED_IDX = "capcut_preview_speed_idx"; // 0..5, default 2 (1.0x)
+    public static final String KEY_AB_IN_MS = "capcut_ab_in_ms";
+    public static final String KEY_AB_OUT_MS = "capcut_ab_out_ms";
+    public static final String KEY_THUMB_BUDGET_MB = "capcut_thumb_budget_mb"; // 64..512, default 128
+    public static final String KEY_PROJECT_TAGS_JSON = "capcut_project_tags_v1";
 
     private static final String PREFIX_FEAT = "feat_";
     private static final String PREFIX_UNDO = "undo_";
@@ -331,6 +338,38 @@ public final class CapCutSettings {
         putInt(KEY_FONT_SCALE_PCT, clamp(pct, 85, 125));
     }
 
+    public static int getScrubMultiplierPct() {
+        return clamp(getInt(KEY_SCRUB_MULTIPLIER_PCT, 50), 25, 75);
+    }
+
+    public static void setScrubMultiplierPct(int pct) {
+        putInt(KEY_SCRUB_MULTIPLIER_PCT, clamp(pct, 25, 75));
+    }
+
+    public static int getCompactDensityPct() {
+        return clamp(getInt(KEY_COMPACT_DENSITY_PCT, 60), 40, 85);
+    }
+
+    public static void setCompactDensityPct(int pct) {
+        putInt(KEY_COMPACT_DENSITY_PCT, clamp(pct, 40, 85));
+    }
+
+    public static int getPreviewSpeedIndex() {
+        return clamp(getInt(KEY_PREVIEW_SPEED_IDX, 2), 0, 5);
+    }
+
+    public static void setPreviewSpeedIndex(int idx) {
+        putInt(KEY_PREVIEW_SPEED_IDX, clamp(idx, 0, 5));
+    }
+
+    public static int getThumbBudgetMb() {
+        return clamp(getInt(KEY_THUMB_BUDGET_MB, 128), 64, 512);
+    }
+
+    public static void setThumbBudgetMb(int mb) {
+        putInt(KEY_THUMB_BUDGET_MB, clamp(mb, 64, 512));
+    }
+
     public static int getRealVersionCode() {
         String raw = getString(KEY_REAL_VERSION_CODE, "0");
         try {
@@ -494,6 +533,9 @@ public final class CapCutSettings {
             root.put(KEY_BATTERY_MIN_PCT, getBatteryMinPct());
             root.put(KEY_AUTO_TRIM_MB, getAutoTrimThresholdMb());
             root.put(KEY_PINNED_DRAFTS, getString(KEY_PINNED_DRAFTS, ""));
+            root.put(KEY_SCRUB_MULTIPLIER_PCT, getScrubMultiplierPct());
+            root.put(KEY_COMPACT_DENSITY_PCT, getCompactDensityPct());
+            root.put(KEY_THUMB_BUDGET_MB, getThumbBudgetMb());
             JSONObject feats = new JSONObject();
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
                 if (isProtectedFromProfileOrBackup(f)) {
@@ -533,6 +575,9 @@ public final class CapCutSettings {
             if (root.has(KEY_BATTERY_MIN_PCT)) { setBatteryMinPct(root.optInt(KEY_BATTERY_MIN_PCT, 15)); updated++; }
             if (root.has(KEY_AUTO_TRIM_MB)) { setAutoTrimThresholdMb(root.optInt(KEY_AUTO_TRIM_MB, 512)); updated++; }
             if (root.has(KEY_PINNED_DRAFTS)) { putString(KEY_PINNED_DRAFTS, sanitizePinnedDraftsRaw(root.optString(KEY_PINNED_DRAFTS, ""))); updated++; }
+            if (root.has(KEY_SCRUB_MULTIPLIER_PCT)) { setScrubMultiplierPct(root.optInt(KEY_SCRUB_MULTIPLIER_PCT, 50)); updated++; }
+            if (root.has(KEY_COMPACT_DENSITY_PCT)) { setCompactDensityPct(root.optInt(KEY_COMPACT_DENSITY_PCT, 60)); updated++; }
+            if (root.has(KEY_THUMB_BUDGET_MB)) { setThumbBudgetMb(root.optInt(KEY_THUMB_BUDGET_MB, 128)); updated++; }
             JSONObject feats = root.optJSONObject("features");
             if (feats != null) {
                 Iterator<String> it = feats.keys();

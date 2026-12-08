@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/facebook/shared/FacebookConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Facebook X0R Wave S constants & 151 Zero-Stub Feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Facebook X0R Wave V constants & 170 Zero-Stub Feature IDs
 
 package app.zaxor.patches.facebook.shared
 
@@ -30,6 +30,7 @@ internal object FacebookConstants {
     const val WAVE_O_FEED_MEDIA_HOOKS_CLASS = "Lapp/zaxor/extension/facebook/FacebookWaveOFeedMediaHooks;"
     const val WAVE_O_PLAYER_NAV_HOOKS_CLASS = "Lapp/zaxor/extension/facebook/FacebookWaveOPlayerNavHooks;"
     const val WAVE_O_INNOVATIONS_HOOKS_CLASS = "Lapp/zaxor/extension/facebook/FacebookWaveOInnovationsHooks;"
+    const val WAVE_V_HOOKS_CLASS = "Lapp/zaxor/extension/facebook/FacebookWaveVHooks;"
     const val WINDOW_CONTROLLER_CLASS = "Lapp/zaxor/extension/facebook/FacebookWindowController;"
     const val TRUSTED_SELF_CLASS = "Lapp/zaxor/extension/facebook/FacebookTrustedSelf;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.facebook.FacebookSettingsActivity"
@@ -90,16 +91,16 @@ internal object FacebookConstants {
     val COMPATIBILITY_FACEBOOK = Compatibility(
         name = "Facebook",
         packageName = PACKAGE_NAME,
-        description = "Customize Facebook with Facebook X0R (Aurora X0R Wave P+S Superset, 159 zero-stub verified patches): " +
-            "Ads & Commercial (Sponsored Feed, Stories, Reels, Marketplace, Search, Profile, Affiliate Links, Ad Prefetch, Audience Network, Instant Games, Promo Notifications), " +
-            "Feed & AI Clean-Up (Suggested/PYMK, Inline Reels, Meta AI Feed/Questions/Search/Comment Summaries, AI-Detected Posts, Advanced Content/Source/Language Filters, Post Prompts, Full Text, Fold Long Text, Auto-Translation Off, See Who Shared, Photo Carousel, Action Row & Menu Customizer, Confirm Like/Follow, Profile Pictures), " +
+        description = "Customize Facebook with Facebook X0R (Aurora X0R Wave P+S+V Superset, 171 zero-stub verified patches): " +
+            "Ads & Commercial (Sponsored Feed, Stories, Reels, Marketplace, Search, Profile, Affiliate Links, Ad Prefetch, Audience Network, Instant Games, Promo Notifications, Marketplace & Watch Promo Banners), " +
+            "Feed & AI Clean-Up (Suggested/PYMK, PYMK in Groups & Search, Inline Reels, Create Story & Reel Cards, Meta AI Feed/Questions/Search/Comment Summaries, AI-Detected Posts, Advanced Content/Source/Language Filters, Post Prompts, Full Text, Fold Long Text, Auto-Translation Off, See Who Shared, Photo Carousel, Action Row & Menu Customizer, Confirm Like/Follow, Profile Pictures), " +
             "Native Downloads (Photo, Video, Reel, Story), " +
-            "Video & Audio (Background Play, PiP, Default Quality, Keep Feed Muted, Tap-to-Play, Resume Long Videos, Buffer & 10ms Wakeup Fix, Frame Step, Skip Silence, Pinch-to-Zoom, Keep Progress Bar), " +
-            "Reels & Stories (Double-Tap Like/Skip, Hold 2x, Remember Speed, Tap Shows Controls, Newest First, Gestures, Overlays & OLED Burn-In Guard, Force Original Audio / No AI Dubbing, Followed-Only & No Mid-Cards, Hide Low-Like Reels, Hide Stars Support Pill, Stop Story Auto-Advance, Story Taps, Rings, Suggested Stories, Round Tray, Story Viewer Cleanup), " +
-            "Comments, Search & Profiles (Default Sort, Full Height, Composer Cleanup, Auto-Expand Replies, View-Only Comments, Date Range, Posts Tab, Profile Search, Saved Button, Hide Notes, Local Friends Diff), " +
-            "Chats, Nav & Menu (Chat Cleanup, Open Messenger, Local Chat Background, Share to Chats, Hide Tabs/Reels Tab, Marketplace-Only, Start Tab, Tab Bar Layout, Remove Marketplace Gap, Menu Promos, Aurora Menu Shortcuts, Likes & Reactions Shortcut, Route Instagram Links to Clone, Open in Facebook Share, Share Sheet Customizer), " +
-            "Appearance & System (AMOLED Pure Black, Force Dark Mode, Custom Accent, Material You, Badge/Logo Colors, System Font, Custom Header Text, Custom Launcher Icon, App Icon in Recents, Switches Meta Can See Audit Panel, Hold Analytics/Papaya/Sensors, Hide Meta Upsells, Disable Transitions, Optimize GC Stalls, x86 Start, Coexist & Clone), " +
-            "plus 12 Original KazeXor Innovations (Focus Reading & Grayscale Mode, Private Bookmark Vault, Anti-Doomscroll Guard, Quiet Hours Automator, Spoiler Shield Regex/Expiry, Pre-Upload EXIF Stripper, Audio Loudness/A-B Loop/Sleep Timer, Link Forensics Sheet, VIP/Groups Feed Lenses, Battery/Thermal Governor, Smart Cache Budget Trimmer, A11y Ergonomics). " +
+            "Video & Audio (Background Play, PiP, Default Quality, Video & Photo CDN Quality Policy, Keep Feed Muted, Auto-Mute Cellular Autoplay, Tap-to-Play, Resume Long Videos, Buffer & 10ms Wakeup Fix, Frame Step, Skip Silence, Pinch-to-Zoom, Keep Progress Bar), " +
+            "Reels & Stories (Double-Tap Like/Skip, Hold 2x, Remember Speed, Tap Shows Controls, Newest First, Gestures, Overlays & OLED Burn-In Guard, Force Original Audio / No AI Dubbing, Followed-Only & No Mid-Cards, Hide Low-Like Reels, Hide Stars Support Pill, Stop Story Auto-Advance, Story Taps & Hold-to-Pause Sensitivity, Rings, Suggested Stories, Round Tray, Story Viewer Cleanup), " +
+            "Comments, Search & Profiles (Default Sort, Full Height, Compact Comment Sheet & Nested Reply Indentation, Composer Cleanup, Auto-Expand Replies, View-Only Comments, Date Range, Posts Tab, Profile Search, Saved Button, Hide Notes, Local Friends Diff), " +
+            "Chats, Nav & Menu (Chat Cleanup, Open Messenger, Local Chat Background, Share to Chats, Hide Tabs/Reels Tab, Marketplace-Only, Start Tab, Bottom-Anchored Tab Bar & Layout Control, Remove Marketplace Gap, Menu Promos, Aurora Menu Shortcuts, Likes & Reactions Shortcut, Route Instagram Links to Clone, Open in Facebook Share, Share Sheet Customizer), " +
+            "Appearance & System (AMOLED Pure Black, Force Dark Mode, Custom Accent, Material You, Badge/Logo Colors, System Font, Custom Header Text, Custom Launcher Icon, App Icon in Recents, Switches Meta Can See Audit Panel, Hold Analytics/Papaya/Sensors, Hide Meta Upsells, Disable Transitions, Optimize GC Stalls, Memory-Safe Low-RAM Image Decode Cap, x86 Start, Coexist & Clone), " +
+            "plus Original KazeXor Innovations (Focus Reading & Grayscale Mode, Private Bookmark Vault, Quick Copy Clean Post Text & Link, Feed Scroll Position Bookmark, Anti-Doomscroll Guard, Quiet Hours Automator, Spoiler Shield Regex/Expiry, Pre-Upload EXIF Stripper, Audio Loudness/A-B Loop/Sleep Timer, Link Forensics Sheet, VIP/Groups Feed Lenses, Battery/Thermal Governor, Smart Cache Budget Trimmer, A11y Ergonomics). " +
             "100% non-root, zero hardcoded Redex names.",
         apkFileType = ApkFileType.XAPK,
         appIconColor = 0x0866FF,
@@ -307,6 +308,20 @@ internal object FacebookFeatureId {
     const val FB_ROUTE_IG_LINKS_TO_CLONE = "fb_route_ig_links_to_clone"
     const val FB_META_VISIBILITY_AUDIT_LIST = "fb_meta_visibility_audit_list"
 
+    // 14. Wave V Parity & Original Capabilities (12)
+    const val FB_BOTTOM_ANCHORED_TAB_BAR = "fb_bottom_anchored_tab_bar"
+    const val FB_COMMENT_SHEET_COMPACT_OPTIONS = "fb_comment_sheet_compact_options"
+    const val FB_HIDE_MARKETPLACE_WATCH_BANNERS = "fb_hide_marketplace_watch_banners"
+    const val FB_MEDIA_CDN_QUALITY_PREFERENCE = "fb_media_cdn_quality_preference"
+    const val FB_STORY_HOLD_PAUSE_SENSITIVITY = "fb_story_hold_pause_sensitivity"
+    const val FB_HIDE_PYMK_GROUPS_SEARCH = "fb_hide_pymk_groups_search"
+    const val FB_QUICK_COPY_POST_CLEAN = "fb_quick_copy_post_clean"
+    const val FB_COMPACT_COMMENT_REPLIES = "fb_compact_comment_replies"
+    const val FB_AUTO_MUTE_CELLULAR_VIDEOS = "fb_auto_mute_cellular_videos"
+    const val FB_HIDE_CREATE_STORY_REEL_CARDS = "fb_hide_create_story_reel_cards"
+    const val FB_LOW_RAM_IMAGE_DECODE_CAP = "fb_low_ram_image_decode_cap"
+    const val FB_FEED_SCROLL_POSITION_BOOKMARK = "fb_feed_scroll_position_bookmark"
+
     val ALL: List<String> = listOf(
         // 1. Ads (11)
         HIDE_SPONSORED_POSTS,
@@ -479,5 +494,18 @@ internal object FacebookFeatureId {
         FB_LIKES_REACTIONS_SHORTCUT,
         FB_ROUTE_IG_LINKS_TO_CLONE,
         FB_META_VISIBILITY_AUDIT_LIST,
+        // 14. Wave V Parity & Original Capabilities (12)
+        FB_BOTTOM_ANCHORED_TAB_BAR,
+        FB_COMMENT_SHEET_COMPACT_OPTIONS,
+        FB_HIDE_MARKETPLACE_WATCH_BANNERS,
+        FB_MEDIA_CDN_QUALITY_PREFERENCE,
+        FB_STORY_HOLD_PAUSE_SENSITIVITY,
+        FB_HIDE_PYMK_GROUPS_SEARCH,
+        FB_QUICK_COPY_POST_CLEAN,
+        FB_COMPACT_COMMENT_REPLIES,
+        FB_AUTO_MUTE_CELLULAR_VIDEOS,
+        FB_HIDE_CREATE_STORY_REEL_CARDS,
+        FB_LOW_RAM_IMAGE_DECODE_CAP,
+        FB_FEED_SCROLL_POSITION_BOOKMARK,
     )
 }

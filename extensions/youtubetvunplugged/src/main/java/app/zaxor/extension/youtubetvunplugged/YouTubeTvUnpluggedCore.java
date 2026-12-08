@@ -61,7 +61,31 @@ public final class YouTubeTvUnpluggedCore {
         CHANGE_PACKAGE_NAME("change_package_name", "ytvu_clone_pkg", false, true,
                 "Side-by-Side Clone Package", "Cài song song (Đổi Package Name)",
                 "Installs YouTube TV Android TV X0R alongside official YouTube TV.",
-                "Đổi mã gói cài đặt song song với bản gốc.");
+                "Đổi mã gói cài đặt song song với bản gốc."),
+        OLED_BURNIN_CHANNEL_BUG_DIM("oled_burnin_channel_bug_dim", "ytvu_oled_burnin_channel_bug_dim", true, false,
+                "OLED Burn-In Channel Bug Dimmer", "Làm dịu logo kênh góc màn hình OLED",
+                "Dims static corner broadcast logos and gently shifts pixels inside Cobalt to protect OLED panels.",
+                "Giảm chói logo kênh truyền hình tĩnh ở góc màn hình và dịch nhẹ điểm ảnh bảo vệ TV OLED."),
+        DPAD_CHANNEL_SURF_DEBOUNCE("dpad_channel_surf_debounce", "ytvu_dpad_channel_surf_debounce", true, false,
+                "D-Pad Channel Surf Debounce", "Chống nhảy đúp kênh khi bấm Remote",
+                "Debounces rapid channel-up/down remote repeats (default 280ms) to prevent accidental skips.",
+                "Lọc tín hiệu lặp phím chuyển kênh (mặc định 280ms) giúp lướt kênh bằng remote chính xác hơn."),
+        NIGHT_MODE_VOLUME_LEVELER("night_mode_volume_leveler", "ytvu_night_mode_volume_leveler", true, false,
+                "Night Mode Volume Leveler", "Cân bằng âm lượng ban đêm",
+                "Levels loud commercial breaks against dialogue using Web Audio dynamic range compression.",
+                "Cân bằng tiếng quảng cáo chói tai với lời thoại bằng bộ nén dải động âm thanh ban đêm."),
+        HIGH_CONTRAST_EPG_TEXT("high_contrast_epg_text", "ytvu_high_contrast_epg_text", true, false,
+                "High-Contrast EPG Guide Text", "Lịch phát sóng EPG tương phản cao",
+                "Boosts live TV program guide text contrast and focus ring visibility to WCAG AA legibility.",
+                "Tăng độ tương phản chữ và viền chọn trên bảng lịch phát sóng EPG đạt chuẩn WCAG AA."),
+        SLEEP_TIMER_ATV_SHUTDOWN("sleep_timer_atv_shutdown", "ytvu_sleep_timer_atv_shutdown", true, false,
+                "Sleep Timer Android TV Shutdown", "Hẹn giờ ngủ tắt phát Android TV",
+                "Smoothly fades volume down over 60 seconds before pausing live playback when timer finishes.",
+                "Giảm dần âm lượng trong 60 giây rồi tạm dừng luồng TV khi hết giờ hẹn ngủ."),
+        LOW_RAM_ATV_CACHE_TRIM("low_ram_atv_cache_trim", "ytvu_low_ram_atv_cache_trim", true, false,
+                "Low-RAM Android TV Cache Trim", "Dọn bộ đệm bảo vệ TV Stick RAM thấp",
+                "Trims oversized disk cache safely on startup to keep 1–2GB Android TV sticks responsive.",
+                "Cắt gọn bộ nhớ đệm an toàn khi khởi động giúp các đầu phát Android TV RAM thấp chạy mượt.");
 
         public final String featureId;
         public final String prefKey;
@@ -111,6 +135,7 @@ public final class YouTubeTvUnpluggedCore {
     public static void onApplicationCreate(Application app) {
         if (app == null || !INIT.compareAndSet(false, true)) return;
         init(app);
+        YouTubeTvUnpluggedWaveVHelpers.onApplicationCreate(app);
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) { init(a); handleDeepLink(a, a.getIntent()); }
             @Override public void onActivityStarted(Activity a) {}
@@ -230,11 +255,13 @@ public final class YouTubeTvUnpluggedCore {
                 + "if(window.navigator&&window.navigator.sendBeacon){var ob=window.navigator.sendBeacon.bind(window.navigator);"
                 + "window.navigator.sendBeacon=function(u,d){if(window.__zaxorTvu.track&&typeof u==='string'&&"
                 + "(u.indexOf('pagead')>=0||u.indexOf('doubleclick')>=0||u.indexOf('/api/stats/qoe')>=0))return true;return ob(u,d);};}"
+                + YouTubeTvUnpluggedWaveVHelpers.buildWaveVJsSnippet()
                 + "})();";
     }
 
     private static void injectIfActive() {
-        if (isMasterPaused() || (!isActive(Feature.SKIP_ADS) && !isActive(Feature.BLOCK_ANALYTICS))) return;
+        if (isMasterPaused() || (!isActive(Feature.SKIP_ADS) && !isActive(Feature.BLOCK_ANALYTICS)
+                && !YouTubeTvUnpluggedWaveVHelpers.hasActiveCobaltFeatures())) return;
         try {
             Object contents = webContents;
             if (contents == null) return;
@@ -311,7 +338,7 @@ public final class YouTubeTvUnpluggedCore {
         } catch (Throwable e) { return false; }
     }
 
-    private static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
+    static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
     public static String formatHits() {
         if (HITS.isEmpty()) return t("No TV hooks fired yet.", "Chưa ghi nhận lượt hook TV nào.");
         StringBuilder sb = new StringBuilder();

@@ -1,5 +1,5 @@
 // extensions/discord/src/main/java/app/zaxor/extension/discord/DiscordPatchFeature.java
-// Java / Android API 26+ / Canonical 199-Feature Registry for Discord X0R Wave S (100% Non-Root, Zero Paid-Nitro Bypass)
+// Java / Android API 26+ / Canonical 218-Feature Registry for Discord X0R Wave V (100% Non-Root, Zero Paid-Nitro Bypass)
 
 package app.zaxor.extension.discord;
 
@@ -837,7 +837,55 @@ public enum DiscordPatchFeature {
     CLIPBOARD_TOKEN_LEAK_SHIELD("clipboard_token_leak_shield", Section.PRIVACY, true,
             "Khiên chặn lỡ tay dán lộ Token & Webhook Discord", "Clipboard & composer Discord token leak shield",
             "Phát hiện ngay token xác thực Discord hoặc liên kết Webhook trong khung nhập để cảnh báo trước khi gửi.",
-            "Detects Discord auth tokens and webhook URLs pasted into the composer and warns before accidental send.");
+            "Detects Discord auth tokens and webhook URLs pasted into the composer and warns before accidental send."),
+    DETAILED_MESSAGE_REACTORS("detailed_message_reactors", Section.CHAT, true,
+            "Bảng thống kê chi tiết lượt thả cảm xúc", "Detailed message reactors sheet",
+            "Bổ sung thống kê cục bộ tổng lượt thả, phân tách cảm xúc thường và Super Reaction kèm sắp xếp nhanh.",
+            "Enriches reaction sheets with local total breakdowns, super-vs-standard tallies, and sortable reactor summaries."),
+    MUTED_VOICE_JOIN_REMINDER("muted_voice_join_reminder", Section.VOICE_MEDIA, true,
+            "Nhắc nhở khi vào thoại hoặc nói lúc đang tắt mic", "Muted voice join & speaking reminder",
+            "Theo dõi trạng thái tự tắt mic cục bộ trên VOICE_STATE_UPDATES và hiện thẻ nhắc gọn khi vào phòng hoặc nói lúc đang mute.",
+            "Tracks local self-mute state on VOICE_STATE_UPDATES and shows a subtle pill when joining muted or speaking while muted."),
+    VOICE_PARTICIPANT_COUNT_BADGE("voice_participant_count_badge", Section.VOICE_MEDIA, true,
+            "Hiện số người đang trong phòng thoại trước khi vào", "Show voice participant count before joining",
+            "Đọc cục bộ VoiceStateStore để hiển thị số người đang tham gia kênh thoại ngay trên bảng xem trước trước khi bấm vào.",
+            "Computes active voice-channel participant counts from VoiceStateStore and shows count badges before joining."),
+    CUMULATIVE_VOICE_TIME_LEDGER("cumulative_voice_time_ledger", Section.VOICE_MEDIA, true,
+            "Sổ theo dõi tổng thời lượng gọi thoại cá nhân", "Cumulative local voice time tracker",
+            "Lưu cục bộ tổng giây/giờ bạn tham gia thoại qua nhiều phiên trên thiết bị này (không theo dõi người khác).",
+            "Persists cumulative on-device personal voice session seconds and hours across disconnects locally (zero tracking of others)."),
+    POST_CALL_VOICE_SUMMARY("post_call_voice_summary", Section.VOICE_MEDIA, true,
+            "Thẻ tóm tắt cuộc gọi sau khi rời phòng thoại", "Post-call voice summary card",
+            "Hiển thị thẻ tóm tắt cục bộ gồm thời lượng gọi, kênh thoại và số người tham gia cao nhất ngay khi ngắt kết nối.",
+            "Computes a local call summary with duration, channel, and peak participant count upon voice disconnect."),
+    ROLE_OPTIONS_QUICK_COPY("role_options_quick_copy", Section.CHAT, true,
+            "Sao chép nhanh mã màu, ID & quyền vai trò", "Role options & quick copy sheet",
+            "Bổ sung nút chép nhanh mã màu HEX, Role ID, thứ hạng và bảng tóm tắt quyền dễ đọc khi xem thông tin vai trò.",
+            "Adds quick copy helpers for role hex color, ID, position, and human-readable permission summary on role inspection."),
+    PER_CHANNEL_QUIET_FILTER("per_channel_quiet_filter", Section.CHAT, false,
+            "Bộ lọc im lặng / ưu tiên thông báo theo từng kênh", "Per-channel quiet notification filter",
+            "Chuyển nhanh chế độ im lặng hoặc luôn nhận thông báo cục bộ theo từng kênh (/x0r-quiet) mà không sửa cài đặt server.",
+            "Local per-channel quiet/allow notification filter without mutating Discord server notification settings."),
+    COMPACT_THREAD_FORUM_CARDS("compact_thread_forum_cards", Section.CLEAN_UI, false,
+            "Thu gọn thẻ xem trước Chủ đề & Diễn đàn", "Compact thread & forum preview cards",
+            "Rút gọn đoạn mô tả dài và thẻ thừa trên thẻ Thread/Forum về một dòng gọn gàng để lướt danh sách nhanh hơn.",
+            "Collapses verbose thread and forum post preview bodies to single-line summaries for denser channel scanning."),
+    QUICK_PIN_THREAD_JUMP_BAR("quick_pin_thread_jump_bar", Section.CHAT, true,
+            "Thanh nhảy nhanh tin ghim mới nhất & chủ đề đang mở", "Quick pin & active thread jump helper",
+            "Ghi nhớ cục bộ ID tin nhắn ghim gần nhất và chủ đề đang hoạt động trong từng kênh để nhảy thẳng chỉ với 1 chạm.",
+            "Tracks the latest pinned message ID and active thread ID per channel for instant 1-tap navigation."),
+    VOICE_AUDIO_CLIPPING_GUARD("voice_audio_clipping_guard", Section.VOICE_MEDIA, false,
+            "Cảnh báo vỡ tiếng & quá tải âm lượng micro", "Local voice audio-level & clipping indicator",
+            "Theo dõi cục bộ ngưỡng tín hiệu micro trong cuộc gọi và nhắc hạ gain trước khi âm thanh bị rè hoặc méo tiếng.",
+            "Monitors local voice input peaks and clipping bursts to warn before microphone distortion."),
+    OFFLINE_CHANNEL_NOTES("offline_channel_notes", Section.CHAT, true,
+            "Ghi chú ngoại tuyến cho kênh & máy chủ", "Offline channel & server directory notes",
+            "Lưu ghi chú riêng cục bộ theo ID máy chủ/kênh bằng lệnh /x0r-note (bộ đệm LRU 200 mục trên máy, không gửi mạng).",
+            "Stores private local annotations keyed by guild or channel ID in bounded on-device LRU storage (zero network)."),
+    COMPACT_MEMBER_SIDEBAR("compact_member_sidebar", Section.CLEAN_UI, false,
+            "Thanh danh sách thành viên siêu gọn mượt", "Zero-clutter compact member sidebar",
+            "Ẩn dòng phụ hoạt động game, trạng thái dài và viền trang trí trên danh sách thành viên để cuộn mượt và gọn mắt hơn.",
+            "Strips decorative activity subtext and status clutter from member sidebar rows for denser, smoother scrolling.");
 
     public enum Section {
         PRIVACY("Quyền riêng tư & Telemetry", "Privacy & Telemetry"),

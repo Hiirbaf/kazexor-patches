@@ -1,5 +1,5 @@
 // extensions/gboard/src/main/java/app/zaxor/extension/gboard/GboardPatchFeature.java
-// Java / Android API 26+ / 37 Gboard X0R feature descriptors across 6 sections
+// Java / Android API 26+ / 47 Gboard X0R feature descriptors across 6 sections (incl. Wave V UX, Safety & Privacy)
 
 package app.zaxor.extension.gboard;
 
@@ -238,6 +238,68 @@ public enum GboardPatchFeature {
             "Side-by-Side Clone Package", "Cài song song (Đổi Package Name)",
             "Build-time clone patch renaming Gboard package, authorities, and custom permissions to coexist with stock.",
             "Đổi mã gói, authorities và quyền tùy chỉnh để cài Gboard X0R song song với bản gốc."
+    ),
+
+    // ---- Wave V UX, Accessibility, Clipboard Hygiene & Storage Guards (10) ----
+    DISABLE_AI_PROOFREAD_NAGS(
+            "disable_ai_proofread_nags", "gb_disable_ai_proofread_nags", true, Section.TYPING,
+            "Disable AI Proofread & Rewrite Nags", "Tắt quảng bá AI Proofread & Viết lại",
+            "Suppresses AI proofread, magic rewrite, and writing-tools promotional tooltips and banners.",
+            "Ẩn các thông báo, tooltip và banner quảng bá công cụ viết lại AI Proofread gây phiền."
+    ),
+    COMPACT_SUGGESTION_STRIP(
+            "compact_suggestion_strip", "gb_compact_suggestion_strip", true, Section.TOOLBAR,
+            "Compact Suggestion Strip Density", "Thu gọn thanh gợi ý từ (Compact)",
+            "Reduces vertical suggestion strip padding and height for extra screen space while typing.",
+            "Thu gọn chiều cao và khoảng đệm thanh gợi ý từ để hiển thị nhiều nội dung màn hình hơn."
+    ),
+    HIGH_CONTRAST_LONGPRESS_HINTS(
+            "high_contrast_longpress_hints", "gb_high_contrast_longpress_hints", true, Section.HAPTICS,
+            "High-Contrast Long-Press Symbol Hints", "Ký tự nhấn giữ tương phản cao (WCAG AA)",
+            "Boosts key corner long-press symbol hint contrast and opacity to meet WCAG AA (>=4.5:1) legibility.",
+            "Tăng độ tương phản và rõ nét cho ký hiệu phụ nhấn giữ trên phím đạt chuẩn WCAG AA (>=4.5:1)."
+    ),
+    SENSITIVE_CLIPBOARD_AUTO_EXPIRE(
+            "sensitive_clipboard_auto_expire", "gb_sensitive_clipboard_auto_expire", true, Section.CLIPBOARD,
+            "Sensitive Clipboard Auto-Expire (60s)", "Tự xóa Clipboard nhạy cảm sau 60 giây",
+            "Detects OTP codes, payment card numbers, and tokens and auto-clears them from clipboard after 60s.",
+            "Nhận diện mã OTP, số thẻ thanh toán và token để tự động dọn sạch khỏi clipboard sau 60 giây."
+    ),
+    HIDE_STICKER_EMOJI_PROMOS(
+            "hide_sticker_emoji_promos", "gb_hide_sticker_emoji_promos", true, Section.TOOLBAR,
+            "Hide Sticker & Emoji Promo Badges", "Ẩn huy hiệu quảng bá Sticker & Emoji",
+            "Removes floating Emoji Kitchen, sticker pack, and Bitmoji promotional badges from the strip.",
+            "Loại bỏ huy hiệu và thẻ mời dùng Sticker, Emoji Kitchen và Bitmoji nổi trên bàn phím."
+    ),
+    CUSTOM_HAPTIC_DURATION_CAP(
+            "custom_haptic_duration_cap", "gb_custom_haptic_duration_cap", true, Section.HAPTICS,
+            "Keypress Haptic Duration Cap", "Giới hạn độ dài xung rung phím (ms)",
+            "Caps keypress vibration pulse duration (1–40ms) for crisp, battery-friendly tactile feedback.",
+            "Khống chế thời lượng xung rung gõ phím (1–40ms) cho cảm giác gõ gọn gàng và tiết kiệm pin."
+    ),
+    BLOCK_VOICE_FEEDBACK_TELEMETRY(
+            "block_voice_feedback_telemetry", "gb_block_voice_feedback_telemetry", true, Section.PRIVACY,
+            "Block Voice-Typing Feedback Prompts", "Chặn khảo sát & telemetry nhập giọng nói",
+            "Disables voice-typing satisfaction surveys, audio donation banners, and feedback telemetry prompts.",
+            "Tắt hoàn toàn biểu mẫu khảo sát nhập giọng nói, lời mời đóng góp âm thanh và telemetry."
+    ),
+    LANDSCAPE_SPLIT_PREF_GUARD(
+            "landscape_split_pref_guard", "gb_landscape_split_pref_guard", true, Section.TOOLBAR,
+            "Persist Landscape Split-Keyboard Pref", "Ghi nhớ bố cục tách đôi khi xoay ngang",
+            "Persists your preferred split-keyboard layout in landscape across rotations and process restarts.",
+            "Lưu cố định lựa chọn bàn phím tách đôi khi xoay ngang qua các lần xoay máy và khởi động lại."
+    ),
+    LOCAL_SHORTCUT_BACKUP_JSON(
+            "local_shortcut_backup_json", "gb_local_shortcut_backup_json", true, Section.SYSTEM,
+            "Local Personal Text-Shortcut JSON Backup", "Sao lưu/Khôi phục JSON từ viết tắt cá nhân",
+            "Backs up and restores personal text-expansion shortcuts locally as schema-validated JSON (zero cloud).",
+            "Sao lưu và khôi phục kho từ viết tắt cá nhân bằng tệp JSON cục bộ 100%, không đồng bộ đám mây."
+    ),
+    GIF_STICKER_CACHE_CAP(
+            "gif_sticker_cache_cap", "gb_gif_sticker_cache_cap", true, Section.SYSTEM,
+            "Memory-Safe GIF & Sticker Cache Limiter", "Giới hạn dung lượng bộ nhớ đệm GIF & Sticker",
+            "Enforces a configurable MB cap on GIF and sticker caches using symlink-safe oldest-first eviction.",
+            "Áp trần dung lượng MB cho bộ đệm GIF và Sticker, tự dọn tệp cũ an toàn chống tràn bộ nhớ."
     );
 
     public enum Section {

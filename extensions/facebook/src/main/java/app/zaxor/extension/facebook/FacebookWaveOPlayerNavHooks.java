@@ -114,6 +114,7 @@ public final class FacebookWaveOPlayerNavHooks {
             if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP) {
                 LAST_USER_TOUCH_MS.set(SystemClock.uptimeMillis());
             }
+            FacebookWaveVHooks.onStoryTouchEvent(event);
             if (isWaveOActive("pinch_to_zoom")
                     && event.getPointerCount() >= 2) {
                 ScaleGestureDetector det = getOrCreatePinchDetector(activity);
@@ -194,8 +195,9 @@ public final class FacebookWaveOPlayerNavHooks {
                 }
             }
 
-            // Notify innovations (Doomscroll counter + Audio loudness normalizer)
+            // Notify innovations (Doomscroll counter + Audio loudness normalizer) & Wave V cellular auto-mute
             FacebookWaveOInnovationsHooks.onVideoPlayStarted(player);
+            FacebookWaveVHooks.onGrootPlayerPlayCellularMute(player, trigger);
 
             // Apply remembered Reel speed if configured
             if (isWaveOActive("keep_reel_speed")) {
@@ -291,22 +293,28 @@ public final class FacebookWaveOPlayerNavHooks {
             FacebookLogger.recordHit("thermal_quality_capped");
             return "480p";
         }
-        if (!isWaveOActive("default_playback_quality")) return fbQuality;
-        String pref = FacebookSettings.getStringSetting(FacebookSettings.KEY_DEFAULT_VIDEO_QUALITY, "auto");
-        if (pref.isEmpty() || "auto".equalsIgnoreCase(pref)) return fbQuality;
-        FacebookLogger.recordHit("default_video_quality");
-        return pref;
+        String resolved = fbQuality;
+        if (isWaveOActive("default_playback_quality")) {
+            String pref = FacebookSettings.getStringSetting(FacebookSettings.KEY_DEFAULT_VIDEO_QUALITY, "auto");
+            if (!pref.isEmpty() && !"auto".equalsIgnoreCase(pref)) {
+                FacebookLogger.recordHit("default_video_quality");
+                resolved = pref;
+            }
+        }
+        return FacebookWaveVHooks.applyMediaCdnQualityLabel(resolved);
     }
 
     public static int selectMaxVideoBitrateKbps(int fbMax) {
         if (FacebookWaveOInnovationsHooks.isAdaptiveThrottleActive()) return Math.min(fbMax, 1200);
-        if (!isWaveOActive("default_playback_quality")) return fbMax;
-        String pref = FacebookSettings.getStringSetting(FacebookSettings.KEY_DEFAULT_VIDEO_QUALITY, "auto");
-        if ("360p".equalsIgnoreCase(pref)) return 800;
-        if ("480p".equalsIgnoreCase(pref)) return 1500;
-        if ("720p".equalsIgnoreCase(pref)) return 3500;
-        if ("1080p".equalsIgnoreCase(pref)) return Math.max(fbMax, 8000);
-        return fbMax;
+        int resolved = fbMax;
+        if (isWaveOActive("default_playback_quality")) {
+            String pref = FacebookSettings.getStringSetting(FacebookSettings.KEY_DEFAULT_VIDEO_QUALITY, "auto");
+            if ("360p".equalsIgnoreCase(pref)) resolved = 800;
+            else if ("480p".equalsIgnoreCase(pref)) resolved = 1500;
+            else if ("720p".equalsIgnoreCase(pref)) resolved = 3500;
+            else if ("1080p".equalsIgnoreCase(pref)) resolved = Math.max(fbMax, 8000);
+        }
+        return FacebookWaveVHooks.applyMediaCdnBitratePolicy(resolved);
     }
 
     public static boolean keepFeedVideoMuted(boolean fbMuted) {
@@ -315,7 +323,7 @@ public final class FacebookWaveOPlayerNavHooks {
             FacebookLogger.recordHit("feed_video_kept_muted");
             return true;
         }
-        return false;
+        return FacebookWaveVHooks.shouldMuteAutoplayOnCellular(false);
     }
 
     public static float filterStoryVolume(float fbVol) {
@@ -323,7 +331,7 @@ public final class FacebookWaveOPlayerNavHooks {
             FacebookLogger.recordHit("story_volume_muted");
             return 0.0f;
         }
-        return fbVol;
+        return FacebookWaveVHooks.filterCellularVideoVolume(fbVol);
     }
 
     public static boolean allowAutoPlay(boolean fbAutoPlay) {
@@ -1094,8 +1102,9 @@ public final class FacebookWaveOPlayerNavHooks {
             row.setBackground(bg);
 
             TextView tv = new TextView(ctx);
-            tv.setText(FacebookI18n.t("Facebook X0R · Trung tâm Aurora (150 tính năng)",
-                    "Facebook X0R · Aurora Hub (150 features)"));
+            int totalFeatures = FacebookPatchFeature.values().length;
+            tv.setText(FacebookI18n.t("Facebook X0R · Trung tâm Aurora (" + totalFeatures + " tính năng)",
+                    "Facebook X0R · Aurora Hub (" + totalFeatures + " features)"));
             tv.setTextColor(Color.WHITE);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
             tv.setTypeface(Typeface.DEFAULT_BOLD);

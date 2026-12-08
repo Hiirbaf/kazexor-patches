@@ -83,7 +83,7 @@ public final class YouTubeKidsSettingsActivity extends Activity {
                     "https://github.com/k4z3x0r/kazexor-patches",
                     new String[]{
                             "Aurora X0R v3.5 Engine (5-Mode Theme Studio, 53 Global Languages, RTL & Support Center)",
-                            "12 non-root patches for YouTube Kids 11.47.542: Ad-Free Video, Privacy Tracking Filter, GMS Resilience & Night Dimmer",
+                            "18 non-root patches for YouTube Kids 11.47.542: Ad-Free Video, Privacy Tracking Filter, GMS Resilience, Bedtime Dimmer, Safe Volume & Break Guard",
                             "GPL-3.0 credits: JoFSlash/morphe-patches, titaniumgui/yt-kids-morphe-patches & MorpheApp"
                     }
             );

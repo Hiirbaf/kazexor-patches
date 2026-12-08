@@ -27,7 +27,31 @@ class YouTubeTvExtensionSyncTest {
         val src = coreFile.readText()
         val idRegex = Regex("""[A-Z0-9_]+\("([a-z0-9_]+)",\s*"yttv_[a-z0-9_]+",""")
         val javaIds = idRegex.findAll(src).map { it.groupValues[1] }.toSet()
+        assertEquals(17, javaIds.size, "Expected 17 features in YouTubeTvCore.Feature")
         assertEquals(YouTubeTvFeatureId.ALL_IDS, javaIds, "Kotlin YouTubeTvFeatureId and Java YouTubeTvCore.Feature must match 1-to-1")
+
+        val allPatches = listOf(
+            youtubeTvSettingsMenuPatch,
+            youtubeTvAdBlockPatch,
+            youtubeTvSponsorBlockPatch,
+            youtubeTvHideShortsPatch,
+            youtubeTvBackgroundPlayPatch,
+            youtubeTvPipPatch,
+            youtubeTvFixVolumeKeysPatch,
+            youtubeTvDisableStartOnBootPatch,
+            youtubeTvDiagnosticsPatch,
+            youtubeTvGmsCoreSupportPatch,
+            youtubeTvCustomAppNamePatch,
+            youtubeTvChangePackageNamePatch,
+            youtubeTvOledBurnInPixelShiftPatch,
+            youtubeTvNightAudioDynamicCompressPatch,
+            youtubeTvDpadFastSeekMultiplierPatch,
+            youtubeTvHighContrastCaptionsPatch,
+            youtubeTvSleepTimerFadeoutPatch,
+            youtubeTvStartupMemoryTrimGuardPatch,
+        )
+        assertEquals(18, allPatches.size)
+        assertEquals(18, allPatches.mapNotNull { it.name }.toSet().size)
     }
 
     @Test
@@ -35,7 +59,9 @@ class YouTubeTvExtensionSyncTest {
         val root = locateRepoRoot()
         val files = listOf(
             File(root, "patches/src/main/kotlin/app/zaxor/patches/youtubetv/YouTubeTvPatches.kt"),
+            File(root, "patches/src/main/kotlin/app/zaxor/patches/youtubetv/YouTubeTvWaveVPatches.kt"),
             File(root, "extensions/youtubetv/src/main/java/app/zaxor/extension/youtubetv/YouTubeTvCore.java"),
+            File(root, "extensions/youtubetv/src/main/java/app/zaxor/extension/youtubetv/YouTubeTvWaveVHelpers.java"),
         )
         for (f in files) {
             val txt = f.readText()

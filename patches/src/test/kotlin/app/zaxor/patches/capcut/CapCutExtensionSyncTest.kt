@@ -40,7 +40,14 @@ class CapCutExtensionSyncTest {
         capcutOfflineEditingBannerPatch,
         capcutMonochromeLumaCheckPatch,
         capcutCustomUiFontScalePatch,
-        // Drafts & Storage (20)
+        capcutTimelinePrecisionScrubPatch,
+        capcutCompactMultitrackDensityPatch,
+        capcutPreviewSpeedPresetsPatch,
+        capcutPreviewAbLoopRegionPatch,
+        capcutColorblindWaveformPalettePatch,
+        capcutHighContrastTimelineA11yPatch,
+        capcutKeyboardStylusShortcutsPatch,
+        // Drafts & Storage (26)
         capcutProjectNotesVaultPatch,
         capcutDraftMetadataInspectorPatch,
         capcutSafeDraftBackupExportPatch,
@@ -61,12 +68,19 @@ class CapCutExtensionSyncTest {
         capcutExportHistoryLogPatch,
         capcutLowBatteryExportWarningPatch,
         capcutRenderSessionLedgerPatch,
-        // Audio & Playback (5)
+        capcutProjectFolderTagsPatch,
+        capcutDuplicateClipDetectorPatch,
+        capcutThumbnailCacheBudgetPatch,
+        capcutLowMemRenderOomShieldPatch,
+        capcutExportBitrateCalculatorPatch,
+        capcutPreExportAutoCheckpointPatch,
+        // Audio & Playback (6)
         capcutHeadphoneDisconnectAutoPausePatch,
         capcutEarHealthVolumeGuardPatch,
         capcutPreviewLoudnessMonitorPatch,
         capcutBluetoothA2dpLatencyBadgePatch,
         capcutBackgroundPreviewAutoPausePatch,
+        capcutAudioPeakHeadroomMeterPatch,
         // Privacy & Network (12)
         capcutBlockTelemetryTrackersPatch,
         capcutAllowFunctionalHostsPatch,
@@ -102,10 +116,10 @@ class CapCutExtensionSyncTest {
     }
 
     @Test
-    fun `capcut patch suite has 67 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
-        assertEquals(67, allPatches.size)
+    fun `capcut patch suite has 81 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
+        assertEquals(81, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(67, names.size, "Every CapCut patch must declare a non-null name")
+        assertEquals(81, names.size, "Every CapCut patch must declare a non-null name")
         assertEquals(names.toSet().size, names.size, "Duplicate CapCut patch names detected")
 
         val versions = CapCutConstants.COMPATIBILITY_CAPCUT.targets.mapNotNull { it.version }

@@ -70,7 +70,31 @@ public final class YouTubeVrCore {
         INSTALL_AS_CLONE("install_as_clone", "ytvr_clone_pkg", true, true,
                 "Install as Side-by-Side Clone", "Cài song song với bản Store",
                 "Installs under a separate package name so Horizon OS never prompts to restore the store copy.",
-                "Cài riêng biệt cạnh bản Store để Horizon OS không hiện cảnh báo khôi phục.");
+                "Cài riêng biệt cạnh bản Store để Horizon OS không hiện cảnh báo khôi phục."),
+        COMFORT_VIGNETTE_MOTION_GUARD("comfort_vignette_motion_guard", "ytvr_comfort_vignette_motion_guard", true, false,
+                "Comfort Vignette Motion Guard", "Viền mờ chống say chuyển động VR",
+                "Dynamically adjusts peripheral comfort vignette density during fast 360° camera motion.",
+                "Tự động tạo viền mờ vùng biên khi xoay khung hình 360° nhanh giúp chống chóng mặt say kính VR."),
+        THERMAL_FRAME_PACING_GUARD("thermal_frame_pacing_guard", "ytvr_thermal_frame_pacing_guard", true, false,
+                "Thermal Frame Pacing Guard", "Ổn định khung hình theo nhiệt độ kính",
+                "Steps down target VR resolution and refresh rate under Quest thermal load to prevent frame drops.",
+                "Tự hạ nhịp độ phân giải và tần số quét khi kính nóng giúp khung hình mượt, tránh giật hình."),
+        HIGH_CONTRAST_VR_SUBTITLES("high_contrast_vr_subtitles", "ytvr_high_contrast_vr_subtitles", true, false,
+                "High-Contrast VR Subtitles", "Phụ đề VR chống chói tương phản cao",
+                "Uses anti-halation warm-white subtitles on dark backdrop to prevent lens glare in 360° videos.",
+                "Dùng phụ đề trắng ấm chống lóa thấu kính trên nền tối giúp đọc dễ dàng trong không gian 360°."),
+        SPATIAL_AUDIO_VOLUME_CEILING("spatial_audio_volume_ceiling", "ytvr_spatial_audio_volume_ceiling", true, false,
+                "Spatial Audio Volume Ceiling", "Giới hạn âm lượng bảo vệ tai VR",
+                "Enforces a safe maximum headphone volume cap (default 75%) during spatial audio playback.",
+                "Áp trần âm lượng tai nghe an toàn (mặc định 75%) bảo vệ thính lực khi xem âm thanh không gian."),
+        SESSION_EYE_BREAK_REMINDER("session_eye_break_reminder", "ytvr_session_eye_break_reminder", true, false,
+                "Session Eye Break Reminder", "Nhắc nghỉ mắt định kỳ khi đeo kính VR",
+                "Monitors continuous VR session duration and prompts gentle eye-rest breaks (default 30 min).",
+                "Theo dõi thời gian đeo kính liên tục và nhắc bạn tháo kính nghỉ mắt định kỳ (mặc định 30 phút)."),
+        LOCAL_VR_BOOKMARK_NOTES("local_vr_bookmark_notes", "ytvr_local_vr_bookmark_notes", true, false,
+                "Local VR Bookmark Notes", "Sổ đánh dấu mốc thời gian VR cục bộ",
+                "Stores 360°/8K video timestamp bookmarks and notes strictly offline with JSON export/import.",
+                "Lưu mốc thời gian video 360°/8K và ghi chú cục bộ hoàn toàn trên máy kèm xuất/nhập JSON.");
 
         public final String featureId;
         public final String prefKey;
@@ -120,10 +144,11 @@ public final class YouTubeVrCore {
     public static void onApplicationCreate(Application app) {
         if (app == null || !INIT.compareAndSet(false, true)) return;
         init(app);
+        YouTubeVrWaveVHelpers.init(app);
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
-            @Override public void onActivityCreated(Activity a, Bundle b) { init(a); handleDeepLink(a, a.getIntent()); }
+            @Override public void onActivityCreated(Activity a, Bundle b) { init(a); YouTubeVrWaveVHelpers.init(a); handleDeepLink(a, a.getIntent()); }
             @Override public void onActivityStarted(Activity a) {}
-            @Override public void onActivityResumed(Activity a) {}
+            @Override public void onActivityResumed(Activity a) { YouTubeVrWaveVHelpers.onActivityResumed(a); }
             @Override public void onActivityPaused(Activity a) {}
             @Override public void onActivityStopped(Activity a) {}
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
@@ -246,7 +271,7 @@ public final class YouTubeVrCore {
         } catch (Throwable e) { return false; }
     }
 
-    private static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
+    static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
     public static String formatHits() {
         if (HITS.isEmpty()) return t("No VR hooks fired yet.", "Chưa ghi nhận lượt hook VR nào.");
         StringBuilder sb = new StringBuilder();

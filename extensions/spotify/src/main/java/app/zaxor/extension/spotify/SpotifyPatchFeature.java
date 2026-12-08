@@ -1,5 +1,5 @@
 // extensions/spotify/src/main/java/app/zaxor/extension/spotify/SpotifyPatchFeature.java
-// Java / Android API 26+ / Single-source-of-truth declarative registry for all 53 Spotify X0R features
+// Java / Android API 26+ / Single-source-of-truth declarative registry for all 68 Spotify X0R features
 
 package app.zaxor.extension.spotify;
 
@@ -705,6 +705,72 @@ public enum SpotifyPatchFeature {
             "Trình phân tích & dọn bộ nhớ đệm an toàn",
             "Safely measures and clears temporary image/UI caches without ever touching login sessions or offline downloaded tracks",
             "Đo và dọn sạch bộ nhớ đệm tạm an toàn mà tuyệt đối không chạm tới đăng nhập hay nhạc đã tải ngoại tuyến"
+    ),
+    PIN_HOME_SHORTCUTS(
+            "pin_home_shortcuts",
+            "sp_pin_home_shortcuts",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Pin custom shortcuts on Home",
+            "Ghim lối tắt tùy chỉnh lên đầu Trang chủ",
+            "Pins favorite playlists, albums, or artists to the top of Home shortcuts and section lists cleanly without ever altering ad placements",
+            "Ghim danh sách phát, album hoặc nghệ sĩ yêu thích lên đầu lưới lối tắt Trang chủ một cách gọn gàng (không can thiệp quảng cáo)"
+    ),
+    METERED_DATA_ARTWORK_GUARD(
+            "metered_data_artwork_guard",
+            "sp_metered_artwork_guard",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Metered cellular artwork & canvas guard",
+            "Chặn ảnh bìa nặng & Canvas khi dùng mạng 4G/5G",
+            "Checks ConnectivityManager.isActiveNetworkMetered() on cellular connections to skip Canvas video decoding and downsample heavy artwork automatically",
+            "Kiểm tra kết nối di động tính phí (isActiveNetworkMetered) để tự tắt giải mã video Canvas và giảm kích thước giải mã ảnh bìa tiết kiệm dữ liệu"
+    ),
+    SLEEP_TIMER_GENTLE_FADEOUT(
+            "sleep_timer_gentle_fadeout",
+            "sp_sleep_gentle_fadeout",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Sleep timer gentle volume fade-out",
+            "Giảm âm lượng đường cong cosin êm ái (15 giây)",
+            "Applies a smooth 15-second cosine volume fade-out curve before Sleep Timer pauses playback, then cleanly restores your original volume",
+            "Áp dụng đường cong giảm âm cosin mượt mà 15 giây trước khi Hẹn giờ ngủ tạm dừng nhạc, sau đó khôi phục đúng mức âm lượng ban đầu"
+    ),
+    QUEUE_SNAPSHOT_EXPORT(
+            "queue_snapshot_export",
+            "sp_queue_snapshot_export",
+            true,
+            Section.PLAYBACK_AUDIO,
+            ToggleMode.LIVE,
+            "Local queue & tracklist snapshot backup",
+            "Sao lưu ảnh chụp hàng đợi & danh sách bài cục bộ",
+            "Captures active session queue and recently played track metadata locally with sanitized JSON and plain-text export (100% offline)",
+            "Chụp lại hàng đợi hiện tại và lịch sử bài vừa nghe hoàn toàn trên máy, hỗ trợ xuất tệp JSON và văn bản sạch"
+    ),
+    HIGH_CONTRAST_NOW_PLAYING(
+            "high_contrast_now_playing",
+            "sp_high_contrast_npv",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "High-contrast Now Playing accessibility mode",
+            "Chế độ Đang phát tương phản cao chuẩn WCAG AA",
+            "Ensures WCAG AA (4.5:1) contrast behind Now Playing controls by darkening overly bright artwork backdrops and adding an adaptive scrim",
+            "Đảm bảo độ tương phản tối thiểu chuẩn WCAG AA (4.5:1) sau nút điều khiển Đang phát bằng lớp nền tối thích ứng trên ảnh bìa sáng"
+    ),
+    BLUETOOTH_AUTO_RESUME_GUARD(
+            "bluetooth_auto_resume_guard",
+            "sp_bt_auto_resume_guard",
+            false,
+            Section.CAR_SYSTEM,
+            ToggleMode.LIVE,
+            "Car & Bluetooth auto-resume guard",
+            "Chặn tự phát nhạc khi kết nối lại Bluetooth / xe hơi",
+            "Suppresses unwanted automatic playback resume bursts immediately after Bluetooth or car audio reconnects unless you explicitly press Play",
+            "Chặn các lệnh tự động phát nhạc phiền toái ngay khi tai nghe Bluetooth hoặc loa xe hơi kết nối lại trừ khi bạn tự bấm Phát"
     );
 
     public enum Section {

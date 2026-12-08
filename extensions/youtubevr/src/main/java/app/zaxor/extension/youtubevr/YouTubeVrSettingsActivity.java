@@ -80,7 +80,7 @@ public final class YouTubeVrSettingsActivity extends Activity {
                     "https://github.com/k4z3x0r/kazexor-patches",
                     new String[]{
                             "Aurora X0R v3.5 Engine (5-Mode Theme Studio, 53 Global Languages, RTL & Support Center)",
-                            "11 non-root patches for YouTube VR 1.92.11: Ad-Free Playback, SponsorBlock, 8K Quality, QUIC Switch, UA/Version Spoof & Clone",
+                            "17 non-root patches for YouTube VR 1.92.11: Ad-Free Playback, SponsorBlock, 8K Quality, QUIC Switch, Comfort Vignette, Thermal Pacing & Eye Break Guard",
                             "GPL-3.0 credits: commit-regrets/morphe-youtube-vr-patches & MorpheApp"
                     }
             );

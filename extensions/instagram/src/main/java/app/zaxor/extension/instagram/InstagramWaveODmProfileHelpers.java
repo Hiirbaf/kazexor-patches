@@ -766,6 +766,9 @@ public final class InstagramWaveODmProfileHelpers {
 
     /** HushGram-style dynamic resource-name check for profile Followers/Following vanity stacks & counts. */
     public static boolean shouldHideProfileFollowCountView(String entryName) {
+        if (InstagramWaveVHelpers.shouldHideProfileFollowerCountView(entryName)) {
+            return true;
+        }
         if (!isWaveOActive("hide_profile_clutter") || entryName == null || entryName.isEmpty()) {
             return false;
         }

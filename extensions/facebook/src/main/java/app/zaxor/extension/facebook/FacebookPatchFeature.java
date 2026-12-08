@@ -1,5 +1,5 @@
 // extensions/facebook/src/main/java/app/zaxor/extension/facebook/FacebookPatchFeature.java
-// Java / Android API 26+ / Canonical 151-Feature Zero-Stub Registry for Facebook X0R Wave S Superset (100% Non-Root, 589.0.0.103.55)
+// Java / Android API 26+ / Canonical 170-Feature Zero-Stub Registry for Facebook X0R Wave V Superset (100% Non-Root, 589.0.0.103.55)
 
 package app.zaxor.extension.facebook;
 
@@ -661,7 +661,57 @@ public enum FacebookPatchFeature {
     FB_META_VISIBILITY_AUDIT_LIST("fb_meta_visibility_audit_list", Section.PRIVACY, true, false,
             "Danh sách minh bạch 'Các công tắc Meta có thể thấy'", "Switches Meta can see transparency panel",
             "Phân tách rõ các tính năng có tương tác mạng với máy chủ Meta khỏi các bản vá giao diện hoàn toàn cục bộ.",
-            "Groups toggles affecting server-visible requests separately from strictly local UI patches for privacy clarity.");
+            "Groups toggles affecting server-visible requests separately from strictly local UI patches for privacy clarity."),
+
+    // ==================== 14. Wave V Parity & Original Capabilities (12) ====================
+    FB_BOTTOM_ANCHORED_TAB_BAR("fb_bottom_anchored_tab_bar", Section.CHATS_NAV, false, false,
+            "Ghim thanh thẻ điều hướng ở cạnh dưới", "Bottom-anchored navigation tab bar",
+            "Cố định thanh thẻ chính xuống đáy màn hình FbMainTabActivity kèm đệm an toàn giúp thao tác một tay dễ dàng.",
+            "Anchors the main navigation tab strip to the bottom of FbMainTabActivity with safe inset padding for one-handed reach."),
+    FB_COMMENT_SHEET_COMPACT_OPTIONS("fb_comment_sheet_compact_options", Section.COMMENTS_SEARCH, false, false,
+            "Bố cục khung bình luận gọn & rõ thời gian", "Comment sheet layout & compact options",
+            "Thu gọn khoảng đệm khung bình luận, làm rõ mốc thời gian và sắp xếp gọn dải cảm xúc bình luận.",
+            "Applies compact comment sheet spacing, clearer timestamp formatting, and a streamlined reaction strip layout."),
+    FB_HIDE_MARKETPLACE_WATCH_BANNERS("fb_hide_marketplace_watch_banners", Section.ADS, true, false,
+            "Ẩn biểu ngữ quảng bá trên Marketplace & Watch", "Hide Marketplace & Watch promo banners",
+            "Lọc bỏ băng chuyền quảng bá, tiêu đề gợi ý mua sắm và thẻ mời chào trong nguồn cấp Marketplace và Watch.",
+            "Filters promotional carousel headers, upsell cards, and promo banners from Marketplace and Watch feeds."),
+    FB_MEDIA_CDN_QUALITY_PREFERENCE("fb_media_cdn_quality_preference", Section.VIDEO_AUDIO, false, false,
+            "Chính sách chất lượng ảnh & video CDN (Cao / Cân bằng / Tiết kiệm)", "Video & photo CDN quality preference",
+            "Chọn mức chất lượng phương tiện Cao, Cân bằng hoặc Tiết kiệm dữ liệu áp dụng cho cả bộ phát video ABR và luồng CDN.",
+            "Configures High, Balanced, or Data-Saver media quality policy across video ABR bitrate caps and CDN media requests."),
+    FB_STORY_HOLD_PAUSE_SENSITIVITY("fb_story_hold_pause_sensitivity", Section.REELS_STORIES, false, false,
+            "Tùy chỉnh độ nhạy giữ tạm dừng & vùng chạm Tin (Stories)", "Stories hold-to-pause & tap-zone sensitivity",
+            "Tinh chỉnh thời gian nhấn giữ tạm dừng và độ rộng mép chạm trái/phải trong trình xem Stories.",
+            "Configures hold-to-pause delay threshold and left/right edge tap-zone margins inside the Story viewer."),
+    FB_HIDE_PYMK_GROUPS_SEARCH("fb_hide_pymk_groups_search", Section.FEED_AI, true, false,
+            "Ẩn Gợi ý kết bạn (PYMK) trong Nhóm & Tìm kiếm", "Hide People You May Know in Groups & Search",
+            "Mở rộng bộ lọc loại bỏ thẻ Gợi ý kết bạn, Người bạn có thể biết và gợi ý tài khoản trong Nhóm và kết quả Tìm kiếm.",
+            "Extends People You May Know and friend-suggestion module filtering into Groups feeds and Search results."),
+    FB_QUICK_COPY_POST_CLEAN("fb_quick_copy_post_clean", Section.INNOVATIONS, true, false,
+            "Chép nhanh nội dung sạch & liên kết bài viết", "Quick copy post clean text & link",
+            "Thêm thao tác một chạm trong menu bài viết để sao chép văn bản sạch cùng đường dẫn gốc đã gỡ toàn bộ mã theo dõi.",
+            "Adds a one-tap post overflow menu action copying clean post text and tracking-stripped permalink URL."),
+    FB_COMPACT_COMMENT_REPLIES("fb_compact_comment_replies", Section.COMMENTS_SEARCH, false, false,
+            "Thu gọn thụt lề chuỗi trả lời bình luận lồng nhau", "Compact nested comment reply indentation",
+            "Giới hạn độ thụt lề quá sâu của các chuỗi phản hồi nhiều cấp giúp đọc bình luận dễ dàng trên màn hình hẹp.",
+            "Tightens deep nested reply indentation margins so multi-level comment threads stay readable on narrow screens."),
+    FB_AUTO_MUTE_CELLULAR_VIDEOS("fb_auto_mute_cellular_videos", Section.VIDEO_AUDIO, false, false,
+            "Tự tắt tiếng video tự phát khi dùng mạng di động", "Auto-mute autoplay videos on cellular data",
+            "Kiểm tra kết nối đo lưu lượng (4G/5G) để tự động tắt tiếng video tự phát trên bảng tin và Watch, giữ nguyên khi dùng Wi-Fi.",
+            "Detects metered cellular networks via ConnectivityManager to auto-mute feed and Watch autoplay videos while preserving Wi-Fi audio."),
+    FB_HIDE_CREATE_STORY_REEL_CARDS("fb_hide_create_story_reel_cards", Section.FEED_AI, false, false,
+            "Ẩn thẻ mời 'Tạo Tin' & 'Tạo Thước phim' đầu bảng tin", "Hide Create Story & Create Reel prompt cards",
+            "Gỡ bỏ các thẻ kêu gọi Tạo Tin và Tạo Reels chiếm diện tích ở đầu bảng tin và khay Tin.",
+            "Removes Create Story and Create Reel callout prompt cards from top feed surfaces and story trays."),
+    FB_LOW_RAM_IMAGE_DECODE_CAP("fb_low_ram_image_decode_cap", Section.SYSTEM, false, false,
+            "Giới hạn giải mã ảnh an toàn cho máy RAM thấp", "Memory-safe image decode cap",
+            "Áp dụng ngưỡng thu mẫu và cấu hình giải mã ảnh an toàn trên thiết bị ít RAM để giảm tràn bộ nhớ và giật khung hình.",
+            "Enforces bounded BitmapFactory decode sampling and memory-safe config on low-RAM Android devices to prevent OOM stalls."),
+    FB_FEED_SCROLL_POSITION_BOOKMARK("fb_feed_scroll_position_bookmark", Section.INNOVATIONS, true, false,
+            "Đánh dấu vị trí cuộn bảng tin & khôi phục sau khởi động lại", "Feed scroll position & crash-restore bookmark",
+            "Lưu cục bộ mã bài viết và mốc thời gian đang đọc gần nhất để hiển thị thanh khôi phục ngữ cảnh sau khi mở lại ứng dụng.",
+            "Locally persists the last viewed feed story ID and timestamp to restore reading context cleanly after app restarts.");
 
     public enum Section {
         ADS("Chặn Quảng Cáo & Thương Mại", "Ads & Commercial Blockers"),

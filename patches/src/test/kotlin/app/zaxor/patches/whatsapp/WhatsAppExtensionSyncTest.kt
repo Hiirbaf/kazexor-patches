@@ -28,6 +28,18 @@ import app.zaxor.patches.whatsapp.system.whatsappHighRefreshRatePatch
 import app.zaxor.patches.whatsapp.system.whatsappKeepScreenOnPatch
 import app.zaxor.patches.whatsapp.system.whatsappMicrogCompatPatch
 import app.zaxor.patches.whatsapp.system.whatsappScreenComfortDimmerPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappCleanSharedUrlsPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappConfirmStatusPostPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappConfirmVoiceVideoCallPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappDoubleBackExitGuardPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappHeadphoneUnplugAutopausePatch
+import app.zaxor.patches.whatsapp.wavev.whatsappHideChannelsClutterPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappHideMetaAiEntryPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappHighContrastTimestampsPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappKeepScreenOnCallsPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappLocalQuickReplyTemplatesPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappStripUploadExifPatch
+import app.zaxor.patches.whatsapp.wavev.whatsappThermalScrollGovernorPatch
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,6 +74,19 @@ class WhatsAppExtensionSyncTest {
         whatsappCrashHandlerLogsPatch,
         whatsappCustomAppNamePatch,
         whatsappChangePackageNamePatch,
+        // Wave V UX, Safety Guards, Privacy Hygiene & Accessibility (12)
+        whatsappConfirmVoiceVideoCallPatch,
+        whatsappConfirmStatusPostPatch,
+        whatsappHideChannelsClutterPatch,
+        whatsappHideMetaAiEntryPatch,
+        whatsappCleanSharedUrlsPatch,
+        whatsappHighContrastTimestampsPatch,
+        whatsappKeepScreenOnCallsPatch,
+        whatsappHeadphoneUnplugAutopausePatch,
+        whatsappStripUploadExifPatch,
+        whatsappLocalQuickReplyTemplatesPatch,
+        whatsappDoubleBackExitGuardPatch,
+        whatsappThermalScrollGovernorPatch,
     )
 
     private val optInPatches = setOf(
@@ -86,8 +111,8 @@ class WhatsAppExtensionSyncTest {
 
     @Test
     fun `every WhatsApp patch has valid metadata, defaults, and verified official signature`() {
-        assertEquals(24, allPatches.size)
-        assertEquals(24, allPatches.mapNotNull { it.name }.toSet().size)
+        assertEquals(36, allPatches.size)
+        assertEquals(36, allPatches.mapNotNull { it.name }.toSet().size)
         for (p in allPatches) {
             assertFalse(p.name.isNullOrBlank())
             assertFalse(p.description.isNullOrBlank())
@@ -109,14 +134,14 @@ class WhatsAppExtensionSyncTest {
         val featureJava = File(extRoot, "WhatsAppPatchFeature.java").readText()
         val enumRe = Regex("""[A-Z0-9_]+\(\s*"([^"]+)",\s*"([^"]+)",\s*(true|false),\s*Section\.""", RegexOption.DOT_MATCHES_ALL)
         val javaIds = enumRe.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(23, javaIds.size)
+        assertEquals(35, javaIds.size)
 
         val combinedKotlin = patchesRoot.walkTopDown()
             .filter { it.isFile && it.extension == "kt" && !it.path.contains("${File.separator}shared${File.separator}") }
             .joinToString("\n") { it.readText() }
         val markRe = Regex("""markWhatsAppFeatureApplied\(WhatsAppFeatureId\.([A-Z0-9_]+)\)""")
         val marked = markRe.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(23, marked.size)
+        assertEquals(35, marked.size)
     }
 
     @Test

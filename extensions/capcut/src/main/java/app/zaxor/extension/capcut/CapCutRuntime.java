@@ -5,9 +5,11 @@ package app.zaxor.extension.capcut;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.ComponentCallbacks2;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.content.res.Configuration;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
@@ -40,6 +42,20 @@ public final class CapCutRuntime {
         CapCutProxyRouter.applyIfConfigured();
         CapCutAudioController.registerNoisyReceiver(app);
         CapCutDraftManager.ensureNoMediaGuards(app);
+        app.registerComponentCallbacks(new ComponentCallbacks2() {
+            @Override
+            public void onTrimMemory(int level) {
+                CapCutWaveVEngine.onApplicationTrimMemory(app, level);
+            }
+
+            @Override
+            public void onConfigurationChanged(Configuration newConfig) { }
+
+            @Override
+            public void onLowMemory() {
+                CapCutWaveVEngine.onApplicationTrimMemory(app, ComponentCallbacks2.TRIM_MEMORY_COMPLETE);
+            }
+        });
 
         AuroraSupportCenterDialog.registerDiagnosticsProvider("CapCut X0R",
                 new AuroraSupportCenterDialog.SupportDiagnosticsProvider() {
@@ -94,6 +110,7 @@ public final class CapCutRuntime {
                 if (startedActivities == 0 && !changingConfigs) {
                     CapCutAudioController.onAppBackgrounded(app);
                     CapCutDraftManager.maybeAutoTrimCacheInBackground(app);
+                    CapCutWaveVEngine.maybeEnforceThumbnailBudgetOnBg(app);
                     CapCutAppLock.lockNow();
                 }
             }

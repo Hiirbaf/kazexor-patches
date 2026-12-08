@@ -43,6 +43,16 @@ import app.zaxor.patches.gboard.system.gboardIndependentVibrationPatch
 import app.zaxor.patches.gboard.system.gboardLocalSnippetVaultPatch
 import app.zaxor.patches.gboard.system.gboardModernHapticsPatch
 import app.zaxor.patches.gboard.system.gboardScreenComfortDimmerPatch
+import app.zaxor.patches.gboard.wavev.gboardBlockVoiceFeedbackTelemetryPatch
+import app.zaxor.patches.gboard.wavev.gboardCompactSuggestionStripPatch
+import app.zaxor.patches.gboard.wavev.gboardCustomHapticDurationCapPatch
+import app.zaxor.patches.gboard.wavev.gboardDisableAiProofreadNagsPatch
+import app.zaxor.patches.gboard.wavev.gboardGifStickerCacheCapPatch
+import app.zaxor.patches.gboard.wavev.gboardHideStickerEmojiPromosPatch
+import app.zaxor.patches.gboard.wavev.gboardHighContrastLongPressHintsPatch
+import app.zaxor.patches.gboard.wavev.gboardLandscapeSplitPrefGuardPatch
+import app.zaxor.patches.gboard.wavev.gboardLocalShortcutBackupJsonPatch
+import app.zaxor.patches.gboard.wavev.gboardSensitiveClipboardAutoExpirePatch
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -98,6 +108,17 @@ class GboardExtensionSyncTest {
         gboardLocalSnippetVaultPatch,
         gboardCustomAppNamePatch,
         gboardChangePackageNamePatch,
+        // Wave V UX, Accessibility, Clipboard Hygiene & Storage Guards (10)
+        gboardDisableAiProofreadNagsPatch,
+        gboardCompactSuggestionStripPatch,
+        gboardHighContrastLongPressHintsPatch,
+        gboardSensitiveClipboardAutoExpirePatch,
+        gboardHideStickerEmojiPromosPatch,
+        gboardCustomHapticDurationCapPatch,
+        gboardBlockVoiceFeedbackTelemetryPatch,
+        gboardLandscapeSplitPrefGuardPatch,
+        gboardLocalShortcutBackupJsonPatch,
+        gboardGifStickerCacheCapPatch,
     )
 
     private val optInPatches = setOf(
@@ -124,8 +145,8 @@ class GboardExtensionSyncTest {
 
     @Test
     fun `every Gboard patch has valid metadata, category, defaults, and verified official signatures`() {
-        assertEquals(38, allPatches.size, "Expected 38 Gboard patches (1 base + 37 features).")
-        assertEquals(38, allPatches.mapNotNull { it.name }.toSet().size, "All Gboard patch names must be unique.")
+        assertEquals(48, allPatches.size, "Expected 48 Gboard patches (1 base + 47 features).")
+        assertEquals(48, allPatches.mapNotNull { it.name }.toSet().size, "All Gboard patch names must be unique.")
 
         for (p in allPatches) {
             assertFalse(p.name.isNullOrBlank())
@@ -151,14 +172,14 @@ class GboardExtensionSyncTest {
         val featureJava = File(extRoot, "GboardPatchFeature.java").readText()
         val enumRe = Regex("""[A-Z0-9_]+\(\s*"([^"]+)",\s*"([^"]+)",\s*(true|false),\s*Section\.""", RegexOption.DOT_MATCHES_ALL)
         val javaIds = enumRe.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(37, javaIds.size, "Expected 37 enum entries in GboardPatchFeature.java.")
+        assertEquals(47, javaIds.size, "Expected 47 enum entries in GboardPatchFeature.java.")
 
         val combinedKotlin = patchesRoot.walkTopDown()
             .filter { it.isFile && it.extension == "kt" && !it.path.contains("${File.separator}shared${File.separator}") }
             .joinToString("\n") { it.readText() }
         val markRe = Regex("""(?:markGboardFeatureApplied\(|featureId\s*=\s*)GboardFeatureId\.([A-Z0-9_]+)""")
         val markedConsts = markRe.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(37, markedConsts.size, "All 37 Gboard feature patches must wire GboardFeatureId.")
+        assertEquals(47, markedConsts.size, "All 47 Gboard feature patches must wire GboardFeatureId.")
     }
 
     @Test

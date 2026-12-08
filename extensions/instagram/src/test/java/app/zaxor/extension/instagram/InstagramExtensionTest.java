@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll247Features() {
-        assertEquals(247, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll263Features() {
+        assertEquals(263, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -965,7 +965,7 @@ public class InstagramExtensionTest {
         assertTrue(entities.contains("@kazelab"));
         assertTrue(entities.contains("#zaxor"));
         String health = InstagramWaveOSystemInnovationsHelpers.buildLocalHookHealthReport();
-        assertTrue(health.contains("247"));
+        assertTrue(health.contains("263"));
 
         // 5) Wave P fresh upstream sync policy & ergonomics guards (incl. vanish/disappearing fail-closed)
         InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SAVE_DM_CHAT_MEDIA_GUARD, true);

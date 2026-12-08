@@ -58,7 +58,7 @@ import org.w3c.dom.Element
 private const val SLOT_EXPIRATION_TRIGGER_CATEGORY = 6
 private val PKG_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 
-private fun ykLocalRegs(m: Method): Int {
+internal fun ykLocalRegs(m: Method): Int {
     val impl = m.implementation ?: return 0
     val paramRegs = m.parameterTypes.sumOf { if (it == "J" || it == "D") 2 else 1 } +
         if (AccessFlags.STATIC.isSet(m.accessFlags)) 0 else 1
@@ -124,7 +124,7 @@ private fun resolveYouTubeKidsAppOnCreate(): MutableMethod {
     }
 }
 
-private fun markYouTubeKidsFeatureApplied(featureId: String) {
+internal fun markYouTubeKidsFeatureApplied(featureId: String) {
     val onCreate = resolveYouTubeKidsAppOnCreate()
     val escaped = featureId.replace("\\", "\\\\").replace("\"", "\\\"")
     onCreate.addInstructions(

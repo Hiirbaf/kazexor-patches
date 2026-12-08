@@ -60,6 +60,11 @@ import app.zaxor.patches.photos.viewer.photosViewerMaxBrightnessPatch
 import app.zaxor.patches.photos.viewer.photosViewerOrientationLockPatch
 import app.zaxor.patches.photos.viewer.photosViewingSessionTimerPatch
 import app.zaxor.patches.photos.viewer.photosViewerSessionTimerPatch
+import app.zaxor.patches.photos.viewer.photosDuplicateHashScannerPatch
+import app.zaxor.patches.photos.viewer.photosExifPrivacyPreviewPatch
+import app.zaxor.patches.photos.viewer.photosOledViewerDimmerPatch
+import app.zaxor.patches.photos.viewer.photosHighContrastDatesPatch
+import app.zaxor.patches.photos.viewer.photosThumbnailMemGuardPatch
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -131,6 +136,12 @@ class PhotosExtensionSyncTest {
         photosMeteredBackupReminderPatch,
         photosThermalBatteryGovernorPatch,
         photosPerAppProxyRouterPatch,
+        // Wave V Original Non-Root Innovations (5)
+        photosDuplicateHashScannerPatch,
+        photosExifPrivacyPreviewPatch,
+        photosOledViewerDimmerPatch,
+        photosHighContrastDatesPatch,
+        photosThumbnailMemGuardPatch,
     )
 
     private val optInPatches = setOf(
@@ -161,6 +172,8 @@ class PhotosExtensionSyncTest {
         photosCustomUiFontScalePatch,
         photosViewerSessionTimerPatch,
         photosPerAppProxyRouterPatch,
+        photosOledViewerDimmerPatch,
+        photosHighContrastDatesPatch,
     )
 
     private fun locateRepoRoot(): File? {
@@ -184,8 +197,8 @@ class PhotosExtensionSyncTest {
             PhotosConstants.CATEGORY_PRIVACY,
             PhotosConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(55, allPatches.size, "Expected 55 Google Photos patches (1 base + 54 features).")
-        assertEquals(55, allPatches.mapNotNull { it.name }.toSet().size, "All Photos patch names must be unique.")
+        assertEquals(60, allPatches.size, "Expected 60 Google Photos patches (1 base + 59 features).")
+        assertEquals(60, allPatches.mapNotNull { it.name }.toSet().size, "All Photos patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -221,7 +234,7 @@ class PhotosExtensionSyncTest {
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(54, javaFeatureIds.size, "Expected 54 enum entries in PhotosPatchFeature.java.")
+        assertEquals(59, javaFeatureIds.size, "Expected 59 enum entries in PhotosPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             PhotosFeatureId.HIDE_AI_TOOLS,
@@ -278,6 +291,11 @@ class PhotosExtensionSyncTest {
             PhotosFeatureId.METERED_BACKUP_REMINDER,
             PhotosFeatureId.THERMAL_BATTERY_GOVERNOR,
             PhotosFeatureId.PER_APP_PROXY_ROUTER,
+            PhotosFeatureId.PHOTOS_DUPLICATE_HASH_SCANNER,
+            PhotosFeatureId.PHOTOS_EXIF_PRIVACY_PREVIEW,
+            PhotosFeatureId.PHOTOS_OLED_VIEWER_DIMMER,
+            PhotosFeatureId.PHOTOS_HIGH_CONTRAST_DATES,
+            PhotosFeatureId.PHOTOS_THUMBNAIL_MEM_GUARD,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin PhotosFeatureId must match Java PhotosPatchFeature 1:1.")
 
@@ -286,7 +304,7 @@ class PhotosExtensionSyncTest {
             .joinToString("\n") { it.readText() }
         val markRegex = Regex("""markPhotosFeatureApplied\(PhotosFeatureId\.([A-Z0-9_]+)\)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(54, markedConsts.size, "All 54 feature patches must call markPhotosFeatureApplied(...).")
+        assertEquals(59, markedConsts.size, "All 59 feature patches must call markPhotosFeatureApplied(...).")
     }
 
     @Test

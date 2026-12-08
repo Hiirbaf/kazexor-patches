@@ -615,6 +615,7 @@ public final class MessengerVoiceAndStoryHelpers {
     }
 
     private static final WeakHashMap<Object, SavedChatHeadState> SAVED_CHAT_HEAD_STATES = new WeakHashMap<>();
+    private static final WeakHashMap<View, Boolean> DETACH_CLEANUP_ATTACHED = new WeakHashMap<>();
 
     static float computeSafeChatHeadAlpha(
             int sdkInt,
@@ -729,6 +730,19 @@ public final class MessengerVoiceAndStoryHelpers {
         if (Build.VERSION.SDK_INT >= 30) {
             Api30CutoutHelper.upgradeShortEdgesToAlways(lp);
         }
+        if (isVisible && view != null && view.getContext() != null
+                && MessengerWaveVHelpers.isMiniChatBoundsGuardActive()) {
+            try {
+                android.util.DisplayMetrics dm = view.getContext().getResources().getDisplayMetrics();
+                if (dm != null && dm.widthPixels > 0 && dm.heightPixels > 0) {
+                    int minVisiblePx = Math.max(24, Math.round(48f * dm.density));
+                    int[] clamped = MessengerWaveVHelpers.clampChatHeadCoordinates(
+                            lp.x, lp.y, lp.width, lp.height, dm.widthPixels, dm.heightPixels, minVisiblePx);
+                    lp.x = clamped[0];
+                    lp.y = clamped[1];
+                }
+            } catch (Throwable ignored) {}
+        }
     }
 
     /**
@@ -757,11 +771,31 @@ public final class MessengerVoiceAndStoryHelpers {
 
     public static void safeAddChatHeadView(ViewManager vm, View view, ViewGroup.LayoutParams rawLp) {
         if (vm == null || view == null) return;
+        attachDetachCleanupListener(view);
         if (rawLp instanceof WindowManager.LayoutParams) {
             sanitizeChatHeadLayoutParams(view, (WindowManager.LayoutParams) rawLp);
         }
         try {
             vm.addView(view, rawLp);
+        } catch (Throwable ignored) {}
+    }
+
+    private static void attachDetachCleanupListener(View view) {
+        if (view == null) return;
+        synchronized (DETACH_CLEANUP_ATTACHED) {
+            if (Boolean.TRUE.equals(DETACH_CLEANUP_ATTACHED.get(view))) return;
+            DETACH_CLEANUP_ATTACHED.put(view, Boolean.TRUE);
+        }
+        try {
+            view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {}
+
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                    clearSavedChatHeadState(v);
+                }
+            });
         } catch (Throwable ignored) {}
     }
 

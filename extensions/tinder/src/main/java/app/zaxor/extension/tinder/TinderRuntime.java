@@ -53,6 +53,7 @@ public final class TinderRuntime {
         TinderAppLock.init(app);
         TinderSwipeStats.init(app);
         TinderVaultStore.init(app);
+        TinderWaveVController.init(app);
         TinderLogger.init(app);
         TinderProxyRouter.applyIfConfigured();
 
@@ -227,6 +228,7 @@ public final class TinderRuntime {
             @Override
             public void onActivityDestroyed(Activity activity) {
                 TinderAppLock.onActivityDestroyed(activity);
+                TinderWaveVController.onActivityDestroyed(activity);
                 if (topActivity.get() == activity) {
                     topActivity = new WeakReference<>(null);
                 }

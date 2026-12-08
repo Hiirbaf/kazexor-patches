@@ -61,17 +61,20 @@ public final class YouTubeKidsExtensionLogicTest {
     @Before
     public void setUp() {
         YouTubeKidsCore.clearForTests();
+        YouTubeKidsWaveVHelpers.clearForTests();
         YouTubeKidsCore.initForTests(new InMemoryPrefs());
+        YouTubeKidsWaveVHelpers.initForTests(new InMemoryPrefs());
     }
 
     @After
     public void tearDown() {
+        YouTubeKidsWaveVHelpers.clearForTests();
         YouTubeKidsCore.clearForTests();
     }
 
     @Test
     public void featureCountAndUniqueKeys() {
-        assertEquals(11, YouTubeKidsCore.Feature.values().length);
+        assertEquals(17, YouTubeKidsCore.Feature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         for (YouTubeKidsCore.Feature f : YouTubeKidsCore.Feature.values()) {
@@ -141,5 +144,56 @@ public final class YouTubeKidsExtensionLogicTest {
         YouTubeKidsCore.markApplied(YouTubeKidsCore.Feature.BLOCK_TRACKING.featureId);
         assertTrue(YouTubeKidsCore.shouldBlockPing((Uri) null, "qoe"));
         assertFalse(YouTubeKidsCore.shouldBlockPing((Uri) null, "watchtime"));
+    }
+
+    @Test
+    public void waveVFeaturesToggleOnAndOffCleanly() {
+        for (YouTubeKidsCore.Feature f : YouTubeKidsCore.Feature.values()) {
+            YouTubeKidsCore.markApplied(f.featureId);
+        }
+
+        // 1. Bedtime gentle dimmer ON / OFF
+        assertEquals(25, YouTubeKidsWaveVHelpers.computeBedtimeDimmerLevel(20, 0));
+        assertEquals(52, YouTubeKidsWaveVHelpers.computeBedtimeDimmerLevel(23, 10));
+        assertEquals(10, YouTubeKidsWaveVHelpers.computeBedtimeDimmerLevel(14, 10));
+        YouTubeKidsCore.setEnabled(YouTubeKidsCore.Feature.BEDTIME_GENTLE_DIMMER, false);
+        assertEquals(10, YouTubeKidsWaveVHelpers.computeBedtimeDimmerLevel(23, 10));
+
+        // 2. Session break reminder ON / OFF
+        YouTubeKidsWaveVHelpers.setBreakIntervalMinutes(20);
+        YouTubeKidsWaveVHelpers.startSessionAt(1_000L);
+        assertFalse(YouTubeKidsWaveVHelpers.isBreakReminderDue(1_000L + 10 * 60_000L));
+        assertTrue(YouTubeKidsWaveVHelpers.isBreakReminderDue(1_000L + 21 * 60_000L));
+        YouTubeKidsCore.setEnabled(YouTubeKidsCore.Feature.SESSION_BREAK_REMINDER, false);
+        assertFalse(YouTubeKidsWaveVHelpers.isBreakReminderDue(1_000L + 99 * 60_000L));
+
+        // 3. Safe volume ceiling ON / OFF
+        YouTubeKidsWaveVHelpers.setSafeVolumePercent(60);
+        assertEquals(9, YouTubeKidsWaveVHelpers.computeSafeVolumeIndex(15, 15));
+        assertEquals(5, YouTubeKidsWaveVHelpers.computeSafeVolumeIndex(5, 15));
+        YouTubeKidsCore.setEnabled(YouTubeKidsCore.Feature.SAFE_VOLUME_CEILING, false);
+        assertEquals(15, YouTubeKidsWaveVHelpers.computeSafeVolumeIndex(15, 15));
+
+        // 4. High contrast captions ON / OFF
+        assertEquals(0xFFFFFFFF, YouTubeKidsWaveVHelpers.resolveCaptionForegroundColor(0xFF888888));
+        assertEquals(0xE6000000, YouTubeKidsWaveVHelpers.resolveCaptionBackgroundColor(0x00000000));
+        assertEquals(1.15f, YouTubeKidsWaveVHelpers.resolveCaptionFontScale(1.0f), 0.01f);
+        YouTubeKidsCore.setEnabled(YouTubeKidsCore.Feature.HIGH_CONTRAST_CAPTIONS, false);
+        assertEquals(0xFF888888, YouTubeKidsWaveVHelpers.resolveCaptionForegroundColor(0xFF888888));
+        assertEquals(1.0f, YouTubeKidsWaveVHelpers.resolveCaptionFontScale(1.0f), 0.01f);
+
+        // 5. Accidental back lock ON / OFF
+        assertTrue(YouTubeKidsWaveVHelpers.shouldInterceptBackPress(10_000L));
+        assertFalse(YouTubeKidsWaveVHelpers.shouldInterceptBackPress(11_000L));
+        YouTubeKidsCore.setEnabled(YouTubeKidsCore.Feature.ACCIDENTAL_BACK_LOCK, false);
+        assertFalse(YouTubeKidsWaveVHelpers.shouldInterceptBackPress(20_000L));
+
+        // 6. Local watch time summary ON / OFF
+        assertTrue(YouTubeKidsWaveVHelpers.recordWatchSessionSeconds("2026-12-08", 900));
+        assertEquals(15, YouTubeKidsWaveVHelpers.getDailyWatchMinutes("2026-12-08"));
+        assertTrue(YouTubeKidsWaveVHelpers.exportWatchSummaryJson().contains("zaxor-ytkids-watchtime-v1"));
+        YouTubeKidsCore.setEnabled(YouTubeKidsCore.Feature.LOCAL_WATCH_TIME_SUMMARY, false);
+        assertFalse(YouTubeKidsWaveVHelpers.recordWatchSessionSeconds("2026-12-08", 600));
+        assertEquals("{}", YouTubeKidsWaveVHelpers.exportWatchSummaryJson());
     }
 }

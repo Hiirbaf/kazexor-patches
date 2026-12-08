@@ -59,6 +59,19 @@ class MapsExtensionSyncTest {
                 "drivingProfilesPatched()",
                 "appLockPatched()",
                 "installerSpoofPatched()",
+                "nightDashboardDimmerPatched()",
+                "navThermalGovernorPatched()",
+                "batterySaverGpsNoticePatched()",
+                "offlineTripNotesPatched()",
+                "highContrastTurnCardsPatched()",
+            ),
+            "MapsWaveVController.java" to listOf(
+                "resolveNightHudAlpha(boolean",
+                "resolvePacedRefreshHz(boolean",
+                "evaluateGpsAccuracyNotice(boolean",
+                "addNoteToList(",
+                "computeContrastRatio(int",
+                "onActivityResume(Activity",
             ),
             "MapsAppLock.java" to listOf("onResume(Activity", "onActivityResult(Activity", "BiometricPrompt"),
             "MapsVirtualLocation.java" to listOf("getLastKnownLocation(LocationManager", "transform(Location", "TRANSFORMED_FIXES"),
@@ -87,7 +100,7 @@ class MapsExtensionSyncTest {
             .findAll(prefsText)
             .map { it.groupValues[1] }
             .toSet()
-        assertTrue(declaredMarkers.size >= 60, "Expected >= 60 *Patched() markers in ZaxorMapsPrefs.java, found ${declaredMarkers.size}")
+        assertTrue(declaredMarkers.size >= 65, "Expected >= 65 *Patched() markers in ZaxorMapsPrefs.java, found ${declaredMarkers.size}")
 
         val patchesRoot = File(repoRoot, "patches/src/main/kotlin/app/zaxor/patches/maps")
         val callRe = Regex("""markZaxorPatched\s*\(\s*"([^"]+)"\s*\)""")

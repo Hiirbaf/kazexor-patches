@@ -148,6 +148,7 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (isWaveOActive("resume_long_videos") && player != null) {
             recordPlayerElapsedPosition(player);
         }
+        InstagramWaveVHelpers.onReelPlayerPaused(player);
         if (isWaveOActive("background_play_and_pip")
                 && backgroundHoldSessionActive
                 && "fragment_paused".equals(reason)) {
@@ -163,6 +164,7 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (isWaveOActive("resume_long_videos") && player != null) {
             recordPlayerElapsedPosition(player);
         }
+        InstagramWaveVHelpers.onReelPlayerPaused(player);
         if (isWaveOActive("background_play_and_pip")
                 && backgroundHoldSessionActive
                 && "fragment_paused".equals(reason)) {
@@ -181,6 +183,7 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (player != null) {
             PLAYER_START_MS.remove(System.identityHashCode(player));
         }
+        InstagramWaveVHelpers.onReelPlayerEnded(player);
         if (InstagramSettings.isActive(InstagramPatchFeature.STOP_VIDEO_LOOPING)
                 && isWaveOActive("video_ended_replay_button")) {
             InstagramWaveOSystemInnovationsHelpers.showVideoEndedReplayChip(
@@ -422,7 +425,7 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
     }
 
     public static boolean hideReelFollowButtonFlag(int stock) {
-        if (isWaveOActive("clean_up_reels")) return false;
+        if (isWaveOActive("clean_up_reels") || InstagramWaveVHelpers.shouldHideReelsFollowButton()) return false;
         return stock != 0;
     }
 

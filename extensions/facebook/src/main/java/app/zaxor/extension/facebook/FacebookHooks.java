@@ -185,6 +185,10 @@ public final class FacebookHooks {
                 || isWaveOActive("fb_focus_reading_mode")
                 || isWaveOActive("fb_spoiler_shield_mutes")
                 || isWaveOActive("fb_feed_focus_lenses")
+                || FacebookSettings.isFeatureActive(FacebookPatchFeature.FB_HIDE_MARKETPLACE_WATCH_BANNERS)
+                || FacebookSettings.isFeatureActive(FacebookPatchFeature.FB_HIDE_PYMK_GROUPS_SEARCH)
+                || FacebookSettings.isFeatureActive(FacebookPatchFeature.FB_HIDE_CREATE_STORY_REEL_CARDS)
+                || FacebookSettings.isFeatureActive(FacebookPatchFeature.FB_FEED_SCROLL_POSITION_BOOKMARK)
                 || (FacebookSettings.isFeatureActive(FacebookPatchFeature.HIDE_POSTS_BY_KEYWORDS)
                 && FacebookSettings.getParsedMutedKeywords().length > 0);
     }
@@ -278,6 +282,10 @@ public final class FacebookHooks {
                 return true;
             }
 
+            if (FacebookWaveVHooks.hideFeedUnitWaveV(feedUnitObj)) {
+                return true;
+            }
+
             if (FacebookSettings.isFeatureActive(FacebookPatchFeature.HIDE_POSTS_BY_KEYWORDS)) {
                 String[] keywords = FacebookSettings.getParsedMutedKeywords();
                 if (keywords.length > 0) {
@@ -290,6 +298,8 @@ public final class FacebookHooks {
                     }
                 }
             }
+
+            FacebookWaveVHooks.recordViewedFeedUnit(feedUnitObj);
         } catch (Throwable ignored) {}
         return false;
     }

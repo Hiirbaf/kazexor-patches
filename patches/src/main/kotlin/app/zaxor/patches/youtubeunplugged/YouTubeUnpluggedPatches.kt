@@ -45,7 +45,7 @@ private const val CALLBACKS_CLASS = "Lcom/google/android/libraries/youtube/media
 private const val PROVIDER_CLASS = "Lcom/google/android/libraries/youtube/media/interfaces/CuePointDataProviderWrapper;"
 private const val PING_CONFIG_SET = "Lcom/google/android/libraries/youtube/net/config/HttpPingConfigSet;"
 
-private fun ytuLocalRegs(m: Method): Int {
+internal fun ytuLocalRegs(m: Method): Int {
     val impl = m.implementation ?: return 0
     val paramRegs = m.parameterTypes.sumOf { if (it == "J" || it == "D") 2 else 1 } +
         if (AccessFlags.STATIC.isSet(m.accessFlags)) 0 else 1
@@ -77,7 +77,7 @@ private fun resolveUnpluggedAppOnCreate(): MutableMethod {
     }
 }
 
-private fun markUnpluggedFeatureApplied(featureId: String) {
+internal fun markUnpluggedFeatureApplied(featureId: String) {
     val onCreate = resolveUnpluggedAppOnCreate()
     val escaped = featureId.replace("\\", "\\\\").replace("\"", "\\\"")
     onCreate.addInstructions(

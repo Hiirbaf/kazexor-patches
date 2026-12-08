@@ -124,6 +124,7 @@ public final class TinderBlockButton {
                 TinderSwipeStats.recordLike();
                 TinderHooks.recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
             }
+            TinderWaveVController.recordSessionSwipe(TinderRuntime.getTopHostActivity());
             return false;
         }
         if (eventStr.startsWith("OnPassClick")) {
@@ -133,6 +134,7 @@ public final class TinderBlockButton {
                         TinderSwipeStats.recordPass();
                         TinderHooks.recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
                     }
+                    TinderWaveVController.recordSessionSwipe(TinderRuntime.getTopHostActivity());
                     return false;
                 }
                 if (showPassConfirmDialog(listener, fragment, event)) {
@@ -144,24 +146,34 @@ public final class TinderBlockButton {
                 TinderSwipeStats.recordPass();
                 TinderHooks.recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
             }
+            TinderWaveVController.recordSessionSwipe(TinderRuntime.getTopHostActivity());
             return false;
         }
-        if (eventStr.startsWith("OnSuperLikeClick")) {
-            if (TinderSettings.isFeatureActive(TinderPatchFeature.CONFIRM_SUPER_LIKE)) {
+        if (eventStr.startsWith("OnSuperLikeClick") || eventStr.startsWith("OnSuperLikeSwipe")) {
+            boolean confirmBase = TinderSettings.isFeatureActive(TinderPatchFeature.CONFIRM_SUPER_LIKE);
+            boolean confirmWaveV = TinderWaveVController.isAccidentalSuperLikeGuardActive();
+            if (confirmBase || confirmWaveV) {
                 if (BYPASS_NEXT_SUPER_LIKE_CONFIRM.compareAndSet(true, false)) {
                     if (TinderSettings.isFeatureActive(TinderPatchFeature.SWIPE_STATS)) {
                         TinderSwipeStats.recordSuperLike();
                     }
+                    TinderWaveVController.recordSessionSwipe(TinderRuntime.getTopHostActivity());
                     return false;
                 }
                 if (showSuperLikeConfirmDialog(listener, fragment, event)) {
-                    TinderHooks.recordHit(TinderPatchFeature.CONFIRM_SUPER_LIKE.featureId);
+                    if (confirmBase) {
+                        TinderHooks.recordHit(TinderPatchFeature.CONFIRM_SUPER_LIKE.featureId);
+                    }
+                    if (confirmWaveV) {
+                        TinderHooks.recordHit(TinderPatchFeature.TINDER_ACCIDENTAL_SUPERLIKE_GUARD.featureId);
+                    }
                     return true;
                 }
             }
             if (TinderSettings.isFeatureActive(TinderPatchFeature.SWIPE_STATS)) {
                 TinderSwipeStats.recordSuperLike();
             }
+            TinderWaveVController.recordSessionSwipe(TinderRuntime.getTopHostActivity());
             return false;
         }
         if (eventStr.startsWith("OnFirstImpressionClick")) {

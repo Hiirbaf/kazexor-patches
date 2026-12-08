@@ -235,6 +235,10 @@ internal object PatchFeatureId {
     const val MOMENT_SEARCH_VAULT = "moment_search_vault"
     const val WIDGET_PRO_ENCRYPTED_BACKUP = "widget_pro_encrypted_backup"
     const val KEEP_REACTION_ANIMATIONS = "keep_reaction_animations"
+    const val KEEP_HOLIDAY_CAPTIONS = "keep_holiday_captions"
+    const val WIDGET_BATTERY_THROTTLE = "widget_battery_throttle"
+    const val OFFLINE_CAPTION_MUSIC_HISTORY = "offline_caption_music_history"
+    const val HIGH_CONTRAST_CAMERA_HUD = "high_contrast_camera_hud"
 }
 
 /** Option IDs matching `LocketPatchOption.id` in the Java extension (verified 1:1 by `ExtensionSyncTest`). */

@@ -38,6 +38,7 @@ object InstagramConstants {
     const val WAVE_O_FEED_COMMENTS_CLASS = "${EXTENSION_PREFIX}InstagramWaveOFeedCommentsHelpers;"
     const val WAVE_O_PLAYBACK_STORIES_CLASS = "${EXTENSION_PREFIX}InstagramWaveOPlaybackStoriesHelpers;"
     const val WAVE_O_SYSTEM_INNOVATIONS_CLASS = "${EXTENSION_PREFIX}InstagramWaveOSystemInnovationsHelpers;"
+    const val WAVE_V_HELPERS_CLASS = "${EXTENSION_PREFIX}InstagramWaveVHelpers;"
 
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.instagram.InstagramSettingsActivity"
 
@@ -63,7 +64,7 @@ object InstagramConstants {
     val COMPATIBILITY_INSTAGRAM = Compatibility(
         name = "Instagram",
         packageName = PACKAGE_NAME,
-        description = "Instagram X0R — 248 non-root modular patches: Full Ghost Mode & Action Guard, Per-Chat Lock & Glass Chat, Chat Bubbles & Call Blocker, Verified MediaStore HD & Non-Ephemeral DM Media/Voice Downloads, Background Play & PiP, ABR Quality & Data Saver, Full-Quality & HDR Uploads, Full-Res Photo Loader, Chronological Following & Feed Type Pills, Reels Seek/Skip/Speed/Auto-Scroll/Metric Filters/Following-Start/Replay-Overlay/Long-Press-Guard, Stories Seek/Speed/Priority/iOS Cards, Search Date Filter & Recent Stories Hider, Profile Tools & Sent Follow Tracker, Immersive Bars, Custom Fonts/Emoji, Phone Layout, Meta AI Removal, Offline Bookmark Vault, OLED HUD Guard, Scheduled Quiet Hours, and Aurora X0R Global Control Hub.",
+        description = "Instagram X0R — 264 non-root modular patches: Full Ghost Mode & Action Guard, Per-Chat Lock & Glass Chat, Chat Bubbles & Call Blocker, Verified MediaStore HD & Non-Ephemeral DM Media/Voice Downloads, Background Play & PiP, ABR Quality & Data Saver, Full-Quality & HDR Uploads, Full-Res Photo Loader, Chronological Following & Feed Type Pills, Reels Seek/Skip/Speed/Auto-Scroll/Scroll-Resume/Origin-Finder/Quick-Interest/Swipe-Profile/Letterbox-Blur, Ambient Backdrop, Non-Personalized Explore, Stories Seek/Speed/Priority/iOS Cards/Stable Bottom Bar, Chat Media Gallery & Hidden Requests Hider, Three-Dot Menu Customizer, Profile Count Hider, Immersive Bars, Custom Fonts/Emoji, Phone Layout, Meta AI Removal, Offline Bookmark Vault, OLED HUD Guard, Scheduled Quiet Hours, and Aurora X0R Global Control Hub.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xE1306C,
         formFactor = FormFactor.MOBILE,
@@ -76,7 +77,7 @@ object InstagramConstants {
 }
 
 /**
- * All 239 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
+ * All 263 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
  * (enforced strictly by {@code InstagramExtensionSyncTest}).
  */
 internal object InstagramFeatureId {
@@ -366,4 +367,22 @@ internal object InstagramFeatureId {
     const val HIDE_RECENT_STORIES_IN_SEARCH = "hide_recent_stories_in_search"
     const val REEL_ACCENT_CAPTION_TINT = "reel_accent_caption_tint"
     const val SAVE_DM_CHAT_MEDIA_GUARD = "save_dm_chat_media_guard"
+
+    // 21. Wave V Upstream Reclamation & Ergonomics (16)
+    const val AMBIENT_LIGHT_BACKDROP = "ambient_light_backdrop"
+    const val BLUR_REELS_LETTERBOX_BARS = "blur_reels_letterbox_bars"
+    const val HIDE_PROFILE_FOLLOWER_COUNTS = "hide_profile_follower_counts"
+    const val HIDE_HIDDEN_DM_REQUESTS = "hide_hidden_dm_requests"
+    const val HIDE_REEL_AUTHOR_COMMENTS = "hide_reel_author_comments"
+    const val HIDE_REELS_COMMENT_BAR = "hide_reels_comment_bar"
+    const val HIDE_REELS_FOLLOW_BUTTON = "hide_reels_follow_button"
+    const val HIDE_SAVE_BUTTONS = "hide_save_buttons"
+    const val RESUME_REELS_AFTER_SCROLL = "resume_reels_after_scroll"
+    const val FIND_ORIGINATING_REEL = "find_originating_reel"
+    const val EXPLORE_WITHOUT_PERSONALIZATION = "explore_without_personalization"
+    const val KEEP_STORY_BUTTONS_BELOW = "keep_story_buttons_below"
+    const val SWIPE_LEFT_OPEN_PROFILE = "swipe_left_open_profile"
+    const val SWIPE_CHAT_MEDIA_GALLERY = "swipe_chat_media_gallery"
+    const val CUSTOMIZE_THREE_DOT_MENU = "customize_three_dot_menu"
+    const val REELS_QUICK_INTEREST_PILLS = "reels_quick_interest_pills"
 }

@@ -95,11 +95,16 @@ public final class WhatsAppHooks {
     }
 
     public static String sanitizeUrlIfEnabled(String url) {
-        if (url == null || !WhatsAppSettings.isFeatureActive(WhatsAppPatchFeature.SANITIZE_SHARING_LINKS)) {
-            return url;
+        if (url == null) return null;
+        String current = url;
+        if (WhatsAppWaveVHelpers.isCleanSharedUrlsActive()) {
+            current = WhatsAppWaveVHelpers.cleanSharedUrl(current);
         }
-        String cleaned = stripTrackingParams(url);
-        if (!cleaned.equals(url)) {
+        if (!WhatsAppSettings.isFeatureActive(WhatsAppPatchFeature.SANITIZE_SHARING_LINKS)) {
+            return current;
+        }
+        String cleaned = stripTrackingParams(current);
+        if (!cleaned.equals(current)) {
             recordHit(WhatsAppPatchFeature.SANITIZE_SHARING_LINKS.featureId);
         }
         return cleaned;

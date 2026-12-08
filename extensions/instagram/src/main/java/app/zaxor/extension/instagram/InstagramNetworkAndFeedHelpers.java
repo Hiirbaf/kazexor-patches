@@ -563,7 +563,8 @@ public final class InstagramNetworkAndFeedHelpers {
                 || isWaveOActive("filter_reels_by_metrics")
                 || isWaveOActive("hide_seen_reels")
                 || isWaveOActive("reels_dont_suggest_account")
-                || isWaveOActive("reels_start_on_following");
+                || isWaveOActive("reels_start_on_following")
+                || InstagramSettings.isActive(InstagramPatchFeature.REELS_QUICK_INTEREST_PILLS);
         if (!dropPaid && !dropAi && !waveOReels) {
             return items;
         }
@@ -595,6 +596,10 @@ public final class InstagramNetworkAndFeedHelpers {
                     }
                 }
                 if (waveOReels && !InstagramWaveOPlaybackStoriesHelpers.shouldKeepReelItemWaveO(entry, media, moduleName)) {
+                    droppedAny = true;
+                    continue;
+                }
+                if (InstagramWaveVHelpers.shouldDropReelWaveV(entry, media)) {
                     droppedAny = true;
                     continue;
                 }
@@ -886,7 +891,7 @@ public final class InstagramNetworkAndFeedHelpers {
                 && InstagramSettings.isActive(InstagramPatchFeature.HIDE_CLUTTER_UFI_BUTTONS)) {
             return Boolean.FALSE;
         }
-        return original;
+        return InstagramWaveVHelpers.filterWaveVPandoBoolean(hashCode, original);
     }
 
     // ── 9. Toast, Build Expiry & Comments ──────────────────────────────────────

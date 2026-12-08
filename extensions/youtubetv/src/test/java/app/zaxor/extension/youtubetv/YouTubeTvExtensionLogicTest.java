@@ -2,11 +2,16 @@
 package app.zaxor.extension.youtubetv;
 
 import android.content.SharedPreferences;
+import android.view.KeyEvent;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -47,12 +52,19 @@ public final class YouTubeTvExtensionLogicTest {
         }
     }
 
-    @Before public void setUp() { YouTubeTvCore.clearForTests(); YouTubeTvCore.initForTests(new InMemoryPrefs()); }
-    @After public void tearDown() { YouTubeTvCore.clearForTests(); }
+    @Rule public TemporaryFolder tmp = new TemporaryFolder();
+
+    @Before public void setUp() {
+        YouTubeTvCore.clearForTests();
+        YouTubeTvWaveVHelpers.clearForTests();
+        YouTubeTvCore.initForTests(new InMemoryPrefs());
+        YouTubeTvWaveVHelpers.initForTests(new InMemoryPrefs());
+    }
+    @After public void tearDown() { YouTubeTvWaveVHelpers.clearForTests(); YouTubeTvCore.clearForTests(); }
 
     @Test
     public void featuresAndVolumeKeysAndJsConfig() {
-        assertEquals(11, YouTubeTvCore.Feature.values().length);
+        assertEquals(17, YouTubeTvCore.Feature.values().length);
         YouTubeTvCore.markApplied(YouTubeTvCore.Feature.FIX_VOLUME_KEYS.featureId);
         assertTrue(YouTubeTvCore.shouldInterceptVolumeKey(0x18));
         assertTrue(YouTubeTvCore.shouldInterceptVolumeKey(0x19));
@@ -69,5 +81,61 @@ public final class YouTubeTvExtensionLogicTest {
         YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.AD_BLOCK_SCRIPTS, true);
         assertTrue(YouTubeTvCore.importJson(exported));
         assertFalse(YouTubeTvCore.isToggledOn(YouTubeTvCore.Feature.AD_BLOCK_SCRIPTS));
+    }
+
+    @Test
+    public void waveVFeaturesToggleOnAndOffCleanly() throws Exception {
+        for (YouTubeTvCore.Feature f : YouTubeTvCore.Feature.values()) {
+            YouTubeTvCore.markApplied(f.featureId);
+        }
+
+        // 1. OLED burn-in pixel shift ON / OFF
+        int[] shift = YouTubeTvWaveVHelpers.computePixelShiftPx(2L);
+        assertEquals(2, shift[0]);
+        assertEquals(2, shift[1]);
+        assertTrue(YouTubeTvCore.buildInjectedScript().contains("oled:true"));
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.OLED_BURNIN_PIXEL_SHIFT, false);
+        assertEquals(0, YouTubeTvWaveVHelpers.computePixelShiftPx(2L)[0]);
+
+        // 2. Night audio dynamic compressor ON / OFF
+        assertTrue(YouTubeTvWaveVHelpers.computeNightAudioGain(1.0f) < 0.85f);
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.NIGHT_AUDIO_DYNAMIC_COMPRESS, false);
+        assertEquals(1.0f, YouTubeTvWaveVHelpers.computeNightAudioGain(1.0f), 0.001f);
+
+        // 3. D-pad fast seek multiplier ON / OFF
+        assertEquals(10, YouTubeTvWaveVHelpers.computeFastSeekSeconds(KeyEvent.KEYCODE_DPAD_RIGHT, 1_000L));
+        assertEquals(20, YouTubeTvWaveVHelpers.computeFastSeekSeconds(KeyEvent.KEYCODE_DPAD_RIGHT, 1_300L));
+        assertEquals(30, YouTubeTvWaveVHelpers.computeFastSeekSeconds(KeyEvent.KEYCODE_DPAD_RIGHT, 1_600L));
+        assertEquals(60, YouTubeTvWaveVHelpers.computeFastSeekSeconds(KeyEvent.KEYCODE_DPAD_RIGHT, 1_900L));
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.DPAD_FAST_SEEK_MULTIPLIER, false);
+        assertEquals(10, YouTubeTvWaveVHelpers.computeFastSeekSeconds(KeyEvent.KEYCODE_DPAD_RIGHT, 2_100L));
+
+        // 4. High contrast TV captions ON / OFF
+        assertTrue(YouTubeTvWaveVHelpers.getHighContrastCaptionCss().contains("rgba(0,0,0,0.88)"));
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.HIGH_CONTRAST_TV_CAPTIONS, false);
+        assertEquals("", YouTubeTvWaveVHelpers.getHighContrastCaptionCss());
+
+        // 5. Sleep timer TV fade-out ON / OFF
+        YouTubeTvWaveVHelpers.armSleepTimerMinutes(10, 100_000L);
+        assertEquals(1.0f, YouTubeTvWaveVHelpers.computeSleepFadeMultiplier(200_000L), 0.01f);
+        assertEquals(0.5f, YouTubeTvWaveVHelpers.computeSleepFadeMultiplier(670_000L), 0.02f);
+        assertTrue(YouTubeTvWaveVHelpers.isSleepTimerExpired(700_000L));
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.SLEEP_TIMER_TV_FADEOUT, false);
+        assertEquals(1.0f, YouTubeTvWaveVHelpers.computeSleepFadeMultiplier(700_000L), 0.01f);
+        assertFalse(YouTubeTvWaveVHelpers.isSleepTimerExpired(700_000L));
+
+        // 6. Startup memory trim guard ON / OFF
+        assertTrue(YouTubeTvWaveVHelpers.shouldTrimOnStartup(200_000_000L, 256_000_000L));
+        File dir = tmp.newFolder("tv_cache");
+        File f1 = new File(dir, "old.bin");
+        File f2 = new File(dir, "new.bin");
+        try (FileOutputStream fos = new FileOutputStream(f1)) { fos.write(new byte[4096]); }
+        assertTrue(f1.setLastModified(1_000_000L));
+        try (FileOutputStream fos = new FileOutputStream(f2)) { fos.write(new byte[4096]); }
+        assertTrue(f2.setLastModified(2_000_000L));
+        assertEquals(4096L, YouTubeTvWaveVHelpers.enforceStartupCacheCapBytes(dir, 5000L));
+        YouTubeTvCore.setEnabled(YouTubeTvCore.Feature.STARTUP_MEMORY_TRIM_GUARD, false);
+        assertFalse(YouTubeTvWaveVHelpers.shouldTrimOnStartup(100_000_000L, 256_000_000L));
+        assertEquals(0L, YouTubeTvWaveVHelpers.enforceStartupCacheCapBytes(dir, 100L));
     }
 }

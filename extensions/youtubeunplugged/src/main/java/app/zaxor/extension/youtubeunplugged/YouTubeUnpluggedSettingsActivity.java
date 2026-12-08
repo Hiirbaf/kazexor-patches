@@ -80,7 +80,7 @@ public final class YouTubeUnpluggedSettingsActivity extends Activity {
                     "https://github.com/k4z3x0r/kazexor-patches",
                     new String[]{
                             "Aurora X0R v3.5 Engine (5-Mode Theme Studio, 53 Global Languages, RTL & Support Center)",
-                            "16 non-root patches for YouTube TV Mobile 10.47.0/10.49.0: DAI Ad-Skip, Live Break Mask, Telemetry Filter, Speed, Gestures & PiP Fix",
+                            "22 non-root patches for YouTube TV Mobile 10.47.0/10.49.0: DAI Ad-Skip, Live Break Mask, Telemetry Filter, Speed, Gestures, Cellular Bitrate & Thermal Guards",
                             "GPL-3.0 credits: semicoloncolonel/mobile-morphe-patches & MorpheApp"
                     }
             );

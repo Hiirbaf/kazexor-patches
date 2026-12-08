@@ -51,7 +51,7 @@ private const val WEB_CONTENTS = "Lcobalt/org/chromium/content_public/browser/We
 private const val NAVIGATION_HANDLE = "Lcobalt/org/chromium/content_public/browser/NavigationHandle;"
 private val PKG_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 
-private fun tvLocalRegs(m: Method): Int {
+internal fun tvLocalRegs(m: Method): Int {
     val impl = m.implementation ?: return 0
     val paramRegs = m.parameterTypes.sumOf { if (it == "J" || it == "D") 2 else 1 } +
         if (AccessFlags.STATIC.isSet(m.accessFlags)) 0 else 1
@@ -85,7 +85,7 @@ private fun resolveYouTubeTvAppOnCreate(): MutableMethod {
     }
 }
 
-private fun markYouTubeTvFeatureApplied(featureId: String) {
+internal fun markYouTubeTvFeatureApplied(featureId: String) {
     val onCreate = resolveYouTubeTvAppOnCreate()
     val escaped = featureId.replace("\\", "\\\\").replace("\"", "\\\"")
     onCreate.addInstructions(

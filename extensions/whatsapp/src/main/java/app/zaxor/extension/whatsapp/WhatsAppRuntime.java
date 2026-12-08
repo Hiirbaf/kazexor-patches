@@ -43,6 +43,7 @@ public final class WhatsAppRuntime {
         if (app == null || !INITIALIZED.compareAndSet(false, true)) return;
         WhatsAppSettings.init(app);
         WhatsAppVaultStore.init(app);
+        WhatsAppWaveVHelpers.onApplicationCreate(app);
         WhatsAppLogger.init(app);
 
         if (WhatsAppSettings.isFeatureActive(WhatsAppPatchFeature.CRASH_HANDLER_LOGS)) {
@@ -60,6 +61,7 @@ public final class WhatsAppRuntime {
 
     public static void onActivityNewIntent(Activity activity, Intent intent) {
         if (activity == null) return;
+        WhatsAppWaveVHelpers.sanitizeShareIntent(intent);
         handleHubLaunchIntentIfPresent(activity, intent);
     }
 

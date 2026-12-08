@@ -1,5 +1,5 @@
 // extensions/tinder/src/main/java/app/zaxor/extension/tinder/TinderPatchFeature.java
-// Java / Android API 26+ / 35 Canonical Tinder X0R Feature IDs (1:1 synced with Kotlin TinderFeatureId)
+// Java / Android API 26+ / 56 Canonical Tinder X0R Feature IDs (1:1 synced with Kotlin TinderFeatureId)
 
 package app.zaxor.extension.tinder;
 
@@ -522,6 +522,56 @@ public enum TinderPatchFeature {
             "Bộ định tuyến Proxy HTTP & SOCKS5 riêng",
             "Routes in-app Java HTTP/SOCKS5 requests through your custom proxy host/port while bypassing localhost without root.",
             "Định tuyến lưu lượng mạng HTTP/SOCKS5 trong Tinder qua máy chủ proxy riêng mà không cần root."
+    ),
+    TINDER_ACCIDENTAL_SUPERLIKE_GUARD(
+            "tinder_accidental_superlike_guard",
+            "tinder_accidental_superlike_guard_enabled",
+            false,
+            Section.SWIPE,
+            "Confirm before accidental Super Like / swipe-up",
+            "Hỏi xác nhận chống lỡ tay Super Like / vuốt lên",
+            "Requires quick confirmation before accidental Super Like taps or unintended upward swipe-up gestures.",
+            "Yêu cầu xác nhận nhanh trước khi bấm nhầm Super Like hoặc vô tình vuốt lên trên thẻ hồ sơ."
+    ),
+    TINDER_SESSION_SWIPE_BUDGET(
+            "tinder_session_swipe_budget",
+            "tinder_session_swipe_budget_enabled",
+            false,
+            Section.SWIPE,
+            "Conscious daily swipe session budget guard",
+            "Ngân sách lượt quẹt có ý thức theo phiên",
+            "Tracks active session swipe budget locally and alerts at 75% and 100% to encourage intentional browsing.",
+            "Theo dõi hạn mức lượt quẹt theo phiên cục bộ và nhắc nghỉ ở mốc 75% và 100% giúp lướt có kiểm soát."
+    ),
+    TINDER_HIGH_CONTRAST_BIO_TEXT(
+            "tinder_high_contrast_bio_text",
+            "tinder_high_contrast_bio_text_enabled",
+            false,
+            Section.SYSTEM,
+            "High-contrast profile bio scrim (WCAG AA)",
+            "Nền mờ tương phản cao cho tiểu sử hồ sơ (WCAG AA)",
+            "Adds a reversible WCAG AA/AAA translucent dark scrim behind profile bios for sharp readability over bright photos.",
+            "Thêm lớp nền tối tương phản cao chuẩn WCAG AA/AAA phía sau tiểu sử giúp đọc rõ chữ trên nền ảnh sáng."
+    ),
+    TINDER_PRE_UPLOAD_EXIF_STRIP(
+            "tinder_pre_upload_exif_strip",
+            "tinder_pre_upload_exif_strip_enabled",
+            true,
+            Section.PRIVACY,
+            "Pre-upload profile photo EXIF & GPS stripper",
+            "Xóa siêu dữ liệu EXIF & GPS ảnh trước khi tải lên",
+            "Losslessly removes EXIF, GPS, XMP, IPTC, and trailing payloads from JPEG profile photos before upload while keeping ICC color profiles.",
+            "Tự động gỡ thông tin máy ảnh EXIF, tọa độ GPS, XMP/IPTC khỏi ảnh JPEG trước khi tải lên mà vẫn giữ nguyên màu ICC."
+    ),
+    TINDER_OFFLINE_SAFETY_CHECKLIST(
+            "tinder_offline_safety_checklist",
+            "tinder_offline_safety_checklist_enabled",
+            true,
+            Section.PRIVACY,
+            "In-app date safety & meeting checklist notes",
+            "Danh mục an toàn hẹn hò & ghi chú ngoại tuyến",
+            "Stores a private offline first-date safety checklist and meeting preparation notes locally with zero cloud sync.",
+            "Lưu danh mục kiểm tra an toàn khi gặp mặt và ghi chú chuẩn bị hẹn hò hoàn toàn ngoại tuyến ngay trong ứng dụng."
     );
 
     public enum Section {

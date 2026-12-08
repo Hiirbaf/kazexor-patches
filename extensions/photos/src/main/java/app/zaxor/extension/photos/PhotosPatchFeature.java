@@ -558,6 +558,58 @@ public enum PhotosPatchFeature {
             false,
             Section.SYSTEM_COEXIST,
             true
+    ),
+
+    // Wave V Original Non-Root Innovations (5)
+    PHOTOS_DUPLICATE_HASH_SCANNER(
+            "photos_duplicate_hash_scanner",
+            "Local duplicate photo size/hash inspector",
+            "Trình kiểm tra ảnh trùng lặp (kích thước/SHA-256)",
+            "Read-only Scoped Storage MediaStore scan grouping exact byte-size and SHA-256 duplicate photos locally.",
+            "Quét chỉ đọc MediaStore theo dung lượng và mã băm SHA-256 để phát hiện ảnh trùng lặp hoàn toàn trên máy.",
+            true,
+            Section.MEDIA_DCIM,
+            true
+    ),
+    PHOTOS_EXIF_PRIVACY_PREVIEW(
+            "photos_exif_privacy_preview",
+            "Pre-share EXIF & GPS privacy audit badge",
+            "Huy hiệu kiểm toán quyền riêng tư EXIF & GPS",
+            "Displays a pre-share EXIF & GPS privacy audit badge in the photo viewer so sensitive metadata is caught early.",
+            "Hiển thị huy hiệu kiểm tra EXIF & tọa độ GPS trước khi chia sẻ ngay trong trình xem ảnh.",
+            true,
+            Section.PRIVACY_SECURITY,
+            true
+    ),
+    PHOTOS_OLED_VIEWER_DIMMER(
+            "photos_oled_viewer_dimmer",
+            "Night-safe OLED viewer comfort dimmer",
+            "Lớp làm dịu OLED chuyên biệt cho trình xem",
+            "Applies a viewer-only OLED night comfort dimmer veil when inspecting photos/videos and restores cleanly on exit.",
+            "Phủ lớp làm dịu màn hình OLED chỉ riêng khi mở trình xem ảnh/video ban đêm và tự gỡ sạch khi thoát.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    PHOTOS_HIGH_CONTRAST_DATES(
+            "photos_high_contrast_dates",
+            "High-contrast timeline date headers (WCAG AA)",
+            "Tiêu đề ngày dòng thời gian tương phản cao (WCAG AA)",
+            "Enhances timeline date headers to WCAG AA+ legibility and restores original header styling when disabled.",
+            "Tăng độ tương phản tiêu đề ngày trên dòng thời gian đạt chuẩn WCAG AA và khôi phục nguyên bản khi tắt.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    PHOTOS_THUMBNAIL_MEM_GUARD(
+            "photos_thumbnail_mem_guard",
+            "Low-memory gallery thumbnail trim guard",
+            "Bảo vệ bộ nhớ & dọn cache ảnh thu nhỏ khi thiếu RAM",
+            "Responds to Android memory-pressure trim callbacks by safely purging expired thumbnail cache files.",
+            "Tự động lắng nghe cảnh báo thiếu RAM của Android để dọn tệp cache ảnh thu nhỏ hết hạn an toàn.",
+            true,
+            Section.SYSTEM_COEXIST,
+            true
     );
 
     public enum Section {

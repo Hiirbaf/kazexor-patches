@@ -44,9 +44,9 @@ public class SpotifyExtensionLogicTest {
     }
 
     @Test
-    public void featureRegistry_has62UniqueBilingualFeaturesAndNoKeyCollisions() {
+    public void featureRegistry_has68UniqueBilingualFeaturesAndNoKeyCollisions() {
         SpotifyPatchFeature[] all = SpotifyPatchFeature.values();
-        assertEquals(62, all.length);
+        assertEquals(68, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         Set<String> extraKeys = SpotifySettings.exportableExtraKeys();

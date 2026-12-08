@@ -42,7 +42,7 @@ internal object PhotosConstants {
     val COMPATIBILITY_PHOTOS = Compatibility(
         name = "Google Photos",
         packageName = PACKAGE_NAME,
-        description = "Customize Google Photos with Photos X0R (55 non-root patches, Aurora X0R v3.6 · 80 languages + 8 RTL): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry, Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Grayscale Monochrome Viewing, Custom UI Font Scale, Viewer Brightness Boost, Viewer Orientation Lock, Viewer Double-Back Guard, EXIF HUD, Video Loudness Normalizer, Viewing Session Timer & Eye-Rest Guard, 120Hz with Thermal/Battery Governor, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Offline Photo Notes & Journal Vaults, .nomedia Cache Shield, Per-App Proxy Router, Headphone Auto-Pause, Metered Backup Reminder, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone.",
+        description = "Customize Google Photos with Photos X0R (60 non-root patches, Aurora X0R v3.6 · 80 languages + 8 RTL): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry, Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, Local Duplicate Hash Inspector, AMOLED Pure Black, Grayscale Monochrome Viewing, Custom UI Font Scale, Viewer Brightness Boost, Viewer Orientation Lock, Viewer Double-Back Guard, EXIF HUD, Pre-Share EXIF Privacy Audit Badge, Video Loudness Normalizer, Viewing Session Timer & Eye-Rest Guard, 120Hz with Thermal/Battery Governor, OLED Night & Viewer Comfort Dimmer, WCAG AA High-Contrast Date Headers, Low-Memory Thumbnail Trim Guard, Lossless EXIF/GPS Scrubber, Offline Photo Notes & Journal Vaults, .nomedia Cache Shield, Per-App Proxy Router, Headphone Auto-Pause, Metered Backup Reminder, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x4285F4,
         formFactor = FormFactor.MOBILE,
@@ -129,4 +129,11 @@ internal object PhotosFeatureId {
     const val METERED_BACKUP_REMINDER = "metered_backup_reminder"
     const val THERMAL_BATTERY_GOVERNOR = "thermal_battery_governor"
     const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
+
+    // Wave V Original Non-Root Innovations (5)
+    const val PHOTOS_DUPLICATE_HASH_SCANNER = "photos_duplicate_hash_scanner"
+    const val PHOTOS_EXIF_PRIVACY_PREVIEW = "photos_exif_privacy_preview"
+    const val PHOTOS_OLED_VIEWER_DIMMER = "photos_oled_viewer_dimmer"
+    const val PHOTOS_HIGH_CONTRAST_DATES = "photos_high_contrast_dates"
+    const val PHOTOS_THUMBNAIL_MEM_GUARD = "photos_thumbnail_mem_guard"
 }

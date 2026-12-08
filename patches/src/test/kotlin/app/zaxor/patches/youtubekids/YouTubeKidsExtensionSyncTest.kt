@@ -27,7 +27,31 @@ class YouTubeKidsExtensionSyncTest {
         val src = coreFile.readText()
         val idRegex = Regex("""[A-Z0-9_]+\("([a-z0-9_]+)",\s*"yk_[a-z0-9_]+",""")
         val javaIds = idRegex.findAll(src).map { it.groupValues[1] }.toSet()
+        assertEquals(17, javaIds.size, "Expected 17 features in YouTubeKidsCore.Feature")
         assertEquals(YouTubeKidsFeatureId.ALL_IDS, javaIds, "Kotlin YouTubeKidsFeatureId and Java YouTubeKidsCore.Feature must match 1-to-1")
+
+        val allPatches = listOf(
+            youtubeKidsSettingsMenuPatch,
+            youtubeKidsHideVideoAdsPatch,
+            youtubeKidsBlockTrackingPatch,
+            youtubeKidsHideReviewPromptPatch,
+            youtubeKidsSkipParentTourPatch,
+            youtubeKidsHideSignInTabPatch,
+            youtubeKidsRemovePermissionsPatch,
+            youtubeKidsChannelAllowListPatch,
+            youtubeKidsGmsCoreSupportPatch,
+            youtubeKidsNightDimmerPatch,
+            youtubeKidsCustomAppNamePatch,
+            youtubeKidsChangePackageNamePatch,
+            youtubeKidsBedtimeGentleDimmerPatch,
+            youtubeKidsSessionBreakReminderPatch,
+            youtubeKidsSafeVolumeCeilingPatch,
+            youtubeKidsHighContrastCaptionsPatch,
+            youtubeKidsAccidentalBackLockPatch,
+            youtubeKidsLocalWatchTimeSummaryPatch,
+        )
+        assertEquals(18, allPatches.size)
+        assertEquals(18, allPatches.mapNotNull { it.name }.toSet().size)
     }
 
     @Test
@@ -35,7 +59,9 @@ class YouTubeKidsExtensionSyncTest {
         val root = locateRepoRoot()
         val files = listOf(
             File(root, "patches/src/main/kotlin/app/zaxor/patches/youtubekids/YouTubeKidsPatches.kt"),
+            File(root, "patches/src/main/kotlin/app/zaxor/patches/youtubekids/YouTubeKidsWaveVPatches.kt"),
             File(root, "extensions/youtubekids/src/main/java/app/zaxor/extension/youtubekids/YouTubeKidsCore.java"),
+            File(root, "extensions/youtubekids/src/main/java/app/zaxor/extension/youtubekids/YouTubeKidsWaveVHelpers.java"),
         )
         for (f in files) {
             val txt = f.readText()

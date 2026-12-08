@@ -1379,6 +1379,7 @@ public final class InstagramAppearanceAndSystemHelpers {
         Activity topAct = InstagramRuntime.getCurrentResumedActivity();
         InstagramWaveOSystemInnovationsHelpers.onReelsEdgeGestureTouch(topAct, event);
         InstagramWaveOSystemInnovationsHelpers.onReelsLongPressGuardTouch(topAct, event);
+        InstagramWaveVHelpers.onReelsSwipeLeftTouch(topAct, event);
     }
 
     private static float getTapMaxDragPxSq() {

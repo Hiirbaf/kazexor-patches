@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/gboard/shared/GboardConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Gboard X0R constants & 37 Feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Gboard X0R constants & 47 Feature IDs
 
 package app.zaxor.patches.gboard.shared
 
@@ -27,6 +27,7 @@ internal object GboardConstants {
     const val SETTINGS_CLASS = "Lapp/zaxor/extension/gboard/GboardSettings;"
     const val FLAG_ENGINE_CLASS = "Lapp/zaxor/extension/gboard/GboardFlagEngine;"
     const val HOOKS_CLASS = "Lapp/zaxor/extension/gboard/GboardHooks;"
+    const val WAVE_V_HELPERS_CLASS = "Lapp/zaxor/extension/gboard/GboardWaveVHelpers;"
     const val WINDOW_CONTROLLER_CLASS = "Lapp/zaxor/extension/gboard/GboardWindowController;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.gboard.GboardSettingsActivity"
     const val LAUNCHER_ACTIVITY_NAME = "com.google.android.libraries.inputmethod.launcher.LauncherActivity"
@@ -112,4 +113,16 @@ internal object GboardFeatureId {
     const val LOCAL_SNIPPET_VAULT = "local_snippet_vault"
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val CHANGE_PACKAGE_NAME = "change_package_name"
+
+    // Wave V UX, Accessibility, Clipboard Hygiene & Storage Guards (10)
+    const val DISABLE_AI_PROOFREAD_NAGS = "disable_ai_proofread_nags"
+    const val COMPACT_SUGGESTION_STRIP = "compact_suggestion_strip"
+    const val HIGH_CONTRAST_LONGPRESS_HINTS = "high_contrast_longpress_hints"
+    const val SENSITIVE_CLIPBOARD_AUTO_EXPIRE = "sensitive_clipboard_auto_expire"
+    const val HIDE_STICKER_EMOJI_PROMOS = "hide_sticker_emoji_promos"
+    const val CUSTOM_HAPTIC_DURATION_CAP = "custom_haptic_duration_cap"
+    const val BLOCK_VOICE_FEEDBACK_TELEMETRY = "block_voice_feedback_telemetry"
+    const val LANDSCAPE_SPLIT_PREF_GUARD = "landscape_split_pref_guard"
+    const val LOCAL_SHORTCUT_BACKUP_JSON = "local_shortcut_backup_json"
+    const val GIF_STICKER_CACHE_CAP = "gif_sticker_cache_cap"
 }

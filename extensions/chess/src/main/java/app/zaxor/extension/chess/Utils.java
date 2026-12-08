@@ -30,6 +30,7 @@ import app.zaxor.extension.chess.settings.Welcome;
 import app.zaxor.extension.chess.theme.Recolor;
 import app.zaxor.extension.chess.x0r.BiometricAppLock;
 import app.zaxor.extension.chess.x0r.ChessWaveRStudio;
+import app.zaxor.extension.chess.x0r.ChessWaveVStudio;
 import app.zaxor.extension.chess.x0r.DisplayControls;
 import app.zaxor.extension.chess.x0r.HighRefreshRate;
 import app.zaxor.extension.chess.x0r.NightDimmer;
@@ -244,6 +245,7 @@ public final class Utils {
             safeRun("NightDimmer", () -> NightDimmer.apply(activity));
             safeRun("WaveRMonochrome", () -> ChessWaveRStudio.applyMonochrome(activity));
             safeRun("WaveRBrightness", () -> ChessWaveRStudio.applyOutdoorBrightness(activity));
+            safeRun("WaveVStudio", () -> ChessWaveVStudio.onActivityResumed(activity));
             safeRun("RecentsShield", () -> BiometricAppLock.applyRecentsShield(activity));
             safeRun("BiometricLock", () -> BiometricAppLock.onActivityResumed(activity));
             safeRun("ZenMode", () -> ZenMode.applyToActivity(activity));
@@ -270,6 +272,7 @@ public final class Utils {
             safeRun("BiometricPause", () -> BiometricAppLock.onActivityPaused(activity));
             safeRun("SessionStatsPause", () -> SessionStats.onActivityPaused(activity));
             safeRun("WaveRBrightnessPause", () -> ChessWaveRStudio.onActivityPaused(activity));
+            safeRun("WaveVStudioPause", ChessWaveVStudio::onActivityPaused);
         }
 
         @Override
@@ -291,6 +294,7 @@ public final class Utils {
 
         @Override
         public void onActivityDestroyed(Activity activity) {
+            safeRun("WaveVStudioDestroy", () -> ChessWaveVStudio.onActivityDestroyed(activity));
             synchronized (LIVE_ACTIVITIES) {
                 for (Iterator<WeakReference<Activity>> it = LIVE_ACTIVITIES.iterator(); it.hasNext(); ) {
                     Activity live = it.next().get();

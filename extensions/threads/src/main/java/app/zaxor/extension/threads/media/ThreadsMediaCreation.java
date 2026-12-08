@@ -84,8 +84,9 @@ public final class ThreadsMediaCreation {
                     HookStatus.counted(FamilyNames.HIGH_QUALITY_UPLOADS, "JPEG quality boosted to 100");
                 }
             }
-            if (SettingsStatus.stripUploadExifGps() && Utils.settingsReady()
-                    && Settings.STRIP_UPLOAD_EXIF_GPS.get()
+            if (((SettingsStatus.stripUploadExifGps() && Settings.STRIP_UPLOAD_EXIF_GPS.get())
+                    || (SettingsStatus.threadsPreUploadExifStrip() && Settings.THREADS_PRE_UPLOAD_EXIF_STRIP.get()))
+                    && Utils.settingsReady()
                     && format == Bitmap.CompressFormat.JPEG) {
                 HookStatus.invoked(FamilyNames.STRIP_UPLOAD_EXIF_GPS);
                 stripExif = true;

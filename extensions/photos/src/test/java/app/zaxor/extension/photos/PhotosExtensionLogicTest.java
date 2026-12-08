@@ -35,7 +35,7 @@ public class PhotosExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(54, PhotosPatchFeature.values().length);
+        assertEquals(59, PhotosPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (PhotosPatchFeature f : PhotosPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
@@ -445,6 +445,110 @@ public class PhotosExtensionLogicTest {
         assertEquals(85, PhotosSettings.getFontScalePct());
         PhotosSessionGuard.setReminderMinutes(45);
         assertEquals(45, PhotosSessionGuard.getReminderMinutes());
+    }
+
+    @Test
+    public void testWaveVFiveOriginalNonRootFeaturesOnAndOff() throws Exception {
+        PhotosWaveVController.resetForTesting();
+
+        // 1. PHOTOS_DUPLICATE_HASH_SCANNER (ON groups exact size+hash duplicates; OFF returns empty)
+        String h1 = PhotosWaveVController.sha256Hex("photo-payload-A".getBytes(StandardCharsets.UTF_8));
+        String h2 = PhotosWaveVController.sha256Hex("photo-payload-B".getBytes(StandardCharsets.UTF_8));
+        java.util.List<PhotosWaveVController.MediaItem> items = java.util.Arrays.asList(
+                new PhotosWaveVController.MediaItem(1L, "IMG_1.jpg", 204800L, h1),
+                new PhotosWaveVController.MediaItem(2L, "IMG_1_copy.jpg", 204800L, h1),
+                new PhotosWaveVController.MediaItem(3L, "IMG_2.jpg", 204800L, h2),
+                new PhotosWaveVController.MediaItem(4L, "IMG_3.jpg", 99999L, h1)
+        );
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_DUPLICATE_HASH_SCANNER, true);
+        PhotosWaveVController.DuplicateScanResult dupOn = PhotosWaveVController.scanDuplicateCandidates(items);
+        assertTrue(dupOn.featureActive);
+        assertEquals(1, dupOn.groups.size());
+        assertEquals(204800L, dupOn.totalReclaimableBytes);
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_DUPLICATE_HASH_SCANNER, false);
+        PhotosWaveVController.DuplicateScanResult dupOff = PhotosWaveVController.scanDuplicateCandidates(items);
+        assertFalse(dupOff.featureActive);
+        assertTrue(dupOff.groups.isEmpty());
+        assertEquals(0L, dupOff.totalReclaimableBytes);
+
+        // 2. PHOTOS_EXIF_PRIVACY_PREVIEW (ON detects GPS+EXIF risk; OFF inactive)
+        ByteArrayOutputStream jpeg = new ByteArrayOutputStream();
+        jpeg.write(new byte[]{(byte) 0xFF, (byte) 0xD8});
+        byte[] exifWithGps = new byte[]{
+                'E', 'x', 'i', 'f', 0, 0,
+                'I', 'I', 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00,
+                0x01, 0x00,
+                0x25, (byte) 0x88, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x1A, 0x00, 0x00, 0x00
+        };
+        writeSegment(jpeg, 0xE1, exifWithGps);
+        writeSegment(jpeg, 0xDA, new byte[]{0x01, 0x01, 0x00, 0x00, 0x3F, 0x00});
+        jpeg.write(new byte[]{0x11, 0x22, (byte) 0xFF, (byte) 0xD9});
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_EXIF_PRIVACY_PREVIEW, true);
+        PhotosWaveVController.PrivacyAuditSummary auditOn = PhotosWaveVController.auditJpegPrivacy(jpeg.toByteArray());
+        assertTrue(auditOn.featureActive);
+        assertTrue(auditOn.hasRisk);
+        assertTrue(auditOn.hasGps);
+        assertTrue(auditOn.hasExif);
+        assertTrue(auditOn.badgeLabelEn.contains("GPS"));
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_EXIF_PRIVACY_PREVIEW, false);
+        PhotosWaveVController.PrivacyAuditSummary auditOff = PhotosWaveVController.auditJpegPrivacy(jpeg.toByteArray());
+        assertFalse(auditOff.featureActive);
+        assertFalse(auditOff.hasRisk);
+
+        // 3. PHOTOS_OLED_VIEWER_DIMMER (ON dims at night/always; OFF returns 0)
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_OLED_VIEWER_DIMMER, true);
+        assertTrue(PhotosWaveVController.resolveViewerDimmerAlpha(40, 22, true) > 80);
+        assertEquals(0, PhotosWaveVController.resolveViewerDimmerAlpha(40, 14, true));
+        assertTrue(PhotosWaveVController.resolveViewerDimmerAlpha(40, 14, false) > 80);
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_OLED_VIEWER_DIMMER, false);
+        assertEquals(0, PhotosWaveVController.resolveViewerDimmerAlpha(40, 22, false));
+
+        // 4. PHOTOS_HIGH_CONTRAST_DATES (WCAG AA >= 4.5:1 ratio, date matching, ON vs OFF)
+        assertTrue(PhotosWaveVController.isDateHeaderCandidate("Today"));
+        assertTrue(PhotosWaveVController.isDateHeaderCandidate("Mon, May 12"));
+        assertTrue(PhotosWaveVController.isDateHeaderCandidate("Hôm qua"));
+        assertFalse(PhotosWaveVController.isDateHeaderCandidate("Settings & Backup"));
+        assertTrue(PhotosWaveVController.computeContrastRatio(
+                PhotosWaveVController.HC_DARK_TEXT_ARGB, PhotosWaveVController.HC_DARK_BG_ARGB) >= 10.0);
+        assertTrue(PhotosWaveVController.computeContrastRatio(
+                PhotosWaveVController.HC_LIGHT_TEXT_ARGB, PhotosWaveVController.HC_LIGHT_BG_ARGB) >= 10.0);
+
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_HIGH_CONTRAST_DATES, true);
+        assertEquals(PhotosWaveVController.HC_DARK_TEXT_ARGB, PhotosWaveVController.resolveHighContrastHeaderTextColor(true));
+        PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_HIGH_CONTRAST_DATES, false);
+        assertEquals(0, PhotosWaveVController.resolveHighContrastHeaderTextColor(true));
+
+        // 5. PHOTOS_THUMBNAIL_MEM_GUARD (ON trims expired thumbnail cache only; OFF is no-op)
+        java.nio.file.Path tmpCache = java.nio.file.Files.createTempDirectory("photos_thumb_guard_test");
+        try {
+            java.io.File thumbDir = new java.io.File(tmpCache.toFile(), "glide_thumb_cache");
+            assertTrue(thumbDir.mkdirs());
+            java.io.File oldThumb = new java.io.File(thumbDir, "old.jpg");
+            java.nio.file.Files.write(oldThumb.toPath(), new byte[1024]);
+            assertTrue(oldThumb.setLastModified(System.currentTimeMillis() - 48L * 60L * 60L * 1000L));
+
+            PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_THUMBNAIL_MEM_GUARD, false);
+            assertFalse(PhotosWaveVController.shouldTrimAtLevel(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW));
+            assertEquals(0L, PhotosWaveVController.trimExpiredThumbnails(tmpCache.toFile(), System.currentTimeMillis(), 3600_000L));
+            assertTrue(oldThumb.exists());
+
+            PhotosSettings.setFeatureToggledOn(PhotosPatchFeature.PHOTOS_THUMBNAIL_MEM_GUARD, true);
+            assertTrue(PhotosWaveVController.shouldTrimAtLevel(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW));
+            long reclaimed = PhotosWaveVController.trimExpiredThumbnails(tmpCache.toFile(), System.currentTimeMillis(), 3600_000L);
+            assertEquals(1024L, reclaimed);
+            assertFalse(oldThumb.exists());
+            assertTrue(PhotosWaveVController.getTotalTrimmedBytes() >= 1024L);
+        } finally {
+            java.io.File td = new java.io.File(tmpCache.toFile(), "glide_thumb_cache");
+            java.io.File f = new java.io.File(td, "old.jpg");
+            f.delete();
+            td.delete();
+            tmpCache.toFile().delete();
+        }
     }
 
     private static final class InMemoryPrefs implements SharedPreferences {

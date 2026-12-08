@@ -1,5 +1,5 @@
 // patches/src/test/kotlin/app/zaxor/patches/facebook/FacebookExtensionSyncTest.kt
-// Kotlin / kotlin.test + JUnit 5 (JVM 11) / Contract sync, 100% zero-stub, non-root & zero-Redex-hardcoding test for Facebook X0R Wave S (152 Patches / 151 Features)
+// Kotlin / kotlin.test + JUnit 5 (JVM 11) / Contract sync, 100% zero-stub, non-root & zero-Redex-hardcoding test for Facebook X0R Wave V (171 Patches / 170 Features)
 
 package app.zaxor.patches.facebook
 
@@ -44,21 +44,33 @@ import app.zaxor.patches.facebook.feed.facebookHideSuggestedPostsPatch
 import app.zaxor.patches.facebook.feed.facebookKeepPostDatesPatch
 import app.zaxor.patches.facebook.innovations.facebookA11yErgonomicsPatch
 import app.zaxor.patches.facebook.innovations.facebookAppIconInRecentsPatch
+import app.zaxor.patches.facebook.innovations.facebookAutoMuteCellularVideosPatch
 import app.zaxor.patches.facebook.innovations.facebookBatteryThermalGovernorPatch
+import app.zaxor.patches.facebook.innovations.facebookBottomAnchoredTabBarPatch
+import app.zaxor.patches.facebook.innovations.facebookCommentSheetCompactOptionsPatch
+import app.zaxor.patches.facebook.innovations.facebookCompactCommentRepliesPatch
 import app.zaxor.patches.facebook.innovations.facebookDoomscrollGuardPatch
 import app.zaxor.patches.facebook.innovations.facebookFeedFocusLensesPatch
+import app.zaxor.patches.facebook.innovations.facebookFeedScrollPositionBookmarkPatch
 import app.zaxor.patches.facebook.innovations.facebookFocusReadingModePatch
+import app.zaxor.patches.facebook.innovations.facebookHideCreateStoryReelCardsPatch
 import app.zaxor.patches.facebook.innovations.facebookHideLowLikeReelsPatch
+import app.zaxor.patches.facebook.innovations.facebookHideMarketplaceWatchBannersPatch
+import app.zaxor.patches.facebook.innovations.facebookHidePymkGroupsSearchPatch
 import app.zaxor.patches.facebook.innovations.facebookHideStarsSupportPillPatch
 import app.zaxor.patches.facebook.innovations.facebookLikesReactionsShortcutPatch
 import app.zaxor.patches.facebook.innovations.facebookLinkForensicsSheetPatch
 import app.zaxor.patches.facebook.innovations.facebookLocalBookmarkVaultPatch
+import app.zaxor.patches.facebook.innovations.facebookLowRamImageDecodeCapPatch
 import app.zaxor.patches.facebook.innovations.facebookMediaAudioToolsPatch
+import app.zaxor.patches.facebook.innovations.facebookMediaCdnQualityPreferencePatch
 import app.zaxor.patches.facebook.innovations.facebookMetaVisibilityAuditListPatch
+import app.zaxor.patches.facebook.innovations.facebookQuickCopyPostCleanPatch
 import app.zaxor.patches.facebook.innovations.facebookQuietHoursSchedulerPatch
 import app.zaxor.patches.facebook.innovations.facebookRouteIgLinksToClonePatch
 import app.zaxor.patches.facebook.innovations.facebookSmartCacheTrimmerPatch
 import app.zaxor.patches.facebook.innovations.facebookSpoilerShieldMutesPatch
+import app.zaxor.patches.facebook.innovations.facebookStoryHoldPauseSensitivityPatch
 import app.zaxor.patches.facebook.innovations.facebookUploadExifStripperPatch
 import app.zaxor.patches.facebook.innovations.facebookViewOnlyCommentsPatch
 import app.zaxor.patches.facebook.media.facebookDefaultPlaybackQualityPatch
@@ -347,6 +359,19 @@ class FacebookExtensionSyncTest {
         facebookLikesReactionsShortcutPatch,
         facebookRouteIgLinksToClonePatch,
         facebookMetaVisibilityAuditListPatch,
+        // 14. Wave V Parity & Original Capabilities (12)
+        facebookBottomAnchoredTabBarPatch,
+        facebookCommentSheetCompactOptionsPatch,
+        facebookHideMarketplaceWatchBannersPatch,
+        facebookMediaCdnQualityPreferencePatch,
+        facebookStoryHoldPauseSensitivityPatch,
+        facebookHidePymkGroupsSearchPatch,
+        facebookQuickCopyPostCleanPatch,
+        facebookCompactCommentRepliesPatch,
+        facebookAutoMuteCellularVideosPatch,
+        facebookHideCreateStoryReelCardsPatch,
+        facebookLowRamImageDecodeCapPatch,
+        facebookFeedScrollPositionBookmarkPatch,
     )
 
     private fun locateRepoRoot(): File {
@@ -361,8 +386,8 @@ class FacebookExtensionSyncTest {
     }
 
     @Test
-    fun `Facebook X0R exposes exactly 159 unique zero-stub patches targeting 589_0_0_103_55`() {
-        assertEquals(159, allPatches.size, "Expected 159 Facebook X0R patches (1 base + 158 real zero-stub features)")
+    fun `Facebook X0R exposes exactly 171 unique zero-stub patches targeting 589_0_0_103_55`() {
+        assertEquals(171, allPatches.size, "Expected 171 Facebook X0R patches (1 base + 170 real zero-stub features)")
         val names = allPatches.map { p ->
             assertNotNull(p.name, "Every Facebook patch must have a non-null name")
             p.name!!
@@ -380,7 +405,7 @@ class FacebookExtensionSyncTest {
         val content = javaEnumFile.readText()
         val regex = Regex("""[A-Z0-9_]+\("([a-z0-9_]+)",\s*Section\.""")
         val javaIds = regex.findAll(content).map { it.groupValues[1] }.toList()
-        assertEquals(158, javaIds.size, "Expected 158 enum entries in FacebookPatchFeature.java")
+        assertEquals(170, javaIds.size, "Expected 170 enum entries in FacebookPatchFeature.java")
         assertEquals(FacebookFeatureId.ALL.toSet(), javaIds.toSet(), "Kotlin FacebookFeatureId and Java FacebookPatchFeature out of sync")
     }
 

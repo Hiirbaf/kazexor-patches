@@ -27,7 +27,35 @@ class YouTubeUnpluggedExtensionSyncTest {
         val src = coreFile.readText()
         val idRegex = Regex("""[A-Z0-9_]+\("([a-z0-9_]+)",\s*"ytu_[a-z0-9_]+",""")
         val javaIds = idRegex.findAll(src).map { it.groupValues[1] }.toSet()
+        assertEquals(21, javaIds.size, "Expected 21 features in YouTubeUnpluggedCore.Feature")
         assertEquals(YouTubeUnpluggedFeatureId.ALL_IDS, javaIds, "Kotlin YouTubeUnpluggedFeatureId and Java YouTubeUnpluggedCore.Feature must match 1-to-1")
+
+        val allPatches = listOf(
+            youtubeUnpluggedSettingsMenuPatch,
+            youtubeUnpluggedSkipAdsPatch,
+            youtubeUnpluggedMaskLiveAdsPatch,
+            youtubeUnpluggedBlockTelemetryPatch,
+            youtubeUnpluggedFixPipPatch,
+            youtubeUnpluggedHideRatingPromptPatch,
+            youtubeUnpluggedHidePromptsAndPromosPatch,
+            youtubeUnpluggedHideMembershipUpsellPatch,
+            youtubeUnpluggedDisableLivePreviewsPatch,
+            youtubeUnpluggedChangeSkipIntervalPatch,
+            youtubeUnpluggedSetPlaybackSpeedPatch,
+            youtubeUnpluggedPressHoldSpeedPatch,
+            youtubeUnpluggedStartHighQualityPatch,
+            youtubeUnpluggedGestureSlidersPatch,
+            youtubeUnpluggedGmsCoreSupportPatch,
+            youtubeUnpluggedChangeAppNamePatch,
+            youtubeUnpluggedMeteredCellularBitrateGuardPatch,
+            youtubeUnpluggedHighContrastLiveCaptionsPatch,
+            youtubeUnpluggedSleepTimerLiveTvPatch,
+            youtubeUnpluggedVolumeKeyFineStepPatch,
+            youtubeUnpluggedThermalStreamGovernorPatch,
+            youtubeUnpluggedLocalChannelFavoritesNotesPatch,
+        )
+        assertEquals(22, allPatches.size)
+        assertEquals(22, allPatches.mapNotNull { it.name }.toSet().size)
     }
 
     @Test
@@ -35,7 +63,9 @@ class YouTubeUnpluggedExtensionSyncTest {
         val root = locateRepoRoot()
         val files = listOf(
             File(root, "patches/src/main/kotlin/app/zaxor/patches/youtubeunplugged/YouTubeUnpluggedPatches.kt"),
+            File(root, "patches/src/main/kotlin/app/zaxor/patches/youtubeunplugged/YouTubeUnpluggedWaveVPatches.kt"),
             File(root, "extensions/youtubeunplugged/src/main/java/app/zaxor/extension/youtubeunplugged/YouTubeUnpluggedCore.java"),
+            File(root, "extensions/youtubeunplugged/src/main/java/app/zaxor/extension/youtubeunplugged/YouTubeUnpluggedWaveVHelpers.java"),
         )
         for (f in files) {
             val txt = f.readText()

@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Canonical 239-feature catalog for Instagram X0R, synced 1:1 with Kotlin {@code InstagramFeatureId}
+ * Canonical 263-feature catalog for Instagram X0R, synced 1:1 with Kotlin {@code InstagramFeatureId}
  * (strictly enforced by {@code InstagramExtensionSyncTest}).
  *
  * Every single feature listed here is backed by a verified bytecode hook or real runtime engine
@@ -1778,6 +1778,120 @@ public enum InstagramPatchFeature {
             "Save non-ephemeral chat photos and videos",
             "Cho phép lưu ảnh và video thường trong Tin nhắn trực tiếp (tuyệt đối không hỗ trợ ảnh xem một lần tự hủy).",
             "Allows saving regular Direct Message photos and videos while strictly excluding view-once ephemeral media."
+    ),
+
+    // ── 21. Wave V Upstream Reclamation & Ergonomics (16) ─────────────────────
+    AMBIENT_LIGHT_BACKDROP(
+            "ambient_light_backdrop", "ig_wv_ambient_light_backdrop", false, Section.APPEARANCE, false,
+            "Ánh sáng môi trường sau khung phương tiện",
+            "Ambient light backdrop",
+            "Tạo vầng sáng màu dịu nhẹ lấy mẫu tĩnh từ khung ảnh hoặc video mà không rò rỉ bộ nhớ.",
+            "Adds a lightweight static sampled-color ambient glow behind the media viewer without bitmap leaks."
+    ),
+    BLUR_REELS_LETTERBOX_BARS(
+            "blur_reels_letterbox_bars", "ig_wv_blur_reels_letterbox", false, Section.APPEARANCE, false,
+            "Làm mờ viền đen xung quanh Thước phim",
+            "Blur letterbox bars around Reels",
+            "Làm mờ dải viền đen quanh khung hình Thước phim bằng hiệu ứng mờ gốc trên Android 12 trở lên hoặc chuyển sắc mượt trên bản cũ hơn.",
+            "Fills letterbox bars around Reels with native RenderEffect blur on Android 12+ or a smooth gradient backdrop on older versions."
+    ),
+    HIDE_PROFILE_FOLLOWER_COUNTS(
+            "hide_profile_follower_counts", "ig_wv_hide_profile_follower_counts", false, Section.FEED, false,
+            "Ẩn số người theo dõi và đang theo dõi trên trang cá nhân",
+            "Hide Followers and Following counts on profiles",
+            "Ẩn bộ đếm số lượng Người theo dõi và Đang theo dõi trên đầu trang cá nhân để duyệt tập trung hơn.",
+            "Hides Followers and Following vanity stat counters on profile headers for distraction-free browsing."
+    ),
+    HIDE_HIDDEN_DM_REQUESTS(
+            "hide_hidden_dm_requests", "ig_wv_hide_hidden_dm_requests", false, Section.DM, false,
+            "Ẩn mục Tin nhắn chờ ẩn trong hộp thư",
+            "Hide hidden DM requests button",
+            "Ẩn nút và biểu ngữ yêu cầu tin nhắn rác hoặc tin nhắn bị lọc ẩn khỏi danh sách Hộp thư trực tiếp.",
+            "Hides the spam and hidden message requests banner and entry button inside the Direct inbox."
+    ),
+    HIDE_REEL_AUTHOR_COMMENTS(
+            "hide_reel_author_comments", "ig_wv_hide_reel_author_comments", false, Section.REELS, false,
+            "Ẩn bình luận ghim của tác giả trên Thước phim",
+            "Hide pinned author comments on Reels",
+            "Lọc bỏ lớp phủ bình luận ghim của người đăng nổi trên khung hình khi xem Thước phim.",
+            "Filters pinned creator comment overlays displayed over videos inside the Reels viewer."
+    ),
+    HIDE_REELS_COMMENT_BAR(
+            "hide_reels_comment_bar", "ig_wv_hide_reels_comment_bar", false, Section.REELS, false,
+            "Ẩn thanh nhập bình luận dưới đáy Thước phim",
+            "Hide Reels bottom comment bar",
+            "Ẩn thanh nhập bình luận cố định ở cạnh dưới trình phát Thước phim để mở rộng tầm nhìn video.",
+            "Hides the persistent bottom comment-input bar inside the Reels player for a cleaner canvas."
+    ),
+    HIDE_REELS_FOLLOW_BUTTON(
+            "hide_reels_follow_button", "ig_wv_hide_reels_follow_button", false, Section.REELS, false,
+            "Ẩn nút Theo dõi trên lớp phủ Thước phim",
+            "Hide Reels Follow button",
+            "Ẩn nút hành động Theo dõi nằm cạnh tên tác giả trên trình phát Thước phim để tránh bấm nhầm.",
+            "Hides the inline Follow action chip next to creator handles inside the Reels overlay."
+    ),
+    HIDE_SAVE_BUTTONS(
+            "hide_save_buttons", "ig_wv_hide_save_buttons", false, Section.FEED, false,
+            "Ẩn nút Lưu trên bài viết và Thước phim",
+            "Hide Save buttons on posts and Reels",
+            "Ẩn biểu tượng đánh dấu Lưu trên thanh tác vụ của bài viết bảng tin và Thước phim.",
+            "Hides the bookmark Save action icon on Feed post bars and Reels overlays."
+    ),
+    RESUME_REELS_AFTER_SCROLL(
+            "resume_reels_after_scroll", "ig_wv_resume_reels_after_scroll", false, Section.REELS, false,
+            "Phát tiếp Thước phim khi cuộn quay lại",
+            "Resume Reels after scrolling back",
+            "Ghi nhớ vị trí phát trong phiên cho từng Thước phim để khi cuộn ngược lại sẽ phát tiếp thay vì chạy từ đầu.",
+            "Remembers per-Reel playback positions in a session LRU cache and restores them when scrolling back."
+    ),
+    FIND_ORIGINATING_REEL(
+            "find_originating_reel", "ig_wv_find_originating_reel", false, Section.REELS, false,
+            "Đánh dấu và quay lại Thước phim ban đầu",
+            "Find the Reel you came from",
+            "Theo dõi mã Thước phim trước khi mở trang cá nhân tác giả để làm nổi bật và quay lại đúng video vừa xem.",
+            "Tracks the last originating Reel ID before opening a profile so returning highlights or restores it."
+    ),
+    EXPLORE_WITHOUT_PERSONALIZATION(
+            "explore_without_personalization", "ig_wv_explore_no_personalization", false, Section.FEED, false,
+            "Khám phá không cá nhân hóa thuật toán",
+            "Explore without personalization",
+            "Gỡ bỏ các tham số gợi ý cá nhân hóa khỏi yêu cầu tải trang Khám phá để hiển thị nội dung trung lập.",
+            "Strips personalization and recommendation seed query parameters from Explore feed network requests."
+    ),
+    KEEP_STORY_BUTTONS_BELOW(
+            "keep_story_buttons_below", "ig_wv_keep_story_buttons_below", false, Section.STORIES, false,
+            "Giữ thanh nút Tin ổn định bên dưới khung ảnh",
+            "Keep Story buttons below the Story",
+            "Cố định khoảng lề thanh tác vụ đáy màn hình Tin khi máy đặt cỡ chữ hệ thống lớn để không che nội dung.",
+            "Stabilizes bottom Story action bar layout margins under large system font scales so buttons stay below content."
+    ),
+    SWIPE_LEFT_OPEN_PROFILE(
+            "swipe_left_open_profile", "ig_wv_swipe_left_open_profile", false, Section.REELS, false,
+            "Vuốt sang trái trên Thước phim để mở trang cá nhân",
+            "Swipe left on Reels to open profile",
+            "Cho phép vuốt ngang từ phải sang trái trên Thước phim để mở nhanh trang cá nhân tác giả.",
+            "Enables a horizontal left-swipe gesture shortcut on Reels to jump directly to the creator profile."
+    ),
+    SWIPE_CHAT_MEDIA_GALLERY(
+            "swipe_chat_media_gallery", "ig_wv_swipe_chat_media_gallery", false, Section.DM, false,
+            "Vuốt xem liên tiếp ảnh và bài viết trong đoạn chat",
+            "Swipe through photos and posts in chat",
+            "Lưu bộ đệm vòng cục bộ các ảnh và bài viết thường đã gửi trong hội thoại để vuốt qua lại liền mạch.",
+            "Tracks non-ephemeral shared thread media in a bounded local ring buffer for continuous chat gallery swiping."
+    ),
+    CUSTOMIZE_THREE_DOT_MENU(
+            "customize_three_dot_menu", "ig_wv_customize_three_dot_menu", false, Section.APPEARANCE, false,
+            "Tùy chỉnh danh sách mục trong menu ba chấm",
+            "Customize three-dot overflow menu items",
+            "Lọc gọn các dòng thừa trong bảng menu ba chấm và hỗ trợ đưa nút Lưu vào bên trong menu này.",
+            "Filters clutter rows inside three-dot overflow sheets and supports moving the Save action into overflow."
+    ),
+    REELS_QUICK_INTEREST_PILLS(
+            "reels_quick_interest_pills", "ig_wv_reels_quick_interest_pills", false, Section.REELS, false,
+            "Nút nhanh Quan tâm và Không quan tâm trên Thước phim",
+            "Reels quick Interested and Not Interested pills",
+            "Hiển thị cặp nút phản hồi nhanh Quan tâm hoặc Không quan tâm trực tiếp trên Thước phim mà không cần mở menu ba chấm.",
+            "Shows quick Interested and Not Interested feedback pills on Reels without opening overflow menus."
     );
 
     public enum Section {

@@ -105,6 +105,7 @@ public final class PhotosWindowController {
             if (isHome) {
                 checkMeteredNetworkReminder(activity);
             }
+            PhotosWaveVController.applyToActivity(activity, isHome, isViewer);
         }
         applyNightDimmer(activity);
     }
@@ -119,6 +120,7 @@ public final class PhotosWindowController {
 
     public static void onActivityDestroyed(Activity activity) {
         if (activity == null) return;
+        PhotosWaveVController.onActivityDestroyed(activity);
         unregisterApi33DoubleBack(activity);
         synchronized (OWNED_ORIENTATION_ORIG) {
             OWNED_ORIENTATION_ORIG.remove(activity);

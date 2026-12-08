@@ -82,6 +82,13 @@ public final class Features {
     public static final String CACHE_MANAGER = "cache_manager";
     public static final String PER_APP_PROXY_ROUTER = "per_app_proxy_router";
 
+    // Wave V Original Fair-Play Post-Game & UI Accessibility Features (5)
+    public static final String CHESS_COLORBLIND_HIGHLIGHT_PALETTE = "chess_colorblind_highlight_palette";
+    public static final String CHESS_SESSION_TILT_BREAK_GUARD = "chess_session_tilt_break_guard";
+    public static final String CHESS_HIGH_CONTRAST_CLOCK_A11Y = "chess_high_contrast_clock_a11y";
+    public static final String CHESS_LOCAL_PGN_NOTES_VAULT = "chess_local_pgn_notes_vault";
+    public static final String CHESS_THERMAL_BOARD_GOVERNOR = "chess_thermal_board_governor";
+
     // Sub-pages inside ChessX0RSettingsActivity
     public static final String PAGE_HOME = "home";
     public static final String PAGE_TABS = "tabs";
@@ -139,6 +146,8 @@ public final class Features {
         s.add(GRAYSCALE_STUDY_MODE);
         s.add(OUTDOOR_BOARD_BRIGHTNESS);
         s.add(PER_APP_PROXY_ROUTER);
+        s.add(CHESS_COLORBLIND_HIGHLIGHT_PALETTE);
+        s.add(CHESS_HIGH_CONTRAST_CLOCK_A11Y);
         DEFAULT_OFF = Collections.unmodifiableSet(s);
     }
 
@@ -461,6 +470,31 @@ public final class Features {
             "Routes Java HTTP/SOCKS5 traffic through your proxy while automatically bypassing LAN/localhost for sf-bridge.",
             "Định tuyến lưu lượng mạng HTTP/SOCKS5 qua proxy riêng và tự bỏ qua mạng LAN/localhost cho sf-bridge.",
             null, Features::perAppProxyRouterPatched),
+        new Feature(CHESS_COLORBLIND_HIGHLIGHT_PALETTE, SEC_LOOK, "glyph_board_simple_brush",
+            "Color-blind safe board & arrow palette (Okabe-Ito)", "Bảng màu bàn cờ & mũi tên thân thiện mù màu (Okabe-Ito)",
+            "Applies the Okabe-Ito color-blind safe palette for highlights, checks, and manual arrows and restores stock colors when OFF.",
+            "Áp dụng bảng màu Okabe-Ito thân thiện người mù màu cho ô đánh dấu, chiếu tướng và mũi tên thủ công, tự trả màu gốc khi tắt.",
+            PAGE_BOARD_COLORS, Features::colorblindHighlightPalettePatched),
+        new Feature(CHESS_SESSION_TILT_BREAK_GUARD, SEC_BOARD, "glyph_board_simple_badge_clock",
+            "Session fatigue & tilt-break reminder timer", "Hẹn giờ nhắc nghỉ chống mệt mỏi & mất bình tĩnh",
+            "Tracks continuous foreground chess duration locally and shows a gentle break reminder after your session limit.",
+            "Theo dõi thời gian chơi cờ liên tục trên máy và nhắc nghỉ ngơi nhẹ nhàng giúp giữ tâm lý ổn định.",
+            PAGE_STATS, Features::sessionTiltBreakGuardPatched),
+        new Feature(CHESS_HIGH_CONTRAST_CLOCK_A11Y, SEC_BOARD, "glyph_circle_fill_contrast",
+            "High-contrast low-time clock accessibility boost", "Đồng hồ cạn giờ tương phản cao trợ năng (WCAG AAA)",
+            "Boosts chess clock visibility and low-time urgency cues to WCAG AAA contrast ratios and restores cleanly when OFF.",
+            "Tăng độ tương phản đồng hồ thi đấu và cảnh báo sắp hết giờ đạt chuẩn WCAG AAA, khôi phục nguyên bản khi tắt.",
+            PAGE_DISPLAY, Features::highContrastClockA11yPatched),
+        new Feature(CHESS_LOCAL_PGN_NOTES_VAULT, SEC_ANALYSIS, "glyph_layout_list_bullet",
+            "Offline post-game PGN & study notes vault", "Kho lưu PGN & ghi chú học cờ hậu-ván ngoại tuyến",
+            "Stores up to 64 post-game PGN transcripts and personal study notes locally with clean PGN export. Strictly post-game fair-play only.",
+            "Lưu tối đa 64 biên bản PGN và ghi chú học tập sau ván đấu hoàn toàn ngoại tuyến. Tuyệt đối chỉ chạy hậu-ván công bằng.",
+            PAGE_STUDY_VAULT, Features::localPgnNotesVaultPatched),
+        new Feature(CHESS_THERMAL_BOARD_GOVERNOR, SEC_PRIVACY, "glyph_device_chip",
+            "Thermal & battery-aware board animation governor", "Điều tiết hoạt ảnh bàn cờ theo nhiệt độ & pin",
+            "Caps display refresh to 60Hz and trims board animation overhead when device temperature rises or unplugged battery <= 15%.",
+            "Tự hạ tần số quét về 60Hz và giảm tải hoạt ảnh bàn cờ khi máy nóng hoặc pin dưới 15% chưa cắm sạc.",
+            PAGE_DISPLAY, Features::thermalBoardGovernorPatched),
     };
 
     private Features() {}
@@ -615,4 +649,9 @@ public final class Features {
     public static boolean outdoorBoardBrightnessPatched() { return false; }
     public static boolean openingStudyFlashcardsPatched() { return false; }
     public static boolean perAppProxyRouterPatched() { return false; }
+    public static boolean colorblindHighlightPalettePatched() { return false; }
+    public static boolean sessionTiltBreakGuardPatched() { return false; }
+    public static boolean highContrastClockA11yPatched() { return false; }
+    public static boolean localPgnNotesVaultPatched() { return false; }
+    public static boolean thermalBoardGovernorPatched() { return false; }
 }

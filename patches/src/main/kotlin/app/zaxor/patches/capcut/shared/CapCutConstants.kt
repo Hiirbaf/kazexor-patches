@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/capcut/shared/CapCutConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical CapCut X0R constants & 52 Feature IDs (53 patches)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical CapCut X0R constants & 80 Feature IDs (81 patches)
 
 package app.zaxor.patches.capcut.shared
 
@@ -27,6 +27,7 @@ internal object CapCutConstants {
     const val SIGNATURE_CLASS = "Lapp/zaxor/extension/capcut/CapCutSignature;"
     const val PRIVACY_BRIDGE_CLASS = "Lapp/zaxor/extension/capcut/CapCutPrivacyBridge;"
     const val WINDOW_CONTROLLER_CLASS = "Lapp/zaxor/extension/capcut/CapCutWindowController;"
+    const val WAVE_V_ENGINE_CLASS = "Lapp/zaxor/extension/capcut/CapCutWaveVEngine;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.capcut.CapCutSettingsActivity"
 
     const val CATEGORY_SETTINGS = "Settings"
@@ -39,7 +40,7 @@ internal object CapCutConstants {
     val COMPATIBILITY_CAPCUT = Compatibility(
         name = "CapCut",
         packageName = PACKAGE_NAME,
-        description = "Customize CapCut with CapCut X0R (67 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), pure non-root signing certificate restoration (fixes Security Notice #23/#25), Effects & Filters WAF loading fix (#24), clone deeplink scoping, 120Hz timeline, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema aspect-ratio matte & 2.39:1 matte guides, Golden Ratio overlay, 18% gray & D65 reference bar, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, ear-health & loudness audio monitor, sensitive clipboard guard + auto-clear, per-app proxy router, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+        description = "Customize CapCut with CapCut X0R (81 policy-clean non-root patches): Aurora X0R v4.0 Control Hub (96 languages + 9 RTL), pure non-root signing certificate restoration (fixes Security Notice #23/#25), Effects & Filters WAF loading fix (#24), clone deeplink scoping, 120Hz timeline, precision scrub multiplier, compact multi-track density, preview speed presets (0.25x-4x), preview A-B loop region, Okabe-Ito color-blind waveform palette, WCAG AAA high-contrast timeline, hardware keyboard/stylus shortcuts, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, cinema matte & Golden Ratio guides, framing/9:16 safe-zone grid, workspace quick presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, local project folder/tag organizer, media bin duplicate-clip detector, thumbnail cache budget limiter, low-memory render OOM shield, on-device export bitrate calculator, pre-export auto checkpoint, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Pinned Projects Ledger & ZIP Backup, Projects-protected Cache Cleaner & Auto-Trim, .nomedia guard, pre-export Storage, Thermal & Battery monitors, headphone auto-pause, preview audio peak headroom meter, ear-health & loudness monitor, sensitive clipboard guard, per-app proxy router, Telemetry blocker, functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x00E5FF,
         formFactor = FormFactor.MOBILE,
@@ -91,6 +92,13 @@ internal object CapCutFeatureId {
     const val OFFLINE_EDITING_BANNER = "offline_editing_banner"
     const val MONOCHROME_LUMA_CHECK = "monochrome_luma_check"
     const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
+    const val TIMELINE_PRECISION_SCRUB = "timeline_precision_scrub"
+    const val COMPACT_MULTITRACK_DENSITY = "compact_multitrack_density"
+    const val PREVIEW_SPEED_PRESETS = "preview_speed_presets"
+    const val PREVIEW_AB_LOOP_REGION = "preview_ab_loop_region"
+    const val COLORBLIND_WAVEFORM_PALETTE = "colorblind_waveform_palette"
+    const val HIGH_CONTRAST_TIMELINE_A11Y = "high_contrast_timeline_a11y"
+    const val KEYBOARD_STYLUS_SHORTCUTS = "keyboard_stylus_shortcuts"
 
     // Drafts, Projects & Storage (20)
     const val PROJECT_NOTES_VAULT = "project_notes_vault"
@@ -113,6 +121,12 @@ internal object CapCutFeatureId {
     const val EXPORT_HISTORY_LOG = "export_history_log"
     const val LOW_BATTERY_EXPORT_WARNING = "low_battery_export_warning"
     const val RENDER_SESSION_LEDGER = "render_session_ledger"
+    const val PROJECT_FOLDER_TAGS = "project_folder_tags"
+    const val DUPLICATE_CLIP_DETECTOR = "duplicate_clip_detector"
+    const val THUMBNAIL_CACHE_BUDGET = "thumbnail_cache_budget"
+    const val LOW_MEM_RENDER_OOM_SHIELD = "low_mem_render_oom_shield"
+    const val EXPORT_BITRATE_CALCULATOR = "export_bitrate_calculator"
+    const val PRE_EXPORT_AUTO_CHECKPOINT = "pre_export_auto_checkpoint"
 
     // Audio, Playback & Monitoring (5)
     const val HEADPHONE_DISCONNECT_AUTOPAUSE = "headphone_disconnect_autopause"
@@ -120,6 +134,7 @@ internal object CapCutFeatureId {
     const val PREVIEW_LOUDNESS_MONITOR = "preview_loudness_monitor"
     const val BLUETOOTH_A2DP_LATENCY_BADGE = "bluetooth_a2dp_latency_badge"
     const val BACKGROUND_PREVIEW_AUTOPAUSE = "background_preview_autopause"
+    const val AUDIO_PEAK_HEADROOM_METER = "audio_peak_headroom_meter"
 
     // Privacy, Network & Anti-Clutter (11)
     const val BLOCK_TELEMETRY_TRACKERS = "block_telemetry_trackers"
@@ -213,5 +228,19 @@ internal object CapCutFeatureId {
         CUSTOM_UI_FONT_SCALE,
         RENDER_SESSION_LEDGER,
         PER_APP_PROXY_ROUTER,
+        TIMELINE_PRECISION_SCRUB,
+        COMPACT_MULTITRACK_DENSITY,
+        PREVIEW_SPEED_PRESETS,
+        PREVIEW_AB_LOOP_REGION,
+        COLORBLIND_WAVEFORM_PALETTE,
+        HIGH_CONTRAST_TIMELINE_A11Y,
+        KEYBOARD_STYLUS_SHORTCUTS,
+        PROJECT_FOLDER_TAGS,
+        DUPLICATE_CLIP_DETECTOR,
+        THUMBNAIL_CACHE_BUDGET,
+        LOW_MEM_RENDER_OOM_SHIELD,
+        EXPORT_BITRATE_CALCULATOR,
+        AUDIO_PEAK_HEADROOM_METER,
+        PRE_EXPORT_AUTO_CHECKPOINT,
     )
 }

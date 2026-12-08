@@ -80,7 +80,7 @@ public final class GboardSettingsDialog extends Dialog {
                 "https://github.com/k4z3x0r/kazexor-patches",
                 new String[]{
                         "Aurora X0R v3.5 UI Engine (5-Mode Theme Studio, Follow System, 53 Global Languages, RTL & Support Center)",
-                        "38 non-root patches for Gboard 18.8.3 with Zero-R8 Dynamic Flag Engine, Super Clipboard, Zero Inset, AMOLED & Snippet Vault",
+                        "48 non-root patches for Gboard 18.8.3 with Zero-R8 Dynamic Flag Engine, Super Clipboard, Zero Inset, AMOLED, Snippet Vault & Wave V UX/Privacy Guards",
                         "Zero AICore Startup Crash Guard: AI Writing Tools / OCR / Rambler stay opt-in until toggled",
                         "GPL-3.0 credits: assc0d3r/GLYPHCHEMY, jasonwu1994, JZ6/Flexboard, kveld9, ImNoammm & MorpheApp"
                 }

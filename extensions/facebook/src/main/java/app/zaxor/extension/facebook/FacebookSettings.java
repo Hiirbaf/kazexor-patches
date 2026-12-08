@@ -65,6 +65,12 @@ public final class FacebookSettings {
     public static final String KEY_SPOILER_RULES = "facebook_spoiler_rules";
     public static final String KEY_TAB_BAR_POSITION = "facebook_tab_bar_position";
     public static final String KEY_VIP_AUTHORS = "facebook_vip_authors";
+    public static final String KEY_MEDIA_CDN_QUALITY = "facebook_media_cdn_quality";
+    public static final String KEY_STORY_HOLD_DELAY_MS = "facebook_story_hold_delay_ms";
+    public static final String KEY_STORY_TAP_MARGIN_PCT = "facebook_story_tap_margin_pct";
+    public static final String KEY_FEED_BOOKMARK_STORY_ID = "facebook_feed_bookmark_story_id";
+    public static final String KEY_FEED_BOOKMARK_EXCERPT = "facebook_feed_bookmark_excerpt";
+    public static final String KEY_FEED_BOOKMARK_TS_MS = "facebook_feed_bookmark_ts_ms";
     public static final String BUILD_KEY_CLONE_PACKAGE = "clone_package";
 
     private static final int MAX_BACKUP_JSON_CHARS = 131_072;
@@ -83,6 +89,9 @@ public final class FacebookSettings {
             KEY_PIN_LOCKOUT_DUR_MS,
             KEY_FRIENDS_SNAPSHOT_JSON,
             KEY_FRIENDS_DIFF_JSON,
+            KEY_FEED_BOOKMARK_STORY_ID,
+            KEY_FEED_BOOKMARK_EXCERPT,
+            KEY_FEED_BOOKMARK_TS_MS,
             "feat_" + FacebookPatchFeature.BIOMETRIC_APP_LOCK.id
     )));
 
@@ -99,7 +108,9 @@ public final class FacebookSettings {
             KEY_CACHE_BUDGET_MB,
             KEY_QUIET_START_HOUR,
             KEY_QUIET_END_HOUR,
-            KEY_SLEEP_TIMER_MIN
+            KEY_SLEEP_TIMER_MIN,
+            KEY_STORY_HOLD_DELAY_MS,
+            KEY_STORY_TAP_MARGIN_PCT
     )));
     private static final Set<String> EXPORTABLE_STRING_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             KEY_LANGUAGE,
@@ -118,7 +129,8 @@ public final class FacebookSettings {
             KEY_ALLOW_KEYWORDS,
             KEY_SPOILER_RULES,
             KEY_LAUNCHER_ICON_ALIAS,
-            KEY_TAB_BAR_POSITION
+            KEY_TAB_BAR_POSITION,
+            KEY_MEDIA_CDN_QUALITY
     )));
 
     private static final Set<String> APPLIED_FEATURES = Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -225,7 +237,12 @@ public final class FacebookSettings {
     public static void setFeatureToggledOn(FacebookPatchFeature feature, boolean enabled) {
         if (feature == null || feature.buildTimeOnly) return;
         SharedPreferences sp = prefs;
-        if (sp != null) sp.edit().putBoolean("feat_" + feature.id, enabled).apply();
+        String key = "feat_" + feature.id;
+        if (sp != null) {
+            sp.edit().putBoolean(key, enabled).apply();
+        } else {
+            BUILD_DEFAULTS.put(key, enabled ? "true" : "false");
+        }
     }
 
     public static boolean isFeatureActive(FacebookPatchFeature feature) {
@@ -501,7 +518,10 @@ public final class FacebookSettings {
     public static String getStringSetting(String key, String fallback) {
         if (key == null) return fallback;
         SharedPreferences sp = prefs;
-        if (sp == null) return fallback;
+        if (sp == null) {
+            String bd = BUILD_DEFAULTS.get(key);
+            return bd != null ? bd : fallback;
+        }
         String val = sp.getString(key, fallback);
         return val != null ? val : fallback;
     }
@@ -509,7 +529,15 @@ public final class FacebookSettings {
     public static void setStringSetting(String key, String value, int maxLen) {
         if (key == null) return;
         SharedPreferences sp = prefs;
-        if (sp == null) return;
+        if (sp == null) {
+            if (value == null) {
+                BUILD_DEFAULTS.remove(key);
+            } else {
+                String clean = maxLen > 0 && value.length() > maxLen ? value.substring(0, maxLen) : value;
+                BUILD_DEFAULTS.put(key, clean);
+            }
+            return;
+        }
         if (value == null) {
             sp.edit().remove(key).apply();
             return;
@@ -521,15 +549,30 @@ public final class FacebookSettings {
     public static int getIntSetting(String key, int fallback, int min, int max) {
         if (key == null) return fallback;
         SharedPreferences sp = prefs;
-        int raw = sp != null ? sp.getInt(key, fallback) : fallback;
+        int raw = fallback;
+        if (sp != null) {
+            raw = sp.getInt(key, fallback);
+        } else {
+            String bd = BUILD_DEFAULTS.get(key);
+            if (bd != null) {
+                try {
+                    raw = Integer.parseInt(bd.trim());
+                } catch (Throwable ignored) {
+                    raw = fallback;
+                }
+            }
+        }
         return Math.max(min, Math.min(max, raw));
     }
 
     public static void setIntSetting(String key, int value, int min, int max) {
         if (key == null) return;
+        int clamped = Math.max(min, Math.min(max, value));
         SharedPreferences sp = prefs;
         if (sp != null) {
-            sp.edit().putInt(key, Math.max(min, Math.min(max, value))).apply();
+            sp.edit().putInt(key, clamped).apply();
+        } else {
+            BUILD_DEFAULTS.put(key, String.valueOf(clamped));
         }
     }
 }

@@ -59,6 +59,10 @@ public final class NetflixLifecycleController implements Application.ActivityLif
         String mode = NetflixSettings.isActive(NetflixPatchFeature.APP_REFRESH_RATE)
                 ? NetflixSettings.getRefreshRateMode()
                 : HZ_AUTO;
+        boolean isPlayer = isPlayerActivity(activity);
+        if (NetflixWaveVController.shouldCapRefreshTo60Hz(isPlayer, NetflixWaveVController.readThermalStatus(activity))) {
+            mode = HZ_60;
+        }
         if (HZ_AUTO.equals(mode)) {
             try {
                 Window w = activity.getWindow();
@@ -73,7 +77,6 @@ public final class NetflixLifecycleController implements Application.ActivityLif
             }
             return;
         }
-        boolean isPlayer = isPlayerActivity(activity);
         float targetHz;
         if (HZ_SMART.equals(mode)) {
             targetHz = isPlayer ? 60f : 120f;
@@ -180,6 +183,7 @@ public final class NetflixLifecycleController implements Application.ActivityLif
                 NetflixRuntime.onPlayerResume(activity);
                 NetflixRotationLock.applyPreferredOrientationIfNeeded(activity);
                 NetflixPlayerToolbox.onPlayerResumed(activity);
+                NetflixWaveVController.onPlayerResumed(activity);
             }
         }
     }
@@ -191,6 +195,7 @@ public final class NetflixLifecycleController implements Application.ActivityLif
             NetflixNoisyGuard.setPlayerForeground(false);
             NetflixVolumeKeySeek.cancelPending();
             NetflixPlayerToolbox.onPlayerPaused(activity);
+            NetflixWaveVController.onPlayerPaused();
         }
     }
 
@@ -212,6 +217,7 @@ public final class NetflixLifecycleController implements Application.ActivityLif
             NetflixVolumeKeySeek.cancelPending();
             NetflixRuntime.onPlayerDestroy(activity);
             NetflixPlayerToolbox.onPlayerDestroyed(activity);
+            NetflixWaveVController.onPlayerDestroyed();
         }
     }
 

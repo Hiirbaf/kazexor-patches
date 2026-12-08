@@ -46,12 +46,17 @@ public final class YouTubeUnpluggedExtensionLogicTest {
         }
     }
 
-    @Before public void setUp() { YouTubeUnpluggedCore.clearForTests(); YouTubeUnpluggedCore.initForTests(new InMemoryPrefs()); }
-    @After public void tearDown() { YouTubeUnpluggedCore.clearForTests(); }
+    @Before public void setUp() {
+        YouTubeUnpluggedCore.clearForTests();
+        YouTubeUnpluggedWaveVHelpers.clearForTests();
+        YouTubeUnpluggedCore.initForTests(new InMemoryPrefs());
+        YouTubeUnpluggedWaveVHelpers.initForTests(new InMemoryPrefs());
+    }
+    @After public void tearDown() { YouTubeUnpluggedWaveVHelpers.clearForTests(); YouTubeUnpluggedCore.clearForTests(); }
 
     @Test
     public void featuresNumericClampingAndJsonRoundTrip() {
-        assertEquals(15, YouTubeUnpluggedCore.Feature.values().length);
+        assertEquals(21, YouTubeUnpluggedCore.Feature.values().length);
         YouTubeUnpluggedCore.markApplied(YouTubeUnpluggedCore.Feature.SKIP_ADS.featureId);
         assertTrue(YouTubeUnpluggedCore.isSkipAdsActive());
         YouTubeUnpluggedCore.setSkipIntervalSeconds(99);
@@ -66,5 +71,59 @@ public final class YouTubeUnpluggedExtensionLogicTest {
         YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.SKIP_ADS, true);
         assertTrue(YouTubeUnpluggedCore.importJson(exported));
         assertFalse(YouTubeUnpluggedCore.isToggledOn(YouTubeUnpluggedCore.Feature.SKIP_ADS));
+    }
+
+    @Test
+    public void waveVFeaturesToggleOnAndOffCleanly() {
+        for (YouTubeUnpluggedCore.Feature f : YouTubeUnpluggedCore.Feature.values()) {
+            YouTubeUnpluggedCore.markApplied(f.featureId);
+        }
+
+        // 1. Metered cellular bitrate guard ON / OFF
+        YouTubeUnpluggedWaveVHelpers.setCellularBitrateCapKbps(2200);
+        assertEquals(2200, YouTubeUnpluggedWaveVHelpers.resolveMaxBitrateKbps(6000, true));
+        assertEquals(6000, YouTubeUnpluggedWaveVHelpers.resolveMaxBitrateKbps(6000, false));
+        YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.METERED_CELLULAR_BITRATE_GUARD, false);
+        assertEquals(6000, YouTubeUnpluggedWaveVHelpers.resolveMaxBitrateKbps(6000, true));
+
+        // 2. High-contrast live captions ON / OFF
+        assertEquals(0xFFFFFFFF, YouTubeUnpluggedWaveVHelpers.resolveLiveCaptionTextColor(0xFF999999));
+        assertEquals(0xEB000000, YouTubeUnpluggedWaveVHelpers.resolveLiveCaptionBgColor(0x00000000));
+        assertEquals(1.15f, YouTubeUnpluggedWaveVHelpers.resolveLiveCaptionScale(1.0f), 0.01f);
+        YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.HIGH_CONTRAST_LIVE_CAPTIONS, false);
+        assertEquals(0xFF999999, YouTubeUnpluggedWaveVHelpers.resolveLiveCaptionTextColor(0xFF999999));
+
+        // 3. Sleep timer live TV ON / OFF
+        YouTubeUnpluggedWaveVHelpers.armSleepTimerMinutes(30, 10_000L);
+        assertEquals(1800L, YouTubeUnpluggedWaveVHelpers.getSleepRemainingSeconds(10_000L));
+        assertTrue(YouTubeUnpluggedWaveVHelpers.isSleepTimerExpired(10_000L + 30 * 60_000L));
+        YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.SLEEP_TIMER_LIVE_TV, false);
+        assertFalse(YouTubeUnpluggedWaveVHelpers.isSleepTimerExpired(10_000L + 30 * 60_000L));
+
+        // 4. Volume key fine step ON / OFF
+        YouTubeUnpluggedWaveVHelpers.setVolumeStepPercent(3);
+        assertEquals(53, YouTubeUnpluggedWaveVHelpers.computeNextVolumePercent(50, true));
+        assertEquals(47, YouTubeUnpluggedWaveVHelpers.computeNextVolumePercent(50, false));
+        YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.VOLUME_KEY_FINE_STEP, false);
+        assertEquals(57, YouTubeUnpluggedWaveVHelpers.computeNextVolumePercent(50, true));
+
+        // 5. Thermal stream governor ON / OFF
+        assertEquals(480, YouTubeUnpluggedWaveVHelpers.computeThermalMaxHeightPx(3, 80));
+        assertEquals(720, YouTubeUnpluggedWaveVHelpers.computeThermalMaxHeightPx(2, 80));
+        assertEquals(1080, YouTubeUnpluggedWaveVHelpers.computeThermalMaxHeightPx(0, 80));
+        YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.THERMAL_STREAM_GOVERNOR, false);
+        assertEquals(2160, YouTubeUnpluggedWaveVHelpers.computeThermalMaxHeightPx(3, 5));
+
+        // 6. Local channel favorites & notes ON / OFF
+        assertTrue(YouTubeUnpluggedWaveVHelpers.addChannelNote("ESPN", "NBA Finals 8pm"));
+        assertEquals("NBA Finals 8pm", YouTubeUnpluggedWaveVHelpers.getChannelNotes().get("ESPN"));
+        String json = YouTubeUnpluggedWaveVHelpers.exportNotesJson();
+        assertTrue(json.contains("zaxor-youtubeunplugged-notes-v1"));
+        assertTrue(YouTubeUnpluggedWaveVHelpers.removeChannelNote("ESPN"));
+        assertTrue(YouTubeUnpluggedWaveVHelpers.importNotesJson(json));
+        assertEquals("NBA Finals 8pm", YouTubeUnpluggedWaveVHelpers.getChannelNotes().get("ESPN"));
+        YouTubeUnpluggedCore.setEnabled(YouTubeUnpluggedCore.Feature.LOCAL_CHANNEL_FAVORITES_NOTES, false);
+        assertFalse(YouTubeUnpluggedWaveVHelpers.addChannelNote("NBC", "News"));
+        assertEquals("{}", YouTubeUnpluggedWaveVHelpers.exportNotesJson());
     }
 }

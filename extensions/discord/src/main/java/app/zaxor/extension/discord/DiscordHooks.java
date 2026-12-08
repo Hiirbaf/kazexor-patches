@@ -33,6 +33,11 @@ public final class DiscordHooks {
             "_ga", "_gl", "mc_cid", "mc_eid", "pp", "ved", "ei"
     )));
 
+    private static final Set<String> WAVEV_KV_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "voice_ledger", "channel_notes"
+    )));
+    private static final int WAVEV_KV_MAX_LEN = 16384;
+
     private DiscordHooks() {
     }
 
@@ -137,6 +142,10 @@ public final class DiscordHooks {
         } else if ("voice_state".equals(cmd)) {
             DiscordNativeWaveO.setVoiceCallState("1".equals(arg1) || "true".equals(arg1));
             result = "updated";
+        } else if ("kv_get".equals(cmd)) {
+            result = handleWaveVKvGet(arg1);
+        } else if ("kv_set".equals(cmd)) {
+            result = handleWaveVKvSet(arg1, arg2);
         } else if ("toast".equals(cmd)) {
             final android.app.Activity top = DiscordRuntime.getTopActivity();
             final String text = arg1 != null ? arg1.trim() : "";
@@ -173,6 +182,34 @@ public final class DiscordHooks {
         }
         resolveReactPromise(promiseObj, result);
         return true;
+    }
+
+    public static String handleWaveVKvGet(String key) {
+        if (key == null || !WAVEV_KV_KEYS.contains(key)) return "";
+        android.content.SharedPreferences sp = DiscordSettings.rawPrefs();
+        if (sp == null) return "";
+        try {
+            return sp.getString("wavev_kv_" + key, "");
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static String handleWaveVKvSet(String key, String value) {
+        if (key == null || !WAVEV_KV_KEYS.contains(key)) return "rejected";
+        if (value != null && value.length() > WAVEV_KV_MAX_LEN) return "rejected";
+        android.content.SharedPreferences sp = DiscordSettings.rawPrefs();
+        if (sp == null) return "unavailable";
+        try {
+            if (value == null || value.isEmpty()) {
+                sp.edit().remove("wavev_kv_" + key).apply();
+            } else {
+                sp.edit().putString("wavev_kv_" + key, value).apply();
+            }
+            return "saved";
+        } catch (Throwable ignored) {
+            return "error";
+        }
     }
 
     private static void resolveReactPromise(Object promiseObj, Object value) {

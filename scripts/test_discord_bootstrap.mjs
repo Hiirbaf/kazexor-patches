@@ -174,6 +174,19 @@ const features = {
   bring_back_tenor_gifs: true,
   picker_file_sizes: true,
   voice_channel_status_editor: true,
+  // Wave V runtime features (12 Bettercord/Fifix/JaPatch + Original)
+  detailed_message_reactors: true,
+  muted_voice_join_reminder: true,
+  voice_participant_count_badge: true,
+  cumulative_voice_time_ledger: true,
+  post_call_voice_summary: true,
+  role_options_quick_copy: true,
+  per_channel_quiet_filter: true,
+  compact_thread_forum_cards: true,
+  quick_pin_thread_jump_bar: true,
+  voice_audio_clipping_guard: true,
+  offline_channel_notes: true,
+  compact_member_sidebar: true,
 };
 
 const injectedSrc = rawSrc.replace("/*__ZAXOR_FEATURES__*/{}", JSON.stringify(features));
@@ -1400,7 +1413,329 @@ assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend 
   assert.equal(outRowQ.message.clientDevices.length, 2);
   assert.ok(/^\d\d:\d\d$/.test(outRowQ.message.authorLocalTime));
 
-  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave P 7/7 live & stripped-prod + Wave Q 31 newly-wired 0-fake-switch + Wave S wordMute/lastSeen LRU, ReDoS & frozen strict-mode guards)!");
+  // ==================== Wave V (12 Bettercord/Fifix/JaPatch + Original) LIVE ON + OFF Tests ====================
+  Object.assign(T.liveCfg.features, features);
+  assert.ok(sandbox.__zaxorWaveV, "window.__zaxorWaveV runtime API must be exposed");
+
+  const waveVMod = {
+    getReactionSheetData: (msg) => Object.freeze({ messageId: msg.id, reactions: msg.reactions }),
+    getVoiceCallBanners: () => [{ id: "stock_banner", text: "Connected" }],
+    getVoiceControlPill: () => Object.freeze({ label: "Voice" }),
+    getVoiceChannelPreview: (ch) => Object.freeze({ channelId: ch.id, name: ch.name, userLimit: ch.userLimit }),
+    formatChannelListItem: (ch) => Object.freeze({ id: ch.id, name: ch.name }),
+    getVoiceProfileStats: () => Object.freeze({ userId: "self" }),
+    getPostCallSummaryCard: () => null,
+    getMemberRoleActions: () => [{ id: "stock_role_act", label: "View" }],
+    formatForumPostCard: (card) => Object.freeze(card),
+    getChannelJumpBarItems: () => [{ id: "stock_jump", label: "Top" }],
+    getVoiceAudioMetrics: (lvl) => Object.freeze({ inputLevel: lvl }),
+    onLocalAudioLevel: (lvl) => lvl,
+    getChannelHeaderSubtitle: () => "General topic",
+    formatMemberListRow: (row) => Object.freeze(row),
+  };
+  T.patchExportObject(waveVMod, 700);
+
+  // V1. detailed_message_reactors (ON + sort modes + RowGenerator + OFF stock restore)
+  const sampleReactions = [
+    { emoji: { name: "fire", id: "1" }, count: 5, count_details: { burst: 2, normal: 3 }, me: true, reactors: ["u1", "u2"] },
+    { emoji: { name: "alpha", id: "" }, count: 8, count_details: { burst: 0, normal: 8 }, me: false, reactors: ["u3"] },
+    { emoji: { name: "zap", id: "2" }, count: 4, count_details: { burst: 4, normal: 0 }, me_burst: true, reactors: ["u4", "u5", "u6"] },
+  ];
+  const rxSheetOn = waveVMod.getReactionSheetData({ id: "m_rx", reactions: sampleReactions }, "super");
+  assert.equal(rxSheetOn.totalReactionCount, 17);
+  assert.equal(rxSheetOn.superReactionCount, 6);
+  assert.equal(rxSheetOn.standardReactionCount, 11);
+  assert.equal(rxSheetOn.detailedSummary.hasSuperReactions, true);
+  assert.equal(rxSheetOn.detailedSummary.items[0].name, "zap", "sortMode=super must rank highest burst count first");
+  assert.equal(T.buildDetailedReactionSummary(sampleReactions, "total").items[0].name, "alpha");
+  assert.equal(T.buildDetailedReactionSummary(sampleReactions, "name").items[0].name, "alpha");
+  const rxRowGen = { generate: () => ({ message: Object.freeze({ id: "m_rx_row", content: "yo", reactions: sampleReactions }) }), generateRow: () => {} };
+  T.patchExportObject(rxRowGen, 701);
+  assert.equal(rxRowGen.generate({}).message.reactionDetails.totalCount, 17);
+  T.liveCfg.features.detailed_message_reactors = false;
+  const rxSheetOff = waveVMod.getReactionSheetData({ id: "m_rx", reactions: sampleReactions }, "super");
+  assert.equal(rxSheetOff.detailedSummary, undefined, "detailed_message_reactors OFF must restore exact stock sheet");
+  assert.equal(rxRowGen.generate({}).message.reactionDetails, undefined, "detailed_message_reactors OFF must not enrich RowGenerator");
+  T.liveCfg.features.detailed_message_reactors = true;
+
+  // V2, V3, V4, V5: Voice Wave V suite (muted_voice_join_reminder, voice_participant_count_badge, cumulative_voice_time_ledger, post_call_voice_summary)
+  const vcStoreMock = {
+    getVoiceStatesForChannel: (cid) => (cid === "vc_wavev" ? { u1: { channelId: cid }, u2: { channelId: cid }, u3: { channelId: cid } } : {}),
+  };
+  T.patchExportObject(vcStoreMock, 702);
+
+  // V3. voice_participant_count_badge ON + OFF
+  const vcPrevOn = waveVMod.getVoiceChannelPreview({ id: "vc_wavev", name: "Lounge", userLimit: 10 });
+  assert.equal(vcPrevOn.participantCount, 3);
+  assert.equal(vcPrevOn.participantBadge, "3/10 in voice");
+  const vcListOn = waveVMod.formatChannelListItem({ id: "vc_wavev", name: "Lounge", type: 2, userLimit: 0 });
+  assert.equal(vcListOn.voiceParticipantCount, 3);
+  assert.equal(vcListOn.voiceParticipantBadge, "3 in voice");
+  T.liveCfg.features.voice_participant_count_badge = false;
+  const vcPrevOff = waveVMod.getVoiceChannelPreview({ id: "vc_wavev", name: "Lounge", userLimit: 10 });
+  assert.equal(vcPrevOff.participantBadge, undefined, "voice_participant_count_badge OFF must restore stock preview");
+  assert.equal(waveVMod.formatChannelListItem({ id: "vc_wavev", name: "Lounge", type: 2 }).voiceParticipantBadge, undefined);
+  T.liveCfg.features.voice_participant_count_badge = true;
+
+  // V2. muted_voice_join_reminder ON + speaking while muted + unmute clears + OFF
+  flux.dispatch({ type: "LOGOUT" });
+  flux.dispatch({ type: "CONNECTION_OPEN", user: { id: "self_wv" }, guilds: [] });
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [{ userId: "self_wv", channelId: "vc_wv_1", sessionId: "swv1", selfMute: true, selfDeaf: false }],
+  });
+  assert.equal(sandbox.__zaxorWaveV.getMutedReminder().reason, "joined_muted");
+  assert.ok(waveVMod.getVoiceCallBanners().some((b) => b.id === "zaxor_muted_reminder"));
+  assert.equal(waveVMod.getVoiceControlPill().mutedReminderPill, "Mic muted on join");
+  // Attempting to speak while muted updates reminder pill
+  monoClock += 6000;
+  flux.dispatch({ type: "SPEAKING", userId: "self_wv", speakingFlags: 1 });
+  assert.equal(sandbox.__zaxorWaveV.getMutedReminder().reason, "speaking_while_muted");
+  assert.equal(waveVMod.getVoiceControlPill().mutedReminderPill, "You are muted");
+  // OFF hides reminder pill immediately
+  T.liveCfg.features.muted_voice_join_reminder = false;
+  assert.equal(waveVMod.getVoiceCallBanners().some((b) => b.id === "zaxor_muted_reminder"), false);
+  assert.equal(waveVMod.getVoiceControlPill().mutedReminderPill, undefined);
+  assert.equal(sandbox.__zaxorWaveV.getMutedReminder(), null);
+  T.liveCfg.features.muted_voice_join_reminder = true;
+  // Unmuting clears reminder
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [{ userId: "self_wv", channelId: "vc_wv_1", sessionId: "swv1", selfMute: false, selfDeaf: false }],
+  });
+  assert.equal(sandbox.__zaxorWaveV.getMutedReminder(), null, "Unmuting must clear muted reminder");
+
+  // V4 + V5: Peak participants + disconnect -> cumulative_voice_time_ledger & post_call_voice_summary ON + OFF
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [
+      { userId: "peer_a", channelId: "vc_wv_1", sessionId: "pa1" },
+      { userId: "peer_b", channelId: "vc_wv_1", sessionId: "pb1" },
+    ],
+  });
+  // Peer B leaves before self disconnects -> peak must still remember 3!
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [{ userId: "peer_b", channelId: null, sessionId: "pb1" }],
+  });
+  monoClock += 125_000; // 125 seconds call
+  const beforeKvCalls = bridgeCalls.length;
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [{ userId: "self_wv", channelId: null, sessionId: "swv1" }],
+  });
+  const ledger1 = waveVMod.getVoiceProfileStats().cumulativeVoiceLedger;
+  assert.equal(ledger1.totalSeconds, 131); // 6s + 125s = 131s
+  assert.equal(ledger1.sessionCount, 1);
+  assert.equal(ledger1.byChannel["vc_wv_1"], 131);
+  assert.ok(bridgeCalls.slice(beforeKvCalls).some((c) => c[0] === "zaxor-discord-v1:kv_set" && c[1] === "voice_ledger"), "Ledger must persist via native kv_set");
+  const summary1 = waveVMod.getPostCallSummaryCard();
+  assert.equal(summary1.channelId, "vc_wv_1");
+  assert.equal(summary1.durationSec, 131);
+  assert.equal(summary1.peakParticipants, 3);
+
+  // Second call accumulates across disconnects!
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [{ userId: "self_wv", channelId: "vc_wv_2", sessionId: "swv2", selfMute: false }],
+  });
+  monoClock += 69_000;
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [{ userId: "self_wv", channelId: null, sessionId: "swv2" }],
+  });
+  assert.equal(sandbox.__zaxorWaveV.getVoiceLedger().totalSeconds, 200);
+  assert.equal(sandbox.__zaxorWaveV.getVoiceLedger().sessionCount, 2);
+
+  // OFF check for V4 (cumulative_voice_time_ledger) and V5 (post_call_voice_summary)
+  T.liveCfg.features.cumulative_voice_time_ledger = false;
+  T.liveCfg.features.post_call_voice_summary = false;
+  assert.equal(waveVMod.getVoiceProfileStats().cumulativeVoiceLedger, undefined, "Ledger OFF must restore stock profile stats");
+  assert.equal(waveVMod.getPostCallSummaryCard(), null, "Post-call summary OFF must restore stock null");
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [{ userId: "self_wv", channelId: "vc_wv_off", sessionId: "swv3", selfMute: false }],
+  });
+  monoClock += 40_000;
+  flux.dispatch({
+    type: "VOICE_STATE_UPDATES",
+    voiceStates: [{ userId: "self_wv", channelId: null, sessionId: "swv3" }],
+  });
+  T.liveCfg.features.cumulative_voice_time_ledger = true;
+  T.liveCfg.features.post_call_voice_summary = true;
+  assert.equal(sandbox.__zaxorWaveV.getVoiceLedger().totalSeconds, 200, "Disabled ledger must not accumulate seconds");
+  assert.equal(sandbox.__zaxorWaveV.getLastCallSummary().channelId, "vc_wv_2", "Disabled post-call summary must not overwrite summary");
+
+  // V6. role_options_quick_copy (ON + clipboard helpers + OFF)
+  const roleSample = { id: "998877", name: "Admin", color: 0x5865f2, position: 7, permissions: "8" };
+  const roleSheetV = waveQMod.getRoleSheetData(roleSample, ["u1", "u2"]);
+  assert.equal(roleSheetV.quickCopy.hexColor, "#5865F2");
+  assert.equal(roleSheetV.quickCopy.id, "998877");
+  assert.equal(roleSheetV.quickCopy.position, 7);
+  assert.ok(roleSheetV.quickCopy.permissionsSummary.includes("ADMINISTRATOR"));
+  copied = "";
+  roleSheetV.quickCopy.copyHexColor();
+  assert.equal(copied, "#5865F2");
+  const roleActsOn = waveVMod.getMemberRoleActions(roleSample);
+  assert.ok(roleActsOn.some((a) => a.id === "zaxor_copy_role_id"));
+  assert.ok(roleActsOn.some((a) => a.id === "zaxor_copy_role_color"));
+  assert.ok(roleActsOn.some((a) => a.id === "zaxor_copy_role_perms"));
+  T.liveCfg.features.role_options_quick_copy = false;
+  assert.equal(waveQMod.getRoleSheetData(roleSample, ["u1"]).quickCopy, undefined, "role_options_quick_copy OFF must not attach quickCopy");
+  assert.equal(waveVMod.getMemberRoleActions(roleSample).length, 1, "role_options_quick_copy OFF must restore stock role actions");
+  T.liveCfg.features.role_options_quick_copy = true;
+
+  // V7. per_channel_quiet_filter (ON: quiet/allow via /x0r-quiet & API + OFF restores stock shouldNotify)
+  const notifVMod = { shouldNotify: (_m, _c, _d) => true };
+  T.patchExportObject(notifVMod, 703);
+  const sentBeforeQuiet = sentMsgs.length;
+  msgMod.sendMessage("ch_noisy_v", { content: "/x0r-quiet quiet" });
+  assert.equal(sentMsgs.length, sentBeforeQuiet, "/x0r-quiet must be handled locally without sending");
+  assert.equal(notifVMod.shouldNotify({ channel_id: "ch_noisy_v" }, "ch_noisy_v", false), false, "Quiet channel must suppress notifications");
+  const notifBlockedMod = { shouldNotify: () => false };
+  T.patchExportObject(notifBlockedMod, 704);
+  msgMod.sendMessage("ch_vip_v", { content: "/x0r-quiet allow" });
+  assert.equal(notifBlockedMod.shouldNotify({ channel_id: "ch_vip_v" }, "ch_vip_v", false), true, "Allowlisted channel must permit notifications");
+  T.liveCfg.features.per_channel_quiet_filter = false;
+  assert.equal(notifVMod.shouldNotify({ channel_id: "ch_noisy_v" }, "ch_noisy_v", false), true, "per_channel_quiet_filter OFF must restore stock notifications");
+  assert.equal(notifBlockedMod.shouldNotify({ channel_id: "ch_vip_v" }, "ch_vip_v", false), false, "per_channel_quiet_filter OFF must restore stock false");
+  T.liveCfg.features.per_channel_quiet_filter = true;
+  msgMod.sendMessage("ch_noisy_v", { content: "/x0r-quiet clear" });
+  assert.equal(notifVMod.shouldNotify({ channel_id: "ch_noisy_v" }, "ch_noisy_v", false), true);
+
+  // V8. compact_thread_forum_cards (ON collapses verbose body & caps tags + OFF restores stock)
+  const verboseForumCard = {
+    id: "post_1",
+    title: "Release notes",
+    previewText: "Line one\nLine two with a very long verbose body that exceeds seventy-two characters easily for testing compact thread cards",
+    showMediaPreview: true,
+    appliedTags: ["t1", "t2", "t3", "t4"],
+  };
+  const compactOn = waveVMod.formatForumPostCard(verboseForumCard);
+  assert.equal(compactOn.compactMode, true);
+  assert.equal(compactOn.maxPreviewLines, 1);
+  assert.equal(compactOn.showMediaPreview, false);
+  assert.ok(compactOn.previewText.length <= 72 && compactOn.previewText.endsWith("..."));
+  assert.equal(compactOn.appliedTags.length, 2);
+  assert.equal(verboseForumCard.appliedTags.length, 4, "Original card must not be mutated");
+  T.liveCfg.features.compact_thread_forum_cards = false;
+  const compactOff = waveVMod.formatForumPostCard(verboseForumCard);
+  assert.equal(compactOff.compactMode, undefined);
+  assert.equal(compactOff.showMediaPreview, true);
+  assert.equal(compactOff.appliedTags.length, 4);
+  T.liveCfg.features.compact_thread_forum_cards = true;
+
+  // V9. quick_pin_thread_jump_bar (ON tracks pins & active threads + archive removes + OFF restores stock)
+  flux.dispatch({ type: "CHANNEL_PINS_UPDATE", channelId: "ch_jump_1", guildId: "g_jump_1", lastPinMessageId: "pin_9001" });
+  flux.dispatch({ type: "THREAD_CREATE", channel: { id: "th_7001", parent_id: "ch_jump_1", guild_id: "g_jump_1", name: "Bug Triage" } });
+  const jumpItemsOn = waveVMod.getChannelJumpBarItems({ id: "ch_jump_1", guild_id: "g_jump_1" });
+  const pinJumpAct = jumpItemsOn.find((a) => a.id === "zaxor_jump_latest_pin");
+  const thJumpAct = jumpItemsOn.find((a) => a.id === "zaxor_jump_active_thread");
+  assert.ok(pinJumpAct && pinJumpAct.path === "/channels/g_jump_1/ch_jump_1/pin_9001");
+  assert.ok(thJumpAct && thJumpAct.path === "/channels/g_jump_1/th_7001");
+  assert.ok(waveQMod.getChannelHeaderActions({ id: "ch_jump_1", guild_id: "g_jump_1", type: 0 }).some((a) => a.id === "zaxor_jump_latest_pin"));
+  // Archiving thread removes active thread jump target
+  flux.dispatch({ type: "THREAD_UPDATE", channel: { id: "th_7001", parent_id: "ch_jump_1", thread_metadata: { archived: true } } });
+  assert.equal(waveVMod.getChannelJumpBarItems({ id: "ch_jump_1", guild_id: "g_jump_1" }).some((a) => a.id === "zaxor_jump_active_thread"), false);
+  T.liveCfg.features.quick_pin_thread_jump_bar = false;
+  assert.equal(waveVMod.getChannelJumpBarItems({ id: "ch_jump_1", guild_id: "g_jump_1" }).length, 1, "quick_pin_thread_jump_bar OFF must restore stock items");
+  T.liveCfg.features.quick_pin_thread_jump_bar = true;
+
+  // V10. voice_audio_clipping_guard (ON detects 3-frame sustained clipping + clears on normal level + OFF no-op)
+  // Two hot frames alone must not trigger clipping (transient tolerance)
+  flux.dispatch({ type: "AUDIO_INPUT_LEVEL", level: -0.5 });
+  flux.dispatch({ type: "AUDIO_INPUT_LEVEL", level: -0.3 });
+  assert.equal(sandbox.__zaxorWaveV.getClippingState().isClipping, false);
+  // Third consecutive hot frame triggers clipping guard
+  flux.dispatch({ type: "AUDIO_INPUT_LEVEL", level: -0.2 });
+  const clipMetricsOn = waveVMod.getVoiceAudioMetrics(-0.2);
+  assert.equal(clipMetricsOn.clippingGuard.isClipping, true);
+  assert.equal(clipMetricsOn.clippingGuard.warningBadge, "CLIP");
+  assert.ok(clipMetricsOn.clippingGuard.clipCount >= 1);
+  // Normal audio level clears clipping state
+  waveVMod.onLocalAudioLevel(-18.0);
+  assert.equal(sandbox.__zaxorWaveV.getClippingState().isClipping, false);
+  T.liveCfg.features.voice_audio_clipping_guard = false;
+  const clipMetricsOff = waveVMod.getVoiceAudioMetrics(-0.1);
+  assert.equal(clipMetricsOff.clippingGuard, undefined, "voice_audio_clipping_guard OFF must restore stock metrics");
+  assert.equal(sandbox.__zaxorWaveV.getClippingState(), null);
+  T.liveCfg.features.voice_audio_clipping_guard = true;
+
+  // V11. offline_channel_notes (ON via /x0r-note + guild/channel hooks + 200-entry LRU eviction + OFF hides notes)
+  const sentBeforeNote = sentMsgs.length;
+  msgMod.sendMessage("ch_note_1", { content: "/x0r-note Deploy freeze Friday 18:00" });
+  assert.equal(sentMsgs.length, sentBeforeNote, "/x0r-note must stay local and never send to Discord");
+  assert.equal(sandbox.__zaxorWaveV.getChannelNote("ch_note_1"), "Deploy freeze Friday 18:00");
+  assert.equal(waveVMod.getChannelHeaderSubtitle("ch_note_1"), "General topic | Note: Deploy freeze Friday 18:00");
+  sandbox.__zaxorWaveV.setChannelNote("g_note_1", "Primary engineering hub");
+  assert.equal(waveQMod.getGuildProfileSummary({ id: "g_note_1", memberCount: 10, presenceCount: 2 }).localNote, "Primary engineering hub");
+  // Bound LRU strictly at 200 entries
+  for (let ni = 0; ni < 210; ni++) {
+    T.setChannelNote("lru_ch_" + ni, "Note #" + ni);
+  }
+  assert.equal(T.waveV.channelNotesOrder.length, 200, "offline_channel_notes LRU must stay strictly capped at 200");
+  assert.equal(T.getChannelNote("ch_note_1"), "", "Oldest channel note must be evicted past 200 entries");
+  assert.equal(T.getChannelNote("lru_ch_209"), "Note #209");
+  T.liveCfg.features.offline_channel_notes = false;
+  assert.equal(waveVMod.getChannelHeaderSubtitle("lru_ch_209"), "General topic", "offline_channel_notes OFF must restore stock subtitle");
+  assert.equal(T.getChannelNote("lru_ch_209"), "", "offline_channel_notes OFF must return empty note");
+  T.liveCfg.features.offline_channel_notes = true;
+
+  // V12. compact_member_sidebar (ON strips decorative subtext/status/flair + OFF restores stock)
+  const noisyMemberRow = {
+    id: "m_row_1",
+    username: "kaze",
+    status: "online",
+    rowHeight: 56,
+    activities: [{ name: "Playing Game" }],
+    activityText: "Playing Game",
+    subtext: "Listening to Spotify",
+    customStatus: "AFK",
+    statusText: "Busy coding",
+    avatarDecoration: { asset: "deco_1" },
+    nameplate: { asset: "np_1" },
+  };
+  const compactMemOn = waveVMod.formatMemberListRow(noisyMemberRow);
+  assert.equal(compactMemOn.compactRow, true);
+  assert.equal(compactMemOn.rowHeight, 40);
+  assert.equal(compactMemOn.activities.length, 0);
+  assert.equal(compactMemOn.activityText, null);
+  assert.equal(compactMemOn.subtext, null);
+  assert.equal(compactMemOn.customStatus, null);
+  assert.equal(compactMemOn.avatarDecoration, null);
+  assert.equal(compactMemOn.username, "kaze");
+  assert.equal(noisyMemberRow.activityText, "Playing Game", "Original member row must not be mutated");
+  T.liveCfg.features.compact_member_sidebar = false;
+  const compactMemOff = waveVMod.formatMemberListRow(noisyMemberRow);
+  assert.equal(compactMemOff.compactRow, undefined);
+  assert.equal(compactMemOff.activityText, "Playing Game");
+  assert.equal(compactMemOff.rowHeight, 56);
+  T.liveCfg.features.compact_member_sidebar = true;
+
+  // Stripped production bundle verification for Wave V (__zaxorWaveV survives stripping, __ZAXOR_DISCORD_TEST__ absent)
+  const prodWaveVSrc = rawSrc
+    .replace(/\/\*__ZAXOR_TEST_HOOKS_START__\*\/[\s\S]*?\/\*__ZAXOR_TEST_HOOKS_END__\*\//g, "")
+    .replace("/*__ZAXOR_FEATURES__*/{}", JSON.stringify(features));
+  const prodWaveVMods = {};
+  const prodWaveVSandbox = {
+    Date, Math, Number, Object, Array, String, RegExp, Promise, JSON, WeakSet, WeakMap,
+    encodeURIComponent, isFinite, isNaN, parseInt,
+    setTimeout: () => 1, clearTimeout: () => {}, setInterval: () => 1, clearInterval: () => {},
+    performance: { now: () => 30_000 },
+    __d: (factory, modId) => { prodWaveVMods[modId] = factory; },
+  };
+  prodWaveVSandbox.globalThis = prodWaveVSandbox;
+  vm.runInNewContext(prodWaveVSrc, prodWaveVSandbox);
+  assert.equal(prodWaveVSandbox.__ZAXOR_DISCORD_TEST__, undefined);
+  assert.ok(prodWaveVSandbox.__zaxorWaveV, "Stripped production bootstrap must expose __zaxorWaveV");
+  const pvExp = { formatMemberListRow: (r) => r, formatForumPostCard: (c) => c };
+  prodWaveVSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = pvExp; }, 9500);
+  const pvMod = { exports: {} };
+  prodWaveVMods[9500](prodWaveVSandbox, null, null, null, pvMod, pvMod.exports);
+  assert.equal(pvMod.exports.formatMemberListRow({ username: "tu", activityText: "noise", rowHeight: 58 }).compactRow, true);
+  assert.equal(pvMod.exports.formatForumPostCard({ previewText: "a\nb", showMediaPreview: true }).compactMode, true);
+
+  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave P 7/7 + Wave Q 31 + Wave S wordMute/lastSeen + Wave V 12/12 LIVE ON/OFF & stripped-prod guards)!");
 })().catch((err) => {
   console.error(err);
   process.exit(1);

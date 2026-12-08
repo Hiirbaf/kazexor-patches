@@ -59,6 +59,7 @@ public final class ChatHeadAction {
     }
 
     private static final WeakHashMap<Object, SavedOverlayState> SAVED_VISIBLE_STATES = new WeakHashMap<>();
+    private static final WeakHashMap<View, Boolean> DETACH_CLEANUP_REGISTERED = new WeakHashMap<>();
 
     private static volatile Field cachedCameraModeField;
     private static volatile boolean cameraModeFieldResolved;
@@ -220,6 +221,19 @@ public final class ChatHeadAction {
         if (Build.VERSION.SDK_INT >= 30) {
             Api30Cutout.upgradeShortEdgesToAlways(lp);
         }
+        if (isVisible && context != null && WaveVZaloSuite.isMiniChatBoundsGuardEnabled(context)) {
+            try {
+                android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
+                if (dm != null && dm.widthPixels > 0 && dm.heightPixels > 0) {
+                    int minVisiblePx = Math.max(24, Math.round(48f * dm.density));
+                    int[] clamped = WaveVZaloSuite.clampOverlayCoordinates(
+                        lp.x, lp.y, lp.width, lp.height, dm.widthPixels, dm.heightPixels, minVisiblePx
+                    );
+                    lp.x = clamped[0];
+                    lp.y = clamped[1];
+                }
+            } catch (Throwable ignored) { }
+        }
     }
 
     private static volatile WeakReference<Context> sOverlayContextRef = new WeakReference<>(null);
@@ -246,6 +260,7 @@ public final class ChatHeadAction {
     /** Drop-in replacement for {@link ViewManager#addView} inside Mini Chat overlay managers. */
     public static void safeAddOverlayView(ViewManager vm, View view, ViewGroup.LayoutParams rawLp) {
         if (vm == null || view == null) return;
+        attachDetachCleanupListener(view);
         if (rawLp instanceof WindowManager.LayoutParams) {
             sanitizeOverlayLayoutParams(view.getContext(), view, (WindowManager.LayoutParams) rawLp);
         }
@@ -254,6 +269,24 @@ public final class ChatHeadAction {
         } catch (Throwable error) {
             ZaxorLog.w(Patch.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, TAG, "safeAddOverlayView failed", error);
         }
+    }
+
+    private static void attachDetachCleanupListener(View view) {
+        if (view == null) return;
+        synchronized (DETACH_CLEANUP_REGISTERED) {
+            if (Boolean.TRUE.equals(DETACH_CLEANUP_REGISTERED.get(view))) return;
+            DETACH_CLEANUP_REGISTERED.put(view, Boolean.TRUE);
+        }
+        try {
+            view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) { }
+
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                    clearSavedOverlayState(v);
+                }
+            });
+        } catch (Throwable ignored) { }
     }
 
     /** Drop-in replacement for {@link ViewManager#updateViewLayout} inside Mini Chat overlay managers. */

@@ -80,7 +80,7 @@ public final class YouTubeTvUnpluggedSettingsActivity extends Activity {
                     "https://github.com/k4z3x0r/kazexor-patches",
                     new String[]{
                             "Aurora X0R v3.5 Engine (5-Mode Theme Studio, 53 Global Languages, RTL & Support Center)",
-                            "8 non-root patches for YouTube TV (Android TV) 4.01.03+ / 3.83.01: Cobalt JS Ad-Skip, Analytics Filter, Volume Keys & Boot Guard",
+                            "14 non-root patches for YouTube TV (Android TV) 4.01.03+ / 3.83.01: Cobalt JS Ad-Skip, OLED Bug Dimmer, Surf Debounce, Night Leveler & High-Contrast EPG",
                             "GPL-3.0 credits: semicoloncolonel/tv-morphe-patches, BIRDY141/Birdy-Patches & MorpheApp"
                     }
             );

@@ -108,12 +108,14 @@ public final class FacebookRuntime {
                     FacebookWindowController.applyToActivity(activity);
                     FacebookAppLock.onActivityResumed(activity);
                     FacebookWaveOInnovationsHooks.onActivityResumed(activity);
+                    FacebookWaveVHooks.onActivityResumed(activity);
                 }
 
                 @Override
                 public void onActivityPaused(Activity activity) {
                     FacebookAppLock.onActivityPaused(activity);
                     FacebookWaveOInnovationsHooks.onActivityPaused(activity);
+                    FacebookWaveVHooks.onActivityPaused(activity);
                 }
 
                 @Override

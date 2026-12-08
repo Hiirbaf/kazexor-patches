@@ -43,6 +43,7 @@ public final class GboardRuntime {
         if (app == null || !INITIALIZED.compareAndSet(false, true)) return;
         GboardSettings.init(app);
         GboardSnippetVault.init(app);
+        GboardWaveVHelpers.onApplicationCreate(app);
         GboardLogger.init(app);
 
         if (GboardSettings.isFeatureActive(GboardPatchFeature.CRASH_HANDLER_LOGS)) {
@@ -122,6 +123,7 @@ public final class GboardRuntime {
             }
             clip.getDescription().setExtras(extras);
             cm.setPrimaryClip(clip);
+            GboardWaveVHelpers.scheduleSensitiveClipboardAutoExpire(ctx, text);
             return true;
         } catch (Throwable e) {
             GboardLogger.warn("Clipboard write failed", e);

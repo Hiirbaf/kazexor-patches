@@ -12,6 +12,7 @@ object YouTubeTvUnpluggedConstants {
     const val EXTENSION_FILE = "extensions/youtubetvunplugged.mpe"
     const val EXTENSION_PREFIX = "Lapp/zaxor/extension/youtubetvunplugged/"
     const val CORE_CLASS = "${EXTENSION_PREFIX}YouTubeTvUnpluggedCore;"
+    const val WAVE_V_HELPERS_CLASS = "${EXTENSION_PREFIX}YouTubeTvUnpluggedWaveVHelpers;"
     const val SETTINGS_ACTIVITY_CLASS = "app.zaxor.extension.youtubetvunplugged.YouTubeTvUnpluggedSettingsActivity"
 
     const val CATEGORY_SETTINGS = "YouTube TV (Android TV) X0R · Settings"
@@ -42,6 +43,14 @@ object YouTubeTvUnpluggedFeatureId {
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val CHANGE_PACKAGE_NAME = "change_package_name"
 
+    // Wave V Android TV Live OLED, Surf Debounce, Audio Leveler, EPG A11y, Sleep & Low-RAM Trim (6)
+    const val OLED_BURNIN_CHANNEL_BUG_DIM = "oled_burnin_channel_bug_dim"
+    const val DPAD_CHANNEL_SURF_DEBOUNCE = "dpad_channel_surf_debounce"
+    const val NIGHT_MODE_VOLUME_LEVELER = "night_mode_volume_leveler"
+    const val HIGH_CONTRAST_EPG_TEXT = "high_contrast_epg_text"
+    const val SLEEP_TIMER_ATV_SHUTDOWN = "sleep_timer_atv_shutdown"
+    const val LOW_RAM_ATV_CACHE_TRIM = "low_ram_atv_cache_trim"
+
     val ALL_IDS: Set<String> = setOf(
         SKIP_ADS,
         BLOCK_ANALYTICS,
@@ -50,5 +59,11 @@ object YouTubeTvUnpluggedFeatureId {
         GMSCORE_SUPPORT,
         CUSTOM_APP_NAME,
         CHANGE_PACKAGE_NAME,
+        OLED_BURNIN_CHANNEL_BUG_DIM,
+        DPAD_CHANNEL_SURF_DEBOUNCE,
+        NIGHT_MODE_VOLUME_LEVELER,
+        HIGH_CONTRAST_EPG_TEXT,
+        SLEEP_TIMER_ATV_SHUTDOWN,
+        LOW_RAM_ATV_CACHE_TRIM,
     )
 }

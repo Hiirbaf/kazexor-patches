@@ -12,6 +12,7 @@ object YouTubeVrConstants {
     const val EXTENSION_FILE = "extensions/youtubevr.mpe"
     const val EXTENSION_PREFIX = "Lapp/zaxor/extension/youtubevr/"
     const val CORE_CLASS = "${EXTENSION_PREFIX}YouTubeVrCore;"
+    const val WAVE_V_HELPERS_CLASS = "${EXTENSION_PREFIX}YouTubeVrWaveVHelpers;"
     const val SETTINGS_ACTIVITY_CLASS = "app.zaxor.extension.youtubevr.YouTubeVrSettingsActivity"
     const val SUPPORTED_APP_VERSION = "1.92.11"
     const val VERSION_NAME_OVERRIDE_KEY = "pref_override_build_version_name"
@@ -46,6 +47,14 @@ object YouTubeVrFeatureId {
     const val APP_NAME = "app_name"
     const val INSTALL_AS_CLONE = "install_as_clone"
 
+    // Wave V VR Comfort, Thermal Pacing, Anti-Halation A11y, Ear Safety & Local Bookmarks (6)
+    const val COMFORT_VIGNETTE_MOTION_GUARD = "comfort_vignette_motion_guard"
+    const val THERMAL_FRAME_PACING_GUARD = "thermal_frame_pacing_guard"
+    const val HIGH_CONTRAST_VR_SUBTITLES = "high_contrast_vr_subtitles"
+    const val SPATIAL_AUDIO_VOLUME_CEILING = "spatial_audio_volume_ceiling"
+    const val SESSION_EYE_BREAK_REMINDER = "session_eye_break_reminder"
+    const val LOCAL_VR_BOOKMARK_NOTES = "local_vr_bookmark_notes"
+
     val ALL_IDS: Set<String> = setOf(
         HIDE_ADS,
         SPONSORBLOCK,
@@ -57,5 +66,11 @@ object YouTubeVrFeatureId {
         PATCH_SETTINGS_HUB,
         APP_NAME,
         INSTALL_AS_CLONE,
+        COMFORT_VIGNETTE_MOTION_GUARD,
+        THERMAL_FRAME_PACING_GUARD,
+        HIGH_CONTRAST_VR_SUBTITLES,
+        SPATIAL_AUDIO_VOLUME_CEILING,
+        SESSION_EYE_BREAK_REMINDER,
+        LOCAL_VR_BOOKMARK_NOTES,
     )
 }

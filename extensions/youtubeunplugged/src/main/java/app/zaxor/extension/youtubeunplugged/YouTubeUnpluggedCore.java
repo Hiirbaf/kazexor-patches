@@ -93,7 +93,31 @@ public final class YouTubeUnpluggedCore {
         CHANGE_APP_NAME("change_app_name", "ytu_app_name", false, true,
                 "Change App Name", "Đổi tên ứng dụng",
                 "Renames YouTube TV on your launcher home screen.",
-                "Đổi tên hiển thị ứng dụng YouTube TV trên màn hình chính.");
+                "Đổi tên hiển thị ứng dụng YouTube TV trên màn hình chính."),
+        METERED_CELLULAR_BITRATE_GUARD("metered_cellular_bitrate_guard", "ytu_metered_cellular_bitrate_guard", true, false,
+                "Metered Cellular Bitrate Guard", "Giới hạn băng thông khi dùng 4G/5G",
+                "Caps live TV streaming bitrate on metered cellular networks to prevent excess mobile data use.",
+                "Tự giới hạn bitrate luồng phát trực tiếp khi dùng mạng di động 4G/5G để tiết kiệm dung lượng."),
+        HIGH_CONTRAST_LIVE_CAPTIONS("high_contrast_live_captions", "ytu_high_contrast_live_captions", true, false,
+                "High-Contrast Live Captions (WCAG AA)", "Phụ đề trực tiếp tương phản cao",
+                "Enforces crisp white-on-black WCAG AA live closed captions with boosted legibility scale.",
+                "Áp dụng kiểu phụ đề trực tiếp trắng trên nền đen rõ nét chuẩn WCAG AA dễ theo dõi."),
+        SLEEP_TIMER_LIVE_TV("sleep_timer_live_tv", "ytu_sleep_timer_live_tv", true, false,
+                "Sleep Timer for Live TV", "Hẹn giờ tắt phát truyền hình trực tiếp",
+                "Configurable sleep countdown timer (15–180 min) for hands-free bedtime live TV viewing.",
+                "Hẹn giờ đếm ngược (15–180 phút) tự ngắt phát truyền hình trực tiếp khi bạn ngủ quên."),
+        VOLUME_KEY_FINE_STEP("volume_key_fine_step", "ytu_volume_key_fine_step", true, false,
+                "Volume Key Fine Step", "Chỉnh âm lượng bước nhỏ siêu mượt",
+                "Uses fine-grained 3% volume increments for precise audio control on mobile devices.",
+                "Chia nhỏ bước tăng giảm âm lượng 3% để tinh chỉnh êm ái hơn khi xem ban đêm."),
+        THERMAL_STREAM_GOVERNOR("thermal_stream_governor", "ytu_thermal_stream_governor", true, false,
+                "Thermal Stream Governor", "Điều tiết luồng phát theo nhiệt độ máy",
+                "Steps down recommended video resolution when thermal throttling or low battery is detected.",
+                "Tự giảm độ phân giải đề xuất khi máy quá nóng hoặc pin yếu giúp giảm giật lag và nóng máy."),
+        LOCAL_CHANNEL_FAVORITES_NOTES("local_channel_favorites_notes", "ytu_local_channel_favorites_notes", true, false,
+                "Local Channel Favorites & Notes", "Sổ kênh yêu thích & Ghi chú cục bộ",
+                "Saves favorite channels and live show reminders strictly on-device with offline JSON backup.",
+                "Lưu danh sách kênh yêu thích và ghi chú lịch chiếu cục bộ 100% kèm sao lưu JSON ngoại tuyến.");
 
         public final String featureId;
         public final String prefKey;
@@ -145,10 +169,11 @@ public final class YouTubeUnpluggedCore {
     public static void onApplicationCreate(Application app) {
         if (app == null || !INIT.compareAndSet(false, true)) return;
         init(app);
+        YouTubeUnpluggedWaveVHelpers.init(app);
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
-            @Override public void onActivityCreated(Activity a, Bundle b) { init(a); handleDeepLink(a, a.getIntent()); }
+            @Override public void onActivityCreated(Activity a, Bundle b) { init(a); YouTubeUnpluggedWaveVHelpers.init(a); handleDeepLink(a, a.getIntent()); }
             @Override public void onActivityStarted(Activity a) {}
-            @Override public void onActivityResumed(Activity a) {}
+            @Override public void onActivityResumed(Activity a) { YouTubeUnpluggedWaveVHelpers.onActivityResumed(a); }
             @Override public void onActivityPaused(Activity a) {}
             @Override public void onActivityStopped(Activity a) {}
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
@@ -326,7 +351,7 @@ public final class YouTubeUnpluggedCore {
         } catch (Throwable e) { return false; }
     }
 
-    private static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
+    static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
     public static String formatHits() {
         if (HITS.isEmpty()) return t("No YouTube TV hooks fired yet.", "Chưa ghi nhận lượt hook YouTube TV nào.");
         StringBuilder sb = new StringBuilder();

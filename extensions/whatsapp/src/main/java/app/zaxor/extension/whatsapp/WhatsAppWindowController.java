@@ -68,6 +68,7 @@ public final class WhatsAppWindowController {
         applyAmoledSurface(activity);
         applyNightDimmer(activity);
         syncFloatingPill(activity);
+        WhatsAppWaveVHelpers.applyActivityGuards(activity);
     }
 
     public static void applyRecentsShield(Activity activity) {

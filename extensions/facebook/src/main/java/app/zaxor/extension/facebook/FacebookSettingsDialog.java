@@ -431,6 +431,32 @@ public final class FacebookSettingsDialog extends Dialog {
                     }), sp);
         }
 
+        if (FacebookSettings.isFeatureActive(FacebookPatchFeature.FB_MEDIA_CDN_QUALITY_PREFERENCE)) {
+            String curCdn = FacebookWaveVHooks.getMediaCdnQualityMode();
+            row2.addView(AuroraComponents.makeButton(host, aurora,
+                    "CDN: " + curCdn, 2, v -> {
+                        String next = FacebookWaveVHooks.CDN_QUALITY_HIGH.equals(curCdn)
+                                ? FacebookWaveVHooks.CDN_QUALITY_BALANCED
+                                : (FacebookWaveVHooks.CDN_QUALITY_BALANCED.equals(curCdn)
+                                ? FacebookWaveVHooks.CDN_QUALITY_DATA_SAVER
+                                : FacebookWaveVHooks.CDN_QUALITY_HIGH);
+                        FacebookWaveVHooks.setMediaCdnQualityMode(next);
+                        rebuildUi();
+                    }), sp);
+        }
+
+        if (FacebookSettings.isFeatureActive(FacebookPatchFeature.FB_FEED_SCROLL_POSITION_BOOKMARK)
+                && !FacebookWaveVHooks.getSavedFeedBookmarkStoryId().isEmpty()) {
+            row2.addView(AuroraComponents.makeButton(host, aurora,
+                    FacebookI18n.t("Xóa dấu cuộn", "Clear Feed Bookmark"), 2, v -> {
+                        FacebookWaveVHooks.clearFeedBookmark();
+                        Toast.makeText(host,
+                                FacebookI18n.t("Đã xóa dấu vị trí cuộn bảng tin.", "Cleared feed scroll bookmark."),
+                                Toast.LENGTH_SHORT).show();
+                        rebuildUi();
+                    }), sp);
+        }
+
         ctrlScroll.addView(row2);
         card.addView(ctrlScroll, r2p);
         return card;

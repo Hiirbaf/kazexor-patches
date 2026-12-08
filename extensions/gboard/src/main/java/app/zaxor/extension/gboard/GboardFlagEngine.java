@@ -132,6 +132,40 @@ public final class GboardFlagEngine {
             case "enable_system_clipboard_direct_paste_for_quick_paste":
                 return GboardSettings.isFeatureActive(GboardPatchFeature.CLIPBOARD_QUICK_PASTE_INCOGNITO) ? Boolean.TRUE : null;
 
+            // 14. Wave V: Disable AI Proofread & Rewrite Promo Nags
+            case "enable_proofread_promo_nags":
+            case "enable_writing_tools_promo_tooltip":
+            case "enable_on_device_proofread_promo":
+            case "show_magic_rewrite_promo":
+            case "enable_proofread_onboarding_banner":
+                return GboardSettings.isFeatureActive(GboardPatchFeature.DISABLE_AI_PROOFREAD_NAGS) ? Boolean.FALSE : null;
+
+            // 15. Wave V: Compact Suggestion Strip Density
+            case "enable_compact_suggestion_strip":
+                return GboardSettings.isFeatureActive(GboardPatchFeature.COMPACT_SUGGESTION_STRIP) ? Boolean.TRUE : null;
+
+            // 16. Wave V: High-Contrast Long-Press Symbol Hints
+            case "enable_high_contrast_popup_hints":
+                return GboardSettings.isFeatureActive(GboardPatchFeature.HIGH_CONTRAST_LONGPRESS_HINTS) ? Boolean.TRUE : null;
+
+            // 17. Wave V: Hide Floating Sticker & Emoji Promo Badges
+            case "enable_emoji_kitchen_promo_badge":
+            case "enable_sticker_promo_banner":
+            case "show_bitmoji_promo_chip":
+            case "enable_floating_emoji_promo":
+                return GboardSettings.isFeatureActive(GboardPatchFeature.HIDE_STICKER_EMOJI_PROMOS) ? Boolean.FALSE : null;
+
+            // 18. Wave V: Block Voice-Typing Feedback Telemetry Prompts
+            case "enable_voice_feedback_prompt":
+            case "enable_voice_donation_banner":
+            case "enable_dictation_survey_telemetry":
+            case "voice_feedback_hats_enabled":
+                return GboardSettings.isFeatureActive(GboardPatchFeature.BLOCK_VOICE_FEEDBACK_TELEMETRY) ? Boolean.FALSE : null;
+
+            // 19. Wave V: Persist Landscape Split-Keyboard Preference
+            case "enable_split_keyboard_landscape_persist":
+                return GboardSettings.isFeatureActive(GboardPatchFeature.LANDSCAPE_SPLIT_PREF_GUARD) ? Boolean.TRUE : null;
+
             default:
                 return null;
         }
@@ -155,6 +189,18 @@ public final class GboardFlagEngine {
             case "vibration_effect_min_sdk":
                 if (GboardSettings.isFeatureActive(GboardPatchFeature.MODERN_KEYPRESS_HAPTICS)) {
                     return 26L;
+                }
+                return null;
+
+            case "suggestion_strip_height_dp":
+                if (GboardSettings.isFeatureActive(GboardPatchFeature.COMPACT_SUGGESTION_STRIP)) {
+                    return (long) GboardWaveVHelpers.getCompactStripHeightDp();
+                }
+                return null;
+
+            case "gif_cache_max_size_mb":
+                if (GboardSettings.isFeatureActive(GboardPatchFeature.GIF_STICKER_CACHE_CAP)) {
+                    return (long) GboardWaveVHelpers.getGifStickerCacheCapMb();
                 }
                 return null;
 

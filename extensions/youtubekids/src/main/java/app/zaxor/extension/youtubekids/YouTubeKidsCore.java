@@ -90,7 +90,31 @@ public final class YouTubeKidsCore {
         CHANGE_PACKAGE_NAME("change_package_name", "yk_change_package_name", false, true,
                 "Side-by-Side Clone Package", "Cài song song (Đổi Package Name)",
                 "Installs YouTube Kids X0R alongside the official YouTube Kids app.",
-                "Đổi mã gói để cài YouTube Kids X0R song song với bản gốc.");
+                "Đổi mã gói để cài YouTube Kids X0R song song với bản gốc."),
+        BEDTIME_GENTLE_DIMMER("bedtime_gentle_dimmer", "yk_bedtime_gentle_dimmer", true, false,
+                "Bedtime Gentle Dimmer", "Giảm sáng dịu mắt theo giờ đi ngủ",
+                "Progressively ramps a warm amber screen filter during configured bedtime hours (20:00–06:00).",
+                "Tự động tăng dần lớp lọc dịu mắt tông ấm trong khung giờ đi ngủ (20:00–06:00)."),
+        SESSION_BREAK_REMINDER("session_break_reminder", "yk_session_break_reminder", true, false,
+                "Session Break Reminder", "Nhắc bé nghỉ giải lao mắt",
+                "Tracks continuous viewing sessions and displays a gentle eye-rest break reminder.",
+                "Theo dõi thời lượng xem liên tục và nhắc bé nghỉ mắt định kỳ."),
+        SAFE_VOLUME_CEILING("safe_volume_ceiling", "yk_safe_volume_ceiling", true, false,
+                "Safe Volume Ceiling", "Giới hạn âm lượng an toàn cho tai bé",
+                "Caps media volume at a kid-safe ceiling (default 65%) to protect developing ears.",
+                "Khống chế mức âm lượng tối đa an toàn (mặc định 65%) bảo vệ thính giác của bé."),
+        HIGH_CONTRAST_CAPTIONS("high_contrast_captions", "yk_high_contrast_captions", true, false,
+                "High-Contrast Captions (WCAG AA)", "Phụ đề tương phản cao (WCAG AA)",
+                "Applies bold high-contrast subtitle styling and enlarged legibility scaling for young readers.",
+                "Áp dụng kiểu phụ đề tương phản cao chuẩn WCAG AA rõ chữ cho bé tập đọc."),
+        ACCIDENTAL_BACK_LOCK("accidental_back_lock", "yk_accidental_back_lock", true, false,
+                "Accidental Back Lock", "Khóa bấm Back nhầm khi đang xem",
+                "Requires pressing Back twice within 2 seconds so toddlers do not exit videos by accident.",
+                "Yêu cầu bấm Back 2 lần trong 2 giây để tránh bé chạm nhầm thoát video."),
+        LOCAL_WATCH_TIME_SUMMARY("local_watch_time_summary", "yk_local_watch_time_summary", true, false,
+                "Local Watch Time Summary", "Thống kê thời lượng xem cục bộ",
+                "Logs daily viewing minutes strictly on-device with offline JSON summary for parents.",
+                "Ghi nhận số phút xem mỗi ngày hoàn toàn trên máy kèm báo cáo JSON cho phụ huynh.");
 
         public final String featureId;
         public final String prefKey;
@@ -155,11 +179,12 @@ public final class YouTubeKidsCore {
     public static void onApplicationCreate(Application app) {
         if (app == null || !INIT.compareAndSet(false, true)) return;
         init(app);
+        YouTubeKidsWaveVHelpers.init(app);
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
-            @Override public void onActivityCreated(Activity a, Bundle b) { init(a); applyWindow(a); handleDeepLink(a, a.getIntent()); }
+            @Override public void onActivityCreated(Activity a, Bundle b) { init(a); YouTubeKidsWaveVHelpers.init(a); applyWindow(a); handleDeepLink(a, a.getIntent()); }
             @Override public void onActivityStarted(Activity a) { topAct = new WeakReference<>(a); applyWindow(a); }
-            @Override public void onActivityResumed(Activity a) { topAct = new WeakReference<>(a); applyWindow(a); }
-            @Override public void onActivityPaused(Activity a) {}
+            @Override public void onActivityResumed(Activity a) { topAct = new WeakReference<>(a); applyWindow(a); YouTubeKidsWaveVHelpers.onActivityResumed(a); }
+            @Override public void onActivityPaused(Activity a) { YouTubeKidsWaveVHelpers.onActivityPaused(); }
             @Override public void onActivityStopped(Activity a) {}
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
             @Override public void onActivityDestroyed(Activity a) { if (topAct.get() == a) topAct = new WeakReference<>(null); }
@@ -354,7 +379,7 @@ public final class YouTubeKidsCore {
         } catch (Throwable e) { return false; }
     }
 
-    private static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
+    static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
     public static String formatHits() {
         if (HITS.isEmpty()) return t("No runtime hooks fired yet.", "Chưa ghi nhận lượt hook nào.");
         StringBuilder sb = new StringBuilder();
@@ -368,8 +393,9 @@ public final class YouTubeKidsCore {
         if (w == null) return;
         ViewGroup decor = (ViewGroup) w.getDecorView();
         if (decor == null) return;
-        // Night dimmer
-        int lvl = isActive(Feature.NIGHT_DIMMER_BEDTIME) ? getDimmerLevel() : 0;
+        // Night dimmer + Wave V Bedtime gentle dimmer ramp
+        int manualLvl = isActive(Feature.NIGHT_DIMMER_BEDTIME) ? getDimmerLevel() : 0;
+        int lvl = YouTubeKidsWaveVHelpers.resolveEffectiveDimmerLevel(manualLvl);
         View ex = decor.findViewWithTag(DIMMER_TAG);
         if (lvl <= 0) {
             if (ex != null) decor.removeView(ex);

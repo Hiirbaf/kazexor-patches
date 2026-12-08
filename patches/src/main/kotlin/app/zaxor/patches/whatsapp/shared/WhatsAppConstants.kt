@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/whatsapp/shared/WhatsAppConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical WhatsApp X0R constants & 23 Feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical WhatsApp X0R constants & 35 Feature IDs
 
 package app.zaxor.patches.whatsapp.shared
 
@@ -26,6 +26,7 @@ internal object WhatsAppConstants {
     const val RUNTIME_CLASS = "Lapp/zaxor/extension/whatsapp/WhatsAppRuntime;"
     const val SETTINGS_CLASS = "Lapp/zaxor/extension/whatsapp/WhatsAppSettings;"
     const val HOOKS_CLASS = "Lapp/zaxor/extension/whatsapp/WhatsAppHooks;"
+    const val WAVE_V_HELPERS_CLASS = "Lapp/zaxor/extension/whatsapp/WhatsAppWaveVHelpers;"
     const val WINDOW_CONTROLLER_CLASS = "Lapp/zaxor/extension/whatsapp/WhatsAppWindowController;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.whatsapp.WhatsAppSettingsActivity"
     const val HOME_ACTIVITY_NAME = "com.whatsapp.home.ui.HomeActivity"
@@ -95,4 +96,18 @@ internal object WhatsAppFeatureId {
     const val CRASH_HANDLER_LOGS = "crash_handler_logs"
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val CHANGE_PACKAGE_NAME = "change_package_name"
+
+    // Wave V UX, Safety Guards, Privacy Hygiene & Accessibility (12)
+    const val CONFIRM_VOICE_VIDEO_CALL = "confirm_voice_video_call"
+    const val CONFIRM_STATUS_POST = "confirm_status_post"
+    const val HIDE_CHANNELS_CLUTTER = "hide_channels_clutter"
+    const val HIDE_META_AI_ENTRY = "hide_meta_ai_entry"
+    const val CLEAN_SHARED_URLS = "clean_shared_urls"
+    const val HIGH_CONTRAST_TIMESTAMPS = "high_contrast_timestamps"
+    const val KEEP_SCREEN_ON_CALLS = "keep_screen_on_calls"
+    const val HEADPHONE_UNPLUG_AUTOPAUSE = "headphone_unplug_autopause"
+    const val STRIP_UPLOAD_EXIF = "strip_upload_exif"
+    const val LOCAL_QUICK_REPLY_TEMPLATES = "local_quick_reply_templates"
+    const val DOUBLE_BACK_EXIT_GUARD = "double_back_exit_guard"
+    const val THERMAL_SCROLL_GOVERNOR = "thermal_scroll_governor"
 }

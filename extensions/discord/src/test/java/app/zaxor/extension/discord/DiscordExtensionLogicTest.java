@@ -30,7 +30,7 @@ public class DiscordExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(206, DiscordPatchFeature.values().length);
+        assertEquals(218, DiscordPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (DiscordPatchFeature f : DiscordPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
@@ -155,6 +155,16 @@ public class DiscordExtensionLogicTest {
         assertEquals(0, DiscordNativeWaveO.normalizeTypingAvatarsCap(Boolean.FALSE));
         assertEquals(6, DiscordNativeWaveO.normalizeTypingAvatarsCap(99));
         assertEquals(0, DiscordNativeWaveO.normalizeTypingAvatarsCap(0));
+
+        // Wave V local KV persistence allowlist & bounds
+        assertEquals("saved", DiscordHooks.handleWaveVKvSet("voice_ledger", "{\"totalSeconds\":420}"));
+        assertEquals("{\"totalSeconds\":420}", DiscordHooks.handleWaveVKvGet("voice_ledger"));
+        assertEquals("saved", DiscordHooks.handleWaveVKvSet("channel_notes", "{\"ch1\":\"Rules\"}"));
+        assertEquals("{\"ch1\":\"Rules\"}", DiscordHooks.handleWaveVKvGet("channel_notes"));
+        assertEquals("rejected", DiscordHooks.handleWaveVKvSet("discord_pin_hash", "evil"));
+        assertEquals("", DiscordHooks.handleWaveVKvGet("discord_pin_hash"));
+        assertEquals("saved", DiscordHooks.handleWaveVKvSet("voice_ledger", ""));
+        assertEquals("", DiscordHooks.handleWaveVKvGet("voice_ledger"));
     }
 
     private static final class InMemoryPrefs implements SharedPreferences {

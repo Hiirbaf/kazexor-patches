@@ -1,5 +1,5 @@
 // extensions/whatsapp/src/main/java/app/zaxor/extension/whatsapp/WhatsAppPatchFeature.java
-// Java / Android API 26+ / 23 WhatsApp X0R feature descriptors across 4 sections
+// Java / Android API 26+ / 35 WhatsApp X0R feature descriptors across 4 sections (incl. Wave V UX, Safety & A11y)
 
 package app.zaxor.extension.whatsapp;
 
@@ -150,6 +150,80 @@ public enum WhatsAppPatchFeature {
             "Side-by-Side Clone Package", "Cài song song (Đổi Package Name)",
             "Build-time clone patch renaming package, authorities, and custom permissions to coexist with stock.",
             "Đổi mã gói, authorities và quyền tùy chỉnh để cài song song với WhatsApp gốc."
+    ),
+
+    // ---- Wave V UX, Safety Guards, Privacy Hygiene & Accessibility (12) ----
+    CONFIRM_VOICE_VIDEO_CALL(
+            "confirm_voice_video_call", "wa_confirm_voice_video_call", true, Section.PRIVACY,
+            "Confirm Before Voice or Video Call", "Xác nhận trước khi gọi thoại / video",
+            "Requires a second confirmation tap before placing voice or video calls to prevent accidental dials.",
+            "Yêu cầu xác nhận lần hai trước khi gọi thoại hoặc video nhằm tránh bấm gọi nhầm."
+    ),
+    CONFIRM_STATUS_POST(
+            "confirm_status_post", "wa_confirm_status_post", true, Section.PRIVACY,
+            "Confirm Before Publishing Status", "Xác nhận trước khi đăng Tin (Status)",
+            "Guards against accidental Status broadcasts by requiring explicit confirmation before publishing.",
+            "Chống đăng nhầm Tin (Status) bằng cách yêu cầu xác nhận rõ ràng trước khi xuất bản."
+    ),
+    HIDE_CHANNELS_CLUTTER(
+            "hide_channels_clutter", "wa_hide_channels_clutter", true, Section.MEDIA_UI,
+            "Hide Channels & Communities Promos", "Ẩn banner gợi ý Kênh & Cộng đồng",
+            "Hides recommended Channels and Communities promotional banners while keeping your chats intact.",
+            "Ẩn các thẻ quảng bá Kênh (Channels) và Cộng đồng gây rối mắt, giữ nguyên đoạn chat của bạn."
+    ),
+    HIDE_META_AI_ENTRY(
+            "hide_meta_ai_entry", "wa_hide_meta_ai_entry", true, Section.MEDIA_UI,
+            "Hide Meta AI FAB & Search Suggestions", "Ẩn nút nổi & gợi ý tìm kiếm Meta AI",
+            "Suppresses Meta AI floating action buttons and Ask Meta AI search bar suggestion chips.",
+            "Ẩn nút nổi Meta AI và các thẻ gợi ý tìm kiếm Ask Meta AI trong thanh tìm kiếm."
+    ),
+    CLEAN_SHARED_URLS(
+            "clean_shared_urls", "wa_clean_shared_urls", true, Section.PRIVACY,
+            "Sanitize Tracking Params in Shared URLs", "Lọc sạch tham số theo dõi & link chuyển hướng",
+            "Unwraps outbound link redirectors and strips extended tracking parameters from shared URLs.",
+            "Gỡ bỏ liên kết chuyển hướng trung gian và xóa toàn bộ tham số theo dõi khi chia sẻ URL."
+    ),
+    HIGH_CONTRAST_TIMESTAMPS(
+            "high_contrast_timestamps", "wa_high_contrast_timestamps", true, Section.DISPLAY,
+            "High-Contrast Chat Timestamps (WCAG AA)", "Giờ nhắn tin tương phản cao (WCAG AA)",
+            "Upgrades low-contrast chat timestamp colors to meet WCAG AA (>=4.5:1) readability in light and dark modes.",
+            "Tăng độ tương phản màu thời gian tin nhắn đạt chuẩn WCAG AA (>=4.5:1) dễ đọc cả ngày lẫn đêm."
+    ),
+    KEEP_SCREEN_ON_CALLS(
+            "keep_screen_on_calls", "wa_keep_screen_on_calls", true, Section.DISPLAY,
+            "Keep Screen Awake During Calls", "Giữ màn hình sáng khi đang gọi",
+            "Applies FLAG_KEEP_SCREEN_ON exclusively on active voice/video call screens and clears it automatically afterward.",
+            "Chỉ giữ màn hình luôn sáng trong cuộc gọi thoại/video và tự tắt khi kết thúc cuộc gọi."
+    ),
+    HEADPHONE_UNPLUG_AUTOPAUSE(
+            "headphone_unplug_autopause", "wa_headphone_unplug_autopause", true, Section.MEDIA_UI,
+            "Auto-Pause Voice Notes on Unplug", "Tự tạm dừng ghi âm khi rút tai nghe",
+            "Listens for ACTION_AUDIO_BECOMING_NOISY to immediately pause voice note playback when headphones disconnect.",
+            "Lắng nghe sự kiện rút tai nghe để tạm dừng phát tin nhắn thoại ngay lập tức, tránh phát ra loa ngoài."
+    ),
+    STRIP_UPLOAD_EXIF(
+            "strip_upload_exif", "wa_strip_upload_exif", true, Section.PRIVACY,
+            "Strip GPS & EXIF Metadata on Photos", "Xóa tọa độ GPS & EXIF khi chia sẻ ảnh",
+            "Removes JPEG EXIF, GPS coordinates, XMP, and comment segments before uploading or sharing photos.",
+            "Tự động gỡ bỏ thẻ EXIF, vị trí GPS và siêu dữ liệu nhạy cảm khỏi ảnh JPEG trước khi gửi."
+    ),
+    LOCAL_QUICK_REPLY_TEMPLATES(
+            "local_quick_reply_templates", "wa_local_quick_reply_templates", true, Section.MEDIA_UI,
+            "Local Quick-Reply Message Templates", "Mẫu câu trả lời nhanh cục bộ (/lệnh)",
+            "Expands local /shortcut quick replies (e.g. /omw, /busy) with {time}/{date} tokens and offline JSON backup.",
+            "Mở rộng lệnh tắt cục bộ (VD: /omw, /busy) kèm biến {time}/{date} và sao lưu JSON ngoại tuyến."
+    ),
+    DOUBLE_BACK_EXIT_GUARD(
+            "double_back_exit_guard", "wa_double_back_exit_guard", true, Section.SYSTEM,
+            "Accidental-Exit Double-Back Guard", "Khóa thoát nhầm bằng Back 2 lần",
+            "Configurable per-screen double-back confirmation window guarding chats, composers, and home screens.",
+            "Cơ chế bảo vệ bấm Back 2 lần theo từng màn hình với thời gian trễ tùy chỉnh, tránh thoát nhầm."
+    ),
+    THERMAL_SCROLL_GOVERNOR(
+            "thermal_scroll_governor", "wa_thermal_scroll_governor", true, Section.SYSTEM,
+            "Thermal & Battery Smooth-Scroll Governor", "Điều tiết cuộn mượt theo nhiệt độ & pin",
+            "Automatically steps down refresh cap and fling intensity under thermal throttling or low battery to save power.",
+            "Tự động giảm trần tần số quét và cường độ cuộn khi máy nóng hoặc pin yếu để mát máy và tiết kiệm pin."
     );
 
     public enum Section {

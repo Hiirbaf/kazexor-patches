@@ -17,6 +17,7 @@ import app.zaxor.patches.instagram.shared.InstagramConstants
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.stories.*
 import app.zaxor.patches.instagram.tracking.*
+import app.zaxor.patches.instagram.wavev.*
 import java.io.File
 import java.lang.reflect.Modifier
 import kotlin.test.Test
@@ -296,6 +297,23 @@ class InstagramExtensionSyncTest {
         hideRecentStoriesInSearchPatch,
         reelAccentCaptionTintPatch,
         saveDmChatMediaGuardPatch,
+        // 21. Wave V Upstream Reclamation & Ergonomics (16)
+        ambientLightBackdropPatch,
+        blurReelsLetterboxBarsPatch,
+        hideProfileFollowerCountsPatch,
+        hideHiddenDmRequestsPatch,
+        hideReelAuthorCommentsPatch,
+        hideReelsCommentBarPatch,
+        hideReelsFollowButtonPatch,
+        hideSaveButtonsPatch,
+        resumeReelsAfterScrollPatch,
+        findOriginatingReelPatch,
+        exploreWithoutPersonalizationPatch,
+        keepStoryButtonsBelowPatch,
+        swipeLeftOpenProfilePatch,
+        swipeChatMediaGalleryPatch,
+        customizeThreeDotMenuPatch,
+        reelsQuickInterestPillsPatch,
     )
 
     private fun repoRoot(): File {
@@ -308,8 +326,8 @@ class InstagramExtensionSyncTest {
     }
 
     @Test
-    fun `patch catalog has exactly 248 unique valid Instagram patches with verified Meta certs`() {
-        assertEquals(248, allInstagramPatches.size)
+    fun `patch catalog has exactly 264 unique valid Instagram patches with verified Meta certs`() {
+        assertEquals(264, allInstagramPatches.size)
         val names = LinkedHashSet<String>()
         for (p in allInstagramPatches) {
             val name = p.name
@@ -341,7 +359,7 @@ class InstagramExtensionSyncTest {
                 it.get(null) as String
             }
             .toSet()
-        assertEquals(247, kotlinIds.size)
+        assertEquals(263, kotlinIds.size)
 
         val javaEnumFile = File(
             repoRoot(),
@@ -376,6 +394,7 @@ class InstagramExtensionSyncTest {
             "InstagramWaveOFeedCommentsHelpers.java",
             "InstagramWaveOPlaybackStoriesHelpers.java",
             "InstagramWaveOSystemInnovationsHelpers.java",
+            "InstagramWaveVHelpers.java",
             "InstagramRuntime.java",
             "InstagramSettingsActivity.java",
             "InstagramSettingsDialog.java",
@@ -396,6 +415,11 @@ class InstagramExtensionSyncTest {
         assertTrue("isOwnCertificate(" in sigText)
         assertTrue("areBothOwnCertificate(" in sigText)
         assertTrue("getOriginalVersionCode(" in sigText)
+        val waveVText = File(extDir, "InstagramWaveVHelpers.java").readText()
+        assertTrue("stripExplorePersonalizationUri(" in waveVText)
+        assertTrue("filterThreeDotMenuOptions(" in waveVText)
+        assertTrue("onReelPlayInternal(" in waveVText)
+        assertTrue("applyProfileFollowerCountsVisibility(" in waveVText)
     }
 
     @Test

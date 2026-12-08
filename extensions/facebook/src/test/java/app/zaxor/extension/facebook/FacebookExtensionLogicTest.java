@@ -29,9 +29,9 @@ public class FacebookExtensionLogicTest {
     }
 
     @Test
-    public void testCanonical158ZeroStubFeatureRegistry() {
+    public void testCanonical170ZeroStubFeatureRegistry() {
         FacebookPatchFeature[] all = FacebookPatchFeature.values();
-        assertEquals(158, all.length);
+        assertEquals(170, all.length);
         Set<String> ids = new HashSet<>();
         for (FacebookPatchFeature f : all) {
             assertTrue("Duplicate feature id: " + f.id, ids.add(f.id));

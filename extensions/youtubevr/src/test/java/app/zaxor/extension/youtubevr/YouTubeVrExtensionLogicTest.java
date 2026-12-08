@@ -46,12 +46,17 @@ public final class YouTubeVrExtensionLogicTest {
         }
     }
 
-    @Before public void setUp() { YouTubeVrCore.clearForTests(); YouTubeVrCore.initForTests(new InMemoryPrefs()); }
-    @After public void tearDown() { YouTubeVrCore.clearForTests(); }
+    @Before public void setUp() {
+        YouTubeVrCore.clearForTests();
+        YouTubeVrWaveVHelpers.clearForTests();
+        YouTubeVrCore.initForTests(new InMemoryPrefs());
+        YouTubeVrWaveVHelpers.initForTests(new InMemoryPrefs());
+    }
+    @After public void tearDown() { YouTubeVrWaveVHelpers.clearForTests(); YouTubeVrCore.clearForTests(); }
 
     @Test
     public void featuresQuicQualityAndJsonRoundTrip() {
-        assertEquals(10, YouTubeVrCore.Feature.values().length);
+        assertEquals(16, YouTubeVrCore.Feature.values().length);
         YouTubeVrCore.markApplied(YouTubeVrCore.Feature.HIDE_ADS.featureId);
         assertTrue(YouTubeVrCore.isHideAdsActive("adBreakRenderer"));
         assertTrue(YouTubeVrCore.isQuicEnabled());
@@ -66,5 +71,60 @@ public final class YouTubeVrExtensionLogicTest {
         YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.HIDE_ADS, true);
         assertTrue(YouTubeVrCore.importJson(exported));
         assertFalse(YouTubeVrCore.isToggledOn(YouTubeVrCore.Feature.HIDE_ADS));
+    }
+
+    @Test
+    public void waveVFeaturesToggleOnAndOffCleanly() {
+        for (YouTubeVrCore.Feature f : YouTubeVrCore.Feature.values()) {
+            YouTubeVrCore.markApplied(f.featureId);
+        }
+
+        // 1. Comfort vignette motion guard ON / OFF
+        assertEquals(0.0f, YouTubeVrWaveVHelpers.computeVignetteOpacity(20.0f), 0.001f);
+        assertTrue(YouTubeVrWaveVHelpers.computeVignetteOpacity(120.0f) > 0.25f);
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.COMFORT_VIGNETTE_MOTION_GUARD, false);
+        assertEquals(0.0f, YouTubeVrWaveVHelpers.computeVignetteOpacity(150.0f), 0.001f);
+
+        // 2. Thermal frame pacing guard ON / OFF
+        assertEquals(1440, YouTubeVrWaveVHelpers.computeThermalQualityCapHeight(4320, 3));
+        assertEquals(2160, YouTubeVrWaveVHelpers.computeThermalQualityCapHeight(4320, 2));
+        assertEquals(60, YouTubeVrWaveVHelpers.computeTargetVrRefreshHz(3));
+        assertEquals(72, YouTubeVrWaveVHelpers.computeTargetVrRefreshHz(2));
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.THERMAL_FRAME_PACING_GUARD, false);
+        assertEquals(4320, YouTubeVrWaveVHelpers.computeThermalQualityCapHeight(4320, 3));
+        assertEquals(90, YouTubeVrWaveVHelpers.computeTargetVrRefreshHz(3));
+
+        // 3. High contrast VR subtitles ON / OFF
+        assertEquals(0xFFF5F3EA, YouTubeVrWaveVHelpers.resolveVrSubtitleTextColor(0xFFAAAAAA));
+        assertEquals(0xD9000000, YouTubeVrWaveVHelpers.resolveVrSubtitleBgColor(0x00000000));
+        assertEquals(1.15f, YouTubeVrWaveVHelpers.resolveVrSubtitleScale(1.0f), 0.01f);
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.HIGH_CONTRAST_VR_SUBTITLES, false);
+        assertEquals(0xFFAAAAAA, YouTubeVrWaveVHelpers.resolveVrSubtitleTextColor(0xFFAAAAAA));
+
+        // 4. Spatial audio volume ceiling ON / OFF
+        YouTubeVrWaveVHelpers.setAudioCeilingPercent(70);
+        assertEquals(14, YouTubeVrWaveVHelpers.computeSafeHeadsetVolumeIndex(20, 20));
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.SPATIAL_AUDIO_VOLUME_CEILING, false);
+        assertEquals(20, YouTubeVrWaveVHelpers.computeSafeHeadsetVolumeIndex(20, 20));
+
+        // 5. Session eye break reminder ON / OFF
+        YouTubeVrWaveVHelpers.setEyeBreakIntervalMinutes(30);
+        YouTubeVrWaveVHelpers.startVrSessionAt(5_000L);
+        assertFalse(YouTubeVrWaveVHelpers.isEyeBreakDue(5_000L + 15 * 60_000L));
+        assertTrue(YouTubeVrWaveVHelpers.isEyeBreakDue(5_000L + 31 * 60_000L));
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.SESSION_EYE_BREAK_REMINDER, false);
+        assertFalse(YouTubeVrWaveVHelpers.isEyeBreakDue(5_000L + 90 * 60_000L));
+
+        // 6. Local VR bookmark notes ON / OFF
+        assertTrue(YouTubeVrWaveVHelpers.addBookmark("vr8k_demo", 142, "Northern lights 360 peak"));
+        assertEquals("Northern lights 360 peak", YouTubeVrWaveVHelpers.getBookmarks().get("vr8k_demo@142s"));
+        String json = YouTubeVrWaveVHelpers.exportBookmarksJson();
+        assertTrue(json.contains("zaxor-youtubevr-bookmarks-v1"));
+        assertTrue(YouTubeVrWaveVHelpers.removeBookmark("vr8k_demo@142s"));
+        assertTrue(YouTubeVrWaveVHelpers.importBookmarksJson(json));
+        assertEquals("Northern lights 360 peak", YouTubeVrWaveVHelpers.getBookmarks().get("vr8k_demo@142s"));
+        YouTubeVrCore.setEnabled(YouTubeVrCore.Feature.LOCAL_VR_BOOKMARK_NOTES, false);
+        assertFalse(YouTubeVrWaveVHelpers.addBookmark("vr8k_demo", 200, "Ignored"));
+        assertEquals("{}", YouTubeVrWaveVHelpers.exportBookmarksJson());
     }
 }

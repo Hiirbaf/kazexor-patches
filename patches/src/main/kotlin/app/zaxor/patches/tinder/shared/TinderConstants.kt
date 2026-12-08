@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/tinder/shared/TinderConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Tinder X0R constants & 39 Feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Tinder X0R constants & 56 Feature IDs
 
 package app.zaxor.patches.tinder.shared
 
@@ -42,7 +42,7 @@ internal object TinderConstants {
     val COMPATIBILITY_TINDER = Compatibility(
         name = "Tinder",
         packageName = PACKAGE_NAME,
-        description = "Customize Tinder with Tinder X0R (47 non-root patches): Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, Pass Confirm Guard, Mindful Session Break Timer, Profile Bio Copy, GmsCore/MicroG-RE Google Sign-In & Login Compatibility Guide, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, Headphone Auto-Pause, Thermal/Battery Governor, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone.",
+        description = "Customize Tinder with Tinder X0R (57 non-root patches): Unlimited Rewind, Distance First on swipe cards, Block User Button, Swipe Stats, Accidental Super Like / Swipe-Up Guard, Conscious Swipe Session Budget, High-Contrast Profile Bio Scrim, Pre-Upload EXIF & GPS Stripper, Offline Date Safety Checklist, Pass Confirm Guard, Mindful Session Break Timer, Profile Bio Copy, GmsCore/MicroG-RE Google Sign-In & Login Compatibility Guide, comprehensive Ads/Sponsored/Banners/Upsells/Rewarded-Video removal, Anti-Screenshot & Anti-Recording Detection, Ghost Typing Indicator, Tracker & Link Sanitizer, Biometric/PIN App Lock, AMOLED/120Hz/OLED Dimmer, Headphone Auto-Pause, Thermal/Battery Governor, WebView Preconnect Fix, Push Notification Signature Spoof, and Side-by-Side Clone.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0xFE3C72,
         formFactor = FormFactor.MOBILE,
@@ -126,4 +126,11 @@ internal object TinderFeatureId {
     const val OUTDOOR_CARD_BRIGHTNESS = "outdoor_card_brightness"
     const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
     const val STORAGE_CACHE_CLEANER = "storage_cache_cleaner"
+
+    // Wave V Original Non-Root Innovations (5)
+    const val TINDER_ACCIDENTAL_SUPERLIKE_GUARD = "tinder_accidental_superlike_guard"
+    const val TINDER_SESSION_SWIPE_BUDGET = "tinder_session_swipe_budget"
+    const val TINDER_HIGH_CONTRAST_BIO_TEXT = "tinder_high_contrast_bio_text"
+    const val TINDER_PRE_UPLOAD_EXIF_STRIP = "tinder_pre_upload_exif_strip"
+    const val TINDER_OFFLINE_SAFETY_CHECKLIST = "tinder_offline_safety_checklist"
 }

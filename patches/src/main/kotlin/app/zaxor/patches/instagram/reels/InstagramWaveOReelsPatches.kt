@@ -19,6 +19,7 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.EXTENSION_PREFIX
 import app.zaxor.patches.instagram.shared.InstagramConstants.WAVE_O_PLAYBACK_STORIES_CLASS
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.shared.ensureParsedFeedItemFilterHook
+import app.zaxor.patches.instagram.shared.ensureReelsFollowButtonFlagHook
 import app.zaxor.patches.instagram.shared.ensureReelsPageFilterHook
 import app.zaxor.patches.instagram.shared.ensureTabListHook
 import app.zaxor.patches.instagram.shared.ensureTigonNetworkBlockedHook
@@ -34,7 +35,6 @@ import app.zaxor.patches.instagram.shared.markInstagramFeatureApplied
 
 // Verified Instagram 457.0.0.55.73 MobileConfig flags
 private const val PINCH_CLEAR_MODE_FLAG = 0x81057f000a1998L
-private const val REELS_FOLLOW_BTN_FLAG = 0x81126f00006726L
 private val REEL_SEEK_BAR_BOOL_FLAGS = listOf(
     0x8108b1001031dcL,
     0x8108b1001131ddL,
@@ -67,10 +67,9 @@ val cleanUpReelsPatch = bytecodePatch(
 
     execute {
         val pinchLoads = igFindFlagLoads("Clean up Reels", PINCH_CLEAR_MODE_FLAG, setOf("Z"), strict = false)
-        val followLoads = igFindFlagLoads("Clean up Reels", REELS_FOLLOW_BTN_FLAG, setOf("Z"), strict = false)
-        val answers = pinchLoads.map { it to "$WAVE_O_PLAYBACK_STORIES_CLASS->cleanUpReelsPinchClearModeFlag(I)Z" } +
-            followLoads.map { it to "$WAVE_O_PLAYBACK_STORIES_CLASS->hideReelFollowButtonFlag(I)Z" }
+        val answers = pinchLoads.map { it to "$WAVE_O_PLAYBACK_STORIES_CLASS->cleanUpReelsPinchClearModeFlag(I)Z" }
         if (answers.isNotEmpty()) igAnswerFlagLoads(answers)
+        ensureReelsFollowButtonFlagHook()
         markInstagramFeatureApplied(InstagramFeatureId.CLEAN_UP_REELS)
     }
 }

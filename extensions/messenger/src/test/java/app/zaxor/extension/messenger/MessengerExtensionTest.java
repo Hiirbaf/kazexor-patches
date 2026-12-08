@@ -23,6 +23,7 @@ public class MessengerExtensionTest {
         MessengerInboxAndChatHelpers.clearTestState();
         MessengerMediaAndMenusHelpers.clearTestState();
         MessengerAppearanceWave3Helpers.clearTestState();
+        MessengerWaveVHelpers.clearTestState();
     }
 
     @Test
@@ -560,7 +561,7 @@ public class MessengerExtensionTest {
 
     @Test
     public void wave3Suite160FeaturesPureViEnAndHelpersWorkCorrectly() {
-        assertEquals(166, MessengerPatchFeature.values().length);
+        assertEquals(174, MessengerPatchFeature.values().length);
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
             assertFalse("Blank titleVi for " + f.id, f.titleVi == null || f.titleVi.trim().isEmpty());
             assertFalse("Blank titleEn for " + f.id, f.titleEn == null || f.titleEn.trim().isEmpty());
@@ -1103,5 +1104,93 @@ public class MessengerExtensionTest {
         assertTrue((proxyFwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL) != 0);
 
         MessengerVoiceAndStoryHelpers.clearSavedChatHeadState(proxyToken);
+    }
+
+    @Test
+    public void waveVHelpersMiniChatBoundsExifScrubberVoiceSpeedMeteredDoubleBackAndThermalWork() {
+        // 1. Mini Chat display-bounds rotation clamping
+        int[] clampedOffScreen = MessengerWaveVHelpers.clampChatHeadCoordinates(
+                2200, 1950, 160, 160, 1080, 2400, 120);
+        assertEquals(960, clampedOffScreen[0]);
+        assertEquals(1950, clampedOffScreen[1]);
+        int[] clampedNeg = MessengerWaveVHelpers.clampChatHeadCoordinates(
+                -500, -100, 160, 160, 1080, 2400, 120);
+        assertEquals(-80, clampedNeg[0]);
+        assertEquals(0, clampedNeg[1]);
+        // Fullscreen chat sheet stays untouched
+        int[] fullSheet = MessengerWaveVHelpers.clampChatHeadCoordinates(
+                0, 0, -1, -1, 1080, 2400, 120);
+        assertEquals(0, fullSheet[0]);
+        assertEquals(0, fullSheet[1]);
+
+        // 2. Lossless JPEG GPS/EXIF scrubber preserves Orientation=6 and pixel scan while dropping GPS & COM
+        byte[] fakeJpegWithGpsAndOrient6 = new byte[]{
+                (byte) 0xFF, (byte) 0xD8,
+                // APP1 Exif (length 42 = 0x002A): Big-Endian TIFF, IFD0 with 2 tags: Orientation=6 + GPS marker
+                (byte) 0xFF, (byte) 0xE1, 0x00, 0x2E,
+                'E', 'x', 'i', 'f', 0x00, 0x00,
+                'M', 'M', 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08,
+                0x00, 0x02,
+                0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, 0x06, 0x00, 0x00,
+                (byte) 0x88, 0x25, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x1A,
+                0x00, 0x00, 0x00, 0x00,
+                // COM comment segment ("GPS_SECRET")
+                (byte) 0xFF, (byte) 0xFE, 0x00, 0x0C,
+                'G', 'P', 'S', '_', 'S', 'E', 'C', 'R', 'E', 'T',
+                // SOS + dummy entropy + EOI
+                (byte) 0xFF, (byte) 0xDA, 0x00, 0x04, 0x11, 0x22,
+                (byte) 0xFF, (byte) 0xD9
+        };
+        // Disabled -> untouched
+        MessengerSettings.markApplied(MessengerPatchFeature.PRE_SEND_EXIF_SCRUBBER.id);
+        assertEquals(fakeJpegWithGpsAndOrient6, MessengerWaveVHelpers.scrubJpegBytesIfEnabled(fakeJpegWithGpsAndOrient6));
+        // Enabled -> GPS & COM stripped, Orientation=6 preserved, SOS & EOI intact
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.PRE_SEND_EXIF_SCRUBBER, true);
+        byte[] scrubbed = MessengerWaveVHelpers.scrubJpegBytesIfEnabled(fakeJpegWithGpsAndOrient6);
+        assertTrue(scrubbed.length < fakeJpegWithGpsAndOrient6.length);
+        assertFalse(new String(scrubbed).contains("GPS_SECRET"));
+        assertEquals((byte) 0xFF, scrubbed[0]);
+        assertEquals((byte) 0xD8, scrubbed[1]);
+        assertEquals((byte) 0xFF, scrubbed[scrubbed.length - 2]);
+        assertEquals((byte) 0xD9, scrubbed[scrubbed.length - 1]);
+        // Confirm Orientation=6 survived inside minimal APP1
+        boolean foundOrient6 = false;
+        for (int i = 0; i < scrubbed.length - 10; i++) {
+            if (scrubbed[i] == 0x01 && scrubbed[i + 1] == 0x12 && scrubbed[i + 9] == 0x06) {
+                foundOrient6 = true;
+                break;
+            }
+        }
+        assertTrue("Lossless EXIF scrubber must preserve EXIF Orientation=6", foundOrient6);
+
+        // 3. Voice playback speed memory ON/OFF
+        MessengerSettings.markApplied(MessengerPatchFeature.VOICE_SPEED_MEMORY.id);
+        assertEquals(1.5f, MessengerWaveVHelpers.resolvePlaybackSpeed(1.5f), 0.001f);
+        assertEquals(1.5f, MessengerWaveVHelpers.resolvePlaybackSpeed(1.0f), 0.001f);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.VOICE_SPEED_MEMORY, false);
+        assertEquals(1.0f, MessengerWaveVHelpers.resolvePlaybackSpeed(1.0f), 0.001f);
+
+        // 4. Metered preload guard
+        assertTrue(MessengerWaveVHelpers.shouldThrottleMeteredPrefetch(true, true, false));
+        assertFalse(MessengerWaveVHelpers.shouldThrottleMeteredPrefetch(true, true, true));
+        assertFalse(MessengerWaveVHelpers.shouldThrottleMeteredPrefetch(true, false, false));
+        assertFalse(MessengerWaveVHelpers.shouldThrottleMeteredPrefetch(false, true, false));
+
+        // 5. Double-back exit guard
+        assertTrue(MessengerWaveVHelpers.shouldInterceptBackPressAt(true, true, true, 10_000L));
+        assertFalse(MessengerWaveVHelpers.shouldInterceptBackPressAt(true, true, true, 11_200L));
+        assertTrue(MessengerWaveVHelpers.shouldInterceptBackPressAt(true, true, true, 15_000L));
+        assertFalse(MessengerWaveVHelpers.shouldInterceptBackPressAt(false, true, true, 15_500L));
+        assertFalse(MessengerWaveVHelpers.shouldInterceptBackPressAt(true, false, true, 15_500L));
+
+        // 6. Compact quote & timestamp classifiers + Thermal tier
+        assertTrue(MessengerWaveVHelpers.isReplyQuoteResName("chat_quoted_message_body"));
+        assertFalse(MessengerWaveVHelpers.isReplyQuoteResName("composer_edit_text"));
+        assertTrue(MessengerWaveVHelpers.isTimestampCandidateText("", "10:42 PM"));
+        assertTrue(MessengerWaveVHelpers.isTimestampCandidateText("message_timestamp_view", "Yesterday"));
+        assertFalse(MessengerWaveVHelpers.isTimestampCandidateText("", "Hello world message"));
+        assertEquals(0, MessengerWaveVHelpers.evaluateThermalThrottleTier(false, true, 4));
+        assertEquals(1, MessengerWaveVHelpers.evaluateThermalThrottleTier(true, true, 0));
+        assertEquals(2, MessengerWaveVHelpers.evaluateThermalThrottleTier(true, false, 3));
     }
 }

@@ -12,6 +12,7 @@ object YouTubeTvConstants {
     const val EXTENSION_FILE = "extensions/youtubetv.mpe"
     const val EXTENSION_PREFIX = "Lapp/zaxor/extension/youtubetv/"
     const val CORE_CLASS = "${EXTENSION_PREFIX}YouTubeTvCore;"
+    const val WAVE_V_HELPERS_CLASS = "${EXTENSION_PREFIX}YouTubeTvWaveVHelpers;"
     const val SETTINGS_ACTIVITY_CLASS = "app.zaxor.extension.youtubetv.YouTubeTvSettingsActivity"
 
     const val SIGNATURE_SHA1 = "61226bdb57cc32c8a2a9ef71f7bc9548e95dcc0b"
@@ -51,6 +52,14 @@ object YouTubeTvFeatureId {
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val CHANGE_PACKAGE_NAME = "change_package_name"
 
+    // Wave V Android TV OLED, Audio, D-Pad, A11y & Low-RAM Guards (6)
+    const val OLED_BURNIN_PIXEL_SHIFT = "oled_burnin_pixel_shift"
+    const val NIGHT_AUDIO_DYNAMIC_COMPRESS = "night_audio_dynamic_compress"
+    const val DPAD_FAST_SEEK_MULTIPLIER = "dpad_fast_seek_multiplier"
+    const val HIGH_CONTRAST_TV_CAPTIONS = "high_contrast_tv_captions"
+    const val SLEEP_TIMER_TV_FADEOUT = "sleep_timer_tv_fadeout"
+    const val STARTUP_MEMORY_TRIM_GUARD = "startup_memory_trim_guard"
+
     val ALL_IDS: Set<String> = setOf(
         AD_BLOCK_SCRIPTS,
         SPONSORBLOCK_TV,
@@ -63,5 +72,11 @@ object YouTubeTvFeatureId {
         GMSCORE_SUPPORT,
         CUSTOM_APP_NAME,
         CHANGE_PACKAGE_NAME,
+        OLED_BURNIN_PIXEL_SHIFT,
+        NIGHT_AUDIO_DYNAMIC_COMPRESS,
+        DPAD_FAST_SEEK_MULTIPLIER,
+        HIGH_CONTRAST_TV_CAPTIONS,
+        SLEEP_TIMER_TV_FADEOUT,
+        STARTUP_MEMORY_TRIM_GUARD,
     )
 }

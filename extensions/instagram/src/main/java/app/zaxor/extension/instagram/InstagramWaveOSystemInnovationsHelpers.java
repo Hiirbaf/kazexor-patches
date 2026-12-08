@@ -1076,6 +1076,7 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         InstagramWaveOFeedCommentsHelpers.applyFeedPillsOverlay(activity);
         InstagramWaveOPlaybackStoriesHelpers.applyStoryViewerDecor(activity);
         applyWavePActivityDecor(activity);
+        InstagramWaveVHelpers.onActivityResumed(activity);
     }
 
     private static View findViewByNameContains(Context ctx, ViewGroup root, String needle) {

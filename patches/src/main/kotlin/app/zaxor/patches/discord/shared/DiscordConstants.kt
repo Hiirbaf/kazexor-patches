@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/discord/shared/DiscordConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Discord X0R constants & 199 Feature IDs (Wave S)
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Discord X0R constants & 218 Feature IDs (Wave V)
 
 package app.zaxor.patches.discord.shared
 
@@ -50,7 +50,7 @@ internal object DiscordConstants {
     val COMPATIBILITY_DISCORD = Compatibility(
         name = "Discord",
         packageName = PACKAGE_NAME,
-        description = "Customize Discord with Discord X0R Wave P+S Superset (207 patches, Aurora X0R Global Hub): Native & JS Privacy/Telemetry/Sentry/JankStats/TTI/Ads/AppsFlyer blocking & Token Leak Shield, Clean UI & Custom Theming (Material You, Custom JSON Themes, System Font/Emoji, Highlight Gutter, Remove Anything, Wallpapers, Icon Packs, Dyslexia Bionic Mode, Focus Workspaces, Mute Keywords & Long Messages), Chat & Navigation Productivity (Read All, Pin DMs, Favorites, MRU Switcher, Ctrl+K Omni-Switcher, Offline Digest, Offline Cached Exporter, Scrollable Expandable Bar, Typing Bar Avatars Cap, Crash-Safe Drafts IO, Markdown Table CSV Copy, Channel Mute Presets, Char Counter, Translate, Code/Embed Copy, Reminders, Staff/Timeout/Device/Pronoun/Timezone tags), Voice & Media (Bluetooth A2DP Call Clarity, Voice RTT Health HUD, Video PiP, Android 14-17 Screenshare FGS Fix, Auto-Compress, Audio-to-Voice-Message, Volume Boost, Krisp Fullband, Call Wellness, Voice Mono/Spike Guard, Volume-Key Push-to-Mute, Metered Data Saver, Thermal Governor), and System (AMOLED Pure Black, OLED Burn-In Guard, Biometric/PIN App Lock, Encrypted Local Vault, Built-in Hermes Bundle Pinning, Passkey Re-sign Hint, Side-by-Side Clone). 100% non-root, zero paid-Nitro bypasses, zero Account-Risk ToS exploits.",
+        description = "Customize Discord with Discord X0R Wave V Superset (219 patches, Aurora X0R Global Hub): Native & JS Privacy/Telemetry/Sentry/JankStats/TTI/Ads/AppsFlyer blocking & Token Leak Shield, Clean UI & Custom Theming (Material You, Custom JSON Themes, System Font/Emoji, Highlight Gutter, Remove Anything, Wallpapers, Icon Packs, Dyslexia Bionic Mode, Focus Workspaces, Mute Keywords & Long Messages, Compact Thread/Forum Cards, Zero-Clutter Member Sidebar), Chat & Navigation Productivity (Read All, Pin DMs, Favorites, MRU Switcher, Ctrl+K Omni-Switcher, Offline Digest, Offline Cached Exporter, Scrollable Expandable Bar, Typing Bar Avatars Cap, Crash-Safe Drafts IO, Markdown Table CSV Copy, Channel Mute Presets, Per-Channel Quiet Filter, Detailed Reactors Sheet, Role Quick Copy, Quick Pin/Thread Jump Bar, Offline Channel Notes, Char Counter, Translate, Code/Embed Copy, Reminders, Staff/Timeout/Device/Pronoun/Timezone tags), Voice & Media (Bluetooth A2DP Call Clarity, Voice RTT Health HUD, Muted Voice Join/Speak Reminder, Pre-Join Voice Participant Count Badge, Cumulative Local Voice Time Tracker, Post-Call Summary Card, Voice Audio Clipping Guard, Video PiP, Android 14-17 Screenshare FGS Fix, Auto-Compress, Audio-to-Voice-Message, Volume Boost, Krisp Fullband, Call Wellness, Voice Mono/Spike Guard, Volume-Key Push-to-Mute, Metered Data Saver, Thermal Governor), and System (AMOLED Pure Black, OLED Burn-In Guard, Biometric/PIN App Lock, Encrypted Local Vault, Built-in Hermes Bundle Pinning, Passkey Re-sign Hint, Side-by-Side Clone). 100% non-root, zero paid-Nitro bypasses, zero Account-Risk ToS exploits.",
         apkFileType = ApkFileType.XAPK,
         appIconColor = 0x5865F2,
         formFactor = FormFactor.MOBILE,
@@ -295,4 +295,18 @@ internal object DiscordFeatureId {
     const val VOICE_BITRATE_HEALTH_HUD = "voice_bitrate_health_hud"
     const val MARKDOWN_TABLE_COPY_EXPORT = "markdown_table_copy_export"
     const val CLIPBOARD_TOKEN_LEAK_SHIELD = "clipboard_token_leak_shield"
+
+    // 7. Wave V Bettercord/Fifix/JaPatch Parity & Original Innovations (+12)
+    const val DETAILED_MESSAGE_REACTORS = "detailed_message_reactors"
+    const val MUTED_VOICE_JOIN_REMINDER = "muted_voice_join_reminder"
+    const val VOICE_PARTICIPANT_COUNT_BADGE = "voice_participant_count_badge"
+    const val CUMULATIVE_VOICE_TIME_LEDGER = "cumulative_voice_time_ledger"
+    const val POST_CALL_VOICE_SUMMARY = "post_call_voice_summary"
+    const val ROLE_OPTIONS_QUICK_COPY = "role_options_quick_copy"
+    const val PER_CHANNEL_QUIET_FILTER = "per_channel_quiet_filter"
+    const val COMPACT_THREAD_FORUM_CARDS = "compact_thread_forum_cards"
+    const val QUICK_PIN_THREAD_JUMP_BAR = "quick_pin_thread_jump_bar"
+    const val VOICE_AUDIO_CLIPPING_GUARD = "voice_audio_clipping_guard"
+    const val OFFLINE_CHANNEL_NOTES = "offline_channel_notes"
+    const val COMPACT_MEMBER_SIDEBAR = "compact_member_sidebar"
 }

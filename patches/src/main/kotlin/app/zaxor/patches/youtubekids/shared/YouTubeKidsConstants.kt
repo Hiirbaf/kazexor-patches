@@ -12,6 +12,7 @@ object YouTubeKidsConstants {
     const val EXTENSION_FILE = "extensions/youtubekids.mpe"
     const val EXTENSION_PREFIX = "Lapp/zaxor/extension/youtubekids/"
     const val CORE_CLASS = "${EXTENSION_PREFIX}YouTubeKidsCore;"
+    const val WAVE_V_HELPERS_CLASS = "${EXTENSION_PREFIX}YouTubeKidsWaveVHelpers;"
     const val DROPPING_LIST_CLASS = "${EXTENSION_PREFIX}YouTubeKidsCore\$DroppingList;"
     const val SETTINGS_ACTIVITY_CLASS = "app.zaxor.extension.youtubekids.YouTubeKidsSettingsActivity"
 
@@ -48,6 +49,14 @@ object YouTubeKidsFeatureId {
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val CHANGE_PACKAGE_NAME = "change_package_name"
 
+    // Wave V Child Safety, Wellness & Accessibility (6)
+    const val BEDTIME_GENTLE_DIMMER = "bedtime_gentle_dimmer"
+    const val SESSION_BREAK_REMINDER = "session_break_reminder"
+    const val SAFE_VOLUME_CEILING = "safe_volume_ceiling"
+    const val HIGH_CONTRAST_CAPTIONS = "high_contrast_captions"
+    const val ACCIDENTAL_BACK_LOCK = "accidental_back_lock"
+    const val LOCAL_WATCH_TIME_SUMMARY = "local_watch_time_summary"
+
     val ALL_IDS: Set<String> = setOf(
         HIDE_VIDEO_ADS,
         BLOCK_TRACKING,
@@ -60,5 +69,11 @@ object YouTubeKidsFeatureId {
         NIGHT_DIMMER_BEDTIME,
         CUSTOM_APP_NAME,
         CHANGE_PACKAGE_NAME,
+        BEDTIME_GENTLE_DIMMER,
+        SESSION_BREAK_REMINDER,
+        SAFE_VOLUME_CEILING,
+        HIGH_CONTRAST_CAPTIONS,
+        ACCIDENTAL_BACK_LOCK,
+        LOCAL_WATCH_TIME_SUMMARY,
     )
 }

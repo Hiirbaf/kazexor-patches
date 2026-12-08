@@ -77,7 +77,7 @@ public final class WhatsAppSettingsDialog extends Dialog {
                 "https://github.com/k4z3x0r/kazexor-patches",
                 new String[]{
                         "Aurora X0R v3.5 UI Engine (5-Mode Theme Studio, Follow System, 53 Global Languages, RTL & Support Center)",
-                        "24 non-root patches for WhatsApp 2.26.47.82: Live Anti-Revoke, Hide Blue Ticks, Hide Typing, Freeze Last Seen, Remove Meta AI, HD Media, Falco Blocker & MicroG",
+                        "36 non-root patches for WhatsApp 2.26.47.82: Live Anti-Revoke, Hide Blue Ticks, Hide Typing, Freeze Last Seen, Remove Meta AI, HD Media, Falco Blocker, MicroG & Wave V Safety/UX/A11y Guards",
                         "Strict Privacy Ethics: Sender View-Once ephemeral privacy & platform integrity protections are preserved untouched",
                         "GPL-3.0 credits: mich111discord/MightyMichs-Patches, BOPBOP-glitch/WhatsApp-share & MorpheApp"
                 }
