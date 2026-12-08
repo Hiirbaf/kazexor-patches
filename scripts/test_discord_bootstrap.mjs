@@ -968,7 +968,20 @@ assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend 
   assert.equal(deliveredUploads[2].item.uri, "file:///vox_aud0", "Slot 2 must receive its own voice OGG URI");
   assert.equal(deliveredUploads[3].item.uri, "file:///vox_aud1", "Slot 3 must receive its own voice OGG URI");
   sandbox.__bridgeResponder = null;
-  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O 12 hardened 355/356 hooks, multi-file async upload slots, superset, innovations, frozen strict-mode, React Rules-of-Hooks & ReDoS guards)!");
+
+  // Wave P JS runtime helpers: typing avatars cap, scrollable expanded bar clamp, token leak shield
+  assert.equal(T.normalizeTypingAvatarsCap(true), 3);
+  assert.equal(T.normalizeTypingAvatarsCap(false), 0);
+  assert.equal(T.normalizeTypingAvatarsCap(99), 6);
+  assert.equal(T.normalizeTypingAvatarsCap(0), 0);
+  assert.equal(T.clampExpandedBarHeight(1000), 420);
+  assert.equal(T.clampExpandedBarHeight(300), 165);
+  assert.equal(T.clampExpandedBarHeight(NaN), 264);
+  assert.equal(T.hasDiscordTokenLeak("https://discord" + ".com/api/webhooks/123456789012345678/" + "abcdefghijklmnopqrstuvwxyz1234"), true);
+  assert.equal(T.hasDiscordTokenLeak("mfa." + "abcdefghijklmnopqrstuvwxyz123456"), true);
+  assert.equal(T.hasDiscordTokenLeak("Clean message with no credentials"), false);
+
+  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave P 12 hardened 355/356 hooks, multi-file async upload slots, superset, innovations, frozen strict-mode, React Rules-of-Hooks & ReDoS guards)!");
 })().catch((err) => {
   console.error(err);
   process.exit(1);

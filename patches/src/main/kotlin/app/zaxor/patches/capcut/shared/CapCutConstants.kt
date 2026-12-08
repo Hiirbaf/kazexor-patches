@@ -108,9 +108,10 @@ internal object CapCutFeatureId {
     const val BLUETOOTH_A2DP_LATENCY_BADGE = "bluetooth_a2dp_latency_badge"
     const val BACKGROUND_PREVIEW_AUTOPAUSE = "background_preview_autopause"
 
-    // Privacy, Network & Anti-Clutter (10)
+    // Privacy, Network & Anti-Clutter (11)
     const val BLOCK_TELEMETRY_TRACKERS = "block_telemetry_trackers"
     const val ALLOW_FUNCTIONAL_HOSTS = "allow_functional_hosts"
+    const val FIX_EFFECTS_FILTERS_LOADING = "fix_effects_filters_loading"
     const val USE_ALTERNATE_API_ENDPOINTS = "use_alternate_api_endpoints"
     const val VPN_PROXY_COMPATIBILITY = "vpn_proxy_compatibility"
     const val SUPPRESS_LOGIN_NAGS = "suppress_login_nags"
@@ -166,6 +167,7 @@ internal object CapCutFeatureId {
         BACKGROUND_PREVIEW_AUTOPAUSE,
         BLOCK_TELEMETRY_TRACKERS,
         ALLOW_FUNCTIONAL_HOSTS,
+        FIX_EFFECTS_FILTERS_LOADING,
         USE_ALTERNATE_API_ENDPOINTS,
         VPN_PROXY_COMPATIBILITY,
         SUPPRESS_LOGIN_NAGS,

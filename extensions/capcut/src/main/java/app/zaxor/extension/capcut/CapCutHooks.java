@@ -18,12 +18,45 @@ public final class CapCutHooks {
     public static boolean shouldAllowFunctionalHost(String host) {
         if (host == null || host.isEmpty()) return false;
         if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS)) return false;
-        String lower = host.toLowerCase(Locale.ROOT);
-        boolean ok = lower.endsWith(".capcutapi.com") || lower.equals("capcutapi.com")
-                || lower.endsWith(".ibyteimg.com") || lower.equals("ibyteimg.com")
-                || lower.endsWith(".tiktokcdn-us.com") || lower.equals("tiktokcdn-us.com");
+        String lower = host.trim().toLowerCase(Locale.ROOT);
+        if (lower.startsWith("mon.") || lower.startsWith("log.") || lower.startsWith("rtlog.")
+                || lower.startsWith("mcs.") || lower.startsWith("analytics.")
+                || lower.contains("telemetry") || lower.contains("applog")) {
+            return false;
+        }
+        boolean ok = matchesDomain(lower, "capcutapi.com")
+                || matchesDomain(lower, "capcut.com")
+                || matchesDomain(lower, "ibyteimg.com")
+                || matchesDomain(lower, "byteimg.com")
+                || matchesDomain(lower, "ibytedtos.com")
+                || matchesDomain(lower, "bytegecko.com")
+                || matchesDomain(lower, "bytegecko-i18n.com")
+                || matchesDomain(lower, "tiktokcdn-us.com")
+                || matchesDomain(lower, "tiktokcdn.com")
+                || matchesDomain(lower, "tiktokv.com")
+                || matchesDomain(lower, "byteoversea.com");
         if (ok) CapCutLogger.recordHit("allow_functional_hosts");
         return ok;
+    }
+
+    private static boolean matchesDomain(String host, String rootDomain) {
+        return host.equals(rootDomain) || host.endsWith("." + rootDomain);
+    }
+
+    public static String resolveEffectPlatform(String original) {
+        if (CapCutSettings.isFeatureActive(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING)) {
+            CapCutLogger.recordHit(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING.id);
+            return "windows";
+        }
+        return original;
+    }
+
+    public static String resolveEffectDeviceId(String original) {
+        if (CapCutSettings.isFeatureActive(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING)) {
+            CapCutLogger.recordHit(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING.id);
+            return "0";
+        }
+        return original;
     }
 
     public static boolean shouldHideVpnProxy() {

@@ -25,9 +25,9 @@ public class CapCutExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureCatalogHas51UniqueToggleableFeatures() {
+    public void patchFeatureCatalogHas52UniqueToggleableFeatures() {
         CapCutPatchFeature[] all = CapCutPatchFeature.values();
-        assertEquals(51, all.length);
+        assertEquals(52, all.length);
         for (CapCutPatchFeature f : all) {
             assertSame(f, CapCutPatchFeature.byId(f.id));
             assertFalse(f.titleEn.isEmpty());
@@ -170,5 +170,21 @@ public class CapCutExtensionLogicTest {
         assertEquals("Project_B", sorted.get(0).name);
         assertFalse(CapCutSettings.togglePinnedDraft("Project_B"));
         assertTrue(CapCutSettings.getPinnedDrafts().isEmpty());
+
+        // Issue #24 functional host allowlist & EffectManager Shark WAF normalization
+        CapCutSettings.markApplied(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS.id);
+        CapCutSettings.markApplied(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING.id);
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("feed-api.capcutapi.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("p16-sign-sg.tiktokcdn.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("lf16-gecko-source.bytegecko.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("log.byteoversea.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("untrusted.example.com"));
+
+        assertEquals("windows", CapCutHooks.resolveEffectPlatform("android"));
+        assertEquals("0", CapCutHooks.resolveEffectDeviceId("7716892433669604884"));
+        CapCutSettings.setFeatureToggled(CapCutPatchFeature.FIX_EFFECTS_FILTERS_LOADING, false);
+        assertEquals("android", CapCutHooks.resolveEffectPlatform("android"));
+        assertEquals("7716892433669604884", CapCutHooks.resolveEffectDeviceId("7716892433669604884"));
     }
 }

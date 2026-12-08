@@ -256,27 +256,106 @@ val capcutAllowFunctionalHostsPatch = patch(
         val vdm = classDefByOrNull("Lcom/bytedance/helios/network/pipeline/ValidDomainManager;")
             ?: throw PatchException("CapCut: ValidDomainManager not found in DEX.")
         val mut = mutableClassDefBy(vdm.type)
-        val checkMethod = mut.methods.firstOrNull { m ->
+        // Hook EVERY (String, ...)Z domain-check method in ValidDomainManager (both uncached a(String,Set) and cached d(String,Map,Set))
+        val checkMethods = mut.methods.filter { m ->
             m.returnType == "Z" &&
                 m.isPatchableBytecode() &&
                 m.capcutLocalRegisterCount() >= 1 &&
                 m.parameterTypes.map(CharSequence::toString).firstOrNull() == "Ljava/lang/String;" &&
                 m.parameterTypes.size >= 2
-        } ?: throw PatchException("CapCut: Could not locate ValidDomainManager domain-check (String, ...)Z method.")
+        }
+        if (checkMethods.isEmpty()) {
+            throw PatchException("CapCut: Could not locate ValidDomainManager domain-check (String, ...)Z methods.")
+        }
+        for (checkMethod in checkMethods) {
+            val hostReg = if (AccessFlags.STATIC.isSet(checkMethod.accessFlags)) "p0" else "p1"
+            val orig = checkMethod.getInstruction(0)
+            checkMethod.addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static/range { $hostReg .. $hostReg }, $HOOKS_CLASS->shouldAllowFunctionalHost(Ljava/lang/String;)Z
+                    move-result v0
+                    if-eqz v0, :capcut_helios_continue
+                    const/4 v0, 0x1
+                    return v0
+                """.trimIndent(),
+                ExternalLabel("capcut_helios_continue", orig),
+            )
+        }
+    }
+}
 
-        val hostReg = if (AccessFlags.STATIC.isSet(checkMethod.accessFlags)) "p0" else "p1"
-        val orig = checkMethod.getInstruction(0)
-        checkMethod.addInstructionsWithLabels(
-            0,
-            """
-                invoke-static/range { $hostReg .. $hostReg }, $HOOKS_CLASS->shouldAllowFunctionalHost(Ljava/lang/String;)Z
-                move-result v0
-                if-eqz v0, :capcut_helios_continue
-                const/4 v0, 0x1
-                return v0
-            """.trimIndent(),
-            ExternalLabel("capcut_helios_continue", orig),
-        )
+// ---------------------------------------------------------------------------
+// 2b. Fix Effects & Filters Loading (Issue #24 — Runtime-toggleable EffectManager WAF fix)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val capcutFixEffectsFiltersLoadingPatch = patch(
+    name = "Fix effects & filters loading",
+    description = "Restores free Filters, Video Effects, and Transitions loading on resigned CapCut builds by routing EffectConfiguration platform/deviceId through runtime-toggleable WAF normalization (Issue #24; strictly preserves all paid Pro entitlements; GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches).",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_CAPCUT)
+    category(CATEGORY_PRIVACY)
+    dependsOn(capcutSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markCapCutFeatureApplied(CapCutFeatureId.FIX_EFFECTS_FILTERS_LOADING)
+        var hooked = 0
+
+        classDefByOrNull("Lcom/ss/android/ugc/effectmanager/EffectConfiguration\$Builder;")?.let { def ->
+            val mut = mutableClassDefBy(def.type)
+            mut.methods.firstOrNull {
+                it.name == "platform" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;") &&
+                    it.isPatchableBytecode()
+            }?.let { m ->
+                m.addInstructions(
+                    0,
+                    """
+                        invoke-static/range { p1 .. p1 }, $HOOKS_CLASS->resolveEffectPlatform(Ljava/lang/String;)Ljava/lang/String;
+                        move-result-object p1
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+            mut.methods.firstOrNull {
+                it.name == "deviceId" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;") &&
+                    it.isPatchableBytecode()
+            }?.let { m ->
+                m.addInstructions(
+                    0,
+                    """
+                        invoke-static/range { p1 .. p1 }, $HOOKS_CLASS->resolveEffectDeviceId(Ljava/lang/String;)Ljava/lang/String;
+                        move-result-object p1
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+        }
+
+        classDefByOrNull("Lcom/ss/android/ugc/effectmanager/EffectConfiguration;")?.let { def ->
+            val mut = mutableClassDefBy(def.type)
+            mut.methods.firstOrNull {
+                it.name == "setDeviceId" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;") &&
+                    it.isPatchableBytecode()
+            }?.let { m ->
+                m.addInstructions(
+                    0,
+                    """
+                        invoke-static/range { p1 .. p1 }, $HOOKS_CLASS->resolveEffectDeviceId(Ljava/lang/String;)Ljava/lang/String;
+                        move-result-object p1
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+        }
+
+        if (hooked == 0) {
+            throw PatchException("CapCut: Could not locate EffectConfiguration platform/deviceId hooks.")
+        }
     }
 }
 

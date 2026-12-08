@@ -54,9 +54,10 @@ class CapCutExtensionSyncTest {
         capcutPreviewLoudnessMonitorPatch,
         capcutBluetoothA2dpLatencyBadgePatch,
         capcutBackgroundPreviewAutoPausePatch,
-        // Privacy & Network (10)
+        // Privacy & Network (11)
         capcutBlockTelemetryTrackersPatch,
         capcutAllowFunctionalHostsPatch,
+        capcutFixEffectsFiltersLoadingPatch,
         capcutUseAlternateApiEndpointsPatch,
         capcutVpnProxyCompatibilityPatch,
         capcutSuppressLoginNagsPatch,
@@ -87,10 +88,10 @@ class CapCutExtensionSyncTest {
     }
 
     @Test
-    fun `capcut patch suite has 52 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
-        assertEquals(52, allPatches.size)
+    fun `capcut patch suite has 53 unique patches targeting official 20_5_0 and syncs 1-to-1 with Java extension`() {
+        assertEquals(53, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(52, names.size, "Every CapCut patch must declare a non-null name")
+        assertEquals(53, names.size, "Every CapCut patch must declare a non-null name")
         assertEquals(names.toSet().size, names.size, "Duplicate CapCut patch names detected")
 
         val versions = CapCutConstants.COMPATIBILITY_CAPCUT.targets.mapNotNull { it.version }

@@ -216,8 +216,14 @@ public enum CapCutPatchFeature {
     ALLOW_FUNCTIONAL_HOSTS(
             "allow_functional_hosts", Section.PRIVACY, true, false,
             "Allow functional network hosts", "Bảo vệ kết nối máy chủ CapCut chính thức",
-            "Allowlists official capcutapi.com, ibyteimg.com, and tiktokcdn-us.com domains against Helios HTTP 410 drops.",
-            "Đảm bảo các tên miền máy chủ CapCut chính thức không bị Helios chặn nhầm (lỗi 410)."
+            "Allowlists official CapCut, EffectPlatform, and asset CDN domains against Helios HTTP 410 drops while excluding telemetry subdomains.",
+            "Đảm bảo các tên miền máy chủ CapCut & kho hiệu ứng chính thức không bị Helios chặn nhầm (lỗi 410)."
+    ),
+    FIX_EFFECTS_FILTERS_LOADING(
+            "fix_effects_filters_loading", Section.PRIVACY, true, false,
+            "Fix effects & filters loading", "Sửa lỗi tải Bộ lọc & Hiệu ứng video (#24)",
+            "Normalizes EffectManager platform and deviceId parameters on resigned builds so free Filters, Video Effects, and Transitions load reliably without Shark WAF false blocks (preserves all Pro/paid entitlements).",
+            "Khôi phục tải danh mục Bộ lọc, Hiệu ứng video và Chuyển cảnh miễn phí bị chặn nhầm bởi bộ lọc WAF trên bản APK ký lại (giữ nguyên toàn bộ gói trả phí Pro)."
     ),
     USE_ALTERNATE_API_ENDPOINTS(
             "use_alternate_api_endpoints", Section.PRIVACY, false, true,
