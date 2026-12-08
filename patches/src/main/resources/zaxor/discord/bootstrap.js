@@ -1067,6 +1067,8 @@
     guildFacadeCache: typeof WeakMap === "function" ? new WeakMap() : null,
     profileFacadeCache: typeof WeakMap === "function" ? new WeakMap() : null,
     guildsArrayCache: { src: null, sig: "", out: null },
+    adCreativeNoFill: undefined,
+    noFillCreativeSingleton: Object.freeze({ type: "no_fill" }),
     mediaJobSeq: 0,
     stores: Object.create(null),
     actions: Object.create(null)
@@ -3475,12 +3477,35 @@
       waveO.stores.Colors = exp;
     }
 
+    // Capture AdCreativeType.NO_FILL dynamically so useMobileQuestDock NEVER returns null (Issue #26)
+    var adCreativeEnum = null;
+    if (exp.AdCreativeType && typeof exp.AdCreativeType === "object" && exp.AdCreativeType.NO_FILL !== undefined) {
+      adCreativeEnum = exp.AdCreativeType;
+    } else if (exp.NO_FILL !== undefined && exp.QUEST !== undefined && exp.BOUNTY !== undefined) {
+      adCreativeEnum = exp;
+    }
+    if (adCreativeEnum && waveO.adCreativeNoFill !== adCreativeEnum.NO_FILL) {
+      waveO.adCreativeNoFill = adCreativeEnum.NO_FILL;
+      waveO.noFillCreativeSingleton = Object.freeze({ type: adCreativeEnum.NO_FILL });
+    }
+
     // O2. Hardened 355/356 Quest Dock hooks (React Rules-of-Hooks safe: always invoke origHook first!)
+    // Issue #26: QuestDockWithVisibilityContext & useIsMobileQuestDockRenderedBase unconditionally read creative.type.
+    // Never return null; return a stable memoized { type: AdCreativeType.NO_FILL } sentinel (or stock non-null object).
     if (typeof exp.useMobileQuestDock === "function") {
       safeWrap(exp, "useMobileQuestDock", function (origQd) {
         return function () {
           var res = origQd.apply(this, arguments);
-          if (isOn("hide_quest_banner")) { recordHit("hide_quest_banner"); return null; }
+          if (isOn("hide_quest_banner")) {
+            recordHit("hide_quest_banner");
+            if (waveO.adCreativeNoFill !== undefined) {
+              return waveO.noFillCreativeSingleton;
+            }
+            if (res && typeof res === "object" && res.type !== undefined) {
+              return res;
+            }
+            return waveO.noFillCreativeSingleton;
+          }
           return res;
         };
       });
@@ -3494,7 +3519,7 @@
         };
       });
     }
-    var questBoolFns = ["useIsMobileQuestDockRendered", "useIsMobileQuestDockVisibleToUser"];
+    var questBoolFns = ["useIsMobileQuestDockRendered", "useIsMobileQuestDockRenderedBase", "useIsMobileQuestDockVisibleToUser"];
     for (var qb = 0; qb < questBoolFns.length; qb++) {
       if (typeof exp[questBoolFns[qb]] === "function") {
         safeWrap(exp, questBoolFns[qb], function (origQb) {
@@ -3787,7 +3812,7 @@
             var res = origCl.apply(this, arguments);
             if (isOn("landscape_fullscreen_chat") && dims && dims.width > dims.height && dims.height < 600) {
               recordHit("landscape_fullscreen_chat");
-              return (res && typeof res === "object") ? setPropSafe(res, "showSidePanels", false) : "fullscreen";
+              return (res && typeof res === "object") ? setPropSafe(res, "showSidePanels", false) : res;
             }
             return res;
           };

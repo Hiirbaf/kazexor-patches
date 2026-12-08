@@ -1,12 +1,29 @@
 {
   "schema_version": 2,
-  "wave": "Wave P + Q + R + S Unified Superset",
-  "generated_at": "2026-12-08T18:46:41Z",
+  "wave": "Wave U + Wave P/Q/R/S Unified Superset",
+  "generated_at": "2026-12-08T19:59:00Z",
   "repository": "k4z3x0r/kazexor-patches",
-  "total_issues_audited": 18,
-  "open_issues": 15,
-  "closed_issues": 3,
+  "total_issues_audited": 19,
+  "open_issues": 13,
+  "closed_issues": 6,
   "issues": [
+    {
+      "number": 26,
+      "state": "OPEN",
+      "title": "[Bug][Discord X0R] Crash after patching",
+      "url": "https://github.com/k4z3x0r/kazexor-patches/issues/26",
+      "status": "FIXED_AND_DUAL_DEVICE_VERIFIED_WAVE_U",
+      "severity": "P0",
+      "app": "Discord",
+      "affected_version": "356.11 - Stable (356011), v1.72.0 (101/101 default patches)",
+      "confirmed_root_cause": "Disassembly of Discord 356.11 HBC98 (QuestDockWithVisibilityContext func#68718, YouBar func#71723, useIsMobileQuestDockRenderedBase func#68351, getQuestDockAdCreativeId func#68413) confirmed all four unconditionally read creative.type from useMobileQuestDock(), whose empty stock sentinel is { type: AdCreativeType.NO_FILL }. Default-ON hide_quest_banner returned null from useMobileQuestDock(), throwing TypeError: Cannot read property 'type' of null immediately upon login.",
+      "fixing_files": [
+        "patches/src/main/resources/zaxor/discord/bootstrap.js",
+        "scripts/test_discord_bootstrap.mjs",
+        "docs/discord/BUG_TRACKER.md"
+      ],
+      "verification_status": "UNIT_DEX_HBC98_AND_DUAL_DEVICE_ART_E2E_VERIFIED_AWAITING_USER_CONFIRMATION"
+    },
     {
       "number": 25,
       "state": "OPEN",

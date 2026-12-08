@@ -595,17 +595,27 @@ linkMod.openURL("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=track1
 assert.equal(openedUrls[openedUrls.length - 1], "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT", "When Spotify is not installed, must fall back to clean HTTPS URL");
 
 // ==================== 13. Wave O: 12 Hardened Discord 355/356 Zero-ID Export Hooks ====================
-// H1. Quest Dock hooks
+// H1. Quest Dock hooks (Issue #26: MUST NEVER return null because QuestDockWithVisibilityContext reads creative.type!)
+const adCreativeEnumMod = {
+  AdCreativeType: { QUEST: 0, BOUNTY: 1, PLAYABLE: 2, NO_FILL: 3 },
+};
+T.patchExportObject(adCreativeEnumMod, 600);
 const questMod = {
-  useMobileQuestDock: () => ({ id: "q1" }),
+  useMobileQuestDock: () => ({ type: 0, quest: { id: "q1" } }),
   useMobileQuestDockHeight: () => 64,
   useIsMobileQuestDockRendered: () => true,
+  useIsMobileQuestDockRenderedBase: (creative) => creative.type !== adCreativeEnumMod.AdCreativeType.NO_FILL,
   useIsMobileQuestDockVisibleToUser: () => true,
 };
 T.patchExportObject(questMod, 601);
-assert.equal(questMod.useMobileQuestDock(), null);
+const qDock1 = questMod.useMobileQuestDock();
+const qDock2 = questMod.useMobileQuestDock();
+assert.ok(qDock1 && typeof qDock1 === "object", "Issue #26: useMobileQuestDock must never return null");
+assert.equal(qDock1.type, adCreativeEnumMod.AdCreativeType.NO_FILL, "Issue #26: useMobileQuestDock must return AdCreativeType.NO_FILL");
+assert.equal(qDock1, qDock2, "Issue #26: useMobileQuestDock must return a memoized singleton reference for useMemo stability");
 assert.equal(questMod.useMobileQuestDockHeight(), 0);
 assert.equal(questMod.useIsMobileQuestDockRendered(), false);
+assert.equal(questMod.useIsMobileQuestDockRenderedBase(qDock1), false);
 assert.equal(questMod.useIsMobileQuestDockVisibleToUser(), false);
 
 // H2. Sticker animation (shouldAnimateSticker)
@@ -917,9 +927,10 @@ assert.ok(Date.now() - redosT1 < 200, "Wave O helpers must stay O(n) without cat
 // Wave O Code-Review Regression Suite: React Rules-of-Hooks invariant, Guild memoization, Multi-Guard confirm, Unfriend timing
 let hookOrigCalls = 0;
 const hooksCheckMod = {
-  useMobileQuestDock: () => { hookOrigCalls++; return { id: "q" }; },
+  useMobileQuestDock: () => { hookOrigCalls++; return { type: 0, id: "q" }; },
   useMobileQuestDockHeight: () => { hookOrigCalls++; return 48; },
   useIsMobileQuestDockRendered: () => { hookOrigCalls++; return true; },
+  useIsMobileQuestDockRenderedBase: (creative) => { hookOrigCalls++; return creative.type !== 3; },
   useIsMobileQuestDockVisibleToUser: () => { hookOrigCalls++; return true; },
   useReducedMotion: () => { hookOrigCalls++; return false; },
   useBrowserManagerSupportsInAppBrowser: () => { hookOrigCalls++; return true; },
@@ -931,9 +942,11 @@ const hooksCheckMod = {
   useTypingText: () => { hookOrigCalls++; return "Several people are typing..."; },
 };
 T.patchExportObject(hooksCheckMod, 617);
-assert.equal(hooksCheckMod.useMobileQuestDock(), null);
+const hooksDockRes = hooksCheckMod.useMobileQuestDock();
+assert.ok(hooksDockRes && hooksDockRes.type === 3, "Issue #26: useMobileQuestDock must return NO_FILL creative object");
 assert.equal(hooksCheckMod.useMobileQuestDockHeight(), 0);
 assert.equal(hooksCheckMod.useIsMobileQuestDockRendered(), false);
+assert.equal(hooksCheckMod.useIsMobileQuestDockRenderedBase(hooksDockRes), false);
 assert.equal(hooksCheckMod.useIsMobileQuestDockVisibleToUser(), false);
 assert.equal(hooksCheckMod.useReducedMotion(), true);
 assert.equal(hooksCheckMod.useBrowserManagerSupportsInAppBrowser(), false);
@@ -943,7 +956,7 @@ assert.equal(hooksCheckMod.useNameplate(), null);
 assert.equal(hooksCheckMod.useProfileEffect(), null);
 assert.equal(hooksCheckMod.useShouldDisplayGuildTag(), false);
 assert.ok(hooksCheckMod.useTypingText(["A", "B", "C", "D"]).includes("A, B, C, D"));
-assert.equal(hookOrigCalls, 12, "ALL 12 React use* hooks MUST invoke origHook unconditionally before overriding result");
+assert.equal(hookOrigCalls, 13, "ALL 13 React use* hooks MUST invoke origHook unconditionally before overriding result");
 
 // Guild & frozen profile facade memoization (prevents React useStateFromStores infinite re-render loops)
 const stableGuildObj = { id: "g_memo", name: "Original" };
