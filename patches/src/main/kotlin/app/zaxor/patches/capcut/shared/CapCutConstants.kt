@@ -38,7 +38,7 @@ internal object CapCutConstants {
     val COMPATIBILITY_CAPCUT = Compatibility(
         name = "CapCut",
         packageName = PACKAGE_NAME,
-        description = "Customize CapCut with CapCut X0R (44 policy-clean non-root patches): Aurora X0R v3.5 Control Hub (53 languages + 4 RTL), 120Hz timeline, AMOLED black canvas, color-grading-safe OLED dimmer, framing/9:16 safe-zone grid, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector & ZIP Backup, Projects-protected Cache Cleaner, .nomedia guard, pre-export Storage & Thermal monitors, headphone auto-pause, ear-health & loudness audio monitor, refined Telemetry & Tracker blocker, Helios functional host allowlist, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
+        description = "Customize CapCut with CapCut X0R (58 policy-clean non-root patches): Aurora X0R v3.6 Control Hub (80 languages + 8 RTL), 120Hz timeline, AMOLED black canvas, B&W luminance contrast check, custom UI font scale, color-grading-safe OLED dimmer, framing/9:16 safe-zone grid, cinema 2.39:1 matte guides, Golden Ratio overlay, workspace presets, offline editing badge, accidental-exit back guard, offline Script/Shot-List Vault, symlink-safe Draft Inspector, Draft Health Verifier, Auto-Snapshot ZIPs, Render Session Ledger, Storage Breakdown, Export History Log, Pre-Export Checklist, Low-Battery Export Warning, Projects-protected Cache Cleaner, .nomedia guard, pre-export Storage & Thermal monitors, headphone auto-pause, ear-health & loudness audio monitor, Telemetry blocker, Helios functional host allowlist, per-app proxy router, VPN compatibility, Biometric/PIN App Lock, CrashGuard, and Side-by-Side Clone. Preserves all paid tiers, watermarks, and Play Billing.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x00E5FF,
         formFactor = FormFactor.MOBILE,
@@ -82,10 +82,14 @@ internal object CapCutFeatureId {
     const val FRAMING_SAFE_ZONE_GRID = "framing_safe_zone_grid"
     const val DEFAULT_STARTUP_EDIT_TAB = "default_startup_edit_tab"
     const val CLEAN_HOME_BADGES = "clean_home_badges"
+    const val CINEMA_MATTE_GUIDES = "cinema_matte_guides"
+    const val GOLDEN_RATIO_OVERLAY = "golden_ratio_overlay"
+    const val WORKSPACE_QUICK_PRESETS = "workspace_quick_presets"
+    const val OFFLINE_EDITING_BANNER = "offline_editing_banner"
     const val MONOCHROME_LUMA_CHECK = "monochrome_luma_check"
     const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
 
-    // Drafts, Projects & Storage (11)
+    // Drafts, Projects & Storage (17)
     const val PROJECT_NOTES_VAULT = "project_notes_vault"
     const val DRAFT_METADATA_INSPECTOR = "draft_metadata_inspector"
     const val SAFE_DRAFT_BACKUP_EXPORT = "safe_draft_backup_export"
@@ -96,6 +100,12 @@ internal object CapCutFeatureId {
     const val EDIT_SESSION_TIMER = "edit_session_timer"
     const val REMOVE_EXTRA_LANGUAGE_ASSETS = "remove_extra_language_assets"
     const val REMOVE_UNUSED_AD_NATIVE_LIB = "remove_unused_ad_native_lib"
+    const val DRAFT_HEALTH_VERIFIER = "draft_health_verifier"
+    const val AUTO_SNAPSHOT_DRAFTS = "auto_snapshot_drafts"
+    const val PROJECT_STORAGE_BREAKDOWN = "project_storage_breakdown"
+    const val PRE_EXPORT_CHECKLIST = "pre_export_checklist"
+    const val EXPORT_HISTORY_LOG = "export_history_log"
+    const val LOW_BATTERY_EXPORT_WARNING = "low_battery_export_warning"
     const val RENDER_SESSION_LEDGER = "render_session_ledger"
 
     // Audio, Playback & Monitoring (5)
@@ -139,6 +149,10 @@ internal object CapCutFeatureId {
         FRAMING_SAFE_ZONE_GRID,
         DEFAULT_STARTUP_EDIT_TAB,
         CLEAN_HOME_BADGES,
+        CINEMA_MATTE_GUIDES,
+        GOLDEN_RATIO_OVERLAY,
+        WORKSPACE_QUICK_PRESETS,
+        OFFLINE_EDITING_BANNER,
         PROJECT_NOTES_VAULT,
         DRAFT_METADATA_INSPECTOR,
         SAFE_DRAFT_BACKUP_EXPORT,
@@ -149,6 +163,12 @@ internal object CapCutFeatureId {
         EDIT_SESSION_TIMER,
         REMOVE_EXTRA_LANGUAGE_ASSETS,
         REMOVE_UNUSED_AD_NATIVE_LIB,
+        DRAFT_HEALTH_VERIFIER,
+        AUTO_SNAPSHOT_DRAFTS,
+        PROJECT_STORAGE_BREAKDOWN,
+        PRE_EXPORT_CHECKLIST,
+        EXPORT_HISTORY_LOG,
+        LOW_BATTERY_EXPORT_WARNING,
         HEADPHONE_DISCONNECT_AUTOPAUSE,
         EAR_HEALTH_VOLUME_GUARD,
         PREVIEW_LOUDNESS_MONITOR,

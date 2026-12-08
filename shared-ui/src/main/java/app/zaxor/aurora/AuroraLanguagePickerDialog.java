@@ -33,7 +33,7 @@ import java.util.Set;
  * completeness indicators, and direct translation-issue reporting.
  */
 public final class AuroraLanguagePickerDialog {
-    private static final int PAGE_SIZE = 40;
+    private static final int PAGE_SIZE = 80;
     private static final int FILTER_VERIFIED = 0;
     private static final int FILTER_ALL_GLOBAL = 1;
     private static final int FILTER_REGIONAL = 2;
@@ -97,9 +97,10 @@ public final class AuroraLanguagePickerDialog {
         TextView sub = new TextView(activity);
         sub.setText(AuroraI18n.sf(uiLang, AuroraGlobalStrings.K_LANG_SUBTITLE,
             AuroraGlobalStrings.LOCALE_COUNT)
-            + " • " + AuroraLocaleRegistry.TOTAL_DISCOVERED_LOCALES + " CLDR");
+            + " • " + AuroraI18n.bidiIsolate(AuroraLocaleRegistry.TOTAL_DISCOVERED_LOCALES + " CLDR"));
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         sub.setTextColor(p.textSecondary);
+        sub.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         sub.setMaxLines(2);
         sub.setEllipsize(TextUtils.TruncateAt.END);
         titleCol.addView(sub);
@@ -160,27 +161,42 @@ public final class AuroraLanguagePickerDialog {
             AuroraI18n.s(uiLang, AuroraGlobalStrings.K_FILTER_RECENT),
         };
 
-        final Runnable[] rebuildChips = new Runnable[1];
-        rebuildChips[0] = () -> {
-            chipRow.removeAllViews();
-            for (int i = 0; i < filterLabels.length; i++) {
-                final int idx = i;
-                boolean active = filterHolder[0] == idx;
-                TextView chip = makeFilterChip(activity, p, filterLabels[i], active);
-                chip.setOnClickListener(v -> {
-                    AuroraMotion.hapticTick(v, p);
-                    filterHolder[0] = idx;
-                    limitHolder[0] = PAGE_SIZE;
-                    rebuildChips[0].run();
-                    if (renderList[0] != null) renderList[0].run();
-                });
-                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                clp.setMarginEnd(AuroraMotion.dp(activity, 6));
-                chipRow.addView(chip, clp);
+        final TextView[] filterChips = new TextView[filterLabels.length];
+        final Runnable updateChipStates = () -> {
+            for (int i = 0; i < filterChips.length; i++) {
+                TextView chip = filterChips[i];
+                if (chip == null) continue;
+                boolean active = filterHolder[0] == i;
+                chip.setSelected(active);
+                chip.setTextColor(active ? AuroraTokens.pickOnAccent(p.chipSelectedBg) : p.textSecondary);
+                chip.setBackground(AuroraGraphics.makePill(activity, p, active, true, 0));
             }
         };
-        rebuildChips[0].run();
+        for (int i = 0; i < filterLabels.length; i++) {
+            final int idx = i;
+            boolean active = filterHolder[0] == idx;
+            TextView chip = AuroraComponents.makeChip(activity, p, filterLabels[i], active, 0, v -> {
+                filterHolder[0] = idx;
+                limitHolder[0] = PAGE_SIZE;
+                updateChipStates.run();
+                if (renderList[0] != null) renderList[0].run();
+            });
+            filterChips[i] = chip;
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.setMarginEnd(AuroraMotion.dp(activity, 6));
+            chipRow.addView(chip, clp);
+        }
+
+        final TextView liveCountBanner = new TextView(activity);
+        liveCountBanner.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        liveCountBanner.setTextColor(p.textSecondary);
+        liveCountBanner.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        liveCountBanner.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        LinearLayout.LayoutParams lclp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lclp.bottomMargin = AuroraMotion.dp(activity, 4);
+        root.addView(liveCountBanner, lclp);
 
         final OnLanguageSelected commitSelection = chosen -> {
             String norm = AuroraI18n.normalizeMode(chosen);
@@ -214,10 +230,10 @@ public final class AuroraLanguagePickerDialog {
             if (showAuto) {
                 boolean isAutoSel = AuroraI18n.LANG_AUTO.equals(initialMode);
                 View autoRow = buildLocaleRow(
-                    activity, p,
+                    activity, p, uiLang,
                     AuroraI18n.s(uiLang, AuroraGlobalStrings.K_LANG_FOLLOW_SYSTEM),
                     AuroraI18n.sf(uiLang, AuroraGlobalStrings.K_LANG_FOLLOW_SYSTEM_DESC,
-                        sysInfo.nativeName + " (" + sysInfo.code + ")"),
+                        AuroraI18n.bidiIsolate(sysInfo.nativeName) + " " + AuroraI18n.bidiIsolate("(" + sysInfo.code + ")")),
                     "AUTO", "100%", sysInfo.rtl, isAutoSel, false, null,
                     v -> commitSelection.onSelected(AuroraI18n.LANG_AUTO));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -255,6 +271,8 @@ public final class AuroraLanguagePickerDialog {
 
             int totalMatched = matched.size();
             int toRender = Math.min(totalMatched, limitHolder[0]);
+            liveCountBanner.setText(AuroraI18n.bidiIsolate(toRender + " / " + totalMatched)
+                + " • " + filterLabels[filterHolder[0]]);
             for (int i = 0; i < toRender; i++) {
                 final AuroraLocaleRegistry.GlobalLocaleEntry entry = matched.get(i);
                 final boolean selectable = "VERIFIED".equals(entry.status)
@@ -270,7 +288,7 @@ public final class AuroraLanguagePickerDialog {
                     : ("PARTIALLY_SUPPORTED".equals(entry.status) ? "INHERITED" : "PENDING");
 
                 View row = buildLocaleRow(
-                    activity, p,
+                    activity, p, uiLang,
                     entry.nativeName,
                     subtitle,
                     entry.bcp47.toUpperCase(Locale.ROOT),
@@ -280,7 +298,9 @@ public final class AuroraLanguagePickerDialog {
                     isFav,
                     v -> {
                         AuroraConfig.toggleFavoriteLanguage(activity, entry.bcp47);
-                        renderList[0].run();
+                        if (filterHolder[0] == FILTER_FAVORITES) {
+                            renderList[0].run();
+                        }
                     },
                     v -> {
                         if (selectable) {
@@ -300,7 +320,7 @@ public final class AuroraLanguagePickerDialog {
             if (totalMatched > toRender) {
                 int remaining = totalMatched - toRender;
                 TextView moreBtn = AuroraComponents.makeButton(activity, p,
-                    "+ " + Math.min(PAGE_SIZE, remaining) + " / " + remaining + " more", 0,
+                    AuroraI18n.bidiIsolate("+" + Math.min(PAGE_SIZE, remaining) + " / " + remaining), 0,
                     v -> {
                         limitHolder[0] += PAGE_SIZE;
                         renderList[0].run();
@@ -327,8 +347,9 @@ public final class AuroraLanguagePickerDialog {
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         // --- Bottom Bar: Report Translation Issue + Restore System + Close ---
+        boolean stackedFooter = activity.getResources().getConfiguration().fontScale >= 1.5f;
         LinearLayout footer = new LinearLayout(activity);
-        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setOrientation(stackedFooter ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         footer.setPadding(0, AuroraMotion.dp(activity, 10), 0, AuroraMotion.dp(activity, 6));
 
         TextView reportBtn = AuroraComponents.makeButton(activity, p,
@@ -338,20 +359,29 @@ public final class AuroraLanguagePickerDialog {
                 AuroraSupportCenterDialog.show(activity, brand, 0, 0, uiLang,
                     "Locale=" + uiLang + ", System=" + AuroraI18n.resolveSystemLanguage(), null);
             });
-        LinearLayout.LayoutParams repLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        repLp.setMarginEnd(AuroraMotion.dp(activity, 6));
+        LinearLayout.LayoutParams repLp = stackedFooter
+            ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        if (stackedFooter) repLp.bottomMargin = AuroraMotion.dp(activity, 6);
+        else repLp.setMarginEnd(AuroraMotion.dp(activity, 6));
         footer.addView(reportBtn, repLp);
 
         TextView resetBtn = AuroraComponents.makeButton(activity, p,
             AuroraI18n.s(uiLang, AuroraGlobalStrings.K_LANG_RESET_SYSTEM), 1,
             v -> commitSelection.onSelected(AuroraI18n.LANG_AUTO));
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        rlp.setMarginEnd(AuroraMotion.dp(activity, 6));
+        LinearLayout.LayoutParams rlp = stackedFooter
+            ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        if (stackedFooter) rlp.bottomMargin = AuroraMotion.dp(activity, 6);
+        else rlp.setMarginEnd(AuroraMotion.dp(activity, 6));
         footer.addView(resetBtn, rlp);
 
         TextView closeFooterBtn = AuroraComponents.makeButton(activity, p,
             AuroraI18n.s(uiLang, AuroraGlobalStrings.K_CLOSE), 0, v -> dialog.dismiss());
-        footer.addView(closeFooterBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.8f));
+        LinearLayout.LayoutParams cflp = stackedFooter
+            ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.8f);
+        footer.addView(closeFooterBtn, cflp);
         root.addView(footer);
 
         renderList[0].run();
@@ -366,26 +396,8 @@ public final class AuroraLanguagePickerDialog {
         return dialog;
     }
 
-    private static TextView makeFilterChip(Activity activity, AuroraTokens.AuroraPalette p,
-            String label, boolean active) {
-        TextView tv = new TextView(activity);
-        tv.setText(label);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextColor(active ? p.accentInk : p.textSecondary);
-        tv.setPadding(AuroraMotion.dp(activity, 11), AuroraMotion.dp(activity, 6),
-            AuroraMotion.dp(activity, 11), AuroraMotion.dp(activity, 6));
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(active ? AuroraTokens.withAlpha(p.accent, p.dark ? 54 : 34) : p.cardBase);
-        gd.setStroke(AuroraMotion.dp(activity, 1), active ? p.accent : p.chipBorder);
-        gd.setCornerRadius(AuroraMotion.dp(activity, 14));
-        tv.setBackground(gd);
-        tv.setClickable(true);
-        tv.setFocusable(true);
-        return tv;
-    }
-
     private static View buildLocaleRow(Activity activity, AuroraTokens.AuroraPalette p,
+            String uiLang,
             String primaryLabel, String secondaryLabel, String codeBadge, String statusBadge,
             boolean isRtl, boolean selected, boolean isFavorite,
             View.OnClickListener onFavClick, View.OnClickListener onClick) {
@@ -411,6 +423,7 @@ public final class AuroraLanguagePickerDialog {
         primary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         primary.setTypeface(Typeface.DEFAULT_BOLD);
         primary.setTextColor(selected ? p.accentInk : p.textPrimary);
+        primary.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         primary.setMaxLines(2);
         primary.setEllipsize(TextUtils.TruncateAt.END);
         textCol.addView(primary);
@@ -419,6 +432,7 @@ public final class AuroraLanguagePickerDialog {
         secondary.setText(secondaryLabel);
         secondary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         secondary.setTextColor(p.textSecondary);
+        secondary.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         secondary.setMaxLines(2);
         secondary.setEllipsize(TextUtils.TruncateAt.END);
         textCol.addView(secondary);
@@ -448,17 +462,38 @@ public final class AuroraLanguagePickerDialog {
         row.addView(codePill);
 
         if (onFavClick != null) {
+            final boolean[] favState = { isFavorite };
+            final int starInk = AuroraTokens.ensureReadableInk(p.warning, p.cardBase, 4.6);
             TextView star = new TextView(activity);
             star.setText(isFavorite ? "★" : "☆");
-            star.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
-            star.setTextColor(isFavorite ? p.warning : p.textSecondary);
-            star.setPadding(AuroraMotion.dp(activity, 8), AuroraMotion.dp(activity, 4),
-                AuroraMotion.dp(activity, 2), AuroraMotion.dp(activity, 4));
+            star.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+            star.setGravity(Gravity.CENTER);
+            star.setTextColor(isFavorite ? starInk : p.textSecondary);
+            int sz48 = AuroraMotion.dp(activity, 48);
+            star.setMinimumWidth(sz48);
+            star.setMinimumHeight(sz48);
+            star.setClickable(true);
+            star.setFocusable(true);
+            star.setSelected(isFavorite);
+            star.setBackground(AuroraGraphics.makePill(activity, p, false, true, 0));
+            AuroraComponents.setButtonRole(star);
+            star.setContentDescription(AuroraI18n.s(uiLang,
+                isFavorite ? AuroraGlobalStrings.K_REMOVE_FAVORITE : AuroraGlobalStrings.K_ADD_FAVORITE)
+                + ": " + primaryLabel);
             star.setOnClickListener(v -> {
                 AuroraMotion.hapticTick(v, p);
+                favState[0] = !favState[0];
+                star.setText(favState[0] ? "★" : "☆");
+                star.setTextColor(favState[0] ? starInk : p.textSecondary);
+                star.setSelected(favState[0]);
+                star.setContentDescription(AuroraI18n.s(uiLang,
+                    favState[0] ? AuroraGlobalStrings.K_REMOVE_FAVORITE : AuroraGlobalStrings.K_ADD_FAVORITE)
+                    + ": " + primaryLabel);
                 onFavClick.onClick(v);
             });
-            row.addView(star);
+            LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(sz48, sz48);
+            starLp.setMarginStart(AuroraMotion.dp(activity, 4));
+            row.addView(star, starLp);
         }
 
         if (selected) {

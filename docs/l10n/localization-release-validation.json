@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "aurora_locales": 75,
+  "aurora_locales": 80,
   "aurora_rtl_locales": [
     "ar",
     "ckb",
@@ -8,13 +8,14 @@
     "he",
     "ps",
     "sd",
-    "ur"
+    "ur",
+    "yi"
   ],
   "aurora_keys_per_locale": 192,
-  "aurora_total_strings": 14400,
+  "aurora_total_strings": 15360,
   "threads_tsv_files": 11,
   "universal_deliverables": 14,
-  "verified_packs_sha256": 75,
+  "verified_packs_sha256": 80,
   "errors": [],
   "warnings": []
 }

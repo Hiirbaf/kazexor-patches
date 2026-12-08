@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T16:40:39Z",
+  "generatedAt": "2026-12-08T16:30:28Z",
   "blockedOrUnsupportedLanguages": [
     {
       "canonicalId": "aam",
@@ -4631,13 +4631,13 @@
       "iso639_1": "ji",
       "iso639_3": "",
       "englishName": "Yiddish",
-      "nativeName": "Yiddish",
+      "nativeName": "ייִדיש",
       "defaultScript": "Hebr",
       "rtl": true,
       "scope": "individual",
       "livingStatus": "L",
       "inCldr": false,
-      "xorLocaleCode": "",
+      "xorLocaleCode": "yi",
       "status": "UNSUPPORTED",
       "dispositionReason": "Deprecated in IANA Language Subtag Registry (preferred: yi)",
       "sourceRevision": "IANA:2026-11-30"

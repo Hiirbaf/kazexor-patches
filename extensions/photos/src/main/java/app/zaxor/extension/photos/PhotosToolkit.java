@@ -225,19 +225,20 @@ public final class PhotosToolkit {
     public static String buildLocalToolkitHtml(boolean isVi) {
         String title = isVi ? "Bộ công cụ Photos X0R" : "Photos X0R Media Toolkit";
         String sub = isVi ? "Hàng đợi xuất hàng loạt có thể tạm dừng & khôi phục" : "Resumable Batch Export Queue & Native Bridge";
-        return "<!doctype html><html><head><meta charset='utf-8'/>"
+        return "<!doctype html><html lang='" + (isVi ? "vi" : "en") + "' dir='auto'><head><meta charset='utf-8'/>"
+                + "<title>" + title + "</title>"
                 + "<meta name='viewport' content='width=device-width,initial-scale=1'/>"
                 + "<style>body{margin:0;padding:16px;background:#0b0e14;color:#eef2ff;font-family:sans-serif;}"
                 + ".card{background:#141a24;border:1px solid #263145;border-radius:14px;padding:14px;margin-bottom:12px;}"
                 + "h2{margin:0 0 6px;font-size:18px;}p{margin:0;color:#9aa7bd;font-size:13px;}"
-                + "button{background:#4285f4;color:#fff;border:0;border-radius:10px;padding:8px 12px;margin:6px 6px 0 0;font-weight:600;}"
+                + "button{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:10px 14px;min-height:48px;margin:6px 6px 0 0;font-weight:600;}"
                 + "pre{white-space:pre-wrap;font-size:12px;color:#b8d4ff;}</style></head><body>"
                 + "<div class='card'><h2>" + title + "</h2><p>" + sub + "</p>"
                 + "<div><button onclick='refresh()'>Refresh</button>"
                 + "<button onclick='PhotosToolkitBridge.pauseQueue();refresh()'>Pause</button>"
                 + "<button onclick='PhotosToolkitBridge.resumeQueue();refresh()'>Resume</button>"
                 + "<button onclick='PhotosToolkitBridge.clearCompleted();refresh()'>Clear Done</button></div></div>"
-                + "<div class='card'><pre id='out'>Loading...</pre></div>"
+                + "<div class='card'><pre id='out' aria-live='polite'>Loading...</pre></div>"
                 + "<script>function refresh(){if(window.PhotosToolkitBridge){"
                 + "document.getElementById('out').textContent=PhotosToolkitBridge.getStatusJson()+'\\n\\n'+PhotosToolkitBridge.getQueueJson();"
                 + "}}refresh();</script></body></html>";

@@ -32,6 +32,8 @@ public final class TinderSettings {
     public static final String KEY_PILL_Y = "tinder_pill_y";
     public static final String KEY_REAL_VERSION_CODE = "tinder_real_version_code";
     public static final String KEY_RECENTS_WITH_LOCK = "tinder_lock_recents_shield";
+    public static final String KEY_SESSION_TIMER_MIN = "tinder_session_timer_min";
+    public static final int DEFAULT_SESSION_TIMER_MIN = 30;
     public static final String KEY_BRIGHTNESS_PCT = "tinder_brightness_pct";
     public static final String KEY_FONT_SCALE_PCT = "tinder_font_scale_pct";
 
@@ -73,10 +75,13 @@ public final class TinderSettings {
         }
     }
 
+    private static volatile Context appContext;
+
     public static void init(Context context) {
         if (context == null) return;
         Context app = context.getApplicationContext();
         Context target = app != null ? app : context;
+        appContext = target;
         if (prefs == null) {
             synchronized (TinderSettings.class) {
                 if (prefs == null) {
@@ -302,6 +307,20 @@ public final class TinderSettings {
         return Math.max(0, Math.min(300, sec));
     }
 
+    public static int getSessionTimerMinutes() {
+        SharedPreferences p = prefs;
+        int mins = p != null ? p.getInt(KEY_SESSION_TIMER_MIN, DEFAULT_SESSION_TIMER_MIN) : DEFAULT_SESSION_TIMER_MIN;
+        return Math.max(10, Math.min(120, mins));
+    }
+
+    public static void setSessionTimerMinutes(int minutes) {
+        int clamped = Math.max(10, Math.min(120, minutes));
+        SharedPreferences p = prefs;
+        if (p != null) {
+            p.edit().putInt(KEY_SESSION_TIMER_MIN, clamped).commit();
+        }
+    }
+
     public static void setLockTimeoutSeconds(int seconds) {
         int clamped = Math.max(0, Math.min(300, seconds));
         SharedPreferences p = prefs;
@@ -375,6 +394,7 @@ public final class TinderSettings {
             root.put(KEY_DIMMER_LEVEL, getDimmerLevel());
             root.put(KEY_DIMMER_WARM, isDimmerWarm());
             root.put(KEY_ORIENTATION_MODE, getOrientationMode());
+            root.put(KEY_SESSION_TIMER_MIN, getSessionTimerMinutes());
 
             JSONObject features = new JSONObject();
             for (TinderPatchFeature f : TinderPatchFeature.values()) {
@@ -423,8 +443,10 @@ public final class TinderSettings {
                 }
             }
 
-            String lang = root.optString(KEY_LANGUAGE, "").trim().toLowerCase(java.util.Locale.ROOT);
-            boolean validLang = "auto".equals(lang) || "vi".equals(lang) || "tr".equals(lang) || "en".equals(lang);
+            Object langObj = root.opt(KEY_LANGUAGE);
+            String rawLang = (langObj instanceof String) ? ((String) langObj).trim() : "";
+            boolean validLang = !rawLang.isEmpty() && app.zaxor.aurora.AuroraI18n.isSupportedMode(rawLang);
+            String lang = validLang ? app.zaxor.aurora.AuroraI18n.normalizeMode(rawLang) : "";
             Object dimObj = root.opt(KEY_DIMMER_LEVEL);
             Integer dimmer = (dimObj instanceof Integer)
                     ? Math.max(0, Math.min(65, (Integer) dimObj))
@@ -435,16 +457,24 @@ public final class TinderSettings {
             Integer orient = (orientObj instanceof Integer)
                     ? Math.max(ORIENT_PORTRAIT, Math.min(ORIENT_FULL_SENSOR, (Integer) orientObj))
                     : null;
+            Object timerObj = root.opt(KEY_SESSION_TIMER_MIN);
+            Integer timerMin = (timerObj instanceof Integer)
+                    ? Math.max(10, Math.min(120, (Integer) timerObj))
+                    : null;
 
             if (p != null) {
                 SharedPreferences.Editor ed = p.edit();
                 if (validLang) {
                     ed.putString(KEY_LANGUAGE, lang);
                     app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(lang);
+                    if (appContext != null) {
+                        app.zaxor.aurora.AuroraConfig.setLanguageMode(appContext, lang);
+                    }
                 }
                 if (dimmer != null) ed.putInt(KEY_DIMMER_LEVEL, dimmer);
                 if (warm != null) ed.putBoolean(KEY_DIMMER_WARM, warm);
                 if (orient != null) ed.putInt(KEY_ORIENTATION_MODE, orient);
+                if (timerMin != null) ed.putInt(KEY_SESSION_TIMER_MIN, timerMin);
                 for (Map.Entry<String, Boolean> entry : validatedBools.entrySet()) {
                     ed.putBoolean(entry.getKey(), entry.getValue());
                 }

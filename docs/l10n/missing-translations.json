@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T16:40:41Z",
+  "generatedAt": "2026-12-08T16:30:29Z",
   "verifiedCatalogMissingKeys": 0,
-  "pendingGlobalLocalesCount": 240,
+  "pendingGlobalLocalesCount": 238,
   "pendingGlobalLocales": [
     {
       "bcp47": "ady-JO",
@@ -1153,13 +1153,6 @@
       "status": "DISCOVERED"
     },
     {
-      "bcp47": "ga-GB",
-      "englishName": "Irish (United Kingdom)",
-      "script": "Latn",
-      "parentLocale": "ga",
-      "status": "DISCOVERED"
-    },
-    {
       "bcp47": "gsw-FR",
       "englishName": "Swiss German (France)",
       "script": "Latn",
@@ -1563,13 +1556,6 @@
       "englishName": "Uzbek",
       "script": "Cyrl",
       "parentLocale": "und",
-      "status": "DISCOVERED"
-    },
-    {
-      "bcp47": "uz-Latn",
-      "englishName": "Uzbek",
-      "script": "Latn",
-      "parentLocale": "uz",
       "status": "DISCOVERED"
     },
     {

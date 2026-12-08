@@ -619,9 +619,11 @@ public final class ZaxorMapsPrefs {
             int count = 0;
             Object langObj = root.opt("language");
             if (langObj instanceof String) {
-                String lang = ((String) langObj).trim().toLowerCase(Locale.ROOT);
-                if ("auto".equals(lang) || "vi".equals(lang) || "tr".equals(lang) || "en".equals(lang)) {
-                    MapsI18n.setLanguageMode(ctx, lang);
+                String rawLang = ((String) langObj).trim();
+                if (app.zaxor.aurora.AuroraI18n.isSupportedMode(rawLang)) {
+                    String norm = app.zaxor.aurora.AuroraI18n.normalizeMode(rawLang);
+                    MapsI18n.setLanguageMode(ctx, norm);
+                    app.zaxor.aurora.AuroraConfig.setLanguageMode(ctx, norm);
                     count++;
                 }
             }

@@ -245,6 +245,16 @@ public enum PhotosPatchFeature {
             Section.VIEWER_DISPLAY,
             true
     ),
+    VIEWER_DOUBLE_BACK_GUARD(
+            "viewer_double_back_guard",
+            "Viewer double-back exit guard",
+            "Nhấn Back 2 lần để thoát trình xem ảnh",
+            "Requires pressing Back twice within 2 seconds inside full-screen photo/video viewer to prevent accidental exits.",
+            "Yêu cầu bấm Back 2 lần trong 2 giây khi xem ảnh/video toàn màn hình để tránh thoát nhầm.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
     MONOCHROME_VIEWING_MODE(
             "monochrome_viewing_mode",
             "Grayscale monochrome viewing mode",
@@ -258,9 +268,29 @@ public enum PhotosPatchFeature {
     VIEWER_ORIENTATION_LOCK(
             "viewer_orientation_lock",
             "Viewer orientation lock",
-            "Khóa hướng xoay trong trình xem",
-            "Locks full-screen photo and video inspection windows to Portrait, Landscape or Sensor Landscape and restores cleanly.",
-            "Khóa hướng xoay Dọc, Ngang hoặc Ngang cảm biến trong trình xem toàn màn hình và tự trả về khi thoát.",
+            "Khóa hướng xoay trong trình xem ảnh",
+            "Locks full-screen photo/video viewer orientation (Portrait / Landscape / Sensor Landscape) and restores on exit.",
+            "Khóa hướng xoay khi xem ảnh/video toàn màn hình (Dọc / Ngang / Ngang cảm biến) và trả về như cũ khi thoát.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    EXIF_HUD_INSPECTOR(
+            "exif_hud_inspector",
+            "Viewer EXIF & display HUD badge",
+            "Huy hiệu EXIF & tần số quét trình xem",
+            "Shows a compact non-blocking corner HUD badge in full-screen viewer with display Hz, brightness, and 1-tap EXIF Lab.",
+            "Hiển thị huy hiệu góc gọn nhẹ trong trình xem với Hz, độ sáng và phím mở nhanh phòng EXIF.",
+            true,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    VIDEO_LOUDNESS_NORMALIZER(
+            "video_loudness_normalizer",
+            "Video playback loudness normalizer",
+            "Tăng âm lượng nghe video nhỏ (+mB)",
+            "Applies session-local LoudnessEnhancer (+0 to +800 mB) during video viewing without altering original files.",
+            "Khuếch đại âm thanh tạm thời (+0 đến +800 mB) khi xem video nhỏ tiếng mà không sửa tệp gốc.",
             false,
             Section.VIEWER_DISPLAY,
             true
@@ -271,6 +301,16 @@ public enum PhotosPatchFeature {
             "Tùy chỉnh cỡ chữ giao diện",
             "Scales Google Photos interface typography smoothly between 85% and 130% without changing system font size.",
             "Điều chỉnh tỷ lệ chữ trong Google Photos từ 85% đến 130% mà không ảnh hưởng toàn hệ thống.",
+            false,
+            Section.VIEWER_DISPLAY,
+            true
+    ),
+    VIEWING_SESSION_TIMER(
+            "viewing_session_timer",
+            "Viewing session eye-rest timer",
+            "Hẹn giờ nghỉ mắt khi xem thư viện",
+            "Tracks active gallery viewing time locally and shows a gentle eye-rest reminder at your chosen interval.",
+            "Đo thời lượng xem ảnh cục bộ và nhắc nghỉ mắt nhẹ nhàng theo mốc phút đã chọn.",
             false,
             Section.VIEWER_DISPLAY,
             true
@@ -343,6 +383,26 @@ public enum PhotosPatchFeature {
             "Dọn bộ nhớ đệm an toàn",
             "Safely inspects and clears temporary thumbnail and network caches inside Photos X0R without touching local media.",
             "Phân tích và dọn sạch bộ nhớ đệm tạm trong Photos X0R an toàn, tuyệt đối không xóa ảnh gốc.",
+            true,
+            Section.PRIVACY_SECURITY,
+            true
+    ),
+    LOCAL_PHOTO_NOTES_VAULT(
+            "local_photo_notes_vault",
+            "Offline photo & album notes vault",
+            "Sổ ghi chú ảnh & album ngoại tuyến",
+            "Stores up to 100 private offline photo/trip notes locally inside Photos X0R with zero cloud upload.",
+            "Lưu tối đa 100 ghi chú ảnh/chuyến đi riêng tư hoàn toàn offline ngay trong Photos X0R.",
+            true,
+            Section.PRIVACY_SECURITY,
+            true
+    ),
+    NOMEDIA_FOLDER_SHIELD(
+            "nomedia_folder_shield",
+            "Prevent temp cache gallery pollution (.nomedia)",
+            "Chống rác ảnh tạm vào Thư viện (.nomedia)",
+            "Maintains .nomedia markers inside Photos X0R external cache directories so temp frames never pollute Gallery.",
+            "Tạo tệp .nomedia trong thư mục cache tạm ngoài để ảnh tạm không bị lặp trong Thư viện.",
             true,
             Section.PRIVACY_SECURITY,
             true
@@ -456,6 +516,36 @@ public enum PhotosPatchFeature {
             "Spoofs a Pixel XL / Pixel 5 / Auto device identity and system features for unlimited Google Photos backup.",
             "Giả lập danh tính thiết bị Pixel XL / Pixel 5 / Tự động và tính năng hệ thống để sao lưu không giới hạn.",
             false,
+            Section.SYSTEM_COEXIST,
+            true
+    ),
+    HEADPHONE_AUTOPAUSE(
+            "headphone_autopause",
+            "Headphone disconnect auto-pause",
+            "Tự dừng video khi rút tai nghe",
+            "Listens for ACTION_AUDIO_BECOMING_NOISY (API 33+ NOT_EXPORTED) and pauses video playback if headphones unplug.",
+            "Tự động tạm dừng phát video ngay khi tai nghe bị ngắt kết nối để tránh phát ra loa ngoài.",
+            true,
+            Section.SYSTEM_COEXIST,
+            true
+    ),
+    METERED_BACKUP_REMINDER(
+            "metered_backup_reminder",
+            "Metered cellular backup reminder",
+            "Cảnh báo khi đang dùng mạng di động 4G/5G",
+            "Detects metered cellular networks on launch and surfaces a gentle reminder to protect mobile data.",
+            "Phát hiện đang dùng mạng di động giới hạn dung lượng để nhắc nhở tránh sao lưu tốn data.",
+            true,
+            Section.SYSTEM_COEXIST,
+            true
+    ),
+    THERMAL_BATTERY_GOVERNOR(
+            "thermal_battery_governor",
+            "Thermal & low-battery refresh governor",
+            "Tự hạ 120Hz khi máy nóng hoặc pin yếu",
+            "Automatically steps down 120Hz display negotiation when thermal status is moderate+ or unplugged battery <= 15%.",
+            "Tự hạ tần số quét về mặc định khi máy nóng (API 29+) hoặc pin dưới 15% chưa cắm sạc.",
+            true,
             Section.SYSTEM_COEXIST,
             true
     ),

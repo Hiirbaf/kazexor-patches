@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T16:37:13Z",
+  "generated_at": "2026-12-08T18:13:20Z",
   "applications": {
     "com.instagram.android": {
       "app_name": "Instagram",
@@ -984,9 +984,9 @@
             "accessible": true,
             "license": "NOASSERTION",
             "default_branch": "main",
-            "head_sha": "bfed7fa275d0938eb424702d36bb1ad4c762c265",
-            "pushed_at": "2026-12-08T15:34:14Z",
-            "stars": 3,
+            "head_sha": "0b7b3994f1394c90723ac3d29e314b267cff912c",
+            "pushed_at": "2026-12-08T18:09:49Z",
+            "stars": 4,
             "archived": false,
             "html_url": "https://github.com/iAmGodKiller/M3-Redesign",
             "description": "M3-Redesign"
@@ -1061,7 +1061,7 @@
             "default_branch": "main",
             "head_sha": "39ec39ccfdfe4f2f84b5974624b43f199e5f1bc2",
             "pushed_at": "2026-12-08T01:37:39Z",
-            "stars": 589,
+            "stars": 590,
             "archived": false,
             "html_url": "https://github.com/SysAdminDoc/HushGram",
             "description": "HushGram v0.0.24: Morphe patches for Instagram that hide ads, suggested posts and much more. 216 patches for Instagram 457.0.0.55.73."
@@ -2573,7 +2573,7 @@
     },
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
-      "kazexor_live_patch_count": 44,
+      "kazexor_live_patch_count": 58,
       "collections": [
         {
           "source": "github",
@@ -2929,7 +2929,7 @@
             "default_branch": "main",
             "head_sha": "6681080275aa5a22f69d344d9bcd5d190b6f549b",
             "pushed_at": "2026-12-07T21:38:32Z",
-            "stars": 280,
+            "stars": 281,
             "archived": false,
             "html_url": "https://github.com/SysAdminDoc/HushMessenger",
             "description": "Morphe patches for Facebook Messenger. Privacy switches and fewer promotions."
@@ -4576,7 +4576,7 @@
             "license": "GPL-3.0",
             "default_branch": "main",
             "head_sha": "76867c4dbee76c5c6433d74da1d977a1676e292c",
-            "pushed_at": "2026-12-08T16:26:32Z",
+            "pushed_at": "2026-12-08T16:53:40Z",
             "stars": 35,
             "archived": false,
             "html_url": "https://github.com/fangkampanat/google-maps-automotive-patches",
@@ -5362,7 +5362,7 @@
     },
     "com.netflix.mediaclient": {
       "app_name": "Netflix",
-      "kazexor_live_patch_count": 68,
+      "kazexor_live_patch_count": 71,
       "collections": [
         {
           "source": "github",
@@ -5507,7 +5507,7 @@
     },
     "com.spotify.music": {
       "app_name": "Spotify",
-      "kazexor_live_patch_count": 59,
+      "kazexor_live_patch_count": 63,
       "collections": [
         {
           "source": "github",
@@ -6061,7 +6061,7 @@
     },
     "com.chess": {
       "app_name": "Chess.com",
-      "kazexor_live_patch_count": 52,
+      "kazexor_live_patch_count": 56,
       "collections": [
         {
           "source": "github",
@@ -6421,7 +6421,7 @@
     },
     "com.tinder": {
       "app_name": "Tinder",
-      "kazexor_live_patch_count": 40,
+      "kazexor_live_patch_count": 52,
       "collections": [
         {
           "source": "github",
@@ -6562,7 +6562,7 @@
     },
     "com.google.android.apps.photos": {
       "app_name": "Google Photos",
-      "kazexor_live_patch_count": 40,
+      "kazexor_live_patch_count": 55,
       "collections": [
         {
           "source": "github",

@@ -97,6 +97,36 @@ public enum TinderPatchFeature {
             "Bilingual curated & custom conversation openers with 1-tap sensitive-safe clipboard copy.",
             "Kho câu mở đầu song ngữ kèm tự thêm mẫu riêng, sao chép 1 chạm an toàn vào bộ nhớ tạm."
     ),
+    PASS_UNMATCH_CONFIRM_GUARD(
+            "pass_unmatch_confirm_guard",
+            "tinder_pass_unmatch_confirm_guard",
+            false,
+            Section.SWIPE,
+            "Confirm before Pass tap",
+            "Hỏi xác nhận trước khi bấm Bỏ qua (Pass)",
+            "Prompts a quick confirmation before dispatching a Pass button tap on the swipe deck.",
+            "Hiện hộp thoại xác nhận nhanh khi bấm nút Bỏ qua (X) để tránh trượt nhầm hồ sơ ưng ý."
+    ),
+    SWIPE_SESSION_BREAK_TIMER(
+            "swipe_session_break_timer",
+            "tinder_swipe_session_break_timer",
+            false,
+            Section.SWIPE,
+            "Swipe session break timer",
+            "Hẹn giờ nghỉ mắt phiên quẹt",
+            "Tracks active browsing duration locally and surfaces a gentle break reminder after your chosen interval.",
+            "Theo dõi thời gian lướt hồ sơ cục bộ và nhắc nghỉ mắt nhẹ nhàng theo mốc phút bạn chọn."
+    ),
+    PROFILE_BIO_COPY_SHORTCUT(
+            "profile_bio_copy_shortcut",
+            "tinder_profile_bio_copy_shortcut",
+            true,
+            Section.SWIPE,
+            "Profile bio & prompt copy shortcut",
+            "Sao chép tiểu sử & câu hỏi hồ sơ",
+            "Adds a 1-tap Profile Bio Copy utility inside Tinder X0R to copy visible card text cleanly.",
+            "Thêm tiện ích sao chép nhanh tiểu sử đang hiển thị trên thẻ hồ sơ ngay trong Tinder X0R."
+    ),
 
     // ---- Ads & Upsells (10) ----
     REMOVE_SWIPE_ADS(
@@ -302,6 +332,36 @@ public enum TinderPatchFeature {
             "Hỗ trợ GmsCore / MicroG-RE (Đăng nhập Google & FCM)",
             "Redirects Google Play Services, Google Sign-In, CredentialManager, and C2DM push to MicroG-RE / ReVanced GmsCore on non-root builds (Issue #21).",
             "Chuyển hướng Google Play Services, Đăng nhập Google, CredentialManager và thông báo đẩy C2DM sang MicroG-RE / ReVanced GmsCore (Issue #21)."
+    ),
+    LOGIN_COMPATIBILITY_HELPER(
+            "login_compatibility_helper",
+            "tinder_login_compatibility_helper",
+            true,
+            Section.SYSTEM,
+            "Login compatibility helper (Phone / Email)",
+            "Trợ lý đăng nhập an toàn (SĐT / Email OTP)",
+            "Shows a non-blocking Auth screen Login Guide & diagnostics for reliable Phone/Email OTP sign-in on non-root builds.",
+            "Hiện thanh hướng dẫn đăng nhập qua SĐT/Email OTP và kiểm tra tương thích ngay tại màn hình đăng nhập."
+    ),
+    HEADPHONE_AUTOPAUSE(
+            "headphone_autopause",
+            "tinder_headphone_autopause",
+            true,
+            Section.SYSTEM,
+            "Headphone disconnect auto-pause",
+            "Tự dừng phát khi rút tai nghe",
+            "Pauses profile videos and audio cleanly when headphones unplug (API 33+ NOT_EXPORTED).",
+            "Tự động tạm dừng âm thanh/video hồ sơ khi tai nghe bị ngắt kết nối."
+    ),
+    THERMAL_BATTERY_GOVERNOR(
+            "thermal_battery_governor",
+            "tinder_thermal_battery_governor",
+            true,
+            Section.SYSTEM,
+            "Thermal & low-battery refresh governor",
+            "Tự hạ 120Hz khi máy nóng hoặc pin yếu",
+            "Steps down 120Hz display negotiation to system default when thermal status is moderate+ or battery <= 15%.",
+            "Tự động hạ tần số quét về mặc định khi máy nóng hoặc pin dưới 15% không cắm sạc."
     ),
     FLOATING_SETTINGS_PILL(
             "floating_settings_pill",

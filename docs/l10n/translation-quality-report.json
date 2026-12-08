@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T16:40:41Z",
-  "totalChecked": 75,
+  "generatedAt": "2026-12-08T16:30:29Z",
+  "totalChecked": 80,
   "allPassed": true,
   "locales": [
     {
@@ -588,39 +588,6 @@
       "overallPass": true
     },
     {
-      "bcp47": "ps",
-      "passA_semanticNonEmpty": true,
-      "passB_utf8NoControlChars": true,
-      "passC_terminologyPreserved": true,
-      "passD_crossAppConsistent": true,
-      "passE_placeholderParity": true,
-      "passF_androidResourceValid": true,
-      "passG_rtlBidiReady": true,
-      "overallPass": true
-    },
-    {
-      "bcp47": "sd",
-      "passA_semanticNonEmpty": true,
-      "passB_utf8NoControlChars": true,
-      "passC_terminologyPreserved": true,
-      "passD_crossAppConsistent": true,
-      "passE_placeholderParity": true,
-      "passF_androidResourceValid": true,
-      "passG_rtlBidiReady": true,
-      "overallPass": true
-    },
-    {
-      "bcp47": "ckb",
-      "passA_semanticNonEmpty": true,
-      "passB_utf8NoControlChars": true,
-      "passC_terminologyPreserved": true,
-      "passD_crossAppConsistent": true,
-      "passE_placeholderParity": true,
-      "passF_androidResourceValid": true,
-      "passG_rtlBidiReady": true,
-      "overallPass": true
-    },
-    {
       "bcp47": "af",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
@@ -632,7 +599,7 @@
       "overallPass": true
     },
     {
-      "bcp47": "az",
+      "bcp47": "sq",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
       "passC_terminologyPreserved": true,
@@ -643,7 +610,7 @@
       "overallPass": true
     },
     {
-      "bcp47": "be",
+      "bcp47": "eu",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
       "passC_terminologyPreserved": true,
@@ -687,7 +654,7 @@
       "overallPass": true
     },
     {
-      "bcp47": "eu",
+      "bcp47": "gl",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
       "passC_terminologyPreserved": true,
@@ -698,7 +665,18 @@
       "overallPass": true
     },
     {
-      "bcp47": "gl",
+      "bcp47": "is",
+      "passA_semanticNonEmpty": true,
+      "passB_utf8NoControlChars": true,
+      "passC_terminologyPreserved": true,
+      "passD_crossAppConsistent": true,
+      "passE_placeholderParity": true,
+      "passF_androidResourceValid": true,
+      "passG_rtlBidiReady": true,
+      "overallPass": true
+    },
+    {
+      "bcp47": "ga",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
       "passC_terminologyPreserved": true,
@@ -720,7 +698,18 @@
       "overallPass": true
     },
     {
-      "bcp47": "is",
+      "bcp47": "az",
+      "passA_semanticNonEmpty": true,
+      "passB_utf8NoControlChars": true,
+      "passC_terminologyPreserved": true,
+      "passD_crossAppConsistent": true,
+      "passE_placeholderParity": true,
+      "passF_androidResourceValid": true,
+      "passG_rtlBidiReady": true,
+      "overallPass": true
+    },
+    {
+      "bcp47": "be",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
       "passC_terminologyPreserved": true,
@@ -764,7 +753,7 @@
       "overallPass": true
     },
     {
-      "bcp47": "lt",
+      "bcp47": "lv",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
       "passC_terminologyPreserved": true,
@@ -775,7 +764,7 @@
       "overallPass": true
     },
     {
-      "bcp47": "lv",
+      "bcp47": "lt",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
       "passC_terminologyPreserved": true,
@@ -819,7 +808,73 @@
       "overallPass": true
     },
     {
-      "bcp47": "sq",
+      "bcp47": "uz",
+      "passA_semanticNonEmpty": true,
+      "passB_utf8NoControlChars": true,
+      "passC_terminologyPreserved": true,
+      "passD_crossAppConsistent": true,
+      "passE_placeholderParity": true,
+      "passF_androidResourceValid": true,
+      "passG_rtlBidiReady": true,
+      "overallPass": true
+    },
+    {
+      "bcp47": "cy",
+      "passA_semanticNonEmpty": true,
+      "passB_utf8NoControlChars": true,
+      "passC_terminologyPreserved": true,
+      "passD_crossAppConsistent": true,
+      "passE_placeholderParity": true,
+      "passF_androidResourceValid": true,
+      "passG_rtlBidiReady": true,
+      "overallPass": true
+    },
+    {
+      "bcp47": "zu",
+      "passA_semanticNonEmpty": true,
+      "passB_utf8NoControlChars": true,
+      "passC_terminologyPreserved": true,
+      "passD_crossAppConsistent": true,
+      "passE_placeholderParity": true,
+      "passF_androidResourceValid": true,
+      "passG_rtlBidiReady": true,
+      "overallPass": true
+    },
+    {
+      "bcp47": "ps",
+      "passA_semanticNonEmpty": true,
+      "passB_utf8NoControlChars": true,
+      "passC_terminologyPreserved": true,
+      "passD_crossAppConsistent": true,
+      "passE_placeholderParity": true,
+      "passF_androidResourceValid": true,
+      "passG_rtlBidiReady": true,
+      "overallPass": true
+    },
+    {
+      "bcp47": "sd",
+      "passA_semanticNonEmpty": true,
+      "passB_utf8NoControlChars": true,
+      "passC_terminologyPreserved": true,
+      "passD_crossAppConsistent": true,
+      "passE_placeholderParity": true,
+      "passF_androidResourceValid": true,
+      "passG_rtlBidiReady": true,
+      "overallPass": true
+    },
+    {
+      "bcp47": "ckb",
+      "passA_semanticNonEmpty": true,
+      "passB_utf8NoControlChars": true,
+      "passC_terminologyPreserved": true,
+      "passD_crossAppConsistent": true,
+      "passE_placeholderParity": true,
+      "passF_androidResourceValid": true,
+      "passG_rtlBidiReady": true,
+      "overallPass": true
+    },
+    {
+      "bcp47": "yi",
       "passA_semanticNonEmpty": true,
       "passB_utf8NoControlChars": true,
       "passC_terminologyPreserved": true,

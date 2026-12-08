@@ -24,7 +24,7 @@ import subprocess
 import sys
 from typing import Any, Dict, List, Set
 
-EXPECTED_RTL = {"ar", "ckb", "fa", "he", "ps", "sd", "ur"}
+EXPECTED_RTL = {"ar", "fa", "he", "ur", "ps", "sd", "ckb", "yi"}
 PLACEHOLDER_RE = re.compile(r'%\d+\$[sdf]')
 CONTROL_CHAR_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
 # Legitimate technical terms / proper nouns that may stay identical to English across locales.

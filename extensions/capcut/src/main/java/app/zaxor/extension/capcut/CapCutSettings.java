@@ -39,6 +39,8 @@ public final class CapCutSettings {
     public static final String KEY_REAL_VERSION_CODE = "capcut_real_version_code";
     public static final String KEY_PILL_X = "capcut_pill_x";
     public static final String KEY_PILL_Y = "capcut_pill_y";
+    public static final String KEY_EXPORT_HISTORY = "capcut_export_history_v1";
+    public static final String KEY_LAST_SNAPSHOT_MS = "capcut_last_snapshot_ms";
     public static final String KEY_FONT_SCALE_PCT = "capcut_font_scale_pct";
 
     private static final String PREFIX_FEAT = "feat_";
@@ -291,6 +293,27 @@ public final class CapCutSettings {
         }
     }
 
+    public static void recordExportHistory(long durationSec, boolean thermalWarm) {
+        if (!isFeatureActive(CapCutPatchFeature.EXPORT_HISTORY_LOG)) return;
+        String entry = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new java.util.Date())
+                + " • " + Math.max(1L, durationSec) + "s" + (thermalWarm ? " [warm]" : "");
+        String cur = getString(KEY_EXPORT_HISTORY, "");
+        String[] lines = cur.isEmpty() ? new String[0] : cur.split("\n");
+        StringBuilder sb = new StringBuilder(entry);
+        int limit = Math.min(lines.length, 19);
+        for (int i = 0; i < limit; i++) {
+            if (!lines[i].trim().isEmpty()) {
+                sb.append('\n').append(lines[i].trim());
+            }
+        }
+        putString(KEY_EXPORT_HISTORY, sb.toString());
+        CapCutLogger.recordHit("export_history_log");
+    }
+
+    public static String getExportHistorySummary() {
+        return getString(KEY_EXPORT_HISTORY, "");
+    }
+
     // --- Quick Profiles with Undo ---
 
     public static void saveUndoSnapshot() {
@@ -393,7 +416,11 @@ public final class CapCutSettings {
             if (!"zaxor-capcut-x0r".equals(root.optString("format", ""))) return -1;
             if (root.optInt("schema", -1) != 1) return -1;
             int updated = 0;
-            if (root.has(KEY_LANGUAGE)) { setLanguage(root.optString(KEY_LANGUAGE, "auto")); updated++; }
+            Object langObj = root.opt(KEY_LANGUAGE);
+            if (langObj instanceof String && AuroraI18n.isSupportedMode((String) langObj)) {
+                setLanguage((String) langObj);
+                updated++;
+            }
             if (root.has(KEY_DIMMER_LEVEL)) { setDimmerLevel(root.optInt(KEY_DIMMER_LEVEL, 0)); updated++; }
             if (root.has(KEY_DIMMER_WARM)) { setDimmerWarm(root.optBoolean(KEY_DIMMER_WARM, false)); updated++; }
             if (root.has(KEY_ORIENTATION_MODE)) { setOrientationMode(root.optInt(KEY_ORIENTATION_MODE, 0)); updated++; }
@@ -409,8 +436,12 @@ public final class CapCutSettings {
                 while (it.hasNext()) {
                     String k = it.next();
                     CapCutPatchFeature f = CapCutPatchFeature.byId(k);
-                    if (f != null && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
-                        setFeatureToggled(f, feats.optBoolean(k, f.defaultEnabled));
+                    Object val = feats.opt(k);
+                    if (f != null
+                            && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK
+                            && f != CapCutPatchFeature.PRIVACY_RECENTS_SHIELD
+                            && val instanceof Boolean) {
+                        setFeatureToggled(f, (Boolean) val);
                         updated++;
                     }
                 }

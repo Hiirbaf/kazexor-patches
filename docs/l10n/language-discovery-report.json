@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T16:40:39Z",
+  "generatedAt": "2026-12-08T16:30:28Z",
   "authoritativeSources": {
     "iana_subtag_registry": "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
     "iso_639_3": "https://iso639-3.sil.org/sites/iso639-3/files/downloads/iso-639-3.tab",
@@ -25,13 +25,13 @@
     "DISCOVERED": 6972,
     "UNSUPPORTED": 237,
     "BLOCKED": 817,
-    "TRANSLATION_PENDING": 177,
-    "VERIFIED": 75
+    "TRANSLATION_PENDING": 172,
+    "VERIFIED": 80
   },
   "localeStatusCounts": {
-    "PARTIALLY_SUPPORTED": 340,
-    "DISCOVERED": 240,
-    "VERIFIED": 79
+    "PARTIALLY_SUPPORTED": 337,
+    "DISCOVERED": 238,
+    "VERIFIED": 84
   },
   "languageDiscoveryCoverage": 1.0,
   "localeAccountability": 1.0

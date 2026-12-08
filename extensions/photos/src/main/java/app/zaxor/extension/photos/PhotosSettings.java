@@ -41,6 +41,9 @@ public final class PhotosSettings {
     public static final String KEY_AI_MODELS_BYPASS_MODE = "photos_ai_models_bypass_mode";
     public static final String KEY_BRANDING_STYLE = "photos_branding_style";
     public static final String KEY_SPOOF_PROFILE = "photos_spoof_profile";
+    public static final String KEY_VIEWER_ORIENTATION = "photos_viewer_orientation"; // 0=Auto, 1=Portrait, 2=Landscape, 3=SensorLandscape
+    public static final String KEY_VIDEO_LOUDNESS_MB = "photos_video_loudness_mb"; // 0..800 mB
+    public static final String KEY_SESSION_REMINDER_MIN = "photos_session_reminder_min"; // 15..180 min
     public static final String KEY_ORIENTATION_MODE = "photos_orientation_mode";
     public static final String KEY_FONT_SCALE_PCT = "photos_font_scale_pct";
 
@@ -56,7 +59,8 @@ public final class PhotosSettings {
             KEY_PIN_LOCKOUT_WALL_MS,
             KEY_PIN_LOCKOUT_DUR_MS,
             "feat_" + PhotosPatchFeature.BIOMETRIC_APP_LOCK.id,
-            "feat_" + PhotosPatchFeature.PRIVACY_RECENTS_SHIELD.id
+            "feat_" + PhotosPatchFeature.PRIVACY_RECENTS_SHIELD.id,
+            PhotosNotesVault.KEY_NOTES_JSON
     )));
 
     private static final Set<String> EXPORTABLE_BOOL_KEYS;
@@ -65,6 +69,9 @@ public final class PhotosSettings {
             KEY_DIMMER_INTENSITY_PCT,
             KEY_PILL_X,
             KEY_PILL_Y,
+            KEY_VIEWER_ORIENTATION,
+            KEY_VIDEO_LOUDNESS_MB,
+            KEY_SESSION_REMINDER_MIN,
             KEY_FONT_SCALE_PCT,
             PhotosSessionGuard.KEY_REMINDER_MIN
     )));
@@ -115,11 +122,15 @@ public final class PhotosSettings {
         }
     }
 
+    private static volatile Context appContext;
+
     public static void init(Context context) {
-        if (context == null || prefs != null) return;
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        appContext = app != null ? app : context;
+        if (prefs != null) return;
         try {
-            Context app = context.getApplicationContext();
-            prefs = (app != null ? app : context).getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         } catch (Throwable ignored) {
         }
     }
@@ -415,6 +426,42 @@ public final class PhotosSettings {
         }
     }
 
+    public static int getViewerOrientationMode() {
+        SharedPreferences sp = prefs;
+        return clamp(sp != null ? sp.getInt(KEY_VIEWER_ORIENTATION, 0) : 0, 0, 3);
+    }
+
+    public static void setViewerOrientationMode(int mode) {
+        SharedPreferences sp = prefs;
+        if (sp != null) {
+            sp.edit().putInt(KEY_VIEWER_ORIENTATION, clamp(mode, 0, 3)).apply();
+        }
+    }
+
+    public static int getVideoLoudnessMb() {
+        SharedPreferences sp = prefs;
+        return clamp(sp != null ? sp.getInt(KEY_VIDEO_LOUDNESS_MB, 300) : 300, 0, 800);
+    }
+
+    public static void setVideoLoudnessMb(int mb) {
+        SharedPreferences sp = prefs;
+        if (sp != null) {
+            sp.edit().putInt(KEY_VIDEO_LOUDNESS_MB, clamp(mb, 0, 800)).apply();
+        }
+    }
+
+    public static int getSessionReminderMinutes() {
+        SharedPreferences sp = prefs;
+        return clamp(sp != null ? sp.getInt(KEY_SESSION_REMINDER_MIN, 45) : 45, 15, 180);
+    }
+
+    public static void setSessionReminderMinutes(int mins) {
+        SharedPreferences sp = prefs;
+        if (sp != null) {
+            sp.edit().putInt(KEY_SESSION_REMINDER_MIN, clamp(mins, 15, 180)).apply();
+        }
+    }
+
     public static SharedPreferences rawPrefs() {
         return prefs;
     }
@@ -583,6 +630,9 @@ public final class PhotosSettings {
                             if (KEY_VIEWER_BRIGHTNESS_PCT.equals(k)) n = clamp(n, 40, 100);
                             else if (KEY_DIMMER_INTENSITY_PCT.equals(k)) n = clamp(n, 0, 65);
                             else if (KEY_PILL_X.equals(k) || KEY_PILL_Y.equals(k)) n = clamp(n, 0, 10000);
+                            else if (KEY_VIEWER_ORIENTATION.equals(k)) n = clamp(n, 0, 3);
+                            else if (KEY_VIDEO_LOUDNESS_MB.equals(k)) n = clamp(n, 0, 800);
+                            else if (KEY_SESSION_REMINDER_MIN.equals(k)) n = clamp(n, 15, 180);
                             else if (KEY_FONT_SCALE_PCT.equals(k)) n = clamp(n, 85, 130);
                             else if (PhotosSessionGuard.KEY_REMINDER_MIN.equals(k)) n = clamp(n, 5, 180);
                             ed.putInt(k, n);
@@ -600,10 +650,13 @@ public final class PhotosSettings {
                         if (val instanceof String) {
                             String sv = (String) val;
                             if (KEY_LANGUAGE.equals(k)) {
-                                String nl = sv.trim().toLowerCase(java.util.Locale.ROOT);
-                                if ("auto".equals(nl) || "vi".equals(nl) || "tr".equals(nl) || "en".equals(nl)) {
+                                if (app.zaxor.aurora.AuroraI18n.isSupportedMode(sv)) {
+                                    String nl = app.zaxor.aurora.AuroraI18n.normalizeMode(sv);
                                     ed.putString(k, nl);
                                     app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(nl);
+                                    if (appContext != null) {
+                                        app.zaxor.aurora.AuroraConfig.setLanguageMode(appContext, nl);
+                                    }
                                 }
                             } else if (KEY_FLOATING_TAB_BAR_STYLE.equals(k)) {
                                 String ns = sv.trim().toLowerCase(java.util.Locale.ROOT);

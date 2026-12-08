@@ -14,16 +14,23 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 @SuppressWarnings("unused")
 public final class CapCutDraftManager {
+    private static final int MAX_EXPORT_PROJECTS = 100;
+    private static final long MAX_JSON_ENTRY_BYTES = 2_000_000L;
+    private static final long MAX_ZIP_TOTAL_BYTES = 20L * 1024L * 1024L;
+    private static final AtomicBoolean SNAPSHOT_IN_FLIGHT = new AtomicBoolean(false);
+
     private CapCutDraftManager() { }
 
     public static final class DraftSummary {
@@ -57,10 +64,36 @@ public final class CapCutDraftManager {
     /** Returns true when a path is strictly protected user-project content and must NEVER be deleted by cache cleaning. */
     public static boolean isProtectedDraftPath(File f) {
         if (f == null) return true;
-        String lower = f.getAbsolutePath().replace('\\', '/').toLowerCase(Locale.ROOT);
+        String resolved;
+        try {
+            resolved = f.toPath().toRealPath(LinkOption.NOFOLLOW_LINKS).toString();
+        } catch (Throwable ignored) {
+            resolved = f.getAbsolutePath();
+        }
+        String lower = resolved.replace('\\', '/').toLowerCase(Locale.ROOT);
         return lower.contains("/projects/") || lower.endsWith("/projects")
                 || lower.contains("/drafts/") || lower.endsWith("/drafts")
                 || lower.contains("draft_content.json") || lower.contains("draft_meta_info.json");
+    }
+
+    private static Path resolveSafeRoot(File dir) {
+        if (dir == null) return null;
+        try {
+            Path p = dir.toPath();
+            if (!Files.exists(p, LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(p) || !Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS)) {
+                return null;
+            }
+            return p.toRealPath(LinkOption.NOFOLLOW_LINKS);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    static String sanitizeZipSegment(String raw) {
+        if (raw == null || raw.isEmpty()) return "project";
+        String cleaned = raw.replaceAll("[^A-Za-z0-9._-]", "_");
+        if (".".equals(cleaned) || "..".equals(cleaned) || cleaned.isEmpty()) return "project";
+        return cleaned.length() > 64 ? cleaned.substring(0, 64) : cleaned;
     }
 
     /** Symlink-safe check (never follows symbolic links out of sandbox). */
@@ -153,7 +186,10 @@ public final class CapCutDraftManager {
             if (ctx.getExternalCacheDir() != null) targets.add(ctx.getExternalCacheDir());
         } catch (Throwable ignored) { }
         for (File dir : targets) {
-            freed += deleteChildrenSafe(dir, 0);
+            Path realRoot = resolveSafeRoot(dir);
+            if (realRoot != null) {
+                freed += deleteChildrenSafe(realRoot, realRoot, 0);
+            }
         }
         CapCutLogger.recordHit("granular_storage_cleaner");
         return freed;
@@ -163,12 +199,11 @@ public final class CapCutDraftManager {
     public static void ensureNoMediaGuards(Context ctx) {
         if (ctx == null || !CapCutSettings.isFeatureActive(CapCutPatchFeature.NOMEDIA_CACHE_GUARD)) return;
         try {
-            File extCache = ctx.getExternalCacheDir();
-            if (extCache != null && extCache.isDirectory()) {
-                File nm = new File(extCache, ".nomedia");
-                if (!nm.exists()) {
-                    //noinspection ResultOfMethodCallIgnored
-                    nm.createNewFile();
+            Path realRoot = resolveSafeRoot(ctx.getExternalCacheDir());
+            if (realRoot != null) {
+                Path nm = realRoot.resolve(".nomedia");
+                if (!Files.exists(nm, LinkOption.NOFOLLOW_LINKS)) {
+                    Files.createFile(nm);
                     CapCutLogger.recordHit("nomedia_cache_guard");
                 }
             }
@@ -178,20 +213,26 @@ public final class CapCutDraftManager {
     /** Exports local draft metadata JSON files + CapCut Notes Vault into a timestamped private ZIP backup. */
     public static File exportDraftMetadataBackupZip(Context ctx) {
         if (ctx == null) return null;
+        File tempZip = null;
         try {
             File docs = ctx.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
             File outDir = docs != null ? new File(docs, "CapCutX0RBackups") : new File(ctx.getCacheDir(), "capcut_backups");
             if (!outDir.isDirectory() && !outDir.mkdirs()) return null;
+            Path realOutDir = resolveSafeRoot(outDir);
+            if (realOutDir == null) return null;
             String ts = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
-            File zipFile = new File(outDir, "capcut_x0r_drafts_meta_" + ts + ".zip");
-            try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile))) {
+            tempZip = File.createTempFile("capcut_x0r_tmp_", ".zip", realOutDir.toFile());
+            Path finalZipPath = realOutDir.resolve("capcut_x0r_drafts_meta_" + ts + ".zip");
+            long totalWritten = 0L;
+            try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(tempZip))) {
                 // Include Notes Vault JSON
                 byte[] notesBytes = CapCutNotesVault.exportJson().getBytes(StandardCharsets.UTF_8);
                 zos.putNextEntry(new ZipEntry("project_notes_vault.json"));
                 zos.write(notesBytes);
                 zos.closeEntry();
+                totalWritten += notesBytes.length;
 
-                // Include draft metadata summary + small metadata json files (< 2 MB each)
+                // Include draft metadata summary + bounded metadata json files (< 2 MB each, <= 20 MB total, <= 100 projects)
                 StringBuilder index = new StringBuilder();
                 List<DraftSummary> drafts = scanLocalDrafts(ctx);
                 for (DraftSummary d : drafts) {
@@ -199,38 +240,71 @@ public final class CapCutDraftManager {
                             .append(formatBytes(d.sizeBytes)).append(" | files=")
                             .append(d.fileCount).append('\n');
                 }
+                byte[] indexBytes = index.toString().getBytes(StandardCharsets.UTF_8);
                 zos.putNextEntry(new ZipEntry("drafts_index.txt"));
-                zos.write(index.toString().getBytes(StandardCharsets.UTF_8));
+                zos.write(indexBytes);
                 zos.closeEntry();
+                totalWritten += indexBytes.length;
 
                 File ext = ctx.getExternalFilesDir(null);
                 File proj = ext != null ? new File(ext, "Projects") : null;
-                if (proj != null && proj.isDirectory() && !isSymbolicLinkSafe(proj)) {
-                    File[] dirs = proj.listFiles();
+                Path realProj = resolveSafeRoot(proj);
+                if (realProj != null) {
+                    File[] dirs = realProj.toFile().listFiles();
                     if (dirs != null) {
+                        int exportedCount = 0;
+                        java.util.HashSet<String> usedNames = new java.util.HashSet<>();
                         for (File d : dirs) {
-                            if (d == null || !d.isDirectory() || isSymbolicLinkSafe(d)) continue;
+                            if (exportedCount >= MAX_EXPORT_PROJECTS || totalWritten >= MAX_ZIP_TOTAL_BYTES) break;
+                            Path realDir = resolveSafeRoot(d);
+                            if (realDir == null || !realDir.startsWith(realProj)) continue;
+                            exportedCount++;
+                            String safeDir = sanitizeZipSegment(d.getName());
+                            String entryDir = safeDir;
+                            int suffix = 1;
+                            while (!usedNames.add(entryDir)) {
+                                entryDir = safeDir + "_" + (suffix++);
+                            }
                             for (String fn : new String[] { "draft_meta_info.json", "draft_content.json" }) {
-                                File jf = new File(d, fn);
-                                if (jf.isFile() && !isSymbolicLinkSafe(jf) && jf.length() <= 2_000_000L) {
-                                    zos.putNextEntry(new ZipEntry("projects/" + d.getName() + "/" + fn));
-                                    try (FileInputStream fis = new FileInputStream(jf)) {
-                                        byte[] buf = new byte[8192];
-                                        int n;
-                                        while ((n = fis.read(buf)) > 0) zos.write(buf, 0, n);
+                                if (totalWritten >= MAX_ZIP_TOTAL_BYTES) break;
+                                Path jfPath = realDir.resolve(fn);
+                                if (!Files.exists(jfPath, LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(jfPath)
+                                        || !Files.isRegularFile(jfPath, LinkOption.NOFOLLOW_LINKS)) continue;
+                                Path realJf = jfPath.toRealPath(LinkOption.NOFOLLOW_LINKS);
+                                if (!realJf.startsWith(realDir)) continue;
+                                if (Files.size(realJf) > MAX_JSON_ENTRY_BYTES) continue;
+                                zos.putNextEntry(new ZipEntry("projects/" + entryDir + "/" + fn));
+                                long entryWritten = 0L;
+                                try (FileInputStream fis = new FileInputStream(realJf.toFile())) {
+                                    byte[] buf = new byte[8192];
+                                    int n;
+                                    while ((n = fis.read(buf)) > 0) {
+                                        long allowed = Math.min(MAX_JSON_ENTRY_BYTES - entryWritten, MAX_ZIP_TOTAL_BYTES - totalWritten);
+                                        if (allowed <= 0L) break;
+                                        int chunk = (int) Math.min(n, allowed);
+                                        zos.write(buf, 0, chunk);
+                                        entryWritten += chunk;
+                                        totalWritten += chunk;
                                     }
-                                    zos.closeEntry();
                                 }
+                                zos.closeEntry();
                             }
                         }
                     }
                 }
                 zos.finish();
             }
+            Files.move(tempZip.toPath(), finalZipPath, StandardCopyOption.REPLACE_EXISTING);
+            tempZip = null;
             CapCutLogger.recordHit("safe_draft_backup_export");
-            return zipFile;
+            return finalZipPath.toFile();
         } catch (Throwable ignored) {
             return null;
+        } finally {
+            if (tempZip != null) {
+                //noinspection ResultOfMethodCallIgnored
+                tempZip.delete();
+            }
         }
     }
 
@@ -254,26 +328,32 @@ public final class CapCutDraftManager {
         return new long[] { bytes, count };
     }
 
-    private static long deleteChildrenSafe(File dir, int depth) {
-        if (dir == null || depth > 5 || !dir.isDirectory() || isSymbolicLinkSafe(dir) || isProtectedDraftPath(dir)) {
+    private static long deleteChildrenSafe(Path canonicalRoot, Path dir, int depth) {
+        if (canonicalRoot == null || dir == null || depth > 5) return 0L;
+        try {
+            Path realDir = dir.toRealPath(LinkOption.NOFOLLOW_LINKS);
+            if (!realDir.startsWith(canonicalRoot) || isProtectedDraftPath(realDir.toFile())) return 0L;
+            long freed = 0L;
+            File[] list = realDir.toFile().listFiles();
+            if (list == null) return 0L;
+            for (File f : list) {
+                if (f == null || ".nomedia".equals(f.getName())) continue;
+                Path childPath = f.toPath();
+                if (Files.isSymbolicLink(childPath) || !Files.exists(childPath, LinkOption.NOFOLLOW_LINKS)) continue;
+                Path realChild = childPath.toRealPath(LinkOption.NOFOLLOW_LINKS);
+                if (!realChild.startsWith(canonicalRoot) || isProtectedDraftPath(realChild.toFile())) continue;
+                if (Files.isDirectory(realChild, LinkOption.NOFOLLOW_LINKS)) {
+                    freed += deleteChildrenSafe(canonicalRoot, realChild, depth + 1);
+                    Files.deleteIfExists(realChild);
+                } else if (Files.isRegularFile(realChild, LinkOption.NOFOLLOW_LINKS)) {
+                    long len = Files.size(realChild);
+                    if (Files.deleteIfExists(realChild)) freed += len;
+                }
+            }
+            return freed;
+        } catch (Throwable ignored) {
             return 0L;
         }
-        long freed = 0L;
-        File[] list = dir.listFiles();
-        if (list == null) return 0L;
-        for (File f : list) {
-            if (f == null || isSymbolicLinkSafe(f) || isProtectedDraftPath(f)) continue;
-            if (".nomedia".equals(f.getName())) continue;
-            if (f.isDirectory()) {
-                freed += deleteChildrenSafe(f, depth + 1);
-                //noinspection ResultOfMethodCallIgnored
-                f.delete();
-            } else if (f.isFile()) {
-                long len = f.length();
-                if (f.delete()) freed += len;
-            }
-        }
-        return freed;
     }
 
     public static String formatBytes(long bytes) {
@@ -284,5 +364,96 @@ public final class CapCutDraftManager {
         double mb = kb / 1024.0;
         if (mb < 1024.0) return String.format(Locale.US, "%.1f MB", mb);
         return String.format(Locale.US, "%.2f GB", mb / 1024.0);
+    }
+
+    public static final class DraftHealthReport {
+        public final int totalDrafts;
+        public final int healthyDrafts;
+        public final int missingMetaCount;
+        public final int emptyDraftCount;
+
+        public DraftHealthReport(int totalDrafts, int healthyDrafts, int missingMetaCount, int emptyDraftCount) {
+            this.totalDrafts = totalDrafts;
+            this.healthyDrafts = healthyDrafts;
+            this.missingMetaCount = missingMetaCount;
+            this.emptyDraftCount = emptyDraftCount;
+        }
+    }
+
+    public static DraftHealthReport evaluateDraftHealth(List<DraftSummary> drafts) {
+        if (drafts == null || drafts.isEmpty()) {
+            return new DraftHealthReport(0, 0, 0, 0);
+        }
+        int healthy = 0;
+        int missingMeta = 0;
+        int empty = 0;
+        for (DraftSummary d : drafts) {
+            if (d == null) continue;
+            if (d.sizeBytes <= 0L || d.fileCount <= 0) {
+                empty++;
+            } else if (!d.hasDraftJson) {
+                missingMeta++;
+            } else {
+                healthy++;
+            }
+        }
+        CapCutLogger.recordHit("draft_health_verifier");
+        return new DraftHealthReport(drafts.size(), healthy, missingMeta, empty);
+    }
+
+    public static String formatStorageBreakdown(StorageReport st, List<DraftSummary> drafts) {
+        if (st == null) return "";
+        long tracked = Math.max(1L, st.draftsBytes + st.cacheBytes);
+        int draftPct = Math.round((st.draftsBytes * 100f) / tracked);
+        int cachePct = 100 - draftPct;
+        StringBuilder sb = new StringBuilder();
+        sb.append("Drafts: ").append(formatBytes(st.draftsBytes)).append(" (").append(draftPct).append("%)\n");
+        sb.append("Cache: ").append(formatBytes(st.cacheBytes)).append(" (").append(cachePct).append("%)\n");
+        sb.append("Free: ").append(formatBytes(st.freeBytes)).append('\n');
+        if (drafts != null && !drafts.isEmpty()) {
+            List<DraftSummary> sorted = new ArrayList<>(drafts);
+            sorted.sort((a, b) -> Long.compare(b.sizeBytes, a.sizeBytes));
+            sb.append("Largest: ").append(sorted.get(0).name)
+                    .append(" (").append(formatBytes(sorted.get(0).sizeBytes)).append(")");
+        }
+        CapCutLogger.recordHit("project_storage_breakdown");
+        return sb.toString();
+    }
+
+    public static File maybeAutoSnapshotDrafts(Context ctx) {
+        if (ctx == null || !CapCutSettings.isFeatureActive(CapCutPatchFeature.AUTO_SNAPSHOT_DRAFTS)) return null;
+        if (!SNAPSHOT_IN_FLIGHT.compareAndSet(false, true)) return null;
+        try {
+            long now = System.currentTimeMillis();
+            long last = CapCutSettings.getLong(CapCutSettings.KEY_LAST_SNAPSHOT_MS, 0L);
+            if (now - last < 30L * 60_000L) return null;
+            File zip = exportDraftMetadataBackupZip(ctx);
+            if (zip != null) {
+                CapCutSettings.putLong(CapCutSettings.KEY_LAST_SNAPSHOT_MS, now);
+                CapCutLogger.recordHit("auto_snapshot_drafts");
+                pruneOldSnapshots(zip.getParentFile(), 5);
+            }
+            return zip;
+        } finally {
+            SNAPSHOT_IN_FLIGHT.set(false);
+        }
+    }
+
+    private static void pruneOldSnapshots(File dir, int maxKeep) {
+        Path realRoot = resolveSafeRoot(dir);
+        if (realRoot == null) return;
+        File[] files = realRoot.toFile().listFiles((d, name) -> name != null && name.startsWith("capcut_x0r_drafts_meta_") && name.endsWith(".zip"));
+        if (files == null || files.length <= maxKeep) return;
+        java.util.Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+        for (int i = maxKeep; i < files.length; i++) {
+            try {
+                Path fp = files[i].toPath();
+                if (Files.isSymbolicLink(fp)) continue;
+                Path realFp = fp.toRealPath(LinkOption.NOFOLLOW_LINKS);
+                if (realFp.startsWith(realRoot) && Files.isRegularFile(realFp, LinkOption.NOFOLLOW_LINKS)) {
+                    Files.deleteIfExists(realFp);
+                }
+            } catch (Throwable ignored) { }
+        }
     }
 }

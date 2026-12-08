@@ -34,6 +34,7 @@ public final class TinderBlockButton {
     private static volatile int cachedBlockIconId = -1;
     private static volatile int cachedBlockDescId = -1;
     private static final AtomicBoolean BYPASS_NEXT_SUPER_LIKE_CONFIRM = new AtomicBoolean(false);
+    private static final AtomicBoolean BYPASS_NEXT_PASS_CONFIRM = new AtomicBoolean(false);
 
     private TinderBlockButton() {
     }
@@ -126,6 +127,19 @@ public final class TinderBlockButton {
             return false;
         }
         if (eventStr.startsWith("OnPassClick")) {
+            if (TinderSettings.isFeatureActive(TinderPatchFeature.PASS_UNMATCH_CONFIRM_GUARD)) {
+                if (BYPASS_NEXT_PASS_CONFIRM.compareAndSet(true, false)) {
+                    if (TinderSettings.isFeatureActive(TinderPatchFeature.SWIPE_STATS)) {
+                        TinderSwipeStats.recordPass();
+                        TinderHooks.recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
+                    }
+                    return false;
+                }
+                if (showPassConfirmDialog(listener, fragment, event)) {
+                    TinderHooks.recordHit(TinderPatchFeature.PASS_UNMATCH_CONFIRM_GUARD.featureId);
+                    return true;
+                }
+            }
             if (TinderSettings.isFeatureActive(TinderPatchFeature.SWIPE_STATS)) {
                 TinderSwipeStats.recordPass();
                 TinderHooks.recordHit(TinderPatchFeature.SWIPE_STATS.featureId);
@@ -162,6 +176,39 @@ public final class TinderBlockButton {
             return true;
         }
         return false;
+    }
+
+    private static boolean showPassConfirmDialog(Object listener, Object fragment, Object event) {
+        Context ctx = resolveContext(fragment);
+        if (!(ctx instanceof Activity)) return false;
+        Activity act = (Activity) ctx;
+        if (act.isFinishing() || act.isDestroyed()) return false;
+        try {
+            AlertDialog dialog = new AlertDialog.Builder(act)
+                    .setTitle(TinderI18n.t("Confirm Pass", "Xác nhận Bỏ qua (Pass)"))
+                    .setMessage(TinderI18n.t(
+                            "Pass on this profile?",
+                            "Bạn có chắc muốn bỏ qua hồ sơ này?"))
+                    .setNegativeButton(TinderI18n.t("Cancel", "Hủy"), null)
+                    .setPositiveButton(TinderI18n.t("Pass", "Bỏ qua"), (d, w) -> {
+                        try {
+                            BYPASS_NEXT_PASS_CONFIRM.set(true);
+                            Method invoke = listener.getClass().getMethod("invoke", Object.class);
+                            invoke.invoke(listener, event);
+                        } catch (Throwable e) {
+                            BYPASS_NEXT_PASS_CONFIRM.set(false);
+                            TinderLogger.warn("Re-dispatch Pass failed", e);
+                        }
+                    })
+                    .create();
+            TinderAppLock.secureDialog(dialog);
+            TinderAppLock.trackOwnedDialog(dialog);
+            dialog.show();
+            return true;
+        } catch (Throwable e) {
+            TinderLogger.warn("Pass confirm dialog failed", e);
+            return false;
+        }
     }
 
     private static boolean showSuperLikeConfirmDialog(Object listener, Object fragment, Object event) {

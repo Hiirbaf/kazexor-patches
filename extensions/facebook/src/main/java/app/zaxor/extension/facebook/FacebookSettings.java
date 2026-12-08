@@ -148,11 +148,15 @@ public final class FacebookSettings {
         if (k != null && v != null) setBuildDefault(k, v);
     }
 
+    private static volatile Context appContext;
+
     public static void init(Context context) {
-        if (context == null || prefs != null) return;
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        appContext = app != null ? app : context;
+        if (prefs != null) return;
         try {
-            Context app = context.getApplicationContext();
-            prefs = (app != null ? app : context).getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         } catch (Throwable ignored) {}
     }
 
@@ -467,10 +471,13 @@ public final class FacebookSettings {
                 } else if (EXPORTABLE_STRING_KEYS.contains(k) && v instanceof String) {
                     String sv = (String) v;
                     if (KEY_LANGUAGE.equals(k)) {
-                        String nl = sv.trim().toLowerCase(java.util.Locale.ROOT);
-                        if (!("auto".equals(nl) || "vi".equals(nl) || "tr".equals(nl) || "en".equals(nl))) continue;
+                        if (!app.zaxor.aurora.AuroraI18n.isSupportedMode(sv)) continue;
+                        String nl = app.zaxor.aurora.AuroraI18n.normalizeMode(sv);
                         sv = nl;
                         app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(nl);
+                        if (appContext != null) {
+                            app.zaxor.aurora.AuroraConfig.setLanguageMode(appContext, nl);
+                        }
                     }
                     if (KEY_MUTED_KEYWORDS.equals(k) && sv.length() > 512) sv = sv.substring(0, 512);
                     ed.putString(k, sv);

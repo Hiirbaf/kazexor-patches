@@ -1,86 +1,20 @@
 {
-  "schema_version": 1,
-  "wave": "Wave R",
-  "generated_at": "2026-12-08T18:01:13Z",
+  "generated_at": "2026-12-09T01:30:37+07:00",
   "coordinator_script": "scripts/device_coordinator.py",
-  "devices": [
+  "unit_test_suite": "scripts/test_device_coordinator.py",
+  "unit_tests_passed": "8/8 OK",
+  "protocol": "Host-wide atomic FIFO queue with owner PID liveness & heartbeat token validation",
+  "devices_managed": [
     {
-      "file": "device_127.0.0.1_16544_4133f154.json",
+      "serial": "49d8c506",
+      "role": "physical_arm64_android15",
+      "stock_apps_protected": true
+    },
+    {
       "serial": "127.0.0.1:16544",
-      "active": "zaxor-patches-wave-p-036f1b28f2",
-      "queue_length": 1,
-      "history_count": 50,
-      "recent_wave_r_jobs": [
-        {
-          "job_id": "kazexor-patches-774bfdaf8e",
-          "package": "wave-r-suite-15apps",
-          "owner": "wave-r-overnight-e2e",
-          "status": "CANCELLED"
-        },
-        {
-          "job_id": "kazexor-patches-e04ea0e4a1",
-          "package": "wave-r-suite-15apps",
-          "owner": "wave-r-overnight-e2e",
-          "status": "COMPLETED"
-        },
-        {
-          "job_id": "kazexor-patches-8043eb9ce9",
-          "package": "wave-r-emu-5clones-reverify",
-          "owner": "wave-r-overnight-e2e",
-          "status": "COMPLETED"
-        }
-      ]
-    },
-    {
-      "file": "device_49d8c506.json",
-      "serial": "49d8c506",
-      "active": null,
-      "queue_length": 0,
-      "history_count": 9,
-      "recent_wave_r_jobs": []
-    },
-    {
-      "file": "device_49d8c506_d15dddae.json",
-      "serial": "49d8c506",
-      "active": "kazexor-wave-q-508e91cf35",
-      "queue_length": 1,
-      "history_count": 50,
-      "recent_wave_r_jobs": [
-        {
-          "job_id": "kazexor-patches-b403942d4d",
-          "package": "wave-r-suite-15apps",
-          "owner": "wave-r-overnight-e2e",
-          "status": "CANCELLED"
-        },
-        {
-          "job_id": "kazexor-patches-f52f7fec53",
-          "package": "wave-r-suite-15apps",
-          "owner": "wave-r-overnight-e2e",
-          "status": "COMPLETED"
-        },
-        {
-          "job_id": "kazexor-patches-d012b79d3c",
-          "package": "wave-r-suite-15apps",
-          "owner": "wave-r-overnight-e2e",
-          "status": "COMPLETED"
-        }
-      ]
-    },
-    {
-      "file": "device_R5CW13P74EF_679883ba.json",
-      "serial": "R5CW13P74EF",
-      "active": null,
-      "queue_length": 0,
-      "history_count": 11,
-      "recent_wave_r_jobs": []
-    },
-    {
-      "file": "state.json",
-      "serial": null,
-      "active": null,
-      "queue_length": 0,
-      "history_count": 100,
-      "recent_wave_r_jobs": []
+      "role": "genuine_non_root_emulator_android12l",
+      "su_probe": "NO_SU"
     }
-  ]
+  ],
+  "active_locks_at_snapshot": 0
 }

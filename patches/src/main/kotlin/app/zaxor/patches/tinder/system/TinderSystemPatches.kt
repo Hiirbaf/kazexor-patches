@@ -61,21 +61,49 @@ private const val GSF_CONTENT = "content://com.google.android.gsf."
 private const val GMS_CONTENT = "content://com.google.android.gms."
 private val PKG_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 private val GMS_COMPONENT_TAGS = setOf("activity", "activity-alias", "service", "receiver", "provider")
+private val RESERVED_GMS_VENDOR_PREFIXES = listOf("com.google", "android", "com.android", "com.tinder")
 private val GMS_PROVIDER_AND_PERM_PREFIXES = listOf(
     "com.google.android.gms.chimera",
     "com.google.android.gms.phenotype",
     "com.google.android.gms.fonts",
     "com.google.android.gms.auth_account",
+    "com.google.android.gms.auth.accounts",
     "com.google.android.gms.clearcut.public",
     "com.google.android.gms.permission.",
     "com.google.android.gms.auth.api.phone.",
 )
+
+private fun isValidGmscoreVendor(raw: String?): Boolean {
+    val v = raw?.trim().orEmpty()
+    if (v.isEmpty() || !PKG_REGEX.matches(v)) return false
+    val low = v.lowercase()
+    return RESERVED_GMS_VENDOR_PREFIXES.none { low == it || low.startsWith("$it.") }
+}
+
+private fun escapeTinderSmaliString(raw: String): String {
+    val sb = StringBuilder(raw.length + 8)
+    for (ch in raw) {
+        when (ch) {
+            '\\' -> sb.append("\\\\")
+            '"' -> sb.append("\\\"")
+            '\n' -> sb.append("\\n")
+            '\r' -> sb.append("\\r")
+            '\t' -> sb.append("\\t")
+            else -> sb.append(ch)
+        }
+    }
+    return sb.toString()
+}
 
 private fun rewriteTinderGmsString(s: String, vendor: String): String? = when {
     s == GMS_PKG -> "$vendor.android.gms"
     s.startsWith("$C2DM_PREFIX.") -> "$vendor.android.c2dm." + s.removePrefix("$C2DM_PREFIX.")
     s.startsWith(GSF_CONTENT) -> "content://$vendor.android.gsf." + s.removePrefix(GSF_CONTENT)
     s.startsWith(GMS_CONTENT) -> "content://$vendor.android.gms." + s.removePrefix(GMS_CONTENT)
+    s == "com.google.android.providers.gsf.permission.READ_GSERVICES" ->
+        "$vendor.android.providers.gsf.permission.READ_GSERVICES"
+    s == "com.google.iid.TOKEN_REQUEST" ->
+        "$vendor.iid.TOKEN_REQUEST"
     GMS_PROVIDER_AND_PERM_PREFIXES.any { s.startsWith(it) } ->
         "$vendor.android.gms." + s.removePrefix("$GMS_PKG.")
     else -> null
@@ -268,7 +296,7 @@ private val tinderGmscoreVendorOption = stringOption(
     title = "GmsCore vendor group ID",
     description = "Package prefix of your installed MicroG-RE / ReVanced GmsCore provider (default app.revanced).",
     required = true,
-) { !it.isNullOrBlank() && PKG_REGEX.matches(it.trim()) }
+) { isValidGmscoreVendor(it) }
 
 @Suppress("unused")
 val tinderGmsCoreSupportPatch = patch(
@@ -285,7 +313,11 @@ val tinderGmsCoreSupportPatch = patch(
     execute {
         markTinderFeatureApplied(TinderFeatureId.GMSCORE_SUPPORT)
         val vendor = tinderGmscoreVendorOption.value?.trim().orEmpty().ifEmpty { "app.revanced" }
+        if (!isValidGmscoreVendor(vendor)) {
+            throw PatchException("Tinder: Invalid or reserved GmsCore vendor group ID '$vendor'.")
+        }
         val gmsPkg = "$vendor.android.gms"
+        val escapedVendor = escapeTinderSmaliString(vendor)
 
         val onCreate = resolveTinderApplicationOnCreate()
         if (onCreate.tinderLocalRegisterCount() < 1) {
@@ -294,7 +326,7 @@ val tinderGmsCoreSupportPatch = patch(
         onCreate.addInstructions(
             0,
             """
-                const-string/jumbo v0, "$vendor"
+                const-string/jumbo v0, "$escapedVendor"
                 invoke-static { v0 }, $SIGNATURE_CLASS->setGmscoreVendor(Ljava/lang/String;)V
                 const/4 v0, 0x1
                 invoke-static { v0 }, $SIGNATURE_CLASS->setGmscoreBundled(Z)V
@@ -450,7 +482,7 @@ val tinderGmsCoreSupportPatch = patch(
                     val str = ins.tinderStringRef() ?: continue
                     val replaced = rewriteTinderGmsString(str, vendor) ?: continue
                     val reg = (ins as OneRegisterInstruction).registerA
-                    m.replaceInstruction(i, "const-string/jumbo v$reg, \"$replaced\"")
+                    m.replaceInstruction(i, "const-string/jumbo v$reg, \"${escapeTinderSmaliString(replaced)}\"")
                     dexRewrites++
                 }
             }
@@ -674,6 +706,57 @@ val crashHandlerLogsPatch = patch(
 
     execute {
         markTinderFeatureApplied(TinderFeatureId.CRASH_HANDLER_LOGS)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 9b–9d. Login Compatibility Guide (Issue #21), Headphone Auto-Pause & Thermal Governor
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val loginCompatibilityHelperPatch = patch(
+    name = "Login compatibility helper (Phone / Email OTP)",
+    description = "Adds a non-blocking Auth screen Login Guide & live diagnostics modal explaining reliable Phone/Email OTP sign-in on non-root re-signed builds while strictly preserving Google OAuth and Play Integrity.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_TINDER)
+    category(CATEGORY_SYSTEM)
+    dependsOn(tinderSettingsMenuPatch, spoofSignaturePatch, fixWebViewPreconnectPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markTinderFeatureApplied(TinderFeatureId.LOGIN_COMPATIBILITY_HELPER)
+    }
+}
+
+@Suppress("unused")
+val headphoneAutopausePatch = patch(
+    name = "Headphone disconnect auto-pause",
+    description = "Listens for ACTION_AUDIO_BECOMING_NOISY (API 33+ RECEIVER_NOT_EXPORTED) and pauses profile videos/audio when headphones disconnect.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_TINDER)
+    category(CATEGORY_SYSTEM)
+    dependsOn(tinderSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markTinderFeatureApplied(TinderFeatureId.HEADPHONE_AUTOPAUSE)
+    }
+}
+
+@Suppress("unused")
+val thermalBatteryGovernorPatch = patch(
+    name = "Thermal & low-battery refresh governor",
+    description = "Automatically steps down 120Hz display negotiation to system default when the device reaches moderate thermal status (API 29+) or battery drops below 15% unplugged.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_TINDER)
+    category(CATEGORY_SYSTEM)
+    dependsOn(tinderSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markTinderFeatureApplied(TinderFeatureId.THERMAL_BATTERY_GOVERNOR)
     }
 }
 

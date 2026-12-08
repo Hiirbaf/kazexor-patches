@@ -396,18 +396,19 @@ public class AuroraDesignSystemTest {
     }
 
     @Test
-    public void globalFiftyThreeLocaleCatalogRtlAndMultiScriptSearch() {
+    public void globalEightyLocaleCatalogRtlAndMultiScriptSearch() {
         AuroraGlobalStrings.LocaleInfo[] locales = AuroraI18n.supportedLocales();
-        assertEquals(75, locales.length);
-        assertEquals(75, AuroraGlobalStrings.LOCALE_COUNT);
+        assertEquals(80, locales.length);
+        assertEquals(80, AuroraGlobalStrings.LOCALE_COUNT);
         assertEquals(192, AuroraGlobalStrings.KEY_COUNT);
 
-        // Verify 100% key population and safe format interpolation across all 38 locales.
+        // Verify 100% key population and safe format interpolation across all 80 locales.
         int rtlCount = 0;
         for (AuroraGlobalStrings.LocaleInfo info : locales) {
             assertNotNull(info.code);
             assertFalse(info.nativeName.isEmpty());
             assertEquals(info.rtl, AuroraI18n.isRtl(info.code));
+            assertTrue(AuroraI18n.isSupportedMode(info.code));
             if (info.rtl) rtlCount++;
             for (int k = 0; k < AuroraGlobalStrings.KEY_COUNT; k++) {
                 String v = AuroraI18n.s(info.code, k);
@@ -426,7 +427,7 @@ public class AuroraDesignSystemTest {
             assertTrue(info.code + " repo missing in OSS body: " + oss, oss.contains(AuroraSupportConfig.GITHUB_REPO_URL));
             assertFalse(info.code + " unformatted placeholder in OSS body: " + oss, oss.contains("%1$s"));
         }
-        assertEquals(7, rtlCount);
+        assertEquals(8, rtlCount);
         assertTrue(AuroraI18n.isRtl("ar"));
         assertTrue(AuroraI18n.isRtl("fa"));
         assertTrue(AuroraI18n.isRtl("he"));
@@ -434,10 +435,14 @@ public class AuroraDesignSystemTest {
         assertTrue(AuroraI18n.isRtl("ps"));
         assertTrue(AuroraI18n.isRtl("sd"));
         assertTrue(AuroraI18n.isRtl("ckb"));
+        assertTrue(AuroraI18n.isRtl("yi"));
         assertFalse(AuroraI18n.isRtl("en"));
         assertFalse(AuroraI18n.isRtl("vi"));
         assertFalse(AuroraI18n.isRtl("ja"));
         assertFalse(AuroraI18n.isRtl("zh-CN"));
+        assertTrue(AuroraI18n.isSupportedMode("auto"));
+        assertTrue(AuroraI18n.isSupportedMode("ckb-IQ"));
+        assertFalse(AuroraI18n.isSupportedMode("not-a-real-locale-xyz"));
 
         // Regional, script, and legacy ISO alias canonicalization.
         assertEquals("pt-BR", AuroraI18n.normalizeMode("pt_BR"));

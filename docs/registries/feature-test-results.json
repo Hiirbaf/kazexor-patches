@@ -1,30 +1,23 @@
 {
-  "schema_version": 1,
-  "wave": "Wave R",
-  "generated_at": "2026-12-08T18:01:13Z",
-  "gradle_ci_command": "gradlew test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList --console=plain",
-  "gradle_ci_status": "BUILD_SUCCESSFUL",
-  "gradle_tasks_verified": 819,
-  "animalsniffer_api26_violations": 0,
-  "live_patches_verified": 1602,
-  "unique_apps_verified": 15,
-  "per_app_patch_counts": {
-    "com.chess": 56,
-    "com.discord": 200,
-    "com.facebook.katana": 152,
-    "com.facebook.orca": 167,
-    "com.google.android.apps.maps": 102,
-    "com.google.android.apps.photos": 46,
-    "com.instagram.android": 240,
-    "com.instagram.barcelona": 69,
-    "com.lemon.lvoverseas": 48,
-    "com.locket.Locket": 137,
-    "com.netflix.mediaclient": 71,
-    "com.soundcloud.android": 74,
-    "com.spotify.music": 63,
-    "com.tinder": 45,
-    "com.zing.zalo": 132
+  "generated_at": "2026-12-09T01:30:37+07:00",
+  "wave": "Unified Wave P+Q+R+S",
+  "gradle_verification": {
+    "command": ".\\gradlew.bat --no-daemon test :patches:buildAndroid :patches:checkAndroidApi :patches:generatePatchesList",
+    "status": "BUILD SUCCESSFUL",
+    "actionable_tasks": 1169,
+    "extension_modules": 23,
+    "animalsniffer_api26_violations": 0,
+    "total_apps": 22,
+    "total_patches_registered": 1749
   },
-  "static_apk_targets_passed": "17/17",
-  "dex_files_verified": "308/308"
+  "script_tests": {
+    "test_discord_bootstrap.mjs": "PASS",
+    "test_device_coordinator.py": "PASS (8/8)",
+    "test_crash_triage_engine.py": "PASS (6/6)",
+    "feature_gap_gate.py --strict": "PASS (22 apps, 1749 live patches, 0 blockers, 0 warnings)",
+    "portfolio_quality_gate.py --strict-warnings": "PASS (0 blockers, 0 warnings)",
+    "localization_quality_gate.py --strict": "PASS (80 locales, 8 RTL, 15,360 strings)",
+    "support_center_gate.py --strict": "PASS (22/22 apps)",
+    "verify_return_hooks_audit.py": "PASS"
+  }
 }

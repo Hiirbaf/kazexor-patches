@@ -1,121 +1,25 @@
 {
+  "generated_at": "2026-12-09T01:30:37+07:00",
+  "wave": "Unified Wave P+Q+R+S",
+  "gate": "scripts/support_center_gate.py --root . --strict",
   "status": "PASS",
   "apps_verified": 22,
+  "github_issues_url": "https://github.com/k4z3x0r/kazexor-patches/issues",
   "developer_email": "nguyenngocanhtuwork@gmail.com",
-  "github_issues": "https://github.com/k4z3x0r/kazexor-patches/issues",
-  "telegram_configured": false,
-  "app_coverage": {
-    "capcut": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "chess": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "discord": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "facebook": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "gboard": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "instagram": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "locket": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "maps": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "messenger": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "netflix": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "photos": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "soundcloud": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "spotify": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "threads": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "tinder": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "whatsapp": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "youtubekids": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "youtubetv": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "youtubetvunplugged": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "youtubeunplugged": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "youtubevr": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    },
-    "zalo": {
-      "support_center": true,
-      "language_picker": true,
-      "rtl_layout": true
-    }
-  },
-  "errors": [],
-  "warnings": []
+  "telegram_support_url": "",
+  "telegram_policy": "Truthfully unconfigured (empty string); zero fabricated t.me links",
+  "language_picker_locales": 80,
+  "rtl_locales": [
+    "ar",
+    "ckb",
+    "fa",
+    "he",
+    "ps",
+    "sd",
+    "ur",
+    "yi"
+  ],
+  "pii_redaction_enforced": true,
+  "errors": 0,
+  "warnings": 0
 }

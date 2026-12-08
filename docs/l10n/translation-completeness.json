@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T16:40:41Z",
-  "verifiedLocalesCount": 75,
-  "inheritedRegionalLocalesCount": 340,
-  "pendingDiscoveryLocalesCount": 240,
+  "generatedAt": "2026-12-08T16:30:29Z",
+  "verifiedLocalesCount": 80,
+  "inheritedRegionalLocalesCount": 337,
+  "pendingDiscoveryLocalesCount": 238,
   "locales": [
     {
       "bcp47": "en",
@@ -589,39 +589,6 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "ps",
-      "nativeName": "پښتو",
-      "englishName": "Pashto",
-      "rtl": true,
-      "requiredKeys": 192,
-      "validTranslatedKeys": 192,
-      "completeness": 1.0,
-      "missingKeys": [],
-      "status": "VERIFIED"
-    },
-    {
-      "bcp47": "sd",
-      "nativeName": "سنڌي",
-      "englishName": "Sindhi",
-      "rtl": true,
-      "requiredKeys": 192,
-      "validTranslatedKeys": 192,
-      "completeness": 1.0,
-      "missingKeys": [],
-      "status": "VERIFIED"
-    },
-    {
-      "bcp47": "ckb",
-      "nativeName": "کوردیی ناوەندی",
-      "englishName": "Central Kurdish",
-      "rtl": true,
-      "requiredKeys": 192,
-      "validTranslatedKeys": 192,
-      "completeness": 1.0,
-      "missingKeys": [],
-      "status": "VERIFIED"
-    },
-    {
       "bcp47": "af",
       "nativeName": "Afrikaans",
       "englishName": "Afrikaans",
@@ -633,9 +600,9 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "az",
-      "nativeName": "Azərbaycan",
-      "englishName": "Azerbaijani",
+      "bcp47": "sq",
+      "nativeName": "Shqip",
+      "englishName": "Albanian",
       "rtl": false,
       "requiredKeys": 192,
       "validTranslatedKeys": 192,
@@ -644,9 +611,9 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "be",
-      "nativeName": "Беларуская",
-      "englishName": "Belarusian",
+      "bcp47": "eu",
+      "nativeName": "Euskara",
+      "englishName": "Basque",
       "rtl": false,
       "requiredKeys": 192,
       "validTranslatedKeys": 192,
@@ -688,9 +655,9 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "eu",
-      "nativeName": "Euskara",
-      "englishName": "Basque",
+      "bcp47": "gl",
+      "nativeName": "Galego",
+      "englishName": "Galician",
       "rtl": false,
       "requiredKeys": 192,
       "validTranslatedKeys": 192,
@@ -699,9 +666,20 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "gl",
-      "nativeName": "Galego",
-      "englishName": "Galician",
+      "bcp47": "is",
+      "nativeName": "Íslenska",
+      "englishName": "Icelandic",
+      "rtl": false,
+      "requiredKeys": 192,
+      "validTranslatedKeys": 192,
+      "completeness": 1.0,
+      "missingKeys": [],
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "ga",
+      "nativeName": "Gaeilge",
+      "englishName": "Irish",
       "rtl": false,
       "requiredKeys": 192,
       "validTranslatedKeys": 192,
@@ -721,9 +699,20 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "is",
-      "nativeName": "Íslenska",
-      "englishName": "Icelandic",
+      "bcp47": "az",
+      "nativeName": "Azərbaycan",
+      "englishName": "Azerbaijani",
+      "rtl": false,
+      "requiredKeys": 192,
+      "validTranslatedKeys": 192,
+      "completeness": 1.0,
+      "missingKeys": [],
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "be",
+      "nativeName": "Беларуская",
+      "englishName": "Belarusian",
       "rtl": false,
       "requiredKeys": 192,
       "validTranslatedKeys": 192,
@@ -765,9 +754,9 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "lt",
-      "nativeName": "Lietuvių",
-      "englishName": "Lithuanian",
+      "bcp47": "lv",
+      "nativeName": "Latviešu",
+      "englishName": "Latvian",
       "rtl": false,
       "requiredKeys": 192,
       "validTranslatedKeys": 192,
@@ -776,9 +765,9 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "lv",
-      "nativeName": "Latviešu",
-      "englishName": "Latvian",
+      "bcp47": "lt",
+      "nativeName": "Lietuvių",
+      "englishName": "Lithuanian",
       "rtl": false,
       "requiredKeys": 192,
       "validTranslatedKeys": 192,
@@ -820,10 +809,76 @@
       "status": "VERIFIED"
     },
     {
-      "bcp47": "sq",
-      "nativeName": "Shqip",
-      "englishName": "Albanian",
+      "bcp47": "uz",
+      "nativeName": "Oʻzbekcha",
+      "englishName": "Uzbek",
       "rtl": false,
+      "requiredKeys": 192,
+      "validTranslatedKeys": 192,
+      "completeness": 1.0,
+      "missingKeys": [],
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "cy",
+      "nativeName": "Cymraeg",
+      "englishName": "Welsh",
+      "rtl": false,
+      "requiredKeys": 192,
+      "validTranslatedKeys": 192,
+      "completeness": 1.0,
+      "missingKeys": [],
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "zu",
+      "nativeName": "isiZulu",
+      "englishName": "Zulu",
+      "rtl": false,
+      "requiredKeys": 192,
+      "validTranslatedKeys": 192,
+      "completeness": 1.0,
+      "missingKeys": [],
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "ps",
+      "nativeName": "پښتو",
+      "englishName": "Pashto",
+      "rtl": true,
+      "requiredKeys": 192,
+      "validTranslatedKeys": 192,
+      "completeness": 1.0,
+      "missingKeys": [],
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "sd",
+      "nativeName": "سنڌي",
+      "englishName": "Sindhi",
+      "rtl": true,
+      "requiredKeys": 192,
+      "validTranslatedKeys": 192,
+      "completeness": 1.0,
+      "missingKeys": [],
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "ckb",
+      "nativeName": "کوردیی ناوەندی",
+      "englishName": "Kurdish (Sorani)",
+      "rtl": true,
+      "requiredKeys": 192,
+      "validTranslatedKeys": 192,
+      "completeness": 1.0,
+      "missingKeys": [],
+      "status": "VERIFIED"
+    },
+    {
+      "bcp47": "yi",
+      "nativeName": "ייִדיש",
+      "englishName": "Yiddish",
+      "rtl": true,
       "requiredKeys": 192,
       "validTranslatedKeys": 192,
       "completeness": 1.0,

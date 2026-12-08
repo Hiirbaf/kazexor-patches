@@ -11026,7 +11026,7 @@
     "com.google.android.apps.photos": {
       "app_name": "Google Photos",
       "package_name": "com.google.android.apps.photos",
-      "our_patch_count": 46,
+      "our_patch_count": 55,
       "external_providers_count": 13,
       "external_providers": [
         {
@@ -27573,7 +27573,7 @@
     "com.tinder": {
       "app_name": "Tinder",
       "package_name": "com.tinder",
-      "our_patch_count": 46,
+      "our_patch_count": 52,
       "external_providers_count": 2,
       "external_providers": [
         {
@@ -30176,7 +30176,7 @@
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
       "package_name": "com.lemon.lvoverseas",
-      "our_patch_count": 48,
+      "our_patch_count": 58,
       "external_providers_count": 2,
       "external_providers": [
         {

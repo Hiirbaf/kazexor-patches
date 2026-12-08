@@ -42,7 +42,7 @@ internal object PhotosConstants {
     val COMPATIBILITY_PHOTOS = Compatibility(
         name = "Google Photos",
         packageName = PACKAGE_NAME,
-        description = "Customize Google Photos with Photos X0R (Aurora X0R v2): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry (Firebase/Clearcut/Primes/Surveys/GrowthKit), Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Viewer Brightness Boost, 120Hz, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone (100% non-root, zero paid-storage spoofing).",
+        description = "Customize Google Photos with Photos X0R (55 non-root patches, Aurora X0R v3.6 · 80 languages + 8 RTL): Hide AI/Gemini/Ask Photos, Hide Google One/Storage/Memories/Print promos, Remove Telemetry, Only DCIM/Camera counts as Camera, DCIM Backup Control, Independent Media Scanner, AMOLED Pure Black, Grayscale Monochrome Viewing, Custom UI Font Scale, Viewer Brightness Boost, Viewer Orientation Lock, Viewer Double-Back Guard, EXIF HUD, Video Loudness Normalizer, Viewing Session Timer & Eye-Rest Guard, 120Hz with Thermal/Battery Governor, OLED Night Dimmer, Lossless EXIF/GPS Scrubber, Offline Photo Notes & Journal Vaults, .nomedia Cache Shield, Per-App Proxy Router, Headphone Auto-Pause, Metered Backup Reminder, Share Link Sanitizer, Biometric/PIN App Lock, Recents Shield, MicroG-RE Support, and Side-by-Side Clone.",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x4285F4,
         formFactor = FormFactor.MOBILE,
@@ -84,7 +84,7 @@ internal object PhotosFeatureId {
     const val UPLOAD_PHOTOS_ONLY = "upload_photos_only"
     const val TIMELINE_FOLDER_FILTER = "timeline_folder_filter"
 
-    // Viewer & Display (13)
+    // Viewer & Display (17)
     const val AMOLED_DARK_THEME = "amoled_dark_theme"
     const val VIEWER_MAX_BRIGHTNESS = "viewer_max_brightness"
     const val KEEP_SCREEN_ON_VIEWER = "keep_screen_on_viewer"
@@ -94,21 +94,27 @@ internal object PhotosFeatureId {
     const val FLOATING_TAB_BAR = "floating_tab_bar"
     const val STORY_FONTS_MEMORY_CAROUSEL = "story_fonts_memory_carousel"
     const val EXYNOS_VIDEO_COMPAT = "exynos_video_compat"
+    const val VIEWER_DOUBLE_BACK_GUARD = "viewer_double_back_guard"
     const val MONOCHROME_VIEWING_MODE = "monochrome_viewing_mode"
     const val VIEWER_ORIENTATION_LOCK = "viewer_orientation_lock"
+    const val EXIF_HUD_INSPECTOR = "exif_hud_inspector"
+    const val VIDEO_LOUDNESS_NORMALIZER = "video_loudness_normalizer"
     const val CUSTOM_UI_FONT_SCALE = "custom_ui_font_scale"
+    const val VIEWING_SESSION_TIMER = "viewing_session_timer"
     const val VIEWER_SESSION_TIMER = "viewer_session_timer"
 
-    // Privacy & Security (7)
+    // Privacy & Security (9)
     const val BIOMETRIC_APP_LOCK = "biometric_app_lock"
     const val PRIVACY_RECENTS_SHIELD = "privacy_recents_shield"
     const val EXIF_PRIVACY_SCRUBBER = "exif_privacy_scrubber"
     const val SANITIZE_SHARED_LINKS = "sanitize_shared_links"
     const val DOUBLE_BACK_EXIT = "double_back_exit"
     const val CACHE_DIAGNOSTICS_CLEANER = "cache_diagnostics_cleaner"
+    const val LOCAL_PHOTO_NOTES_VAULT = "local_photo_notes_vault"
+    const val NOMEDIA_FOLDER_SHIELD = "nomedia_folder_shield"
     const val PHOTO_JOURNAL_VAULT = "photo_journal_vault"
 
-    // MicroG & System (11)
+    // MicroG & System (14)
     const val FLOATING_SETTINGS_PILL = "floating_settings_pill"
     const val FIX_SELECTED_ACCOUNT = "fix_selected_account"
     const val GMSCORE_SUPPORT = "gmscore_support"
@@ -119,5 +125,8 @@ internal object PhotosFeatureId {
     const val PHOTOS_TOOLKIT = "photos_toolkit"
     const val PHENOTYPE_FLAG_MANAGER = "phenotype_flag_manager"
     const val SPOOF_FEATURES = "spoof_features"
+    const val HEADPHONE_AUTOPAUSE = "headphone_autopause"
+    const val METERED_BACKUP_REMINDER = "metered_backup_reminder"
+    const val THERMAL_BATTERY_GOVERNOR = "thermal_battery_governor"
     const val PER_APP_PROXY_ROUTER = "per_app_proxy_router"
 }

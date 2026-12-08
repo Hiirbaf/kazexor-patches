@@ -32,6 +32,7 @@ import app.zaxor.patches.shared.isParamRegisterClobbered
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 
 // 1. Pause GIFs in the GIF picker (Version-resilient Android View bridge overloads — zero R8 ReactImageView dependency!)
@@ -83,7 +84,8 @@ val discordPauseGifPickerPatch = patch(
             m.name == "onAfterUpdateTransaction" &&
                 !AccessFlags.STATIC.isSet(m.accessFlags) &&
                 m.implementation != null &&
-                m.parameterTypes.size == 1
+                m.parameterTypes.size == 1 &&
+                m.parameterTypes[0].toString().startsWith("L")
         } ?: throw PatchException("Discord: FastImageViewManager.onAfterUpdateTransaction(_) not found.")
 
         val onAfterInsns = onAfterUpdate.implementation!!.instructions.toList()
@@ -91,7 +93,7 @@ val discordPauseGifPickerPatch = patch(
         if (!hasReturnVoid || isParamRegisterClobbered(onAfterUpdate, 0, 1)) {
             onAfterUpdate.addInstruction(
                 0,
-                "invoke-static/range { p0 .. p1 }, $GIF_PAUSE_CLASS->onTransaction(Ljava/lang/Object;Landroid/view/View;)V",
+                "invoke-static/range { p0 .. p1 }, $GIF_PAUSE_CLASS->onTransactionDeferred(Ljava/lang/Object;Landroid/view/View;)V",
             )
         } else {
             insertSafeReturnVoidHook(

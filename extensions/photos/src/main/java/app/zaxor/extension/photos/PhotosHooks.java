@@ -418,6 +418,13 @@ public final class PhotosHooks {
         return profile;
     }
 
+    public static String spoofBuildManufacturer(String original) { return spoofBuildField("MANUFACTURER", original); }
+    public static String spoofBuildBrand(String original) { return spoofBuildField("BRAND", original); }
+    public static String spoofBuildModel(String original) { return spoofBuildField("MODEL", original); }
+    public static String spoofBuildDevice(String original) { return spoofBuildField("DEVICE", original); }
+    public static String spoofBuildProduct(String original) { return spoofBuildField("PRODUCT", original); }
+    public static String spoofBuildFingerprint(String original) { return spoofBuildField("FINGERPRINT", original); }
+
     public static String spoofBuildField(String fieldName, String original) {
         if (!PhotosSettings.isFeatureActive(PhotosPatchFeature.SPOOF_FEATURES) || fieldName == null) {
             return original;

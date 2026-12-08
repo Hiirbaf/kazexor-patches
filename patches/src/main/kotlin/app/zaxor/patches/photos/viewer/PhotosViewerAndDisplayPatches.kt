@@ -415,3 +415,70 @@ val photosExynosVideoCompatPatch = patch(
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// 10-14. Wave P Viewer Comfort & Studio Patches (100% policy-clean, local)
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val photosViewerDoubleBackGuardPatch = patch(
+    name = "Viewer double-back exit guard",
+    description = "Prevents accidental edge-swipe exits while inspecting full-screen photos and videos by requiring two back gestures within 2 seconds.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_VIEWER)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.VIEWER_DOUBLE_BACK_GUARD)
+    }
+}
+
+@Suppress("unused")
+val photosExifHudInspectorPatch = patch(
+    name = "Viewer EXIF & display HUD badge",
+    description = "Shows a compact non-blocking corner HUD badge in full-screen viewer with display Hz, brightness level, and 1-tap access to EXIF Privacy Lab.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_VIEWER)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.EXIF_HUD_INSPECTOR)
+    }
+}
+
+@Suppress("unused")
+val photosVideoLoudnessNormalizerPatch = patch(
+    name = "Video playback loudness normalizer",
+    description = "Applies session-local LoudnessEnhancer (+0 to +800 mB) during full-screen video playback so quiet home clips stay audible without modifying source files.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_VIEWER)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.VIDEO_LOUDNESS_NORMALIZER)
+    }
+}
+
+@Suppress("unused")
+val photosViewingSessionTimerPatch = patch(
+    name = "Viewing session eye-rest timer",
+    description = "Tracks active gallery viewing time locally and surfaces a gentle eye-rest reminder after your chosen interval (15–180 min).",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_VIEWER)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.VIEWING_SESSION_TIMER)
+    }
+}

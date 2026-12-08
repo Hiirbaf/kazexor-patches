@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T16:40:39Z",
+  "generatedAt": "2026-12-08T16:30:28Z",
   "rtlScripts": [
     "Adlm",
     "Arab",
@@ -22,7 +22,8 @@
     "he",
     "ps",
     "sd",
-    "ur"
+    "ur",
+    "yi"
   ],
   "locales": [
     {
@@ -469,8 +470,8 @@
     {
       "bcp47": "yi",
       "script": "Hebr",
-      "status": "PARTIALLY_SUPPORTED",
-      "rtlDeclaredInXor": false,
+      "status": "VERIFIED",
+      "rtlDeclaredInXor": true,
       "bidiIsolationRequired": true
     }
   ]

@@ -25,9 +25,9 @@ public class CapCutExtensionLogicTest {
     }
 
     @Test
-    public void patchFeatureCatalogHas47UniqueToggleableFeatures() {
+    public void patchFeatureCatalogHas57UniqueToggleableFeatures() {
         CapCutPatchFeature[] all = CapCutPatchFeature.values();
-        assertEquals(47, all.length);
+        assertEquals(57, all.length);
         for (CapCutPatchFeature f : all) {
             assertSame(f, CapCutPatchFeature.byId(f.id));
             assertFalse(f.titleEn.isEmpty());
@@ -154,5 +154,32 @@ public class CapCutExtensionLogicTest {
         assertNotNull(h1);
         assertEquals(h1, h2);
         assertNotEquals(h1, h3);
+    }
+
+    @Test
+    public void wavePDraftHealthBreakdownAndExportHistoryWorkCleanly() {
+        CapCutSettings.markApplied(CapCutPatchFeature.EXPORT_HISTORY_LOG.id);
+        CapCutSettings.recordExportHistory(42L, false);
+        CapCutSettings.recordExportHistory(95L, true);
+        String hist = CapCutSettings.getExportHistorySummary();
+        assertTrue(hist.contains("95s [warm]"));
+        assertTrue(hist.contains("42s"));
+
+        List<CapCutDraftManager.DraftSummary> drafts = java.util.Arrays.asList(
+                new CapCutDraftManager.DraftSummary("Vlog_4K", 120L * 1024L * 1024L, 28, true),
+                new CapCutDraftManager.DraftSummary("BrokenDraft", 4096L, 2, false),
+                new CapCutDraftManager.DraftSummary("EmptyFolder", 0L, 0, false)
+        );
+        CapCutDraftManager.DraftHealthReport hr = CapCutDraftManager.evaluateDraftHealth(drafts);
+        assertEquals(3, hr.totalDrafts);
+        assertEquals(1, hr.healthyDrafts);
+        assertEquals(1, hr.missingMetaCount);
+        assertEquals(1, hr.emptyDraftCount);
+
+        CapCutDraftManager.StorageReport st = new CapCutDraftManager.StorageReport(
+                4L * 1024L * 1024L * 1024L, 30L * 1024L * 1024L, 120L * 1024L * 1024L, 3);
+        String breakdown = CapCutDraftManager.formatStorageBreakdown(st, drafts);
+        assertTrue(breakdown.contains("Vlog_4K"));
+        assertTrue(breakdown.contains("80%"));
     }
 }

@@ -1,20 +1,25 @@
 {
+  "generated_at": "2026-12-09T01:30:37+07:00",
+  "wave": "Unified Wave P+Q+R+S",
+  "aurora_version": "Aurora X0R v4.0",
+  "gate": "scripts/localization_quality_gate.py --root . --strict",
   "status": "PASS",
-  "aurora_locales": 75,
-  "aurora_rtl_locales": [
+  "locale_count": 80,
+  "rtl_locale_count": 8,
+  "rtl_locales": [
     "ar",
     "ckb",
     "fa",
     "he",
     "ps",
     "sd",
-    "ur"
+    "ur",
+    "yi"
   ],
-  "aurora_keys_per_locale": 192,
-  "aurora_total_strings": 14400,
-  "threads_tsv_files": 11,
-  "universal_deliverables": 14,
-  "verified_packs_sha256": 75,
-  "errors": [],
-  "warnings": []
+  "keys_per_locale": 192,
+  "total_verified_strings": 15360,
+  "threads_tsv_locales": 11,
+  "placeholder_parity_errors": 0,
+  "errors": 0,
+  "warnings": 0
 }

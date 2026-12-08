@@ -695,13 +695,13 @@ private val photosSpoofProfileOption = stringOption(
     required = true,
 ) { it in setOf("auto", "pixel_xl", "pixel_5", "pixel_9_pro_xl") }
 
-private val SPOOFED_BUILD_FIELDS = setOf(
-    "MANUFACTURER",
-    "BRAND",
-    "MODEL",
-    "DEVICE",
-    "PRODUCT",
-    "FINGERPRINT",
+private val SPOOFED_BUILD_FIELD_HELPERS = mapOf(
+    "MANUFACTURER" to "spoofBuildManufacturer",
+    "BRAND" to "spoofBuildBrand",
+    "MODEL" to "spoofBuildModel",
+    "DEVICE" to "spoofBuildDevice",
+    "PRODUCT" to "spoofBuildProduct",
+    "FINGERPRINT" to "spoofBuildFingerprint",
 )
 
 @Suppress("unused")
@@ -778,7 +778,7 @@ val photosSpoofFeaturesPatch = patch(
                 m.implementation?.instructions?.any { insn ->
                     if (insn.opcode != Opcode.SGET_OBJECT) return@any false
                     val f = insn.photosFieldRef() ?: return@any false
-                    f.definingClass == "Landroid/os/Build;" && f.name in SPOOFED_BUILD_FIELDS
+                    f.definingClass == "Landroid/os/Build;" && f.name in SPOOFED_BUILD_FIELD_HELPERS
                 } == true
             }
             if (hit) buildClasses += cls.type
@@ -786,28 +786,75 @@ val photosSpoofFeaturesPatch = patch(
         for (clsType in buildClasses) {
             val mutCls = mutableClassDefBy(clsType)
             for (m in mutCls.methods) {
-                if (m.photosLocalRegisterCount() < 1) continue
                 val insns = m.implementation?.instructions?.toList() ?: continue
                 for (i in insns.indices.reversed()) {
                     val insn = insns[i]
                     if (insn.opcode != Opcode.SGET_OBJECT) continue
                     val f = insn.photosFieldRef() ?: continue
-                    if (f.definingClass != "Landroid/os/Build;" || f.name !in SPOOFED_BUILD_FIELDS) continue
+                    if (f.definingClass != "Landroid/os/Build;") continue
+                    val helper = SPOOFED_BUILD_FIELD_HELPERS[f.name] ?: continue
                     val reg = (insn as? OneRegisterInstruction)?.registerA ?: continue
-                    if (reg > 15) continue
-                    val fieldName = f.name
-                    val scratch = if (reg == 0) 1 else 0
-                    if (m.photosLocalRegisterCount() <= scratch) continue
+                    // Zero-scratch 1-arg call: never clobbers live local registers (fixes ART VerifyError in aab.r / bxiy.a)
                     m.addInstructions(
                         i + 1,
                         """
-                            const-string v$scratch, "$fieldName"
-                            invoke-static { v$scratch, v$reg }, $HOOKS_CLASS->spoofBuildField(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+                            invoke-static/range { v$reg .. v$reg }, $HOOKS_CLASS->$helper(Ljava/lang/String;)Ljava/lang/String;
                             move-result-object v$reg
                         """.trimIndent(),
                     )
                 }
             }
         }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 11-13. Wave P Headphone Auto-Pause, Metered Backup Reminder & Thermal Governor
+// ---------------------------------------------------------------------------
+@Suppress("unused")
+val photosHeadphoneAutopausePatch = patch(
+    name = "Headphone disconnect auto-pause",
+    description = "Listens for ACTION_AUDIO_BECOMING_NOISY (API 33+ RECEIVER_NOT_EXPORTED) and pauses video playback cleanly when headphones disconnect.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_SYSTEM)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.HEADPHONE_AUTOPAUSE)
+    }
+}
+
+@Suppress("unused")
+val photosMeteredBackupReminderPatch = patch(
+    name = "Metered cellular backup reminder",
+    description = "Detects active metered cellular connections on startup and surfaces a once-per-session reminder so large video backups never unexpectedly burn mobile data.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_SYSTEM)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.METERED_BACKUP_REMINDER)
+    }
+}
+
+@Suppress("unused")
+val photosThermalBatteryGovernorPatch = patch(
+    name = "Thermal & low-battery refresh governor",
+    description = "Automatically steps down 120Hz display negotiation to system default when thermal status reaches moderate+ (API 29+) or unplugged battery drops to 15%.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_PHOTOS)
+    category(CATEGORY_SYSTEM)
+    dependsOn(photosSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+
+    execute {
+        markPhotosFeatureApplied(PhotosFeatureId.THERMAL_BATTERY_GOVERNOR)
     }
 }

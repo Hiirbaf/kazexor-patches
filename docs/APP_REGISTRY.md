@@ -1,36 +1,53 @@
 # KazeXor Patches — Master Application Registry (`APP_REGISTRY.md`)
 
 > **Repository:** https://github.com/k4z3x0r/kazexor-patches  
-> **Last Updated:** `2026-12-08T18:01:43Z` (**Wave R** — 1,600 Live Verified Patches, 15 Active Apps, Aurora X0R v3.5 53 Languages + 4 RTL, In-App Support Center, Zalo Issue #22 Fix & Shared D8 `RETURN_VOID` Hardening)  
-> **Total Scale:** **`1,602` Non-Root Morphe Patches** (`1,602` Default-ON / `0` Opt-In) across **15 Active Android Applications** & **16 Extension Modules** (ChatGPT `com.openai.chatgpt` explicitly owner-removed in commit `42ab9f0`).
+> **Last Updated:** `2026-12-09 (UTC+7, Unified Wave P + Q + R + S Ultimate Master Edition: 1,749 Non-Root Patches across 22 Apps / 23 Extensions, Aurora X0R v4.0 80 Global Languages + 8 RTL = 15,360 Verified Strings, WCAG 2.2 AA Triple Round 2 Approved, Photos & SoundCloud ART VerifyError Fixes, CapCut 58 / Photos 55 / Tinder 52 incl. Issue #21 GmsCore & Login Helper, Issue #22 Zalo ART Fix, Issue #24 CapCut Helios CDN Fix, Issues #23/#25 Transparent Audits, & Permanent Strict ART dex2oat Gate)`  
+> **Total Scale:** **`1,749` Non-Root Morphe Patches** across **22 Android Applications** & **23 Extension Modules** (`:extensions:instagram`, `:extensions:discord`, `:extensions:messenger`, `:extensions:facebook`, `:extensions:locket`, `:extensions:zalo`, `:extensions:maps`, `:extensions:maps-car`, `:extensions:soundcloud`, `:extensions:threads`, `:extensions:netflix`, `:extensions:spotify`, `:extensions:capcut`, `:extensions:chess`, `:extensions:photos`, `:extensions:tinder`, `:extensions:gboard`, `:extensions:whatsapp`, `:extensions:youtubeunplugged`, `:extensions:youtubekids`, `:extensions:youtubetv`, `:extensions:youtubevr`, `:extensions:youtubetvunplugged`).  
+> *(Note: `ChatGPT` / `com.openai.chatgpt` was intentionally removed by repository owner in commit `42ab9f0` and remains out of scope.)*
 
 ---
 
-## 1. Authoritative 15-App Portfolio Inventory
+## 1. Authoritative Multi-App Inventory (22 Authorized Apps)
 
-| # | Application | Package Name | Total Patches (Default / Opt-In) | Non-Root Production Status |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | **Instagram** | `com.instagram.android` | **240** (`240` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 2 | **Discord** | `com.discord` | **200** (`200` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 3 | **Messenger** | `com.facebook.orca` | **167** (`167` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 4 | **Facebook** | `com.facebook.katana` | **152** (`152` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 5 | **Locket Widget** | `com.locket.Locket` | **137** (`137` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 6 | **Zalo** | `com.zing.zalo` | **132** (`132` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 7 | **Google Maps** | `com.google.android.apps.maps` | **102** (`102` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 8 | **SoundCloud** | `com.soundcloud.android` | **74** (`74` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 9 | **Netflix** | `com.netflix.mediaclient` | **71** (`71` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 10 | **Threads** | `com.instagram.barcelona` | **69** (`69` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 11 | **Spotify** | `com.spotify.music` | **63** (`63` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 12 | **Chess.com** | `com.chess` | **56** (`56` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 13 | **CapCut** | `com.lemon.lvoverseas` | **48** (`48` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 14 | **Google Photos** | `com.google.android.apps.photos` | **46** (`46` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
-| 15 | **Tinder** | `com.tinder` | **45** (`45` / `0`) | **VERIFIED 100% NON-ROOT (Wave R)** |
+| # | Application | Package Name | Extension Module(s) | In-App Hub & Deep Link | Total Patches | Non-Root Production Status | Per-App Documentation Root |
+| :---: | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| 1 | **Instagram** | `com.instagram.android` (+ clone `com.instagram.x0r`) | `:extensions:instagram` (`instagram.mpe`) | `Instagram X0R` (`zaxor-instagram://settings`) | **240** | **VERIFIED 100% NON-ROOT (Aurora v4.0, 0 fake switches)** | [`docs/instagram/`](instagram/PATCH_CATALOG.md) |
+| 2 | **Discord** | `com.discord` (+ clone `com.discord.x0r`) | `:extensions:discord` (`discord.mpe`) | `Discord X0R` (`zaxor-discord://settings` + Floating `X0R`) | **200** | **VERIFIED 100% NON-ROOT (HBC98 ES5, 0 fake switches, Zero Paid-Nitro)** | [`docs/discord/`](discord/PATCH_CATALOG.md) |
+| 3 | **Messenger** | `com.facebook.orca` (+ clone `com.facebook.orca.x0r`) | `:extensions:messenger` (`messenger.mpe`) | `Messenger X0R` (`zaxor-messenger://settings`) | **167** | **VERIFIED 100% NON-ROOT (Mini Chat Fix + #16)** | [`docs/messenger/`](messenger/PATCH_CATALOG.md) |
+| 4 | **Facebook** | `com.facebook.katana` (+ clone `com.facebook.katana.x0r`) | `:extensions:facebook` (`facebook.mpe`) | `Facebook X0R` (`zaxor-facebook://settings` + Floating `X0R`) | **152** | **VERIFIED 100% NON-ROOT (Zero-Stub, 0 fake switches, Per-Clone Meta Perms)** | [`docs/facebook/`](facebook/PATCH_CATALOG.md) |
+| 5 | **Locket Widget** | `com.locket.Locket` | `:extensions:locket` (`locket.mpe`) | `Locket X0R` (30 Interactive Studios) | **137** | **VERIFIED 100% NON-ROOT (Issue #12 / #19 Fix)** | [`docs/LOCKET_ENGINEERING_REPORT.md`](LOCKET_ENGINEERING_REPORT.md) |
+| 6 | **Zalo** | `com.zing.zalo` (+ clone `com.zing.zalo.clone`) | `:extensions:zalo` (`zalo.mpe`) | `Zalo X0R` (Settings > `Zalo X0R`) | **132** | **VERIFIED 100% NON-ROOT (Issue #20 / #22 ART Fix)** | [`docs/zalo/`](zalo/RESEARCH_AND_CATALOG.md) |
+| 7 | **Google Maps** | `com.google.android.apps.maps` (`app.zaxor.android.apps.maps`) | `:extensions:maps` + `:extensions:maps-car` | `Zaxor Maps` (Account > Customization) | **102** | **VERIFIED 100% NON-ROOT (`26.49.00` + `26.47.00`)** | [`docs/maps/`](maps/PATCH_CATALOG.md) |
+| 8 | **SoundCloud** | `com.soundcloud.android` | `:extensions:soundcloud` (`soundcloud.mpe`) | `SoundCloud X0R` (`zaxor-soundcloud://settings`) | **74** | **VERIFIED 100% NON-ROOT (`WholeCoverPlayerPatch` ART Fix)** | [`docs/soundcloud/`](soundcloud/TEST_RESULTS.md) |
+| 9 | **Netflix** | `com.netflix.mediaclient` | `:extensions:netflix` (`netflix.mpe`) | `Netflix X0R` (`zaxor-netflix://settings`) | **71** | **VERIFIED 100% NON-ROOT (Widevine L1 Intact)** | [`docs/netflix/`](netflix/TEST_RESULTS.md) |
+| 10 | **Threads** | `com.instagram.barcelona` (+ clone `.zaxor`) | `:extensions:threads` (`threads.mpe`) | `Threads X0R` (`zaxor-threads://settings`) | **69** | **VERIFIED 100% NON-ROOT (`457.0.0.57.74`)** | [`docs/threads/`](threads/PATCH_CATALOG.md) |
+| 11 | **Spotify** | `com.spotify.music` (+ clone `com.spotify.music.x0r`) | `:extensions:spotify` (`spotify.mpe`) | `Spotify X0R` (Floating `X0R` pill + Studio Hub) | **63** | **VERIFIED 100% NON-ROOT (Zero DRM/Ad-Bypass)** | [`docs/spotify/`](spotify/PATCH_CATALOG.md) |
+| 12 | **CapCut** | `com.lemon.lvoverseas` (+ clone `.x0r`) | `:extensions:capcut` (`capcut.mpe`) | `CapCut X0R` (`zaxor-capcut://settings` + Floating `X0R`) | **58** | **VERIFIED 100% NON-ROOT (#24 CDN Fix, Zero Pro/Anti-Tamper Bypass)** | [`docs/capcut/`](capcut/PATCH_CATALOG.md) |
+| 13 | **Chess.com** | `com.chess` (+ clone `com.chess.x0r`) | `:extensions:chess` (`chess.mpe`) | `Chess X0R` (`zaxor-chess://settings`) | **56** | **VERIFIED 100% NON-ROOT (Fair-Play Certified)** | [`docs/chess/`](chess/PATCH_CATALOG.md) |
+| 14 | **Google Photos** | `com.google.android.apps.photos` (+ clone `.x0r`) | `:extensions:photos` (`photos.mpe`) | `Photos X0R` (`zaxor-photos://settings` + Floating `X0R`) | **55** | **VERIFIED 100% NON-ROOT (Zero-Scratch ART Fix + v8.3 SQL)** | [`docs/photos/`](photos/PATCH_CATALOG.md) |
+| 15 | **Tinder** | `com.tinder` (+ clone `com.tinder.x0r`) | `:extensions:tinder` (`tinder.mpe`) | `Tinder X0R` (`zaxor-tinder://settings` + Floating `X0R`) | **52** | **VERIFIED 100% NON-ROOT (Issue #21 GmsCore + Login Helper)** | [`docs/tinder/`](tinder/PATCH_CATALOG.md) |
+| 16 | **Gboard** | `com.google.android.inputmethod.latin` (+ clone `.x0r`) | `:extensions:gboard` (`gboard.mpe`) | `Gboard X0R` (`zaxor-gboard://settings`) | **38** | **VERIFIED 100% NON-ROOT (Zero-R8 Flag Engine)** | [`docs/gboard/README.md`](gboard/README.md) |
+| 17 | **WhatsApp** | `com.whatsapp` (+ clone `com.whatsapp.x0r`) | `:extensions:whatsapp` (`whatsapp.mpe`) | `WhatsApp X0R` (`zaxor-whatsapp://settings`) | **24** | **VERIFIED 100% NON-ROOT (Zero View-Once Bypass)** | [`docs/whatsapp/README.md`](whatsapp/README.md) |
+| 18 | **YouTube TV (Mobile)** | `com.google.android.apps.youtube.unplugged` (+ clone `.x0r`) | `:extensions:youtubeunplugged` | `YouTube TV Mobile X0R` | **16** | **VERIFIED BUILD / JUNIT / BRIDGE / API 26** | [`docs/youtubeunplugged/README.md`](youtubeunplugged/README.md) |
+| 19 | **YouTube Kids** | `com.google.android.apps.youtube.kids` (+ clone `.x0r`) | `:extensions:youtubekids` | `YouTube Kids X0R` | **12** | **VERIFIED 100% NON-ROOT (Dual-Device E2E)** | [`docs/youtubekids/README.md`](youtubekids/README.md) |
+| 20 | **YouTube for Android TV** | `com.google.android.youtube.tv` (+ clone `.x0r`) | `:extensions:youtubetv` | `YouTube TV X0R` | **12** | **VERIFIED 100% NON-ROOT (Cobalt JS Bridge)** | [`docs/youtubetv/README.md`](youtubetv/README.md) |
+| 21 | **YouTube VR** | `com.google.android.apps.youtube.vr.oculus` (+ clone `.x0r`) | `:extensions:youtubevr` | `YouTube VR X0R` | **11** | **VERIFIED BUILD / JUNIT / BRIDGE / API 26 (Zero-R8)** | [`docs/youtubevr/README.md`](youtubevr/README.md) |
+| 22 | **YouTube TV (Android TV)** | `com.google.android.youtube.tvunplugged` (+ clone `.x0r`) | `:extensions:youtubetvunplugged` | `YouTube TV (Android TV) X0R` | **8** | **VERIFIED 100% NON-ROOT (Dual-Device E2E)** | [`docs/youtubetvunplugged/README.md`](youtubetvunplugged/README.md) |
 
 ---
 
-## 2. Universal Policy, Non-Root & Quality Invariants
+## 2. Universal Non-Root, Legal & Policy Invariants
 
-- **100% Non-Root Production Runtime:** Zero `su`, Magisk, KernelSU, LSPosed, Xposed, `Runtime.exec`, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, `QUERY_ALL_PACKAGES`, `MANAGE_EXTERNAL_STORAGE`, or `REQUEST_INSTALL_PACKAGES` (enforced by `scripts/portfolio_quality_gate.py --strict-warnings`).
-- **Zero DRM / Billing / Fair-Play / Anti-Tamper Bypasses:** Netflix Widevine L1 untouched (`PlayerActivity` explicitly excluded from Wave R browse filters), Spotify zero DRM/paywall/ad bypass, Chess.com strict post-game fair-play lock, Google Photos zero Pixel/storage spoofing, Discord zero Nitro/ToS exploits, Tinder zero server-entitlement spoofing, CapCut strictly policy-clean (zero `libluster.so` / `PGL` / `CrackingInterceptor` / VIP / watermark bypasses).
-- **Aurora X0R v3.5 Global Localization & Support Center:** 53 verified locales (4 RTL: `ar`, `fa`, `he`, `ur`) × 192 keys = **10,176 verified strings**, plus privacy-preserving Support Center (`AuroraRedactor` 16 secret/PII patterns, `mailto:nguyenngocanhtuwork@gmail.com`, GitHub Issues, truthful unconfigured Telegram status) across **15/15 apps**.
-- **Owner-Removed Exclusions:** ChatGPT (`com.openai.chatgpt`) was explicitly removed by repository owner in commit `42ab9f0` and remains excluded.
+1. **100% Non-Root Production Runtime:** Zero `su`, Magisk, KernelSU, LSPosed, Xposed, `Runtime.exec`, `ProcessBuilder("su")`, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`, `QUERY_ALL_PACKAGES`, or `MANAGE_EXTERNAL_STORAGE` in any default build (enforced by `portfolio_quality_gate.py --strict-warnings`).
+2. **Zero DRM / Auth / Payment / Fair-Play / Anti-Tamper Bypasses:**
+   - **CapCut:** Zero Pro/VIP entitlement spoofing, zero watermark removal, zero Play Billing tampering, and zero upstream anti-tamper / signature integrity bypass (`CapCutExtensionSyncTest.kt` statically forbids anti-tamper tokens); regional effect/filter CDNs allowlisted in `CapCutHooks.shouldAllowFunctionalHost()` (#24) while blocking `mon*`/`log*`/`applog*` telemetry.
+   - **Netflix:** Widevine L1 & official playback licensing remain 100% intact.
+   - **Chess.com:** Zero Diamond paywall bypasses; Stockfish 19 / Lichess Cloud Eval / Syzygy hard-locked fail-closed to post-game / archived / standalone analysis only.
+   - **Spotify:** Zero DRM, entitlement/Premium spoofing, audio-capture weakening, or ad-bypass hooks.
+   - **WhatsApp:** Zero View-Once privacy bypass or anti-detector tampering.
+   - **Tinder:** Honest client-side boundary — opt-in `GmsCore support (Google Login & Push)` rewrites GMS bindings to user-chosen MicroG-RE (`app.revanced`/`com.mgoogle`) with strict vendor validation, runtime `gmscoreInstalled` check & Smali escaping without bypassing Play Integrity.
+   - **Google Photos:** Zero Pixel hardware/storage entitlement spoofing; zero-scratch 1-arg `PhotosHooks` Build spoofing helpers verified `hard_errors=0` on both Android 15 & Non-Root Android 12L.
+   - **SoundCloud:** `WholeCoverPlayerPatch` rewritten to zero-scratch index-1 `onArtworkSized(View)` eliminating D8 `p0`-reuse ART `VerifyError` (verified `hard_errors=0`, `pid=22968` on Non-Root Android 12L).
+   - **All 22 Apps:** Fail-closed Biometric/PIN App Locks, leak-free Android 13+ `OnBackInvokedCallback` Proxy, pause-time Recents `FLAG_SECURE`, strict positive typed JSON backup allowlists, Android 13+ `EXTRA_IS_SENSITIVE` clipboard writes, and permanent ART bytecode gate (`scripts/art_verify_gate.py`).
+3. **Global 80-Language Localization, 8 RTL & Smart Support Center (`Aurora X0R v4.0`):** Every single one of the **22 applications** ships **Aurora X0R v4.0** with **80 verified global languages** (including **8 full RTL locales** `ar`, `ckb`, `fa`, `he`, `ps`, `sd`, `ur`, `yi` = **`15,360` verified strings**, strict BCP-47 validation, `applyLayoutDirection` mirroring & Unicode BiDi isolates), WCAG 2.2 AA contrast (`5.11:1–10.27:1`) & keyboard/TalkBack compliance (Triple Round 2 Approved), live OS Light/Dark sync, `Master Pause`, Safe Recovery, allowlisted secret-redacted JSON backup/restore, and the unified **Smart Support & Diagnostics Center** (GitHub Issues, `mailto:nguyenngocanhtuwork@gmail.com`, $O(N)$ `AuroraRedactor`, API 30+ `ApplicationExitInfo`, TXT/JSON/ZIP export, and truthful unconfigured Telegram status; enforced by `localization_quality_gate.py --strict` and `support_center_gate.py --strict`).
+4. **License & Upstream Hygiene:** All live community Morphe providers integrated across all 22 apps are GPL-3.0 compatible and credited in root [`NOTICE`](../NOTICE) and per-app `THIRD_PARTY_NOTICES.md`.

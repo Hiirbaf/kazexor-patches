@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T18:01:13Z",
+  "generated_at": "2026-12-09T01:30:37+07:00",
   "supported_android_range": "Android 7.0 (API 24) - Android 18 Beta 1 (API 38)",
   "animalsniffer_target_api": 26,
   "animalsniffer_violations": 0,
@@ -103,7 +103,7 @@
     }
   ],
   "latest_verified_wave": "Wave S",
-  "wave": "Wave R",
+  "wave": "Unified Wave P+Q+R+S",
   "dual_device_apps_tested": {
     "49d8c506": {
       "android": "15",
@@ -121,5 +121,10 @@
       "passed": 15,
       "total": 15
     }
-  }
+  },
+  "strict_art_dex2oat_gate": "scripts/art_verify_gate.py",
+  "zalo_min_sdk_fixed": 32,
+  "tinder_min_sdk": 32,
+  "photos_zero_scratch_art_fix": true,
+  "soundcloud_wholecover_art_fix": true
 }

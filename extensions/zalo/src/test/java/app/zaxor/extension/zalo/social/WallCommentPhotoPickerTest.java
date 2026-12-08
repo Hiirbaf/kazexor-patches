@@ -37,6 +37,39 @@ public class WallCommentPhotoPickerTest {
     }
 
     @Test
+    public void rememberCommentRootAndAttachPendingHandleNullsSafelyWithoutLeakingThreadLocal() {
+        WallCommentPhotoPicker.rememberCommentRoot(null, null);
+        assertEquals(0, WallCommentPhotoPicker.pendingRootDepthForTest());
+        WallCommentPhotoPicker.attachPending();
+        assertEquals(0, WallCommentPhotoPicker.pendingRootDepthForTest());
+        WallCommentPhotoPicker.rememberCommentRoot(new Object(), null);
+        assertEquals(0, WallCommentPhotoPicker.pendingRootDepthForTest());
+        WallCommentPhotoPicker.attachPending();
+        assertEquals(0, WallCommentPhotoPicker.pendingRootDepthForTest());
+    }
+
+    @Test
+    public void securityGuardsRejectOwnAuthorityAndVerifyImageMagicBytes() {
+        assertTrue(WallCommentPhotoPicker.isOwnAuthority("com.zing.zalo.fileprovider", "com.zing.zalo"));
+        assertTrue(WallCommentPhotoPicker.isOwnAuthority("com.zing.zalo", "com.zing.zalo"));
+        assertTrue(WallCommentPhotoPicker.isOwnAuthority("", "com.zing.zalo"));
+        assertFalse(WallCommentPhotoPicker.isOwnAuthority("com.google.android.apps.photos.contentprovider", "com.zing.zalo"));
+
+        byte[] jpeg = new byte[] { (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0 };
+        byte[] png = new byte[] { (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A };
+        byte[] gif = "GIF89a".getBytes();
+        byte[] webp = "RIFF1234WEBP".getBytes();
+        byte[] elf = new byte[] { 0x7F, 'E', 'L', 'F', 2, 1 };
+        byte[] text = "<html>secret</html>".getBytes();
+        assertTrue(WallCommentPhotoPicker.hasAllowedImageMagicBytes(jpeg, jpeg.length));
+        assertTrue(WallCommentPhotoPicker.hasAllowedImageMagicBytes(png, png.length));
+        assertTrue(WallCommentPhotoPicker.hasAllowedImageMagicBytes(gif, gif.length));
+        assertTrue(WallCommentPhotoPicker.hasAllowedImageMagicBytes(webp, webp.length));
+        assertFalse(WallCommentPhotoPicker.hasAllowedImageMagicBytes(elf, elf.length));
+        assertFalse(WallCommentPhotoPicker.hasAllowedImageMagicBytes(text, text.length));
+    }
+
+    @Test
     public void extractSelectedUriHandlesNullDataAndValidatesContentScheme() {
         assertNull(WallCommentPhotoPicker.extractSelectedUri(null));
         assertNull(WallCommentPhotoPicker.extractSelectedUri(new Intent()));

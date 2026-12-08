@@ -1,18 +1,15 @@
 {
-  "generated_at": "2026-12-08T18:01:13Z",
-  "wave": "Wave R (Cumulative Wave O + Wave R)",
-  "total_wave_o_original_innovations": 74,
+  "generated_at": "2026-12-09T01:30:37+07:00",
+  "wave": "Unified Wave P+Q+R+S",
+  "total_apps": 22,
+  "total_live_patches": 1749,
   "by_application": {
     "com.lemon.lvoverseas": {
-      "count": 34,
+      "count": 58,
       "highlights": [
-        "Aurora X0R v3.5 Cyan-Obsidian Control Hub (53 locales + 4 RTL + Support Center)",
-        "Pre-export low-storage safety guard & Thermal throttling monitor",
-        "Framing & social safe-zone grid overlay (9:16 TikTok/Reels/Shorts + rule of thirds)",
-        "Color-grading safe OLED night dimmer & 20-20-20 edit session timer",
-        "Local project notes & shot-list vault + On-device draft metadata inspector + Safe local draft backup",
-        "Bluetooth A2DP latency awareness badge & Studio ear-health volume guard",
-        "Biometric & PBKDF2-100k PIN App Lock protecting unreleased client footage"
+        "Cinema matte guides (2.39:1/1.85:1), Golden ratio overlay, B&W luminance check, Workspace presets & Per-app proxy router",
+        "Offline editing banner, Draft health verifier, Auto-snapshot drafts, Session ledger & Project storage breakdown",
+        "Pre-export checklist, Export history log, Low-battery export warning & Issue #24 regional CDN allowlist (100% Pro/DRM/anti-tamper compliant)"
       ]
     },
     "com.instagram.android": {
@@ -47,103 +44,22 @@
         "Video Audio Loudness Normalizer & Sleep Timer + Thermal/Low-Battery Adaptive Governor",
         "Smart Cache & Media Disk Budget Trimmer + Accessibility Contrast & Touch-Target Enlarger"
       ]
-    }
-  },
-  "latest_wave": "Wave S",
-  "wave_s_additions": [
-    {
-      "app": "Facebook",
-      "feature": "Fix internal links after re-signing (FacebookTrustedSelf own-UID fail-closed)",
-      "source": "GPL-3.0 Just-a-lurker/facebook-morphe-patches@603ab8d5"
     },
-    {
-      "app": "Discord",
-      "feature": "Mute keywords & long messages (ReDoS-safe hide/collapse + 1-tap reveal) + passive lastSeen v2",
-      "source": "GPL-3.0 fyfixCOM/fifix@2d810923"
-    },
-    {
-      "app": "Google Photos",
-      "feature": "v8.3 SQL hardening (PhotosTimelineSqlRewriter with SQL-injection guard)",
-      "source": "GPL-3.0 Akash-Sriram/morphe-google-photos@bed01b4c"
-    },
-    {
-      "app": "Portfolio QA",
-      "feature": "Section 41 Automated Crash Triage & Clustering Engine (scripts/crash_triage_engine.py) + RETURN_VOID hook static verifier",
-      "source": "Original KazeXor innovation"
-    }
-  ],
-  "total_wave_r_original_innovations": 26,
-  "total_cumulative_wave_o_and_r_innovations": 100,
-  "wave_r_additions": {
     "com.google.android.apps.photos": {
-      "count": 6,
-      "patches": [
-        "Private album journal & local photo notes vault",
-        "Local viewing session break guard",
-        "Per-app SOCKS5 / HTTP proxy router",
-        "Grayscale low-distraction gallery mode",
-        "Viewer screen orientation lock",
-        "Custom UI font scale for captions & albums"
+      "count": 15,
+      "highlights": [
+        "Zero-scratch 1-arg PhotosHooks.spoofBuild* eliminating 40 live ART VerifyErrors",
+        "Viewer double-back exit guard, orientation lock, EXIF HUD inspector, Local photo notes vault & Private album journal",
+        "Video loudness normalizer, viewing session timer, .nomedia shield, headphone auto-pause, metered reminder & thermal governor"
       ]
     },
     "com.tinder": {
-      "count": 5,
-      "patches": [
-        "Per-app SOCKS5 / HTTP proxy router",
-        "Grayscale mindful swipe mode",
-        "Outdoor swipe card brightness boost",
-        "Custom UI font scale for bio & chat readability",
-        "Local storage & media cache cleaner"
-      ]
-    },
-    "com.lemon.lvoverseas": {
-      "count": 4,
-      "patches": [
-        "B&W luminance contrast check mode (Editor/Preview)",
-        "Per-app SOCKS5 / HTTP proxy router",
-        "Local editing session & export ledger",
-        "Custom UI font scale for editor panels"
-      ]
-    },
-    "com.chess": {
-      "count": 4,
-      "patches": [
-        "Grayscale board focus study mode (100% Fair-Play)",
-        "Outdoor tournament board brightness boost",
-        "Offline opening repertoire flashcards vault",
-        "Per-app SOCKS5 / HTTP proxy router (LAN sf-bridge bypass)"
-      ]
-    },
-    "com.spotify.music": {
-      "count": 4,
-      "patches": [
-        "Grayscale late-night focus mode",
-        "Local track & album study notes vault",
-        "Per-app SOCKS5 / HTTP proxy router",
-        "Safe storage & cover cache cleaner"
-      ]
-    },
-    "com.netflix.mediaclient": {
-      "count": 3,
-      "patches": [
-        "Grayscale late-night browse mode (Widevine L1 PlayerActivity-exempt)",
-        "Custom UI font scale for browse cards (Widevine L1 PlayerActivity-exempt)",
-        "Storage & artwork cache cleaner (DRM/offline-protected)"
+      "count": 12,
+      "highlights": [
+        "GmsCore support (Google Login & Push) for MicroG-RE / ReVanced GmsCore + Android 14+ CredentialManager fallback (Issue #21)",
+        "Non-blocking Auth Login compatibility helper modal with live diagnostics + OAuth/OTP URL cleaner preservation",
+        "Pass confirm guard, Mindful swipe break timer, Profile bio copy, Grayscale mindful mode, Outdoor brightness, Proxy router, Headphone auto-pause & Thermal governor"
       ]
     }
-  },
-  "future_backlog": [
-    {
-      "app": "Threads",
-      "idea": "Structural Compose-free bytecode migration for 458.0.0.54.164+ once Meta's stripped UFI/MainTabs call graphs stabilize"
-    },
-    {
-      "app": "Google Maps",
-      "idea": "Offline GPX/KML waypoint pack import/export with zero Play Services dependency"
-    },
-    {
-      "app": "Zalo",
-      "idea": "Offline message search index with PBKDF2 local encryption"
-    }
-  ]
+  }
 }

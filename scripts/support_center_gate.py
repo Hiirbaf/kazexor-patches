@@ -205,7 +205,7 @@ def main() -> int:
     else:
         print(
             f"[support_center_gate] {status} — {len(app_coverage)}/{len(REQUIRED_APPS)} apps verified "
-            f"(Support Center + 75-Language Picker + 7 RTL + Redaction + Truthful Telegram); "
+            f"(Support Center + 80-Language Picker + 8 RTL + Redaction + Truthful Telegram); "
             f"errors={len(errors)}, warnings={len(warnings)}"
         )
         for w in warnings:
