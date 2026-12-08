@@ -38,6 +38,7 @@ import app.zaxor.patches.spotify.shared.SpotifyConstants
 import app.zaxor.patches.spotify.shared.SpotifyFeatureId
 import app.zaxor.patches.spotify.system.androidAutoSupportPatch
 import app.zaxor.patches.spotify.system.customSpotifyAppNamePatch
+import app.zaxor.patches.spotify.system.diagnoseSpotifyClientPatch
 import app.zaxor.patches.spotify.system.disablePlayAutoUpdatesPatch
 import app.zaxor.patches.spotify.system.fixThirdPartyWidgetsPatch
 import app.zaxor.patches.spotify.system.orientationCarModePatch
@@ -136,6 +137,7 @@ class SpotifyExtensionSyncTest {
         customSpotifyAppNamePatch,
         spotifyChangePackageNamePatch,
         disablePlayAutoUpdatesPatch,
+        diagnoseSpotifyClientPatch,
     )
 
     private val optInPatches = setOf(
@@ -165,6 +167,7 @@ class SpotifyExtensionSyncTest {
         customSpotifyAppNamePatch,
         spotifyChangePackageNamePatch,
         disablePlayAutoUpdatesPatch,
+        diagnoseSpotifyClientPatch,
     )
 
     @Test
@@ -176,9 +179,9 @@ class SpotifyExtensionSyncTest {
             SpotifyConstants.CATEGORY_PRIVACY,
             SpotifyConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(58, allPatches.size, "Expected 58 Spotify patches (1 base + 57 features).")
+        assertEquals(59, allPatches.size, "Expected 59 Spotify patches (1 base + 58 features).")
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(58, names.toSet().size, "All Spotify patch names must be unique.")
+        assertEquals(59, names.toSet().size, "All Spotify patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -217,14 +220,14 @@ class SpotifyExtensionSyncTest {
             }
             .map { it.name to it.readText() }
             .toList()
-        assertEquals(58, patchSources.size, "Expected 58 Kotlin Spotify patch files.")
+        assertEquals(59, patchSources.size, "Expected 59 Kotlin Spotify patch files.")
 
         val enumEntryRegex = Regex(
             """[A-Z0-9_]+\(\s*"([^"]+)",\s*"([^"]+)",\s*(true|false),\s*Section\.""",
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(57, javaFeatureIds.size, "Expected 57 enum entries in SpotifyPatchFeature.java.")
+        assertEquals(58, javaFeatureIds.size, "Expected 58 enum entries in SpotifyPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             SpotifyFeatureId.SHUFFLE_PLUS,
@@ -284,13 +287,14 @@ class SpotifyExtensionSyncTest {
             SpotifyFeatureId.CUSTOM_APP_NAME,
             SpotifyFeatureId.CHANGE_PACKAGE_NAME,
             SpotifyFeatureId.DISABLE_PLAY_AUTO_UPDATES,
+            SpotifyFeatureId.DIAGNOSE_CLIENT,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin SpotifyFeatureId must match Java enum 1:1.")
 
         val combinedKotlin = patchSources.joinToString("\n") { it.second }
         val markRegex = Regex("""markSpotifyFeatureApplied\(SpotifyFeatureId\.([A-Z0-9_]+)\)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(57, markedConsts.size, "All 57 feature patches must call markSpotifyFeatureApplied(...).")
+        assertEquals(58, markedConsts.size, "All 58 feature patches must call markSpotifyFeatureApplied(...).")
     }
 
     @Test
@@ -335,7 +339,7 @@ class SpotifyExtensionSyncTest {
         val javaFiles = extRoot.walkTopDown().filter { it.isFile && it.extension == "java" }.toList()
         val ktFiles = patchesRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
         assertTrue(javaFiles.size >= 22, "Expected >= 22 Spotify Java extension files.")
-        assertEquals(60, ktFiles.size, "Expected 60 Spotify Kotlin files (2 shared + 58 patches).")
+        assertEquals(61, ktFiles.size, "Expected 61 Spotify Kotlin files (2 shared + 59 patches).")
 
         for (file in javaFiles + ktFiles) {
             val content = file.readText()

@@ -147,6 +147,27 @@ class InstagramExtensionSyncTest {
         disableHapticsPatch,
         doubleBackExitPatch,
         fixNotificationRegistrationCrashPatch,
+        // 12. Wave M Superset Expansion (20)
+        hideInstantsPatch,
+        inboxTabsPatch,
+        splitNotesRowPatch,
+        hideKindnessReminderPatch,
+        hidePlusUpsellPatch,
+        skipSetupPopupsPatch,
+        loopStoryPatch,
+        smoothStoryOpenPatch,
+        showStoryExactTimePatch,
+        pinchZoomReelsPatch,
+        keepReelsTopBarPatch,
+        hideReelFastPlayLabelPatch,
+        hideActivityBubblesPatch,
+        hideProfileNotesPatch,
+        stopTabSwipingPatch,
+        openCommentsNoKeyboardPatch,
+        keepHomeTopBarPatch,
+        backLeavesHomePatch,
+        hideFeedAudioIconPatch,
+        hideCommentEmojiRowPatch,
     )
 
     private fun repoRoot(): File {
@@ -159,8 +180,8 @@ class InstagramExtensionSyncTest {
     }
 
     @Test
-    fun `patch catalog has exactly 108 unique valid Instagram patches with verified Meta certs`() {
-        assertEquals(108, allInstagramPatches.size)
+    fun `patch catalog has exactly 128 unique valid Instagram patches with verified Meta certs`() {
+        assertEquals(128, allInstagramPatches.size)
         val names = LinkedHashSet<String>()
         for (p in allInstagramPatches) {
             val name = p.name
@@ -192,7 +213,7 @@ class InstagramExtensionSyncTest {
                 it.get(null) as String
             }
             .toSet()
-        assertEquals(107, kotlinIds.size)
+        assertEquals(127, kotlinIds.size)
 
         val javaEnumFile = File(
             repoRoot(),
@@ -222,6 +243,7 @@ class InstagramExtensionSyncTest {
             "InstagramMediaAndCreationHelpers.java",
             "InstagramAppearanceAndSystemHelpers.java",
             "InstagramInteractionGuards.java",
+            "InstagramSupersetHooks.java",
             "InstagramRuntime.java",
             "InstagramSettingsActivity.java",
             "InstagramSettingsDialog.java",

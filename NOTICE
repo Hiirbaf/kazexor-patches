@@ -203,6 +203,39 @@ projects under GPL-3.0:
   - fyfixCOM/Fifix@643967ad (GPL-3.0: Discord React Native / Hermes stability research).
   - spicetify/morphe-patches@09c1a516 (GPL-3.0: Spotify TalkBack accessibility label parity).
 
+- Wave M multi-app feature superset expansion (+80 verified zero-stub patches across
+  Facebook, Instagram, Discord, Messenger, SoundCloud, and Spotify; GPL-3.0 attributions):
+  - SysAdminDoc/HushFacebook, andrewliang25/morphe-patches & MorpheApp/morphe-patches
+    (Facebook X0R +29 superset expansion: Disable Audience Network, Block Instant Games ads,
+    Hide sponsored profile posts, Block promotional notifications, Following feed on Home,
+    Hide seen posts, Keep post dates, Hide Meta AI comment summaries, Hide carrier data
+    banners, Hide reel interest prompts, Hide chat read receipts, Hide typing indicator,
+    Don't save search history, Don't send reel watch history, Skip location prompts, View
+    stories anonymously, Original quality chat media, Upload Stories in HD, Longer music on
+    photo stories, Save files to Downloads, Tag suggestions only after @, Hide Reels tab dot,
+    Hide tab badges, Show View profile on Marketplace sellers, Hide Get Messenger card, Turn
+    off haptics, Use the phone's emoji, Stop update prompts, and Disable Play Store updates).
+  - SysAdminDoc/HushGram, crimera/piko & SatanMerde/D-moniakPatches (Instagram X0R +20
+    superset expansion: Hide Instants, Primary & General inbox tabs, Split notes row,
+    Community Standards & Plus upsell hiding, NDX contacts/location popup skip, Loop story,
+    Smooth story opening, Story exact timestamp, Reels pinch-zoom/top-bar/2x-label controls,
+    Activity bubbles, Profile notes, Tab swipe lock, Comments no-keyboard, Keep Home top bar,
+    Back leaves Home, Audio/tag icons & Comment emoji row).
+  - Kevz-ozz/Bettercord-Patches, fyfixCOM/Fifix, VenusIsJaded/Venus-Patches, JAPofc/JaPatch &
+    Lildanlid1/discord-patches (Discord X0R +26 policy-clean superset expansion:
+    Invite/Mention/Duplicate/Caps guards, Clipboard link scrubber, Reduced motion, Freeze
+    animated stickers, Suppress link embeds, Server onboarding/pin/incoming-typing UI cleanup,
+    Composer formatting/emoticons/tidy/clamp/dice/coin/spoiler/snippets/silent/copy-metadata
+    tools, Auto-mute new servers, Auto-leave empty/deafened voice, Quiet in-call banners,
+    Spotify deep-links & Pastel OLED role colors; strictly zero paid-Nitro bypasses and zero
+    account-risk ToS exploits).
+  - Just-a-lurker/messenger-morphe-patches (Messenger X0R +2: Disable Audience Network
+    manifest protection and structural Remove QuickSnap patch with zero hardcoded Redex names).
+  - Hoo-dles/morphe-patches & hhgddd184-pixel/morphe-patches-sc (SoundCloud X0R +2: SDUI
+    Home section filter and Top bar Upload & Notification Bell icon visibility hooks).
+  - pablobaro/pablobaro-morphe-patches (Spotify X0R +1: read-only, zero-obfuscation,
+    secret-redacted Diagnose Spotify client diagnostic observer).
+
 Portions of the Zalo Liquid glass navigation bar extension
 (extensions/zalo/src/main/java/app/zaxor/extension/zalo/navigation/liquidglass/)
 are derived from QWEA0/Liquid-Glass-Android, Copyright (c) 2025-2026 pandadog,

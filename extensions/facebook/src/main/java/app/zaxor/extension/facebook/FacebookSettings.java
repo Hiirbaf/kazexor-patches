@@ -41,7 +41,7 @@ public final class FacebookSettings {
     public static final String BUILD_KEY_CLONE_PACKAGE = "clone_package";
 
     private static final int MAX_BACKUP_JSON_CHARS = 65_536;
-    private static final int MAX_BACKUP_KEYS = 128;
+    private static final int MAX_BACKUP_KEYS = 256;
 
     private static final Set<String> NON_EXPORTABLE_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             KEY_MASTER_PAUSE,

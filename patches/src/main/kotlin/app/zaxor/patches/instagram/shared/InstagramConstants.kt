@@ -33,6 +33,7 @@ object InstagramConstants {
     const val MEDIA_CLASS = "${EXTENSION_PREFIX}InstagramMediaAndCreationHelpers;"
     const val APPEARANCE_CLASS = "${EXTENSION_PREFIX}InstagramAppearanceAndSystemHelpers;"
     const val INTERACTION_GUARDS_CLASS = "${EXTENSION_PREFIX}InstagramInteractionGuards;"
+    const val SUPERSET_HOOKS_CLASS = "${EXTENSION_PREFIX}InstagramSupersetHooks;"
 
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.instagram.InstagramSettingsActivity"
 
@@ -58,7 +59,7 @@ object InstagramConstants {
     val COMPATIBILITY_INSTAGRAM = Compatibility(
         name = "Instagram",
         packageName = PACKAGE_NAME,
-        description = "Instagram X0R — 108 non-root modular patches: Ghost Mode (incl. Blend & Gallery GPS privacy), verified MediaStore HD & DM voice downloads, VP9-over-AV1 preference, KeepInChat View Once replay, Ad & Meta AI removal, Keep stories playing on zoom, Hide profile suggested accounts, Keep place in Home, Skip collections tray, EXIF/GPS upload scrubber, Confirm guards, Stop swipe to create, Profile Follows-You badge, TextureView Glass over videos, Remove bottom space, x86 translated start fix, PBKDF2 + Biometric App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+        description = "Instagram X0R — 128 non-root modular patches: Ghost Mode (incl. Blend & Gallery GPS privacy), verified MediaStore HD & DM voice downloads, VP9-over-AV1 preference, KeepInChat View Once replay, Ad & Meta AI & Plus Upsell removal, Advertising ID stripping, Skip contacts/location popups, Hide Instants, Primary/General tabs, Split Notes row, Hide Community Standards reminder, Loop Story, Smooth story opening, Exact story timestamps, Pinch zoom Reels, Keep Reels & Home top bars, Hide 2x popup, Hide activity bubbles, Hide profile Notes, Stop tab swiping, Open comments without keyboard, Back leaves Home, Hide post audio/tag icons, Hide comment emoji row, EXIF/GPS upload scrubber, Confirm guards, Profile Follows-You badge, TextureView Glass over videos, x86 translated start fix, PBKDF2 + Biometric App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xE1306C,
         formFactor = FormFactor.MOBILE,
@@ -71,7 +72,7 @@ object InstagramConstants {
 }
 
 /**
- * All 107 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
+ * All 127 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
  * (enforced strictly by {@code InstagramExtensionSyncTest}).
  */
 internal object InstagramFeatureId {
@@ -203,4 +204,26 @@ internal object InstagramFeatureId {
     const val DISABLE_HAPTICS = "disable_haptics"
     const val DOUBLE_BACK_EXIT = "double_back_exit"
     const val FIX_NOTIFICATION_REGISTRATION_CRASH = "fix_notification_registration_crash"
+
+    // 12. Wave M Superset Expansion (20)
+    const val HIDE_INSTANTS = "hide_instants"
+    const val INBOX_TABS = "inbox_tabs"
+    const val SPLIT_NOTES_ROW = "split_notes_row"
+    const val HIDE_KINDNESS_REMINDER = "hide_kindness_reminder"
+    const val HIDE_PLUS_UPSELL = "hide_plus_upsell"
+    const val SKIP_SETUP_POPUPS = "skip_setup_popups"
+    const val LOOP_STORY = "loop_story"
+    const val SMOOTH_STORY_OPEN = "smooth_story_open"
+    const val SHOW_STORY_EXACT_TIME = "show_story_exact_time"
+    const val PINCH_ZOOM_REELS = "pinch_zoom_reels"
+    const val KEEP_REELS_TOP_BAR = "keep_reels_top_bar"
+    const val HIDE_REEL_FAST_PLAY_LABEL = "hide_reel_fast_play_label"
+    const val HIDE_ACTIVITY_BUBBLES = "hide_activity_bubbles"
+    const val HIDE_PROFILE_NOTES = "hide_profile_notes"
+    const val STOP_TAB_SWIPING = "stop_tab_swiping"
+    const val OPEN_COMMENTS_NO_KEYBOARD = "open_comments_no_keyboard"
+    const val KEEP_HOME_TOP_BAR = "keep_home_top_bar"
+    const val BACK_LEAVES_HOME = "back_leaves_home"
+    const val HIDE_FEED_AUDIO_ICON = "hide_feed_audio_icon"
+    const val HIDE_COMMENT_EMOJI_ROW = "hide_comment_emoji_row"
 }

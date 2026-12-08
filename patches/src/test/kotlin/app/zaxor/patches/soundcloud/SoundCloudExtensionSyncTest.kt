@@ -61,6 +61,7 @@ import app.zaxor.patches.soundcloud.ui.curatedThemePalettePatch
 import app.zaxor.patches.soundcloud.ui.customWaveformColorPatch
 import app.zaxor.patches.soundcloud.ui.customizeBottomBarPatch
 import app.zaxor.patches.soundcloud.ui.displayStudioPatch
+import app.zaxor.patches.soundcloud.ui.filterHomeSectionsPatch
 import app.zaxor.patches.soundcloud.ui.hdCoverArtSaverPatch
 import app.zaxor.patches.soundcloud.ui.hideCastIconPatch
 import app.zaxor.patches.soundcloud.ui.hideDuplicateRecommendationsPatch
@@ -68,6 +69,7 @@ import app.zaxor.patches.soundcloud.ui.hideFeedPromotedPatch
 import app.zaxor.patches.soundcloud.ui.hideFeedRepostsPatch
 import app.zaxor.patches.soundcloud.ui.hideImportBannerPatch
 import app.zaxor.patches.soundcloud.ui.hideMessageIconPatch
+import app.zaxor.patches.soundcloud.ui.hideUploadAndBellIconsPatch
 import app.zaxor.patches.soundcloud.ui.legacyEdgeToEdgeFixPatch
 import app.zaxor.patches.soundcloud.ui.liquidGlassTabBarPatch
 import app.zaxor.patches.soundcloud.ui.materialYouThemePatch
@@ -159,6 +161,8 @@ class SoundCloudExtensionSyncTest {
         displayStudioPatch,
         crashLogDiagnosticsPatch,
         focusPomodoroTimerPatch,
+        filterHomeSectionsPatch,
+        hideUploadAndBellIconsPatch,
     )
 
     private val optInPatches = setOf(
@@ -166,6 +170,8 @@ class SoundCloudExtensionSyncTest {
         materialYouThemePatch,
         hideCastIconPatch,
         hideMessageIconPatch,
+        filterHomeSectionsPatch,
+        hideUploadAndBellIconsPatch,
         customSoundCloudAppNamePatch,
         lowerMinSdkPatch,
         autoSkipPreviewsPatch,
@@ -186,9 +192,9 @@ class SoundCloudExtensionSyncTest {
             SoundCloudConstants.CATEGORY_INTERFACE,
             SoundCloudConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(72, allPatches.size, "Expected 72 SoundCloud patches (1 base + 71 features).")
+        assertEquals(74, allPatches.size, "Expected 74 SoundCloud patches (1 base + 73 features).")
         val names = allPatches.mapNotNull { it.name }
-        assertEquals(72, names.toSet().size, "All SoundCloud patch names must be unique.")
+        assertEquals(74, names.toSet().size, "All SoundCloud patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -229,14 +235,14 @@ class SoundCloudExtensionSyncTest {
             }
             .map { it.name to it.readText() }
             .toList()
-        assertEquals(72, patchSources.size, "Expected 72 Kotlin SoundCloud patch files.")
+        assertEquals(74, patchSources.size, "Expected 74 Kotlin SoundCloud patch files.")
 
         val enumEntryRegex = Regex(
             """[A-Z0-9_]+\(\s*"([^"]+)",\s*(?:"([^"]+)"|null),\s*(true|false),\s*Section\.""",
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(71, javaFeatureIds.size, "Expected 71 enum entries in SoundCloudPatchFeature.java.")
+        assertEquals(73, javaFeatureIds.size, "Expected 73 enum entries in SoundCloudPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             SoundCloudFeatureId.SOFTWARE_EQUALIZER,
@@ -310,13 +316,15 @@ class SoundCloudExtensionSyncTest {
             SoundCloudFeatureId.DISPLAY_STUDIO,
             SoundCloudFeatureId.CRASH_LOG_DIAGNOSTICS,
             SoundCloudFeatureId.FOCUS_POMODORO_TIMER,
+            SoundCloudFeatureId.FILTER_HOME_SECTIONS,
+            SoundCloudFeatureId.HIDE_UPLOAD_AND_BELL_ICONS,
         )
         assertEquals(javaFeatureIds, kotlinFeatureIds, "Kotlin SoundCloudFeatureId must match Java enum 1:1.")
 
         val combinedKotlin = patchSources.joinToString("\n") { it.second }
         val markRegex = Regex("""markSoundCloudFeatureApplied\(SoundCloudFeatureId\.([A-Z0-9_]+)\)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(71, markedConsts.size, "All 71 feature patches must call markSoundCloudFeatureApplied(...).")
+        assertEquals(73, markedConsts.size, "All 73 feature patches must call markSoundCloudFeatureApplied(...).")
     }
 
     @Test
@@ -381,6 +389,9 @@ class SoundCloudExtensionSyncTest {
                 "shouldBlockFirstBackPress(Activity",
                 "shouldConsumeBackExit(Activity",
                 "onDispatchKeyEvent(Activity",
+                "filterUploadAndBellMenuVisible(boolean",
+                "setUploadOrBellMenuVisible(android.view.MenuItem",
+                "filterHomeSections(java.util.List",
             ),
             "SoundCloudSettings.java" to listOf("markApplied(String", "applyPatchDefault(String"),
             "SoundCloudTelemetry.java" to listOf("shouldTrackEvent(Object", "shouldTrackTelemetry()"),

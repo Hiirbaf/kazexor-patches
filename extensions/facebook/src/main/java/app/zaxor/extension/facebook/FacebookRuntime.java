@@ -51,6 +51,10 @@ public final class FacebookRuntime {
 
     private FacebookRuntime() {}
 
+    public static Context getAppContext() {
+        return appContext;
+    }
+
     /** Runs before ContentProvider.onCreate() so early hooks see runningPackageName and applied metadata. */
     public static void onAttachBaseContext(Context base) {
         if (base == null) return;
@@ -74,6 +78,7 @@ public final class FacebookRuntime {
                     + ", safeMode=" + FacebookLogger.isSafeModeActive()
                     + ", pkg=" + appContext.getPackageName() + ")");
             registerLauncherShortcut(appContext);
+            IO_EXEC.execute(() -> FacebookSupersetHooks.keepAudienceNetworkOff(appContext));
             app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 @Override
                 public void onActivityCreated(Activity activity, Bundle savedInstanceState) {

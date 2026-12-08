@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll107Features() {
-        assertEquals(107, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll127Features() {
+        assertEquals(127, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -792,5 +792,103 @@ public class InstagramExtensionTest {
         InstagramSettings.applyPreset("clean");
         assertTrue(InstagramSettings.isFeatureEnabled(InstagramPatchFeature.SKIP_COLLECTIONS_TRAY));
         assertTrue(InstagramSettings.isFeatureEnabled(InstagramPatchFeature.KEEP_HOME_SCROLL_PLACE));
+    }
+
+    private enum FakeTagKind { PEOPLE, FB_USER, PRODUCT }
+
+    @Test
+    public void waveMSupersetHooksLogicAndSafety() {
+        // Default OFF features preserve stock behavior cleanly
+        assertFalse(InstagramSupersetHooks.hideInstants());
+        assertFalse(InstagramSupersetHooks.enableInboxTabs(0));
+        assertTrue(InstagramSupersetHooks.enableInboxTabs(1));
+        assertFalse(InstagramSupersetHooks.splitNotesRow(0));
+        assertTrue(InstagramSupersetHooks.splitNotesStoriesOff(1));
+        assertFalse(InstagramSupersetHooks.loopStoryFlag(0));
+        assertEquals(400f, InstagramSupersetHooks.easeStoryStiffness(400f), 0.01f);
+        assertEquals(0.7f, InstagramSupersetHooks.easeStoryDamping(0.7f), 0.01f);
+        assertNull(InstagramSupersetHooks.storyExactTimeLabel(1700000000L));
+        assertTrue(InstagramSupersetHooks.storyRelativeHeaderFlag(1));
+        assertFalse(InstagramSupersetHooks.enableReelPinchZoom(0));
+        assertTrue(InstagramSupersetHooks.keepReelsTopBarInPlace(1));
+        assertEquals("2x", InstagramSupersetHooks.filterReelFastPlayLabel("2x"));
+        assertFalse(InstagramSupersetHooks.hideActivityBubbles(0));
+        assertFalse(InstagramSupersetHooks.disableProfileNotes(0));
+        assertFalse(InstagramSupersetHooks.keepCommentKeyboardDown());
+        assertEquals(0, InstagramSupersetHooks.backLeavesHome());
+        assertFalse(InstagramSupersetHooks.hideFeedAudioIcon(0));
+        assertFalse(InstagramSupersetHooks.hideCommentEmojiRow(0));
+
+        // Default ON features (kindness reminder, plus upsell, setup popups) activate immediately
+        assertEquals(0, InstagramSupersetHooks.filterKindnessMayShow(1));
+        assertEquals(Integer.MAX_VALUE, InstagramSupersetHooks.filterKindnessTimesShown(0));
+        assertEquals(Integer.MAX_VALUE, InstagramSupersetHooks.filterKindnessTimesShown(5));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_KINDNESS_REMINDER, false);
+        assertEquals(5, InstagramSupersetHooks.filterKindnessTimesShown(5));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_KINDNESS_REMINDER, true);
+        assertFalse(InstagramSupersetHooks.filterPlusOffer(1));
+        assertTrue(InstagramSupersetHooks.hidePlusOfferBuilder());
+        assertTrue(InstagramSupersetHooks.skipSetupPopup("com.bloks.www.bloks.ig.ndx.ci.entry.screen"));
+        assertTrue(InstagramSupersetHooks.skipSetupPopup("com.bloks.www.bloks.ig.ndx.ls.entry.screen"));
+        assertFalse(InstagramSupersetHooks.skipSetupPopup("com.bloks.www.bloks.other"));
+        assertFalse(InstagramSupersetHooks.skipSetupPopup(null));
+
+        // Turn ON opt-in Wave M hooks and verify exact semantics
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_INSTANTS, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.INBOX_TABS, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SPLIT_NOTES_ROW, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.LOOP_STORY, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SMOOTH_STORY_OPEN, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SHOW_STORY_EXACT_TIME, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.PINCH_ZOOM_REELS, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.KEEP_REELS_TOP_BAR, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_REEL_FAST_PLAY_LABEL, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_ACTIVITY_BUBBLES, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_PROFILE_NOTES, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.OPEN_COMMENTS_NO_KEYBOARD, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.KEEP_HOME_TOP_BAR, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.BACK_LEAVES_HOME, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_FEED_AUDIO_ICON, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_COMMENT_EMOJI_ROW, true);
+
+        assertTrue(InstagramSupersetHooks.hideInstants());
+        assertTrue(InstagramSupersetHooks.enableInboxTabs(0));
+        assertTrue(InstagramSupersetHooks.splitNotesRow(0));
+        assertFalse(InstagramSupersetHooks.splitNotesStoriesOff(1));
+        assertTrue(InstagramSupersetHooks.loopStoryFlag(0));
+        assertEquals(250f, InstagramSupersetHooks.easeStoryStiffness(450f), 0.01f);
+        assertEquals(180f, InstagramSupersetHooks.easeStoryStiffness(180f), 0.01f);
+        assertEquals(1.0f, InstagramSupersetHooks.easeStoryDamping(0.65f), 0.01f);
+        assertEquals(1.2f, InstagramSupersetHooks.easeStoryDamping(1.2f), 0.01f);
+        assertFalse(InstagramSupersetHooks.storyRelativeHeaderFlag(1));
+        assertNull(InstagramSupersetHooks.storyExactTimeLabel(0L));
+        assertNull(InstagramSupersetHooks.storyExactTimeLabel(Long.MAX_VALUE));
+        assertTrue(InstagramSupersetHooks.enableReelPinchZoom(0));
+        assertFalse(InstagramSupersetHooks.keepReelsTopBarInPlace(1));
+        assertNull(InstagramSupersetHooks.filterReelFastPlayLabel("2x"));
+        assertTrue(InstagramSupersetHooks.hideActivityBubbles(0));
+        assertTrue(InstagramSupersetHooks.disableProfileNotes(0));
+        assertTrue(InstagramSupersetHooks.keepCommentKeyboardDown());
+        java.util.List<?> kept = InstagramSupersetHooks.filterHomeSlidingViews(java.util.Collections.singletonList("x"));
+        assertNotNull(kept);
+        assertTrue(kept.isEmpty());
+        assertEquals(-Float.MAX_VALUE, InstagramSupersetHooks.filterHomeSlideBy(kept, 12f), 0.01f);
+        assertEquals(12f, InstagramSupersetHooks.filterHomeSlideBy(java.util.Collections.emptyList(), 12f), 0.01f);
+        assertEquals(1, InstagramSupersetHooks.backLeavesHome());
+        assertTrue(InstagramSupersetHooks.hideFeedAudioIcon(0));
+        assertNull(InstagramSupersetHooks.filterFeedTagIndicator("badge", FakeTagKind.PEOPLE));
+        assertNull(InstagramSupersetHooks.filterFeedTagIndicator("badge", FakeTagKind.FB_USER));
+        assertEquals("badge", InstagramSupersetHooks.filterFeedTagIndicator("badge", FakeTagKind.PRODUCT));
+        assertTrue(InstagramSupersetHooks.hideCommentEmojiRow(0));
+
+        // Master Pause cleanly pauses all Wave M hooks
+        assertTrue(InstagramSettings.setMasterPaused(true));
+        assertFalse(InstagramSupersetHooks.hideInstants());
+        assertFalse(InstagramSupersetHooks.enableInboxTabs(0));
+        assertEquals(1, InstagramSupersetHooks.filterKindnessMayShow(1));
+        assertTrue(InstagramSupersetHooks.filterPlusOffer(1));
+        assertFalse(InstagramSupersetHooks.skipSetupPopup("com.bloks.www.bloks.ig.ndx.ci.entry.screen"));
+        assertEquals(0, InstagramSupersetHooks.backLeavesHome());
+        assertTrue(InstagramSettings.setMasterPaused(false));
     }
 }

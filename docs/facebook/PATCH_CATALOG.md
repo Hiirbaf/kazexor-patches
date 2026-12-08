@@ -1,8 +1,8 @@
 # Facebook X0R (`com.facebook.katana`) — Patch Catalog
 
-**Target Official Stable APK:** `589.0.0.103.55` (`versionCode: 707827228`, `minSdk: 26`, `arm64-v8a`, 34 DEX)  
-**Extension Module:** `:extensions:facebook` (`extensions/facebook.mpe`, Aurora X0R v2 UI, Meta Blue `#0866FF` accent)  
-**Total Patches:** `24` (`1` base Settings Hub + `23` real zero-stub fail-fast features; `17` default-ON, `7` opt-in)  
+**Target Official Stable APK:** `589.0.0.103.55` (`versionCode: 707827228`, `minSdk: 30`, `arm64-v8a`, 36 DEX)  
+**Extension Module:** `:extensions:facebook` (`extensions/facebook.mpe`, Aurora X0R v2.1 UI, Meta Blue `#0866FF` accent)  
+**Total Patches:** `53` (`1` base Settings Hub + `52` real zero-stub fail-fast features; `29` default-ON, `24` opt-in; **Wave M `+29` superset expansion**, zero hardcoded Redex `LX/*`)  
 **Policy & Integrity Guarantee:** 100% non-root, 100% zero-stub (every single patch verified with real fail-fast bytecode/resource/runtime targets on `589.0.0.103.55`), zero hardcoded Redex (`LX/*`) class names, full Meta ecosystem coexistence (enforced by `FacebookExtensionSyncTest` & `ExtensionBridgeVerificationTest`).
 
 ## 1. Settings (1 Patch — Base Dependency)

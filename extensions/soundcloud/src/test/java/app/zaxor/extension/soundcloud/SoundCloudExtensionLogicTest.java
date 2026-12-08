@@ -735,4 +735,41 @@ public class SoundCloudExtensionLogicTest {
             return new FakeTrackUrn();
         }
     }
+
+    private static final class FakeSduiUrn {
+        private final String content;
+        FakeSduiUrn(String c) { this.content = c; }
+        @SuppressWarnings("unused") public String getContent() { return content; }
+    }
+
+    private static final class FakeSduiSection {
+        private final FakeSduiUrn urn;
+        FakeSduiSection(String c) { this.urn = new FakeSduiUrn(c); }
+        @SuppressWarnings("unused") public FakeSduiUrn getUrn() { return urn; }
+    }
+
+    @Test
+    public void waveMHomeSectionFilterAndUploadBellVisibilityWork() {
+        SoundCloudSettings.resetForTesting();
+        SoundCloudSettings.markApplied("filter_home_sections");
+        SoundCloudSettings.markApplied("hide_upload_and_bell_icons");
+
+        List<FakeSduiSection> sections = Arrays.asList(
+                new FakeSduiSection("soundcloud:sections:home-get-back"),
+                new FakeSduiSection("soundcloud:sections:home-upsell"),
+                new FakeSduiSection("soundcloud:sections:home-buzzing"),
+                new FakeSduiSection("soundcloud:sections:home-made-for-you")
+        );
+
+        // Disabled by default -> passes all untouched
+        assertEquals(4, SoundCloudRuntime.filterHomeSections(sections).size());
+        assertTrue(SoundCloudRuntime.filterUploadAndBellMenuVisible(true));
+
+        // Enabled -> removes upsell & buzzing while keeping personal shelves
+        SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.FILTER_HOME_SECTIONS, true);
+        SoundCloudSettings.setFeatureEnabled(SoundCloudPatchFeature.HIDE_UPLOAD_AND_BELL_ICONS, true);
+        List<?> filtered = SoundCloudRuntime.filterHomeSections(sections);
+        assertEquals(2, filtered.size());
+        assertFalse(SoundCloudRuntime.filterUploadAndBellMenuVisible(true));
+    }
 }

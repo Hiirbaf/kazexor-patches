@@ -30,7 +30,7 @@ public class DiscordExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(47, DiscordPatchFeature.values().length);
+        assertEquals(73, DiscordPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (DiscordPatchFeature f : DiscordPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
@@ -38,7 +38,7 @@ public class DiscordExtensionLogicTest {
             assertFalse(f.titleEn.isEmpty());
             assertFalse(f.titleVi.isEmpty());
             // Strict policy invariant: zero paid Nitro paywall bypasses or account-risk ToS exploits
-            String low = (f.id + " " + f.titleEn).toLowerCase();
+            String low = (f.id + " " + f.titleEn).toLowerCase(java.util.Locale.ROOT);
             assertFalse("Prohibited Nitro unlock: " + f.id, low.contains("freenitro") || low.contains("free nitro"));
             assertFalse("Prohibited Stream unlock: " + f.id, low.contains("unlockstream"));
             assertFalse("Prohibited Soundboard unlock: " + f.id, low.contains("unlocksoundboard"));

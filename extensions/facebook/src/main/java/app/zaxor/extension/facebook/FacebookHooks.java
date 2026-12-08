@@ -175,6 +175,7 @@ public final class FacebookHooks {
                 || FacebookSettings.isFeatureActive(FacebookPatchFeature.HIDE_META_AI)
                 || FacebookSettings.isFeatureActive(FacebookPatchFeature.HIDE_STORIES_TRAY)
                 || FacebookSettings.isFeatureActive(FacebookPatchFeature.HIDE_MEMORIES_CARDS)
+                || FacebookSettings.isFeatureActive(FacebookPatchFeature.HIDE_SEEN_POSTS)
                 || (FacebookSettings.isFeatureActive(FacebookPatchFeature.HIDE_POSTS_BY_KEYWORDS)
                 && FacebookSettings.getParsedMutedKeywords().length > 0);
     }
@@ -254,6 +255,10 @@ public final class FacebookHooks {
                     FacebookLogger.recordHit("feed_memories_blocked");
                     return true;
                 }
+            }
+
+            if (FacebookSupersetHooks.isSeenPostHidden(feedUnitObj)) {
+                return true;
             }
 
             if (FacebookSettings.isFeatureActive(FacebookPatchFeature.HIDE_POSTS_BY_KEYWORDS)) {

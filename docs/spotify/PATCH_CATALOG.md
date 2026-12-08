@@ -1,4 +1,4 @@
-# Spotify X0R — Complete Patch Catalog (`v1.45.0` · Wave 4 · 54 Patches)
+# Spotify X0R — Complete Patch Catalog (Wave M · 59 Patches)
 
 - **Target Package:** `com.spotify.music`
 - **Verified Compatible Versions:** `9.2.6.2785` (`149179431`), `9.2.4.2659` (`148916405`), `9.2.4.2644` (`148916300`), plus version-resilient experimental fallback (`minSdk = 26`, zero hardcoded `Lp/*` descriptors).

@@ -650,6 +650,17 @@ public enum SpotifyPatchFeature {
             "Chặn Google Play tự cập nhật đè bản vá",
             "Sets manifest versionCode to Int.MAX_VALUE while preserving the real versionCode inside PackageInfo so Play Store does not overwrite the patched APK",
             "Đặt versionCode tối đa trong manifest và giữ nguyên versionCode thật trong ứng dụng để Google Play không tự cập nhật đè"
+    ),
+    DIAGNOSE_CLIENT(
+            "diagnose_client",
+            "sp_diagnose_client",
+            false,
+            Section.CAR_SYSTEM,
+            ToggleMode.LIVE,
+            "Diagnose Spotify client (read-only)",
+            "Chẩn đoán ứng dụng Spotify (chỉ đọc)",
+            "Logs own signing certificate SHA-256, allowlisted HTTP service status codes, and ClientToken acquisition outcomes without modifying playback or logging tokens",
+            "Ghi nhật ký chỉ đọc mã băm chứng chỉ ký, trạng thái dịch vụ HTTP cho phép và kết quả ClientToken mà không sửa phát nhạc hay lộ khóa bí mật"
     );
 
     public enum Section {

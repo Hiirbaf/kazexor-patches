@@ -780,6 +780,148 @@ public enum InstagramPatchFeature {
             "Fix push notification registration crash (Android 12+)",
             "Bổ sung cờ PendingIntent.FLAG_IMMUTABLE khi đăng ký mã thông báo để tránh văng ứng dụng lúc mở trên Android 12 trở lên.",
             "Ensures PendingIntent.FLAG_IMMUTABLE on IID token registration broadcasts to prevent Android 12+ startup crashes."
+    ),
+
+    // ── 12. Wave M Superset Expansion (+20 verified zero-stub features) ─────────
+    HIDE_INSTANTS(
+            "hide_instants", "ig_hide_instants", false, Section.DM, false,
+            "Ẩn mục Ảnh nhanh Instants trong tin nhắn",
+            "Hide Instants",
+            "Gỡ chồng thẻ Ảnh nhanh Instants ra khỏi màn hình hộp thư trực tiếp.",
+            "Hides the Instants quick-photo stack from Direct Messages."
+    ),
+    INBOX_TABS(
+            "inbox_tabs", "ig_inbox_tabs", false, Section.DM, true,
+            "Bật thẻ Chính và Chung trong hộp thư",
+            "Primary and General tabs",
+            "Kích hoạt phân loại hộp thư Chính và Chung giống tài khoản chuyên nghiệp cho mọi tài khoản.",
+            "Enables the Primary and General inbox tabs for personal accounts after restart."
+    ),
+    SPLIT_NOTES_ROW(
+            "split_notes_row", "ig_split_notes_row", false, Section.DM, true,
+            "Tách hàng Ghi chú thành ba nhóm riêng",
+            "Split the notes row",
+            "Chia thanh Ghi chú đầu hộp thư thành các ngăn riêng cho Ảnh nhanh, Ghi chú và Tin.",
+            "Splits the top inbox notes row into separate stacks after restart."
+    ),
+    HIDE_KINDNESS_REMINDER(
+            "hide_kindness_reminder", "ig_hide_kindness_reminder", true, Section.DM, false,
+            "Ẩn biểu ngữ nhắc nhở Tiêu chuẩn cộng đồng",
+            "Hide the Community Standards reminder",
+            "Loại bỏ thanh nhắc giữ thái độ tôn trọng ở cuối cuộc trò chuyện cá nhân và phòng chat công khai.",
+            "Removes the respectful-community reminder banner from the bottom of direct and public chats."
+    ),
+    HIDE_PLUS_UPSELL(
+            "hide_plus_upsell", "ig_hide_plus_upsell", true, Section.ADS_AI, false,
+            "Ẩn lời mời dùng thử Instagram Plus",
+            "Hide Instagram Plus prompts",
+            "Chặn các biểu ngữ và hộp thoại mời đăng ký Instagram Plus trong tin nhắn, Tin và trình đơn.",
+            "Suppresses Instagram Plus subscription upsell offers across chats, stories, and menus."
+    ),
+    SKIP_SETUP_POPUPS(
+            "skip_setup_popups", "ig_skip_setup_popups", true, Section.PRIVACY, false,
+            "Bỏ qua hộp thoại xin danh bạ và vị trí",
+            "Skip the contacts and location popups",
+            "Tự động bỏ qua các màn hình nhắc đồng bộ danh bạ và bật dịch vụ vị trí khi mới mở ứng dụng.",
+            "Automatically skips cold-start Bloks setup prompts asking to sync contacts or enable location services."
+    ),
+    LOOP_STORY(
+            "loop_story", "ig_loop_story", false, Section.STORIES, false,
+            "Phát lặp lại Tin đang xem",
+            "Loop a story",
+            "Phát lại Tin hiện tại từ đầu khi kết thúc thay vì tự động chuyển sang Tin tiếp theo.",
+            "Replays the current story from the beginning when it finishes instead of advancing automatically."
+    ),
+    SMOOTH_STORY_OPEN(
+            "smooth_story_open", "ig_smooth_story_open", false, Section.STORIES, false,
+            "Hiệu ứng mở Tin mượt và dịu hơn",
+            "Smooth story opening",
+            "Giảm độ cứng lò xo hoạt ảnh mở Tin xuống mức êm dịu, không giật nảy khi phóng to từ vòng tròn Tin.",
+            "Softens the story reveal spring stiffness and critically damps bounce for a smoother opening animation."
+    ),
+    SHOW_STORY_EXACT_TIME(
+            "show_story_exact_time", "ig_show_story_exact_time", false, Section.STORIES, false,
+            "Hiển thị ngày giờ đăng Tin chính xác",
+            "Show a story's exact time",
+            "Thay nhãn thời gian tương đối trên Tin bằng ngày và giờ đăng chính xác theo múi giờ máy.",
+            "Replaces relative story timestamps with the exact localized posting date and time."
+    ),
+    PINCH_ZOOM_REELS(
+            "pinch_zoom_reels", "ig_pinch_zoom_reels", false, Section.REELS, true,
+            "Chụm hai ngón để phóng to Thước phim",
+            "Pinch to zoom on Reels",
+            "Cho phép dùng hai ngón tay phóng to trực tiếp khi đang xem Thước phim giống như xem ảnh.",
+            "Enables two-finger pinch-to-zoom gestures on playing Reels after restart."
+    ),
+    KEEP_REELS_TOP_BAR(
+            "keep_reels_top_bar", "ig_keep_reels_top_bar", false, Section.REELS, false,
+            "Giữ thanh tiêu đề phía trên Thước phim",
+            "Keep the Reels top bar",
+            "Cố định thanh tiêu đề Reels và các nút phía trên không bị ẩn đi khi cuộn qua các video.",
+            "Keeps the Reels header title and action buttons anchored at the top while swiping through videos."
+    ),
+    HIDE_REEL_FAST_PLAY_LABEL(
+            "hide_reel_fast_play_label", "ig_hide_reel_fast_play_label", false, Section.REELS, false,
+            "Ẩn nhãn 2x nổi khi giữ tua nhanh Reels",
+            "Hide the 2x popup on Reels",
+            "Ẩn biểu tượng 2x và thông báo khóa tốc độ nổi đè lên video trong khi vẫn giữ thao tác tua nhanh.",
+            "Hides the floating 2x speed overlay and speed-lock toast messages while keeping 2x playback active."
+    ),
+    HIDE_ACTIVITY_BUBBLES(
+            "hide_activity_bubbles", "ig_hide_activity_bubbles", false, Section.FEED, false,
+            "Ẩn bong bóng hoạt động bạn bè trên bài viết",
+            "Hide activity bubbles",
+            "Gỡ các vòng tròn ảnh đại diện nhỏ báo bạn bè đã thích hoặc bình luận trên bài đăng và Reels.",
+            "Hides friend activity avatar bubbles overlaid on feed posts and Reels."
+    ),
+    HIDE_PROFILE_NOTES(
+            "hide_profile_notes", "ig_hide_profile_notes", false, Section.FEED, false,
+            "Ẩn bong bóng Ghi chú trên ảnh đại diện trang cá nhân",
+            "Hide Notes on profile pictures",
+            "Gỡ bong bóng Ghi chú nổi trên ảnh đại diện ở trang cá nhân mà vẫn giữ nguyên Ghi chú trong hộp thư.",
+            "Removes floating Notes bubbles from profile avatars while keeping Notes in Messages untouched."
+    ),
+    STOP_TAB_SWIPING(
+            "stop_tab_swiping", "ig_stop_tab_swiping", false, Section.FEED, false,
+            "Chặn vuốt ngang chuyển giữa các thẻ chính",
+            "Stop swiping between tabs",
+            "Ngăn thao tác vuốt ngang vô tình chuyển giữa Trang chủ và Reels nhưng vẫn bấm thanh điều hướng bình thường.",
+            "Disables accidental horizontal swipes between main tabs while keeping tab bar taps and carousels working."
+    ),
+    OPEN_COMMENTS_NO_KEYBOARD(
+            "open_comments_no_keyboard", "ig_open_comments_no_keyboard", false, Section.FEED, false,
+            "Mở bình luận không tự bật bàn phím",
+            "Open comments without the keyboard",
+            "Giữ bàn phím đóng gọn khi mở mục bình luận và chỉ hiện lên khi bạn tự chạm vào ô nhập.",
+            "Opens comment sheets with the keyboard collapsed until you explicitly tap the input field or Reply."
+    ),
+    KEEP_HOME_TOP_BAR(
+            "keep_home_top_bar", "ig_keep_home_top_bar", false, Section.FEED, false,
+            "Cố định thanh tiêu đề Trang chủ khi cuộn",
+            "Keep Home's top bar",
+            "Giữ nguyên logo và các nút góc trên của Trang chủ luôn hiển thị rõ khi cuộn bảng tin.",
+            "Keeps the Home header logo and buttons pinned at the top while scrolling the feed."
+    ),
+    BACK_LEAVES_HOME(
+            "back_leaves_home", "ig_back_leaves_home", false, Section.FEED, false,
+            "Nhấn Quay lại trên Trang chủ để thoát ngay",
+            "Back leaves Home",
+            "Cho phép phím Quay lại trên Trang chủ thoát ứng dụng ngay thay vì cuộn lên đầu và tải lại bảng tin.",
+            "Lets pressing Back on Home exit immediately instead of scrolling to the top and refreshing the feed."
+    ),
+    HIDE_FEED_AUDIO_ICON(
+            "hide_feed_audio_icon", "ig_hide_feed_audio_icon", false, Section.FEED, false,
+            "Ẩn biểu tượng loa và gắn thẻ góc bài viết",
+            "Hide the audio icon on posts",
+            "Gỡ nút loa và biểu tượng người được gắn thẻ ở góc video bảng tin trong khi chạm video vẫn bật tắt tiếng.",
+            "Hides the corner speaker and tagged-people badges on feed posts while tapping videos still toggles sound."
+    ),
+    HIDE_COMMENT_EMOJI_ROW(
+            "hide_comment_emoji_row", "ig_hide_comment_emoji_row", false, Section.FEED, false,
+            "Ẩn hàng biểu tượng cảm xúc nhanh trong bình luận",
+            "Hide the comment emoji row",
+            "Loại bỏ dải biểu tượng cảm xúc nhanh phía trên ô viết bình luận cho gọn không gian đọc.",
+            "Removes the quick-reaction emoji strip above the comment composer box."
     );
 
     public enum Section {

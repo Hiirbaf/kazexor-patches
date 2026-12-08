@@ -801,6 +801,28 @@ public enum SoundCloudPatchFeature {
             "Đồng hồ Pomodoro tập trung nghe nhạc",
             "Offline work/study Pomodoro timer (25/5, 50/10, 15/3) that cycles focus and break blocks, pauses music on break, and counts completed sessions",
             "Đồng hồ Pomodoro học tập/làm việc ngoại tuyến (25/5, 50/10, 15/3) tự luân phiên phiên tập trung và nghỉ ngắn, tạm dừng nhạc khi tới giờ nghỉ và đếm chuỗi hoàn thành"
+    ),
+    FILTER_HOME_SECTIONS(
+            "filter_home_sections",
+            "sc_filter_home_sections",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Filter home sections",
+            "Lọc các kệ đề xuất trên Trang chủ",
+            "Hides promotional, upsell, buzzing, trending, and noisy algorithmic carousels on the SoundCloud Home feed while keeping your personal shelves",
+            "Ẩn các kệ quảng bá, gói trả phí, xu hướng ồn ào và đề xuất thuật toán trên Trang chủ SoundCloud mà vẫn giữ các mục cá nhân"
+    ),
+    HIDE_UPLOAD_AND_BELL_ICONS(
+            "hide_upload_and_bell_icons",
+            "sc_hide_upload_bell",
+            false,
+            Section.INTERFACE_THEMES,
+            ToggleMode.LIVE,
+            "Hide Upload & Notification Bell icons",
+            "Ẩn nút Tải lên & Chuông thông báo",
+            "Hides the Upload and Notification Bell icons from the SoundCloud top navigation bar for a cleaner header",
+            "Ẩn biểu tượng Tải nhạc lên và Chuông thông báo trên thanh tiêu đề SoundCloud để giao diện gọn gàng hơn"
     );
 
     public enum Section {

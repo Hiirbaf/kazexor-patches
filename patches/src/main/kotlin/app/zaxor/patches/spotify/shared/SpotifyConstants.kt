@@ -33,6 +33,7 @@ object SpotifyConstants {
     const val MEDIA_FILTER_CLASS = "${EXTENSION_PREFIX}ui/SpotifyMediaFilter;"
     const val PLAYER_THEME_CLASS = "${EXTENSION_PREFIX}ui/SpotifyPlayerTheme;"
     const val FONT_MANAGER_CLASS = "${EXTENSION_PREFIX}ui/SpotifyFontManager;"
+    const val DIAGNOSTICS_CLASS = "${EXTENSION_PREFIX}SpotifyClientDiagnostics;"
     const val SETTINGS_ACTIVITY_NAME = "app.zaxor.extension.spotify.SpotifySettingsActivity"
 
     /** Verified official Spotify AB publisher signing certificate SHA-256 (verified on 9.2.6.2785 & 9.2.4.2659). */
@@ -139,4 +140,5 @@ internal object SpotifyFeatureId {
     const val CUSTOM_APP_NAME = "custom_app_name"
     const val CHANGE_PACKAGE_NAME = "change_package_name"
     const val DISABLE_PLAY_AUTO_UPDATES = "disable_play_auto_updates"
+    const val DIAGNOSE_CLIENT = "diagnose_client"
 }

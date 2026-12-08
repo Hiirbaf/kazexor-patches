@@ -3,6 +3,7 @@
 
 package app.zaxor.patches.messenger
 
+import app.zaxor.patches.messenger.ads.disableAudienceNetworkPatch
 import app.zaxor.patches.messenger.ads.hideAdContextBannerPatch
 import app.zaxor.patches.messenger.ads.hideAiStickersPatch
 import app.zaxor.patches.messenger.ads.hideAiSummariesPatch
@@ -14,6 +15,7 @@ import app.zaxor.patches.messenger.ads.hideInboxAdsPatch
 import app.zaxor.patches.messenger.ads.hideInboxPromotionsPatch
 import app.zaxor.patches.messenger.ads.hideSuggestedRepliesPatch
 import app.zaxor.patches.messenger.ads.removeMetaAiPatch
+import app.zaxor.patches.messenger.ads.removeQuickSnapPatch
 import app.zaxor.patches.messenger.appearance.allowLandscapePatch
 import app.zaxor.patches.messenger.appearance.amoledDarkThemePatch
 import app.zaxor.patches.messenger.appearance.blurBehindMenusPatch
@@ -353,6 +355,9 @@ class MessengerExtensionSyncTest {
         stopMqttTelemetryPatch,
         stopPhoneIdSyncPatch,
         spoofPackageVersionPatch,
+        // Wave M Superset (+2)
+        disableAudienceNetworkPatch,
+        removeQuickSnapPatch,
     )
 
     private fun resolveRepoRoot(): File {
@@ -365,8 +370,8 @@ class MessengerExtensionSyncTest {
     }
 
     @Test
-    fun `all 165 Messenger patches have unique names and target com_facebook_orca`() {
-        assertEquals(165, allPatches.size)
+    fun `all 167 Messenger patches have unique names and target com_facebook_orca`() {
+        assertEquals(167, allPatches.size)
         val names = allPatches.mapNotNull { it.name }
         assertEquals(allPatches.size, names.size)
         assertEquals(allPatches.size, names.toSet().size)
@@ -558,8 +563,10 @@ class MessengerExtensionSyncTest {
             MessengerFeatureId.STOP_MQTT_TELEMETRY,
             MessengerFeatureId.STOP_PHONEID_SYNC,
             MessengerFeatureId.SPOOF_PACKAGE_VERSION,
+            MessengerFeatureId.DISABLE_AUDIENCE_NETWORK,
+            MessengerFeatureId.REMOVE_QUICKSNAP,
         )
-        assertEquals(164, kotlinIds.size)
+        assertEquals(166, kotlinIds.size)
 
         val root = resolveRepoRoot()
         val featureFile = File(root, "extensions/messenger/src/main/java/app/zaxor/extension/messenger/MessengerPatchFeature.java")

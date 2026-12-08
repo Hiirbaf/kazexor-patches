@@ -1006,6 +1006,18 @@ public enum MessengerPatchFeature {
             "Chống Google Play tự cập nhật ghi đè", "Spoof package version",
             "Nâng mã phiên bản lên mức tối đa để chặn Google Play ghi đè (giữ nguyên mã gốc khi ứng dụng tự đọc để tránh lỗi).",
             "Raises android:versionCode to block Play Store overwrites while preserving self-reads of the original version code."
+    ),
+    DISABLE_AUDIENCE_NETWORK(
+            "disable_audience_network", null, true, Section.ADS_AI, false,
+            "Vô hiệu hóa SDK quảng cáo Audience Network", "Disable Audience Network",
+            "Tắt hoạt động AudienceNetworkActivity trong tệp kê khai để chặn SDK quảng cáo bên thứ ba tự khởi chạy.",
+            "Disables AudienceNetworkActivity in AndroidManifest.xml so Meta Audience Network ad activities cannot launch."
+    ),
+    REMOVE_QUICKSNAP(
+            "remove_quicksnap", null, true, Section.DECLUTTER, false,
+            "Gỡ bỏ hoàn toàn tính năng QuickSnap / Instants", "Remove QuickSnap",
+            "Ẩn và tắt toàn bộ bề mặt QuickSnap khỏi hộp thư, góc xem nhanh, thanh công cụ, tiện ích và thông báo đẩy (áp dụng tại lúc vá).",
+            "Removes QuickSnap / S'more ephemeral photo sharing from inbox tray, corner peek, toolbar, widgets, and push handlers (applied at patch time)."
     );
 
     public enum Section {

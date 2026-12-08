@@ -44,9 +44,9 @@ public class SpotifyExtensionLogicTest {
     }
 
     @Test
-    public void featureRegistry_has57UniqueBilingualFeaturesAndNoKeyCollisions() {
+    public void featureRegistry_has58UniqueBilingualFeaturesAndNoKeyCollisions() {
         SpotifyPatchFeature[] all = SpotifyPatchFeature.values();
-        assertEquals(57, all.length);
+        assertEquals(58, all.length);
         Set<String> ids = new HashSet<>();
         Set<String> keys = new HashSet<>();
         Set<String> extraKeys = SpotifySettings.exportableExtraKeys();
@@ -1135,5 +1135,18 @@ public class SpotifyExtensionLogicTest {
                 app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.getPomodoroPhase());
         assertEquals(1, app.zaxor.extension.spotify.playback.SpotifyWaveJEngines.getPomodoroCompletedCount());
         SpotifySettings.setFeatureEnabled(SpotifyPatchFeature.FOCUS_POMODORO_TIMER, true);
+    }
+
+    @Test
+    public void waveMClientDiagnosticsIsReadOnlyAndRedactsRawUrlsAndMessages() {
+        assertEquals("http response=200; host=api; service=home",
+                SpotifyClientDiagnostics.describeHttpResponse(200, "https://api.spotify.com/home/feed?token=secret123"));
+        assertEquals("http response=401; host=clienttoken; service=v1",
+                SpotifyClientDiagnostics.describeHttpResponse(401, "https://clienttoken.spotify.com/v1/clienttoken"));
+        assertEquals("http response=500; host=other; service=other",
+                SpotifyClientDiagnostics.describeHttpResponse(500, "https://private.internal.tld/secret-path?key=abc"));
+        String fail = SpotifyClientDiagnostics.describeHomeFailure(new IllegalStateException("SECRET_TOKEN_XYZ"));
+        assertTrue(fail.contains("java.lang.IllegalStateException"));
+        assertFalse("Must never leak exception message text", fail.contains("SECRET_TOKEN_XYZ"));
     }
 }

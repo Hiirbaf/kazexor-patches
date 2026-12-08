@@ -162,4 +162,6 @@ internal object SoundCloudFeatureId {
     const val DISPLAY_STUDIO = "display_studio"
     const val CRASH_LOG_DIAGNOSTICS = "crash_log_diagnostics"
     const val FOCUS_POMODORO_TIMER = "focus_pomodoro_timer"
+    const val FILTER_HOME_SECTIONS = "filter_home_sections"
+    const val HIDE_UPLOAD_AND_BELL_ICONS = "hide_upload_and_bell_icons"
 }

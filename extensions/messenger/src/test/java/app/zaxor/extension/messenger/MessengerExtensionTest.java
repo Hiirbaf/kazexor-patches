@@ -559,7 +559,7 @@ public class MessengerExtensionTest {
 
     @Test
     public void wave3Suite160FeaturesPureViEnAndHelpersWorkCorrectly() {
-        assertEquals(164, MessengerPatchFeature.values().length);
+        assertEquals(166, MessengerPatchFeature.values().length);
         for (MessengerPatchFeature f : MessengerPatchFeature.values()) {
             assertFalse("Blank titleVi for " + f.id, f.titleVi == null || f.titleVi.trim().isEmpty());
             assertFalse("Blank titleEn for " + f.id, f.titleEn == null || f.titleEn.trim().isEmpty());

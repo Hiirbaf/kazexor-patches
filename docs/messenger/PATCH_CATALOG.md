@@ -1,4 +1,4 @@
-# Messenger X0R — Complete Patch Catalog (`163` Modular Patches • Wave E5.1 & Studio v5)
+# Messenger X0R — Complete Patch Catalog (`167` Modular Patches • Wave M & Studio v5)
 
 > 🇻🇳 Xem bản hướng dẫn 100% Tiếng Việt tại [`HUONG_DAN_VI.md`](HUONG_DAN_VI.md).
 

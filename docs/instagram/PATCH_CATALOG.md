@@ -1,6 +1,6 @@
-# Instagram X0R — Complete Patch Catalog (108 Verified Non-Root Patches)
+# Instagram X0R — Complete Patch Catalog (128 Verified Non-Root Patches)
 
-All 108 patches target `com.instagram.android` (verified on official Meta-signed stable `457.0.0.55.73`, `minSdk 28`, 100% Non-Root). Every default-enabled patch (104 patches) plus all 4 opt-in patches (108/108 total) pass strict `morphe-cli --validate`, `apksigner verify`, `dexdump -c` on all emitted DEX files, `InstagramExtensionSyncTest`, `ExtensionBridgeVerificationTest`, AnimalSniffer Android API 26 (`0` violations), and dual-device hardware verification (`127.0.0.1:16544` Genuine Non-Root Android 12 + `49d8c506` Physical ARM64 Android 15).
+All 128 patches (`107` default-ON, `21` opt-in; **Wave M `+20` zero-Redex/zero-hex superset expansion**) target `com.instagram.android` (verified on official Meta-signed stable `457.0.0.55.73`, `minSdk 28`, 100% Non-Root). Every patch passes strict `morphe-cli --validate`, `apksigner verify`, `dexdump -c` on all `36/36` emitted DEX files, `InstagramExtensionSyncTest`, `ExtensionBridgeVerificationTest`, AnimalSniffer Android API 26 (`0` violations), and physical ARM64 Android 15 verification (`49d8c506` Clone `com.instagram.x0r`, `0` fatals).
 
 ## 1. Setup & Coexistence (8 patches: 4 default, 4 opt-in)
 

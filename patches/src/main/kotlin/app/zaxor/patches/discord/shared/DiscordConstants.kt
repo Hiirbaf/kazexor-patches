@@ -1,5 +1,5 @@
 // patches/src/main/kotlin/app/zaxor/patches/discord/shared/DiscordConstants.kt
-// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Discord X0R constants & 47 Feature IDs
+// Kotlin / Morphe Patcher 2.7 (JVM 11, Android API 26) / Canonical Discord X0R constants & 73 Feature IDs
 
 package app.zaxor.patches.discord.shared
 
@@ -71,7 +71,7 @@ internal object DiscordConstants {
 }
 
 internal object DiscordFeatureId {
-    // 1. Privacy & Telemetry (8)
+    // 1. Privacy & Telemetry (13)
     const val BLOCK_ANALYTICS = "block_analytics"
     const val BLOCK_CRASH_REPORTING = "block_crash_reporting"
     const val BLOCK_JANK_TTI_TELEMETRY = "block_jank_tti_telemetry"
@@ -80,8 +80,13 @@ internal object DiscordFeatureId {
     const val REVEAL_MASKED_LINKS = "reveal_masked_links"
     const val OPEN_LINKS_EXTERNALLY = "open_links_externally"
     const val ANONYMOUS_FILE_NAMES = "anonymous_file_names"
+    const val INVITE_GUARD = "invite_guard"
+    const val MENTION_GUARD = "mention_guard"
+    const val DUPLICATE_SEND_GUARD = "duplicate_send_guard"
+    const val CAPS_LOCK_GUARD = "caps_lock_guard"
+    const val CLEAN_COPIED_LINKS = "clean_copied_links"
 
-    // 2. Clean UI & Anti-Upsell (9)
+    // 2. Clean UI & Anti-Upsell (15)
     const val HIDE_NITRO_UPSELLS = "hide_nitro_upsells"
     const val HIDE_GIFT_BUTTON = "hide_gift_button"
     const val HIDE_QUEST_BANNER = "hide_quest_banner"
@@ -91,8 +96,14 @@ internal object DiscordFeatureId {
     const val CLEAN_CHANNEL_NAMES = "clean_channel_names"
     const val ALWAYS_EXPAND_BIOS = "always_expand_bios"
     const val COLLAPSE_FOLDERS_ON_LAUNCH = "collapse_folders_on_launch"
+    const val REDUCE_CHAT_ANIMATIONS = "reduce_chat_animations"
+    const val FREEZE_ANIMATED_STICKERS = "freeze_animated_stickers"
+    const val SUPPRESS_LINK_EMBEDS = "suppress_link_embeds"
+    const val HIDE_SERVER_ONBOARDING = "hide_server_onboarding"
+    const val SKIP_PIN_CONFIRMATION = "skip_pin_confirmation"
+    const val HIDE_TYPING_CLUTTER = "hide_typing_clutter"
 
-    // 3. Chat & Productivity (10)
+    // 3. Chat & Productivity (19)
     const val FIX_SOCIAL_EMBEDS = "fix_social_embeds"
     const val SPLIT_LONG_MESSAGES = "split_long_messages"
     const val SEND_SAFETY_GUARD = "send_safety_guard"
@@ -103,8 +114,17 @@ internal object DiscordFeatureId {
     const val PERSISTENT_DRAFTS = "persistent_drafts"
     const val LOCAL_BOOKMARKS_FILTER = "local_bookmarks_filter"
     const val TIMESTAMP_SHORTCUTS = "timestamp_shortcuts"
+    const val CAPITALIZE_FIRST_LETTER = "capitalize_first_letter"
+    const val EMOTICONS_TO_EMOJI = "emoticons_to_emoji"
+    const val TIDY_OUTGOING_TEXT = "tidy_outgoing_text"
+    const val CLAMP_REPEATED_CHARS = "clamp_repeated_chars"
+    const val DICE_AND_COIN_SHORTCUTS = "dice_and_coin_shortcuts"
+    const val SPOILER_WRAP_SHORTCUT = "spoiler_wrap_shortcut"
+    const val QUICK_REPLY_SNIPPETS = "quick_reply_snippets"
+    const val SILENT_MESSAGES_DEFAULT = "silent_messages_default"
+    const val COPY_WITH_METADATA = "copy_with_metadata"
 
-    // 4. Voice, Media & Performance (9)
+    // 4. Voice, Media & Performance (15)
     const val PAUSE_GIF_PICKER = "pause_gif_picker"
     const val KEEP_MEDIA_PLAYING = "keep_media_playing"
     const val FULL_RES_IMAGES = "full_res_images"
@@ -114,6 +134,12 @@ internal object DiscordFeatureId {
     const val ANIMATION_SPEED_BOOST = "animation_speed_boost"
     const val HIGH_REFRESH_RATE = "high_refresh_rate"
     const val KEEP_SCREEN_AWAKE = "keep_screen_awake"
+    const val AUTO_MUTE_NEW_SERVERS = "auto_mute_new_servers"
+    const val LEAVE_EMPTY_VOICE = "leave_empty_voice"
+    const val LEAVE_WHEN_DEAFENED = "leave_when_deafened"
+    const val QUIET_CALL_NOTIFICATIONS = "quiet_call_notifications"
+    const val OPEN_SPOTIFY_IN_APP = "open_spotify_in_app"
+    const val PASTEL_ROLE_COLORS = "pastel_role_colors"
 
     // 5. Display, Security & System (11)
     const val AMOLED_DARK_THEME = "amoled_dark_theme"

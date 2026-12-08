@@ -1,8 +1,8 @@
 # Discord X0R (`com.discord`) — Patch Catalog
 
-**Target Official Stable APK:** `356.11 - Stable` (`versionCode: 356011`, `minSdk: 26`, `arm64-v8a`, 3 DEX + `46.6 MB` HBC98 Hermes bundle)  
-**Extension Module:** `:extensions:discord` (`extensions/discord.mpe`, Aurora X0R v2 UI, Blurple `#5865F2` accent)  
-**Total Patches:** `48` (`1` base Settings Hub + `47` configurable features; `33` default-ON, `15` opt-in)  
+**Target Official Stable APK:** `356.11 - Stable` (`versionCode: 356011`, `minSdk: 26`, `arm64-v8a`, 5 DEX + `46.6 MB` HBC98 Hermes bundle)  
+**Extension Module:** `:extensions:discord` (`extensions/discord.mpe`, Aurora X0R v2.1 UI, Blurple `#5865F2` accent)  
+**Total Patches:** `74` (`1` base Settings Hub + `73` configurable features; `42` default-ON, `32` opt-in; **Wave M `+26` policy-clean superset expansion** with $O(n)$ ReDoS-safe & strict-mode frozen-safe pure 7-bit ASCII `bootstrap.js`)  
 **Policy & Non-Root Guarantee:** 100% non-root, zero paid-Nitro/entitlement bypasses, zero Account-Risk ToS abuse (enforced by `DiscordExtensionSyncTest`).
 
 ## 1. Settings (1 Patch — Base Dependency)

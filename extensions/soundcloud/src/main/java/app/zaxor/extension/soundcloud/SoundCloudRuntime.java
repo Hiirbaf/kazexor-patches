@@ -702,6 +702,145 @@ public final class SoundCloudRuntime {
         return stockVisible;
     }
 
+    /** Zero-scratch hook for Upload & ActivityFeed titlebar controllers. */
+    public static boolean filterUploadAndBellMenuVisible(boolean stockVisible) {
+        if (SoundCloudSettings.isActive("hide_upload_and_bell_icons")) {
+            return false;
+        }
+        return stockVisible;
+    }
+
+    /** 1-for-1 MenuItem.setVisible(Z) replacement bridge covering all call sites without shifting branch targets. */
+    public static android.view.MenuItem setUploadOrBellMenuVisible(android.view.MenuItem item, boolean stockVisible) {
+        if (item == null) return null;
+        return item.setVisible(filterUploadAndBellMenuVisible(stockVisible));
+    }
+
+    private static final Object NO_URN_MEMBER = new Object();
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, Object> SECTION_URN_MEMBER_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, Object> URN_CONTENT_METHOD_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Filters noisy promotional/algorithmic SDUI carousels from SoundCloud Home results (fail-open, zero alloc when untouched). */
+    public static java.util.List<?> filterHomeSections(java.util.List<?> list) {
+        if (list == null || list.isEmpty() || !SoundCloudSettings.isActive("filter_home_sections")) {
+            return list;
+        }
+        try {
+            java.util.List<Object> kept = null;
+            int n = list.size();
+            for (int i = 0; i < n; i++) {
+                Object section = list.get(i);
+                if (shouldHideHomeSection(section)) {
+                    if (kept == null) {
+                        kept = new java.util.ArrayList<>(n - 1);
+                        for (int j = 0; j < i; j++) {
+                            kept.add(list.get(j));
+                        }
+                    }
+                } else if (kept != null) {
+                    kept.add(section);
+                }
+            }
+            return kept != null ? kept : list;
+        } catch (Throwable ignored) {
+            return list;
+        }
+    }
+
+    private static boolean shouldHideHomeSection(Object section) {
+        if (section == null) return false;
+        try {
+            String content = extractSectionUrnContent(section);
+            if (content == null) return false;
+            return "soundcloud:sections:home-upsell".equals(content)
+                    || "soundcloud:sections:home-buzzing".equals(content)
+                    || "soundcloud:sections:home-hot-for-you".equals(content)
+                    || "soundcloud:sections:home-trending-by-genre".equals(content)
+                    || "soundcloud:sections:home-curated".equals(content)
+                    || "soundcloud:sections:home-new-crew".equals(content)
+                    || "soundcloud:sections:home-stations".equals(content)
+                    || "soundcloud:sections:home-your-moods".equals(content)
+                    || "soundcloud:sections:home-personalized-tracks".equals(content);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static String extractSectionUrnContent(Object section) {
+        Class<?> cls = section.getClass();
+        Object cached = SECTION_URN_MEMBER_CACHE.get(cls);
+        if (cached == NO_URN_MEMBER) return null;
+        if (cached instanceof java.lang.reflect.Method) {
+            try {
+                return extractUrnString(((java.lang.reflect.Method) cached).invoke(section));
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+        if (cached instanceof java.lang.reflect.Field) {
+            try {
+                String s = extractUrnString(((java.lang.reflect.Field) cached).get(section));
+                return s != null && s.startsWith("soundcloud:sections:") ? s : null;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+        try {
+            java.lang.reflect.Method getUrn = cls.getMethod("getUrn");
+            Object urn = getUrn.invoke(section);
+            String s = extractUrnString(urn);
+            if (s != null) {
+                SECTION_URN_MEMBER_CACHE.put(cls, getUrn);
+                return s;
+            }
+        } catch (Throwable ignored) {}
+        try {
+            for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+                for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                    String tn = f.getType().getName();
+                    if (tn.endsWith(".Urn") || "java.lang.String".equals(tn)) {
+                        f.setAccessible(true);
+                        Object v = f.get(section);
+                        String s = extractUrnString(v);
+                        if (s != null && s.startsWith("soundcloud:sections:")) {
+                            SECTION_URN_MEMBER_CACHE.put(cls, f);
+                            return s;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        SECTION_URN_MEMBER_CACHE.putIfAbsent(cls, NO_URN_MEMBER);
+        return null;
+    }
+
+    private static String extractUrnString(Object urn) {
+        if (urn == null) return null;
+        if (urn instanceof String) return (String) urn;
+        Class<?> uCls = urn.getClass();
+        Object cached = URN_CONTENT_METHOD_CACHE.get(uCls);
+        if (cached instanceof java.lang.reflect.Method) {
+            try {
+                Object raw = ((java.lang.reflect.Method) cached).invoke(urn);
+                if (raw instanceof String) return (String) raw;
+            } catch (Throwable ignored) {}
+        } else if (cached != NO_URN_MEMBER) {
+            try {
+                java.lang.reflect.Method getContent = uCls.getMethod("getContent");
+                URN_CONTENT_METHOD_CACHE.put(uCls, getContent);
+                Object raw = getContent.invoke(urn);
+                if (raw instanceof String) return (String) raw;
+            } catch (Throwable ignored) {
+                URN_CONTENT_METHOD_CACHE.putIfAbsent(uCls, NO_URN_MEMBER);
+            }
+        }
+        String ts = urn.toString();
+        return ts != null && ts.startsWith("soundcloud:sections:") ? ts : null;
+    }
+
     /** Zero-scratch hook for {@code DefaultCastButtonInstaller.a}: hides Cast MenuItem safely when active. */
     public static void maybeHideCastMenuItem(Object item) {
         if (item instanceof android.view.MenuItem && SoundCloudSettings.isActive("hide_cast_icon")) {

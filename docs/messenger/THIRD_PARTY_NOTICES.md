@@ -34,3 +34,7 @@ In compliance with Morphe Section 7(c) Project Name Restriction, this suite is b
 
 7. **C10udburst/MessengerEx** (MIT)
    - Studied concept: `Analytics2` upload service class entrypoints.
+
+8. **Just-a-lurker/messenger-morphe-patches** (GPL-3.0, Wave M)
+   - Repository: https://github.com/Just-a-lurker/messenger-morphe-patches
+   - Adapted concepts: `Disable Audience Network` manifest disabling (`default-state=false`) and structural zero-Redex `Remove QuickSnap` patch (`MessengerSupersetPatches.kt`).

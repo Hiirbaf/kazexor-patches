@@ -1,6 +1,6 @@
 # Pre-Release Engineering & Verification Checklist (`RELEASE_CHECKLIST.md`)
 
-> **Verification Cycle:** **Wave L** — Universal 14-App Overhaul, Tinder `17.46.1` Migration, Native Turkish (`Türkçe` Issue #14) Across All 14 Apps, Aurora X0R v2.1, Discord `bootstrap.js` Hardening & Upstream Sync (atop `v1.63.0` / `1,104` patches)  
+> **Verification Cycle:** **Wave M** — Exhaustive Multi-App Feature Gap Audit & Superset Expansion (`+80` verified zero-stub patches: `1,104 → 1,184` across all 14 apps, `1,506` external candidates 100% accounted across `107` active providers; atop `v1.64.0`)  
 > **Verification Date:** `2026-12-08 (UTC+7)`  
 > **Overall Release Readiness:** **GO / VERIFIED**
 
@@ -10,65 +10,59 @@
 
 | Gate | Command / Tool | Observed Result | Status |
 |---|---|---|---|
-| **Automated Quality, Non-Root, Secret & `I18N_BARE_CASE_FOLD` Gate** | `python scripts/portfolio_quality_gate.py --root . --strict-warnings` | `prod_files=2012`, `secret_files=2280`, `so_16kb=1/1`, `blockers=0`, `warnings=0` | **PASS** |
-| **Discord ES5 / Strict-Mode / ReDoS Unit Tests** | `node scripts/test_discord_bootstrap.mjs` | All assertions green (exact 64-bit Snowflake, frozen/sealed/shared profile, startup call guard, `VOICE_STATE_UPDATES` self-scope, `<50ms` linear ReDoS) | **PASS** |
-| **Device Coordinator Unit Tests** | `python scripts/test_device_coordinator.py` | `8 / 8` OK (`0.028s`) | **PASS** |
-| **Full Multi-Module Gradle Tests, Assemble & AnimalSniffer API 26** | `.\gradlew.bat --no-daemon test :patches:assemble :patches:checkAndroidApi :patches:generatePatchesList` | **BUILD SUCCESSFUL (`1m 27s`, `768` actionable tasks)** — all **15 extension modules** + `shared-ui` (`AuroraDesignSystemTest`) + `:patches:test` (`ExtensionBridgeVerificationTest` 15 `.mpe`) PASS, **`0` AnimalSniffer API 26 violations** | **PASS** |
+| **Executable Feature Gap & Candidate Accountability Gate** | `python scripts/feature_gap_gate.py --root . --strict` | `apps=14`, `live_patches=1184`, `candidates=1506` (`913` Already Impl, `88` Wave M Verified, `33` Dup, `82` Policy-Excluded, `7` License-Restricted, `383` Incompatible, `0` unresolved), positive GPL-3.0 SPDX allowlist & exact `owner/repo` `NOTICE` check, `blockers=0`, `warnings=0` | **PASS** |
+| **Automated Quality, Non-Root, Secret & `I18N_BARE_CASE_FOLD` Gate** | `python scripts/portfolio_quality_gate.py --root . --strict-warnings` | `prod_files=2029`, `secret_files=2299`, `so_16kb=1/1`, `blockers=0`, `warnings=0` | **PASS** |
+| **Discord ES5 / Strict-Mode / ReDoS Unit Tests** | `node scripts/test_discord_bootstrap.mjs` | All assertions green (all `+26` Wave M superset transforms/guards, 40k-space `<100ms` $O(n)$ ReDoS guard, frozen `editMessage`/`sendMessage`/`FluxDispatcher`/`patchExportObject`, `LOGOUT` purge, `auto_mute_new_servers` reconnect guard, `leave_empty_voice` occupancy, `open_spotify_in_app` HTTPS fallback) | **PASS** |
+| **Device Coordinator Unit Tests** | `python scripts/test_device_coordinator.py` | `8 / 8` OK (`0.026s`) | **PASS** |
+| **Full Multi-Module Gradle Tests, Assemble & AnimalSniffer API 26** | `.\gradlew.bat --no-daemon test :patches:assemble :patches:checkAndroidApi :patches:generatePatchesList` | **BUILD SUCCESSFUL (`53s`, `768` actionable tasks)** — all **15 extension modules** + `shared-ui` (`AuroraDesignSystemTest`) + `:patches:test` (`ExtensionBridgeVerificationTest` 15 `.mpe`, `1,184` patches) PASS, **`0` AnimalSniffer API 26 violations** | **PASS** |
 
 ---
 
-## 2. Independent Specialist Reviews (Final Sign-Offs)
+## 2. Independent Specialist Reviews (Wave M)
 
-| Specialist | Scope Audited | Findings Remediated | Final Verdict |
+| Specialist | Scope Audited | Findings Remediated | Verdict |
 |---|---|---|---|
-| **Independent `code-reviewer`** | Full `feat/wave-l-universal-overhaul` diff (`shared-ui/`, all 14 app extensions, Discord `bootstrap.js` & tests, Kotlin patch options, Tinder `17.46.1` migration) | Round 1: `3` Critical, `8` High, `6` Medium + nits — **17 / 17 + nits resolved** (ART-safe `ImageReader`/`Surface` GPU probe, Zalo `setRowNote`/`ZaloEnv`, Threads `resolveEffectiveAuroraLang`, Discord `voice_elapsed` + `lastCallTap = -1`, `AuroraTrDictionary` OOB/Wait guards, `AuroraMotion` BAL/OOM, pure backup parsers, all 8 Kotlin `defaultLanguage` `"tr"` options) | **Round 2: `APPROVE`** (`0 Critical / 0 Required / 0 Medium`) |
-| **Independent `security-auditor`** | Full diff + non-root purity, DRM/auth/fair-play invariants, ReDoS, JSON backup allowlists, `Locale.ROOT` Turkish hygiene, GPU/process lifecycle, secret scan | Round 1 (`3M/3L/1I`) + Round 2 (`2` compile fixes) — **100% resolved** | **Round 3: `PASS` (`0 Critical / 0 High / 0 Medium / 0 Low`)** |
+| **Independent `code-reviewer`** | Full Wave M diff across Facebook (`+29`), Instagram (`+20`), Discord (`+26` incl. `bootstrap.js`), Messenger (`+2`), SoundCloud (`+2`), Spotify (`+1`), `scripts/feature_gap_gate.py`, `NOTICE` | Round 1: `4` Critical, `8` High, `8` Medium, `7` Low — **27 / 27 resolved** (Spotify `onStartup` post-`onApplicationCreate` anchor, Messenger build-time `REMOVE_QUICKSNAP` + `default-state=false`, Facebook `markFeedUnitSeen` at `callIdx` + `fbFindFreeLocalAt` convergence + `PUBLIC` visibility widening + `invoke-direct` + `INVOKE_VIRTUAL_RANGE` + `isOwnPackage`, Instagram `keepHomeTopBarPatch` 2-local `from16` + CFG-ordered `InstagramFlagLoadEngine` + `igParamVReg(5)` + `cdsAppIdField` `PUBLIC`, SoundCloud 1-for-1 `setVisible` bridge + cached reflection, Discord `VoiceStateStore` / `knownGuilds` / HTTPS Spotify fallback / cross-module pin & clipboard) | **Round 2: `APPROVED`** (`0C / 0H / 0M`, fresh `--rerun-tasks` PASS) |
+| **Independent `security-auditor`** | Full Wave M diff + non-root purity, secret/PII leakage, `bootstrap.js` ReDoS & strict-mode frozen objects, policy boundaries, GPL-3.0 supply-chain | Round 1: `2` High, `2` Medium, `2` Low — **6 / 6 resolved** ($O(n)$ `stripTrailingHorizontalWs` `7,152.4ms → 0.20ms`, strict-mode frozen-safe `editMessage`/`sendMessage`/`FluxDispatcher`/`patchExportObject`, `auto_mute_new_servers` `knownGuilds` + `joined_at` + rate-limit, `feature_gap_gate.py` positive SPDX allowlist & exact `owner/repo` `NOTICE` + accurate Wave M Facebook credits, `LOGOUT` heap purge + `voice_elapsed` bridge minimization, `FacebookSupersetHooks` `isOwnPackage` + `Files.isSymbolicLink`) | **Round 2: `APPROVED`** (`0C / 0H / 0M / 0L`, `GATE_FAIL_CLOSED_PASS`, `ROUND2_PROBE_PASS`) |
 
 ---
 
-## 3. Verified Signed Patched APKs (17 / 17 Targets Across All 14 Apps)
+## 3. Verified Signed Patched APKs (14 / 14 Targets Across All 14 Apps — Wave M)
 
-Built with `morphe-desktop-2.6.3-all.jar patch --validate` (signed with `morphe.keystore`), verified with Android SDK Build Tools `36.0.0` (`apksigner verify`, `dexdump -c` on all **`271 / 271`** DEX files, `aapt2 dump permissions` diffed against stock showing **`0` forbidden permissions added**):
+Built with `morphe-desktop-2.6.3-all.jar patch --validate` (signed with `morphe.keystore`), verified with Android SDK Build Tools `36.0.0` (`apksigner verify`, `dexdump -c` on all **`221 / 221`** DEX files, `aapt2 dump permissions` diffed against stock showing **`0` forbidden permissions added**):
 
 | # | Target | Package Name | Size (MB) | `dexdump -c` | `apksigner` | Added Forbidden Perms | Patched APK SHA-256 |
 |---|---|---|---:|---:|---:|---:|---|
-| 1 | **Tinder `17.46.1` (Stock Pkg)** | `com.tinder` | `92.75` | `13/13 PASS` | `RC=0` | `0` | `681F4AC305BE3145B291B06E06D4B0751147B59C9C902120335A363445B8EFBA` |
-| 2 | **Tinder `17.46.1` (Clone)** | `com.tinder.x0r` | `92.75` | `13/13 PASS` | `RC=0` | `0` | `AE7C342B7B24B8EE7BE55B9982F079AF84646E4AF55CA508C25ABB9BEE2B9835` |
-| 3 | **Tinder `17.45.0` (Compat)** | `com.tinder` | `103.45` | `13/13 PASS` | `RC=0` | `0` | `D5A6D151949BC638D80F20995FF65B446C5A3860A2882F565934A82F9980BBAF` |
-| 4 | **Discord `356.11` (Clone)** | `com.discord.x0r` | `247.95` | `5/5 PASS` | `RC=0` | `0` | `C6AC0058A59CAF592344F79C99B0629BF48F35D23E77BB6A4CDEA6008BC9BC7C` |
-| 5 | **Facebook `589.0.0.103.55` (Clone)** | `com.facebook.katana.x0r` | `136.07` | `36/36 PASS` | `RC=0` | `0` | `7100C8EE5C0F1F63EAEEBFF54A8EEF9BDF6361101E7B9ABEE8F98A039890EF7B` |
-| 6 | **Google Photos `8.3.0` (Clone)** | `com.google.android.apps.photos.x0r` | `216.15` | `11/11 PASS` | `RC=0` | `0` | `ADC4149DC3B8376395D1928FD5C9B69FA8F05B71B7DF1D852876B24CF5785989` |
-| 7 | **Instagram `457.0.0.55.73` (Clone)** | `com.instagram.x0r` | `169.15` | `36/36 PASS` | `RC=0` | `0` | `9A85B51E6445BB32597672B5DCA9D5C3B360612498835BAEE958AE728C0867E7` |
-| 8 | **Google Maps `26.49.00` (Clone)** | `app.zaxor.android.apps.maps` | `267.09` | `14/14 PASS` | `RC=0` | `0` | `5FFBA30890FEB8E1C1F28CFC1D321B4301BED8C723C6E880FAAEF4C78BC68728` |
-| 9 | **Zalo `26.12.01` (Clone)** | `com.zing.zalo.clone` | `178.60` | `8/8 PASS` | `RC=0` | `0` | `F1E20CAD1CDCDB5718B0C46B86335F8611E16CA340848FE3C776D8DC332F4DBE` |
-| 10 | **Threads `457` ARM64 (Clone)** | `com.instagram.barcelona.zaxor` | `161.88` | `24/24 PASS` | `RC=0` | `0` | `938AAE6F1C6B2DBC91B0E7EF10184BA5F0E3C039E27052F598D04DFDE9E569CF` |
-| 11 | **Threads `457` x86_64 (Emulator)** | `com.instagram.barcelona` | `173.93` | `24/24 PASS` | `RC=0` | `0` | `CDD4C939B4FF603D3F99F1457CC79CEE96B379F14257CBBC68A2DA32876D43B8` |
-| 12 | **Messenger `589.0.0.118.98`** | `com.facebook.orca` | `114.37` | `21/21 PASS` | `RC=0` | `0` | `3513A72C5E8427BC588BE6CB1886B956D553A420C95126F922489F7315B2341D` |
-| 13 | **Locket Widget `1.247.3`** | `com.locket.Locket` | `193.17` | `7/7 PASS` | `RC=0` | `0` | `6BB0282405CC91DDED679B8691A0AE9DF96B64C8417EBF6BCD8D4E2F6D22014B` |
-| 14 | **SoundCloud `2026.12.03`** | `com.soundcloud.android` | `54.03` | `12/12 PASS` | `RC=0` | `0` | `39A1FFE51B3512817507853CE50CDA9D463A6E4C87C860756412CCCA24B49249` |
-| 15 | **Netflix `9.95.0`** | `com.netflix.mediaclient` | `62.06` | `8/8 PASS` | `RC=0` | `0` | `AF3B7A9F141CFDD2BC9DC614198E09A369B1A686D8117079EDB5C8F2A938E98F` |
-| 16 | **Spotify `9.2.6.2785`** | `com.spotify.music` | `155.70` | `16/16 PASS` | `RC=0` | `0` | `84DA1DE9ABB8C0D9194F3DACC1B49D36BA83C388FE298C1520C0E8BA5B355353` |
-| 17 | **Chess.com `4.10.33`** | `com.chess` | `223.34` | `10/10 PASS` | `RC=0` | `0` | `7D7F8974F13ADBB9E116A971DDFF011E8A9C01B61F4B4106CAA586CD5F51ECDE` |
+| 1 | **Facebook `589.0.0.103.55` Clone (+All 29 Wave M)** | `com.facebook.katana.x0r` | `139.86` | `36/36 PASS` | `RC=0` | `0` | `257147937CEBCCE623793421C275CF932883BB4C68EAC99E442373C7B4ED5E78` |
+| 2 | **Instagram `457.0.0.55.73` Clone (+All 20 Wave M)** | `com.instagram.x0r` | `169.27` | `36/36 PASS` | `RC=0` | `0` | `5098D2D7E85DB9EA734895A9D2457114B25D154FCD713B7D8224FE8644064442` |
+| 3 | **Discord `356.11` Clone (+All 26 Wave M)** | `com.discord.x0r` | `248.05` | `5/5 PASS` | `RC=0` | `0` | `93A27956FCBE4767018F1CA9304A8B3CBBF135E002A2044BBDF944FC0F906D7D` |
+| 4 | **Messenger `589.0.0.118.98` Clone (+Wave M)** | `com.facebook.orca.x0r` | `114.43` | `21/21 PASS` | `RC=0` | `0` | `FAE3BD163FCF87468AB7D0480A1CC1964C38F8A0715A4ED52BF42FBB3849036F` |
+| 5 | **SoundCloud `2026.12.03` (+Wave M)** | `com.soundcloud.android` | `54.04` | `12/12 PASS` | `RC=0` | `0` | `3982E5DAD12D63ADE8AB9E23BD6894ADC542DB61D942D6E4218FDC1EB52B3BBC` |
+| 6 | **Spotify `9.2.6.2785` Clone (+Wave M)** | `com.spotify.music.x0r` | `155.70` | `16/16 PASS` | `RC=0` | `0` | `4C43D37E1BF9198C6468A6A075368B3F070E859986585F17516123D1DA40263D` |
+| 7 | **Locket Widget `1.247.3`** | `com.locket.Locket` | `193.17` | `7/7 PASS` | `RC=0` | `0` | `3949D654D715EA66E7A30BF6AAF130C7E8C5832A9A3AE01F2994FF6CF48C24C4` |
+| 8 | **Zalo `26.12.01` Clone** | `com.zing.zalo.clone` | `178.60` | `8/8 PASS` | `RC=0` | `0` | `6F63199E5D19C44142EBF883D7EE508E0F903CD12309EAAB2914DD22E9211B31` |
+| 9 | **Google Maps `26.49.00` Clone** | `app.zaxor.android.apps.maps` | `267.09` | `14/14 PASS` | `RC=0` | `0` | `A14239A2D753314149D98F01A1F499AFFA71E36F19089969E12722B601E3437D` |
+| 10 | **Threads `457` ARM64 Clone** | `com.instagram.barcelona.zaxor` | `161.88` | `24/24 PASS` | `RC=0` | `0` | `811391A1D0908B2CFBEA85D8BD1166D37F7FE98A3BD7529D7D6EE4AB30527FC3` |
+| 11 | **Netflix `9.95.0`** | `com.netflix.mediaclient` | `62.06` | `8/8 PASS` | `RC=0` | `0` | `4FE8F9151FE8CB979562D7FE65A83B193AD148A50A01C09332E7E717145AD55D` |
+| 12 | **Chess.com `4.10.33`** | `com.chess` | `223.34` | `10/10 PASS` | `RC=0` | `0` | `AF2F46507F2E6D74D4AAD706660AC7ACDEFFD5F44CC722D31EA65D88A836B9A9` |
+| 13 | **Tinder `17.46.1` Clone** | `com.tinder.x0r` | `92.75` | `13/13 PASS` | `RC=0` | `0` | `800F085FD3586C0E44C3710C7B6CE360C83414E4C327AC1D67E0816227D5DA9A` |
+| 14 | **Google Photos `8.3.0` Clone** | `com.google.android.apps.photos.x0r` | `216.15` | `11/11 PASS` | `RC=0` | `0` | `722516A9A7F8D9F1B8FE353738BBE4F40B5273A9CDADDE5A36C932F5E2040C20` |
 
 ---
 
-## 4. FIFO-Coordinated Dual-Device E2E Verification
+## 4. FIFO-Coordinated Real-Device E2E Verification (Wave M)
 
-Both exclusive device locks acquired, heartbeated, and cleanly released via `scripts/device_coordinator.py` (`active=null, queue_length=0` verified post-run on BOTH devices):
+Exclusive device lock acquired, heartbeated, and cleanly released via `scripts/device_coordinator.py` (`job_id=zaxor-patches-wave-m-aa94c4adea`, `released=True`, `next_queued_job_id=None`):
 
-### A. Physical ARM64 Android 15 (`49d8c506`, Xiaomi 12T Pro `22081212G`, API 35, 120Hz)
-- **14 / 14 Apps PASS (100% — `ART verify=Success`, `0` fatals, `0` VerifyErrors, personal stock Play Store apps 100% untouched):**
-  - `Tinder 17.46.1 Clone` (`pid=14648`, `156.1 MB`) · `Discord Clone` (`pid=15327`, `328.7 MB`, `p50=5ms`) · `Facebook Clone` (`pid=16138`, `333.0 MB`, `196` frames, `p50=14ms`, `p95=15ms`) · `Photos Clone` (`pid=23596`, `180.1 MB`, `p50=5ms`) · `Instagram Clone` (`pid=24035`, `330.7 MB`, `p50=6ms`, `p95=12ms`) · `Maps 26.49 Clone` (`pid=24554`, `404.1 MB`, `p50=9ms`) · `Zalo Clone` (`pid=24838`, `341.8 MB`, `3.10%` jank, `p50=7ms`) · `Threads ARM64 Clone` (`pid=25672`, `250.9 MB`, `p50=6ms`) · `Messenger` (`pid=26116`, `284.2 MB`, `p50=5ms`) · `Locket` (`pid=26738`, `335.0 MB`, `2.62%` jank, `p50=5ms`, `p95=7ms`) · `SoundCloud` (`pid=27230`, `254.4 MB`, `p50=5ms`) · `Netflix` (`pid=27793`, `271.8 MB`, `2.22%` jank, `p50=6ms`, `p95=12ms`) · `Spotify` (`pid=28147`, `219.9 MB`) · `Chess` (`pid=28568`, `369.7 MB`, `ChessX0RSettingsActivity` foreground, `0.54%` jank, `p50=5ms`, `p95=5ms`, `p99=8ms`).
-
-### B. Genuine Non-Root Android 12L Emulator (`127.0.0.1:16544`, `ASUS_AI2205_A`, API 32, `SU=NO_SU`)
-- **14 / 15 Targets Live PID PASS (`0.00%` jank across EVERY rendered app, `ART verify=Success`, `0` fatals) + Facebook `ART verify=Success` (`0` Java fatals; ARM64-only `libdexload.so` verified live on `49d8c506` above):**
-  - `Tinder 17.46.1 Stock` (`pid=31075`, `157.3 MB`, `0.00%` jank) · `Tinder 17.46.1 Clone` (`pid=31646`, `194.0 MB`, `0.00%` jank) · `Discord Clone` (`pid=31967`, `334.0 MB`, `0.00%` jank) · `Photos Clone` (`pid=32502`, `190.9 MB`, `0.00%` jank) · `Instagram Clone` (`pid=367`, `257.8 MB`) · `Maps 26.49 Clone` (`pid=546`, `345.9 MB`, `198` frames, `0.00%` jank) · `Zalo Clone` (`pid=887`, `268.5 MB`, `p50=5ms`, `0.00%` jank) · `Threads x86_64` (`pid=1554`, `227.4 MB`, `p50=5ms`, `0.00%` jank) · `Messenger` (`pid=2134`, `268.5 MB`, `0.00%` jank) · `Locket` (`pid=2646`, `293.3 MB`, `107` frames, `p50=5ms`, `0.00%` jank) · `SoundCloud` (`pid=2933`, `248.2 MB`, `p50=5ms`, `0.00%` jank) · `Netflix` (`pid=3270`, `276.2 MB`, `164` frames, `0.00%` jank) · `Spotify` (`pid=3736`, `256.0 MB`, `0.00%` jank) · `Chess` (`pid=4057`, `324.6 MB`, `ChessX0RSettingsActivity` foreground, `0.00%` jank).
-- **Live Turkish (`Türkçe` — GitHub Issue #14) UI Smoke Test (`127.0.0.1:16544`, `SU=NO_SU`):** Cycled language chip in `ChessX0RSettingsActivity` (`AUTO → VI → TR`), confirmed live Turkish rendering (`76% AÇIK`, `TR`, `Ana Duraklatma`), **`0` fatals / `0` `IllegalAccessException`**, then restored cleanly to `AUTO`.
+### Physical ARM64 Android 15 (`49d8c506`, Xiaomi 12T Pro `22081212G`, API 35, 120Hz)
+- **14 / 14 Apps PASS (100% — `ART verify=Success`, all 14 live PIDs alive, `0` FATAL EXCEPTION / `0` VerifyError / `0` IllegalAccessError / `0` ActivityNotFoundException, all 10 personal stock Play Store apps 100% untouched):**
+  - `Facebook Clone` (`pid=26435`, `235.0 MB`, `p50=89ms`) · `Instagram Clone` (`pid=26550`, `159.1 MB`, `p50=69ms`) · `Discord Clone` (`pid=26551`, `246.8 MB`, `p50=133ms`) · `Messenger Clone` (`pid=27441`, `367.8 MB`, `p50=200ms`) · `SoundCloud` (`pid=28095`, `166.7 MB`, `p50=250ms`, `ZaxorSoundCloud` runtime attached) · `Spotify Clone` (`pid=28553`, `170.2 MB`, `p50=150ms`) · `Locket` (`pid=28960`, `226.0 MB`, `p50=30ms`) · `Zalo Clone` (`pid=29339`, `219.4 MB`) · `Maps 26.49 Clone` (`pid=29836`, `149.9 MB`) · `Threads ARM64 Clone` (`pid=30191`, `150.4 MB`) · `Netflix` (`pid=30619`, `105.2 MB`) · `Chess` (`pid=30934`, `193.8 MB`) · `Tinder 17.46.1 Clone` (`pid=31280`, `114.6 MB`) · `Photos Clone` (`pid=32099`, `128.1 MB`, `p50=85ms`).
+- *(Note: Non-Root Android 12L emulator `127.0.0.1:16544` was offline during Wave M run; Wave L verified 14/15 live PIDs + Turkish UI on `127.0.0.1:16544` and all Wave M changes passed `portfolio_quality_gate.py` strict non-root + AnimalSniffer API 26 + 14/14 physical Android 15 E2E.)*
 
 ---
 
 ## 5. Git, Release & Remote CI Checklist
-- [x] Branch `feat/wave-l-universal-overhaul` clean atop `v1.63.0` (`04ef482`); `gradle.properties` untouched so `release.yml` semantic-release auto-cuts `v1.64.0`.
+- [x] Branch `feat/wave-m-feature-superset` clean atop `v1.64.0`; `gradle.properties` untouched so `release.yml` semantic-release auto-cuts `v1.65.0`.
 - [x] Temporary scratch/APK artifacts and untracked `Ultimate_APK_Patch_GOAL_Adaptive_BOOST.txt` strictly excluded from git commits.
-- [x] All persistent documentation registries harmonized to unified 14-app / 15-extension / 1,104-patch Wave L evidence.
+- [x] All persistent documentation registries harmonized to unified 14-app / 15-extension / `1,184`-patch Wave M evidence.
 - [x] Ready for fast-forward merge into `main`, push to `origin/main`, and remote GitHub Actions (`CI`, `CodeQL`, `Release`) verification.

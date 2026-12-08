@@ -25,6 +25,7 @@ import app.zaxor.patches.facebook.shared.FacebookConstants.MAIN_TAB_ACTIVITY_DES
 import app.zaxor.patches.facebook.shared.FacebookConstants.PACKAGE_NAME
 import app.zaxor.patches.facebook.shared.FacebookConstants.RUNTIME_CLASS
 import app.zaxor.patches.facebook.shared.FacebookConstants.SETTINGS_CLASS
+import app.zaxor.patches.facebook.shared.FacebookConstants.SUPERSET_HOOKS_CLASS
 import app.zaxor.patches.facebook.shared.FacebookConstants.ZAXOR_EXTENSION_ROOT
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -33,21 +34,30 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import org.w3c.dom.Document
 import org.w3c.dom.Element
+import java.security.MessageDigest
 import java.util.WeakHashMap
 
 internal class FacebookRunState {
     var lifecycleHooked = false
     var feedFunnelHooked = false
+    var analyticsEventsHooked = false
+    var jewelCountHooked = false
+    var originalVersionCode = 0
     var cloneTargetPkg = PACKAGE_NAME
     val appliedFeatures = linkedSetOf<String>()
     val appliedDefaults = linkedSetOf<String>()
@@ -435,3 +445,324 @@ internal fun methodContainsString(method: Method, needle: String): Boolean =
     method.implementation?.instructions?.any { it.fbStringRef() == needle } == true
 
 internal fun isClassDefFromZaxor(cd: ClassDef): Boolean = cd.type.startsWith(ZAXOR_EXTENSION_ROOT)
+
+internal fun fbTreeFieldKey(name: String): Int = name.hashCode()
+
+internal fun fbTreeTypeTag(name: String): Int {
+    val digest = MessageDigest.getInstance("MD5").digest(name.toByteArray(Charsets.UTF_8))
+    return ((digest[0].toInt() and 0xff) shl 24) or
+        ((digest[1].toInt() and 0xff) shl 16) or
+        ((digest[2].toInt() and 0xff) shl 8) or
+        (digest[3].toInt() and 0xff)
+}
+
+internal fun Method.fbDescriptor(): String =
+    "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+
+internal fun MethodReference.fbDescriptor(): String =
+    "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+
+internal fun fbRedexOriginalName(cd: ClassDef): String? =
+    cd.staticFields
+        .firstOrNull { it.name == "__redex_internal_original_name" }
+        ?.let { (it.initialValue as? StringEncodedValue)?.value }
+
+internal fun Instruction.fbCallRegisters(): List<Int> = when (this) {
+    is RegisterRangeInstruction -> (startRegister until startRegister + registerCount).toList()
+    is FiveRegisterInstruction -> listOf(registerC, registerD, registerE, registerF, registerG).take(registerCount)
+    else -> emptyList()
+}
+
+internal fun fbBranchTargets(code: List<Instruction>): Set<Int> {
+    if (code.isEmpty()) return emptySet()
+    val offsetToIdx = HashMap<Int, Int>(code.size * 2)
+    var off = 0
+    for ((idx, insn) in code.withIndex()) {
+        offsetToIdx[off] = idx
+        off += insn.codeUnits
+    }
+    val targets = hashSetOf<Int>()
+    off = 0
+    for (insn in code) {
+        if (insn is OffsetInstruction) {
+            offsetToIdx[off + insn.codeOffset]?.let { targets += it }
+        }
+        off += insn.codeUnits
+    }
+    return targets
+}
+
+internal fun fbEnumConstantRef(enumClass: ClassDef, constantName: String): FieldReference? {
+    val clinit = enumClass.methods.firstOrNull { it.name == "<clinit>" } ?: return null
+    val code = clinit.implementation?.instructions?.toList() ?: return null
+    for (i in code.indices) {
+        if (code[i].fbStringRef() != constantName) continue
+        val reg = (code[i] as? OneRegisterInstruction)?.registerA ?: continue
+        // Look ahead within 12 instructions for SPUT_OBJECT of enumClass.type
+        for (j in i + 1 until minOf(code.size, i + 16)) {
+            val insn = code[j]
+            if (insn.opcode == Opcode.SPUT_OBJECT) {
+                val ref = (insn as ReferenceInstruction).reference as? FieldReference
+                if (ref != null && ref.definingClass == enumClass.type && ref.type == enumClass.type) {
+                    return ref
+                }
+            }
+            // Stop if register holding the string is overwritten before enum construction finishes
+            if (insn.opcode.setsRegister() && (insn as? OneRegisterInstruction)?.registerA == reg) {
+                // Only abort if we haven't seen invoke-direct <init> yet
+                val sawInit = (i + 1 until j).any { code[it].fbMethodRef()?.name == "<init>" }
+                if (!sawInit) break
+            }
+        }
+    }
+    return null
+}
+
+/**
+ * Sound iterative backward register liveness scan returning a local register `r in 0..min(localCount-1, highest)`
+ * that is NOT live at instruction index [at].
+ */
+internal fun Method.fbFindFreeLocalAt(at: Int, highest: Int = 15): Int? {
+    val impl = implementation ?: return null
+    val code = impl.instructions.toList()
+    if (at !in code.indices) return null
+    val locals = fbLocalRegisterCount()
+    val maxReg = minOf(locals - 1, highest)
+    if (maxReg < 0) return null
+
+    val offsetToIdx = HashMap<Int, Int>(code.size * 2)
+    val idxToOffset = IntArray(code.size)
+    var off = 0
+    for ((i, insn) in code.withIndex()) {
+        offsetToIdx[off] = i
+        idxToOffset[i] = off
+        off += insn.codeUnits
+    }
+
+    val succ = Array(code.size) { mutableListOf<Int>() }
+    for ((i, insn) in code.withIndex()) {
+        val op = insn.opcode
+        val fallsThrough = op != Opcode.GOTO && op != Opcode.GOTO_16 && op != Opcode.GOTO_32 &&
+            op != Opcode.RETURN_VOID && op != Opcode.RETURN && op != Opcode.RETURN_WIDE &&
+            op != Opcode.RETURN_OBJECT && op != Opcode.THROW
+        if (fallsThrough && i + 1 < code.size) succ[i] += (i + 1)
+        if (insn is OffsetInstruction && op != Opcode.FILL_ARRAY_DATA &&
+            op != Opcode.PACKED_SWITCH && op != Opcode.SPARSE_SWITCH
+        ) {
+            offsetToIdx[idxToOffset[i] + insn.codeOffset]?.let { succ[i] += it }
+        } else if (insn is OffsetInstruction && (op == Opcode.PACKED_SWITCH || op == Opcode.SPARSE_SWITCH)) {
+            val payloadIdx = offsetToIdx[idxToOffset[i] + insn.codeOffset]
+            val payload = payloadIdx?.let { code.getOrNull(it) } as? com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
+            payload?.switchElements?.forEach { elem ->
+                offsetToIdx[idxToOffset[i] + elem.offset]?.let { succ[i] += it }
+            }
+        }
+    }
+    for (tb in impl.tryBlocks) {
+        val start = tb.startCodeAddress
+        val end = start + tb.codeUnitCount
+        val handlerIndices = tb.exceptionHandlers.mapNotNull { offsetToIdx[it.handlerCodeAddress] }
+        for (i in code.indices) {
+            if (idxToOffset[i] in start until end) succ[i].addAll(handlerIndices)
+        }
+    }
+
+    val def = Array(code.size) { hashSetOf<Int>() }
+    val use = Array(code.size) { hashSetOf<Int>() }
+    for ((i, insn) in code.withIndex()) {
+        val op = insn.opcode
+        val sets = op.setsRegister()
+        val setsWide = op.setsWideRegister()
+        when (insn) {
+            is ThreeRegisterInstruction -> {
+                if (sets) {
+                    def[i] += insn.registerA
+                    if (setsWide) def[i] += insn.registerA + 1
+                } else {
+                    use[i] += insn.registerA
+                }
+                use[i] += insn.registerB
+                use[i] += insn.registerC
+                // Conservative wide-pair read protection for wide binops/aput-wide (dexlib2 Opcode.name is lowercase)
+                if (op.name.contains("wide") || op.name.contains("long") || op.name.contains("double")) {
+                    use[i] += insn.registerB + 1
+                    use[i] += insn.registerC + 1
+                    if (!sets) use[i] += insn.registerA + 1
+                }
+            }
+            is TwoRegisterInstruction -> {
+                val twoAddr = op.name.endsWith("/2addr")
+                if (sets) {
+                    def[i] += insn.registerA
+                    if (setsWide) def[i] += insn.registerA + 1
+                    if (twoAddr) {
+                        use[i] += insn.registerA
+                        if (setsWide) use[i] += insn.registerA + 1
+                    }
+                } else {
+                    use[i] += insn.registerA
+                    if (op.name.contains("wide") || op.name.contains("long") || op.name.contains("double")) {
+                        use[i] += insn.registerA + 1
+                    }
+                }
+                use[i] += insn.registerB
+                if (op.name.contains("wide") || op.name.contains("long") || op.name.contains("double")) {
+                    use[i] += insn.registerB + 1
+                }
+            }
+            is OneRegisterInstruction -> {
+                if (sets) {
+                    def[i] += insn.registerA
+                    if (setsWide) def[i] += insn.registerA + 1
+                } else {
+                    use[i] += insn.registerA
+                    if (op.name.contains("wide")) use[i] += insn.registerA + 1
+                }
+            }
+            is FiveRegisterInstruction, is RegisterRangeInstruction -> {
+                use[i].addAll(insn.fbCallRegisters())
+            }
+        }
+    }
+
+    val liveIn = Array(code.size) { hashSetOf<Int>() }
+    val liveOut = Array(code.size) { hashSetOf<Int>() }
+    var changed = true
+    var iter = 0
+    while (changed && iter < 256) {
+        changed = false
+        iter++
+        for (i in code.indices.reversed()) {
+            val outSet = hashSetOf<Int>()
+            for (s in succ[i]) outSet.addAll(liveIn[s])
+            val inSet = hashSetOf<Int>()
+            inSet.addAll(use[i])
+            for (r in outSet) if (r !in def[i]) inSet += r
+            if (outSet != liveOut[i] || inSet != liveIn[i]) {
+                liveOut[i] = outSet
+                liveIn[i] = inSet
+                changed = true
+            }
+        }
+    }
+    if (changed) return null
+
+    return (0..maxReg).firstOrNull { it !in liveIn[at] }
+}
+
+/**
+ * Shared Falco analytics event factory gate (used by Don't Save Search History,
+ * Don't Send Reel Watch History, and View Stories Anonymously).
+ */
+internal fun ensureFacebookAnalyticsEventsHooked() {
+    ensureFacebookLifecycleHooked()
+    val state = currentFacebookState()
+    if (state.analyticsEventsHooked) return
+
+    val privacyContextDesc = "Lcom/facebook/logginginfra/falco/PrivacyContext;"
+    val factories = mutableListOf<Pair<Method, FieldReference>>()
+    classDefForEach { cd ->
+        if (isClassDefFromZaxor(cd)) return@classDefForEach
+        for (m in cd.methods) {
+            if (AccessFlags.STATIC.isSet(m.accessFlags) || !AccessFlags.PRIVATE.isSet(m.accessFlags)) continue
+            val params = m.parameterTypes.map { it.toString() }
+            if (params.size != 2 || !params[0].startsWith("L") || params[1] != "Ljava/lang/String;" || !m.returnType.startsWith("L")) {
+                continue
+            }
+            val code = m.implementation?.instructions?.toList() ?: continue
+            val readsPrivacy = code.any {
+                it.opcode == Opcode.IGET_OBJECT &&
+                    ((it as ReferenceInstruction).reference as? FieldReference)?.type == privacyContextDesc
+            }
+            if (!readsPrivacy) continue
+            val notLoggedFields = code.indices.mapNotNull { idx ->
+                val load = code[idx]
+                val ret = code.getOrNull(idx + 1)
+                if (load.opcode != Opcode.SGET_OBJECT || ret?.opcode != Opcode.RETURN_OBJECT) return@mapNotNull null
+                if ((load as OneRegisterInstruction).registerA != (ret as OneRegisterInstruction).registerA) return@mapNotNull null
+                ((load as ReferenceInstruction).reference as FieldReference).takeIf { it.definingClass == m.definingClass }
+            }
+            notLoggedFields.singleOrNull()?.let { factories += m to it }
+        }
+    }
+
+    var hooked = 0
+    for ((factory, notLogged) in factories) {
+        val mut = findMutableFbMethod(factory)
+        val regCount = mut.implementation?.registerCount ?: continue
+        if (regCount < 4) continue
+        val eventNameReg = regCount - 1
+        val first = mut.getInstruction(0)
+        mut.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static/range { v$eventNameReg .. v$eventNameReg }, $SUPERSET_HOOKS_CLASS->shouldDropAnalyticsEvent(Ljava/lang/String;)Z
+                move-result v0
+                if-eqz v0, :zaxor_analytics_keep
+                sget-object v0, $notLogged
+                return-object v0
+            """.trimIndent(),
+            ExternalLabel("zaxor_analytics_keep", first),
+        )
+        hooked++
+    }
+    if (hooked == 0) {
+        throw PatchException("Facebook Analytics Gate: Found ${factories.size} Falco factories but hooked 0.")
+    }
+
+    state.analyticsEventsHooked = true
+}
+
+/**
+ * Shared FbMainTabActivityJewelController.getTrackedCountWithLogging hook
+ * (used by Hide Reels Tab Dot and Hide Tab Badges).
+ */
+internal fun ensureFacebookJewelCountHooked() {
+    ensureFacebookLifecycleHooked()
+    val state = currentFacebookState()
+    if (state.jewelCountHooked) return
+
+    val jewelMarker = "FbMainTabActivityJewelController.getTrackedCountWithLogging"
+    val sessionDesc = "Lcom/facebook/auth/usersession/FbUserSession;"
+    val tabTagDesc = "Lcom/facebook/navigation/tabbar/state/model/TabTag;"
+
+    val counts = mutableListOf<Method>()
+    classDefForEach { cd ->
+        if (isClassDefFromZaxor(cd)) return@classDefForEach
+        for (m in cd.methods) {
+            val params = m.parameterTypes.map { it.toString() }
+            if (AccessFlags.STATIC.isSet(m.accessFlags) &&
+                m.returnType == "I" &&
+                params.size == 4 &&
+                params[0] == sessionDesc &&
+                params[1] == m.definingClass &&
+                params[2] == tabTagDesc &&
+                params[3] == "I" &&
+                methodContainsString(m, jewelMarker)
+            ) {
+                counts += m
+            }
+        }
+    }
+    val countMethod = counts.singleOrNull()
+        ?: throw PatchException("Facebook Tab Jewel Hook: Expected 1 getTrackedCountWithLogging method, found ${counts.size}.")
+
+    val mut = findMutableFbMethod(countMethod)
+    if (mut.fbLocalRegisterCount() < 1) {
+        throw PatchException("Facebook Tab Jewel Hook: ${mut.fbDescriptor()} lacks 1 local register.")
+    }
+    val first = mut.getInstruction(0)
+    mut.addInstructionsWithLabels(
+        0,
+        """
+            invoke-static/range { p2 .. p2 }, $SUPERSET_HOOKS_CLASS->clearTabBadge(Ljava/lang/Object;)Z
+            move-result v0
+            if-eqz v0, :zaxor_jewel_keep
+            const/4 v0, 0x0
+            return v0
+        """.trimIndent(),
+        ExternalLabel("zaxor_jewel_keep", first),
+    )
+
+    state.jewelCountHooked = true
+}

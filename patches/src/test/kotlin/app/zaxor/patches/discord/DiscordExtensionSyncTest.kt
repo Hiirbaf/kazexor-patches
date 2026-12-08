@@ -35,23 +35,49 @@ import app.zaxor.patches.discord.system.discordPasskeyResignHintPatch
 import app.zaxor.patches.discord.system.discordPinBuiltinBundlePatch
 import app.zaxor.patches.discord.system.discordPrivacyRecentsShieldPatch
 import app.zaxor.patches.discord.ui.discordAlwaysExpandBiosPatch
+import app.zaxor.patches.discord.ui.discordAutoMuteNewServersPatch
+import app.zaxor.patches.discord.ui.discordCapitalizeFirstLetterPatch
+import app.zaxor.patches.discord.ui.discordCapsLockGuardPatch
+import app.zaxor.patches.discord.ui.discordClampRepeatedCharsPatch
 import app.zaxor.patches.discord.ui.discordCleanChannelNamesPatch
+import app.zaxor.patches.discord.ui.discordCleanCopiedLinksPatch
 import app.zaxor.patches.discord.ui.discordCollapseFoldersOnLaunchPatch
 import app.zaxor.patches.discord.ui.discordConfirmCallsReactionsPatch
+import app.zaxor.patches.discord.ui.discordCopyWithMetadataPatch
+import app.zaxor.patches.discord.ui.discordDiceAndCoinShortcutsPatch
+import app.zaxor.patches.discord.ui.discordDuplicateSendGuardPatch
+import app.zaxor.patches.discord.ui.discordEmoticonsToEmojiPatch
 import app.zaxor.patches.discord.ui.discordFixSocialEmbedsPatch
+import app.zaxor.patches.discord.ui.discordFreezeAnimatedStickersPatch
 import app.zaxor.patches.discord.ui.discordHideBlockedMessagesPatch
 import app.zaxor.patches.discord.ui.discordHideCosmeticsFlairPatch
 import app.zaxor.patches.discord.ui.discordHideGiftButtonPatch
 import app.zaxor.patches.discord.ui.discordHideNitroUpsellsPatch
 import app.zaxor.patches.discord.ui.discordHideQuestBannerPatch
+import app.zaxor.patches.discord.ui.discordHideServerOnboardingPatch
 import app.zaxor.patches.discord.ui.discordHideSystemMessagesPatch
+import app.zaxor.patches.discord.ui.discordHideTypingClutterPatch
+import app.zaxor.patches.discord.ui.discordInviteGuardPatch
+import app.zaxor.patches.discord.ui.discordLeaveEmptyVoicePatch
+import app.zaxor.patches.discord.ui.discordLeaveWhenDeafenedPatch
 import app.zaxor.patches.discord.ui.discordLocalBookmarksFilterPatch
+import app.zaxor.patches.discord.ui.discordMentionGuardPatch
+import app.zaxor.patches.discord.ui.discordOpenSpotifyInAppPatch
+import app.zaxor.patches.discord.ui.discordPastelRoleColorsPatch
 import app.zaxor.patches.discord.ui.discordPersistentDraftsPatch
 import app.zaxor.patches.discord.ui.discordQuickDeleteMessagesPatch
+import app.zaxor.patches.discord.ui.discordQuickReplySnippetsPatch
+import app.zaxor.patches.discord.ui.discordQuietCallNotificationsPatch
 import app.zaxor.patches.discord.ui.discordQuietRepliesDefaultPatch
+import app.zaxor.patches.discord.ui.discordReduceChatAnimationsPatch
 import app.zaxor.patches.discord.ui.discordSendSafetyGuardPatch
+import app.zaxor.patches.discord.ui.discordSilentMessagesDefaultPatch
+import app.zaxor.patches.discord.ui.discordSkipPinConfirmationPatch
 import app.zaxor.patches.discord.ui.discordSnowflakeCreationDatesPatch
 import app.zaxor.patches.discord.ui.discordSplitLongMessagesPatch
+import app.zaxor.patches.discord.ui.discordSpoilerWrapShortcutPatch
+import app.zaxor.patches.discord.ui.discordSuppressLinkEmbedsPatch
+import app.zaxor.patches.discord.ui.discordTidyOutgoingTextPatch
 import app.zaxor.patches.discord.ui.discordTimestampShortcutsPatch
 import java.io.File
 import kotlin.test.Test
@@ -65,7 +91,7 @@ class DiscordExtensionSyncTest {
     private val allPatches = listOf(
         // Settings (1)
         discordSettingsMenuPatch,
-        // Privacy & Telemetry (8)
+        // Privacy & Telemetry (13)
         discordBlockAnalyticsPatch,
         discordBlockCrashReportingPatch,
         discordBlockJankTtiPatch,
@@ -74,7 +100,12 @@ class DiscordExtensionSyncTest {
         discordRevealMaskedLinksPatch,
         discordOpenLinksExternallyPatch,
         discordAnonymousFileNamesPatch,
-        // Clean UI & Anti-Upsell (9)
+        discordInviteGuardPatch,
+        discordMentionGuardPatch,
+        discordDuplicateSendGuardPatch,
+        discordCapsLockGuardPatch,
+        discordCleanCopiedLinksPatch,
+        // Clean UI & Anti-Upsell (15)
         discordHideNitroUpsellsPatch,
         discordHideGiftButtonPatch,
         discordHideQuestBannerPatch,
@@ -84,7 +115,13 @@ class DiscordExtensionSyncTest {
         discordCleanChannelNamesPatch,
         discordAlwaysExpandBiosPatch,
         discordCollapseFoldersOnLaunchPatch,
-        // Chat & Productivity (10)
+        discordReduceChatAnimationsPatch,
+        discordFreezeAnimatedStickersPatch,
+        discordSuppressLinkEmbedsPatch,
+        discordHideServerOnboardingPatch,
+        discordSkipPinConfirmationPatch,
+        discordHideTypingClutterPatch,
+        // Chat & Productivity (19)
         discordFixSocialEmbedsPatch,
         discordSplitLongMessagesPatch,
         discordSendSafetyGuardPatch,
@@ -95,7 +132,16 @@ class DiscordExtensionSyncTest {
         discordPersistentDraftsPatch,
         discordLocalBookmarksFilterPatch,
         discordTimestampShortcutsPatch,
-        // Voice, Media & Performance (9)
+        discordCapitalizeFirstLetterPatch,
+        discordEmoticonsToEmojiPatch,
+        discordTidyOutgoingTextPatch,
+        discordClampRepeatedCharsPatch,
+        discordDiceAndCoinShortcutsPatch,
+        discordSpoilerWrapShortcutPatch,
+        discordQuickReplySnippetsPatch,
+        discordSilentMessagesDefaultPatch,
+        discordCopyWithMetadataPatch,
+        // Voice, Media & Performance (15)
         discordPauseGifPickerPatch,
         discordKeepMediaPlayingPatch,
         discordFullResImagesPatch,
@@ -105,6 +151,12 @@ class DiscordExtensionSyncTest {
         discordAnimationSpeedBoostPatch,
         discordHighRefreshRatePatch,
         discordKeepScreenAwakePatch,
+        discordAutoMuteNewServersPatch,
+        discordLeaveEmptyVoicePatch,
+        discordLeaveWhenDeafenedPatch,
+        discordQuietCallNotificationsPatch,
+        discordOpenSpotifyInAppPatch,
+        discordPastelRoleColorsPatch,
         // Display, Security & System (11)
         discordAmoledDarkThemePatch,
         discordOledNightDimmerPatch,
@@ -122,15 +174,32 @@ class DiscordExtensionSyncTest {
     private val optInPatches = setOf(
         discordOpenLinksExternallyPatch,
         discordAnonymousFileNamesPatch,
+        discordCapsLockGuardPatch,
         discordHideCosmeticsFlairPatch,
         discordHideSystemMessagesPatch,
         discordCleanChannelNamesPatch,
         discordCollapseFoldersOnLaunchPatch,
+        discordReduceChatAnimationsPatch,
+        discordFreezeAnimatedStickersPatch,
+        discordSuppressLinkEmbedsPatch,
+        discordSkipPinConfirmationPatch,
+        discordHideTypingClutterPatch,
         discordFixSocialEmbedsPatch,
         discordQuickDeleteMessagesPatch,
+        discordCapitalizeFirstLetterPatch,
+        discordEmoticonsToEmojiPatch,
+        discordClampRepeatedCharsPatch,
+        discordQuickReplySnippetsPatch,
+        discordSilentMessagesDefaultPatch,
+        discordCopyWithMetadataPatch,
         discordAutoMuteVoiceJoinPatch,
         discordPreventAfkDisconnectPatch,
         discordAnimationSpeedBoostPatch,
+        discordAutoMuteNewServersPatch,
+        discordLeaveEmptyVoicePatch,
+        discordLeaveWhenDeafenedPatch,
+        discordQuietCallNotificationsPatch,
+        discordPastelRoleColorsPatch,
         discordBiometricAppLockPatch,
         discordPrivacyRecentsShieldPatch,
         discordChangePackageNamePatch,
@@ -158,8 +227,8 @@ class DiscordExtensionSyncTest {
             DiscordConstants.CATEGORY_VOICE_MEDIA,
             DiscordConstants.CATEGORY_SYSTEM,
         )
-        assertEquals(48, allPatches.size, "Expected 48 Discord patches (1 base + 47 features).")
-        assertEquals(48, allPatches.mapNotNull { it.name }.toSet().size, "All Discord patch names must be unique.")
+        assertEquals(74, allPatches.size, "Expected 74 Discord patches (1 base + 73 features).")
+        assertEquals(74, allPatches.mapNotNull { it.name }.toSet().size, "All Discord patch names must be unique.")
 
         for (patch in allPatches) {
             assertFalse(patch.name.isNullOrBlank(), "Patch name must not be blank.")
@@ -195,7 +264,7 @@ class DiscordExtensionSyncTest {
             RegexOption.DOT_MATCHES_ALL,
         )
         val javaFeatureIds = enumEntryRegex.findAll(featureJava).map { it.groupValues[1] }.toSet()
-        assertEquals(47, javaFeatureIds.size, "Expected 47 enum entries in DiscordPatchFeature.java.")
+        assertEquals(73, javaFeatureIds.size, "Expected 73 enum entries in DiscordPatchFeature.java.")
 
         val kotlinFeatureIds = setOf(
             DiscordFeatureId.BLOCK_ANALYTICS,
@@ -206,6 +275,11 @@ class DiscordExtensionSyncTest {
             DiscordFeatureId.REVEAL_MASKED_LINKS,
             DiscordFeatureId.OPEN_LINKS_EXTERNALLY,
             DiscordFeatureId.ANONYMOUS_FILE_NAMES,
+            DiscordFeatureId.INVITE_GUARD,
+            DiscordFeatureId.MENTION_GUARD,
+            DiscordFeatureId.DUPLICATE_SEND_GUARD,
+            DiscordFeatureId.CAPS_LOCK_GUARD,
+            DiscordFeatureId.CLEAN_COPIED_LINKS,
             DiscordFeatureId.HIDE_NITRO_UPSELLS,
             DiscordFeatureId.HIDE_GIFT_BUTTON,
             DiscordFeatureId.HIDE_QUEST_BANNER,
@@ -215,6 +289,12 @@ class DiscordExtensionSyncTest {
             DiscordFeatureId.CLEAN_CHANNEL_NAMES,
             DiscordFeatureId.ALWAYS_EXPAND_BIOS,
             DiscordFeatureId.COLLAPSE_FOLDERS_ON_LAUNCH,
+            DiscordFeatureId.REDUCE_CHAT_ANIMATIONS,
+            DiscordFeatureId.FREEZE_ANIMATED_STICKERS,
+            DiscordFeatureId.SUPPRESS_LINK_EMBEDS,
+            DiscordFeatureId.HIDE_SERVER_ONBOARDING,
+            DiscordFeatureId.SKIP_PIN_CONFIRMATION,
+            DiscordFeatureId.HIDE_TYPING_CLUTTER,
             DiscordFeatureId.FIX_SOCIAL_EMBEDS,
             DiscordFeatureId.SPLIT_LONG_MESSAGES,
             DiscordFeatureId.SEND_SAFETY_GUARD,
@@ -225,6 +305,15 @@ class DiscordExtensionSyncTest {
             DiscordFeatureId.PERSISTENT_DRAFTS,
             DiscordFeatureId.LOCAL_BOOKMARKS_FILTER,
             DiscordFeatureId.TIMESTAMP_SHORTCUTS,
+            DiscordFeatureId.CAPITALIZE_FIRST_LETTER,
+            DiscordFeatureId.EMOTICONS_TO_EMOJI,
+            DiscordFeatureId.TIDY_OUTGOING_TEXT,
+            DiscordFeatureId.CLAMP_REPEATED_CHARS,
+            DiscordFeatureId.DICE_AND_COIN_SHORTCUTS,
+            DiscordFeatureId.SPOILER_WRAP_SHORTCUT,
+            DiscordFeatureId.QUICK_REPLY_SNIPPETS,
+            DiscordFeatureId.SILENT_MESSAGES_DEFAULT,
+            DiscordFeatureId.COPY_WITH_METADATA,
             DiscordFeatureId.PAUSE_GIF_PICKER,
             DiscordFeatureId.KEEP_MEDIA_PLAYING,
             DiscordFeatureId.FULL_RES_IMAGES,
@@ -234,6 +323,12 @@ class DiscordExtensionSyncTest {
             DiscordFeatureId.ANIMATION_SPEED_BOOST,
             DiscordFeatureId.HIGH_REFRESH_RATE,
             DiscordFeatureId.KEEP_SCREEN_AWAKE,
+            DiscordFeatureId.AUTO_MUTE_NEW_SERVERS,
+            DiscordFeatureId.LEAVE_EMPTY_VOICE,
+            DiscordFeatureId.LEAVE_WHEN_DEAFENED,
+            DiscordFeatureId.QUIET_CALL_NOTIFICATIONS,
+            DiscordFeatureId.OPEN_SPOTIFY_IN_APP,
+            DiscordFeatureId.PASTEL_ROLE_COLORS,
             DiscordFeatureId.AMOLED_DARK_THEME,
             DiscordFeatureId.OLED_NIGHT_DIMMER,
             DiscordFeatureId.BIOMETRIC_APP_LOCK,
@@ -253,7 +348,7 @@ class DiscordExtensionSyncTest {
             .joinToString("\n") { it.readText() }
         val markRegex = Regex("""markDiscordFeatureApplied\(DiscordFeatureId\.([A-Z0-9_]+)""")
         val markedConsts = markRegex.findAll(combinedKotlin).map { it.groupValues[1] }.toSet()
-        assertEquals(47, markedConsts.size, "All 47 feature patches must call markDiscordFeatureApplied(...).")
+        assertEquals(73, markedConsts.size, "All 73 feature patches must call markDiscordFeatureApplied(...).")
     }
 
     @Test
