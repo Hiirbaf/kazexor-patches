@@ -1,10 +1,10 @@
 # Aurora X0R v4.0 Global Translation Status
 
 Generated & verified via `scripts/localization_quality_gate.py --root . --strict`:
-- **Total Verified Global Locales**: **75** (`68` LTR + **7** RTL: `ar`, `fa`, `he`, `ur`, `ps`, `sd`, `ckb`)
+- **Total Verified Global Locales**: **96** (`87` LTR + **9** RTL: `ar`, `ckb`, `fa`, `he`, `ps`, `sd`, `ug`, `ur`, `yi`)
 - **Keys per Locale**: **192**
-- **Total Verified Strings**: **14,400** (`100.0%` key completeness, `0` missing, `0` placeholder mismatches, `0` generator drift, `0` warnings)
-- **Deterministic SHA-256 Language Packs**: **75** gzipped data-only packs in `docs/l10n/packs/` + 14/14 universal deliverables in `docs/l10n/`
+- **Total Verified Strings**: **18,432** (`100.0%` key completeness, `0` missing, `0` placeholder mismatches, `0` generator drift, `0` warnings)
+- **Deterministic SHA-256 Language Packs**: **96** gzipped data-only packs in `docs/l10n/packs/` + 14/14 universal deliverables in `docs/l10n/`
 - **Additional Threads Host TSV Catalogs**: **11** (`ar`, `de`, `es`, `in`, `it`, `ko`, `pt-rBR`, `ru`, `tr`, `vi`, `zh-rTW`)
 
 | # | BCP-47 | Native Script | English Name | Region | Direction | Keys | Coverage |
@@ -62,25 +62,46 @@ Generated & verified via `scripts/localization_quality_gate.py --root . --strict
 | 51 | `ne` | नेपाली | Nepali | South Asia | LTR | 192/192 | 100% |
 | 52 | `si` | සිංහල | Sinhala | South Asia | LTR | 192/192 | 100% |
 | 53 | `am` | አማርኛ | Amharic | Africa | LTR | 192/192 | 100% |
-| 54 | `ps` | پښتو | Pashto | South Asia | **RTL** | 192/192 | 100% |
-| 55 | `sd` | سنڌي | Sindhi | South Asia | **RTL** | 192/192 | 100% |
-| 56 | `ckb` | کوردیی ناوەندی | Central Kurdish | Middle East | **RTL** | 192/192 | 100% |
-| 57 | `af` | Afrikaans | Afrikaans | Africa | LTR | 192/192 | 100% |
-| 58 | `az` | Azərbaycan | Azerbaijani | Eurasia | LTR | 192/192 | 100% |
-| 59 | `be` | Беларуская | Belarusian | E Europe | LTR | 192/192 | 100% |
-| 60 | `bs` | Bosanski | Bosnian | Europe | LTR | 192/192 | 100% |
-| 61 | `ca` | Català | Catalan | Europe | LTR | 192/192 | 100% |
-| 62 | `et` | Eesti | Estonian | Europe | LTR | 192/192 | 100% |
-| 63 | `eu` | Euskara | Basque | Europe | LTR | 192/192 | 100% |
-| 64 | `gl` | Galego | Galician | Europe | LTR | 192/192 | 100% |
-| 65 | `hy` | Հայերեն | Armenian | Eurasia | LTR | 192/192 | 100% |
-| 66 | `is` | Íslenska | Icelandic | Nordics | LTR | 192/192 | 100% |
-| 67 | `ka` | ქართული | Georgian | Eurasia | LTR | 192/192 | 100% |
-| 68 | `kk` | Қазақ тілі | Kazakh | Central Asia | LTR | 192/192 | 100% |
-| 69 | `ky` | Кыргызча | Kyrgyz | Central Asia | LTR | 192/192 | 100% |
-| 70 | `lt` | Lietuvių | Lithuanian | Europe | LTR | 192/192 | 100% |
-| 71 | `lv` | Latviešu | Latvian | Europe | LTR | 192/192 | 100% |
-| 72 | `mk` | Македонски | Macedonian | Europe | LTR | 192/192 | 100% |
-| 73 | `mn` | Монгол | Mongolian | Central Asia | LTR | 192/192 | 100% |
-| 74 | `sl` | Slovenščina | Slovenian | Europe | LTR | 192/192 | 100% |
-| 75 | `sq` | Shqip | Albanian | Europe | LTR | 192/192 | 100% |
+| 54 | `sq` | Shqip | Albanian | Europe | LTR | 192/192 | 100% |
+| 55 | `hy` | Հայերեն | Armenian | Caucasus | LTR | 192/192 | 100% |
+| 56 | `az` | Azərbaycan dili | Azerbaijani | Caucasus | LTR | 192/192 | 100% |
+| 57 | `eu` | Euskara | Basque | Europe | LTR | 192/192 | 100% |
+| 58 | `be` | Беларуская | Belarusian | E Europe | LTR | 192/192 | 100% |
+| 59 | `bs` | Bosanski | Bosnian | Europe | LTR | 192/192 | 100% |
+| 60 | `ca` | Català | Catalan | Europe | LTR | 192/192 | 100% |
+| 61 | `et` | Eesti | Estonian | Europe | LTR | 192/192 | 100% |
+| 62 | `gl` | Galego | Galician | Europe | LTR | 192/192 | 100% |
+| 63 | `ka` | ქართული | Georgian | Caucasus | LTR | 192/192 | 100% |
+| 64 | `is` | Íslenska | Icelandic | Nordics | LTR | 192/192 | 100% |
+| 65 | `ga` | Gaeilge | Irish | Europe | LTR | 192/192 | 100% |
+| 66 | `lv` | Latviešu | Latvian | Europe | LTR | 192/192 | 100% |
+| 67 | `lt` | Lietuvių | Lithuanian | Europe | LTR | 192/192 | 100% |
+| 68 | `lb` | Lëtzebuergesch | Luxembourgish | Europe | LTR | 192/192 | 100% |
+| 69 | `mk` | Македонски | Macedonian | Europe | LTR | 192/192 | 100% |
+| 70 | `mt` | Malti | Maltese | Europe | LTR | 192/192 | 100% |
+| 71 | `sl` | Slovenščina | Slovenian | Europe | LTR | 192/192 | 100% |
+| 72 | `cy` | Cymraeg | Welsh | Europe | LTR | 192/192 | 100% |
+| 73 | `ps` | پښتو | Pashto | Central Asia | **RTL** | 192/192 | 100% |
+| 74 | `ckb` | کوردیی ناوەندی | Central Kurdish | Middle East | **RTL** | 192/192 | 100% |
+| 75 | `sd` | سنڌي | Sindhi | South Asia | **RTL** | 192/192 | 100% |
+| 76 | `ug` | ئۇيغۇرچە | Uyghur | Central Asia | **RTL** | 192/192 | 100% |
+| 77 | `yi` | ייִדיש | Yiddish | Global | **RTL** | 192/192 | 100% |
+| 78 | `ceb` | Cebuano | Cebuano | SE Asia | LTR | 192/192 | 100% |
+| 79 | `jv` | Basa Jawa | Javanese | SE Asia | LTR | 192/192 | 100% |
+| 80 | `su` | Basa Sunda | Sundanese | SE Asia | LTR | 192/192 | 100% |
+| 81 | `kk` | Қазақ тілі | Kazakh | Central Asia | LTR | 192/192 | 100% |
+| 82 | `ky` | Кыргызча | Kyrgyz | Central Asia | LTR | 192/192 | 100% |
+| 83 | `mn` | Монгол | Mongolian | East Asia | LTR | 192/192 | 100% |
+| 84 | `tg` | Тоҷикӣ | Tajik | Central Asia | LTR | 192/192 | 100% |
+| 85 | `uz` | Oʻzbekcha | Uzbek | Central Asia | LTR | 192/192 | 100% |
+| 86 | `or` | ଓଡ଼ିଆ | Odia | South Asia | LTR | 192/192 | 100% |
+| 87 | `mi` | Te Reo Māori | Māori | Oceania | LTR | 192/192 | 100% |
+| 88 | `af` | Afrikaans | Afrikaans | Africa | LTR | 192/192 | 100% |
+| 89 | `ha` | Hausa | Hausa | Africa | LTR | 192/192 | 100% |
+| 90 | `ig` | Asụsụ Igbo | Igbo | Africa | LTR | 192/192 | 100% |
+| 91 | `mg` | Malagasy | Malagasy | Africa | LTR | 192/192 | 100% |
+| 92 | `so` | Soomaali | Somali | Africa | LTR | 192/192 | 100% |
+| 93 | `yo` | Èdè Yorùbá | Yoruba | Africa | LTR | 192/192 | 100% |
+| 94 | `zu` | isiZulu | Zulu | Africa | LTR | 192/192 | 100% |
+| 95 | `ht` | Kreyòl ayisyen | Haitian Creole | Americas | LTR | 192/192 | 100% |
+| 96 | `eo` | Esperanto | Esperanto | Global | LTR | 192/192 | 100% |

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-08T18:09:20Z",
+  "generated_at": "2026-12-08T18:37:01Z",
   "applications": [
     {
       "package": "com.instagram.android",
       "app_name": "Instagram",
       "priority": true,
-      "kazexor_live_patch_count": 240,
+      "kazexor_live_patch_count": 248,
       "morphe_total_collections": 23,
       "morphe_external_collections": 22,
       "morphe_total_external_patch_defs": 347,
@@ -23,7 +23,7 @@
       "package": "com.discord",
       "app_name": "Discord",
       "priority": true,
-      "kazexor_live_patch_count": 200,
+      "kazexor_live_patch_count": 207,
       "morphe_total_collections": 12,
       "morphe_external_collections": 11,
       "morphe_total_external_patch_defs": 685,
@@ -59,7 +59,7 @@
       "package": "com.facebook.katana",
       "app_name": "Facebook",
       "priority": true,
-      "kazexor_live_patch_count": 152,
+      "kazexor_live_patch_count": 159,
       "morphe_total_collections": 8,
       "morphe_external_collections": 7,
       "morphe_total_external_patch_defs": 63,
@@ -221,7 +221,7 @@
       "package": "com.lemon.lvoverseas",
       "app_name": "CapCut",
       "priority": true,
-      "kazexor_live_patch_count": 48,
+      "kazexor_live_patch_count": 57,
       "morphe_total_collections": 3,
       "morphe_external_collections": 2,
       "morphe_total_external_patch_defs": 36,
@@ -380,5 +380,7 @@
       "removed_commit": "42ab9f0",
       "status": "EXPLICITLY_EXCLUDED_BY_OWNER"
     }
-  ]
+  ],
+  "total_patches": 1755,
+  "total_apps": 22
 }

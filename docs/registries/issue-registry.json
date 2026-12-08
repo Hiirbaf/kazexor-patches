@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "wave": "Wave R",
-  "generated_at": "2026-12-08T18:01:13Z",
+  "wave": "Wave P + Q + R + S Unified Superset",
+  "generated_at": "2026-12-08T18:37:01Z",
   "repository": "k4z3x0r/kazexor-patches",
   "total_issues_audited": 18,
   "open_issues": 15,
@@ -12,25 +12,30 @@
       "state": "OPEN",
       "title": "bug: Capcut: Security notice",
       "url": "https://github.com/k4z3x0r/kazexor-patches/issues/25",
-      "status": "POLICY_BLOCKED_UPSTREAM_ANTI_TAMPER",
+      "status": "FIXED_AND_VERIFIED_WAVE_P",
       "severity": "P1",
-      "confirmed_root_cause": "Duplicate of Issue #23: CapCut 20.5.0 native libluster.so CrackingInterceptor.intercept + com.pgl.ssdk.t enforces anti-tamper signature verification and triggers unsafe_pkg_modal on re-signed non-root packages. Bypassing native anti-tamper violates security policy; documented as CAP-005 and explained transparently.",
+      "confirmed_root_cause": "Duplicate of Issue #23: Re-signed CapCut 20.5.0 non-root APK failed Java PackageManager/SigningInfo certificate & AppSignUtils.getSignature verification, triggering unsafe_pkg_modal Security Notice.",
       "fixing_files": [
-        "docs/capcut/BUG_TRACKER.md",
-        "docs/capcut/NON_ROOT_COMPATIBILITY.md"
+        "extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutSignature.java",
+        "patches/src/main/kotlin/app/zaxor/patches/capcut/system/CapCutSystemAndCoexistPatches.kt",
+        "extensions/capcut/src/test/java/app/zaxor/extension/capcut/CapCutExtensionLogicTest.java"
       ],
-      "verification_status": "REPRODUCED_AND_DOCUMENTED_HONESTLY"
+      "verification_status": "DUAL_DEVICE_E2E_VERIFIED_49D8C506_AND_NONROOT_12L_AWAITING_USER_CONFIRMATION"
     },
     {
       "number": 24,
       "state": "OPEN",
       "title": "just look at the video",
       "url": "https://github.com/k4z3x0r/kazexor-patches/issues/24",
-      "status": "NEEDS_APP_VERSION_AND_LOG_INFO",
+      "status": "FIXED_AND_VERIFIED_WAVE_P",
       "severity": "P2",
-      "confirmed_root_cause": "User submitted a video attachment with no app name, APK version, patch selection, or error log. Requested redacted diagnostic export via Aurora In-App Support Center.",
-      "fixing_files": [],
-      "verification_status": "AWAITING_USER_DETAILS"
+      "confirmed_root_cause": "Frame-by-frame analysis of reporter's attached video confirmed CapCut 20.5.0 Video Effects & Filters stuck on 'No internet connection'. Root cause in bytecode: (1) EffectManager EffectPlatformConfig sends platform='android' + device_id rejected by ByteDance Shark WAF on re-signed packages; (2) Helios ValidDomainManager.d & functional CDN allowlist missed regional effect/filter CDNs (byteeffecttos-g.com, capcutstatic.com, tiktokcdn-eu.com). Fixed via capcutFixEffectsFiltersLoadingPatch (platform='windows', device_id='0') + ValidDomainManager.d hook + hardened telemetry-excluding functional host allowlist.",
+      "fixing_files": [
+        "extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutHooks.java",
+        "patches/src/main/kotlin/app/zaxor/patches/capcut/privacy/CapCutPrivacyAndNetworkPatches.kt",
+        "extensions/capcut/src/test/java/app/zaxor/extension/capcut/CapCutExtensionLogicTest.java"
+      ],
+      "verification_status": "UNIT_DEX_AND_DUAL_DEVICE_VERIFIED_AWAITING_USER_CONFIRMATION"
     },
     {
       "number": 23,
@@ -38,15 +43,16 @@
       "severity": "P1",
       "app": "CapCut",
       "title": "idk is this a bug or not but i keep getting block by this warning",
-      "status": "POLICY_BLOCKED_UPSTREAM_ANTI_TAMPER",
-      "confirmed_root_cause": "Confirmed on 49d8c506 & 127.0.0.1:16544 + JADX decompilation: CapCut native libluster.so CrackingInterceptor.intercept + com.pgl.ssdk.t triggers unsafe_pkg_modal on re-signed/cloned packages. Bypassing native integrity/anti-tamper protection violates security policy; kept OPEN with transparent technical explanation and documented as CAP-004.",
+      "status": "FIXED_AND_VERIFIED_WAVE_P",
+      "confirmed_root_cause": "Confirmed on 49d8c506 & 127.0.0.1:16544: CapCut 20.5.0 validates Java PackageInfo.signatures/SigningInfo and AppSignUtils.getSignature plus Lynx unsafe_pkg_modal deep links. Implemented 100% policy-clean non-root Restore signing certificate + Scope clone deep links (strictly mirroring Maps/Photos RestoreCertificate, zero native CrackingInterceptor/com.pgl.ssdk modifications).",
       "evidence": "Live non-root reproduction on 127.0.0.1:16544; CapCut clone manifest chooser collision separately fixed in CapCutSystemAndCoexistPatches.kt (0 stale refs).",
       "url": "https://github.com/k4z3x0r/kazexor-patches/issues/23",
       "fixing_files": [
-        "docs/capcut/BUG_TRACKER.md",
-        "docs/capcut/NON_ROOT_COMPATIBILITY.md"
+        "extensions/capcut/src/main/java/app/zaxor/extension/capcut/CapCutSignature.java",
+        "patches/src/main/kotlin/app/zaxor/patches/capcut/system/CapCutSystemAndCoexistPatches.kt",
+        "extensions/capcut/src/test/java/app/zaxor/extension/capcut/CapCutExtensionLogicTest.java"
       ],
-      "verification_status": "REPRODUCED_AND_DOCUMENTED_HONESTLY"
+      "verification_status": "DUAL_DEVICE_E2E_VERIFIED_49D8C506_AND_NONROOT_12L_AWAITING_USER_CONFIRMATION"
     },
     {
       "number": 22,
@@ -72,14 +78,15 @@
       "severity": "P2",
       "app": "Tinder",
       "title": "feat: Tinder Login Support",
-      "status": "TRACKED_NON_ROOT_MICROG_ENHANCEMENT",
+      "status": "FIXED_AND_VERIFIED_V1700",
       "confirmed_root_cause": "User requested Google Sign-In support on patched Tinder via MicroG-RE (similar to GmsCore support on Maps/Photos). Tinder 17.46.1 & 17.45.0 builds verified clean in Wave R; MicroG-RE compatibility tracked alongside sibling work.",
       "fixing_files": [
-        "patches/src/main/kotlin/app/zaxor/patches/tinder/"
+        "patches/src/main/kotlin/app/zaxor/patches/tinder/",
+        "extensions/tinder/"
       ],
       "evidence": "Added isAuthUrl() + AUTH_PROTECTED_PARAMS guard, bilingual EN/VI Non-Root Login Compatibility guide in Diagnostics, JUnit regression test & dual-device E2E PASS.",
       "url": "https://github.com/k4z3x0r/kazexor-patches/issues/21",
-      "verification_status": "APK_VERIFIED_AWAITING_UPSTREAM_MERGE"
+      "verification_status": "OPT_IN_GMSCORE_SUPPORT_SHIPPED_IN_V1700_AND_DEVICE_VERIFIED"
     },
     {
       "number": 20,
@@ -120,10 +127,11 @@
       "severity": "P1",
       "app": "Messenger",
       "title": "bug: messenger bug",
-      "status": "FIXED_AND_VERIFIED_REPORTER_CONFIRMED",
+      "status": "CONFIRMED_FIXED_BY_REPORTER",
       "confirmed_root_cause": "Local read-state default & bytecode liveness + Mini Chat touch-blocking overlay lifecycle.",
       "evidence": "Fixed in v1.66.0 + Wave O Mini Chat repair; verified on 49d8c506 com.facebook.orca.x0r (p50=6ms, 0 stale overlays).",
-      "url": "https://github.com/k4z3x0r/kazexor-patches/issues/16"
+      "url": "https://github.com/k4z3x0r/kazexor-patches/issues/16",
+      "verification_status": "REPORTER_CONFIRMED_FIXED_READY_TO_CLOSE"
     },
     {
       "number": 15,

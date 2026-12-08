@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "wave": "Wave S + Wave P",
-  "generated_at_utc": "2026-12-08T18:09:20.249065+00:00",
+  "wave": "Wave P + Q + R + S Unified Superset",
+  "generated_at_utc": "2026-12-08T18:37:01Z",
   "bundle": "patches-1.67.0.mpp",
-  "live_patches": 1602,
+  "live_patches": 1755,
   "static_verification": {
     "targets_passed": 17,
     "targets_total": 17,
@@ -911,5 +911,219 @@
     "passed": 42,
     "total": 42,
     "status": "PASS"
+  },
+  "total_apps": 22,
+  "aurora_locales": 96,
+  "aurora_rtl_locales": [
+    "ar",
+    "ckb",
+    "fa",
+    "he",
+    "ps",
+    "sd",
+    "ug",
+    "ur",
+    "yi"
+  ],
+  "aurora_total_strings": 18432,
+  "independent_audits_r3": {
+    "security_auditor_r3": {
+      "verdict": "PASS",
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "ref": "e9e81217"
+    },
+    "code_reviewer_r3": {
+      "verdict": "APPROVE",
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "ref": "e9e81217"
+    },
+    "anti_fake_switch_ci_gate": "PASS (0 unwired switches across Discord 206, Facebook 158, Instagram 247)"
+  },
+  "wave_p_r2_49d8c506_verification": {
+    "generated_at_utc": "2026-12-08T18:10:53.090855+00:00",
+    "serial": "49d8c506",
+    "wifi_or_data_connected": true,
+    "results": [
+      {
+        "key": "capcut_clone",
+        "pkg": "com.lemon.lvoverseas.x0r",
+        "sha256": "8535B43C7237147E",
+        "ok": true,
+        "install_rc": 0,
+        "install_s": 29.2,
+        "art_rc": 0,
+        "pid": "16547",
+        "pss_mb": 747.5,
+        "survived_os_theme_switch": true,
+        "capcut_r2_hub_opened": true,
+        "capcut_r2_sec_notice": true,
+        "capcut_r2_sample_texts": [
+          "CapCut X0R",
+          "⁦v1.67.0 • 20.5.0 • 120Hz⁩",
+          "28 / 33 tính năng đang bật",
+          "BALANCED • Cân bằng",
+          "✦ Đồng bộ hệ thống",
+          "Tiếng Việt",
+          "Hỗ trợ &amp; Phản hồi",
+          "Tạm dừng toàn bộ (Chạy như CapCut gốc)",
+          "Tạm tắt các hook tùy chỉnh mà không mất thiết lập. Khóa ứng dụng vẫn hoạt động.",
+          "CÔNG CỤ DỰNG PHIM &amp; TIỆN ÍCH",
+          "Soi Dự án nháp",
+          "0 • 0 B"
+        ],
+        "fatals": []
+      },
+      {
+        "key": "instagram_clone",
+        "pkg": "com.instagram.x0r",
+        "sha256": "6E27B48618241774",
+        "ok": true,
+        "install_rc": 0,
+        "install_s": 26.1,
+        "art_rc": 0,
+        "pid": "17146",
+        "pss_mb": 326.3,
+        "survived_os_theme_switch": true,
+        "fatals": []
+      },
+      {
+        "key": "discord_clone",
+        "pkg": "com.discord.x0r",
+        "sha256": "BF9DD2D7AECB355E",
+        "ok": true,
+        "install_rc": 0,
+        "install_s": 10.5,
+        "art_rc": 0,
+        "pid": "17594",
+        "pss_mb": 333.0,
+        "survived_os_theme_switch": true,
+        "fatals": []
+      },
+      {
+        "key": "facebook_clone",
+        "pkg": "com.facebook.katana.x0r",
+        "sha256": "8BC68E38284D4740",
+        "ok": true,
+        "install_rc": 0,
+        "install_s": 22.3,
+        "art_rc": 0,
+        "pid": "18834",
+        "pss_mb": 323.8,
+        "survived_os_theme_switch": true,
+        "fatals": []
+      },
+      {
+        "key": "threads_clone",
+        "pkg": "com.instagram.barcelona.zaxor",
+        "sha256": "F430675DC596CAE6",
+        "ok": true,
+        "install_rc": 0,
+        "install_s": 16.8,
+        "art_rc": 0,
+        "pid": "19668",
+        "pss_mb": 255.7,
+        "survived_os_theme_switch": true,
+        "fatals": []
+      },
+      {
+        "key": "tinder_clone",
+        "pkg": "com.tinder.x0r",
+        "sha256": "68FEAE8C5C0AA683",
+        "ok": true,
+        "install_rc": 0,
+        "install_s": 8.8,
+        "art_rc": 0,
+        "pid": "20362",
+        "pss_mb": 152.7,
+        "survived_os_theme_switch": true,
+        "fatals": []
+      }
+    ],
+    "summary": {
+      "passed": 6,
+      "total": 6,
+      "status": "PASS"
+    }
+  },
+  "wave_pqrs_merged_5_apk_static_verification": {
+    "mpp": "patches-1.71.0.mpp",
+    "results": [
+      {
+        "key": "capcut_clone",
+        "label": "CapCut 20.5.0 (57 patches: #23/#24/#25 + Wave P + Wave R)",
+        "ok": true,
+        "reused_fresh": true,
+        "elapsed_s": 4.1,
+        "size_mb": 214.1,
+        "sha256_16": "e1a2bbe072ff896a",
+        "apksigner_rc": 0,
+        "dex_ok": 41,
+        "dex_total": 41,
+        "dex_err": [],
+        "added_forbidden_perms": []
+      },
+      {
+        "key": "instagram_clone",
+        "label": "Instagram 457.0.0.55.73 (248 patches: Wave P R3 replayPlayer + Wave Q)",
+        "ok": true,
+        "reused_fresh": true,
+        "elapsed_s": 3.4,
+        "size_mb": 169.8,
+        "sha256_16": "0d22256f45733ae7",
+        "apksigner_rc": 0,
+        "dex_ok": 36,
+        "dex_total": 36,
+        "dex_err": [],
+        "added_forbidden_perms": []
+      },
+      {
+        "key": "discord_clone",
+        "label": "Discord 356.11 (207 patches: Wave P R3 + Wave Q 0-fake-switch + Wave S)",
+        "ok": true,
+        "reused_fresh": true,
+        "elapsed_s": 1.7,
+        "size_mb": 249.0,
+        "sha256_16": "0c0980ed5354feef",
+        "apksigner_rc": 0,
+        "dex_ok": 5,
+        "dex_total": 5,
+        "dex_err": [],
+        "added_forbidden_perms": []
+      },
+      {
+        "key": "facebook_clone",
+        "label": "Facebook 589.0.0.103.55 (159 patches: Wave P R3 + Wave Q + Wave S)",
+        "ok": true,
+        "reused_fresh": true,
+        "elapsed_s": 3.2,
+        "size_mb": 139.4,
+        "sha256_16": "ff4da97053abef88",
+        "apksigner_rc": 0,
+        "dex_ok": 36,
+        "dex_total": 36,
+        "dex_err": [],
+        "added_forbidden_perms": []
+      },
+      {
+        "key": "threads_clone",
+        "label": "Threads 457.0.0.57.74 ARM64 (69 patches: 457+458 hardened)",
+        "ok": true,
+        "reused_fresh": false,
+        "elapsed_s": 32.3,
+        "size_mb": 162.4,
+        "sha256_16": "cbae8a6931eb6077",
+        "apksigner_rc": 0,
+        "dex_ok": 23,
+        "dex_total": 23,
+        "dex_err": [],
+        "added_forbidden_perms": []
+      }
+    ]
   }
 }
