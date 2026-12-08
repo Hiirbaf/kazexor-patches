@@ -466,6 +466,11 @@ final class ThreadsX0rRows {
         };
         return listRow(context, ThreadsX0rSettings.LANGUAGE_OVERRIDE, SettingsIcons.SETTINGS,
                 L10n.t("Settings language"), entries, values, () -> {
+                    String saved = ThreadsX0rSettings.LANGUAGE_OVERRIDE.savedValue();
+                    String normalized = (saved == null || saved.trim().isEmpty() || "auto".equalsIgnoreCase(saved.trim()))
+                            ? app.zaxor.aurora.AuroraI18n.LANG_AUTO
+                            : app.zaxor.aurora.AuroraI18n.normalizeMode(saved.trim().replace("-r", "-"));
+                    app.zaxor.aurora.AuroraConfig.setLanguageMode(context, normalized);
                     L10n.clearCache();
                     Toast.makeText(context, L10n.t(context, "Language updated. Reopen settings to apply."), Toast.LENGTH_SHORT).show();
                 });

@@ -891,4 +891,24 @@ public class InstagramExtensionTest {
         assertEquals(0, InstagramSupersetHooks.backLeavesHome());
         assertTrue(InstagramSettings.setMasterPaused(false));
     }
+
+    @Test
+    public void issue15SafeAppLabelAndGlobalThirtyEightLanguagePersistence() {
+        // Issue #15 defense-in-depth: labelRes == 0 or null Context must NEVER throw Resources$NotFoundException.
+        assertEquals("Instagram", InstagramAppearanceAndSystemHelpers.safeGetAppLabel(null, 0));
+        assertEquals("Instagram", InstagramAppearanceAndSystemHelpers.safeGetAppLabel(null, 0x7f130001));
+
+        // Aurora X0R v3.0: InstagramSettings persists all 38 global BCP-47 locales & RTL tags cleanly.
+        assertTrue(InstagramSettings.setLanguage("ar"));
+        assertEquals("ar", InstagramSettings.getLanguage());
+        assertTrue(InstagramSettings.setLanguage("zh-TW"));
+        assertEquals("zh-TW", InstagramSettings.getLanguage());
+        assertTrue(InstagramSettings.setLanguage("pt_BR"));
+        assertEquals("pt-BR", InstagramSettings.getLanguage());
+        assertTrue(InstagramSettings.setLanguage("ja"));
+        assertEquals("ja", InstagramSettings.getLanguage());
+        assertTrue(InstagramSettings.setLanguage("auto"));
+        assertEquals("auto", InstagramSettings.getLanguage());
+        assertFalse(InstagramSettings.setLanguage("not-a-locale"));
+    }
 }

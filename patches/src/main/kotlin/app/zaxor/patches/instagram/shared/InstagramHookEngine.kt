@@ -1613,15 +1613,65 @@ internal fun ensureFeedItemJsonFilterHook() {
     ).method
 
     val insns = feedMethod.instructions.toList()
-    val firstKeyAnchor = insns.firstOrNull {
-        (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
-            it.igStringRef() in setOf("media_or_ad", "clips_netego", "stories_netego", "ad4ad")
-    }?.location?.index ?: return
-    val keyLoad = insns.lastOrNull { it.opcode == Opcode.MOVE_RESULT_OBJECT && it.location.index < firstKeyAnchor } ?: return
-    val keyReg = (keyLoad as OneRegisterInstruction).registerA
+    // Issue #15 fix: Locate the ACTUAL JSON field-name String register at the top of the parser loop.
+    // Never blindly take the last MOVE_RESULT_OBJECT before "clips_netego" — on 457+ sparse-switch
+    // parsers that lands on a non-String parseFromJsonParser() Object return and triggers ART VerifyError.
+    var keyLoadIdx = -1
+    var keyReg = -1
+
+    // Path A: Modern sparse-switch / String.hashCode() JSON field-name loop (457+).
+    val hashIdx = insns.indices.firstOrNull { i ->
+        val r = insns[i].igMethodRef()
+        (insns[i].opcode == Opcode.INVOKE_VIRTUAL || insns[i].opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+            r?.definingClass == "Ljava/lang/String;" && r.name == "hashCode" && r.parameterTypes.isEmpty()
+    }
+    if (hashIdx != null) {
+        val hReg = insns[hashIdx].igArgRegs().firstOrNull() ?: -1
+        if (hReg in 0..255) {
+            val found = (hashIdx - 1 downTo 1).firstOrNull { j ->
+                insns[j].opcode == Opcode.MOVE_RESULT_OBJECT &&
+                    (insns[j] as OneRegisterInstruction).registerA == hReg &&
+                    insns[j - 1].igMethodRef()?.returnType == "Ljava/lang/String;"
+            }
+            if (found != null) {
+                keyLoadIdx = found
+                keyReg = hReg
+            }
+        }
+    }
+
+    // Path B: Legacy linear if-else String.equals(Object) chain without String.hashCode().
+    if (keyLoadIdx < 0) {
+        val firstKeyAnchor = insns.firstOrNull {
+            (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+                it.igStringRef() in setOf("media_or_ad", "clips_netego", "stories_netego", "ad4ad")
+        }?.location?.index
+        if (firstKeyAnchor != null) {
+            val constReg = (insns[firstKeyAnchor] as OneRegisterInstruction).registerA
+            val eqIdx = (firstKeyAnchor + 1 until minOf(insns.size, firstKeyAnchor + 8)).firstOrNull { j ->
+                val r = insns[j].igMethodRef()
+                r?.definingClass == "Ljava/lang/String;" && r.name == "equals" && r.parameterTypes.size == 1
+            }
+            val eqArgs = eqIdx?.let { insns[it].igArgRegs() }.orEmpty()
+            val candidateReg = eqArgs.firstOrNull { it != constReg } ?: -1
+            if (candidateReg in 0..255) {
+                val found = (firstKeyAnchor - 1 downTo 1).firstOrNull { j ->
+                    insns[j].opcode == Opcode.MOVE_RESULT_OBJECT &&
+                        (insns[j] as OneRegisterInstruction).registerA == candidateReg &&
+                        insns[j - 1].igMethodRef()?.returnType == "Ljava/lang/String;"
+                }
+                if (found != null) {
+                    keyLoadIdx = found
+                    keyReg = candidateReg
+                }
+            }
+        }
+    }
+
+    if (keyLoadIdx < 0 || keyReg !in 0..255) return
 
     feedMethod.addInstructions(
-        keyLoad.location.index + 1,
+        keyLoadIdx + 1,
         """
             invoke-static/range { v$keyReg .. v$keyReg }, $NETWORK_FEED_CLASS->replaceFeedItemType(Ljava/lang/String;)Ljava/lang/String;
             move-result-object v$keyReg

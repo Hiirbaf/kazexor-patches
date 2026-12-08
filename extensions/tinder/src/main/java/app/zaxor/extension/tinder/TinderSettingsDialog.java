@@ -125,6 +125,14 @@ public final class TinderSettingsDialog extends Dialog {
             AuroraMotion.applyWindowChrome(w, aurora, auroraConfig);
             TinderAppLock.secureDialog(this);
         }
+        if (AuroraConfig.hasLanguageModeStored(host)) {
+            String globalLang = AuroraConfig.getLanguageMode(host);
+            if (!globalLang.equals(TinderSettings.getLanguage())) {
+                TinderSettings.setLanguage(globalLang);
+            }
+        }
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(rootContainer,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(host, TinderI18n.isVietnamese()));
         rootContainer.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
         rootContainer.removeAllViews();
 
@@ -377,14 +385,15 @@ public final class TinderSettingsDialog extends Dialog {
             searchInput = (EditText) found;
         }
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        barLp.rightMargin = dp(8);
+        barLp.setMarginEnd(dp(8));
         row.addView(bar, barLp);
 
         TextView langChip = AuroraComponents.makeChip(host, aurora,
-                "Aa " + currentLangLabel(), false, aurora.accentSecondary, v -> {
-                    TinderSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(TinderSettings.getLanguage()));
-                    rebuildUi();
-                });
+                "Aa " + currentLangLabel(), false, aurora.accentSecondary, v ->
+                        app.zaxor.aurora.AuroraLanguagePickerDialog.show(host, tinderBrandSpec(), TinderSettings.getLanguage(), chosen -> {
+                            TinderSettings.setLanguage(chosen);
+                            rebuildUi();
+                        }));
         row.addView(langChip, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -436,7 +445,7 @@ public final class TinderSettingsDialog extends Dialog {
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(6);
+        lp.setMarginEnd(dp(6));
         row.addView(chip, lp);
     }
 
@@ -516,8 +525,8 @@ public final class TinderSettingsDialog extends Dialog {
                 renderFeatureList();
             }
         });
-        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        starLp.rightMargin = dp(2);
+        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(dp(48), dp(48));
+        starLp.setMarginEnd(dp(2));
         card.addView(star, starLp);
 
         if (f.isBuildTimeOnly()) {

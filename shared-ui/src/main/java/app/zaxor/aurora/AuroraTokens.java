@@ -522,7 +522,7 @@ public final class AuroraTokens {
         boolean cardDark = relativeLuminance(cardBase) < 0.35;
         int textPrimary = ensureReadableInk(cardDark ? 0xFFF8FAFC : 0xFF0F172A, cardBase, 4.8);
         int textSecondary = ensureReadableInk(cardDark ? 0xFFA6B4CC : 0xFF475569, cardBase, 4.5);
-        int textMuted = ensureReadableInk(cardDark ? 0xFF8393AE : 0xFF64748B, cardBase, 3.5);
+        int textMuted = ensureReadableInk(cardDark ? 0xFF8393AE : 0xFF475569, cardBase, 4.5);
         int accentInk = ensureReadableInk(accent, cardBase, 4.6);
         int heroAvg = blend(heroStart, heroMid, 0.5f);
         boolean heroDark = relativeLuminance(heroAvg) < 0.35;

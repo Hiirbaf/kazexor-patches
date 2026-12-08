@@ -186,10 +186,15 @@ public final class DiscordSettings {
     }
 
     public static void setLanguage(String lang) {
-        if (!"auto".equals(lang) && !"vi".equals(lang) && !"tr".equals(lang) && !"en".equals(lang)) return;
-        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(lang);
+        if (lang == null || lang.trim().isEmpty()) return;
+        String trimmed = lang.trim();
+        String safe = "auto".equalsIgnoreCase(trimmed)
+                ? app.zaxor.aurora.AuroraI18n.LANG_AUTO
+                : app.zaxor.aurora.AuroraGlobalStrings.canonicalize(trimmed);
+        if (safe == null) return;
+        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(safe);
         SharedPreferences sp = prefs;
-        if (sp != null) sp.edit().putString(KEY_LANGUAGE, lang).apply();
+        if (sp != null) sp.edit().putString(KEY_LANGUAGE, safe).apply();
     }
 
     public static int getDimmerIntensityPct() {

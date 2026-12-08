@@ -14,6 +14,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -29,6 +30,7 @@ import app.zaxor.patches.instagram.shared.InstagramConstants.SIGNATURE_CLASS
 import app.zaxor.patches.instagram.shared.InstagramFeatureId
 import app.zaxor.patches.instagram.shared.ensureInstagramLifecycleHooked
 import app.zaxor.patches.instagram.shared.igAddInstructionsAtControlFlowLabel
+import app.zaxor.patches.instagram.shared.igArgRegs
 import app.zaxor.patches.instagram.shared.igEnsureMetaData
 import app.zaxor.patches.instagram.shared.igFieldRef
 import app.zaxor.patches.instagram.shared.igLoadsString
@@ -138,6 +140,7 @@ val restoreTrustPatch = bytecodePatch(
     execute {
         ensureInstagramLifecycleHooked()
         markInstagramFeatureApplied(InstagramFeatureId.RESTORE_TRUST)
+        ensureWaitingForStringsLabelSafe()
 
         val keyHashClassFp = Fingerprint(
             name = "<init>",
@@ -385,18 +388,115 @@ private val clonePackageOption = stringOption(
     required = true,
 ) { it != null && it.matches(Regex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$")) && it != PACKAGE_NAME }
 
+private fun igIsValidAppName(name: String?): Boolean {
+    val t = name?.trim() ?: return false
+    return t.isNotEmpty() && t.length <= 60 && t[0] != '@' && t[0] != '?'
+}
+
+private fun igEscapeAndroidXmlString(raw: String): String {
+    val sb = StringBuilder(raw.length + 8)
+    for (i in raw.indices) {
+        when (val ch = raw[i]) {
+            '\\' -> sb.append("\\\\")
+            '"' -> sb.append("\\\"")
+            '\'' -> sb.append("\\'")
+            '\n' -> sb.append("\\n")
+            '\t' -> sb.append("\\t")
+            '@', '?' -> {
+                if (i == 0) sb.append('\\')
+                sb.append(ch)
+            }
+            else -> sb.append(ch)
+        }
+    }
+    return sb.toString()
+}
+
 private val cloneAppNameOption = stringOption(
     key = "cloneAppName",
     default = "Instagram X0R",
     title = "Clone app label",
     description = "Launcher display name for the cloned Instagram app.",
     required = true,
-) { !it.isNullOrBlank() }
+) { igIsValidAppName(it) }
+
+private const val X0R_APP_NAME_RES = "@string/x0r_app_name"
+
+/**
+ * Writes or updates {@code <string name="x0r_app_name" formatted="false">} in {@code res/values/strings.xml} so
+ * {@code android:label="@string/x0r_app_name"} keeps {@code ApplicationInfo.labelRes != 0}.
+ * Fixes GitHub Issue #15 ({@code Resources$NotFoundException} in {@code WaitingForStringsActivity.onCreate}
+ * when a literal string label zeroes {@code labelRes}).
+ */
+private fun igUpsertAppNameString(label: String) {
+    val escaped = igEscapeAndroidXmlString(label.trim())
+    document("res/values/strings.xml").use { strings ->
+        val resources = strings.getElementsByTagName("resources").item(0) as? Element ?: return@use
+        val existing = strings.getElementsByTagName("string")
+        for (i in 0 until existing.length) {
+            val el = existing.item(i) as? Element ?: continue
+            if (el.getAttribute("name") == "x0r_app_name") {
+                el.setAttribute("formatted", "false")
+                el.textContent = escaped
+                return@use
+            }
+        }
+        val el = strings.createElement("string")
+        el.setAttribute("name", "x0r_app_name")
+        el.setAttribute("formatted", "false")
+        el.textContent = escaped
+        resources.appendChild(el)
+    }
+}
+
+/**
+ * Belt-and-suspenders bytecode guard for {@code WaitingForStringsActivity.onCreate}:
+ * redirects {@code getBaseContext().getString(appInfo.labelRes)} to {@code safeGetAppLabel(Context, int)}
+ * so a zero or missing {@code labelRes} can never throw {@code Resources$NotFoundException} on non-English devices.
+ */
+private fun ensureWaitingForStringsLabelSafe() {
+    val waitingCls = mutableClassDefByOrNull(
+        "Lcom/instagram/common/resources/downloadable/impl/WaitingForStringsActivity;",
+    ) ?: return
+    val onCreate = waitingCls.methods.firstOrNull {
+        it.name == "onCreate" && it.returnType == "V" &&
+            it.parameterTypes.map(Any::toString) == listOf("Landroid/os/Bundle;") &&
+            it.implementation != null
+    } ?: return
+    val code = onCreate.instructions.toList()
+    for (i in code.indices) {
+        val f = code[i].igFieldRef()
+        if (code[i].opcode == Opcode.IGET && f?.name == "labelRes" && f.type == "I") {
+            val resReg = (code[i] as TwoRegisterInstruction).registerA
+            val callIdx = (i + 1 until minOf(code.size, i + 5)).firstOrNull { j ->
+                val mr = code[j].igMethodRef()
+                (code[j].opcode == Opcode.INVOKE_VIRTUAL || code[j].opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                    mr?.definingClass == "Landroid/content/Context;" &&
+                    mr.name == "getString" &&
+                    mr.parameterTypes.map(Any::toString) == listOf("I") &&
+                    mr.returnType == "Ljava/lang/String;" &&
+                    code[j].igArgRegs().let { args -> args.size == 2 && args[1] == resReg }
+            }
+            if (callIdx != null) {
+                val args = code[callIdx].igArgRegs()
+                val ctxReg = args[0]
+                if (ctxReg < 16 && resReg < 16) {
+                    onCreate.replaceInstruction(
+                        callIdx,
+                        "invoke-static { v$ctxReg, v$resReg }, $APPEARANCE_CLASS->safeGetAppLabel(Landroid/content/Context;I)Ljava/lang/String;",
+                    )
+                }
+                break
+            }
+        }
+    }
+}
 
 private val cloneManifestResourcePatch = resourcePatch {
     execute {
         val newPkg = clonePackageOption.value ?: "com.instagram.x0r"
         val newLabel = cloneAppNameOption.value ?: "Instagram X0R"
+        igUpsertAppNameString(newLabel)
         fun remapPerm(name: String): String {
             val base = META_SIG_PERMS[name] ?: name
             return when {
@@ -444,7 +544,7 @@ private val cloneManifestResourcePatch = resourcePatch {
                     }
                 }
             }
-            app.setAttribute("android:label", newLabel)
+            app.setAttribute("android:label", X0R_APP_NAME_RES)
             val providers = app.getElementsByTagName("provider")
             for (i in 0 until providers.length) {
                 val el = providers.item(i) as? Element ?: continue
@@ -591,14 +691,15 @@ private val customAppNameOption = stringOption(
     title = "Custom app name",
     description = "Launcher display name for Instagram.",
     required = true,
-) { !it.isNullOrBlank() }
+) { igIsValidAppName(it) }
 
 private val customAppNameResourcePatch = resourcePatch {
     finalize {
         val label = customAppNameOption.value ?: "Instagram X0R"
+        igUpsertAppNameString(label)
         document("AndroidManifest.xml").use { doc ->
             val app = doc.igManifestApplication()
-            app.setAttribute("android:label", label)
+            app.setAttribute("android:label", X0R_APP_NAME_RES)
             for (tag in listOf("activity", "activity-alias")) {
                 val nodes = app.getElementsByTagName(tag)
                 for (i in 0 until nodes.length) {
@@ -616,7 +717,7 @@ private val customAppNameResourcePatch = resourcePatch {
                         }
                     }
                     if (isLauncher && el.hasAttribute("android:label")) {
-                        el.setAttribute("android:label", label)
+                        el.setAttribute("android:label", X0R_APP_NAME_RES)
                     }
                 }
             }

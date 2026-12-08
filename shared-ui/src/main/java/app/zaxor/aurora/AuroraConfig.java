@@ -100,6 +100,7 @@ public final class AuroraConfig {
     public static final String KEY_HIGH_REFRESH = "aurora_high_refresh";
     public static final String KEY_FAVORITES = "aurora_favorites";
     public static final String KEY_RECENTS = "aurora_recents";
+    public static final String KEY_LANGUAGE_MODE = "aurora_language_mode";
 
     private static final ConcurrentHashMap<String, Object> MEM = new ConcurrentHashMap<>();
     private static volatile boolean hydrated;
@@ -529,6 +530,22 @@ public final class AuroraConfig {
         return true;
     }
 
+    public static boolean hasLanguageModeStored(Context context) {
+        ensureHydrated(context);
+        return MEM.containsKey(KEY_LANGUAGE_MODE);
+    }
+
+    public static String getLanguageMode(Context context) {
+        ensureHydrated(context);
+        return AuroraI18n.normalizeMode(getString(KEY_LANGUAGE_MODE, AuroraI18n.LANG_AUTO));
+    }
+
+    public static void setLanguageMode(Context context, String mode) {
+        String norm = AuroraI18n.normalizeMode(mode);
+        putString(context, KEY_LANGUAGE_MODE, norm);
+        AuroraI18n.syncActiveLanguageMode(norm);
+    }
+
     /** Clears in-memory cache for pure-JVM unit tests. */
     public static void clearForTests() {
         MEM.clear();
@@ -543,17 +560,17 @@ public final class AuroraConfig {
         String eff = AuroraI18n.resolveEffective(lang);
         switch (mode) {
             case PERF_ULTRA:
-                return AuroraI18n.t(eff, "ULTRA", "ULTRA • Tối đa", "ULTRA • Maksimum");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_PERF_ULTRA);
             case PERF_BALANCED:
-                return AuroraI18n.t(eff, "BALANCED", "BALANCED • Cân bằng", "BALANCED • Dengeli");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_PERF_BALANCED);
             case PERF_PERFORMANCE:
-                return AuroraI18n.t(eff, "PERFORMANCE", "PERFORMANCE • Tốc độ", "PERFORMANCE • Hızlı");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_PERF_PERFORMANCE);
             case PERF_MINIMAL:
-                return AuroraI18n.t(eff, "MINIMAL", "MINIMAL • Tối giản", "MINIMAL • Sade");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_PERF_MINIMAL);
             case PERF_CUSTOM:
-                return AuroraI18n.t(eff, "CUSTOM", "CUSTOM • Tự chỉnh", "CUSTOM • Özel");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_PERF_CUSTOM);
             default:
-                return "BALANCED";
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_PERF_BALANCED);
         }
     }
 
@@ -565,33 +582,33 @@ public final class AuroraConfig {
         String eff = AuroraI18n.resolveEffective(lang);
         switch (preset) {
             case THEME_SYSTEM_AURORA:
-                return AuroraI18n.t(eff, "System Aurora", "Đồng bộ hệ thống", "Sistem Aurora");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_SYSTEM_AURORA);
             case THEME_APP_SIGNATURE:
-                return AuroraI18n.t(eff, "App Signature", "Bản sắc X0R", "X0R İmzası");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_APP_SIGNATURE);
             case THEME_AURORA_COSMOS:
-                return AuroraI18n.t(eff, "Aurora Cosmos", "Cực quang Vũ trụ", "Aurora Kozmos");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_AURORA_COSMOS);
             case THEME_AMOLED_OBSIDIAN:
-                return AuroraI18n.t(eff, "AMOLED Obsidian", "AMOLED Đen Tuyền", "AMOLED Saf Siyah");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_AMOLED_OBSIDIAN);
             case THEME_FROSTED_DARK:
-                return AuroraI18n.t(eff, "Frosted Glass Dark", "Kính mờ Đêm", "Buzlu Cam Koyu");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_FROSTED_DARK);
             case THEME_FROSTED_LIGHT:
-                return AuroraI18n.t(eff, "Frosted Glass Light", "Kính mờ Sáng", "Buzlu Cam Açık");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_FROSTED_LIGHT);
             case THEME_CYBER_NEON:
-                return "Cyber Neon";
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_CYBER_NEON);
             case THEME_HOLOGRAPHIC:
-                return AuroraI18n.t(eff, "Holographic Prism", "Lăng kính Holo", "Holografik Prizma");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_HOLOGRAPHIC);
             case THEME_LUXURY_GOLD:
-                return AuroraI18n.t(eff, "Luxury Carbon Gold", "Carbon Vàng Sang", "Lüks Karbon Altın");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_LUXURY_GOLD);
             case THEME_VIBRANT_SPECTRUM:
-                return AuroraI18n.t(eff, "Vibrant Spectrum", "Đa sắc Rực rỡ", "Canlı Spektrum");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_VIBRANT_SPECTRUM);
             case THEME_PASTEL_LIGHT:
-                return AuroraI18n.t(eff, "Soft Pastel Light", "Pastel Nhẹ nhàng", "Yumuşak Pastel Açık");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_PASTEL_LIGHT);
             case THEME_MINIMAL_MONO:
-                return AuroraI18n.t(eff, "Minimal Monochrome", "Đơn sắc Tối giản", "Minimal Monokrom");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_MINIMAL_MONO);
             case THEME_SOLAR_LIGHT_GLASS:
-                return AuroraI18n.t(eff, "Solar Light Glass", "Kính Nắng Hoàng Kim", "Güneş Camı Açık");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_SOLAR_LIGHT);
             case THEME_NORDIC_FROST:
-                return AuroraI18n.t(eff, "Nordic Frost", "Băng Tinh Bắc Âu", "İskandinav Buz");
+                return AuroraI18n.s(eff, AuroraGlobalStrings.K_THEME_NORDIC_FROST);
             default:
                 return "Aurora";
         }

@@ -223,6 +223,14 @@ public final class CustomizationActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        if (AuroraConfig.hasLanguageModeStored(this)) {
+            String globalLang = AuroraConfig.getLanguageMode(this);
+            if (!globalLang.equals(app.zaxor.extension.maps.MapsI18n.getLanguageMode(this))) {
+                app.zaxor.extension.maps.MapsI18n.setLanguageMode(this, globalLang);
+            }
+        }
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(root,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(this, isViUi()));
         root.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             int[] sb = Shapes.barInsets(insets, false);
@@ -1463,22 +1471,17 @@ public final class CustomizationActivity extends Activity {
 
     /** Backup, Language, Reset & Live Diagnostics. */
     private void buildToolsPage(LinearLayout body) {
-        final String[] langCodes = {
-                app.zaxor.extension.maps.MapsI18n.LANG_AUTO,
-                app.zaxor.extension.maps.MapsI18n.LANG_VI,
-                app.zaxor.extension.maps.MapsI18n.LANG_TR,
-                app.zaxor.extension.maps.MapsI18n.LANG_EN
-        };
-        final String[] langLabels = {t("Tự động theo hệ thống", "Auto (Follow system)"), "Tiếng Việt", "Türkçe", "English"};
-        String curLang = app.zaxor.extension.maps.MapsI18n.getLanguageMode(this);
-        int curLangIdx = 0;
-        for (int i = 0; i < langCodes.length; i++) if (langCodes[i].equals(curLang)) curLangIdx = i;
-        final int initLang = curLangIdx;
-        LinearLayout langRow = rowBase(t("Ngôn ngữ giao diện Zaxor", "Zaxor UI language"), langLabels[curLangIdx]);
-        langRow.setOnClickListener(v -> choose(t("Chọn ngôn ngữ", "Choose language"), langLabels, initLang, which -> {
-            app.zaxor.extension.maps.MapsI18n.setLanguageMode(this, langCodes[which]);
-            recreate();
-        }));
+        String curLang = AuroraConfig.hasLanguageModeStored(this)
+                ? AuroraConfig.getLanguageMode(this)
+                : app.zaxor.extension.maps.MapsI18n.getLanguageMode(this);
+        LinearLayout langRow = rowBase(
+                t("Ngôn ngữ giao diện Zaxor", "Zaxor UI language"),
+                app.zaxor.aurora.AuroraI18n.displayLabel(curLang));
+        langRow.setOnClickListener(v -> app.zaxor.aurora.AuroraLanguagePickerDialog.show(
+                this, mapsBrandSpec(), curLang, chosen -> {
+                    app.zaxor.extension.maps.MapsI18n.setLanguageMode(this, chosen);
+                    recreate();
+                }));
         body.addView(langRow);
 
         LinearLayout exportRow = rowBase(t("Sao lưu cài đặt (Clipboard JSON)", "Export settings (Clipboard JSON)"),

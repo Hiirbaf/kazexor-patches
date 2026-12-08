@@ -3,9 +3,11 @@ package app.zaxor.aurora;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageInfo;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -22,8 +24,9 @@ import java.util.Set;
 
 /**
  * Reusable futuristic Dashboard Control Center chrome (Living Aurora Hero Banner, real active/applied
- * progress gauge, 1-tap Aurora Studio / Surface Cycle / About actions, Bento quick-metrics strip,
- * and Smart Filter chips for All / Active / Inactive / Favorites / Recents) shared across all 14 apps.
+ * progress gauge, 1-tap Aurora Studio / Surface Cycle / Global 38-Language Picker / In-App Support
+ * Center / About actions, Bento quick-metrics strip, and Smart Filter chips for All / Active /
+ * Inactive / Favorites / Recents) shared across all 14 patched apps.
  */
 public final class AuroraHubChrome {
     private AuroraHubChrome() { }
@@ -50,11 +53,10 @@ public final class AuroraHubChrome {
     }
 
     /**
-     * Builds the living futuristic Aurora Hero Control Banner with:
-     * - Dynamic app identity badge + real active/applied patch progress bar
-     * - 1-tap Aurora Theme Studio launcher
-     * - 1-tap Quick Surface Cycle (Auto -> Dark -> AMOLED -> Light)
-     * - 1-tap About & Integrated Changelog launcher
+     * Builds the living futuristic Aurora X0R v3.0 Hero Control Banner with:
+     * - Dynamic app identity badge + real active/applied patch progress bar & radial ring gauge
+     * - 1-tap Aurora Theme Studio, Quick Surface Cycle, and About & Changelog actions
+     * - 1-tap Global 38-Language Picker (with RTL) and In-App Support & Feedback Center dock
      */
     public static View buildHeroDashboard(Activity activity, AuroraTokens.BrandSpec brand,
             AuroraConfig config, AuroraTokens.AuroraPalette p,
@@ -68,14 +70,16 @@ public final class AuroraHubChrome {
             AuroraConfig config, AuroraTokens.AuroraPalette p,
             int activeCount, int appliedCount, boolean vi,
             Runnable onThemeChanged, Runnable onOptionalClose, boolean showTopActions) {
-        String lang = AuroraI18n.resolveForAurora(vi);
+        String lang = AuroraI18n.resolveForAurora(activity, vi);
         AuroraGraphics.AuroraHeroContainer hero = new AuroraGraphics.AuroraHeroContainer(activity, p);
+        AuroraI18n.applyLayoutDirection(hero, lang);
+
         LinearLayout col = new LinearLayout(activity);
         col.setOrientation(LinearLayout.VERTICAL);
         int pad = AuroraMotion.dp(activity, 16);
         col.setPadding(pad, pad, pad, AuroraMotion.dp(activity, 14));
 
-        // Top row: Brand medallion + full-width Title/Version + optional Close button (zero title clipping on portrait).
+        // Top row: Brand medallion + full-width Title/Version + Ring Gauge + optional Close button.
         LinearLayout topRow = new LinearLayout(activity);
         topRow.setOrientation(LinearLayout.HORIZONTAL);
         topRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -84,7 +88,7 @@ public final class AuroraHubChrome {
             activity, AuroraGraphics.Icon.SPARKLE, p.accent, p);
         int mSz = AuroraMotion.dp(activity, 38);
         LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(mSz, mSz);
-        mlp.rightMargin = AuroraMotion.dp(activity, 11);
+        mlp.setMarginEnd(AuroraMotion.dp(activity, 11));
         topRow.addView(med, mlp);
 
         LinearLayout titleCol = new LinearLayout(activity);
@@ -94,6 +98,8 @@ public final class AuroraHubChrome {
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18.5f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(p.heroTextPrimary);
+        title.setGravity(Gravity.START);
+        title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         title.setMaxLines(1);
         title.setEllipsize(TextUtils.TruncateAt.END);
         titleCol.addView(title);
@@ -101,7 +107,7 @@ public final class AuroraHubChrome {
         float hz = AuroraMotion.detectRefreshRate(activity);
         StringBuilder subSb = new StringBuilder();
         if (!brand.bundleVersion.isEmpty()) {
-            subSb.append("v").append(brand.bundleVersion.replace("v", ""));
+            subSb.append("v").append(AuroraDiagnosticReport.stripLeadingV(brand.bundleVersion));
         }
         if (!brand.hostVersion.isEmpty()) {
             String compactHost = brand.hostVersion;
@@ -116,64 +122,82 @@ public final class AuroraHubChrome {
         subSb.append(String.format(Locale.US, "%.0fHz", hz));
 
         TextView sub = new TextView(activity);
-        sub.setText(subSb.toString());
+        // Unicode LTR Isolate preserves "v1.66.0 • 9.95.0 • 120Hz" order while aligning to START in RTL!
+        sub.setText("\u2066" + subSb + "\u2069");
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         sub.setTextColor(p.heroTextSecondary);
+        sub.setGravity(Gravity.START);
+        sub.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         sub.setMaxLines(1);
         sub.setEllipsize(TextUtils.TruncateAt.END);
         titleCol.addView(sub);
         LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tLp.rightMargin = AuroraMotion.dp(activity, 8);
+        tLp.setMarginEnd(AuroraMotion.dp(activity, 8));
         topRow.addView(titleCol, tLp);
 
         int denom = Math.max(appliedCount, activeCount);
         float ratio = denom > 0 ? ((float) activeCount / (float) denom) : 0f;
-        int btnSz = AuroraMotion.dp(activity, 44);
+        int btnSz = AuroraMotion.dp(activity, 48);
         if (denom > 0) {
             AuroraComponents.AuroraRingGauge ring = new AuroraComponents.AuroraRingGauge(activity, p, ratio);
+            ring.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(btnSz, btnSz);
             if (showTopActions && onOptionalClose != null) {
-                rLp.rightMargin = AuroraMotion.dp(activity, 6);
+                rLp.setMarginEnd(AuroraMotion.dp(activity, 6));
             }
             topRow.addView(ring, rLp);
         }
         if (showTopActions && onOptionalClose != null) {
             FrameLayout closeBtn = AuroraComponents.makeIconButton(activity, p,
                 AuroraGraphics.Icon.CLOSE, p.textSecondary,
-                AuroraI18n.t(lang, "Close", "Đóng", "Kapat"), v -> onOptionalClose.run());
+                AuroraI18n.s(lang, AuroraGlobalStrings.K_CLOSE), v -> onOptionalClose.run());
             topRow.addView(closeBtn, new LinearLayout.LayoutParams(btnSz, btnSz));
         }
         col.addView(topRow);
 
-        // Metrics row + Live progress gauge
+        boolean largeText = activity.getResources().getConfiguration().fontScale >= 1.5f;
+
+        // Metrics row + Live progress gauge (stacks cleanly at >=1.5x font scale)
         LinearLayout statsRow = new LinearLayout(activity);
-        statsRow.setOrientation(LinearLayout.HORIZONTAL);
-        statsRow.setGravity(Gravity.CENTER_VERTICAL);
+        statsRow.setOrientation(largeText ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        statsRow.setGravity(largeText ? Gravity.START : Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         stLp.topMargin = AuroraMotion.dp(activity, 12);
         stLp.bottomMargin = AuroraMotion.dp(activity, 6);
 
         TextView statText = new TextView(activity);
-        statText.setText(denom > 0
-            ? AuroraI18n.t(lang,
-                activeCount + " / " + denom + " features active",
-                activeCount + " / " + denom + " tính năng đang bật",
-                activeCount + " / " + denom + " özellik etkin")
-            : AuroraI18n.t(lang,
-                activeCount + " active features",
-                activeCount + " tính năng đang bật",
-                activeCount + " etkin özellik"));
+        String rawStat = denom > 0
+            ? AuroraI18n.sf(lang, AuroraGlobalStrings.K_FEATURES_ACTIVE_RATIO, activeCount, denom)
+            : AuroraI18n.sf(lang, AuroraGlobalStrings.K_FEATURES_ACTIVE_COUNT, activeCount);
+        if (denom > 0 && AuroraI18n.isRtl(lang)) {
+            String ratioStr = activeCount + " / " + denom;
+            rawStat = rawStat.replace(ratioStr, "\u2066" + ratioStr + "\u2069");
+        }
+        statText.setText(rawStat);
+        statText.setGravity(Gravity.START);
+        statText.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         statText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         statText.setTypeface(Typeface.DEFAULT_BOLD);
         statText.setTextColor(p.heroTextPrimary);
-        statsRow.addView(statText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (largeText) {
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            sl.bottomMargin = AuroraMotion.dp(activity, 4);
+            statsRow.addView(statText, sl);
+        } else {
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            sl.setMarginEnd(AuroraMotion.dp(activity, 8));
+            statsRow.addView(statText, sl);
+        }
 
-        String modeTag = AuroraConfig.perfModeLabel(config.perfMode, AuroraI18n.LANG_EN);
+        String modeTag = AuroraConfig.perfModeLabel(config.perfMode, lang);
         TextView perfPill = new TextView(activity);
         perfPill.setText(hero.isAgslActive() ? (modeTag + " • AGSL") : modeTag);
         perfPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         perfPill.setTypeface(Typeface.DEFAULT_BOLD);
+        perfPill.setMaxLines(1);
+        perfPill.setEllipsize(TextUtils.TruncateAt.END);
         perfPill.setTextColor(p.textPrimary);
         perfPill.setPadding(AuroraMotion.dp(activity, 9), AuroraMotion.dp(activity, 4),
             AuroraMotion.dp(activity, 9), AuroraMotion.dp(activity, 4));
@@ -187,7 +211,7 @@ public final class AuroraHubChrome {
 
         col.addView(AuroraComponents.makeProgressMeter(activity, p, ratio));
 
-        // Clean Bento spotlight / interactive action dock row (zero raw emojis, spacious title above)
+        // Action Dock Row 1: Theme Studio + Surface Mode + About & Changelog
         Set<String> favs = AuroraConfig.getFavorites(activity);
         List<String> recents = AuroraConfig.getRecents(activity);
         LinearLayout bentoRow = new LinearLayout(activity);
@@ -201,35 +225,33 @@ public final class AuroraHubChrome {
             "✦ " + AuroraConfig.themePresetName(config.themePreset, lang),
             false, 0, v -> AuroraThemeStudioDialog.show(activity, brand, vi, onThemeChanged));
         LinearLayout.LayoutParams c1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        c1.rightMargin = AuroraMotion.dp(activity, 8);
+        c1.setMarginEnd(AuroraMotion.dp(activity, 8));
         bentoRow.addView(chipStudio, c1);
 
         if (showTopActions) {
             FrameLayout modeBtn = AuroraComponents.makeIconButton(activity, p,
                 p.dark ? AuroraGraphics.Icon.SUN : AuroraGraphics.Icon.MOON,
                 AuroraTokens.ensureReadableInk(p.accentSecondary, p.chipBg, 4.5),
-                AuroraI18n.t(lang, "Cycle Surface Mode", "Đổi chế độ Sáng/Tối/AMOLED", "Yüzey Modunu Değiştir"), v -> {
+                AuroraI18n.s(lang, AuroraGlobalStrings.K_CYCLE_SURFACE_MODE), v -> {
                     AuroraConfig.cycleSurfaceMode(activity);
                     if (onThemeChanged != null) onThemeChanged.run();
                 });
             LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(btnSz, btnSz);
-            bLp.rightMargin = AuroraMotion.dp(activity, 6);
+            bLp.setMarginEnd(AuroraMotion.dp(activity, 6));
             bentoRow.addView(modeBtn, bLp);
 
             FrameLayout studioBtn = AuroraComponents.makeIconButton(activity, p,
                 AuroraGraphics.Icon.PALETTE, p.accentInk,
-                AuroraI18n.t(lang, "Open Aurora Theme Studio", "Mở Aurora Theme Studio", "Aurora Tema Stüdyosunu Aç"), v -> {
-                    AuroraThemeStudioDialog.show(activity, brand, vi, onThemeChanged);
-                });
+                AuroraI18n.s(lang, AuroraGlobalStrings.K_OPEN_THEME_STUDIO), v ->
+                    AuroraThemeStudioDialog.show(activity, brand, vi, onThemeChanged));
             LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(btnSz, btnSz);
-            sLp.rightMargin = AuroraMotion.dp(activity, 6);
+            sLp.setMarginEnd(AuroraMotion.dp(activity, 6));
             bentoRow.addView(studioBtn, sLp);
 
             FrameLayout infoBtn = AuroraComponents.makeIconButton(activity, p,
                 AuroraGraphics.Icon.INFO, p.textPrimary,
-                AuroraI18n.t(lang, "About & Changelog", "Thông tin & Nhật ký", "Hakkında ve Değişiklikler"), v -> {
-                    AuroraAboutDialog.show(activity, brand, activeCount, appliedCount, vi);
-                });
+                AuroraI18n.s(lang, AuroraGlobalStrings.K_ABOUT_CHANGELOG), v ->
+                    AuroraAboutDialog.show(activity, brand, activeCount, appliedCount, vi));
             bentoRow.addView(infoBtn, new LinearLayout.LayoutParams(btnSz, btnSz));
         } else {
             TextView chipMeta = AuroraComponents.makeChip(activity, p,
@@ -239,32 +261,141 @@ public final class AuroraHubChrome {
         }
         col.addView(bentoRow, brLp);
 
+        // Action Dock Row 2 (Universal across ALL 14 apps): 38-Language Picker + In-App Support Center
+        LinearLayout globalRow = new LinearLayout(activity);
+        globalRow.setOrientation(largeText ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        globalRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams grLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        grLp.topMargin = AuroraMotion.dp(activity, 8);
+
+        String currentLangMode = AuroraConfig.getLanguageMode(activity);
+        String langLabel = AuroraI18n.LANG_AUTO.equals(currentLangMode)
+            ? AuroraGlobalStrings.findLocale(lang).nativeName
+            : AuroraI18n.displayLabel(currentLangMode);
+        View langPill = makeVectorPillButton(activity, p, AuroraGraphics.Icon.GLOBE, p.accentInk,
+            langLabel, AuroraI18n.s(lang, AuroraGlobalStrings.K_LANGUAGE_PICKER), v ->
+                AuroraLanguagePickerDialog.show(activity, brand, currentLangMode, chosen -> {
+                    if (onThemeChanged != null) onThemeChanged.run();
+                }));
+        View supportPill = makeVectorPillButton(activity, p, AuroraGraphics.Icon.SUPPORT,
+            AuroraTokens.ensureReadableInk(p.accentSecondary, p.chipBg, 4.5),
+            AuroraI18n.s(lang, AuroraGlobalStrings.K_SUPPORT_CENTER),
+            AuroraI18n.s(lang, AuroraGlobalStrings.K_SUPPORT_TITLE), v ->
+                AuroraSupportCenterDialog.show(activity, brand, activeCount, appliedCount, lang));
+        if (largeText) {
+            LinearLayout.LayoutParams gl1 = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            gl1.bottomMargin = AuroraMotion.dp(activity, 6);
+            globalRow.addView(langPill, gl1);
+            globalRow.addView(supportPill, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        } else {
+            LinearLayout.LayoutParams gl1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            gl1.setMarginEnd(AuroraMotion.dp(activity, 8));
+            globalRow.addView(langPill, gl1);
+            globalRow.addView(supportPill, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        col.addView(globalRow, grLp);
+
         hero.addView(col);
         AuroraMotion.animateEntrance(hero, 0, p);
         return hero;
     }
 
+    /** Crisp vector-icon glass pill button (>=48dp height, Button role, zero raw emojis, full RTL mirroring). */
+    public static LinearLayout makeVectorPillButton(Context ctx, AuroraTokens.AuroraPalette p,
+            AuroraGraphics.Icon icon, int iconTint, String label, String contentDesc,
+            View.OnClickListener onClick) {
+        LinearLayout pill = new LinearLayout(ctx);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER);
+        pill.setMinimumHeight(AuroraMotion.dp(ctx, 48));
+        int hPad = AuroraMotion.dp(ctx, 12);
+        int vPad = AuroraMotion.dp(ctx, 10);
+        pill.setPaddingRelative(hPad, vPad, hPad, vPad);
+        pill.setBackground(AuroraGraphics.makePill(ctx, p, false, true, 0));
+        String fullDesc = (contentDesc != null && !contentDesc.isEmpty() && !contentDesc.equals(label))
+            ? (contentDesc + ": " + label)
+            : label;
+        pill.setContentDescription(fullDesc);
+        pill.setClickable(true);
+        pill.setFocusable(true);
+        AuroraComponents.setButtonRole(pill);
+
+        View glyph = new View(ctx) {
+            private final Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Path path = new Path();
+            {
+                sp.setStyle(Paint.Style.STROKE);
+                sp.setStrokeCap(Paint.Cap.ROUND);
+                sp.setStrokeJoin(Paint.Join.ROUND);
+                sp.setStrokeWidth(AuroraMotion.dp(ctx, 1.7f));
+                sp.setColor(iconTint);
+                fp.setStyle(Paint.Style.FILL);
+                fp.setColor(iconTint);
+                setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            }
+            @Override protected void onDraw(Canvas c) {
+                boolean mirrorRtl = AuroraGraphics.isDirectionalIcon(icon)
+                    && getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+                int save = mirrorRtl ? c.save() : -1;
+                if (mirrorRtl) {
+                    c.scale(-1f, 1f, getWidth() * 0.5f, getHeight() * 0.5f);
+                }
+                AuroraGraphics.drawGlyph(c, icon, getWidth() * 0.5f, getHeight() * 0.5f,
+                    getWidth() * 0.40f, sp, fp, path);
+                if (mirrorRtl) {
+                    c.restoreToCount(save);
+                }
+            }
+        };
+        int gSz = AuroraMotion.dp(ctx, 17);
+        LinearLayout.LayoutParams gLp = new LinearLayout.LayoutParams(gSz, gSz);
+        gLp.setMarginEnd(AuroraMotion.dp(ctx, 7));
+        pill.addView(glyph, gLp);
+
+        TextView tv = new TextView(ctx);
+        tv.setText(label);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.2f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTextColor(p.textPrimary);
+        tv.setMaxLines(1);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+        pill.addView(tv);
+
+        AuroraMotion.attachSpringPress(pill, p);
+        pill.setOnClickListener(v -> {
+            AuroraMotion.hapticTick(v, p);
+            if (onClick != null) onClick.onClick(v);
+        });
+        return pill;
+    }
+
     /**
      * Builds a sleek horizontal smart filter bar (All, Active, Inactive, Favorites, Recents)
-     * with real live counts and smooth spring chip selection.
+     * with real live counts and smooth spring chip selection in all 38 languages.
      */
     public static HorizontalScrollView buildSmartFilterStrip(Context ctx, AuroraTokens.AuroraPalette p,
             String selectedFilter, int totalCount, int activeCount, int favCount, int recentCount,
             boolean vi, OnFilterSelected listener) {
         HorizontalScrollView hsv = new HorizontalScrollView(ctx);
         hsv.setHorizontalScrollBarEnabled(false);
+        String lang = AuroraI18n.resolveForAurora(ctx, vi);
+        AuroraI18n.applyLayoutDirection(hsv, lang);
+
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, AuroraMotion.dp(ctx, 4), 0, AuroraMotion.dp(ctx, 4));
 
-        String lang = AuroraI18n.resolveForAurora(vi);
         int inactiveCount = Math.max(0, totalCount - activeCount);
         String[][] items = {
-            { FILTER_ALL, AuroraI18n.t(lang, "All", "Tất cả", "Tümü") + (totalCount > 0 ? " (" + totalCount + ")" : "") },
-            { FILTER_ACTIVE, AuroraI18n.t(lang, "Active", "Đang bật", "Etkin") + " (" + activeCount + ")" },
-            { FILTER_INACTIVE, AuroraI18n.t(lang, "Inactive", "Đang tắt", "Kapalı") + " (" + inactiveCount + ")" },
-            { FILTER_FAVORITES, AuroraI18n.t(lang, "★ Favorites", "★ Yêu thích", "★ Favoriler") + " (" + favCount + ")" },
-            { FILTER_RECENTS, AuroraI18n.t(lang, "◷ Recent", "◷ Gần đây", "◷ Son") + " (" + recentCount + ")" }
+            { FILTER_ALL, AuroraI18n.s(lang, AuroraGlobalStrings.K_ALL) + (totalCount > 0 ? " (" + totalCount + ")" : "") },
+            { FILTER_ACTIVE, AuroraI18n.s(lang, AuroraGlobalStrings.K_ACTIVE) + " (" + activeCount + ")" },
+            { FILTER_INACTIVE, AuroraI18n.s(lang, AuroraGlobalStrings.K_INACTIVE) + " (" + inactiveCount + ")" },
+            { FILTER_FAVORITES, AuroraI18n.s(lang, AuroraGlobalStrings.K_FILTER_FAVORITES) + " (" + favCount + ")" },
+            { FILTER_RECENTS, AuroraI18n.s(lang, AuroraGlobalStrings.K_FILTER_RECENT) + " (" + recentCount + ")" }
         };
         for (int i = 0; i < items.length; i++) {
             final String fid = items[i][0];
@@ -276,31 +407,40 @@ public final class AuroraHubChrome {
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.rightMargin = AuroraMotion.dp(ctx, 7);
+            lp.setMarginEnd(AuroraMotion.dp(ctx, 7));
             row.addView(chip, lp);
         }
         hsv.addView(row);
         return hsv;
     }
 
-    /** Creates an accessible 1-tap Star Favorite toggle button for any feature row. */
+    /** Creates an accessible 48dp 1-tap Star Favorite toggle button with WCAG AA contrast & Button role. */
     public static View makeFavoriteStarButton(Context ctx, AuroraTokens.AuroraPalette p,
             String featureId, Runnable onToggled) {
+        String lang = AuroraI18n.resolveForAurora(ctx, false);
+        String addDesc = AuroraI18n.s(lang, AuroraGlobalStrings.K_ADD_FAVORITE);
+        String removeDesc = AuroraI18n.s(lang, AuroraGlobalStrings.K_REMOVE_FAVORITE);
+        int activeStarColor = AuroraTokens.ensureReadableInk(p.dark ? 0xFFFBBF24 : 0xFFB45309, p.cardBase, 4.5);
         final boolean[] fav = { AuroraConfig.isFavorite(ctx, featureId) };
         TextView star = new TextView(ctx);
         star.setText(fav[0] ? "★" : "☆");
-        star.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+        star.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
         star.setGravity(Gravity.CENTER);
-        star.setMinWidth(AuroraMotion.dp(ctx, 44));
-        star.setMinHeight(AuroraMotion.dp(ctx, 44));
-        star.setTextColor(fav[0] ? 0xFFFBBF24 : p.textMuted);
-        star.setContentDescription(fav[0] ? "Remove favorite" : "Add favorite");
+        star.setMinWidth(AuroraMotion.dp(ctx, 48));
+        star.setMinHeight(AuroraMotion.dp(ctx, 48));
+        star.setTextColor(fav[0] ? activeStarColor : p.textMuted);
+        star.setSelected(fav[0]);
+        star.setClickable(true);
+        star.setFocusable(true);
+        star.setContentDescription(fav[0] ? removeDesc : addDesc);
+        AuroraComponents.setButtonRole(star);
         AuroraMotion.attachSpringPress(star, p);
         star.setOnClickListener(v -> {
             fav[0] = AuroraConfig.toggleFavorite(ctx, featureId);
             star.setText(fav[0] ? "★" : "☆");
-            star.setTextColor(fav[0] ? 0xFFFBBF24 : p.textMuted);
-            star.setContentDescription(fav[0] ? "Remove favorite" : "Add favorite");
+            star.setTextColor(fav[0] ? activeStarColor : p.textMuted);
+            star.setSelected(fav[0]);
+            star.setContentDescription(fav[0] ? removeDesc : addDesc);
             AuroraMotion.hapticTick(v, p);
             if (onToggled != null) onToggled.run();
         });

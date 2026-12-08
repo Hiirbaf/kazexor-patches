@@ -455,9 +455,10 @@ public final class ZaxorPrefs {
 
     public static String normalizeLanguageOverride(String raw) {
         if (raw == null) return "";
-        String norm = raw.trim().toLowerCase(java.util.Locale.ROOT);
-        if ("vi".equals(norm) || "tr".equals(norm) || "en".equals(norm)) return norm;
-        return "";
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || "auto".equalsIgnoreCase(trimmed)) return "";
+        String canon = app.zaxor.aurora.AuroraGlobalStrings.canonicalize(trimmed);
+        return canon != null ? canon : "";
     }
 
     public static String languageOverride(Context context) {

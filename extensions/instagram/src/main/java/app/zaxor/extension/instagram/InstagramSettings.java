@@ -703,10 +703,19 @@ public final class InstagramSettings {
         if (lang == null) {
             return false;
         }
-        String norm = lang.trim().toLowerCase(Locale.ROOT);
-        if ("vi".equals(norm) || "tr".equals(norm) || "en".equals(norm) || "auto".equals(norm)) {
-            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(norm);
-            putString(KEY_LANGUAGE, norm);
+        String trimmed = lang.trim();
+        if (trimmed.isEmpty()) {
+            return false;
+        }
+        if ("auto".equalsIgnoreCase(trimmed)) {
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(app.zaxor.aurora.AuroraI18n.LANG_AUTO);
+            putString(KEY_LANGUAGE, app.zaxor.aurora.AuroraI18n.LANG_AUTO);
+            return true;
+        }
+        String canon = app.zaxor.aurora.AuroraGlobalStrings.canonicalize(trimmed);
+        if (canon != null) {
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(canon);
+            putString(KEY_LANGUAGE, canon);
             return true;
         }
         return false;

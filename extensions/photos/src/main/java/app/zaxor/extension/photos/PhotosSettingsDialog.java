@@ -120,6 +120,14 @@ public final class PhotosSettingsDialog extends Dialog {
             AuroraMotion.applyWindowChrome(w, aurora, auroraConfig);
             PhotosAppLock.secureDialog(this);
         }
+        if (AuroraConfig.hasLanguageModeStored(host)) {
+            String globalLang = AuroraConfig.getLanguageMode(host);
+            if (!globalLang.equals(PhotosSettings.getLanguage())) {
+                PhotosSettings.setLanguage(globalLang);
+            }
+        }
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(rootContainer,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(host, PhotosI18n.isVietnamese()));
         rootContainer.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
         rootContainer.removeAllViews();
 
@@ -343,14 +351,15 @@ public final class PhotosSettingsDialog extends Dialog {
             searchInput = (EditText) found;
         }
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        barLp.rightMargin = dp(8);
+        barLp.setMarginEnd(dp(8));
         row.addView(bar, barLp);
 
         TextView langChip = AuroraComponents.makeChip(host, aurora,
-                "Aa " + currentLangLabel(), false, aurora.accentSecondary, v -> {
-                    PhotosSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(PhotosSettings.getLanguage()));
-                    rebuildUi();
-                });
+                "Aa " + currentLangLabel(), false, aurora.accentSecondary, v ->
+                        app.zaxor.aurora.AuroraLanguagePickerDialog.show(host, photosBrandSpec(), PhotosSettings.getLanguage(), chosen -> {
+                            PhotosSettings.setLanguage(chosen);
+                            rebuildUi();
+                        }));
         row.addView(langChip, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -402,7 +411,7 @@ public final class PhotosSettingsDialog extends Dialog {
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(6);
+        lp.setMarginEnd(dp(6));
         row.addView(chip, lp);
     }
 
@@ -464,7 +473,7 @@ public final class PhotosSettingsDialog extends Dialog {
         });
         LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        starLp.rightMargin = dp(6);
+        starLp.setMarginEnd(dp(6));
         card.addView(star, starLp);
 
         LinearLayout texts = new LinearLayout(host);

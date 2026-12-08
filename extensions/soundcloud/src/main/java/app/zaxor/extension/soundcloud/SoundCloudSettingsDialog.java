@@ -191,6 +191,7 @@ public final class SoundCloudSettingsDialog extends Dialog {
             w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             AuroraMotion.applyWindowChrome(w, aurora, auroraConfig);
         }
+        AuroraComponents.registerSecureHost(host, SoundCloudAppLock.isEnabled(host));
         SoundCloudAppLock.secureAndTrackDialog(this);
     }
 
@@ -212,6 +213,14 @@ public final class SoundCloudSettingsDialog extends Dialog {
 
         LinearLayout root = new LinearLayout(host);
         root.setOrientation(LinearLayout.VERTICAL);
+        if (AuroraConfig.hasLanguageModeStored(host)) {
+            String globalLang = AuroraConfig.getLanguageMode(host);
+            if (!globalLang.equals(SoundCloudSettings.getLanguage())) {
+                SoundCloudSettings.setLanguage(globalLang);
+            }
+        }
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(root,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(host, isViUi()));
         root.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
         AuroraMotion.applySafeSystemBarInsets(root, 14, 12, 12, 680);
 
@@ -243,13 +252,14 @@ public final class SoundCloudSettingsDialog extends Dialog {
                     @Override public void afterTextChanged(Editable s) {}
                 });
         LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        sbLp.rightMargin = dp(8);
+        sbLp.setMarginEnd(dp(8));
         searchRow.addView(searchBar, sbLp);
 
-        TextView langBtn = AuroraComponents.makeChip(host, aurora, langBadge(), false, accentColor, v -> {
-            cycleLanguage();
-            buildRoot();
-        });
+        TextView langBtn = AuroraComponents.makeChip(host, aurora, langBadge(), false, accentColor, v ->
+                app.zaxor.aurora.AuroraLanguagePickerDialog.show(host, brandSpec(), SoundCloudSettings.getLanguage(), chosen -> {
+                    SoundCloudSettings.setLanguage(chosen);
+                    buildRoot();
+                }));
         searchRow.addView(langBtn);
         root.addView(searchRow, searchLp);
 

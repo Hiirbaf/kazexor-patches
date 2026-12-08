@@ -247,6 +247,18 @@ final class LocketPatchesDialog extends Dialog {
 
         LinearLayout sheet = new LinearLayout(hostActivity);
         sheet.setOrientation(LinearLayout.VERTICAL);
+        if (AuroraConfig.hasLanguageModeStored(hostActivity)) {
+            String globalLang = AuroraConfig.getLanguageMode(hostActivity);
+            LocketI18n.Language mapped = LocketI18n.Language.fromId(globalLang);
+            if (mapped != LocketPatchesSettings.getLanguage()) {
+                LocketPatchesSettings.setLanguage(hostActivity, mapped);
+            }
+            // Restore the full 38-locale Aurora language mode so non-Locket locales (e.g. ar/ja/de)
+            // are not clobbered when LocketI18n.Language falls back to AUTO.
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(globalLang);
+        }
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(sheet,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(hostActivity, LocketI18n.isVietnamese()));
         sheet.setClickable(true);
         sheet.setFocusable(true);
         sheet.setFocusableInTouchMode(true);

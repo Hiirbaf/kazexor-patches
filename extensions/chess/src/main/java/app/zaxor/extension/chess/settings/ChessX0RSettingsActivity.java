@@ -45,7 +45,11 @@ import java.util.Set;
 import app.zaxor.aurora.AuroraAboutDialog;
 import app.zaxor.aurora.AuroraComponents;
 import app.zaxor.aurora.AuroraConfig;
+import app.zaxor.aurora.AuroraGlobalStrings;
 import app.zaxor.aurora.AuroraHubChrome;
+import app.zaxor.aurora.AuroraI18n;
+import app.zaxor.aurora.AuroraLanguagePickerDialog;
+import app.zaxor.aurora.AuroraSupportCenterDialog;
 import app.zaxor.aurora.AuroraThemeStudioDialog;
 import app.zaxor.aurora.AuroraTokens;
 import app.zaxor.extension.chess.BuildConfig;
@@ -319,6 +323,13 @@ public final class ChessX0RSettingsActivity extends Activity {
         pendingRestoreScrollY = 0;
         AuroraComponents.registerSecureHost(this,
             BiometricAppLock.enabled() || BiometricAppLock.recentsShieldEnabled());
+        if (AuroraConfig.hasLanguageModeStored(this)) {
+            String globalLang = AuroraConfig.getLanguageMode(this);
+            if (!globalLang.equals(ChessI18n.getLanguageMode())) {
+                ChessI18n.setLanguageMode(globalLang);
+            }
+        }
+        AuroraI18n.applyLayoutDirection(root, AuroraI18n.resolveForAurora(this, ChessI18n.isVietnamese()));
 
         tokens = StudioThemeEngine.resolve(this);
         StudioThemeEngine.Tokens t = tokens;
@@ -516,6 +527,21 @@ public final class ChessX0RSettingsActivity extends Activity {
         StudioThemeEngine.setHapticsEnabled(cfg.haptics);
     }
 
+    private AuroraTokens.BrandSpec chessBrandSpec() {
+        return new AuroraTokens.BrandSpec(
+            "Chess X0R",
+            "Royal Atelier & Aurora X0R Suite",
+            BuildConfig.BUNDLE_VERSION,
+            AuroraHubChrome.resolveHostVersion(this),
+            0xFF22C55E, 0xFF38BDF8, 0xFFF59E0B,
+            "https://github.com/k4z3x0r/kazexor-patches",
+            new String[] {
+                "Chess X0R Royal Atelier v2 + Aurora X0R v3.0 (38 Languages, RTL & Support Center)",
+                "14 futuristic themes, AGSL shaders, Adaptive Visual Performance & 120Hz physics",
+                "100% Non-Root Fair-Play Suite with Stockfish, Game Review & Biometric App Lock"
+            });
+    }
+
     private void restartNeeded() {
         restartPending = true;
         render();
@@ -613,27 +639,23 @@ public final class ChessX0RSettingsActivity extends Activity {
         pills.setPadding(0, dp(10), 0, 0);
 
         String langMode = ChessI18n.getLanguageMode();
-        app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(langMode);
-        String langText = app.zaxor.aurora.AuroraI18n.chipLabel(langMode);
-        pills.addView(heroPill(StudioIcons.IC_GLOBE, langText, v -> {
-            ChessI18n.setLanguageMode(app.zaxor.aurora.AuroraI18n.cycleMode(langMode));
-            render();
-        }));
+        AuroraI18n.syncActiveLanguageMode(langMode);
+        String effLang = AuroraI18n.resolveForAurora(this, ChessI18n.isVietnamese());
+        AuroraTokens.BrandSpec chessBrand = chessBrandSpec();
+        String langText = AuroraI18n.LANG_AUTO.equals(langMode)
+            ? AuroraGlobalStrings.findLocale(effLang).nativeName
+            : AuroraI18n.displayLabel(langMode);
+        pills.addView(heroPill(StudioIcons.IC_GLOBE, langText, v ->
+            AuroraLanguagePickerDialog.show(this, chessBrand, langMode, chosen -> {
+                ChessI18n.setLanguageMode(chosen);
+                render();
+            })));
+        pills.addView(heroPill(StudioIcons.IC_INFO,
+            AuroraI18n.s(effLang, AuroraGlobalStrings.K_SUPPORT_CENTER), v ->
+                AuroraSupportCenterDialog.show(this, chessBrand, enabledCount, patchedCount, langMode)));
         pills.addView(heroPill(StudioIcons.IC_SPARKLES, "Aurora Studio", v -> {
-            AuroraTokens.BrandSpec brand = new AuroraTokens.BrandSpec(
-                "Chess X0R",
-                "Royal Atelier & Aurora X0R Suite",
-                BuildConfig.BUNDLE_VERSION,
-                AuroraHubChrome.resolveHostVersion(this),
-                0xFF22C55E, 0xFF38BDF8, 0xFFF59E0B,
-                "https://github.com/K4Z3X0R/kazexor-patches",
-                new String[] {
-                    "Chess X0R Royal Atelier v2 + Aurora X0R Shared Theme Studio",
-                    "14 futuristic themes, AGSL shaders, Adaptive Visual Performance & 120Hz physics",
-                    "100% Non-Root Fair-Play Suite with Stockfish, Game Review & Biometric App Lock"
-                });
             boolean viUi = ChessI18n.isVietnamese();
-            AuroraThemeStudioDialog.show(this, brand, viUi, () -> {
+            AuroraThemeStudioDialog.show(this, chessBrand, viUi, () -> {
                 syncAuroraConfigToStudio();
                 render();
             });
@@ -822,7 +844,9 @@ public final class ChessX0RSettingsActivity extends Activity {
         LinearLayout pill = new LinearLayout(this);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(11), dp(6), dp(12), dp(6));
+        pill.setMinimumHeight(dp(44));
+        pill.setPadding(dp(11), dp(8), dp(12), dp(8));
+        app.zaxor.aurora.AuroraComponents.setButtonRole(pill);
         int bgCol = t.headerGradient ? 0x2AFFFFFF : t.accentContainer;
         int fgCol = t.headerGradient ? Color.WHITE : t.accent;
         int borderCol = t.headerGradient ? 0x38FFFFFF : t.accentBorder;

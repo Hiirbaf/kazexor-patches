@@ -385,6 +385,8 @@ public class Wave10MegaSuiteTest {
         assertTrue(SettingsBackup.isBackupableKey(ZaxorPrefs.LANGUAGE_OVERRIDE));
         assertEquals("vi", ZaxorPrefs.normalizeLanguageOverride(" VI "));
         assertEquals("en", ZaxorPrefs.normalizeLanguageOverride("en"));
-        assertEquals("", ZaxorPrefs.normalizeLanguageOverride("fr"));
+        assertEquals("fr", ZaxorPrefs.normalizeLanguageOverride("fr"));
+        assertEquals("ar", ZaxorPrefs.normalizeLanguageOverride("AR"));
+        assertEquals("", ZaxorPrefs.normalizeLanguageOverride("xx-invalid"));
     }
 }

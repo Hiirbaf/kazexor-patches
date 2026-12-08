@@ -6,6 +6,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.view.Window;
 import android.view.WindowManager;
+import app.zaxor.aurora.AuroraComponents;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -143,6 +144,7 @@ public final class MapsWindowSecurity {
                 MapsAppLock.onPause(activity);
                 if (MapsAppLock.isFeatureEnabled(activity) || isWindowSecure(activity != null ? activity.getWindow() : null)) {
                     dismissAllSensitiveDialogs();
+                    AuroraComponents.dismissAllForActivity(activity);
                 }
             }
 
@@ -154,6 +156,7 @@ public final class MapsWindowSecurity {
                 }
                 if (becameBackground && !activity.isChangingConfigurations()) {
                     dismissAllSensitiveDialogs();
+                    AuroraComponents.dismissAllForActivity(activity);
                     MapsAppLock.onProcessBackgrounded(activity);
                 }
             }

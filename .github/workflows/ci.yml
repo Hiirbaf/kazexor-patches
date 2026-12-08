@@ -12,6 +12,8 @@ on:
     paths:
       - 'extensions/**'
       - 'patches/**'
+      - 'shared-ui/**'
+      - 'scripts/**'
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -63,6 +65,13 @@ jobs:
             sleep 5
             ./gradlew $GRADLE_ARGS
           fi
+
+      - name: Run Portfolio, Localization & Support Center Quality Gates
+        run: |
+          python3 scripts/portfolio_quality_gate.py --root . --strict-warnings
+          python3 scripts/localization_quality_gate.py --root . --strict
+          python3 scripts/support_center_gate.py --root . --strict
+          python3 scripts/feature_gap_gate.py --root . --strict
 
       - name: Verify patch metadata & write summary
         run: |

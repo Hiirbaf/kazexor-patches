@@ -120,4 +120,54 @@ public class LocketLiveMusicReaderTest {
                 "Some Song", "Some Artist"));
         assertNull(LocketLiveMusicReader.parseItunesResponse("{\"results\":[]}", "None", "None"));
     }
+
+    @Test
+    public void issue19RejectsWrongSongBySameArtistAndMatchesVietnameseYoutubeTracks() {
+        // 1. Same artist, DIFFERENT song -> MUST return null (never attach wrong song's previewUrl!)
+        String wrongSongSameArtist = "{"
+                + "\"results\": ["
+                + "  {\"trackName\": \"Lạc Trôi\", \"artistName\": \"Sơn Tùng M-TP\", "
+                + "   \"artworkUrl100\": \"https://is1-ssl.mzstatic.com/image/thumb/a/100x100bb.jpg\", "
+                + "   \"previewUrl\": \"https://audio-ssl.itunes.apple.com/itunes-assets/wrong.m4a\"}"
+                + "]}";
+        assertNull(LocketLiveMusicReader.parseItunesResponse(
+                wrongSongSameArtist, "Nơi Này Có Anh", "Sơn Tùng M-TP"));
+
+        // 2. Same title, DIFFERENT artist -> MUST return null!
+        String wrongArtistSameTitle = "{"
+                + "\"results\": ["
+                + "  {\"trackName\": \"Stay\", \"artistName\": \"Rihanna\", "
+                + "   \"artworkUrl100\": \"https://is1-ssl.mzstatic.com/image/thumb/b/100x100bb.jpg\", "
+                + "   \"previewUrl\": \"https://audio-ssl.itunes.apple.com/itunes-assets/rihanna.m4a\"}"
+                + "]}";
+        assertNull(LocketLiveMusicReader.parseItunesResponse(
+                wrongArtistSameTitle, "Stay", "The Kid LAROI & Justin Bieber"));
+
+        // 3. Vietnamese diacritic folding + YouTube MV noise stripping + prefers preview-enabled result
+        String vnCandidates = "{"
+                + "\"results\": ["
+                + "  {\"trackName\": \"Chay Ngay Di (Karaoke Version)\", \"artistName\": \"Son Tung M-TP\", "
+                + "   \"artworkUrl100\": \"https://is1-ssl.mzstatic.com/image/thumb/k/100x100bb.jpg\", "
+                + "   \"previewUrl\": \"https://audio-ssl.itunes.apple.com/itunes-assets/karaoke.m4a\"},"
+                + "  {\"trackName\": \"Chạy Ngay Đi\", \"artistName\": \"Sơn Tùng M-TP\", "
+                + "   \"artworkUrl100\": \"https://is1-ssl.mzstatic.com/image/thumb/n/100x100bb.jpg\"},"
+                + "  {\"trackName\": \"Chạy Ngay Đi\", \"artistName\": \"Sơn Tùng M-TP\", "
+                + "   \"artworkUrl100\": \"https://is1-ssl.mzstatic.com/image/thumb/ok/100x100bb.jpg\", "
+                + "   \"previewUrl\": \"https://audio-ssl.itunes.apple.com/itunes-assets/chayngaydi.m4a\"}"
+                + "]}";
+        LocketLiveMusicReader.EnrichedMeta matched = LocketLiveMusicReader.parseItunesResponse(
+                vnCandidates, "Chay Ngay Di (Official Music Video) | Son Tung M-TP", "Sơn Tùng M-TP - Topic");
+        assertNotNull(matched);
+        assertEquals("https://audio-ssl.itunes.apple.com/itunes-assets/chayngaydi.m4a", matched.previewUrl);
+
+        // 4. Rejects studio original when user is playing a Sped Up / Remix track not on iTunes
+        String studioOnly = "{"
+                + "\"results\": ["
+                + "  {\"trackName\": \"Chạy Ngay Đi\", \"artistName\": \"Sơn Tùng M-TP\", "
+                + "   \"artworkUrl100\": \"https://is1-ssl.mzstatic.com/image/thumb/ok/100x100bb.jpg\", "
+                + "   \"previewUrl\": \"https://audio-ssl.itunes.apple.com/itunes-assets/chayngaydi.m4a\"}"
+                + "]}";
+        assertNull(LocketLiveMusicReader.parseItunesResponse(
+                studioOnly, "Chạy Ngay Đi (Sped Up Remix)", "Sơn Tùng M-TP"));
+    }
 }

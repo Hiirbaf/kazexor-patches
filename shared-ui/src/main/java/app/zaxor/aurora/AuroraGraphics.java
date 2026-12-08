@@ -231,28 +231,53 @@ public final class AuroraGraphics {
         return new RippleDrawable(ColorStateList.valueOf(rippleColor), base, mask);
     }
 
-    /** Builds a futuristic pill/chip drawable with optional luminous active gradient & ripple. */
+    /** Builds a futuristic pill/chip drawable with WCAG-verified active gradient, focus ring & ripple. */
     public static Drawable makePill(Context ctx, AuroraTokens.AuroraPalette p,
             boolean active, boolean clickable, int activeColorOverride) {
         float r = AuroraMotion.dp(ctx, p.chipRadiusDp);
         int fill = active ? (activeColorOverride != 0 ? activeColorOverride : p.chipSelectedBg) : p.chipBg;
-        GradientDrawable gd = new GradientDrawable();
+        int onFill = AuroraTokens.pickOnAccent(fill);
+        boolean useGrad = false;
+        int end = fill;
         if (active && p.glassPct >= 30) {
-            int end = AuroraTokens.blend(fill, p.accentSecondary, 0.35f);
-            gd.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
-            gd.setColors(new int[] { fill, end });
-        } else {
-            gd.setColor(fill);
+            int candEnd = AuroraTokens.blend(fill, p.accentSecondary, 0.35f);
+            if (AuroraTokens.contrastRatio(onFill, candEnd) >= 4.5) {
+                useGrad = true;
+                end = candEnd;
+            }
         }
-        gd.setCornerRadius(r);
+        GradientDrawable normal = new GradientDrawable();
+        if (useGrad) {
+            normal.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
+            normal.setColors(new int[] { fill, end });
+        } else {
+            normal.setColor(fill);
+        }
+        normal.setCornerRadius(r);
         int strokeW = Math.max(1, AuroraMotion.dp(ctx, active ? 1.0f : 0.85f));
         int strokeC = active
             ? AuroraTokens.withAlpha(0xFFFFFFFF, p.dark ? 88 : 64)
             : p.chipBorder;
-        gd.setStroke(strokeW, strokeC);
-        if (!clickable) return gd;
-        int rip = AuroraTokens.withAlpha(active ? p.onAccent : p.accent, 42);
-        return new RippleDrawable(ColorStateList.valueOf(rip), gd, null);
+        normal.setStroke(strokeW, strokeC);
+        if (!clickable) return normal;
+
+        GradientDrawable focused = new GradientDrawable();
+        if (useGrad) {
+            focused.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
+            focused.setColors(new int[] { fill, end });
+        } else {
+            focused.setColor(fill);
+        }
+        focused.setCornerRadius(r);
+        int focusInk = AuroraTokens.ensureReadableInk(p.accent, p.cardBase, 3.5);
+        focused.setStroke(Math.max(2, AuroraMotion.dp(ctx, 2.2f)), focusInk);
+
+        android.graphics.drawable.StateListDrawable sld = new android.graphics.drawable.StateListDrawable();
+        sld.addState(new int[] { android.R.attr.state_focused }, focused);
+        sld.addState(new int[] {}, normal);
+
+        int rip = AuroraTokens.withAlpha(active ? onFill : p.accent, 42);
+        return new RippleDrawable(ColorStateList.valueOf(rip), sld, null);
     }
 
     /**
@@ -273,10 +298,12 @@ public final class AuroraGraphics {
         private final Paint specularPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint focusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF cardRect = new RectF();
         private final RectF glowRect = new RectF();
         private final RectF shadowRect = new RectF();
         private int drawableAlpha = 255;
+        private boolean focused;
 
         public GlassSurfaceDrawable(Context ctx, AuroraTokens.AuroraPalette p, float radiusPx,
                 boolean elevated, int accentOverride) {
@@ -296,6 +323,33 @@ public final class AuroraGraphics {
             glowPaint.setStyle(Paint.Style.STROKE);
             glowPaint.setStrokeWidth(Math.max(2f, AuroraMotion.dp(ctx, 2.5f)));
             shadowPaint.setStyle(Paint.Style.FILL);
+            focusPaint.setStyle(Paint.Style.STROKE);
+            focusPaint.setStrokeWidth(Math.max(2f, AuroraMotion.dp(ctx, 2.2f)));
+            focusPaint.setColor(AuroraTokens.ensureReadableInk(p.accent, p.cardBase, 3.5));
+        }
+
+        @Override
+        public boolean isStateful() {
+            return true;
+        }
+
+        @Override
+        protected boolean onStateChange(int[] state) {
+            boolean nowFocused = false;
+            if (state != null) {
+                for (int s : state) {
+                    if (s == android.R.attr.state_focused) {
+                        nowFocused = true;
+                        break;
+                    }
+                }
+            }
+            if (nowFocused != focused) {
+                focused = nowFocused;
+                invalidateSelf();
+                return true;
+            }
+            return super.onStateChange(state);
         }
 
         @Override
@@ -388,6 +442,9 @@ public final class AuroraGraphics {
             }
             canvas.drawRoundRect(cardRect, radius, radius, fillPaint);
             canvas.drawRoundRect(cardRect, radius, radius, borderPaint);
+            if (focused) {
+                canvas.drawRoundRect(cardRect, radius, radius, focusPaint);
+            }
             if (palette.glassPct >= 20) {
                 canvas.drawRoundRect(cardRect, radius, radius, specularPaint);
             }
@@ -708,7 +765,13 @@ public final class AuroraGraphics {
     public enum Icon {
         SPARKLE, PALETTE, SLIDERS, SHIELD, BOLT, STAR, STAR_FILLED, CLOCK,
         SEARCH, INFO, LAYERS, RESET, EXPORT, IMPORT, CHECK, CHEVRON, BACK,
-        CLOSE, SUN, MOON, LOCK, BELL, EYE, MUSIC, VIDEO, CHAT, MAP, CHESS, MENU
+        CLOSE, SUN, MOON, LOCK, BELL, EYE, MUSIC, VIDEO, CHAT, MAP, CHESS, MENU,
+        GLOBE, SUPPORT, BUG, MAIL, LINK
+    }
+
+    /** Returns true for directional navigation icons that should mirror horizontally in RTL layouts. */
+    public static boolean isDirectionalIcon(Icon icon) {
+        return icon == Icon.BACK || icon == Icon.CHEVRON;
     }
 
     /** Crisp vector icon medallion supporting all 4 {@link AuroraConfig} icon styles. */
@@ -733,6 +796,7 @@ public final class AuroraGraphics {
             strokePaint.setStrokeCap(Paint.Cap.ROUND);
             strokePaint.setStrokeJoin(Paint.Join.ROUND);
             fillPaint.setStyle(Paint.Style.FILL);
+            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
         @Override
@@ -788,7 +852,15 @@ public final class AuroraGraphics {
                 c.drawRoundRect(box, r, r, bgPaint);
             }
             c.drawRoundRect(box, r, r, rimPaint);
-            drawGlyph(c, icon, w * 0.5f, h * 0.5f, w * 0.27f, strokePaint, fillPaint, path);
+            boolean mirror = isDirectionalIcon(icon) && getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            if (mirror) {
+                int save = c.save();
+                c.scale(-1f, 1f, w * 0.5f, h * 0.5f);
+                drawGlyph(c, icon, w * 0.5f, h * 0.5f, w * 0.27f, strokePaint, fillPaint, path);
+                c.restoreToCount(save);
+            } else {
+                drawGlyph(c, icon, w * 0.5f, h * 0.5f, w * 0.27f, strokePaint, fillPaint, path);
+            }
         }
     }
 
@@ -984,6 +1056,42 @@ public final class AuroraGraphics {
                 p.lineTo(cx + r * 0.58f, cy + r * 0.52f);
                 p.close();
                 c.drawPath(p, stroke);
+                break;
+            case GLOBE:
+                c.drawCircle(cx, cy, r * 0.88f, stroke);
+                tmp.set(cx - r * 0.42f, cy - r * 0.88f, cx + r * 0.42f, cy + r * 0.88f);
+                c.drawOval(tmp, stroke);
+                c.drawLine(cx - r * 0.86f, cy, cx + r * 0.86f, cy, stroke);
+                break;
+            case SUPPORT:
+                c.drawCircle(cx, cy, r * 0.88f, stroke);
+                c.drawCircle(cx, cy, r * 0.40f, stroke);
+                c.drawLine(cx - r * 0.62f, cy - r * 0.62f, cx - r * 0.28f, cy - r * 0.28f, stroke);
+                c.drawLine(cx + r * 0.62f, cy - r * 0.62f, cx + r * 0.28f, cy - r * 0.28f, stroke);
+                c.drawLine(cx - r * 0.62f, cy + r * 0.62f, cx - r * 0.28f, cy + r * 0.28f, stroke);
+                c.drawLine(cx + r * 0.62f, cy + r * 0.62f, cx + r * 0.28f, cy + r * 0.28f, stroke);
+                break;
+            case BUG:
+                tmp.set(cx - r * 0.48f, cy - r * 0.45f, cx + r * 0.48f, cy + r * 0.72f);
+                c.drawRoundRect(tmp, r * 0.42f, r * 0.42f, stroke);
+                c.drawLine(cx - r * 0.25f, cy - r * 0.78f, cx - r * 0.10f, cy - r * 0.45f, stroke);
+                c.drawLine(cx + r * 0.25f, cy - r * 0.78f, cx + r * 0.10f, cy - r * 0.45f, stroke);
+                c.drawLine(cx - r * 0.85f, cy + r * 0.05f, cx - r * 0.48f, cy + r * 0.05f, stroke);
+                c.drawLine(cx + r * 0.48f, cy + r * 0.05f, cx + r * 0.85f, cy + r * 0.05f, stroke);
+                c.drawLine(cx - r * 0.80f, cy + r * 0.46f, cx - r * 0.46f, cy + r * 0.36f, stroke);
+                c.drawLine(cx + r * 0.46f, cy + r * 0.36f, cx + r * 0.80f, cy + r * 0.46f, stroke);
+                break;
+            case MAIL:
+                tmp.set(cx - r * 0.86f, cy - r * 0.58f, cx + r * 0.86f, cy + r * 0.58f);
+                c.drawRoundRect(tmp, r * 0.18f, r * 0.18f, stroke);
+                c.drawLine(cx - r * 0.78f, cy - r * 0.48f, cx, cy + r * 0.12f, stroke);
+                c.drawLine(cx + r * 0.78f, cy - r * 0.48f, cx, cy + r * 0.12f, stroke);
+                break;
+            case LINK:
+                tmp.set(cx - r * 0.86f, cy - r * 0.34f, cx + r * 0.08f, cy + r * 0.34f);
+                c.drawRoundRect(tmp, r * 0.34f, r * 0.34f, stroke);
+                tmp.set(cx - r * 0.08f, cy - r * 0.34f, cx + r * 0.86f, cy + r * 0.34f);
+                c.drawRoundRect(tmp, r * 0.34f, r * 0.34f, stroke);
                 break;
             case MENU:
             default:

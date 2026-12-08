@@ -154,6 +154,14 @@ public final class NetflixSettingsDialog {
 
             LinearLayout root = new LinearLayout(ctx);
             root.setOrientation(LinearLayout.VERTICAL);
+            if (AuroraConfig.hasLanguageModeStored(activity)) {
+                String globalLang = AuroraConfig.getLanguageMode(activity);
+                if (!globalLang.equals(NetflixSettings.getLanguage())) {
+                    NetflixSettings.setLanguage(globalLang);
+                }
+            }
+            app.zaxor.aurora.AuroraI18n.applyLayoutDirection(root,
+                    app.zaxor.aurora.AuroraI18n.resolveForAurora(activity, isViUi()));
             root.setBackground(AuroraGraphics.makeCanvasBackground(p));
             AuroraMotion.applySafeSystemBarInsets(root, 14, 12, 12, 680);
 
@@ -183,8 +191,9 @@ public final class NetflixSettingsDialog {
             final Runnable[] rebuildListRef = new Runnable[1];
             final Runnable[] rebuildChipsRef = new Runnable[1];
 
+            final String effUiLang = app.zaxor.aurora.AuroraI18n.resolveForAurora(ctx, NetflixI18n.isVietnamese());
             LinearLayout searchBar = AuroraComponents.makeSearchBar(ctx, p,
-                    NetflixI18n.t("Tìm tính năng...", "Search features..."),
+                    app.zaxor.aurora.AuroraI18n.s(effUiLang, app.zaxor.aurora.AuroraGlobalStrings.K_SEARCH) + "...",
                     queryRef[0],
                     new TextWatcher() {
                         @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -195,14 +204,14 @@ public final class NetflixSettingsDialog {
                         @Override public void afterTextChanged(Editable s) {}
                     });
             LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            sbLp.rightMargin = dp(ctx, 8);
+            sbLp.setMarginEnd(dp(ctx, 8));
             searchRow.addView(searchBar, sbLp);
 
-            TextView langBtn = AuroraComponents.makeChip(ctx, p, langLabel(), false, p.accent, v -> {
-                String next = app.zaxor.aurora.AuroraI18n.cycleMode(NetflixSettings.getLanguage());
-                NetflixSettings.setLanguage(next);
-                renderAllRef[0].run();
-            });
+            TextView langBtn = AuroraComponents.makeChip(ctx, p, langLabel(), false, p.accent, v ->
+                    app.zaxor.aurora.AuroraLanguagePickerDialog.show(activity, brand, NetflixSettings.getLanguage(), chosen -> {
+                        NetflixSettings.setLanguage(chosen);
+                        renderAllRef[0].run();
+                    }));
             searchRow.addView(langBtn);
             root.addView(searchRow);
 
@@ -226,14 +235,16 @@ public final class NetflixSettingsDialog {
                 chipStripHost.removeAllViews();
                 HorizontalScrollView hsv = new HorizontalScrollView(ctx);
                 hsv.setHorizontalScrollBarEnabled(false);
+                hsv.setHorizontalFadingEdgeEnabled(true);
+                hsv.setFadingEdgeLength(dp(ctx, 20));
                 LinearLayout row = new LinearLayout(ctx);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 String[][] filterTabs = {
-                        {"ALL", NetflixI18n.t("Tất cả", "All")},
-                        {"ON", NetflixI18n.t("Đang bật", "Active")},
-                        {"OFF", NetflixI18n.t("Đang tắt", "Inactive")},
-                        {"FAV", NetflixI18n.t("★ Yêu thích", "★ Favorites")},
-                        {"RECENT", NetflixI18n.t("◷ Gần đây", "◷ Recent")},
+                        {"ALL", app.zaxor.aurora.AuroraI18n.s(effUiLang, app.zaxor.aurora.AuroraGlobalStrings.K_ALL)},
+                        {"ON", app.zaxor.aurora.AuroraI18n.s(effUiLang, app.zaxor.aurora.AuroraGlobalStrings.K_ACTIVE)},
+                        {"OFF", app.zaxor.aurora.AuroraI18n.s(effUiLang, app.zaxor.aurora.AuroraGlobalStrings.K_INACTIVE)},
+                        {"FAV", app.zaxor.aurora.AuroraI18n.s(effUiLang, app.zaxor.aurora.AuroraGlobalStrings.K_FILTER_FAVORITES)},
+                        {"RECENT", app.zaxor.aurora.AuroraI18n.s(effUiLang, app.zaxor.aurora.AuroraGlobalStrings.K_FILTER_RECENT)},
                         {NetflixPatchFeature.Section.PLAYBACK.name(), NetflixI18n.t("Phát phim", "Playback")},
                         {NetflixPatchFeature.Section.ADS_DECLUTTER.name(), NetflixI18n.t("QC & Gọn", "Ads & UI")},
                         {NetflixPatchFeature.Section.APPEARANCE.name(), NetflixI18n.t("Giao diện", "Look")},
@@ -252,7 +263,7 @@ public final class NetflixSettingsDialog {
                     });
                     LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                    if (i > 0) clp.leftMargin = dp(ctx, 6);
+                    if (i > 0) clp.setMarginStart(dp(ctx, 6));
                     row.addView(chip, clp);
                 }
                 hsv.addView(row);
@@ -270,6 +281,7 @@ public final class NetflixSettingsDialog {
         renderAllRef[0].run();
 
         activeDialog = new WeakReference<>(dialog);
+        AuroraComponents.registerSecureHost(activity, NetflixAppLock.isLockEnabled());
         NetflixAppLock.secureAndTrackDialog(dialog);
         dialog.setOnDismissListener(d -> {
             WeakReference<AlertDialog> cur = activeDialog;
@@ -1574,7 +1586,7 @@ public final class NetflixSettingsDialog {
             first = false;
 
             Button surprise = makeChipButton(activity, NetflixI18n.t("Ngẫu nhiên", "Surprise Me"));
-            ((LinearLayout.LayoutParams) surprise.getLayoutParams()).leftMargin = dp(activity, 8);
+            ((LinearLayout.LayoutParams) surprise.getLayoutParams()).setMarginStart(dp(activity, 8));
             surprise.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -1587,7 +1599,7 @@ public final class NetflixSettingsDialog {
         if (NetflixSettings.isApplied(NetflixPatchFeature.EAR_HEALTH_GUARD)) {
             Button earBtn = makeChipButton(activity, NetflixI18n.t("Bảo vệ thính giác", "Ear Health"));
             if (!first) {
-                ((LinearLayout.LayoutParams) earBtn.getLayoutParams()).leftMargin = dp(activity, 8);
+                ((LinearLayout.LayoutParams) earBtn.getLayoutParams()).setMarginStart(dp(activity, 8));
             }
             first = false;
             earBtn.setOnClickListener(new View.OnClickListener() {
@@ -1855,7 +1867,7 @@ public final class NetflixSettingsDialog {
             Button btn = makeChipButton(ctx, labels[i]);
             LinearLayout.LayoutParams blp = (LinearLayout.LayoutParams) btn.getLayoutParams();
             if (i > 0) {
-                blp.leftMargin = dp(ctx, 6);
+                blp.setMarginStart(dp(ctx, 6));
             }
             btn.setOnClickListener(new View.OnClickListener() {
                 @Override

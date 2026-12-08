@@ -210,10 +210,18 @@ public final class InstagramSettingsDialog {
         root.removeAllViews();
         final float dp = activity.getResources().getDisplayMetrics().density;
         final AuroraConfig cfg = AuroraConfig.load(activity);
+        if (AuroraConfig.hasLanguageModeStored(activity)) {
+            String globalLang = AuroraConfig.getLanguageMode(activity);
+            if (!globalLang.equals(InstagramSettings.getLanguage())) {
+                InstagramSettings.setLanguage(globalLang);
+            }
+        }
         final AuroraTokens.BrandSpec brand = brandSpec(activity);
         final AuroraTokens.AuroraPalette p = AuroraTokens.resolve(activity, true, cfg, brand);
         final int accent = p.accent;
         final boolean isVi = InstagramI18n.isVietnamese();
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(root,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(activity, isVi));
 
         root.setBackground(AuroraGraphics.makeCanvasBackground(p));
         Window w = dialog.getWindow();
@@ -266,16 +274,15 @@ public final class InstagramSettingsDialog {
                     @Override public void afterTextChanged(Editable s) { }
                 });
         LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        sbLp.rightMargin = dp(dp, 8);
+        sbLp.setMarginEnd(dp(dp, 8));
         searchWrap.addView(searchBar, sbLp);
 
-        TextView langBtn = AuroraComponents.makeChip(activity, p, langLabel(), false, p.accent, v -> {
-            String cur = InstagramSettings.getLanguage();
-            String next = app.zaxor.aurora.AuroraI18n.cycleMode(cur);
-            InstagramSettings.setLanguage(next);
-            InstagramRuntime.refreshLocalizedUi(true);
-            renderHub(activity, root, dialog, state);
-        });
+        TextView langBtn = AuroraComponents.makeChip(activity, p, langLabel(), false, p.accent, v ->
+                app.zaxor.aurora.AuroraLanguagePickerDialog.show(activity, brand, InstagramSettings.getLanguage(), chosen -> {
+                    InstagramSettings.setLanguage(chosen);
+                    InstagramRuntime.refreshLocalizedUi(true);
+                    renderHub(activity, root, dialog, state);
+                }));
         searchWrap.addView(langBtn);
         root.addView(searchWrap);
 
@@ -544,7 +551,7 @@ public final class InstagramSettingsDialog {
                 dotBg.setColor(sec.accentColor);
                 dot.setBackground(dotBg);
                 LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(dp, 9), dp(dp, 9));
-                dotLp.rightMargin = dp(dp, 10);
+                dotLp.setMarginEnd(dp(dp, 10));
                 dot.setLayoutParams(dotLp);
                 secHeader.addView(dot);
 
@@ -656,8 +663,8 @@ public final class InstagramSettingsDialog {
                 renderHub(activity, root, dialog, state);
             }
         });
-        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(dp(dp, 44), dp(dp, 44));
-        starLp.rightMargin = dp(dp, 2);
+        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(dp(dp, 48), dp(dp, 48));
+        starLp.setMarginEnd(dp(dp, 2));
         row.addView(star, starLp);
 
         if (feature.isToggleable()) {
@@ -1280,7 +1287,7 @@ public final class InstagramSettingsDialog {
         keyList.add(key);
         colorList.add(activeColor);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(dp, 6);
+        lp.setMarginEnd(dp(dp, 6));
         chip.setLayoutParams(lp);
         parent.addView(chip);
     }
@@ -1308,7 +1315,7 @@ public final class InstagramSettingsDialog {
         });
         btn.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.rightMargin = dp(dp, 6);
+        lp.setMarginEnd(dp(dp, 6));
         btn.setLayoutParams(lp);
         parent.addView(btn);
     }

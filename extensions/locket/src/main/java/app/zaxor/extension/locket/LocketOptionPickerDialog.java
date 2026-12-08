@@ -330,6 +330,7 @@ final class LocketOptionPickerDialog extends Dialog {
         row.setBackground(theme.buildRowRipple());
         row.setOnClickListener(v -> {
             LocketPatchesSettings.setLanguage(hostActivity, lang);
+            app.zaxor.aurora.AuroraConfig.setLanguageMode(hostActivity, lang.id);
             notifySavedAndDismiss();
         });
 

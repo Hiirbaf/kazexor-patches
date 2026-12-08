@@ -292,7 +292,7 @@ public final class ZaloUi {
                 icon.setTint(p.accent);
             }
             LinearLayout.LayoutParams leadingParams = new LinearLayout.LayoutParams(dp(context, 24), dp(context, 24));
-            leadingParams.rightMargin = dp(context, 16);
+            leadingParams.setMarginEnd(dp(context, 16));
             content.addView(leading, leadingParams);
             wrapper.setTag(ROW_ICON_KEY, leading);
         }
@@ -340,7 +340,7 @@ public final class ZaloUi {
         LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(context, 1)));
         // The entry row (49dp) keeps the inset that lines up with Zalo's native list.
-        dividerParams.leftMargin = dp(context, icon == null ? 16 : heightDp < 56 ? 50 : 56);
+        dividerParams.setMarginStart(dp(context, icon == null ? 16 : heightDp < 56 ? 50 : 56));
         wrapper.addView(divider, dividerParams);
         wrapper.setTag(ROW_DIVIDER_KEY, divider);
         content.setOnClickListener(view -> wrapper.performClick());
@@ -390,7 +390,7 @@ public final class ZaloUi {
         barBg.setCornerRadius(dp(context, 2));
         accentBar.setBackground(barBg);
         LinearLayout.LayoutParams abLp = new LinearLayout.LayoutParams(dp(context, 3), dp(context, 14));
-        abLp.rightMargin = dp(context, 9);
+        abLp.setMarginEnd(dp(context, 9));
         heading.addView(accentBar, abLp);
 
         TextView text = label(context, title, darkMode);
@@ -438,7 +438,7 @@ public final class ZaloUi {
         barBg.setCornerRadius(dp(context, 2));
         accentBar.setBackground(barBg);
         LinearLayout.LayoutParams abLp = new LinearLayout.LayoutParams(dp(context, 3), dp(context, 14));
-        abLp.rightMargin = dp(context, 9);
+        abLp.setMarginEnd(dp(context, 9));
         heading.addView(accentBar, abLp);
 
         TextView text = label(context, title, darkMode);
@@ -461,7 +461,7 @@ public final class ZaloUi {
         button.setBackground(new android.graphics.drawable.RippleDrawable(
             android.content.res.ColorStateList.valueOf(AuroraTokens.withAlpha(p.accent, 0x2E)), ripple, ripple));
         button.setOnClickListener(view -> onAction.run());
-        heading.addView(button, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
+        heading.addView(button, new LinearLayout.LayoutParams(dp(context, 48), dp(context, 48)));
         list.addView(heading, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
@@ -787,6 +787,8 @@ public final class ZaloUi {
 
         LinearLayout screen = new LinearLayout(context);
         screen.setOrientation(LinearLayout.VERTICAL);
+        String effLang = app.zaxor.aurora.AuroraI18n.resolveForAurora(context, ZaloEnv.isVietnamese(Patch.CORE, context));
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(screen, effLang);
         screen.setBackground(AuroraGraphics.makeCanvasBackground(p));
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(0, insets.getSystemWindowInsetTop(), 0, insets.getSystemWindowInsetBottom());
@@ -795,15 +797,14 @@ public final class ZaloUi {
 
         LinearLayout bar = new LinearLayout(context);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(context, 8), dp(context, 4), dp(context, 12), dp(context, 4));
+        bar.setPaddingRelative(dp(context, 8), dp(context, 4), dp(context, 12), dp(context, 4));
         bar.setBackgroundColor(AuroraTokens.withAlpha(p.dockBg, p.dark ? 220 : 235));
 
         View backBtn = AuroraComponents.makeIconButton(context, p, AuroraGraphics.Icon.BACK,
-            p.textPrimary, ZaloEnv.isTurkish(context) ? "Geri"
-                : (ZaloEnv.isVietnamese(Patch.CORE, context) ? "Quay lại" : "Back"),
+            p.textPrimary, app.zaxor.aurora.AuroraI18n.s(effLang, app.zaxor.aurora.AuroraGlobalStrings.K_BACK),
             v -> page.dismiss());
-        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40));
-        backLp.rightMargin = dp(context, 10);
+        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(dp(context, 48), dp(context, 48));
+        backLp.setMarginEnd(dp(context, 10));
         bar.addView(backBtn, backLp);
 
         TextView pageTitle = label(context, title, darkMode);

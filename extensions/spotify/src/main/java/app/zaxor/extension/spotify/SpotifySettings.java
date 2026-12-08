@@ -268,9 +268,12 @@ public final class SpotifySettings {
     }
 
     public static void setLanguage(String lang) {
-        if ("vi".equalsIgnoreCase(lang) || "tr".equalsIgnoreCase(lang)
-                || "en".equalsIgnoreCase(lang) || "auto".equalsIgnoreCase(lang)) {
-            String clean = lang.toLowerCase(Locale.ROOT);
+        if (lang == null || lang.trim().isEmpty()) return;
+        String trimmed = lang.trim();
+        String clean = "auto".equalsIgnoreCase(trimmed)
+                ? app.zaxor.aurora.AuroraI18n.LANG_AUTO
+                : app.zaxor.aurora.AuroraGlobalStrings.canonicalize(trimmed);
+        if (clean != null) {
             app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(clean);
             putString(KEY_LANGUAGE, clean);
         }

@@ -258,7 +258,7 @@ public final class MessengerInboxAndChatHelpers {
                 btn.setElevation(dp(ctx, 6));
                 int sz = dp(ctx, 36);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(sz, sz, Gravity.BOTTOM | Gravity.START);
-                lp.leftMargin = dp(ctx, 12);
+                lp.setMarginStart(dp(ctx, 12));
                 lp.bottomMargin = dp(ctx, 128);
                 vg.addView(btn, lp);
             }

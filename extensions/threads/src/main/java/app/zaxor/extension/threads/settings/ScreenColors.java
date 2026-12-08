@@ -176,19 +176,24 @@ final class ScreenColors {
         return AccentColors.isActive() ? AccentColors.primaryArgb() : switchOn;
     }
 
-    /** Resolves Threads' 13-language override safely into Aurora's EN/VI/TR triad without hijacking other locales. */
+    /** Resolves Threads' language preference across all 38 verified Aurora X0R v3.0 locales + RTL. */
     static String resolveEffectiveAuroraLang() {
+        return resolveEffectiveAuroraLang(Utils.getContext());
+    }
+
+    static String resolveEffectiveAuroraLang(@Nullable Context ctx) {
+        if (ctx != null && AuroraConfig.hasLanguageModeStored(ctx)) {
+            String stored = AuroraConfig.getLanguageMode(ctx);
+            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(stored);
+            return app.zaxor.aurora.AuroraI18n.resolveEffective(stored);
+        }
         String langPref = app.zaxor.extension.threads.system.ThreadsX0rSettings.LANGUAGE_OVERRIDE.savedValue();
-        String trimmed = langPref == null ? "" : langPref.trim().toLowerCase(java.util.Locale.ROOT);
+        String trimmed = langPref == null ? "" : langPref.trim();
         String auroraMode;
-        if (trimmed.isEmpty() || "auto".equals(trimmed) || "system".equals(trimmed)) {
+        if (trimmed.isEmpty() || "auto".equalsIgnoreCase(trimmed) || "system".equalsIgnoreCase(trimmed)) {
             auroraMode = app.zaxor.aurora.AuroraI18n.LANG_AUTO;
-        } else if ("vi".equals(trimmed) || trimmed.startsWith("vi-") || trimmed.startsWith("vi_")) {
-            auroraMode = app.zaxor.aurora.AuroraI18n.LANG_VI;
-        } else if ("tr".equals(trimmed) || trimmed.startsWith("tr-") || trimmed.startsWith("tr_")) {
-            auroraMode = app.zaxor.aurora.AuroraI18n.LANG_TR;
         } else {
-            auroraMode = app.zaxor.aurora.AuroraI18n.LANG_EN;
+            auroraMode = app.zaxor.aurora.AuroraI18n.normalizeMode(trimmed.replace("-r", "-"));
         }
         app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(auroraMode);
         return app.zaxor.aurora.AuroraI18n.resolveEffective(auroraMode);
@@ -196,7 +201,7 @@ final class ScreenColors {
 
     /** Authentic Threads X0R BrandSpec for Aurora X0R Design System. */
     static AuroraTokens.BrandSpec brandSpec(@Nullable Context ctx) {
-        String effLang = resolveEffectiveAuroraLang();
+        String effLang = resolveEffectiveAuroraLang(ctx);
         String hostVer = ctx != null ? AuroraHubChrome.resolveHostVersion(ctx) : "";
         String[] changelog = app.zaxor.aurora.AuroraI18n.LANG_VI.equals(effLang)
                 ? new String[]{

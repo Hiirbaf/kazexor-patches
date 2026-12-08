@@ -172,6 +172,14 @@ public final class SpotifySettingsDialog extends Dialog {
         LinearLayout root = new LinearLayout(host);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
+        if (AuroraConfig.hasLanguageModeStored(host)) {
+            String globalLang = AuroraConfig.getLanguageMode(host);
+            if (!globalLang.equals(SpotifySettings.getLanguage())) {
+                SpotifySettings.setLanguage(globalLang);
+            }
+        }
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(root,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(host, SpotifyI18n.isVietnamese()));
         AuroraMotion.applySafeSystemBarInsets(root, 14, 12, 12, 680);
 
         // ---- 1. Living Aurora Hero Control Dashboard ----
@@ -207,7 +215,7 @@ public final class SpotifySettingsDialog extends Dialog {
                 SpotifyI18n.t("🛡 Privacy", "🛡 Riêng tư"), false, aurora.success, v -> applyPreset("privacy")), 6));
         presetScroll.addView(presetRow);
         LinearLayout.LayoutParams psLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        psLp.leftMargin = dp(6);
+        psLp.setMarginStart(dp(6));
         statusRow.addView(presetScroll, psLp);
         root.addView(statusRow, statusLp);
 
@@ -233,14 +241,15 @@ public final class SpotifySettingsDialog extends Dialog {
                     @Override public void afterTextChanged(Editable s) {}
                 });
         LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        sbLp.rightMargin = dp(8);
+        sbLp.setMarginEnd(dp(8));
         searchRow.addView(searchBar, sbLp);
 
-        TextView langBtn = AuroraComponents.makeChip(host, aurora, langBadge(), false, aurora.accent, v -> {
-            cycleLanguage();
-            SpotifyRuntime.registerDynamicShortcut(host);
-            rebuildUi();
-        });
+        TextView langBtn = AuroraComponents.makeChip(host, aurora, langBadge(), false, aurora.accent, v ->
+                app.zaxor.aurora.AuroraLanguagePickerDialog.show(host, brandSpec(), SpotifySettings.getLanguage(), chosen -> {
+                    SpotifySettings.setLanguage(chosen);
+                    SpotifyRuntime.registerDynamicShortcut(host);
+                    rebuildUi();
+                }));
         langBtn.setContentDescription(SpotifyI18n.t("Switch language", "Đổi ngôn ngữ"));
         searchRow.addView(langBtn);
         root.addView(searchRow, searchLp);
@@ -479,9 +488,9 @@ public final class SpotifySettingsDialog extends Dialog {
         row.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        lp2.leftMargin = dp(6);
+        lp2.setMarginStart(dp(6));
         LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        lp3.leftMargin = dp(6);
+        lp3.setMarginStart(dp(6));
         for (View v : new View[]{a, b, c}) {
             if (v instanceof TextView) {
                 TextView tv = (TextView) v;
@@ -583,8 +592,8 @@ public final class SpotifySettingsDialog extends Dialog {
         View star = AuroraHubChrome.makeFavoriteStarButton(host, aurora, f.id, () -> {
             if ("FAVORITES".equals(activeFilterKey)) populateList();
         });
-        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        starLp.rightMargin = dp(2);
+        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(dp(48), dp(48));
+        starLp.setMarginEnd(dp(2));
         row.addView(star, starLp);
 
         if (f.toggleMode == SpotifyPatchFeature.ToggleMode.PATCH_TIME) {
@@ -1260,7 +1269,7 @@ public final class SpotifySettingsDialog extends Dialog {
     private View marginLeft(View v, int dpVal) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = dp(dpVal);
+        lp.setMarginStart(dp(dpVal));
         v.setLayoutParams(lp);
         return v;
     }

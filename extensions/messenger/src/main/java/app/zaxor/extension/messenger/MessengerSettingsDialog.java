@@ -65,9 +65,13 @@ import java.util.Set;
 import app.zaxor.aurora.AuroraAboutDialog;
 import app.zaxor.aurora.AuroraComponents;
 import app.zaxor.aurora.AuroraConfig;
+import app.zaxor.aurora.AuroraGlobalStrings;
 import app.zaxor.aurora.AuroraGraphics;
 import app.zaxor.aurora.AuroraHubChrome;
+import app.zaxor.aurora.AuroraI18n;
+import app.zaxor.aurora.AuroraLanguagePickerDialog;
 import app.zaxor.aurora.AuroraMotion;
+import app.zaxor.aurora.AuroraSupportCenterDialog;
 import app.zaxor.aurora.AuroraThemeStudioDialog;
 import app.zaxor.aurora.AuroraTokens;
 
@@ -374,6 +378,13 @@ public final class MessengerSettingsDialog {
             final Runnable onFullRebuild
     ) {
         final FrameLayout root = new FrameLayout(activity);
+        if (AuroraConfig.hasLanguageModeStored(activity)) {
+            String globalLang = AuroraConfig.getLanguageMode(activity);
+            if (!globalLang.equals(MessengerSettings.getLanguage())) {
+                MessengerSettings.setLanguage(globalLang);
+            }
+        }
+        AuroraI18n.applyLayoutDirection(root, AuroraI18n.resolveForAurora(activity, MessengerI18n.isVietnamese()));
         root.setBackground(AuroraGraphics.makeCanvasBackground(ui.aurora));
 
         final int screenWdp = activity.getResources().getConfiguration().screenWidthDp;
@@ -1015,6 +1026,33 @@ public final class MessengerSettingsDialog {
         auroraStrip.addView(aboutChip, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         ui.add(heroBento, auroraStrip, 8);
+
+        // Aurora X0R v3.0 Global 38-Language Picker & In-App Support Center dock
+        String effLang = AuroraI18n.resolveForAurora(activity, isVi);
+        String curLangMode = MessengerSettings.getLanguage();
+        String langLabel = AuroraI18n.LANG_AUTO.equals(curLangMode)
+                ? AuroraGlobalStrings.findLocale(effLang).nativeName
+                : AuroraI18n.displayLabel(curLangMode);
+        LinearLayout globalDock = ui.row();
+        View langDockBtn = AuroraHubChrome.makeVectorPillButton(activity, ui.aurora,
+                AuroraGraphics.Icon.GLOBE, ui.aurora.accentInk, langLabel,
+                AuroraI18n.s(effLang, AuroraGlobalStrings.K_LANGUAGE_PICKER), v ->
+                        AuroraLanguagePickerDialog.show(activity, MessengerSettingsUi.brandSpec(activity), curLangMode, chosen -> {
+                            MessengerSettings.setLanguage(chosen);
+                            MessengerRuntime.refreshLocalizedUi(activity);
+                            onFullRebuild.run();
+                        }));
+        LinearLayout.LayoutParams gd1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        gd1.setMarginEnd(ui.dp(8));
+        globalDock.addView(langDockBtn, gd1);
+        View supportDockBtn = AuroraHubChrome.makeVectorPillButton(activity, ui.aurora,
+                AuroraGraphics.Icon.SUPPORT, AuroraTokens.ensureReadableInk(ui.aurora.accentSecondary, ui.aurora.chipBg, 4.5),
+                AuroraI18n.s(effLang, AuroraGlobalStrings.K_SUPPORT_CENTER),
+                AuroraI18n.s(effLang, AuroraGlobalStrings.K_SUPPORT_TITLE), v ->
+                        AuroraSupportCenterDialog.show(activity, MessengerSettingsUi.brandSpec(activity),
+                                active, applied, effLang));
+        globalDock.addView(supportDockBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ui.add(heroBento, globalDock, 8);
 
         ui.add(parent, heroWrap, 0);
 
@@ -2128,6 +2166,7 @@ public final class MessengerSettingsDialog {
                 hapticTick(v);
                 if (!l[0].equals(MessengerSettings.getLanguage())) {
                     MessengerSettings.setLanguage(l[0]);
+                    AuroraConfig.setLanguageMode(activity, l[0]);
                     MessengerRuntime.refreshLocalizedUi(activity);
                     onFullRebuild.run();
                 }
@@ -2204,6 +2243,15 @@ public final class MessengerSettingsDialog {
                 MessengerI18n.t("Khôi phục cấu hình từ JSON", "Import settings JSON"),
                 MessengerI18n.t("Dán mã sao lưu để áp dụng lại trên máy này.", "Paste a JSON backup to restore your setup."),
                 false, () -> showImportDialog(activity, ui, onFullRebuild)), 0);
+
+        ui.insetRule(backupCard, 66);
+        ui.add(backupCard, buildSystemActionRow(
+                activity, ui, MessengerVectorIcons.INFO, ui.light ? 0xFF0284C7 : 0xFF38BDF8,
+                AuroraI18n.s(AuroraI18n.resolveForAurora(activity, isViSys), AuroraGlobalStrings.K_SUPPORT_TITLE),
+                AuroraI18n.s(AuroraI18n.resolveForAurora(activity, isViSys), AuroraGlobalStrings.K_SUPPORT_SUBTITLE),
+                false, () -> AuroraSupportCenterDialog.show(activity, MessengerSettingsUi.brandSpec(activity),
+                        MessengerSettings.getActiveFeatureCount(), MessengerSettings.getAppliedCount(),
+                        AuroraI18n.resolveForAurora(activity, isViSys))), 0);
 
         ui.insetRule(backupCard, 66);
         ui.add(backupCard, buildSystemActionRow(

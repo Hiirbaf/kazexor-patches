@@ -41,11 +41,16 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
 
 /**
  * Detects currently playing music on the device completely without root using two cooperative layers:
@@ -517,15 +522,76 @@ public final class LocketLiveMusicReader {
         return res.meta;
     }
 
+    private static final Pattern YT_NOISE_BRACKETS = Pattern.compile(
+            "(?i)\\s*[(\\[\\{]\\s*(?:official\\s*(?:music\\s*)?(?:video|mv|audio|lyric(?:s)?\\s*video|visualizer)|"
+                    + "music\\s*video|lyric(?:s)?\\s*video|lyrics?|mv|audio|visualizer|hd|hq|4k|explicit|clean|"
+                    + "video\\s*oficial|audio\\s*oficial|ch[ií]nh\\s*th[uứ]c|prod\\.?[^)\\]\\}]{0,40})\\s*[)\\]\\}]");
+    private static final Pattern FEAT_BRACKETS = Pattern.compile(
+            "(?i)\\s*[(\\[\\{]\\s*(?:feat\\.?|ft\\.?|featuring|with)\\s+[^)\\]\\}]{1,60}[)\\]\\}]");
+    private static final Pattern FEAT_TRAILING = Pattern.compile(
+            "(?i)\\s+(?:feat\\.?|ft\\.?|featuring)\\s+.+$");
+    private static final Pattern CHANNEL_SUFFIX = Pattern.compile(
+            "(?i)\\b(?:official|vevo|music|channel|entertainment|records|studio|media|tv|vietnam|vn)\\b");
+    private static final String[] EXCLUDED_DERIVATIVE_TAGS = {
+            "karaoke", "instrumental", "tribute", "ringtone", "8 bit", "8bit", "music box", "lullaby"
+    };
+    private static final String[] VERSION_MODIFIER_TAGS = {
+            "remix", "sped up", "speed up", "slowed", "nightcore", "acoustic", "cover", "mashup", "lofi", "lo fi"
+    };
+
     private static ItunesLookupResult queryItunesSearch(String title, String artist) {
+        String cleanTitle = stripTitleForSearch(title);
+        String cleanArtist = isGenericPlatformArtist(artist) ? "" : stripArtistNoise(artist);
+        String primaryArtist = extractPrimaryArtist(cleanArtist);
+        if (cleanTitle.isEmpty()) {
+            return new ItunesLookupResult(true, null);
+        }
+        String localCountry = resolveDeviceStorefrontCountry();
+        boolean anyNetworkSuccess = false;
+
+        // 1. Primary query on device storefront (e.g. VN for Vietnamese tracks on Apple Music Vietnam)
+        String q1 = primaryArtist.isEmpty() ? cleanTitle : (cleanTitle + " " + primaryArtist);
+        ItunesLookupResult r1 = executeItunesQuery(q1, localCountry, title, artist);
+        if (r1.cacheable) {
+            anyNetworkSuccess = true;
+            if (r1.meta != null) {
+                return r1;
+            }
+        }
+
+        // 2. Fallback to US storefront when local storefront differs (catches global catalog tracks)
+        if (!"US".equals(localCountry)) {
+            ItunesLookupResult r2 = executeItunesQuery(q1, "US", title, artist);
+            if (r2.cacheable) {
+                anyNetworkSuccess = true;
+                if (r2.meta != null) {
+                    return r2;
+                }
+            }
+        }
+
+        // 3. Fallback title-only query when YouTube Music artist is a channel/uploader name
+        //    (still strictly gated by title + artist verification in parseItunesResponse).
+        if (!primaryArtist.isEmpty() && !q1.equals(cleanTitle)) {
+            ItunesLookupResult r3 = executeItunesQuery(cleanTitle, localCountry, title, artist);
+            if (r3.cacheable) {
+                anyNetworkSuccess = true;
+                if (r3.meta != null) {
+                    return r3;
+                }
+            }
+        }
+
+        return new ItunesLookupResult(anyNetworkSuccess, null);
+    }
+
+    private static ItunesLookupResult executeItunesQuery(
+            String query, String country, String wantedTitle, String wantedArtist) {
         HttpURLConnection conn = null;
         try {
-            String query = (artist != null && !artist.isEmpty() && !isGenericPlatformArtist(artist))
-                    ? (title + " " + artist)
-                    : title;
             String urlStr = "https://itunes.apple.com/search?term="
                     + URLEncoder.encode(query, "UTF-8")
-                    + "&entity=song&limit=4";
+                    + "&entity=song&limit=10&country=" + country;
             conn = (HttpURLConnection) new URL(urlStr).openConnection();
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(ITUNES_CONNECT_TIMEOUT_MS);
@@ -541,17 +607,17 @@ public final class LocketLiveMusicReader {
             if (stream == null) {
                 return new ItunesLookupResult(false, null);
             }
-            StringBuilder sb = new StringBuilder(2048);
+            StringBuilder sb = new StringBuilder(4096);
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
                 char[] buf = new char[1024];
                 int n;
                 int total = 0;
-                while ((n = reader.read(buf)) > 0 && total < 65_536) {
+                while ((n = reader.read(buf)) > 0 && total < 98_304) {
                     sb.append(buf, 0, n);
                     total += n;
                 }
             }
-            return new ItunesLookupResult(true, parseItunesResponse(sb.toString(), title, artist));
+            return new ItunesLookupResult(true, parseItunesResponse(sb.toString(), wantedTitle, wantedArtist));
         } catch (Throwable t) {
             LocketPatchesLogger.debug("LiveMusic", "iTunes artwork lookup skipped: " + t.getMessage());
             return new ItunesLookupResult(false, null);
@@ -562,7 +628,24 @@ public final class LocketLiveMusicReader {
         }
     }
 
-    /** Pure-JVM parser picking the closest iTunes song match with strict Apple CDN host checks. */
+    static String resolveDeviceStorefrontCountry() {
+        try {
+            String cc = Locale.getDefault().getCountry();
+            if (cc != null && cc.length() == 2
+                    && cc.charAt(0) >= 'A' && cc.charAt(0) <= 'Z'
+                    && cc.charAt(1) >= 'A' && cc.charAt(1) <= 'Z') {
+                return cc;
+            }
+        } catch (Throwable ignored) {
+        }
+        return "US";
+    }
+
+    /**
+     * Pure-JVM parser picking ONLY an accurately verified iTunes song match with strict Apple CDN
+     * host checks. Never accepts an artist-only mismatch (fixes GitHub Issue #19: wrong song
+     * preview played when YouTube Music title does not match iTunes result).
+     */
     static EnrichedMeta parseItunesResponse(String json, String wantedTitle, String wantedArtist) {
         if (json == null || json.isEmpty()) {
             return null;
@@ -573,41 +656,84 @@ public final class LocketLiveMusicReader {
             if (results == null || results.length() == 0) {
                 return null;
             }
-            String normTitle = normalizeMatchToken(wantedTitle);
-            String normArtist = normalizeMatchToken(wantedArtist);
+            String effTitleRaw = wantedTitle == null ? "" : wantedTitle;
+            String effArtistRaw = isGenericPlatformArtist(wantedArtist) ? "" : (wantedArtist == null ? "" : wantedArtist);
+
+            // Handle YouTube Music uploads formatted as "Artist - Song Title (Official MV)"
+            int dashIdx = effTitleRaw.indexOf(" - ");
+            if (dashIdx > 1 && dashIdx + 3 < effTitleRaw.length()) {
+                String left = effTitleRaw.substring(0, dashIdx).trim();
+                String right = effTitleRaw.substring(dashIdx + 3).trim();
+                if (effArtistRaw.isEmpty() || artistTokensOverlap(normalizeMatchToken(left), normalizeMatchToken(effArtistRaw))) {
+                    if (effArtistRaw.isEmpty()) {
+                        effArtistRaw = left;
+                    }
+                    effTitleRaw = right;
+                }
+            }
+
+            String wantFullFold = normalizeMatchToken(effTitleRaw);
+            String wantTitle = normalizeMatchToken(stripTitleForMatching(effTitleRaw));
+            if (wantTitle.isEmpty()) {
+                return null;
+            }
+            List<String> wantTitleTokens = splitTokens(wantTitle);
+            String wantArtist = normalizeMatchToken(stripArtistNoise(effArtistRaw));
+            String wantPrimaryArtist = normalizeMatchToken(extractPrimaryArtist(stripArtistNoise(effArtistRaw)));
+            boolean requireArtist = !wantArtist.isEmpty() && !looksLikeUploaderChannel(effArtistRaw);
+
             JSONObject bestObj = null;
-            int bestScore = -1;
+            int bestScore = Integer.MIN_VALUE;
             for (int i = 0; i < results.length(); i++) {
                 JSONObject item = results.optJSONObject(i);
                 if (item == null) {
                     continue;
                 }
-                String trackName = normalizeMatchToken(item.optString("trackName", ""));
-                String artistName = normalizeMatchToken(item.optString("artistName", ""));
-                int score = 0;
-                if (!normTitle.isEmpty() && !trackName.isEmpty()) {
-                    if (trackName.equals(normTitle)) {
-                        score += 6;
-                    } else if (trackName.contains(normTitle) || normTitle.contains(trackName)) {
-                        score += 3;
-                    }
+                String candTitleRaw = item.optString("trackName", "");
+                String candArtistRaw = item.optString("artistName", "");
+                String candFullFold = normalizeMatchToken(candTitleRaw);
+                String candTitle = normalizeMatchToken(stripTitleForMatching(candTitleRaw));
+                String candArtist = normalizeMatchToken(candArtistRaw);
+                if (candTitle.isEmpty()) {
+                    continue;
                 }
-                if (!normArtist.isEmpty() && !artistName.isEmpty()) {
-                    if (artistName.equals(normArtist)) {
-                        score += 5;
-                    } else if (artistName.contains(normArtist) || normArtist.contains(artistName)) {
-                        score += 2;
-                    }
+
+                // 1. HARD TITLE GATE — never accept a song whose title does not genuinely match!
+                int titleScore = scoreTitleMatch(wantTitle, wantTitleTokens, candTitle);
+                if (titleScore <= 0) {
+                    continue;
+                }
+
+                // 2. HARD DERIVATIVE GUARD — reject karaoke / instrumental / tribute / ringtone mismatches
+                if (hasUnwantedDerivativeTag(wantFullFold, candFullFold, candArtist)) {
+                    continue;
+                }
+                int versionPenalty = computeVersionModifierPenalty(wantFullFold, candFullFold);
+
+                // 3. HARD ARTIST VERIFICATION GATE — prevent playing a different artist's song with the same title
+                int artistScore = scoreArtistMatch(wantArtist, wantPrimaryArtist, candArtist, candFullFold);
+                if (requireArtist && artistScore <= 0) {
+                    continue;
+                }
+
+                int totalScore = titleScore + artistScore + versionPenalty;
+                String previewCand = item.optString("previewUrl", "").trim();
+                if (previewCand.startsWith("http://")) {
+                    previewCand = "https://" + previewCand.substring("http://".length());
+                }
+                if (isSafeAppleCdnUrl(previewCand)) {
+                    totalScore += 12; // Prefer preview-capable version of the exact verified song
                 }
                 if (i == 0) {
-                    score += 1;
+                    totalScore += 1;
                 }
-                if (score > bestScore) {
-                    bestScore = score;
+                int minRequired = requireArtist ? 70 : 75;
+                if (totalScore >= minRequired && totalScore > bestScore) {
+                    bestScore = totalScore;
                     bestObj = item;
                 }
             }
-            if (bestObj == null || bestScore < 2) {
+            if (bestObj == null) {
                 return null;
             }
             String art = firstNonEmpty(
@@ -633,6 +759,174 @@ public final class LocketLiveMusicReader {
         } catch (Throwable ignored) {
             return null;
         }
+    }
+
+    private static int scoreTitleMatch(String wantTitle, List<String> wantTokens, String candTitle) {
+        if (candTitle.equals(wantTitle)) {
+            return 100;
+        }
+        List<String> candTokens = splitTokens(candTitle);
+        if (wantTokens.isEmpty() || candTokens.isEmpty()) {
+            return 0;
+        }
+        Set<String> candSet = new HashSet<>(candTokens);
+        int shared = 0;
+        for (String t : wantTokens) {
+            if (candSet.contains(t)) {
+                shared++;
+            }
+        }
+        if (shared == 0) {
+            if (wantTokens.size() == 1 && candTokens.size() == 1
+                    && wantTitle.length() >= 5 && candTitle.length() >= 5
+                    && (candTitle.startsWith(wantTitle) || wantTitle.startsWith(candTitle))) {
+                return 60;
+            }
+            return 0;
+        }
+        double wantCov = (double) shared / (double) wantTokens.size();
+        double candCov = (double) shared / (double) candTokens.size();
+        if (wantCov >= 0.99 && candCov >= 0.60) {
+            return 85;
+        }
+        if (wantCov >= 0.75 && candCov >= 0.60) {
+            return 72;
+        }
+        if (wantCov >= 0.65 && candCov >= 0.50 && (shared >= 2 || wantTitle.length() >= 5)) {
+            return 55;
+        }
+        return 0;
+    }
+
+    private static int scoreArtistMatch(String wantArtist, String wantPrimary, String candArtist, String candTitleFold) {
+        if (wantArtist.isEmpty() || candArtist.isEmpty()) {
+            return 0;
+        }
+        if (candArtist.equals(wantArtist) || (!wantPrimary.isEmpty() && candArtist.equals(wantPrimary))) {
+            return 50;
+        }
+        if (wantArtist.length() >= 3 && (candArtist.contains(wantArtist) || wantArtist.contains(candArtist))) {
+            return 38;
+        }
+        if (wantPrimary.length() >= 3 && (candArtist.contains(wantPrimary) || wantPrimary.contains(candArtist))) {
+            return 34;
+        }
+        if (artistTokensOverlap(wantArtist, candArtist)) {
+            return 28;
+        }
+        if (wantPrimary.length() >= 4 && candTitleFold.contains(wantPrimary)) {
+            return 20;
+        }
+        return 0;
+    }
+
+    private static boolean artistTokensOverlap(String a, String b) {
+        List<String> ta = splitTokens(a);
+        List<String> tb = splitTokens(b);
+        if (ta.isEmpty() || tb.isEmpty()) {
+            return false;
+        }
+        Set<String> setB = new HashSet<>(tb);
+        int shared = 0;
+        for (String t : ta) {
+            if (t.length() >= 2 && setB.contains(t)) {
+                shared++;
+            }
+        }
+        return shared > 0 && ((double) shared / (double) Math.min(ta.size(), tb.size())) >= 0.5;
+    }
+
+    private static boolean hasUnwantedDerivativeTag(String wantFull, String candFull, String candArtist) {
+        for (String tag : EXCLUDED_DERIVATIVE_TAGS) {
+            boolean candHas = candFull.contains(tag) || candArtist.contains(tag);
+            if (candHas && !wantFull.contains(tag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int computeVersionModifierPenalty(String wantFull, String candFull) {
+        int penalty = 0;
+        for (String tag : VERSION_MODIFIER_TAGS) {
+            boolean w = wantFull.contains(tag);
+            boolean c = candFull.contains(tag);
+            if (w != c) {
+                penalty -= 35;
+            }
+        }
+        return penalty;
+    }
+
+    private static boolean looksLikeUploaderChannel(String rawArtist) {
+        if (rawArtist == null || rawArtist.trim().isEmpty()) {
+            return true;
+        }
+        String stripped = CHANNEL_SUFFIX.matcher(normalizeMatchToken(rawArtist)).replaceAll("").trim();
+        return stripped.isEmpty();
+    }
+
+    static String stripTitleForSearch(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String s = raw.trim();
+        int pipe = s.indexOf('|');
+        if (pipe > 2) {
+            s = s.substring(0, pipe).trim();
+        }
+        s = YT_NOISE_BRACKETS.matcher(s).replaceAll("").trim();
+        return s.replaceAll("\\s+", " ").trim();
+    }
+
+    static String stripTitleForMatching(String raw) {
+        String s = stripTitleForSearch(raw);
+        s = FEAT_BRACKETS.matcher(s).replaceAll("").trim();
+        s = FEAT_TRAILING.matcher(s).replaceAll("").trim();
+        return s.replaceAll("\\s+", " ").trim();
+    }
+
+    private static String stripArtistNoise(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String s = cleanArtistName(raw, null);
+        s = s.replaceAll("(?i)\\s+(?:vevo|official)$", "").trim();
+        return s;
+    }
+
+    private static String extractPrimaryArtist(String artist) {
+        if (artist == null || artist.isEmpty()) {
+            return "";
+        }
+        String[] parts = artist.split("(?i)\\s*(?:,|&|/|•|·|\\bfeat\\.?\\b|\\bft\\.?\\b|\\bx\\b)\\s*");
+        for (String p : parts) {
+            String t = p.trim();
+            if (!t.isEmpty()) {
+                return t;
+            }
+        }
+        return artist.trim();
+    }
+
+    private static List<String> splitTokens(String norm) {
+        List<String> out = new ArrayList<>();
+        if (norm == null || norm.isEmpty()) {
+            return out;
+        }
+        int start = -1;
+        for (int i = 0; i <= norm.length(); i++) {
+            boolean ws = (i == norm.length()) || Character.isWhitespace(norm.charAt(i));
+            if (ws) {
+                if (start >= 0) {
+                    out.add(norm.substring(start, i));
+                    start = -1;
+                }
+            } else if (start < 0) {
+                start = i;
+            }
+        }
+        return out;
     }
 
     // -------------------------------------------------------------------------
@@ -1167,15 +1461,24 @@ public final class LocketLiveMusicReader {
     }
 
     private static String normalizeMatchToken(String raw) {
-        if (raw == null) {
+        if (raw == null || raw.isEmpty()) {
             return "";
         }
-        String lower = raw.toLowerCase(Locale.US).trim();
-        StringBuilder sb = new StringBuilder(lower.length());
-        for (int i = 0; i < lower.length(); i++) {
-            char ch = lower.charAt(i);
-            if (Character.isLetterOrDigit(ch) || Character.isWhitespace(ch)) {
-                sb.append(ch);
+        String nfd = Normalizer.normalize(raw, Normalizer.Form.NFD);
+        StringBuilder sb = new StringBuilder(nfd.length());
+        for (int i = 0; i < nfd.length(); i++) {
+            char ch = nfd.charAt(i);
+            if (Character.getType(ch) == Character.NON_SPACING_MARK) {
+                continue;
+            }
+            if (ch == '\u0111' || ch == '\u0110') {
+                sb.append('d');
+            } else if (ch == '\u0131' || ch == '\u0130') {
+                sb.append('i');
+            } else if (Character.isLetterOrDigit(ch)) {
+                sb.append(Character.toLowerCase(ch));
+            } else {
+                sb.append(' ');
             }
         }
         return sb.toString().replaceAll("\\s+", " ").trim();

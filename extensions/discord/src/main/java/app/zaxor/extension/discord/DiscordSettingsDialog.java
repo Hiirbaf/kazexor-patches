@@ -115,6 +115,14 @@ public final class DiscordSettingsDialog extends Dialog {
             AuroraMotion.applyWindowChrome(w, aurora, auroraConfig);
             DiscordAppLock.secureDialog(this);
         }
+        if (AuroraConfig.hasLanguageModeStored(host)) {
+            String globalLang = AuroraConfig.getLanguageMode(host);
+            if (!globalLang.equals(DiscordSettings.getLanguage())) {
+                DiscordSettings.setLanguage(globalLang);
+            }
+        }
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(rootContainer,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(host, DiscordI18n.isVietnamese()));
         rootContainer.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
         rootContainer.removeAllViews();
 
@@ -247,10 +255,11 @@ public final class DiscordSettingsDialog extends Dialog {
 
         String curLang = DiscordSettings.getLanguage();
         TextView langBtn = AuroraComponents.makeButton(host, aurora,
-                app.zaxor.aurora.AuroraI18n.displayLabel(curLang), 1, v -> {
-                    DiscordSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(DiscordSettings.getLanguage()));
-                    rebuildUi();
-                });
+                app.zaxor.aurora.AuroraI18n.displayLabel(curLang), 1, v ->
+                        app.zaxor.aurora.AuroraLanguagePickerDialog.show(host, discordBrandSpec(), curLang, chosen -> {
+                            DiscordSettings.setLanguage(chosen);
+                            rebuildUi();
+                        }));
         langRow.addView(langBtn);
         card.addView(langRow);
         return card;
@@ -353,7 +362,7 @@ public final class DiscordSettingsDialog extends Dialog {
                     });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (i > 0) lp.leftMargin = dp(6);
+            if (i > 0) lp.setMarginStart(dp(6));
             chips.addView(chip, lp);
         }
         col.addView(chips);
@@ -418,7 +427,7 @@ public final class DiscordSettingsDialog extends Dialog {
         });
         LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        starLp.rightMargin = dp(6);
+        starLp.setMarginEnd(dp(6));
         card.addView(star, starLp);
 
         LinearLayout txt = new LinearLayout(host);

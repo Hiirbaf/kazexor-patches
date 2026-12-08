@@ -256,18 +256,20 @@
     "wcag_aa_matrix_combos": 112,
     "agsl_resolution_scale": 0.25,
     "balanced_idle_settle_ms": 6000,
-    "morphe_validate_targets": "17/17 Wave L PASS (271/271 DEX dexdump -c, 17/17 apksigner verify RC=0, 0 forbidden perms added)",
-    "android15_120hz_e2e": "Wave L 14/14 PASS 100% on Xiaomi 12T Pro (49d8c506, API 35, ART=Success, 0 crashes, personal stock apps untouched): Tinder 17.46.1 Clone, Discord, Facebook, Photos, Instagram, Maps 26.49, Zalo, Threads ARM64, Messenger, Locket, SoundCloud, Netflix, Spotify, Chess (0.54% jank p50=5ms p99=8ms)",
-    "non_root_android12_e2e": "Wave L 14/15 live PID PASS (0.00% jank across all rendered apps) + Facebook ART=Success + live Turkish (TR) UI verified on ASUS_AI2205_A (127.0.0.1:16544, API 32, SU=NO_SU, 0 crashes)",
-    "visual_qa_signoff": "SHIP / APPROVED (v1 9.24/10 + v2 9.6/10 + Wave L v2.1 live Turkish TR UI smoke verified on Non-Root Android 12L)",
-    "code_reviewer_signoff": "APPROVE (Wave L Round 2 APPROVE — 17/17 + nits resolved, 0C/0R/0M)",
-    "security_auditor_signoff": "PASS (Wave L Round 3 PASS — 0C/0H/0M/0L across shared-ui, all 14 apps, Discord JS/ReDoS, JSON backups & I18N_BARE_CASE_FOLD)"
+    "morphe_validate_targets": "14/14 Wave N PASS (221/221 DEX dexdump -c, 14/14 apksigner verify RC=0, 14/14 auroraV3=4/4, 0 forbidden perms added, 3/3 IG #15 static checks)",
+    "android15_120hz_e2e": "Wave N 14/14 PASS 100% on Xiaomi 12T Pro (49d8c506, API 35, ART=Success, 0 crashes, personal stock apps untouched): Instagram #15 (p50=5ms), Messenger #16 (p50=6ms), Locket #19 (p50=6ms), Netflix RTL (p50=6ms), Chess #18, Facebook, Discord, SoundCloud, Spotify, Zalo, Maps 26.49, Threads ARM64, Tinder 17.46.1, Photos",
+    "non_root_android12_e2e": "Wave L 14/15 live PID PASS (0.00% jank across all rendered apps) + Facebook ART=Success + live Turkish (TR) UI verified on ASUS_AI2205_A (127.0.0.1:16544, API 32, SU=NO_SU, 0 crashes); emulator offline during Wave N run",
+    "visual_qa_signoff": "Wave N Physical Android 15 Visual QA (Instagram #15 10/10, Support Center RTL 9.0/10, Editable Redacted Preview 9.5/10, Arabic RTL Hub v2 BiDi/alignment re-verified) + v2 9.6/10",
+    "code_reviewer_signoff": "APPROVED (Wave N Round 2 APPROVED — 0 P0 / 0 P1 across all 14 apps, shared-ui Aurora v3.0, Messenger #16, Instagram #15, Threads #15)",
+    "security_auditor_signoff": "APPROVED (Wave N Round 2 APPROVED — 0C/0H/0M, 50KB ReDoS 25.6s->41.9ms, 11/11 redaction PoCs verified, LocketPatchesLogger logcat removed)",
+    "accessibility_auditor_signoff": "APPROVED (Wave N Round 2 APPROVED — 0 P0 / 0 P1, 100% WCAG 2.2 AA contrast sweep across all 15 presets/surfaces)"
   },
   "independent_final_audits": {
-    "code_reviewer": "APPROVED (Wave M Round 2 APPROVED 27/27 fixed 0C/0H/0M + Wave L/J/Aurora/I/B/G/H/F)",
-    "security_auditor": "APPROVED (Wave M Round 2 APPROVED 6/6 fixed 0C/0H/0M/0L, ReDoS 7152ms->0.20ms, GATE_FAIL_CLOSED_PASS + Wave L/J/Aurora/I/B/G/H/F)",
-    "visual_qa_auditor": "SHIP / APPROVED (Aurora X0R v2.1 live Turkish TR UI PASS + v2 9.6/10 + v1 16/16 screenshots 9.24/10 avg)",
-    "cross_app_dex_bridge_guard": "PASS (14-app / 15-extension + shared-ui AuroraDesignSystemTest + ExtensionBridgeVerificationTest across 1,184 patches + feature_gap_gate.py --strict 1,506 candidates 0 blockers + portfolio_quality_gate.py --strict-warnings 0 blockers / 0 warnings across 2,029 prod files + test_discord_bootstrap.mjs PASS, 0 AnimalSniffer API 26 violations)"
+    "code_reviewer": "APPROVED (Wave N Round 2 APPROVED 0P0/0P1 + Wave M/L/J/Aurora/I/B/G/H/F)",
+    "security_auditor": "APPROVED (Wave N Round 2 APPROVED 0C/0H/0M, 50KB ReDoS 25.6s->41.9ms + Wave M/L/J/Aurora/I/B/G/H/F)",
+    "accessibility_auditor": "APPROVED (Wave N Round 2 APPROVED 0P0/0P1, 100% WCAG 2.2 AA contrast sweep)",
+    "visual_qa_auditor": "VERIFIED (Wave N live Android 15 Arabic RTL, Support Center, Redacted Preview & IG #15 10/10 + Aurora v2 9.6/10)",
+    "cross_app_dex_bridge_guard": "PASS (14-app / 15-extension + shared-ui AuroraDesignSystemTest + LocketLiveMusicReaderTest + InstagramExtensionTest + MessengerExtensionTest + ExtensionBridgeVerificationTest across 1,184 patches + 6/6 Python/Node gates PASS 0 blockers/warnings/errors, 0 AnimalSniffer API 26 violations)"
   },
   "releases_verified_green": [
     { "tag": "v1.33.0", "scope": "Messenger Studio v5", "ci_run_id": 47694708111, "status": "GREEN" },
@@ -305,6 +307,7 @@
     { "tag": "v1.62.0", "scope": "Android 7-18 (API 24-38) universal hardening, Aurora X0R v2 compat, sync tests, quality gate & audit registries", "status": "GREEN" },
     { "tag": "v1.63.0", "scope": "Wave K — 14-App / 15-Extension Portfolio Expansion: Google Photos X0R (30), Discord X0R (48), Facebook X0R (24), Instagram Wave 4 (+8 -> 108) = 1,104 verified non-root patches", "status": "GREEN" },
     { "tag": "v1.64.0", "scope": "Wave L — Universal 14-App Overhaul: Tinder 17.46.1 migration, native Turkish (Türkçe Issue #14) across all 14 apps, Aurora X0R v2.1, Discord JS ReDoS/ES5 hardening (1,104 suite)", "status": "GREEN" },
-    { "tag": "Wave-M", "scope": "Exhaustive Multi-App Feature Gap Audit & Superset Expansion (+80 verified zero-stub patches -> 1,184 total across 14 apps: Facebook +29, Instagram +20, Discord +26, Messenger +2, SoundCloud +2, Spotify +1; 1,506 candidates 100% accounted across 107 active providers; 14/14 Wave M APKs & physical Android 15 FIFO E2E PASS)", "status": "READY_FOR_PUSH" }
+    { "tag": "v1.65.0", "scope": "Wave M — Exhaustive Multi-App Feature Gap Audit & Superset Expansion (+80 verified zero-stub patches -> 1,184 total across 14 apps: Facebook +29, Instagram +20, Discord +26, Messenger +2, SoundCloud +2, Spotify +1; 1,506 candidates 100% accounted across 107 active providers)", "status": "GREEN" },
+    { "tag": "Wave-N", "scope": "Global Premium Edition (v1.66.0) — Aurora X0R v3.0 (38 Languages + 4 RTL), Unified Privacy-Preserving In-App Support Center across all 14 apps, WCAG 2.2 AA Hardening, CI L10n/Support Gates, & GitHub Issues #15 / #16 / #18 / #19 Resolution (Triple Round 2 APPROVED, 14/14 APKs & Android 15 FIFO E2E PASS)", "status": "READY_FOR_PUSH" }
   ]
 }

@@ -394,4 +394,259 @@ public class AuroraDesignSystemTest {
         // Pure-JVM GPU blur probe safely returns false without throwing.
         assertFalse(AuroraGraphics.isGpuBlurOperational());
     }
+
+    @Test
+    public void globalThirtyEightLocaleCatalogRtlAndMultiScriptSearch() {
+        AuroraGlobalStrings.LocaleInfo[] locales = AuroraI18n.supportedLocales();
+        assertEquals(38, locales.length);
+        assertEquals(38, AuroraGlobalStrings.LOCALE_COUNT);
+        assertEquals(173, AuroraGlobalStrings.KEY_COUNT);
+
+        // Verify 100% key population and safe format interpolation across all 38 locales.
+        int rtlCount = 0;
+        for (AuroraGlobalStrings.LocaleInfo info : locales) {
+            assertNotNull(info.code);
+            assertFalse(info.nativeName.isEmpty());
+            assertEquals(info.rtl, AuroraI18n.isRtl(info.code));
+            if (info.rtl) rtlCount++;
+            for (int k = 0; k < AuroraGlobalStrings.KEY_COUNT; k++) {
+                String v = AuroraI18n.s(info.code, k);
+                assertNotNull("Null key " + k + " in " + info.code, v);
+                assertFalse("Empty key " + k + " in " + info.code, v.trim().isEmpty());
+            }
+            // Formatted parameterized keys never throw and interpolate arguments.
+            String ratio = AuroraI18n.sf(info.code, AuroraGlobalStrings.K_FEATURES_ACTIVE_RATIO, 12, 48);
+            assertTrue(info.code + " ratio missing 12: " + ratio, ratio.contains("12"));
+            assertTrue(info.code + " ratio missing 48: " + ratio, ratio.contains("48"));
+            String mail = AuroraI18n.sf(info.code, AuroraGlobalStrings.K_SUPPORT_EMAIL_DEV_DESC,
+                AuroraSupportConfig.DEVELOPER_EMAIL);
+            assertTrue(info.code + " email missing: " + mail, mail.contains(AuroraSupportConfig.DEVELOPER_EMAIL));
+            String oss = AuroraI18n.sf(info.code, AuroraGlobalStrings.K_ABOUT_OSS_BODY,
+                AuroraSupportConfig.GITHUB_REPO_URL);
+            assertTrue(info.code + " repo missing in OSS body: " + oss, oss.contains(AuroraSupportConfig.GITHUB_REPO_URL));
+            assertFalse(info.code + " unformatted placeholder in OSS body: " + oss, oss.contains("%1$s"));
+        }
+        assertEquals(4, rtlCount);
+        assertTrue(AuroraI18n.isRtl("ar"));
+        assertTrue(AuroraI18n.isRtl("fa"));
+        assertTrue(AuroraI18n.isRtl("he"));
+        assertTrue(AuroraI18n.isRtl("ur"));
+        assertFalse(AuroraI18n.isRtl("en"));
+        assertFalse(AuroraI18n.isRtl("vi"));
+        assertFalse(AuroraI18n.isRtl("ja"));
+        assertFalse(AuroraI18n.isRtl("zh-CN"));
+
+        // Regional, script, and legacy ISO alias canonicalization.
+        assertEquals("pt-BR", AuroraI18n.normalizeMode("pt_BR"));
+        assertEquals("pt-PT", AuroraI18n.normalizeMode("pt-pt"));
+        assertEquals("zh-CN", AuroraI18n.normalizeMode("zh-Hans"));
+        assertEquals("zh-TW", AuroraI18n.normalizeMode("zh-Hant"));
+        assertEquals("zh-TW", AuroraI18n.normalizeMode("zh-HK"));
+        assertEquals("he", AuroraI18n.normalizeMode("iw"));
+        assertEquals("id", AuroraI18n.normalizeMode("in"));
+        assertEquals("fil", AuroraI18n.normalizeMode("tl"));
+        assertEquals("nb", AuroraI18n.normalizeMode("no"));
+        assertEquals("ar", AuroraI18n.normalizeMode("ar-SA"));
+
+        // Multi-script search folding (German, Polish, Nordic, Arabic).
+        assertEquals("strasse", AuroraI18n.foldForSearch("Straße"));
+        assertEquals("lodz", AuroraI18n.foldForSearch("Łódź"));
+        assertEquals("soren", AuroraI18n.foldForSearch("Søren"));
+        assertEquals(AuroraI18n.foldForSearch("العربية"), AuroraI18n.foldForSearch("الْعَرَبِيَّة"));
+
+        // Persisted language mode helper works cleanly in JVM mode.
+        assertFalse(AuroraConfig.hasLanguageModeStored(null));
+        AuroraConfig.setLanguageMode(null, "ar");
+        assertTrue(AuroraConfig.hasLanguageModeStored(null));
+        assertEquals("ar", AuroraConfig.getLanguageMode(null));
+    }
+
+    @Test
+    public void supportCenterRedactorAndDiagnosticReportPrivacyInvariants() {
+        // Verified official channels & truthful unconfigured Telegram status.
+        assertEquals("https://github.com/k4z3x0r/kazexor-patches", AuroraSupportConfig.GITHUB_REPO_URL);
+        assertEquals("https://github.com/k4z3x0r/kazexor-patches/issues", AuroraSupportConfig.GITHUB_ISSUES_URL);
+        assertEquals("nguyenngocanhtuwork@gmail.com", AuroraSupportConfig.DEVELOPER_EMAIL);
+        assertEquals("", AuroraSupportConfig.TELEGRAM_SUPPORT_URL);
+        assertFalse(AuroraSupportConfig.hasTelegramSupport());
+
+        // Construct synthetic test secrets via concatenation (never literal credentials).
+        String fakeJwt = "eyJhbGciOiJIUzI1NiJ9" + ".eyJzdWIiOiIxMjM0NTY3ODkwIn0" + ".SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+        String fakeMeta = "EAA" + "GNO4a7B2IBABZ1234567890ABCDEFGHIJKLMN";
+        String fakeGh = "ghp" + "_" + "0123456789abcdefghijklmnopqrstuvwxyz";
+        String fakeAws = "AKIA" + "0123456789ABCDEF";
+        String fakeGoogle = "AIza" + "SyDummyTestKey0123456789abcdefghijk";
+        String fakeSk = "sk-" + "proj-0123456789abcdefghijklmnopqrstuvwxyz";
+        String fakeTg = "123456789" + ":AAHfakeBotToken0123456789abcdefghijklm";
+
+        String noisyCrash =
+            "Authorization: Bearer secret_bearer_token_987654321\n"
+            + "Cookie: sessionid=supersecretcookie123; csrftoken=xyz999\n"
+            + "JWT=" + fakeJwt + "\n"
+            + "Meta=" + fakeMeta + " GH=" + fakeGh + " AWS=" + fakeAws + "\n"
+            + "Google=" + fakeGoogle + " OpenAI=" + fakeSk + " Bot=" + fakeTg + "\n"
+            + "URL=https://api.example.com/v1?access_token=tok_live_9999&user=ok\n"
+            + "JSON={\"password\":\"mySecretPass!\",\"session_id\":\"sess_12345\"}\n"
+            + "Email=victim.user@private-mail.org Phone=+84 912 345 6789 IMEI=356938035643809\n"
+            + "UUID=550e8400-e29b-41d4-a716-446655440000 Host=https://192.168.1.42:8443/api\n"
+            + "Path=/data/user/0/com.instagram.android/files/token.dat\n"
+            + "AppVersion=457.0.0.55.73 Bundle=v1.66.0";
+
+        String clean = AuroraRedactor.redact(noisyCrash);
+        assertFalse(clean.contains("secret_bearer_token_987654321"));
+        assertFalse(clean.contains("supersecretcookie123"));
+        assertFalse(clean.contains(fakeJwt));
+        assertFalse(clean.contains(fakeMeta));
+        assertFalse(clean.contains(fakeGh));
+        assertFalse(clean.contains(fakeAws));
+        assertFalse(clean.contains(fakeGoogle));
+        assertFalse(clean.contains(fakeSk));
+        assertFalse(clean.contains(fakeTg));
+        assertFalse(clean.contains("tok_live_9999"));
+        assertFalse(clean.contains("mySecretPass!"));
+        assertFalse(clean.contains("victim.user@private-mail.org"));
+        assertFalse(clean.contains("912 345 6789"));
+        assertFalse(clean.contains("356938035643809"));
+        assertFalse(clean.contains("550e8400-e29b-41d4-a716-446655440000"));
+        assertFalse(clean.contains("192.168.1.42"));
+        assertFalse(clean.contains("/data/user/0/"));
+        // Preserves authentic non-sensitive version metadata!
+        assertTrue(clean.contains("457.0.0.55.73"));
+        assertTrue(clean.contains("v1.66.0"));
+
+        // Diagnostic report builder respects opt-in toggles & URL length fallback.
+        AuroraDiagnosticReport.SupportContext ctx = new AuroraDiagnosticReport.SupportContext(
+            "Instagram X0R", "com.instagram.android.x0r", "457.0.0.55.73", "1.66.0",
+            42, 108, "hide_ads,download_media", "Android 15", 35,
+            "Xiaomi 22081212G", "arm64-v8a", "ar", noisyCrash, "2026-12-08T14:00:00Z");
+
+        AuroraDiagnosticReport.ReportDraft draft = new AuroraDiagnosticReport.ReportDraft();
+        draft.categoryLabel = "App crash";
+        draft.summary = "Startup crash with user@example.com";
+        draft.stepsOrDetails = "Open app on Arabic locale";
+        draft.includeDeviceMeta = true;
+        draft.includePatchMeta = true;
+        draft.includeCrashExcerpt = false;
+
+        String title = AuroraDiagnosticReport.buildIssueTitle(ctx, draft);
+        assertTrue(title.startsWith("[Bug][Instagram X0R]"));
+        assertFalse(title.contains("user@example.com"));
+
+        String emailSubject = AuroraDiagnosticReport.buildEmailSubject(ctx, draft);
+        assertTrue(emailSubject.startsWith("[Patch Bug Report] Instagram X0R"));
+
+        draft.isTranslationIssue = true;
+        assertTrue(AuroraDiagnosticReport.buildEmailSubject(ctx, draft).startsWith("[Translation Issue]"));
+        draft.isTranslationIssue = false;
+        draft.isFeatureRequest = true;
+        assertTrue(AuroraDiagnosticReport.buildEmailSubject(ctx, draft).startsWith("[Feature Request]"));
+        draft.isFeatureRequest = false;
+
+        String bodyNoCrash = AuroraDiagnosticReport.buildMarkdownBody(ctx, draft);
+        assertTrue(bodyNoCrash.contains("com.instagram.android.x0r"));
+        assertTrue(bodyNoCrash.contains("42 / 108"));
+        assertTrue(bodyNoCrash.contains("(RTL)"));
+        assertFalse(bodyNoCrash.contains("Redacted Last Error Excerpt"));
+
+        draft.includeCrashExcerpt = true;
+        String bodyWithCrash = AuroraDiagnosticReport.buildMarkdownBody(ctx, draft);
+        assertTrue(bodyWithCrash.contains("Redacted Last Error Excerpt"));
+        assertFalse(bodyWithCrash.contains("supersecretcookie123"));
+
+        // Normal URL stays inline; huge body triggers safe clipboard fallback.
+        AuroraDiagnosticReport.GitHubLaunchSpec shortSpec =
+            AuroraDiagnosticReport.buildGitHubIssueUrl(title, "Short body", false);
+        assertFalse(shortSpec.bodyCopiedFallback);
+        assertTrue(shortSpec.url.startsWith(AuroraSupportConfig.GITHUB_NEW_ISSUE_URL));
+        assertTrue(shortSpec.url.contains("body=Short%20body"));
+
+        StringBuilder huge = new StringBuilder();
+        for (int i = 0; i < 600; i++) huge.append("line ").append(i).append(" diagnostic payload\n");
+        AuroraDiagnosticReport.GitHubLaunchSpec longSpec =
+            AuroraDiagnosticReport.buildGitHubIssueUrl(title, huge.toString(), false);
+        assertTrue(longSpec.bodyCopiedFallback);
+        assertTrue(longSpec.url.length() <= AuroraSupportConfig.MAX_GITHUB_URL_LENGTH);
+        assertFalse(longSpec.url.contains("&body="));
+    }
+
+    @Test
+    public void redactorHardeningReDosHeaderKeysPhonesPemAndDiagnosticFormatting() {
+        // 1. ReDoS linear-time guard: warm up classload, then verify adversarial email prefixes run in < 200 ms.
+        AuroraRedactor.redact("warmup user@example.com");
+        StringBuilder hostile = new StringBuilder(12020);
+        for (int i = 0; i < 6000; i++) hostile.append("a.");
+        hostile.append("@not-a-valid-tld");
+        long t0 = System.nanoTime();
+        String out = AuroraRedactor.redact(hostile.toString());
+        long elapsedMs = (System.nanoTime() - t0) / 1_000_000L;
+        assertTrue("ReDoS regression in AuroraRedactor (" + elapsedMs + " ms)", elapsedMs < 200L);
+        assertFalse(out.isEmpty());
+
+        // 2. Prefixed log headers, Meta cookies, E.164 unseparated phones, camelCase & escaped JSON secrets,
+        //    URL userinfo credentials, PEM private keys, Discord O-prefix token, and desktop paths.
+        String fakePem = "-----" + "BEGIN RSA PRIVATE KEY" + "-----\nMIIEpAIBAAKCAQEAtest\n-----"
+            + "END RSA PRIVATE KEY" + "-----";
+        String fakeDiscordO = "O" + "TMxMjM0NTY3ODkwMTIzNDU2Nzg.GbCdEf.0123456789abcdefghijklmnopqrs";
+        String tricky =
+            "12-08 16:00 OkHttp: Cookie: c_user=1000999888777; xs=secret_xs_token_xyz\n"
+            + "  Authorization: Bearer prefixed_bearer_secret_999\n"
+            + "Proxy=https://alice:hunter2pass@proxy.internal:8080/v1\n"
+            + "JSON={\"accessToken\":\"camel_secret_888\",\"apiKey\":\"escaped\\\"secret\\\"val\"}\n"
+            + "Phone=+84912345678 Discord=" + fakeDiscordO + "\n"
+            + fakePem + "\n"
+            + "WinPath=C:\\Users\\alice\\AppData\\Local\\secret.txt MacPath=/Users/bob/notes.txt "
+            + "Uuid=550e8400-e29b-41d4-a716-446655440000";
+
+        String redactedAll = AuroraRedactor.redact(tricky);
+        assertFalse(redactedAll.contains("1000999888777"));
+        assertFalse(redactedAll.contains("secret_xs_token_xyz"));
+        assertFalse(redactedAll.contains("prefixed_bearer_secret_999"));
+        assertFalse(redactedAll.contains("alice:hunter2pass"));
+        assertFalse(redactedAll.contains("camel_secret_888"));
+        assertFalse(redactedAll.contains("escaped\\\"secret\\\"val"));
+        assertFalse(redactedAll.contains("+84912345678"));
+        assertFalse(redactedAll.contains(fakeDiscordO));
+        assertFalse(redactedAll.contains("MIIEpAIBAAKCAQEAtest"));
+        assertFalse(redactedAll.contains("C:\\Users\\alice"));
+        assertFalse(redactedAll.contains("/Users/bob"));
+
+        // redactSecrets() (applied to edited preview before submit) must also strip UUID & desktop paths.
+        String redactedSecrets = AuroraRedactor.redactSecrets(tricky);
+        assertFalse(redactedSecrets.contains("550e8400-e29b-41d4-a716-446655440000"));
+        assertFalse(redactedSecrets.contains("C:\\Users\\alice"));
+        assertFalse(redactedSecrets.contains("/Users/bob"));
+        assertFalse(redactedSecrets.contains("secret_xs_token_xyz"));
+        assertFalse(redactedSecrets.contains("alice:hunter2pass"));
+
+        // 3. Single-line subject/title flattening & no double-v ("vv1.66.0").
+        AuroraDiagnosticReport.SupportContext vCtx = new AuroraDiagnosticReport.SupportContext(
+            "Instagram X0R", "com.instagram.x0r", "v457.0.0", "v1.66.0",
+            10, 20, "", "Android 15", 35, "Xiaomi", "arm64-v8a", "en", "", "");
+        AuroraDiagnosticReport.ReportDraft nlDraft = new AuroraDiagnosticReport.ReportDraft();
+        nlDraft.categoryLabel = "Bug\r\nHeader";
+        nlDraft.summary = "Line1\nLine2\r\nLine3";
+        String flatTitle = AuroraDiagnosticReport.buildIssueTitle(vCtx, nlDraft);
+        String flatSubject = AuroraDiagnosticReport.buildEmailSubject(vCtx, nlDraft);
+        String flatBody = AuroraDiagnosticReport.buildMarkdownBody(vCtx, nlDraft);
+        assertFalse(flatTitle.contains("\n"));
+        assertFalse(flatTitle.contains("\r"));
+        assertFalse(flatSubject.contains("\n"));
+        assertFalse(flatSubject.contains("\r"));
+        assertFalse(flatBody.contains("vv1.66.0"));
+        assertTrue(flatBody.contains("v1.66.0"));
+
+        // 4. WCAG AA 4.5:1 floor on textMuted across all 14 themes & surface modes.
+        for (int preset = 0; preset < AuroraConfig.THEME_COUNT; preset++) {
+            for (int mode = AuroraConfig.SURFACE_DARK; mode <= AuroraConfig.SURFACE_AMOLED; mode++) {
+                AuroraConfig c = new AuroraConfig();
+                c.themePreset = preset;
+                c.surfaceMode = mode;
+                AuroraTokens.AuroraPalette pal = AuroraTokens.resolvePure(
+                    mode != AuroraConfig.SURFACE_LIGHT, 0, 0, c, TEST_BRAND);
+                double cr = AuroraTokens.contrastRatio(pal.textMuted, pal.cardBase);
+                assertTrue("textMuted WCAG contrast < 4.5 for preset=" + preset + " mode=" + mode + " (" + cr + ")",
+                    cr >= 4.49);
+            }
+        }
+    }
 }

@@ -424,6 +424,7 @@ public final class MapsAppLock {
     private static void showShield(final Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         MapsWindowSecurity.dismissAllSensitiveDialogs();
+        app.zaxor.aurora.AuroraComponents.dismissAllForActivity(activity);
         trackShielded(activity);
         Window window = activity.getWindow();
         if (window == null) return;

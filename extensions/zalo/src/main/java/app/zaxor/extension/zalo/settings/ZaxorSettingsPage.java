@@ -379,6 +379,13 @@ public final class ZaxorSettingsPage {
     private static void show(Context context, boolean darkMode, EntryState state,
             Map<String, Object> carriedSnapshot, boolean[] carriedNavTabs,
             boolean[] carriedLiquidGlass, boolean[] carriedRestartPrompted) {
+        if (AuroraConfig.hasLanguageModeStored(context)) {
+            String globalLang = AuroraConfig.getLanguageMode(context);
+            String desired = app.zaxor.aurora.AuroraI18n.LANG_AUTO.equals(globalLang) ? "" : globalLang;
+            if (!desired.equals(ZaxorPrefs.languageOverride(context))) {
+                ZaxorPrefs.of(context).edit().putString(ZaxorPrefs.LANGUAGE_OVERRIDE, desired).commit();
+            }
+        }
         boolean vietnamese = ZaloEnv.isVietnamese(Patch.CORE, context);
         long features = state.features;
         long features2 = state.features2;
@@ -479,6 +486,8 @@ public final class ZaxorSettingsPage {
             else rebuildTabs.run();
         });
         LinearLayout list = page.findViewById(android.R.id.content).findViewWithTag("zaxor-list");
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(list,
+            app.zaxor.aurora.AuroraI18n.resolveForAurora(context, vietnamese));
         if (RestartPrompt.anyPending()) {
             list.addView(ZaloUi.banner(context,
                 vietnamese ? "Một số thay đổi cần khởi động lại Zalo để áp dụng." : "Some changes need a Zalo restart to apply.",
@@ -489,7 +498,8 @@ public final class ZaxorSettingsPage {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         // Always present with the page, not gated by a feature bit.
         try {
-            addGeneralRows(list, page, state, restartPrompted, context, darkMode, vietnamese);
+            addGeneralRows(list, page, state, restartPrompted, reopeningForTheme,
+                restartSnapshot, navigationTabsChanged, liquidGlassChanged, context, darkMode, vietnamese);
         } catch (RuntimeException | LinkageError failure) {
             ZaxorLog.e(Patch.CORE, "ZaxorSettingsPage", "general section failed", failure);
         }
@@ -2050,6 +2060,8 @@ public final class ZaxorSettingsPage {
      * renames this page's title and the entry row in Zalo's settings screen at once, no restart.
      */
     private static void addGeneralRows(LinearLayout list, Dialog page, EntryState state, boolean[] restartPrompted,
+            boolean[] reopeningForTheme, Map<String, Object> restartSnapshot,
+            boolean[] navigationTabsChanged, boolean[] liquidGlassChanged,
             Context context, boolean darkMode, boolean vietnamese) {
         ZaloUi.addGroup(list, context, vietnamese ? "Chung" : "General", darkMode);
 
@@ -2070,31 +2082,41 @@ public final class ZaxorSettingsPage {
         ZaloUi.setRowNote(ZaloUi.rowTitle(pauseRow), pauseTitle, pauseNote, darkMode);
         SettingsSearch.tagKeywords(pauseRow, "master pause tam dung tat ca goc stock");
 
-        // In-app language switcher (Auto / Tiếng Việt / Türkçe / English)
-        String langTitle = vietnamese ? "Ngôn ngữ giao diện Zalo X0R"
-            : (ZaloEnv.isTurkish(context) ? "Zalo X0R Arayüz Dili" : "Zalo X0R UI language");
+        // Global 38-Language Picker (Aurora X0R v3.0)
+        String effUiLang = app.zaxor.aurora.AuroraI18n.resolveForAurora(context, vietnamese);
+        String langTitle = app.zaxor.aurora.AuroraI18n.s(effUiLang, app.zaxor.aurora.AuroraGlobalStrings.K_LANG_TITLE);
         View langRow = ZaloUi.row(context, langTitle, ZaloUi.zdsIcon(context, "globe", darkMode),
             true, darkMode, null);
         Runnable refreshLang = () -> {
             String cur = ZaxorPrefs.languageOverride(context);
-            String val = "vi".equals(cur) ? "Tiếng Việt"
-                : ("tr".equals(cur) ? "Türkçe"
-                    : ("en".equals(cur) ? "English"
-                        : (vietnamese ? "Tự động theo Zalo / hệ thống"
-                            : (ZaloEnv.isTurkish(context) ? "Otomatik (Zalo / sistem)" : "Auto (follow Zalo / system)"))));
+            String mode = cur.isEmpty() ? app.zaxor.aurora.AuroraI18n.LANG_AUTO : cur;
+            String val = app.zaxor.aurora.AuroraI18n.displayLabel(mode);
             ZaloUi.setRowNote(ZaloUi.rowTitle(langRow), langTitle, val, ZaloUi.secondaryText(darkMode));
         };
         refreshLang.run();
         langRow.setOnClickListener(view -> {
+            android.app.Activity hostAct = ZaloEnv.activityOf(context);
             String cur = ZaxorPrefs.languageOverride(context);
+            String curMode = cur.isEmpty() ? app.zaxor.aurora.AuroraI18n.LANG_AUTO : cur;
+            if (hostAct != null) {
+                app.zaxor.aurora.AuroraLanguagePickerDialog.show(hostAct, ZaloUi.brandSpec(context), curMode, chosen -> {
+                    String stored = app.zaxor.aurora.AuroraI18n.LANG_AUTO.equals(chosen) ? "" : chosen;
+                    ZaxorPrefs.of(context).edit().putString(ZaxorPrefs.LANGUAGE_OVERRIDE, stored).commit();
+                    reopeningForTheme[0] = true;
+                    page.dismiss();
+                    show(context, darkMode, state, restartSnapshot, navigationTabsChanged, liquidGlassChanged, restartPrompted);
+                });
+                return;
+            }
             String next = cur.isEmpty() ? "vi" : ("vi".equals(cur) ? "tr" : ("tr".equals(cur) ? "en" : ""));
             ZaxorPrefs.of(context).edit().putString(ZaxorPrefs.LANGUAGE_OVERRIDE, next).commit();
-            app.zaxor.aurora.AuroraI18n.syncActiveLanguageMode(next.isEmpty() ? app.zaxor.aurora.AuroraI18n.LANG_AUTO : next);
+            app.zaxor.aurora.AuroraConfig.setLanguageMode(context, next.isEmpty() ? app.zaxor.aurora.AuroraI18n.LANG_AUTO : next);
             refreshLang.run();
+            reopeningForTheme[0] = true;
             page.dismiss();
-            show(context, darkMode, state);
+            show(context, darkMode, state, restartSnapshot, navigationTabsChanged, liquidGlassChanged, restartPrompted);
         });
-        SettingsSearch.tagKeywords(langRow, "language ngon ngu dil tieng viet turkce turkish english auto vi tr en");
+        SettingsSearch.tagKeywords(langRow, "language ngon ngu dil rtl arabic japanese korean tieng viet turkce english auto");
         list.addView(langRow);
 
         String title = vietnamese ? "Đổi tên mục cài đặt" : "Rename settings entry";

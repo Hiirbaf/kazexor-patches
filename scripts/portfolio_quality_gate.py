@@ -28,8 +28,8 @@ from typing import Any, Dict, List
 
 FORBIDDEN_PROD_PATTERNS = [
     ("ROOT_SU_CMD", re.compile(r'"(?:su -c|/system/bin/su|/system/xbin/su|/vendor/bin/su|/su/bin/su|/data/local/bin/su)"')),
-    ("ROOT_PROCESS_BUILDER", re.compile(r'ProcessBuilder\s*\([^)]*"(?:su|sh)"')),
-    ("ROOT_PB_COMMAND", re.compile(r'\.command\s*\([^)]*"su"')),
+    ("ROOT_PROCESS_BUILDER", re.compile(r'ProcessBuilder\s*\([^)]*"(?:su|sh|logcat)"')),
+    ("ROOT_PB_COMMAND", re.compile(r'\.command\s*\([^)]*"(?:su|logcat)"')),
     ("ROOT_RUNTIME_EXEC", re.compile(r'\bRuntime\.getRuntime\(\)\.exec\s*\(')),
     ("ROOT_MAGISK_KERNELSU_XPOSED", re.compile(
         r'\b(?:libmagisk|XposedBridge|de\.robv\.android\.xposed|LSPosed|KernelSU|me\.weishu\.kernelsu|APatch|Zygisk|SuperSU)\b'

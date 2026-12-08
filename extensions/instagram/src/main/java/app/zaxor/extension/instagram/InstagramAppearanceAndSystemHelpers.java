@@ -2259,6 +2259,35 @@ public final class InstagramAppearanceAndSystemHelpers {
         }
     }
 
+    /**
+     * Safe app-label resolver for {@code WaitingForStringsActivity.onCreate} (GitHub Issue #15):
+     * prevents {@code Resources$NotFoundException} when {@code ApplicationInfo.labelRes == 0}
+     * (e.g., when a literal launcher label is set in {@code AndroidManifest.xml}).
+     */
+    public static String safeGetAppLabel(Context ctx, int resId) {
+        if (ctx != null && resId != 0) {
+            try {
+                String resolved = ctx.getString(resId);
+                if (resolved != null && !resolved.isEmpty()) return resolved;
+            } catch (Throwable ignored) { }
+        }
+        if (ctx != null) {
+            try {
+                android.content.pm.ApplicationInfo ai = ctx.getApplicationInfo();
+                if (ai != null) {
+                    if (ai.nonLocalizedLabel != null && ai.nonLocalizedLabel.length() > 0) {
+                        return ai.nonLocalizedLabel.toString();
+                    }
+                    CharSequence loaded = ai.loadLabel(ctx.getPackageManager());
+                    if (loaded != null && loaded.length() > 0) {
+                        return loaded.toString();
+                    }
+                }
+            } catch (Throwable ignored) { }
+        }
+        return "Instagram";
+    }
+
     /** Drops Instagram's guessed navigation_bar_height padding when REMOVE_BOTTOM_SPACE is active. */
     public static int filterGuessedNavBarHeight(int height) {
         try {

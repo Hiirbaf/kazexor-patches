@@ -113,6 +113,14 @@ public final class FacebookSettingsDialog extends Dialog {
             AuroraMotion.applyWindowChrome(w, aurora, auroraConfig);
             FacebookAppLock.secureDialog(this);
         }
+        if (AuroraConfig.hasLanguageModeStored(host)) {
+            String globalLang = AuroraConfig.getLanguageMode(host);
+            if (!globalLang.equals(FacebookSettings.getLanguage())) {
+                FacebookSettings.setLanguage(globalLang);
+            }
+        }
+        app.zaxor.aurora.AuroraI18n.applyLayoutDirection(rootContainer,
+                app.zaxor.aurora.AuroraI18n.resolveForAurora(host, FacebookI18n.isVietnamese()));
         rootContainer.setBackground(AuroraGraphics.makeCanvasBackground(aurora));
         rootContainer.removeAllViews();
 
@@ -211,7 +219,7 @@ public final class FacebookSettingsDialog extends Dialog {
             rebuildUi();
         }));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sp.leftMargin = dp(6);
+        sp.setMarginStart(dp(6));
         profRow.addView(AuroraComponents.makeButton(host, aurora, FacebookI18n.t("Tàng hình", "Ghost"), 1, v -> {
             FacebookSettings.applyQuickProfile("ghost_privacy");
             rebuildUi();
@@ -221,10 +229,11 @@ public final class FacebookSettingsDialog extends Dialog {
             rebuildUi();
         }), sp);
         profRow.addView(AuroraComponents.makeButton(host, aurora,
-                app.zaxor.aurora.AuroraI18n.chipLabel(FacebookSettings.getLanguage()), 0, v -> {
-            FacebookSettings.setLanguage(app.zaxor.aurora.AuroraI18n.cycleMode(FacebookSettings.getLanguage()));
-            rebuildUi();
-        }), sp);
+                app.zaxor.aurora.AuroraI18n.chipLabel(FacebookSettings.getLanguage()), 0, v ->
+                        app.zaxor.aurora.AuroraLanguagePickerDialog.show(host, facebookBrandSpec(host), FacebookSettings.getLanguage(), chosen -> {
+                            FacebookSettings.setLanguage(chosen);
+                            rebuildUi();
+                        })), sp);
         card.addView(profRow);
 
         if (FacebookSettings.hasProfileUndo()) {
@@ -261,7 +270,7 @@ public final class FacebookSettingsDialog extends Dialog {
         LinearLayout row = new LinearLayout(host);
         row.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sp.leftMargin = dp(6);
+        sp.setMarginStart(dp(6));
         row.addView(AuroraComponents.makeButton(host, aurora, FacebookI18n.t("Dọn Cache", "Clean Cache"), 1, v ->
                 FacebookRuntime.cleanCachesAsync(host, freed ->
                         Toast.makeText(host,
