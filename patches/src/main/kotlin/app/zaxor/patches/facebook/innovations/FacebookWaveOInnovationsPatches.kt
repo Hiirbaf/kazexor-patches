@@ -18,6 +18,7 @@ import app.zaxor.patches.facebook.shared.ensureFacebookGrootPlayerHooked
 import app.zaxor.patches.facebook.shared.ensureFacebookJewelCountHooked
 import app.zaxor.patches.facebook.shared.ensureFacebookLifecycleHooked
 import app.zaxor.patches.facebook.shared.ensureFacebookPostMenuHooked
+import app.zaxor.patches.facebook.shared.ensureFacebookReelPagesHooked
 import app.zaxor.patches.facebook.shared.fbHookObjectReturns
 import app.zaxor.patches.facebook.shared.findMutableFbMethod
 import app.zaxor.patches.facebook.shared.markFacebookFeatureApplied
@@ -277,6 +278,7 @@ val facebookHideLowLikeReelsPatch = patch(
     compatibleWith(COMPATIBILITY_FACEBOOK)
     execute {
         ensureFacebookFeedFunnelHooked()
+        ensureFacebookReelPagesHooked()
         markFacebookFeatureApplied(FacebookFeatureId.FB_HIDE_LOW_LIKE_REELS)
     }
 }
@@ -321,6 +323,7 @@ val facebookHideStarsSupportPillPatch = patch(
     dependsOn(facebookSettingsMenuPatch)
     compatibleWith(COMPATIBILITY_FACEBOOK)
     execute {
+        ensureFacebookLifecycleHooked()
         ensureFacebookFeedFunnelHooked()
         markFacebookFeatureApplied(FacebookFeatureId.FB_HIDE_STARS_SUPPORT_PILL)
     }

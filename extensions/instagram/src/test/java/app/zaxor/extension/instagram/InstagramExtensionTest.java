@@ -975,6 +975,11 @@ public class InstagramExtensionTest {
         assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, false, true, 0L));
         assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, false, false, 10L));
         assertTrue(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(permanent=true)"));
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(view_mode=permanent)"));
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(is_ephemeral=false)"));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject(new Object()));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("LX/9Ab@7c3f1d2"));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(id=12345)"));
         assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(vanish_mode=true)"));
         assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(view_once=true)"));
         assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectMediaObject("DirectPhoto(ephemeral_duration=10)"));

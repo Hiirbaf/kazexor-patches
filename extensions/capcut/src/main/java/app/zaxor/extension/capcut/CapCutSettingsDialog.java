@@ -502,11 +502,12 @@ public final class CapCutSettingsDialog extends Dialog {
             Set<String> pinned = CapCutSettings.getPinnedDrafts();
             CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(appCtx);
             cachedStorageReport = st;
+            boolean canPin = CapCutSettings.isFeatureActive(CapCutPatchFeature.PINNED_PROJECTS_LEDGER);
             String summary = CapCutI18n.t("Free device storage: ", "Bộ nhớ trống: ")
                     + CapCutDraftManager.formatBytes(st.freeBytes) + "\n"
                     + CapCutI18n.t("Drafts found: ", "Số dự án cục bộ: ") + list.size()
-                    + " (★ " + pinned.size() + ") — "
-                    + CapCutI18n.t("Tap any draft to pin/unpin.", "Chạm dự án để ghim/bỏ ghim.");
+                    + " (★ " + pinned.size() + ")"
+                    + (canPin ? (" — " + CapCutI18n.t("Tap any draft to pin/unpin.", "Chạm dự án để ghim/bỏ ghim.")) : "");
             host.runOnUiThread(() -> {
                 if (host.isFinishing() || host.isDestroyed()) return;
                 LinearLayout box = new LinearLayout(host);
@@ -521,7 +522,6 @@ public final class CapCutSettingsDialog extends Dialog {
                     empty.setPadding(0, dp(8), 0, dp(4));
                     box.addView(empty);
                 } else {
-                    boolean canPin = CapCutSettings.isFeatureActive(CapCutPatchFeature.PINNED_PROJECTS_LEDGER);
                     for (int i = 0; i < Math.min(20, list.size()); i++) {
                         CapCutDraftManager.DraftSummary d = list.get(i);
                         boolean isPinned = pinned.contains(d.name);
@@ -820,10 +820,7 @@ public final class CapCutSettingsDialog extends Dialog {
                     ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
                         ClipData clip = ClipData.newPlainText("CapCut X0R Backup", CapCutSettings.exportBackupJson());
-                        if (CapCutHooks.shouldMarkSensitiveClipboard()) {
-                            CapCutPrivacyBridge.markSensitiveClip(clip);
-                        }
-                        cm.setPrimaryClip(clip);
+                        CapCutPrivacyBridge.setSensitivePrimaryClip(cm, clip);
                         Toast.makeText(host, CapCutI18n.t("Backup copied", "Đã sao chép bản sao lưu"), Toast.LENGTH_SHORT).show();
                     }
                 });

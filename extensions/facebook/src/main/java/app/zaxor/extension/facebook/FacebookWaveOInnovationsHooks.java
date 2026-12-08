@@ -1003,7 +1003,9 @@ public final class FacebookWaveOInnovationsHooks {
             java.net.URI parsed = java.net.URI.create(url.trim());
             String scheme = parsed.getScheme();
             if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) return false;
-            if (parsed.getRawUserInfo() != null && !parsed.getRawUserInfo().isEmpty()) return false;
+            if (parsed.getRawUserInfo() != null) return false;
+            int port = parsed.getPort();
+            if (port != -1 && port != 80 && port != 443) return false;
             String host = parsed.getHost();
             if (host == null) return false;
             String lowHost = host.toLowerCase(Locale.ROOT);
@@ -1025,11 +1027,15 @@ public final class FacebookWaveOInnovationsHooks {
             ig.addCategory(Intent.CATEGORY_BROWSABLE);
             ig.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             android.content.pm.PackageManager pm = activity.getPackageManager();
+            if (pm == null) return false;
             ig.setPackage("com.instagram.x0r");
-            if (pm == null || ig.resolveActivity(pm) == null) {
+            android.content.pm.ResolveInfo resolved = pm.resolveActivity(ig, 0);
+            if (resolved == null) {
                 ig.setPackage(null);
-                if (pm == null || ig.resolveActivity(pm) == null) return false;
+                resolved = pm.resolveActivity(ig, 0);
             }
+            if (resolved == null || resolved.activityInfo == null) return false;
+            if (activity.getPackageName().equals(resolved.activityInfo.packageName)) return false;
             activity.startActivity(ig);
             activity.finish();
             FacebookLogger.recordHit("fb_route_ig_links_to_clone");

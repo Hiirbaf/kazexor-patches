@@ -22,7 +22,7 @@ public final class CapCutHooks {
         int colon = lower.indexOf(':');
         if (colon >= 0) lower = lower.substring(0, colon);
         while (lower.endsWith(".")) lower = lower.substring(0, lower.length() - 1);
-        if (lower.isEmpty()) return false;
+        if (lower.isEmpty() || !isValidHostnameChars(lower)) return false;
         if (isTelemetryHost(lower)) {
             return false;
         }
@@ -58,19 +58,47 @@ public final class CapCutHooks {
         String[] labels = lower.split("\\.");
         for (int i = 0; i < Math.max(0, labels.length - 2); i++) {
             String lbl = labels[i];
-            if (lbl.equals("mon") || lbl.startsWith("mon-")
-                    || lbl.equals("log") || lbl.startsWith("log-")
-                    || lbl.equals("rtlog") || lbl.startsWith("rtlog-")
-                    || lbl.equals("mcs") || lbl.startsWith("mcs-") || lbl.endsWith("-mcs")
-                    || lbl.equals("analytics") || lbl.startsWith("analytics-")
-                    || lbl.equals("apm") || lbl.startsWith("apm-")
-                    || lbl.equals("pitaya") || lbl.startsWith("pitaya-")
-                    || lbl.equals("metrics") || lbl.startsWith("metrics-")
+            if (isTelemetryLabel(lbl, "mon")
+                    || isTelemetryLabel(lbl, "log")
+                    || isTelemetryLabel(lbl, "rtlog")
+                    || isTelemetryLabel(lbl, "mcs")
+                    || isTelemetryLabel(lbl, "analytics")
+                    || isTelemetryLabel(lbl, "apm")
+                    || isTelemetryLabel(lbl, "pitaya")
+                    || isTelemetryLabel(lbl, "metrics")
                     || lbl.equals("i")) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean isTelemetryLabel(String lbl, String token) {
+        if (lbl.equals(token) || lbl.startsWith(token + "-") || lbl.endsWith("-" + token)) {
+            return true;
+        }
+        if (lbl.startsWith(token) && lbl.length() > token.length()) {
+            int idx = token.length();
+            boolean sawDigit = false;
+            while (idx < lbl.length() && lbl.charAt(idx) >= '0' && lbl.charAt(idx) <= '9') {
+                sawDigit = true;
+                idx++;
+            }
+            if (sawDigit && (idx == lbl.length() || lbl.charAt(idx) == '-')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isValidHostnameChars(String host) {
+        if (host.startsWith(".") || host.contains("..")) return false;
+        for (int i = 0; i < host.length(); i++) {
+            char c = host.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-';
+            if (!ok) return false;
+        }
+        return true;
     }
 
     private static boolean matchesDomain(String host, String rootDomain) {

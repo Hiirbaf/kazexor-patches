@@ -152,7 +152,8 @@ public final class FacebookWaveOFeedMediaHooks {
         boolean hideAds = isWaveOActive("hide_sponsored_reels");
         boolean hideAi = isWaveOActive("hide_ai_detected_posts");
         boolean qualityFilter = isWaveOActive("reels_feed_quality_filter");
-        if (!hideAds && !hideAi && !qualityFilter) return page;
+        boolean hideLowLike = isWaveOActive("fb_hide_low_like_reels");
+        if (!hideAds && !hideAi && !qualityFilter && !hideLowLike) return page;
         try {
             String adBaseName = FacebookSettings.getBuildDefault("reel_ad_base");
             List<Object> kept = new ArrayList<>(page.size());
@@ -174,6 +175,10 @@ public final class FacebookWaveOFeedMediaHooks {
                 }
                 if (qualityFilter && isReelMidCardItem(item)) {
                     FacebookLogger.recordHit("reel_midcard_filtered");
+                    changed = true;
+                    continue;
+                }
+                if (hideLowLike && isLowLikeReelUnit(item, false)) {
                     changed = true;
                     continue;
                 }
@@ -451,24 +456,17 @@ public final class FacebookWaveOFeedMediaHooks {
                 FacebookLogger.recordHit("advanced_feed_filtered");
                 return true;
             }
-            if (isWaveOActive("fb_hide_low_like_reels") && isLowLikeReelUnit(feedUnitObj)) {
+            if (isWaveOActive("fb_hide_low_like_reels") && isLowLikeReelUnit(feedUnitObj, true)) {
                 return true;
-            }
-            if (isWaveOActive("fb_hide_stars_support_pill")) {
-                Object msgObj = readStoryMessage(feedUnitObj);
-                if (msgObj != null && FacebookWaveOInnovationsHooks.isStarsSupportPillLabel(extractTextFromModel(msgObj))) {
-                    FacebookLogger.recordHit("fb_hide_stars_support_pill");
-                    return true;
-                }
             }
         } catch (Throwable ignored) {}
         return false;
     }
 
-    private static boolean isLowLikeReelUnit(Object unit) {
+    private static boolean isLowLikeReelUnit(Object unit, boolean requireReelHint) {
         if (unit == null) return false;
         String repr = String.valueOf(unit).toLowerCase(Locale.ROOT);
-        if (!repr.contains("reel") && !repr.contains("short_form_video") && !repr.contains("fb_shorts")) {
+        if (requireReelHint && !repr.contains("reel") && !repr.contains("short_form_video") && !repr.contains("fb_shorts")) {
             return false;
         }
         int likeCount = extractReactionCount(readStoryFeedback(unit), repr);

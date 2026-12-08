@@ -2548,6 +2548,27 @@ internal fun ensureWaveOPlayerHooks() {
             "invoke-static/range { p0 .. p0 }, $WAVE_O_PLAYBACK_STORIES_CLASS->onPlayerStarted(Ljava/lang/Object;)V",
         )
 
+        // 1b. Rewrite replayPlayer(Object)V stub to invoke playInternal(player, "user_replay", true, false) safely
+        igMakeClassPublic(playerType)
+        igMakeMethodPublic(playerType, mutPlayInternal.name, listOf(playerType, "Ljava/lang/String;", "Z", "Z"), "V")
+        igRewriteStaticStub(
+            WAVE_O_PLAYBACK_STORIES_CLASS, "replayPlayer", listOf("Ljava/lang/Object;"), "V", 4,
+            """
+                if-nez p0, :wavep_replay_chk
+                return-void
+                :wavep_replay_chk
+                instance-of v0, p0, $playerType
+                if-eqz v0, :wavep_replay_ret
+                check-cast p0, $playerType
+                const-string v1, "user_replay"
+                const/4 v2, 0x1
+                const/4 v3, 0x0
+                invoke-static { p0, v1, v2, v3 }, $playerType->${mutPlayInternal.name}(${playerType}Ljava/lang/String;ZZ)V
+                :wavep_replay_ret
+                return-void
+            """.trimIndent(),
+        )
+
         // 2. pause(String)V loading "fragment_paused" and "single_tap_paused"
         val pauseMethod = instanceMethods.singleOrNull { m ->
             m.returnType == "V" && m.parameterTypes.map(Any::toString) == listOf("Ljava/lang/String;") &&

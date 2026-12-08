@@ -54,6 +54,9 @@ public class CapCutExtensionLogicTest {
         CapCutSettings.setLoudnessMb(400);
         String json = CapCutSettings.exportBackupJson();
         assertTrue(json.contains("\"format\": \"zaxor-capcut-x0r\""));
+        assertFalse(json.contains(CapCutPatchFeature.RESTORE_SIGNING_CERTIFICATE.id));
+        assertFalse(json.contains(CapCutPatchFeature.SCOPE_CLONE_DEEPLINKS.id));
+        assertFalse(json.contains(CapCutPatchFeature.BIOMETRIC_APP_LOCK.id));
 
         CapCutSettings.clearForTests();
         assertTrue(CapCutSettings.importBackupJson(json) > 10);
@@ -203,6 +206,12 @@ public class CapCutExtensionLogicTest {
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("slardar-va.byteoversea.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("apm-sg.capcutapi.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("log.byteoversea.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("log16-normal-c-useast1a.tiktokv.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon16-normal.byteoversea.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("sg-mon.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("sg-rtlog.byteoversea.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("foo/bar.capcut.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("bad..capcut.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("untrusted.example.com"));
 
         assertEquals("windows", CapCutHooks.resolveEffectPlatform("android"));

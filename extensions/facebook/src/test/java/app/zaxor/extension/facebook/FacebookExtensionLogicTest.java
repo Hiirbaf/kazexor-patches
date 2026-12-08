@@ -287,6 +287,9 @@ public class FacebookExtensionLogicTest {
         FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.FB_HIDE_LOW_LIKE_REELS.id, "true");
         assertTrue(FacebookWaveOInnovationsHooks.shouldHideLowLikeReel(25, 100));
         assertFalse(FacebookWaveOInnovationsHooks.shouldHideLowLikeReel(150, 100));
+        java.util.Collection<?> filteredReels = FacebookWaveOFeedMediaHooks.filterReelPage(
+                java.util.Arrays.asList("ReelItem(like_count=12)", "ReelItem(like_count=540)"));
+        assertEquals(1, filteredReels.size());
 
         FacebookSettings.markApplied(FacebookPatchFeature.FB_HIDE_STARS_SUPPORT_PILL.id);
         FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.FB_HIDE_STARS_SUPPORT_PILL.id, "true");
@@ -305,6 +308,10 @@ public class FacebookExtensionLogicTest {
                 "https://instagram.com.evil.tld/phish", "com.instagram.android"));
         assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
                 "https://instagram.com@evil.tld/phish", "com.instagram.android"));
+        assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
+                "https://@instagram.com/p/1", "com.instagram.android"));
+        assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
+                "https://instagram.com:8443/p/1", "com.instagram.android"));
         assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
                 "javascript://instagram.com/%0aalert(1)", "com.instagram.android"));
 

@@ -441,12 +441,12 @@ public final class FacebookHooks {
             if (data == null) return false;
             String raw = data.toString();
             String cleaned = sanitizeUrlAlways(raw);
-            if (igCloneOn && FacebookWaveOInnovationsHooks.maybeRouteInstagramLinkToClone(activity, cleaned)) {
-                return true;
-            }
             if (!isSafeExternalUrl(cleaned)) return false;
 
             if (forensicsOn && FacebookWaveOInnovationsHooks.showLinkForensicsSheet(activity, raw, cleaned)) {
+                return true;
+            }
+            if (igCloneOn && FacebookWaveOInnovationsHooks.maybeRouteInstagramLinkToClone(activity, cleaned)) {
                 return true;
             }
             if (!extOn) return false;

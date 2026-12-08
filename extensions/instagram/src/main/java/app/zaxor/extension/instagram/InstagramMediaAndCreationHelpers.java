@@ -452,7 +452,9 @@ public final class InstagramMediaAndCreationHelpers {
         if (originalAnswer) {
             return true;
         }
-        if (message == null || !InstagramSettings.isActive(InstagramPatchFeature.DOWNLOAD_DM_VOICE_AND_MEDIA)) {
+        boolean dlVoiceAndMedia = InstagramSettings.isActive(InstagramPatchFeature.DOWNLOAD_DM_VOICE_AND_MEDIA);
+        boolean saveChatMediaGuard = InstagramSettings.isActive(InstagramPatchFeature.SAVE_DM_CHAT_MEDIA_GUARD);
+        if (message == null || (!dlVoiceAndMedia && !saveChatMediaGuard)) {
             return false;
         }
         try {
@@ -463,10 +465,12 @@ public final class InstagramMediaAndCreationHelpers {
             if (hasPlainDirectMedia(message) && visual == null) {
                 return true;
             }
-            String audioUrl = extractVoiceAudioUrl(message);
-            if (audioUrl != null && isAllowedMetaCdnUrl(audioUrl)) {
-                String vm = extractVoiceViewMode(message);
-                return vm == null || "permanent".equals(vm);
+            if (dlVoiceAndMedia) {
+                String audioUrl = extractVoiceAudioUrl(message);
+                if (audioUrl != null && isAllowedMetaCdnUrl(audioUrl)) {
+                    String vm = extractVoiceViewMode(message);
+                    return vm == null || "permanent".equals(vm);
+                }
             }
         } catch (Throwable ignored) {
         }

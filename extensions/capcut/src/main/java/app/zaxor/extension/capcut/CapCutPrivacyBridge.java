@@ -155,6 +155,19 @@ public final class CapCutPrivacyBridge {
         }
     }
 
+    /** Writes sensitive clip (e.g. JSON backup) without altering payload, tagging EXTRA_IS_SENSITIVE + 60s identity-checked auto-clear. */
+    public static void setSensitivePrimaryClip(ClipboardManager cm, ClipData clip) {
+        if (cm == null || clip == null) return;
+        boolean sensitive = CapCutHooks.shouldMarkSensitiveClipboard();
+        if (sensitive) {
+            markSensitiveClip(clip);
+        }
+        cm.setPrimaryClip(clip);
+        if (sensitive) {
+            scheduleIdentityCheckedAutoClear(cm, clip);
+        }
+    }
+
     private static void scheduleIdentityCheckedAutoClear(final ClipboardManager cm, ClipData written) {
         try {
             if (written == null || written.getItemCount() == 0) return;

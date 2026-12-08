@@ -464,7 +464,7 @@ public final class CapCutSettings {
             root.put(KEY_PINNED_DRAFTS, getString(KEY_PINNED_DRAFTS, ""));
             JSONObject feats = new JSONObject();
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                if (f == CapCutPatchFeature.BIOMETRIC_APP_LOCK || f == CapCutPatchFeature.PRIVACY_RECENTS_SHIELD) {
+                if (isProtectedFromProfileOrBackup(f)) {
                     continue;
                 }
                 feats.put(f.id, isFeatureToggledOn(f));

@@ -1028,7 +1028,7 @@
     composerExpanded: false,
     typingAvatarsMax: 3,
     channelMuteUntil: Object.create(null),
-    pendingClipTokenConfirm: { text: null, atMonoMs: -1 },
+    pendingClipTokenConfirm: { hash: null, len: 0, atMonoMs: -1 },
     voiceLastPingMs: -1,
     voicePacketLossPct: 0,
     pendingSendGuardConfirm: { channelId: null, content: null, mask: 0, atMonoMs: -1 },
@@ -1098,6 +1098,15 @@
     return /https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d{15,22}\/[A-Za-z0-9_-]{20,}/i.test(text)
       || /mfa\.[A-Za-z0-9_-]{20,}/.test(text)
       || /[A-Za-z0-9_-]{24,28}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{25,45}/.test(text);
+  }
+
+  function fnv1aTokenHash(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    return h.toString(16);
   }
 
   function markdownTableToCsv(markdown) {
@@ -1177,31 +1186,39 @@
 
   function safeReadDraftFile(fileMod, path, encoding) {
     if (!fileMod || typeof fileMod.readFile !== "function") return Promise.resolve(null);
+    var isIgnorableDraftErr = function (err) {
+      if (!err) return false;
+      var s = String(err);
+      return err.name === "AbortError" || err.code === "ENOENT" || s.indexOf("Abort") >= 0 || s.indexOf("ENOENT") >= 0;
+    };
     var runRead = function () {
       try {
         var r = fileMod.readFile(path, encoding);
         if (r && typeof r.then === "function") {
           return r.catch(function (err) {
-            if (err && (err.name === "AbortError" || String(err).indexOf("Abort") >= 0 || String(err).indexOf("ENOENT") >= 0)) {
-              return null;
-            }
-            return null;
+            if (isIgnorableDraftErr(err)) return null;
+            throw err;
           });
         }
         return Promise.resolve(r);
-      } catch (_) {
-        return Promise.resolve(null);
+      } catch (err) {
+        if (isIgnorableDraftErr(err)) return Promise.resolve(null);
+        return Promise.reject(err);
       }
     };
     if (typeof fileMod.fileExists === "function") {
       try {
         var ex = fileMod.fileExists(path);
         if (ex && typeof ex.then === "function") {
-          return ex.then(function (ok) { return ok ? runRead() : null; }, function () { return null; });
+          return ex.then(function (ok) { return ok ? runRead() : null; }, function (err) {
+            if (isIgnorableDraftErr(err)) return null;
+            throw err;
+          });
         }
         return ex ? runRead() : Promise.resolve(null);
-      } catch (_) {
-        return Promise.resolve(null);
+      } catch (err) {
+        if (isIgnorableDraftErr(err)) return Promise.resolve(null);
+        return Promise.reject(err);
       }
     }
     return runRead();
@@ -2060,6 +2077,8 @@
                 waveO.pendingWallConfirm = { channelId: null, content: null, atMonoMs: -1 };
                 waveO.pendingPiiConfirm = { channelId: null, content: null, atMonoMs: -1 };
                 waveO.pendingLeaveGroupConfirm = { channelId: null, atMonoMs: -1 };
+                waveO.pendingClipTokenConfirm = { hash: null, len: 0, atMonoMs: -1 };
+                waveO.channelMuteUntil = Object.create(null);
                 waveO.lastSeenByUser = Object.create(null);
                 waveO.goLiveSessions = Object.create(null);
                 waveO.voiceJoinLeaveLog = [];
@@ -2663,6 +2682,21 @@
             if (message && typeof message.content === "string") {
               var nowMono = monoNowMs();
               var rawContent = message.content;
+              if (isOn("channel_mute_timer_presets") && channelId) {
+                var muteCmd = /^\/x0r-mute(?:\s+(15m|1h|8h|tomorrow|off|clear))?$/i.exec(rawContent.trim());
+                if (muteCmd) {
+                  var preset = (muteCmd[1] || "1h").toLowerCase();
+                  if (preset === "off" || preset === "clear") {
+                    muteChannelTemporarily(channelId, null);
+                    bridgeCall("toast", "Channel temporary mute cleared", "");
+                  } else {
+                    muteChannelTemporarily(channelId, preset);
+                    bridgeCall("toast", "Channel muted (" + preset + ")", "");
+                  }
+                  recordHit("channel_mute_timer_presets");
+                  return Promise.resolve();
+                }
+              }
               var content = applyOutgoingTransforms(rawContent, false);
               if (isOn("clipboard_token_leak_shield") && hasDiscordTokenLeak(content)) {
                 recordHit("clipboard_token_leak_shield");
@@ -2967,11 +3001,12 @@
         return function (val) {
           if (isOn("clipboard_token_leak_shield") && typeof val === "string" && hasDiscordTokenLeak(val)) {
             var nowClip = monoNowMs();
+            var valHash = fnv1aTokenHash(val);
             var pc = waveO.pendingClipTokenConfirm;
-            if (pc.text === val && pc.atMonoMs >= 0 && (nowClip - pc.atMonoMs <= 4000)) {
-              waveO.pendingClipTokenConfirm = { text: null, atMonoMs: -1 };
+            if (pc.hash === valHash && pc.len === val.length && pc.atMonoMs >= 0 && (nowClip - pc.atMonoMs <= 4000)) {
+              waveO.pendingClipTokenConfirm = { hash: null, len: 0, atMonoMs: -1 };
             } else {
-              waveO.pendingClipTokenConfirm = { text: val, atMonoMs: nowClip };
+              waveO.pendingClipTokenConfirm = { hash: valHash, len: val.length, atMonoMs: nowClip };
               recordHit("clipboard_token_leak_shield");
               bridgeCall("toast", "Discord token/webhook copy blocked: tap again within 4s to confirm", "");
               return;
@@ -3106,7 +3141,8 @@
     if (typeof exp.copyMessageText === "function") {
       safeWrap(exp, "copyMessageText", function (origCopy) {
         return function (msg) {
-          if (isOn("markdown_table_copy_export") && msg && typeof msg === "object" && msg.exportTableAsCsv === true && typeof msg.content === "string") {
+          if (isOn("markdown_table_copy_export") && msg && typeof msg === "object" && typeof msg.content === "string"
+              && (msg.exportTableAsCsv === true || msg.content.trim().charAt(0) === "|")) {
             var csvOut = markdownTableToCsv(msg.content);
             if (csvOut) {
               recordHit("markdown_table_copy_export");

@@ -728,12 +728,16 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     private static final String PREF_MUTED_REEL_CREATORS = "ig_wavep_muted_reel_creators";
     private static final int TAG_WAVE_P_REPLAY_BTN = 0x5A585250; // "ZXRP"
     private static final int TAG_WAVE_P_DATE_BTN = 0x5A584446;   // "ZXDF"
-    private static final Set<String> MUTED_REEL_CREATORS = Collections.synchronizedSet(new LinkedHashSet<String>());
+    private static final Set<String> MUTED_REEL_CREATORS = new LinkedHashSet<String>();
+    private static volatile boolean mutedReelCreatorsHydrated = false;
     private static volatile long searchDateMinEpochSec = 0L;
     private static volatile long searchDateMaxEpochSec = 0L;
     private static volatile boolean reelsFollowingAppliedSession = false;
     private static volatile float reelsPressDownX = -1f;
-    private static volatile long reelsPressDownMs = 0L;
+    private static volatile float reelsPressDownY = -1f;
+    private static volatile Runnable pendingReelsLongPressCancel = null;
+    private static final java.util.regex.Pattern OPAQUE_OBJECT_TOSTRING_RE =
+            java.util.regex.Pattern.compile("^[^\\s=,:()]+@[0-9a-f]+$");
 
     public static boolean isWavePFeatureActive(String featureId) {
         return isWaveOActive(featureId);
@@ -756,16 +760,24 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         return canSaveDirectChatMedia(isEphemeralViewOnce, isReplayOnly, false, 0L);
     }
 
-    /** Inspects a DM media payload/descriptor fail-closed before permitting non-ephemeral save. */
+    /** Inspects a DM media payload/descriptor strictly fail-closed: rejects opaque Object.toString(), requires positive permanent evidence, and blocks all ephemeral/vanish markers. */
     public static boolean canSaveDirectMediaObject(Object mediaOrDescriptor) {
         if (mediaOrDescriptor == null || !isWaveOActive("save_dm_chat_media_guard")) return false;
-        String desc = mediaOrDescriptor.toString().toLowerCase(Locale.ROOT);
-        boolean viewOnce = desc.contains("view_once") || desc.contains("once_per_view") || desc.contains("ephemeral");
+        String raw = mediaOrDescriptor.toString();
+        if (raw == null) return false;
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) return false;
+        String desc = trimmed.toLowerCase(Locale.ROOT);
+        if (OPAQUE_OBJECT_TOSTRING_RE.matcher(desc).matches()) return false;
+        boolean viewOnce = desc.contains("view_once") || desc.contains("once_per_view") || desc.contains("is_ephemeral=true");
         boolean replay = desc.contains("replayable") || desc.contains("replay_once");
         boolean vanish = desc.contains("vanish") || desc.contains("disappear") || desc.contains("shh_mode")
-                || desc.contains("expiring_media") || desc.contains("is_ephemeral=true");
-        long dur = desc.contains("ephemeral_duration") || desc.contains("expire_at") ? 1L : 0L;
-        return canSaveDirectChatMedia(viewOnce, replay, vanish, dur);
+                || desc.contains("expiring_media");
+        long dur = desc.contains("ephemeral_duration") || desc.contains("expire_at") || desc.contains("ttl_sec") ? 1L : 0L;
+        if (!canSaveDirectChatMedia(viewOnce, replay, vanish, dur)) return false;
+        return desc.contains("permanent=true")
+                || desc.contains("view_mode=permanent")
+                || desc.contains("is_ephemeral=false");
     }
 
     /** Returns true when a Search item type represents the horizontal Recent stories tray to hide. */
@@ -797,16 +809,32 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         return true;
     }
 
-    /** Local "Don't suggest posts from account" mute ledger for Reels hygiene. */
+    private static void hydrateMutedReelCreatorsLocked() {
+        if (mutedReelCreatorsHydrated) return;
+        SharedPreferences p = prefs();
+        if (p != null) {
+            Set<String> stored = p.getStringSet(PREF_MUTED_REEL_CREATORS, null);
+            if (stored != null) {
+                MUTED_REEL_CREATORS.addAll(stored);
+            }
+            mutedReelCreatorsHydrated = true;
+        }
+    }
+
+    /** Local "Don't suggest posts from account" mute ledger for Reels hygiene (hydrated & synchronized). */
     public static void muteReelCreatorLocally(String username) {
         if (username == null) return;
         String clean = username.trim().toLowerCase(Locale.ROOT);
         if (clean.startsWith("@")) clean = clean.substring(1);
         if (clean.isEmpty()) return;
-        MUTED_REEL_CREATORS.add(clean);
+        Set<String> copy;
+        synchronized (MUTED_REEL_CREATORS) {
+            hydrateMutedReelCreatorsLocked();
+            MUTED_REEL_CREATORS.add(clean);
+            copy = new LinkedHashSet<>(MUTED_REEL_CREATORS);
+        }
         SharedPreferences p = prefs();
         if (p != null) {
-            Set<String> copy = new LinkedHashSet<>(MUTED_REEL_CREATORS);
             p.edit().putStringSet(PREF_MUTED_REEL_CREATORS, copy).apply();
         }
     }
@@ -815,16 +843,11 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         if (username == null || !isWaveOActive("reels_dont_suggest_account")) return false;
         String clean = username.trim().toLowerCase(Locale.ROOT);
         if (clean.startsWith("@")) clean = clean.substring(1);
-        if (MUTED_REEL_CREATORS.contains(clean)) return true;
-        SharedPreferences p = prefs();
-        if (p != null) {
-            Set<String> stored = p.getStringSet(PREF_MUTED_REEL_CREATORS, null);
-            if (stored != null && stored.contains(clean)) {
-                MUTED_REEL_CREATORS.addAll(stored);
-                return true;
-            }
+        if (clean.isEmpty()) return false;
+        synchronized (MUTED_REEL_CREATORS) {
+            hydrateMutedReelCreatorsLocked();
+            return MUTED_REEL_CREATORS.contains(clean);
         }
-        return false;
     }
 
     /** Returns true when long-press on Reels center canvas should suppress context menu (edge holds remain 2x). */
@@ -835,26 +858,48 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         return ratio >= 0.18f && ratio <= 0.82f;
     }
 
-    /** Live touch-dispatch handler suppressing accidental center long-press menus on Reels while preserving edge 2x hold. */
-    public static void onReelsLongPressGuardTouch(Activity act, MotionEvent event) {
+    private static void cancelPendingReelsLongPressGuard() {
+        Runnable r = pendingReelsLongPressCancel;
+        if (r != null) {
+            MAIN_HANDLER.removeCallbacks(r);
+            pendingReelsLongPressCancel = null;
+        }
+    }
+
+    /** Live touch-dispatch handler suppressing accidental center long-press menus on Reels only (via timed runnable) while preserving edge 2x hold and non-Reels long-presses. */
+    public static void onReelsLongPressGuardTouch(final Activity act, MotionEvent event) {
         if (act == null || event == null || !isWaveOActive("reels_no_long_press_menu")) return;
         try {
             int action = event.getActionMasked();
             float w = act.getResources().getDisplayMetrics().widthPixels;
             if (action == MotionEvent.ACTION_DOWN) {
+                cancelPendingReelsLongPressGuard();
                 reelsPressDownX = event.getRawX();
-                reelsPressDownMs = System.currentTimeMillis();
-            } else if (action == MotionEvent.ACTION_MOVE && reelsPressDownMs > 0L) {
-                if (System.currentTimeMillis() - reelsPressDownMs >= 380L
-                        && shouldSuppressReelLongPressMenu(reelsPressDownX, w)) {
-                    View decor = act.getWindow() != null ? act.getWindow().getDecorView() : null;
-                    if (decor != null) {
-                        decor.cancelLongPress();
+                reelsPressDownY = event.getRawY();
+                if (isReelsScreenActive(act) && shouldSuppressReelLongPressMenu(reelsPressDownX, w)) {
+                    Runnable task = () -> {
+                        pendingReelsLongPressCancel = null;
+                        try {
+                            if (act.isFinishing() || act.isDestroyed()) return;
+                            View decor = act.getWindow() != null ? act.getWindow().getDecorView() : null;
+                            if (decor != null) {
+                                decor.cancelLongPress();
+                            }
+                        } catch (Throwable ignored) { }
+                    };
+                    pendingReelsLongPressCancel = task;
+                    MAIN_HANDLER.postDelayed(task, 350L);
+                }
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                if (pendingReelsLongPressCancel != null) {
+                    float dx = Math.abs(event.getRawX() - reelsPressDownX);
+                    float dy = Math.abs(event.getRawY() - reelsPressDownY);
+                    if (dx > 24f || dy > 24f) {
+                        cancelPendingReelsLongPressGuard();
                     }
-                    reelsPressDownMs = 0L;
                 }
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                reelsPressDownMs = 0L;
+                cancelPendingReelsLongPressGuard();
             }
         } catch (Throwable ignored) { }
     }
@@ -885,7 +930,7 @@ public final class InstagramWaveOSystemInnovationsHelpers {
                     try {
                         ((ViewGroup) decor).removeView(chip);
                         if (player != null) {
-                            InstagramWaveOPlaybackStoriesHelpers.onPlayerStarted(player);
+                            InstagramWaveOPlaybackStoriesHelpers.replayPlayer(player);
                         }
                     } catch (Throwable ignored) { }
                 });

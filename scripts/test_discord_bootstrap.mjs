@@ -1085,21 +1085,40 @@ assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend 
   vm.runInNewContext(prodStrippedSrc, prodSandbox);
   assert.equal(prodSandbox.__ZAXOR_DISCORD_TEST__, undefined, "Test export must be absent in production bundle");
 
-  // Simulate Metro loading MessageActions, Clipboard, Typing, ChatInput in production-stripped VM
+  // Simulate Metro loading MessageActions, Clipboard, Typing, ChatInput, FluxDispatcher, Notifications, Copy, FileFS in production-stripped VM
   let prodSent = 0;
   let prodCopied = "";
+  const prodFluxExp = { dispatch: () => {}, subscribe: () => {}, register: () => {} };
   const prodMsgExp = { sendMessage: () => { prodSent++; return Promise.resolve(); }, editMessage: () => Promise.resolve() };
   const prodClipExp = { setString: (s) => { prodCopied = s; }, getString: () => prodCopied };
   const prodInputExp = { getChatInputMaxHeight: () => 900, getChatInputProps: () => ({ multiline: true }) };
   const prodTypingExp = { useTypingText: () => "fallback" };
+  const prodNotifExp = { shouldNotify: () => true };
+  const prodCopyExp = { copyMessageText: (m) => m.content };
+  const prodFsExp = {
+    fileExists: (p) => Promise.resolve(p !== "/missing.json"),
+    readFile: (p) => {
+      if (p === "/abort.json") return Promise.reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
+      if (p === "/eacces.json") return Promise.reject(Object.assign(new Error("permission denied"), { code: "EACCES" }));
+      return Promise.resolve("ok");
+    },
+  };
+  prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodFluxExp; }, 9000);
   prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodMsgExp; }, 9001);
   prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodClipExp; }, 9002);
   prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodInputExp; }, 9003);
   prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodTypingExp; }, 9004);
+  prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodNotifExp; }, 9005);
+  prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodCopyExp; }, 9006);
+  prodSandbox.__d((_g, _r, _d, _a, mod) => { mod.exports = prodFsExp; }, 9007);
+  const m0 = { exports: {} }; prodModules[9000](prodSandbox, null, null, null, m0, m0.exports);
   const m1 = { exports: {} }; prodModules[9001](prodSandbox, null, null, null, m1, m1.exports);
   const m2 = { exports: {} }; prodModules[9002](prodSandbox, null, null, null, m2, m2.exports);
   const m3 = { exports: {} }; prodModules[9003](prodSandbox, null, null, null, m3, m3.exports);
   const m4 = { exports: {} }; prodModules[9004](prodSandbox, null, null, null, m4, m4.exports);
+  const m5 = { exports: {} }; prodModules[9005](prodSandbox, null, null, null, m5, m5.exports);
+  const m6 = { exports: {} }; prodModules[9006](prodSandbox, null, null, null, m6, m6.exports);
+  const m7 = { exports: {} }; prodModules[9007](prodSandbox, null, null, null, m7, m7.exports);
   m1.exports.sendMessage("ch1", { content: "token " + mfaFixture });
   assert.equal(prodSent, 0, "Stripped production bootstrap MUST still block token leaks on sendMessage");
   m2.exports.setString(webhookFixture);
@@ -1107,6 +1126,19 @@ assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend 
   assert.equal(m3.exports.getChatInputMaxHeight(600), 330, "Stripped production bootstrap MUST clamp expanded bar");
   assert.equal(m3.exports.getChatInputProps(600).scrollEnabled, true, "Stripped production bootstrap MUST enable scrollEnabled");
   assert.equal(m4.exports.useTypingText(["Bob"]), "Bob is typing...", "Stripped production bootstrap MUST format typing CLDR");
+  // Live production /x0r-mute command + LOGOUT state cleanup
+  m1.exports.sendMessage("ch1", { content: "/x0r-mute 15m" });
+  assert.equal(prodSent, 0, "/x0r-mute command must be handled locally without sending");
+  assert.equal(m5.exports.shouldNotify({ channel_id: "ch1" }, "ch1", true), false, "/x0r-mute 15m must silence channel notifications");
+  m0.exports.dispatch({ type: "LOGOUT" });
+  assert.equal(m5.exports.shouldNotify({ channel_id: "ch1" }, "ch1", true), true, "LOGOUT must clear temporary channel mute state");
+  // Automatic Markdown table CSV export on copyMessageText without synthetic flag
+  assert.equal(m6.exports.copyMessageText({ content: "| A | B |\n|---|---|\n| 1 | 2 |" }), "A,B\n1,2");
+  // safeReadDraftFile returns null on AbortError/missing, rethrows real EACCES error
+  assert.equal(await m7.exports.readFile("/abort.json"), null);
+  let eaccesCaught = false;
+  try { await m7.exports.readFile("/eacces.json"); } catch (e) { eaccesCaught = (e && e.code === "EACCES"); }
+  assert.equal(eaccesCaught, true, "safeReadDraftFile MUST rethrow non-Abort/non-ENOENT I/O errors");
 
   console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O + Wave P 7/7 live hooks & stripped-production bundle proof)!");
 })().catch((err) => {

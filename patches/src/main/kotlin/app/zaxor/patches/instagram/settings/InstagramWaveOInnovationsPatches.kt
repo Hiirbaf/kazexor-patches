@@ -372,6 +372,8 @@ val reelsDontSuggestAccountPatch = bytecodePatch(
     execute {
         ensureReelsPageFilterHook()
         ensureMediaBridges()
+        ensureUserBridges()
+        ensureInstagramLifecycleHooked()
         markInstagramFeatureApplied(InstagramFeatureId.REELS_DONT_SUGGEST_ACCOUNT)
     }
 }
@@ -405,6 +407,7 @@ val searchDateFilterButtonPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_INSTAGRAM)
     execute {
         ensureParsedFeedItemFilterHook()
+        ensureWaveOMediaExtraBridges()
         ensureInstagramLifecycleHooked()
         markInstagramFeatureApplied(InstagramFeatureId.SEARCH_DATE_FILTER_BUTTON)
     }

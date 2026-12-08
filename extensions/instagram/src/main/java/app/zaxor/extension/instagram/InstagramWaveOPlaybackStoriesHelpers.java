@@ -134,6 +134,13 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         }
     }
 
+    /** Bytecode-rewritten by ensureWaveOPlayerHooks() to invoke IgVideoPlayerImpl.playInternal(player, "user_replay", true, false). */
+    public static void replayPlayer(Object player) {
+        if (player != null) {
+            onPlayerStarted(player);
+        }
+    }
+
     public static boolean onPlayerPause(Object player, String reason) {
         if (isWaveOActive("reel_screen_sleep_on_pause")) {
             setCurrentWindowKeepScreenOn(false);
