@@ -79,20 +79,23 @@ val wallCommentGooglePhotosPatch = patch(
         }
         check(lbbCallIdx >= 1) { "Failed to locate gallery result extractor in QuickCommentView.onActivityResult" }
 
-        val presenterField = (0 until lbbCallIdx).reversed().firstNotNullOfOrNull { idx ->
-            val ins = arInsns[idx]
-            if (ins.opcode != Opcode.IGET_OBJECT) return@firstNotNullOfOrNull null
-            val ref = (ins as? ReferenceInstruction)?.reference as? FieldReference ?: return@firstNotNullOfOrNull null
-            if (ref.definingClass == QUICK_COMMENT_VIEW) ref else null
-        }
+        // On Zalo 26.12.01+, iget-object QuickCommentView.presenter immediately follows lbbCallIdx (or precedes it)
+        val presenterField = ((lbbCallIdx + 1 until minOf(arInsns.size, lbbCallIdx + 10)) + (0 until lbbCallIdx).reversed())
+            .firstNotNullOfOrNull { idx ->
+                val ins = arInsns[idx]
+                if (ins.opcode != Opcode.IGET_OBJECT) return@firstNotNullOfOrNull null
+                val ref = (ins as? ReferenceInstruction)?.reference as? FieldReference ?: return@firstNotNullOfOrNull null
+                if (ref.definingClass == QUICK_COMMENT_VIEW) ref else null
+            }
         val presenterCallback = (lbbCallIdx + 1 until arInsns.size).firstNotNullOfOrNull { idx ->
             val ins = arInsns[idx]
-            if (ins.opcode != Opcode.INVOKE_VIRTUAL) return@firstNotNullOfOrNull null
+            if (ins.opcode != Opcode.INVOKE_VIRTUAL && ins.opcode != Opcode.INVOKE_INTERFACE) return@firstNotNullOfOrNull null
             val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: return@firstNotNullOfOrNull null
             if (presenterField != null &&
                 ref.definingClass == presenterField.type &&
                 ref.returnType == "V" &&
-                ref.parameterTypes.map { it.toString() } == listOf("Ljava/util/ArrayList;")
+                (ref.parameterTypes.map { it.toString() } == listOf("Ljava/util/ArrayList;") ||
+                    ref.parameterTypes.map { it.toString() } == listOf("Ljava/util/List;"))
             ) ref else null
         }
         check(presenterField != null && presenterCallback != null) {

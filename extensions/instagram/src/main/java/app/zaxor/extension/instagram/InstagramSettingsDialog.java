@@ -818,6 +818,11 @@ public final class InstagramSettingsDialog {
                 () -> showDiagnosticsModal(activity));
 
         addToolAction(activity, p, dp, card,
+                InstagramI18n.t("Két ngoại tuyến, Dung lượng & Nhật ký Wave O", "Offline Vaults, Storage & Wave O Hub"),
+                InstagramI18n.t("Xem sức khỏe Hook, dung lượng bộ đệm, két bài lưu, tim Tin & yêu cầu theo dõi", "Inspect Hook Health, cache breakdown, offline bookmarks, story likes & sent requests"),
+                () -> showWaveOHubModal(activity));
+
+        addToolAction(activity, p, dp, card,
                 InstagramI18n.t("Thông tin, Nhật ký & Mã nguồn mở", "About, Changelog & Open-Source"),
                 InstagramI18n.t("Thông số trực tiếp, nhật ký thay đổi & ghi công GPL-3.0", "Live metrics, integrated changelog & GPL-3.0 attribution"),
                 () -> AuroraAboutDialog.show(activity, brandSpec(activity),
@@ -1163,7 +1168,8 @@ public final class InstagramSettingsDialog {
     }
 
     private static void showDiagnosticsModal(final Activity activity) {
-        final String dump = InstagramLogger.dumpDiagnostics();
+        final String dump = InstagramWaveOSystemInnovationsHelpers.buildLocalHookHealthReport()
+                + "\n" + InstagramLogger.dumpDiagnostics();
         showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(InstagramI18n.t("Chẩn đoán Instagram X0R", "Instagram X0R Diagnostics"))
                 .setMessage(dump)
@@ -1172,6 +1178,31 @@ public final class InstagramSettingsDialog {
                     public void onClick(DialogInterface d, int w) {
                         copyToClipboard(activity, "Instagram X0R Diagnostics", dump);
                         toast(activity, InstagramI18n.t("Đã sao chép nhật ký chẩn đoán.", "Diagnostics copied."));
+                    }
+                })
+                .setNegativeButton(InstagramI18n.t("Đóng", "Close"), null)
+                .create());
+    }
+
+    private static void showWaveOHubModal(final Activity activity) {
+        final String report = InstagramWaveOSystemInnovationsHelpers.buildLocalHookHealthReport()
+                + "\n" + InstagramWaveOSystemInnovationsHelpers.inspectStorageBreakdown(activity)
+                + "\n" + InstagramI18n.t("— Két bài viết ngoại tuyến —\n", "--- Offline Bookmark Vault ---\n")
+                + InstagramWaveOSystemInnovationsHelpers.getOfflineVaultSummary()
+                + "\n" + InstagramI18n.t("— Nhật ký Tin đã thả tim —\n", "--- Own Story Like History ---\n")
+                + InstagramWaveODmProfileHelpers.getOwnStoryLikeHistorySummary()
+                + "\n" + InstagramI18n.t("— Yêu cầu theo dõi đã gửi —\n", "--- Sent Follow Requests ---\n")
+                + InstagramWaveODmProfileHelpers.getSentFollowRequestsSummary()
+                + "\n" + InstagramI18n.t("— Người xem Tin đã lưu —\n", "--- Archived Own Story Viewers ---\n")
+                + InstagramWaveOPlaybackStoriesHelpers.getArchivedStoryViewersSummary();
+        showChildDialog(activity, new AlertDialog.Builder(activity, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle(InstagramI18n.t("Trung tâm Wave O X0R", "Instagram X0R Wave O Hub"))
+                .setMessage(report)
+                .setPositiveButton(InstagramI18n.t("Sao chép", "Copy"), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        copyToClipboard(activity, "Instagram X0R Wave O Hub", report);
+                        toast(activity, InstagramI18n.t("Đã sao chép báo cáo Wave O.", "Wave O report copied."));
                     }
                 })
                 .setNegativeButton(InstagramI18n.t("Đóng", "Close"), null)

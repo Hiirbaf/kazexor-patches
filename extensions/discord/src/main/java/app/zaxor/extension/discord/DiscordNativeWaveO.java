@@ -8,7 +8,6 @@ package app.zaxor.extension.discord;
 
 import android.app.Activity;
 import android.app.ActivityManager;
-import android.app.ApplicationExitInfo;
 import android.app.PictureInPictureParams;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -57,8 +56,10 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -98,6 +99,7 @@ public final class DiscordNativeWaveO {
     private static final Object SKIP_SENTINEL = new Object();
     private static final ConcurrentHashMap<String, Object[]> FONT_CACHE = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, String> EMOJI_URL_CACHE = new ConcurrentHashMap<>();
+    private static final WeakHashMap<Object, Integer> ORIG_GUTTER_WIDTHS = new WeakHashMap<>();
     private static final ConcurrentHashMap<String, Boolean> EMOJI_UNSUPPORTED = new ConcurrentHashMap<>();
 
     private static final ThreadPoolExecutor MEDIA_EXECUTOR = new ThreadPoolExecutor(
@@ -228,7 +230,7 @@ public final class DiscordNativeWaveO {
         try {
             int type = device.getType();
             boolean isHandsfree = type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
-                    || (Build.VERSION.SDK_INT >= 31 && type == AudioDeviceInfo.TYPE_BLE_HEADSET);
+                    || (Build.VERSION.SDK_INT >= 31 && Api31Audio.isBleHeadsetType(type));
             if (isHandsfree
                     && DiscordSettings.isFeatureActive(DiscordPatchFeature.BLUETOOTH_A2DP_CLARITY)
                     && hasA2dpHeadphones(manager)) {
@@ -239,7 +241,7 @@ public final class DiscordNativeWaveO {
                 return false;
             }
             if (Build.VERSION.SDK_INT >= 31) {
-                return manager.setCommunicationDevice(device);
+                return Api31Audio.setCommunicationDevice(manager, device);
             }
         } catch (Throwable ignored) {
         }
@@ -274,12 +276,17 @@ public final class DiscordNativeWaveO {
                 slots = created;
             }
         }
-        Object cached = slots[styleSlot];
+        Object cached;
+        synchronized (slots) {
+            cached = slots[styleSlot];
+        }
         if (cached != null) {
             return cached == SKIP_SENTINEL ? null : (Typeface) cached;
         }
         Typeface made = buildTypeface(family, rawWeight, italicArg);
-        slots[styleSlot] = made != null ? made : SKIP_SENTINEL;
+        synchronized (slots) {
+            slots[styleSlot] = made != null ? made : SKIP_SENTINEL;
+        }
         if (made != null) DiscordLogger.recordHit("custom_font_resolved");
         return made;
     }
@@ -653,6 +660,22 @@ public final class DiscordNativeWaveO {
         return base * safeMult;
     }
 
+    /** Computes scaled width while active, and restores original stock width when toggled OFF. */
+    public static int resolveHighlightGutterWidth(Object drawer, View view, int currentWidth, int mult) {
+        if (drawer != null) {
+            synchronized (ORIG_GUTTER_WIDTHS) {
+                if (mult <= 0) {
+                    Integer saved = ORIG_GUTTER_WIDTHS.remove(drawer);
+                    return saved != null ? saved : currentWidth;
+                }
+                if (!ORIG_GUTTER_WIDTHS.containsKey(drawer)) {
+                    ORIG_GUTTER_WIDTHS.put(drawer, currentWidth);
+                }
+            }
+        }
+        return mult > 0 ? computeHighlightGutterPx(view, mult) : currentWidth;
+    }
+
     // ==================== 6. Video PiP & Background Media Controls ====================
 
     public static boolean onActivityUserLeaveHint(Activity activity) {
@@ -707,29 +730,53 @@ public final class DiscordNativeWaveO {
             resolvePromise(promiseObj, "{\"changed\":false}");
             return;
         }
-        MEDIA_EXECUTOR.execute(() -> {
+        try {
+            MEDIA_EXECUTOR.execute(() -> {
+                try {
+                    JSONObject req = new JSONObject(payloadJson);
+                    String id = req.optString("id", "job");
+                    if (!JOB_ID_RE.matcher(id).matches()) {
+                        resolvePromise(promiseObj, "{\"changed\":false,\"error\":\"bad_id\"}");
+                        return;
+                    }
+                    String uriStr = req.optString("uri", "");
+                    long limit = req.optLong("limit", 10L * 1024L * 1024L);
+                    long budget = Math.min(limit, req.optLong("budget", (long) (limit * 0.94)));
+                    Uri uri = Uri.parse(uriStr);
+                    if (!isAllowedMediaUri(ctx, uri)) {
+                        resolvePromise(promiseObj, "{\"changed\":false,\"error\":\"bad_scheme\"}");
+                        return;
+                    }
+                    JSONObject res = compressImageSync(ctx, uri, limit, Math.max(65536L, budget), id);
+                    DiscordLogger.recordHit("native_media_compressed");
+                    resolvePromise(promiseObj, res.toString());
+                } catch (Throwable e) {
+                    resolvePromise(promiseObj, "{\"changed\":false}");
+                }
+            });
+        } catch (RejectedExecutionException busy) {
+            resolvePromise(promiseObj, "{\"changed\":false,\"error\":\"busy\"}");
+        }
+    }
+
+    private static boolean isAllowedMediaUri(Context ctx, Uri uri) {
+        if (uri == null || ctx == null) return false;
+        String scheme = uri.getScheme();
+        if ("content".equals(scheme)) return true;
+        if ("file".equals(scheme)) {
+            String path = uri.getPath();
+            if (path == null || path.isEmpty()) return false;
             try {
-                JSONObject req = new JSONObject(payloadJson);
-                String id = req.optString("id", "job");
-                if (!JOB_ID_RE.matcher(id).matches()) {
-                    resolvePromise(promiseObj, "{\"changed\":false,\"error\":\"bad_id\"}");
-                    return;
-                }
-                String uriStr = req.optString("uri", "");
-                long limit = req.optLong("limit", 10L * 1024L * 1024L);
-                long budget = Math.min(limit, req.optLong("budget", (long) (limit * 0.94)));
-                Uri uri = Uri.parse(uriStr);
-                if (!"content".equals(uri.getScheme()) && !"file".equals(uri.getScheme())) {
-                    resolvePromise(promiseObj, "{\"changed\":false,\"error\":\"bad_scheme\"}");
-                    return;
-                }
-                JSONObject res = compressImageSync(ctx, uri, limit, Math.max(65536L, budget), id);
-                DiscordLogger.recordHit("native_media_compressed");
-                resolvePromise(promiseObj, res.toString());
-            } catch (Throwable e) {
-                resolvePromise(promiseObj, "{\"changed\":false}");
-            }
-        });
+                File f = new File(path);
+                if (!f.isFile() || Files.isSymbolicLink(f.toPath())) return false;
+                String canon = f.getCanonicalPath();
+                String cacheRoot = ctx.getCacheDir().getCanonicalPath() + File.separator;
+                if (canon.startsWith(cacheRoot)) return true;
+                File extCache = ctx.getExternalCacheDir();
+                if (extCache != null && canon.startsWith(extCache.getCanonicalPath() + File.separator)) return true;
+            } catch (Throwable ignored) { }
+        }
+        return false;
     }
 
     private static JSONObject compressImageSync(Context ctx, Uri uri, long limit, long budget, String id) throws Exception {
@@ -844,26 +891,69 @@ public final class DiscordNativeWaveO {
             resolvePromise(promiseObj, "{\"ok\":false,\"error\":\"requires_api29\"}");
             return;
         }
-        MEDIA_EXECUTOR.execute(() -> {
-            try {
-                JSONObject req = new JSONObject(payloadJson);
-                String id = req.optString("id", "voice");
-                if (!JOB_ID_RE.matcher(id).matches()) {
-                    resolvePromise(promiseObj, "{\"ok\":false,\"error\":\"bad_id\"}");
-                    return;
+        try {
+            MEDIA_EXECUTOR.execute(() -> {
+                try {
+                    JSONObject req = new JSONObject(payloadJson);
+                    String id = req.optString("id", "voice");
+                    if (!JOB_ID_RE.matcher(id).matches()) {
+                        resolvePromise(promiseObj, "{\"ok\":false,\"error\":\"bad_id\"}");
+                        return;
+                    }
+                    Uri uri = Uri.parse(req.optString("uri", ""));
+                    if (!isAllowedMediaUri(ctx, uri)) {
+                        resolvePromise(promiseObj, "{\"ok\":false,\"error\":\"bad_scheme\"}");
+                        return;
+                    }
+                    JSONObject out = transcodeToVoiceOgg(ctx, uri, id);
+                    DiscordLogger.recordHit("native_voice_ogg_created");
+                    resolvePromise(promiseObj, out.toString());
+                } catch (Throwable e) {
+                    resolvePromise(promiseObj, "{\"ok\":false}");
                 }
-                Uri uri = Uri.parse(req.optString("uri", ""));
-                if (!"content".equals(uri.getScheme()) && !"file".equals(uri.getScheme())) {
-                    resolvePromise(promiseObj, "{\"ok\":false,\"error\":\"bad_scheme\"}");
-                    return;
-                }
-                JSONObject out = transcodeToVoiceOgg(ctx, uri, id);
-                DiscordLogger.recordHit("native_voice_ogg_created");
-                resolvePromise(promiseObj, out.toString());
-            } catch (Throwable e) {
-                resolvePromise(promiseObj, "{\"ok\":false}");
+            });
+        } catch (RejectedExecutionException busy) {
+            resolvePromise(promiseObj, "{\"ok\":false,\"error\":\"busy\"}");
+        }
+    }
+
+    /** Downmixes interleaved signed PCM-16LE audio to mono and linearly resamples to 48000 Hz. */
+    static byte[] downmixAndResampleTo48kMono(byte[] rawPcm, int srcChannels, int srcRate) {
+        if (rawPcm == null || rawPcm.length < 2) return new byte[0];
+        int ch = Math.max(1, Math.min(8, srcChannels));
+        int rate = srcRate > 0 ? srcRate : 48000;
+        int bytesPerFrame = ch * 2;
+        int srcFrames = rawPcm.length / bytesPerFrame;
+        if (srcFrames <= 0) return new byte[0];
+        if (ch == 1 && rate == 48000) {
+            int evenLen = srcFrames * 2;
+            return evenLen == rawPcm.length ? rawPcm : Arrays.copyOf(rawPcm, evenLen);
+        }
+        short[] mono = new short[srcFrames];
+        for (int f = 0; f < srcFrames; f++) {
+            int sum = 0;
+            int base = f * bytesPerFrame;
+            for (int c = 0; c < ch; c++) {
+                int off = base + c * 2;
+                short sample = (short) ((rawPcm[off] & 0xFF) | (rawPcm[off + 1] << 8));
+                sum += sample;
             }
-        });
+            mono[f] = (short) Math.max(-32768, Math.min(32767, sum / ch));
+        }
+        int dstFrames = rate == 48000 ? srcFrames : Math.max(1, (int) Math.round((srcFrames * 48000.0) / rate));
+        byte[] out = new byte[dstFrames * 2];
+        double ratio = (double) srcFrames / (double) dstFrames;
+        for (int i = 0; i < dstFrames; i++) {
+            double pos = i * ratio;
+            int idx0 = Math.min(srcFrames - 1, (int) pos);
+            int idx1 = Math.min(srcFrames - 1, idx0 + 1);
+            double frac = pos - idx0;
+            int interp = (int) Math.round(mono[idx0] * (1.0 - frac) + mono[idx1] * frac);
+            int clamped = Math.max(-32768, Math.min(32767, interp));
+            out[i * 2] = (byte) (clamped & 0xFF);
+            out[i * 2 + 1] = (byte) ((clamped >> 8) & 0xFF);
+        }
+        return out;
     }
 
     private static JSONObject transcodeToVoiceOgg(Context ctx, Uri uri, String id) throws Exception {
@@ -894,6 +984,9 @@ public final class DiscordNativeWaveO {
             long durUs = inFmt.containsKey(MediaFormat.KEY_DURATION) ? inFmt.getLong(MediaFormat.KEY_DURATION) : 1_000_000L;
             if (durUs > 1_200_000_000L) return new JSONObject().put("ok", false).put("error", "too_long");
 
+            int decSampleRate = inFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE) ? inFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) : 48000;
+            int decChannels = inFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT) ? inFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT) : 1;
+
             inFmt.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT);
             decoder = MediaCodec.createDecoderByType(inFmt.getString(MediaFormat.KEY_MIME));
             decoder.configure(inFmt, null, null, 0);
@@ -917,10 +1010,12 @@ public final class DiscordNativeWaveO {
             boolean inDone = false;
             boolean decDone = false;
             boolean encDone = false;
+            final long deadlineMs = SystemClock.elapsedRealtime() + 25_000L;
+            int decIters = 0;
             MediaCodec.BufferInfo decInfo = new MediaCodec.BufferInfo();
             MediaCodec.BufferInfo encInfo = new MediaCodec.BufferInfo();
 
-            while (!decDone) {
+            while (!decDone && decIters++ < 60_000 && SystemClock.elapsedRealtime() < deadlineMs) {
                 if (!inDone) {
                     int inIdx = decoder.dequeueInputBuffer(0);
                     if (inIdx >= 0) {
@@ -939,43 +1034,62 @@ public final class DiscordNativeWaveO {
                     }
                 }
                 int outIdx = decoder.dequeueOutputBuffer(decInfo, 10_000);
-                if (outIdx >= 0) {
+                if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    MediaFormat outDecFmt = decoder.getOutputFormat();
+                    if (outDecFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                        decSampleRate = outDecFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+                    }
+                    if (outDecFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                        decChannels = outDecFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
+                    }
+                } else if (outIdx >= 0) {
                     try {
                         if (decInfo.size > 0 && (decInfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
                             ByteBuffer ob = decoder.getOutputBuffer(outIdx);
                             if (ob != null) {
                                 ob.position(decInfo.offset);
                                 ob.limit(decInfo.offset + decInfo.size);
-                                byte[] pcm = new byte[decInfo.size];
-                                ob.get(pcm);
+                                byte[] rawPcm = new byte[decInfo.size];
+                                ob.get(rawPcm);
+                                byte[] pcm = downmixAndResampleTo48kMono(rawPcm, decChannels, decSampleRate);
                                 int sampleCnt = pcm.length / 2;
                                 for (int s = 0; s < sampleCnt; s++) {
-                                    int v = (pcm[s * 2] & 0xFF) | (pcm[s * 2 + 1] << 8);
+                                    int v = (short) ((pcm[s * 2] & 0xFF) | (pcm[s * 2 + 1] << 8));
                                     int bin = (int) Math.min(255L, (totalSamples * 256L) / Math.max(1L, (durUs * 48L) / 1000L));
                                     binSums[bin] += Math.abs(v);
                                     binCounts[bin]++;
                                     totalSamples++;
                                 }
                                 int pos = 0;
-                                while (pos < pcm.length) {
+                                int encStalls = 0;
+                                while (pos < pcm.length && encStalls < 400 && SystemClock.elapsedRealtime() < deadlineMs) {
                                     int eIn = encoder.dequeueInputBuffer(10_000);
                                     if (eIn >= 0) {
                                         ByteBuffer eb = encoder.getInputBuffer(eIn);
                                         if (eb != null) {
                                             eb.clear();
                                             int take = Math.min(eb.remaining(), pcm.length - pos) & ~1;
+                                            if (take < 2) {
+                                                encoder.queueInputBuffer(eIn, 0, 0, queuedFrames * 1_000_000L / 48000L, 0);
+                                                break;
+                                            }
                                             eb.put(pcm, pos, take);
                                             encoder.queueInputBuffer(eIn, 0, take, queuedFrames * 1_000_000L / 48000L, 0);
                                             pos += take;
                                             queuedFrames += take / 2;
+                                            encStalls = 0;
                                         }
+                                    } else {
+                                        encStalls++;
                                     }
                                     int eOut = encoder.dequeueOutputBuffer(encInfo, 0);
                                     while (eOut != MediaCodec.INFO_TRY_AGAIN_LATER) {
                                         if (eOut == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                                            outTrack = muxer.addTrack(encoder.getOutputFormat());
-                                            muxer.start();
-                                            muxerStarted = true;
+                                            if (!muxerStarted) {
+                                                outTrack = muxer.addTrack(encoder.getOutputFormat());
+                                                muxer.start();
+                                                muxerStarted = true;
+                                            }
                                         } else if (eOut >= 0) {
                                             try {
                                                 if (muxerStarted && encInfo.size > 0 && (encInfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
@@ -1001,13 +1115,21 @@ public final class DiscordNativeWaveO {
                     }
                 }
             }
-            int eosIn = encoder.dequeueInputBuffer(10_000);
-            if (eosIn >= 0) {
-                encoder.queueInputBuffer(eosIn, 0, 0, queuedFrames * 1_000_000L / 48000L, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+            for (int eosTry = 0; eosTry < 40 && SystemClock.elapsedRealtime() < deadlineMs; eosTry++) {
+                int eosIn = encoder.dequeueInputBuffer(10_000);
+                if (eosIn >= 0) {
+                    encoder.queueInputBuffer(eosIn, 0, 0, queuedFrames * 1_000_000L / 48000L, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                    break;
+                }
             }
-            while (!encDone) {
+            int emptyDrains = 0;
+            while (!encDone && emptyDrains < 25 && SystemClock.elapsedRealtime() < deadlineMs) {
                 int eOut = encoder.dequeueOutputBuffer(encInfo, 10_000);
-                if (eOut == MediaCodec.INFO_TRY_AGAIN_LATER) break;
+                if (eOut == MediaCodec.INFO_TRY_AGAIN_LATER) {
+                    emptyDrains++;
+                    continue;
+                }
+                emptyDrains = 0;
                 if (eOut == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED && !muxerStarted) {
                     outTrack = muxer.addTrack(encoder.getOutputFormat());
                     muxer.start();
@@ -1132,12 +1254,7 @@ public final class DiscordNativeWaveO {
     public static int getThermalStatus(Context ctx) {
         Context c = ctx != null ? ctx : appContext;
         if (c == null || Build.VERSION.SDK_INT < 29) return 0;
-        try {
-            PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
-            return pm != null ? pm.getCurrentThermalStatus() : 0;
-        } catch (Throwable ignored) {
-            return 0;
-        }
+        return Api29Thermal.getThermalStatus(c);
     }
 
     public static boolean isPowerSaveMode(Context ctx) {
@@ -1162,7 +1279,7 @@ public final class DiscordNativeWaveO {
             for (AudioDeviceInfo d : devs) {
                 int t = d.getType();
                 if (t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return "bt_a2dp";
-                if (Build.VERSION.SDK_INT >= 31 && t == AudioDeviceInfo.TYPE_BLE_HEADSET) return "bt_ble";
+                if (Build.VERSION.SDK_INT >= 31 && Api31Audio.isBleHeadsetType(t)) return "bt_ble";
                 if (t == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) return "bt_sco";
                 if (t == AudioDeviceInfo.TYPE_WIRED_HEADSET || t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_USB_HEADSET) {
                     return "wired";
@@ -1190,23 +1307,8 @@ public final class DiscordNativeWaveO {
             out.put("pssMb", mi.getTotalPss() / 1024L);
             out.put("freedKb", freedBytes / 1024L);
             if (c != null && Build.VERSION.SDK_INT >= 30) {
-                ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
-                if (am != null) {
-                    List<ApplicationExitInfo> reasons = am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 5);
-                    JSONArray arr = new JSONArray();
-                    for (ApplicationExitInfo info : reasons) {
-                        int r = info.getReason();
-                        if (r == ApplicationExitInfo.REASON_CRASH || r == ApplicationExitInfo.REASON_CRASH_NATIVE
-                                || r == ApplicationExitInfo.REASON_ANR || r == ApplicationExitInfo.REASON_LOW_MEMORY) {
-                            JSONObject item = new JSONObject();
-                            item.put("reason", r);
-                            item.put("ts", info.getTimestamp());
-                            item.put("pssMb", info.getPss() / 1024L);
-                            arr.put(item);
-                        }
-                    }
-                    out.put("exitReasons", arr);
-                }
+                JSONArray arr = Api30ExitReasons.collectJson(c);
+                if (arr != null) out.put("exitReasons", arr);
             }
         } catch (Throwable ignored) {
         }
@@ -1263,6 +1365,7 @@ public final class DiscordNativeWaveO {
             byte[] salt = Base64.getDecoder().decode(parts[1]);
             byte[] iv = Base64.getDecoder().decode(parts[2]);
             byte[] ct = Base64.getDecoder().decode(parts[3]);
+            if (salt.length != 16 || iv.length != 12 || ct.length < 16) return "";
             SecretKeySpec key = deriveVaultKey(passphrase, salt);
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv));
@@ -1275,11 +1378,14 @@ public final class DiscordNativeWaveO {
 
     private static SecretKeySpec deriveVaultKey(String passphrase, byte[] salt) throws Exception {
         PBEKeySpec spec = new PBEKeySpec(passphrase.toCharArray(), salt, 100_000, 256);
+        byte[] rawKey = null;
         try {
             SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-            return new SecretKeySpec(skf.generateSecret(spec).getEncoded(), "AES");
+            rawKey = skf.generateSecret(spec).getEncoded();
+            return new SecretKeySpec(rawKey, "AES");
         } finally {
             spec.clearPassword();
+            if (rawKey != null) java.util.Arrays.fill(rawKey, (byte) 0);
         }
     }
 
@@ -1322,5 +1428,59 @@ public final class DiscordNativeWaveO {
 
     public static String safeLowerRoot(String s) {
         return s == null ? "" : s.toLowerCase(Locale.ROOT);
+    }
+
+    /** Outlined API 29+ thermal status helper so API 26-28 ART verification stays clean. */
+    private static final class Api29Thermal {
+        static int getThermalStatus(Context ctx) {
+            try {
+                PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+                return pm != null ? pm.getCurrentThermalStatus() : 0;
+            } catch (Throwable ignored) {
+                return 0;
+            }
+        }
+    }
+
+    /** Outlined API 30+ ApplicationExitInfo reader so API 26-29 ART verification stays clean. */
+    private static final class Api30ExitReasons {
+        static JSONArray collectJson(Context ctx) {
+            try {
+                ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+                if (am == null) return null;
+                List<android.app.ApplicationExitInfo> reasons =
+                        am.getHistoricalProcessExitReasons(ctx.getPackageName(), 0, 5);
+                if (reasons == null) return null;
+                JSONArray arr = new JSONArray();
+                for (android.app.ApplicationExitInfo info : reasons) {
+                    if (info == null) continue;
+                    int r = info.getReason();
+                    if (r == android.app.ApplicationExitInfo.REASON_CRASH
+                            || r == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE
+                            || r == android.app.ApplicationExitInfo.REASON_ANR
+                            || r == android.app.ApplicationExitInfo.REASON_LOW_MEMORY) {
+                        JSONObject item = new JSONObject();
+                        item.put("reason", r);
+                        item.put("ts", info.getTimestamp());
+                        item.put("pssMb", info.getPss() / 1024L);
+                        arr.put(item);
+                    }
+                }
+                return arr;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+    }
+
+    /** Outlined API 31+ Bluetooth communication device helper so API 26-30 ART verification stays clean. */
+    private static final class Api31Audio {
+        static boolean isBleHeadsetType(int type) {
+            return type == AudioDeviceInfo.TYPE_BLE_HEADSET;
+        }
+
+        static boolean setCommunicationDevice(AudioManager manager, AudioDeviceInfo device) {
+            return manager.setCommunicationDevice(device);
+        }
     }
 }

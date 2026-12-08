@@ -86,7 +86,8 @@ public final class CapCutRuntime {
             @Override
             public void onActivityStopped(Activity activity) {
                 startedActivities = Math.max(0, startedActivities - 1);
-                if (startedActivities == 0) {
+                boolean changingConfigs = activity != null && activity.isChangingConfigurations();
+                if (startedActivities == 0 && !changingConfigs) {
                     CapCutAudioController.onAppBackgrounded(app);
                     CapCutAppLock.lockNow();
                 }
@@ -114,7 +115,13 @@ public final class CapCutRuntime {
         if (data != null && DEEP_LINK_SCHEME.equalsIgnoreCase(data.getScheme())
                 && DEEP_LINK_HOST.equalsIgnoreCase(data.getHost())) {
             intent.setData(null);
-            activity.getWindow().getDecorView().post(() -> openSettings(activity));
+            android.view.Window win = activity.getWindow();
+            android.view.View decor = win != null ? win.getDecorView() : null;
+            if (decor != null) {
+                decor.post(() -> openSettings(activity));
+            } else {
+                activity.runOnUiThread(() -> openSettings(activity));
+            }
         }
     }
 

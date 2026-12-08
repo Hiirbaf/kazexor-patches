@@ -67,8 +67,8 @@ public final class FacebookSettings {
     public static final String KEY_VIP_AUTHORS = "facebook_vip_authors";
     public static final String BUILD_KEY_CLONE_PACKAGE = "clone_package";
 
-    private static final int MAX_BACKUP_JSON_CHARS = 65_536;
-    private static final int MAX_BACKUP_KEYS = 256;
+    private static final int MAX_BACKUP_JSON_CHARS = 131_072;
+    private static final int MAX_BACKUP_KEYS = 512;
 
     private static final Set<String> NON_EXPORTABLE_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             KEY_MASTER_PAUSE,
@@ -81,6 +81,8 @@ public final class FacebookSettings {
             KEY_PIN_LOCKOUT_BOOT_COUNT,
             KEY_PIN_LOCKOUT_WALL_MS,
             KEY_PIN_LOCKOUT_DUR_MS,
+            KEY_FRIENDS_SNAPSHOT_JSON,
+            KEY_FRIENDS_DIFF_JSON,
             "feat_" + FacebookPatchFeature.BIOMETRIC_APP_LOCK.id
     )));
 
@@ -88,11 +90,35 @@ public final class FacebookSettings {
     private static final Set<String> EXPORTABLE_INT_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             KEY_DIMMER_INTENSITY_PCT,
             KEY_PILL_X,
-            KEY_PILL_Y
+            KEY_PILL_Y,
+            KEY_REEL_HOLD_SPEED_PCT,
+            KEY_REEL_LAST_SPEED_PCT,
+            KEY_FOLD_TEXT_LINES,
+            KEY_DOOMSCROLL_MAX_MIN,
+            KEY_DOOMSCROLL_MAX_REELS,
+            KEY_CACHE_BUDGET_MB,
+            KEY_QUIET_START_HOUR,
+            KEY_QUIET_END_HOUR,
+            KEY_SLEEP_TIMER_MIN
     )));
     private static final Set<String> EXPORTABLE_STRING_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             KEY_LANGUAGE,
-            KEY_MUTED_KEYWORDS
+            KEY_MUTED_KEYWORDS,
+            KEY_DEFAULT_VIDEO_QUALITY,
+            KEY_DEFAULT_COMMENT_ORDER,
+            KEY_CHOSEN_START_TAB,
+            KEY_HIDDEN_TABS,
+            KEY_CUSTOM_ACCENT_HEX,
+            KEY_HOME_HEADER_TEXT,
+            KEY_CHAT_BG_HEX,
+            KEY_CHAT_BG_HEX_END,
+            KEY_FEED_LENS,
+            KEY_VIP_AUTHORS,
+            KEY_BLOCKED_SOURCES,
+            KEY_ALLOW_KEYWORDS,
+            KEY_SPOILER_RULES,
+            KEY_LAUNCHER_ICON_ALIAS,
+            KEY_TAB_BAR_POSITION
     )));
 
     private static final Set<String> APPLIED_FEATURES = Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -203,7 +229,13 @@ public final class FacebookSettings {
         if (feature.buildTimeOnly) return true;
         boolean securityExempt = feature == FacebookPatchFeature.BIOMETRIC_APP_LOCK;
         if (!securityExempt && (isMasterPaused() || FacebookLogger.isSafeModeActive())) return false;
-        return isFeatureToggledOn(feature);
+        if (isFeatureToggledOn(feature)) return true;
+        if (feature != FacebookPatchFeature.FB_QUIET_HOURS_SCHEDULER
+                && isApplied(FacebookPatchFeature.FB_QUIET_HOURS_SCHEDULER)
+                && isFeatureToggledOn(FacebookPatchFeature.FB_QUIET_HOURS_SCHEDULER)) {
+            return FacebookWaveOInnovationsHooks.isElevatedByQuietHours(feature);
+        }
+        return false;
     }
 
     public static boolean isMasterPaused() {

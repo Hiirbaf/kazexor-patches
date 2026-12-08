@@ -1,15 +1,34 @@
 // patches/src/test/kotlin/app/zaxor/patches/facebook/FacebookExtensionSyncTest.kt
-// Kotlin / kotlin.test + JUnit 5 (JVM 11) / Contract sync, 100% zero-stub, non-root & zero-Redex-hardcoding test for Facebook X0R
+// Kotlin / kotlin.test + JUnit 5 (JVM 11) / Contract sync, 100% zero-stub, non-root & zero-Redex-hardcoding test for Facebook X0R Wave O (151 Patches / 150 Features)
 
 package app.zaxor.patches.facebook
 
+import app.zaxor.patches.facebook.ads.facebookAdvancedFeedFiltersPatch
 import app.zaxor.patches.facebook.ads.facebookBlockAdPrefetchPatch
 import app.zaxor.patches.facebook.ads.facebookBlockInstantGamesAdsPatch
 import app.zaxor.patches.facebook.ads.facebookBlockPromoNotificationsPatch
+import app.zaxor.patches.facebook.ads.facebookConfirmLikeFollowPatch
 import app.zaxor.patches.facebook.ads.facebookDisableAudienceNetworkPatch
+import app.zaxor.patches.facebook.ads.facebookDisableAutoTranslationPatch
+import app.zaxor.patches.facebook.ads.facebookFoldLongTextPatch
+import app.zaxor.patches.facebook.ads.facebookHideAffiliateLinksPatch
+import app.zaxor.patches.facebook.ads.facebookHideAiDetectedPostsPatch
+import app.zaxor.patches.facebook.ads.facebookHideFeedsHeaderPatch
+import app.zaxor.patches.facebook.ads.facebookHideMetaAiPostQuestionsPatch
+import app.zaxor.patches.facebook.ads.facebookHideMetaAiSearchPatch
+import app.zaxor.patches.facebook.ads.facebookHidePostPromptsPatch
+import app.zaxor.patches.facebook.ads.facebookHideSponsoredMarketplacePatch
 import app.zaxor.patches.facebook.ads.facebookHideSponsoredPostsPatch
 import app.zaxor.patches.facebook.ads.facebookHideSponsoredProfilePostsPatch
+import app.zaxor.patches.facebook.ads.facebookHideSponsoredReelsPatch
+import app.zaxor.patches.facebook.ads.facebookHideSponsoredSearchPatch
 import app.zaxor.patches.facebook.ads.facebookHideSponsoredStoriesPatch
+import app.zaxor.patches.facebook.ads.facebookPhotoCarouselPatch
+import app.zaxor.patches.facebook.ads.facebookPostActionButtonsPatch
+import app.zaxor.patches.facebook.ads.facebookPostMenuItemsFilterPatch
+import app.zaxor.patches.facebook.ads.facebookProfilePicturesStylePatch
+import app.zaxor.patches.facebook.ads.facebookSeeWhoSharedPatch
+import app.zaxor.patches.facebook.ads.facebookShowFullPostTextPatch
 import app.zaxor.patches.facebook.feed.facebookBlockReturnRefreshPatch
 import app.zaxor.patches.facebook.feed.facebookFollowingFeedHomePatch
 import app.zaxor.patches.facebook.feed.facebookHideCarrierBannersPatch
@@ -23,16 +42,67 @@ import app.zaxor.patches.facebook.feed.facebookHideSeenPostsPatch
 import app.zaxor.patches.facebook.feed.facebookHideStoriesTrayPatch
 import app.zaxor.patches.facebook.feed.facebookHideSuggestedPostsPatch
 import app.zaxor.patches.facebook.feed.facebookKeepPostDatesPatch
+import app.zaxor.patches.facebook.innovations.facebookA11yErgonomicsPatch
+import app.zaxor.patches.facebook.innovations.facebookBatteryThermalGovernorPatch
+import app.zaxor.patches.facebook.innovations.facebookDoomscrollGuardPatch
+import app.zaxor.patches.facebook.innovations.facebookFeedFocusLensesPatch
+import app.zaxor.patches.facebook.innovations.facebookFocusReadingModePatch
+import app.zaxor.patches.facebook.innovations.facebookLinkForensicsSheetPatch
+import app.zaxor.patches.facebook.innovations.facebookLocalBookmarkVaultPatch
+import app.zaxor.patches.facebook.innovations.facebookMediaAudioToolsPatch
+import app.zaxor.patches.facebook.innovations.facebookQuietHoursSchedulerPatch
+import app.zaxor.patches.facebook.innovations.facebookSmartCacheTrimmerPatch
+import app.zaxor.patches.facebook.innovations.facebookSpoilerShieldMutesPatch
+import app.zaxor.patches.facebook.innovations.facebookUploadExifStripperPatch
+import app.zaxor.patches.facebook.media.facebookDefaultPlaybackQualityPatch
 import app.zaxor.patches.facebook.media.facebookDisableHdrBrightnessPatch
+import app.zaxor.patches.facebook.media.facebookDownloadPhotoPatch
+import app.zaxor.patches.facebook.media.facebookDownloadReelPatch
+import app.zaxor.patches.facebook.media.facebookDownloadStoryPatch
+import app.zaxor.patches.facebook.media.facebookDownloadVideoPatch
 import app.zaxor.patches.facebook.media.facebookHideGetMessengerCardPatch
 import app.zaxor.patches.facebook.media.facebookHideReelsTabDotPatch
 import app.zaxor.patches.facebook.media.facebookHideTabBadgesPatch
+import app.zaxor.patches.facebook.media.facebookKeepFeedVideosMutedPatch
+import app.zaxor.patches.facebook.media.facebookKeepProgressBarPatch
 import app.zaxor.patches.facebook.media.facebookLiquidGlassTabBarPatch
 import app.zaxor.patches.facebook.media.facebookLongerStoryMusicPatch
+import app.zaxor.patches.facebook.media.facebookPinchToZoomPatch
+import app.zaxor.patches.facebook.media.facebookResumeLongVideosPatch
 import app.zaxor.patches.facebook.media.facebookSaveFilesToDownloadsPatch
 import app.zaxor.patches.facebook.media.facebookSellerViewProfilePatch
 import app.zaxor.patches.facebook.media.facebookTagSuggestionsOnlyAtPatch
 import app.zaxor.patches.facebook.media.facebookUploadStoriesHdPatch
+import app.zaxor.patches.facebook.media.facebookVideoBackgroundPlayPatch
+import app.zaxor.patches.facebook.media.facebookVideoBufferTuningPatch
+import app.zaxor.patches.facebook.media.facebookVideoFrameStepPatch
+import app.zaxor.patches.facebook.media.facebookVideoPictureInPicturePatch
+import app.zaxor.patches.facebook.media.facebookVideoSkipSilencePatch
+import app.zaxor.patches.facebook.media.facebookVideoTapToPlayPatch
+import app.zaxor.patches.facebook.nav.facebookCleanupChatListPatch
+import app.zaxor.patches.facebook.nav.facebookCommentActionsThreadsPatch
+import app.zaxor.patches.facebook.nav.facebookCommentComposerCleanupPatch
+import app.zaxor.patches.facebook.nav.facebookDefaultCommentOrderPatch
+import app.zaxor.patches.facebook.nav.facebookFullHeightCommentsPatch
+import app.zaxor.patches.facebook.nav.facebookHideMenuPromotionsPatch
+import app.zaxor.patches.facebook.nav.facebookHideNavTabsPatch
+import app.zaxor.patches.facebook.nav.facebookHideProfileNotesPatch
+import app.zaxor.patches.facebook.nav.facebookHideReelsTabPatch
+import app.zaxor.patches.facebook.nav.facebookLocalChatBackgroundPatch
+import app.zaxor.patches.facebook.nav.facebookLocalFriendsDiffPatch
+import app.zaxor.patches.facebook.nav.facebookMarketplaceOnlyModePatch
+import app.zaxor.patches.facebook.nav.facebookMenuAuroraAndShortcutsPatch
+import app.zaxor.patches.facebook.nav.facebookOpenInFacebookSharePatch
+import app.zaxor.patches.facebook.nav.facebookOpenMessengerRoutingPatch
+import app.zaxor.patches.facebook.nav.facebookOpenOnChosenTabPatch
+import app.zaxor.patches.facebook.nav.facebookProfileSearchShortcutPatch
+import app.zaxor.patches.facebook.nav.facebookRemoveMarketplaceGapPatch
+import app.zaxor.patches.facebook.nav.facebookSearchDateRangePatch
+import app.zaxor.patches.facebook.nav.facebookSearchPostsTabPatch
+import app.zaxor.patches.facebook.nav.facebookSearchSavedButtonPatch
+import app.zaxor.patches.facebook.nav.facebookShareSheetCustomizerPatch
+import app.zaxor.patches.facebook.nav.facebookShareToFacebookChatsPatch
+import app.zaxor.patches.facebook.nav.facebookTabBarLayoutControlPatch
 import app.zaxor.patches.facebook.privacy.facebookAllowScreenshotsPatch
 import app.zaxor.patches.facebook.privacy.facebookBlockAdTelemetryPatch
 import app.zaxor.patches.facebook.privacy.facebookBlockScreenshotDetectionPatch
@@ -45,19 +115,47 @@ import app.zaxor.patches.facebook.privacy.facebookOriginalChatMediaPatch
 import app.zaxor.patches.facebook.privacy.facebookSanitizeSharingLinksPatch
 import app.zaxor.patches.facebook.privacy.facebookSkipLocationPromptsPatch
 import app.zaxor.patches.facebook.privacy.facebookViewStoriesAnonymouslyPatch
+import app.zaxor.patches.facebook.reels.facebookCleanupReelsOverlaysPatch
+import app.zaxor.patches.facebook.reels.facebookCleanupStoryViewerPatch
+import app.zaxor.patches.facebook.reels.facebookDisableDoubleTapLikePatch
+import app.zaxor.patches.facebook.reels.facebookHideStoryRingsPatch
+import app.zaxor.patches.facebook.reels.facebookHideSuggestedStoriesPatch
+import app.zaxor.patches.facebook.reels.facebookKeepReelSpeedPatch
+import app.zaxor.patches.facebook.reels.facebookNewestReelsFirstPatch
+import app.zaxor.patches.facebook.reels.facebookReelsDoubleTapSkipPatch
+import app.zaxor.patches.facebook.reels.facebookReelsFeedQualityFilterPatch
+import app.zaxor.patches.facebook.reels.facebookReelsHold2xSpeedPatch
+import app.zaxor.patches.facebook.reels.facebookReelsPlaybackBehaviorPatch
+import app.zaxor.patches.facebook.reels.facebookReelsPostGesturesPatch
+import app.zaxor.patches.facebook.reels.facebookReelsTapShowsControlsPatch
+import app.zaxor.patches.facebook.reels.facebookRoundStoriesTrayPatch
+import app.zaxor.patches.facebook.reels.facebookStopStoryAutoAdvancePatch
+import app.zaxor.patches.facebook.reels.facebookStoryViewerTapsPatch
 import app.zaxor.patches.facebook.settings.facebookSettingsMenuPatch
 import app.zaxor.patches.facebook.shared.FacebookConstants
 import app.zaxor.patches.facebook.shared.FacebookFeatureId
 import app.zaxor.patches.facebook.system.facebookAmoledDarkThemePatch
+import app.zaxor.patches.facebook.system.facebookBadgeLogoTabColorsPatch
 import app.zaxor.patches.facebook.system.facebookBiometricAppLockPatch
 import app.zaxor.patches.facebook.system.facebookChangePackageNamePatch
 import app.zaxor.patches.facebook.system.facebookCoexistMetaRestoreTrustPatch
+import app.zaxor.patches.facebook.system.facebookCustomAccentColorPatch
+import app.zaxor.patches.facebook.system.facebookCustomLauncherIconPatch
 import app.zaxor.patches.facebook.system.facebookDisablePlayStoreUpdatesPatch
+import app.zaxor.patches.facebook.system.facebookDisableScreenTransitionsPatch
 import app.zaxor.patches.facebook.system.facebookFloatingPillBackGuardPatch
+import app.zaxor.patches.facebook.system.facebookForceDarkModePatch
+import app.zaxor.patches.facebook.system.facebookHideMetaUpsellsPatch
+import app.zaxor.patches.facebook.system.facebookHoldAnalyticsSensorUploadsPatch
+import app.zaxor.patches.facebook.system.facebookHomeHeaderTextPatch
+import app.zaxor.patches.facebook.system.facebookMaterialYouThemePatch
 import app.zaxor.patches.facebook.system.facebookOledDimmer120HzPatch
+import app.zaxor.patches.facebook.system.facebookOptimizeSuppressGcStallsPatch
 import app.zaxor.patches.facebook.system.facebookStopUpdatePromptsPatch
 import app.zaxor.patches.facebook.system.facebookTurnOffHapticsPatch
 import app.zaxor.patches.facebook.system.facebookUseSystemEmojiPatch
+import app.zaxor.patches.facebook.system.facebookUseSystemFontPatch
+import app.zaxor.patches.facebook.system.facebookX86TranslatedStartPatch
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,9 +166,9 @@ import kotlin.test.assertTrue
 class FacebookExtensionSyncTest {
 
     private val allPatches = listOf(
-        // Settings (1)
+        // Settings Base (1)
         facebookSettingsMenuPatch,
-        // Ads & Commercial Blockers (7)
+        // 1. Ads & Commercial Blockers (11)
         facebookHideSponsoredPostsPatch,
         facebookHideSponsoredStoriesPatch,
         facebookBlockAdPrefetchPatch,
@@ -78,7 +176,11 @@ class FacebookExtensionSyncTest {
         facebookBlockInstantGamesAdsPatch,
         facebookHideSponsoredProfilePostsPatch,
         facebookBlockPromoNotificationsPatch,
-        // Feed, Reels & AI Clean-Up (13)
+        facebookHideSponsoredReelsPatch,
+        facebookHideSponsoredMarketplacePatch,
+        facebookHideSponsoredSearchPatch,
+        facebookHideAffiliateLinksPatch,
+        // 2. Feed, Reels & AI Clean-Up (28)
         facebookHideSuggestedPostsPatch,
         facebookHideFeedReelsPatch,
         facebookHideMetaAiPatch,
@@ -92,7 +194,90 @@ class FacebookExtensionSyncTest {
         facebookHideMetaAiCommentSummariesPatch,
         facebookHideCarrierBannersPatch,
         facebookHideReelInterestPromptsPatch,
-        // Privacy & Anti-Tracking (12)
+        facebookHideAiDetectedPostsPatch,
+        facebookHideMetaAiPostQuestionsPatch,
+        facebookHideMetaAiSearchPatch,
+        facebookAdvancedFeedFiltersPatch,
+        facebookHidePostPromptsPatch,
+        facebookShowFullPostTextPatch,
+        facebookFoldLongTextPatch,
+        facebookDisableAutoTranslationPatch,
+        facebookSeeWhoSharedPatch,
+        facebookPhotoCarouselPatch,
+        facebookHideFeedsHeaderPatch,
+        facebookPostActionButtonsPatch,
+        facebookPostMenuItemsFilterPatch,
+        facebookConfirmLikeFollowPatch,
+        facebookProfilePicturesStylePatch,
+        // 3. Native Media Downloads (4)
+        facebookDownloadPhotoPatch,
+        facebookDownloadVideoPatch,
+        facebookDownloadReelPatch,
+        facebookDownloadStoryPatch,
+        // 4. Video Playback & Audio (11)
+        facebookVideoBackgroundPlayPatch,
+        facebookVideoPictureInPicturePatch,
+        facebookDefaultPlaybackQualityPatch,
+        facebookKeepFeedVideosMutedPatch,
+        facebookVideoTapToPlayPatch,
+        facebookResumeLongVideosPatch,
+        facebookVideoBufferTuningPatch,
+        facebookVideoFrameStepPatch,
+        facebookVideoSkipSilencePatch,
+        facebookPinchToZoomPatch,
+        facebookKeepProgressBarPatch,
+        // 5. Reels & Stories Controls (16)
+        facebookDisableDoubleTapLikePatch,
+        facebookReelsDoubleTapSkipPatch,
+        facebookReelsHold2xSpeedPatch,
+        facebookKeepReelSpeedPatch,
+        facebookReelsTapShowsControlsPatch,
+        facebookNewestReelsFirstPatch,
+        facebookReelsPostGesturesPatch,
+        facebookCleanupReelsOverlaysPatch,
+        facebookReelsPlaybackBehaviorPatch,
+        facebookReelsFeedQualityFilterPatch,
+        facebookStopStoryAutoAdvancePatch,
+        facebookStoryViewerTapsPatch,
+        facebookHideStoryRingsPatch,
+        facebookHideSuggestedStoriesPatch,
+        facebookRoundStoriesTrayPatch,
+        facebookCleanupStoryViewerPatch,
+        // 6. Comments, Search & Profile Tools (10)
+        facebookDefaultCommentOrderPatch,
+        facebookFullHeightCommentsPatch,
+        facebookCommentComposerCleanupPatch,
+        facebookCommentActionsThreadsPatch,
+        facebookSearchDateRangePatch,
+        facebookSearchPostsTabPatch,
+        facebookProfileSearchShortcutPatch,
+        facebookSearchSavedButtonPatch,
+        facebookHideProfileNotesPatch,
+        facebookLocalFriendsDiffPatch,
+        // 7. Chats, Navigation, Menu & Sharing (14)
+        facebookCleanupChatListPatch,
+        facebookOpenMessengerRoutingPatch,
+        facebookLocalChatBackgroundPatch,
+        facebookShareToFacebookChatsPatch,
+        facebookHideNavTabsPatch,
+        facebookHideReelsTabPatch,
+        facebookMarketplaceOnlyModePatch,
+        facebookOpenOnChosenTabPatch,
+        facebookTabBarLayoutControlPatch,
+        facebookRemoveMarketplaceGapPatch,
+        facebookHideMenuPromotionsPatch,
+        facebookMenuAuroraAndShortcutsPatch,
+        facebookOpenInFacebookSharePatch,
+        facebookShareSheetCustomizerPatch,
+        // 8. Appearance, Typography & Themes (7)
+        facebookForceDarkModePatch,
+        facebookCustomAccentColorPatch,
+        facebookMaterialYouThemePatch,
+        facebookBadgeLogoTabColorsPatch,
+        facebookUseSystemFontPatch,
+        facebookHomeHeaderTextPatch,
+        facebookCustomLauncherIconPatch,
+        // 9. Privacy & Anti-Tracking (13)
         facebookBlockAdTelemetryPatch,
         facebookBlockScreenshotDetectionPatch,
         facebookSanitizeSharingLinksPatch,
@@ -105,7 +290,8 @@ class FacebookExtensionSyncTest {
         facebookSkipLocationPromptsPatch,
         facebookViewStoriesAnonymouslyPatch,
         facebookOriginalChatMediaPatch,
-        // Display, Media & Navigation (10)
+        facebookHoldAnalyticsSensorUploadsPatch,
+        // 10. Display, Media & Navigation (10)
         facebookDisableHdrBrightnessPatch,
         facebookLiquidGlassTabBarPatch,
         facebookUploadStoriesHdPatch,
@@ -116,7 +302,7 @@ class FacebookExtensionSyncTest {
         facebookHideTabBadgesPatch,
         facebookSellerViewProfilePatch,
         facebookHideGetMessengerCardPatch,
-        // System, Security & Coexistence (10)
+        // 11. System, Security & Coexistence (14)
         facebookAmoledDarkThemePatch,
         facebookOledDimmer120HzPatch,
         facebookBiometricAppLockPatch,
@@ -127,6 +313,23 @@ class FacebookExtensionSyncTest {
         facebookDisablePlayStoreUpdatesPatch,
         facebookCoexistMetaRestoreTrustPatch,
         facebookChangePackageNamePatch,
+        facebookHideMetaUpsellsPatch,
+        facebookDisableScreenTransitionsPatch,
+        facebookX86TranslatedStartPatch,
+        facebookOptimizeSuppressGcStallsPatch,
+        // 12. KazeXor Original Innovations (12)
+        facebookFocusReadingModePatch,
+        facebookLocalBookmarkVaultPatch,
+        facebookDoomscrollGuardPatch,
+        facebookQuietHoursSchedulerPatch,
+        facebookSpoilerShieldMutesPatch,
+        facebookUploadExifStripperPatch,
+        facebookMediaAudioToolsPatch,
+        facebookLinkForensicsSheetPatch,
+        facebookFeedFocusLensesPatch,
+        facebookBatteryThermalGovernorPatch,
+        facebookSmartCacheTrimmerPatch,
+        facebookA11yErgonomicsPatch,
     )
 
     private fun locateRepoRoot(): File {
@@ -141,8 +344,8 @@ class FacebookExtensionSyncTest {
     }
 
     @Test
-    fun `Facebook X0R exposes exactly 53 unique zero-stub patches targeting 589_0_0_103_55`() {
-        assertEquals(53, allPatches.size, "Expected 53 Facebook X0R patches (1 base + 52 real zero-stub features)")
+    fun `Facebook X0R exposes exactly 151 unique zero-stub patches targeting 589_0_0_103_55`() {
+        assertEquals(151, allPatches.size, "Expected 151 Facebook X0R patches (1 base + 150 real zero-stub features)")
         val names = allPatches.map { p ->
             assertNotNull(p.name, "Every Facebook patch must have a non-null name")
             p.name!!
@@ -160,7 +363,7 @@ class FacebookExtensionSyncTest {
         val content = javaEnumFile.readText()
         val regex = Regex("""[A-Z0-9_]+\("([a-z0-9_]+)",\s*Section\.""")
         val javaIds = regex.findAll(content).map { it.groupValues[1] }.toList()
-        assertEquals(52, javaIds.size, "Expected 52 enum entries in FacebookPatchFeature.java")
+        assertEquals(150, javaIds.size, "Expected 150 enum entries in FacebookPatchFeature.java")
         assertEquals(FacebookFeatureId.ALL.toSet(), javaIds.toSet(), "Kotlin FacebookFeatureId and Java FacebookPatchFeature out of sync")
     }
 

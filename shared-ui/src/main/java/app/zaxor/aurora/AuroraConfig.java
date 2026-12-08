@@ -112,6 +112,7 @@ public final class AuroraConfig {
     public static final String KEY_RECENT_LANGUAGES = "aurora_recent_languages";
     public static final String KEY_SAFE_RECOVERY = "aurora_safe_recovery";
 
+    private static final Object STATE_LOCK = new Object();
     private static final ConcurrentHashMap<String, Object> MEM = new ConcurrentHashMap<>();
     private static volatile boolean hydrated;
 
@@ -323,52 +324,67 @@ public final class AuroraConfig {
     }
 
     public void save(Context context) {
-        MEM.put(KEY_PERF_MODE, clamp(perfMode, PERF_ULTRA, PERF_CUSTOM));
-        MEM.put(KEY_THEME_PRESET, clamp(themePreset, 0, THEME_COUNT - 1));
-        MEM.put(KEY_SURFACE_MODE, clamp(surfaceMode, SURFACE_AUTO, SURFACE_AMOLED));
-        MEM.put(KEY_MATERIAL_YOU, materialYou);
-        MEM.put(KEY_CUSTOM_ACCENT, customAccent);
-        MEM.put(KEY_CUSTOM_SECONDARY, customSecondary);
-        MEM.put(KEY_CUSTOM_BG, customBg);
-        MEM.put(KEY_CUSTOM_SURFACE, customSurface);
-        MEM.put(KEY_TRANSPARENCY_PCT, clamp(transparencyPct, 0, 40));
-        MEM.put(KEY_GLASS_PCT, clamp(glassPct, 0, 100));
-        MEM.put(KEY_BLUR_DP, clamp(blurDp, 0, 24));
-        MEM.put(KEY_GLOW_PCT, clamp(glowPct, 0, 100));
-        MEM.put(KEY_SHADOW_PCT, clamp(shadowPct, 0, 100));
-        MEM.put(KEY_CORNER_RADIUS_DP, clamp(cornerRadiusDp, 8, 28));
-        MEM.put(KEY_DENSITY, clamp(density, DENSITY_COMPACT, DENSITY_SPACIOUS));
-        MEM.put(KEY_ICON_STYLE, clamp(iconStyle, ICON_SQUIRCLE_GLOW, ICON_HOLOGRAPHIC));
-        MEM.put(KEY_MOTION_SPEED_PCT, normalizeMotionSpeed(motionSpeedPct));
-        MEM.put(KEY_MOTION_INTENSITY, clamp(motionIntensity, MOTION_OFF, MOTION_EXPRESSIVE));
-        MEM.put(KEY_AMBIENT_EFFECTS, ambientEffects);
-        MEM.put(KEY_HAPTICS, haptics);
-        MEM.put(KEY_HIGH_REFRESH, highRefreshRate);
-        SharedPreferences sp = prefs(context);
-        if (sp != null) {
-            sp.edit()
-                .putInt(KEY_PERF_MODE, (Integer) MEM.get(KEY_PERF_MODE))
-                .putInt(KEY_THEME_PRESET, (Integer) MEM.get(KEY_THEME_PRESET))
-                .putInt(KEY_SURFACE_MODE, (Integer) MEM.get(KEY_SURFACE_MODE))
-                .putBoolean(KEY_MATERIAL_YOU, materialYou)
-                .putInt(KEY_CUSTOM_ACCENT, customAccent)
-                .putInt(KEY_CUSTOM_SECONDARY, customSecondary)
-                .putInt(KEY_CUSTOM_BG, customBg)
-                .putInt(KEY_CUSTOM_SURFACE, customSurface)
-                .putInt(KEY_TRANSPARENCY_PCT, (Integer) MEM.get(KEY_TRANSPARENCY_PCT))
-                .putInt(KEY_GLASS_PCT, (Integer) MEM.get(KEY_GLASS_PCT))
-                .putInt(KEY_BLUR_DP, (Integer) MEM.get(KEY_BLUR_DP))
-                .putInt(KEY_GLOW_PCT, (Integer) MEM.get(KEY_GLOW_PCT))
-                .putInt(KEY_SHADOW_PCT, (Integer) MEM.get(KEY_SHADOW_PCT))
-                .putInt(KEY_CORNER_RADIUS_DP, (Integer) MEM.get(KEY_CORNER_RADIUS_DP))
-                .putInt(KEY_DENSITY, (Integer) MEM.get(KEY_DENSITY))
-                .putInt(KEY_ICON_STYLE, (Integer) MEM.get(KEY_ICON_STYLE))
-                .putInt(KEY_MOTION_SPEED_PCT, (Integer) MEM.get(KEY_MOTION_SPEED_PCT))
-                .putInt(KEY_MOTION_INTENSITY, (Integer) MEM.get(KEY_MOTION_INTENSITY))
-                .putBoolean(KEY_AMBIENT_EFFECTS, ambientEffects)
-                .putBoolean(KEY_HAPTICS, haptics)
-                .putBoolean(KEY_HIGH_REFRESH, highRefreshRate)
-                .apply();
+        final int cPerf = clamp(perfMode, PERF_ULTRA, PERF_CUSTOM);
+        final int cTheme = clamp(themePreset, 0, THEME_COUNT - 1);
+        final int cSurf = clamp(surfaceMode, SURFACE_AUTO, SURFACE_AMOLED);
+        final int cTrans = clamp(transparencyPct, 0, 40);
+        final int cGlass = clamp(glassPct, 0, 100);
+        final int cBlur = clamp(blurDp, 0, 24);
+        final int cGlow = clamp(glowPct, 0, 100);
+        final int cShadow = clamp(shadowPct, 0, 100);
+        final int cCorner = clamp(cornerRadiusDp, 8, 28);
+        final int cDensity = clamp(density, DENSITY_COMPACT, DENSITY_SPACIOUS);
+        final int cIcon = clamp(iconStyle, ICON_SQUIRCLE_GLOW, ICON_HOLOGRAPHIC);
+        final int cMotionSpd = normalizeMotionSpeed(motionSpeedPct);
+        final int cMotionInt = clamp(motionIntensity, MOTION_OFF, MOTION_EXPRESSIVE);
+        synchronized (STATE_LOCK) {
+            MEM.put(KEY_PERF_MODE, cPerf);
+            MEM.put(KEY_THEME_PRESET, cTheme);
+            MEM.put(KEY_SURFACE_MODE, cSurf);
+            MEM.put(KEY_MATERIAL_YOU, materialYou);
+            MEM.put(KEY_CUSTOM_ACCENT, customAccent);
+            MEM.put(KEY_CUSTOM_SECONDARY, customSecondary);
+            MEM.put(KEY_CUSTOM_BG, customBg);
+            MEM.put(KEY_CUSTOM_SURFACE, customSurface);
+            MEM.put(KEY_TRANSPARENCY_PCT, cTrans);
+            MEM.put(KEY_GLASS_PCT, cGlass);
+            MEM.put(KEY_BLUR_DP, cBlur);
+            MEM.put(KEY_GLOW_PCT, cGlow);
+            MEM.put(KEY_SHADOW_PCT, cShadow);
+            MEM.put(KEY_CORNER_RADIUS_DP, cCorner);
+            MEM.put(KEY_DENSITY, cDensity);
+            MEM.put(KEY_ICON_STYLE, cIcon);
+            MEM.put(KEY_MOTION_SPEED_PCT, cMotionSpd);
+            MEM.put(KEY_MOTION_INTENSITY, cMotionInt);
+            MEM.put(KEY_AMBIENT_EFFECTS, ambientEffects);
+            MEM.put(KEY_HAPTICS, haptics);
+            MEM.put(KEY_HIGH_REFRESH, highRefreshRate);
+            SharedPreferences sp = prefs(context);
+            if (sp != null) {
+                sp.edit()
+                    .putInt(KEY_PERF_MODE, cPerf)
+                    .putInt(KEY_THEME_PRESET, cTheme)
+                    .putInt(KEY_SURFACE_MODE, cSurf)
+                    .putBoolean(KEY_MATERIAL_YOU, materialYou)
+                    .putInt(KEY_CUSTOM_ACCENT, customAccent)
+                    .putInt(KEY_CUSTOM_SECONDARY, customSecondary)
+                    .putInt(KEY_CUSTOM_BG, customBg)
+                    .putInt(KEY_CUSTOM_SURFACE, customSurface)
+                    .putInt(KEY_TRANSPARENCY_PCT, cTrans)
+                    .putInt(KEY_GLASS_PCT, cGlass)
+                    .putInt(KEY_BLUR_DP, cBlur)
+                    .putInt(KEY_GLOW_PCT, cGlow)
+                    .putInt(KEY_SHADOW_PCT, cShadow)
+                    .putInt(KEY_CORNER_RADIUS_DP, cCorner)
+                    .putInt(KEY_DENSITY, cDensity)
+                    .putInt(KEY_ICON_STYLE, cIcon)
+                    .putInt(KEY_MOTION_SPEED_PCT, cMotionSpd)
+                    .putInt(KEY_MOTION_INTENSITY, cMotionInt)
+                    .putBoolean(KEY_AMBIENT_EFFECTS, ambientEffects)
+                    .putBoolean(KEY_HAPTICS, haptics)
+                    .putBoolean(KEY_HIGH_REFRESH, highRefreshRate)
+                    .apply();
+            }
         }
     }
 
@@ -394,15 +410,17 @@ public final class AuroraConfig {
 
     /** Cycles quick surface look directly from the Hub header: Auto -> Dark -> AMOLED -> Light. */
     public static AuroraConfig cycleSurfaceMode(Context context) {
-        AuroraConfig c = load(context);
-        switch (c.surfaceMode) {
-            case SURFACE_AUTO: c.surfaceMode = SURFACE_DARK; break;
-            case SURFACE_DARK: c.surfaceMode = SURFACE_AMOLED; break;
-            case SURFACE_AMOLED: c.surfaceMode = SURFACE_LIGHT; break;
-            default: c.surfaceMode = SURFACE_AUTO; break;
+        synchronized (STATE_LOCK) {
+            AuroraConfig c = load(context);
+            switch (c.surfaceMode) {
+                case SURFACE_AUTO: c.surfaceMode = SURFACE_DARK; break;
+                case SURFACE_DARK: c.surfaceMode = SURFACE_AMOLED; break;
+                case SURFACE_AMOLED: c.surfaceMode = SURFACE_LIGHT; break;
+                default: c.surfaceMode = SURFACE_AUTO; break;
+            }
+            c.save(context);
+            return c;
         }
-        c.save(context);
-        return c;
     }
 
     // --- Favorites & Recents (per-app productivity state) ---
@@ -430,21 +448,23 @@ public final class AuroraConfig {
 
     public static boolean toggleFavorite(Context context, String featureId) {
         if (!isValidFeatureId(featureId)) return false;
-        LinkedHashSet<String> set = new LinkedHashSet<>(getFavorites(context));
-        boolean added;
-        if (set.contains(featureId)) {
-            set.remove(featureId);
-            added = false;
-        } else {
-            if (set.size() >= MAX_FAVORITES) {
-                String first = set.iterator().next();
-                set.remove(first);
+        synchronized (STATE_LOCK) {
+            LinkedHashSet<String> set = new LinkedHashSet<>(getFavorites(context));
+            boolean added;
+            if (set.contains(featureId)) {
+                set.remove(featureId);
+                added = false;
+            } else {
+                if (set.size() >= MAX_FAVORITES) {
+                    String first = set.iterator().next();
+                    set.remove(first);
+                }
+                set.add(featureId);
+                added = true;
             }
-            set.add(featureId);
-            added = true;
+            putString(context, KEY_FAVORITES, joinCsv(set));
+            return added;
         }
-        putString(context, KEY_FAVORITES, joinCsv(set));
-        return added;
     }
 
     public static List<String> getRecents(Context context) {
@@ -455,13 +475,15 @@ public final class AuroraConfig {
 
     public static void recordRecent(Context context, String featureId) {
         if (!isValidFeatureId(featureId)) return;
-        List<String> list = getRecents(context);
-        list.remove(featureId);
-        list.add(0, featureId);
-        while (list.size() > MAX_RECENTS) {
-            list.remove(list.size() - 1);
+        synchronized (STATE_LOCK) {
+            List<String> list = getRecents(context);
+            list.remove(featureId);
+            list.add(0, featureId);
+            while (list.size() > MAX_RECENTS) {
+                list.remove(list.size() - 1);
+            }
+            putString(context, KEY_RECENTS, joinCsv(list));
         }
-        putString(context, KEY_RECENTS, joinCsv(list));
     }
 
     // --- Portable JSON Export / Import (zero external dependencies) ---
@@ -671,17 +693,19 @@ public final class AuroraConfig {
 
     public static boolean toggleFavoriteLanguage(Context context, String code) {
         if (code == null || code.trim().isEmpty()) return false;
-        LinkedHashSet<String> set = new LinkedHashSet<>(getFavoriteLanguages(context));
-        boolean added;
-        if (set.contains(code)) {
-            set.remove(code);
-            added = false;
-        } else {
-            set.add(code);
-            added = true;
+        synchronized (STATE_LOCK) {
+            LinkedHashSet<String> set = new LinkedHashSet<>(getFavoriteLanguages(context));
+            boolean added;
+            if (set.contains(code)) {
+                set.remove(code);
+                added = false;
+            } else {
+                set.add(code);
+                added = true;
+            }
+            putString(context, KEY_FAVORITE_LANGUAGES, joinCsv(set));
+            return added;
         }
-        putString(context, KEY_FAVORITE_LANGUAGES, String.join(",", set));
-        return added;
     }
 
     public static List<String> getRecentLanguages(Context context) {
@@ -698,17 +722,21 @@ public final class AuroraConfig {
 
     public static void recordRecentLanguage(Context context, String code) {
         if (code == null || code.trim().isEmpty() || AuroraI18n.LANG_AUTO.equals(code)) return;
-        ArrayList<String> list = new ArrayList<>(getRecentLanguages(context));
-        list.remove(code);
-        list.add(0, code);
-        while (list.size() > 8) list.remove(list.size() - 1);
-        putString(context, KEY_RECENT_LANGUAGES, String.join(",", list));
+        synchronized (STATE_LOCK) {
+            ArrayList<String> list = new ArrayList<>(getRecentLanguages(context));
+            list.remove(code);
+            list.add(0, code);
+            while (list.size() > 8) list.remove(list.size() - 1);
+            putString(context, KEY_RECENT_LANGUAGES, joinCsv(list));
+        }
     }
 
     /** Clears in-memory cache for pure-JVM unit tests. */
     public static void clearForTests() {
-        MEM.clear();
-        hydrated = false;
+        synchronized (STATE_LOCK) {
+            MEM.clear();
+            hydrated = false;
+        }
     }
 
     public static String perfModeLabel(int mode, boolean vi) {
@@ -813,19 +841,22 @@ public final class AuroraConfig {
 
     private static void ensureHydrated(Context context) {
         if (hydrated || context == null) return;
-        SharedPreferences sp = prefs(context);
-        if (sp == null) return;
-        try {
-            Map<String, ?> all = sp.getAll();
-            if (all != null) {
-                for (Map.Entry<String, ?> e : all.entrySet()) {
-                    if (e.getKey() != null && e.getValue() != null) {
-                        MEM.putIfAbsent(e.getKey(), e.getValue());
+        synchronized (STATE_LOCK) {
+            if (hydrated) return;
+            SharedPreferences sp = prefs(context);
+            if (sp == null) return;
+            try {
+                Map<String, ?> all = sp.getAll();
+                if (all != null) {
+                    for (Map.Entry<String, ?> e : all.entrySet()) {
+                        if (e.getKey() != null && e.getValue() != null) {
+                            MEM.putIfAbsent(e.getKey(), e.getValue());
+                        }
                     }
                 }
-            }
-            hydrated = true;
-        } catch (Throwable ignored) { }
+                hydrated = true;
+            } catch (Throwable ignored) { }
+        }
     }
 
     private static int getInt(String key, int def) {

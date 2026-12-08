@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll127Features() {
-        assertEquals(127, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll239Features() {
+        assertEquals(239, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -910,5 +910,61 @@ public class InstagramExtensionTest {
         assertTrue(InstagramSettings.setLanguage("auto"));
         assertEquals("auto", InstagramSettings.getLanguage());
         assertFalse(InstagramSettings.setLanguage("not-a-locale"));
+    }
+
+    @Test
+    public void waveOSupersetAndOriginalInnovationsWork() {
+        // 1) DM & Profile Wave O helpers
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SEND_KEYBOARD_GIFS, true);
+        assertFalse(InstagramWaveODmProfileHelpers.isUnsupportedGif(true));
+        assertEquals("direct_v2/threads/broadcast/photo_attachment/",
+                InstagramWaveODmProfileHelpers.rewriteGifEndpoint("direct_v2/threads/broadcast/animated_image_attachment/"));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.MANUAL_READ_AND_INBOX_TOOLS, true);
+        assertEquals(60_000L, InstagramWaveODmProfileHelpers.activeNowTimeoutMs(300_000L));
+        InstagramWaveODmProfileHelpers.markThreadManuallyRead("thread_42");
+        assertTrue(InstagramWaveODmProfileHelpers.isPerChatSeenForcedRead("thread_42"));
+
+        // 2) Feed & Comments Wave O helpers
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.START_HOME_ON_FOLLOWING, true);
+        assertTrue(InstagramWaveOFeedCommentsHelpers.startOnFollowingFlag(0));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HOLD_FEED_VIDEO_2X, true);
+        assertTrue(InstagramWaveOFeedCommentsHelpers.holdFeedVideo2xFlag(0));
+        assertEquals(2.0, InstagramWaveOFeedCommentsHelpers.holdFeedVideo2xSpeed(1.0), 0.01);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.EXPAND_CAPTIONS, true);
+        assertEquals(50, InstagramWaveOFeedCommentsHelpers.captionMaxLines(null, 2));
+        assertFalse(InstagramWaveOFeedCommentsHelpers.formatEpochSeconds(1700000000L).isEmpty());
+
+        // 3) Reels & Stories Wave O helpers
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.REEL_SEEK_BAR_ALWAYS, true);
+        assertTrue(InstagramWaveOPlaybackStoriesHelpers.reelSeekBarFlag(0));
+        assertEquals(0L, InstagramWaveOPlaybackStoriesHelpers.reelSeekBarMinDuration(15000L));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.DOUBLE_TAP_SKIP_REELS, true);
+        assertEquals(10.0, InstagramWaveOPlaybackStoriesHelpers.doubleTapSkipSeconds(5.0), 0.01);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.CUSTOMIZE_STORY_RINGS_AND_BAR, true);
+        assertEquals(85f, InstagramWaveOPlaybackStoriesHelpers.scaleStoryRingSize(100f), 0.1f);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.UPLOAD_FULL_QUALITY_VIDEO, true);
+        assertEquals(98, InstagramWaveOPlaybackStoriesHelpers.uploadPhotoQuality(80));
+        assertEquals(20_000_000, InstagramWaveOPlaybackStoriesHelpers.uploadVideoBitrate(null, 5_000_000));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.PAUSE_REELS_WATCH_HISTORY, true);
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldBlockUriPath("/api/v1/clips/write_seen_state/"));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.OPEN_REEL_LINKS_DIRECTLY, true);
+        assertTrue(InstagramNetworkAndFeedHelpers.shouldBlockUriPath("/api/v1/discover/external_link_sharing_user_info/"));
+
+        // 4) System & Original Innovations helpers
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.FORCE_PHONE_LAYOUT, true);
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.filterHingeSensor(true));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_HOME_FEED, true);
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDDEN_HOME_BACK_EXIT, true);
+        assertEquals(1, InstagramWaveOSystemInnovationsHelpers.adjustHiddenHomeBackDepth(
+                java.util.Arrays.asList("HOME", "DM"), 2));
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SANITIZE_SHARE_LINKS, true);
+        java.util.List<String> entities = InstagramWaveOSystemInnovationsHelpers.extractCaptionEntities(
+                "Check https://example.com/?utm_source=ig&id=7 with @kazelab and #zaxor");
+        assertTrue(entities.contains("https://example.com/?id=7"));
+        assertTrue(entities.contains("@kazelab"));
+        assertTrue(entities.contains("#zaxor"));
+        String health = InstagramWaveOSystemInnovationsHelpers.buildLocalHookHealthReport();
+        assertTrue(health.contains("239"));
     }
 }

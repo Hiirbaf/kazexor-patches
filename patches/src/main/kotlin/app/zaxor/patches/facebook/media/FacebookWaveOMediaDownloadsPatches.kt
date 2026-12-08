@@ -212,7 +212,12 @@ val facebookVideoBackgroundPlayPatch = patch(
         classDefByOrNull(mgrDesc)?.let { cd ->
             for (m in mutableClassDefBy(cd.type).methods) {
                 if (m.name == "<init>" || m.name == "<clinit>" || m.implementation == null) continue
-                if (m.returnType == "Z") {
+                val ln = m.name.lowercase()
+                if (m.returnType == "Z" &&
+                    (ln.contains("eligible") || ln.contains("allow") || ln.contains("enable") ||
+                        ln.contains("background") || ln.contains("canplay") || ln.contains("should") ||
+                        methodContainsString(m, "background"))
+                ) {
                     fbHookBooleanReturns(m, "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->enableBackgroundPlay(Z)Z")
                 }
             }
@@ -577,15 +582,31 @@ val facebookKeepProgressBarPatch = patch(
                 "VDDScrubberPlugin.updateToPassiveScrubber",
                 "UDDScrubberBasePlugin.updateProgress",
                 "VideoControlsExtension",
+                "ai_styles_drafts",
             ),
             boolReturnSig = "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->keepProgressBarVisible(Z)Z",
         )
         val fsControlsDesc = "Lcom/facebook/feed/video/fullscreen/orion/FeedFullscreenVideoControlsPlugin;"
-        classDefByOrNull(fsControlsDesc)?.let { cd ->
-            for (m in mutableClassDefBy(cd.type).methods) {
-                if (m.name == "<init>" || m.name == "<clinit>" || m.implementation == null) continue
-                if (m.returnType == "Z" && fbHookBooleanReturns(m, "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->keepProgressBarVisible(Z)Z") > 0) {
-                    hooked++
+        val fsClass = classDefByOrNull(fsControlsDesc)
+        // Check both FeedFullscreenVideoControlsPlugin AND its superclass (585–589 fade timer lives in superclass)
+        val controlClasses = listOfNotNull(fsClass?.type, fsClass?.superclass).distinct()
+        for (clsType in controlClasses) {
+            classDefByOrNull(clsType)?.let { cd ->
+                for (m in mutableClassDefBy(cd.type).methods) {
+                    if (m.name == "<init>" || m.name == "<clinit>" || m.implementation == null) continue
+                    val callsFadeTimer = m.implementation!!.instructions.any { insn ->
+                        val ref = (insn as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
+                            ?.reference as? com.android.tools.smali.dexlib2.iface.reference.MethodReference
+                        ref != null && ref.definingClass == "Landroid/os/Handler;" &&
+                            (ref.name == "sendEmptyMessageDelayed" || ref.name == "postDelayed")
+                    }
+                    if (callsFadeTimer && m.returnType == "V") {
+                        if (fbPrependVoidGate(m, "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->suppressControlsAutoHide()Z")) {
+                            hooked++
+                        }
+                    } else if (m.returnType == "Z" && fbHookBooleanReturns(m, "$WAVE_O_PLAYER_NAV_HOOKS_CLASS->keepProgressBarVisible(Z)Z") > 0) {
+                        hooked++
+                    }
                 }
             }
         }

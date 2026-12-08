@@ -57,13 +57,20 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     private static final String PREF_CUSTOM_EMOJI_PATH = "ig_waveo_custom_emoji_path";
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final Object PREF_LOCK = new Object();
     private static final ExecutorService IO_EXEC = Executors.newSingleThreadExecutor();
     private static final Set<String> DISCOVERED_SETTINGS_ROWS = Collections.synchronizedSet(new LinkedHashSet<String>());
     private static final AtomicLong LAST_OLED_TOUCH_MS = new AtomicLong(System.currentTimeMillis());
 
     private static final Pattern ENTITY_PATTERN = Pattern.compile(
-            "(https?://[^\\s<>\"']+|@[A-Za-z0-9._]{2,30}|#[\\p{L}\\p{N}_]{2,40}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+            "(https?://[^\\s<>\"']{1,512}|@[A-Za-z0-9._]{2,30}|#[\\p{L}\\p{N}_]{2,40}|[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\\.[A-Za-z0-9-]{1,63}){1,8})"
     );
+    private static final long MAX_CUSTOM_FONT_BYTES = 25L * 1024L * 1024L;
+    private static final int MAX_DIR_DEPTH = 16;
+    private static final Set<String> ALLOWED_STORAGE_BUCKETS = Collections.unmodifiableSet(new LinkedHashSet<>(java.util.Arrays.asList(
+            "ExoPlayerCacheDir", "image_cache", "ig_video_cache", "downloaded_fonts", "bloks_cache",
+            "videoprefetchcache", "videocachemetadata"
+    )));
 
     private static volatile boolean cachePruneScheduled = false;
     private static volatile int oledShiftStep = 0;
@@ -155,20 +162,44 @@ public final class InstagramWaveOSystemInnovationsHelpers {
 
     // ── 3–4. Custom App Font & Custom Emoji Style ──────────────────────────────
 
+    private static Typeface loadConfinedFontFile(String path) {
+        if (path == null || path.isEmpty()) return null;
+        Context app = InstagramRuntime.getAppContext();
+        if (app == null) return null;
+        try {
+            File f = new File(path);
+            if (!f.isFile() || !f.canRead() || java.nio.file.Files.isSymbolicLink(f.toPath())) return null;
+            long len = f.length();
+            if (len < 12L || len > MAX_CUSTOM_FONT_BYTES) return null;
+            String canon = f.getCanonicalPath();
+            String filesRoot = app.getFilesDir().getCanonicalPath() + File.separator;
+            String cacheRoot = app.getCacheDir().getCanonicalPath() + File.separator;
+            if (!canon.startsWith(filesRoot) && !canon.startsWith(cacheRoot)) return null;
+            byte[] hdr = new byte[4];
+            try (java.io.FileInputStream fis = new java.io.FileInputStream(f)) {
+                if (fis.read(hdr) != 4) return null;
+            }
+            boolean validMagic =
+                    (hdr[0] == 0x00 && hdr[1] == 0x01 && hdr[2] == 0x00 && hdr[3] == 0x00) // TTF
+                    || (hdr[0] == 'O' && hdr[1] == 'T' && hdr[2] == 'T' && hdr[3] == 'O')   // OTF
+                    || (hdr[0] == 't' && hdr[1] == 't' && hdr[2] == 'c' && hdr[3] == 'f')   // TTC
+                    || (hdr[0] == 't' && hdr[1] == 'r' && hdr[2] == 'u' && hdr[3] == 'e');  // TrueType
+            if (!validMagic) return null;
+            return Typeface.createFromFile(f);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     public static Typeface resolveCustomAppTypeface(Typeface stock) {
         if (!isWaveOActive("custom_app_font")) return stock;
         if (cachedCustomFont != null) return cachedCustomFont;
         SharedPreferences p = prefs();
         String path = p != null ? p.getString(PREF_CUSTOM_FONT_PATH, "") : "";
-        if (path != null && !path.isEmpty()) {
-            File f = new File(path);
-            if (f.isFile() && f.canRead()) {
-                try {
-                    cachedCustomFont = Typeface.createFromFile(f);
-                    return cachedCustomFont;
-                } catch (Throwable ignored) {
-                }
-            }
+        Typeface loaded = loadConfinedFontFile(path);
+        if (loaded != null) {
+            cachedCustomFont = loaded;
+            return loaded;
         }
         return Typeface.SANS_SERIF;
     }
@@ -178,15 +209,10 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         if (cachedCustomEmoji != null) return cachedCustomEmoji;
         SharedPreferences p = prefs();
         String path = p != null ? p.getString(PREF_CUSTOM_EMOJI_PATH, "") : "";
-        if (path != null && !path.isEmpty()) {
-            File f = new File(path);
-            if (f.isFile() && f.canRead()) {
-                try {
-                    cachedCustomEmoji = Typeface.createFromFile(f);
-                    return cachedCustomEmoji;
-                } catch (Throwable ignored) {
-                }
-            }
+        Typeface loaded = loadConfinedFontFile(path);
+        if (loaded != null) {
+            cachedCustomEmoji = loaded;
+            return loaded;
         }
         return stock;
     }
@@ -217,7 +243,9 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     }
 
     public static Set<String> getDiscoveredSettingsRows() {
-        return new LinkedHashSet<>(DISCOVERED_SETTINGS_ROWS);
+        synchronized (DISCOVERED_SETTINGS_ROWS) {
+            return new LinkedHashSet<>(DISCOVERED_SETTINGS_ROWS);
+        }
     }
 
     // ── 7. Hide Share Sheet Groups & Clutter ───────────────────────────────────
@@ -405,20 +433,50 @@ public final class InstagramWaveOSystemInnovationsHelpers {
 
     // ── Original Innovation #6: Reels Gesture Studio (Edge Brightness & Volume) ──
 
+    private static boolean isReelsScreenActive(Activity activity) {
+        if (activity == null) return false;
+        String cls = activity.getClass().getName().toLowerCase(Locale.ROOT);
+        if (cls.contains("clips") || cls.contains("reel")) return true;
+        try {
+            View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
+            if (decor instanceof ViewGroup) {
+                View clipsView = findViewByNameContains(activity, (ViewGroup) decor, "clips_viewer");
+                if (clipsView != null && clipsView.isShown()) return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
     public static boolean onReelsEdgeGestureTouch(Activity activity, MotionEvent ev) {
         if (activity == null || ev == null) return false;
-        if (!isWaveOActive("reels_gesture_studio")) return false;
-        int width = activity.getResources().getDisplayMetrics().widthPixels;
-        int height = activity.getResources().getDisplayMetrics().heightPixels;
-        if (width <= 0 || height <= 0) return false;
+        if (ev.getPointerCount() != 1) {
+            gestureSide = 0;
+            gestureStartY = -1f;
+            return false;
+        }
+        if (!isWaveOActive("reels_gesture_studio")) {
+            gestureSide = 0;
+            gestureStartY = -1f;
+            return false;
+        }
         int action = ev.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
+            int width = activity.getResources().getDisplayMetrics().widthPixels;
+            if (width <= 0) {
+                gestureSide = 0;
+                gestureStartY = -1f;
+                return false;
+            }
             float x = ev.getRawX();
+            int candidateSide = 0;
             if (x < width * 0.12f) {
-                gestureSide = -1;
-                gestureStartY = ev.getRawY();
+                candidateSide = -1;
             } else if (x > width * 0.88f) {
-                gestureSide = 1;
+                candidateSide = 1;
+            }
+            // Only traverse the decor hierarchy on ACTION_DOWN inside an edge band (zero work on normal taps or ACTION_MOVE).
+            if (candidateSide != 0 && isReelsScreenActive(activity)) {
+                gestureSide = candidateSide;
                 gestureStartY = ev.getRawY();
             } else {
                 gestureSide = 0;
@@ -427,6 +485,8 @@ public final class InstagramWaveOSystemInnovationsHelpers {
             return false;
         }
         if (action == MotionEvent.ACTION_MOVE && gestureSide != 0 && gestureStartY >= 0f) {
+            int height = activity.getResources().getDisplayMetrics().heightPixels;
+            if (height <= 0) return false;
             float deltaY = gestureStartY - ev.getRawY();
             if (Math.abs(deltaY) < 40f) return false;
             gestureStartY = ev.getRawY();
@@ -504,9 +564,12 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         String summary = "[" + stamp + "] @" + (author != null ? author : "post")
                 + " (" + (postId != null ? postId : "saved") + "): "
                 + (caption != null && caption.length() > 80 ? caption.substring(0, 80) + "..." : (caption != null ? caption : url));
-        Set<String> set = new LinkedHashSet<>(p.getStringSet(PREF_BOOKMARK_VAULT, Collections.<String>emptySet()));
-        set.add(summary);
-        p.edit().putStringSet(PREF_BOOKMARK_VAULT, set).apply();
+        synchronized (PREF_LOCK) {
+            Set<String> stored = p.getStringSet(PREF_BOOKMARK_VAULT, null);
+            Set<String> set = stored != null ? new LinkedHashSet<>(stored) : new LinkedHashSet<String>();
+            set.add(summary);
+            p.edit().putStringSet(PREF_BOOKMARK_VAULT, set).apply();
+        }
     }
 
     public static String getOfflineVaultSummary() {
@@ -547,11 +610,20 @@ public final class InstagramWaveOSystemInnovationsHelpers {
 
     public static long clearStorageBucket(Context ctx, String bucketName) {
         Context app = ctx != null ? ctx : InstagramRuntime.getAppContext();
-        if (app == null || bucketName == null || bucketName.contains("..")) return 0L;
-        File dir = new File(app.getCacheDir(), bucketName);
-        long before = dirSizeBytes(dir);
-        deleteContentsSafe(dir);
-        return before;
+        if (app == null || bucketName == null || !ALLOWED_STORAGE_BUCKETS.contains(bucketName)) return 0L;
+        try {
+            File cacheRoot = app.getCacheDir();
+            File dir = new File(cacheRoot, bucketName);
+            String rootCanon = cacheRoot.getCanonicalPath() + File.separator;
+            if (!dir.getCanonicalPath().startsWith(rootCanon) || java.nio.file.Files.isSymbolicLink(dir.toPath())) {
+                return 0L;
+            }
+            long before = dirSizeBytes(dir);
+            deleteContentsSafe(dir);
+            return before;
+        } catch (Throwable ignored) {
+            return 0L;
+        }
     }
 
     // ── Original Innovation #12: Adaptive Battery & Thermal Media Guard ────────
@@ -561,19 +633,19 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         Context ctx = InstagramRuntime.getAppContext();
         if (ctx == null) return false;
         try {
-            if (Build.VERSION.SDK_INT >= 29) {
-                PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
-                if (pm != null && pm.getCurrentThermalStatus() >= PowerManager.THERMAL_STATUS_MODERATE) {
+            PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                if (pm.isPowerSaveMode()) {
+                    return true;
+                }
+                if (Build.VERSION.SDK_INT >= 29 && Api29Thermal.isModerateOrHigher(pm)) {
                     return true;
                 }
             }
-            IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-            Intent status = ctx.registerReceiver(null, filter);
-            if (status != null) {
-                int level = status.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-                int scale = status.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
-                int plugged = status.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
-                if (plugged == 0 && level >= 0 && scale > 0 && (level * 100 / scale) < 20) {
+            BatteryManager bm = (BatteryManager) ctx.getSystemService(Context.BATTERY_SERVICE);
+            if (bm != null && !bm.isCharging()) {
+                int pct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (pct > 0 && pct < 20) {
                     return true;
                 }
             }
@@ -587,8 +659,9 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     public static List<String> extractCaptionEntities(String text) {
         List<String> out = new ArrayList<>();
         if (text == null || text.isEmpty()) return out;
+        String bounded = text.length() > 8192 ? text.substring(0, 8192) : text;
         Set<String> seen = new LinkedHashSet<>();
-        Matcher m = ENTITY_PATTERN.matcher(text);
+        Matcher m = ENTITY_PATTERN.matcher(bounded);
         while (m.find()) {
             String token = m.group(1);
             if (token == null) continue;
@@ -689,26 +762,45 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     }
 
     private static long dirSizeBytes(File dir) {
-        if (dir == null || !dir.exists()) return 0L;
+        return dirSizeBytesBounded(dir, 0);
+    }
+
+    private static long dirSizeBytesBounded(File dir, int depth) {
+        if (dir == null || depth > MAX_DIR_DEPTH || !dir.exists()) return 0L;
+        try {
+            if (java.nio.file.Files.isSymbolicLink(dir.toPath())) return 0L;
+        } catch (Throwable ignored) {
+            return 0L;
+        }
         if (dir.isFile()) return dir.length();
         long sum = 0L;
         File[] children = dir.listFiles();
         if (children == null) return 0L;
         for (File f : children) {
-            sum += f.isDirectory() ? dirSizeBytes(f) : f.length();
+            sum += f.isDirectory() ? dirSizeBytesBounded(f, depth + 1) : f.length();
         }
         return sum;
     }
 
     private static void deleteContentsSafe(File dir) {
-        if (dir == null || !dir.exists() || !dir.isDirectory()) return;
+        deleteContentsSafeBounded(dir, 0);
+    }
+
+    private static void deleteContentsSafeBounded(File dir, int depth) {
+        if (dir == null || depth > MAX_DIR_DEPTH || !dir.exists() || !dir.isDirectory()) return;
+        try {
+            if (java.nio.file.Files.isSymbolicLink(dir.toPath())) return;
+        } catch (Throwable ignored) {
+            return;
+        }
         File[] children = dir.listFiles();
         if (children == null) return;
         for (File f : children) {
-            if (f.isDirectory()) {
-                deleteContentsSafe(f);
-            }
             try {
+                if (java.nio.file.Files.isSymbolicLink(f.toPath())) continue;
+                if (f.isDirectory()) {
+                    deleteContentsSafeBounded(f, depth + 1);
+                }
                 //noinspection ResultOfMethodCallIgnored
                 f.delete();
             } catch (Throwable ignored) {
@@ -725,5 +817,16 @@ public final class InstagramWaveOSystemInnovationsHelpers {
     private static boolean isWaveOActive(String id) {
         InstagramPatchFeature f = InstagramPatchFeature.byId(id);
         return f != null && InstagramSettings.isActive(f);
+    }
+
+    /** Outlined API 29+ thermal helper so API 26-28 ART verification stays spotless. */
+    private static final class Api29Thermal {
+        static boolean isModerateOrHigher(PowerManager pm) {
+            try {
+                return pm != null && pm.getCurrentThermalStatus() >= PowerManager.THERMAL_STATUS_MODERATE;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
     }
 }

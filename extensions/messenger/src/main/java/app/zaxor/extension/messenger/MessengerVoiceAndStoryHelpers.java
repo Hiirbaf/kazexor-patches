@@ -41,6 +41,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -599,12 +600,61 @@ public final class MessengerVoiceAndStoryHelpers {
         return flags;
     }
 
+    private static final class SavedChatHeadState {
+        final int flags;
+        final int appliedHiddenFlags;
+
+        SavedChatHeadState(int flags, int appliedHiddenFlags) {
+            this.flags = flags;
+            this.appliedHiddenFlags = appliedHiddenFlags;
+        }
+    }
+
+    private static final WeakHashMap<Object, SavedChatHeadState> SAVED_CHAT_HEAD_STATES = new WeakHashMap<>();
+
+    static void applyChatHeadSanitization(
+            Object viewToken,
+            int sdkInt,
+            float maxOpacity,
+            boolean isVisible,
+            int width,
+            int height,
+            int[] inoutFlags,
+            float[] inoutAlpha
+    ) {
+        int origFlags = inoutFlags[0];
+        if (isVisible && viewToken != null) {
+            SavedChatHeadState saved;
+            synchronized (SAVED_CHAT_HEAD_STATES) {
+                saved = SAVED_CHAT_HEAD_STATES.remove(viewToken);
+            }
+            if (saved != null && origFlags == saved.appliedHiddenFlags) {
+                origFlags = saved.flags;
+            }
+        }
+        int safeFlags = computeSafeChatHeadFlags(origFlags, width, height, isVisible);
+        if (!isVisible && viewToken != null) {
+            synchronized (SAVED_CHAT_HEAD_STATES) {
+                if (!SAVED_CHAT_HEAD_STATES.containsKey(viewToken)) {
+                    SAVED_CHAT_HEAD_STATES.put(viewToken, new SavedChatHeadState(origFlags, safeFlags));
+                }
+            }
+        }
+        boolean notTouchable = (safeFlags & CHAT_HEAD_FLAG_NOT_TOUCHABLE) != 0;
+        inoutFlags[0] = safeFlags;
+        inoutAlpha[0] = computeSafeChatHeadAlpha(sdkInt, inoutAlpha[0], maxOpacity, notTouchable, isVisible);
+    }
+
+    static void clearSavedChatHeadState(Object viewToken) {
+        if (viewToken == null) return;
+        synchronized (SAVED_CHAT_HEAD_STATES) {
+            SAVED_CHAT_HEAD_STATES.remove(viewToken);
+        }
+    }
+
     public static void sanitizeChatHeadLayoutParams(View view, WindowManager.LayoutParams lp) {
         if (lp == null || !isOverlayWindowType(lp.type)) return;
         boolean isVisible = (view == null || view.getVisibility() == View.VISIBLE);
-        int safeFlags = computeSafeChatHeadFlags(lp.flags, lp.width, lp.height, isVisible);
-        boolean notTouchable = (safeFlags & CHAT_HEAD_FLAG_NOT_TOUCHABLE) != 0;
-        lp.flags = safeFlags;
         float maxOpacity = DEFAULT_MAX_OBSCURING_OPACITY;
         if (Build.VERSION.SDK_INT >= 31 && view != null && view.getContext() != null) {
             try {
@@ -614,9 +664,11 @@ public final class MessengerVoiceAndStoryHelpers {
                 }
             } catch (Throwable ignored) {}
         }
-        lp.alpha = computeSafeChatHeadAlpha(
-                Build.VERSION.SDK_INT, lp.alpha, maxOpacity, notTouchable, isVisible
-        );
+        int[] flagsArr = { lp.flags };
+        float[] alphaArr = { lp.alpha };
+        applyChatHeadSanitization(view, Build.VERSION.SDK_INT, maxOpacity, isVisible, lp.width, lp.height, flagsArr, alphaArr);
+        lp.flags = flagsArr[0];
+        lp.alpha = alphaArr[0];
         if (Build.VERSION.SDK_INT >= 30) {
             Api30CutoutHelper.upgradeShortEdgesToAlways(lp);
         }
@@ -644,8 +696,17 @@ public final class MessengerVoiceAndStoryHelpers {
 
     public static void safeRemoveChatHeadView(ViewManager vm, View view) {
         if (vm == null || view == null) return;
+        clearSavedChatHeadState(view);
         try {
             vm.removeView(view);
+        } catch (Throwable ignored) {}
+    }
+
+    public static void safeRemoveChatHeadViewImmediate(WindowManager wm, View view) {
+        if (wm == null || view == null) return;
+        clearSavedChatHeadState(view);
+        try {
+            wm.removeViewImmediate(view);
         } catch (Throwable ignored) {}
     }
 

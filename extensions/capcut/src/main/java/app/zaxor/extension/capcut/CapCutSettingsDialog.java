@@ -35,6 +35,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import app.zaxor.aurora.AuroraAboutDialog;
 import app.zaxor.aurora.AuroraComponents;
@@ -51,7 +53,15 @@ public final class CapCutSettingsDialog extends Dialog {
     private static final int ACCENT_RECORD = Color.parseColor("#FF2E63");
     private static final int ACCENT_AMBER = Color.parseColor("#FFD166");
 
+    private static final ExecutorService IO_EXEC = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "CapCutSettingsIO");
+        t.setDaemon(true);
+        return t;
+    });
+
     private final Activity host;
+    private volatile CapCutDraftManager.StorageReport cachedStorageReport;
+    private volatile boolean storageScanRequested = false;
     private AuroraConfig auroraConfig;
     private AuroraTokens.AuroraPalette aurora;
     private LinearLayout rootContainer;
@@ -264,14 +274,31 @@ public final class CapCutSettingsDialog extends Dialog {
         LinearLayout grid = new LinearLayout(host);
         grid.setOrientation(LinearLayout.VERTICAL);
 
-        CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(host);
+        CapCutDraftManager.StorageReport st = cachedStorageReport;
+        if (st == null && !storageScanRequested) {
+            storageScanRequested = true;
+            final Context appCtx = host.getApplicationContext() != null ? host.getApplicationContext() : host;
+            IO_EXEC.execute(() -> {
+                CapCutDraftManager.StorageReport rep = CapCutDraftManager.inspectStorage(appCtx);
+                cachedStorageReport = rep;
+                host.runOnUiThread(() -> {
+                    if (!host.isFinishing() && !host.isDestroyed() && isShowing()) {
+                        rebuildUi();
+                    }
+                });
+            });
+        }
+        String draftsVal = st != null
+                ? (st.draftCount + " • " + CapCutDraftManager.formatBytes(st.draftsBytes))
+                : CapCutI18n.t("Scanning...", "Đang quét...");
+        String cacheVal = st != null
+                ? CapCutDraftManager.formatBytes(st.cacheBytes)
+                : CapCutI18n.t("Scanning...", "Đang quét...");
         String[][] items = {
-                { "drafts", CapCutI18n.t("Draft Inspector", "Soi Dự án nháp"),
-                        st.draftCount + " • " + CapCutDraftManager.formatBytes(st.draftsBytes) },
+                { "drafts", CapCutI18n.t("Draft Inspector", "Soi Dự án nháp"), draftsVal },
                 { "notes", CapCutI18n.t("Script & Shot Vault", "Sổ kịch bản & Timecode"),
                         CapCutNotesVault.getNotes().size() + CapCutI18n.t(" notes offline", " ghi chú cục bộ") },
-                { "cleaner", CapCutI18n.t("Safe Cache Cleaner", "Dọn Cache an toàn"),
-                        CapCutDraftManager.formatBytes(st.cacheBytes) },
+                { "cleaner", CapCutI18n.t("Safe Cache Cleaner", "Dọn Cache an toàn"), cacheVal },
                 { "backup_drafts", CapCutI18n.t("Backup Draft Meta", "Sao lưu Meta dự án"),
                         CapCutI18n.t("ZIP export (Projects safe)", "Xuất ZIP an toàn") },
                 { "profiles", CapCutI18n.t("Quick Profiles", "Hồ sơ nhanh"),
@@ -318,10 +345,17 @@ public final class CapCutSettingsDialog extends Dialog {
             case "notes": showNotesModal(); break;
             case "cleaner": showCleanerModal(); break;
             case "backup_drafts": {
-                File zip = CapCutDraftManager.exportDraftMetadataBackupZip(host);
-                Toast.makeText(host, zip != null
-                        ? CapCutI18n.t("Saved: " + zip.getName(), "Đã lưu: " + zip.getName())
-                        : CapCutI18n.t("Backup failed", "Sao lưu thất bại"), Toast.LENGTH_LONG).show();
+                final Context appCtx = host.getApplicationContext() != null ? host.getApplicationContext() : host;
+                IO_EXEC.execute(() -> {
+                    File zip = CapCutDraftManager.exportDraftMetadataBackupZip(appCtx);
+                    host.runOnUiThread(() -> {
+                        if (!host.isFinishing() && !host.isDestroyed()) {
+                            Toast.makeText(host, zip != null
+                                    ? CapCutI18n.t("Saved: " + zip.getName(), "Đã lưu: " + zip.getName())
+                                    : CapCutI18n.t("Backup failed", "Sao lưu thất bại"), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                });
                 break;
             }
             case "profiles": showProfilesModal(); break;
@@ -437,6 +471,17 @@ public final class CapCutSettingsDialog extends Dialog {
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    if (f == CapCutPatchFeature.BIOMETRIC_APP_LOCK && !checked && CapCutAppLock.isLockEnabled()) {
+                        sw.setCheckedImmediate(true);
+                        CapCutAppLock.confirmSensitiveChange(host, () -> {
+                            CapCutSettings.setFeatureToggled(f, false);
+                            sw.setCheckedImmediate(false);
+                            AuroraConfig.recordRecent(host, f.id);
+                            rebuildHeroDashboard();
+                            CapCutRuntime.refreshActiveWindow();
+                        });
+                        return;
+                    }
                     CapCutSettings.setFeatureToggled(f, checked);
                     AuroraConfig.recordRecent(host, f.id);
                     rebuildHeroDashboard();
@@ -450,26 +495,34 @@ public final class CapCutSettingsDialog extends Dialog {
     // --- Quick Studio Modals ---
 
     private void showDraftsModal() {
-        LinearLayout box = new LinearLayout(host);
-        box.setOrientation(LinearLayout.VERTICAL);
-        List<CapCutDraftManager.DraftSummary> list = CapCutDraftManager.scanLocalDrafts(host);
-        CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(host);
-        StringBuilder sb = new StringBuilder();
-        sb.append(CapCutI18n.t("Free device storage: ", "Bộ nhớ trống: "))
-                .append(CapCutDraftManager.formatBytes(st.freeBytes)).append('\n');
-        sb.append(CapCutI18n.t("Drafts found: ", "Số dự án cục bộ: ")).append(list.size()).append("\n\n");
-        if (list.isEmpty()) {
-            sb.append(CapCutI18n.t("No local drafts detected in app storage yet.", "Chưa phát hiện dự án nháp cục bộ."));
-        } else {
-            for (int i = 0; i < Math.min(15, list.size()); i++) {
-                CapCutDraftManager.DraftSummary d = list.get(i);
-                sb.append("• ").append(d.name).append(" — ")
-                        .append(CapCutDraftManager.formatBytes(d.sizeBytes))
-                        .append(" (").append(d.fileCount).append(" files)\n");
+        final Context appCtx = host.getApplicationContext() != null ? host.getApplicationContext() : host;
+        IO_EXEC.execute(() -> {
+            List<CapCutDraftManager.DraftSummary> list = CapCutDraftManager.scanLocalDrafts(appCtx);
+            CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(appCtx);
+            cachedStorageReport = st;
+            StringBuilder sb = new StringBuilder();
+            sb.append(CapCutI18n.t("Free device storage: ", "Bộ nhớ trống: "))
+                    .append(CapCutDraftManager.formatBytes(st.freeBytes)).append('\n');
+            sb.append(CapCutI18n.t("Drafts found: ", "Số dự án cục bộ: ")).append(list.size()).append("\n\n");
+            if (list.isEmpty()) {
+                sb.append(CapCutI18n.t("No local drafts detected in app storage yet.", "Chưa phát hiện dự án nháp cục bộ."));
+            } else {
+                for (int i = 0; i < Math.min(15, list.size()); i++) {
+                    CapCutDraftManager.DraftSummary d = list.get(i);
+                    sb.append("• ").append(d.name).append(" — ")
+                            .append(CapCutDraftManager.formatBytes(d.sizeBytes))
+                            .append(" (").append(d.fileCount).append(" files)\n");
+                }
             }
-        }
-        addModalText(box, CapCutI18n.t("On-Device Draft Inspector", "Soi Dự án nháp cục bộ"), sb.toString());
-        showSimpleModal(box);
+            final String text = sb.toString();
+            host.runOnUiThread(() -> {
+                if (host.isFinishing() || host.isDestroyed()) return;
+                LinearLayout box = new LinearLayout(host);
+                box.setOrientation(LinearLayout.VERTICAL);
+                addModalText(box, CapCutI18n.t("On-Device Draft Inspector", "Soi Dự án nháp cục bộ"), text);
+                showSimpleModal(box);
+            });
+        });
     }
 
     private void showNotesModal() {
@@ -513,26 +566,41 @@ public final class CapCutSettingsDialog extends Dialog {
     }
 
     private void showCleanerModal() {
-        LinearLayout box = new LinearLayout(host);
-        box.setOrientation(LinearLayout.VERTICAL);
-        CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(host);
-        addModalText(box, CapCutI18n.t("Safe Storage & Cache Cleaner", "Dọn Cache an toàn"),
-                CapCutI18n.t("Temp caches: " + CapCutDraftManager.formatBytes(st.cacheBytes)
-                                + "\nUser Projects/ drafts are strictly whitelisted and never deleted.",
-                        "Cache tạm: " + CapCutDraftManager.formatBytes(st.cacheBytes)
-                                + "\nThư mục dự án Projects/ được bảo vệ tuyệt đối, không bị xóa."));
-        Dialog[] ref = new Dialog[1];
-        TextView cleanBtn = AuroraComponents.makeButton(host, aurora,
-                CapCutI18n.t("Clear Temp Caches Now", "Dọn sạch Cache tạm ngay"), 0, v -> {
-                    long freed = CapCutDraftManager.clearSafeCaches(host);
-                    Toast.makeText(host, CapCutI18n.t("Freed " + CapCutDraftManager.formatBytes(freed),
-                            "Đã giải phóng " + CapCutDraftManager.formatBytes(freed)), Toast.LENGTH_SHORT).show();
-                    if (ref[0] != null) ref[0].dismiss();
-                    rebuildUi();
-                });
-        box.addView(cleanBtn);
-        ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
-        ref[0].show();
+        final Context appCtx = host.getApplicationContext() != null ? host.getApplicationContext() : host;
+        IO_EXEC.execute(() -> {
+            CapCutDraftManager.StorageReport st = CapCutDraftManager.inspectStorage(appCtx);
+            cachedStorageReport = st;
+            host.runOnUiThread(() -> {
+                if (host.isFinishing() || host.isDestroyed()) return;
+                LinearLayout box = new LinearLayout(host);
+                box.setOrientation(LinearLayout.VERTICAL);
+                addModalText(box, CapCutI18n.t("Safe Storage & Cache Cleaner", "Dọn Cache an toàn"),
+                        CapCutI18n.t("Temp caches: " + CapCutDraftManager.formatBytes(st.cacheBytes)
+                                        + "\nUser Projects/ drafts are strictly whitelisted and never deleted.",
+                                "Cache tạm: " + CapCutDraftManager.formatBytes(st.cacheBytes)
+                                        + "\nThư mục dự án Projects/ được bảo vệ tuyệt đối, không bị xóa."));
+                Dialog[] ref = new Dialog[1];
+                TextView cleanBtn = AuroraComponents.makeButton(host, aurora,
+                        CapCutI18n.t("Clear Temp Caches Now", "Dọn sạch Cache tạm ngay"), 0, v -> {
+                            v.setEnabled(false);
+                            IO_EXEC.execute(() -> {
+                                long freed = CapCutDraftManager.clearSafeCaches(appCtx);
+                                cachedStorageReport = CapCutDraftManager.inspectStorage(appCtx);
+                                host.runOnUiThread(() -> {
+                                    if (!host.isFinishing() && !host.isDestroyed()) {
+                                        Toast.makeText(host, CapCutI18n.t("Freed " + CapCutDraftManager.formatBytes(freed),
+                                                "Đã giải phóng " + CapCutDraftManager.formatBytes(freed)), Toast.LENGTH_SHORT).show();
+                                        if (ref[0] != null) ref[0].dismiss();
+                                        rebuildUi();
+                                    }
+                                });
+                            });
+                        });
+                box.addView(cleanBtn);
+                ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+                ref[0].show();
+            });
+        });
     }
 
     private void showProfilesModal() {
@@ -642,27 +710,51 @@ public final class CapCutSettingsDialog extends Dialog {
     }
 
     private void showAppLockModal() {
-        LinearLayout box = new LinearLayout(host);
-        box.setOrientation(LinearLayout.VERTICAL);
-        addModalHeader(box, CapCutI18n.t("Biometric & PBKDF2 PIN Lock", "Khóa Sinh trắc học & Mã PIN"));
-        EditText pinIn = makeModalInput(CapCutI18n.t("4-12 digit PIN", "Nhập mã PIN 4-12 số"));
-        pinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        box.addView(pinIn);
-        Dialog[] ref = new Dialog[1];
-        TextView saveBtn = AuroraComponents.makeButton(host, aurora,
-                CapCutI18n.t("Save PIN & Enable", "Lưu PIN & Bật khóa"), 0, v -> {
-                    if (CapCutAppLock.setPin(pinIn.getText().toString())) {
-                        CapCutSettings.setFeatureToggled(CapCutPatchFeature.BIOMETRIC_APP_LOCK, true);
-                        Toast.makeText(host, CapCutI18n.t("PIN saved", "Đã lưu mã PIN"), Toast.LENGTH_SHORT).show();
-                        if (ref[0] != null) ref[0].dismiss();
-                        rebuildUi();
-                    } else {
-                        Toast.makeText(host, CapCutI18n.t("Enter 4-12 digits", "Vui lòng nhập 4-12 chữ số"), Toast.LENGTH_SHORT).show();
-                    }
-                });
-        box.addView(saveBtn);
-        ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
-        ref[0].show();
+        Runnable openPinEditor = () -> {
+            if (host.isFinishing() || host.isDestroyed()) return;
+            LinearLayout box = new LinearLayout(host);
+            box.setOrientation(LinearLayout.VERTICAL);
+            addModalHeader(box, CapCutI18n.t("Biometric & PBKDF2 PIN Lock", "Khóa Sinh trắc học & Mã PIN"));
+            EditText pinIn = makeModalInput(CapCutI18n.t("4-12 digit PIN", "Nhập mã PIN 4-12 số"));
+            pinIn.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+            pinIn.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+            pinIn.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+            box.addView(pinIn);
+            Dialog[] ref = new Dialog[1];
+            TextView saveBtn = AuroraComponents.makeButton(host, aurora,
+                    CapCutI18n.t("Save PIN & Enable", "Lưu PIN & Bật khóa"), 0, v -> {
+                        final String candidate = pinIn.getText().toString();
+                        if (!CapCutAppLock.isValidPinFormat(candidate)) {
+                            Toast.makeText(host, CapCutI18n.t("Enter 4-12 digits", "Vui lòng nhập 4-12 chữ số"), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        v.setEnabled(false);
+                        IO_EXEC.execute(() -> {
+                            boolean saved = CapCutAppLock.setPin(candidate);
+                            host.runOnUiThread(() -> {
+                                v.setEnabled(true);
+                                if (host.isFinishing() || host.isDestroyed()) return;
+                                if (saved) {
+                                    CapCutSettings.setFeatureToggled(CapCutPatchFeature.BIOMETRIC_APP_LOCK, true);
+                                    Toast.makeText(host, CapCutI18n.t("PIN saved", "Đã lưu mã PIN"), Toast.LENGTH_SHORT).show();
+                                    if (ref[0] != null) ref[0].dismiss();
+                                    rebuildUi();
+                                } else {
+                                    Toast.makeText(host, CapCutI18n.t("Enter 4-12 digits", "Vui lòng nhập 4-12 chữ số"), Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        });
+                    });
+            box.addView(saveBtn);
+            ref[0] = AuroraComponents.createGlassModal(host, aurora, auroraConfig, box);
+            CapCutAppLock.secureDialog(ref[0]);
+            ref[0].show();
+        };
+        if (CapCutAppLock.isLockEnabled()) {
+            CapCutAppLock.confirmSensitiveChange(host, openPinEditor);
+        } else {
+            openPinEditor.run();
+        }
     }
 
     private void showDiagnosticsModal() {

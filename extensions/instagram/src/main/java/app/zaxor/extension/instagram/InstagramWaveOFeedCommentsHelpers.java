@@ -48,9 +48,11 @@ public final class InstagramWaveOFeedCommentsHelpers {
     private static final int TAG_FEED_PILLS_BAR = 0x5A584650; // "ZXFP"
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final Object PREF_LOCK = new Object();
     private static final AtomicInteger ACTIVE_FEED_PILL = new AtomicInteger(FEED_PILL_ALL);
     private static final AtomicLong LAST_TRANSLATE_MS = new AtomicLong(0L);
     private static final AtomicLong LAST_AUTO_SCROLL_TOUCH_MS = new AtomicLong(0L);
+    private static final AtomicLong LAST_REFRESH_PULL_MS = new AtomicLong(0L);
     private static final Set<String> SESSION_BLOCKED_USERS = Collections.synchronizedSet(new LinkedHashSet<String>());
 
     private static volatile boolean feedAudioInitialized = false;
@@ -135,8 +137,10 @@ public final class InstagramWaveOFeedCommentsHelpers {
         return 1;
     }
 
+    /** Returns 1 to force audio ON when enabled and device volume allows, or -1 to leave stock behavior untouched. */
     public static int shouldKeepFeedMuted() {
-        return 0;
+        if (!isWaveOActive("start_feed_videos_with_sound")) return -1;
+        return shouldStartFeedWithSound(null) == 1 ? 1 : -1;
     }
 
     public static void resetFeedAudioSession() {
@@ -250,15 +254,21 @@ public final class InstagramWaveOFeedCommentsHelpers {
 
     // ── 13. Show Exact Post & Comment Time ─────────────────────────────────────
 
+    private static final long MIN_VALID_EPOCH_SECONDS = 1_262_304_000L; // 2010-01-01T00:00:00Z
+
     public static String formatExactPostTime(Object formatter, Context ctx, double timestampSeconds) {
-        if (!isWaveOActive("show_post_exact_time") || timestampSeconds <= 0d) {
+        if (!isWaveOActive("show_post_exact_time") || timestampSeconds < MIN_VALID_EPOCH_SECONDS) {
             return null;
         }
         return formatEpochSeconds((long) timestampSeconds);
     }
 
     public static String formatExactPostTimeLong(Object formatter, Context ctx, long timestampSeconds) {
-        if (!isWaveOActive("show_post_exact_time") || timestampSeconds <= 0L) {
+        if (!isWaveOActive("show_post_exact_time")) {
+            return null;
+        }
+        long sec = timestampSeconds > 10_000_000_000L ? (timestampSeconds / 1000L) : timestampSeconds;
+        if (sec < MIN_VALID_EPOCH_SECONDS) {
             return null;
         }
         return formatEpochSeconds(timestampSeconds);
@@ -286,13 +296,20 @@ public final class InstagramWaveOFeedCommentsHelpers {
         return Math.max(stockRadiusPx, customPx);
     }
 
-    // ── 15. Ask Before Refresh ─────────────────────────────────────────────────
+    // ── 15. Ask Before Refresh (Two-Pull Confirmation Window) ──────────────────
 
     public static boolean shouldConfirmBeforeRefresh(final View refreshLayout) {
         if (!isWaveOActive("ask_before_refresh")) return false;
         Activity act = InstagramRuntime.getCurrentResumedActivity();
         if (act == null || act.isFinishing() || act.isDestroyed()) return false;
-        toastOnMain(InstagramI18n.t("Giữ kéo thêm một nhịp hoặc tắt Hỏi trước khi tải lại", "Pull-to-refresh guarded by X0R"));
+        long now = android.os.SystemClock.elapsedRealtime();
+        long prev = LAST_REFRESH_PULL_MS.get();
+        if (prev > 0L && (now - prev) <= 3_500L) {
+            LAST_REFRESH_PULL_MS.set(0L);
+            return false; // Second pull confirms refresh!
+        }
+        LAST_REFRESH_PULL_MS.set(now);
+        toastOnMain(InstagramI18n.t("Kéo lại trong 3 giây để xác nhận tải lại bảng tin", "Pull again within 3s to confirm refresh"));
         return true;
     }
 
@@ -304,12 +321,16 @@ public final class InstagramWaveOFeedCommentsHelpers {
 
     public static void recordBlockedUserId(String userId) {
         if (userId == null || userId.trim().isEmpty()) return;
-        SESSION_BLOCKED_USERS.add(userId.trim());
+        String clean = userId.trim();
+        SESSION_BLOCKED_USERS.add(clean);
         SharedPreferences p = prefs();
         if (p != null) {
-            Set<String> next = new LinkedHashSet<>(p.getStringSet(PREF_BLOCKED_USERS, Collections.<String>emptySet()));
-            next.add(userId.trim());
-            p.edit().putStringSet(PREF_BLOCKED_USERS, next).apply();
+            synchronized (PREF_LOCK) {
+                Set<String> stored = p.getStringSet(PREF_BLOCKED_USERS, null);
+                Set<String> next = stored != null ? new LinkedHashSet<>(stored) : new LinkedHashSet<String>();
+                next.add(clean);
+                p.edit().putStringSet(PREF_BLOCKED_USERS, next).apply();
+            }
         }
     }
 
@@ -397,7 +418,10 @@ public final class InstagramWaveOFeedCommentsHelpers {
 
     public static boolean shouldAutoTranslateComment(String currentStateName, String commentText) {
         if (!isWaveOActive("auto_translate_comments")) return false;
-        if (currentStateName == null || !currentStateName.contains("SHOW_TRANSLATION")) return false;
+        if (currentStateName == null
+                || (!currentStateName.contains("SHOW_TRANSLATION") && !currentStateName.contains("UNTRANSLATED"))) {
+            return false;
+        }
         long now = System.currentTimeMillis();
         long prev = LAST_TRANSLATE_MS.get();
         if (now - prev < 1000L) return false; // 1/s rate limit
@@ -408,7 +432,8 @@ public final class InstagramWaveOFeedCommentsHelpers {
         if (!isWaveOActive("hide_comment_gifs_and_clutter")) return false;
         if (rowTag == null) return false;
         String lower = rowTag.toLowerCase(Locale.ROOT);
-        return lower.contains("giphy") || lower.contains("xar_info_row")
+        return lower.contains("giphy") || lower.contains("comment_gif")
+                || lower.contains("xar_info_row")
                 || lower.contains("ccp_information_row") || lower.contains("photo_comment_child");
     }
 
@@ -465,12 +490,22 @@ public final class InstagramWaveOFeedCommentsHelpers {
 
     public static void applyFeedPillsOverlay(final Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-        if (!isWaveOActive("feed_type_filter_pills")) return;
-        String cls = activity.getClass().getName();
-        if (!cls.contains("InstagramMainActivity")) return;
         final View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
         if (!(decor instanceof ViewGroup)) return;
-        if (decor.findViewWithTag(TAG_FEED_PILLS_BAR) != null) return;
+        final View existing = decor.findViewWithTag(TAG_FEED_PILLS_BAR);
+        if (!isWaveOActive("feed_type_filter_pills")) {
+            if (existing != null) {
+                decor.post(() -> {
+                    try {
+                        ((ViewGroup) decor).removeView(existing);
+                    } catch (Throwable ignored) { }
+                });
+            }
+            return;
+        }
+        String cls = activity.getClass().getName();
+        if (!cls.contains("InstagramMainActivity")) return;
+        if (existing != null) return;
 
         decor.post(new Runnable() {
             @Override

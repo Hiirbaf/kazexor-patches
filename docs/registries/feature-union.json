@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-08T10:40:54Z",
+  "generated_at": "2026-12-08T12:49:44Z",
   "applications": {
     "com.instagram.android": {
       "app_name": "Instagram",
-      "kazexor_live_patch_count": 128,
+      "kazexor_live_patch_count": 240,
       "unique_external_count": 154,
       "features": [
         {
@@ -162,7 +162,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "AR Effects Slimmer",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -265,7 +265,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Block Crash & Diagnostics",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -287,7 +287,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Block Telemetry & Trackers",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -2427,7 +2427,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Hide App Rating Prompt",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -4878,7 +4878,7 @@
               "source": "github",
               "patch_name": "Saved tab on tab bar",
               "license": "NOASSERTION",
-              "head_sha": "90a3bfd43b7dd4bcf104a4783a922749cff1adfc",
+              "head_sha": "92ccaa4ef7a489d7bf47634ce4f1bc262bc95e17",
               "accessible": true
             }
           ],
@@ -5082,7 +5082,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Strip Unused Permissions",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -5459,7 +5459,7 @@
     },
     "com.discord": {
       "app_name": "Discord",
-      "kazexor_live_patch_count": 74,
+      "kazexor_live_patch_count": 199,
       "unique_external_count": 248,
       "features": [
         {
@@ -14543,7 +14543,7 @@
     },
     "com.facebook.katana": {
       "app_name": "Facebook",
-      "kazexor_live_patch_count": 53,
+      "kazexor_live_patch_count": 151,
       "unique_external_count": 63,
       "features": [
         {
@@ -15936,7 +15936,7 @@
     },
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
-      "kazexor_live_patch_count": 0,
+      "kazexor_live_patch_count": 44,
       "unique_external_count": 28,
       "features": [
         {
@@ -16003,7 +16003,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Block Telemetry & Trackers",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16034,7 +16034,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Bypass Effects Region Restriction",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16065,7 +16065,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Bypass GeoBlock Region Restriction",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16096,7 +16096,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Bypass Signature Check",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16163,7 +16163,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Disable CapCut Billing",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16339,7 +16339,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Remove Extra Language Assets",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16383,7 +16383,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Remove Unused Native Libraries",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16413,7 +16413,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Remove Watermark",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16436,7 +16436,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Skip Unsafe-Package Warning",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16488,7 +16488,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Unlock Premium",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16519,7 +16519,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Unlock Premium Templates",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16550,7 +16550,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Unlock Ultra HD Export",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16595,7 +16595,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "Use Alternate API Endpoints",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -16617,7 +16617,7 @@
               "repo": "kveld9/kveld-extra-morphe-patches",
               "source": "codeberg",
               "patch_name": "VPN & Proxy Compatibility",
-              "license": "UNKNOWN",
+              "license": "GPL-3.0",
               "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
               "accessible": true
             }
@@ -23235,7 +23235,7 @@
     },
     "com.zing.zalo": {
       "app_name": "Zalo",
-      "kazexor_live_patch_count": 131,
+      "kazexor_live_patch_count": 132,
       "unique_external_count": 153,
       "features": [
         {
@@ -26939,7 +26939,7 @@
               "source": "github",
               "patch_name": "120 refresh rate",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -27015,7 +27015,7 @@
               "source": "github",
               "patch_name": "Account sheet cleanup",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -27071,7 +27071,7 @@
               "source": "github",
               "patch_name": "Add microG-RE support",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -27157,7 +27157,7 @@
               "source": "github",
               "patch_name": "Add original microG support",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -27289,7 +27289,7 @@
               "source": "github",
               "patch_name": "Android Auto Car App Library",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -27388,7 +27388,7 @@
               "source": "github",
               "patch_name": "Any media app",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -27512,7 +27512,7 @@
               "source": "github",
               "patch_name": "Better offline maps",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -27568,7 +27568,7 @@
               "source": "github",
               "patch_name": "Black theme",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -27632,7 +27632,7 @@
               "source": "github",
               "patch_name": "Blue pin",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -27852,7 +27852,7 @@
               "source": "github",
               "patch_name": "Bypass Play Services checks",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -27924,7 +27924,7 @@
               "source": "github",
               "patch_name": "Change app name",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -27980,7 +27980,7 @@
               "source": "github",
               "patch_name": "Change package name",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -28072,7 +28072,7 @@
               "source": "github",
               "patch_name": "Customization screen",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -28104,7 +28104,7 @@
               "source": "github",
               "patch_name": "Debug log export",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -28336,7 +28336,7 @@
               "source": "github",
               "patch_name": "Follow playing media",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -28454,7 +28454,7 @@
               "source": "github",
               "patch_name": "Hide ads and clutter",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -28582,7 +28582,7 @@
               "source": "github",
               "patch_name": "Legacy icon",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -28622,7 +28622,7 @@
               "source": "github",
               "patch_name": "Light map",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -28677,7 +28677,7 @@
               "source": "github",
               "patch_name": "Location provider toggle",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -28725,7 +28725,7 @@
               "source": "github",
               "patch_name": "Map region",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -28786,7 +28786,7 @@
               "source": "github",
               "patch_name": "Media panel can be closed",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -29022,7 +29022,7 @@
               "source": "github",
               "patch_name": "Offline saved places",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -29141,7 +29141,7 @@
               "source": "github",
               "patch_name": "Power saving mode",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -29205,7 +29205,7 @@
               "source": "github",
               "patch_name": "Proxy",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -29292,7 +29292,7 @@
               "source": "github",
               "patch_name": "Rectangle shapes",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -29348,7 +29348,7 @@
               "source": "github",
               "patch_name": "Remove permissions",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -29412,7 +29412,7 @@
               "source": "github",
               "patch_name": "Remove sign-in prompts",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -29468,7 +29468,7 @@
               "source": "github",
               "patch_name": "Remove telemetry",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -29538,7 +29538,7 @@
               "source": "github",
               "patch_name": "Review counts in navigation search",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -29746,7 +29746,7 @@
               "source": "github",
               "patch_name": "Speeding chime",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -29802,7 +29802,7 @@
               "source": "github",
               "patch_name": "Trim account menu",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             }
           ],
@@ -29921,7 +29921,7 @@
               "source": "github",
               "patch_name": "Zoom controls in navigation",
               "license": "GPL-3.0",
-              "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+              "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
               "accessible": true
             },
             {
@@ -30748,7 +30748,7 @@
               "source": "github",
               "patch_name": "Auto-skip (experimental)",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30772,7 +30772,7 @@
               "source": "github",
               "patch_name": "Browse hidden categories",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30796,7 +30796,7 @@
               "source": "github",
               "patch_name": "Bypass tamper protection",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30820,7 +30820,7 @@
               "source": "github",
               "patch_name": "Disable autoplay",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30844,7 +30844,7 @@
               "source": "github",
               "patch_name": "Do not exit the player when paused (experimental)",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30868,7 +30868,7 @@
               "source": "github",
               "patch_name": "Hide device identifiers",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30892,7 +30892,7 @@
               "source": "github",
               "patch_name": "Keep playing in the background (experimental)",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30916,7 +30916,7 @@
               "source": "github",
               "patch_name": "Keep screen brightness",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30940,7 +30940,7 @@
               "source": "github",
               "patch_name": "Picture-in-Picture always on",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30964,7 +30964,7 @@
               "source": "github",
               "patch_name": "Remove bottom tabs",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -30988,7 +30988,7 @@
               "source": "github",
               "patch_name": "Respect rotation lock",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -31012,7 +31012,7 @@
               "source": "github",
               "patch_name": "Skip ads (experimental)",
               "license": "GPL-3.0",
-              "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+              "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
               "accessible": true
             }
           ],
@@ -34320,7 +34320,7 @@
     },
     "com.google.android.apps.photos": {
       "app_name": "Google Photos",
-      "kazexor_live_patch_count": 30,
+      "kazexor_live_patch_count": 40,
       "unique_external_count": 27,
       "features": [
         {

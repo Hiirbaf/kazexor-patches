@@ -104,7 +104,7 @@ val capcutDisableHapticsPatch = patch(
 
         val targetClasses = mutableListOf<String>()
         classDefForEach { cls ->
-            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Lapp/zaxor/aurora/")) return@classDefForEach
             val hit = cls.methods.any { m ->
                 m.isPatchableBytecode() && m.implementation?.instructions?.any { insn ->
                     if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@any false

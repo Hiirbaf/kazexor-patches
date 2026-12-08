@@ -1,6 +1,61 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.1** (`main`) · **1185 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.1** (`main`) · **1574 patches** across **15 apps** · back to [README](README.md)
+
+---
+
+## CapCut (com.lemon.lvoverseas)
+
+<img src="https://publicmetadata.co.uk/com.lemon.lvoverseas" width="48" height="48" alt="">
+
+**Supported versions:** `20.5.0` `20.3.0` `20.0.0`
+
+| Patch | Details |
+|---|---|
+| **120Hz / adaptive high refresh rate** | Requests the highest supported display refresh rate mode (90/120/144Hz) for ultra-fluid timeline scrubbing. |
+| **AMOLED pure black editor canvas** | Forces pure #000000 OLED window, status bar, and navigation bar chrome across dark editor screens. |
+| **Accidental-exit editor back guard** | Installs double-back protection inside Editor and Export screens (API 33+ OnBackInvokedCallback) preventing accidental exits or aborted renders. |
+| **Allow functional network hosts** | Allowlists official capcutapi.com, ibyteimg.com, and tiktokcdn-us.com domains inside Helios ValidDomainManager to prevent false HTTP 410 drops (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches). |
+| **Audio preview loudness monitor** | Applies session-local Android LoudnessEnhancer (0 to +900 mB) for monitoring quiet speech without modifying exported audio gain. |
+| **Auto-pause preview on app background** | Dispatches clean media pause and releases loudness boost when switching away from CapCut. |
+| **Biometric &amp; PBKDF2 PIN App Lock** | Protects private CapCut drafts with Android BiometricPrompt + salted 100k PBKDF2-HMAC-SHA256 PIN and exponential lockout. |
+| **Block telemetry &amp; trackers** | Strips ad/attribution permissions, disables ad/tracking components (strictly preserving TicketGuardProvider, BDInstallProvider, push &amp; widgets), and runtime-toggleably neutralizes AppMeasurement, AppsFlyer, AppLog, APM/Slardar, Reporter, TempStatics, Gecko, Pitaya (onEvent only), BDTuring, and UserGrowth (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches &amp; kveld9/kveld-extra-morphe-patches). |
+| **Bluetooth A2DP latency awareness badge** | Detects active Bluetooth A2DP headphones when entering Editor and alerts about ~100-250ms audio sync latency. |
+| **Change package name (Side-by-side install)** | Renames CapCut's package ID, custom permissions, and ContentProvider authorities so CapCut X0R installs cleanly alongside stock CapCut (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches).<br><sub>Options: Package name, App name</sub> |
+| **Clean Home badges &amp; red dots** | Reduces distracting unread red dots and promotional badge counters on home navigation tabs. |
+| **Color-grading safe OLED night dimmer** | Adjustable 0-65% warm/pure dim screen filter that automatically pauses inside Editor/Preview so color grading remains accurate. |
+| **Custom launcher app name** | Renames CapCut's launcher display label (e.g. 'CapCut X0R').<br><sub>Options: Launcher app name</sub> |
+| **Default startup tab (Projects / Edit)** | Prioritizes CapCut's local Projects/Edit workspace when launching instead of promotional template feeds. |
+| **Disable Play Store auto-updates** | Sets manifest versionCode to Int.MAX_VALUE so Google Play does not overwrite CapCut X0R, while restoring the real versionCode on in-app PackageInfo queries. |
+| **Disable haptic feedback** | Silences View haptic feedback and Vibrator pulses during timeline scrubbing and UI taps (zero virtual recursion, live toggleable). |
+| **Draft crash recovery notice** | Tracks active editing sessions and displays an immediate recovery banner after an abnormal termination. |
+| **Edit session timer &amp; eye-rest reminder** | Tracks local editing session duration and surfaces gentle eye-rest break reminders. |
+| **Editor orientation &amp; landscape lock** | Locks Editor/Timeline windows to Portrait, Landscape, or Sensor Landscape for wide multi-track editing and restores cleanly on exit. |
+| **Export wake-lock &amp; completion chime** | Keeps screen awake during active exports, tracks render duration, and alerts cleanly upon completion. |
+| **Floating X0R quick-access pill** | Displays a draggable Cyan-Obsidian X0R pill with saved position and edge-snap (zero overlay permission, auto-hides inside Editor/Export). |
+| **Framing &amp; social safe-zone grid overlay** | Touch-passthrough preview-only Rule of Thirds (3x3), Golden Ratio, and 9:16 TikTok/Reels/Shorts HUD safe-zone guide (never baked into exports). |
+| **Global crash handler &amp; redacted logs** | Installs non-root CrashGuard UncaughtExceptionHandler + API 30+ ApplicationExitInfo recovery with automatic Safe Mode. |
+| **Granular storage &amp; cache cleaner** | Symlink-safe cache analyzer and cleaner that strictly whitelists and protects Projects/ user drafts. |
+| **Headphone disconnect auto-pause** | Listens to ACTION_AUDIO_BECOMING_NOISY (API 33+ RECEIVER_NOT_EXPORTED) and pauses playback immediately if headphones unplug. |
+| **Hide startup splash ads** | Skips non-reward hot-start splash ad screen while strictly preserving all rewarded-ad callbacks, paid tiers, and licensing. |
+| **Keep screen on in editor** | Holds per-window tracked FLAG_KEEP_SCREEN_ON inside Editor, Timeline, Preview, and Export screens so sessions never sleep. |
+| **Local project notes &amp; shot-list vault** | Adds an offline per-project script, teleprompter cue, timecode marker, and shot-checklist studio with JSON import/export. |
+| **On-device draft metadata inspector** | Provides a read-only symlink-safe scanner of local Projects/ displaying project disk footprint and file counts. |
+| **Outdoor preview brightness boost** | Raises window brightness (50-100%) inside Editor/Preview screens for sunny conditions and restores system brightness on exit. |
+| **Pre-export low-storage safety guard** | Checks free storage via StatFs before rendering and warns early when available space falls below 1.5 GB. |
+| **Prevent Gallery temp-cache pollution (.nomedia)** | Maintains .nomedia markers inside CapCut external temporary cache directories so preview frames never flood Gallery. |
+| **Privacy Recents shield (FLAG_SECURE)** | Applies per-window FLAG_SECURE to hide unreleased video edits in Android Recents and prevent unauthorized screenshots. |
+| **Remove extra language assets** | Strips unselected assets/locales/*.json bundles from CapCut to reduce APK footprint while preserving English and chosen locales (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches).<br><sub>Options: Asset locales to keep</sub> |
+| **Remove unused native ad crash library** | Zeroes unused ad-SDK native crash reporter (libapplovin-native-crash-reporter.so) to reduce binary bloat (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches).<br><sub>Options: Also trim speech engines (breaks TTS / auto-captions)</sub> |
+| **Safe local draft backup &amp; export** | Exports local draft metadata JSON files and project notes as a timestamped ZIP archive using non-root private storage. |
+| **Sanitize shared &amp; copied links** | Strips tracking parameters (utm_*, fbclid, tt_from, share_app_id, u_code, sec_uid) from shared intents and clipboard links. |
+| **Settings menu** | Adds the CapCut X0R Aurora v3.5 Cyan-Obsidian Control Hub (53 languages + 4 RTL, Support Center, Theme Studio, Draft Inspector, Script/Shot Vault, Safe Cache Cleaner, Audio Monitor, Quick Profiles &amp; JSON Backup) accessible via floating X0R pill, dynamic launcher shortcut, and zaxor-capcut://settings deep link.<br><sub>Options: Default settings language</sub> |
+| **Studio ear-health volume safety guard** | Clamps headphone STREAM_MUSIC volume to a safe studio threshold (configurable 40-95%, default 75%) when entering Editor/Preview. |
+| **Suppress cold-start &amp; export login nags** | Suppresses repetitive cold-start and post-export login nag prompts while keeping real account login and authentication 100% functional (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches). |
+| **Suppress forced update popups** | Prevents server-driven forced update dialogs inside VersionUpdateService from interrupting editing sessions (GPL-3.0 upstream credit: durgesh0505/chiggi_morphe_patches). |
+| **Thermal throttling monitor during export** | Monitors Android API 29+ PowerManager thermal status during export flows to warn before thermal throttling. |
+| **Use alternate API endpoints (v2-boot)** | Routes CapCut's 4 official functional hosts (editor/feed/commerce/passport-api.capcutapi.com) to -v2-boot.capcutapi.com for congested networks while excluding all telemetry hosts (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches). |
+| **VPN &amp; proxy compatibility** | Suppresses false VPN and HTTP proxy warnings (isWifiProxy, checkIsVpnOn, and NetworkCapabilities VPN probe) while leaving real network routing intact (GPL-3.0 upstream credit: kveld9/kveld-extra-morphe-patches &amp; durgesh0505/chiggi_morphe_patches). |
 
 ---
 
@@ -79,76 +134,201 @@
 | **AMOLED pure black dark theme** | Rewrites dark-mode native surface &amp; background colors in res/values*/colors.xml to pure #000000 OLED black while preserving Light Mode intact. |
 | **Accidental ALL-CAPS normalizer** | Normalizes accidental ALL-CAPS paragraphs (&gt;=12 letters, &gt;=85% uppercase) outside code blocks and URLs into sentence case before send. |
 | **Account &amp; server creation dates** | Decodes Discord Snowflake IDs locally on-device to show exact account and server creation timestamps. |
+| **Adaptive OLED burn-in micro-shift** | Applies subtle periodic 1px window micro-shifting during long sessions to reduce static OLED chrome burn-in. |
+| **Alert when removed (friend/server)** | Passively diffs local RelationshipStore and GuildStore snapshots (ignoring self-initiated removals) to alert when removed. |
 | **Always expand profile bios** | Removes About Me line clamping on profile sheets so full bios are immediately readable. |
 | **Always open links externally** | Routes external HTTP(S) links directly to Android's default browser instead of Discord's built-in Custom Tabs. |
+| **Always trust links &amp; files (opt-in)** | Power-user opt-in wrapping MaskedLinkStore.isTrustedDomain and SuspiciousDownloadUtils while keeping Discord's malicious-domain blocklist. |
+| **Android 14-17 screenshare FGS fix** | Fixes Android 14-17 ForegroundService permission crashes during standard screensharing by removing the redundant RECORD_AUDIO pre-gate next to FOREGROUND_SERVICE_MEDIA_PROJECTION. |
 | **Anonymous upload file names** | Randomizes outgoing attachment filenames locally while preserving extensions so device model and capture timestamps are not leaked. |
+| **Auto-close server folders (Accordion)** | Automatically collapses previously expanded server folders whenever you open another folder. |
 | **Auto-collapse server folders on launch** | Starts with all guild rail folders collapsed on launch so server navigation stays uncluttered. |
+| **Auto-compress large media uploads** | Compresses oversized photos natively with EXIF upright correction and binary-search JPEG/WebP quality to fit cleanly under your real Discord upload limit. |
 | **Auto-leave empty voice calls** | Automatically disconnects from a voice channel after a 90-second grace window when everyone else leaves. |
 | **Auto-leave voice after long deafen** | Automatically disconnects from voice if you remain self-deafened for 15 continuous minutes to save battery. |
 | **Auto-mute / deafen on voice join** | Automatically mutes your microphone when joining a voice channel to prevent accidental hot-mic noise. |
 | **Auto-mute newly joined servers** | Automatically mutes notifications and suppresses @everyone on newly joined servers after startup. |
+| **Auto-spoiler media uploads** | Wraps UploadUtils.getAttachmentPayload and CloudUploaderUtils.getUploadPayload to set is_spoiler=true and SPOILER_ prefix. |
+| **Avatars in typing bar** | Prepends compact overlapping circular user avatars (up to 6 + '+N' badge) to the incoming typing bar. |
+| **Banners in Do Not Disturb** | Shows silent top in-app message banners while in Do Not Disturb mode without playing notification sounds. |
+| **Better You bar shortcuts** | Appends quick-access shortcuts (X0R Hub, Bookmarks, Friends) directly inside Discord's native You bar row. |
+| **Better friend list online counter** | Computes live online friend counts locally from RelationshipStore and PresenceStore and renders a counter badge. |
 | **Biometric &amp; PIN app lock** | Protects Discord with Android BiometricPrompt (BIOMETRIC_STRONG) and PBKDF2-100k custom PIN with reboot-resilient brute-force lockout. |
 | **Block Discord analytics &amp; tracking** | Blocks native TouchEventAnalyticsModule and MetricMonitorModule listeners and suppresses Flux TRACK / /science analytics events in Hermes JS (live-toggleable). |
 | **Block JankStats &amp; TTI telemetry** | Disables background JankStatsModule, JankSessionModule, TelemetryRingModule, TTIModule, and TTIManagerModule profiling to reduce battery and memory overhead. |
 | **Block crash reporting &amp; Sentry** | Neutralizes native CrashReportingModule, CrashReporting, WebrtcCrashReporting, SentryInitProvider, and RNSentryModule so stack traces and view hierarchies are not uploaded. |
+| **Bluetooth A2DP call clarity** | Preserves stereo A2DP Bluetooth music quality during voice calls by guarding AudioManager SCO/communication-mode switches while using your phone's mic. |
+| **Bring back Tenor GIFs** | Restores Tenor GIF search and trending results using tinywebp tiles with a 10-minute cache and 6-second timeout. |
+| **Browse &amp; save server emojis &amp; stickers** | Adds a searchable server emoji and sticker browser with CDN link copy and local gallery saving (zero Nitro bypass). |
+| **Call connect &amp; join haptic vibration** | Triggers crisp haptic feedback on default-context voice connect, disconnect, and first participant joining an empty call. |
 | **Capitalize sentence start on send** | Auto-capitalizes the leading letter of outgoing prose messages (skips slash commands, URLs, mentions, and code). |
 | **Clamp accidental repeated characters** | Clamps accidental runs of more than 5 identical ASCII letters outside URLs and code blocks down to 5. |
 | **Clean channel names** | Strips decorative leading emoji/symbols and replaces dashes with readable spaces in channel titles. |
+| **Clean chat input buttons** | Independently hides App Launcher, Gift Nitro, or Voice Note buttons in the composer while keeping Send and Threads intact (frozen-props safe). |
 | **Clean tracking links** | Strips utm_*, fbclid, gclid, igsh, si, and ref_src tracking parameters when sending or opening links in Discord. |
+| **Clean username flair &amp; clan tags** | Independently strips [TAG] clan badges and decorative gradient/font username styles in chat and profiles. |
+| **Community icon packs engine** | Substitutes Discord UI icons from local/Themes+ JSON icon packs while preserving static component metadata via copyStatics. |
+| **Composer Markdown &amp; timestamp preview** | Locally previews headings, masked links, spoilers, fenced code blocks, and resolved &lt;t:...&gt; timestamps before sending. |
+| **Confirm leaving group DMs** | Intercepts ChannelActionCreators.closePrivateChannel on Group DMs (type 3) to confirm with group name and member count. |
 | **Confirm reactions &amp; voice calls** | Adds a safety confirmation guard against accidental DM voice/video calls. |
 | **Convert text emoticons to shortcodes** | Converts standalone ASCII emoticons such as :), :(, :D, ;), :P, and &lt;3 outside code and URLs into Discord emoji shortcodes. |
+| **Copy Spotify track &amp; 640px cover art** | Reads PresenceStore Spotify listening activity to copy song/artist/URL, open in Spotify, or download 640px cover art. |
+| **Copy bot &amp; webhook embeds** | Extracts embed author, title, description, fields, and URLs cleanly to clipboard from message hold menus. |
+| **Copy code blocks cleanly** | Linearly extracts fenced code blocks from messages for clean 1-tap clipboard copying without surrounding prose. |
 | **Copy message with author &amp; time** | Formats copied message payloads as [YYYY-MM-DD HH:mm] Author: content for clean notes and quotes. |
+| **Copy profile bios (selectable)** | Sets selectable=true on UserProfileBio text elements so users can highlight and copy any portion of a bio. |
+| **Copy profile info &amp; connections** | Formats username, display name, bio, pronouns, banner URL, status, connections, user ID, and creation date for 1-tap copy. |
 | **CrashGuard &amp; storage cache cleaner** | Enables CrashGuard Safe Mode protection, token-redacted diagnostic logs, and symlink-safe NIO storage cache cleaning. |
+| **Custom JSON themes engine** | Loads Revenge/Vendetta-compatible JSON color themes with built-in Pitch-Black AMOLED React Native tokens and live native surface color sync. |
 | **Custom app name &amp; notification accent** | Customizes Discord's launcher display label (default Discord X0R) and notification accent color.<br><sub>Options: Custom app name, Notification accent color</sub> |
+| **Custom chat wallpapers** | Applies local device image wallpapers globally or per server/channel with blur, dim alpha, tint, and transparent CHAT_BACKGROUND token. |
+| **Custom idle timeout** | Overrides Discord's default 10-minute IDLE_DURATION dynamically (1-720 minutes or never idle) without restarting. |
+| **Custom status presets** | Stores up to 20 reusable custom status presets (emoji, text, expiry, Online/Idle/DND) and applies them in 1 tap. |
+| **Custom text macros &amp; replacements** | Expands /shrug, /tableflip, /unflip, /lenny and user-defined literal word macros (&lt;=100 rules, zero ReDoS) outside code blocks. |
+| **Custom wave &amp; welcome message** | Wraps sendGreetMessage to send a customizable welcome template ({name}, {mention}, {server}, {channel}) instead of the default Wave sticker. |
+| **Direct friend invite links manager** | Wraps Discord's official /users/@me/invites and revokeAllFriendInvites endpoints for 1-tap friend invite link management. |
 | **Disable Advertising ID &amp; AppsFlyer** | Returns Limit-Ad-Tracking on AdsModule, resolves InstallReferrerModule to null, and dynamically neutralizes AppsFlyerLib implementation subclasses without hardcoded R8 names. |
 | **Discord timestamp &amp; spoiler shortcuts** | Expands @now and @+Nm/@+Nh/@+Nd shorthand into dynamic Discord &lt;t:unix:R&gt; timestamps automatically. |
+| **Discord timestamp builder sheet** | Formats and inserts Discord &lt;t:unix:style&gt; (t/T/d/D/f/F/R) timestamps with live preview directly into active drafts. |
 | **Double-back exit guard** | Requires pressing Back twice on MainActivity to prevent accidental app exits. |
+| **Double-tap message gestures** | Configures double-tap message gestures (Reply, Edit own, Copy, Quote, Bookmark) while preserving TalkBack accessibility. |
+| **Download voice messages button** | Adds a download CTA button under voice messages (flags &amp; 8192) to save the original lossless .ogg Opus file. |
 | **Duplicate message send guard** | Prevents accidental double-tap re-sends of identical message text to the same channel within 4 seconds. |
+| **Dyslexia &amp; Bionic reading mode** | Applies Bionic Reading prefix emphasis to chat text outside code/URLs/mentions, boosts contrast, and calms distracting motion and flair. |
+| **Edit message text locally** | Supports strictly on-device in-memory message annotations and overrides (never transmitted to Discord; reversible anytime). |
+| **Edit servers locally** | Applies local-only custom server names and icons via non-mutating WeakMap facades while keeping server settings untouched. |
+| **Encrypted local X0R metadata vault** | Encrypts local X0R metadata stores and portable backups at rest using PBKDF2-100k and AES-256-GCM via the native bridge. |
+| **Enhanced developer mode** | Keeps native UserSettings.DeveloperMode active and adds quick Copy Mention (&lt;@id&gt;) and Copy Link + ID utilities. |
+| **Exact message timestamps (seconds &amp; edit)** | Appends exact HH:MM:SS timestamps and precise editedTimestamp formatting on chat rows. |
+| **Expandable tall message bar** | Lifts composer max height cleanly with an expand/collapse toggle while keeping native EditText scrolling responsive. |
+| **Favourite any image or video** | Enables starring static images and videos in the media viewer into your GIF favourites grid with clean JPEG thumbnails. |
 | **Fix social media embeds (3rd-party vx/fx/dd)** | Opt-in rewrite of outgoing X/Twitter, Instagram, TikTok, and Reddit URLs to third-party fxtwitter, ddinstagram, vxtiktok, and rxddit embed mirrors (skips fenced code blocks). |
+| **Fix unknown mentions (@unknown-user)** | Detects uncached &lt;@id&gt; mentions with fast indexOf pre-checks and rate-paces single user lookups (400ms, capped cache) to resolve names. |
 | **Floating X0R quick-access pill** | Shows a draggable frosted 'X0R' pill inside Discord to open the Aurora X0R v2 Hub anytime (zero overlay permission). |
+| **Focus &amp; deep-work workspaces** | Locally filters non-allowlisted servers from the guild rail and silences out-of-workspace banners during focus sessions without leaving servers. |
+| **Force Krisp fullband noise cancellation** | Enables on-device Krisp fullband voice noise cancellation locally on Android devices (standard local DSP feature). |
 | **Freeze animated stickers in chat** | Renders animated stickers as static first frames inside chat timelines to reduce visual clutter and GPU usage. |
+| **Full typing usernames** | Wraps useTypingText to display exact full usernames and counts instead of 'Several people are typing...'. |
 | **Full-resolution image loading** | Strips lossy CDN ?width=&amp;height=&amp;format=webp downscaling query parameters from Discord image URLs. |
+| **Full-screen chat in landscape** | Expands chat full-screen when rotating phones into landscape while preserving split-view on tablets. |
 | **Hide Gift Nitro button** | Hides the Nitro gift box button beside the chat composer input via dynamic Hermes runtime hook. |
 | **Hide Nitro upsells &amp; Shop clutter** | Hides Nitro upsell banners, Shop nags, and decorative purchase prompts (pure UI cleanup; zero paid entitlement spoofing). |
 | **Hide Quest promo banner** | Hides the QUEST_BAR_MOBILE promotional banner at the top of server channel lists. |
 | **Hide blocked &amp; ignored messages** | Removes 'N blocked messages' divider bars completely from chat timelines. |
 | **Hide decorative cosmetics &amp; clan flair** | Hides animated avatar decorations, profile effects, and noisy clan/guild tags in chat. |
 | **Hide incoming typing indicator bar** | Hides the incoming 'is typing...' bar at the bottom of busy channels (pure client-side UI cleanup; does not alter outgoing events). |
+| **Hide individual message locally** | Filters locally hidden message IDs out of createChannelStream without deleting anything on Discord (with 1-tap unhide). |
 | **Hide server onboarding checklists** | Hides repetitive server onboarding checklist prompts at the top of guild channel lists. |
 | **Hide system join &amp; boost notices** | Filters noisy member-join and server-boost system notices in busy server channels. |
 | **Install beside stock Discord (Clone)** | Renames package ID (default com.discord.x0r), custom permissions, all com.discord.* ContentProvider authorities, taskAffinities, and metadata so Discord X0R installs side-by-side alongside Play Store Discord.<br><sub>Options: Clone package name</sub> |
+| **Invite link inspector** | Inspects discord.gg invite codes via Discord's standard read-only invite metadata endpoint before joining a server. |
 | **Invite link send guard** | Guards accidental sends containing discord.gg or discord.com/invite links outside code blocks (confirm on second tap within 4s). |
+| **Jump to first message** | Adds a 1-tap action in channel, thread, and DM headers/menus to jump straight to message ID 0. |
 | **Keep media &amp; voice playing in background** | Prevents AudioPlayerModule.pauseCurrentPlayer(remember=true) from stopping voice messages and audio files when Discord goes to the background. |
 | **Keep screen awake in calls &amp; viewer** | Maintains an extension-owned FLAG_KEEP_SCREEN_ON during active media viewing and voice sessions. |
+| **Live character counter pill** | Tracks live draft length against 2000/4000 limits and exposes a color-coded non-interactive counter state. |
+| **Live voice call timer badge** | Displays a live tabular-nums MM:SS / H:MM:SS elapsed call duration badge directly in voice headers. |
 | **Local @roll &amp; @flip shortcuts** | Expands @flip and @roll / @roll NdM locally on-device into formatted dice and coin toss results. |
+| **Local keyword highlights &amp; alerts** | Escaped literal word-boundary keyword matcher (&lt;=40 keywords, zero ReDoS) highlighting rows and firing local toast alerts. |
 | **Local message bookmarks &amp; word filter** | Supports local on-device message bookmarking and automatic client-side spoiler wrapping for custom keywords. |
+| **Local milestones &amp; friendly actions** | Tracks client-side personal milestone trophies (messages, reactions, call hours) and provides pure-text friendly quick templates. |
+| **Local user nicknames** | Stores offline custom nicknames per user (bounded &lt;=1000 entries) rendered locally in chat without sending anything to Discord. |
+| **Long message wall guard** | Guards accidental walls of text over 1200 characters before sending (confirm on second tap within 4s). |
 | **Mass mention &amp; role ping guard** | Guards accidental @everyone, @here, or role pings outside code blocks (confirm on second tap within 4s). |
+| **Material You dynamic colors** | Resolves Android 12+ Material You wallpaper palettes natively and remaps both React Native semantic tokens and native chat surfaces. |
+| **Message highlight gutter styling** | Customizes left highlight bar thickness (1x-8x) and accent colors on replies, mentions, and local keyword alerts via structural HighlightedMessageDrawer discovery. |
+| **Message links extractor sheet** | Extracts every URL from message text, embeds, and attachments into a deduplicated 1-tap open/copy list. |
+| **Message reminders (Remind me later)** | Schedules local persistent message reminders (1h / 8h / Tomorrow / 1 week / custom) with due alerts and jump-back links. |
+| **Metered-network data saver guard** | Reads Android ConnectivityManager.isActiveNetworkMetered() natively to conserve bandwidth on cellular networks and restore full quality on Wi-Fi. |
+| **Mobile Ctrl+K fuzzy omni-switcher** | Instant on-device fuzzy search across cached servers, channels, threads, DMs, favorites, recent chats, bookmarks, and X0R settings. |
+| **Mod raid protection: pause invites** | Shown only when PermissionStore grants MANAGE_GUILD: toggles server invite pause via Discord's standard incident API. |
+| **Mutual group DMs on profiles** | Filters local ChannelStore private channels (type 3) to list shared Group DMs on user profiles. |
 | **Native animation speed &amp; smoothness** | Scales Reanimated 4 CSS transitions, Reduced Motion instant toggle, and Android Fragment/Screen animations live (clamped &gt;= 1ms to prevent view leaks). |
 | **OLED night comfort dimmer** | Adds an in-window warm/dim OLED comfort filter with intensity slider and dusk-to-dawn schedule (zero overlay permission needed). |
+| **Offline cached chat exporter** | Exports already-loaded MessageStore messages offline to HTML, TXT, or JSON (strictly cached-only; zero REST history scraping). |
+| **Offline channel catch-up digest** | Builds a 100% on-device extractive catch-up digest over already-loaded MessageStore messages (top reactions, links, code blocks, questions, mentions). |
+| **One-handed bottom-edge gestures** | Maps configurable bottom-edge actions for Search, Pinned Messages, Jump-to-First, or Expand Bar without thumb stretching. |
 | **Open Spotify links directly in app** | Converts tapped open.spotify.com track, album, playlist, and artist links into native spotify: URIs. |
+| **PII &amp; payment check before sending** | Checks outgoing messages for Luhn-validated payment cards, emails, and phone numbers before submission and preserves draft on guard. |
+| **Passive local last-seen &amp; Go-Live** | 100% passive local memory of contact activity observed in live Flux events plus local Go-Live session duration tracking. |
 | **Passkey re-sign compatibility hint** | Replaces Google Play Services 50152 'RP ID cannot be validated' errors on re-signed builds with clear TOTP/SMS/backup-code login instructions. |
 | **Pause GIFs in the GIF picker** | Pauses GIF animations in picker grids (search, categories, favorites) to save battery and keep scrolling silky smooth while allowing long-press previews to animate. |
+| **Per-channel chat density &amp; scale** | Configures local compact (85%) or cozy (120%) typography and spacing overrides per server or channel. |
+| **Performance &amp; speed booster** | Neutralizes scroll-time ImpressionStore trackers, suppresses SurveyStore nags, calms idle animated media, and trims image cache via native bridge. |
+| **Permissions viewer** | Decodes Discord PermissionStore bitmasks into readable Granted and Denied permission lists with 1-tap copy. |
 | **Persistent unsent drafts** | Preserves per-channel composer drafts locally across app restarts. |
+| **Personal note badges in chat** | Reads your own private Discord notes from NoteStore and shows a compact badge/snippet next to noted users. |
+| **Pin DMs to top** | Wraps PrivateChannelSortStore to float locally pinned Direct Messages and Group DMs to the top of your Messages list. |
 | **Pin built-in Hermes bundle (disable OTA)** | Forces ReactInstance.loadJSBundle to always load the patched APK assets://index.android.bundle and suppresses background OTA bundle update checks that would silently overwrite patches. |
+| **Pinned favorite channels** | Stars favorite text or voice channels into a searchable 1-tap Favorites drawer via NavigationUtils.transitionTo. |
 | **Prevent AFK voice disconnect** | Suppresses the local 3-minute solo voice channel auto-disconnect idle timer. |
+| **Prevent voice note cancel** | Guards VoiceMessagesUIStore and VoiceMessageUtils.endAudioRecording against accidental gesture slips discarding recordings. |
+| **Preview Discord message links** | Parses discord.com/channels/&lt;g&gt;/&lt;c&gt;/&lt;m&gt; links to preview cached message content or jump straight to the target message. |
 | **Privacy recents shield** | Applies an extension-owned FLAG_SECURE window shield to black out Discord chat previews in Android Recents. |
 | **Quick delete without confirmation** | Skips the repetitive delete confirmation prompt when deleting your own chat messages. |
+| **Quick privacy control panel** | One-tap controls for Online/Idle/DND/Invisible presence status and Activity Sharing visibility. |
 | **Quick reply text snippets** | Expands standalone ;brb, ;omw, ;ty, ;afk, ;gtg, and ;lgtm macros outside code blocks into full replies before send. |
 | **Quick spoiler shortcut (!!text!!)** | Converts quick !!secret!! shorthand outside code blocks into native Discord \|\|secret\|\| spoiler tags. |
+| **Quick text transforms** | Supports composer transforms (/mock, /spoilchars, /code) safely outside mentions, URLs, and code blocks. |
 | **Quiet notification banners in calls** | Suppresses distracting in-app notification popups while you are actively connected to a voice channel. |
 | **Quiet replies (default ping OFF)** | Defaults reply @Mention notifications to OFF so replies stay courteous unless explicitly pinged. |
+| **Read all button** | Adds a Fabric-safe Read all pill under Direct Messages to acknowledge servers, DMs, or both via ReadStateActionCreators. |
+| **Reanimated 4 &amp; navigation animation engine** | Dynamically scales Reanimated timing/spring presets, BaseAnimationBuilder, bottom sheets, and React Navigation transitions. |
+| **Recent channels &amp; DMs switcher** | Maintains a local 20-item MRU ring buffer of visited channels and DMs with 1-tap Jump to Previous Chat. |
 | **Reduce chat &amp; sticker motion** | Enables reduced-motion hints in Discord UI stores to calm heavy chat shimmer animations and save battery. |
+| **Remove anything UI editor** | Interactive removal mode for hiding unused UI slots (Shop/Nitro/Quests/Orbs, composer extras, DM call buttons, quick reactions) with 1-tap restore. |
 | **Reveal masked &amp; suspicious links** | Annotates Markdown [label](url) links with their true destination host domain to guard against phishing links. |
+| **Reverse image search** | Launches Google Lens, SauceNAO, TinEye, IQDB, or Yandex reverse search from message images, stickers, avatars, and server icons. |
+| **Role info, copy &amp; cached members** | Inspects role hex colors, IDs, mentions, and locally cached members in GuildMemberStore plus 1-tap Copy Roles. |
+| **Safe screenshots redactor** | Anonymizes visible usernames (User 1, User 2), strips avatars, and redacts tokens, payment cards, emails, phones, and IPs locally. |
+| **Save avatars, banners &amp; server icons** | Provides 1-tap full-resolution download and CDN link copying for user avatars, server avatars, banners, and guild icons. |
+| **Save message attachments** | Adds sequential 1-tap attachment saving to Downloads via Discord's NativeMediaManagerModule. |
+| **Scheduled quiet hours** | Silences in-app notification sounds and banners during a daily local time window without modifying your online presence. |
+| **Search message on web** | Builds safe encoded search URLs for Google, DuckDuckGo, Wikipedia, or YouTube directly from message hold menus. |
+| **Selective copy &amp; quote to draft** | Supports selecting partial text from a message to copy or quote ('&gt; ...') straight into the active channel draft. |
+| **Send audio files as voice messages** | Converts local audio files on Android 10+ into OGG/Opus with a 256-bin waveform via the native bridge so they send cleanly as voice messages. |
 | **Send messages silently (@silent)** | Prepends Discord's official @silent prefix to outgoing messages so recipients are not pinged with notification sounds. |
 | **Send safety &amp; secret guard** | Blocks accidental outgoing leaks of Discord auth tokens, private keys, or payment card numbers before submission. |
+| **Server &amp; chat header clock** | Displays a subtle live 12h/24h local or chosen-zone clock next to channel titles inside the chat header. |
+| **Server info &amp; member count sheet** | Reads GuildMemberCountStore and GuildStore locally to display online/total counts, creation date, boosts, features, and cached friends. |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Discord X0R' Aurora X0R v2 control hub (accessible via floating X0R pill, launcher shortcut, and zaxor-discord://settings) and injects the zero-hardcoded-Metro-ID Hermes HBC98 runtime with native FileModule live bridge.<br><sub>Options: Default settings language</sub> |
+| **Share message as formatted quote** | Formats messages with author and timestamp and invokes Android's native Share sheet cleanly. |
+| **Show device indicators** | Reads PresenceStore.getClientStatus to display status-colored desktop, mobile, and web indicators beside usernames. |
+| **Show file sizes when attaching** | Overlays formatted file sizes on media picker tiles before attaching photos or videos. |
+| **Show me your name format** | Displays @username next to display names and server nicknames in chat rows using prototype-preserving author clones. |
+| **Show owner &amp; mod staff tags** | Resolves Owner, Admin, Manager, and Mod labels locally from GuildStore/GuildRoleStore permissions and renders compact pills. |
+| **Show pronouns next to names** | Displays Discord's native profile pronouns field beside usernames directly inside chat rows (100% local by default). |
+| **Show timeout duration badges** | Reads communicationDisabledUntil locally from GuildMemberStore and shows remaining timeout duration next to timed-out users. |
+| **Skip block &amp; ignore confirmation** | Streamlines BlockConfirmationActionSheet and IgnoreConfirmationActionSheet for rapid anti-spam/harassment blocking. |
 | **Skip pin &amp; unpin confirmation** | Skips the repetitive confirmation popup when pinning or unpinning chat messages. |
+| **Smart clipboard paste inspector** | Inspects pasted clipboard text to strip tracking parameters, warn on secrets/PII, and detect raw multi-line code blocks before send. |
 | **Soften harsh dark role colors** | Gently lifts low-contrast dark role colors toward legible pastel tones on OLED dark backgrounds. |
 | **Split long messages automatically** | Automatically splits outgoing messages over 2000 characters on clean newline/word boundaries into sequential messages. |
+| **Startup, heap &amp; upload-stall profiler** | Captures AppStartPerformance timings, live Java/Native/PSS memory stats, Android 11+ ApplicationExitInfo reports, and a 60s stalled-upload watchdog. |
 | **Strip trackers from copied links** | Removes utm_*, fbclid, gclid, si, and igsh tracking parameters whenever copying links to the clipboard. |
 | **Suppress link previews on send** | Wraps bare outgoing URLs outside code blocks in &lt;url&gt; so Discord omits large link preview cards. |
+| **System &amp; custom emoji pack** | Renders Unicode emojis using your phone's emoji font or an imported OpenType color-emoji font (CBDT/COLR/sbix/SVG) via structural asset:///emoji- discovery while keeping custom server emojis untouched. |
+| **System &amp; custom font override** | Replaces Discord's bundled gg sans family with your system font or a validated .ttf/.otf file via structural ReactFontManager discovery (preserves weights, italics, and monospace code blocks). |
+| **Tap @mentions in composer** | Opens the user profile sheet when tapping an @mention or &lt;@id&gt; inside the chat input bar. |
+| **Thermal &amp; low-battery governor** | Observes native PowerManager thermal status and BatteryManager level to step down 120Hz and calm heavy animations during low battery or heat. |
 | **Tidy extra spaces &amp; blank lines** | Trims trailing whitespace per line and collapses 3+ consecutive blank lines outside fenced code blocks before send. |
+| **Translate incoming messages** | Masks mentions, emojis, links, code, and timestamps before keyless on-demand translation with 8s timeout and bounded local cache. |
+| **Translate outgoing messages (/tr)** | Translates messages prefixed with /tr &lt;lang&gt; before sending while preserving mentions, emojis, links, timestamps, and code. |
+| **Unfriend &amp; friend request guard** | Wraps UserProfileAlertUtils.confirmRemoveFriend and confirmCancelFriendRequest for strict confirmation safety. |
+| **Unread &amp; mentions unified inbox** | Aggregates all channels and DMs with unread messages or mentions locally from ReadStateStore into a unified jump sheet. |
+| **User activity watchlist alerts** | 100% passive local Flux subscriber firing toasts when watched friends come online, start typing, or post (zero extra API calls). |
+| **User local timezones** | Stores per-user UTC/IANA timezones locally with minute-bucketed formatting and shows their current local time beside usernames. |
+| **Video PiP &amp; media playback controls** | Adds Android Picture-in-Picture support on MainActivity, preserves MediaView configuration across PiP transitions, and declares FOREGROUND_SERVICE_MEDIA_PLAYBACK. |
+| **View raw JSON data (PII-redacted)** | Inspects raw message, channel, server, profile, and role JSON locally with email, phone, and token fields redacted by default. |
+| **Voice call sleep timer** | Local 15-120 minute countdown timer displaying a 1-minute warning before cleanly disconnecting from voice. |
 | **Voice call timer &amp; alone alert** | Tracks active voice session duration and alerts when everyone else leaves the voice channel. |
+| **Voice call wellness suite** | Unified voice companion with post-call duration summary, alone alert, muted-join reminder, join count, late-night notice, and session total. |
+| **Voice channel join &amp; leave alerts** | Displays subtle join and leave toasts for your active voice channel and maintains a local chronological session log. |
+| **Voice channel options (volume/output/sounds)** | Applies preferred call volume, preferred audio output device, and muted join/leave sound cues on voice connect (zero paid soundboard bypass). |
+| **Voice channel status editor** | Adds voice channel status editing to voice channel hold menus (enforced by Discord server permissions). |
+| **Voice mono downmix &amp; spike limiter** | Accessibility voice suite providing mono downmix hints, sudden volume spike ceiling protection, and live active Bluetooth audio telemetry. |
+| **Voice volume boost (up to 400%)** | Raises local WebRTC per-user and stream volume slider ceilings above 200% up to 400% for quiet microphones. |
+| **Volume-key push-to-mute in calls** | Active only during active voice calls: double-pressing Volume Down toggles microphone mute immediately with haptic feedback. |
 
 ---
 
@@ -161,7 +341,12 @@
 | Patch | Details |
 |---|---|
 | **AMOLED pure black dark theme** | Maps Facebook dark gray surfaces in res/values*/colors.xml to pure #000000 OLED black at patch time while preserving Light Mode. |
+| **Accessibility Contrast &amp; Touch-Target Enlarger** | Expands cramped clickable controls smaller than 48dp via Android TouchDelegate for comfortable one-handed accessibility. |
+| **Advanced feed content &amp; source filters** | Wires schema-keyed GraphQLStory accessors (message, actors, attachments, attached_story, feedback) into the feed funnel for allowlists, blocked sources, and content filtering. |
 | **Allow screenshots on restricted screens** | Clears Facebook-imposed FLAG_SECURE window restrictions when enabled (never overrides your own X0R Recents Shield, opt-in). |
+| **Anti-Doomscroll Session Budget &amp; Reel Limiter** | Tracks daily foreground minutes and Reels played locally via lifecycle &amp; FbGrootPlayer hooks with configurable break reminders. |
+| **Ask before liking or following** | Requires a double-tap confirmation within 4 seconds before executing accidental Like, Reaction, or Follow actions across posts, comments, and Reels. |
+| **Aurora Hub &amp; quick shortcuts in Menu** | Injects an Aurora X0R Settings entry bar directly into Facebook's Bookmarks Menu screen. |
 | **Biometric/PIN lock &amp; Recents shield** | Protects Facebook with BIOMETRIC_STRONG + PBKDF2-100k PIN lock (BOOT_COUNT tamper-proof lockout) and FLAG_SECURE Recents Shield (opt-in). |
 | **Block Instant Games ads** | Rejects interstitial, banner, and rewarded ad requests in Facebook Instant Games' Quicksilver bridge with standard ADS_NO_FILL responses. |
 | **Block ad prefetch &amp; Audience Network** | Stops all 7 background WorkManager ad-prefetch and on-device ML ad-ranking jobs to save battery and mobile data. |
@@ -169,49 +354,142 @@
 | **Block background-return feed refresh** | Prevents Facebook from discarding your scroll position and auto-refreshing the News Feed when returning from background. |
 | **Block promotional notifications** | Suppresses noisy promotional push notifications (trending videos, memories, PYMK, highlights, registration nags) by NotificationType while keeping messages, comments, friend requests, and login alerts. |
 | **Block screenshot &amp; recording detection** | Blocks Facebook's shared ScreenshotContentObserver and Android 14/15 screen-capture &amp; screen-recording callbacks app-wide (API 26-safe). |
+| **Clean up Facebook chat list** | Hides Active Now/Notes trays, Meta AI search bar button, and push upsell banners from Facebook's built-in Chats inbox. |
+| **Clean up Reels overlays, chips &amp; burn-in guard** | Declutters Reels remix/Edits chips, Follow/Subscribe buttons, floating comment bubbles, and search pills. |
+| **Clean up story viewer** | Removes quick-reply suggestions, attribution credits, Follow/Subscribe chips, end-card prompts, and Up Next overlays in Stories. |
 | **Coexist with Meta apps &amp; restore trust** | Renames shared Meta permissions (FB_APP_COMMUNICATION &amp; ACCESS) so Messenger/Lite stay installable, restores re-signed own-UID self-trust (PackageSigners + FBNS), and skips MprotectCode/InitCrashLoopMitigation on x86 translated hosts. |
+| **Comment actions &amp; auto-expand reply threads** | Auto-expands comment reply threads and streamlines comment UFI actions via CommentSection &amp; CommentsUFIInlineDownvotePlugin. |
+| **Comment composer &amp; inline clutter cleaner** | Hides GIF/Sticker buttons, emoji guide bars, Meta AI suggestion pills, Related Groups, and inline feed comments via plugin sockets. |
+| **Custom Home header text** | Replaces the top-left 'facebook' wordmark on Home (WordmarkNavigationBar) with your own custom text or hides it. |
+| **Custom accent color** | Replaces default Facebook blue across FDS and Mig color resolvers with your chosen accent hex color. |
+| **Custom badge, logo &amp; active tab colors** | Recolors notification badges, Home wordmark logo, and active tab icons via FDS theme token resolution. |
+| **Custom launcher app icon** | Adds toggleable launcher icon aliases in AndroidManifest.xml and guards PackageManager.setComponentEnabledSetting so Facebook never resets your chosen icon. |
+| **Default comment sort order** | Overrides default comment sort order on FetchFeedbackParams &amp; FetchSingleStoryParams to All Comments or Newest. |
+| **Default playback quality** | Applies your chosen default video resolution (1080p/720p/480p/360p) via HeroServicePlayer.setCustomQualityInternal and AbrContextAwareConfiguration. |
 | **Disable Audience Network** | Disables all 5 Audience Network IPC components in AndroidManifest.xml and intercepts AudienceNetworkRemoteAPIsSetup so Facebook stops serving ads inside other apps. |
 | **Disable Play Store updates** | Raises manifest versionCode to Int.MAX_VALUE so Google Play never offers conflicting updates while restoring the real versionCode inside Facebook (opt-in). |
 | **Don't save search history** | Prevents Facebook from saving typed queries and opened profile visits to your search history and Recent list. |
 | **Don't send reel watch history** | Blocks FbShortsSeenStateMutation, SfdVideoPositionWatchedMutation, view-time beacons, and media_playback_compound Falco events. |
+| **Double-tap edges to skip (Reels)** | Enables double-tap left/right edge skipping inside the Reels viewer by hooking edge-skip eligibility flags. |
+| **Download any photo** | Unlocks native photo downloads and injects a 'Save photo (Facebook X0R)' action into post three-dot menus. |
+| **Download any reel** | Captures Reels VideoPlayerParams streams and adds native Reel download actions to post &amp; Reel menus. |
+| **Download any story** | Unlocks Story photo &amp; video saving in StoryViewerMoreButtonCallback and captures active Story media streams. |
+| **Download any video** | Captures VideoPlayerParams media streams and injects a 'Download video (Facebook X0R)' action into post three-dot menus. |
 | **Floating X0R pill &amp; double-back guard** | Adds a draggable in-window frosted 'X0R' quick-access pill (zero overlay permission) plus a root-only double-Back exit guard on FbMainTabActivity. |
+| **Fold long text** | Folds overly long comments and posts down to a configurable line limit via CommentBodyTruncationUtil. |
+| **Followed-only Reels &amp; strip mid-cards** | Strips 'Threads you might like' and promo mid-cards from Reels pages and supports followed-only filtering. |
 | **Following feed on Home** | Replaces ranked top_stories Home feed requests with chronological most_recent posts from people, groups, and Pages you follow (opt-in). |
+| **Force dark mode (tablet &amp; fold fix)** | Forces Facebook's fb.e2e.enable_dark_mode controller ON so tablets and foldables never get stuck in light mode. |
+| **Frame step seeking** | Hooks FbGrootPlayer frame-accurate seek pipeline for step-by-step paused video inspection. |
+| **Gestures for comments, text selection &amp; quick react** | Wires FbFragmentActivity touch dispatch &amp; comment/reaction gesture anchors for quick comment open and selectable post text copy. |
+| **Hide AI-detected posts** | Filters News Feed posts and Reels carrying Facebook's ai_generated_detected_info or creator self-disclosed AI metadata. |
 | **Hide Memories &amp; Throwback cards** | Removes On This Day / Throwback promotional memory cards from the News Feed (opt-in). |
+| **Hide Menu promotions** | Removes upsell banners, Meta Verified promos, and 'Also from Meta' sections from Facebook's Menu tab. |
 | **Hide Meta AI &amp; AI summaries** | Hides Meta AI feed cards and AI prompt units (XFBFBImplicitMetaAIFeedUnit) across the News Feed. |
 | **Hide Meta AI comment summaries** | Removes Meta AI comment summaries from the top of comment sheets and inline below posts via plugin socket filtering. |
+| **Hide Meta AI in Search** | Removes Meta AI answer modules and AI summary cards from Facebook Search results pages. |
+| **Hide Meta AI questions under posts** | Suppresses Meta AI deep-dive question pills and below-caption AI prompts via DeepDivePillSocket and FeedStoryCtaSelectorSocket. |
+| **Hide Meta upsells &amp; cross-app nags** | Suppresses Threads, Edits, Meta Verified after-post sheets, Forum interstitials, and Imagine Me cross-app promos. |
 | **Hide Reels in news feed** | Removes inline Reels short-video shelves inserted between friends' posts in the Home News Feed. |
 | **Hide Stories tray in feed** | Hides the top Stories tray (StoriesTrayFeedUnit / DiscoverFeedUnit) in the News Feed for a minimal posts-only layout (opt-in). |
+| **Hide affiliate product links** | Removes floating affiliate product cards, commission badges, shop CTAs, and affiliate comment cards across posts and Reels. |
 | **Hide carrier data banners** | Hides Facebook Flex carrier Data mode and Free mode banners at the top of the feed (opt-in). |
 | **Hide chat read receipts** | Prevents in-app Facebook chats from sending Mailbox markAsReadThreadWithThreadIdentifier receipts while returning a valid future. |
+| **Hide navigation tabs** | Filters Facebook's NavigationConfig shown-tab builder so you can hide Friends, Groups, Marketplace, Gaming, or Notifications tabs. |
+| **Hide post prompts &amp; UI clutter** | Hides 'Are you interested?' bumpers, header Follow/Join links, easy-hide X button, and friend reaction bubble overlays on posts. |
 | **Hide posts by custom keywords** | Filters News Feed posts matching custom comma-separated keywords configured live inside Facebook X0R Aurora Hub (opt-in). |
+| **Hide profile notes** | Filters Bloks profile Notes bubble strips from profile headers. |
 | **Hide reel interest prompts** | Suppresses 'Are you interested in this reel?' overlay bumper prompts interrupting Reels playback. |
 | **Hide seen posts** | Remembers scrolled-past posts locally for 7 days via ViewportLoggingHandler's dwell gate and drops them on News Feed reloads (opt-in). |
+| **Hide sponsored Marketplace listings** | Filters boosted and sponsored Marketplace listings on React Native's FBTigonCallbacks networking bridge and blocks Marketplace video ad drawers. |
 | **Hide sponsored posts (Feed)** | Filters Sponsored, Promotion, and FBMultiAdsFeedUnit edges cleanly at the shared GraphQLFeedUnitEdge funnel without leaving blank gaps. |
 | **Hide sponsored profile posts** | Removes sponsored ads inserted between posts on user profiles and Pages using schema-invariant GraphQLStory sponsored_data lookup. |
+| **Hide sponsored reels** | Removes sponsored Reels, ReelsAdPool vends, profile reel ads, and instream mid-roll ad-break fetches across Watch &amp; Reels. |
+| **Hide sponsored search results** | Strips SEARCH_ADS, TOP_POSITION_SEARCH_ADS, and MARKETPLACE_BOOSTED_LISTING_SEARCH_ADS modules from Facebook Search results pages. |
 | **Hide sponsored stories** | Removes sponsored ad cards from the Stories viewer across all four verified bucket insertion sources without touching friends' stories. |
+| **Hide story &amp; live rings** | Suppresses Story and Live rings around avatars on FeedStoryRingComponent, comments, and FDSProfilePhoto. |
 | **Hide suggested &amp; PYMK posts** | Hides 'Suggested for you', Groups You Should Join, Quick Promotions, and People You May Know rows from the News Feed. |
+| **Hide suggested stories** | Filters suggested non-friend story buckets and prompt cards out of the Stories tray. |
 | **Hide tab badges** | Clears red dots and numeric counters across Facebook tabs, the launcher app icon badge, and the profile switcher badge (opt-in). |
+| **Hide the Feeds header** | Hides the top navigation bar on the chronological Feeds tab via FeedFiltersFragment.shouldInitializeNavBar. |
 | **Hide the Get Messenger card** | Hides the 'Get the Messenger app' upsell banner card at the top of in-app Facebook Chats. |
+| **Hide the Reels tab** | Removes the Watch/Reels navigation tab cleanly from NavigationConfig without shifting or breaking layout. |
 | **Hide the Reels tab dot** | Clears the unread red dot and counter badge on the Reels/Video navigation tab while leaving other tabs untouched. |
 | **Hide typing indicator** | Hides typing indicators in in-app Facebook chats and comment boxes via Mailbox setter and Redex-annotated typing runnables. |
+| **Hide, resize &amp; square-crop profile pictures** | Customizes profile picture rendering and corner radius across posts, comments, and friend lists. |
+| **Hold back analytics, Papaya ML &amp; sensor uploads** | Holds back FBPapayaJobService federated ML jobs, XAnalytics uploads, CameraRoll cloud processing, and always-on motion sensor listeners. |
+| **Hold reel for 2x speed** | Enables press-and-hold 2x playback speed on Reels with configurable speed multiplier and suppresses repeating 2x NUX hints. |
 | **Install beside stock Facebook (Clone)** | Renames package (default com.facebook.katana.x0r), all Facebook-owned permissions, all 31 provider authorities, task affinities, push categories, launcher label, and DEX authority literals for side-by-side coexistence with preinstalled stock Facebook.<br><sub>Options: Clone package name, Clone app label</sub> |
+| **Keep feed videos muted** | Keeps feed and story videos muted across sessions and after closing fullscreen video playback. |
+| **Keep playing in background** | Enables BackgroundPlaybackManager eligibility and prevents FbGrootPlayer from pausing when Facebook moves to the background or screen turns off. |
 | **Keep post dates** | Disables Facebook's rotating subtitle experiment under poster names so post dates stay consistently visible instead of turning blank. |
+| **Keep progress bar &amp; controls visible** | Forces scrubbers to stay visible on short and long Reels and suppresses FeedFullscreenVideoControlsPlugin auto-hide. |
+| **Link Forensics &amp; Clean-URL Preview Sheet** | Intercepts BrowserLite external links to display unwrapped destination URLs and stripped trackers (fbclid/utm_*/mibextid) before opening. |
 | **Liquid glass floating tab bar** | Styles FbMainTabActivity's bottom navigation bar as a frosted liquid-glass capsule without breaking navigation layout (opt-in). |
+| **Local Per-Group &amp; VIP Priority Feed Lenses** | Instant client-side feed lens switcher (All / VIP Authors / Groups Only / Text &amp; Links Only) inside the News Feed funnel with zero signals to Meta. |
+| **Local Reading &amp; Focus Mode** | Distraction-free Quiet Feed preset hiding Stories, Reels, and PYMK alongside an optional grayscale ColorMatrix layer on active Activities. |
+| **Local chat background color &amp; gradient** | Paints a local-only solid or gradient background in MsysThreadViewFragment without modifying shared thread themes. |
+| **Local friends list diff tracker** | Passively snapshots your All Friends list locally when scrolled to the end to detect removed friends (zero network calls). |
 | **Longer music on photo stories** | Extends music clips added to photo Stories from 15 seconds up to 30 seconds. |
+| **Marketplace-only mode** | Collapses the tab bar to Marketplace + Menu and skips background Home feed prefetching. |
+| **Material You dynamic theme** | Maps Android 12+ wallpaper Material You system_accent1 tonal colors onto FDS and Mig theme resolvers. |
+| **Newest reels first** | Sorts loaded Reels tab items newest-first in place inside FbShortsUDDCSRRanker. |
 | **OLED night dimmer &amp; 120Hz refresh** | Adds an in-window warm/dim OLED comfort filter (with optional dusk-to-dawn auto-night, zero overlay permission) plus 120Hz display refresh selection. |
+| **Offline Private Bookmark Vault** | Adds a 'Save to Private Vault (X0R)' action to post menus storing bookmarks locally with JSON export — completely invisible to Meta's Saved graph. |
+| **Open Messenger from top bar &amp; chat routing** | Routes top-bar Messaging button taps directly to the standalone Messenger app when installed. |
+| **Open comments at full height** | Expands PopoverParams comment sheets to full height and bypasses cramped split-screen video comments. |
+| **Open in Facebook from share menu** | Adds 'Open in Facebook' to Android's share sheet to open shared facebook.com / fb.watch URLs straight into Facebook X0R. |
+| **Open on chosen tab** | Overrides StartupDestinationRouter and target_tab_id so Facebook launches directly onto Feeds, Marketplace, Groups, or Notifications. |
 | **Open web links in external browser** | Redirects external web links launched in BrowserLiteDIActivity &amp; BrowserLiteActivity directly to Android's default browser with tracking removed. |
 | **Original quality chat media** | Sends JPEG photos and videos up to 25 MB in in-app Facebook chats without re-compression via DefaultMediaTranscoder. |
+| **Photo carousel in feed** | Switches multi-photo post collage grids to a horizontal swipeable carousel using MultiMediaAttachmentHScrollPlugin. |
+| **Picture-in-picture mode** | Enables Android supportsPictureInPicture on FbMainTabActivity &amp; ImmersiveActivity and unlocks Facebook's Reels/Video PiP eligibility checks. |
+| **Pinch to zoom media &amp; profiles** | Enables two-finger pinch-to-zoom across Stories, videos, photos, and ProfileFragment via ScaleGestureDetector. |
+| **Post &amp; reel three-dot menu filter** | Filters promotional rows from post three-dot menus and expands collapsed post menus on first tap. |
+| **Post action buttons customizer** | Hides Messenger 'Send message' dwell CTAs below posts and disables empty-space UFI wrapper taps opening comments. |
+| **Pre-Upload Photo EXIF &amp; GPS Stripper** | Strips GPS coordinates, camera model, timestamps, and APP1/COM EXIF segments from JPEG bytes before DefaultMediaTranscoder uploads images. |
+| **Quiet Hours &amp; Scheduled Profile Automator** | Local time-of-day policy engine automatically elevating quiet-feed, muted videos, hidden Reels dots, and HDR clamping during scheduled hours. |
+| **Reels playback: Force Original Audio &amp; no loop** | Disables Meta AI audio dubbing (enableAudioDubbingSupport), stops infinite Reel looping (shouldLoopVideo), and suppresses 'Still watching?' and slow-connection toasts. |
+| **Remember reel playback speed** | Persists your chosen playback speed across Reels swipes instead of resetting to 1x on every new Reel. |
+| **Remove gap above Marketplace listings** | Trims duplicated top status-bar safe-area padding in ReactSafeArea so Marketplace listings sit flush below the status bar. |
+| **Resume long videos** | Remembers playback position locally for long videos via FbGrootPlayer bind, seek, and release hooks keyed by VideoPlayerParams. |
+| **Round stories tray** | Compacts rectangular Stories tray tiles into a circular Instagram-style row on StoriesHScrollComponent. |
 | **Sanitize shared links (strip tracking)** | Unwraps l.facebook.com redirects and strips mibextid, extid, sfnsn, fbclid, and utm_* tracking parameters from copied or shared links. |
 | **Save files to Downloads** | Routes PDFs and documents downloaded from posts into Android's public Downloads folder instead of Facebook's hidden private directory. |
+| **Saved button in search bar** | Attaches a one-tap Saved posts shortcut button at the end of Facebook's search bar LinearLayout. |
+| **Search Posts tab recovery** | Restores and prioritizes the Posts filter chip to the front of Facebook Search results. |
+| **Search date range filter** | Unlocks custom date-range filtering inside SearchResultsDateRangePickerMenuFragment. |
+| **Search inside profiles** | Hooks ProfileFragment.getGraphSearchQuery() to scope search queries directly inside the viewed profile. |
+| **See who shared** | Adds a 'See who shared' action to the post three-dot menu wired alongside Facebook's native reshares list launcher. |
 | **Settings menu** | Adds the Aurora X0R v2 Facebook X0R Settings Hub with bilingual VI/EN UI, 14 themes, Bento Ring Gauge, Quick Profiles + Undo, PIN/Dimmer/Keyword controls, EXTRA_IS_SENSITIVE JSON Backup, internal Deep Link (zaxor-facebook://settings), Launcher Shortcut, CrashGuard &amp; SecureDirectoryStream Cache Cleaner. Base dependency for all Facebook X0R patches. |
+| **Share sheet items customizer** | Filters unwanted share targets (such as Threads) from Facebook's in-app Share sheet. |
+| **Share to Facebook chats** | Adds a 'Facebook Chats (X0R)' Android Share target forwarding links, photos, and videos into Facebook's built-in Chats. |
 | **Show View profile on Marketplace sellers** | Forces the contextual_view_header_enabled MobileConfig flag true so every Marketplace seller page shows the View profile button. |
+| **Show full post text** | Expands truncated post bodies and Reels descriptions by disabling truncation flags and raising message line limits. |
 | **Skip location prompts** | Suppresses Facebook's full-screen Location Services promotional interstitial while preserving manual GPS features. |
+| **Skip silent parts** | Activates ExoPlayer's native AudioSink silence-skipping mode on video and Reels playback. |
+| **Smart Cache &amp; Media Disk Budget Trimmer** | Background LRU cache trimmer keeping Facebook's cacheDir under your configurable MB budget (default 250 MB) while strictly preserving login and prefs. |
+| **Spoiler Shield &amp; Auto-Expiring Regex Mutes** | Enhances feed filtering with /regex/i, AND, NOT rules and auto-expiring timestamps (24h/72h/7d) for sports and TV spoiler protection. |
+| **Start on x86 emulators &amp; Chromebooks** | Skips ARM-only MprotectCode and InitCrashLoopMitigation startup tasks on x86_64 Houdini/NDK translated hosts. |
+| **Stop story auto-advance** | Prevents Stories from automatically advancing to the next card or bucket when the timer expires. |
 | **Stop update prompts** | Blocks Facebook's in-app update prompts, Meta App Manager force-sync pushes, and chat app_max_version update nags. |
+| **Story viewer tap navigation** | Guards StoryViewerTapController.onSingleTap against accidental center-screen story skips. |
+| **Suppress explicit GC stalls (Optimize Facebook)** | Throttles explicit System.gc() and Runtime.gc() calls in Facebook DEX to eliminate forced stop-the-world scroll stutters. |
+| **Tab bar position &amp; layout control** | Controls bottom/top tab bar placement via fb4a_bottom_tabs_override_enabled and scroll-away navigation anchors. |
 | **Tag suggestions only after @** | Suppresses implicit friend-tag popups while typing ordinary words in posts and comments while keeping explicit @mentions intact. |
+| **Tap shows video controls (Reels)** | Changes single-tap behavior on Reels to show/hide video controls instead of muting or unmuting audio. |
+| **Tap to play (no autoplay)** | Blocks feed video autoplay on FbGrootPlayer and VideoAutoPlaySettingsChecker until you explicitly tap the screen. |
+| **Thermal &amp; Low-Battery Adaptive Governor** | Monitors BatteryManager &amp; Android thermal status to automatically cap video bitrate/resolution, disable autoplay, clamp HDR, and throttle GC under load. |
+| **Turn off auto-translation** | Keeps posts, comments, and Reels captions in their original language by intercepting GraphQLTranslatabilityType and caption translation flags. |
 | **Turn off blinding HDR brightness** | Clamps Window.setColorMode(COLOR_MODE_HDR) and Window.setDesiredHdrHeadroom(&gt;1.0f) so HDR Reels and videos stop blinding your screen. |
+| **Turn off double-tap to like** | Blocks accidental double-tap likes and heart-burst animations in GestureReactionComponent and FbShortsMutationUtil. |
 | **Turn off haptics** | Silences Facebook's in-app View haptic feedback and Vibrator effect pulses while preserving system keyboard and phone vibrations. |
+| **Turn off screen transitions** | Zeroes tab, sliding-panel, Activity, and photo-viewer transition animations for instant screen switching. |
 | **Upload Stories in HD** | Requests high video upload quality instead of standard when publishing videos to your Facebook Story. |
+| **Use system font** | Redirects Facebook's bundled custom Typeface loaders to your phone's native system font while preserving weights. |
 | **Use the phone's emoji** | Renders text and chat emoji using your device's system emoji font instead of Meta's bundled typeface and remote big-emoji PNGs. |
+| **Video Audio Loudness Normalizer &amp; Sleep Timer** | Attaches Android LoudnessEnhancer to reduce sudden Reels volume blasts and enforces a configurable playback sleep timer on FbGrootPlayer. |
+| **Video buffer &amp; ExoPlayer wakeup fix** | Tunes video LoadControl buffer watermarks and fixes ExoPlayerImplInternal's 10ms background wake-up battery drain. |
 | **View stories anonymously** | Prevents Facebook from sending DirectSeenMutation story-view reports and fb_stories_visit_profile events so you stay off viewers lists. |
 
 ---
@@ -339,18 +617,22 @@
 |---|---|
 | **120Hz high refresh rate** | Negotiates the highest supported display refresh mode (90Hz/120Hz/144Hz) on every Google Photos window for ultra-smooth gallery scrolling. |
 | **AMOLED pure black dark theme** | Makes Google Photos dark theme surfaces, bars, and gallery viewer backdrops pure #000000 while keeping Light Mode untouched (adapted from rushiforai GPL-3.0). |
+| **Auto-download AI models** | Auto-seeds Gemini Nano, Magic Eraser, and MDD editing models so on-device AI tools work without Play Store MDD waits (toggleable in Photos X0R).<br><sub>Options: AI model download mode</sub> |
 | **Biometric &amp; PIN app lock** | Protects Google Photos with fail-closed BiometricPrompt (BIOMETRIC_STRONG) and salted PBKDF2-100k PIN lock with exponential lockout, opaque veil, and Android 13+ Predictive Back trap. |
 | **CrashGuard &amp; redacted logs** | Installs CrashGuard Safe Mode and PII-redacted diagnostic logging (automatically stripping OAuth tokens, emails, and cookies) inside Photos X0R. |
-| **Custom app name** | Changes Google Photos' launcher display label in AndroidManifest.xml (default: Photos X0R).<br><sub>Options: Custom application label</sub> |
+| **Custom app name** | Customizes Google Photos' launcher display label (default: Photos X0R) and optional branding style (violet / teal / indigo / slate / hand-drawn).<br><sub>Options: Custom application label, Custom branding style</sub> |
 | **Disable Play Store auto-updates** | Suppresses Google Play in-app update checks and version upgrade nags on patched Photos X0R builds. |
 | **Disable haptic feedback** | Suppresses View haptic taps and Vibrator pulses across Google Photos interactions. Toggleable live in Photos X0R. |
 | **Double-back exit guard** | Requires pressing Back twice within 2 seconds on the Home gallery before exiting (supports Android 13+ Predictive Back). |
 | **EXIF &amp; GPS privacy scrubber** | Adds the EXIF Privacy Lab inside Photos X0R to inspect and losslessly strip GPS coordinates, camera metadata, XMP, IPTC, and post-EOI trailers from JPEG photos via Android SAF. |
 | **Enable DCIM folders backup control** | Unlocks individual cloud backup toggles for Camera and every other DCIM subfolder (opt-in; toggleable live in Photos X0R; adapted from De-Vanced GPL-3.0). |
+| **Exynos video encoder compatibility** | Applies Exynos MediaCodec video encoder compatibility fixes for smoother playback and export without Google One storage spoofing. |
 | **Fix DCIM folder classification** | Clears forced LocalMedia inCameraFolder classification for full manual DCIM folder backup control (opt-in; toggleable live in Photos X0R; adapted from rushiforai GPL-3.0). |
 | **Fix selected account persistence** | Prevents Google Photos from clearing the selected Google account after cold start when running under MicroG-RE (toggleable live in Photos X0R; adapted from ReVanced/De-Vanced GPL-3.0). |
 | **Floating X0R quick-access pill** | Shows a draggable frosted 'X0R' quick-access pill inside Google Photos with persisted coordinates (zero overlay permission). |
+| **Floating tab bar** | Enables Floating Menu Bar style switching (Stock / Compact / Minimal), adjustable both at patch time and inside Photos X0R.<br><sub>Options: Floating tab bar style</sub> |
 | **GmsCore / MicroG-RE support** | Routes Google Play Services bindings, permissions, push actions, and certificate verification through MicroG-RE (app.revanced.android.gms) for non-root installs (adapted from bearinmindcat &amp; ReVanced GPL-3.0). |
+| **Google Photos toolkit** | Enables the Native Media Toolkit, local WebView Toolkit bridge, and resumable Batch Export Queue inside Photos X0R. |
 | **Hide AI &amp; Gemini tools** | Hides Ask Photos, Gemini, Help me edit, Magic Editor, Remix, Photo-to-Video and generative Create tools (toggleable in Photos X0R; adapted from bearinmindcat GPL-3.0). |
 | **Hide Google One &amp; storage promos** | Hides Google One upgrade offers, backup nags, winback banners, and the account menu storage upsell card (toggleable live in Photos X0R). |
 | **Hide Memories &amp; Creations nags** | Suppresses 'Try this' launch promos, Create tab stamps, and intrusive memory feature tooltips while preserving legal and storage-full alerts. |
@@ -361,11 +643,17 @@
 | **Lift 200 MiB local file cap** | Raises legacy 200 MiB (209,715,200 B) client-side file size limits to 10 GiB for large high-bitrate local videos (adapted from hmy0901 GPL-3.0). |
 | **OLED night comfort dimmer** | Adds an adjustable (0-65%) warm-amber or pure-dim touch-passthrough night filter with optional 20:00-06:00 dusk-to-dawn scheduling. |
 | **Only DCIM/Camera counts as Camera** | Only DCIM/Camera is treated as Camera roll so screenshots and third-party DCIM subfolders can be backed up selectively (toggleable live in Photos X0R; adapted from lokesh-sparrow GPL-3.0). |
+| **Phenotype flag manager** | Enables the in-app Phenotype Flag Manager, curated feature flag presets (Ultra Pixel, Modern UI, Editor), and automatic curated flag overrides on startup.<br><sub>Options: Initial Phenotype preset</sub> |
 | **Privacy recents shield** | Blanks Google Photos thumbnails in Android Recents and prevents unauthorized captures using owned per-window FLAG_SECURE. |
 | **Remove telemetry &amp; analytics** | Deregisters Clearcut/Primes/Surveys Phenotype libraries, disables Cronet &amp; Firebase Analytics, removes AD_ID permission, redirects HaTS survey hosts to .invalid, and blocks GrowthKit promo startup (adapted from bearinmindcat GPL-3.0). |
+| **Restore Made for You &amp; creation downloads** | Restores the Made for You carousel in the Create tab and enables local saving of Creations and Stories without cloud upload. |
 | **Sanitize shared links** | Automatically strips tracking parameters (utm_*, fbclid, gclid, si, igsh) from outgoing share links when sharing from Google Photos. |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Photos X0R' Aurora X0R v2 control hub accessible via the floating X0R pill, launcher shortcut, and zaxor-photos://settings deep link with live ON/OFF switches, search, Quick Profiles, EXIF Privacy Lab, MicroG-RE Guide, Cache Cleaner, Diagnostics, and JSON Backup.<br><sub>Options: Default settings language</sub> |
+| **Spoof features** | Spoofs a Pixel XL / Pixel 5 / Auto device identity and system features for unlimited Google Photos backup, working standalone with Auto profile selection.<br><sub>Options: Pixel spoof profile</sub> |
 | **Storage &amp; cache cleaner** | Adds an NIO symlink-safe cache analyzer and cleaner inside Photos X0R that clears temporary cache without ever touching user photos. |
+| **Story fonts &amp; Memory carousel** | Preloads Google Sans story fonts for Skottie rendering and enables the organic scrapbook Memory carousel styling and typography. |
+| **Timeline folder filter** | Adds per-folder allowlist / blocklist filtering in Photos X0R to customize which local device folders appear in the main Photos timeline. |
+| **Upload photos only** | Adds the 'Upload photos only' toggle inside Photos X0R to skip video uploads during cloud backup while keeping photo backup active. |
 | **Viewer brightness boost** | Automatically boosts screen brightness (configurable 40-100%) inside Google Photos full-screen photo/video viewer and restores system brightness on exit. |
 
 ---
@@ -379,65 +667,124 @@
 | Patch | Details |
 |---|---|
 | **AMOLED night dimmer and blue filter** | Adds a touch-transparent sub-1% night dimming overlay and optional warm amber filter for dark rooms. [Toggle in Settings: Live] |
+| **Accessibility Alt-Text reader** | Reads Instagram's hidden accessibility_caption Pando metadata so you can inspect and copy auto-generated or author-written image descriptions. [Toggle in Settings: Live] |
 | **Allow landscape and split-screen** | Enables multi-window resizing in AndroidManifest and routes Activity.setRequestedOrientation(int) so forced portrait locks relax when enabled. [Toggle in Settings: Live] |
+| **Allow screen sleep when Reel is paused** | Releases FLAG_KEEP_SCREEN_ON whenever a Reel or feed video is paused so your display can sleep and save OLED battery. [Toggle in Settings: Live] |
 | **Allow screenshots everywhere** | Routes Window.setFlags/addFlags and Instagram's secure-window helper to strip FLAG_SECURE on disappearing media (auto-yields to App Lock Recents shield). [Toggle in Settings: Live] |
+| **Always show Reel seek bar** | Shows the interactive scrubbing bar on every Reel regardless of video length by lifting Instagram's minimum-duration gate. [Toggle in Settings: Restart] |
+| **Android Chat Bubbles** | Attaches Android 11+ floating Chat Bubble metadata to Direct Message notifications without requiring overlay permissions. [Toggle in Settings: Live] |
+| **Archive your own Story viewers locally** | Saves a local searchable archive of viewer lists for your own published Stories before they expire after 48 hours. [Toggle in Settings: Live] |
 | **Ask for VP9 instead of AV1** | Reports no hardware AV1 decoder in Instagram's device_status map when enabled so video streams prefer widely compatible VP9. [Toggle in Settings: Restart] |
+| **Auto-expand captions &amp; filter hashtags** | Automatically expands truncated post/Reel captions inline without tapping 'more' and optionally strips spam hashtag blocks. [Toggle in Settings: Live] |
 | **Auto-mark DM read after reply** | Automatically flushes the held read state once you send a reply inside a thread while Ghost DM Seen is enabled. [Toggle in Settings: Live] |
+| **Auto-prune media cache on startup** | Automatically trims Instagram's runaway video/image disk cache in the background whenever it exceeds your configured MB limit. [Toggle in Settings: Live] |
+| **Auto-translate foreign comments** | Automatically requests inline translation for comments written in foreign scripts without tapping 'See translation' on every row. [Toggle in Settings: Live] |
 | **Back leaves Home** | Lets pressing Back on Home exit Instagram immediately instead of scrolling to the top and reloading the feed. |
+| **Background audio play &amp; Picture-in-Picture** | Keeps Reels, feed videos, and Stories playing in the background or floating Picture-in-Picture window when you switch apps or lock your screen. [Toggle in Settings: Live] |
 | **Block Analytics2 and AD_ID trackers** | Strips 6 AD_ID/AdServices permissions, disables 22 analytics/FDID/PhoneId manifest components, blocks telemetry Tigon endpoints, and structurally hooks Analytics2 uploaders (zero hardcoded obfuscated method names). [Toggle in Settings: Live] |
 | **Block feed and Reels watch history** | Drops feed and Reels watch-duration impression beacons at the Tigon layer. [Toggle in Settings: Live] |
+| **Block ghost-breaking actions** | Guards accidental likes, story reactions, replies, comments, shares, and posts while Ghost Mode is active so your cover is never blown. [Toggle in Settings: Live] |
 | **Block screenshot and recording detection** | Disables both content-observer and folder-observer screenshot detectors so senders are never notified. [Toggle in Settings: Live] |
+| **Bottom tab bar layout switcher** | Lets you switch between classic bottom tab bar order and the new Reels/DM-forward tab bar layout on demand. [Toggle in Settings: Restart] |
+| **Call blocker** | Silently drops incoming Instagram audio and video calls matching your allowlist/blocklist rules so your phone never rings. [Toggle in Settings: Live] |
+| **Caption URL, @mention &amp; #hashtag extractor** | Extracts clickable URLs, @handles, and #tags from non-selectable post captions with tracking parameters cleanly stripped. [Toggle in Settings: Live] |
+| **Carousel contact-sheet &amp; batch HD save** | Provides a carousel slide-overview inspector and one-tap batch MediaStore saving for multi-photo/video album posts. [Toggle in Settings: Live] |
+| **Carousel navigation arrows &amp; loop** | Adds desktop-style previous/next navigation affordances and optional seamless wrap-around looping on multi-slide carousels. [Toggle in Settings: Live] |
+| **Center chat header title** | Centers the recipient title and subtitle cleanly inside the Direct Message thread header bar. [Toggle in Settings: Live] |
+| **Chat history search &amp; export** | Captures local thread snippets for instant keyword search, jump-to-date, and offline plain-text export inside Instagram X0R. [Toggle in Settings: Live] |
+| **Clean Back-exit when Home tab is hidden** | Fixes the stuck Back-button loop when the Home tab is hidden so pressing Back on your starting tab cleanly exits the app. [Toggle in Settings: Live] |
+| **Clean up Reels overlay &amp; pinch clear mode** | Unlocks pinch-to-clear distraction-free Reels mode and hides Follow button and cluttered overlay chips over Reels videos. [Toggle in Settings: Restart] |
 | **Clone Instagram side-by-side** | Renames package, all provider authorities, permissions, and safe package literals so Instagram X0R installs independently alongside stock Instagram. [Opt-in]<br><sub>Options: Clone package name, Clone app label</sub> |
+| **Comment media zoom &amp; Back-closes-photo** | Supports full-screen zoom on comment photos/GIFs and ensures pressing Back closes only the photo viewer instead of dismissing the entire comment sheet. [Toggle in Settings: Live] |
 | **Confirm before calling** | Prevents accidental voice or video calls in Direct chat threads by prompting with a confirmation dialog first. [Toggle in Settings: Live] |
 | **Confirm before following** | Shows a confirmation dialog before following a new account (letting unfollows pass straight through) and automatically skips Instagram's redundant 'Review before following' prompt. [Toggle in Settings: Live] |
 | **Confirm before liking** | Prompts for confirmation before liking or unliking Feed posts, Reels, and comments to prevent accidental mis-taps. [Toggle in Settings: Live] |
+| **Confirm before pull-to-refresh &amp; Home retap** | Asks for confirmation before accidentally pulling to refresh or tapping Home to jump back to the top of your feed. [Toggle in Settings: Live] |
 | **Conscious Gate and Focus Lock** | Enforces a configurable daily scroll-time budget with a crisp gate overlay, 15-minute snooze, and optional 24-hour cooling-off Focus Lock. [Toggle in Settings: Live] |
+| **Control Reel above comments sheet** | Allows tapping and scrubbing the playing Reel directly above the half-height Comments sheet without closing comments. [Toggle in Settings: Live] |
+| **Copy chat button links** | Copies hidden URLs behind Direct Message CTA buttons and action cards directly to your clipboard with tracking stripped. [Toggle in Settings: Live] |
+| **Copy comments, save comment photos &amp; search** | Adds one-tap clipboard copy for comment text and author handles, high-res saving of comment photos/GIFs, and keyword search across comments. [Toggle in Settings: Live] |
+| **Curated MobileConfig preset packs** | Hooks Instagram's Universal MobileConfig ID resolver to unlock curated performance, privacy, and clean-UI MobileConfig preset bundles safely. [Toggle in Settings: Restart] |
 | **Custom Accent Color Studio** | Customizes accent highlight colors across both Instagram DSP ColorData tokens and Instagram X0R controls with custom hex presets. [Toggle in Settings: Live] |
 | **Custom Home header text** | Lets you personalize the Home feed header wordmark text inside Instagram X0R. [Toggle in Settings: Live] |
+| **Custom app font loader** | Loads a user-supplied .ttf/.otf typeface from local app storage to replace Instagram's default UI font safely without root. [Toggle in Settings: Restart] |
 | **Custom app name** | Sets a custom launcher display label for Instagram during patching. [Opt-in]<br><sub>Options: Custom app name</sub> |
+| **Custom emoji font style** | Overrides Instagram's bundled emoji typeface with a custom local emoji .ttf font when placed in app storage. [Toggle in Settings: Restart] |
 | **Custom sharing domain** | Rewrites copied and shared instagram.com URLs to a validated custom embed domain such as kkinstagram.com or ddinstagram.com. [Toggle in Settings: Live] |
+| **Customize Story rings &amp; progress bar** | Lets you scale Story tray avatar ring sizing and thicken the top Story progress bar for clearer visibility. [Toggle in Settings: Live] |
 | **Customize bottom navigation tabs** | Hide or customize bottom navigation tabs (Reels, Create, Search) and choose your start tab structurally. [Toggle in Settings: Restart] |
+| **Customize chat composer &amp; plus menu** | Hides unwanted composer buttons (Meta AI, Stickers, Voice, Camera) and declutters the DM '+' attachment sheet using dynamic resource IDs. [Toggle in Settings: Live] |
+| **DM quick-reply template snippets** | Stores customizable quick-reply text snippets inside Instagram X0R so you can copy or paste frequent Direct Message replies in one tap. [Toggle in Settings: Live] |
+| **Default video playback quality** | Hooks HeroServicePlayer's DASH ABR format evaluator to pin your preferred video quality (Highest, 1080p, 720p, or Lowest) automatically. [Toggle in Settings: Live] |
 | **Direct-only focus mode** | Turns Instagram into a clean messaging-only client by suppressing Feed, Reels, and Explore when enabled. [Toggle in Settings: Restart] |
 | **Disable Play Store auto-updates** | Raises manifest versionCode to Int.MAX_VALUE while spoofing internal PackageInfo version reads back to the original code so Play Store never overwrites your patched build. [Opt-in] |
 | **Disable Reels completely** | Blocks Reels discovery streams, removes Reels from the tab bar and Home feed, and locks Reels swiping. [Toggle in Settings: Live] |
 | **Disable Story swipe-up reply** | Blocks the accidental swipe-up reply gesture on Stories while keeping the reply composer clickable. [Toggle in Settings: Live] |
 | **Disable Vanish Mode swipe-up** | Prevents accidental upward drag gestures in Direct threads from activating disappearing messages / Vanish Mode. [Toggle in Settings: Live] |
 | **Disable background diagnostics bloat** | Disables Lacrima boot/lockscreen receivers, DumperUploadService, Flipper diagnostics, and Facebook Oxygen carrier preload components to save battery and RAM. [Build-time] |
+| **Disable comment tap-to-reply** | Prevents accidental single-taps on a comment body from popping up the reply keyboard (keeps the explicit Reply button working). [Toggle in Settings: Live] |
 | **Disable double-tap to like** | Blocks accidental double-tap likes across Feed posts, Reels, comments, and Direct chat messages without breaking other gestures. [Toggle in Settings: Live] |
 | **Disable in-app haptic feedback** | Routes View.performHapticFeedback calls across Instagram so in-app vibration feedback can be silenced live without affecting system haptics. [Toggle in Settings: Live] |
 | **Disable video autoplay** | Prevents videos from autoplaying as you scroll via VideoAutoplayChecker and IgVideoPlayerImpl tap-window gating so videos start only when you tap. [Toggle in Settings: Live] |
 | **Do not report Blend visits** | Prevents Instagram from notifying chats when you open a Blend by forcing the quiet visitation flag and skipping UpdateBlendLastVisitedTime beacons. [Toggle in Settings: Live] |
 | **Do not save recent searches** | Prevents Instagram from registering search clicks on the server or writing them into the local RecentSearchCache. [Toggle in Settings: Live] |
 | **Double-back press to exit** | Requires pressing Back twice within two seconds on Instagram's main activity before exiting, preventing accidental closes. [Toggle in Settings: Live] |
+| **Double-tap edges to skip Reels** | Enables YouTube-style double-tap left/right edge seeking on Reels with customizable jump seconds and touch zone width. [Toggle in Settings: Restart] |
 | **Download DM voice notes and media** | Enables the native Save action on Direct chat voice messages and plain photos/videos, saving voice notes to Music/Instagram X0R via Scoped Storage MediaStore. [Toggle in Settings: Live] |
 | **Download Posts, Reels, and Stories HD** | Adds native watermark-free Download actions across posts, carousels, Reels, and Stories backed by non-root MediaStore saving to Pictures/Instagram X0R &amp; Movies/Instagram X0R. [Toggle in Settings: Live] |
+| **Expanded Meta AI removal (all surfaces)** | Disables every remaining Meta AI MobileConfig surface (Search bar, Explore AI, DM AI Agents, Imagine/Vibes, and AI Stickers) on Instagram 457. [Toggle in Settings: Restart] |
+| **Explore &amp; search power tools** | Locks non-personalized Explore mode, hides null-state search suggestions, and uncaps your recent search history limit. [Toggle in Settings: Live] |
 | **External downloader handoff** | Routes Download actions across Posts, Reels, and Stories directly to installed external downloaders like Seal or yt-dlp. [Toggle in Settings: Live] |
+| **Feed video seek bar &amp; time remaining** | Tracks feed video playback progress and displays scrubbing / remaining-time support directly on Home feed video posts. [Toggle in Settings: Live] |
+| **Filter Reels by view count &amp; duration** | Filters algorithmic Reels by minimum play count and maximum duration using zero-reflection Pando bridges. [Toggle in Settings: Live] |
+| **Filter Stories by category** | Removes netego, promo, and non-organic Story cards from the Stories tray while preserving followed friends. [Toggle in Settings: Live] |
+| **Filter posts &amp; Reels by keywords** | Silently filters out feed posts and Reels whose captions or alt-text match your custom muted keyword blocklist. [Toggle in Settings: Live] |
 | **Fix push notification registration crash** | Ensures PendingIntent.FLAG_IMMUTABLE is set on Google IID token registration broadcasts so patched Instagram does not crash on launch on Android 12+. Adapted from Jellyfinsta/Piko (GPL-3.0). [Build-time] |
 | **Following-only Home feed** | Rewrites Home timeline pagination headers dynamically so your feed displays only followed accounts. [Toggle in Settings: Live] |
 | **Force SDR display mode** | Reroutes every Window.setColorMode(int) call across the DEX to pin windows to SDR so OLED dark blacks stay deep instead of washing out under HDR. [Toggle in Settings: Live] |
 | **Force clean notification grouping** | Intercepts Notification.Builder, NotificationCompat.Builder, and NotificationManager.notify to group Instagram notifications cleanly into one stack or by category, fixing Android and One UI splitting. [Toggle in Settings: Live] |
+| **Force phone layout on tablets &amp; foldables** | Keeps Instagram's bottom tab bar and phone layout on foldables and tablets by neutralizing hinge-sensor and expanded-width layout checks. [Toggle in Settings: Restart] |
+| **Frosted glass chat &amp; wallpaper** | Applies frosted translucent glass bars and optional custom chat wallpaper styling inside Direct Message threads. [Toggle in Settings: Live] |
+| **Full-resolution photo loader** | Forces FeedImageUseCase to fetch the sharpest highest-resolution CDN photo candidate available on every feed post. [Toggle in Settings: Live] |
+| **Full-screen immersive bars &amp; Reels fill** | Renders transparent edge-to-edge system bars and lets Reels extend smoothly behind status and gesture navigation bars. [Toggle in Settings: Restart] |
 | **Glass over videos (TextureView)** | Forces video playback onto TextureView instead of SurfaceView when enabled so Liquid Glass bars refract live videos cleanly. [Toggle in Settings: Live] |
+| **Granular UFI button hider** | Independently hides Comment, Share, Repost, or Save action icons beneath feed posts and Reels. [Toggle in Settings: Live] |
+| **Hands-free feed auto-scroll** | Automatically advances to the next Home feed post when a feed video finishes, pausing immediately whenever you touch the screen. [Toggle in Settings: Live] |
 | **Hide AI-labeled content** | Filters posts and Reels carrying AI-generated provenance labels at parse time. [Toggle in Settings: Live] |
 | **Hide DM read receipts** | Blocks outbound IGDirectItemSeenMutation receipts while locally reconciling unread state so chats still look read on your screen. [Toggle in Settings: Live] |
 | **Hide Edits badges and Plus promos** | Suppresses Made with Edits attribution promotions and Instagram Plus / Meta Verified upsells. [Toggle in Settings: Live] |
 | **Hide Explore recommendation grid** | Blocks the algorithmic Explore grid while keeping Search fully functional. [Toggle in Settings: Live] |
 | **Hide Feed and inline sponsored ads** | Drops sponsored Feed posts and ad pivots cleanly at the JSON-parse, Media codec, and Tigon network layers without blank gaps. [Toggle in Settings: Live] |
+| **Hide Follow button on feed posts** | Removes the inline 'Follow' chip next to usernames on Home feed posts for cleaner headers. [Toggle in Settings: Live] |
 | **Hide Home feed completely** | Blocks Home timeline loading at the network layer for distraction-free use. [Toggle in Settings: Live] |
 | **Hide Instagram Plus prompts** | Suppresses Instagram Plus subscription promotional offers across chats, stories, and settings menus. |
 | **Hide Instants** | Hides the Instants quick-photo stack inside Direct Messages by gating its MobileConfig eligibility check. |
+| **Hide Live broadcasts in Reels** | Strips unsolicited live broadcast preview cards out of your algorithmic Reels feed. [Toggle in Settings: Live] |
 | **Hide Notes on profile pictures** | Removes floating Notes bubbles from profile avatars while keeping Notes in Messages untouched. |
 | **Hide Notes tray in Direct inbox** | Removes the Notes bubble tray from the Direct inbox across both View and Compose inbox layouts. [Toggle in Settings: Live] |
 | **Hide Reels cards inside Home feed** | Filters inline Reels suggestion shelves out of Home while leaving the Reels tab intact. [Toggle in Settings: Live] |
+| **Hide Reels suggested cards &amp; catch-up** | Removes suggested creators, friend-activity cards, and Threads/Stories promo cards inserted between Reels. [Toggle in Settings: Live] |
 | **Hide Reels, Stories, and Explore ads** | Stops Instagram's ad-pod injection engine across Reels, Stories, Explore, and contextual feeds. [Toggle in Settings: Live] |
 | **Hide Repost and clutter action buttons** | Hides Repost/Reshare and clutter action bar icons cleanly at the Pando LiveTreeJNI model layer without leaving empty gaps. [Toggle in Settings: Live] |
+| **Hide Share sheet groups &amp; clutter** | Removes suggested group chats, broadcast channels, and redundant search clutter inside the Share bottom sheet. [Toggle in Settings: Restart] |
 | **Hide Stories tray on Home** | Suppresses the top Stories row on Home for minimalist browsing. [Toggle in Settings: Live] |
+| **Hide Story Follow button &amp; reply bar** | Hides the inline Follow button and bottom 'Send message' reply bar inside the Story viewer for unobstructed full-screen viewing. [Toggle in Settings: Live] |
 | **Hide Threads button on profiles** | Removes the Threads shortcut from the profile top action bar (resolved dynamically by resource entry name, zero hardcoded IDs) and hides the Threads bio badge. [Toggle in Settings: Live] |
 | **Hide active online status** | Suppresses presence heartbeat endpoints so your active green dot stays hidden. [Toggle in Settings: Live] |
 | **Hide activity bubbles** | Hides friend like/comment/reshare avatar bubbles overlaid on feed posts and Reels for all accounts. |
+| **Hide already-seen Reels** | Tracks locally watched Reels and filters repeats out of the algorithmic Reels discovery tab. [Toggle in Settings: Live] |
+| **Hide app rating &amp; review prompts** | Suppresses in-app Play Store rating popups and 'Enjoying Instagram?' review nags across network and UI triggers. [Toggle in Settings: Live] |
+| **Hide blocked accounts' posts immediately** | Immediately purges posts from newly blocked accounts out of your live feed and skips redundant post-block confirmation popups. [Toggle in Settings: Live] |
+| **Hide cluttered Instagram settings rows** | Selectively hides unwanted native rows inside Instagram's own Settings menu (e.g., Accounts Center promos, Meta Verified upsells). [Toggle in Settings: Live] |
+| **Hide comment GIFs, AI labels &amp; Facebook rows** | Hides comment GIF embeds, AI comment labels, cross-posted Facebook comment rows, and About-this-account clutter inside comment sheets. [Toggle in Settings: Live] |
 | **Hide comments everywhere** | Hides comment buttons on Feed and Reels and blocks opening the comment bottom sheet. [Toggle in Settings: Live] |
+| **Hide feed &amp; Reel captions** | Cleanly hides captions on Home feed posts and/or Reels overlays while keeping the full caption accessible inside the Comments sheet. [Toggle in Settings: Live] |
+| **Hide feed header subtitle clutter** | Hides noisy subtitle chips under post author names (Suggested, Paid Partnership labels, Original Audio spam) while keeping real locations. [Toggle in Settings: Live] |
+| **Hide inbox search &amp; compose button** | Removes the inbox Meta AI search pill and/or top-right New Message button for a minimal Direct inbox. [Toggle in Settings: Live] |
 | **Hide like counts** | Hides public like counters across posts using Pando LiveTreeJNI model interception. [Toggle in Settings: Live] |
 | **Hide paid partnership posts** | Filters branded content and paid-partnership sponsored units from feeds at media parse time. [Toggle in Settings: Live] |
 | **Hide profile Story Highlights** | Suppresses Story Highlights trays on user profiles at the network layer. [Toggle in Settings: Live] |
+| **Hide profile tabs, banners &amp; vanity counts** | Selectively hides unwanted profile tabs (Reels/Reposts/Tagged), promo banners, and optional follower/following vanity counters. [Toggle in Settings: Live] |
 | **Hide shopping tags and promos** | Hides shopping recommendation units, product overlays, and promotional megaphones. [Toggle in Settings: Live] |
 | **Hide suggested accounts in DMs** | Removes Accounts to follow from Direct inbox and More suggestions from Messages search at both client model and network layers while keeping chats and follow requests intact. [Toggle in Settings: Live] |
 | **Hide suggested accounts on profiles** | Hides the 'Suggested for you' chaining account carousel on user profiles at both ProfileHeaderBinderGroup and network layers without disabling Explore. [Toggle in Settings: Live] |
@@ -451,60 +798,113 @@
 | **Hide typing indicator** | Blocks outbound MQTT indicate_activity packets so typing status is never shown to recipients. [Toggle in Settings: Live] |
 | **High refresh rate display lock** | Locks Instagram windows to the highest supported refresh rate (120Hz/90Hz/60Hz) for ultra-smooth scrolling. [Toggle in Settings: Live] |
 | **High-quality photo and Story uploads** | Routes Bitmap.compress across all DEX classes (including Redex classes) to 100% JPEG quality and unlocks Instagram's high_quality_media_upload preference gate. [Toggle in Settings: Live] |
+| **Hold feed video for 2x speed** | Unlocks long-press 2x fast playback on Home feed videos and carousels with customizable hold speed. [Toggle in Settings: Restart] |
+| **Home Reels below author name** | Renders Home feed Reels inside the standard post frame beneath the author bar instead of full-bleed overlaid chrome. [Toggle in Settings: Live] |
 | **Inspect hidden Story mentions** | Extracts real @mentions from each Story's reel_mentions model at ReelViewerItemBinder.bindMedia, shows a clickable @N badge in the Story header, and logs @usernames locally. [Toggle in Settings: Live] |
 | **Install beside Meta apps** | Namespaces shared Meta signature permissions so patched Instagram installs cleanly alongside Messenger, Facebook, and Threads. [Build-time] |
 | **Keep DM scroll position on reply** | Prevents Instagram Direct from jumping to the bottom when replying to older messages. [Toggle in Settings: Live] |
+| **Keep HDR on photo &amp; video uploads** | Preserves Android 14+ Ultra HDR gain maps on uploaded photos and HLG HDR color spaces on uploaded videos instead of crushing them to SDR. [Toggle in Settings: Live] |
 | **Keep Home's top bar** | Keeps the Instagram logo and header buttons pinned at the top of Home while scrolling the feed. |
+| **Keep Reel playback speed** | Remembers your chosen 1.25x / 1.5x / 2x playback speed across consecutive Reels instead of resetting to 1x on every swipe. [Toggle in Settings: Live] |
+| **Keep Reels auto-scroll enabled** | Unlocks native Reels auto-scroll on all accounts and keeps it active across app restarts with tunable advance timing. [Toggle in Settings: Restart] |
+| **Keep bottom tab bar on Reel navigation** | Keeps the bottom navigation bar visible when opening Reels from profiles, chats, or search results. [Toggle in Settings: Live] |
 | **Keep photo locations from Instagram** | Prevents Instagram from reading GPS coordinates from gallery photos and videos across all MediaStore.setRequireOriginal callers, gallery items, and EXIF GPS tag readers. [Toggle in Settings: Live] |
 | **Keep screen on while playing video** | Routes View.setKeepScreenOn(boolean) through a register-safe static bridge to keep displays awake during active video playback. [Toggle in Settings: Live] |
 | **Keep stories playing while zooming** | Keeps a Story playing while you pinch to zoom it instead of pausing, while leaving long-pressed Stories paused. Starts off in X0R Settings. [Toggle in Settings: Live] |
 | **Keep the Reels top bar** | Keeps the Reels header title and top action buttons visible while scrolling through Reels. |
 | **Keep your place in Home** | Prevents warm-start timers, background refresh alarms, and ActivityBackstackManager app resets from reloading Home and jumping back to the top when returning from background. [Toggle in Settings: Live] |
 | **Liquid Glass navigation bar** | Applies a floating Liquid Glass pill over the bottom tab bar and optionally switches videos to TextureView (via getEnforceTextureView) for smooth translucency. [Toggle in Settings: Live] |
+| **Local hook-health diagnostic dashboard** | Adds a 100% offline diagnostics card showing applied patches, active toggles, Quiet Hours, Thermal Guard, and Workspace status inside X0R Settings. [Toggle in Settings: Live] |
+| **Long-press photo &amp; video zoom** | Lets you press and hold any feed photo or video to zoom in smoothly with one hand. [Toggle in Settings: Live] |
 | **Loop a story** | Replays the current story from the beginning when it finishes instead of advancing to the next story. |
+| **Manual read, Active-Now timer &amp; hide Spam folder** | Adds per-chat manual Mark as Read override while Ghost Seen is on, customizable Active-Now online timeout, and hides the inbox Spam folder row. [Toggle in Settings: Live] |
+| **Mark view-once media badges** | Tags ephemeral view-once and replayable DM photos/videos clearly before you tap so you never accidentally trigger a one-time view. [Toggle in Settings: Live] |
 | **Media and ExoPlayer cache cleaner** | Measures and clears Instagram's temporary image and video caches right from Instagram X0R without touching login sessions. [Toggle in Settings: Live] |
+| **Mobile Data Saver (metered network)** | Automatically picks bandwidth-efficient video streams and photo candidates whenever your device is on a metered cellular connection. [Toggle in Settings: Live] |
+| **OLED burn-in HUD guard** | Subtly dims static bottom navigation bars after idle seconds and restores full brightness instantly on touch to prevent OLED screen burn-in. [Toggle in Settings: Live] |
+| **Offline private bookmark vault** | Saves post captions, authors, and canonical URLs into a 100% local private vault on your device that stays intact even if the original post is deleted. [Toggle in Settings: Live] |
 | **Offline usage insights** | Tracks local session time and launch metrics completely on-device inside Instagram X0R with zero external telemetry. [Toggle in Settings: Live] |
 | **Open comments without the keyboard** | Opens comment sheets with the keyboard collapsed until you explicitly tap the text field or Reply. |
 | **Open links in external browser** | Bypasses Instagram's in-app browser, unwraps l.instagram.com redirectors with strict URI host parsing, and enforces http/https + CATEGORY_BROWSABLE. [Toggle in Settings: Live] |
+| **Open shared Reel links directly** | Skips the 'Shared by @user — Follow?' profile sheet and jumps straight to the Reel when opening shared links. [Toggle in Settings: Restart] |
+| **Optional AR effects &amp; ARCore APK slimmer** | Opt-in APK slimmer that strips optional ARCore face-tracking binaries and Spark AR mask bundles at patch time to shrink install size. [Patch-Time] |
+| **Own Story like history log** | Logs your own Story heart taps locally using zero-Redex hooks so you can review Stories you liked even after 24 hours. [Toggle in Settings: Live] |
 | **PIN app lock and recents shield** | Adds non-root PBKDF2-HMAC-SHA256 PIN app lock across Instagram and the X0R Hub, opt-in Strong Biometric unlock, brute-force lockout, and Recents FLAG_SECURE privacy shielding. [Toggle in Settings: Live] |
 | **Passive follower snapshot tracker** | Passively records scrolled Followers rows after FollowRowState check-cast to compute unfollowers locally with zero extra API requests. [Toggle in Settings: Live] |
+| **Pause Reels watch history** | Blocks clips/write_seen_state telemetry at the Tigon layer so watched Reels aren't logged to your Reels Watch History. [Toggle in Settings: Live] |
+| **Per-account X0R workspaces** | Detects active Instagram UserSession switches so different accounts (Personal vs Work/Creator) can track isolated X0R workspace profiles. [Toggle in Settings: Live] |
 | **Per-app HTTP and SOCKS5 proxy** | Installs a non-root per-app HTTP/SOCKS5 JVM ProxySelector configurable inside Instagram X0R with automatic secret redaction in JSON backups. [Toggle in Settings: Live] |
+| **Per-chat biometric lock &amp; vault** | Locks individual Direct Message conversations behind PIN/biometric verification, hides secret chats, and redacts locked-chat notification previews. [Toggle in Settings: Live] |
 | **Pinch to zoom on Reels** | Enables two-finger pinch-to-zoom gestures on playing Reels via MobileConfig flag override (restart required). |
 | **Preserve post caption draft fix** | Syncs Compose post caption edits directly to the draft model before music or story navigation can discard them. [Toggle in Settings: Live] |
+| **Preview chats without opening** | Enables quick-preview peeking of Direct Message threads without marking messages as read or opening the full conversation. [Toggle in Settings: Live] |
 | **Primary and General tabs** | Enables Primary and General inbox sorting tabs on personal accounts via MobileConfig flag override (restart required). |
+| **Profile avatar zoom, bio copy &amp; Story ring fix** | Long-press avatars to inspect/save full-res profile photos, copy usernames/bios cleanly, and make tapping a profile's Story ring open Stories first. [Toggle in Settings: Restart] |
+| **Profile grid jump-to-date** | Adds year/month quick-jump navigation on large profile post grids so you don't have to scroll through hundreds of rows. [Toggle in Settings: Live] |
+| **Profile posts as scrollable list** | Lets you view profile post feeds in full-size vertical list mode instead of cramped 3-column thumbnails. [Toggle in Settings: Live] |
 | **Reduce background wake-ups** | Throttles non-essential background analytics/prefetch wake-ups while keeping Direct push notifications intact. [Toggle in Settings: Live] |
+| **Reel tap-to-pause &amp; volume keys** | Lets single-tapping a Reel pause/resume cleanly instead of muting, with configurable hardware volume-key behavior. [Toggle in Settings: Live] |
+| **Reels edge-swipe brightness &amp; volume gestures** | Adds MX-Player-style left-edge vertical swipe for per-window screen brightness and right-edge swipe for media volume during video playback. [Toggle in Settings: Live] |
 | **Remove Meta AI and Muse everywhere** | Removes Meta AI and Muse feed units (Vibes/Hatch/MeMu), share-sheet targets, QuickPromotion cards, and 'About this reel' AI summaries. [Toggle in Settings: Live] |
 | **Remove build expired popup** | Suppresses build-age lockout dialogs and expiration warnings. [Toggle in Settings: Live] |
 | **Remove empty space under bottom bar** | Removes the guessed navigation-bar gap Instagram reserves beneath its bottom tab bar when gesture hints are hidden or in pop-up view. [Toggle in Settings: Restart] |
 | **Restore trust on re-signed builds** | Lets Instagram's internal signing checks and deep links pass strictly for this APK's own signing certificate without trusting third-party apps. [Build-time] |
+| **Resume long videos where left off** | Remembers playback timestamps locally for longer Reels and videos so returning to them resumes cleanly instead of restarting at 0:00. [Toggle in Settings: Live] |
+| **Rounded feed media corners** | Applies soft customizable corner rounding to feed images and videos for a modern card aesthetic. [Toggle in Settings: Live] |
 | **Runtime MobileConfig override engine** | Intercepts Instagram MobileConfig boolean, long, double, and string flag lookups using portable in-app JSON overrides (zero hardcoded 64-bit IDs). [Toggle in Settings: Live] |
 | **Sanitize sharing links** | Strips tracking parameters (igsh, igshid, utm_*, fbclid, si) from copied and shared Instagram links while preserving img_index and comment_id. [Toggle in Settings: Live] |
 | **Save Instants to gallery and vault** | Captures viewed QuickSnaps structurally and saves them to local storage inside Instagram X0R. [Toggle in Settings: Live] |
+| **Saved tab on profile &amp; collection fast-scroll** | Brings quick access to your Saved collections directly on your own profile with dynamic resource-ID thumbnail resolution. [Toggle in Settings: Live] |
+| **Scheduled Quiet Hours &amp; Focus rules** | Automatically blocks distracting Reels discovery and Explore feeds during user-configured Quiet Hours (e.g., 23:00–07:00) while keeping DMs open. [Toggle in Settings: Live] |
+| **Search blocked accounts list** | Adds instant local username filtering inside your Blocked Accounts settings list so you can find and manage blocks effortlessly. [Toggle in Settings: Live] |
+| **Send keyboard GIFs directly** | Unblocks sending animated GIFs directly from Android keyboards (Gboard, SwiftKey, Samsung Keyboard) inside Instagram DMs. [Toggle in Settings: Live] |
+| **Sent follow requests tracker** | Locally tracks pending follow requests you send to private accounts and skips repetitive follow-review nag prompts. [Toggle in Settings: Live] |
 | **Settings menu** | Adds the bilingual (Vietnamese/English) 'Instagram X0R' Obsidian Aurora Glass control hub with floating ⚙ X0R pill, in-app Settings banner, launcher shortcut, zaxor-instagram://settings deep link, diacritic-free search, 1-tap presets, Master Pause, CrashGuard safe mode, JSON backup/restore, and Licenses viewer.<br><sub>Options: Default settings language</sub> |
+| **Show Story rings on saved posts** | Shows live Story rings on author avatars when browsing your Saved posts feed. [Toggle in Settings: Live] |
 | **Show a story's exact time** | Replaces relative story age text (e.g. '3h') with the exact localized posting date and time. |
+| **Show exact Reel timestamps** | Reads the real Media taken_at Pando field to display exact Reel upload dates and times. [Toggle in Settings: Live] |
+| **Show exact post timestamps** | Replaces vague relative timestamps ('2w', '3d') on posts with crisp exact dates and times. [Toggle in Settings: Live] |
 | **Show if a profile follows you** | Displays Follows you, Mutual, or Doesn't follow you directly beside the name on other accounts' profiles using fresh profile-screen Pando &amp; RelationshipInfoDict state. [Toggle in Settings: Live] |
 | **Skip ad-data consent reminders** | Suppresses recurring ad-preferences and tracking personalization nag prompts. [Toggle in Settings: Live] |
 | **Skip collections tray on Save** | Saves posts and Reels directly with the Saved toast instead of popping up the collections creation tray. [Toggle in Settings: Live] |
 | **Skip the contacts and location popups** | Skips cold-start Bloks NDX onboarding prompts asking to sync contacts or enable location services while preserving all other Bloks screens. |
+| **Smart Feed type filter pills** | Adds a floating All / Photos / Carousels / Videos quick-filter pill bar over Home so you can browse only photos or carousels on demand. [Toggle in Settings: Live] |
 | **Smooth story opening** | Softens the story reveal spring stiffness and critically damps bounce for a gentler zoom transition when opening stories. |
+| **Sort profile Reels by views** | Unlocks the 'Latest / Most Viewed' sort picker on profile Reels tabs across accounts. [Toggle in Settings: Live] |
 | **Split the notes row** | Splits the top Messages notes tray into separate Instants, Notes, and Stories stacks (restart required). |
+| **Spoof GPS location (stickers &amp; nearby maps)** | Replaces Android Location.getLatitude/getLongitude reads inside Instagram with user-chosen coordinates for location stickers and nearby search. [Toggle in Settings: Live] |
+| **Start Home on Following or Favorites** | Makes the Home tab remember and start on your Following or Favorites chronological feed instead of reverting to algorithmic For You. [Toggle in Settings: Restart] |
 | **Start Reels and Stories with sound** | Automatically unmutes Reels and Stories when media volume is turned up and cleanly restores mute when you leave the viewer. [Toggle in Settings: Live] |
+| **Start feed videos with sound** | Starts Home feed videos unmuted automatically while respecting your manual mute state for the session. [Toggle in Settings: Live] |
 | **Start on x86 devices** | Skips RuntimeInternals.mprotectExecCode() when ARM64 Instagram runs translated on x86 hosts (Chromebooks, emulators) while leaving native ARM phones and native x86 builds untouched. |
+| **Stop OS background JobScheduler wakeups** | Blocks Instagram's periodic JobScheduler and background prefetch wakeups while keeping live Direct Message push delivery working. [Toggle in Settings: Live] |
 | **Stop Story auto-advance** | Holds the current Story when its timer runs out instead of automatically advancing to the next slide. [Toggle in Settings: Live] |
 | **Stop endless Reels scrolling** | Disables vertical swiping to the next Reel so you can watch linked Reels without doomscrolling. [Toggle in Settings: Live] |
 | **Stop swipe to create** | Prevents accidental sideways swipes on Home from sliding open the camera while keeping the + button and swipe-back working normally. [Toggle in Settings: Live] |
 | **Stop swiping between tabs** | Disables accidental horizontal swipes between Home, Reels, and main tabs while keeping tab bar taps and carousels working. |
 | **Stop video looping** | Intercepts IgVideoPlayerImpl looping flags so Reels and Feed videos stop cleanly after playing once instead of looping endlessly. [Toggle in Settings: Live] |
+| **Storage breakdown &amp; selective cleaner** | Inspects exact MB usage across Video Cache, Image Cache, ExoPlayer buffers, and Temp files so you can purge individual buckets without logging out. [Toggle in Settings: Live] |
+| **Stories priority pinning** | Pins your favorite accounts permanently to the front of the Home Stories tray ahead of Instagram's ranking algorithm. [Toggle in Settings: Live] |
+| **Story playback speed control** | Lets you cycle or hold video Stories at 1.5x / 2x playback speed cleanly. [Toggle in Settings: Live] |
+| **Story video seek bar** | Adds interactive scrubbing and playback position control on video Stories. [Toggle in Settings: Live] |
 | **Strip photo EXIF and GPS on upload** | Losslessly strips APP1 (EXIF, GPS coordinates, XMP), APP13 (IPTC), and COM segments from uploaded JPEG photos via the Bitmap.compress bridge. [Toggle in Settings: Live] |
+| **Strip unused manifest permissions** | Removes unnecessary contacts, phone state, calendar, NFC, background location, and Ad ID permissions from AndroidManifest.xml at patch time. [Patch-Time] |
 | **Suppress noisy refresh error toasts** | Intercepts Instagram's Toast subclass show() to silence repeated network-block error pills cleanly (toggleable live; disabled by default inside X0R). [Toggle in Settings: Live] |
+| **Swipe through Reels sent in chat** | Lets you swipe smoothly between all Reels shared in a DM thread without leaving the player or falling into algorithmic Reels. [Toggle in Settings: Restart] |
+| **Tap feed video to pause** | Single-tapping a Home feed video pauses/resumes it in place instead of jumping into the full-screen Reels viewer. [Toggle in Settings: Live] |
+| **Thermal &amp; battery saver media guard** | Monitors Android thermal throttling and Battery Saver state to gracefully step down DASH video ABR bitrate when your phone gets hot or low on battery. [Toggle in Settings: Live] |
 | **True AMOLED pure-black theme** | Applies a reversible #000000 pure-black overlay across both View styles (X0rAmoledOverlay) and Compose BasePrismColors/BasePrismColorsV2 without mutating stock colors. [Toggle in Settings: Restart] |
 | **Unlimited replay for View Once media** | Allows replaying View Once / disappearing DM photos and videos locally. [Toggle in Settings: Live] |
 | **Unlock internal Developer Options** | Unlocks Instagram's hidden internal Developer Options and QuickExperiment flag inspector. [Toggle in Settings: Restart] |
+| **Upload Stories &amp; videos at full quality** | Lifts Instagram's aggressive Story/Reel upload bitrate, resolution, and frame-rate ceilings for crisp 1080p60 high-bitrate uploads. [Toggle in Settings: Live] |
 | **View Instants anonymously** | Blocks IGQuickSnapUpdateSeenStateMutation so watching a friend's Instant never marks it as seen. [Toggle in Settings: Live] |
 | **View and save HD profile pictures** | Long-press any profile avatar to download the full-resolution HD profile picture directly to gallery (zero MobileConfig IDs). [Toggle in Settings: Live] |
 | **View disappearing DM media anonymously** | Completes visual-item seen mutations locally so Opened receipts are never sent or retried after restart for disappearing chat photos and videos. [Toggle in Settings: Live] |
 | **View live streams anonymously** | Blocks live viewer heartbeat and join beacons at the Tigon layer when watching broadcasts. [Toggle in Settings: Live] |
 | **View stories anonymously** | Blocks story seen-state requests and reels_tray view telemetry so you never appear in viewer lists. [Toggle in Settings: Live] |
+| **Watch again in feed** | Replaces the 'Watch more Reels' overlay after a Home feed video ends with clean in-place replay. [Toggle in Settings: Live] |
+| **Your Activity select-all cleanup** | Adds Select All batch selection support inside Your Activity screens (likes, comments, interactions) for rapid privacy cleanup. [Toggle in Settings: Live] |
+| **iOS-style shared post Story cards** | Styles reposted feed posts on your Story canvas with cleaner iOS-inspired rounded corners and refined header typography. [Toggle in Settings: Live] |
 | **microG and GmsCore support** | Rewrites Google Play Services and cloud messaging namespaces to microG/GmsCore for de-Googled Android devices. [Opt-in] |
 
 ---

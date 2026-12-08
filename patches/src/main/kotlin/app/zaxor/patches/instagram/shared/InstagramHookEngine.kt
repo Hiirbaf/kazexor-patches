@@ -499,6 +499,9 @@ internal fun Instruction.igLoadsLiteral(value: Int): Boolean =
     (opcode == Opcode.CONST || opcode == Opcode.CONST_16 || opcode == Opcode.CONST_HIGH16 || opcode == Opcode.CONST_4) &&
         (this as? NarrowLiteralInstruction)?.narrowLiteral == value
 
+internal fun Method.igLoadsLiteral(value: Int): Boolean =
+    implementation?.instructions?.any { it.igLoadsLiteral(value) } == true
+
 internal fun igPandoGetter(type: String, field: String, returns: String): Method? {
     val cls = classDefByOrNull(type) ?: return null
     val key = field.hashCode()
@@ -2777,6 +2780,7 @@ internal fun ensureWaveOAbrQualityHook() {
         """.trimIndent(),
     )
 
+    if ((writeIdx + 1) in choiceMethod.igJumpTargets()) return
     val evalReg = (choiceMethod.implementation!!.instructions.elementAt(writeIdx) as TwoRegisterInstruction).registerB
     val mutChoice = mutableClassDefBy(evalCls.type).methods.single {
         it.name == choiceMethod.name && it.returnType == choiceMethod.returnType &&

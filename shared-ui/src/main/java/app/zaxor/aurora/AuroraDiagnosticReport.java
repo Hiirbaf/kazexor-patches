@@ -46,6 +46,7 @@ public final class AuroraDiagnosticReport {
     public static final int MAX_ERROR_HISTORY = 20;
     private static final String KEY_ERROR_HISTORY = "aurora_error_history_v1";
     private static final String KEY_PREV_CRASH = "aurora_prev_session_crash_v1";
+    private static final String KEY_DISMISSED_EXIT_TS = "aurora_dismissed_exit_ts_v1";
     private static final String ENTRY_SEP = "\n<<<AURORA_ERR_ENTRY>>>\n";
     private static final String FIELD_SEP = "\t|\t";
 
@@ -67,6 +68,7 @@ public final class AuroraDiagnosticReport {
     private static final AtomicBoolean CRASH_HANDLER_INSTALLED = new AtomicBoolean(false);
     private static String lastRecordedError = "";
     private static String previousSessionCrash = "";
+    private static long lastDismissedExitTimestampMs = 0L;
     private static boolean diagHydrated = false;
 
     /** Records an in-process caught error into a bounded redacted ring (zero network I/O). */
@@ -104,9 +106,22 @@ public final class AuroraDiagnosticReport {
         appendErrorEntry(ctx, cleanTag, redacted);
     }
 
+    private static String sanitizeTag(String raw) {
+        String base = (raw != null && !raw.trim().isEmpty()) ? raw.trim() : "error";
+        String redacted = AuroraRedactor.redactSecrets(base)
+            .replace(ENTRY_SEP, " ")
+            .replace(FIELD_SEP, " ")
+            .replace('\r', ' ')
+            .replace('\n', ' ')
+            .replace('\t', ' ')
+            .trim();
+        if (redacted.isEmpty()) redacted = "error";
+        return redacted.length() > 64 ? redacted.substring(0, 64) : redacted;
+    }
+
     private static void appendErrorEntry(Context ctx, String tag, String redacted) {
         if (redacted == null || redacted.isEmpty()) return;
-        ErrorEntry entry = new ErrorEntry(currentUtcIso(), tag, redacted);
+        ErrorEntry entry = new ErrorEntry(currentUtcIso(), sanitizeTag(tag), redacted);
         synchronized (ERROR_LOCK) {
             ensureDiagHydratedLocked(ctx);
             lastRecordedError = redacted;
@@ -161,14 +176,16 @@ public final class AuroraDiagnosticReport {
      * or reported by Android 11+ (API 30+) {@code ApplicationExitInfo}.
      */
     public static String getPreviousSessionCrash(Context ctx) {
+        long dismissedTs;
         synchronized (ERROR_LOCK) {
             ensureDiagHydratedLocked(ctx);
             if (previousSessionCrash != null && !previousSessionCrash.isEmpty()) {
                 return previousSessionCrash;
             }
+            dismissedTs = lastDismissedExitTimestampMs;
         }
         if (ctx != null && Build.VERSION.SDK_INT >= 30) {
-            String exitInfo = Api30ExitReasons.latestCrashSummary(ctx);
+            String exitInfo = Api30ExitReasons.latestCrashSummary(ctx, dismissedTs);
             if (exitInfo != null && !exitInfo.isEmpty()) {
                 return AuroraRedactor.redactCrashExcerpt(exitInfo);
             }
@@ -180,11 +197,42 @@ public final class AuroraDiagnosticReport {
         return !getPreviousSessionCrash(ctx).isEmpty();
     }
 
+    /** Returns the watermark timestamp used to suppress already-dismissed API 30+ exit reasons. */
+    public static long getDismissedExitTimestampMs(Context ctx) {
+        synchronized (ERROR_LOCK) {
+            ensureDiagHydratedLocked(ctx);
+            return lastDismissedExitTimestampMs;
+        }
+    }
+
     /** Outlined API 30+ ApplicationExitInfo reader so API 24-29 class verification stays spotless. */
     private static final class Api30ExitReasons {
         private Api30ExitReasons() { }
 
-        static String latestCrashSummary(Context ctx) {
+        static long latestCrashTimestampMs(Context ctx) {
+            try {
+                ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+                if (am == null) return 0L;
+                List<android.app.ApplicationExitInfo> reasons =
+                    am.getHistoricalProcessExitReasons(ctx.getPackageName(), 0, 5);
+                if (reasons == null) return 0L;
+                long maxTs = 0L;
+                for (android.app.ApplicationExitInfo info : reasons) {
+                    if (info == null) continue;
+                    int r = info.getReason();
+                    if (r == android.app.ApplicationExitInfo.REASON_CRASH
+                            || r == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE
+                            || r == android.app.ApplicationExitInfo.REASON_ANR) {
+                        maxTs = Math.max(maxTs, info.getTimestamp());
+                    }
+                }
+                return maxTs;
+            } catch (Throwable ignored) {
+                return 0L;
+            }
+        }
+
+        static String latestCrashSummary(Context ctx, long dismissedBeforeMs) {
             try {
                 ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
                 if (am == null) return "";
@@ -193,6 +241,7 @@ public final class AuroraDiagnosticReport {
                 if (reasons == null) return "";
                 for (android.app.ApplicationExitInfo info : reasons) {
                     if (info == null) continue;
+                    if (dismissedBeforeMs > 0L && info.getTimestamp() <= dismissedBeforeMs) continue;
                     int r = info.getReason();
                     if (r == android.app.ApplicationExitInfo.REASON_CRASH
                             || r == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE
@@ -215,14 +264,21 @@ public final class AuroraDiagnosticReport {
 
     /** Deletes all locally stored error history, previous-crash banners, and exported report files. */
     public static void clearAllSavedDiagnostics(Context ctx) {
+        long latestExitTs = (ctx != null && Build.VERSION.SDK_INT >= 30)
+            ? Api30ExitReasons.latestCrashTimestampMs(ctx) : 0L;
+        long watermark = Math.max(System.currentTimeMillis(), latestExitTs);
         synchronized (ERROR_LOCK) {
             lastRecordedError = "";
             previousSessionCrash = "";
             ERROR_RING.clear();
-            diagHydrated = false;
+            lastDismissedExitTimestampMs = Math.max(lastDismissedExitTimestampMs, watermark);
+            diagHydrated = (ctx != null);
             SharedPreferences sp = diagPrefs(ctx);
             if (sp != null) {
-                sp.edit().clear().apply();
+                sp.edit()
+                    .clear()
+                    .putLong(KEY_DISMISSED_EXIT_TS, lastDismissedExitTimestampMs)
+                    .apply();
             }
         }
         if (ctx != null) {
@@ -240,6 +296,7 @@ public final class AuroraDiagnosticReport {
         synchronized (ERROR_LOCK) {
             lastRecordedError = "";
             previousSessionCrash = "";
+            lastDismissedExitTimestampMs = 0L;
             ERROR_RING.clear();
             diagHydrated = false;
         }
@@ -261,6 +318,8 @@ public final class AuroraDiagnosticReport {
         if (sp == null) return;
         diagHydrated = true;
         try {
+            lastDismissedExitTimestampMs = Math.max(
+                lastDismissedExitTimestampMs, sp.getLong(KEY_DISMISSED_EXIT_TS, 0L));
             String prev = sp.getString(KEY_PREV_CRASH, "");
             if (prev != null && !prev.trim().isEmpty()) {
                 previousSessionCrash = AuroraRedactor.redactCrashExcerpt(prev);
@@ -273,7 +332,7 @@ public final class AuroraDiagnosticReport {
                     if (part == null || part.trim().isEmpty()) continue;
                     String[] cols = part.split(java.util.regex.Pattern.quote(FIELD_SEP), 3);
                     if (cols.length == 3) {
-                        ERROR_RING.add(new ErrorEntry(cols[0], cols[1], cols[2]));
+                        ERROR_RING.add(new ErrorEntry(cols[0], sanitizeTag(cols[1]), AuroraRedactor.redactCrashExcerpt(cols[2])));
                     }
                 }
                 if (!ERROR_RING.isEmpty() && lastRecordedError.isEmpty()) {
@@ -587,7 +646,7 @@ public final class AuroraDiagnosticReport {
             for (int i = 0; i < history.size(); i++) {
                 ErrorEntry e = history.get(i);
                 sb.append("    {\"utc\":\"").append(escapeJson(e.timestampUtc))
-                    .append("\",\"tag\":\"").append(escapeJson(e.tag))
+                    .append("\",\"tag\":\"").append(escapeJson(sanitizeTag(e.tag)))
                     .append("\",\"excerpt\":\"").append(escapeJson(AuroraRedactor.redactCrashExcerpt(e.excerpt)))
                     .append("\"}").append(i + 1 < history.size() ? ",\n" : "\n");
             }
@@ -670,12 +729,16 @@ public final class AuroraDiagnosticReport {
         List<ErrorEntry> history = getErrorHistory(ctx);
         String json = buildJsonReport(sCtx, draft, history);
         StringBuilder histSb = new StringBuilder();
-        for (ErrorEntry e : history) {
-            histSb.append(e.timestampUtc).append(" [").append(e.tag).append("]\n")
-                .append(AuroraRedactor.redactCrashExcerpt(e.excerpt)).append("\n---\n");
+        if (draft != null && draft.includeCrashExcerpt) {
+            for (ErrorEntry e : history) {
+                histSb.append(e.timestampUtc).append(" [").append(sanitizeTag(e.tag)).append("]\n")
+                    .append(AuroraRedactor.redactCrashExcerpt(e.excerpt)).append("\n---\n");
+            }
         }
         if (histSb.length() == 0) {
-            histSb.append("No recorded in-app errors.\n");
+            histSb.append(draft != null && !draft.includeCrashExcerpt
+                ? "Error history omitted by user preference.\n"
+                : "No recorded in-app errors.\n");
         }
         return writeDiagnosticZipFile(out, txt, json, histSb.toString());
     }

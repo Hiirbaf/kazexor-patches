@@ -790,4 +790,34 @@ public class AuroraDesignSystemTest {
             AuroraLanguagePackManager.clearInMemoryPacks();
         }
     }
+
+    @Test
+    public void favoriteAndRecentLanguagesAvoidApi26StringJoinAndDiagnosticsDismissalWatermarkWorks() {
+        AuroraConfig.clearForTests();
+        assertTrue(AuroraConfig.toggleFavoriteLanguage(null, "vi"));
+        assertTrue(AuroraConfig.toggleFavoriteLanguage(null, "ja"));
+        assertTrue(AuroraConfig.isFavoriteLanguage(null, "vi"));
+        assertTrue(AuroraConfig.isFavoriteLanguage(null, "ja"));
+        assertFalse(AuroraConfig.toggleFavoriteLanguage(null, "vi"));
+        assertFalse(AuroraConfig.isFavoriteLanguage(null, "vi"));
+
+        AuroraConfig.recordRecentLanguage(null, "ar");
+        AuroraConfig.recordRecentLanguage(null, "vi");
+        java.util.List<String> recents = AuroraConfig.getRecentLanguages(null);
+        assertEquals(2, recents.size());
+        assertEquals("vi", recents.get(0));
+        assertEquals("ar", recents.get(1));
+
+        // Frame timing returns non-null idempotent cancel handle on pure JVM
+        Runnable cancel = AuroraMotion.measureFrameTiming((android.content.Context) null, 8, null);
+        assertNotNull(cancel);
+        cancel.run();
+        cancel.run();
+
+        // Clearing diagnostics advances dismissed-exit watermark cleanly
+        AuroraDiagnosticReport.clearRecordedErrorForTests();
+        assertEquals(0L, AuroraDiagnosticReport.getDismissedExitTimestampMs(null));
+        AuroraDiagnosticReport.clearAllSavedDiagnostics(null);
+        assertTrue(AuroraDiagnosticReport.getDismissedExitTimestampMs(null) > 0L);
+    }
 }

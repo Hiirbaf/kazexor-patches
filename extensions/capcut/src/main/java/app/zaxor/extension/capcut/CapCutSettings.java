@@ -306,7 +306,7 @@ public final class CapCutSettings {
         saveUndoSnapshot();
         if ("creator_pro".equals(profileId)) {
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                if (!f.buildTimeOnly) {
+                if (!f.buildTimeOnly && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
                     setFeatureToggled(f, f.section == CapCutPatchFeature.Section.EDITOR
                             || f.section == CapCutPatchFeature.Section.DRAFTS
                             || f.section == CapCutPatchFeature.Section.AUDIO
@@ -320,7 +320,7 @@ public final class CapCutSettings {
             }
         } else if ("privacy_shield".equals(profileId)) {
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                if (!f.buildTimeOnly) {
+                if (!f.buildTimeOnly && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
                     setFeatureToggled(f, f.section == CapCutPatchFeature.Section.PRIVACY
                             || f == CapCutPatchFeature.NOMEDIA_CACHE_GUARD
                             || f == CapCutPatchFeature.CRASH_HANDLER_LOGS
@@ -329,7 +329,7 @@ public final class CapCutSettings {
             }
         } else if ("battery_saver".equals(profileId)) {
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                if (!f.buildTimeOnly) {
+                if (!f.buildTimeOnly && f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
                     setFeatureToggled(f, f == CapCutPatchFeature.AMOLED_EDITOR_CANVAS
                             || f == CapCutPatchFeature.DISABLE_HAPTICS
                             || f == CapCutPatchFeature.BACKGROUND_PREVIEW_AUTOPAUSE
@@ -342,7 +342,9 @@ public final class CapCutSettings {
             }
         } else {
             for (CapCutPatchFeature f : CapCutPatchFeature.values()) {
-                setFeatureToggled(f, f.defaultEnabled);
+                if (f != CapCutPatchFeature.BIOMETRIC_APP_LOCK) {
+                    setFeatureToggled(f, f.defaultEnabled);
+                }
             }
         }
     }

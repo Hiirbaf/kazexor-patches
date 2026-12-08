@@ -22,11 +22,13 @@ import app.zaxor.patches.facebook.shared.FacebookConstants.COMPATIBILITY_FACEBOO
 import app.zaxor.patches.facebook.shared.FacebookConstants.GRAPHQL_STORY_DESC
 import app.zaxor.patches.facebook.shared.FacebookConstants.WAVE_O_FEED_MEDIA_HOOKS_CLASS
 import app.zaxor.patches.facebook.shared.FacebookFeatureId
+import app.zaxor.patches.facebook.shared.currentFacebookState
 import app.zaxor.patches.facebook.shared.ensureFacebookFeedFunnelHooked
 import app.zaxor.patches.facebook.shared.ensureFacebookPluginSocketHooked
 import app.zaxor.patches.facebook.shared.ensureFacebookPostMenuHooked
 import app.zaxor.patches.facebook.shared.ensureFacebookReelPagesHooked
 import app.zaxor.patches.facebook.shared.ensureFacebookSearchResultsHooked
+import app.zaxor.patches.facebook.shared.fbBranchTargets
 import app.zaxor.patches.facebook.shared.fbDescriptor
 import app.zaxor.patches.facebook.shared.fbFindModelAccessor
 import app.zaxor.patches.facebook.shared.fbHookBooleanReturns
@@ -48,17 +50,28 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private fun wireStoryAccessorStub(stubName: String, accessor: Method) {
     val stub = mutableClassDefBy(WAVE_O_FEED_MEDIA_HOOKS_CLASS).methods.singleOrNull { it.name == stubName } ?: return
+    if (stub.fbLocalRegisterCount() < 1) {
+        throw PatchException("Facebook wireStoryAccessorStub: $stubName lacks a scratch register disjoint from p0.")
+    }
     stub.addInstructions(
         0,
         """
+            instance-of v0, p0, $GRAPHQL_STORY_DESC
+            if-nez v0, :zaxor_story_cast_ok
+            const/4 v0, 0x0
+            return-object v0
+            :zaxor_story_cast_ok
             check-cast p0, $GRAPHQL_STORY_DESC
             invoke-virtual { p0 }, $GRAPHQL_STORY_DESC->${accessor.name}()${accessor.returnType}
-            move-result-object p0
-            return-object p0
+            move-result-object v0
+            return-object v0
         """.trimIndent(),
     )
 }
@@ -331,6 +344,81 @@ val facebookHideMetaAiPostQuestionsPatch = patch(
                 primaryPlugin = "com.facebook.feed.plugins.calltoaction.impl.genaideepdive.GenAiDeepDiveCtaPlugin",
             )
         ) hooked++
+        // Direct DeepDivePillSocket inline plugin check hook (585–589 shape)
+        val pillSockets = mutableListOf<Method>()
+        classDefForEach { cd ->
+            if (isClassDefFromZaxor(cd)) return@classDefForEach
+            for (m in cd.methods) {
+                if (m.name == "<init>" || m.name == "<clinit>" || m.implementation == null) continue
+                if (methodContainsString(m, "DeepDivePillSocket") &&
+                    methodContainsString(m, "com.facebook.feed.plugins.attachments.deepdivepill.impl.genai.GenAiDeepDivePillPlugin")
+                ) {
+                    pillSockets += m
+                }
+            }
+        }
+        for (sm in pillSockets) {
+            val mut = findMutableFbMethod(sm)
+            val code = mut.instructions.toList()
+            val branchTargets = fbBranchTargets(code)
+            val pluginNameRegs = linkedSetOf<Int>()
+            var socketIdx = -1
+            for (idx in code.indices) {
+                val ins = code[idx]
+                if (ins.opcode == Opcode.CONST_STRING || ins.opcode == Opcode.CONST_STRING_JUMBO) {
+                    val regA = (ins as OneRegisterInstruction).registerA
+                    val str = ((ins as? ReferenceInstruction)?.reference as? StringReference)?.string
+                    if (str != null && str.startsWith("com.facebook.feed.plugins.attachments.deepdivepill.impl.")) {
+                        pluginNameRegs += regA
+                    } else if (str == "DeepDivePillSocket" && socketIdx < 0) {
+                        socketIdx = idx
+                    }
+                }
+            }
+            val pluginNameReg = pluginNameRegs.singleOrNull() ?: continue
+            if (pluginNameReg !in 0..15 || socketIdx < 0) continue
+            val patches = mutableListOf<Pair<Int, Pair<Int, Int>>>()
+            // Walk forward from "DeepDivePillSocket" until pluginNameReg is overwritten,
+            // hooking the plugin-enabled check (2-arg static returning Z followed by move-result + if-eqz).
+            for (idx in (socketIdx + 1) until code.size) {
+                val ins = code[idx]
+                val op = ins.opcode
+                if (op.setsRegister() && ins is OneRegisterInstruction && ins.registerA == pluginNameReg) {
+                    break
+                }
+                if (op == Opcode.INVOKE_STATIC || op == Opcode.INVOKE_STATIC_RANGE) {
+                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                    val next = code.getOrNull(idx + 1)
+                    val branch = code.getOrNull(idx + 2)
+                    if (ref != null && ref.returnType == "Z" &&
+                        ref.parameterTypes.size == 2 &&
+                        next?.opcode == Opcode.MOVE_RESULT &&
+                        branch?.opcode == Opcode.IF_EQZ
+                    ) {
+                        val ansReg = (next as OneRegisterInstruction).registerA
+                        val brReg = (branch as OneRegisterInstruction).registerA
+                        // Note: dexlib2 addInstructions(idx + 2, ...) inserts strictly BEFORE any labels
+                        // anchored on code[idx + 2] (e.g. `goto 00d8`), so branches to code[idx + 2]
+                        // stay attached to `if-eqz` and never enter our hook with stale pluginNameReg.
+                        if (ansReg in 0..15 && ansReg == brReg && ansReg != pluginNameReg && (idx + 1) !in branchTargets) {
+                            patches += (idx + 2) to (ansReg to pluginNameReg)
+                            break
+                        }
+                    }
+                }
+            }
+            for ((insIdx, regs) in patches.asReversed()) {
+                val (ansReg, nameReg) = regs
+                mut.addInstructions(
+                    insIdx,
+                    """
+                        invoke-static { v$ansReg, v$nameReg }, $WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterDeepDivePillPlugin(ZLjava/lang/String;)Z
+                        move-result v$ansReg
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+        }
         hooked += hookStringMatchedMethods(
             needles = listOf(
                 "com.facebook.feed.plugins.attachments.deepdivepill.impl.genai.GenAiDeepDivePillPlugin",
@@ -453,7 +541,7 @@ val facebookShowFullPostTextPatch = patch(
     compatibleWith(COMPATIBILITY_FACEBOOK)
 
     execute {
-        val hooked = hookStringMatchedMethods(
+        var hooked = hookStringMatchedMethods(
             needles = listOf(
                 "FeedStoryContentWithExtensionComponentSpec",
                 "updateState:FeedStoryContentWithExtensionComponent.toggleAllowTruncation",
@@ -462,6 +550,48 @@ val facebookShowFullPostTextPatch = patch(
             boolReturnSig = "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->allowTextTruncation(Z)Z",
             intReturnSig = "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterMessageTruncationLines(I)I",
         )
+        // 584–589 message_truncation_line_limit key (0x32d58eae) + exact 2-method CharacterStyle/cutConfig/CharSequence/String cutter signature
+        val lineLimitKey = 0x32d58eae
+        val lineMethods = mutableListOf<Method>()
+        val cutterMethods = mutableListOf<Method>()
+        classDefForEach { cd ->
+            if (isClassDefFromZaxor(cd)) return@classDefForEach
+            for (m in cd.methods) {
+                val impl = m.implementation ?: continue
+                if (m.name == "<init>" || m.name == "<clinit>") continue
+                if (m.returnType == "I" && impl.instructions.any { (it as? NarrowLiteralInstruction)?.narrowLiteral == lineLimitKey }) {
+                    lineMethods += m
+                }
+                if (AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.returnType == "Landroid/text/SpannableString;" &&
+                    m.parameterTypes.size >= 4 &&
+                    m.parameterTypes[0].toString() == "Landroid/text/style/CharacterStyle;" &&
+                    !m.parameterTypes[1].toString().startsWith("Ljava/") &&
+                    !m.parameterTypes[1].toString().startsWith("Landroid/") &&
+                    m.parameterTypes.any { it.toString() == "Ljava/lang/CharSequence;" } &&
+                    m.parameterTypes.any { it.toString() == "Ljava/lang/String;" }
+                ) {
+                    cutterMethods += m
+                }
+            }
+        }
+        val lineHookSig = "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterMessageTruncationLines(I)I"
+        for (m in lineMethods) {
+            val mut = findMutableFbMethod(m)
+            val key = "boolRet:${mut.fbDescriptor()}:$lineHookSig"
+            if (fbHookIntReturns(mut, lineHookSig) > 0 || key in currentFacebookState().hookedMethods) {
+                hooked++
+            }
+        }
+        for (m in cutterMethods) {
+            if (fbHookObjectReturns(
+                    findMutableFbMethod(m),
+                    "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterTruncatedSpannable(Landroid/text/SpannableString;)Landroid/text/SpannableString;",
+                ) > 0
+            ) {
+                hooked++
+            }
+        }
         if (hooked == 0) {
             throw PatchException("Facebook Show Full Post Text: No FeedStoryContentWithExtension or FbShortsViewerDescription anchors matched.")
         }
@@ -482,21 +612,72 @@ val facebookFoldLongTextPatch = patch(
     compatibleWith(COMPATIBILITY_FACEBOOK)
 
     execute {
-        val hooked = hookStringMatchedMethods(
+        var hooked = hookStringMatchedMethods(
             needles = listOf("CommentBodyTruncationUtil.maybeTruncateCommentBody"),
             intReturnSig = "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterMessageTruncationLines(I)I",
             boolReturnSig = "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->allowTextTruncation(Z)Z",
         )
-        if (hooked == 0) {
-            // Fallback to NewsFeedAttachedStoryComponents or FeedStoryContentWithExtensionComponentSpec int limits
-            val fallback = hookStringMatchedMethods(
-                needles = listOf("FeedStoryContentWithExtensionComponentSpec"),
-                intReturnSig = "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterMessageTruncationLines(I)I",
-                boolReturnSig = "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->allowTextTruncation(Z)Z",
-            )
-            if (fallback == 0) {
-                throw PatchException("Facebook Fold Long Text: No CommentBodyTruncationUtil or post truncation anchors matched.")
+        // 587–589: hook message_truncation_line_limit (0x32d58eae) int resolvers AND (II)->cutConfig factories
+        val lineLimitKey = 0x32d58eae
+        val lineMethods = mutableListOf<Method>()
+        val cutConfigTypes = mutableSetOf<String>()
+        classDefForEach { cd ->
+            if (isClassDefFromZaxor(cd)) return@classDefForEach
+            for (m in cd.methods) {
+                val impl = m.implementation ?: continue
+                if (m.name == "<init>" || m.name == "<clinit>") continue
+                if (m.returnType == "I" && impl.instructions.any { (it as? NarrowLiteralInstruction)?.narrowLiteral == lineLimitKey }) {
+                    lineMethods += m
+                }
+                if (AccessFlags.STATIC.isSet(m.accessFlags) &&
+                    m.returnType == "Landroid/text/SpannableString;" &&
+                    m.parameterTypes.size >= 3 &&
+                    m.parameterTypes[0].toString() == "Landroid/text/style/CharacterStyle;" &&
+                    m.parameterTypes.any { it.toString() == "Ljava/lang/CharSequence;" } &&
+                    !m.parameterTypes[1].toString().startsWith("Ljava/") &&
+                    !m.parameterTypes[1].toString().startsWith("Landroid/")
+                ) {
+                    cutConfigTypes += m.parameterTypes[1].toString()
+                }
             }
+        }
+        for (m in lineMethods) {
+            if (fbHookIntReturns(findMutableFbMethod(m), "$WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterMessageTruncationLines(I)I") > 0) {
+                hooked++
+            }
+        }
+        if (cutConfigTypes.isNotEmpty()) {
+            val factories = mutableListOf<Method>()
+            classDefForEach { cd ->
+                if (isClassDefFromZaxor(cd)) return@classDefForEach
+                for (m in cd.methods) {
+                    if (AccessFlags.STATIC.isSet(m.accessFlags) &&
+                        m.implementation != null &&
+                        m.returnType in cutConfigTypes &&
+                        m.parameterTypes.map { it.toString() } == listOf("I", "I")
+                    ) {
+                        factories += m
+                    }
+                }
+            }
+            for (f in factories) {
+                val mut = findMutableFbMethod(f)
+                val p0 = mut.fbParamRegisterName(0)
+                val p1 = mut.fbParamRegisterName(1)
+                mut.addInstructions(
+                    0,
+                    """
+                        invoke-static/range { $p0 .. $p0 }, $WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterCommentTruncationChars(I)I
+                        move-result $p0
+                        invoke-static/range { $p1 .. $p1 }, $WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterMessageTruncationLines(I)I
+                        move-result $p1
+                    """.trimIndent(),
+                )
+                hooked++
+            }
+        }
+        if (hooked == 0) {
+            throw PatchException("Facebook Fold Long Text: No CommentBodyTruncationUtil or post truncation anchors matched.")
         }
         markFacebookFeatureApplied(FacebookFeatureId.FOLD_LONG_TEXT)
     }

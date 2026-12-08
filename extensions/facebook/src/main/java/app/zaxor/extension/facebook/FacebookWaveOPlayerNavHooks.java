@@ -14,6 +14,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.Sensor;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -45,6 +47,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -58,19 +61,38 @@ public final class FacebookWaveOPlayerNavHooks {
     private static final AtomicLong LAST_EXPLICIT_GC_MS = new AtomicLong(0L);
     private static final long GC_COOLDOWN_MS = 45_000L;
 
-    // Local Resume-Long-Videos timestamp map (videoId -> positionMs)
-    private static final Map<String, Integer> VIDEO_RESUME_POS = new ConcurrentHashMap<>();
-    private static final Map<Integer, String> PLAYER_TO_VIDEO_ID = new ConcurrentHashMap<>();
+    // Bounded LRU Resume-Long-Videos timestamp map (videoId -> positionMs)
+    private static final int MAX_RESUME_ENTRIES = 512;
+    private static final int MAX_PLAYER_MAP_ENTRIES = 256;
+    private static final Map<String, Integer> VIDEO_RESUME_POS = Collections.synchronizedMap(
+            new LinkedHashMap<String, Integer>(64, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+                    return size() > MAX_RESUME_ENTRIES;
+                }
+            });
+    private static final Map<Integer, String> PLAYER_TO_VIDEO_ID = Collections.synchronizedMap(
+            new LinkedHashMap<Integer, String>(32, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Integer, String> eldest) {
+                    return size() > MAX_PLAYER_MAP_ENTRIES;
+                }
+            });
     private static volatile WeakReference<Object> activePlayerRef = new WeakReference<>(null);
 
     // Local Friends diff passive accumulator
     private static final Object FRIENDS_LOCK = new Object();
     private static final LinkedHashMap<String, String> FRIENDS_SESSION_ACC = new LinkedHashMap<>();
 
-    // Pinch-to-zoom state per activity
-    private static volatile WeakReference<Activity> pinchActivityRef = new WeakReference<>(null);
-    private static volatile ScaleGestureDetector pinchDetector;
+    // Pinch-to-zoom state per activity (WeakHashMap prevents Activity leaks)
+    private static final WeakHashMap<Activity, ScaleGestureDetector> PINCH_DETECTORS = new WeakHashMap<>();
     private static volatile float currentPinchScale = 1.0f;
+
+    private static final Set<String> KNOWN_COMMENT_ORDERS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "RANKED_THREADED", "RANKED_UNFILTERED", "RECENT_ACTIVITY", "CHRONOLOGICAL",
+            "TOPLEVEL", "RANKED_REPLIES", "FILTERED", "TOP_FAN", "MOST_RECENT",
+            "ALL_COMMENTS", "MOST_RELEVANT", "RANKED_SUB_REPLIES"
+    )));
 
     private static final Set<Integer> MOTION_SENSOR_TYPES = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             Sensor.TYPE_ACCELEROMETER,
@@ -112,24 +134,31 @@ public final class FacebookWaveOPlayerNavHooks {
     }
 
     private static ScaleGestureDetector getOrCreatePinchDetector(Activity activity) {
-        if (pinchActivityRef.get() == activity && pinchDetector != null) return pinchDetector;
-        pinchActivityRef = new WeakReference<>(activity);
-        pinchDetector = new ScaleGestureDetector(activity, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            @Override
-            public boolean onScale(ScaleGestureDetector detector) {
-                View target = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
-                if (target == null) return false;
-                float next = Math.max(1.0f, Math.min(3.5f, currentPinchScale * detector.getScaleFactor()));
-                currentPinchScale = next;
-                target.setPivotX(detector.getFocusX());
-                target.setPivotY(detector.getFocusY());
-                target.setScaleX(next);
-                target.setScaleY(next);
-                FacebookLogger.recordHit("pinch_zoom_used");
-                return true;
-            }
-        });
-        return pinchDetector;
+        if (activity == null) return null;
+        synchronized (PINCH_DETECTORS) {
+            ScaleGestureDetector existing = PINCH_DETECTORS.get(activity);
+            if (existing != null) return existing;
+            final WeakReference<Activity> actRef = new WeakReference<>(activity);
+            ScaleGestureDetector created = new ScaleGestureDetector(activity, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                @Override
+                public boolean onScale(ScaleGestureDetector detector) {
+                    Activity a = actRef.get();
+                    if (a == null || a.isFinishing() || a.isDestroyed()) return false;
+                    View target = a.getWindow() != null ? a.getWindow().getDecorView() : null;
+                    if (target == null) return false;
+                    float next = Math.max(1.0f, Math.min(3.5f, currentPinchScale * detector.getScaleFactor()));
+                    currentPinchScale = next;
+                    target.setPivotX(detector.getFocusX());
+                    target.setPivotY(detector.getFocusY());
+                    target.setScaleX(next);
+                    target.setScaleY(next);
+                    FacebookLogger.recordHit("pinch_zoom_used");
+                    return true;
+                }
+            });
+            PINCH_DETECTORS.put(activity, created);
+            return created;
+        }
     }
 
     public static void onProfileViewCreated(View root) {
@@ -441,21 +470,26 @@ public final class FacebookWaveOPlayerNavHooks {
     }
 
     public static boolean showSelectableTextCopyDialog(Context ctx, CharSequence text) {
-        if (ctx == null || text == null || text.length() == 0
+        if (!(ctx instanceof Activity) || text == null || text.length() == 0
                 || !isWaveOActive("reels_post_gestures")) {
             return false;
         }
+        final Activity act = (Activity) ctx;
+        if (act.isFinishing() || act.isDestroyed()) return false;
         try {
             MAIN.post(() -> {
-                TextView tv = new TextView(ctx);
-                tv.setText(text);
-                tv.setTextIsSelectable(true);
-                tv.setPadding(42, 32, 42, 32);
-                new AlertDialog.Builder(ctx)
-                        .setTitle(FacebookI18n.t("Chọn và sao chép chữ", "Select & Copy Text"))
-                        .setView(tv)
-                        .setPositiveButton(FacebookI18n.t("Đóng", "Close"), null)
-                        .show();
+                if (act.isFinishing() || act.isDestroyed()) return;
+                try {
+                    TextView tv = new TextView(act);
+                    tv.setText(text);
+                    tv.setTextIsSelectable(true);
+                    tv.setPadding(42, 32, 42, 32);
+                    new AlertDialog.Builder(act)
+                            .setTitle(FacebookI18n.t("Chọn và sao chép chữ", "Select & Copy Text"))
+                            .setView(tv)
+                            .setPositiveButton(FacebookI18n.t("Đóng", "Close"), null)
+                            .show();
+                } catch (Throwable ignored) {}
             });
             FacebookLogger.recordHit("selectable_copy_dialog");
             return true;
@@ -597,6 +631,10 @@ public final class FacebookWaveOPlayerNavHooks {
 
     public static String overrideCommentOrder(String fbOrder) {
         if (!isWaveOActive("default_comment_order")) return fbOrder;
+        if (fbOrder != null && !fbOrder.isEmpty()
+                && !KNOWN_COMMENT_ORDERS.contains(fbOrder.toUpperCase(Locale.ROOT))) {
+            return fbOrder;
+        }
         String pref = FacebookSettings.getStringSetting(FacebookSettings.KEY_DEFAULT_COMMENT_ORDER, "RANKED_UNFILTERED");
         if (pref.isEmpty()) return fbOrder;
         FacebookLogger.recordHit("comment_order_overridden");
@@ -674,6 +712,13 @@ public final class FacebookWaveOPlayerNavHooks {
         return fbQuery;
     }
 
+    public static Object buildScopedProfileSearchQuery(Object fbQuery) {
+        if (isWaveOActive("profile_search_shortcut")) {
+            FacebookLogger.recordHit("profile_search_scoped");
+        }
+        return fbQuery;
+    }
+
     public static void attachSearchSavedButton(View searchBarView) {
         if (!(searchBarView instanceof ViewGroup)
                 || !isWaveOActive("search_saved_button")) {
@@ -694,6 +739,9 @@ public final class FacebookWaveOPlayerNavHooks {
                 try {
                     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("fb://saved"));
                     i.setPackage(ctx.getPackageName());
+                    if (!(ctx instanceof Activity)) {
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    }
                     ctx.startActivity(i);
                     FacebookLogger.recordHit("search_saved_opened");
                 } catch (Throwable ignored) {}
@@ -805,6 +853,55 @@ public final class FacebookWaveOPlayerNavHooks {
         return true;
     }
 
+    public static List<?> filterChatActiveNowTiles(List<?> tiles) {
+        if (tiles == null || tiles.isEmpty()) return tiles;
+        if (isWaveOActive("cleanup_chat_list")) {
+            FacebookLogger.recordHit("chat_active_now_tiles_cleared");
+            return Collections.emptyList();
+        }
+        return tiles;
+    }
+
+    public static Object filterMenuBloksAttribute(Object val) {
+        if (val == null || !isWaveOActive("hide_menu_promotions")) return val;
+        if (val instanceof List) {
+            List<?> src = (List<?>) val;
+            if (src.isEmpty()) return val;
+            List<Object> kept = new ArrayList<>(src.size());
+            boolean changed = false;
+            for (Object item : src) {
+                if (item != null) {
+                    String s = String.valueOf(item).toLowerCase(Locale.ROOT);
+                    if (s.contains("upsell_bookmarks") || s.contains("products_from_facebook")
+                            || s.contains("meta_verified") || s.contains("facebook_plus")
+                            || s.contains("muse_card")) {
+                        changed = true;
+                        FacebookLogger.recordHit("menu_bloks_promo_filtered");
+                        continue;
+                    }
+                }
+                kept.add(item);
+            }
+            if (!changed) return val;
+            String clsName = src.getClass().getName();
+            if (clsName.contains("ImmutableList")) {
+                try {
+                    Class<?> immCls = Class.forName("com.google.common.collect.ImmutableList", false, src.getClass().getClassLoader());
+                    Method copyOf = immCls.getMethod("copyOf", java.util.Collection.class);
+                    Object imm = copyOf.invoke(null, kept);
+                    if (imm != null) return imm;
+                } catch (Throwable ignored) {
+                    return val;
+                }
+            }
+            if (src instanceof ArrayList) {
+                return kept;
+            }
+            return val;
+        }
+        return val;
+    }
+
     public static boolean routeToStandaloneMessenger(Context ctx) {
         if (ctx == null || !isWaveOActive("open_messenger_routing")) {
             return false;
@@ -908,6 +1005,33 @@ public final class FacebookWaveOPlayerNavHooks {
             return 0;
         }
         return fbInset;
+    }
+
+    /** Reflection-safe Insets top-gap trimmer for ReactSafeArea (keeps API-26 pure with zero androidx compile dep). */
+    public static Object trimMarketplaceInsets(Object insets) {
+        if (insets == null || !isWaveOActive("remove_marketplace_gap")) {
+            return insets;
+        }
+        try {
+            Class<?> cls = insets.getClass();
+            int left = cls.getField("left").getInt(insets);
+            int top = cls.getField("top").getInt(insets);
+            int right = cls.getField("right").getInt(insets);
+            int bottom = cls.getField("bottom").getInt(insets);
+            if (top > 0) {
+                Method of = cls.getMethod("of", int.class, int.class, int.class, int.class);
+                FacebookLogger.recordHit("marketplace_gap_removed");
+                return of.invoke(null, left, 0, right, bottom);
+            }
+        } catch (Throwable ignored) {}
+        return insets;
+    }
+
+    public static boolean shouldSkipFeedPrefetch() {
+        boolean on = isWaveOActive("marketplace_only_mode")
+                || FacebookWaveOInnovationsHooks.isAdaptiveThrottleActive();
+        if (on) FacebookLogger.recordHit("feed_prefetch_skipped");
+        return on;
     }
 
     public static boolean hideMenuPromotion(boolean fbShow) {
@@ -1133,6 +1257,12 @@ public final class FacebookWaveOPlayerNavHooks {
         return false;
     }
 
+    public static boolean registerMotionSensor(SensorManager sm, SensorEventListener listener, Sensor sensor, int rateUs) {
+        if (sm == null) return false;
+        if (blockMotionSensorListener(sensor)) return true;
+        return sm.registerListener(listener, sensor, rateUs);
+    }
+
     public static boolean hideMetaUpsell(boolean fbShow) {
         if (!fbShow) return false;
         if (isWaveOActive("hide_meta_upsells")) {
@@ -1162,6 +1292,15 @@ public final class FacebookWaveOPlayerNavHooks {
         return on;
     }
 
+    public static boolean keepPanelSlideAnimation(boolean fbAnimate) {
+        if (!fbAnimate) return false;
+        if (isWaveOActive("disable_screen_transitions")) {
+            FacebookLogger.recordHit("panel_slide_zeroed");
+            return false;
+        }
+        return true;
+    }
+
     public static void onActivityTransitionGuard(Activity activity) {
         if (activity != null && isWaveOActive("disable_screen_transitions")) {
             try {
@@ -1183,8 +1322,9 @@ public final class FacebookWaveOPlayerNavHooks {
         long used = rt.totalMemory() - rt.freeMemory();
         long now = SystemClock.uptimeMillis();
         // Only permit explicit GC if heap is critically >92% full AND cooldown has elapsed
-        if (max > 0 && (used * 100L / max) >= 92L && (now - LAST_EXPLICIT_GC_MS.get()) >= GC_COOLDOWN_MS) {
-            if (LAST_EXPLICIT_GC_MS.compareAndSet(LAST_EXPLICIT_GC_MS.get(), now)) {
+        long prevGc = LAST_EXPLICIT_GC_MS.get();
+        if (max > 0 && (used * 100L / max) >= 92L && (now - prevGc) >= GC_COOLDOWN_MS) {
+            if (LAST_EXPLICIT_GC_MS.compareAndSet(prevGc, now)) {
                 System.gc();
             }
             return;

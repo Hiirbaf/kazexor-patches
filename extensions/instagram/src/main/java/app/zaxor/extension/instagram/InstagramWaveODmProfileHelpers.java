@@ -8,8 +8,6 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.graphics.RenderEffect;
-import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
@@ -59,6 +57,7 @@ public final class InstagramWaveODmProfileHelpers {
     private static final int TAG_BLOCKED_SEARCH = 0x5A584253;   // "ZXBS"
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final Object PREF_LOCK = new Object();
     private static final Set<String> UNLOCKED_THREADS = Collections.synchronizedSet(new LinkedHashSet<String>());
     private static final Map<String, Long> FORCE_READ_THREADS = new ConcurrentHashMap<>();
     private static final Map<String, List<String>> LOCAL_THREAD_TRANSCRIPT = new ConcurrentHashMap<>();
@@ -98,12 +97,42 @@ public final class InstagramWaveODmProfileHelpers {
     }
 
     public static void attachChatBubble(Notification.Builder builder, String threadId, CharSequence title) {
-        if (builder == null || !shouldAttachChatBubble(threadId)) return;
+        if (builder == null) return;
+        String resolvedId = threadId;
+        if (resolvedId == null || resolvedId.isEmpty() || "direct_v2_thread".equals(resolvedId)) {
+            try {
+                android.os.Bundle extras = builder.getExtras();
+                if (extras != null) {
+                    String[] keys = {"thread_id", "direct_thread_id", "ig_thread_id", "id"};
+                    for (String k : keys) {
+                        String val = extras.getString(k);
+                        if (val != null && !val.trim().isEmpty()) {
+                            resolvedId = val.trim();
+                            break;
+                        }
+                    }
+                }
+            } catch (Throwable ignored) { }
+        }
+        if (!shouldAttachChatBubble(resolvedId)) return;
         try {
-            if (Build.VERSION.SDK_INT >= 30 && threadId != null && !threadId.isEmpty()) {
-                builder.setShortcutId("zaxor_dm_" + threadId);
+            if (Build.VERSION.SDK_INT >= 30 && resolvedId != null && !resolvedId.isEmpty()) {
+                builder.setShortcutId("zaxor_dm_" + resolvedId);
+                Api30BubbleHelper.attach(builder, "zaxor_dm_" + resolvedId);
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** Outlined API 30+ BubbleMetadata helper so API 26-29 ART class verification stays clean. */
+    private static final class Api30BubbleHelper {
+        static void attach(Notification.Builder builder, String shortcutId) {
+            try {
+                Notification.BubbleMetadata meta = new Notification.BubbleMetadata.Builder(shortcutId)
+                        .setDesiredHeight(600)
+                        .build();
+                builder.setBubbleMetadata(meta);
+            } catch (Throwable ignored) { }
         }
     }
 
@@ -224,15 +253,115 @@ public final class InstagramWaveODmProfileHelpers {
 
     // ── 5–8. Direct Thread Lifecycle, Glass Chat, Header, History & Per-Chat Lock ──
 
+    private static boolean isNumericThreadIdString(String s) {
+        if (s == null || s.length() < 10 || s.length() > 36) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') return false;
+        }
+        return true;
+    }
+
+    private static String extractStableThreadKey(Object controller) {
+        if (controller == null) return "thread_unknown";
+        // 1. Named accessors when unobfuscated or bridged
+        String[] methodNames = {"getThreadId", "getThreadKey", "getThreadIdV2", "getCanonicalThreadId"};
+        for (String mn : methodNames) {
+            try {
+                java.lang.reflect.Method m = controller.getClass().getMethod(mn);
+                Object v = m.invoke(controller);
+                if (v != null) {
+                    String s = String.valueOf(v).trim();
+                    if (!s.isEmpty() && !"null".equals(s)) return "ig_thread:" + s;
+                }
+            } catch (Throwable ignored) { }
+        }
+        // 2. Named fields or obfuscated DirectThreadKey / numeric thread-ID string fields
+        String[] fieldNames = {"threadId", "mThreadId", "threadKey", "mThreadKey", "directThreadKey"};
+        Class<?> cls = controller.getClass();
+        String obfuscatedNumericId = null;
+        for (int depth = 0; cls != null && cls != Object.class && depth < 4; depth++, cls = cls.getSuperclass()) {
+            for (String fn : fieldNames) {
+                try {
+                    java.lang.reflect.Field f = cls.getDeclaredField(fn);
+                    f.setAccessible(true);
+                    Object v = f.get(controller);
+                    if (v != null) {
+                        String s = String.valueOf(v).trim();
+                        if (!s.isEmpty() && !"null".equals(s)) return "ig_thread:" + s;
+                    }
+                } catch (Throwable ignored) { }
+            }
+            if (obfuscatedNumericId == null) {
+                try {
+                    for (java.lang.reflect.Field f : cls.getDeclaredFields()) {
+                        if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                        Class<?> ft = f.getType();
+                        if (ft == String.class) {
+                            f.setAccessible(true);
+                            Object v = f.get(controller);
+                            if (v instanceof String && isNumericThreadIdString((String) v)) {
+                                obfuscatedNumericId = (String) v;
+                                break;
+                            }
+                        } else if (ft.getName().contains("DirectThreadKey") || ft.getName().contains("ThreadKey")) {
+                            f.setAccessible(true);
+                            Object keyObj = f.get(controller);
+                            if (keyObj != null) {
+                                for (java.lang.reflect.Field kf : keyObj.getClass().getDeclaredFields()) {
+                                    if (kf.getType() == String.class) {
+                                        kf.setAccessible(true);
+                                        Object kv = kf.get(keyObj);
+                                        if (kv instanceof String && isNumericThreadIdString((String) kv)) {
+                                            obfuscatedNumericId = (String) kv;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (obfuscatedNumericId != null) break;
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) { }
+            }
+        }
+        if (obfuscatedNumericId != null) {
+            return "ig_thread:" + obfuscatedNumericId;
+        }
+        // Per-instance fallback so distinct threads never collide into one global key
+        return "ig_thread_inst:" + System.identityHashCode(controller);
+    }
+
     public static void onDirectThreadResumed(Object controller) {
-        String key = controller != null ? ("thread_" + System.identityHashCode(controller)) : "thread_current";
+        String key = extractStableThreadKey(controller);
         activeThreadKey = key;
         if (isWaveOActive("per_chat_lock_and_vault") && isChatLocked(key)) {
             Activity act = InstagramRuntime.getCurrentResumedActivity();
             if (act != null && !UNLOCKED_THREADS.contains(key)) {
+                // Obscure underlying thread content synchronously before rendering lock modal.
+                obscureActivityContent(act, true);
                 showPerChatLockPrompt(act, key);
             }
         }
+    }
+
+    private static volatile java.lang.ref.WeakReference<Activity> obscuredActivityRef =
+            new java.lang.ref.WeakReference<>(null);
+
+    private static void obscureActivityContent(Activity act, boolean hide) {
+        if (act == null || act.getWindow() == null) return;
+        try {
+            View content = act.findViewById(android.R.id.content);
+            if (content != null) {
+                content.setVisibility(hide ? View.INVISIBLE : View.VISIBLE);
+                content.setImportantForAccessibility(hide
+                        ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                        : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            }
+            obscuredActivityRef = hide
+                    ? new java.lang.ref.WeakReference<>(act)
+                    : new java.lang.ref.WeakReference<>(null);
+        } catch (Throwable ignored) { }
     }
 
     public static void onDirectThreadPaused(Object controller) {
@@ -240,6 +369,18 @@ public final class InstagramWaveODmProfileHelpers {
             UNLOCKED_THREADS.remove(activeThreadKey);
         }
         activeThreadKey = null;
+        final Activity prev = obscuredActivityRef.get();
+        if (prev != null) {
+            obscuredActivityRef = new java.lang.ref.WeakReference<>(null);
+            MAIN_HANDLER.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (!prev.isDestroyed()) {
+                        obscureActivityContent(prev, false);
+                    }
+                }
+            });
+        }
     }
 
     public static String getActiveThreadKey() {
@@ -258,17 +399,20 @@ public final class InstagramWaveODmProfileHelpers {
         if (threadId == null || threadId.isEmpty()) return false;
         SharedPreferences p = prefs();
         if (p == null) return false;
-        Set<String> next = new LinkedHashSet<>(p.getStringSet(PREF_LOCKED_CHATS, Collections.<String>emptySet()));
-        boolean locked;
-        if (next.contains(threadId)) {
-            next.remove(threadId);
-            locked = false;
-        } else {
-            next.add(threadId);
-            locked = true;
+        synchronized (PREF_LOCK) {
+            Set<String> stored = p.getStringSet(PREF_LOCKED_CHATS, null);
+            Set<String> next = stored != null ? new LinkedHashSet<>(stored) : new LinkedHashSet<String>();
+            boolean locked;
+            if (next.contains(threadId)) {
+                next.remove(threadId);
+                locked = false;
+            } else {
+                next.add(threadId);
+                locked = true;
+            }
+            p.edit().putStringSet(PREF_LOCKED_CHATS, next).apply();
+            return locked;
         }
-        p.edit().putStringSet(PREF_LOCKED_CHATS, next).apply();
-        return locked;
     }
 
     public static boolean isChatHidden(String threadId) {
@@ -283,17 +427,20 @@ public final class InstagramWaveODmProfileHelpers {
         if (threadId == null || threadId.isEmpty()) return false;
         SharedPreferences p = prefs();
         if (p == null) return false;
-        Set<String> next = new LinkedHashSet<>(p.getStringSet(PREF_HIDDEN_CHATS, Collections.<String>emptySet()));
-        boolean hidden;
-        if (next.contains(threadId)) {
-            next.remove(threadId);
-            hidden = false;
-        } else {
-            next.add(threadId);
-            hidden = true;
+        synchronized (PREF_LOCK) {
+            Set<String> stored = p.getStringSet(PREF_HIDDEN_CHATS, null);
+            Set<String> next = stored != null ? new LinkedHashSet<>(stored) : new LinkedHashSet<String>();
+            boolean hidden;
+            if (next.contains(threadId)) {
+                next.remove(threadId);
+                hidden = false;
+            } else {
+                next.add(threadId);
+                hidden = true;
+            }
+            p.edit().putStringSet(PREF_HIDDEN_CHATS, next).apply();
+            return hidden;
         }
-        p.edit().putStringSet(PREF_HIDDEN_CHATS, next).apply();
-        return hidden;
     }
 
     public static boolean shouldRedactNotification(String threadId) {
@@ -321,25 +468,50 @@ public final class InstagramWaveODmProfileHelpers {
             @Override
             public void run() {
                 if (act.isFinishing() || act.isDestroyed()) return;
+                if (!InstagramSettings.hasPinConfigured()) {
+                    // Fail-closed: never bypass lock or reveal obscured thread when PIN is unconfigured.
+                    toastOnMain(InstagramI18n.t("Vui lòng đặt mã PIN trong X0R trước khi mở đoạn chat bị khóa", "Configure an X0R PIN before unlocking this chat"));
+                    act.onBackPressed();
+                    return;
+                }
                 try {
                     final EditText input = new EditText(act);
                     input.setHint(InstagramI18n.t("Nhập mã PIN X0R để mở đoạn chat", "Enter X0R PIN to unlock chat"));
-                    new AlertDialog.Builder(act)
+                    input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                    input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+                    input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+                    final java.util.concurrent.atomic.AtomicBoolean verifying =
+                            new java.util.concurrent.atomic.AtomicBoolean(false);
+                    AlertDialog dlg = new AlertDialog.Builder(act)
                             .setTitle(InstagramI18n.t("Đoạn chat đã khóa", "Locked conversation"))
                             .setView(input)
                             .setCancelable(false)
                             .setPositiveButton(InstagramI18n.t("Mở khóa", "Unlock"), (d, w) -> {
-                                String pin = input.getText() != null ? input.getText().toString().trim() : "";
-                                if (!InstagramSettings.hasPinConfigured() || InstagramSettings.verifyPin(pin)) {
-                                    UNLOCKED_THREADS.add(threadKey);
-                                } else {
-                                    toastOnMain(InstagramI18n.t("Sai mã PIN", "Incorrect PIN"));
-                                    act.onBackPressed();
-                                }
+                                if (!verifying.compareAndSet(false, true)) return;
+                                final String pin = input.getText() != null ? input.getText().toString().trim() : "";
+                                new Thread(() -> {
+                                    boolean ok = InstagramSettings.verifyPin(pin);
+                                    MAIN_HANDLER.post(() -> {
+                                        verifying.set(false);
+                                        if (act.isFinishing() || act.isDestroyed()) return;
+                                        if (ok) {
+                                            UNLOCKED_THREADS.add(threadKey);
+                                            obscureActivityContent(act, false);
+                                        } else {
+                                            toastOnMain(InstagramI18n.t("Sai mã PIN", "Incorrect PIN"));
+                                            act.onBackPressed();
+                                        }
+                                    });
+                                }, "IgChatPinVerify").start();
                             })
                             .setNegativeButton(InstagramI18n.t("Đóng", "Close"), (d, w) -> act.onBackPressed())
-                            .show();
+                            .create();
+                    if (dlg.getWindow() != null) {
+                        dlg.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                    }
+                    dlg.show();
                 } catch (Throwable ignored) {
+                    act.onBackPressed();
                 }
             }
         });
@@ -599,10 +771,13 @@ public final class InstagramWaveODmProfileHelpers {
         if (username == null || username.trim().isEmpty()) return;
         SharedPreferences p = prefs();
         if (p == null) return;
-        Set<String> set = new LinkedHashSet<>(p.getStringSet(PREF_SENT_FOLLOWS, Collections.<String>emptySet()));
-        String stamp = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-        set.add(username.trim() + " (" + stamp + ")");
-        p.edit().putStringSet(PREF_SENT_FOLLOWS, set).apply();
+        synchronized (PREF_LOCK) {
+            Set<String> stored = p.getStringSet(PREF_SENT_FOLLOWS, null);
+            Set<String> set = stored != null ? new LinkedHashSet<>(stored) : new LinkedHashSet<String>();
+            String stamp = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            set.add(username.trim() + " (" + stamp + ")");
+            p.edit().putStringSet(PREF_SENT_FOLLOWS, set).apply();
+        }
     }
 
     public static String getSentFollowRequestsSummary() {
@@ -623,16 +798,19 @@ public final class InstagramWaveODmProfileHelpers {
         if (key == null || summary == null) return;
         SharedPreferences p = prefs();
         if (p == null) return;
-        Set<String> set = new LinkedHashSet<>(p.getStringSet(PREF_STORY_LIKES, Collections.<String>emptySet()));
-        set.add(summary);
-        while (set.size() > 100) {
-            Iterator<String> it = set.iterator();
-            if (it.hasNext()) {
-                it.next();
-                it.remove();
+        synchronized (PREF_LOCK) {
+            Set<String> stored = p.getStringSet(PREF_STORY_LIKES, null);
+            Set<String> set = stored != null ? new LinkedHashSet<>(stored) : new LinkedHashSet<String>();
+            set.add(summary);
+            while (set.size() > 100) {
+                Iterator<String> it = set.iterator();
+                if (it.hasNext()) {
+                    it.next();
+                    it.remove();
+                }
             }
+            p.edit().putStringSet(PREF_STORY_LIKES, set).apply();
         }
-        p.edit().putStringSet(PREF_STORY_LIKES, set).apply();
     }
 
     public static String getOwnStoryLikeHistorySummary() {
@@ -724,16 +902,17 @@ public final class InstagramWaveODmProfileHelpers {
             View child = root.getChildAt(i);
             if (child == null) continue;
             String entryName = resolveEntryName(ctx, child.getId());
-            if (needGlass && Build.VERSION.SDK_INT >= 31
+            if (needGlass
                     && (entryName.contains("thread_header") || entryName.contains("row_thread_composer"))) {
                 try {
                     if (child.getBackground() == null) {
                         GradientDrawable glass = new GradientDrawable();
-                        glass.setColor(0x9912151C);
+                        glass.setColor(0xB812151C);
                         glass.setCornerRadius(24f);
+                        glass.setStroke(2, 0x33FFFFFF);
                         child.setBackground(glass);
+                        child.setElevation(6f);
                     }
-                    child.setRenderEffect(RenderEffect.createBlurEffect(12f, 12f, Shader.TileMode.CLAMP));
                 } catch (Throwable ignored) {
                 }
             }

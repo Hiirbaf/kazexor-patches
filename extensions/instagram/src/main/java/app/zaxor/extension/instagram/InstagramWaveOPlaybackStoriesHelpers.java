@@ -48,8 +48,21 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
     private static final String PREF_REEL_TAP_MODE = "ig_waveo_reel_tap_mode";
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
-    private static final Map<Integer, Long> PLAYER_START_MS = new ConcurrentHashMap<>();
-    private static final Map<String, Integer> RESUME_POSITIONS_MS = new ConcurrentHashMap<>();
+    private static final Object PREF_LOCK = new Object();
+    private static final Map<Integer, Long> PLAYER_START_MS = Collections.synchronizedMap(
+            new java.util.LinkedHashMap<Integer, Long>(32, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Integer, Long> eldest) {
+                    return size() > 128;
+                }
+            });
+    private static final Map<String, Integer> RESUME_POSITIONS_MS = Collections.synchronizedMap(
+            new java.util.LinkedHashMap<String, Integer>(64, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+                    return size() > 256;
+                }
+            });
     private static final Set<String> SEEN_REEL_IDS = Collections.synchronizedSet(new LinkedHashSet<String>());
 
     private static volatile boolean backgroundHoldSessionActive = false;
@@ -545,17 +558,37 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
                 }
             }
         }
-        // 5. Hide Already-Seen Reels (in Reels discovery tab only)
+        // 5. Hide Already-Seen Reels (in Reels discovery tab only; stable metadata key, never identityHashCode)
         if (isWaveOActive("hide_seen_reels") && media != null) {
             String mod = moduleName != null ? moduleName.toLowerCase(Locale.ROOT) : "";
             if (mod.isEmpty() || mod.contains("clips_viewer_clips_tab")) {
-                String id = String.valueOf(System.identityHashCode(media));
-                if (isReelAlreadySeen(id)) {
-                    return false;
+                String id = extractStableMediaKey(media);
+                if (id != null) {
+                    if (isReelAlreadySeen(id)) {
+                        return false;
+                    }
+                    recordReelSeen(id);
                 }
             }
         }
         return true;
+    }
+
+    private static String extractStableMediaKey(Object media) {
+        if (media == null) return null;
+        Long takenAt = mediaTakenAt(media);
+        Integer plays = mediaIgPlayCount(media);
+        if (plays == null) plays = mediaPlayCount(media);
+        Double dur = mediaVideoDuration(media);
+        if (takenAt != null && takenAt > 0L) {
+            return "m:" + takenAt + ":" + (dur != null ? Math.round(dur * 10.0) : 0L);
+        }
+        try {
+            String s = media.toString();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:media_id|pk|id)[=:\"]+(\\d{12,24})").matcher(s);
+            if (m.find()) return "pk:" + m.group(1);
+        } catch (Throwable ignored) { }
+        return null;
     }
 
     public static boolean matchesCaptionBlocklist(String text) {
@@ -574,13 +607,15 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
     }
 
     private static void ensureSeenReelsLoaded() {
-        if (seenReelsLoaded) return;
-        seenReelsLoaded = true;
-        SharedPreferences p = prefs();
-        if (p != null) {
-            Set<String> stored = p.getStringSet(PREF_SEEN_REELS, null);
-            if (stored != null) {
-                SEEN_REEL_IDS.addAll(stored);
+        synchronized (SEEN_REEL_IDS) {
+            if (seenReelsLoaded) return;
+            seenReelsLoaded = true;
+            SharedPreferences p = prefs();
+            if (p != null) {
+                Set<String> stored = p.getStringSet(PREF_SEEN_REELS, null);
+                if (stored != null) {
+                    SEEN_REEL_IDS.addAll(stored);
+                }
             }
         }
     }
@@ -589,24 +624,30 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (!isWaveOActive("hide_seen_reels")) return;
         if (mediaId == null || mediaId.isEmpty()) return;
         ensureSeenReelsLoaded();
-        SEEN_REEL_IDS.add(mediaId);
-        while (SEEN_REEL_IDS.size() > 600) {
-            Iterator<String> it = SEEN_REEL_IDS.iterator();
-            if (it.hasNext()) {
-                it.next();
-                it.remove();
+        Set<String> snapshot;
+        synchronized (SEEN_REEL_IDS) {
+            SEEN_REEL_IDS.add(mediaId);
+            while (SEEN_REEL_IDS.size() > 600) {
+                Iterator<String> it = SEEN_REEL_IDS.iterator();
+                if (it.hasNext()) {
+                    it.next();
+                    it.remove();
+                }
             }
+            snapshot = new LinkedHashSet<>(SEEN_REEL_IDS);
         }
         SharedPreferences p = prefs();
         if (p != null) {
-            p.edit().putStringSet(PREF_SEEN_REELS, new LinkedHashSet<>(SEEN_REEL_IDS)).apply();
+            p.edit().putStringSet(PREF_SEEN_REELS, snapshot).apply();
         }
     }
 
     public static boolean isReelAlreadySeen(String mediaId) {
         if (mediaId == null || mediaId.isEmpty()) return false;
         ensureSeenReelsLoaded();
-        return SEEN_REEL_IDS.contains(mediaId);
+        synchronized (SEEN_REEL_IDS) {
+            return SEEN_REEL_IDS.contains(mediaId);
+        }
     }
 
     // ── 8. Stories Wave O Hooks ────────────────────────────────────────────────
@@ -732,9 +773,12 @@ public final class InstagramWaveOPlaybackStoriesHelpers {
         if (storyId == null || viewers == null || viewers.isEmpty()) return;
         SharedPreferences p = prefs();
         if (p == null) return;
-        Set<String> set = new LinkedHashSet<>(p.getStringSet(PREF_OWN_VIEWERS, Collections.<String>emptySet()));
-        set.add(storyId + ":" + viewers.size() + " viewers");
-        p.edit().putStringSet(PREF_OWN_VIEWERS, set).apply();
+        synchronized (PREF_LOCK) {
+            Set<String> stored = p.getStringSet(PREF_OWN_VIEWERS, null);
+            Set<String> set = stored != null ? new LinkedHashSet<>(stored) : new LinkedHashSet<String>();
+            set.add(storyId + ":" + viewers.size() + " viewers");
+            p.edit().putStringSet(PREF_OWN_VIEWERS, set).apply();
+        }
     }
 
     public static String getArchivedStoryViewersSummary() {

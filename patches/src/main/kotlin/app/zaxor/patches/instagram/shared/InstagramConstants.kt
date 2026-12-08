@@ -63,7 +63,7 @@ object InstagramConstants {
     val COMPATIBILITY_INSTAGRAM = Compatibility(
         name = "Instagram",
         packageName = PACKAGE_NAME,
-        description = "Instagram X0R — 128 non-root modular patches: Ghost Mode (incl. Blend & Gallery GPS privacy), verified MediaStore HD & DM voice downloads, VP9-over-AV1 preference, KeepInChat View Once replay, Ad & Meta AI & Plus Upsell removal, Advertising ID stripping, Skip contacts/location popups, Hide Instants, Primary/General tabs, Split Notes row, Hide Community Standards reminder, Loop Story, Smooth story opening, Exact story timestamps, Pinch zoom Reels, Keep Reels & Home top bars, Hide 2x popup, Hide activity bubbles, Hide profile Notes, Stop tab swiping, Open comments without keyboard, Back leaves Home, Hide post audio/tag icons, Hide comment emoji row, EXIF/GPS upload scrubber, Confirm guards, Profile Follows-You badge, TextureView Glass over videos, x86 translated start fix, PBKDF2 + Biometric App Lock, per-app ProxySelector, AMOLED & Accent Studio, and bilingual VI/EN Obsidian Aurora Glass hub.",
+        description = "Instagram X0R — 240 non-root modular patches: Full Ghost Mode & Action Guard, Per-Chat Lock & Glass Chat, Chat Bubbles & Call Blocker, Verified MediaStore HD & DM Voice Downloads, Background Play & PiP, ABR Quality & Data Saver, Full-Quality & HDR Uploads, Full-Res Photo Loader, Chronological Following & Feed Type Pills, Reels Seek/Skip/Speed/Auto-Scroll/Metric Filters, Stories Seek/Speed/Priority/iOS Cards, Profile Tools & Sent Follow Tracker, Immersive Bars, Custom Fonts/Emoji, Phone Layout, Meta AI Removal, Offline Bookmark Vault, OLED HUD Guard, Scheduled Quiet Hours, and bilingual VI/EN Obsidian Aurora Glass hub.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xE1306C,
         formFactor = FormFactor.MOBILE,
@@ -76,7 +76,7 @@ object InstagramConstants {
 }
 
 /**
- * All 127 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
+ * All 239 Feature IDs synced 1:1 with Java {@code InstagramPatchFeature}
  * (enforced strictly by {@code InstagramExtensionSyncTest}).
  */
 internal object InstagramFeatureId {
@@ -230,4 +230,130 @@ internal object InstagramFeatureId {
     const val BACK_LEAVES_HOME = "back_leaves_home"
     const val HIDE_FEED_AUDIO_ICON = "hide_feed_audio_icon"
     const val HIDE_COMMENT_EMOJI_ROW = "hide_comment_emoji_row"
+
+    // 13. Wave O Direct Messages & Privacy Superset (15)
+    const val CHAT_BUBBLES = "chat_bubbles"
+    const val CALL_BLOCKER = "call_blocker"
+    const val COPY_CHAT_BUTTON_LINKS = "copy_chat_button_links"
+    const val BLOCK_GHOST_ACTIONS = "block_ghost_actions"
+    const val GLASS_CHAT_AND_WALLPAPER = "glass_chat_and_wallpaper"
+    const val CENTER_CHAT_HEADER = "center_chat_header"
+    const val CHAT_HISTORY_TOOLS = "chat_history_tools"
+    const val PER_CHAT_LOCK_AND_VAULT = "per_chat_lock_and_vault"
+    const val SWIPE_CHAT_REELS = "swipe_chat_reels"
+    const val PREVIEW_CHATS = "preview_chats"
+    const val CUSTOMIZE_CHAT_COMPOSER = "customize_chat_composer"
+    const val HIDE_INBOX_SEARCH_AND_COMPOSE = "hide_inbox_search_and_compose"
+    const val MARK_VIEW_ONCE_MEDIA = "mark_view_once_media"
+    const val SEND_KEYBOARD_GIFS = "send_keyboard_gifs"
+    const val MANUAL_READ_AND_INBOX_TOOLS = "manual_read_and_inbox_tools"
+
+    // 14. Wave O Feed, Explore & Comments Superset (25)
+    const val START_HOME_ON_FOLLOWING = "start_home_on_following"
+    const val FEED_VIDEO_SEEK_BAR = "feed_video_seek_bar"
+    const val START_FEED_VIDEOS_WITH_SOUND = "start_feed_videos_with_sound"
+    const val TAP_FEED_VIDEO_TO_PAUSE = "tap_feed_video_to_pause"
+    const val HOLD_FEED_VIDEO_2X = "hold_feed_video_2x"
+    const val WATCH_AGAIN_IN_FEED = "watch_again_in_feed"
+    const val HOME_REELS_BELOW_NAME = "home_reels_below_name"
+    const val FEED_AUTO_SCROLL = "feed_auto_scroll"
+    const val LONG_PRESS_ZOOM = "long_press_zoom"
+    const val CAROUSEL_ARROWS = "carousel_arrows"
+    const val EXPAND_CAPTIONS = "expand_captions"
+    const val HIDE_CAPTIONS = "hide_captions"
+    const val SHOW_POST_EXACT_TIME = "show_post_exact_time"
+    const val ROUNDED_POST_CORNERS = "rounded_post_corners"
+    const val ASK_BEFORE_REFRESH = "ask_before_refresh"
+    const val HIDE_BLOCKED_POSTS_NOW = "hide_blocked_posts_now"
+    const val HIDE_FEED_FOLLOW_BUTTON = "hide_feed_follow_button"
+    const val HIDE_HEADER_SUBTITLE_LINE = "hide_header_subtitle_line"
+    const val GRANULAR_UFI_BUTTON_HIDER = "granular_ufi_button_hider"
+    const val EXPLORE_AND_SEARCH_TOOLS = "explore_and_search_tools"
+    const val COPY_AND_SAVE_COMMENTS = "copy_and_save_comments"
+    const val AUTO_TRANSLATE_COMMENTS = "auto_translate_comments"
+    const val HIDE_COMMENT_GIFS_AND_CLUTTER = "hide_comment_gifs_and_clutter"
+    const val DISABLE_COMMENT_TAP_REPLY = "disable_comment_tap_reply"
+    const val COMMENT_MEDIA_ZOOM_AND_BACK = "comment_media_zoom_and_back"
+
+    // 15. Wave O Reels Superset (17)
+    const val CLEAN_UP_REELS = "clean_up_reels"
+    const val REEL_SEEK_BAR_ALWAYS = "reel_seek_bar_always"
+    const val DOUBLE_TAP_SKIP_REELS = "double_tap_skip_reels"
+    const val REEL_TAP_AND_VOLUME = "reel_tap_and_volume"
+    const val KEEP_REEL_SPEED = "keep_reel_speed"
+    const val KEEP_REELS_AUTO_SCROLL = "keep_reels_auto_scroll"
+    const val CONTROL_REEL_ABOVE_COMMENTS = "control_reel_above_comments"
+    const val SHOW_REEL_EXACT_TIME = "show_reel_exact_time"
+    const val FILTER_BY_CAPTION_WORDS = "filter_by_caption_words"
+    const val FILTER_REELS_BY_METRICS = "filter_reels_by_metrics"
+    const val HIDE_LIVE_REELS = "hide_live_reels"
+    const val HIDE_REELS_SUGGESTIONS = "hide_reels_suggestions"
+    const val HIDE_SEEN_REELS = "hide_seen_reels"
+    const val OPEN_REEL_LINKS_DIRECTLY = "open_reel_links_directly"
+    const val KEEP_TAB_BAR_ON_REEL_NAV = "keep_tab_bar_on_reel_nav"
+    const val REEL_SCREEN_SLEEP_ON_PAUSE = "reel_screen_sleep_on_pause"
+    const val PAUSE_REELS_WATCH_HISTORY = "pause_reels_watch_history"
+
+    // 16. Wave O Stories Superset (9)
+    const val STORY_SEEK_BAR = "story_seek_bar"
+    const val STORY_PLAYBACK_SPEED = "story_playback_speed"
+    const val STORIES_PRIORITY = "stories_priority"
+    const val FILTER_STORIES_BY_CATEGORY = "filter_stories_by_category"
+    const val CUSTOMIZE_STORY_RINGS_AND_BAR = "customize_story_rings_and_bar"
+    const val HIDE_STORY_FOLLOW_AND_REPLY_BOX = "hide_story_follow_and_reply_box"
+    const val SAVED_POSTS_STORY_RINGS = "saved_posts_story_rings"
+    const val IOS_SHARED_POST_STORY_CARD = "ios_shared_post_story_card"
+    const val ARCHIVE_OWN_STORY_VIEWERS = "archive_own_story_viewers"
+
+    // 17. Wave O Media, Playback & Profile Superset (16)
+    const val BACKGROUND_PLAY_AND_PIP = "background_play_and_pip"
+    const val DEFAULT_PLAYBACK_QUALITY = "default_playback_quality"
+    const val MEDIA_DATA_SAVER = "media_data_saver"
+    const val RESUME_LONG_VIDEOS = "resume_long_videos"
+    const val UPLOAD_FULL_QUALITY_VIDEO = "upload_full_quality_video"
+    const val KEEP_HDR_UPLOADS = "keep_hdr_uploads"
+    const val FULL_RES_PHOTO_LOADER = "full_res_photo_loader"
+    const val PROFILE_VIEWER_AND_COPY_TOOLS = "profile_viewer_and_copy_tools"
+    const val PROFILE_GRID_JUMP_TO_DATE = "profile_grid_jump_to_date"
+    const val PROFILE_POSTS_AS_LIST = "profile_posts_as_list"
+    const val SORT_PROFILE_REELS = "sort_profile_reels"
+    const val SAVED_TAB_AND_FAST_SCROLL = "saved_tab_and_fast_scroll"
+    const val HIDE_PROFILE_CLUTTER = "hide_profile_clutter"
+    const val SENT_FOLLOW_REQUESTS_TRACKER = "sent_follow_requests_tracker"
+    const val SEARCH_BLOCKED_ACCOUNTS = "search_blocked_accounts"
+    const val ACTIVITY_SELECT_ALL = "activity_select_all"
+
+    // 18. Wave O Appearance, Meta AI & System Superset (16)
+    const val FULL_SCREEN_IMMERSIVE_BARS = "full_screen_immersive_bars"
+    const val TAB_BAR_LAYOUT_SWITCHER = "tab_bar_layout_switcher"
+    const val CUSTOM_APP_FONT = "custom_app_font"
+    const val CUSTOM_EMOJI_STYLE = "custom_emoji_style"
+    const val FORCE_PHONE_LAYOUT = "force_phone_layout"
+    const val HIDE_INSTAGRAM_SETTINGS_ROWS = "hide_instagram_settings_rows"
+    const val HIDE_SHARE_SHEET_GROUPS_AND_CLUTTER = "hide_share_sheet_groups_and_clutter"
+    const val HIDDEN_HOME_BACK_EXIT = "hidden_home_back_exit"
+    const val STOP_OS_BACKGROUND_WAKEUPS = "stop_os_background_wakeups"
+    const val AUTO_PRUNE_MEDIA_CACHE = "auto_prune_media_cache"
+    const val SPOOF_LOCATION = "spoof_location"
+    const val HIDE_APP_RATING_PROMPT = "hide_app_rating_prompt"
+    const val STRIP_UNUSED_PERMISSIONS = "strip_unused_permissions"
+    const val OPTIONAL_AR_SLIMMER = "optional_ar_slimmer"
+    const val HIDE_META_AI_EXPANDED = "hide_meta_ai_expanded"
+    const val RECOMMENDED_MC_PRESETS = "recommended_mc_presets"
+
+    // 19. Wave O Original Innovations (14)
+    const val ACCOUNT_WORKSPACES = "account_workspaces"
+    const val FEED_TYPE_FILTER_PILLS = "feed_type_filter_pills"
+    const val SCHEDULED_FOCUS_RULES = "scheduled_focus_rules"
+    const val OLED_HUD_GUARD = "oled_hud_guard"
+    const val CAROUSEL_GRID_AND_BATCH_SAVE = "carousel_grid_and_batch_save"
+    const val REELS_GESTURE_STUDIO = "reels_gesture_studio"
+    const val ACCESSIBILITY_ALT_TEXT_READER = "accessibility_alt_text_reader"
+    const val OFFLINE_BOOKMARK_VAULT = "offline_bookmark_vault"
+    const val OWN_STORY_LIKE_HISTORY = "own_story_like_history"
+    const val DM_QUICK_TEMPLATES = "dm_quick_templates"
+    const val STORAGE_BREAKDOWN_CLEANER = "storage_breakdown_cleaner"
+    const val THERMAL_BATTERY_MEDIA_GUARD = "thermal_battery_media_guard"
+    const val CAPTION_LINK_EXTRACTOR = "caption_link_extractor"
+    const val HOOK_HEALTH_TELEMETRY_LOCAL = "hook_health_telemetry_local"
 }

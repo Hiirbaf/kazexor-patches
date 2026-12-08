@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-08T19:13:09+07:00",
+  "wave": "Wave O",
+  "total_wave_o_original_innovations": 74,
+  "by_application": {
+    "com.lemon.lvoverseas": {
+      "count": 34,
+      "highlights": [
+        "Aurora X0R v3.5 Cyan-Obsidian Control Hub (53 locales + 4 RTL + Support Center)",
+        "Pre-export low-storage safety guard & Thermal throttling monitor",
+        "Framing & social safe-zone grid overlay (9:16 TikTok/Reels/Shorts + rule of thirds)",
+        "Color-grading safe OLED night dimmer & 20-20-20 edit session timer",
+        "Local project notes & shot-list vault + On-device draft metadata inspector + Safe local draft backup",
+        "Bluetooth A2DP latency awareness badge & Studio ear-health volume guard",
+        "Biometric & PBKDF2-100k PIN App Lock protecting unreleased client footage"
+      ]
+    },
+    "com.instagram.android": {
+      "count": 14,
+      "highlights": [
+        "Per-account X0R workspaces",
+        "Smart Feed type filter pills & Scheduled Quiet Hours / Focus rules",
+        "OLED burn-in HUD guard & Reels edge-swipe brightness/volume gestures",
+        "Carousel contact-sheet & batch HD save + Accessibility Alt-Text reader",
+        "Offline private bookmark vault + Own Story like history log + DM quick-reply snippets",
+        "Storage breakdown cleaner + Thermal/battery media guard + Caption entity extractor + Local hook-health dashboard"
+      ]
+    },
+    "com.discord": {
+      "count": 14,
+      "highlights": [
+        "Custom status presets & Offline channel catch-up digest",
+        "Mobile Ctrl+K fuzzy omni-switcher & Composer Markdown/timestamp preview",
+        "One-handed bottom-edge gestures & Voice call wellness suite",
+        "Volume-key push-to-mute in calls + Metered-network data saver + Thermal/low-battery governor",
+        "Voice mono downmix & spike limiter + Scheduled quiet hours + Startup/heap/upload-stall profiler",
+        "Adaptive OLED burn-in micro-shift & Encrypted local AES-256-GCM/PBKDF2-100k metadata vault"
+      ]
+    },
+    "com.facebook.katana": {
+      "count": 12,
+      "highlights": [
+        "Local Reading & Focus Mode + Offline Private Bookmark Vault",
+        "Anti-Doomscroll Session Budget & Reel Limiter + Quiet Hours Profile Automator",
+        "Spoiler Shield & Auto-Expiring Regex Mutes + Local Per-Group & VIP Priority Feed Lenses",
+        "Pre-Upload Binary JPEG EXIF & GPS Stripper + Link Forensics & Clean-URL Preview Sheet",
+        "Video Audio Loudness Normalizer & Sleep Timer + Thermal/Low-Battery Adaptive Governor",
+        "Smart Cache & Media Disk Budget Trimmer + Accessibility Contrast & Touch-Target Enlarger"
+      ]
+    }
+  }
+}

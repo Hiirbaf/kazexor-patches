@@ -138,7 +138,7 @@ internal fun fbHookObjectReturns(method: MutableMethod, hookSig: String, castTyp
 
 /** Prepends a deduplicated `()Z` early `return-void` gate to a void method. */
 internal fun fbPrependVoidGate(method: MutableMethod, hookSig: String): Boolean {
-    if (method.returnType != "V" || method.fbLocalRegisterCount() < 1) return false
+    if (method.name == "<init>" || method.name == "<clinit>" || method.returnType != "V" || method.fbLocalRegisterCount() < 1) return false
     val key = "voidGate:${method.fbDescriptor()}:$hookSig"
     if (!currentFacebookState().hookedMethods.add(key)) return false
     val first = method.getInstruction(0)
@@ -532,10 +532,11 @@ internal fun ensureFacebookVideoPlayerParamsHooked() {
         val code = ctor.instructions.toList()
         val rets = code.withIndex().filter { (_, i) -> i.opcode == Opcode.RETURN_VOID }
         for ((idx, _) in rets.asReversed()) {
-            ctor.addInstruction(
+            ctor.replaceInstruction(
                 idx,
                 "invoke-static/range { p0 .. p0 }, $WAVE_O_FEED_MEDIA_HOOKS_CLASS->onVideoPlayerParamsCreated(Ljava/lang/Object;)V",
             )
+            ctor.addInstruction(idx + 1, "return-void")
             hooked++
         }
     }
@@ -680,14 +681,17 @@ internal fun ensureFacebookSearchResultsHooked() {
     val listReg = pageCtor.fbParamRegisterName(firstListIdx)
     val roleBinary = roleEnum.type.removePrefix("L").removeSuffix(";").replace('/', '.')
     setFacebookBuildDefault("search_role_enum", roleBinary)
-    pageCtor.addInstructions(
+    val origFirst = pageCtor.getInstruction(0)
+    pageCtor.addInstructionsWithLabels(
         0,
         """
             invoke-static/range { $listReg .. $listReg }, $WAVE_O_FEED_MEDIA_HOOKS_CLASS->filterSearchModules(Ljava/util/List;)Ljava/util/List;
             move-result-object $listReg
+            if-eqz $listReg, :zaxor_search_copy_skip
             invoke-static/range { $listReg .. $listReg }, $IMMUTABLE_LIST_DESC->copyOf(Ljava/util/Collection;)$IMMUTABLE_LIST_DESC
             move-result-object $listReg
         """.trimIndent(),
+        ExternalLabel("zaxor_search_copy_skip", origFirst),
     )
 
     state.searchResultsHooked = true
@@ -832,8 +836,10 @@ internal fun ensureFacebookShareSheetHooked() {
             idx + 1,
             """
                 move-result-object v$reg
+                if-eqz v$reg, :zaxor_share_ret_$idx
                 invoke-static/range { v$reg .. v$reg }, $IMMUTABLE_LIST_DESC->copyOf(Ljava/util/Collection;)$IMMUTABLE_LIST_DESC
                 move-result-object v$reg
+                :zaxor_share_ret_$idx
                 return-object v$reg
             """.trimIndent(),
         )
@@ -1084,7 +1090,7 @@ internal fun ensureFacebookPluginSocketHooked(
 ): Boolean {
     ensureFacebookLifecycleHooked()
     val state = currentFacebookState()
-    if (!state.hookedPluginSockets.add(socketName)) return true
+    if (socketName in state.hookedPluginSockets) return true
 
     fun switchKeys(m: Method): List<Set<Int>> =
         m.implementation?.instructions?.toList().orEmpty()
@@ -1155,5 +1161,6 @@ internal fun ensureFacebookPluginSocketHooked(
         """.trimIndent(),
         ExternalLabel("zaxor_sock_keep", first),
     )
+    state.hookedPluginSockets.add(socketName)
     return true
 }

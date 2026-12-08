@@ -30,6 +30,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -223,6 +224,7 @@ val enableChatHeadsAndSplitScreenPatch = patch(
                 chatHeadWindowBases.add(cls.type)
             }
         }
+        var wmHookedCount = 0
         for (wmBaseType in chatHeadWindowBases) {
             val mCls = mutableClassDefBy(wmBaseType)
             for (m in mCls.methods) {
@@ -230,31 +232,55 @@ val enableChatHeadsAndSplitScreenPatch = patch(
                 val insns = impl.instructions.toList()
                 for (idx in insns.indices) {
                     val ins = insns[idx]
-                    if (ins.opcode != Opcode.INVOKE_INTERFACE) continue
+                    if (ins.opcode != Opcode.INVOKE_INTERFACE && ins.opcode != Opcode.INVOKE_INTERFACE_RANGE) continue
                     val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
-                    val fr = ins as FiveRegisterInstruction
-                    when (ref.toString()) {
-                        "Landroid/view/ViewManager;->addView(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
+                    val regs = if (ins.opcode == Opcode.INVOKE_INTERFACE_RANGE) {
+                        val rr = ins as RegisterRangeInstruction
+                        (0 until rr.registerCount).map { "v${rr.startRegister + it}" }
+                    } else {
+                        val fr = ins as FiveRegisterInstruction
+                        listOf("v${fr.registerC}", "v${fr.registerD}", "v${fr.registerE}").take(fr.registerCount)
+                    }
+                    val isRange = ins.opcode == Opcode.INVOKE_INTERFACE_RANGE
+                    val invokeOp = if (isRange) "invoke-static/range" else "invoke-static"
+                    val regExpr = if (isRange) "{${regs.first()} .. ${regs.last()}}" else "{${regs.joinToString(", ")}}"
+                    val ownerOk = ref.definingClass == "Landroid/view/ViewManager;" || ref.definingClass == "Landroid/view/WindowManager;"
+                    if (!ownerOk) continue
+                    when ("${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}") {
+                        "addView(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
                             m.replaceInstruction(
                                 idx,
-                                "invoke-static {v${fr.registerC}, v${fr.registerD}, v${fr.registerE}}, $VOICE_STORY_CLASS->safeAddChatHeadView(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
+                                "$invokeOp $regExpr, $VOICE_STORY_CLASS->safeAddChatHeadView(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
                             )
+                            wmHookedCount++
                         }
-                        "Landroid/view/ViewManager;->updateViewLayout(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
+                        "updateViewLayout(Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V" -> {
                             m.replaceInstruction(
                                 idx,
-                                "invoke-static {v${fr.registerC}, v${fr.registerD}, v${fr.registerE}}, $VOICE_STORY_CLASS->safeUpdateChatHeadLayout(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
+                                "$invokeOp $regExpr, $VOICE_STORY_CLASS->safeUpdateChatHeadLayout(Landroid/view/ViewManager;Landroid/view/View;Landroid/view/ViewGroup\$LayoutParams;)V",
                             )
+                            wmHookedCount++
                         }
-                        "Landroid/view/ViewManager;->removeView(Landroid/view/View;)V" -> {
+                        "removeView(Landroid/view/View;)V" -> {
                             m.replaceInstruction(
                                 idx,
-                                "invoke-static {v${fr.registerC}, v${fr.registerD}}, $VOICE_STORY_CLASS->safeRemoveChatHeadView(Landroid/view/ViewManager;Landroid/view/View;)V",
+                                "$invokeOp $regExpr, $VOICE_STORY_CLASS->safeRemoveChatHeadView(Landroid/view/ViewManager;Landroid/view/View;)V",
                             )
+                            wmHookedCount++
+                        }
+                        "removeViewImmediate(Landroid/view/View;)V" -> {
+                            m.replaceInstruction(
+                                idx,
+                                "$invokeOp $regExpr, $VOICE_STORY_CLASS->safeRemoveChatHeadViewImmediate(Landroid/view/WindowManager;Landroid/view/View;)V",
+                            )
+                            wmHookedCount++
                         }
                     }
                 }
             }
+        }
+        check(chatHeadWindowBases.isEmpty() || wmHookedCount > 0) {
+            "ChatHeadWindowManager base classes found (${chatHeadWindowBases.size}) but 0 ViewManager/WindowManager calls hooked"
         }
     }
 }

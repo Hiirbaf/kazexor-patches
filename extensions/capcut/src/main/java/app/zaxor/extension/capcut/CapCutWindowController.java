@@ -49,6 +49,7 @@ public final class CapCutWindowController {
     private static volatile long exportStartMs = 0L;
     private static volatile long editSessionStartMs = 0L;
     private static volatile boolean sessionReminderShown = false;
+    private static volatile boolean startupEditTabApplied = false;
 
     private CapCutWindowController() { }
 
@@ -95,6 +96,11 @@ public final class CapCutWindowController {
             cfg.highRefreshRate = true;
             AuroraMotion.applyHighRefreshRate(w, cfg);
             CapCutLogger.recordHit("high_refresh_rate");
+        }
+
+        // 2b. Home tab ergonomics (clean badges + prioritize Projects/Edit workspace)
+        if (isMainActivity(activity)) {
+            applyHomeErgonomics(activity);
         }
 
         // 3. Keep Screen On (Editor & Export wake-lock)
@@ -235,8 +241,7 @@ public final class CapCutWindowController {
         if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.EXPORT_THERMAL_MONITOR)) return;
         if (Build.VERSION.SDK_INT < 29) return;
         try {
-            PowerManager pm = (PowerManager) activity.getSystemService(Context.POWER_SERVICE);
-            if (pm != null && pm.getCurrentThermalStatus() >= PowerManager.THERMAL_STATUS_MODERATE) {
+            if (Api29Thermal.isModerateOrHigher(activity)) {
                 CapCutLogger.recordHit("export_thermal_monitor");
                 Toast.makeText(activity,
                         CapCutI18n.t("Device is warm — thermal throttling may slow export.",
@@ -244,6 +249,81 @@ public final class CapCutWindowController {
                         Toast.LENGTH_LONG).show();
             }
         } catch (Throwable ignored) { }
+    }
+
+    private static final class Api29Thermal {
+        static boolean isModerateOrHigher(Activity activity) {
+            PowerManager pm = (PowerManager) activity.getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.getCurrentThermalStatus() >= PowerManager.THERMAL_STATUS_MODERATE;
+        }
+    }
+
+    private static void applyHomeErgonomics(Activity activity) {
+        ViewGroup decor = getDecor(activity);
+        if (decor == null) return;
+        boolean cleanBadges = CapCutHooks.shouldCleanHomeBadges();
+        boolean forceEditTab = !startupEditTabApplied && CapCutHooks.shouldForceDefaultEditTab();
+        if (!cleanBadges && !forceEditTab) return;
+        decor.post(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            try {
+                if (cleanBadges) {
+                    hideHomeBadgeViews(activity, decor, 0);
+                }
+                if (forceEditTab && !startupEditTabApplied) {
+                    View editTab = findEditTabView(activity, decor, 0);
+                    if (editTab != null) {
+                        startupEditTabApplied = true;
+                        if (!editTab.isSelected()) {
+                            editTab.performClick();
+                        }
+                    }
+                }
+            } catch (Throwable ignored) { }
+        });
+    }
+
+    private static void hideHomeBadgeViews(Activity activity, View v, int depth) {
+        if (v == null || depth > 14) return;
+        int id = v.getId();
+        if (id != View.NO_ID && id > 0) {
+            try {
+                String name = activity.getResources().getResourceEntryName(id).toLowerCase(Locale.ROOT);
+                if (name.contains("red_dot") || name.contains("reddot") || name.contains("badge_dot")
+                        || name.endsWith("_badge") || name.contains("promo_badge")) {
+                    v.setVisibility(View.GONE);
+                    return;
+                }
+            } catch (Throwable ignored) { }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                hideHomeBadgeViews(activity, vg.getChildAt(i), depth + 1);
+            }
+        }
+    }
+
+    private static View findEditTabView(Activity activity, View v, int depth) {
+        if (v == null || depth > 14) return null;
+        int id = v.getId();
+        if (id != View.NO_ID && id > 0 && v.isClickable()) {
+            try {
+                String name = activity.getResources().getResourceEntryName(id).toLowerCase(Locale.ROOT);
+                if (name.contains("tab_edit") || name.contains("edit_tab") || name.contains("home_tab_edit")
+                        || name.contains("tab_project")) {
+                    return v;
+                }
+            } catch (Throwable ignored) { }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                View hit = findEditTabView(activity, vg.getChildAt(i), depth + 1);
+                if (hit != null) return hit;
+            }
+        }
+        return null;
     }
 
     private static void applyNightDimmer(Activity activity, boolean allowOnScreen) {
@@ -448,36 +528,54 @@ public final class CapCutWindowController {
 
     private static void installApi33BackGuard(Activity activity) {
         if (Build.VERSION.SDK_INT < 33 || BACK_CALLBACKS.containsKey(activity)) return;
-        try {
-            android.window.OnBackInvokedCallback cb = () -> {
-                long now = SystemClock.elapsedRealtime();
-                if (now - lastBackPressMs < 2000L) {
-                    lastBackPressMs = 0L;
-                    unregisterApi33BackGuard(activity);
-                    activity.finish();
-                } else {
-                    lastBackPressMs = now;
-                    CapCutLogger.recordHit("editor_back_guard");
-                    Toast.makeText(activity,
-                            CapCutI18n.t("Press Back again to exit editor",
-                                    "Bấm Back lần nữa để thoát trình dựng"),
-                            Toast.LENGTH_SHORT).show();
-                }
-            };
-            activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+        Object cb = Api33BackGuard.register(activity, () -> {
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastBackPressMs < 2000L) {
+                lastBackPressMs = 0L;
+                unregisterApi33BackGuard(activity);
+                activity.finish();
+            } else {
+                lastBackPressMs = now;
+                CapCutLogger.recordHit("editor_back_guard");
+                Toast.makeText(activity,
+                        CapCutI18n.t("Press Back again to exit editor",
+                                "Bấm Back lần nữa để thoát trình dựng"),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+        if (cb != null) {
             BACK_CALLBACKS.put(activity, cb);
-        } catch (Throwable ignored) { }
+        }
     }
 
     private static void unregisterApi33BackGuard(Activity activity) {
         if (Build.VERSION.SDK_INT < 33) return;
         Object cb = BACK_CALLBACKS.remove(activity);
-        if (cb instanceof android.window.OnBackInvokedCallback) {
+        if (cb != null) {
+            Api33BackGuard.unregister(activity, cb);
+        }
+    }
+
+    /** Outlined API 33+ predictive back guard helper so API 26-32 ART class verification stays clean. */
+    private static final class Api33BackGuard {
+        static Object register(Activity activity, Runnable onBack) {
             try {
-                activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
-                        (android.window.OnBackInvokedCallback) cb);
-            } catch (Throwable ignored) { }
+                android.window.OnBackInvokedCallback cb = onBack::run;
+                activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                        android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+                return cb;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+
+        static void unregister(Activity activity, Object cbObj) {
+            if (cbObj instanceof android.window.OnBackInvokedCallback) {
+                try {
+                    activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                            (android.window.OnBackInvokedCallback) cbObj);
+                } catch (Throwable ignored) { }
+            }
         }
     }
 

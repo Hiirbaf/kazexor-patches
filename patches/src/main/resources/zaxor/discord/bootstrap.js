@@ -311,6 +311,20 @@
     } catch (_) {}
   }
 
+  function bridgeCallPromise(cmd, arg1, arg2) {
+    try {
+      var fm = getFileModule();
+      if (!fm || typeof fm.moveFile !== "function") return Promise.resolve(null);
+      var p = fm.moveFile("zaxor-discord-v1:" + cmd, arg1 || "", arg2 || "");
+      if (p && typeof p.then === "function") {
+        return p.then(function (val) { return val; }, function () { return null; });
+      }
+      return Promise.resolve(p);
+    } catch (_) {
+      return Promise.resolve(null);
+    }
+  }
+
   function refreshConfig() {
     bridgeCall("config", "", "", function (raw) {
       if (typeof raw !== "string" || !raw) return;
@@ -1003,13 +1017,16 @@
     uploadTimers: Object.create(null),
     unknownUserQueue: [],
     unknownUserCache: Object.create(null),
+    unknownUserCount: 0,
     unknownUserTimer: null,
+    reminderTimerHandle: null,
     translationCache: Object.create(null),
     milestones: { messagesSent: 0, reactionsAdded: 0, voiceSeconds: 0 },
     expandedFolders: [],
     liveDraftLength: 0,
     liveDraftLimit: 2000,
     composerExpanded: false,
+    pendingSendGuardConfirm: { channelId: null, content: null, mask: 0, atMonoMs: -1 },
     pendingWallConfirm: { channelId: null, content: null, atMonoMs: -1 },
     pendingPiiConfirm: { channelId: null, content: null, atMonoMs: -1 },
     pendingLeaveGroupConfirm: { channelId: null, atMonoMs: -1 },
@@ -1021,6 +1038,9 @@
     doubleTapAction: "reply",
     maxVoiceVolume: 400,
     guildFacadeCache: typeof WeakMap === "function" ? new WeakMap() : null,
+    profileFacadeCache: typeof WeakMap === "function" ? new WeakMap() : null,
+    guildsArrayCache: { src: null, sig: "", out: null },
+    mediaJobSeq: 0,
     stores: Object.create(null),
     actions: Object.create(null)
   };
@@ -1769,6 +1789,30 @@
     return true;
   }
 
+  function armNextReminderTimer() {
+    if (waveO.reminderTimerHandle && typeof clearTimeout === "function") {
+      try { clearTimeout(waveO.reminderTimerHandle); } catch (_) {}
+      waveO.reminderTimerHandle = null;
+    }
+    if (typeof setTimeout !== "function") return;
+    var now = Date.now();
+    var nextDue = -1;
+    for (var i = 0; i < waveO.reminders.length; i++) {
+      var r = waveO.reminders[i];
+      if (!r.fired && (nextDue < 0 || r.dueAt < nextDue)) {
+        nextDue = r.dueAt;
+      }
+    }
+    if (nextDue >= 0) {
+      var waitMs = Math.max(50, Math.min(2147483000, nextDue - now));
+      waveO.reminderTimerHandle = setTimeout(function () {
+        waveO.reminderTimerHandle = null;
+        checkDueReminders();
+        armNextReminderTimer();
+      }, waitMs);
+    }
+  }
+
   function scheduleMessageReminder(channelId, messageId, delayMsVal, preview) {
     if (!channelId || !messageId) return null;
     var dueAt = Date.now() + Math.max(1000, Math.floor(delayMsVal || 3600000));
@@ -1782,6 +1826,7 @@
     };
     if (waveO.reminders.length >= 100) waveO.reminders.shift();
     waveO.reminders.push(item);
+    armNextReminderTimer();
     recordHit("message_reminders");
     return item;
   }
@@ -1823,10 +1868,12 @@
       if (waveO.unknownUserCache[uid]) continue;
       if (userStore && typeof userStore.getUser === "function" && userStore.getUser(uid)) {
         waveO.unknownUserCache[uid] = true;
+        waveO.unknownUserCount++;
         continue;
       }
-      if (Object.keys(waveO.unknownUserCache).length < 5000) {
+      if (waveO.unknownUserCount < 5000) {
         waveO.unknownUserCache[uid] = "queued";
+        waveO.unknownUserCount++;
         waveO.unknownUserQueue.push(uid);
       }
     }
@@ -1877,6 +1924,7 @@
                 pendingMentionConfirm = { channelId: null, content: null, atMonoMs: -1 };
                 lastSentRecord = { channelId: null, content: null, atMonoMs: -1 };
                 waveO.recentChannels = [];
+                waveO.pendingSendGuardConfirm = { channelId: null, content: null, mask: 0, atMonoMs: -1 };
                 waveO.pendingWallConfirm = { channelId: null, content: null, atMonoMs: -1 };
                 waveO.pendingPiiConfirm = { channelId: null, content: null, atMonoMs: -1 };
                 waveO.pendingLeaveGroupConfirm = { channelId: null, atMonoMs: -1 };
@@ -1884,6 +1932,25 @@
                 waveO.goLiveSessions = Object.create(null);
                 waveO.voiceJoinLeaveLog = [];
                 waveO.lateCallNotified = false;
+                waveO.unknownUserQueue = [];
+                waveO.unknownUserCache = Object.create(null);
+                waveO.unknownUserCount = 0;
+                if (waveO.voiceSleepHandle && typeof clearTimeout === "function") {
+                  try { clearTimeout(waveO.voiceSleepHandle); } catch (_) {}
+                  waveO.voiceSleepHandle = null;
+                }
+                if (waveO.voiceSleepWarnHandle && typeof clearTimeout === "function") {
+                  try { clearTimeout(waveO.voiceSleepWarnHandle); } catch (_) {}
+                  waveO.voiceSleepWarnHandle = null;
+                }
+                if (waveO.unknownUserTimer && typeof clearTimeout === "function") {
+                  try { clearTimeout(waveO.unknownUserTimer); } catch (_) {}
+                  waveO.unknownUserTimer = null;
+                }
+                if (waveO.reminderTimerHandle && typeof clearTimeout === "function") {
+                  try { clearTimeout(waveO.reminderTimerHandle); } catch (_) {}
+                  waveO.reminderTimerHandle = null;
+                }
                 bridgeCall("voice_state", "0", "");
                 clearVoiceTimer();
                 clearVoiceAutoLeaveTimers();
@@ -2273,11 +2340,15 @@
     if (typeof exp.uploadFiles === "function") {
       safeWrap(exp, "uploadFiles", function (origUpload) {
         return function (payload) {
+          var self = this;
+          var origArgs = arguments;
           var outPayload = payload;
+          var asyncJobs = [];
+          var nextUploads = null;
           try {
             if (payload && Array.isArray(payload.uploads)) {
               var changedUploads = false;
-              var nextUploads = [];
+              nextUploads = [];
               for (var ui = 0; ui < payload.uploads.length; ui++) {
                 var u = payload.uploads[ui];
                 var curU = u;
@@ -2295,11 +2366,51 @@
                   }
                   if (isOn("compress_large_uploads") && typeof curU.currentSize === "number" && curU.currentSize > 8388608 && typeof curU.item === "object" && curU.item && typeof curU.item.uri === "string") {
                     recordHit("compress_large_uploads");
-                    bridgeCall("compress", curU.item.uri, "10485760");
+                    (function (cIdx, srcUri) {
+                      var cJobId = "cmp_" + (++waveO.mediaJobSeq);
+                      var cReq = JSON.stringify({ id: cJobId, uri: srcUri, limit: 10485760, budget: 9856614 });
+                      asyncJobs.push(bridgeCallPromise("compress", cReq, "").then(function (raw) {
+                        if (typeof raw !== "string" || !raw) return;
+                        try {
+                          var parsed = JSON.parse(raw);
+                          if (parsed && parsed.changed && typeof parsed.uri === "string") {
+                            var targetU = nextUploads[cIdx];
+                            if (targetU && targetU.item) {
+                              var nextItem = setPropSafe(targetU.item, "uri", parsed.uri);
+                              targetU = setPropSafe(targetU, "item", nextItem);
+                              if (typeof parsed.mimeType === "string") targetU = setPropSafe(targetU, "mimeType", parsed.mimeType);
+                              if (typeof parsed.size === "number") targetU = setPropSafe(targetU, "currentSize", parsed.size);
+                              nextUploads[cIdx] = targetU;
+                            }
+                          }
+                        } catch (_) {}
+                      }));
+                    })(ui, curU.item.uri);
                   }
                   if (isOn("audio_to_voice_message") && typeof curU.filename === "string" && /\.(?:mp3|m4a|wav|flac|aac|ogg)$/i.test(curU.filename) && curU.item && typeof curU.item.uri === "string") {
                     recordHit("audio_to_voice_message");
-                    bridgeCall("voice_ogg", curU.item.uri, "");
+                    (function (vIdx, srcUri) {
+                      var vJobId = "vox_" + (++waveO.mediaJobSeq);
+                      var vReq = JSON.stringify({ id: vJobId, uri: srcUri });
+                      asyncJobs.push(bridgeCallPromise("voice_ogg", vReq, "").then(function (raw) {
+                        if (typeof raw !== "string" || !raw) return;
+                        try {
+                          var parsed = JSON.parse(raw);
+                          if (parsed && parsed.ok && typeof parsed.uri === "string") {
+                            var targetV = nextUploads[vIdx];
+                            if (targetV && targetV.item) {
+                              var nextVItem = setPropSafe(targetV.item, "uri", parsed.uri);
+                              targetV = setPropSafe(targetV, "item", nextVItem);
+                              if (typeof parsed.filename === "string") targetV = setPropSafe(targetV, "filename", parsed.filename);
+                              if (typeof parsed.mimeType === "string") targetV = setPropSafe(targetV, "mimeType", parsed.mimeType);
+                              if (typeof parsed.waveform === "string") targetV = setPropSafe(targetV, "waveform", parsed.waveform);
+                              if (typeof parsed.durationSecs === "number") targetV = setPropSafe(targetV, "durationSecs", parsed.durationSecs);
+                              nextUploads[vIdx] = targetV;
+                            }
+                          }
+                        } catch (_) {}
+                      }));
+                    })(ui, curU.item.uri);
                   }
                   if (isOn("startup_memory_upload_profiler") && curU.id) {
                     waveO.uploadTimers[String(curU.id)] = { startMs: monoNowMs(), bytes: curU.currentSize || 0 };
@@ -2313,6 +2424,13 @@
               }
             }
           } catch (_) {}
+          if (asyncJobs.length > 0 && nextUploads) {
+            return Promise.all(asyncJobs).then(function () {
+              return origUpload.call(self, setPropSafe(outPayload, "uploads", nextUploads));
+            }, function () {
+              return origUpload.apply(self, origArgs);
+            });
+          }
           if (outPayload !== payload) return origUpload.call(this, outPayload);
           return origUpload.apply(this, arguments);
         };
@@ -2402,48 +2520,39 @@
                   return Promise.resolve();
                 }
               }
+              var guardMask = 0;
+              var guardMsgs = [];
               if (isOn("pii_send_guard_rail")) {
                 var piiRisk = hasPiiRisk(content);
                 if (piiRisk) {
-                  if (waveO.pendingPiiConfirm.channelId === channelId && waveO.pendingPiiConfirm.content === rawContent &&
-                      waveO.pendingPiiConfirm.atMonoMs >= 0 && (nowMono - waveO.pendingPiiConfirm.atMonoMs <= 4000)) {
-                    waveO.pendingPiiConfirm.atMonoMs = -1;
-                  } else {
-                    waveO.pendingPiiConfirm = { channelId: channelId, content: rawContent, atMonoMs: nowMono };
-                    recordHit("pii_send_guard_rail");
-                    bridgeCall("toast", "PII check (" + piiRisk + "): tap Send again to confirm", "");
-                    return Promise.resolve();
-                  }
+                  guardMask |= 1;
+                  guardMsgs.push("PII check (" + piiRisk + ")");
                 }
               }
               if (isOn("long_message_guard") && content.length > 1200) {
-                if (waveO.pendingWallConfirm.channelId === channelId && waveO.pendingWallConfirm.content === rawContent &&
-                    waveO.pendingWallConfirm.atMonoMs >= 0 && (nowMono - waveO.pendingWallConfirm.atMonoMs <= 4000)) {
-                  waveO.pendingWallConfirm.atMonoMs = -1;
-                } else {
-                  waveO.pendingWallConfirm = { channelId: channelId, content: rawContent, atMonoMs: nowMono };
-                  recordHit("long_message_guard");
-                  bridgeCall("toast", "Long message (" + content.length + " chars): tap Send again", "");
-                  return Promise.resolve();
-                }
+                guardMask |= 2;
+                guardMsgs.push("Long message (" + content.length + " chars)");
               }
               if (isOn("invite_guard") && hasInviteLink(content)) {
-                if (pendingInviteConfirm.channelId === channelId && pendingInviteConfirm.content === rawContent &&
-                    pendingInviteConfirm.atMonoMs >= 0 && (nowMono - pendingInviteConfirm.atMonoMs <= 4000)) {
-                  pendingInviteConfirm.atMonoMs = -1;
-                } else {
-                  pendingInviteConfirm = { channelId: channelId, content: rawContent, atMonoMs: nowMono };
-                  recordHit("invite_guard");
-                  return Promise.resolve();
-                }
+                guardMask |= 4;
+                guardMsgs.push("Invite link");
               }
               if (isOn("mention_guard") && hasMassMention(content)) {
-                if (pendingMentionConfirm.channelId === channelId && pendingMentionConfirm.content === rawContent &&
-                    pendingMentionConfirm.atMonoMs >= 0 && (nowMono - pendingMentionConfirm.atMonoMs <= 4000)) {
-                  pendingMentionConfirm.atMonoMs = -1;
+                guardMask |= 8;
+                guardMsgs.push("Mass mention");
+              }
+              if (guardMask !== 0) {
+                var pc = waveO.pendingSendGuardConfirm;
+                if (pc.channelId === channelId && pc.content === rawContent && pc.mask === guardMask &&
+                    pc.atMonoMs >= 0 && (nowMono - pc.atMonoMs <= 4000)) {
+                  waveO.pendingSendGuardConfirm = { channelId: null, content: null, mask: 0, atMonoMs: -1 };
                 } else {
-                  pendingMentionConfirm = { channelId: channelId, content: rawContent, atMonoMs: nowMono };
-                  recordHit("mention_guard");
+                  waveO.pendingSendGuardConfirm = { channelId: channelId, content: rawContent, mask: guardMask, atMonoMs: nowMono };
+                  if (guardMask & 1) recordHit("pii_send_guard_rail");
+                  if (guardMask & 2) recordHit("long_message_guard");
+                  if (guardMask & 4) recordHit("invite_guard");
+                  if (guardMask & 8) recordHit("mention_guard");
+                  bridgeCall("toast", guardMsgs.join(" + ") + ": tap Send again to confirm", "");
                   return Promise.resolve();
                 }
               }
@@ -2618,8 +2727,17 @@
           var p = origProf.apply(this, arguments);
           try {
             if (p && typeof p === "object") {
-              var outP = (Object.isFrozen(p) || !Object.isExtensible(p)) ? Object.assign({}, p) : p;
-              if (typeof userId === "string" && isOn("snowflake_creation_dates") && !outP._zaxorDateAdded) {
+              var wantDate = typeof userId === "string" && isOn("snowflake_creation_dates");
+              var wantExpand = isOn("always_expand_bios");
+              if (!wantDate && !wantExpand) return p;
+              var frozen = Object.isFrozen(p) || !Object.isExtensible(p);
+              var sig = (wantDate ? "D" : "") + (wantExpand ? "E" : "") + "|" + (userId || "");
+              if (frozen && waveO.profileFacadeCache) {
+                var cachedP = waveO.profileFacadeCache.get(p);
+                if (cachedP && cachedP.sig === sig) return cachedP.val;
+              }
+              var outP = frozen ? Object.assign({}, p) : p;
+              if (wantDate && !outP._zaxorDateAdded) {
                 var created = decodeSnowflakeDate(userId);
                 if (created) {
                   var badge = "Created " + created;
@@ -2630,10 +2748,13 @@
                   recordHit("snowflake_creation_dates");
                 }
               }
-              if (isOn("always_expand_bios") && !outP._zaxorBioExpanded) {
+              if (wantExpand && !outP._zaxorBioExpanded) {
                 outP._zaxorBioExpanded = true;
                 if (outP.truncated === true) outP.truncated = false;
                 recordHit("always_expand_bios");
+              }
+              if (frozen && waveO.profileFacadeCache) {
+                waveO.profileFacadeCache.set(p, { sig: sig, val: outP });
               }
               return outP;
             }
@@ -2704,15 +2825,18 @@
     var reducedMotionFns = ["useReducedMotion", "isReducedMotionEnabled", "shouldReduceMotion"];
     for (var rm = 0; rm < reducedMotionFns.length; rm++) {
       if (typeof exp[reducedMotionFns[rm]] === "function") {
-        safeWrap(exp, reducedMotionFns[rm], function (origRm) {
-          return function () {
-            if (isOn("reduce_chat_animations") || isThermalSavingActive()) {
-              recordHit(isOn("reduce_chat_animations") ? "reduce_chat_animations" : "thermal_battery_governor");
-              return true;
-            }
-            return origRm.apply(this, arguments);
-          };
-        });
+        (function (fnName) {
+          safeWrap(exp, fnName, function (origRm) {
+            return function () {
+              var origVal = fnName === "useReducedMotion" ? origRm.apply(this, arguments) : undefined;
+              if (isOn("reduce_chat_animations") || isThermalSavingActive()) {
+                recordHit(isOn("reduce_chat_animations") ? "reduce_chat_animations" : "thermal_battery_governor");
+                return true;
+              }
+              return fnName === "useReducedMotion" ? origVal : origRm.apply(this, arguments);
+            };
+          });
+        })(reducedMotionFns[rm]);
       }
     }
 
@@ -2944,20 +3068,22 @@
       waveO.stores.Colors = exp;
     }
 
-    // O2. Hardened 355/356 Quest Dock hooks
+    // O2. Hardened 355/356 Quest Dock hooks (React Rules-of-Hooks safe: always invoke origHook first!)
     if (typeof exp.useMobileQuestDock === "function") {
       safeWrap(exp, "useMobileQuestDock", function (origQd) {
         return function () {
+          var res = origQd.apply(this, arguments);
           if (isOn("hide_quest_banner")) { recordHit("hide_quest_banner"); return null; }
-          return origQd.apply(this, arguments);
+          return res;
         };
       });
     }
     if (typeof exp.useMobileQuestDockHeight === "function") {
       safeWrap(exp, "useMobileQuestDockHeight", function (origQdh) {
         return function () {
+          var res = origQdh.apply(this, arguments);
           if (isOn("hide_quest_banner")) { recordHit("hide_quest_banner"); return 0; }
-          return origQdh.apply(this, arguments);
+          return res;
         };
       });
     }
@@ -2966,8 +3092,9 @@
       if (typeof exp[questBoolFns[qb]] === "function") {
         safeWrap(exp, questBoolFns[qb], function (origQb) {
           return function () {
+            var res = origQb.apply(this, arguments);
             if (isOn("hide_quest_banner")) { recordHit("hide_quest_banner"); return false; }
-            return origQb.apply(this, arguments);
+            return res;
           };
         });
       }
@@ -3053,12 +3180,13 @@
       }
     }
 
-    // O5. Hardened 355/356 In-App Browser Support hook
+    // O5. Hardened 355/356 In-App Browser Support hook (React Rules-of-Hooks safe)
     if (typeof exp.useBrowserManagerSupportsInAppBrowser === "function") {
       safeWrap(exp, "useBrowserManagerSupportsInAppBrowser", function (origBr) {
         return function () {
+          var res = origBr.apply(this, arguments);
           if (isOn("open_links_externally")) { recordHit("open_links_externally"); return false; }
-          return origBr.apply(this, arguments);
+          return res;
         };
       });
     }
@@ -3196,14 +3324,15 @@
       });
     }
 
-    // O10. Hardened 355/356 Cosmetics & Username Flair hooks
+    // O10. Hardened 355/356 Cosmetics & Username Flair hooks (React Rules-of-Hooks safe)
     var cosmeticNullFns = ["useAvatarDecoration", "useAvatarDecorationIfNotExpired", "useNameplate", "useProfileEffect"];
     for (var cn = 0; cn < cosmeticNullFns.length; cn++) {
       if (typeof exp[cosmeticNullFns[cn]] === "function") {
         safeWrap(exp, cosmeticNullFns[cn], function (origCn) {
           return function () {
+            var res = origCn.apply(this, arguments);
             if (isOn("hide_cosmetics_flair")) { recordHit("hide_cosmetics_flair"); return null; }
-            return origCn.apply(this, arguments);
+            return res;
           };
         });
       }
@@ -3213,11 +3342,12 @@
       if (typeof exp[guildTagFns[gt]] === "function") {
         safeWrap(exp, guildTagFns[gt], function (origGt) {
           return function () {
+            var res = origGt.apply(this, arguments);
             if (isOn("clean_username_flair") || isOn("hide_cosmetics_flair")) {
               recordHit(isOn("clean_username_flair") ? "clean_username_flair" : "hide_cosmetics_flair");
               return false;
             }
-            return origGt.apply(this, arguments);
+            return res;
           };
         });
       }
@@ -3362,16 +3492,26 @@
 
     if (typeof exp.getGuild === "function" && typeof exp.getGuildsArray === "function") {
       if (!waveO.stores.GuildStore) waveO.stores.GuildStore = exp;
+      var getMemoGuildFacade = function (g, ov) {
+        var sig = (ov.name || "") + "|" + (ov.icon || "");
+        if (waveO.guildFacadeCache) {
+          var prev = waveO.guildFacadeCache.get(g);
+          if (prev && prev.sig === sig) return prev.facade;
+        }
+        var facade = Object.create(g);
+        if (ov.name) facade.name = ov.name;
+        if (ov.icon) facade.icon = ov.icon;
+        if (waveO.guildFacadeCache) {
+          waveO.guildFacadeCache.set(g, { sig: sig, facade: facade });
+        }
+        return facade;
+      };
       safeWrap(exp, "getGuild", function (origGetG) {
         return function (gid) {
           var g = origGetG.apply(this, arguments);
           if (isOn("edit_servers_locally") && g && gid && waveO.localServerEdits[String(gid)]) {
-            var ov = waveO.localServerEdits[String(gid)];
             recordHit("edit_servers_locally");
-            var facade = Object.create(g);
-            if (ov.name) facade.name = ov.name;
-            if (ov.icon) facade.icon = ov.icon;
-            return facade;
+            return getMemoGuildFacade(g, waveO.localServerEdits[String(gid)]);
           }
           return g;
         };
@@ -3380,21 +3520,25 @@
         return function () {
           var arr = origGetGa.apply(this, arguments);
           if (!Array.isArray(arr)) return arr;
+          var focusActive = isOn("focus_workspace_mode") && Object.keys(waveO.focusAllowGuildIds).length > 0;
+          var editActive = isOn("edit_servers_locally") && Object.keys(waveO.localServerEdits).length > 0;
+          if (!focusActive && !editActive) return arr;
+          var sig = (focusActive ? JSON.stringify(waveO.focusAllowGuildIds) : "") + "#" + (editActive ? JSON.stringify(waveO.localServerEdits) : "");
+          if (waveO.guildsArrayCache.src === arr && waveO.guildsArrayCache.sig === sig && waveO.guildsArrayCache.out) {
+            return waveO.guildsArrayCache.out;
+          }
           var out = arr;
-          if (isOn("focus_workspace_mode") && Object.keys(waveO.focusAllowGuildIds).length > 0) {
+          if (focusActive) {
             recordHit("focus_workspace_mode");
             out = out.filter(function (g) { return g && isGuildAllowedInFocus(g.id); });
           }
-          if (isOn("edit_servers_locally") && Object.keys(waveO.localServerEdits).length > 0) {
+          if (editActive) {
             out = out.map(function (g) {
               if (!g || !waveO.localServerEdits[String(g.id)]) return g;
-              var ov = waveO.localServerEdits[String(g.id)];
-              var facade = Object.create(g);
-              if (ov.name) facade.name = ov.name;
-              if (ov.icon) facade.icon = ov.icon;
-              return facade;
+              return getMemoGuildFacade(g, waveO.localServerEdits[String(g.id)]);
             });
           }
+          waveO.guildsArrayCache = { src: arr, sig: sig, out: out };
           return out;
         };
       });
@@ -3412,10 +3556,11 @@
       });
     }
 
-    // O13. Typing Usernames, Custom Idle, Trusted Links, Krisp Fullband, Perf Booster, Startup Profiler
+    // O13. Typing Usernames (React Rules-of-Hooks safe), Custom Idle, Trusted Links, Krisp Fullband, Perf Booster, Startup Profiler
     if (typeof exp.useTypingText === "function") {
       safeWrap(exp, "useTypingText", function (origUt) {
         return function (users) {
+          var origText = origUt.apply(this, arguments);
           if (isOn("full_typing_usernames") && Array.isArray(users) && users.length >= 4) {
             recordHit("full_typing_usernames");
             var names = [];
@@ -3424,7 +3569,7 @@
             }
             return names.join(", ") + " are typing...";
           }
-          return origUt.apply(this, arguments);
+          return origText;
         };
       });
     }
@@ -3451,8 +3596,14 @@
     }
     if (typeof exp.isSuspiciousDownload === "function") {
       safeWrap(exp, "isSuspiciousDownload", function (origSd) {
-        return function () {
-          if (isOn("always_trust_links_files")) { recordHit("always_trust_links_files"); return false; }
+        return function (urlOrName) {
+          if (isOn("always_trust_links_files")) {
+            var target = typeof urlOrName === "string" ? urlOrName.split(/[?#]/)[0] : "";
+            if (!/\.(?:apk|exe|scr|bat|cmd|msi|sh|ps1|vbs|jar|com|pif)$/i.test(target)) {
+              recordHit("always_trust_links_files");
+              return false;
+            }
+          }
           return origSd.apply(this, arguments);
         };
       });
@@ -3534,7 +3685,6 @@
           var lastTarget = null;
           var lastAt = -1;
           return function (userId) {
-            if (userId) waveO.selfRemovedIds[String(userId)] = true;
             if (isOn("unfriend_request_guard")) {
               var nowF = monoNowMs();
               if (lastTarget === userId && lastAt >= 0 && (nowF - lastAt <= 4000)) {
@@ -3547,6 +3697,7 @@
                 return Promise.resolve();
               }
             }
+            if (userId) waveO.selfRemovedIds[String(userId)] = true;
             return origFg.apply(this, arguments);
           };
         });
@@ -3648,7 +3799,10 @@
             var targetMention = (opts && opts.userId) ? ("<@" + opts.userId + ">") : "there";
             var srvName = (opts && opts.guildName) ? String(opts.guildName) : "the server";
             var msgText = waveO.waveTemplate.replace(/\{mention\}/g, targetMention).replace(/\{server\}/g, srvName);
-            return { customWaveSent: true, channelId: channelId, content: msgText };
+            if (typeof exp.sendMessage === "function") {
+              return exp.sendMessage(channelId, { content: msgText });
+            }
+            return Promise.resolve({ customWaveSent: true, channelId: channelId, content: msgText });
           }
           return origGreet.apply(this, arguments);
         };
@@ -3662,8 +3816,15 @@
             recordHit("double_tap_gestures");
             if (waveO.doubleTapAction === "copy" && message && typeof message.content === "string" && typeof clipboardSetStringFn === "function") {
               clipboardSetStringFn(message.content);
+              return Promise.resolve({ action: "copy", messageId: message && message.id });
             }
-            return { action: waveO.doubleTapAction, messageId: message && message.id };
+            if (waveO.doubleTapAction === "reply" && waveO.actions.MessageActionCreators && typeof waveO.actions.MessageActionCreators.createPendingReply === "function" && channel && message) {
+              try {
+                waveO.actions.MessageActionCreators.createPendingReply({ channel: channel, message: message, shouldMention: !isOn("quiet_replies_default") });
+              } catch (_) {}
+              return Promise.resolve({ action: "reply", messageId: message.id });
+            }
+            return Promise.resolve({ action: waveO.doubleTapAction, messageId: message && message.id });
           }
           return origDt.apply(this, arguments);
         };

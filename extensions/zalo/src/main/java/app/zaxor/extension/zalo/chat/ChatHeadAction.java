@@ -13,7 +13,9 @@ import android.view.ViewGroup;
 import android.view.ViewManager;
 import android.view.WindowManager;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.util.WeakHashMap;
 
 import app.zaxor.extension.zalo.buglog.Patch;
 import app.zaxor.extension.zalo.buglog.ZaxorLog;
@@ -41,6 +43,22 @@ public final class ChatHeadAction {
     }
     private static final int CUTOUT_SHORT_EDGES = 1;
     private static final int CUTOUT_ALWAYS = 3;
+
+    private static final class SavedOverlayState {
+        final int flags;
+        final int width;
+        final int height;
+        final int appliedHiddenFlags;
+
+        SavedOverlayState(int flags, int width, int height, int appliedHiddenFlags) {
+            this.flags = flags;
+            this.width = width;
+            this.height = height;
+            this.appliedHiddenFlags = appliedHiddenFlags;
+        }
+    }
+
+    private static final WeakHashMap<Object, SavedOverlayState> SAVED_VISIBLE_STATES = new WeakHashMap<>();
 
     private static volatile Field cachedCameraModeField;
     private static volatile boolean cameraModeFieldResolved;
@@ -124,33 +142,104 @@ public final class ChatHeadAction {
         return currentAlpha;
     }
 
+    /**
+     * Core Hide->Show state-preserving overlay sanitizer shared by runtime hooks and JVM unit tests.
+     * {@code inoutFlagsWH} is {@code [flags, width, height]}; {@code inoutAlpha} is {@code [alpha]}.
+     */
+    static void applyOverlaySanitization(
+            Object viewToken,
+            int sdkInt,
+            float maxOpacity,
+            boolean isVisible,
+            boolean isPlainViewClass,
+            int[] inoutFlagsWH,
+            float[] inoutAlpha
+    ) {
+        int origFlags = inoutFlagsWH[0];
+        int origWidth = inoutFlagsWH[1];
+        int origHeight = inoutFlagsWH[2];
+
+        if (isVisible && viewToken != null) {
+            SavedOverlayState saved;
+            synchronized (SAVED_VISIBLE_STATES) {
+                saved = SAVED_VISIBLE_STATES.remove(viewToken);
+            }
+            if (saved != null) {
+                if (origFlags == saved.appliedHiddenFlags) {
+                    origFlags = saved.flags;
+                }
+                if (origWidth == 0 && origHeight == 0 && (saved.width != 0 || saved.height != 0)) {
+                    origWidth = saved.width;
+                    origHeight = saved.height;
+                }
+            }
+        }
+
+        int safeFlags = computeSafeOverlayFlags(origFlags, origWidth, origHeight, isVisible);
+        if (!isVisible && viewToken != null) {
+            synchronized (SAVED_VISIBLE_STATES) {
+                if (!SAVED_VISIBLE_STATES.containsKey(viewToken)) {
+                    SAVED_VISIBLE_STATES.put(
+                        viewToken,
+                        new SavedOverlayState(origFlags, origWidth, origHeight, safeFlags)
+                    );
+                }
+            }
+        }
+
+        boolean notTouchable = (safeFlags & FLAG_NOT_TOUCHABLE) != 0;
+        boolean isEmptyTouchProxy = (isPlainViewClass && notTouchable);
+        inoutFlagsWH[0] = safeFlags;
+        inoutFlagsWH[1] = isEmptyTouchProxy ? 0 : origWidth;
+        inoutFlagsWH[2] = isEmptyTouchProxy ? 0 : origHeight;
+        inoutAlpha[0] = computeSafeOverlayAlpha(
+            sdkInt, inoutAlpha[0], maxOpacity, notTouchable, isVisible, isEmptyTouchProxy
+        );
+    }
+
+    static void clearSavedOverlayState(Object viewToken) {
+        if (viewToken == null) return;
+        synchronized (SAVED_VISIBLE_STATES) {
+            SAVED_VISIBLE_STATES.remove(viewToken);
+        }
+    }
+
     /** Sanitizes a Mini Chat overlay {@link WindowManager.LayoutParams} in-place. */
     public static void sanitizeOverlayLayoutParams(Context context, View view, WindowManager.LayoutParams lp) {
         if (lp == null || !isOverlayWindowType(lp.type)) return;
         boolean isVisible = (view == null || view.getVisibility() == View.VISIBLE);
-        int safeFlags = computeSafeOverlayFlags(lp.flags, lp.width, lp.height, isVisible);
-        boolean notTouchable = (safeFlags & FLAG_NOT_TOUCHABLE) != 0;
-        boolean isEmptyTouchProxy = (view != null && !(view instanceof ViewGroup) && notTouchable);
-        lp.flags = safeFlags;
-        if (isEmptyTouchProxy || !isVisible) {
-            if (isEmptyTouchProxy) {
-                // Prevent Zalo's invisible touch-proxy view (sd) from expanding to full-screen occlusion
-                // when Mini Chat is maximized or hidden.
-                lp.width = 0;
-                lp.height = 0;
-            }
-        }
+        boolean isPlainViewClass = (view != null && view.getClass() == View.class);
         float maxOpacity = resolveMaxObscuringOpacity(context);
-        lp.alpha = computeSafeOverlayAlpha(
-            Build.VERSION.SDK_INT, lp.alpha, maxOpacity, notTouchable, isVisible, isEmptyTouchProxy
-        );
+        int[] fwh = { lp.flags, lp.width, lp.height };
+        float[] alphaArr = { lp.alpha };
+        applyOverlaySanitization(view, Build.VERSION.SDK_INT, maxOpacity, isVisible, isPlainViewClass, fwh, alphaArr);
+        lp.flags = fwh[0];
+        lp.width = fwh[1];
+        lp.height = fwh[2];
+        lp.alpha = alphaArr[0];
         if (Build.VERSION.SDK_INT >= 30) {
             Api30Cutout.upgradeShortEdgesToAlways(lp);
         }
     }
 
+    private static volatile WeakReference<Context> sOverlayContextRef = new WeakReference<>(null);
+
+    /** Captures application context at entry of Zalo's overlay LayoutParams helper before D8 reuses p0. */
+    public static void rememberOverlayContext(Context context) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        sOverlayContextRef = new WeakReference<>(app != null ? app : context);
+    }
+
+    /** Hook invoked after Zalo's initial overlay LayoutParams helper finishes (D8-p0-reuse safe). */
+    public static void sanitizeInitialOverlayParams(WindowManager.LayoutParams lp) {
+        WeakReference<Context> ref = sOverlayContextRef;
+        sanitizeOverlayLayoutParams(ref != null ? ref.get() : null, null, lp);
+    }
+
     /** Hook invoked after Zalo's initial overlay LayoutParams helper finishes. */
     public static void sanitizeInitialOverlayParams(Context context, WindowManager.LayoutParams lp) {
+        rememberOverlayContext(context);
         sanitizeOverlayLayoutParams(context, null, lp);
     }
 
@@ -186,6 +275,7 @@ public final class ChatHeadAction {
     /** Drop-in replacement for {@link ViewManager#removeView} preventing stale window crashes. */
     public static void safeRemoveOverlayView(ViewManager vm, View view) {
         if (vm == null || view == null) return;
+        clearSavedOverlayState(view);
         try {
             vm.removeView(view);
         } catch (IllegalArgumentException ignored) {
@@ -198,6 +288,7 @@ public final class ChatHeadAction {
     /** Drop-in replacement for {@link WindowManager#removeViewImmediate} preventing stale window crashes. */
     public static void safeRemoveOverlayViewImmediate(WindowManager wm, View view) {
         if (wm == null || view == null) return;
+        clearSavedOverlayState(view);
         try {
             wm.removeViewImmediate(view);
         } catch (IllegalArgumentException ignored) {

@@ -65,6 +65,73 @@ const features = {
   quiet_call_notifications: true,
   open_spotify_in_app: true,
   pastel_role_colors: true,
+  // Wave O runtime features
+  hide_quest_banner: true,
+  hide_cosmetics_flair: true,
+  clean_username_flair: true,
+  hide_blocked_messages: true,
+  hide_single_message_local: true,
+  prevent_afk_disconnect: true,
+  open_links_externally: true,
+  copy_profile_bios: true,
+  landscape_fullscreen_chat: true,
+  clean_composer_buttons: true,
+  pin_dms_to_top: true,
+  edit_servers_locally: true,
+  full_typing_usernames: true,
+  custom_idle_timeout: true,
+  always_trust_links_files: true,
+  force_krisp_fullband: true,
+  performance_speed_booster: true,
+  startup_memory_upload_profiler: true,
+  confirm_leave_group_dm: true,
+  unfriend_request_guard: true,
+  removed_connection_alerts: true,
+  prevent_voice_note_cancel: true,
+  voice_volume_boost: true,
+  reanimated_smooth_engine: true,
+  custom_icon_packs: true,
+  custom_wave_message: true,
+  double_tap_gestures: true,
+  expand_message_bar: true,
+  favourite_any_media: true,
+  header_server_clock: true,
+  live_voice_call_timer: true,
+  enhanced_dev_mode: true,
+  show_attachment_sizes: true,
+  exact_message_timestamps: true,
+  show_staff_tags: true,
+  show_timeout_duration: true,
+  show_user_pronouns: true,
+  personal_note_badges: true,
+  show_me_your_name: true,
+  local_user_nicknames: true,
+  message_highlight_gutter: true,
+  download_voice_messages: true,
+  compress_large_uploads: true,
+  audio_to_voice_message: true,
+  pii_send_guard_rail: true,
+  long_message_guard: true,
+  auto_spoiler_uploads: true,
+  banners_in_dnd: true,
+  scheduled_quiet_hours: false,
+  keyword_highlight_alerts: true,
+  custom_text_macros: true,
+  quick_text_transforms: true,
+  voice_sleep_timer: true,
+  message_reminders: true,
+  recent_channels_switcher: true,
+  fix_unknown_mentions: true,
+  dyslexia_reading_mode: false,
+  focus_workspace_mode: false,
+  local_channel_digest: true,
+  metered_data_saver: false,
+  thermal_battery_governor: false,
+  voice_accessibility_audio: false,
+  mobile_quick_switcher: true,
+  composer_markdown_preview: true,
+  per_channel_density: true,
+  clipboard_smart_paste: true,
 };
 
 const injectedSrc = rawSrc.replace("/*__ZAXOR_FEATURES__*/{}", JSON.stringify(features));
@@ -82,6 +149,8 @@ const sandbox = {
   Promise,
   JSON,
   WeakSet,
+  WeakMap,
+  encodeURIComponent,
   isFinite,
   isNaN,
   parseInt,
@@ -97,6 +166,9 @@ const sandbox = {
       ? {
           moveFile: (cmd, a1, a2) => {
             bridgeCalls.push([cmd, a1, a2]);
+            if (typeof sandbox.__bridgeResponder === "function") {
+              return Promise.resolve(sandbox.__bridgeResponder(cmd, a1, a2));
+            }
             return Promise.resolve("");
           },
         }
@@ -480,4 +552,424 @@ T.patchExportObject(linkMod, 505);
 linkMod.openURL("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=track123");
 assert.equal(openedUrls[openedUrls.length - 1], "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT", "When Spotify is not installed, must fall back to clean HTTPS URL");
 
-console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M +26 superset, frozen strict-mode & ReDoS guards)!");
+// ==================== 13. Wave O: 12 Hardened Discord 355/356 Zero-ID Export Hooks ====================
+// H1. Quest Dock hooks
+const questMod = {
+  useMobileQuestDock: () => ({ id: "q1" }),
+  useMobileQuestDockHeight: () => 64,
+  useIsMobileQuestDockRendered: () => true,
+  useIsMobileQuestDockVisibleToUser: () => true,
+};
+T.patchExportObject(questMod, 601);
+assert.equal(questMod.useMobileQuestDock(), null);
+assert.equal(questMod.useMobileQuestDockHeight(), 0);
+assert.equal(questMod.useIsMobileQuestDockRendered(), false);
+assert.equal(questMod.useIsMobileQuestDockVisibleToUser(), false);
+
+// H2. Sticker animation (shouldAnimateSticker)
+const stickerMod356 = { shouldAnimateSticker: () => true };
+T.patchExportObject(stickerMod356, 602);
+assert.equal(stickerMod356.shouldAnimateSticker(), false);
+
+// H3. Quiet replies (createPendingReply / createShallowPendingReply — frozen-arg safe!)
+let lastReplyArg = null;
+const replyMod356 = {
+  createPendingReply: (arg) => { lastReplyArg = arg; return arg; },
+  createShallowPendingReply: (arg) => arg,
+};
+T.patchExportObject(replyMod356, 603);
+const r1 = replyMod356.createPendingReply(Object.freeze({ message: { id: "m1" }, shouldMention: true }));
+assert.equal(r1.shouldMention, false);
+assert.equal(lastReplyArg.shouldMention, false);
+
+// H4. Full-res images (getMobileOptimizedSrc / getUserAvatarURL) + Metered Data Saver bypass
+const mediaMod356 = {
+  getMobileOptimizedSrc: (u) => u,
+  getUserAvatarURL: () => "https://cdn.discordapp.com/avatars/1/abc.webp?size=128",
+};
+T.patchExportObject(mediaMod356, 604);
+assert.equal(
+  mediaMod356.getMobileOptimizedSrc("https://media.discordapp.net/attachments/1/2/a.png?width=300&height=200&ex=1"),
+  "https://media.discordapp.net/attachments/1/2/a.png?ex=1"
+);
+assert.equal(
+  mediaMod356.getUserAvatarURL(),
+  "https://cdn.discordapp.com/avatars/1/abc.webp?size=4096"
+);
+// Enable Metered Data Saver on metered connection -> full_res_images must yield!
+T.liveCfg.features.metered_data_saver = true;
+T.liveCfg.metered = true;
+assert.equal(T.isMeteredSavingActive(), true);
+assert.equal(
+  mediaMod356.getUserAvatarURL(),
+  "https://cdn.discordapp.com/avatars/1/abc.webp?size=128",
+  "Metered Data Saver must suppress 4096px upsizing on cellular/metered networks"
+);
+T.liveCfg.metered = false;
+T.liveCfg.features.metered_data_saver = false;
+
+// H5. In-app browser disable & browserManagerOpenUrl external routing
+const browserMod356 = {
+  useBrowserManagerSupportsInAppBrowser: () => true,
+  browserManagerOpenUrl: () => "in_app",
+};
+T.patchExportObject(browserMod356, 605);
+assert.equal(browserMod356.useBrowserManagerSupportsInAppBrowser(), false);
+const prevOpenCount = openedUrls.length;
+browserMod356.browserManagerOpenUrl("https://example.org/doc?utm_source=discord&id=7");
+assert.equal(openedUrls.length, prevOpenCount + 1);
+assert.equal(openedUrls[openedUrls.length - 1], "https://example.org/doc?id=7");
+
+// H6. Upload payload anonymization + auto-spoiler (frozen-safe)
+const uploadMod356 = {
+  getUploadPayload: () => Object.freeze({ filename: "IMG_20260501_secret.jpg", size: 1234 }),
+};
+T.patchExportObject(uploadMod356, 606);
+const upOut = uploadMod356.getUploadPayload();
+assert.ok(upOut.filename.startsWith("SPOILER_"), "auto_spoiler_uploads must prepend SPOILER_");
+assert.ok(!upOut.filename.includes("IMG_20260501_secret"), "anonymous_file_names must randomize original name");
+assert.equal(upOut.is_spoiler, true);
+
+// H7. Server Onboarding (openAndWaitForOnboarding / isOnboardingActiveForGuild)
+let onboardingRan = false;
+const onboardMod356 = {
+  openAndWaitForOnboarding: () => { onboardingRan = true; },
+  isOnboardingActiveForGuild: () => true,
+};
+T.patchExportObject(onboardMod356, 607);
+onboardMod356.openAndWaitForOnboarding();
+assert.equal(onboardingRan, false);
+assert.equal(onboardMod356.isOnboardingActiveForGuild(), false);
+
+// H8. BioText / UserProfileBio component wrapper (frozen props + copyStatics)
+function OrigBio(props) { return props; }
+OrigBio.displayName = "UserProfileBio";
+const bioMod356 = { UserProfileBio: OrigBio };
+T.patchExportObject(bioMod356, 608);
+assert.equal(bioMod356.UserProfileBio.displayName, "UserProfileBio", "copyStatics must preserve component metadata");
+const bioRendered = bioMod356.UserProfileBio(Object.freeze({ lineClamp: 3, numberOfLines: 3, text: "hi" }));
+assert.equal(bioRendered.lineClamp, undefined);
+assert.equal(bioRendered.numberOfLines, undefined);
+assert.equal(bioRendered.selectable, true);
+
+// H9. createChannelStream filters MESSAGE_GROUP_BLOCKED & locally hidden message IDs
+T.waveO.hiddenMessageIds["msg_hide_1"] = true;
+const streamMod356 = {
+  createChannelStream: () => [
+    { type: "MESSAGE", content: { id: "msg_keep" } },
+    { type: "MESSAGE_GROUP_BLOCKED", content: { id: "blk_1" } },
+    { type: "MESSAGE_GROUP_IGNORED", content: { id: "ign_1" } },
+    { type: "MESSAGE", content: { id: "msg_hide_1" } },
+  ],
+};
+T.patchExportObject(streamMod356, 609);
+const streamRows = streamMod356.createChannelStream();
+assert.equal(streamRows.length, 1);
+assert.equal(streamRows[0].content.id, "msg_keep");
+
+// H10. CallIdleManager & shouldDisableCallIdleDisconnect
+let idleInitCount = 0;
+const idleMod356 = {
+  shouldDisableCallIdleDisconnect: () => false,
+  CallIdleManager: { _initialize: () => { idleInitCount++; } },
+};
+T.patchExportObject(idleMod356, 610);
+assert.equal(idleMod356.shouldDisableCallIdleDisconnect(), true);
+idleMod356.CallIdleManager._initialize();
+assert.equal(idleInitCount, 0);
+
+// H11. shouldNotify (DND Banners + Quiet Hours + Focus Mode) & playSound
+const notifMod356 = {
+  shouldNotify: () => false,
+  playInAppMessageSound: () => "played",
+  playSound: (s) => "sound:" + s,
+};
+T.patchExportObject(notifMod356, 611);
+T.voiceState.channelId = null;
+assert.equal(notifMod356.shouldNotify({ guild_id: "g1" }, "c1", true), true, "banners_in_dnd must surface banner in DND");
+T.liveCfg.features.focus_workspace_mode = true;
+T.waveO.focusAllowGuildIds["g_work"] = true;
+assert.equal(notifMod356.shouldNotify({ guild_id: "g_game" }, "c1", true), false, "focus_workspace_mode must silence out-of-workspace guilds");
+T.liveCfg.features.focus_workspace_mode = false;
+
+// H12. Cosmetics & Username Flair hooks
+const cosMod356 = {
+  useAvatarDecoration: () => ({ asset: "deco" }),
+  useNameplate: () => ({ asset: "np" }),
+  useProfileEffect: () => ({ id: "pe" }),
+  shouldDisplayGuildTag: () => true,
+  createDisplayNameStylesMobile: () => ({ font: "fancy" }),
+};
+T.patchExportObject(cosMod356, 612);
+assert.equal(cosMod356.useAvatarDecoration(), null);
+assert.equal(cosMod356.useNameplate(), null);
+assert.equal(cosMod356.useProfileEffect(), null);
+assert.equal(cosMod356.shouldDisplayGuildTag(), false);
+assert.equal(cosMod356.createDisplayNameStylesMobile(), null);
+
+// ==================== 14. Wave O Helpers, Guards & Original Innovations ====================
+// PII guard rail (email, phone, Luhn card)
+assert.equal(T.hasPiiRisk("Contact me at alice@example.com"), "Email address");
+assert.equal(T.hasPiiRisk("Call +1 555-867-5309 tomorrow"), "Phone number");
+assert.equal(T.hasPiiRisk("Normal chat hello 2026"), null);
+
+// Safe screenshots redactor & Raw JSON PII redactor
+const aliasState = { map: Object.create(null), next: 1 };
+const redactedLine = T.redactForScreenshot(
+  "Ping <@175928847299117063> mail bob@test.io ip 192.168.1.42 key " + "AKIA" + "0123456789ABCDEF",
+  aliasState
+);
+assert.ok(redactedLine.includes("@User 1"));
+assert.ok(redactedLine.includes("[REDACTED_EMAIL]"));
+assert.ok(redactedLine.includes("[REDACTED_IP]"));
+assert.ok(redactedLine.includes("[REDACTED_KEY]"));
+assert.ok(!redactedLine.includes("bob@test.io"));
+const safeJson = T.redactRawJsonPii({ id: "1", email: "a@b.com", phone: "+123", nested: { token: "xyz", ok: 42 } });
+assert.equal(safeJson.email, "[REDACTED]");
+assert.equal(safeJson.phone, "[REDACTED]");
+assert.equal(safeJson.nested.token, "[REDACTED]");
+assert.equal(safeJson.nested.ok, 42);
+
+// Code blocks, embeds, quotes, links, web search, reverse image, message link parser, invite codes
+const blocks = T.extractCodeBlocks("Here:\n```js\nconst x = 1;\n```\nand ```py\nprint(2)\n```");
+assert.equal(blocks.length, 2);
+assert.equal(blocks[0].lang, "js");
+assert.equal(blocks[0].code, "const x = 1;");
+assert.equal(blocks[1].lang, "py");
+assert.ok(T.formatEmbedsText([{ title: "Release", description: "v2.0", fields: [{ name: "Status", value: "OK" }] }]).includes("Status: OK"));
+assert.equal(T.buildQuoteText("Line 1\nLine 2"), "> Line 1\n> Line 2\n");
+assert.deepEqual(
+  Array.from(T.extractMessageLinks({ content: "Visit https://a.com/?utm_source=x&k=1", attachments: [{ url: "https://cdn.discordapp.com/x.png" }] })),
+  ["https://a.com/?k=1", "https://cdn.discordapp.com/x.png"]
+);
+assert.ok(T.buildWebSearchUrl("ddg", "discord patches").startsWith("https://duckduckgo.com/?q="));
+assert.ok(T.buildReverseImageUrl("saucenao", "https://img.example/1.png").startsWith("https://saucenao.com/search.php?url="));
+assert.deepEqual(
+  { ...T.parseDiscordMessageLink("https://discord.com/channels/111111111111111111/222222222222222222/333333333333333333") },
+  { guildId: "111111111111111111", channelId: "222222222222222222", messageId: "333333333333333333" }
+);
+assert.deepEqual(Array.from(T.extractInviteCodes("discord.gg/alpha and https://discord.com/invite/beta-2")), ["alpha", "beta-2"]);
+
+// Offline cached chat exporter (TXT / HTML with XSS escaping / JSON)
+const sampleMsgs = [{ id: "1", author: { globalName: "Tu" }, timestamp: "2026-06-01T12:00:00Z", content: "<b>Hi</b>" }];
+assert.ok(T.exportLoadedMessages(sampleMsgs, "txt").includes("Tu: <b>Hi</b>"));
+assert.ok(T.exportLoadedMessages(sampleMsgs, "html").includes("&lt;b&gt;Hi&lt;/b&gt;"), "HTML export must escape tags");
+assert.equal(JSON.parse(T.exportLoadedMessages(sampleMsgs, "json")).count, 1);
+
+// Permissions bitmask decoder & Spotify 640px cover art & Timestamp builder
+const perms = T.decodePermissionBits(String(1024 | 2048 | 8192));
+assert.ok(perms.granted.includes("VIEW_CHANNEL"));
+assert.ok(perms.granted.includes("MANAGE_MESSAGES"));
+assert.ok(perms.denied.includes("ADMINISTRATOR"));
+const spot = T.extractSpotifyTrack([{
+  type: 2,
+  name: "Spotify",
+  details: "Track A",
+  state: "Artist B",
+  sync_id: "4cOdK2wGLETKBW3PvgPWqT",
+  assets: { large_image: "spotify:ab67616d0000b2731234", large_text: "Album C" },
+}]);
+assert.equal(spot.coverUrl640, "https://i.scdn.co/image/ab67616d0000b2731234");
+assert.equal(T.buildDiscordTimestamp(1700000000000, "R"), "<t:1700000000:R>");
+
+// Custom macros, quick text transforms, translation token mask/unmask, cursor mention extractor
+T.waveO.customMacros[":sig"] = "-- Kaze";
+assert.ok(T.applyCustomTextMacros("Done /shrug :sig `/shrug`").includes("-- Kaze"));
+assert.ok(T.applyCustomTextMacros("Done /shrug :sig `/shrug`").includes("`/shrug`"));
+assert.equal(T.applyQuickTextTransform("/mock hello world"), "hElLo WoRlD");
+assert.equal(T.applyQuickTextTransform("/spoilchars ab c"), "||a||||b|| ||c||");
+const maskedTr = T.maskTranslatableTokens("Hello <@123456789012345678> see https://a.co and `code`");
+assert.ok(maskedTr.masked.includes("[[ZX0]]"));
+assert.equal(T.unmaskTranslatableTokens(maskedTr.masked, maskedTr.tokens), "Hello <@123456789012345678> see https://a.co and `code`");
+assert.equal(T.extractMentionAtCursor("Hi <@175928847299117063> yo", 6).userId, "175928847299117063");
+
+// Quiet hours, ReDoS-safe keyword alerts, Bionic reading, Catch-up digest, Fuzzy Ctrl+K, Markdown preview, Smart paste
+assert.equal(T.isInQuietHours(new Date(2026, 0, 1, 23, 30), 23 * 60, 7 * 60), true);
+assert.equal(T.isInQuietHours(new Date(2026, 0, 1, 14, 0), 23 * 60, 7 * 60), false);
+assert.equal(T.matchesKeywordAlert("Urgent deployment tonight!", ["deploy", "deployment"]), "deployment");
+const bionicOut = T.applyBionicReading("Reading https://example.com/longword `codeword` clearly");
+assert.ok(bionicOut.includes("**Read**ing"));
+assert.ok(bionicOut.includes("https://example.com/longword"), "Bionic reading must preserve URLs");
+assert.ok(bionicOut.includes("`codeword`"), "Bionic reading must preserve inline code");
+
+const digest = T.buildChannelCatchupDigest([
+  { id: "1", author: { username: "A" }, content: "Check https://zaxor.dev ?", reactions: [{ count: 5 }] },
+  { id: "2", author: { username: "B" }, content: "```js\nok()\n```", reactions: [{ count: 1 }] },
+]);
+assert.equal(digest.totalMessages, 2);
+assert.equal(digest.topReacted[0].id, "1");
+assert.equal(digest.codeBlocks, 1);
+assert.equal(digest.questions.length, 1);
+assert.equal(digest.links[0], "https://zaxor.dev");
+
+const omni = T.fuzzyOmniSearch("gnr", [{ id: "1", name: "announcements" }, { id: "2", name: "general" }, { id: "3", name: "random" }]);
+assert.equal(omni[0].name, "general");
+
+const mdPrev = T.renderMarkdownPreview("Time <t:1700000000:f> ||secret|| [site](https://a.co)");
+assert.ok(mdPrev.previewText.includes("2023-11-14"));
+assert.equal(mdPrev.spoilers, 1);
+assert.equal(mdPrev.maskedLinks, 1);
+
+const pasteInfo = T.inspectPastedText("function hello() {\n  return 'https://a.co/?utm_source=x';\n}");
+assert.equal(pasteInfo.trackingStripped, true);
+assert.equal(pasteInfo.suggestCodeFence, true);
+assert.ok(pasteInfo.codeWrapped.startsWith("```"));
+
+// Pinned DMs, Local server facade, RowGenerator enrichment (gutter alpha encoding + staff tag + timeout + voice flag)
+T.waveO.pinnedDmIds["dm2"] = true;
+const dmMod = { getPrivateChannelIds: () => ["dm1", "dm2", "dm3"] };
+T.patchExportObject(dmMod, 613);
+assert.deepEqual(Array.from(dmMod.getPrivateChannelIds()), ["dm2", "dm1", "dm3"]);
+
+T.waveO.localServerEdits["g1"] = { name: "My Custom Guild" };
+const guildMod = {
+  getGuild: (id) => ({ id, name: "Original Guild" }),
+  getGuildsArray: () => [{ id: "g1", name: "Original Guild" }],
+};
+T.patchExportObject(guildMod, 614);
+assert.equal(guildMod.getGuild("g1").name, "My Custom Guild");
+
+const rowGenMod = {
+  generateRow: () => {},
+  generate: () => Object.freeze({
+    message: Object.freeze({
+      authorId: "u_owner",
+      authorGlobalName: "Kaze",
+      authorUsername: "kazelab",
+      timestamp: "2026-06-01T12:34:56.000Z",
+      flags: 8192,
+      backgroundHighlight: Object.freeze({ gutterColor: 0xFF5865F2 }),
+    }),
+  }),
+};
+T.patchExportObject(rowGenMod, 615);
+const enriched = rowGenMod.generate({
+  guild: { ownerId: "u_owner" },
+  communicationDisabledUntil: new Date(Date.now() + 180000).toISOString(),
+  pronouns: "he/him",
+});
+assert.equal(enriched.message.staffTag, "Owner");
+assert.equal(enriched.message.pronounsBadge, "he/him");
+assert.ok(enriched.message.timeoutBadge.startsWith("Timeout "));
+assert.equal(enriched.message.username, "Kaze (@kazelab)");
+assert.equal(enriched.message.voiceDownloadable, true);
+assert.equal(enriched.message.backgroundHighlight.gutterColor >>> 24, 256 - T.waveO.gutterWidthMult);
+
+// Reminders & Confirm Leave Group DM double-tap guard
+const rem = T.scheduleMessageReminder("c1", "m1", 1000, "Reply to Kaze");
+assert.equal(T.checkDueReminders(rem.dueAt + 10).length, 1);
+let leftGroup = 0;
+const groupDmMod = { closePrivateChannel: () => { leftGroup++; return Promise.resolve(); } };
+T.patchExportObject(groupDmMod, 616);
+groupDmMod.closePrivateChannel("gdm_1", 3);
+assert.equal(leftGroup, 0, "First Group DM leave must require confirmation");
+groupDmMod.closePrivateChannel("gdm_1", 3);
+assert.equal(leftGroup, 1, "Second confirming tap within 4s must proceed");
+
+// Wave O ReDoS timing stress test on redactForScreenshot & applyBionicReading
+const redosT1 = Date.now();
+T.redactForScreenshot("9".repeat(25_000) + " end");
+T.applyBionicReading("word ".repeat(4_000));
+assert.ok(Date.now() - redosT1 < 200, "Wave O helpers must stay O(n) without catastrophic backtracking");
+
+// Wave O Code-Review Regression Suite: React Rules-of-Hooks invariant, Guild memoization, Multi-Guard confirm, Unfriend timing
+let hookOrigCalls = 0;
+const hooksCheckMod = {
+  useMobileQuestDock: () => { hookOrigCalls++; return { id: "q" }; },
+  useMobileQuestDockHeight: () => { hookOrigCalls++; return 48; },
+  useIsMobileQuestDockRendered: () => { hookOrigCalls++; return true; },
+  useIsMobileQuestDockVisibleToUser: () => { hookOrigCalls++; return true; },
+  useReducedMotion: () => { hookOrigCalls++; return false; },
+  useBrowserManagerSupportsInAppBrowser: () => { hookOrigCalls++; return true; },
+  useAvatarDecoration: () => { hookOrigCalls++; return { id: "d" }; },
+  useAvatarDecorationIfNotExpired: () => { hookOrigCalls++; return { id: "d" }; },
+  useNameplate: () => { hookOrigCalls++; return { id: "n" }; },
+  useProfileEffect: () => { hookOrigCalls++; return { id: "p" }; },
+  useShouldDisplayGuildTag: () => { hookOrigCalls++; return true; },
+  useTypingText: () => { hookOrigCalls++; return "Several people are typing..."; },
+};
+T.patchExportObject(hooksCheckMod, 617);
+assert.equal(hooksCheckMod.useMobileQuestDock(), null);
+assert.equal(hooksCheckMod.useMobileQuestDockHeight(), 0);
+assert.equal(hooksCheckMod.useIsMobileQuestDockRendered(), false);
+assert.equal(hooksCheckMod.useIsMobileQuestDockVisibleToUser(), false);
+assert.equal(hooksCheckMod.useReducedMotion(), true);
+assert.equal(hooksCheckMod.useBrowserManagerSupportsInAppBrowser(), false);
+assert.equal(hooksCheckMod.useAvatarDecoration(), null);
+assert.equal(hooksCheckMod.useAvatarDecorationIfNotExpired(), null);
+assert.equal(hooksCheckMod.useNameplate(), null);
+assert.equal(hooksCheckMod.useProfileEffect(), null);
+assert.equal(hooksCheckMod.useShouldDisplayGuildTag(), false);
+assert.ok(hooksCheckMod.useTypingText(["A", "B", "C", "D"]).includes("A, B, C, D"));
+assert.equal(hookOrigCalls, 12, "ALL 12 React use* hooks MUST invoke origHook unconditionally before overriding result");
+
+// Guild & frozen profile facade memoization (prevents React useStateFromStores infinite re-render loops)
+const stableGuildObj = { id: "g_memo", name: "Original" };
+T.waveO.localServerEdits["g_memo"] = { name: "Memo Name" };
+const memoGuildMod = {
+  getGuild: () => stableGuildObj,
+  getGuildsArray: () => [stableGuildObj],
+};
+T.patchExportObject(memoGuildMod, 618);
+assert.equal(memoGuildMod.getGuild("g_memo"), memoGuildMod.getGuild("g_memo"), "getGuild facade must be referentially stable");
+
+// Multi-send-guard confirmation MUST NOT deadlock when PII + invite + mention all fire together
+const multiPrevSent = sentMsgs.length;
+const riskyCombo = "Email alice@example.com join discord.gg/test1234 @everyone";
+msgMod.sendMessage("ch_multi", { content: riskyCombo });
+assert.equal(sentMsgs.length, multiPrevSent, "First tap with multiple guards must block and prompt");
+msgMod.sendMessage("ch_multi", { content: riskyCombo });
+assert.equal(sentMsgs.length, multiPrevSent + 1, "Second confirming tap must pass ALL combined guards cleanly without deadlocking");
+
+// unfriend_request_guard must NOT mark selfRemovedIds on blocked first tap
+let unfriended = 0;
+const friendMod = { removeFriend: () => { unfriended++; return Promise.resolve(); } };
+T.patchExportObject(friendMod, 619);
+delete T.waveO.selfRemovedIds["u_friend_test"];
+friendMod.removeFriend("u_friend_test");
+assert.equal(unfriended, 0);
+assert.equal(T.waveO.selfRemovedIds["u_friend_test"], undefined, "Blocked first tap must NOT pre-mark selfRemovedIds");
+friendMod.removeFriend("u_friend_test");
+assert.equal(unfriended, 1);
+assert.equal(T.waveO.selfRemovedIds["u_friend_test"], true, "Confirmed unfriend must mark selfRemovedIds");
+
+// Multi-file (>=2) async uploadFiles compression & audio_to_voice_message MUST preserve per-slot indices (no ES5 var closure overwrite)
+(async () => {
+  sandbox.__bridgeResponder = (cmd, a1) => {
+    const req = JSON.parse(a1);
+    if (String(cmd).includes("compress")) {
+      return JSON.stringify({ changed: true, uri: "file:///cmp_" + req.uri, size: 123456, mimeType: "image/jpeg" });
+    }
+    if (String(cmd).includes("voice_ogg")) {
+      return JSON.stringify({ ok: true, uri: "file:///vox_" + req.uri, filename: "voice_" + req.id + ".ogg", mimeType: "audio/ogg", durationSecs: 4 });
+    }
+    return "";
+  };
+  let deliveredUploads = null;
+  const uploadMod = {
+    uploadFiles: (payload) => {
+      deliveredUploads = payload.uploads;
+      return Promise.resolve(payload);
+    },
+  };
+  T.patchExportObject(uploadMod, 620);
+  await uploadMod.uploadFiles({
+    channelId: "ch_multi_up",
+    uploads: [
+      { id: "u0", filename: "big0.png", currentSize: 9_000_000, item: { uri: "img0" } },
+      { id: "u1", filename: "big1.png", currentSize: 9_500_000, item: { uri: "img1" } },
+      { id: "u2", filename: "clip0.mp3", currentSize: 500_000, item: { uri: "aud0" } },
+      { id: "u3", filename: "clip1.wav", currentSize: 600_000, item: { uri: "aud1" } },
+    ],
+  });
+  assert.ok(deliveredUploads && deliveredUploads.length === 4, "Multi-file upload must deliver all 4 slots");
+  assert.equal(deliveredUploads[0].item.uri, "file:///cmp_img0", "Slot 0 must receive its own compressed URI");
+  assert.equal(deliveredUploads[1].item.uri, "file:///cmp_img1", "Slot 1 must receive its own compressed URI");
+  assert.equal(deliveredUploads[2].item.uri, "file:///vox_aud0", "Slot 2 must receive its own voice OGG URI");
+  assert.equal(deliveredUploads[3].item.uri, "file:///vox_aud1", "Slot 3 must receive its own voice OGG URI");
+  sandbox.__bridgeResponder = null;
+  console.log("[DISCORD BOOTSTRAP TESTS] PASS — all assertions green (incl. Wave M + Wave O 12 hardened 355/356 hooks, multi-file async upload slots, superset, innovations, frozen strict-mode, React Rules-of-Hooks & ReDoS guards)!");
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

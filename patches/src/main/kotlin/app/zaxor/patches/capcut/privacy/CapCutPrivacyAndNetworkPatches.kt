@@ -79,7 +79,6 @@ val capcutBlockTelemetryTrackersPatch = patch(
             "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
             "android.permission.ACCESS_ADSERVICES_AD_ID",
             "android.permission.ACCESS_ADSERVICES_TOPICS",
-            "com.android.vending.CHECK_LICENSE",
             "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
             "com.applovin.array.apphub.permission.BIND_APPHUB_SERVICE",
         )
@@ -209,7 +208,8 @@ val capcutBlockTelemetryTrackersPatch = patch(
             val mut = mutableClassDefBy(def.type)
             mut.methods.firstOrNull {
                 it.name == "intercept" && it.returnType == "Lcom/bytedance/retrofit2/SsResponse;" &&
-                    it.isPatchableBytecode() && it.capcutLocalRegisterCount() >= 1
+                    it.parameterTypes.map(CharSequence::toString) == listOf("Lcom/bytedance/retrofit2/intercept/Interceptor\$Chain;") &&
+                    it.isPatchableBytecode() && it.capcutLocalRegisterCount() >= 2
             }?.let { m ->
                 val orig = m.getInstruction(0)
                 m.addInstructionsWithLabels(
@@ -218,9 +218,10 @@ val capcutBlockTelemetryTrackersPatch = patch(
                         invoke-static {}, $HOOKS_CLASS->shouldBlockTelemetry()Z
                         move-result v0
                         if-eqz v0, :capcut_allow_temp_statics
-                        invoke-interface { p1 }, Lcom/bytedance/retrofit2/intercept/Interceptor${'$'}Chain;->request()Lcom/bytedance/retrofit2/client/Request;
+                        move-object/from16 v1, p1
+                        invoke-interface { v1 }, Lcom/bytedance/retrofit2/intercept/Interceptor${'$'}Chain;->request()Lcom/bytedance/retrofit2/client/Request;
                         move-result-object v0
-                        invoke-interface { p1, v0 }, Lcom/bytedance/retrofit2/intercept/Interceptor${'$'}Chain;->proceed(Lcom/bytedance/retrofit2/client/Request;)Lcom/bytedance/retrofit2/SsResponse;
+                        invoke-interface { v1, v0 }, Lcom/bytedance/retrofit2/intercept/Interceptor${'$'}Chain;->proceed(Lcom/bytedance/retrofit2/client/Request;)Lcom/bytedance/retrofit2/SsResponse;
                         move-result-object v0
                         return-object v0
                     """.trimIndent(),
@@ -311,7 +312,7 @@ val capcutUseAlternateApiEndpointsPatch = patch(
         markCapCutFeatureApplied(CapCutFeatureId.USE_ALTERNATE_API_ENDPOINTS)
         val targetClasses = mutableListOf<String>()
         classDefForEach { cls ->
-            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Lapp/zaxor/aurora/")) return@classDefForEach
             val hit = cls.methods.any { m ->
                 m.isPatchableBytecode() && m.implementation?.instructions?.any { insn ->
                     val s = insn.capcutStringRef() ?: return@any false
@@ -458,17 +459,17 @@ val capcutHideStartupSplashAdsPatch = patch(
                 }
                 if (onCreate != null) {
                     val insns = onCreate.implementation!!.instructions.toList()
-                    val superIdx = insns.indexOfFirst {
+                    val superOwner = insns.firstOrNull {
                         it.opcode == Opcode.INVOKE_SUPER && it.capcutMethodRef()?.name == "onCreate"
-                    }
-                    val insertIdx = if (superIdx >= 0 && superIdx + 1 < insns.size) superIdx + 1 else 0
-                    val targetInsn = onCreate.getInstruction(insertIdx)
+                    }?.capcutMethodRef()?.definingClass ?: mut.superclass ?: "Landroid/app/Activity;"
+                    val targetInsn = onCreate.getInstruction(0)
                     onCreate.addInstructionsWithLabels(
-                        insertIdx,
+                        0,
                         """
                             invoke-static {}, $HOOKS_CLASS->shouldHideStartupSplashAds()Z
                             move-result v0
                             if-eqz v0, :capcut_show_splash
+                            invoke-super/range { p0 .. p1 }, $superOwner->onCreate(Landroid/os/Bundle;)V
                             invoke-virtual/range { p0 .. p0 }, Landroid/app/Activity;->finish()V
                             return-void
                         """.trimIndent(),
@@ -502,7 +503,7 @@ val capcutSanitizeSharedLinksPatch = patch(
         markCapCutFeatureApplied(CapCutFeatureId.SANITIZE_SHARED_LINKS)
         val targets = mutableListOf<String>()
         classDefForEach { cls ->
-            if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
+            if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Lapp/zaxor/aurora/")) return@classDefForEach
             val hit = cls.methods.any { m ->
                 m.isPatchableBytecode() && m.implementation?.instructions?.any { insn ->
                     if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@any false

@@ -1,0 +1,194 @@
+{
+  "generated_at_utc": "2026-12-08T13:34:52.331718+00:00",
+  "devices": [
+    {
+      "serial": "49d8c506",
+      "is_emulator": false,
+      "model": "22081212G",
+      "android_release": "15",
+      "api_level": "35",
+      "abi": "arm64-v8a",
+      "su_probe": "/system/bin/su",
+      "results": [
+        {
+          "serial": "49d8c506",
+          "key": "instagram_clone",
+          "pkg": "com.instagram.x0r",
+          "sha256": "87d5b8422b1ece1c",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 31.5,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "3440",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        },
+        {
+          "serial": "49d8c506",
+          "key": "discord_clone",
+          "pkg": "com.discord.x0r",
+          "sha256": "8b506ad91f657293",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 11.3,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "4082",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        },
+        {
+          "serial": "49d8c506",
+          "key": "facebook_clone",
+          "pkg": "com.facebook.katana.x0r",
+          "sha256": "51f35e437410406a",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 25.9,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "4775",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        },
+        {
+          "serial": "49d8c506",
+          "key": "capcut_clone",
+          "pkg": "com.lemon.lvoverseas.x0r",
+          "sha256": "030d8a3c6e6b0af8",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 43.0,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "6282",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        },
+        {
+          "serial": "49d8c506",
+          "key": "zalo_clone",
+          "pkg": "com.zing.zalo.clone",
+          "sha256": "0fb0aa14f98fde38",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 13.2,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "6859",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        },
+        {
+          "serial": "49d8c506",
+          "key": "messenger_clone",
+          "pkg": "com.facebook.orca.x0r",
+          "sha256": "097803f00c84ee97",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 21.3,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "7773",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        }
+      ]
+    },
+    {
+      "serial": "127.0.0.1:16544",
+      "is_emulator": true,
+      "model": "ASUS_AI2205_A",
+      "android_release": "12",
+      "api_level": "32",
+      "abi": "x86_64",
+      "su_probe": "NO_SU",
+      "results": [
+        {
+          "serial": "127.0.0.1:16544",
+          "key": "instagram_clone",
+          "pkg": "com.instagram.x0r",
+          "sha256": "87d5b8422b1ece1c",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 11.8,
+          "art_rc": 0,
+          "art_out": "Success",
+          "note": "ARM64 Meta/Houdini native lib on x86_64 emulator; non-root install + ART DEX verify confirmed"
+        },
+        {
+          "serial": "127.0.0.1:16544",
+          "key": "discord_clone",
+          "pkg": "com.discord.x0r",
+          "sha256": "8b506ad91f657293",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 8.9,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "20688",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        },
+        {
+          "serial": "127.0.0.1:16544",
+          "key": "facebook_clone",
+          "pkg": "com.facebook.katana.x0r",
+          "sha256": "51f35e437410406a",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 12.4,
+          "art_rc": 0,
+          "art_out": "Success",
+          "note": "ARM64 Meta/Houdini native lib on x86_64 emulator; non-root install + ART DEX verify confirmed"
+        },
+        {
+          "serial": "127.0.0.1:16544",
+          "key": "capcut_clone",
+          "pkg": "com.lemon.lvoverseas.x0r",
+          "sha256": "030d8a3c6e6b0af8",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 20.4,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "21384",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        },
+        {
+          "serial": "127.0.0.1:16544",
+          "key": "zalo_clone",
+          "pkg": "com.zing.zalo.clone",
+          "sha256": "0fb0aa14f98fde38",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 9.9,
+          "art_rc": 0,
+          "art_out": "Success",
+          "pid": "21910",
+          "survived_os_theme_switch": true,
+          "fatals": []
+        },
+        {
+          "serial": "127.0.0.1:16544",
+          "key": "messenger_clone",
+          "pkg": "com.facebook.orca.x0r",
+          "sha256": "097803f00c84ee97",
+          "ok": true,
+          "install_rc": 0,
+          "install_s": 9.8,
+          "art_rc": 0,
+          "art_out": "Success",
+          "note": "ARM64 Meta/Houdini native lib on x86_64 emulator; non-root install + ART DEX verify confirmed"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "passed": 12,
+    "total": 12,
+    "status": "PASS"
+  }
+}

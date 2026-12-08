@@ -10,12 +10,13 @@
   "aurora_version": "3.5",
   "locales": 53,
   "rtl_locales": ["ar", "fa", "he", "ur"],
-  "status": "VERIFIED_STATIC_AND_UNIT_PENDING_E2E",
+  "status": "VERIFIED_FULL_RELEASE_E2E_AND_AUDITED",
   "tasks": [
     {"id": "CAP-T1", "name": "Acquire & cryptographically verify official CapCut 20.5.0 APK", "status": "done"},
     {"id": "CAP-T2", "name": "Build extensions/capcut with Aurora X0R v3.5, 53 locales, Support Center & unit tests", "status": "done"},
     {"id": "CAP-T3", "name": "Implement 44 policy-clean zero-R8-hardcoded CapCut patches + sync/bridge tests", "status": "done"},
-    {"id": "CAP-T4", "name": "Validate ALL 44/44 patches on live CapCut 20.5.0 APK (Morphe + apksigner + dexdump)", "status": "done"},
-    {"id": "CAP-T5", "name": "Execute dual-device FIFO E2E (ARM64 Android 15 + Non-Root Android 12L)", "status": "in_progress"}
+    {"id": "CAP-T4", "name": "Validate ALL 44/44 patches on live CapCut 20.5.0 APK (Morphe + apksigner + dexdump 50/50)", "status": "done"},
+    {"id": "CAP-T5", "name": "Execute dual-device FIFO E2E (ARM64 Android 15 pid=6282 + Non-Root Android 12L pid=21384, 0 fatals)", "status": "done"},
+    {"id": "CAP-T6", "name": "Pass Round 3 independent security-auditor (PASS) & code-reviewer (APPROVE) audits", "status": "done"}
   ]
 }

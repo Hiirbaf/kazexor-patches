@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T10:40:54Z",
+  "generated_at": "2026-12-08T12:49:44Z",
   "providers": {
     "github:xboyrex/rex-ig-lite": {
       "source": "github",
@@ -76,7 +76,7 @@
       "license": "GPL-3.0",
       "head_sha": "969c49f4e2b5d5e78e5ff8cf449299c40b620652",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T00:12:53Z",
+      "pushed_at": "2026-12-08T12:07:26Z",
       "html_url": "https://github.com/crimera/piko",
       "apps": [
         {
@@ -259,7 +259,7 @@
         "456.0.0.53.78"
       ],
       "accessible": true,
-      "license": "UNKNOWN",
+      "license": "GPL-3.0",
       "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
       "default_branch": "main",
       "pushed_at": "2026-12-08T04:41:11+01:00",
@@ -531,9 +531,9 @@
       "versions": [],
       "accessible": true,
       "license": "NOASSERTION",
-      "head_sha": "90a3bfd43b7dd4bcf104a4783a922749cff1adfc",
+      "head_sha": "92ccaa4ef7a489d7bf47634ce4f1bc262bc95e17",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T09:19:07Z",
+      "pushed_at": "2026-12-08T12:48:27Z",
       "html_url": "https://github.com/iAmGodKiller/M3-Redesign",
       "apps": [
         {
@@ -567,6 +567,50 @@
           "versions": [
             "452.1.0.53.64"
           ]
+        }
+      ]
+    },
+    "github:SatanMerde/D-moniakPatches": {
+      "source": "github",
+      "repo": "SatanMerde/D-moniakPatches",
+      "bundle_name": "D-moniakPatches (Independent Discovery)",
+      "author": "SatanMerde",
+      "patch_count": 0,
+      "versions": [],
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "cbb9fb6a4727057ed25ecf01f66fb1eca4694600",
+      "default_branch": "main",
+      "pushed_at": "2026-12-01T02:47:07Z",
+      "html_url": "https://github.com/SatanMerde/D-moniakPatches",
+      "apps": [
+        {
+          "package": "com.instagram.android",
+          "app_name": "Instagram",
+          "patch_count": 0,
+          "versions": []
+        }
+      ]
+    },
+    "github:SysAdminDoc/HushGram": {
+      "source": "github",
+      "repo": "SysAdminDoc/HushGram",
+      "bundle_name": "HushGram (Independent Discovery)",
+      "author": "SysAdminDoc",
+      "patch_count": 0,
+      "versions": [],
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "39ec39ccfdfe4f2f84b5974624b43f199e5f1bc2",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T01:37:39Z",
+      "html_url": "https://github.com/SysAdminDoc/HushGram",
+      "apps": [
+        {
+          "package": "com.instagram.android",
+          "app_name": "Instagram",
+          "patch_count": 0,
+          "versions": []
         }
       ]
     },
@@ -809,7 +853,7 @@
       "license": "GPL-3.0",
       "head_sha": "86091c655ebadc2f89c4dcc311983c0beb21f0fd",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T09:25:05Z",
+      "pushed_at": "2026-12-08T12:21:46Z",
       "html_url": "https://github.com/Nich87/nich87-patches",
       "apps": [
         {
@@ -1029,6 +1073,28 @@
         }
       ]
     },
+    "github:SysAdminDoc/HushFacebook": {
+      "source": "github",
+      "repo": "SysAdminDoc/HushFacebook",
+      "bundle_name": "HushFacebook (Independent Discovery)",
+      "author": "SysAdminDoc",
+      "patch_count": 0,
+      "versions": [],
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "d512a10c493b6c839a2244edf48f14dce5e2c74c",
+      "default_branch": "main",
+      "pushed_at": "2026-12-08T00:18:31Z",
+      "html_url": "https://github.com/SysAdminDoc/HushFacebook",
+      "apps": [
+        {
+          "package": "com.facebook.katana",
+          "app_name": "Facebook",
+          "patch_count": 0,
+          "versions": []
+        }
+      ]
+    },
     "github:durgesh0505/chiggi_morphe_patches": {
       "source": "github",
       "repo": "durgesh0505/chiggi_morphe_patches",
@@ -1198,7 +1264,7 @@
       "license": "GPL-3.0",
       "head_sha": "c99cea490a263be43e58d01b5084fb6865867923",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T09:22:39Z",
+      "pushed_at": "2026-12-08T12:38:36Z",
       "html_url": "https://github.com/RyuuseiAkira/locket-patches",
       "apps": [
         {
@@ -1567,9 +1633,9 @@
       ],
       "accessible": true,
       "license": "GPL-3.0",
-      "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
+      "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T10:40:42Z",
+      "pushed_at": "2026-12-08T10:44:03Z",
       "html_url": "https://github.com/ShindouAris/morphe-patches",
       "apps": [
         {
@@ -1839,7 +1905,7 @@
       "license": "GPL-3.0",
       "head_sha": "29c032363557e609f7c7e2f627d3c4eeb91c89e6",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T09:59:53Z",
+      "pushed_at": "2026-12-08T10:58:40Z",
       "html_url": "https://github.com/2kshoka/morphe-patches",
       "apps": [
         {
@@ -1988,6 +2054,28 @@
         }
       ]
     },
+    "github:SysAdminDoc/HushThreads": {
+      "source": "github",
+      "repo": "SysAdminDoc/HushThreads",
+      "bundle_name": "HushThreads (Independent Discovery)",
+      "author": "SysAdminDoc",
+      "patch_count": 0,
+      "versions": [],
+      "accessible": true,
+      "license": "GPL-3.0",
+      "head_sha": "c031846d6105bf292783a2136ddd801050231273",
+      "default_branch": "main",
+      "pushed_at": "2026-12-06T09:15:59Z",
+      "html_url": "https://github.com/SysAdminDoc/HushThreads",
+      "apps": [
+        {
+          "package": "com.instagram.barcelona",
+          "app_name": "Threads",
+          "patch_count": 0,
+          "versions": []
+        }
+      ]
+    },
     "github:semicoloncolonel/mobile-morphe-patches": {
       "source": "github",
       "repo": "semicoloncolonel/mobile-morphe-patches",
@@ -2001,9 +2089,9 @@
       ],
       "accessible": true,
       "license": "GPL-3.0",
-      "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
+      "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
       "default_branch": "main",
-      "pushed_at": "2026-12-08T10:26:49Z",
+      "pushed_at": "2026-12-08T11:26:43Z",
       "html_url": "https://github.com/semicoloncolonel/mobile-morphe-patches",
       "apps": [
         {

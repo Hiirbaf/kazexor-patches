@@ -1,6 +1,7 @@
 package app.zaxor.patches.zalo
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
@@ -19,6 +20,8 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -80,30 +83,6 @@ private object OpenCameraViewFingerprint : Fingerprint(
         string("extra_input_params"),
         string("BUNDLE_FORCE_OPEN_MAIN_APP"),
         string("ZaloCameraView"),
-    ),
-)
-
-private object MiniChatLayoutParamsBuilderFingerprint : Fingerprint(
-    returnType = "Landroid/view/WindowManager\$LayoutParams;",
-    parameters = listOf("Z"),
-    filters = listOf(
-        literal(65824),
-        literal(65816),
-        literal(8388659),
-        methodCall(
-            definingClass = "Landroid/view/WindowManager\$LayoutParams;",
-            name = "<init>",
-            parameters = listOf("I", "I", "I", "I", "I"),
-        ),
-    ),
-)
-
-private object MiniChatMaximizeControllerFingerprint : Fingerprint(
-    returnType = "V",
-    parameters = listOf("Ljava/lang/Class;"),
-    filters = listOf(
-        string("MiniChat onMaximize: appOnForeground(%s)"),
-        string("MiniChat onMinimize: appOnForeground(%s)"),
     ),
 )
 
@@ -291,39 +270,103 @@ val chatHeadsPatch = patch(
             //    behavior, upgrade SHORT_EDGES cutout mode on API 30+, and guard stale removals.
             val wmHookedMethods = mutableListOf<MutableMethod>()
             val overlayManagerTypes = linkedSetOf<String>()
-            if (MiniChatLayoutParamsBuilderFingerprint.matchAll(1..1).size == 1) {
-                val builder = MiniChatLayoutParamsBuilderFingerprint.method
-                overlayManagerTypes.add(builder.definingClass)
-                val bInsns = builder.implementation!!.instructions.toList()
-                val helperCall = bInsns.mapNotNull { ins ->
-                    if (ins.opcode != Opcode.INVOKE_STATIC) return@mapNotNull null
-                    val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: return@mapNotNull null
-                    if (ref.returnType == "V" &&
-                        ref.parameterTypes == listOf("Landroid/content/Context;", "Landroid/view/WindowManager\$LayoutParams;")
-                    ) ref else null
-                }.distinct().singleOrNull()
-                if (helperCall != null) {
-                    val helperMethod = mutableClassDefBy(helperCall.definingClass).methods.single {
-                        it.name == helperCall.name &&
-                            it.returnType == "V" &&
-                            it.parameterTypes == listOf("Landroid/content/Context;", "Landroid/view/WindowManager\$LayoutParams;")
+            val layoutBuilderHelpers = linkedSetOf<MethodReference>()
+            var controllerClassType: String? = null
+            val miniChatLiterals = setOf(65824, 65816, 8388659)
+
+            classDefForEach { cd ->
+                if (cd.type.startsWith("Lapp/zaxor/")) return@classDefForEach
+                for (m in cd.methods) {
+                    val impl = m.implementation ?: continue
+                    val insns = impl.instructions
+                    // (a) Locate Mini Chat LayoutParams builder & its (Context, LayoutParams)V helper
+                    if (m.returnType == "Landroid/view/WindowManager\$LayoutParams;") {
+                        val hitLits = mutableSetOf<Int>()
+                        var createsWmParams = false
+                        for (ins in insns) {
+                            (ins as? NarrowLiteralInstruction)?.narrowLiteral?.let { lit ->
+                                if (lit in miniChatLiterals) hitLits.add(lit)
+                            }
+                            val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                            if (ref != null && ref.definingClass == "Landroid/view/WindowManager\$LayoutParams;" && ref.name == "<init>") {
+                                createsWmParams = true
+                            }
+                        }
+                        if (createsWmParams && hitLits.size >= 2) {
+                            overlayManagerTypes.add(cd.type)
+                            for (ins in insns) {
+                                if (ins.opcode != Opcode.INVOKE_STATIC) continue
+                                val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                                if (ref.returnType == "V" &&
+                                    ref.parameterTypes == listOf("Landroid/content/Context;", "Landroid/view/WindowManager\$LayoutParams;")
+                                ) {
+                                    layoutBuilderHelpers.add(ref)
+                                }
+                            }
+                        }
                     }
-                    val hInsns = helperMethod.implementation!!.instructions.toList()
-                    val hRet = hInsns.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-                    if (hRet >= 0) {
-                        helperMethod.addInstructions(
-                            hRet,
-                            "invoke-static {p0, p1}, $CHAT_HEAD_ACTION->sanitizeInitialOverlayParams(Landroid/content/Context;Landroid/view/WindowManager\$LayoutParams;)V",
-                        )
-                        wmHookedMethods.add(helperMethod)
+                    // (b) Locate MiniChat maximize/minimize controller class
+                    var hasMax = false
+                    var hasMin = false
+                    var touchesHostOrWm = false
+                    for (ins in insns) {
+                        val ref = (ins as? ReferenceInstruction)?.reference
+                        if (ref is com.android.tools.smali.dexlib2.iface.reference.StringReference) {
+                            if (ref.string == "MiniChat onMaximize: appOnForeground(%s)") hasMax = true
+                            if (ref.string == "MiniChat onMinimize: appOnForeground(%s)") hasMin = true
+                        } else if (ref is MethodReference) {
+                            if (cd.type.startsWith("Lcom/zing/zalo/comm/chathead/") &&
+                                (ref.definingClass == "Landroid/view/ViewManager;" || ref.definingClass == "Landroid/view/WindowManager;")
+                            ) {
+                                touchesHostOrWm = true
+                            }
+                        }
+                    }
+                    if (hasMax && hasMin) {
+                        controllerClassType = cd.type
+                        overlayManagerTypes.add(cd.type)
+                    } else if (touchesHostOrWm) {
+                        overlayManagerTypes.add(cd.type)
                     }
                 }
             }
-            if (MiniChatMaximizeControllerFingerprint.matchAll(1..1).size == 1) {
-                val controllerClassType = MiniChatMaximizeControllerFingerprint.method.definingClass
-                overlayManagerTypes.add(controllerClassType)
-                // Also wrap setVisibility(I)V inside the controller's (Z)V visibility toggle (c44.K)
-                val controllerCls = mutableClassDefBy(controllerClassType)
+
+            for (helperCall in layoutBuilderHelpers) {
+                val helperMethod = mutableClassDefBy(helperCall.definingClass).methods.singleOrNull {
+                    it.name == helperCall.name &&
+                        it.returnType == "V" &&
+                        it.parameterTypes == listOf("Landroid/content/Context;", "Landroid/view/WindowManager\$LayoutParams;")
+                } ?: continue
+                val hImpl = helperMethod.implementation ?: continue
+                val hInsns = hImpl.instructions.toList()
+                val lpParamReg = hImpl.registerCount - 1
+                // Ensure p1 (LayoutParams) is never overwritten by D8 narrow or wide register reuse before return-void.
+                val lpClobbered = hInsns.any { ins ->
+                    ins is OneRegisterInstruction && (
+                        (ins.opcode.setsRegister() && ins.registerA == lpParamReg) ||
+                            (ins.opcode.setsWideRegister() && ins.registerA + 1 == lpParamReg)
+                        )
+                }
+                if (lpClobbered) continue
+                val returnIndices = hInsns.indices.filter { hInsns[it].opcode == Opcode.RETURN_VOID }.reversed()
+                if (returnIndices.isNotEmpty()) {
+                    for (retIdx in returnIndices) {
+                        helperMethod.replaceInstruction(
+                            retIdx,
+                            "invoke-static/range {p1 .. p1}, $CHAT_HEAD_ACTION->sanitizeInitialOverlayParams(Landroid/view/WindowManager\$LayoutParams;)V",
+                        )
+                        helperMethod.addInstruction(retIdx + 1, "return-void")
+                    }
+                    // Capture Context at index 0 before the helper body reuses p0 for Resources/Configuration/int.
+                    helperMethod.addInstruction(
+                        0,
+                        "invoke-static/range {p0 .. p0}, $CHAT_HEAD_ACTION->rememberOverlayContext(Landroid/content/Context;)V",
+                    )
+                    wmHookedMethods.add(helperMethod)
+                }
+            }
+            if (controllerClassType != null) {
+                val controllerCls = mutableClassDefBy(controllerClassType!!)
                 val visToggle = controllerCls.methods.firstOrNull { m ->
                     m.returnType == "V" && m.parameterTypes == listOf("Z") &&
                         m.implementation?.instructions?.any { ins ->

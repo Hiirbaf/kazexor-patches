@@ -18,7 +18,7 @@ public final class CapCutSettingsActivity extends Activity {
             dlg.show();
         };
         if (CapCutAppLock.isLockEnabled() && !CapCutAppLock.isSessionUnlocked()) {
-            CapCutAppLock.confirmSensitiveChange(this, open);
+            CapCutAppLock.confirmSensitiveChange(this, open, this::finish);
         } else {
             open.run();
         }

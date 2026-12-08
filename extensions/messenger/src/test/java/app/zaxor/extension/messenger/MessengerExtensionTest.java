@@ -1071,5 +1071,20 @@ public class MessengerExtensionTest {
                 MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL, -1, -1, false);
         assertTrue((hidden & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE) != 0);
         assertTrue((hidden & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_FOCUSABLE) != 0);
+
+        // Hide -> Show roundtrip on reused LayoutParams MUST restore touchable/focusable state cleanly
+        Object headToken = new Object();
+        int[] flags = { MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL };
+        float[] alpha = { 1.0f };
+        MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(headToken, 35, 0.8f, false, 720, 960, flags, alpha);
+        assertTrue((flags[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE) != 0);
+        assertTrue((flags[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_FOCUSABLE) != 0);
+        assertEquals(0.0f, alpha[0], 0.001f);
+
+        MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(headToken, 35, 0.8f, true, 720, 960, flags, alpha);
+        assertEquals(0, flags[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE);
+        assertEquals(0, flags[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_FOCUSABLE);
+        assertTrue((flags[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL) != 0);
+        assertEquals(1.0f, alpha[0], 0.001f);
     }
 }

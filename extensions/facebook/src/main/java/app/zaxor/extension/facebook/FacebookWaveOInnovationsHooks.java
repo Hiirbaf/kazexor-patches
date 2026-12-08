@@ -62,10 +62,12 @@ public final class FacebookWaveOInnovationsHooks {
     private static final AtomicLong FOREGROUND_ACC_MS = new AtomicLong(0L);
     private static final AtomicLong RESUMED_AT_MS = new AtomicLong(0L);
     private static final AtomicInteger REELS_VIEWED_TODAY = new AtomicInteger(0);
+    private static volatile java.lang.ref.WeakReference<Activity> activeResumedActivityRef = new java.lang.ref.WeakReference<>(null);
     private static volatile int lastCountDayOfYear = -1;
     private static volatile long lastDoomscrollPromptMs = 0L;
 
     // Audio Tools state
+    private static final Object AUDIO_LOCK = new Object();
     private static volatile LoudnessEnhancer activeLoudnessEnhancer;
     private static volatile int activeAudioSessionId = -1;
     private static volatile long sleepTimerDeadlineMs = 0L;
@@ -219,6 +221,7 @@ public final class FacebookWaveOInnovationsHooks {
     public static void onActivityResumed(Activity activity) {
         if (activity == null) return;
         rollDayIfNeeded();
+        activeResumedActivityRef = new java.lang.ref.WeakReference<>(activity);
         RESUMED_AT_MS.set(SystemClock.elapsedRealtime());
         applyFocusModeToActivity(activity);
         applyA11yErgonomics(activity);
@@ -226,11 +229,16 @@ public final class FacebookWaveOInnovationsHooks {
     }
 
     public static void onActivityPaused(Activity activity) {
+        Activity current = activeResumedActivityRef.get();
+        if (activity != null && current != null && current != activity) {
+            return;
+        }
         long start = RESUMED_AT_MS.getAndSet(0L);
         if (start > 0L) {
             long delta = Math.max(0L, SystemClock.elapsedRealtime() - start);
             FOREGROUND_ACC_MS.addAndGet(delta);
         }
+        releaseLoudnessNormalizer();
     }
 
     public static void onVideoPlayStarted(Object player) {
@@ -349,16 +357,64 @@ public final class FacebookWaveOInnovationsHooks {
         return false;
     }
 
+    private static final java.util.Map<String, Pattern> SPOILER_REGEX_CACHE =
+            java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, Pattern>(32, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<String, Pattern> eldest) {
+                    return size() > 32;
+                }
+            });
+
+    private static boolean isSafeSpoilerRegex(String pat) {
+        if (pat == null || pat.isEmpty() || pat.length() > 128) return false;
+        // Reject backreferences (\1-\9), stacked quantifiers, nested groups, quantified alternation/quantifier groups,
+        // and excessive chained quantifiers (>3) that trigger exponential or polynomial ReDoS backtracking.
+        if (pat.matches(".*\\\\[1-9].*")) return false;
+        if (pat.contains("++") || pat.contains("**") || pat.contains("+*") || pat.contains("*+")) return false;
+        int groupDepth = 0;
+        int totalQuantifiers = 0;
+        boolean groupHasQuantOrAlt = false;
+        for (int i = 0; i < pat.length(); i++) {
+            char c = pat.charAt(i);
+            if (c == '\\') { i++; continue; }
+            if (c == '(') {
+                if (++groupDepth > 1) return false;
+                groupHasQuantOrAlt = false;
+            } else if (c == ')') {
+                if (groupDepth == 0) return false;
+                if (groupHasQuantOrAlt && i + 1 < pat.length()) {
+                    char next = pat.charAt(i + 1);
+                    if (next == '+' || next == '*' || next == '{') return false;
+                }
+                groupDepth--;
+            } else if (c == '+' || c == '*' || c == '{') {
+                if (++totalQuantifiers > 3) return false;
+                if (groupDepth > 0) groupHasQuantOrAlt = true;
+            } else if (c == '|' && groupDepth > 0) {
+                groupHasQuantOrAlt = true;
+            }
+        }
+        return groupDepth == 0;
+    }
+
     private static boolean matchesSingleSpoilerRule(String orig, String lower, String rule) {
-        // Regex syntax: /pattern/i
+        // Regex syntax: /pattern/i (bounded & ReDoS-safe with cached compiled Pattern)
         if (rule.startsWith("/") && rule.length() >= 3) {
             int lastSlash = rule.lastIndexOf('/');
             if (lastSlash > 0) {
                 String pat = rule.substring(1, lastSlash);
+                if (!isSafeSpoilerRegex(pat)) return false;
                 String flags = rule.substring(lastSlash + 1);
                 int f = flags.indexOf('i') >= 0 ? Pattern.CASE_INSENSITIVE : 0;
+                String cacheKey = f + ":" + pat;
                 try {
-                    return Pattern.compile(pat, f).matcher(orig).find();
+                    Pattern compiled = SPOILER_REGEX_CACHE.get(cacheKey);
+                    if (compiled == null) {
+                        compiled = Pattern.compile(pat, f);
+                        SPOILER_REGEX_CACHE.put(cacheKey, compiled);
+                    }
+                    String slice = orig.length() > 2048 ? orig.substring(0, 2048) : orig;
+                    return compiled.matcher(slice).find();
                 } catch (Throwable ignored) {
                     return false;
                 }
@@ -393,6 +449,12 @@ public final class FacebookWaveOInnovationsHooks {
             exif.saveAttributes();
             FacebookLogger.recordHit("upload_exif_stripped");
         } catch (Throwable ignored) {}
+    }
+
+    /** Toggle-gated entry point called from DefaultMediaTranscoder.transcodeImage return hook. */
+    public static byte[] stripExifFromUploadedJpegBytes(byte[] jpeg) {
+        if (jpeg == null || !isWaveOActive("fb_upload_exif_stripper")) return jpeg;
+        return stripExifFromJpegBytes(jpeg);
     }
 
     /** Binary JPEG APP1 (0xFFE1 Exif/XMP) & COM (0xFFFE) stripper — zero dependencies, works in RAM before upload! */
@@ -451,19 +513,37 @@ public final class FacebookWaveOInnovationsHooks {
     // ==================== 7. Video Audio Loudness Normalizer & Sleep Timer ====================
 
     public static void attachLoudnessNormalizer(int audioSessionId) {
-        if (!isWaveOActive("fb_media_audio_tools")) return;
-        try {
-            if (activeLoudnessEnhancer != null && activeAudioSessionId == audioSessionId) return;
+        if (!isWaveOActive("fb_media_audio_tools")) {
+            releaseLoudnessNormalizer();
+            return;
+        }
+        synchronized (AUDIO_LOCK) {
+            try {
+                if (activeLoudnessEnhancer != null && activeAudioSessionId == audioSessionId) return;
+                if (activeLoudnessEnhancer != null) {
+                    try { activeLoudnessEnhancer.release(); } catch (Throwable ignored) {}
+                    activeLoudnessEnhancer = null;
+                    activeAudioSessionId = -1;
+                }
+                LoudnessEnhancer le = new LoudnessEnhancer(audioSessionId);
+                le.setTargetGain(350); // Gentle +3.5 dB loudness floor leveling
+                le.setEnabled(true);
+                activeLoudnessEnhancer = le;
+                activeAudioSessionId = audioSessionId;
+                FacebookLogger.recordHit("audio_loudness_normalized");
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    public static void releaseLoudnessNormalizer() {
+        synchronized (AUDIO_LOCK) {
             if (activeLoudnessEnhancer != null) {
+                try { activeLoudnessEnhancer.setEnabled(false); } catch (Throwable ignored) {}
                 try { activeLoudnessEnhancer.release(); } catch (Throwable ignored) {}
+                activeLoudnessEnhancer = null;
+                activeAudioSessionId = -1;
             }
-            LoudnessEnhancer le = new LoudnessEnhancer(audioSessionId);
-            le.setTargetGain(350); // Gentle +3.5 dB loudness floor leveling
-            le.setEnabled(true);
-            activeLoudnessEnhancer = le;
-            activeAudioSessionId = audioSessionId;
-            FacebookLogger.recordHit("audio_loudness_normalized");
-        } catch (Throwable ignored) {}
+        }
     }
 
     public static void startSleepTimerMinutes(int minutes) {
@@ -706,9 +786,33 @@ public final class FacebookWaveOInnovationsHooks {
         } catch (Throwable ignored) {}
     }
 
+    private static final class CompositeTouchDelegate extends TouchDelegate {
+        private final List<TouchDelegate> delegates = new ArrayList<>();
+
+        CompositeTouchDelegate(View host) {
+            super(new Rect(), host);
+        }
+
+        void add(TouchDelegate d) {
+            if (d != null) delegates.add(d);
+        }
+
+        @Override
+        public boolean onTouchEvent(android.view.MotionEvent event) {
+            float x = event.getX();
+            float y = event.getY();
+            for (TouchDelegate d : delegates) {
+                event.setLocation(x, y);
+                if (d.onTouchEvent(event)) return true;
+            }
+            return false;
+        }
+    }
+
     private static void expandSmallClickTargets(View view, int minPx, int depth) {
         if (!(view instanceof ViewGroup) || depth > 7) return;
         ViewGroup parent = (ViewGroup) view;
+        CompositeTouchDelegate group = null;
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
             if (child.isClickable() && child.getVisibility() == View.VISIBLE
@@ -719,11 +823,15 @@ public final class FacebookWaveOInnovationsHooks {
                 int dx = Math.max(0, (minPx - r.width()) / 2);
                 int dy = Math.max(0, (minPx - r.height()) / 2);
                 r.inset(-dx, -dy);
-                parent.setTouchDelegate(new TouchDelegate(r, child));
+                if (group == null) group = new CompositeTouchDelegate(parent);
+                group.add(new TouchDelegate(r, child));
                 FacebookLogger.recordHit("a11y_touch_target_enlarged");
             } else if (child instanceof ViewGroup) {
                 expandSmallClickTargets(child, minPx, depth + 1);
             }
+        }
+        if (group != null) {
+            parent.setTouchDelegate(group);
         }
     }
 

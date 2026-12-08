@@ -4,6 +4,7 @@
 
 package app.zaxor.patches.discord.system
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
@@ -237,7 +238,7 @@ val discordMessageHighlightGutterPatch = patch(
         )
         val found = mutableListOf<GutterTarget>()
         classDefForEach { cls ->
-            if (cls.type.startsWith(EXTENSION_PREFIX) || cls.type.startsWith("Landroid/") || cls.type.startsWith("Landroidx/")) {
+            if (!cls.type.startsWith("Lcom/discord/")) {
                 return@classDefForEach
             }
             for (m in cls.methods) {
@@ -302,7 +303,13 @@ val discordMessageHighlightGutterPatch = patch(
                 }
             }
         }
-        for (t in found) {
+        val sorted = found.sortedByDescending { t ->
+            val l = t.clsType.lowercase()
+            (if (l.contains("highlight") || l.contains("gutter")) 4 else 0) +
+                (if (l.contains("chat") || l.contains("message")) 2 else 0) +
+                (if (l.contains("background") || l.contains("decor")) 1 else 0)
+        }
+        for (t in sorted) {
             val mutM = mutableClassDefBy(t.clsType).methods.firstOrNull { m ->
                 !AccessFlags.STATIC.isSet(m.accessFlags) &&
                     m.name == t.methodName &&
@@ -310,25 +317,25 @@ val discordMessageHighlightGutterPatch = patch(
                     m.parameterTypes.map { it.toString() } == listOf("Landroid/graphics/Canvas;", "Landroid/view/View;") &&
                     m.implementation != null
             } ?: continue
-            if (mutM.discordLocalRegisterCount() < 3) continue
-            val origFirst = mutM.getInstruction(0)
-            mutM.addInstructionsWithLabels(
+            if (mutM.discordLocalRegisterCount() < 4) continue
+            mutM.addInstructions(
                 0,
                 """
                     move-object/from16 v0, p0
                     iget-object v1, v0, ${t.clsType}->${t.colorField}:${t.colorType}
                     invoke-static {v1}, $NATIVE_WAVE_O_CLASS->decodeHighlightMultiplier(Ljava/lang/Object;)I
                     move-result v2
-                    if-eqz v2, :zaxor_gutter_orig
+                    iget v3, v0, ${t.clsType}->${t.widthField}:I
+                    if-eqz v2, :zaxor_gutter_restore
                     invoke-static {v1}, $NATIVE_WAVE_O_CLASS->stripHighlightAlphaCode(Ljava/lang/Object;)Ljava/lang/Integer;
                     move-result-object v1
                     iput-object v1, v0, ${t.clsType}->${t.colorField}:${t.colorType}
+                    :zaxor_gutter_restore
                     move-object/from16 v1, p2
-                    invoke-static {v1, v2}, $NATIVE_WAVE_O_CLASS->computeHighlightGutterPx(Landroid/view/View;I)I
+                    invoke-static {v0, v1, v3, v2}, $NATIVE_WAVE_O_CLASS->resolveHighlightGutterWidth(Ljava/lang/Object;Landroid/view/View;II)I
                     move-result v1
                     iput v1, v0, ${t.clsType}->${t.widthField}:I
                 """.trimIndent(),
-                ExternalLabel("zaxor_gutter_orig", origFirst),
             )
             break
         }

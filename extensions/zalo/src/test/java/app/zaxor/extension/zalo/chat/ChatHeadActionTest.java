@@ -107,4 +107,45 @@ public class ChatHeadActionTest {
             ViewGroup.LayoutParams.MATCH_PARENT, true);
         assertTrue((passthroughFlags & ChatHeadAction.FLAG_NOT_FOCUSABLE) != 0);
     }
+
+    @Test
+    public void hideThenShowRestoresTouchableFlagsAndDimensionsCleanly() {
+        Object viewToken = new Object();
+        int[] fwh = { ChatHeadAction.FLAG_NOT_TOUCH_MODAL, 720, 960 };
+        float[] alpha = { 1.0f };
+
+        // 1) Hide active touchable Mini Chat overlay -> becomes NOT_TOUCHABLE | NOT_FOCUSABLE, alpha 0.0f
+        ChatHeadAction.applyOverlaySanitization(viewToken, 35, 0.8f, false, false, fwh, alpha);
+        assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE) != 0);
+        assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_FOCUSABLE) != 0);
+        assertEquals(0.0f, alpha[0], 0.001f);
+        assertEquals(720, fwh[1]);
+        assertEquals(960, fwh[2]);
+
+        // 2) Repeated hide does NOT overwrite saved pre-hidden flags
+        ChatHeadAction.applyOverlaySanitization(viewToken, 35, 0.8f, false, false, fwh, alpha);
+        assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE) != 0);
+
+        // 3) Show again -> restores original touchable + focusable + NOT_TOUCH_MODAL flags, dimensions, and 1.0f alpha
+        ChatHeadAction.applyOverlaySanitization(viewToken, 35, 0.8f, true, false, fwh, alpha);
+        assertEquals(0, fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE);
+        assertEquals(0, fwh[0] & ChatHeadAction.FLAG_NOT_FOCUSABLE);
+        assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_TOUCH_MODAL) != 0);
+        assertEquals(720, fwh[1]);
+        assertEquals(960, fwh[2]);
+        assertEquals(1.0f, alpha[0], 0.001f);
+
+        // 4) Plain View touch-proxy collapses to 0x0 while hidden/not-touchable and restores on show
+        Object proxyToken = new Object();
+        int[] pfwh = { 0, 1080, 2400 };
+        float[] palpha = { 1.0f };
+        ChatHeadAction.applyOverlaySanitization(proxyToken, 35, 0.8f, false, true, pfwh, palpha);
+        assertEquals(0, pfwh[1]);
+        assertEquals(0, pfwh[2]);
+        ChatHeadAction.applyOverlaySanitization(proxyToken, 35, 0.8f, true, true, pfwh, palpha);
+        assertEquals(1080, pfwh[1]);
+        assertEquals(2400, pfwh[2]);
+        assertEquals(0, pfwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE);
+        assertEquals(1.0f, palpha[0], 0.001f);
+    }
 }

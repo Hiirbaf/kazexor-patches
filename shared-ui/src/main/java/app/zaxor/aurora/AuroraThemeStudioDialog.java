@@ -166,7 +166,7 @@ public final class AuroraThemeStudioDialog {
 
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
                 AuroraI18n.s(lang, AuroraGlobalStrings.K_STUDIO_SEC_EFFECTS)));
-            content.addView(buildEffectsSlidersCard(activity, draft, p, lang, updatePreviewOnly, null));
+            content.addView(buildEffectsSlidersCard(activity, draft, p, lang, updatePreviewOnly, () -> render[0].run()));
 
             content.addView(AuroraComponents.makeSectionHeading(activity, p,
                 AuroraI18n.s(lang, AuroraGlobalStrings.K_STUDIO_SEC_LAYOUT)));
@@ -214,7 +214,7 @@ public final class AuroraThemeStudioDialog {
                 render[0].run();
             }
         });
-        AuroraMotion.measureFrameTiming(activity, 16, null);
+        AuroraMotion.measureFrameTiming(host, 16, null);
         dialog.show();
         Window w = dialog.getWindow();
         if (w != null) {

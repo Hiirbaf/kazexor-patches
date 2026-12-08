@@ -178,6 +178,9 @@ def fetch_repo_metadata(source: str, repo_slug: str) -> Dict[str, Any]:
             commits = http_get_json(f"https://codeberg.org/api/v1/repos/{slug}/commits?limit=1")
             if isinstance(commits, list) and commits and isinstance(commits[0], dict):
                 meta["head_sha"] = commits[0].get("sha") or ""
+            override_lic = VERIFIED_LICENSE_OVERRIDES.get(slug.lower())
+            if override_lic and meta.get("license") in ("UNKNOWN", "NONE", ""):
+                meta["license"] = override_lic
             return meta
     if src == "gitlab":
         meta["html_url"] = f"https://gitlab.com/{slug}"

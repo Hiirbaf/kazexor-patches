@@ -22,6 +22,7 @@ import app.zaxor.patches.discord.shared.DiscordConstants.FILE_MODULE_DESC
 import app.zaxor.patches.discord.shared.DiscordConstants.HOOKS_CLASS
 import app.zaxor.patches.discord.shared.DiscordConstants.MAIN_ACTIVITY_DESC
 import app.zaxor.patches.discord.shared.DiscordConstants.MAIN_APPLICATION_DESC
+import app.zaxor.patches.discord.shared.DiscordConstants.NATIVE_WAVE_O_CLASS
 import app.zaxor.patches.discord.shared.DiscordConstants.PACKAGE_NAME
 import app.zaxor.patches.discord.shared.DiscordConstants.PROMISE_DESC
 import app.zaxor.patches.discord.shared.DiscordConstants.RUNTIME_CLASS
@@ -43,6 +44,7 @@ import java.util.WeakHashMap
 internal class DiscordRunState {
     var lifecycleHooked = false
     var fileBridgeHooked = false
+    var nativeColorRemapHooked = false
     var cloneTargetPkg = PACKAGE_NAME
     val appliedFeatures = linkedSetOf<String>()
     val jsFeatureFlags = linkedMapOf<String, Boolean>()
@@ -470,38 +472,64 @@ internal fun findDiscordClassBySuperclass(superDesc: String): List<ClassDef> {
 }
 
 internal fun ensureNativeColorRemapHooked(): Int {
+    val state = currentDiscordState()
+    if (state.nativeColorRemapHooked) return 1
     var hooked = 0
-    val targets = mutableListOf<String>()
+    val targets = mutableListOf<Pair<String, String>>()
     classDefForEach { cls ->
-        if (cls.type.startsWith(EXTENSION_PREFIX)) return@classDefForEach
-        if (cls.type.startsWith("Lcom/discord/theme/") && cls.methods.any { m ->
-                !AccessFlags.STATIC.isSet(m.accessFlags) &&
-                    m.returnType == "I" &&
-                    m.parameterTypes.isEmpty() &&
-                    m.implementation != null
-            }
+        if (cls.type.startsWith(EXTENSION_PREFIX) ||
+            cls.type.startsWith("Landroid/") ||
+            cls.type.startsWith("Landroidx/") ||
+            cls.type.startsWith("Lcom/google/android/")
         ) {
-            targets += cls.type
+            return@classDefForEach
+        }
+        for (m in cls.methods) {
+            if (!AccessFlags.STATIC.isSet(m.accessFlags)) continue
+            if (m.returnType != "I") continue
+            if (m.parameterTypes.size != 1 || m.parameterTypes[0].toString() != "I") continue
+            val insns = m.implementation?.instructions ?: continue
+            var callsToHsv = false
+            var callsHsvToColor = false
+            for (ins in insns) {
+                val r = ins.discordMethodRef() ?: continue
+                if (r.definingClass == "Landroid/graphics/Color;") {
+                    if (r.name == "colorToHSV") callsToHsv = true
+                    if (r.name == "HSVToColor") callsHsvToColor = true
+                }
+            }
+            if (callsToHsv && callsHsvToColor) {
+                targets += cls.type to m.name
+            }
         }
     }
-    for (clsType in targets.take(8)) {
-        val mutCls = mutableClassDefBy(clsType)
-        for (m in mutCls.methods) {
-            if (AccessFlags.STATIC.isSet(m.accessFlags) || m.returnType != "I" || m.parameterTypes.isNotEmpty()) continue
-            val insns = m.implementation?.instructions?.toList() ?: continue
-            val retIdx = insns.indexOfLast { it.opcode == Opcode.RETURN }
-            if (retIdx < 0) continue
-            val reg = (insns[retIdx] as? OneRegisterInstruction)?.registerA ?: continue
-            if (reg > 15) continue
-            m.addInstructions(
-                retIdx,
-                """
-                    invoke-static { v$reg }, ${DiscordConstants.NATIVE_WAVE_O_CLASS}->remapNativeThemeColor(I)I
-                    move-result v$reg
-                """.trimIndent(),
-            )
-            hooked++
-        }
+    for ((clsType, methodName) in targets) {
+        val mutM = mutableClassDefBy(clsType).methods.firstOrNull { m ->
+            AccessFlags.STATIC.isSet(m.accessFlags) &&
+                m.name == methodName &&
+                m.returnType == "I" &&
+                m.parameterTypes.size == 1 &&
+                m.parameterTypes[0].toString() == "I" &&
+                m.implementation != null
+        } ?: continue
+        val regCount = mutM.implementation?.registerCount ?: continue
+        if (mutM.discordLocalRegisterCount() < 1 || regCount > 255) continue
+        val origFirst = mutM.getInstruction(0)
+        mutM.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static {}, $NATIVE_WAVE_O_CLASS->isNativeColorRemapActive()Z
+                move-result v0
+                if-eqz v0, :zaxor_color_remap_orig
+                invoke-static/range { p0 .. p0 }, $NATIVE_WAVE_O_CLASS->remapNativeThemeColor(I)I
+                move-result p0
+            """.trimIndent(),
+            ExternalLabel("zaxor_color_remap_orig", origFirst),
+        )
+        hooked++
+    }
+    if (hooked > 0) {
+        state.nativeColorRemapHooked = true
     }
     return hooked
 }

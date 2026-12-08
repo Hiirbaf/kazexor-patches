@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-08T10:40:54Z",
+  "generated_at": "2026-12-08T12:49:44Z",
   "applications": {
     "com.instagram.android": {
       "app_name": "Instagram",
-      "kazexor_live_patch_count": 128,
+      "kazexor_live_patch_count": 240,
       "collections": [
         {
           "source": "github",
@@ -385,8 +385,8 @@
             "license": "GPL-3.0",
             "default_branch": "main",
             "head_sha": "969c49f4e2b5d5e78e5ff8cf449299c40b620652",
-            "pushed_at": "2026-12-08T00:12:53Z",
-            "stars": 6239,
+            "pushed_at": "2026-12-08T12:07:26Z",
+            "stars": 6243,
             "archived": false,
             "html_url": "https://github.com/crimera/piko",
             "description": "morphe patches for twitter and instagram"
@@ -721,7 +721,7 @@
             "source": "codeberg",
             "repo": "kveld9/kveld-extra-morphe-patches",
             "accessible": true,
-            "license": "UNKNOWN",
+            "license": "GPL-3.0",
             "default_branch": "main",
             "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
             "pushed_at": "2026-12-08T04:41:11+01:00",
@@ -757,7 +757,7 @@
             "default_branch": "main",
             "head_sha": "e5dd64e6e795eb4dcd9d4360881f7fbbff87a5f9",
             "pushed_at": "2026-12-07T03:41:18Z",
-            "stars": 3,
+            "stars": 4,
             "archived": false,
             "html_url": "https://github.com/WaggBR/Wagg13Patch_Morphe",
             "description": ""
@@ -984,8 +984,8 @@
             "accessible": true,
             "license": "NOASSERTION",
             "default_branch": "main",
-            "head_sha": "90a3bfd43b7dd4bcf104a4783a922749cff1adfc",
-            "pushed_at": "2026-12-08T09:19:07Z",
+            "head_sha": "92ccaa4ef7a489d7bf47634ce4f1bc262bc95e17",
+            "pushed_at": "2026-12-08T12:48:27Z",
             "stars": 3,
             "archived": false,
             "html_url": "https://github.com/iAmGodKiller/M3-Redesign",
@@ -1021,12 +1021,58 @@
           "patch_names": [
             "Follower tracker"
           ]
+        },
+        {
+          "source": "github",
+          "repo": "SatanMerde/D-moniakPatches",
+          "bundle_name": "D-moniakPatches (Independent Discovery)",
+          "author": "SatanMerde",
+          "is_self": false,
+          "patch_count": 0,
+          "versions": [],
+          "meta": {
+            "source": "github",
+            "repo": "SatanMerde/D-moniakPatches",
+            "accessible": true,
+            "license": "GPL-3.0",
+            "default_branch": "main",
+            "head_sha": "cbb9fb6a4727057ed25ecf01f66fb1eca4694600",
+            "pushed_at": "2026-12-01T02:47:07Z",
+            "stars": 27,
+            "archived": false,
+            "html_url": "https://github.com/SatanMerde/D-moniakPatches",
+            "description": "🦈 Next-generation bytecode & feature patches for Android via Morphe framework • Vibe-coded"
+          },
+          "patch_names": []
+        },
+        {
+          "source": "github",
+          "repo": "SysAdminDoc/HushGram",
+          "bundle_name": "HushGram (Independent Discovery)",
+          "author": "SysAdminDoc",
+          "is_self": false,
+          "patch_count": 0,
+          "versions": [],
+          "meta": {
+            "source": "github",
+            "repo": "SysAdminDoc/HushGram",
+            "accessible": true,
+            "license": "GPL-3.0",
+            "default_branch": "main",
+            "head_sha": "39ec39ccfdfe4f2f84b5974624b43f199e5f1bc2",
+            "pushed_at": "2026-12-08T01:37:39Z",
+            "stars": 586,
+            "archived": false,
+            "html_url": "https://github.com/SysAdminDoc/HushGram",
+            "description": "HushGram v0.0.24: Morphe patches for Instagram that hide ads, suggested posts and much more. 216 patches for Instagram 457.0.0.55.73."
+          },
+          "patch_names": []
         }
       ]
     },
     "com.discord": {
       "app_name": "Discord",
-      "kazexor_live_patch_count": 74,
+      "kazexor_live_patch_count": 199,
       "collections": [
         {
           "source": "github",
@@ -1267,7 +1313,7 @@
             "default_branch": "main",
             "head_sha": "fd11e62745ad1c2fe9c7bcbfd88ac4be45fbd9f6",
             "pushed_at": "2026-12-07T02:22:00Z",
-            "stars": 40,
+            "stars": 39,
             "archived": false,
             "html_url": "https://github.com/Kevz-ozz/Bettercord-Patches",
             "description": "Offline-first Morphe patches for Discord 355.10 on Android — QoL, Achievements, Presets, Rich Presence, AMOLED & privacy guards.  "
@@ -2046,8 +2092,8 @@
             "license": "GPL-3.0",
             "default_branch": "main",
             "head_sha": "86091c655ebadc2f89c4dcc311983c0beb21f0fd",
-            "pushed_at": "2026-12-08T09:25:05Z",
-            "stars": 10,
+            "pushed_at": "2026-12-08T12:21:46Z",
+            "stars": 11,
             "archived": false,
             "html_url": "https://github.com/Nich87/nich87-patches",
             "description": "Custom patches by Nich87 for use with Morphe."
@@ -2087,7 +2133,7 @@
     },
     "com.facebook.katana": {
       "app_name": "Facebook",
-      "kazexor_live_patch_count": 53,
+      "kazexor_live_patch_count": 151,
       "collections": [
         {
           "source": "github",
@@ -2374,12 +2420,35 @@
           "patch_names": [
             "Liquid glass tab bar"
           ]
+        },
+        {
+          "source": "github",
+          "repo": "SysAdminDoc/HushFacebook",
+          "bundle_name": "HushFacebook (Independent Discovery)",
+          "author": "SysAdminDoc",
+          "is_self": false,
+          "patch_count": 0,
+          "versions": [],
+          "meta": {
+            "source": "github",
+            "repo": "SysAdminDoc/HushFacebook",
+            "accessible": true,
+            "license": "GPL-3.0",
+            "default_branch": "main",
+            "head_sha": "d512a10c493b6c839a2244edf48f14dce5e2c74c",
+            "pushed_at": "2026-12-08T00:18:31Z",
+            "stars": 641,
+            "archived": false,
+            "html_url": "https://github.com/SysAdminDoc/HushFacebook",
+            "description": "Hushfacebook Morphe patches for Facebook. Hide ads, suggested posts, save videos and photos, tune playback and Reels, and use a focused Marketplace mode, and much more."
+          },
+          "patch_names": []
         }
       ]
     },
     "com.lemon.lvoverseas": {
       "app_name": "CapCut",
-      "kazexor_live_patch_count": 0,
+      "kazexor_live_patch_count": 44,
       "collections": [
         {
           "source": "github",
@@ -2443,7 +2512,7 @@
             "source": "codeberg",
             "repo": "kveld9/kveld-extra-morphe-patches",
             "accessible": true,
-            "license": "UNKNOWN",
+            "license": "GPL-3.0",
             "default_branch": "main",
             "head_sha": "bab4d3175b88590462220821ccc97c488fc49711",
             "pushed_at": "2026-12-08T04:41:11+01:00",
@@ -3167,7 +3236,7 @@
             "license": "GPL-3.0",
             "default_branch": "main",
             "head_sha": "c99cea490a263be43e58d01b5084fb6865867923",
-            "pushed_at": "2026-12-08T09:22:39Z",
+            "pushed_at": "2026-12-08T12:38:36Z",
             "stars": 4,
             "archived": false,
             "html_url": "https://github.com/RyuuseiAkira/locket-patches",
@@ -3339,7 +3408,7 @@
     },
     "com.zing.zalo": {
       "app_name": "Zalo",
-      "kazexor_live_patch_count": 131,
+      "kazexor_live_patch_count": 132,
       "collections": [
         {
           "source": "github",
@@ -4224,9 +4293,9 @@
             "accessible": true,
             "license": "GPL-3.0",
             "default_branch": "main",
-            "head_sha": "9672029952be0c5cda5981594447897a03986d7e",
-            "pushed_at": "2026-12-08T10:40:42Z",
-            "stars": 3,
+            "head_sha": "df24530cde79cf5fd2ef0e026f0f23d3b3bfe78d",
+            "pushed_at": "2026-12-08T10:44:03Z",
+            "stars": 4,
             "archived": false,
             "html_url": "https://github.com/ShindouAris/morphe-patches",
             "description": "Various patches for driving apps that i made ;)"
@@ -4718,7 +4787,7 @@
             "license": "GPL-3.0",
             "default_branch": "main",
             "head_sha": "29c032363557e609f7c7e2f627d3c4eeb91c89e6",
-            "pushed_at": "2026-12-08T09:59:53Z",
+            "pushed_at": "2026-12-08T10:58:40Z",
             "stars": 6,
             "archived": false,
             "html_url": "https://github.com/2kshoka/morphe-patches",
@@ -5079,6 +5148,29 @@
             "Hide ads",
             "Remove AD_ID permission"
           ]
+        },
+        {
+          "source": "github",
+          "repo": "SysAdminDoc/HushThreads",
+          "bundle_name": "HushThreads (Independent Discovery)",
+          "author": "SysAdminDoc",
+          "is_self": false,
+          "patch_count": 0,
+          "versions": [],
+          "meta": {
+            "source": "github",
+            "repo": "SysAdminDoc/HushThreads",
+            "accessible": true,
+            "license": "GPL-3.0",
+            "default_branch": "main",
+            "head_sha": "c031846d6105bf292783a2136ddd801050231273",
+            "pushed_at": "2026-12-06T09:15:59Z",
+            "stars": 98,
+            "archived": false,
+            "html_url": "https://github.com/SysAdminDoc/HushThreads",
+            "description": "HushThreads Morphe patches that take the ads out of your Threads feed and let you save photos and videos."
+          },
+          "patch_names": []
         }
       ]
     },
@@ -5203,8 +5295,8 @@
             "accessible": true,
             "license": "GPL-3.0",
             "default_branch": "main",
-            "head_sha": "ab036ec2835053ac66bd10c7822a6cbe3b13cdaf",
-            "pushed_at": "2026-12-08T10:26:49Z",
+            "head_sha": "9890c8eaf9d5e3d07de936ed0c444512a55de922",
+            "pushed_at": "2026-12-08T11:26:43Z",
             "stars": 32,
             "archived": false,
             "html_url": "https://github.com/semicoloncolonel/mobile-morphe-patches",
@@ -5466,7 +5558,7 @@
             "default_branch": "main",
             "head_sha": "a4741a4f71a01f35c1b99d6a29db5ed12269d05e",
             "pushed_at": "2026-12-07T16:08:59Z",
-            "stars": 189,
+            "stars": 190,
             "archived": false,
             "html_url": "https://github.com/spicetify/morphe-patches",
             "description": "Spicetify Android patches for use with Morphe"
@@ -6259,7 +6351,7 @@
             "default_branch": "main",
             "head_sha": "e5dd64e6e795eb4dcd9d4360881f7fbbff87a5f9",
             "pushed_at": "2026-12-07T03:41:18Z",
-            "stars": 3,
+            "stars": 4,
             "archived": false,
             "html_url": "https://github.com/WaggBR/Wagg13Patch_Morphe",
             "description": ""
@@ -6284,7 +6376,7 @@
     },
     "com.google.android.apps.photos": {
       "app_name": "Google Photos",
-      "kazexor_live_patch_count": 30,
+      "kazexor_live_patch_count": 40,
       "collections": [
         {
           "source": "github",
@@ -6494,7 +6586,7 @@
             "default_branch": "main",
             "head_sha": "1499deadeebb8d4c45a4e6f74f5fc5e8915e0921",
             "pushed_at": "2026-12-06T12:01:27Z",
-            "stars": 124,
+            "stars": 125,
             "archived": false,
             "html_url": "https://github.com/lokesh-sparrow/loki-patches",
             "description": "Your apps. Your rules. Open-source Morphe patches for Android: less clutter, more privacy, and one Loki Patches menu in every app."

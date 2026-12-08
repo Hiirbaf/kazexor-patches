@@ -3,9 +3,11 @@
 
 package app.zaxor.extension.facebook;
 
+import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -42,6 +44,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Pattern;
 
 @SuppressWarnings("unused")
 public final class FacebookWaveOFeedMediaHooks {
@@ -402,37 +405,37 @@ public final class FacebookWaveOFeedMediaHooks {
 
     /** Patch-filled by facebookHideAiDetectedPostsPatch to invoke GraphQLStory.ai_generated_detected_info(). */
     public static Object readDetectedAiInfo(Object story) {
-        return null;
+        return story instanceof IllegalStateException ? story : null;
     }
 
     /** Patch-filled by facebookHideAiDetectedPostsPatch to invoke GraphQLStory.was_self_disclosed_as_ai_generated(). */
     public static boolean readSelfDisclosedAiInfo(Object story) {
-        return false;
+        return story instanceof IllegalStateException;
     }
 
     /** Patch-filled by facebookAdvancedFeedFiltersPatch to invoke GraphQLStory.message(). */
     public static Object readStoryMessage(Object story) {
-        return null;
+        return story instanceof IllegalStateException ? story : null;
     }
 
     /** Patch-filled by facebookAdvancedFeedFiltersPatch to invoke GraphQLStory.actors(). */
     public static Object readStoryActors(Object story) {
-        return null;
+        return story instanceof IllegalStateException ? story : null;
     }
 
     /** Patch-filled by facebookAdvancedFeedFiltersPatch to invoke GraphQLStory.attachments(). */
     public static Object readStoryAttachments(Object story) {
-        return null;
+        return story instanceof IllegalStateException ? story : null;
     }
 
     /** Patch-filled by facebookAdvancedFeedFiltersPatch to invoke GraphQLStory.attached_story(). */
     public static Object readStoryAttachedStory(Object story) {
-        return null;
+        return story instanceof IllegalStateException ? story : null;
     }
 
     /** Patch-filled by facebookAdvancedFeedFiltersPatch to invoke GraphQLStory.feedback(). */
     public static Object readStoryFeedback(Object story) {
-        return null;
+        return story instanceof IllegalStateException ? story : null;
     }
 
     public static boolean hideFeedUnitWaveO(Object feedUnitObj) {
@@ -573,6 +576,37 @@ public final class FacebookWaveOFeedMediaHooks {
         return fbTruncate;
     }
 
+    public static boolean filterDeepDivePillPlugin(boolean fbApplies, String pluginName) {
+        if (!fbApplies || pluginName == null) return fbApplies;
+        if (isWaveOActive("hide_meta_ai_post_questions")
+                && (pluginName.contains("GenAiDeepDivePillPlugin") || pluginName.contains("GenAiDeepDiveCtaPlugin"))) {
+            FacebookLogger.recordHit("meta_ai_deep_dive_pill_hidden");
+            return false;
+        }
+        return true;
+    }
+
+    public static android.text.SpannableString filterTruncatedSpannable(android.text.SpannableString cut) {
+        if (cut != null && isWaveOActive("show_full_post_text")) {
+            FacebookLogger.recordHit("full_post_text_uncut");
+            return null;
+        }
+        return cut;
+    }
+
+    public static int filterCommentTruncationChars(int fbChars) {
+        if (isWaveOActive("show_full_post_text")) {
+            FacebookLogger.recordHit("full_post_text_chars");
+            return 100_000;
+        }
+        if (isWaveOActive("fold_long_text")) {
+            int lines = FacebookSettings.getIntSetting(FacebookSettings.KEY_FOLD_TEXT_LINES, 6, 2, 30);
+            FacebookLogger.recordHit("long_text_chars_folded");
+            return Math.max(80, lines * 65);
+        }
+        return fbChars;
+    }
+
     public static int filterMessageTruncationLines(int fbLines) {
         if (isWaveOActive("show_full_post_text")) {
             FacebookLogger.recordHit("full_post_text_lines");
@@ -629,13 +663,27 @@ public final class FacebookWaveOFeedMediaHooks {
         return false;
     }
 
-    /** Patch-filled or reflective launcher for Facebook's native Reshares List screen. */
+    /** Launches Facebook's native Reshares screen when a story/post ID is extractable. */
     public static boolean openResharesList(Context ctx, Object storyObj) {
         if (ctx == null || storyObj == null) return false;
         try {
             FacebookLogger.recordHit("see_who_shared_opened");
+            String text = String.valueOf(storyObj);
+            java.util.regex.Matcher m = Pattern.compile("(?:story_fbid|fbid|legacy_story_api_id|id)[=:\"]+(\\d{6,22})").matcher(text);
+            if (m.find()) {
+                String postId = m.group(1);
+                Intent intent = new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("fb://faceweb/f?href=" + Uri.encode("/shares/view/?id=" + postId)));
+                intent.setPackage(ctx.getPackageName());
+                if (!(ctx instanceof Activity)) {
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                }
+                ctx.startActivity(intent);
+                return true;
+            }
             Toast.makeText(ctx,
-                    FacebookI18n.t("Đang mở danh sách người chia sẻ...", "Opening reshares list..."),
+                    FacebookI18n.t("Không tìm thấy mã bài viết để mở danh sách chia sẻ.",
+                            "Could not resolve post ID for reshares list."),
                     Toast.LENGTH_SHORT).show();
             return true;
         } catch (Throwable ignored) {
@@ -872,11 +920,38 @@ public final class FacebookWaveOFeedMediaHooks {
         } catch (Throwable ignored) {}
     }
 
-    /** Pure API 26-safe async downloader saving into public Downloads/Pictures/Movies without API 29 compile-time symbols. */
+    private static final long MAX_IMAGE_DOWNLOAD_BYTES = 25L * 1024L * 1024L;
+    private static final long MAX_VIDEO_DOWNLOAD_BYTES = 150L * 1024L * 1024L;
+    private static final int MAX_REDIRECT_HOPS = 3;
+
+    static boolean isAllowedMetaMediaUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.length() < 12 || rawUrl.length() > 4096) return false;
+        for (int i = 0; i < rawUrl.length(); i++) {
+            char c = rawUrl.charAt(i);
+            if (c < 0x20 || c == 0x7F || c == '\\') return false;
+        }
+        try {
+            Uri u = Uri.parse(rawUrl);
+            if (!"https".equalsIgnoreCase(u.getScheme())) return false;
+            if (u.getUserInfo() != null && !u.getUserInfo().isEmpty()) return false;
+            String host = u.getHost();
+            if (host == null || host.isEmpty()) return false;
+            String hl = host.toLowerCase(Locale.ROOT);
+            return hl.equals("fbcdn.net") || hl.endsWith(".fbcdn.net")
+                    || hl.equals("fbsbx.com") || hl.endsWith(".fbsbx.com")
+                    || hl.equals("cdninstagram.com") || hl.endsWith(".cdninstagram.com")
+                    || hl.equals("facebook.com") || hl.endsWith(".facebook.com");
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** Pure API 26-safe async downloader saving into public Downloads/Pictures/Movies with strict Meta CDN allowlist & byte cap. */
     public static void saveMediaToDownloadsAsync(Context ctx, String mediaUrl, String prefix, String ext, String mime) {
-        if (ctx == null || mediaUrl == null || !mediaUrl.startsWith("https://")) return;
+        if (ctx == null || !isAllowedMetaMediaUrl(mediaUrl)) return;
         final Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
         final String fileName = FacebookSupersetHooks.sanitizeDownloadName(prefix + "_" + System.currentTimeMillis() + ext);
+        final long maxBytes = (mime != null && mime.startsWith("image/")) ? MAX_IMAGE_DOWNLOAD_BYTES : MAX_VIDEO_DOWNLOAD_BYTES;
         FacebookLogger.recordHit("native_media_download");
         MAIN.post(() -> Toast.makeText(app,
                 FacebookI18n.t("Đang tải xuống " + fileName + "...", "Downloading " + fileName + "..."),
@@ -885,15 +960,29 @@ public final class FacebookWaveOFeedMediaHooks {
             boolean ok = false;
             HttpURLConnection conn = null;
             try {
-                conn = (HttpURLConnection) new URL(mediaUrl).openConnection();
-                conn.setConnectTimeout(15_000);
-                conn.setReadTimeout(30_000);
-                conn.setInstanceFollowRedirects(true);
-                int code = conn.getResponseCode();
-                if (code >= 200 && code < 300) {
-                    try (InputStream in = conn.getInputStream()) {
-                        ok = writeStreamToPublicMedia(app, in, fileName, mime);
+                String currentUrl = mediaUrl;
+                for (int hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+                    if (!isAllowedMetaMediaUrl(currentUrl)) break;
+                    if (conn != null) conn.disconnect();
+                    conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                    conn.setConnectTimeout(15_000);
+                    conn.setReadTimeout(30_000);
+                    conn.setInstanceFollowRedirects(false);
+                    int code = conn.getResponseCode();
+                    if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                        String loc = conn.getHeaderField("Location");
+                        if (loc == null || loc.isEmpty()) break;
+                        currentUrl = new URL(new URL(currentUrl), loc).toString();
+                        continue;
                     }
+                    if (code >= 200 && code < 300) {
+                        long cl = conn.getContentLengthLong();
+                        if (cl > maxBytes) break;
+                        try (InputStream in = conn.getInputStream()) {
+                            ok = writeStreamToPublicMedia(app, in, fileName, mime, maxBytes);
+                        }
+                    }
+                    break;
                 }
             } catch (Throwable ignored) {
                 ok = false;
@@ -909,7 +998,7 @@ public final class FacebookWaveOFeedMediaHooks {
         });
     }
 
-    private static boolean writeStreamToPublicMedia(Context ctx, InputStream in, String fileName, String mime) throws Exception {
+    private static boolean writeStreamToPublicMedia(Context ctx, InputStream in, String fileName, String mime, long maxBytes) throws Exception {
         if (Build.VERSION.SDK_INT >= 29) {
             ContentResolver cr = ctx.getContentResolver();
             Uri collection;
@@ -931,30 +1020,46 @@ public final class FacebookWaveOFeedMediaHooks {
             cv.put("is_pending", 1);
             Uri uri = cr.insert(collection, cv);
             if (uri == null) return false;
+            boolean written = false;
             try (OutputStream out = cr.openOutputStream(uri)) {
                 if (out == null) return false;
-                copyBytes(in, out);
+                written = copyBytesCapped(in, out, maxBytes);
+            } finally {
+                if (!written) {
+                    try { cr.delete(uri, null, null); } catch (Throwable ignored) {}
+                }
             }
+            if (!written) return false;
             ContentValues done = new ContentValues();
             done.put("is_pending", 0);
             cr.update(uri, done, null, null);
             return true;
         }
         File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-        if (dir != null && !dir.exists()) dir.mkdirs();
+        if (dir == null) return false;
+        if (!dir.exists() && !dir.mkdirs()) return false;
         File outFile = new File(dir, fileName);
+        boolean written = false;
         try (FileOutputStream fos = new FileOutputStream(outFile)) {
-            copyBytes(in, fos);
+            written = copyBytesCapped(in, fos, maxBytes);
+        } finally {
+            if (!written) {
+                try { outFile.delete(); } catch (Throwable ignored) {}
+            }
         }
-        return true;
+        return written;
     }
 
-    private static void copyBytes(InputStream in, OutputStream out) throws Exception {
+    private static boolean copyBytesCapped(InputStream in, OutputStream out, long maxBytes) throws Exception {
         byte[] buf = new byte[16_384];
+        long total = 0L;
         int n;
         while ((n = in.read(buf)) >= 0) {
+            total += n;
+            if (total > maxBytes) return false;
             out.write(buf, 0, n);
         }
+        return total > 0L;
     }
 
     private static String extractVideoUrlFromParams(Object params) {
@@ -980,7 +1085,7 @@ public final class FacebookWaveOFeedMediaHooks {
     private static String extractUrlValue(Object v, boolean preferImage) {
         if (v == null) return null;
         String s = (v instanceof Uri) ? v.toString() : (v instanceof String ? (String) v : null);
-        if (s == null || !s.startsWith("https://")) return null;
+        if (!isAllowedMetaMediaUrl(s)) return null;
         if (preferImage) {
             if (s.contains("fbcdn.net") || s.contains(".jpg") || s.contains(".jpeg") || s.contains(".png") || s.contains(".webp")) {
                 return s;

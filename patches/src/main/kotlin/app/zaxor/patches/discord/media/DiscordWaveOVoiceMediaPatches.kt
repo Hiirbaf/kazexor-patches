@@ -157,6 +157,14 @@ val discordBackgroundMediaPipPatch = patch(
                 val el = manifest.discordEl("uses-permission", "android:name" to fgsPerm)
                 if (appEl != null) root.insertBefore(el, appEl) else root.appendChild(el)
             }
+            val activities = manifest.getElementsByTagName("activity")
+            for (ai in 0 until activities.length) {
+                val act = activities.item(ai) as? Element ?: continue
+                val actName = act.getAttribute("android:name")
+                if (actName == "com.discord.main.MainActivity" || actName.endsWith(".MainActivity")) {
+                    act.setAttribute("android:supportsPictureInPicture", "true")
+                }
+            }
         }
 
         classDefByOrNull(MAIN_ACTIVITY_DESC)?.let { mainCls ->

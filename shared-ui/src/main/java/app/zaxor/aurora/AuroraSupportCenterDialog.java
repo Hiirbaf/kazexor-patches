@@ -27,6 +27,8 @@ import android.widget.Toast;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Unified Global In-App Support & Feedback Center for Aurora X0R v3.0 across all 14 patched apps.
@@ -133,6 +135,7 @@ public final class AuroraSupportCenterDialog {
         final AuroraDiagnosticReport.ReportDraft draft = new AuroraDiagnosticReport.ReportDraft();
         draft.categoryLabel = AuroraI18n.s(uiLang, CATEGORY_KEYS[0]);
         final int[] selectedCatIdx = { 0 };
+        final String[] manualPreviewOverride = { null };
 
         final Runnable[] render = new Runnable[1];
         render[0] = () -> {
@@ -176,7 +179,8 @@ public final class AuroraSupportCenterDialog {
                         render[0].run();
                     });
             } else {
-                content = buildComposerView(activity, liveP, uiLang, supportCtx, draft, selectedCatIdx, dialog,
+                content = buildComposerView(activity, liveP, uiLang, supportCtx, draft, selectedCatIdx,
+                    manualPreviewOverride, dialog,
                     () -> {
                         screenMode[0] = 0;
                         render[0].run();
@@ -415,9 +419,37 @@ public final class AuroraSupportCenterDialog {
         return root;
     }
 
+    private static final ExecutorService EXPORT_EXEC = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "AuroraSupportExport");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private static void runExportAsync(Activity activity, String uiLang, java.util.concurrent.Callable<java.io.File> task) {
+        final Handler main = new Handler(Looper.getMainLooper());
+        EXPORT_EXEC.execute(() -> {
+            java.io.File saved = null;
+            try {
+                saved = task.call();
+            } catch (Throwable ignored) { }
+            final java.io.File result = saved;
+            if (result != null) {
+                main.post(() -> {
+                    try {
+                        if (!activity.isFinishing() && !activity.isDestroyed()) {
+                            Toast.makeText(activity,
+                                AuroraI18n.sf(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORTED_TOAST, result.getName()),
+                                Toast.LENGTH_LONG).show();
+                        }
+                    } catch (Throwable ignored) { }
+                });
+            }
+        });
+    }
+
     private static View buildComposerView(Activity activity, AuroraTokens.AuroraPalette p, String uiLang,
             AuroraDiagnosticReport.SupportContext ctx, AuroraDiagnosticReport.ReportDraft draft,
-            int[] selectedCatIdx, Dialog dialog, Runnable onBack) {
+            int[] selectedCatIdx, String[] manualPreviewOverride, Dialog dialog, Runnable onBack) {
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         AuroraI18n.applyLayoutDirection(root, uiLang);
@@ -482,12 +514,16 @@ public final class AuroraSupportCenterDialog {
         // Editable Diagnostic Preview widget with 150ms debounce & manual-edit preservation
         final EditText previewEdit = new EditText(activity);
         final boolean[] programmaticUpdate = { false };
-        final boolean[] userEditedPreview = { false };
+        final boolean[] userEditedPreview = { manualPreviewOverride[0] != null };
         final Handler debounceHandler = new Handler(Looper.getMainLooper());
         final Runnable applyPreviewNow = () -> {
             programmaticUpdate[0] = true;
             try {
-                previewEdit.setText(AuroraDiagnosticReport.buildMarkdownBody(ctx, draft));
+                if (userEditedPreview[0] && manualPreviewOverride[0] != null) {
+                    previewEdit.setText(manualPreviewOverride[0]);
+                } else {
+                    previewEdit.setText(AuroraDiagnosticReport.buildMarkdownBody(ctx, draft));
+                }
             } finally {
                 programmaticUpdate[0] = false;
             }
@@ -499,6 +535,7 @@ public final class AuroraSupportCenterDialog {
         };
         final Runnable refreshPreviewForce = () -> {
             userEditedPreview[0] = false;
+            manualPreviewOverride[0] = null;
             debounceHandler.removeCallbacks(applyPreviewNow);
             applyPreviewNow.run();
         };
@@ -519,6 +556,7 @@ public final class AuroraSupportCenterDialog {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 if (!programmaticUpdate[0]) {
                     userEditedPreview[0] = true;
+                    manualPreviewOverride[0] = s == null ? "" : s.toString();
                 }
             }
             @Override public void afterTextChanged(Editable s) { }
@@ -654,34 +692,22 @@ public final class AuroraSupportCenterDialog {
         TextView expTxtBtn = AuroraComponents.makeButton(activity, p,
             AuroraI18n.s(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORT_TXT), 1, v -> {
                 flushPreviewBeforeRead.run();
-                java.io.File saved = AuroraDiagnosticReport.exportReportTxt(
-                    activity, ctx, draft, previewEdit.getText().toString());
-                if (saved != null) {
-                    Toast.makeText(activity,
-                        AuroraI18n.sf(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORTED_TOAST, saved.getName()),
-                        Toast.LENGTH_LONG).show();
-                }
+                final String bodyText = previewEdit.getText().toString();
+                runExportAsync(activity, uiLang, () ->
+                    AuroraDiagnosticReport.exportReportTxt(activity, ctx, draft, bodyText));
             });
         TextView expJsonBtn = AuroraComponents.makeButton(activity, p,
             AuroraI18n.s(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORT_JSON), 1, v -> {
                 flushPreviewBeforeRead.run();
-                java.io.File saved = AuroraDiagnosticReport.exportReportJson(activity, ctx, draft);
-                if (saved != null) {
-                    Toast.makeText(activity,
-                        AuroraI18n.sf(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORTED_TOAST, saved.getName()),
-                        Toast.LENGTH_LONG).show();
-                }
+                runExportAsync(activity, uiLang, () ->
+                    AuroraDiagnosticReport.exportReportJson(activity, ctx, draft));
             });
         TextView expZipBtn = AuroraComponents.makeButton(activity, p,
             AuroraI18n.s(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORT_ZIP), 1, v -> {
                 flushPreviewBeforeRead.run();
-                java.io.File saved = AuroraDiagnosticReport.exportReportZip(
-                    activity, ctx, draft, previewEdit.getText().toString());
-                if (saved != null) {
-                    Toast.makeText(activity,
-                        AuroraI18n.sf(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORTED_TOAST, saved.getName()),
-                        Toast.LENGTH_LONG).show();
-                }
+                final String bodyText = previewEdit.getText().toString();
+                runExportAsync(activity, uiLang, () ->
+                    AuroraDiagnosticReport.exportReportZip(activity, ctx, draft, bodyText));
             });
         LinearLayout.LayoutParams ex1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         ex1.setMarginEnd(expGap);
@@ -872,14 +898,9 @@ public final class AuroraSupportCenterDialog {
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         TextView zipBtn = AuroraComponents.makeButton(activity, p,
-            AuroraI18n.s(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORT_ZIP), 0, v -> {
-                java.io.File saved = AuroraDiagnosticReport.exportReportZip(activity, ctx, draft, null);
-                if (saved != null) {
-                    Toast.makeText(activity,
-                        AuroraI18n.sf(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORTED_TOAST, saved.getName()),
-                        Toast.LENGTH_LONG).show();
-                }
-            });
+            AuroraI18n.s(uiLang, AuroraGlobalStrings.K_SUPPORT_EXPORT_ZIP), 0, v ->
+                runExportAsync(activity, uiLang, () ->
+                    AuroraDiagnosticReport.exportReportZip(activity, ctx, draft, null)));
         LinearLayout.LayoutParams zlp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         zlp.topMargin = AuroraMotion.dp(activity, 8);
@@ -888,6 +909,11 @@ public final class AuroraSupportCenterDialog {
     }
 
     private static void showTroubleshootingModal(Activity activity, AuroraTokens.AuroraPalette p, String uiLang) {
+        LinearLayout outer = new LinearLayout(activity);
+        outer.setOrientation(LinearLayout.VERTICAL);
+
+        ScrollView scroller = new ScrollView(activity);
+        scroller.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
         TextView hdr = new TextView(activity);
@@ -904,14 +930,17 @@ public final class AuroraSupportCenterDialog {
         body.setTextColor(p.textSecondary);
         body.setPadding(0, 0, 0, AuroraMotion.dp(activity, 12));
         box.addView(body);
+        scroller.addView(box);
+        outer.addView(scroller, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         Dialog[] modalRef = new Dialog[1];
         TextView okBtn = AuroraComponents.makeButton(activity, p,
             AuroraI18n.s(uiLang, AuroraGlobalStrings.K_CLOSE), 0, v -> {
                 if (modalRef[0] != null) modalRef[0].dismiss();
             });
-        box.addView(okBtn);
-        modalRef[0] = AuroraComponents.createGlassModal(activity, p, AuroraConfig.load(activity), box);
+        outer.addView(okBtn);
+        modalRef[0] = AuroraComponents.createGlassModal(activity, p, AuroraConfig.load(activity), outer);
         modalRef[0].show();
     }
 

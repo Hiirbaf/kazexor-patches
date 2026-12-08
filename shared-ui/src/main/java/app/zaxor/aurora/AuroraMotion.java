@@ -20,6 +20,7 @@ import android.view.WindowManager;
 
 import java.lang.reflect.Method;
 import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Interruptible physics-based spring motion engine, high-refresh-rate window optimizer (60–144 Hz),
@@ -85,19 +86,32 @@ public final class AuroraMotion {
     }
 
     /**
-     * Runs a short, self-terminating {@link Choreographer} frame-timing probe (capped at 24 frames,
-     * zero ongoing background loop) to report authentic runtime FPS and P95 frame duration.
+     * Runs a short, self-terminating {@link Choreographer} frame-timing probe (capped at 30 frames,
+     * zero ongoing background loop) and returns a cancel handle so callers can stop it on dismiss.
      */
-    public static void measureFrameTiming(Context context, int maxFrames, FrameTimingCallback callback) {
+    public static Runnable measureFrameTiming(Context context, int maxFrames, FrameTimingCallback callback) {
         final int count = Math.max(4, Math.min(30, maxFrames));
         final float targetHz = detectRefreshRate(context);
+        final AtomicBoolean cancelled = new AtomicBoolean(false);
+        final Choreographer[] chRef = new Choreographer[1];
+        final Choreographer.FrameCallback[] cbRef = new Choreographer.FrameCallback[1];
+        final Runnable cancelHandle = () -> {
+            if (cancelled.compareAndSet(false, true)) {
+                try {
+                    if (chRef[0] != null && cbRef[0] != null) {
+                        chRef[0].removeFrameCallback(cbRef[0]);
+                    }
+                } catch (Throwable ignored) { }
+            }
+        };
         try {
             final Choreographer choreographer = Choreographer.getInstance();
+            chRef[0] = choreographer;
             final long[] deltas = new long[count];
             final long[] lastNs = { 0L };
             final int[] idx = { 0 };
-            final Choreographer.FrameCallback[] cbRef = new Choreographer.FrameCallback[1];
             cbRef[0] = frameTimeNanos -> {
+                if (cancelled.get()) return;
                 if (lastNs[0] != 0L) {
                     long delta = frameTimeNanos - lastNs[0];
                     if (idx[0] < deltas.length) {
@@ -106,18 +120,37 @@ public final class AuroraMotion {
                 }
                 lastNs[0] = frameTimeNanos;
                 if (idx[0] < deltas.length) {
-                    choreographer.postFrameCallback(cbRef[0]);
+                    if (!cancelled.get()) {
+                        choreographer.postFrameCallback(cbRef[0]);
+                    }
                 } else {
                     FrameTimingSample sample = computeFrameTimingStats(deltas, targetHz);
                     if (sample.avgFps > 0f) {
                         lastMeasuredFps = sample.avgFps;
                         lastP95FrameMs = sample.p95FrameMs;
                     }
-                    if (callback != null) callback.onMeasured(sample);
+                    if (!cancelled.get() && callback != null) {
+                        callback.onMeasured(sample);
+                    }
                 }
             };
             choreographer.postFrameCallback(cbRef[0]);
         } catch (Throwable ignored) { }
+        return cancelHandle;
+    }
+
+    /** View-scoped variant that automatically cancels the frame probe when {@code view} detaches. */
+    public static Runnable measureFrameTiming(View view, int maxFrames, FrameTimingCallback callback) {
+        if (view == null) return () -> { };
+        final Runnable cancel = measureFrameTiming(view.getContext(), maxFrames, callback);
+        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { }
+            @Override public void onViewDetachedFromWindow(View v) {
+                v.removeOnAttachStateChangeListener(this);
+                cancel.run();
+            }
+        });
+        return cancel;
     }
 
     public static float getLastMeasuredFps() {
@@ -357,7 +390,7 @@ public final class AuroraMotion {
     }
 
     private static void attachAutoCancelOnDetach(View view, ValueAnimator va) {
-        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+        final View.OnAttachStateChangeListener detachListener = new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { }
             @Override public void onViewDetachedFromWindow(View v) {
                 v.removeOnAttachStateChangeListener(this);
@@ -365,6 +398,15 @@ public final class AuroraMotion {
                     ACTIVE_VIEW_ANIMS.remove(v);
                 }
                 va.cancel();
+            }
+        };
+        view.addOnAttachStateChangeListener(detachListener);
+        va.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator animation) {
+                view.removeOnAttachStateChangeListener(detachListener);
+            }
+            @Override public void onAnimationCancel(Animator animation) {
+                view.removeOnAttachStateChangeListener(detachListener);
             }
         });
     }

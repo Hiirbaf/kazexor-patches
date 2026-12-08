@@ -168,6 +168,125 @@ class InstagramExtensionSyncTest {
         backLeavesHomePatch,
         hideFeedAudioIconPatch,
         hideCommentEmojiRowPatch,
+        // 13. Wave O Direct Messages & Privacy Superset (15)
+        chatBubblesPatch,
+        callBlockerPatch,
+        copyChatButtonLinksPatch,
+        blockGhostActionsPatch,
+        glassChatAndWallpaperPatch,
+        centerChatHeaderPatch,
+        chatHistoryToolsPatch,
+        perChatLockAndVaultPatch,
+        swipeChatReelsPatch,
+        previewChatsPatch,
+        customizeChatComposerPatch,
+        hideInboxSearchAndComposePatch,
+        markViewOnceMediaPatch,
+        sendKeyboardGifsPatch,
+        manualReadAndInboxToolsPatch,
+        // 14. Wave O Feed, Explore & Comments Superset (25)
+        startHomeOnFollowingPatch,
+        feedVideoSeekBarPatch,
+        startFeedVideosWithSoundPatch,
+        tapFeedVideoToPausePatch,
+        holdFeedVideo2xPatch,
+        watchAgainInFeedPatch,
+        homeReelsBelowNamePatch,
+        feedAutoScrollPatch,
+        longPressZoomPatch,
+        carouselArrowsPatch,
+        expandCaptionsPatch,
+        hideCaptionsPatch,
+        showPostExactTimePatch,
+        roundedPostCornersPatch,
+        askBeforeRefreshPatch,
+        hideBlockedPostsNowPatch,
+        hideFeedFollowButtonPatch,
+        hideHeaderSubtitleLinePatch,
+        granularUfiButtonHiderPatch,
+        exploreAndSearchToolsPatch,
+        copyAndSaveCommentsPatch,
+        autoTranslateCommentsPatch,
+        hideCommentGifsAndClutterPatch,
+        disableCommentTapReplyPatch,
+        commentMediaZoomAndBackPatch,
+        // 15. Wave O Reels Superset (17)
+        cleanUpReelsPatch,
+        reelSeekBarAlwaysPatch,
+        doubleTapSkipReelsPatch,
+        reelTapAndVolumePatch,
+        keepReelSpeedPatch,
+        keepReelsAutoScrollPatch,
+        controlReelAboveCommentsPatch,
+        showReelExactTimePatch,
+        filterByCaptionWordsPatch,
+        filterReelsByMetricsPatch,
+        hideLiveReelsPatch,
+        hideReelsSuggestionsPatch,
+        hideSeenReelsPatch,
+        openReelLinksDirectlyPatch,
+        keepTabBarOnReelNavPatch,
+        reelScreenSleepOnPausePatch,
+        pauseReelsWatchHistoryPatch,
+        // 16. Wave O Stories Superset (9)
+        storySeekBarPatch,
+        storyPlaybackSpeedPatch,
+        storiesPriorityPatch,
+        filterStoriesByCategoryPatch,
+        customizeStoryRingsAndBarPatch,
+        hideStoryFollowAndReplyBoxPatch,
+        savedPostsStoryRingsPatch,
+        iosSharedPostStoryCardPatch,
+        archiveOwnStoryViewersPatch,
+        // 17. Wave O Media, Playback & Profile Superset (16)
+        backgroundPlayAndPipPatch,
+        defaultPlaybackQualityPatch,
+        mediaDataSaverPatch,
+        resumeLongVideosPatch,
+        uploadFullQualityVideoPatch,
+        keepHdrUploadsPatch,
+        fullResPhotoLoaderPatch,
+        profileViewerAndCopyToolsPatch,
+        profileGridJumpToDatePatch,
+        profilePostsAsListPatch,
+        sortProfileReelsPatch,
+        savedTabAndFastScrollPatch,
+        hideProfileClutterPatch,
+        sentFollowRequestsTrackerPatch,
+        searchBlockedAccountsPatch,
+        activitySelectAllPatch,
+        // 18. Wave O Appearance, Meta AI & System Superset (16)
+        fullScreenImmersiveBarsPatch,
+        tabBarLayoutSwitcherPatch,
+        customAppFontPatch,
+        customEmojiStylePatch,
+        forcePhoneLayoutPatch,
+        hideInstagramSettingsRowsPatch,
+        hideShareSheetGroupsAndClutterPatch,
+        hiddenHomeBackExitPatch,
+        stopOsBackgroundWakeupsPatch,
+        autoPruneMediaCachePatch,
+        spoofLocationPatch,
+        hideAppRatingPromptPatch,
+        stripUnusedPermissionsPatch,
+        optionalArSlimmerPatch,
+        hideMetaAiExpandedPatch,
+        recommendedMcPresetsPatch,
+        // 19. Wave O Original Innovations (14)
+        accountWorkspacesPatch,
+        feedTypeFilterPillsPatch,
+        scheduledFocusRulesPatch,
+        oledHudGuardPatch,
+        carouselGridAndBatchSavePatch,
+        reelsGestureStudioPatch,
+        accessibilityAltTextReaderPatch,
+        offlineBookmarkVaultPatch,
+        ownStoryLikeHistoryPatch,
+        dmQuickTemplatesPatch,
+        storageBreakdownCleanerPatch,
+        thermalBatteryMediaGuardPatch,
+        captionLinkExtractorPatch,
+        hookHealthTelemetryLocalPatch,
     )
 
     private fun repoRoot(): File {
@@ -180,8 +299,8 @@ class InstagramExtensionSyncTest {
     }
 
     @Test
-    fun `patch catalog has exactly 128 unique valid Instagram patches with verified Meta certs`() {
-        assertEquals(128, allInstagramPatches.size)
+    fun `patch catalog has exactly 240 unique valid Instagram patches with verified Meta certs`() {
+        assertEquals(240, allInstagramPatches.size)
         val names = LinkedHashSet<String>()
         for (p in allInstagramPatches) {
             val name = p.name
@@ -213,7 +332,7 @@ class InstagramExtensionSyncTest {
                 it.get(null) as String
             }
             .toSet()
-        assertEquals(127, kotlinIds.size)
+        assertEquals(239, kotlinIds.size)
 
         val javaEnumFile = File(
             repoRoot(),
@@ -244,6 +363,10 @@ class InstagramExtensionSyncTest {
             "InstagramAppearanceAndSystemHelpers.java",
             "InstagramInteractionGuards.java",
             "InstagramSupersetHooks.java",
+            "InstagramWaveODmProfileHelpers.java",
+            "InstagramWaveOFeedCommentsHelpers.java",
+            "InstagramWaveOPlaybackStoriesHelpers.java",
+            "InstagramWaveOSystemInnovationsHelpers.java",
             "InstagramRuntime.java",
             "InstagramSettingsActivity.java",
             "InstagramSettingsDialog.java",
