@@ -1,3 +1,9 @@
+## [1.74.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.73.1...v1.74.0) (2026-12-08)
+
+### ✨ New Features
+
+* **instagram:** expand Instagram X0R to 300 verified non-root patches (+52) & harden Discord [#26](https://github.com/k4z3x0r/kazexor-patches/issues/26) ([506c206](https://github.com/k4z3x0r/kazexor-patches/commit/506c2068dd524570848a39fe5a1f85e30a50d3c0))
+
 ## [1.73.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.73.0...v1.73.1) (2026-12-08)
 
 ### 🐛 Bug Fixes
