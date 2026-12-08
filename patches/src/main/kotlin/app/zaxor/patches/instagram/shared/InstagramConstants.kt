@@ -63,7 +63,7 @@ object InstagramConstants {
     val COMPATIBILITY_INSTAGRAM = Compatibility(
         name = "Instagram",
         packageName = PACKAGE_NAME,
-        description = "Instagram X0R — 240 non-root modular patches: Full Ghost Mode & Action Guard, Per-Chat Lock & Glass Chat, Chat Bubbles & Call Blocker, Verified MediaStore HD & DM Voice Downloads, Background Play & PiP, ABR Quality & Data Saver, Full-Quality & HDR Uploads, Full-Res Photo Loader, Chronological Following & Feed Type Pills, Reels Seek/Skip/Speed/Auto-Scroll/Metric Filters, Stories Seek/Speed/Priority/iOS Cards, Profile Tools & Sent Follow Tracker, Immersive Bars, Custom Fonts/Emoji, Phone Layout, Meta AI Removal, Offline Bookmark Vault, OLED HUD Guard, Scheduled Quiet Hours, and bilingual VI/EN Obsidian Aurora Glass hub.",
+        description = "Instagram X0R — 248 non-root modular patches: Full Ghost Mode & Action Guard, Per-Chat Lock & Glass Chat, Chat Bubbles & Call Blocker, Verified MediaStore HD & Non-Ephemeral DM Media/Voice Downloads, Background Play & PiP, ABR Quality & Data Saver, Full-Quality & HDR Uploads, Full-Res Photo Loader, Chronological Following & Feed Type Pills, Reels Seek/Skip/Speed/Auto-Scroll/Metric Filters/Following-Start/Replay-Overlay/Long-Press-Guard, Stories Seek/Speed/Priority/iOS Cards, Search Date Filter & Recent Stories Hider, Profile Tools & Sent Follow Tracker, Immersive Bars, Custom Fonts/Emoji, Phone Layout, Meta AI Removal, Offline Bookmark Vault, OLED HUD Guard, Scheduled Quiet Hours, and Aurora X0R Global Control Hub.",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xE1306C,
         formFactor = FormFactor.MOBILE,
@@ -356,4 +356,14 @@ internal object InstagramFeatureId {
     const val THERMAL_BATTERY_MEDIA_GUARD = "thermal_battery_media_guard"
     const val CAPTION_LINK_EXTRACTOR = "caption_link_extractor"
     const val HOOK_HEALTH_TELEMETRY_LOCAL = "hook_health_telemetry_local"
+
+    // 20. Wave P Fresh Upstream Sync & Original Ergonomics (8)
+    const val REELS_NO_LONG_PRESS_MENU = "reels_no_long_press_menu"
+    const val REELS_START_ON_FOLLOWING = "reels_start_on_following"
+    const val REELS_DONT_SUGGEST_ACCOUNT = "reels_dont_suggest_account"
+    const val VIDEO_ENDED_REPLAY_BUTTON = "video_ended_replay_button"
+    const val SEARCH_DATE_FILTER_BUTTON = "search_date_filter_button"
+    const val HIDE_RECENT_STORIES_IN_SEARCH = "hide_recent_stories_in_search"
+    const val REEL_ACCENT_CAPTION_TINT = "reel_accent_caption_tint"
+    const val SAVE_DM_CHAT_MEDIA_GUARD = "save_dm_chat_media_guard"
 }

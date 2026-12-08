@@ -249,3 +249,96 @@ val discordOneHandedErgonomicsPatch = patch(
     extendWith(EXTENSION_FILE)
     execute { markDiscordFeatureApplied(DiscordFeatureId.ONE_HANDED_ERGONOMICS, jsDefaultOn = false) }
 }
+
+// ==================== Wave P Fresh fifix 0.1.17 Upstream Sync & Original Innovations (+7) ====================
+
+@Suppress("unused")
+val discordScrollableExpandedBarPatch = patch(
+    name = "Scrollable expanded message bar",
+    description = "Clamps expanded chat composer height to visible viewport with scrollEnabled and nestedScrollEnabled and resets cleanly on channel switch (fifix 0.1.17 #12 upstream sync).",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_DISCORD)
+    category(CATEGORY_CHAT)
+    dependsOn(discordSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markDiscordFeatureApplied(DiscordFeatureId.SCROLLABLE_EXPANDED_BAR, jsDefaultOn = true) }
+}
+
+@Suppress("unused")
+val discordTypingAvatarsCldrCapPatch = patch(
+    name = "Typing bar avatars cap & unlimited mode",
+    description = "Upgrades typing avatars with 0=unlimited (Infinity) and 1-6 avatar cap plus singular/plural grammar formatting (fifix 0.1.17 upstream sync).",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_DISCORD)
+    category(CATEGORY_CHAT)
+    dependsOn(discordSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markDiscordFeatureApplied(DiscordFeatureId.TYPING_AVATARS_CLDR_CAP, jsDefaultOn = false) }
+}
+
+@Suppress("unused")
+val discordPersistentDraftsSafeIoPatch = patch(
+    name = "Crash-safe persistent drafts & timeout guard",
+    description = "Guards fileExists() before readFile() on persistent drafts and suppresses unhandled AbortError rejections on losing fetch race timeouts (fifix 0.1.17 hardening).",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_DISCORD)
+    category(CATEGORY_SYSTEM)
+    dependsOn(discordSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markDiscordFeatureApplied(DiscordFeatureId.PERSISTENT_DRAFTS_SAFE_IO, jsDefaultOn = true) }
+}
+
+@Suppress("unused")
+val discordChannelMuteTimerPresetsPatch = patch(
+    name = "Temporary quick-mute channel presets",
+    description = "Adds local 15m / 1h / 8h / until-tomorrow silence presets for noisy channels without altering server notification state.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_DISCORD)
+    category(CATEGORY_CHAT)
+    dependsOn(discordSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markDiscordFeatureApplied(DiscordFeatureId.CHANNEL_MUTE_TIMER_PRESETS, jsDefaultOn = false) }
+}
+
+@Suppress("unused")
+val discordVoiceBitrateHealthHudPatch = patch(
+    name = "Voice RTT ping & packet-loss HUD badge",
+    description = "Displays a compact non-interactive latency and packet-loss telemetry badge during active voice calls.",
+    default = false,
+) {
+    compatibleWith(COMPATIBILITY_DISCORD)
+    category(CATEGORY_VOICE_MEDIA)
+    dependsOn(discordSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markDiscordFeatureApplied(DiscordFeatureId.VOICE_BITRATE_HEALTH_HUD, jsDefaultOn = false) }
+}
+
+@Suppress("unused")
+val discordMarkdownTableCopyExportPatch = patch(
+    name = "One-tap Markdown & CSV table exporter",
+    description = "Detects pipe-delimited Markdown tables in chat messages and formats clean CSV/TSV exports for clipboard copy.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_DISCORD)
+    category(CATEGORY_CHAT)
+    dependsOn(discordSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markDiscordFeatureApplied(DiscordFeatureId.MARKDOWN_TABLE_COPY_EXPORT, jsDefaultOn = true) }
+}
+
+@Suppress("unused")
+val discordClipboardTokenLeakShieldPatch = patch(
+    name = "Clipboard & composer Discord token leak shield",
+    description = "Detects accidental paste or send of Discord auth tokens and webhook URLs in chat composer and warns before transmission.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_DISCORD)
+    category(CATEGORY_PRIVACY)
+    dependsOn(discordSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    execute { markDiscordFeatureApplied(DiscordFeatureId.CLIPBOARD_TOKEN_LEAK_SHIELD, jsDefaultOn = true) }
+}

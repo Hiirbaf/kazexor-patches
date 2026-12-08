@@ -43,17 +43,24 @@ import app.zaxor.patches.facebook.feed.facebookHideStoriesTrayPatch
 import app.zaxor.patches.facebook.feed.facebookHideSuggestedPostsPatch
 import app.zaxor.patches.facebook.feed.facebookKeepPostDatesPatch
 import app.zaxor.patches.facebook.innovations.facebookA11yErgonomicsPatch
+import app.zaxor.patches.facebook.innovations.facebookAppIconInRecentsPatch
 import app.zaxor.patches.facebook.innovations.facebookBatteryThermalGovernorPatch
 import app.zaxor.patches.facebook.innovations.facebookDoomscrollGuardPatch
 import app.zaxor.patches.facebook.innovations.facebookFeedFocusLensesPatch
 import app.zaxor.patches.facebook.innovations.facebookFocusReadingModePatch
+import app.zaxor.patches.facebook.innovations.facebookHideLowLikeReelsPatch
+import app.zaxor.patches.facebook.innovations.facebookHideStarsSupportPillPatch
+import app.zaxor.patches.facebook.innovations.facebookLikesReactionsShortcutPatch
 import app.zaxor.patches.facebook.innovations.facebookLinkForensicsSheetPatch
 import app.zaxor.patches.facebook.innovations.facebookLocalBookmarkVaultPatch
 import app.zaxor.patches.facebook.innovations.facebookMediaAudioToolsPatch
+import app.zaxor.patches.facebook.innovations.facebookMetaVisibilityAuditListPatch
 import app.zaxor.patches.facebook.innovations.facebookQuietHoursSchedulerPatch
+import app.zaxor.patches.facebook.innovations.facebookRouteIgLinksToClonePatch
 import app.zaxor.patches.facebook.innovations.facebookSmartCacheTrimmerPatch
 import app.zaxor.patches.facebook.innovations.facebookSpoilerShieldMutesPatch
 import app.zaxor.patches.facebook.innovations.facebookUploadExifStripperPatch
+import app.zaxor.patches.facebook.innovations.facebookViewOnlyCommentsPatch
 import app.zaxor.patches.facebook.media.facebookDefaultPlaybackQualityPatch
 import app.zaxor.patches.facebook.media.facebookDisableHdrBrightnessPatch
 import app.zaxor.patches.facebook.media.facebookDownloadPhotoPatch
@@ -330,6 +337,14 @@ class FacebookExtensionSyncTest {
         facebookBatteryThermalGovernorPatch,
         facebookSmartCacheTrimmerPatch,
         facebookA11yErgonomicsPatch,
+        // 13. Wave P Fresh Upstream Sync (7)
+        facebookHideLowLikeReelsPatch,
+        facebookAppIconInRecentsPatch,
+        facebookViewOnlyCommentsPatch,
+        facebookHideStarsSupportPillPatch,
+        facebookLikesReactionsShortcutPatch,
+        facebookRouteIgLinksToClonePatch,
+        facebookMetaVisibilityAuditListPatch,
     )
 
     private fun locateRepoRoot(): File {
@@ -344,8 +359,8 @@ class FacebookExtensionSyncTest {
     }
 
     @Test
-    fun `Facebook X0R exposes exactly 151 unique zero-stub patches targeting 589_0_0_103_55`() {
-        assertEquals(151, allPatches.size, "Expected 151 Facebook X0R patches (1 base + 150 real zero-stub features)")
+    fun `Facebook X0R exposes exactly 158 unique zero-stub patches targeting 589_0_0_103_55`() {
+        assertEquals(158, allPatches.size, "Expected 158 Facebook X0R patches (1 base + 157 real zero-stub features)")
         val names = allPatches.map { p ->
             assertNotNull(p.name, "Every Facebook patch must have a non-null name")
             p.name!!
@@ -363,7 +378,7 @@ class FacebookExtensionSyncTest {
         val content = javaEnumFile.readText()
         val regex = Regex("""[A-Z0-9_]+\("([a-z0-9_]+)",\s*Section\.""")
         val javaIds = regex.findAll(content).map { it.groupValues[1] }.toList()
-        assertEquals(150, javaIds.size, "Expected 150 enum entries in FacebookPatchFeature.java")
+        assertEquals(157, javaIds.size, "Expected 157 enum entries in FacebookPatchFeature.java")
         assertEquals(FacebookFeatureId.ALL.toSet(), javaIds.toSet(), "Kotlin FacebookFeatureId and Java FacebookPatchFeature out of sync")
     }
 

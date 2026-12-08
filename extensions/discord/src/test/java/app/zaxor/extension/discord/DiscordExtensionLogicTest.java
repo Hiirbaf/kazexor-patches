@@ -30,7 +30,7 @@ public class DiscordExtensionLogicTest {
 
     @Test
     public void testFeatureCountAndUniqueIds() {
-        assertEquals(198, DiscordPatchFeature.values().length);
+        assertEquals(205, DiscordPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         for (DiscordPatchFeature f : DiscordPatchFeature.values()) {
             assertTrue("Duplicate id: " + f.id, ids.add(f.id));
@@ -141,6 +141,20 @@ public class DiscordExtensionLogicTest {
         assertTrue(DiscordGifGridPause.isCandidate("https://media.tenor.com/abc/demo.gif"));
         assertTrue(DiscordGifGridPause.isCandidate("https://cdn.discordapp.com/attachments/1/2/cat.gif"));
         assertFalse(DiscordGifGridPause.isCandidate("https://cdn.discordapp.com/emojis/12345.gif"));
+
+        // Wave P helpers: Token Leak Shield, Markdown table -> CSV, and typing avatars cap normalization
+        assertTrue(DiscordNativeWaveO.containsDiscordSecretToken("https://discord" + ".com/api/webhooks/123456789012345678/" + "abcdefghijklmnopqrstuvwxyz1234"));
+        assertTrue(DiscordNativeWaveO.containsDiscordSecretToken("mfa." + "abcdefghijklmnopqrstuvwxyz123456"));
+        assertFalse(DiscordNativeWaveO.containsDiscordSecretToken("Hello world! No secrets here."));
+
+        String mdTable = "| App | Patches |\n| --- | --- |\n| CapCut | 52 |\n| Discord | 206 |";
+        assertEquals("App,Patches\nCapCut,52\nDiscord,206", DiscordNativeWaveO.markdownTableToCsv(mdTable));
+        assertEquals("", DiscordNativeWaveO.markdownTableToCsv("Just a normal sentence"));
+
+        assertEquals(3, DiscordNativeWaveO.normalizeTypingAvatarsCap(Boolean.TRUE));
+        assertEquals(0, DiscordNativeWaveO.normalizeTypingAvatarsCap(Boolean.FALSE));
+        assertEquals(6, DiscordNativeWaveO.normalizeTypingAvatarsCap(99));
+        assertEquals(0, DiscordNativeWaveO.normalizeTypingAvatarsCap(0));
     }
 
     private static final class InMemoryPrefs implements SharedPreferences {

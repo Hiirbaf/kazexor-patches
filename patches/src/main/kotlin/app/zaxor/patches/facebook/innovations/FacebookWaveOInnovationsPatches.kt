@@ -263,3 +263,110 @@ val facebookA11yErgonomicsPatch = patch(
         markFacebookFeatureApplied(FacebookFeatureId.FB_A11Y_ERGONOMICS)
     }
 }
+
+// ==================== Wave P Fresh Upstream Sync (HushFacebook Dec 7-8, 2026) (+7) ====================
+
+@Suppress("unused")
+val facebookHideLowLikeReelsPatch = patch(
+    name = "Hide Reels with fewer than N likes",
+    description = "Filters low-engagement Reels below your chosen minimum like threshold (default 100, range 1..999,999) out of the Reels tab (HushFacebook #693 upstream sync).",
+    default = false,
+) {
+    category(CATEGORY_INNOVATIONS)
+    dependsOn(facebookSettingsMenuPatch)
+    compatibleWith(COMPATIBILITY_FACEBOOK)
+    execute {
+        ensureFacebookFeedFunnelHooked()
+        markFacebookFeatureApplied(FacebookFeatureId.FB_HIDE_LOW_LIKE_REELS)
+    }
+}
+
+@Suppress("unused")
+val facebookAppIconInRecentsPatch = patch(
+    name = "App icon in Android recent apps",
+    description = "Sets your chosen Facebook X0R launcher icon on Android Recents cards instead of Facebook's default gray badge (HushFacebook #697 upstream sync).",
+    default = false,
+) {
+    category(CATEGORY_INNOVATIONS)
+    dependsOn(facebookSettingsMenuPatch)
+    compatibleWith(COMPATIBILITY_FACEBOOK)
+    execute {
+        ensureFacebookLifecycleHooked()
+        markFacebookFeatureApplied(FacebookFeatureId.FB_APP_ICON_IN_RECENTS)
+    }
+}
+
+@Suppress("unused")
+val facebookViewOnlyCommentsPatch = patch(
+    name = "View-only comments reading mode",
+    description = "Turns comment sections into calm read-only threads by hiding Like, Reply, and comment composer controls while preserving Copy and Share (HushFacebook #694 upstream sync).",
+    default = false,
+) {
+    category(CATEGORY_INNOVATIONS)
+    dependsOn(facebookSettingsMenuPatch)
+    compatibleWith(COMPATIBILITY_FACEBOOK)
+    execute {
+        ensureFacebookLifecycleHooked()
+        markFacebookFeatureApplied(FacebookFeatureId.FB_VIEW_ONLY_COMMENTS)
+    }
+}
+
+@Suppress("unused")
+val facebookHideStarsSupportPillPatch = patch(
+    name = "Hide Show your support Stars pill on Reels",
+    description = "Removes Facebook's Stars tipping promotional pill ('Show your support') below Reel and Watch captions while preserving organic labels (HushFacebook #689 upstream sync).",
+    default = false,
+) {
+    category(CATEGORY_INNOVATIONS)
+    dependsOn(facebookSettingsMenuPatch)
+    compatibleWith(COMPATIBILITY_FACEBOOK)
+    execute {
+        ensureFacebookFeedFunnelHooked()
+        markFacebookFeatureApplied(FacebookFeatureId.FB_HIDE_STARS_SUPPORT_PILL)
+    }
+}
+
+@Suppress("unused")
+val facebookLikesReactionsShortcutPatch = patch(
+    name = "Likes and reactions Activity Log shortcut",
+    description = "Adds a one-tap shortcut straight to Facebook's Likes & Reactions Activity Log inside the X0R Hub and launcher quick actions (HushFacebook #677 upstream sync).",
+    default = false,
+) {
+    category(CATEGORY_INNOVATIONS)
+    dependsOn(facebookSettingsMenuPatch)
+    compatibleWith(COMPATIBILITY_FACEBOOK)
+    execute {
+        ensureFacebookLifecycleHooked()
+        markFacebookFeatureApplied(FacebookFeatureId.FB_LIKES_REACTIONS_SHORTCUT)
+    }
+}
+
+@Suppress("unused")
+val facebookRouteIgLinksToClonePatch = patch(
+    name = "Route Instagram links to installed clone",
+    description = "Resolves instagram.com links via Android's user-chosen Instagram handler (including com.instagram.x0r side-by-side clones) instead of forcing stock com.instagram.android (HushFacebook upstream sync).",
+    default = true,
+) {
+    category(CATEGORY_INNOVATIONS)
+    dependsOn(facebookSettingsMenuPatch)
+    compatibleWith(COMPATIBILITY_FACEBOOK)
+    execute {
+        ensureFacebookBrowserLiteHooked()
+        markFacebookFeatureApplied(FacebookFeatureId.FB_ROUTE_IG_LINKS_TO_CLONE)
+    }
+}
+
+@Suppress("unused")
+val facebookMetaVisibilityAuditListPatch = patch(
+    name = "Switches Meta can see transparency panel",
+    description = "Groups all toggles that can affect server-visible network behavior separately from strictly local UI patches for full privacy transparency (HushFacebook upstream sync).",
+    default = true,
+) {
+    category(CATEGORY_INNOVATIONS)
+    dependsOn(facebookSettingsMenuPatch)
+    compatibleWith(COMPATIBILITY_FACEBOOK)
+    execute {
+        ensureFacebookLifecycleHooked()
+        markFacebookFeatureApplied(FacebookFeatureId.FB_META_VISIBILITY_AUDIT_LIST)
+    }
+}

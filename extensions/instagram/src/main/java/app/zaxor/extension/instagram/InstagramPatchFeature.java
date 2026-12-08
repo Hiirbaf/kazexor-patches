@@ -1720,6 +1720,64 @@ public enum InstagramPatchFeature {
             "Local hook-health diagnostic dashboard",
             "Cung cấp bảng báo cáo hoàn toàn ngoại tuyến về số bản vá đã áp dụng, trạng thái giờ yên tĩnh và bảo vệ pin.",
             "Provides a 100% offline diagnostics view of applied patches, Quiet Hours, Thermal Guard, and Workspace status."
+    ),
+
+    // ── 20. Wave P Fresh Upstream Sync & Ergonomics (8) ───────────────────────
+    REELS_NO_LONG_PRESS_MENU(
+            "reels_no_long_press_menu", "ig_wp_reels_no_long_press_menu", false, Section.REELS, false,
+            "Tắt menu khi nhấn giữ Thước phim",
+            "No menu on Reels long press",
+            "Chặn bật menu ngữ cảnh khi nhấn giữ vào giữa Thước phim nhưng vẫn giữ thao tác nhấn giữ mép phát 2x.",
+            "Suppresses accidental long-press context menus on Reels while keeping edge-hold 2x playback."
+    ),
+    REELS_START_ON_FOLLOWING(
+            "reels_start_on_following", "ig_wp_reels_start_on_following", false, Section.REELS, false,
+            "Mở tab Thước phim mặc định ở Đang theo dõi",
+            "Open Reels tab on Following",
+            "Ưu tiên mở thẳng nguồn Thước phim từ người bạn theo dõi thay vì gợi ý ngẫu nhiên.",
+            "Defaults the Reels tab to your Following feed instead of algorithmic suggestions."
+    ),
+    REELS_DONT_SUGGEST_ACCOUNT(
+            "reels_dont_suggest_account", "ig_wp_reels_dont_suggest_account", false, Section.REELS, false,
+            "Thêm mục Không gợi ý tài khoản này trong menu Thước phim",
+            "Dont suggest posts from account in Reel menu",
+            "Bổ sung nút nhanh ẩn vĩnh viễn gợi ý bài từ tài khoản đang xem ngay trong menu ba chấm Thước phim.",
+            "Adds a quick mute suggestion action for the current creator inside the Reels three-dot menu."
+    ),
+    VIDEO_ENDED_REPLAY_BUTTON(
+            "video_ended_replay_button", "ig_wp_video_ended_replay_btn", false, Section.REELS, false,
+            "Hiện nút Phát lại khi video dừng ở cuối",
+            "Replay button over ended video",
+            "Hiển thị nút Phát lại gọn gàng trên khung hình khi tính năng Tắt lặp video dừng phát ở cuối clip.",
+            "Shows a clean Replay button overlay whenever Stop video looping pauses a video at its end."
+    ),
+    SEARCH_DATE_FILTER_BUTTON(
+            "search_date_filter_button", "ig_wp_search_date_filter_btn", false, Section.FEED, false,
+            "Nút lịch lọc kết quả tìm kiếm theo ngày",
+            "Search results date filter calendar",
+            "Đặt nút chọn lịch nhanh trên thanh đầu kết quả tìm kiếm để lọc bài viết theo mốc thời gian.",
+            "Adds a quick calendar date filter trigger to the Search results top bar for jumping by date."
+    ),
+    HIDE_RECENT_STORIES_IN_SEARCH(
+            "hide_recent_stories_in_search", "ig_wp_hide_recent_stories_search", false, Section.FEED, false,
+            "Ẩn hàng Tin gần đây trong màn hình Tìm kiếm",
+            "Hide Recent stories row in Search",
+            "Ẩn dải vòng tròn Tin gần đây thừa phía trên màn hình Tìm kiếm nhưng giữ nguyên danh sách từ khóa gần đây.",
+            "Removes the horizontal Recent stories circles row in Search while keeping text recent searches."
+    ),
+    REEL_ACCENT_CAPTION_TINT(
+            "reel_accent_caption_tint", "ig_wp_reel_accent_caption_tint", false, Section.APPEARANCE, false,
+            "Nhuộm màu nhấn cho tên và chú thích Thước phim",
+            "Accent-tinted Reel username and caption",
+            "Áp dụng màu nhấn Aurora X0R hài hòa cho tên tác giả và chú thích nổi bật trên Thước phim.",
+            "Tints Reels creator handles and caption highlights using your active Aurora accent color."
+    ),
+    SAVE_DM_CHAT_MEDIA_GUARD(
+            "save_dm_chat_media_guard", "ig_wp_save_dm_chat_media_guard", false, Section.DM, false,
+            "Lưu ảnh và video thường trong đoạn chat",
+            "Save non-ephemeral chat photos and videos",
+            "Cho phép lưu ảnh và video thường trong Tin nhắn trực tiếp (tuyệt đối không hỗ trợ ảnh xem một lần tự hủy).",
+            "Allows saving regular Direct Message photos and videos while strictly excluding view-once ephemeral media."
     );
 
     public enum Section {

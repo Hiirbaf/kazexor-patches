@@ -33,8 +33,8 @@ public class InstagramExtensionTest {
     }
 
     @Test
-    public void localizationPurityZeroLeaksAcrossAll239Features() {
-        assertEquals(239, InstagramPatchFeature.values().length);
+    public void localizationPurityZeroLeaksAcrossAll247Features() {
+        assertEquals(247, InstagramPatchFeature.values().length);
         Set<String> ids = new HashSet<>();
         Set<String> prefKeys = new HashSet<>();
         for (InstagramPatchFeature f : InstagramPatchFeature.values()) {
@@ -965,6 +965,24 @@ public class InstagramExtensionTest {
         assertTrue(entities.contains("@kazelab"));
         assertTrue(entities.contains("#zaxor"));
         String health = InstagramWaveOSystemInnovationsHelpers.buildLocalHookHealthReport();
-        assertTrue(health.contains("239"));
+        assertTrue(health.contains("247"));
+
+        // 5) Wave P fresh upstream sync policy & ergonomics guards
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SAVE_DM_CHAT_MEDIA_GUARD, true);
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, false));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(true, false));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.canSaveDirectChatMedia(false, true));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.REELS_NO_LONG_PRESS_MENU, true);
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.shouldSuppressReelLongPressMenu(500f, 1000f));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.shouldSuppressReelLongPressMenu(50f, 1000f));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.HIDE_RECENT_STORIES_IN_SEARCH, true);
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.shouldHideSearchRecentStoriesRow("recent_stories_tray"));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.shouldHideSearchRecentStoriesRow("recent_text_queries"));
+
+        InstagramSettings.setFeatureEnabled(InstagramPatchFeature.SEARCH_DATE_FILTER_BUTTON, true);
+        assertTrue(InstagramWaveOSystemInnovationsHelpers.matchesDateFilterRange(1700000500L, 1700000000L, 1700001000L));
+        assertFalse(InstagramWaveOSystemInnovationsHelpers.matchesDateFilterRange(1600000000L, 1700000000L, 1700001000L));
     }
 }

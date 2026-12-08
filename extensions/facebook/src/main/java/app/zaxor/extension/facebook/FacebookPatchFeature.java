@@ -627,7 +627,37 @@ public enum FacebookPatchFeature {
     FB_A11Y_ERGONOMICS("fb_a11y_ergonomics", Section.INNOVATIONS, false, false,
             "Tăng tương phản phụ đề AAA & Mở rộng vùng chạm 1 tay", "Accessibility Contrast & Touch-Target Enlarger",
             "Tăng độ tương phản nền chữ phụ đề và mở rộng vùng chạm tối thiểu 48dp cho các nút nhỏ dễ bấm bằng một tay.",
-            "Adds WCAG AAA caption contrast scrims and expands cramped 3-dot/scrubber touch targets to >= 48dp via TouchDelegate.");
+            "Adds WCAG AAA caption contrast scrims and expands cramped 3-dot/scrubber touch targets to >= 48dp via TouchDelegate."),
+
+    // ==================== 13. Wave P Fresh Upstream Sync (7) ====================
+    FB_HIDE_LOW_LIKE_REELS("fb_hide_low_like_reels", Section.REELS_STORIES, false, false,
+            "Ẩn Reels có ít lượt thích hơn ngưỡng cài đặt", "Hide Reels with fewer than N likes",
+            "Lọc bỏ các thước phim Reels có lượt thích thấp hơn mức tối thiểu bạn chọn (mặc định 100, tối đa 999.999).",
+            "Filters low-engagement Reels below your configured minimum like count (default 100, range 1-999,999)."),
+    FB_APP_ICON_IN_RECENTS("fb_app_icon_in_recents", Section.APPEARANCE, false, false,
+            "Hiển thị biểu tượng ứng dụng trên thẻ Đa nhiệm", "App icon in Android recent apps",
+            "Đặt biểu tượng Facebook X0R trên thẻ ứng dụng gần đây thay vì biểu tượng xám mặc định của Facebook.",
+            "Displays your chosen app icon on Facebook's Android Recents card instead of the gray default icon."),
+    FB_VIEW_ONLY_COMMENTS("fb_view_only_comments", Section.COMMENTS_SEARCH, false, false,
+            "Chế độ chỉ đọc bình luận (Ẩn Thích & Trả lời)", "View-only comments reading mode",
+            "Biến mục bình luận thành chế độ chỉ đọc yên tĩnh, ẩn nút Thích/Trả lời/ô nhập nhưng giữ nguyên Sao chép & Chia sẻ.",
+            "Turns comments into read-only threads hiding Like, Reply, and composer box while keeping Copy & Share."),
+    FB_HIDE_STARS_SUPPORT_PILL("fb_hide_stars_support_pill", Section.REELS_STORIES, false, false,
+            "Ẩn nhãn tặng Sao 'Thể hiện sự ủng hộ' trên Reels", "Hide Show your support Stars pill on Reels",
+            "Gỡ bỏ nút quảng bá tặng Sao ('Show your support') dưới chú thích Reels và Watch, giữ nguyên nhãn khác.",
+            "Removes Facebook's Stars tipping pill ('Show your support') below Reel and Watch captions."),
+    FB_LIKES_REACTIONS_SHORTCUT("fb_likes_reactions_shortcut", Section.CHATS_NAV, false, false,
+            "Lối tắt Nhật ký Lượt thích & Cảm xúc", "Likes and reactions Activity Log shortcut",
+            "Thêm lối tắt mở thẳng trang Lượt thích & Cảm xúc trong Nhật ký hoạt động từ menu X0R.",
+            "Adds a direct shortcut to your Likes & Reactions page in Facebook's Activity Log."),
+    FB_ROUTE_IG_LINKS_TO_CLONE("fb_route_ig_links_to_clone", Section.CHATS_NAV, true, false,
+            "Mở liên kết Instagram bằng bản sao (Clone) đã cài", "Route Instagram links to installed clone",
+            "Cho phép liên kết instagram.com mở bằng ứng dụng Instagram mặc định bạn chọn (kể cả com.instagram.x0r).",
+            "Routes instagram.com links to Android's preferred Instagram handler (including side-by-side clones)."),
+    FB_META_VISIBILITY_AUDIT_LIST("fb_meta_visibility_audit_list", Section.PRIVACY, true, false,
+            "Danh sách minh bạch 'Các công tắc Meta có thể thấy'", "Switches Meta can see transparency panel",
+            "Phân tách rõ các tính năng có tương tác mạng với máy chủ Meta khỏi các bản vá giao diện hoàn toàn cục bộ.",
+            "Groups toggles affecting server-visible requests separately from strictly local UI patches for privacy clarity.");
 
     public enum Section {
         ADS("Chặn Quảng Cáo & Thương Mại", "Ads & Commercial Blockers"),

@@ -4108,7 +4108,23 @@
         checkDueReminders: checkDueReminders,
         isGuildAllowedInFocus: isGuildAllowedInFocus,
         isVoiceMutedQuietNow: isVoiceMutedQuietNow,
-        processUnknownMentionsInContent: processUnknownMentionsInContent
+        processUnknownMentionsInContent: processUnknownMentionsInContent,
+        normalizeTypingAvatarsCap: function (raw) {
+          if (raw === true) return 3;
+          if (raw === false || raw === 0) return 0;
+          var n = parseInt(raw, 10);
+          return (!isFinite(n) || n <= 0) ? 0 : Math.min(6, n);
+        },
+        clampExpandedBarHeight: function (viewportH) {
+          var h = typeof viewportH === "number" && isFinite(viewportH) && viewportH > 120 ? viewportH : 480;
+          return Math.max(120, Math.min(Math.floor(h * 0.55), 420));
+        },
+        hasDiscordTokenLeak: function (text) {
+          if (typeof text !== "string" || text.length < 24) return false;
+          return /https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d{15,22}\/[A-Za-z0-9_-]{20,}/i.test(text)
+            || /mfa\.[A-Za-z0-9_-]{20,}/.test(text)
+            || /[A-Za-z0-9_-]{24,28}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{25,45}/.test(text);
+        }
       }
     });
   }

@@ -1430,6 +1430,70 @@ public final class DiscordNativeWaveO {
         return s == null ? "" : s.toLowerCase(Locale.ROOT);
     }
 
+    // ==================== Wave P Helpers (Token Leak Shield & Markdown Table Export) ====================
+
+    private static final Pattern DISCORD_WEBHOOK_RE = Pattern.compile(
+            "https?://(?:ptb\\.|canary\\.)?discord(?:app)?\\.com/api/webhooks/\\d{15,22}/[A-Za-z0-9_-]{20,}",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern DISCORD_MFA_TOKEN_RE = Pattern.compile("mfa\\.[A-Za-z0-9_-]{20,}");
+    private static final Pattern DISCORD_JWT_TOKEN_RE = Pattern.compile(
+            "[A-Za-z0-9_-]{24,28}\\.[A-Za-z0-9_-]{6}\\.[A-Za-z0-9_-]{25,45}");
+
+    /** Detects Discord auth tokens or webhook secrets before accidental transmission. */
+    public static boolean containsDiscordSecretToken(String text) {
+        if (text == null || text.length() < 24) return false;
+        return DISCORD_WEBHOOK_RE.matcher(text).find()
+                || DISCORD_MFA_TOKEN_RE.matcher(text).find()
+                || DISCORD_JWT_TOKEN_RE.matcher(text).find();
+    }
+
+    /** Converts a pipe-delimited Markdown table into RFC-4180 CSV text (returns empty string if not a valid table). */
+    public static String markdownTableToCsv(String markdown) {
+        if (markdown == null || !markdown.contains("|")) return "";
+        String[] lines = markdown.split("\\r?\\n");
+        StringBuilder csv = new StringBuilder();
+        int rows = 0;
+        for (String raw : lines) {
+            String line = raw.trim();
+            if (!line.contains("|")) continue;
+            if (line.startsWith("|")) line = line.substring(1);
+            if (line.endsWith("|")) line = line.substring(0, line.length() - 1);
+            String[] cells = line.split("\\|", -1);
+            boolean separator = true;
+            for (String c : cells) {
+                String t = c.trim();
+                if (t.isEmpty() || !t.matches(":?-{2,}:?")) {
+                    separator = false;
+                    break;
+                }
+            }
+            if (separator) continue;
+            if (rows > 0) csv.append('\n');
+            for (int i = 0; i < cells.length; i++) {
+                if (i > 0) csv.append(',');
+                String cell = cells[i].trim();
+                if (cell.contains(",") || cell.contains("\"")) {
+                    csv.append('"').append(cell.replace("\"", "\"\"")).append('"');
+                } else {
+                    csv.append(cell);
+                }
+            }
+            rows++;
+        }
+        return rows >= 2 ? csv.toString() : "";
+    }
+
+    /** Normalizes fifix typingAvatarsMax setting: 0 or false -> 0 (unlimited), true -> 3, clamped 0..6. */
+    public static int normalizeTypingAvatarsCap(Object raw) {
+        if (raw instanceof Boolean) return ((Boolean) raw) ? 3 : 0;
+        if (raw instanceof Number) {
+            int n = ((Number) raw).intValue();
+            if (n <= 0) return 0;
+            return Math.min(6, n);
+        }
+        return 3;
+    }
+
     /** Outlined API 29+ thermal status helper so API 26-28 ART verification stays clean. */
     private static final class Api29Thermal {
         static int getThermalStatus(Context ctx) {

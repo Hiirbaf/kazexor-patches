@@ -287,6 +287,15 @@ class InstagramExtensionSyncTest {
         thermalBatteryMediaGuardPatch,
         captionLinkExtractorPatch,
         hookHealthTelemetryLocalPatch,
+        // 20. Wave P Fresh Upstream Sync & Ergonomics (8)
+        reelsNoLongPressMenuPatch,
+        reelsStartOnFollowingPatch,
+        reelsDontSuggestAccountPatch,
+        videoEndedReplayButtonPatch,
+        searchDateFilterButtonPatch,
+        hideRecentStoriesInSearchPatch,
+        reelAccentCaptionTintPatch,
+        saveDmChatMediaGuardPatch,
     )
 
     private fun repoRoot(): File {
@@ -299,8 +308,8 @@ class InstagramExtensionSyncTest {
     }
 
     @Test
-    fun `patch catalog has exactly 240 unique valid Instagram patches with verified Meta certs`() {
-        assertEquals(240, allInstagramPatches.size)
+    fun `patch catalog has exactly 248 unique valid Instagram patches with verified Meta certs`() {
+        assertEquals(248, allInstagramPatches.size)
         val names = LinkedHashSet<String>()
         for (p in allInstagramPatches) {
             val name = p.name
@@ -332,7 +341,7 @@ class InstagramExtensionSyncTest {
                 it.get(null) as String
             }
             .toSet()
-        assertEquals(239, kotlinIds.size)
+        assertEquals(247, kotlinIds.size)
 
         val javaEnumFile = File(
             repoRoot(),

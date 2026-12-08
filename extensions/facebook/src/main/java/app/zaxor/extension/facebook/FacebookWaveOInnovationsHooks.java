@@ -851,4 +851,47 @@ public final class FacebookWaveOInnovationsHooks {
         FacebookPatchFeature f = FacebookPatchFeature.fromId(id);
         return f != null && FacebookSettings.isFeatureActive(f);
     }
+
+    // ==================== Wave P Fresh Upstream Sync Helpers ====================
+
+    /** Returns true when a Reel should be filtered out for having fewer than minLikes (clamped 1..999_999). */
+    public static boolean shouldHideLowLikeReel(int likeCount, int minLikesThreshold) {
+        if (!isWaveOActive("fb_hide_low_like_reels")) return false;
+        int min = Math.max(1, Math.min(999_999, minLikesThreshold <= 0 ? 100 : minLikesThreshold));
+        return likeCount >= 0 && likeCount < min;
+    }
+
+    /** Returns true when a Stars / tipping pill label should be hidden on Reels/Watch. */
+    public static boolean isStarsSupportPillLabel(String label) {
+        if (label == null || !isWaveOActive("fb_hide_stars_support_pill")) return false;
+        String lower = label.trim().toLowerCase(Locale.ROOT);
+        return lower.equals("show your support")
+                || lower.equals("send stars")
+                || lower.contains("thể hiện sự ủng hộ")
+                || lower.contains("gửi sao");
+    }
+
+    /** Strips hardcoded com.instagram.android package pinning on instagram.com links when clone routing is enabled. */
+    public static boolean shouldClearHardcodedInstagramTarget(String url, String targetPackage) {
+        if (url == null || !isWaveOActive("fb_route_ig_links_to_clone")) return false;
+        String lower = url.toLowerCase(Locale.ROOT);
+        boolean isIgUrl = lower.startsWith("https://instagram.com")
+                || lower.startsWith("https://www.instagram.com")
+                || lower.startsWith("http://instagram.com")
+                || lower.startsWith("http://www.instagram.com");
+        return isIgUrl && "com.instagram.android".equals(targetPackage);
+    }
+
+    /** Returns true for features that can influence server-visible requests vs strictly local UI patches. */
+    public static boolean isServerVisibleMetaFeature(String featureId) {
+        if (featureId == null) return false;
+        return featureId.equals("hide_chat_read_receipts")
+                || featureId.equals("hide_typing_indicator")
+                || featureId.equals("view_stories_anonymously")
+                || featureId.equals("dont_send_reel_watch_history")
+                || featureId.equals("dont_save_search_history")
+                || featureId.equals("block_ad_telemetry")
+                || featureId.equals("hold_analytics_sensor_uploads")
+                || featureId.equals("block_ad_prefetch");
+    }
 }

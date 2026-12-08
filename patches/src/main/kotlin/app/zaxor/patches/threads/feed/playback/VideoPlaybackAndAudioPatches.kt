@@ -14,7 +14,6 @@ import app.zaxor.patches.threads.misc.extension.EXTENSION_PACKAGE
 import app.zaxor.patches.threads.misc.extension.enableStatus
 import app.zaxor.patches.threads.misc.extension.parameterRegister
 import app.zaxor.patches.threads.misc.extension.parameterRegisterNumber
-import app.zaxor.patches.threads.misc.extension.requireParameterIntact
 import app.zaxor.patches.threads.misc.extension.requireStatusMethod
 import app.zaxor.patches.threads.misc.extension.threadsExtensionPatch
 import app.zaxor.patches.threads.misc.extension.writeStub
@@ -107,7 +106,6 @@ val videoPlaybackSpeedPatch = bytecodePatch(
         if (playReturns.isEmpty()) {
             throw PatchException("$SPEED_PATCH: playInternal has no return-void")
         }
-        playInternal.requireParameterIntact("$SPEED_PATCH: playInternal", 0, playReturns)
         val playerReg = playInternal.parameterRegister(0)
 
         val heroManagerSetSpeed = HeroManagerSetPlaybackSpeedFingerprint.method
@@ -138,12 +136,18 @@ val videoPlaybackSpeedPatch = bytecodePatch(
             """,
         )
 
+        // Insert exit calls in reverse order before entry capture so return indices stay exact.
+        // Capturing p0 at entry tolerates Threads 458+ builds where Redex reuses p0 mid-method.
         for (retIdx in playReturns.asReversed()) {
             playInternal.addInstructions(
                 retIdx,
-                "invoke-static/range { $playerReg .. $playerReg }, $VIDEO_PLAYBACK->onPlayInternal(Ljava/lang/Object;)V",
+                "invoke-static {}, $VIDEO_PLAYBACK->onPlayInternalExit()V",
             )
         }
+        playInternal.addInstructions(
+            0,
+            "invoke-static/range { $playerReg .. $playerReg }, $VIDEO_PLAYBACK->onPlayInternalEnter(Ljava/lang/Object;)V",
+        )
 
         heroManagerSetSpeed.addInstructions(
             0,

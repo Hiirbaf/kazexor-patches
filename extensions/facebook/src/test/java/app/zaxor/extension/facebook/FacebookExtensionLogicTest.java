@@ -29,9 +29,9 @@ public class FacebookExtensionLogicTest {
     }
 
     @Test
-    public void testCanonical150ZeroStubFeatureRegistry() {
+    public void testCanonical157ZeroStubFeatureRegistry() {
         FacebookPatchFeature[] all = FacebookPatchFeature.values();
-        assertEquals(150, all.length);
+        assertEquals(157, all.length);
         Set<String> ids = new HashSet<>();
         for (FacebookPatchFeature f : all) {
             assertTrue("Duplicate feature id: " + f.id, ids.add(f.id));
@@ -279,5 +279,27 @@ public class FacebookExtensionLogicTest {
         // Safe bounded regex & plain-text rules continue matching cleanly
         assertTrue(FacebookWaveOInnovationsHooks.evaluateSpoilerRules("Huge movie ENDING leaked!", "/spoiler|ending/i", now));
         assertFalse(FacebookWaveOInnovationsHooks.evaluateSpoilerRules("Normal sunny morning post", "/spoiler|ending/i", now));
+    }
+
+    @Test
+    public void testWavePFreshUpstreamHelpers() {
+        FacebookSettings.markApplied(FacebookPatchFeature.FB_HIDE_LOW_LIKE_REELS.id);
+        FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.FB_HIDE_LOW_LIKE_REELS.id, "true");
+        assertTrue(FacebookWaveOInnovationsHooks.shouldHideLowLikeReel(25, 100));
+        assertFalse(FacebookWaveOInnovationsHooks.shouldHideLowLikeReel(150, 100));
+
+        FacebookSettings.markApplied(FacebookPatchFeature.FB_HIDE_STARS_SUPPORT_PILL.id);
+        FacebookSettings.setBuildDefault("feat_" + FacebookPatchFeature.FB_HIDE_STARS_SUPPORT_PILL.id, "true");
+        assertTrue(FacebookWaveOInnovationsHooks.isStarsSupportPillLabel("Show your support"));
+        assertFalse(FacebookWaveOInnovationsHooks.isStarsSupportPillLabel("Original Audio"));
+
+        FacebookSettings.markApplied(FacebookPatchFeature.FB_ROUTE_IG_LINKS_TO_CLONE.id);
+        assertTrue(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
+                "https://www.instagram.com/reel/abc123/", "com.instagram.android"));
+        assertFalse(FacebookWaveOInnovationsHooks.shouldClearHardcodedInstagramTarget(
+                "https://example.com/page", "com.instagram.android"));
+
+        assertTrue(FacebookWaveOInnovationsHooks.isServerVisibleMetaFeature("hide_chat_read_receipts"));
+        assertFalse(FacebookWaveOInnovationsHooks.isServerVisibleMetaFeature("amoled_dark_theme"));
     }
 }

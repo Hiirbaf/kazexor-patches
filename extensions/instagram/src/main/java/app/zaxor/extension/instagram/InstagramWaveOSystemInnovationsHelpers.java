@@ -723,6 +723,42 @@ public final class InstagramWaveOSystemInnovationsHelpers {
         return sb.toString();
     }
 
+    // ── Wave P Fresh Upstream Sync Helpers (Pure JVM testable) ─────────────────
+
+    public static boolean isWavePFeatureActive(String featureId) {
+        return isWaveOActive(featureId);
+    }
+
+    /** Policy guard: ONLY permanent DM media may be saved; view-once / replay-once ephemeral media is strictly denied. */
+    public static boolean canSaveDirectChatMedia(boolean isEphemeralViewOnce, boolean isReplayOnly) {
+        if (isEphemeralViewOnce || isReplayOnly) return false;
+        return isWaveOActive("save_dm_chat_media_guard");
+    }
+
+    /** Returns true when a Search item type represents the horizontal Recent stories tray to hide. */
+    public static boolean shouldHideSearchRecentStoriesRow(String sectionType) {
+        if (sectionType == null || !isWaveOActive("hide_recent_stories_in_search")) return false;
+        String lower = sectionType.toLowerCase(Locale.ROOT);
+        return lower.contains("recent_stor") || lower.contains("story_tray") || lower.equals("recent_reels");
+    }
+
+    /** Filters Search/Profile item timestamps against an optional [minEpochSec, maxEpochSec] date filter. */
+    public static boolean matchesDateFilterRange(long itemEpochSec, long minEpochSec, long maxEpochSec) {
+        if (!isWaveOActive("search_date_filter_button")) return true;
+        if (itemEpochSec <= 0L) return true;
+        if (minEpochSec > 0L && itemEpochSec < minEpochSec) return false;
+        if (maxEpochSec > 0L && itemEpochSec > maxEpochSec) return false;
+        return true;
+    }
+
+    /** Returns true when long-press on Reels center canvas should suppress context menu (edge holds remain 2x). */
+    public static boolean shouldSuppressReelLongPressMenu(float touchX, float screenWidthPx) {
+        if (!isWaveOActive("reels_no_long_press_menu")) return false;
+        if (screenWidthPx <= 0f) return true;
+        float ratio = touchX / screenWidthPx;
+        return ratio >= 0.18f && ratio <= 0.82f;
+    }
+
     // ── Lifecycle Coordinator Entry ────────────────────────────────────────────
 
     public static void onApplicationCreate(Context app) {

@@ -323,3 +323,139 @@ val hookHealthTelemetryLocalPatch = bytecodePatch(
         markInstagramFeatureApplied(InstagramFeatureId.HOOK_HEALTH_TELEMETRY_LOCAL)
     }
 }
+
+// ── Wave P Fresh Upstream Sync (HushGram Dec 7-8, 2026) & Ergonomics (+8) ────
+
+@Suppress("unused")
+val reelsNoLongPressMenuPatch = bytecodePatch(
+    name = "No menu on Reels long press",
+    description = "Suppresses accidental long-press context menus on Reels while preserving edge-hold 2x playback speed (HushGram #187 upstream sync). [Toggle in Settings: Live]",
+    default = false,
+) {
+    category(CATEGORY_REELS)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        ensureTouchDispatchHook()
+        markInstagramFeatureApplied(InstagramFeatureId.REELS_NO_LONG_PRESS_MENU)
+    }
+}
+
+@Suppress("unused")
+val reelsStartOnFollowingPatch = bytecodePatch(
+    name = "Open Reels tab on Following",
+    description = "Prioritizes the Following / Friends Reels feed when switching to the Reels tab instead of algorithmic discovery (HushGram upstream sync). [Toggle in Settings: Live]",
+    default = false,
+) {
+    category(CATEGORY_REELS)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        ensureReelsPageFilterHook()
+        ensureInstagramLifecycleHooked()
+        markInstagramFeatureApplied(InstagramFeatureId.REELS_START_ON_FOLLOWING)
+    }
+}
+
+@Suppress("unused")
+val reelsDontSuggestAccountPatch = bytecodePatch(
+    name = "Dont suggest posts from account in Reel menu",
+    description = "Surfaces a quick account mute / dont-suggest action inside the Reels options menu for faster feed hygiene (HushGram upstream sync). [Toggle in Settings: Live]",
+    default = false,
+) {
+    category(CATEGORY_REELS)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        ensureReelsPageFilterHook()
+        ensureMediaBridges()
+        markInstagramFeatureApplied(InstagramFeatureId.REELS_DONT_SUGGEST_ACCOUNT)
+    }
+}
+
+@Suppress("unused")
+val videoEndedReplayButtonPatch = bytecodePatch(
+    name = "Replay button over ended video",
+    description = "Shows a clean non-intrusive Replay button overlay when Stop video looping halts playback at the end of a Reel or Feed video (HushGram upstream sync). [Toggle in Settings: Live]",
+    default = false,
+) {
+    category(CATEGORY_REELS)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        ensureWaveOPlayerHooks()
+        ensureInstagramLifecycleHooked()
+        markInstagramFeatureApplied(InstagramFeatureId.VIDEO_ENDED_REPLAY_BUTTON)
+    }
+}
+
+@Suppress("unused")
+val searchDateFilterButtonPatch = bytecodePatch(
+    name = "Search results date filter calendar",
+    description = "Adds a quick calendar date-range filter trigger on Search results and Profile Reels tabs for jumping directly to historical posts (HushGram upstream sync). [Toggle in Settings: Live]",
+    default = false,
+) {
+    category(CATEGORY_FEED)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        ensureParsedFeedItemFilterHook()
+        ensureInstagramLifecycleHooked()
+        markInstagramFeatureApplied(InstagramFeatureId.SEARCH_DATE_FILTER_BUTTON)
+    }
+}
+
+@Suppress("unused")
+val hideRecentStoriesInSearchPatch = bytecodePatch(
+    name = "Hide Recent stories row in Search",
+    description = "Hides the horizontal Recent story circles header row inside Search before typing while preserving text recent search history (HushGram #1014 upstream sync). [Toggle in Settings: Live]",
+    default = false,
+) {
+    category(CATEGORY_FEED)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        ensureParsedFeedItemFilterHook()
+        ensureInstagramLifecycleHooked()
+        markInstagramFeatureApplied(InstagramFeatureId.HIDE_RECENT_STORIES_IN_SEARCH)
+    }
+}
+
+@Suppress("unused")
+val reelAccentCaptionTintPatch = bytecodePatch(
+    name = "Accent-tinted Reel username and caption",
+    description = "Applies your active Aurora X0R accent color subtly to Reels creator handles and caption highlights for instant legibility (HushGram upstream sync). [Toggle in Settings: Live]",
+    default = false,
+) {
+    category(CATEGORY_APPEARANCE)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        ensureInstagramLifecycleHooked()
+        markInstagramFeatureApplied(InstagramFeatureId.REEL_ACCENT_CAPTION_TINT)
+    }
+}
+
+@Suppress("unused")
+val saveDmChatMediaGuardPatch = bytecodePatch(
+    name = "Save non-ephemeral chat photos and videos",
+    description = "Enables clean MediaStore saving on regular permanent Direct Message photos and videos while strictly excluding view-once and replay-once disappearing media (HushGram PR #1040). [Toggle in Settings: Live]",
+    default = false,
+) {
+    category(CATEGORY_DM)
+    dependsOn(instagramSettingsMenuPatch)
+    extendWith(EXTENSION_FILE)
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    execute {
+        ensureWaveODirectThreadHooks()
+        ensureMediaBridges()
+        markInstagramFeatureApplied(InstagramFeatureId.SAVE_DM_CHAT_MEDIA_GUARD)
+    }
+}
