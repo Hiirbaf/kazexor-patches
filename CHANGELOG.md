@@ -1,3 +1,15 @@
+## [1.70.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.69.0...v1.70.0) (2026-12-08)
+
+### ✨ New Features
+
+* **portfolio:** add 7 Wave P apps (Gboard, WhatsApp, YouTube Kids/TV/Unplugged/VR) expanding suite to 22 apps ([8091c00](https://github.com/k4z3x0r/kazexor-patches/commit/8091c00151a451845fac71a9f8139db304f7bf2f))
+* **tinder:** add opt-in GmsCore support for Google Login and push ([#21](https://github.com/k4z3x0r/kazexor-patches/issues/21)) ([0efb06f](https://github.com/k4z3x0r/kazexor-patches/commit/0efb06f31822be1f4cf9fbdab61dc13853b8adcc))
+
+### 🐛 Bug Fixes
+
+* **capcut:** allowlist regional CapCut effect/filter CDNs in Helios host check ([#24](https://github.com/k4z3x0r/kazexor-patches/issues/24)) ([b122401](https://github.com/k4z3x0r/kazexor-patches/commit/b12240193f1cf250ce0f809dc7bec1b85023a349))
+* **capcut:** block regional mon-/log-/applog- telemetry prefixes in functional host allowlist ([#24](https://github.com/k4z3x0r/kazexor-patches/issues/24)) ([e1498eb](https://github.com/k4z3x0r/kazexor-patches/commit/e1498ebefcdec6690baf48fb947b1f5f0eff2ad1))
+
 ## [1.69.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.68.0...v1.69.0) (2026-12-08)
 
 ### ✨ New Features
