@@ -1,3 +1,9 @@
+## [1.64.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.63.0...v1.64.0) (2026-12-08)
+
+### ✨ New Features
+
+* **portfolio:** Wave L 14-app overhaul, Tinder 17.46.1, Turkish (tr) i18n & Aurora X0R v2.1 ([c5dbc71](https://github.com/k4z3x0r/kazexor-patches/commit/c5dbc71c79f5ddb3501c5e466c3ca3c86c2e2d49))
+
 ## [1.63.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.62.0...v1.63.0) (2026-12-07)
 
 ### ✨ New Features

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.63.0** (`main`) · **1104 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.64.0** (`main`) · **1104 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -1073,7 +1073,7 @@
 
 <img src="https://publicmetadata.co.uk/com.tinder" width="48" height="48" alt="">
 
-**Supported versions:** `17.45.0`
+**Supported versions:** `17.46.1` `17.45.0`
 
 | Patch | Details |
 |---|---|
@@ -1108,7 +1108,7 @@
 | **Remove plan banners &amp; upgrade cards** | Removes Gold/Platinum/Plus promo banners and cards across Profile, Settings, Discovery Preferences, and the Likes tab CTA. |
 | **Remove sponsored chat messages** | Suppresses sponsored ad messages (/7214/mat.tinder) in the chat tab without disrupting unrelated merged observers. |
 | **Remove swipe-stack ads** | Blocks Google Ads and AdRec card injectors on both Main and Curated swipe decks. Toggleable live in Tinder X0R. |
-| **Remove upsell dialogs** | Dismisses MyLikes Platinum, Boost, Primetime Boost, Headless Purchase, and Secret Admirer upsell popups automatically. |
+| **Remove upsell dialogs** | Dismisses Boost, Primetime Boost, Headless Purchase, Secret Admirer, and legacy MyLikes Platinum (17.45.0) upsell popups automatically. |
 | **Sanitize sharing &amp; copied links** | Strips utm_*, fbclid, gclid, af_*, and referral tracking parameters from shared and copied Tinder URLs. |
 | **Screen comfort &amp; OLED night dimmer** | Adds an adjustable (0-65%) warm-amber or pure dim touch-passthrough screen filter across Tinder activities and dialogs. |
 | **Screen orientation lock** | Locks Tinder windows to Portrait, Sensor Portrait, or Full Sensor with reversible restoration when disabled. |
