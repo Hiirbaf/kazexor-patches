@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.66.0** (`main`) · **1184 patches** across **14 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.66.1** (`main`) · **1185 patches** across **14 apps** · back to [README](README.md)
 
 ---
 
@@ -1339,5 +1339,6 @@
 | **Unlock chat labels** | Opt-in toggle in Zaxor Settings to unlock Comm4Work conversation labels, tag manager, and label filter controls. |
 | **View online status privately** | Hide your activity and show confirmed current-online status in the individual chat header when available. |
 | **Voice note tools** | Adds Save voice note (.m4a/.aac) to the message long-press menu and configurable playback speed (1.0x / 1.25x / 1.5x / 2.0x) for chat voice messages in Zaxor Settings. |
+| **Wall comment Google Photos picker** | Adds a Google Photos / system photo picker button next to the default gallery icon when commenting on Timeline / Wall posts (Issue #20). |
 
 ---

@@ -9,7 +9,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.66.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.66.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**1184 patches** across **14 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.66.1](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.66.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**1185 patches** across **14 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 | 11 | <img src="https://publicmetadata.co.uk/com.spotify.music" width="24" height="24" align="absmiddle" alt=""> [**Spotify**](PATCHES.md#spotify-comspotifymusic) | 59 | `9.2.6.2785`, `9.2.4.2659`, `9.2.4.2644` | [`com.spotify.music`](https://play.google.com/store/apps/details?id=com.spotify.music) |
 | 12 | <img src="https://publicmetadata.co.uk/com.instagram.barcelona" width="24" height="24" align="absmiddle" alt=""> [**Threads**](PATCHES.md#threads-cominstagrambarcelona) | 69 | `457.0.0.57.74` | [`com.instagram.barcelona`](https://play.google.com/store/apps/details?id=com.instagram.barcelona) |
 | 13 | <img src="https://publicmetadata.co.uk/com.tinder" width="24" height="24" align="absmiddle" alt=""> [**Tinder**](PATCHES.md#tinder-comtinder) | 40 | `17.46.1`, `17.45.0` | [`com.tinder`](https://play.google.com/store/apps/details?id=com.tinder) |
-| 14 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 131 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 14 | <img src="https://publicmetadata.co.uk/com.zing.zalo" width="24" height="24" align="absmiddle" alt=""> [**Zalo**](PATCHES.md#zalo-comzingzalo) | 132 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ---

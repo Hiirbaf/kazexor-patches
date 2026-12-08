@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-08T10:08:57",
-  "description": "## [1.66.0](https://github.com/k4z3x0r/kazexor-patches/compare/v1.65.1...v1.66.0) (2026-12-08)\n\n### ✨ New Features\n\n* **wave-n:** Aurora X0R v3.0 (38 languages + 4 RTL), unified In-App Support Center, WCAG 2.2 AA & Issues [#15](https://github.com/k4z3x0r/kazexor-patches/issues/15)/[#16](https://github.com/k4z3x0r/kazexor-patches/issues/16)/[#18](https://github.com/k4z3x0r/kazexor-patches/issues/18)/[#19](https://github.com/k4z3x0r/kazexor-patches/issues/19) ([58aeb81](https://github.com/k4z3x0r/kazexor-patches/commit/58aeb81e6e15bd7670841f9a4f7ff6fa2874aa6b))",
-  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.66.0/patches-1.66.0.mpp",
+  "created_at": "2026-12-08T11:32:50",
+  "description": "## [1.66.1](https://github.com/k4z3x0r/kazexor-patches/compare/v1.66.0...v1.66.1) (2026-12-08)\n\n### 🐛 Bug Fixes\n\n* **zalo,messenger:** repair Mini Chat overlay touch blocking & add Wall comment Google Photos picker ([#20](https://github.com/k4z3x0r/kazexor-patches/issues/20)) ([8477dfd](https://github.com/k4z3x0r/kazexor-patches/commit/8477dfd4d5b8b879f0bf909cfc909796e3f383b7))",
+  "download_url": "https://github.com/k4z3x0r/kazexor-patches/releases/download/v1.66.1/patches-1.66.1.mpp",
   "signature_download_url": "",
-  "version": "1.66.0"
+  "version": "1.66.1"
 }
