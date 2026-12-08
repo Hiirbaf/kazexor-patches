@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "wave": "Wave T — Instagram 300-Patch Mega-Expansion & Discord Issue #26 Hardening",
-  "generated_at_utc": "2026-12-08T20:50:20Z",
-  "bundle": "patches-1.73.1.mpp",
-  "live_patches": 1832,
+  "wave": "Wave U — 36-App Morphe Expansion (atop Wave T Instagram 300)",
+  "generated_at_utc": "2026-12-08T21:28:00Z",
+  "bundle": "patches-1.74.0.mpp",
+  "live_patches": 1991,
   "static_verification": {
     "targets_passed": 17,
     "targets_total": 17,
@@ -1139,6 +1139,150 @@
   "audit_signoff": {
     "wave_t_code_reviewer_round2": "APPROVE (0 P0, 0 P1)",
     "wave_t_security_auditor_round2": "PASS (0 Critical, 0 High, 0 Medium; Policy/ReDoS/GPL-3.0 PASS)",
+    "wave_u_code_reviewer_round3": "APPROVE (0 P0, 0 P1, 0 P2, 0 Nits)",
+    "wave_u_security_auditor_round2": "PASS (0 Critical, 0 High, 0 Medium; final Low closed & unit-tested)",
     "dex2oat64_hard_fails_49d8c506": 0
+  },
+  "portfolio_apps": 36,
+  "extension_modules": 37,
+  "wave_u_batch2_dual_device_e2e": {
+    "mpp": "patches/build/libs/patches-1.74.0.mpp",
+    "apps": {
+      "telegram": {
+        "patch": {
+          "ok": true,
+          "rc": 0,
+          "secs": 6.6,
+          "static": {
+            "sha256": "1D19B7F5A9C0C6014DBD2A790B1D40C6ACA204CE07951C4BDEAF3CFAE9F22524",
+            "size_mb": 94.66,
+            "apksigner_ok": true,
+            "dex_count": 6,
+            "dexdump_ok": true,
+            "dex_errors": []
+          }
+        },
+        "devices": {
+          "49d8c506": {
+            "serial": "49d8c506",
+            "pkg": "org.telegram.messenger.x0r",
+            "install_rc": 0,
+            "install_out": "Performing Streamed Install\nSuccess",
+            "art_rc": 0,
+            "art_status": "PASS",
+            "art_hard_errors": null,
+            "pid_after_6s": "23761",
+            "pid_after_hub": "23761",
+            "fatal_count": 0,
+            "fatals": [],
+            "passed": true
+          },
+          "127.0.0.1:16544": {
+            "serial": "127.0.0.1:16544",
+            "pkg": "org.telegram.messenger.x0r",
+            "install_rc": 0,
+            "install_out": "Performing Streamed Install\nSuccess",
+            "art_rc": 0,
+            "art_status": "PASS",
+            "art_hard_errors": null,
+            "pid_after_6s": "9049",
+            "pid_after_hub": "9049",
+            "fatal_count": 0,
+            "fatals": [],
+            "passed": true
+          }
+        }
+      },
+      "candycrushsaga": {
+        "patch": {
+          "ok": true,
+          "rc": 0,
+          "secs": 8.7,
+          "static": {
+            "sha256": "E420388D70D16D09A7794551490743E95766936FDF3C3859D76A782B34BDB61A",
+            "size_mb": 162.26,
+            "apksigner_ok": true,
+            "dex_count": 7,
+            "dexdump_ok": true,
+            "dex_errors": []
+          }
+        },
+        "devices": {
+          "49d8c506": {
+            "serial": "49d8c506",
+            "pkg": "com.king.candycrushsaga.x0r",
+            "install_rc": 0,
+            "install_out": "Performing Streamed Install\nSuccess",
+            "art_rc": 0,
+            "art_status": "PASS",
+            "art_hard_errors": null,
+            "pid_after_6s": "22963",
+            "pid_after_hub": "22963",
+            "fatal_count": 0,
+            "fatals": [],
+            "passed": true
+          },
+          "127.0.0.1:16544": {
+            "serial": "127.0.0.1:16544",
+            "pkg": "com.king.candycrushsaga.x0r",
+            "install_rc": 0,
+            "install_out": "Performing Streamed Install\nSuccess",
+            "art_rc": 0,
+            "art_status": "PASS",
+            "art_hard_errors": null,
+            "pid_after_6s": "8298",
+            "pid_after_hub": "8298",
+            "fatal_count": 0,
+            "fatals": [],
+            "passed": true
+          }
+        }
+      },
+      "subwaysurfers": {
+        "patch": {
+          "ok": true,
+          "rc": 0,
+          "secs": 21.0,
+          "static": {
+            "sha256": "35A6B90B0B84D329B2395550AEAA8CA0601BD16061CEC85AF3CA310A4D2023D7",
+            "size_mb": 237.7,
+            "apksigner_ok": true,
+            "dex_count": 12,
+            "dexdump_ok": true,
+            "dex_errors": []
+          }
+        },
+        "devices": {
+          "49d8c506": {
+            "serial": "49d8c506",
+            "pkg": "com.kiloo.subwaysurf.x0r",
+            "install_rc": 0,
+            "install_out": "Performing Streamed Install\nSuccess",
+            "art_rc": 0,
+            "art_status": "PASS",
+            "art_hard_errors": null,
+            "pid_after_6s": "23760",
+            "pid_after_hub": "23760",
+            "fatal_count": 0,
+            "fatals": [],
+            "passed": true
+          },
+          "127.0.0.1:16544": {
+            "serial": "127.0.0.1:16544",
+            "pkg": "com.kiloo.subwaysurf.x0r",
+            "install_rc": 0,
+            "install_out": "Performing Streamed Install\nSuccess",
+            "art_rc": 0,
+            "art_status": "PASS",
+            "art_hard_errors": null,
+            "pid_after_6s": "8692",
+            "pid_after_hub": "8692",
+            "fatal_count": 0,
+            "fatals": [],
+            "passed": true
+          }
+        }
+      }
+    }
   }
 }
