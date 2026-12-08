@@ -646,11 +646,31 @@ class MessengerExtensionSyncTest {
             "onPresenceItemCreated",
             "onTypingBroadcast",
             "registerChatSeenMethod",
+            "onChatSeenBroadcast",
             "recordHeldChatSeen",
             "recordHeldE2eeMarker",
+            "registerSdkThreadMapping",
+            "shouldSuppressModularMarkRead",
+            "hasHeldReadForThread",
             "onConfirmedReadWatermark",
             "onComponentHostDispatchDraw",
         ).forEach { assertTrue(privContacts.contains(it), "MessengerPrivacyAndContactsHelpers missing $it") }
+
+        val privSafety = File(javaDir, "MessengerPrivacySafetyHelpers.java").readText()
+        listOf(
+            "evaluateLocalReadComparison",
+            "overrideCommunityThreadUnread",
+            "overrideThreadUnread",
+            "interceptMarkThreads",
+            "onUnreadBadgeUpdate",
+            "adjustUnreadBadgeCount",
+            "onChatViewOpened",
+            "markThreadLocallyReadManual",
+            "registerInboxSupplier",
+            "registerInboxCoordinator",
+            "setInboxRefreshMethodName",
+            "setSummaryTimestampFields",
+        ).forEach { assertTrue(privSafety.contains(it), "MessengerPrivacySafetyHelpers missing $it") }
 
         val inboxChat = File(javaDir, "MessengerInboxAndChatHelpers.java").readText()
         listOf(

@@ -54,6 +54,7 @@ public final class MessengerSettings {
     public static final String KEY_HIDDEN_CHAT_KEYS = "msg_hidden_chat_keys";
     public static final String KEY_LOCAL_PIN_KEYS = "msg_local_pin_keys";
     public static final String KEY_LOCAL_READ_MAP = "msg_local_read_map";
+    public static final String KEY_LOCAL_READ_HELD = "msg_local_read_held";
     public static final String KEY_SPECIAL_CONTACT_IDS = "msg_special_contact_ids";
     public static final String KEY_CHAT_MENU_HIDDEN = "msg_chat_menu_hidden";
     public static final String KEY_PROFILE_MENU_HIDDEN = "msg_profile_menu_hidden";
@@ -171,6 +172,7 @@ public final class MessengerSettings {
     public static void setPaused(boolean paused) {
         cachedPaused = paused;
         putBoolean(KEY_PAUSED, paused);
+        notifyLocalReadSettingsChanged();
         MessengerLogger.i("Master Pause -> " + paused);
     }
 
@@ -527,6 +529,12 @@ public final class MessengerSettings {
             putBoolean(MessengerPatchFeature.SECURE_CHAT.prefKey, false);
             MessengerLogger.i("Conflict guard: disabled secure_chat because allow_screenshots was enabled.");
         }
+        if (feature == MessengerPatchFeature.LOCAL_READ_STATE
+                || feature == MessengerPatchFeature.MARK_CHATS_READ_LOCALLY
+                || feature == MessengerPatchFeature.MARK_READ_BUTTON
+                || feature == MessengerPatchFeature.HIDE_READ_RECEIPTS) {
+            notifyLocalReadSettingsChanged();
+        }
     }
 
     public static boolean getBooleanRaw(String key, boolean defaultValue) {
@@ -677,6 +685,23 @@ public final class MessengerSettings {
         }
     }
 
+    /**
+     * Synchronous commit variant intended for background persistence threads so state survives
+     * immediate process termination (e.g., force-stop).
+     */
+    public static boolean putStringCommit(String key, String value) {
+        SharedPreferences sp = ensurePrefs();
+        if (value == null) {
+            CACHE.remove(key);
+        } else {
+            CACHE.put(key, value);
+        }
+        if (sp != null) {
+            return sp.edit().putString(key, value).commit();
+        }
+        return true;
+    }
+
     private static SharedPreferences ensurePrefs() {
         if (prefs == null) {
             init(null);
@@ -711,6 +736,8 @@ public final class MessengerSettings {
         if (KEY_PAUSED.equals(key)
                 || KEY_HIDDEN_CHAT_KEYS.equals(key)
                 || KEY_LOCAL_PIN_KEYS.equals(key)
+                || KEY_LOCAL_READ_MAP.equals(key)
+                || KEY_LOCAL_READ_HELD.equals(key)
                 || KEY_SPECIAL_CONTACT_IDS.equals(key)
                 || MessengerPatchFeature.MESSENGER_APP_LOCK.prefKey.equals(key)) {
             return false;
@@ -923,10 +950,15 @@ public final class MessengerSettings {
     }
 
     private static void resetHelperCaches() {
+        try { MessengerPrivacySafetyHelpers.resetLocalReadCaches(); } catch (Throwable ignored) {}
         try { MessengerPrivacyAndContactsHelpers.resetCaches(); } catch (Throwable ignored) {}
         try { MessengerInboxAndChatHelpers.resetCaches(); } catch (Throwable ignored) {}
         try { MessengerMediaAndMenusHelpers.resetCaches(); } catch (Throwable ignored) {}
         try { MessengerAppearanceWave3Helpers.resetCaches(); } catch (Throwable ignored) {}
+    }
+
+    private static void notifyLocalReadSettingsChanged() {
+        try { MessengerPrivacySafetyHelpers.onLocalReadSettingsChanged(); } catch (Throwable ignored) {}
     }
 
     static void clearTestState() {

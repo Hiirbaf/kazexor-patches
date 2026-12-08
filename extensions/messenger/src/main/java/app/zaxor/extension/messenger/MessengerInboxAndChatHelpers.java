@@ -150,11 +150,14 @@ public final class MessengerInboxAndChatHelpers {
     public static void onMsysChatViewCreated(Object fragment, View root) {
         if (root == null) return;
         try {
+            String openedKey = extractThreadKeyString(fragment);
+            if (openedKey != null && !openedKey.isEmpty()) {
+                MessengerPrivacySafetyHelpers.onChatViewOpened(openedKey);
+            }
             if (MessengerSettings.isActive(MessengerPatchFeature.JUMP_TO_FIRST_OR_DATE)) {
                 attachJumpToTopButton(root);
             }
-            if (MessengerSettings.isActive(MessengerPatchFeature.MARK_READ_BUTTON)
-                    && MessengerSettings.isActive(MessengerPatchFeature.HIDE_READ_RECEIPTS)) {
+            if (MessengerSettings.isActive(MessengerPatchFeature.MARK_READ_BUTTON)) {
                 attachMarkAsReadButton(fragment, root);
             }
             if (MessengerSettings.isActive(MessengerPatchFeature.SHOW_PINNED_MESSAGES)) {
@@ -221,52 +224,125 @@ public final class MessengerInboxAndChatHelpers {
         return MessengerRuntime.getCurrentActivity();
     }
 
-    private static void attachMarkAsReadButton(final Object fragment, View root) {
+    private static void attachMarkAsReadButton(final Object fragment, final View root) {
         final FrameLayout vg = resolveOverlayFrame(root);
-        if (vg == null) return;
+        if (vg == null) {
+            root.post(() -> {
+                FrameLayout deferred = resolveOverlayFrame(root);
+                if (deferred != null) {
+                    installMarkAsReadButton(fragment, root, deferred);
+                }
+            });
+            return;
+        }
+        installMarkAsReadButton(fragment, root, vg);
+    }
+
+    private static void installMarkAsReadButton(final Object fragment, final View root, final FrameLayout vg) {
         try {
             final Context ctx = vg.getContext();
-            View.OnClickListener listener = v -> {
-                String tk = extractThreadKeyString(fragment);
-                String key = tk != null ? tk : "active";
-                long now = System.currentTimeMillis();
-                boolean sent = MessengerPrivacyAndContactsHelpers.triggerManualMarkAsRead(key);
-                if (sent) {
-                    MessengerPrivacyAndContactsHelpers.onConfirmedReadWatermark(key, now);
-                } else {
-                    MessengerPrivacyAndContactsHelpers.markThreadReadLocally(key, now);
-                }
-                Toast.makeText(ctx, sent
-                        ? MessengerI18n.t("Đã gửi trạng thái Đã xem cho đoạn chat này!", "Sent Seen receipt for this chat!")
-                        : MessengerI18n.t("Đã đánh dấu đọc cục bộ!", "Marked as read locally!"), Toast.LENGTH_SHORT).show();
-            };
-            View existing = vg.findViewWithTag(TAG_MARK_READ_BTN);
-            if (existing != null) {
-                existing.setOnClickListener(listener);
-                bindOverlayDetachCleanup(root, vg, existing);
-                return;
+            final View existing = vg.findViewWithTag(TAG_MARK_READ_BTN);
+            final TextView btn;
+            if (existing instanceof TextView) {
+                btn = (TextView) existing;
+            } else {
+                btn = new TextView(ctx);
+                btn.setTag(TAG_MARK_READ_BTN);
+                btn.setText("✓");
+                btn.setTextColor(Color.WHITE);
+                btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                btn.setTypeface(Typeface.DEFAULT_BOLD);
+                btn.setGravity(Gravity.CENTER);
+                btn.setClickable(true);
+                btn.setFocusable(true);
+                btn.setElevation(dp(ctx, 6));
+                int sz = dp(ctx, 36);
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(sz, sz, Gravity.BOTTOM | Gravity.START);
+                lp.leftMargin = dp(ctx, 12);
+                lp.bottomMargin = dp(ctx, 128);
+                vg.addView(btn, lp);
             }
-            TextView btn = new TextView(ctx);
-            btn.setTag(TAG_MARK_READ_BTN);
-            btn.setText("✓");
-            btn.setTextColor(Color.WHITE);
-            btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            btn.setTypeface(Typeface.DEFAULT_BOLD);
-            btn.setGravity(Gravity.CENTER);
-            btn.setContentDescription(MessengerI18n.t("Đánh dấu đã đọc thủ công", "Mark as read manually"));
-            GradientDrawable bg = new GradientDrawable();
-            bg.setShape(GradientDrawable.OVAL);
-            bg.setColor(0xCC0A66FF);
-            bg.setStroke(dp(ctx, 1), 0x667DD3FC);
-            btn.setBackground(bg);
-            int sz = dp(ctx, 34);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(sz, sz, Gravity.BOTTOM | Gravity.START);
-            lp.leftMargin = dp(ctx, 12);
-            lp.bottomMargin = dp(ctx, 128);
-            btn.setOnClickListener(listener);
-            vg.addView(btn, lp);
+            btn.setContentDescription(MessengerI18n.t(
+                    "Đánh dấu đã đọc cục bộ (nhấn giữ để gửi Đã xem)",
+                    "Mark as read locally (long-press to send Seen)"));
+
+            String initialKey = resolveLiveChatThreadKey(fragment);
+            styleMarkReadButton(btn, ctx, MessengerPrivacySafetyHelpers.isThreadCurrentlyMarkedReadLocally(initialKey));
+
+            // Single tap: ALWAYS mark this conversation read locally — NEVER send a remote Seen receipt!
+            btn.setOnClickListener(v -> {
+                String key = resolveLiveChatThreadKey(fragment);
+                if (key == null || key.isEmpty()) {
+                    MessengerLogger.w("Mark-read button tapped but ThreadKey could not be resolved.");
+                    Toast.makeText(ctx, MessengerI18n.t(
+                            "Chưa xác định được đoạn chat để đánh dấu đã đọc.",
+                            "Could not resolve chat thread key."), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                boolean marked = MessengerPrivacySafetyHelpers.markThreadLocallyReadManual(key);
+                styleMarkReadButton(btn, ctx, marked);
+                Toast.makeText(ctx, MessengerI18n.t(
+                        "Đã đánh dấu đã đọc cục bộ!",
+                        "Marked as read locally!"), Toast.LENGTH_SHORT).show();
+            });
+
+            // Long press: optional explicit confirmation before transmitting a held remote Seen receipt.
+            btn.setOnLongClickListener(v -> {
+                String key = resolveLiveChatThreadKey(fragment);
+                if (key == null || key.isEmpty()) return true;
+                if (!MessengerSettings.isActive(MessengerPatchFeature.HIDE_READ_RECEIPTS)
+                        || !MessengerPrivacyAndContactsHelpers.hasHeldReadForThread(key)) {
+                    Toast.makeText(ctx, MessengerI18n.t(
+                            "Không có báo Đã xem đang giữ cho đoạn chat này.",
+                            "No held Seen receipt for this chat."), Toast.LENGTH_SHORT).show();
+                    return true;
+                }
+                Activity act = unwrapActivity(ctx);
+                if (act == null || act.isFinishing() || act.isDestroyed()) return true;
+                new AlertDialog.Builder(act, android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle(MessengerI18n.t("Gửi báo Đã xem?", "Send Seen receipt?"))
+                        .setMessage(MessengerI18n.t(
+                                "Xác nhận gửi trạng thái Đã xem lên máy chủ cho đoạn chat này?",
+                                "Send a remote Seen receipt to the sender for this chat?"))
+                        .setPositiveButton(MessengerI18n.t("Gửi Đã xem", "Send Seen"), (d, w) -> {
+                            boolean sent = MessengerPrivacyAndContactsHelpers.triggerManualMarkAsRead(key);
+                            if (sent) {
+                                styleMarkReadButton(btn, ctx, true);
+                                Toast.makeText(ctx, MessengerI18n.t(
+                                        "Đã gửi trạng thái Đã xem cho đoạn chat này!",
+                                        "Sent Seen receipt for this chat!"), Toast.LENGTH_SHORT).show();
+                            }
+                        })
+                        .setNegativeButton(MessengerI18n.t("Hủy", "Cancel"), null)
+                        .show();
+                return true;
+            });
+
+            btn.bringToFront();
             bindOverlayDetachCleanup(root, vg, btn);
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            MessengerLogger.w("attachMarkAsReadButton skipped: " + t.getMessage());
+        }
+    }
+
+    private static void styleMarkReadButton(TextView btn, Context ctx, boolean markedLocally) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        if (markedLocally) {
+            bg.setColor(0xDD10B981); // Emerald confirmation state: locally read
+            bg.setStroke(dp(ctx, 1), 0x88A7F3D0);
+        } else {
+            bg.setColor(0xDD0A66FF); // Vivid Messenger blue checkmark
+            bg.setStroke(dp(ctx, 1), 0x887DD3FC);
+        }
+        btn.setBackground(bg);
+    }
+
+    private static String resolveLiveChatThreadKey(Object fragment) {
+        String tk = extractThreadKeyString(fragment);
+        if (tk != null && !tk.isEmpty()) return tk;
+        String last = MessengerPrivacySafetyHelpers.getLastOpenedChatThreadKey();
+        return (last != null && !last.isEmpty()) ? last : null;
     }
 
     public static void setPinnedSheetShowMethod(String methodName) {
@@ -390,8 +466,15 @@ public final class MessengerInboxAndChatHelpers {
     }
 
     private static android.os.Parcelable extractThreadKeyParcelable(Object obj) {
-        if (obj == null) return null;
+        return extractThreadKeyParcelable(obj, 0);
+    }
+
+    private static android.os.Parcelable extractThreadKeyParcelable(Object obj, int depth) {
+        if (obj == null || depth > 2) return null;
         try {
+            if (obj instanceof android.os.Parcelable && obj.getClass().getName().endsWith("ThreadKey")) {
+                return (android.os.Parcelable) obj;
+            }
             for (Class<?> c = obj.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
                 for (Field f : c.getDeclaredFields()) {
                     if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
@@ -406,15 +489,89 @@ public final class MessengerInboxAndChatHelpers {
             for (Class<?> c = obj.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
                 for (Field f : c.getDeclaredFields()) {
                     if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
-                    if (f.getType().getName().endsWith("ThreadSummary")) {
+                    String tn = f.getType().getName();
+                    if (tn.endsWith("ThreadSummary") || f.getName().contains("threadViewCreator")) {
                         f.setAccessible(true);
-                        Object summary = f.get(obj);
-                        if (summary != null) {
-                            android.os.Parcelable nested = extractThreadKeyParcelable(summary);
+                        Object nestedObj = f.get(obj);
+                        if (nestedObj != null && nestedObj != obj) {
+                            android.os.Parcelable nested = extractThreadKeyParcelable(nestedObj, depth + 1);
                             if (nested != null) return nested;
                         }
                     }
                 }
+            }
+            // Fragment getArguments() fallback, including Meta OpaqueParcelable unwrapping
+            if (depth == 0) {
+                Method getArgs = findMethodInHierarchy(obj.getClass(), "getArguments");
+                if (getArgs != null) {
+                    Object args = getArgs.invoke(obj);
+                    if (args instanceof android.os.Bundle) {
+                        android.os.Parcelable fromBundle = extractThreadKeyFromBundle(
+                                (android.os.Bundle) args, obj.getClass().getClassLoader());
+                        if (fromBundle != null) return fromBundle;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static android.os.Parcelable extractThreadKeyFromBundle(android.os.Bundle b, ClassLoader cl) {
+        if (b == null) return null;
+        try {
+            Object preferred = b.get("thread_key");
+            android.os.Parcelable hit = unwrapThreadKeyCandidate(preferred, cl);
+            if (hit != null) return hit;
+            for (String k : b.keySet()) {
+                if (k == null || "thread_key".equals(k)
+                        || !k.toLowerCase(Locale.ROOT).contains("thread")) continue;
+                Object val = b.get(k);
+                hit = unwrapThreadKeyCandidate(val, cl);
+                if (hit != null) return hit;
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static android.os.Parcelable unwrapThreadKeyCandidate(Object val, ClassLoader cl) {
+        if (val == null) return null;
+        String clsName = val.getClass().getName();
+        if (clsName.endsWith("ThreadKey") && val instanceof android.os.Parcelable) {
+            return (android.os.Parcelable) val;
+        }
+        if (clsName.endsWith("OpaqueParcelable")) {
+            return unwrapOpaqueThreadKey(val, cl != null ? cl : val.getClass().getClassLoader());
+        }
+        return null;
+    }
+
+    static android.os.Parcelable unwrapOpaqueThreadKey(Object opaque, ClassLoader cl) {
+        if (opaque == null) return null;
+        try {
+            byte[] raw = null;
+            for (Field f : opaque.getClass().getDeclaredFields()) {
+                if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getType() == byte[].class) {
+                    f.setAccessible(true);
+                    raw = (byte[]) f.get(opaque);
+                    break;
+                }
+            }
+            if (raw == null || raw.length == 0 || raw.length > 4096) return null;
+            ClassLoader loader = cl != null ? cl : MessengerInboxAndChatHelpers.class.getClassLoader();
+            Class<?> tkCls = Class.forName("com.facebook.messaging.model.threadkey.ThreadKey", false, loader);
+            Object creatorObj = tkCls.getField("CREATOR").get(null);
+            if (!(creatorObj instanceof android.os.Parcelable.Creator<?>)) return null;
+            android.os.Parcel parcel = android.os.Parcel.obtain();
+            try {
+                parcel.unmarshall(raw, 0, raw.length);
+                parcel.setDataPosition(0);
+                Object created = ((android.os.Parcelable.Creator<?>) creatorObj).createFromParcel(parcel);
+                if (parcel.dataAvail() == 0 && created instanceof android.os.Parcelable && tkCls.isInstance(created)) {
+                    return (android.os.Parcelable) created;
+                }
+            } finally {
+                parcel.recycle();
             }
         } catch (Throwable ignored) {}
         return null;
@@ -768,7 +925,7 @@ public final class MessengerInboxAndChatHelpers {
             btn.setBackground(bg);
             int sz = dp(ctx, 36);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(sz, sz, Gravity.BOTTOM | Gravity.START);
-            lp.leftMargin = dp(ctx, 12);
+            lp.setMarginStart(dp(ctx, 12));
             lp.bottomMargin = dp(ctx, 84);
             btn.setOnClickListener(v -> scrollChatListUp(vg));
             btn.setOnLongClickListener(v -> {
@@ -1417,12 +1574,13 @@ public final class MessengerInboxAndChatHelpers {
             }
             for (Class<?> c = summary.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
                 for (Field f : c.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
                     String tname = f.getType().getName();
                     if (tname.endsWith("ThreadKey")) {
                         f.setAccessible(true);
                         Object tk = f.get(summary);
                         if (tk != null) return tk.toString();
-                    } else if (tname.endsWith("ThreadSummary")) {
+                    } else if (tname.endsWith("ThreadSummary") || f.getName().contains("threadViewCreator")) {
                         f.setAccessible(true);
                         Object ts = f.get(summary);
                         if (ts != null && ts != summary) {
@@ -1432,20 +1590,18 @@ public final class MessengerInboxAndChatHelpers {
                     }
                 }
             }
-            // Fragment getArguments() fallback
-            try {
-                Method getArgs = summary.getClass().getMethod("getArguments");
-                Object args = getArgs.invoke(summary);
-                if (args instanceof android.os.Bundle) {
-                    android.os.Bundle b = (android.os.Bundle) args;
-                    for (String k : b.keySet()) {
-                        Object val = b.get(k);
-                        if (val != null && val.getClass().getName().endsWith("ThreadKey")) {
-                            return val.toString();
-                        }
+            // Fragment getArguments() fallback (unwrapping Meta OpaqueParcelable)
+            if (depth == 0) {
+                Method getArgs = findMethodInHierarchy(summary.getClass(), "getArguments");
+                if (getArgs != null) {
+                    Object args = getArgs.invoke(summary);
+                    if (args instanceof android.os.Bundle) {
+                        android.os.Parcelable tk = extractThreadKeyFromBundle(
+                                (android.os.Bundle) args, summary.getClass().getClassLoader());
+                        if (tk != null) return tk.toString();
                     }
                 }
-            } catch (Throwable ignored) {}
+            }
         } catch (Throwable ignored) {}
         return null;
     }

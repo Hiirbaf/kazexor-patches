@@ -216,22 +216,22 @@ public enum MessengerPatchFeature {
             "Shows a confirmation dialog before starting an audio or video call so stray taps never ring anyone."
     ),
     LOCAL_READ_STATE(
-            "local_read_state", "msg_local_read_state", false, Section.PRIVACY, false,
+            "local_read_state", "msg_local_read_state", true, Section.PRIVACY, false,
             "Đánh dấu đã đọc chỉ trên máy này", "Mark as read stays on this phone",
             "Bấm Đánh dấu đã đọc ngoài danh sách chat chỉ xóa in đậm và số chưa đọc trên máy mà không gửi báo Đã xem lên máy chủ.",
             "Pressing Mark as read in the chat list clears unread styling and badge counts locally without notifying the sender."
     ),
     MARK_CHATS_READ_LOCALLY(
-            "mark_chats_read_locally", "msg_mark_chats_read_locally", false, Section.PRIVACY, false,
-            "Tự xóa chữ in đậm khi mở xem (vẫn ẩn Đã xem)", "Mark chats read on this phone",
-            "Khi mở đọc một đoạn chat lúc đang bật Ẩn trạng thái đã xem, tự xóa chữ in đậm và số chưa đọc trên máy mà không gửi báo Đã xem.",
-            "Clears the bold unread appearance locally when you open a chat while Hide read receipts is on, without sending Seen."
+            "mark_chats_read_locally", "msg_mark_chats_read_locally", true, Section.PRIVACY, false,
+            "Tự đánh dấu đã đọc cục bộ khi mở chat", "Mark chats read locally when opened",
+            "Tự động đánh dấu đoạn chat đã đọc ngay trên máy (xóa chữ in đậm và giảm số chưa đọc) khi mở xem mà không gửi báo Đã xem lên máy chủ.",
+            "Automatically marks conversations read locally on this phone (clearing bold text and badge counts) when opened, without sending Seen."
     ),
     MARK_READ_BUTTON(
             "mark_read_button", "msg_mark_read_button", true, Section.PRIVACY, false,
-            "Nút gửi Đã xem thủ công trên thanh chat", "Mark as read button",
-            "Thêm biểu tượng phong bì trên thanh đầu khung chat khi đang ẩn Đã xem để bạn tự quyết định lúc nào gửi Đã xem.",
-            "Adds a manual Mark as read envelope button in the chat top bar while Hide read receipts is active."
+            "Nút dấu tích xanh đánh dấu đã đọc cục bộ", "Mark as read button in chat",
+            "Thêm nút dấu tích xanh nổi trong đoạn chat: bấm để đánh dấu đã đọc cục bộ không gửi Đã xem, hoặc nhấn giữ để xác nhận gửi Đã xem lên máy chủ.",
+            "Adds a floating blue checkmark button in chat: tap to mark read locally without sending Seen, or long-press to confirm sending a remote Seen receipt."
     ),
     SPECIAL_CONTACTS(
             "special_contacts", "msg_special_contacts", false, Section.PRIVACY, false,

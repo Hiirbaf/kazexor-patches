@@ -18,6 +18,7 @@ public class MessengerExtensionTest {
         MessengerSettings.clearTestState();
         MessengerMessageLog.clearTestState();
         MessengerQuicksnapHelpers.clearTestState();
+        MessengerPrivacySafetyHelpers.clearTestState();
         MessengerPrivacyAndContactsHelpers.clearTestState();
         MessengerInboxAndChatHelpers.clearTestState();
         MessengerMediaAndMenusHelpers.clearTestState();
@@ -854,5 +855,194 @@ public class MessengerExtensionTest {
                 MessengerFocusTimer.shouldShowBreakReminder(true, 37, 25, baseDay + 37 * 60_000L, baseDay + 26 * 60_000L));
         MessengerFocusTimer.resetToday();
         assertEquals(0, MessengerFocusTimer.getTodayMinutesAt(baseDay + 38 * 60_000L));
+    }
+
+    public static final class FakeBadgeCalculator {
+        int invokeCount = 0;
+        int lastAdjustedTotal = -1;
+
+        public void updateBadge(String trigger, String source, int group, int total, int open, int e2ee, int extra) {
+            invokeCount++;
+            lastAdjustedTotal = MessengerPrivacySafetyHelpers.onUnreadBadgeUpdate(
+                    this, trigger, source, group, total, open, e2ee, extra);
+        }
+    }
+
+    public static final class FakeKotlinFn0 {
+        int calls = 0;
+
+        public Object invoke() {
+            calls++;
+            return null;
+        }
+    }
+
+    @Test
+    public void localReadSettingsDefaultsTitlesSearchAndBackupExclusionWork() {
+        // 1. All 3 local-read features must default ON to match their Morphe patch default=true
+        assertTrue(MessengerPatchFeature.LOCAL_READ_STATE.defaultEnabled);
+        assertTrue(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY.defaultEnabled);
+        assertTrue(MessengerPatchFeature.MARK_READ_BUTTON.defaultEnabled);
+        assertEquals("Mark chats read locally when opened", MessengerPatchFeature.MARK_CHATS_READ_LOCALLY.titleEn);
+
+        // 2. Token-aware search must reliably find local-read settings across English, Vietnamese, and IDs
+        assertTrue(MessengerSettingsDialog.matchesFeatureSearch(
+                MessengerPatchFeature.MARK_CHATS_READ_LOCALLY, "Mark chat read locally when opened"));
+        assertTrue(MessengerSettingsDialog.matchesFeatureSearch(
+                MessengerPatchFeature.MARK_CHATS_READ_LOCALLY, "read locally"));
+        assertTrue(MessengerSettingsDialog.matchesFeatureSearch(
+                MessengerPatchFeature.MARK_CHATS_READ_LOCALLY, "mark_chats_read_locally"));
+        assertTrue(MessengerSettingsDialog.matchesFeatureSearch(
+                MessengerPatchFeature.MARK_CHATS_READ_LOCALLY, "da doc cuc bo"));
+        assertTrue(MessengerSettingsDialog.matchesFeatureSearch(
+                MessengerPatchFeature.MARK_READ_BUTTON, "blue checkmark"));
+        assertTrue(MessengerSettingsDialog.matchesFeatureSearch(
+                MessengerPatchFeature.MARK_READ_BUTTON, "tich xanh"));
+        assertFalse(MessengerSettingsDialog.matchesFeatureSearch(
+                MessengerPatchFeature.MARK_CHATS_READ_LOCALLY, "video call recorder"));
+
+        // 3. Local read maps must NEVER leak into JSON backups or be overwritten by crafted imports
+        MessengerSettings.putString(MessengerSettings.KEY_LOCAL_READ_MAP, "{\"ONE_TO_ONE:1:2\":1700000000000}");
+        MessengerSettings.putString(MessengerSettings.KEY_LOCAL_READ_HELD, "{\"ONE_TO_ONE:1:2\":1700000000000}");
+        String exported = MessengerSettings.exportJson();
+        assertFalse(exported.contains(MessengerSettings.KEY_LOCAL_READ_MAP));
+        assertFalse(exported.contains(MessengerSettings.KEY_LOCAL_READ_HELD));
+        String crafted = "{\"schema\":\"zaxor-messenger-settings\",\"version\":1,\"settings\":{"
+                + "\"msg_local_read_map\":\"evil\",\"msg_local_read_held\":\"evil\",\"msg_language\":\"en\"}}";
+        assertEquals(1, MessengerSettings.importJson(crafted));
+    }
+
+    @Test
+    public void localReadUnifiedEngineDiffUtilClockSkewNewMessageAndBadgePersistence() {
+        MessengerSettings.markApplied(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY.id);
+        MessengerSettings.markApplied(MessengerPatchFeature.LOCAL_READ_STATE.id);
+        MessengerSettings.markApplied(MessengerPatchFeature.MARK_READ_BUTTON.id);
+        assertTrue(MessengerSettings.isActive(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY));
+        assertTrue(MessengerSettings.isActive(MessengerPatchFeature.LOCAL_READ_STATE));
+
+        String tkUnread = "ONE_TO_ONE:1001:9000";
+        String tkAlreadyRead = "ONE_TO_ONE:2002:9000";
+        String tkGroup = "GROUP:555555";
+        long now = System.currentTimeMillis();
+        // Simulate server clock 2 minutes ahead of device clock
+        long skewedNewest = now + 120_000L;
+
+        // Use value-equal summaries whose hashCode()/equals() mirror Meta's real ThreadSummary
+        // so tests enforce strict reference-identity (==) settling without calling hashCode().
+        final class ValueEqualSummary {
+            final String id;
+            ValueEqualSummary(String id) { this.id = id; }
+            @Override public int hashCode() { throw new AssertionError("Settling cache must never invoke ThreadSummary.hashCode()"); }
+            @Override public boolean equals(Object o) { return o instanceof ValueEqualSummary && id.equals(((ValueEqualSummary) o).id); }
+        }
+        Object oldSummary = new ValueEqualSummary(tkUnread);
+        Object newSummary = new ValueEqualSummary(tkUnread);
+        Object alreadyReadSummary = new ValueEqualSummary(tkAlreadyRead);
+
+        // Stock evaluates tkUnread as unread (-1) and tkAlreadyRead as read (0)
+        assertEquals(-1, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkUnread, oldSummary, skewedNewest, -1));
+        assertEquals(0, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkAlreadyRead, alreadyReadSummary, now - 5_000L, 0));
+
+        // Badge calculator starts with 3 unread chats
+        FakeBadgeCalculator calc = new FakeBadgeCalculator();
+        calc.updateBadge("init", "cql", 0, 3, 2, 1, 0);
+        assertEquals(3, calc.lastAdjustedTotal);
+
+        // Opening an ALREADY-READ chat must NOT falsely reduce the unread badge for other chats
+        MessengerPrivacySafetyHelpers.onChatViewOpened(tkAlreadyRead);
+        assertEquals(3, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(3));
+
+        // Opening the UNREAD skewed chat marks it locally read (handling server-ahead clock skew)
+        MessengerPrivacySafetyHelpers.onChatViewOpened(tkUnread);
+        assertTrue(MessengerPrivacySafetyHelpers.isThreadCurrentlyMarkedReadLocally(tkUnread));
+        // DiffUtil settling: oldSummary still answers unread (-1), fresh newSummary answers read (0)!
+        assertEquals(-1, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkUnread, oldSummary, skewedNewest, -1));
+        assertEquals(0, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkUnread, newSummary, skewedNewest, -1));
+        // Badge drops from 3 -> 2 without double-subtracting on recount
+        MessengerPrivacySafetyHelpers.runBadgeRecountNow();
+        assertEquals(2, calc.lastAdjustedTotal);
+        MessengerPrivacySafetyHelpers.runBadgeRecountNow();
+        assertEquals(2, calc.lastAdjustedTotal);
+
+        // Group chat manual mark via blue checkmark reduces badge from 2 -> 1
+        assertEquals(-1, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkGroup, new Object(), now, -1));
+        assertTrue(MessengerPrivacySafetyHelpers.markThreadLocallyReadManual(tkGroup));
+        assertEquals(0, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkGroup, new Object(), now, -1));
+        MessengerPrivacySafetyHelpers.runBadgeRecountNow();
+        assertEquals(1, calc.lastAdjustedTotal);
+
+        // Simulated cold restart: flush IO, drop RAM maps (keep prefs), verify both thread & badge persist!
+        MessengerPrivacySafetyHelpers.flushLocalReadIoForTest();
+        MessengerPrivacySafetyHelpers.resetLocalReadCaches();
+        assertEquals(0, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkUnread, new Object(), skewedNewest, -1));
+        assertEquals(0, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkGroup, new Object(), now, -1));
+        assertEquals(1, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(3));
+
+        // New incoming message on tkUnread flips it back to UNREAD (-1) and restores badge from 1 -> 2
+        assertEquals(-1, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkUnread, new Object(), skewedNewest + 1_000L, -1));
+        assertFalse(MessengerPrivacySafetyHelpers.isThreadCurrentlyMarkedReadLocally(tkUnread));
+        assertEquals(2, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(3));
+
+        // Server-side read sync on tkGroup clears local hold and restores exact badge math
+        assertEquals(0, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tkGroup, new Object(), now, 0));
+        assertEquals(3, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(3));
+    }
+
+    @Test
+    public void localReadCombinationsAndBlueCheckmarkNeverLeakRemoteSeen() {
+        String tk = "ONE_TO_ONE:77777:99999";
+        long now = System.currentTimeMillis();
+
+        // Combo 1: Only MARK_READ_BUTTON enabled individually
+        MessengerSettings.markApplied(MessengerPatchFeature.MARK_READ_BUTTON.id);
+        assertTrue(MessengerPrivacySafetyHelpers.isLocalReadActive());
+        assertTrue(MessengerPrivacySafetyHelpers.markThreadLocallyReadManual(tk));
+        assertEquals(0, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tk, new Object(), now, -1));
+        assertEquals(1, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(2));
+
+        // Combo 2: HIDE_READ_RECEIPTS ON + MARK_CHATS_READ_LOCALLY OFF + MARK_READ_BUTTON ON
+        MessengerPrivacySafetyHelpers.clearTestState();
+        MessengerPrivacyAndContactsHelpers.clearTestState();
+        MessengerSettings.clearTestState();
+        MessengerSettings.markApplied(MessengerPatchFeature.HIDE_READ_RECEIPTS.id);
+        MessengerSettings.markApplied(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY.id);
+        MessengerSettings.markApplied(MessengerPatchFeature.MARK_READ_BUTTON.id);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY, false);
+
+        final boolean[] remoteSeenSent = new boolean[]{false};
+        // Suppress remote Seen broadcast using real ThreadKey (NOT messageId)
+        assertTrue(MessengerPrivacyAndContactsHelpers.onChatSeenBroadcast(new Object(), tk, new Object(), "mid.$abc123"));
+        MessengerPrivacyAndContactsHelpers.recordHeldRead(tk, () -> remoteSeenSent[0] = true);
+        // Auto local read is OFF -> opening chat did NOT mark locally
+        assertFalse(MessengerPrivacySafetyHelpers.isThreadCurrentlyMarkedReadLocally(tk));
+        assertEquals(-1, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tk, new Object(), now, -1));
+        // Tapping blue checkmark marks read locally and NEVER sends remote Seen!
+        assertTrue(MessengerPrivacySafetyHelpers.markThreadLocallyReadManual(tk));
+        assertFalse("Single tap on blue checkmark must NEVER send remote Seen!", remoteSeenSent[0]);
+        assertTrue(MessengerPrivacySafetyHelpers.isThreadCurrentlyMarkedReadLocally(tk));
+        assertEquals(0, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tk, new Object(), now, -1));
+        // Explicit long-press confirmation replays held remote Seen and clears local state
+        assertTrue(MessengerPrivacyAndContactsHelpers.hasHeldReadForThread(tk));
+        assertTrue(MessengerPrivacyAndContactsHelpers.triggerManualMarkAsRead(tk));
+        assertTrue(remoteSeenSent[0]);
+        assertFalse(MessengerPrivacySafetyHelpers.isThreadCurrentlyMarkedReadLocally(tk));
+
+        // Combo 3: ModularSync MarkReadProcessor guard with SDK thread mapping
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY, true);
+        MessengerPrivacyAndContactsHelpers.registerSdkThreadMapping(tk, "sdk_77777");
+        FakeKotlinFn0 onSuccess = new FakeKotlinFn0();
+        assertTrue(MessengerPrivacyAndContactsHelpers.shouldSuppressModularMarkRead(now, "sdk_77777", onSuccess));
+        assertEquals("ModularSync onSuccess callback must run so pipeline does not stall", 1, onSuccess.calls);
+        assertTrue(MessengerPrivacySafetyHelpers.isThreadCurrentlyMarkedReadLocally(tk));
+
+        // Combo 4: HIDE_READ_RECEIPTS OFF + all local-read patches OFF -> 100% stock Messenger behavior
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.HIDE_READ_RECEIPTS, false);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.MARK_CHATS_READ_LOCALLY, false);
+        MessengerSettings.setFeatureEnabled(MessengerPatchFeature.MARK_READ_BUTTON, false);
+        assertFalse(MessengerPrivacySafetyHelpers.isLocalReadActive());
+        assertFalse(MessengerPrivacyAndContactsHelpers.onChatSeenBroadcast(new Object(), tk, new Object(), "mid.$xyz"));
+        assertFalse(MessengerPrivacyAndContactsHelpers.shouldSuppressModularMarkRead(now, "sdk_77777", onSuccess));
+        assertEquals(-1, MessengerPrivacySafetyHelpers.evaluateLocalReadComparison(tk, new Object(), now, -1));
+        assertEquals(4, MessengerPrivacySafetyHelpers.adjustUnreadBadgeCount(4));
     }
 }

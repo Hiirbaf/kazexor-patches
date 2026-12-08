@@ -1364,9 +1364,8 @@ public final class MessengerSettingsDialog {
                     if ("OFF".equals(state.featureFilter) && active) continue;
                     if ("FAV".equals(state.featureFilter) && (favSet == null || !favSet.contains(f.id))) continue;
                     if ("RECENT".equals(state.featureFilter) && (recentList == null || !recentList.contains(f.id))) continue;
-                    if (!needle.isEmpty()) {
-                        String hay = MessengerI18n.fold(f.titleVi + " " + f.titleEn + " " + f.descVi + " " + f.descEn + " " + f.id);
-                        if (!hay.contains(needle)) continue;
+                    if (!needle.isEmpty() && !matchesFeatureSearch(f, state.searchQuery)) {
+                        continue;
                     }
                     if (active) onInSec++;
                     items.add(f);
@@ -3510,6 +3509,37 @@ public final class MessengerSettingsDialog {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    /**
+     * Token-aware, diacritic-insensitive feature search supporting underscore/hyphen normalization
+     * and singular/plural English stems (e.g. "mark chat read locally" matches "Mark chats read locally when opened").
+     */
+    static boolean matchesFeatureSearch(MessengerPatchFeature f, String rawQuery) {
+        if (f == null) return false;
+        String normNeedle = normalizeSearchText(rawQuery);
+        if (normNeedle.isEmpty()) return true;
+        String hay = normalizeSearchText(
+                f.titleVi + " " + f.titleEn + " " + f.descVi + " " + f.descEn + " " + f.id + " " + f.prefKey);
+        if (hay.contains(normNeedle)) return true;
+        String[] tokens = normNeedle.split("\\s+");
+        int matched = 0;
+        for (String tok : tokens) {
+            if (tok.isEmpty()) continue;
+            matched++;
+            if (hay.contains(tok)) continue;
+            boolean pluralOk = (tok.length() >= 4 && tok.endsWith("s") && hay.contains(tok.substring(0, tok.length() - 1)))
+                    || (tok.length() >= 3 && hay.contains(tok + "s"));
+            if (!pluralOk) return false;
+        }
+        return matched > 0;
+    }
+
+    private static String normalizeSearchText(String raw) {
+        if (raw == null || raw.isEmpty()) return "";
+        String folded = MessengerI18n.fold(raw);
+        if (folded.isEmpty()) return "";
+        return folded.replace('_', ' ').replace('-', ' ').trim();
     }
 
     private interface OnToggle {
