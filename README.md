@@ -9,14 +9,14 @@ Bộ bản vá mã nguồn mở đa ứng dụng (100% Non-Root) dành cho Andro
 </a>
 
 <!-- PATCHES_START -->
-> **[v1.67.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.67.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**1574 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.68.0](https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.68.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**1576 patches** across **15 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
 | 1 | <img src="https://publicmetadata.co.uk/com.lemon.lvoverseas" width="24" height="24" align="absmiddle" alt=""> [**CapCut**](PATCHES.md#capcut-comlemonlvoverseas) | 44 | `20.5.0`, `20.3.0`, `20.0.0` | [`com.lemon.lvoverseas`](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas) |
 | 2 | <img src="https://publicmetadata.co.uk/com.chess" width="24" height="24" align="absmiddle" alt=""> [**Chess.com**](PATCHES.md#chesscom-comchess) | 52 | `4.10.33-googleplay` | [`com.chess`](https://play.google.com/store/apps/details?id=com.chess) |
-| 3 | <img src="https://publicmetadata.co.uk/com.discord" width="24" height="24" align="absmiddle" alt=""> [**Discord**](PATCHES.md#discord-comdiscord) | 199 | `356.11 - Stable` | [`com.discord`](https://play.google.com/store/apps/details?id=com.discord) |
-| 4 | <img src="https://publicmetadata.co.uk/com.facebook.katana" width="24" height="24" align="absmiddle" alt=""> [**Facebook**](PATCHES.md#facebook-comfacebookkatana) | 151 | `589.0.0.103.55` | [`com.facebook.katana`](https://play.google.com/store/apps/details?id=com.facebook.katana) |
+| 3 | <img src="https://publicmetadata.co.uk/com.discord" width="24" height="24" align="absmiddle" alt=""> [**Discord**](PATCHES.md#discord-comdiscord) | 200 | `356.11 - Stable` | [`com.discord`](https://play.google.com/store/apps/details?id=com.discord) |
+| 4 | <img src="https://publicmetadata.co.uk/com.facebook.katana" width="24" height="24" align="absmiddle" alt=""> [**Facebook**](PATCHES.md#facebook-comfacebookkatana) | 152 | `589.0.0.103.55` | [`com.facebook.katana`](https://play.google.com/store/apps/details?id=com.facebook.katana) |
 | 5 | <img src="https://publicmetadata.co.uk/com.google.android.apps.maps" width="24" height="24" align="absmiddle" alt=""> [**Google Maps**](PATCHES.md#google-maps-comgoogleandroidappsmaps) | 102 | `26.49.00.1032234246`, `26.47.00.1022347503`, `26.44.06.1006895251` | [`com.google.android.apps.maps`](https://play.google.com/store/apps/details?id=com.google.android.apps.maps) |
 | 6 | <img src="https://publicmetadata.co.uk/com.google.android.apps.photos" width="24" height="24" align="absmiddle" alt=""> [**Google Photos**](PATCHES.md#google-photos-comgoogleandroidappsphotos) | 40 | `8.3.0.1035852144` | [`com.google.android.apps.photos`](https://play.google.com/store/apps/details?id=com.google.android.apps.photos) |
 | 7 | <img src="https://publicmetadata.co.uk/com.instagram.android" width="24" height="24" align="absmiddle" alt=""> [**Instagram**](PATCHES.md#instagram-cominstagramandroid) | 240 | `457.0.0.55.73` | [`com.instagram.android`](https://play.google.com/store/apps/details?id=com.instagram.android) |
