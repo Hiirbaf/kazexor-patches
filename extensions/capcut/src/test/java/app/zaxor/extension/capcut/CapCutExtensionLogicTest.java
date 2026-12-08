@@ -81,8 +81,19 @@ public class CapCutExtensionLogicTest {
     public void functionalHostAllowlistMatchesOfficialCapCutDomainsOnly() {
         CapCutSettings.markApplied(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS.id);
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("editor-api.capcutapi.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("www.capcut.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("p16-sign.ibyteimg.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("lf16-effectcdn-sg.ibytedtos.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("sf16-sg.byteeffecttos-g.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("sf16-va.tiktokcdn.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("v16.tiktokcdn-us.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("v16.tiktokcdn-eu.com"));
+        // Telemetry subdomains on official roots must stay blocked
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("log.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("tt-gecko-sg.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("ads.tiktokcdn.com"));
+        // Unrelated or spoofing hosts rejected
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("evil-capcutapi.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("tracker.example.com"));
     }

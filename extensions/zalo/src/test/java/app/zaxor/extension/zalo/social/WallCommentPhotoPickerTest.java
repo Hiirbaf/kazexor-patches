@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Intent;
 import android.provider.MediaStore;
+import android.widget.LinearLayout;
 
 import org.junit.Test;
 
@@ -71,6 +72,41 @@ public class WallCommentPhotoPickerTest {
             }
             //noinspection ResultOfMethodCallIgnored
             dir.delete();
+        }
+    }
+
+    @Test
+    public void rememberCommentRootAndAttachPendingAreReentrantAndBounded() {
+        WallCommentPhotoPicker.clearPendingForTests();
+        try {
+            assertEquals(0, WallCommentPhotoPicker.pendingDepthForTests());
+            // Null inputs are safely ignored and do not pollute the thread-local stack
+            WallCommentPhotoPicker.rememberCommentRoot(null, null);
+            WallCommentPhotoPicker.rememberCommentRoot(new Object(), null);
+            assertEquals(0, WallCommentPhotoPicker.pendingDepthForTests());
+
+            // Empty attachPending() is a clean no-op
+            WallCommentPhotoPicker.attachPending();
+            assertEquals(0, WallCommentPhotoPicker.pendingDepthForTests());
+
+            // Re-entrant nested captures drain LIFO without leaking ThreadLocal state
+            LinearLayout rootA = new LinearLayout(null);
+            LinearLayout rootB = new LinearLayout(null);
+            WallCommentPhotoPicker.rememberCommentRoot(new Object(), rootA);
+            WallCommentPhotoPicker.rememberCommentRoot(new Object(), rootB);
+            assertEquals(2, WallCommentPhotoPicker.pendingDepthForTests());
+            WallCommentPhotoPicker.attachPending();
+            assertEquals(1, WallCommentPhotoPicker.pendingDepthForTests());
+            WallCommentPhotoPicker.attachPending();
+            assertEquals(0, WallCommentPhotoPicker.pendingDepthForTests());
+
+            // Bounded cap (8) prevents unbounded growth if an exception skips RETURN_VOID
+            for (int i = 0; i < 20; i++) {
+                WallCommentPhotoPicker.rememberCommentRoot(new Object(), new LinearLayout(null));
+            }
+            assertEquals(8, WallCommentPhotoPicker.pendingDepthForTests());
+        } finally {
+            WallCommentPhotoPicker.clearPendingForTests();
         }
     }
 }

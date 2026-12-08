@@ -84,19 +84,29 @@ val discordPauseGifPickerPatch = patch(
                 m.parameterTypes.size == 1
         } ?: throw PatchException("Discord: FastImageViewManager.onAfterUpdateTransaction(_) not found.")
 
-        val onAfterInsns = onAfterUpdate.implementation!!.instructions.toList()
+        val onAfterImpl = onAfterUpdate.implementation!!
+        val onAfterInsns = onAfterImpl.instructions.toList()
+        val p0Reg = onAfterImpl.registerCount - 2
+        val p1Reg = onAfterImpl.registerCount - 1
+        val paramClobbered = onAfterInsns.any { ins ->
+            ins is com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction && (
+                (ins.opcode.setsRegister() && (ins.registerA == p0Reg || ins.registerA == p1Reg)) ||
+                    (ins.opcode.setsWideRegister() && (ins.registerA + 1 == p0Reg || ins.registerA + 1 == p1Reg))
+                )
+        }
         val returnIndices = onAfterInsns.indices.filter { onAfterInsns[it].opcode == Opcode.RETURN_VOID }.reversed()
-        if (returnIndices.isEmpty()) {
+        if (paramClobbered || returnIndices.isEmpty()) {
             onAfterUpdate.addInstruction(
                 0,
                 "invoke-static/range { p0 .. p1 }, $GIF_PAUSE_CLASS->onTransaction(Ljava/lang/Object;Landroid/view/View;)V",
             )
         } else {
             for (rIdx in returnIndices) {
-                onAfterUpdate.addInstruction(
+                onAfterUpdate.replaceInstruction(
                     rIdx,
                     "invoke-static/range { p0 .. p1 }, $GIF_PAUSE_CLASS->onTransaction(Ljava/lang/Object;Landroid/view/View;)V",
                 )
+                onAfterUpdate.addInstruction(rIdx + 1, "return-void")
             }
         }
     }

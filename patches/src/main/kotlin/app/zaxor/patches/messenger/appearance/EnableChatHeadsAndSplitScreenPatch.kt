@@ -232,18 +232,32 @@ val enableChatHeadsAndSplitScreenPatch = patch(
                 val insns = impl.instructions.toList()
                 for (idx in insns.indices) {
                     val ins = insns[idx]
-                    if (ins.opcode != Opcode.INVOKE_INTERFACE && ins.opcode != Opcode.INVOKE_INTERFACE_RANGE) continue
+                    val isIface = ins.opcode == Opcode.INVOKE_INTERFACE || ins.opcode == Opcode.INVOKE_INTERFACE_RANGE
+                    val isVirt = ins.opcode == Opcode.INVOKE_VIRTUAL || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE
+                    if (!isIface && !isVirt) continue
                     val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference ?: continue
-                    val regs = if (ins.opcode == Opcode.INVOKE_INTERFACE_RANGE) {
+                    val isRange = ins.opcode == Opcode.INVOKE_INTERFACE_RANGE || ins.opcode == Opcode.INVOKE_VIRTUAL_RANGE
+                    val regs = if (isRange) {
                         val rr = ins as RegisterRangeInstruction
                         (0 until rr.registerCount).map { "v${rr.startRegister + it}" }
                     } else {
                         val fr = ins as FiveRegisterInstruction
                         listOf("v${fr.registerC}", "v${fr.registerD}", "v${fr.registerE}").take(fr.registerCount)
                     }
-                    val isRange = ins.opcode == Opcode.INVOKE_INTERFACE_RANGE
                     val invokeOp = if (isRange) "invoke-static/range" else "invoke-static"
                     val regExpr = if (isRange) "{${regs.first()} .. ${regs.last()}}" else "{${regs.joinToString(", ")}}"
+                    if (isVirt && ref.definingClass == "Landroid/view/View;" &&
+                        ref.name == "setVisibility" && ref.parameterTypes.map { it.toString() } == listOf("I") &&
+                        ref.returnType == "V"
+                    ) {
+                        m.replaceInstruction(
+                            idx,
+                            "$invokeOp $regExpr, $VOICE_STORY_CLASS->setChatHeadVisibilityAndSync(Landroid/view/View;I)V",
+                        )
+                        wmHookedCount++
+                        continue
+                    }
+                    if (!isIface) continue
                     val ownerOk = ref.definingClass == "Landroid/view/ViewManager;" || ref.definingClass == "Landroid/view/WindowManager;"
                     if (!ownerOk) continue
                     when ("${ref.name}(${ref.parameterTypes.joinToString("")})${ref.returnType}") {

@@ -148,4 +148,53 @@ public class ChatHeadActionTest {
         assertEquals(0, pfwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE);
         assertEquals(1.0f, palpha[0], 0.001f);
     }
+
+    @Test
+    public void hideShowPreservesHostFlagMutationsStripsDimAndCapsStackedOverlays() {
+        ChatHeadAction.clearAllOverlayTrackingForTests();
+        try {
+            // 1) Host mutates FLAG_KEEP_SCREEN_ON (0x80) while hidden; Show MUST still restore touchability!
+            Object token = new Object();
+            int keepScreenOn = 0x80;
+            int[] fwh = { ChatHeadAction.FLAG_NOT_TOUCH_MODAL | ChatHeadAction.FLAG_DIM_BEHIND, 720, 960 };
+            float[] alpha = { 1.0f };
+            float[] dim = { 0.45f };
+
+            ChatHeadAction.applyOverlaySanitization(token, 35, 0.8f, false, false, fwh, alpha, dim);
+            assertTrue((fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE) != 0);
+            assertEquals("Hidden overlay must strip FLAG_DIM_BEHIND", 0, fwh[0] & ChatHeadAction.FLAG_DIM_BEHIND);
+            assertEquals(0.0f, dim[0], 0.001f);
+
+            // Simulate host toggling FLAG_KEEP_SCREEN_ON while minimized
+            fwh[0] |= keepScreenOn;
+            ChatHeadAction.applyOverlaySanitization(token, 35, 0.8f, true, false, fwh, alpha, dim);
+            assertEquals("Touchability must restore despite host flag mutation", 0, fwh[0] & ChatHeadAction.FLAG_NOT_TOUCHABLE);
+            assertEquals("Focusability must restore despite host flag mutation", 0, fwh[0] & ChatHeadAction.FLAG_NOT_FOCUSABLE);
+            assertTrue("Host FLAG_KEEP_SCREEN_ON mutation must be preserved", (fwh[0] & keepScreenOn) != 0);
+            assertTrue("Original FLAG_DIM_BEHIND restored when visible & touchable", (fwh[0] & ChatHeadAction.FLAG_DIM_BEHIND) != 0);
+            assertEquals(0.45f, dim[0], 0.001f);
+
+            // 2) Two simultaneous visible passthrough overlays must keep combined AOSP opacity <= 0.8f
+            Object layer1 = new Object();
+            Object layer2 = new Object();
+            int[] f1 = { ChatHeadAction.FLAG_NOT_TOUCHABLE | ChatHeadAction.FLAG_DIM_BEHIND, 1080, 2400 };
+            int[] f2 = { ChatHeadAction.FLAG_NOT_TOUCHABLE, 1080, 2400 };
+            float[] a1 = { 1.0f };
+            float[] a2 = { 1.0f };
+            float[] d1 = { 0.5f };
+            float[] d2 = { 0.0f };
+
+            ChatHeadAction.applyOverlaySanitization(layer1, 35, 0.8f, true, false, f1, a1, d1);
+            ChatHeadAction.applyOverlaySanitization(layer2, 35, 0.8f, true, false, f2, a2, d2);
+            // Re-sync layer1 now that 2 layers are active
+            ChatHeadAction.applyOverlaySanitization(layer1, 35, 0.8f, true, false, f1, a1, d1);
+
+            double combined = 1.0 - (1.0 - a1[0]) * (1.0 - a2[0]);
+            assertTrue("Stacked passthrough opacity (" + combined + ") must stay <= 0.80", combined <= 0.80);
+            assertEquals(0, f1[0] & ChatHeadAction.FLAG_DIM_BEHIND);
+            assertEquals(0.0f, d1[0], 0.001f);
+        } finally {
+            ChatHeadAction.clearAllOverlayTrackingForTests();
+        }
+    }
 }

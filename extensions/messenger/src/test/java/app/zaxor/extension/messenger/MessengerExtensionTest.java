@@ -1087,4 +1087,59 @@ public class MessengerExtensionTest {
         assertTrue((flags[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL) != 0);
         assertEquals(1.0f, alpha[0], 0.001f);
     }
+
+    @Test
+    public void messengerChatHeadPreservesHostFlagsStripsDimCollapsesProxyAndCapsStackedOpacity() {
+        MessengerVoiceAndStoryHelpers.clearAllChatHeadTrackingForTests();
+        try {
+            // 1) Host mutates FLAG_KEEP_SCREEN_ON (0x80) while hidden -> Show still restores touchability & dimAmount
+            Object token = new Object();
+            int keepScreenOn = 0x80;
+            int[] fwh = { MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCH_MODAL | MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_DIM_BEHIND, 720, 960 };
+            float[] alpha = { 1.0f };
+            float[] dim = { 0.4f };
+
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(token, 35, 0.8f, false, false, fwh, alpha, dim);
+            assertEquals(0, fwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_DIM_BEHIND);
+            assertEquals(0.0f, dim[0], 0.001f);
+
+            fwh[0] |= keepScreenOn;
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(token, 35, 0.8f, true, false, fwh, alpha, dim);
+            assertEquals(0, fwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE);
+            assertTrue((fwh[0] & keepScreenOn) != 0);
+            assertTrue((fwh[0] & MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_DIM_BEHIND) != 0);
+            assertEquals(0.4f, dim[0], 0.001f);
+
+            // 2) Empty touch-proxy collapses to 0x0 with 0.0f alpha when hidden and restores on show
+            Object proxy = new Object();
+            int[] pfwh = { 0, 1080, 2400 };
+            float[] pa = { 1.0f };
+            float[] pd = { 0.0f };
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(proxy, 35, 0.8f, false, true, pfwh, pa, pd);
+            assertEquals(0, pfwh[1]);
+            assertEquals(0, pfwh[2]);
+            assertEquals(0.0f, pa[0], 0.001f);
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(proxy, 35, 0.8f, true, true, pfwh, pa, pd);
+            assertEquals(1080, pfwh[1]);
+            assertEquals(2400, pfwh[2]);
+            assertEquals(1.0f, pa[0], 0.001f);
+
+            // 3) Two simultaneous visible passthrough ChatHead overlays stay within AOSP <= 0.80 combined opacity
+            Object l1 = new Object();
+            Object l2 = new Object();
+            int[] fl1 = { MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE, 1080, 2400 };
+            int[] fl2 = { MessengerVoiceAndStoryHelpers.CHAT_HEAD_FLAG_NOT_TOUCHABLE, 1080, 2400 };
+            float[] al1 = { 1.0f };
+            float[] al2 = { 1.0f };
+            float[] dl1 = { 0.0f };
+            float[] dl2 = { 0.0f };
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(l1, 35, 0.8f, true, false, fl1, al1, dl1);
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(l2, 35, 0.8f, true, false, fl2, al2, dl2);
+            MessengerVoiceAndStoryHelpers.applyChatHeadSanitization(l1, 35, 0.8f, true, false, fl1, al1, dl1);
+            double combined = 1.0 - (1.0 - al1[0]) * (1.0 - al2[0]);
+            assertTrue("Stacked Messenger passthrough opacity (" + combined + ") must be <= 0.80", combined <= 0.80);
+        } finally {
+            MessengerVoiceAndStoryHelpers.clearAllChatHeadTrackingForTests();
+        }
+    }
 }

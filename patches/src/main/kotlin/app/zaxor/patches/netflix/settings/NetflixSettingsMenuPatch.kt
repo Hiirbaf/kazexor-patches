@@ -4,6 +4,7 @@
 package app.zaxor.patches.netflix.settings
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.classDefByOrNull
@@ -129,13 +130,29 @@ val netflixSettingsMenuPatch = bytecodePatch(
                     m.implementation != null
             } ?: return@classDefForEach
 
-            val insns = onViewCreated.implementation!!.instructions.toList()
-            val retIdx = insns.indexOfLast { it.opcode == Opcode.RETURN_VOID }
-            if (retIdx >= 0) {
+            val impl = onViewCreated.implementation!!
+            val insns = impl.instructions.toList()
+            val p1Reg = impl.registerCount - 2 // onViewCreated(this=p0, View=p1, Bundle=p2)
+            val p1Clobbered = insns.any { ins ->
+                ins is com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction && (
+                    (ins.opcode.setsRegister() && ins.registerA == p1Reg) ||
+                        (ins.opcode.setsWideRegister() && ins.registerA + 1 == p1Reg)
+                    )
+            }
+            val retIndices = insns.indices.filter { insns[it].opcode == Opcode.RETURN_VOID }.reversed()
+            if (p1Clobbered || retIndices.isEmpty()) {
                 onViewCreated.addInstruction(
-                    retIdx,
+                    0,
                     "invoke-static/range {p1 .. p1}, $RUNTIME_CLASS->attachSettingsBanner(Landroid/view/View;)V",
                 )
+            } else {
+                for (retIdx in retIndices) {
+                    onViewCreated.replaceInstruction(
+                        retIdx,
+                        "invoke-static/range {p1 .. p1}, $RUNTIME_CLASS->attachSettingsBanner(Landroid/view/View;)V",
+                    )
+                    onViewCreated.addInstruction(retIdx + 1, "return-void")
+                }
             }
         }
 

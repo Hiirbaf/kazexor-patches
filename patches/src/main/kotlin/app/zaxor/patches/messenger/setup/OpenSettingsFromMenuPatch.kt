@@ -4,6 +4,7 @@
 package app.zaxor.patches.messenger.setup
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.classDefForEach
@@ -20,6 +21,7 @@ import app.zaxor.patches.messenger.shared.markMessengerFeatureApplied
 import app.zaxor.patches.messenger.shared.stringConstants
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 private const val SHORTCUT_SPEC =
     "com_facebook_messaging_navigation_home_tabs_plugins_interfaces_tabtoolbartitleshortcut_TabToolbarTitleShortcutHandlerInterfaceSpec"
@@ -53,12 +55,29 @@ val openSettingsFromMenuPatch = bytecodePatch(
         }
         for ((clsType, methodId) in targets) {
             val m = mutableClassDefBy(clsType).methods.first { it.hookId() == methodId }
-            val code = m.implementation!!.instructions.toList()
-            for (retIdx in code.indices.filter { code[it].opcode == Opcode.RETURN_VOID }.sortedDescending()) {
+            val impl = m.implementation!!
+            val code = impl.instructions.toList()
+            val p1Reg = impl.registerCount - 1
+            val p1Clobbered = code.any { ins ->
+                ins is OneRegisterInstruction && (
+                    (ins.opcode.setsRegister() && ins.registerA == p1Reg) ||
+                        (ins.opcode.setsWideRegister() && ins.registerA + 1 == p1Reg)
+                    )
+            }
+            val retIndices = code.indices.filter { code[it].opcode == Opcode.RETURN_VOID }.sortedDescending()
+            if (p1Clobbered || retIndices.isEmpty()) {
                 m.addInstruction(
-                    retIdx,
+                    0,
                     "invoke-static/range {p1 .. p1}, $MEDIA_MENUS_CLASS->onLogoLongPressed(Landroid/content/Context;)V",
                 )
+            } else {
+                for (retIdx in retIndices) {
+                    m.replaceInstruction(
+                        retIdx,
+                        "invoke-static/range {p1 .. p1}, $MEDIA_MENUS_CLASS->onLogoLongPressed(Landroid/content/Context;)V",
+                    )
+                    m.addInstruction(retIdx + 1, "return-void")
+                }
             }
         }
     }

@@ -30,7 +30,9 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -64,6 +66,18 @@ public final class WallCommentPhotoPicker {
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private static volatile WeakReference<Object> activeCommentViewRef = new WeakReference<>(null);
+    private static final int MAX_PENDING_DEPTH = 8;
+    private static final ThreadLocal<Deque<PendingRoot>> PENDING_ROOTS = new ThreadLocal<>();
+
+    private static final class PendingRoot {
+        final WeakReference<Object> quickCommentViewRef;
+        final WeakReference<LinearLayout> rootRef;
+
+        PendingRoot(Object quickCommentView, LinearLayout root) {
+            this.quickCommentViewRef = new WeakReference<>(quickCommentView);
+            this.rootRef = new WeakReference<>(root);
+        }
+    }
 
     private WallCommentPhotoPicker() { }
 
@@ -81,6 +95,55 @@ public final class WallCommentPhotoPicker {
     public static boolean isEnabled(Context context) {
         if (context == null) return false;
         return ZaxorPrefs.bool(context, ZaxorPrefs.WALL_COMMENT_GOOGLE_PHOTOS, true);
+    }
+
+    /**
+     * Captures verified {@code (this, root)} parameters at index 0 of {@code QuickCommentView.R6(LinearLayout)}
+     * before D8/R8 register reuse can overwrite {@code p0}/{@code p1} later in the method body.
+     * Uses a bounded per-thread stack so nested/re-entrant invocations stay isolated.
+     */
+    public static void rememberCommentRoot(Object quickCommentView, LinearLayout root) {
+        if (quickCommentView == null || root == null) return;
+        Deque<PendingRoot> stack = PENDING_ROOTS.get();
+        if (stack == null) {
+            stack = new ArrayDeque<>(4);
+            PENDING_ROOTS.set(stack);
+        }
+        while (stack.size() >= MAX_PENDING_DEPTH) {
+            stack.removeFirst();
+        }
+        stack.addLast(new PendingRoot(quickCommentView, root));
+    }
+
+    /**
+     * Zero-argument exit hook invoked at every {@code return-void} of {@code QuickCommentView.R6(LinearLayout)}.
+     * Immune to ART {@link VerifyError} caused by D8 reusing {@code p0}/{@code p1} (Issue #22).
+     */
+    public static void attachPending() {
+        Deque<PendingRoot> stack = PENDING_ROOTS.get();
+        if (stack == null || stack.isEmpty()) {
+            PENDING_ROOTS.remove();
+            return;
+        }
+        PendingRoot pending = stack.removeLast();
+        if (stack.isEmpty()) {
+            PENDING_ROOTS.remove();
+        }
+        if (pending == null) return;
+        Object qcv = pending.quickCommentViewRef.get();
+        LinearLayout root = pending.rootRef.get();
+        if (qcv != null && root != null) {
+            attachToQuickCommentView(qcv, root);
+        }
+    }
+
+    static int pendingDepthForTests() {
+        Deque<PendingRoot> stack = PENDING_ROOTS.get();
+        return stack == null ? 0 : stack.size();
+    }
+
+    static void clearPendingForTests() {
+        PENDING_ROOTS.remove();
     }
 
     /**

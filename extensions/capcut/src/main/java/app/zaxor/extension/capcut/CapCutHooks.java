@@ -15,13 +15,29 @@ public final class CapCutHooks {
         return active;
     }
 
+    private static boolean isTelemetrySubdomain(String lowerHost) {
+        return lowerHost.startsWith("mon.") || lowerHost.startsWith("mon-")
+                || lowerHost.startsWith("log.") || lowerHost.startsWith("log-")
+                || lowerHost.startsWith("analytics.") || lowerHost.startsWith("analytics-")
+                || lowerHost.startsWith("ads.") || lowerHost.startsWith("ad.")
+                || lowerHost.startsWith("mcs.") || lowerHost.startsWith("tt-gecko-sg.")
+                || lowerHost.contains(".mon.") || lowerHost.contains(".log.");
+    }
+
     public static boolean shouldAllowFunctionalHost(String host) {
         if (host == null || host.isEmpty()) return false;
         if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS)) return false;
-        String lower = host.toLowerCase(Locale.ROOT);
+        String lower = host.toLowerCase(Locale.ROOT).trim();
+        if (isTelemetrySubdomain(lower)) return false;
         boolean ok = lower.endsWith(".capcutapi.com") || lower.equals("capcutapi.com")
+                || lower.endsWith(".capcut.com") || lower.equals("capcut.com")
                 || lower.endsWith(".ibyteimg.com") || lower.equals("ibyteimg.com")
-                || lower.endsWith(".tiktokcdn-us.com") || lower.equals("tiktokcdn-us.com");
+                || lower.endsWith(".ibytedtos.com") || lower.equals("ibytedtos.com")
+                || lower.endsWith(".byteeffecttos-g.com") || lower.equals("byteeffecttos-g.com")
+                || lower.endsWith(".byteeffecttos.com") || lower.equals("byteeffecttos.com")
+                || lower.endsWith(".tiktokcdn.com") || lower.equals("tiktokcdn.com")
+                || lower.endsWith(".tiktokcdn-us.com") || lower.equals("tiktokcdn-us.com")
+                || lower.endsWith(".tiktokcdn-eu.com") || lower.equals("tiktokcdn-eu.com");
         if (ok) CapCutLogger.recordHit("allow_functional_hosts");
         return ok;
     }

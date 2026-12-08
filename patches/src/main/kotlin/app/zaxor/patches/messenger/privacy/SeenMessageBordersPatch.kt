@@ -55,14 +55,25 @@ val seenMessageBordersPatch = bytecodePatch(
             }
             if (dispatchDraw != null) {
                 val m = mutableClassDefBy(hostCls).methods.first { it.hookId() == dispatchDraw.hookId() }
-                val code = m.implementation!!.instructions.toList()
-                for (retIdx in code.indices.filter { code[it].opcode == Opcode.RETURN_VOID }.sortedDescending()) {
-                    m.replaceInstruction(
-                        retIdx,
-                        "invoke-static/range {p0 .. p1}, $PRIVACY_CONTACTS_CLASS->onComponentHostDispatchDraw(Landroid/view/View;Landroid/graphics/Canvas;)V",
-                    )
-                    m.addInstruction(retIdx + 1, "return-void")
-                    drawHooked++
+                val impl = m.implementation!!
+                val code = impl.instructions.toList()
+                val p0Reg = impl.registerCount - 2
+                val p1Reg = impl.registerCount - 1
+                val paramClobbered = code.any { ins ->
+                    ins is com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction && (
+                        (ins.opcode.setsRegister() && (ins.registerA == p0Reg || ins.registerA == p1Reg)) ||
+                            (ins.opcode.setsWideRegister() && (ins.registerA + 1 == p0Reg || ins.registerA + 1 == p1Reg))
+                        )
+                }
+                if (!paramClobbered) {
+                    for (retIdx in code.indices.filter { code[it].opcode == Opcode.RETURN_VOID }.sortedDescending()) {
+                        m.replaceInstruction(
+                            retIdx,
+                            "invoke-static/range {p0 .. p1}, $PRIVACY_CONTACTS_CLASS->onComponentHostDispatchDraw(Landroid/view/View;Landroid/graphics/Canvas;)V",
+                        )
+                        m.addInstruction(retIdx + 1, "return-void")
+                        drawHooked++
+                    }
                 }
             }
         }
