@@ -96,6 +96,13 @@ REQUIRED_PACKAGES: Set[str] = {
     "com.google.android.apps.photos",
     "com.facebook.katana",
     "com.lemon.lvoverseas",
+    "com.google.android.inputmethod.latin",
+    "com.whatsapp",
+    "com.google.android.apps.youtube.kids",
+    "com.google.android.youtube.tv",
+    "com.google.android.apps.youtube.unplugged",
+    "com.google.android.youtube.tvunplugged",
+    "com.google.android.apps.youtube.vr.oculus",
 }
 
 

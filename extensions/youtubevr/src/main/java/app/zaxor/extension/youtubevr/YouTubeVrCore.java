@@ -1,0 +1,256 @@
+// extensions/youtubevr/src/main/java/app/zaxor/extension/youtubevr/YouTubeVrCore.java
+// Java / Android API 26+ / Unified YouTube VR (Meta Quest) X0R Core, Ad Hooks, SponsorBlock, Quality & QUIC
+// GPL-3.0 credits: commit-regrets/morphe-youtube-vr-patches, MorpheApp
+
+package app.zaxor.extension.youtubevr;
+
+import android.app.Activity;
+import android.app.Application;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+
+import org.json.JSONObject;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import app.zaxor.aurora.AuroraI18n;
+
+@SuppressWarnings("unused")
+public final class YouTubeVrCore {
+
+    public enum Feature {
+        HIDE_ADS("hide_ads", "ytvr_hide_ads", true, false,
+                "Hide Video & Pre-Roll Ads", "Chặn quảng cáo video & pre-roll VR",
+                "Disables AdBreakRenderer, AdBreakRequest, PlayerBytes slots/layout, and SABR cue-point ad lists.",
+                "Chặn toàn bộ quảng cáo pre-roll, mid-roll và danh sách cue-point quảng cáo trong VR."),
+        SPONSORBLOCK("sponsorblock", "ytvr_sponsorblock", true, false,
+                "SponsorBlock Auto-Skip", "Tự động bỏ qua SponsorBlock",
+                "Skips sponsor, intro, outro, and interaction-reminder segments in VR playback.",
+                "Tự động lướt qua đoạn tài trợ, mở đầu và kết thúc khi xem VR."),
+        DEFAULT_VIDEO_QUALITY("default_video_quality", "ytvr_quality", true, false,
+                "Default Video Quality (Up to 8K)", "Chất lượng video mặc định (Tới 8K)",
+                "Starts every VR video at your chosen resolution cap (Auto, 1080p, 1440p, 4K, 8K).",
+                "Tự động chọn độ phân giải khởi phát cho mọi video VR (Auto, 1080p, 1440p, 4K, 8K)."),
+        QUIC_HTTP3("quic_http3", "ytvr_quic", true, false,
+                "QUIC (HTTP/3) Transport", "Giao thức QUIC (HTTP/3)",
+                "Controls Cronet UDP/QUIC transport; turn off on networks throttling UDP 443 to force TCP/TLS.",
+                "Bật/tắt truyền tải Cronet QUIC/UDP; tắt nếu mạng chặn UDP 443 để ép TCP/TLS."),
+        VIEWER_DISCRETION("viewer_discretion", "ytvr_viewer_discretion", true, false,
+                "Remove Viewer Discretion Dialog", "Tự xác nhận hộp thoại cảnh báo",
+                "Automatically accepts viewer discretion confirmation dialogs for eligible videos.",
+                "Tự động xác nhận hộp thoại cảnh báo nội dung (không bỏ qua giới hạn tuổi)."),
+        SPOOF_APP_VERSION("spoof_app_version", "ytvr_spoof_ver", true, true,
+                "Spoof App Version", "Giả lập phiên bản ứng dụng",
+                "Overrides the reported app version name and code sent in InnerTube requests.",
+                "Tùy chỉnh versionName và versionCode báo lên máy chủ InnerTube."),
+        SPOOF_UA_PACKAGE("spoof_ua_package", "ytvr_spoof_ua", true, true,
+                "Spoof User-Agent Package Name", "Giả lập Package Name trong User-Agent",
+                "Reports the official com.google.android.apps.youtube.vr.oculus package in Cronet User-Agent headers on clone installs.",
+                "Giữ nguyên package gốc trong Cronet User-Agent khi cài bản song song."),
+        PATCH_SETTINGS_HUB("patch_settings_hub", "ytvr_patch_settings", true, false,
+                "Headset Patch Settings Hub", "Trình cài đặt Patch trong kính VR",
+                "Enables the in-headset Aurora X0R Control Hub & SponsorBlock settings screen.",
+                "Kích hoạt trung tâm điều khiển Aurora X0R & SponsorBlock trực tiếp trong kính VR."),
+        APP_NAME("app_name", "ytvr_app_name", false, true,
+                "Custom App Name", "Đổi tên ứng dụng trong thư viện",
+                "Distinguishes YouTube VR X0R from the Horizon Store stock YouTube VR app.",
+                "Đổi tên hiển thị trong thư viện Meta Quest để phân biệt với bản gốc."),
+        INSTALL_AS_CLONE("install_as_clone", "ytvr_clone_pkg", true, true,
+                "Install as Side-by-Side Clone", "Cài song song với bản Store",
+                "Installs under a separate package name so Horizon OS never prompts to restore the store copy.",
+                "Cài riêng biệt cạnh bản Store để Horizon OS không hiện cảnh báo khôi phục.");
+
+        public final String featureId;
+        public final String prefKey;
+        public final boolean defaultEnabled;
+        public final boolean buildTimeOnly;
+        public final String titleEn, titleVi, descEn, descVi;
+
+        Feature(String id, String key, boolean def, boolean bt, String te, String tv, String de, String dv) {
+            this.featureId = id; this.prefKey = key; this.defaultEnabled = def; this.buildTimeOnly = bt;
+            this.titleEn = te; this.titleVi = tv; this.descEn = de; this.descVi = dv;
+        }
+        public String title() { return t(titleEn, titleVi); }
+        public String desc() { return t(descEn, descVi); }
+    }
+
+    private static final String PREFS = "zaxor_youtubevr_patches";
+    private static final String KEY_LANG = "ytvr_language";
+    private static final String KEY_PAUSE = "ytvr_master_pause";
+    private static final String KEY_QUALITY = "ytvr_default_quality_p";
+
+    private static final Set<String> APPLIED = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private static final Map<String, AtomicInteger> HITS = new ConcurrentHashMap<>();
+    private static final AtomicBoolean INIT = new AtomicBoolean(false);
+    private static volatile SharedPreferences prefs;
+
+    public static volatile boolean quicBuildDefault = true;
+
+    private YouTubeVrCore() {}
+
+    public static void markApplied(String id) { if (id != null && !id.isEmpty()) APPLIED.add(id); }
+    public static boolean isApplied(Feature f) { return f != null && APPLIED.contains(f.featureId); }
+    public static int getAppliedCount() { return APPLIED.size(); }
+
+    public static void init(Context ctx) {
+        if (ctx == null) return;
+        Context app = ctx.getApplicationContext();
+        Context t = app != null ? app : ctx;
+        if (prefs == null) {
+            synchronized (YouTubeVrCore.class) {
+                if (prefs == null) prefs = t.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            }
+        }
+    }
+    static void initForTests(SharedPreferences p) { prefs = p; }
+    static void clearForTests() { APPLIED.clear(); HITS.clear(); prefs = null; quicBuildDefault = true; }
+
+    public static void onApplicationCreate(Application app) {
+        if (app == null || !INIT.compareAndSet(false, true)) return;
+        init(app);
+        app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityCreated(Activity a, Bundle b) { init(a); handleDeepLink(a, a.getIntent()); }
+            @Override public void onActivityStarted(Activity a) {}
+            @Override public void onActivityResumed(Activity a) {}
+            @Override public void onActivityPaused(Activity a) {}
+            @Override public void onActivityStopped(Activity a) {}
+            @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+            @Override public void onActivityDestroyed(Activity a) {}
+        });
+    }
+
+    private static void handleDeepLink(Activity a, Intent i) {
+        if (a == null || i == null || a instanceof YouTubeVrSettingsActivity) return;
+        Uri d = i.getData();
+        if (d != null && "zaxor-youtubevr".equalsIgnoreCase(d.getScheme()) && "settings".equalsIgnoreCase(d.getHost())) {
+            i.setData(null);
+            new Handler(Looper.getMainLooper()).post(() -> openSettingsHub(a));
+        }
+    }
+
+    public static void openSettingsHub(Context ctx) {
+        if (ctx == null) return;
+        try {
+            Intent i = new Intent(ctx, YouTubeVrSettingsActivity.class);
+            if (!(ctx instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+        } catch (Throwable ignored) {}
+    }
+
+    public static String getLanguage() { SharedPreferences p = prefs; return p == null ? "auto" : p.getString(KEY_LANG, "auto"); }
+    public static void setLanguage(String lang) {
+        String c = AuroraI18n.normalizeMode(lang);
+        AuroraI18n.syncActiveLanguageMode(c);
+        SharedPreferences p = prefs;
+        if (p != null) p.edit().putString(KEY_LANG, c).commit();
+    }
+    public static boolean isVi() { String l = getLanguage(); AuroraI18n.syncActiveLanguageMode(l); return AuroraI18n.isVietnamese(l); }
+    public static String t(String en, String vi) { String l = getLanguage(); AuroraI18n.syncActiveLanguageMode(l); return AuroraI18n.selectEnViOrTr(l, en, vi); }
+
+    public static boolean isMasterPaused() { SharedPreferences p = prefs; return p != null && p.getBoolean(KEY_PAUSE, false); }
+    public static void setMasterPaused(boolean v) { SharedPreferences p = prefs; if (p != null) p.edit().putBoolean(KEY_PAUSE, v).commit(); }
+
+    public static boolean isToggledOn(Feature f) {
+        if (f == null) return false;
+        SharedPreferences p = prefs;
+        return p == null ? f.defaultEnabled : (p.contains(f.prefKey) ? p.getBoolean(f.prefKey, f.defaultEnabled) : f.defaultEnabled);
+    }
+    public static boolean isActive(Feature f) { return f != null && isApplied(f) && !isMasterPaused() && isToggledOn(f); }
+    public static void setEnabled(Feature f, boolean on) { SharedPreferences p = prefs; if (f != null && p != null) p.edit().putBoolean(f.prefKey, on).commit(); }
+
+    public static int getActiveCount() {
+        int c = 0;
+        for (Feature f : Feature.values()) {
+            if (!isApplied(f)) continue;
+            if (f.buildTimeOnly || isActive(f)) c++;
+        }
+        return c;
+    }
+
+    // ---- Runtime DEX Bridge Hooks ----
+
+    public static boolean isHideAdsActive(String pathTag) {
+        boolean on = isActive(Feature.HIDE_ADS);
+        if (on) hit(pathTag != null && !pathTag.isEmpty() ? "ad:" + pathTag : Feature.HIDE_ADS.featureId);
+        return on;
+    }
+
+    public static boolean isQuicEnabled() {
+        SharedPreferences p = prefs;
+        if (p == null || !p.contains(Feature.QUIC_HTTP3.prefKey)) return quicBuildDefault;
+        return p.getBoolean(Feature.QUIC_HTTP3.prefKey, quicBuildDefault);
+    }
+
+    public static boolean isViewerDiscretionActive() {
+        boolean on = isActive(Feature.VIEWER_DISCRETION);
+        if (on) hit(Feature.VIEWER_DISCRETION.featureId);
+        return on;
+    }
+
+    public static int getPreferredQualityHeight() {
+        SharedPreferences p = prefs;
+        return p == null ? 0 : p.getInt(KEY_QUALITY, 0);
+    }
+
+    public static void setPreferredQualityHeight(int height) {
+        SharedPreferences p = prefs;
+        if (p != null) p.edit().putInt(KEY_QUALITY, Math.max(0, Math.min(4320, height))).commit();
+    }
+
+    public static String exportJson() {
+        try {
+            JSONObject root = new JSONObject();
+            root.put("schema", "zaxor-youtubevr-v1");
+            root.put(KEY_LANG, getLanguage());
+            root.put(KEY_QUALITY, getPreferredQualityHeight());
+            JSONObject f = new JSONObject();
+            for (Feature feat : Feature.values()) if (!feat.buildTimeOnly) f.put(feat.prefKey, isToggledOn(feat));
+            root.put("features", f);
+            return root.toString(2);
+        } catch (Throwable e) { return "{}"; }
+    }
+
+    public static boolean importJson(String raw) {
+        if (raw == null || raw.length() > 65536) return false;
+        try {
+            JSONObject root = new JSONObject(raw);
+            if (!"zaxor-youtubevr-v1".equals(root.optString("schema"))) return false;
+            SharedPreferences p = prefs;
+            if (p != null) {
+                SharedPreferences.Editor ed = p.edit();
+                JSONObject f = root.optJSONObject("features");
+                if (f != null) {
+                    Set<String> allowed = new HashSet<>();
+                    for (Feature feat : Feature.values()) if (!feat.buildTimeOnly) allowed.add(feat.prefKey);
+                    Iterator<String> it = f.keys();
+                    while (it.hasNext()) {
+                        String k = it.next();
+                        if (allowed.contains(k) && f.opt(k) instanceof Boolean) ed.putBoolean(k, (Boolean) f.opt(k));
+                    }
+                }
+                ed.commit();
+            }
+            return true;
+        } catch (Throwable e) { return false; }
+    }
+
+    private static void hit(String id) { HITS.computeIfAbsent(id, k -> new AtomicInteger(0)).incrementAndGet(); }
+    public static String formatHits() {
+        if (HITS.isEmpty()) return t("No VR hooks fired yet.", "Chưa ghi nhận lượt hook VR nào.");
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, AtomicInteger> e : HITS.entrySet()) sb.append("• ").append(e.getKey()).append(": ").append(e.getValue().get()).append('\n');
+        return sb.toString().trim();
+    }
+}
