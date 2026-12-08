@@ -19,7 +19,12 @@ public final class CapCutHooks {
         if (host == null || host.isEmpty()) return false;
         if (!CapCutSettings.isFeatureActive(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS)) return false;
         String lower = host.toLowerCase(Locale.ROOT);
-        if (lower.startsWith("mon.") || lower.startsWith("log.") || lower.contains(".applog.")) return false;
+        if (lower.startsWith("mon.") || lower.startsWith("mon-")
+                || lower.startsWith("log.") || lower.startsWith("log-") || lower.startsWith("log16-")
+                || lower.startsWith("applog.") || lower.startsWith("applog-")
+                || lower.contains(".applog.")) {
+            return false;
+        }
         boolean ok = lower.endsWith(".capcutapi.com") || lower.equals("capcutapi.com")
                 || lower.endsWith(".capcut.com") || lower.equals("capcut.com")
                 || lower.endsWith(".capcutstatic.com") || lower.equals("capcutstatic.com")

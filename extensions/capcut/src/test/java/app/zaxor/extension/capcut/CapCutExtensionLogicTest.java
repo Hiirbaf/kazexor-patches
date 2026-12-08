@@ -81,8 +81,16 @@ public class CapCutExtensionLogicTest {
     public void functionalHostAllowlistMatchesOfficialCapCutDomainsOnly() {
         CapCutSettings.markApplied(CapCutPatchFeature.ALLOW_FUNCTIONAL_HOSTS.id);
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("editor-api.capcutapi.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("effect-sg.capcut.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("lf16-effect.byteeffecttos-g.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("sf16-va.ibytedtos.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("p16-sign.ibyteimg.com"));
         assertTrue(CapCutHooks.shouldAllowFunctionalHost("v16.tiktokcdn-us.com"));
+        assertTrue(CapCutHooks.shouldAllowFunctionalHost("v16.tiktokcdn.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("mon-sg.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("log-va.capcutapi.com"));
+        assertFalse(CapCutHooks.shouldAllowFunctionalHost("rtlog.applog.capcutapi.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("evil-capcutapi.com"));
         assertFalse(CapCutHooks.shouldAllowFunctionalHost("tracker.example.com"));
     }
